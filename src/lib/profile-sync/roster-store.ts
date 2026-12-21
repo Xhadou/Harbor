@@ -1,4 +1,4 @@
-import type { LocalProfileLike, RosterApply, RosterStore } from "./types";
+import type { LocalPins, LocalProfileLike, RosterApply, RosterStore } from "./types";
 
 const PROFILES_KEY = "harbor.profiles.v1";
 
@@ -44,6 +44,7 @@ export function readLocalRoster(): LocalProfileLike[] {
         shareStremioWith: typeof p.shareStremioWith === "string" ? p.shareStremioWith : null,
         createdAt: typeof p.createdAt === "number" ? p.createdAt : 0,
         bootstrap: typeof p.bootstrap === "boolean" ? p.bootstrap : undefined,
+        passwordHash: typeof p.passwordHash === "string" ? p.passwordHash : null,
       });
     }
     return out;
@@ -60,6 +61,10 @@ function readKid(raw: unknown): LocalProfileLike["kid"] {
     curfewMinutes: typeof k.curfewMinutes === "number" ? k.curfewMinutes : null,
     parentPinHash: typeof k.parentPinHash === "string" ? k.parentPinHash : null,
   };
+}
+
+export function setLocalPins(profileId: string, pins: LocalPins): void {
+  store?.setPins?.(profileId, pins);
 }
 
 export function readStashedRoster(): LocalProfileLike[] {

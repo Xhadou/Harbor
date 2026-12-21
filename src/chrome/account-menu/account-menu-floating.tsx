@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { HarborAccountDialog } from "@/views/account/harbor-account-dialog";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
+import { parentPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { subscribeAccountMenuOpen, type AccountMenuAnchor } from "@/lib/social/account-menu-open";
 import { useView } from "@/lib/view";
@@ -100,6 +101,7 @@ export function AccountMenuFloating() {
             onCancel: () => setPendingSwitch(null),
           }}
           verify={(pin) => verifyProfilePassword(pin, activeProfile.kid!.parentPinHash!)}
+          lock={parentPin(activeProfile.id)}
           kids
         />
       )}

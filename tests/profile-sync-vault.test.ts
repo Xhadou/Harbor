@@ -8,6 +8,7 @@ import ts from "typescript";
 
 type Crypto = typeof import("../src/lib/profile-sync/vault-crypto.ts");
 type Section = typeof import("../src/lib/layout-sync/vault-section.ts");
+type Pins = typeof import("../src/lib/profile-sync/shared-pins.ts");
 
 function load<T>(path: string, mocks: Record<string, unknown>, globals: Record<string, unknown>) {
   const output = ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
@@ -132,6 +133,7 @@ function loadSection(opts: {
     shareStremioWith?: string | null;
     isPrimary?: boolean;
     kid?: { parentPinHash: string | null };
+    passwordHash?: string | null;
   }>;
   signins?: Record<string, Record<string, { t: number; v: string | null }>>;
   sources?: Record<string, Record<string, { t: number; v: string }>>;
@@ -143,10 +145,25 @@ function loadSection(opts: {
   const events: string[] = [];
   const applied: unknown[] = [];
   const primaryProfileId = () => opts.roster.find((p) => p.isPrimary)?.id ?? null;
+  const rosterStore = {
+    readLocalRoster: () => opts.roster,
+    // As profiles.tsx puts a PIN from another device in place.
+    setLocalPins: (id: string, pins: { own?: string | null; parent?: string | null }) => {
+      const p = opts.roster.find((x) => x.id === id);
+      if (p && pins.own !== undefined) p.passwordHash = pins.own;
+      if (p?.kid && pins.parent !== undefined) p.kid.parentPinHash = pins.parent;
+    },
+  };
+  const pins = load<Pins>(
+    "../src/lib/profile-sync/shared-pins.ts",
+    { "./roster-store": rosterStore },
+    { localStorage: storage },
+  );
   const mod = load<Section>(
     "../src/lib/layout-sync/vault-section.ts",
     {
-      "@/lib/profile-sync/roster-store": { readLocalRoster: () => opts.roster },
+      "@/lib/profile-sync/roster-store": rosterStore,
+      "@/lib/profile-sync/shared-pins": pins,
       "@/lib/profile-sync/sealed-section": {
         makeSealedSection: () => ({ adapter: {}, schedule: () => {} }),
       },
@@ -205,7 +222,7 @@ function loadSection(opts: {
       },
     },
   );
-  return { mod, storage, settings, own, events, applied };
+  return { mod, pins, storage, settings, own, events, applied };
 }
 
 const session = { authKey: "stremio-key", user: { _id: "u1", email: "me@example.invalid" } };
@@ -330,6 +347,65 @@ test("a parent PIN changed here outlasts an older one that arrives", () => {
   const h = loadSection({ roster: [{ id: "tiya", kid }] });
   h.mod.applyVaultPayload("tiya", { parentPin: { t: 5, v: "hash-old" } });
   assert.equal(pinOf(h.mod.buildVaultPayload("tiya"))!.v, "hash-new");
+});
+
+type Sealed = Record<"pin" | "parentPin", { t: number; v: string | null } | undefined>;
+
+test("a profile's PIN set on one device is asked for on the others, and so is its removal", () => {
+  const macs = [null, null].map((passwordHash) => {
+    const roster = [{ id: "mum", isPrimary: true, passwordHash: passwordHash as string | null }];
+    const h = loadSection({ roster });
+    h.mod.buildVaultPayload("mum");
+    return { me: roster[0], seal: () => h.mod.buildVaultPayload("mum") as Sealed, h };
+  });
+  const [a, b] = macs;
+  a.me.passwordHash = "hash-1";
+  b.h.mod.applyVaultPayload("mum", a.seal());
+  assert.equal(b.me.passwordHash, "hash-1");
+  assert.deepEqual(b.seal().pin, a.seal().pin, "the one it received, not a change of its own");
+  b.me.passwordHash = null;
+  a.h.mod.applyVaultPayload("mum", b.seal());
+  assert.equal(a.me.passwordHash, null);
+});
+
+test("a PIN from before PINs travelled gives way to the account's, and is sent when it has none", () => {
+  const roster = [{ id: "mum", isPrimary: true, passwordHash: "old-here" as string | null }];
+  const h = loadSection({ roster });
+  assert.equal((h.mod.buildVaultPayload("mum") as Sealed).pin?.v, "old-here");
+  h.mod.applyVaultPayload("mum", { pin: { t: 100, v: "accounts" } });
+  assert.equal(roster[0].passwordHash, "accounts");
+});
+
+test("two devices with different PINs from before settle on the same one", () => {
+  const sides = ["aaa", "bbb"].map((passwordHash) => {
+    const roster = [{ id: "mum", isPrimary: true, passwordHash }];
+    return { me: roster[0], h: loadSection({ roster }) };
+  });
+  const [a, b] = sides.map((s) => s.h.mod.buildVaultPayload("mum"));
+  sides[0].h.mod.applyVaultPayload("mum", b);
+  sides[1].h.mod.applyVaultPayload("mum", a);
+  assert.equal(sides[0].me.passwordHash, sides[1].me.passwordHash);
+});
+
+test("a parent PIN from another device holds the child here too", () => {
+  const roster: Parameters<typeof loadSection>[0]["roster"] = [{ id: "tiya" }];
+  const h = loadSection({ roster });
+  h.mod.applyVaultPayload("tiya", { parentPin: { t: 5, v: "hash-1" } });
+  assert.equal(roster[0].kid, undefined, "waits for the profile to be a child's");
+  roster[0].kid = { parentPinHash: null };
+  h.pins.enforcePins();
+  assert.equal(roster[0].kid.parentPinHash, "hash-1");
+  assert.deepEqual((h.mod.buildVaultPayload("tiya") as Sealed).parentPin, { t: 5, v: "hash-1" });
+});
+
+test("a Harbor sign-out, which takes the profile off this device, removes no PIN", () => {
+  const roster = [{ id: "mum", isPrimary: true, passwordHash: "hash-1" }];
+  const h = loadSection({ roster });
+  const sent = (h.mod.buildVaultPayload("mum") as Sealed).pin;
+  const [mum] = roster.splice(0);
+  assert.deepEqual((h.mod.buildVaultPayload("mum") as Sealed).pin, sent);
+  roster.push(mum);
+  assert.deepEqual((h.mod.buildVaultPayload("mum") as Sealed).pin, sent);
 });
 
 /** What toBase64 was before it went in slices: one character per byte, then btoa. */

@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { HarborMark } from "@/components/icons/harbor-mark";
 import { loadCurfew, saveCurfew, type CurfewRecord } from "@/lib/curfew";
 import { useT } from "@/lib/i18n";
+import { usePinWait } from "@/hooks/use-pin-wait";
+import { guardPin, parentPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { useProfiles, type Profile } from "@/lib/profiles";
 import { useView } from "@/lib/view";
@@ -70,10 +72,11 @@ function CurfewLockdown({
   const hash = profile.kid?.parentPinHash ?? null;
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
+  const wait = usePinWait(parentPin(profile.id));
 
   const submit = async (val: string) => {
     if (!hash) return;
-    const ok = await verifyProfilePassword(val, hash);
+    const ok = await guardPin(parentPin(profile.id), () => verifyProfilePassword(val, hash));
     if (ok) {
       onUnlock();
     } else {
@@ -127,6 +130,7 @@ function CurfewLockdown({
             maxLength={4}
             autoFocus
             value={pin}
+            readOnly={wait > 0}
             onChange={(e) => {
               const v = e.target.value.replace(/\D/g, "").slice(0, 4);
               setPin(v);
@@ -138,7 +142,9 @@ function CurfewLockdown({
             }`}
           />
           <span className="text-[13px] text-white/75">
-            {t("A grown-up can enter the parent PIN to keep watching.")}
+            {wait > 0
+              ? t("Too many tries. Try again in {seconds}s.", { seconds: wait })
+              : t("A grown-up can enter the parent PIN to keep watching.")}
           </span>
         </div>
       ) : (

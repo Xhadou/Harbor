@@ -2,6 +2,7 @@ import { HarborAccountDialog } from "@/views/account/harbor-account-dialog";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { useT } from "@/lib/i18n";
 import { useAccountAvatarInputs, useIsNuvioAccount } from "./account-avatar";
+import { parentPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { StatusDot, StatusPicker } from "@/chrome/sidebar/status-control";
 import { AccountMenuPanel } from "./account-menu-panel";
@@ -228,6 +229,7 @@ export function AccountMenu({
             onCancel: () => setPendingSwitch(null),
           }}
           verify={(pin) => verifyProfilePassword(pin, activeProfile.kid!.parentPinHash!)}
+          lock={parentPin(activeProfile.id)}
           kids
         />
       )}

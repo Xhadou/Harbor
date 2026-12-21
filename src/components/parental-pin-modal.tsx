@@ -1,8 +1,10 @@
 import { Delete, Lock, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePinWait } from "@/hooks/use-pin-wait";
 import { useT } from "@/lib/i18n";
 import { isVisible } from "@/lib/keyboard-navigation/geometry";
+import { guardPin, type PinLock } from "@/lib/pin-guard";
 import { PANEL, PANEL_CORNER_BUTTON, PANEL_KEY, PANEL_RULE } from "@/components/panel-kit";
 
 const LEAVE_MS = 180;
@@ -14,10 +16,13 @@ type Mode =
 export function ParentalPinModal({
   mode,
   verify,
+  lock,
   kids = false,
 }: {
   mode: Mode;
   verify?: (pin: string) => Promise<boolean>;
+  /** Whose tries wrong PINs count against. */
+  lock?: PinLock;
   kids?: boolean;
 }) {
   const t = useT();
@@ -27,6 +32,8 @@ export function ParentalPinModal({
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [busy, setBusy] = useState(false);
+  const wait = usePinWait(mode.kind === "unlock" ? lock : null);
+  const still = busy || wait > 0;
   const inputRef = useRef<HTMLInputElement>(null);
   // It goes the way it came (data-account-panel), then tells its owner.
   const [leaving, setLeaving] = useState(false);
@@ -58,7 +65,7 @@ export function ParentalPinModal({
       if (busy) return;
       if (mode.kind === "unlock") {
         setBusy(true);
-        const ok = await verify!(pin);
+        const ok = lock ? await guardPin(lock, () => verify!(pin)) : await verify!(pin);
         if (cancelled) return;
         setBusy(false);
         if (ok) {
@@ -126,6 +133,7 @@ export function ParentalPinModal({
         : t("Type the same PIN one more time.");
 
   const tap = (digit: string) => {
+    if (still) return;
     setError(null);
     setPin((p) => (p.length >= 4 ? p : p + digit));
     focus();
@@ -270,9 +278,9 @@ export function ParentalPinModal({
               autoComplete="one-time-code"
               maxLength={4}
               value={pin}
-              readOnly={busy}
+              readOnly={still}
               onChange={(e) => {
-                if (busy) return;
+                if (still) return;
                 const v = e.target.value.replace(/\D/g, "").slice(0, 4);
                 setError(null);
                 setPin(v);
@@ -295,19 +303,19 @@ export function ParentalPinModal({
               />
             ))}
           </button>
-          {error && (
+          {(error || wait > 0) && (
             <p className={`text-[12px] font-medium ${kids ? "text-amber-200" : "text-danger"}`}>
-              {error}
+              {wait > 0 ? t("Too many tries. Try again in {seconds}s.", { seconds: wait }) : error}
             </p>
           )}
           <div dir="ltr" className="grid grid-cols-3 gap-2.5 pt-1">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-              <PinKey key={d} onClick={() => tap(d)} disabled={busy} kids={kids}>
+              <PinKey key={d} onClick={() => tap(d)} disabled={still} kids={kids}>
                 {d}
               </PinKey>
             ))}
             <span className={kids ? "h-12 w-12" : "h-11 w-11"} />
-            <PinKey onClick={() => tap("0")} disabled={busy} kids={kids}>
+            <PinKey onClick={() => tap("0")} disabled={still} kids={kids}>
               0
             </PinKey>
             <PinKey

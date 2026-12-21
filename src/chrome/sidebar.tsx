@@ -21,7 +21,7 @@ import { useSidebarNavigation } from "./context-page-navigation";
 export function Sidebar() {
   const editing = useNavEditMode();
   const { view, setView, chromeHidden } = useView();
-  const { locked, unlock } = useParental();
+  const { locked, unlock, pinLock } = useParental();
   const { settings } = useSettings();
   const kid = useActiveKid();
   const t = useT();
@@ -175,6 +175,7 @@ export function Sidebar() {
             onCancel: () => setPendingPinView(null),
           }}
           verify={unlock}
+          lock={pinLock}
         />
       )}
     </>

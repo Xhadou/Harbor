@@ -1,5 +1,7 @@
 import { ChevronLeft, Delete } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePinWait } from "@/hooks/use-pin-wait";
+import { guardPin, ownPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { verifyNuvioPin } from "@/lib/nuvio/nuvio-profiles";
 import { profileInitials, type Profile } from "@/lib/profiles";
@@ -8,43 +10,6 @@ import { setBpFocus } from "./use-bp-focus";
 import { bpWhoPrefersReducedMotion } from "./bp-who-is-watching-logic";
 
 const PIN_LENGTH = 4;
-const MAX_TRIES = 3;
-const COOLDOWN_MS = 30000;
-
-/**
- * Module scope on purpose. A child with a D-pad and an evening can walk all
- * 10,000 combinations, and a cool-down held in component state would reset every
- * time they backed out to the roster and came straight back in.
- *
- * THE ATTEMPT COUNT LIVES HERE TOO, not just the deadline. It used to be a useRef
- * inside BpWhoPin, and the Back chevron unmounts this component: two wrong guesses,
- * back out, return, and the counter was zero again. The map was only ever written
- * once three consecutive in-view tries had failed, which never happened, so the
- * throttle it documents did not exist.
- */
-type BpPinAttempt = { tries: number; until: number };
-const attempts = new Map<string, BpPinAttempt>();
-
-function attemptOf(profileId: string): BpPinAttempt {
-  return attempts.get(profileId) ?? { tries: 0, until: 0 };
-}
-
-function coolingUntil(profileId: string): number {
-  const until = attemptOf(profileId).until;
-  return until <= Date.now() ? 0 : until;
-}
-
-/** Returns the cool-down deadline, or 0 when there are tries left. */
-function noteWrongPin(profileId: string): number {
-  const tries = attemptOf(profileId).tries + 1;
-  if (tries < MAX_TRIES) {
-    attempts.set(profileId, { tries, until: 0 });
-    return 0;
-  }
-  const until = Date.now() + COOLDOWN_MS;
-  attempts.set(profileId, { tries: 0, until });
-  return until;
-}
 
 const KEY_CLASS =
   "grid place-items-center rounded-[var(--bp-r-md)] border border-[var(--bp-edge)] bg-[var(--bp-panel)] font-semibold text-ink outline-none";
@@ -66,17 +31,8 @@ export function BpWhoPin({
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(false);
   const [blink, setBlink] = useState(false);
-  const [until, setUntil] = useState(() => coolingUntil(profile.id));
-  const [now, setNow] = useState(() => Date.now());
-
-  const cooling = until > now;
-  const secondsLeft = cooling ? Math.max(1, Math.ceil((until - now) / 1000)) : 0;
-
-  useEffect(() => {
-    if (!cooling) return;
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, [cooling]);
+  const secondsLeft = usePinWait(ownPin(profile.id));
+  const cooling = secondsLeft > 0;
 
   // The route-level seed pass is keyed on the shell's routeKey and this view
   // opens inside the layer that is already up, so it has to seed itself.
@@ -103,27 +59,17 @@ export function BpWhoPin({
   const check = useCallback(
     async (candidate: string) => {
       setBusy(true);
-      let ok = false;
-      if (profile.id.startsWith("nuvio-")) {
+      const ok = await guardPin(ownPin(profile.id), async () => {
+        if (!profile.id.startsWith("nuvio-")) return verifyProfilePassword(candidate, hash);
         const slot = parseInt(profile.id.replace("nuvio-", ""), 10);
-        const res = await verifyNuvioPin(slot, candidate);
-        ok = res.unlocked;
-      } else {
-        ok = await verifyProfilePassword(candidate, hash);
-      }
+        return (await verifyNuvioPin(slot, candidate)).unlocked;
+      });
       setBusy(false);
       if (ok) {
-        attempts.delete(profile.id);
         onSuccess();
         return;
       }
       setPin("");
-      const next = noteWrongPin(profile.id);
-      if (next > 0) {
-        setNow(Date.now());
-        setUntil(next);
-        return;
-      }
       reject();
     },
     [hash, onSuccess, profile.id, reject],

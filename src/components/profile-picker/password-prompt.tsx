@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import { AvatarImage } from "@/components/avatar-image";
 import { useT } from "@/lib/i18n";
 import { type Profile } from "@/lib/profiles";
+import { ownPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { PinEntry } from "./pin-entry";
 
@@ -36,6 +37,7 @@ export function PasswordPrompt({
         subtitle={t("Profile is locked. Enter the 4-digit PIN to continue.")}
         mode="verify"
         verify={(pin) => verifyProfilePassword(pin, targetHash)}
+        lock={ownPin(profile.id)}
         onComplete={onSuccess}
         onBack={onCancel}
       />

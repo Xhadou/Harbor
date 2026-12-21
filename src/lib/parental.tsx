@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { anyTabLocked, DEFAULT_HIDDEN, type HiddenTabs, type LockableTab } from "./lockable-tabs";
+import { ownPin, type PinLock } from "./pin-guard";
 import { hashProfilePassword, verifyProfilePassword } from "./profile-password";
 import { verifyNuvioPin } from "./nuvio/nuvio-profiles";
 import { useProfiles } from "./profiles";
@@ -23,6 +24,8 @@ type ParentalValue = {
   clearPin: () => void;
   lock: () => void;
   unlock: (pin: string) => Promise<boolean>;
+  /** What counts wrong tries of the PIN `unlock` takes; undefined where the account counts them. */
+  pinLock?: PinLock;
 };
 
 const Ctx = createContext<ParentalValue | null>(null);
@@ -100,6 +103,12 @@ export function ParentalProvider({ children }: { children: ReactNode }) {
     [activeProfile],
   );
 
+  const activeId = activeProfile?.id;
+  const pinLock = useMemo(
+    () => (activeId && !activeId.startsWith("nuvio-") ? ownPin(activeId) : undefined),
+    [activeId],
+  );
+
   const value = useMemo<ParentalValue>(
     () => ({
       hasPin,
@@ -110,8 +119,9 @@ export function ParentalProvider({ children }: { children: ReactNode }) {
       clearPin,
       lock,
       unlock,
+      pinLock,
     }),
-    [hasPin, locked, hiddenTabs, setTabHidden, setPin, clearPin, lock, unlock],
+    [hasPin, locked, hiddenTabs, setTabHidden, setPin, clearPin, lock, unlock, pinLock],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n";
 import { useProfiles, useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
+import { parentPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { captureFocusReturn } from "@/lib/keyboard-navigation";
 import { isBackKey, isVisible } from "@/lib/keyboard-navigation/geometry";
@@ -543,6 +544,7 @@ export function ProfilePickerModal() {
               onCancel: () => setParentalPromptNuvio(null),
             }}
             verify={(pin) => verifyProfilePassword(pin, activeKid.parentPinHash!)}
+            lock={activeProfile ? parentPin(activeProfile.id) : undefined}
             kids
           />
         )}
@@ -558,6 +560,7 @@ export function ProfilePickerModal() {
               onCancel: () => setParentalPromptStremio(null),
             }}
             verify={(pin) => verifyProfilePassword(pin, activeKid.parentPinHash!)}
+            lock={activeProfile ? parentPin(activeProfile.id) : undefined}
             kids
           />
         )}

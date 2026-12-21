@@ -1,6 +1,8 @@
 import { ChevronLeft, Delete } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { usePinWait } from "@/hooks/use-pin-wait";
 import { useT } from "@/lib/i18n";
+import { guardPin, type PinLock } from "@/lib/pin-guard";
 import { PANEL, PANEL_CORNER_BUTTON, PANEL_KEY, PANEL_RULE } from "@/components/panel-kit";
 
 type Stage = "enter" | "confirm";
@@ -12,6 +14,7 @@ export function PinEntry({
   onComplete,
   onBack,
   verify,
+  lock,
   framed = true,
 }: {
   title: string;
@@ -20,6 +23,8 @@ export function PinEntry({
   onComplete: (pin: string) => Promise<boolean | void> | boolean | void;
   onBack: () => void;
   verify?: (pin: string) => Promise<boolean | { ok: boolean; message?: string }>;
+  /** Whose tries wrong PINs count against; left out where the account counts them itself. */
+  lock?: PinLock;
   /** False inside a panel that already frames it (the profile editor). */
   framed?: boolean;
 }) {
@@ -30,6 +35,8 @@ export function PinEntry({
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [busy, setBusy] = useState(false);
+  const wait = usePinWait(mode === "verify" ? lock : null);
+  const still = busy || wait > 0;
   const inputRef = useRef<HTMLInputElement>(null);
 
   const focus = () => {
@@ -52,7 +59,7 @@ export function PinEntry({
   // works reliably regardless of focus, without dropping or duplicating characters.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (busy) return;
+      if (still) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
         e.stopPropagation();
@@ -76,7 +83,7 @@ export function PinEntry({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [busy]);
+  }, [still]);
 
   useEffect(() => {
     if (pin.length !== 4) return;
@@ -86,7 +93,9 @@ export function PinEntry({
       if (mode === "verify") {
         if (!verify) return;
         setBusy(true);
-        const result = await verify(pin);
+        const result = lock
+          ? await guardPin(lock, async () => (await verify(pin)) === true)
+          : await verify(pin);
         if (cancelled) return;
         setBusy(false);
         const isOk = typeof result === "boolean" ? result : Boolean(result?.ok);
@@ -132,7 +141,7 @@ export function PinEntry({
   }, [pin]);
 
   const tap = (digit: string) => {
-    if (busy) return;
+    if (still) return;
     setError(null);
     setPin((p) => {
       if (p.length >= 4) return p;
@@ -202,9 +211,9 @@ export function PinEntry({
             autoComplete="one-time-code"
             maxLength={4}
             value={pin}
-            readOnly={busy}
+            readOnly={still}
             onChange={(e) => {
-              if (busy) return;
+              if (still) return;
               const v = e.target.value.replace(/\D/g, "").slice(0, 4);
               setError(null);
               setPin(v);
@@ -221,15 +230,19 @@ export function PinEntry({
             />
           ))}
         </button>
-        {error && <p className="text-[12px] font-medium text-danger">{error}</p>}
+        {(error || wait > 0) && (
+          <p className="text-[12px] font-medium text-danger">
+            {wait > 0 ? t("Too many tries. Try again in {seconds}s.", { seconds: wait }) : error}
+          </p>
+        )}
         <div dir="ltr" className="grid grid-cols-3 gap-2.5 pt-1">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-            <PinKey key={d} onClick={() => tap(d)} disabled={busy}>
+            <PinKey key={d} onClick={() => tap(d)} disabled={still}>
               {d}
             </PinKey>
           ))}
           <span className="h-11 w-11" />
-          <PinKey onClick={() => tap("0")} disabled={busy}>
+          <PinKey onClick={() => tap("0")} disabled={still}>
             0
           </PinKey>
           <PinKey onClick={backspace} disabled={busy || pin.length === 0} aria-label={t("Delete")}>

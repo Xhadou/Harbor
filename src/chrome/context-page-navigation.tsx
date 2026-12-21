@@ -92,7 +92,7 @@ export function PageContextNavigationDialogs() {
     () => null,
   );
   const { activeProfile } = useProfiles();
-  const { unlock } = useParental();
+  const { unlock, pinLock } = useParental();
   const { setView, player } = useView();
   const profileId = activeProfile?.id ?? null;
   const valid = (!request?.player || request.player === player) && request?.isValid?.() !== false;
@@ -112,6 +112,7 @@ export function PageContextNavigationDialogs() {
         },
       }}
       verify={unlock}
+      lock={pinLock}
     />
   );
 }

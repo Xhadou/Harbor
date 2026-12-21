@@ -123,7 +123,7 @@ export type SyncStatus = {
  * The wire profile carries no passwordHash and no kid.parentPinHash by construction.
  * hashProfilePassword is unsalted SHA-256 over a constant string (profile-password.ts),
  * so a 4 digit PIN is a 10000 entry rainbow table computed once for the whole fleet.
- * Consequence, and it is intended until the KDF is replaced: a profile PIN is per device.
+ * PINs travel sealed instead, in the profile's vault (shared-pins.ts).
  */
 export type WireProfile = {
   syncId: string;
@@ -171,9 +171,14 @@ export type LocalProfileLike = {
   passwordHash?: string | null;
 };
 
+/** PIN hashes to put on a profile; a kind left out stays as it is. */
+export type LocalPins = { own?: string | null; parent?: string | null };
+
 export type RosterStore = {
   read: () => LocalProfileLike[];
   apply: (plan: RosterApply) => void;
+  /** Puts a PIN set on another device in force here (null takes it off). */
+  setPins?: (profileId: string, pins: LocalPins) => void;
   /** Profiles a Harbor sign-out took off this device, kept to be given back at the next sign-in. */
   stashed?: () => LocalProfileLike[];
 };

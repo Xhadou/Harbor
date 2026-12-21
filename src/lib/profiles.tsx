@@ -1133,6 +1133,16 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
     configureRosterStore({
       read: () => profilesRef.current,
       stashed: readSignedOut,
+      setPins: (id, pins) =>
+        setState((s) => ({
+          ...s,
+          profiles: s.profiles.map((p) => {
+            if (p.id !== id) return p;
+            const kid =
+              p.kid && pins.parent !== undefined ? { ...p.kid, parentPinHash: pins.parent } : p.kid;
+            return { ...p, kid, ...(pins.own !== undefined && { passwordHash: pins.own }) };
+          }),
+        })),
       apply: (plan) => {
         for (const id of plan.dropLocalIds) {
           // Deleted on another device, which gave the login it held to one of its users.

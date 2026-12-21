@@ -19,7 +19,7 @@ export function useGatedNavigation(): {
   pinModal: ReactNode;
 } {
   const { setView } = useView();
-  const { unlock } = useParental();
+  const { unlock, pinLock } = useParental();
   const { entries, locked, kid } = useSidebarNavigation();
   const [pendingPinView, setPendingPinView] = useState<View | null>(null);
 
@@ -47,6 +47,7 @@ export function useGatedNavigation(): {
         onCancel: () => setPendingPinView(null),
       }}
       verify={unlock}
+      lock={pinLock}
     />
   ) : null;
 

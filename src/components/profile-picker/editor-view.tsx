@@ -52,6 +52,7 @@ import {
   type ImportSourceSummary,
 } from "@/lib/profile-import";
 import { useT } from "@/lib/i18n";
+import { ownPin, parentPin } from "@/lib/pin-guard";
 import { hashProfilePassword, verifyProfilePassword } from "@/lib/profile-password";
 import { fetchTraktAvatar } from "@/lib/trakt/profile";
 import { useTrakt } from "@/lib/trakt/provider";
@@ -637,6 +638,7 @@ export function EditorView({
         subtitle={t("Confirm your current PIN, then pick a new one.")}
         mode="verify"
         onBack={() => setSubView({ kind: "security" })}
+        lock={isNuvio || !editing ? undefined : ownPin(editing.id)}
         verify={async (pin) => {
           if (isNuvio && nuvioSlot) {
             const res = await verifyNuvioPin(nuvioSlot, pin);
@@ -662,6 +664,7 @@ export function EditorView({
         subtitle={t("Confirm your current PIN to remove protection.")}
         mode="verify"
         onBack={() => setSubView({ kind: "security" })}
+        lock={isNuvio || !editing ? undefined : ownPin(editing.id)}
         verify={async (pin) => {
           if (isNuvio && nuvioSlot) {
             const res = await verifyNuvioPin(nuvioSlot, pin);
@@ -704,6 +707,9 @@ export function EditorView({
           setConfirmingDelete(false);
           setSubView({ kind: "main" });
         }}
+        lock={
+          isNuvio ? undefined : editing.passwordHash ? ownPin(editing.id) : parentPin(editing.id)
+        }
         verify={async (pin) => {
           if (isNuvio && nuvioSlot && editing.passwordHash) {
             const res = await verifyNuvioPin(nuvioSlot, pin);
