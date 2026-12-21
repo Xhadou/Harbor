@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const at = (p: string) => new URL(`../${p}`, import.meta.url);
 const read = (p: string) => readFileSync(at(p), "utf8");
-const KEYPADS = ["src/components/profile-picker/pin-entry.tsx"];
+const PIN_FIELDS = ["src/components/profile-picker/pin-entry.tsx"];
 
 const BP_KEYPADS = ["src/views/big-picture/bp-who-is-watching-pin.tsx"];
 
@@ -20,14 +20,9 @@ test("Arabic really does flip the document, so PIN order is at risk", () => {
   assert.match(read("src/lib/i18n/languages.ts"), /code: "ar",[^\n]*rtl: true/);
 });
 
-test("every numeric keypad stays left to right", () => {
-  for (const p of KEYPADS) {
+test("a typed PIN fills left to right", () => {
+  for (const p of PIN_FIELDS) {
     const src = read(p);
-    assert.match(
-      src,
-      /<div dir="ltr" className="grid grid-cols-3 gap-3 pt-2">/,
-      `${p} keypad would render 3,2,1 in Arabic`,
-    );
     assert.match(
       src,
       /aria-label=\{t\("Focus PIN entry"\)\}\s*\n\s*dir="ltr"/,
@@ -63,5 +58,5 @@ test("these are still the only numeric keypads in the app", () => {
     }
   };
   walk(at("src/"));
-  assert.deepEqual(found.sort(), [...KEYPADS, ...BP_KEYPADS].sort());
+  assert.deepEqual(found.sort(), [...BP_KEYPADS].sort());
 });

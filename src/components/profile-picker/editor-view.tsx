@@ -787,10 +787,7 @@ export function EditorView({
   const showAdvanced = canEditAdvanced || mode.kind === "create";
 
   return (
-    <div
-      data-profile-editor=""
-      className="flex w-full flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300"
-    >
+    <div data-profile-editor="" className="flex w-full flex-col gap-4 picker-rise">
       {/* Stays at the top while the form scrolls, so the picker's close button in its
           corner always sits on it rather than over the fields. */}
       <div className="sticky -top-4 z-10 -mx-5 -mt-4 flex min-h-[60px] items-center border-b border-edge-soft bg-elevated/90 px-5 pe-14 backdrop-blur-xl">
@@ -1597,7 +1594,7 @@ function SecurityView({
   const t = useT();
   const lockedCount = lockedTabs ? Object.values(lockedTabs).filter(Boolean).length : 0;
   return (
-    <div className="flex w-full flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
+    <div className="flex w-full flex-col gap-4 picker-rise">
       <div className="flex items-start gap-2 border-b border-edge-soft pb-3 pe-10">
         <button
           type="button"
@@ -1848,7 +1845,7 @@ function TabsView({
   const toggle = (key: LockableTab) => setTabs((prev) => ({ ...prev, [key]: !prev[key] }));
   const count = Object.values(tabs).filter(Boolean).length;
   return (
-    <div className="flex h-full max-h-[calc(100vh-7rem)] w-full flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+    <div className="flex h-full max-h-[calc(100vh-7rem)] w-full flex-col gap-3 picker-rise">
       <div className="flex items-start gap-2 border-b border-edge-soft pb-3 pe-10">
         <button
           type="button"

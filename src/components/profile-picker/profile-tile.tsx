@@ -38,6 +38,7 @@ export function ProfileTile({
         </button>
         {profile.passwordHash && (
           <span
+            data-tile-part=""
             aria-label={t("chrome.locked")}
             className="pointer-events-none absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-ink shadow-md ring-1 ring-edge"
           >
@@ -55,7 +56,7 @@ export function ProfileTile({
           </button>
         )}
       </div>
-      <div className="flex flex-col items-center gap-0.5">
+      <div data-tile-part="" className="flex flex-col items-center gap-0.5">
         <span className={`font-medium text-ink ${fontName}`}>{profile.name}</span>
       </div>
     </div>

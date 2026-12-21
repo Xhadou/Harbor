@@ -943,7 +943,13 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
   }, []);
   const setPickerView = useCallback((view: PickerView) => setPickerViewState(view), []);
   const closePicker = useCallback(() => {
+    // Behind the picker is a profile whose PIN was never given: ask for it. Refusing without a
+    // word left the editor on screen with every way out of it dead.
     if (isCurrentProfileLocked()) {
+      const active = isNuvioProviderActive()
+        ? String(loadNuvioState().activeProfileIndex || 1)
+        : activeIdRef.current;
+      setPickerViewState(active ? { kind: "unlock", profileId: active } : { kind: "list" });
       return;
     }
     setPickerOpen(false);
@@ -994,6 +1000,16 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       }
       updateNuvioProfile(slot, nuvioPatch);
       return;
+    }
+    // Whoever puts a PIN on the profile that is on has just typed it.
+    const before = profilesRef.current.find((p) => p.id === id);
+    if (
+      patch.passwordHash &&
+      id === activeIdRef.current &&
+      before &&
+      (!before.passwordHash || unlockedRef.current.has(id))
+    ) {
+      setSessionUnlockedIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
     }
     setState((s) => {
       const isTargetPrimary = s.profiles.find((p) => p.id === id)?.isPrimary;

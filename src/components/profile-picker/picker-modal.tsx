@@ -118,6 +118,44 @@ export function ProfilePickerModal() {
       },
     );
   }, [pickerView.kind]);
+  // The picture on the tile that was pressed is the one the PIN is asked under: it goes there
+  // from the list, and back to its tile when nobody types the PIN.
+  const faceFrom = useRef<DOMRect | null>(null);
+  const faceBack = useRef<{ key: string; from: DOMRect } | null>(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !canMorph()) return;
+    if (pickerView.kind === "unlock" || pickerView.kind === "unlock-for-edit") {
+      const face = dialog.querySelector<HTMLElement>("[data-pin-face]");
+      const from = faceFrom.current;
+      faceFrom.current = null;
+      if (face && from) flyFrom(face, from);
+      else
+        face?.animate(
+          [
+            { opacity: 0, transform: "scale(0.94)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 420, easing: FLY_EASE },
+        );
+      return;
+    }
+    const back = faceBack.current;
+    faceBack.current = null;
+    if (pickerView.kind !== "list" || !back) return;
+    const tile = dialog.querySelector<HTMLElement>(`[data-picker-key="${CSS.escape(back.key)}"]`);
+    const face = tile?.querySelector<HTMLElement>("[data-profile-avatar]");
+    if (!tile || !face) return;
+    // Its tile does not fade in with the others: the picture is already on screen.
+    for (const a of tile.getAnimations()) a.finish();
+    flyFrom(face, back.from);
+    for (const part of tile.querySelectorAll<HTMLElement>("[data-tile-part]"))
+      part.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 280,
+        delay: 260,
+        fill: "backwards",
+      });
+  }, [pickerView.kind]);
   const scrimRef = useRef<HTMLDivElement>(null);
   const [moreBelow, setMoreBelow] = useState(false);
   const [selectingId, setSelectingId] = useState<string | null>(null);
@@ -166,36 +204,55 @@ export function ProfilePickerModal() {
   if (!shown) return null;
 
   const goList = () => setPickerView({ kind: "list" });
+  // A still copy of the list fades where it stood; what moves on from it is left out of the copy.
+  const fadeListOut = (without: (copy: HTMLElement) => Element | null | undefined) => {
+    const list = scrollRef.current?.firstElementChild as HTMLElement | null | undefined;
+    if (!list || !canMorph()) return;
+    const at = list.getBoundingClientRect();
+    const ghost = list.cloneNode(true) as HTMLElement;
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.inert = true;
+    const moving = without(ghost) as HTMLElement | null | undefined;
+    if (moving) moving.style.visibility = "hidden";
+    Object.assign(ghost.style, {
+      position: "fixed",
+      left: `${at.left}px`,
+      top: `${at.top}px`,
+      width: `${at.width}px`,
+      margin: "0",
+      pointerEvents: "none",
+      zIndex: "2147483000",
+    });
+    ghost.querySelectorAll<HTMLElement>("*").forEach((el) => (el.style.animation = "none"));
+    document.body.appendChild(ghost);
+    const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 220,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    fade.onfinish = () => ghost.remove();
+    window.setTimeout(() => ghost.remove(), 440);
+  };
+  const askPin = (key: string) => {
+    const own = `[data-picker-key="${CSS.escape(key)}"] [data-profile-avatar]`;
+    faceFrom.current = dialogRef.current?.querySelector(own)?.getBoundingClientRect() ?? null;
+    if (faceFrom.current) fadeListOut((copy) => copy.querySelector(own));
+    setPickerView({ kind: "unlock", profileId: key });
+  };
+  const leavePin = () => {
+    const face = dialogRef.current?.querySelector<HTMLElement>("[data-pin-face]");
+    if (face && "profileId" in pickerView && canMorph()) {
+      faceBack.current = { key: pickerView.profileId, from: face.getBoundingClientRect() };
+      // The copy this page fades out with (SoftDiv) must not show the picture a second time.
+      face.style.visibility = "hidden";
+    }
+    goList();
+  };
   const startCreate = () => {
     growFrom.current =
       dialogRef.current?.querySelector("[data-add-profile]")?.getBoundingClientRect() ?? null;
-    // The list leaves as the panel grows: a still copy of it fades where it stood.
-    const list = scrollRef.current?.firstElementChild as HTMLElement | null | undefined;
-    if (list && growFrom.current && canMorph()) {
-      const at = list.getBoundingClientRect();
-      const ghost = list.cloneNode(true) as HTMLElement;
-      ghost.setAttribute("aria-hidden", "true");
-      ghost.inert = true;
-      ghost.querySelector("[data-add-profile]")?.parentElement?.remove();
-      Object.assign(ghost.style, {
-        position: "fixed",
-        left: `${at.left}px`,
-        top: `${at.top}px`,
-        width: `${at.width}px`,
-        margin: "0",
-        pointerEvents: "none",
-        zIndex: "2147483000",
-      });
-      ghost.querySelectorAll<HTMLElement>("*").forEach((el) => (el.style.animation = "none"));
-      document.body.appendChild(ghost);
-      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 180,
-        easing: "ease-out",
-        fill: "forwards",
-      });
-      fade.onfinish = () => ghost.remove();
-      window.setTimeout(() => ghost.remove(), 400);
-    }
+    // The list leaves as the panel grows.
+    if (growFrom.current) fadeListOut((copy) => copy.querySelector("[data-add-profile]"));
     setCameFromList(true);
     setPickerView({ kind: "create" });
   };
@@ -274,7 +331,7 @@ export function ProfilePickerModal() {
   const proceedSelect = (id: string, parentAllowed = false) => {
     const target = profiles.find((p) => p.id === id);
     if (target?.passwordHash) {
-      setPickerView({ kind: "unlock", profileId: id });
+      askPin(id);
       return;
     }
     if (target) enterApp(id, target, () => selectProfile(id, { parentAllowed }));
@@ -291,7 +348,7 @@ export function ProfilePickerModal() {
 
   const proceedSelectNuvio = (p: NuvioProfile) => {
     if (p.pin_enabled && !isNuvioProfileUnlocked(p.profile_index)) {
-      setPickerView({ kind: "unlock", profileId: String(p.profile_index) });
+      askPin(String(p.profile_index));
       return;
     }
     enterApp(String(p.profile_index), nuvioEntryProfile(p), () => {
@@ -364,7 +421,7 @@ export function ProfilePickerModal() {
             } else if (pickerView.kind === "unlock" || pickerView.kind === "unlock-for-edit") {
               e.preventDefault();
               e.stopPropagation();
-              goList();
+              leavePin();
             }
           }
         }}
@@ -449,7 +506,7 @@ export function ProfilePickerModal() {
                               closePicker();
                             })
                           }
-                          onCancel={goList}
+                          onCancel={leavePin}
                         />
                       );
                     })()
@@ -467,7 +524,7 @@ export function ProfilePickerModal() {
                               selectProfile(target.id, { unlocked: true }),
                             )
                           }
-                          onCancel={goList}
+                          onCancel={leavePin}
                         />
                       );
                     })())}
@@ -493,7 +550,7 @@ export function ProfilePickerModal() {
                               profileId: String(target.profile_index),
                             });
                           }}
-                          onCancel={goList}
+                          onCancel={leavePin}
                         />
                       );
                     })()
@@ -509,7 +566,7 @@ export function ProfilePickerModal() {
                             selectProfile(target.id, { unlocked: true });
                             setPickerView({ kind: "edit", profileId: target.id });
                           }}
-                          onCancel={goList}
+                          onCancel={leavePin}
                         />
                       );
                     })())}
@@ -594,9 +651,7 @@ function ListView({
     <div className="flex flex-col items-center gap-10">
       <div
         className={`flex flex-col items-center gap-2.5 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          selecting
-            ? "-translate-y-1 opacity-0"
-            : "animate-in fade-in slide-in-from-bottom-2 duration-500"
+          selecting ? "-translate-y-1 opacity-0" : "picker-rise"
         }`}
       >
         <h1 className="font-display text-[40px] font-medium tracking-tight text-ink">
@@ -614,17 +669,9 @@ function ListView({
               data-picker-key={p.id}
               data-picker-chosen={chosen ? "" : undefined}
               className={`transition-all duration-[440ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                chosen
-                  ? "opacity-0"
-                  : dimmed
-                    ? "scale-90 opacity-0 blur-[2px]"
-                    : "animate-in fade-in slide-in-from-bottom-1 duration-500"
+                chosen ? "opacity-0" : dimmed ? "scale-90 opacity-0 blur-[2px]" : "picker-rise"
               }`}
-              style={
-                selecting
-                  ? undefined
-                  : { animationDelay: `${140 + Math.min(i, 8) * 55}ms`, animationFillMode: "both" }
-              }
+              style={selecting ? undefined : { animationDelay: `${90 + Math.min(i, 8) * 55}ms` }}
             >
               <ProfileTile profile={p} onSelect={() => onSelect(p.id)} />
             </div>
@@ -633,17 +680,12 @@ function ListView({
         {canAdd && (
           <div
             className={`transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              selecting
-                ? "scale-90 opacity-0"
-                : "animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-500"
+              selecting ? "scale-90 opacity-0" : "picker-rise"
             }`}
             style={
               selecting
                 ? undefined
-                : {
-                    animationDelay: `${140 + Math.min(profiles.length, 8) * 55}ms`,
-                    animationFillMode: "both",
-                  }
+                : { animationDelay: `${90 + Math.min(profiles.length, 8) * 55}ms` }
             }
           >
             <AddProfileButton onClick={onCreate} />
@@ -660,6 +702,23 @@ const canMorph = () =>
   typeof HTMLElement !== "undefined" &&
   typeof HTMLElement.prototype.animate === "function" &&
   !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+const FLY_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+/** Moves an element to where it is from where its picture last stood. */
+function flyFrom(el: HTMLElement, from: DOMRect) {
+  const at = el.getBoundingClientRect();
+  if (!at.width) return;
+  const x = from.left + from.width / 2 - (at.left + at.width / 2);
+  const y = from.top + from.height / 2 - (at.top + at.height / 2);
+  el.animate(
+    [
+      { transform: `translate(${x}px, ${y}px) scale(${from.width / at.width})` },
+      { transform: "none" },
+    ],
+    { duration: 560, easing: FLY_EASE },
+  );
+}
 
 // The clip that shows only the "+" circle of a panel drawn at `box`.
 function clipToTile(box: DOMRect, tile: DOMRect) {
@@ -734,9 +793,7 @@ function NuvioListView({
     <div className="flex flex-col items-center gap-10">
       <div
         className={`flex flex-col items-center gap-2.5 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          selecting
-            ? "-translate-y-1 opacity-0"
-            : "animate-in fade-in slide-in-from-bottom-2 duration-500"
+          selecting ? "-translate-y-1 opacity-0" : "picker-rise"
         }`}
       >
         <h1 className="font-display text-[40px] font-medium tracking-tight text-ink">
@@ -754,17 +811,9 @@ function NuvioListView({
               data-picker-key={String(p.profile_index)}
               data-picker-chosen={chosen ? "" : undefined}
               className={`transition-all duration-[440ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                chosen
-                  ? "opacity-0"
-                  : dimmed
-                    ? "scale-90 opacity-0 blur-[2px]"
-                    : "animate-in fade-in slide-in-from-bottom-1 duration-500"
+                chosen ? "opacity-0" : dimmed ? "scale-90 opacity-0 blur-[2px]" : "picker-rise"
               }`}
-              style={
-                selecting
-                  ? undefined
-                  : { animationDelay: `${140 + Math.min(i, 8) * 55}ms`, animationFillMode: "both" }
-              }
+              style={selecting ? undefined : { animationDelay: `${90 + Math.min(i, 8) * 55}ms` }}
             >
               <NuvioProfileTile profile={p} onSelect={() => onSelect(p)} />
             </div>
@@ -773,17 +822,12 @@ function NuvioListView({
         {canAdd && (
           <div
             className={`transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              selecting
-                ? "scale-90 opacity-0"
-                : "animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-500"
+              selecting ? "scale-90 opacity-0" : "picker-rise"
             }`}
             style={
               selecting
                 ? undefined
-                : {
-                    animationDelay: `${140 + Math.min(nuvioProfiles.length, 8) * 55}ms`,
-                    animationFillMode: "both",
-                  }
+                : { animationDelay: `${90 + Math.min(nuvioProfiles.length, 8) * 55}ms` }
             }
           >
             <AddProfileButton onClick={onCreate} />
@@ -844,6 +888,7 @@ function NuvioPasswordPrompt({
   return (
     <PinEntry
       size="page"
+      escapes
       face={
         <PinFace
           color={color}
@@ -914,6 +959,7 @@ function NuvioProfileTile({
         </button>
         {profile.pin_enabled && (
           <span
+            data-tile-part=""
             aria-label={t("chrome.locked")}
             className="pointer-events-none absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-ink shadow-md ring-1 ring-edge"
           >
@@ -931,7 +977,7 @@ function NuvioProfileTile({
           </button>
         )}
       </div>
-      <div className="flex flex-col items-center gap-0.5">
+      <div data-tile-part="" className="flex flex-col items-center gap-0.5">
         <span className={`font-medium text-ink ${fontName}`}>{profile.name}</span>
       </div>
     </div>

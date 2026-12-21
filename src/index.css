@@ -7399,6 +7399,22 @@ button.hset-rail-me:hover,
   animation: harbor-picker-in 280ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+/* The parts of a picker page come up one after the other (the delay is set on each). */
+@keyframes harbor-picker-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.picker-rise {
+  animation: harbor-picker-rise 520ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .picker-rise {
+    animation: none;
+  }
+}
+
 .animate-picker-scrim {
   animation: harbor-fade-in 420ms cubic-bezier(0.45, 0, 0.55, 1) both;
 }

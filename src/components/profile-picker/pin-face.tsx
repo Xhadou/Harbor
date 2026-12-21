@@ -16,7 +16,7 @@ export function PinFace({
   small?: boolean;
 }) {
   return (
-    <span className="relative inline-flex">
+    <span data-pin-face="" className="relative inline-flex">
       <span
         data-profile-avatar=""
         className={`flex items-center justify-center overflow-hidden rounded-full bg-elevated ${small ? "h-16 w-16" : "h-24 w-24"}`}

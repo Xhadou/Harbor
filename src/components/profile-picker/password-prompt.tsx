@@ -22,6 +22,7 @@ export function PasswordPrompt({
   return (
     <PinEntry
       size="page"
+      escapes
       face={<PinFace color={profile.color} avatar={profile.avatar} />}
       title={t("Enter {name}'s PIN", { name: profile.name })}
       subtitle={t("Profile is locked. Enter the 4-digit PIN to continue.")}
