@@ -31,6 +31,14 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 
+/** Whether [VaultStrip] has something to say. */
+internal fun vaultStripShows(model: AppModel): Boolean = when {
+    // Without profiles, Who's watching says the session ended in place of the list instead.
+    model.harborEnded && model.harbor.signedIn -> model.profiles.isNotEmpty()
+    model.vaultStatus == VaultStatus.Locked -> true
+    else -> model.vaultStatus == VaultStatus.Off && model.harbor.signedIn && model.profiles.isNotEmpty()
+}
+
 /**
  * On Who's watching while the profiles' sign-ins can't reach this TV: the account has a vault
  * key the TV lacks, or nobody has turned the vault on yet, which happens on the computer.
@@ -39,11 +47,10 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun VaultStrip(model: AppModel, modifier: Modifier = Modifier) {
+    if (!vaultStripShows(model)) return
     // A session Harbor ended says so first: nothing here is current until it is signed in again.
-    // Without profiles, Who's watching says it in place of the list instead.
-    if (model.harborEnded && model.harbor.signedIn) return if (model.profiles.isNotEmpty()) SessionStrip(model, modifier) else Unit
+    if (model.harborEnded && model.harbor.signedIn) return SessionStrip(model, modifier)
     val locked = model.vaultStatus == VaultStatus.Locked
-    if (!locked && (model.vaultStatus != VaultStatus.Off || !model.harbor.signedIn || model.profiles.isEmpty())) return
     Row(
         modifier.widthIn(max = 820.dp).background(H.surface, RoundedCornerShape(16.dp)).padding(horizontal = 22.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

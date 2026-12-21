@@ -108,9 +108,15 @@ fun WhoScreen(model: AppModel) {
         "Harbor", style = H.headline.copy(color = H.text.copy(alpha = 0.55f), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
         modifier = Modifier.padding(start = PageEdge, top = 36.dp).arrive(Unit, 0),
     )
+    // Under the profiles there is room for one notice, and only with the page drawn closer together:
+    // the title would leave the top edge otherwise. The update waits on Home while another one shows.
+    val strip = vaultStripShows(model)
+    val updateHere = !strip || model.profiles.isEmpty()
+    val notice = strip || (model.update != null && !model.updateLeaving)
+    val close by animateFloatAsState(if (notice && model.profiles.isNotEmpty()) 1f else 0f, tween(260), label = "whoClose")
     Column(Modifier.fillMaxSize().padding(horizontal = 96.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("Who's watching?", style = H.display.copy(fontSize = 40.sp_()), modifier = Modifier.arrive(Unit, 0))
-        Spacer(Modifier.height(56.dp))
+        Spacer(Modifier.height((56 - 24 * close).dp))
         if (model.profiles.isEmpty() && model.harborEnded && model.harbor.signedIn) {
             // Not an account without profiles: one this TV can no longer read.
             Text("Harbor signed this TV out. Sign in again to get your profiles.", style = H.body)
@@ -134,7 +140,7 @@ fun WhoScreen(model: AppModel) {
                     }
                 }
             }
-            Spacer(Modifier.height(64.dp))
+            Spacer(Modifier.height((64 - 32 * close).dp))
             // Held on a child's profile, nothing here may take a lock off or sign the TV out.
             if (model.heldBy() == null) Row(Modifier.arrive(Unit, 3 + model.profiles.size), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 val target = pointed ?: model.profiles.first()
@@ -148,8 +154,8 @@ fun WhoScreen(model: AppModel) {
                 PillButton(if (armed) "Press again to sign out" else "Sign out of Harbor", null, primary = false, Modifier) { if (armed) model.signOutHarbor() else armed = true }
             }
         }
-        VaultStrip(model, Modifier.padding(top = 32.dp))
-        UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 32.dp))
+        VaultStrip(model, Modifier.padding(top = 24.dp))
+        if (updateHere) UpdateCard(model, { runCatching { first.requestFocus() } }, Modifier.padding(top = 24.dp))
     }
 }
 
@@ -194,9 +200,12 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
     }
     LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
     ProfileGlow(parseColor(s.profile.color))
+    // Only the account's password can vouch for someone, so without an account there is nothing to offer.
+    val canForget = then != null && model.harbor.username != null
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        ProfileFace(s.profile, 64.dp, Modifier.arrive(Unit, 0))
-        Spacer(Modifier.height(14.dp))
+        // The row for a forgotten PIN takes its room from the rest, or the page would reach the screen's edges.
+        ProfileFace(s.profile, if (canForget) 52.dp else 64.dp, Modifier.arrive(Unit, 0))
+        Spacer(Modifier.height(if (canForget) 10.dp else 14.dp))
         Text(
             when {
                 s.ask is PinAsk.Parent -> "A grown-up: enter the parent PIN"
@@ -206,7 +215,7 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
             },
             style = H.title.copy(fontSize = 26.sp_()), modifier = Modifier.arrive(Unit, 1),
         )
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(if (canForget) 14.dp else 22.dp))
         Row(Modifier.graphicsLayer { translationX = shake.value.dp.toPx() }, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             repeat(4) { i ->
                 // A dot pops as it fills.
@@ -233,9 +242,8 @@ fun PinScreen(model: AppModel, s: Screen.Pin) {
                 PinKey("Delete", Modifier, icon = androidx.compose.material.icons.Icons.AutoMirrored.Outlined.Backspace) { entry = entry.dropLast(1) }
             }
         }
-        // Only the account's password can vouch for someone, so without an account there is nothing to offer.
-        if (then != null && model.harbor.username != null) {
-            Spacer(Modifier.height(14.dp))
+        if (canForget) {
+            Spacer(Modifier.height(10.dp))
             PillButton("Forgot PIN?", null, primary = false, Modifier.arrive(Unit, 3)) { entry = ""; message = null; forgot = true }
         }
     }
