@@ -1,0 +1,151 @@
+import CryptoKit
+import HarborKit
+import ImageIO
+import SwiftUI
+
+/// Artwork: fetched once to a disk cache, decoded off the main thread at the size it is shown,
+/// and kept decoded in memory in front of that. Asking twice for the same picture waits on one fetch.
+// NSCache is thread-safe; everything else here is behind a lock or immutable.
+public final class ImageCache: @unchecked Sendable {
+    public static let shared = ImageCache()
+
+    private final class Box: @unchecked Sendable {
+        let image: CGImage
+        init(_ image: CGImage) { self.image = image }
+    }
+
+    private let memory: NSCache<NSString, Box> = {
+        let c = NSCache<NSString, Box>()
+        c.totalCostLimit = 96 * 1024 * 1024
+        return c
+    }()
+    private let inflight = Locked<[String: Task<CGImage?, Never>]>([:])
+    private let folder: URL
+    private let session: URLSession
+
+    init(folder: URL = AppPaths.caches.appendingPathComponent("images", isDirectory: true)) {
+        self.folder = folder
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let config = URLSessionConfiguration.default
+        config.urlCache = nil
+        config.httpMaximumConnectionsPerHost = 6
+        config.timeoutIntervalForRequest = 20
+        session = URLSession(configuration: config)
+    }
+
+    /// Pictures are decoded at their shown size rounded up to 64 px, so near sizes share one.
+    static func bucket(_ pixels: CGFloat) -> Int { max(64, Int((pixels / 64).rounded(.up)) * 64) }
+
+    static func key(_ url: String, _ pixels: Int) -> String { "\(pixels)@\(url)" }
+
+    /// Already decoded at this size: shown in the same frame, without a fade.
+    public func cached(_ url: String, pixels: Int) -> CGImage? { memory.object(forKey: Self.key(url, pixels) as NSString)?.image }
+
+    public func image(_ url: String, pixels: Int) async -> CGImage? {
+        let key = Self.key(url, pixels)
+        if let hit = memory.object(forKey: key as NSString) { return hit.image }
+        let task: Task<CGImage?, Never> = inflight.withLock { all in
+            if let t = all[key] { return t }
+            let t = Task.detached(priority: .userInitiated) { [self] in await load(url, pixels: pixels) }
+            all[key] = t
+            return t
+        }
+        let image = await task.value
+        inflight.withLock { $0[key] = nil }
+        if let image { memory.setObject(Box(image), forKey: key as NSString, cost: image.width * image.height * 4) }
+        return image
+    }
+
+    /// Fetches and decodes ahead of time, at low priority: the next row before it scrolls in.
+    public func prefetch(_ urls: [String], pixels: Int) {
+        for url in urls where cached(url, pixels: pixels) == nil {
+            Task.detached(priority: .utility) { [self] in _ = await image(url, pixels: pixels) }
+        }
+    }
+
+    private func file(_ url: String) -> URL {
+        let name = SHA256.hash(data: Data(url.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
+        return folder.appendingPathComponent(name)
+    }
+
+    private func load(_ url: String, pixels: Int) async -> CGImage? {
+        let path = file(url)
+        var data = try? Data(contentsOf: path)
+        if data == nil, let remote = URL(string: url) {
+            guard let (body, response) = try? await session.data(from: remote),
+                  (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
+            try? body.write(to: path, options: .atomic)
+            data = body
+        }
+        guard let data, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: pixels,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// Drops the oldest files past `limit` bytes; run once at launch, off the main thread.
+    public func trimDisk(limit: Int = 400 * 1024 * 1024) {
+        let keys: [URLResourceKey] = [.contentAccessDateKey, .totalFileAllocatedSizeKey]
+        guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys) else { return }
+        var entries = files.compactMap { url -> (URL, Date, Int)? in
+            guard let v = try? url.resourceValues(forKeys: Set(keys)) else { return nil }
+            return (url, v.contentAccessDate ?? .distantPast, v.totalFileAllocatedSize ?? 0)
+        }
+        var total = entries.reduce(0) { $0 + $1.2 }
+        if total <= limit { return }
+        entries.sort { $0.1 < $1.1 }
+        for (url, _, size) in entries where total > limit {
+            try? FileManager.default.removeItem(at: url)
+            total -= size
+        }
+    }
+}
+
+/// A remote picture filling its frame. One already in memory shows at once; one that has to load
+/// fades in over `placeholder`.
+public struct RemoteImage: View {
+    let url: String?
+    let pixels: Int
+    var contentMode: ContentMode = .fill
+    @State private var loaded: CGImage?
+    @Environment(\.displayScale) private var scale
+
+    /// `width` and `height` in points: the picture is decoded for the larger side at this screen's scale.
+    public init(_ url: String?, width: CGFloat, height: CGFloat, contentMode: ContentMode = .fill) {
+        self.url = url
+        pixels = ImageCache.bucket(max(width, height) * 2)
+        self.contentMode = contentMode
+    }
+
+    public var body: some View {
+        let ready = loaded ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        ZStack {
+            if let ready {
+                Image(decorative: ready, scale: 1)
+                    .resizable()
+                    .aspectRatio(contentMode: contentMode)
+                    .transition(.opacity.animation(.easeOut(duration: 0.25)))
+            }
+        }
+        .task(id: url) {
+            guard let url, loaded == nil, ImageCache.shared.cached(url, pixels: pixels) == nil else { return }
+            let image = await ImageCache.shared.image(url, pixels: pixels)
+            if !Task.isCancelled { loaded = image }
+        }
+    }
+}
+
+/// Where this app keeps its files: its own, never the released app's.
+public enum AppPaths {
+    public static let bundleId = "app.harbor.mac.native"
+
+    public static var caches: URL {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleId, isDirectory: true)
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        return base
+    }
+}

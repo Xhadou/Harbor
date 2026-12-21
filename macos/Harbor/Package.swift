@@ -11,6 +11,8 @@ let package = Package(
     products: [
         .library(name: "HarborKit", targets: ["HarborKit"]),
         .library(name: "HarborPlayer", targets: ["HarborPlayer"]),
+        .library(name: "HarborUI", targets: ["HarborUI"]),
+        .executable(name: "HarborApp", targets: ["HarborApp"]),
     ],
     targets: [
         // Rules and data. No SwiftUI and no AppKit, so all of it runs in tests.
@@ -24,5 +26,10 @@ let package = Package(
         .testTarget(name: "HarborPlayerTests", dependencies: ["HarborPlayer", "HarborKit"], resources: [.copy("Fixtures")]),
         // Plays a file in a window, to check the picture by eye: HarborPlayerDemo <file>.
         .executableTarget(name: "HarborPlayerDemo", dependencies: ["HarborPlayer"], swiftSettings: silenceGL),
+
+        // The screens and the pieces they share; the app itself is only its entry, menus and window.
+        .target(name: "HarborUI", dependencies: ["HarborKit", "HarborPlayer"], swiftSettings: silenceGL),
+        .testTarget(name: "HarborUITests", dependencies: ["HarborUI", "HarborKit"]),
+        .executableTarget(name: "HarborApp", dependencies: ["HarborUI"], swiftSettings: silenceGL),
     ]
 )
