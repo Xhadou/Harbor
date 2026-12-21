@@ -24,7 +24,7 @@ final class PlayerModel {
     private(set) var upNextDismissed = false
     private(set) var nextVideo: Video?
     private(set) var startingNext = false
-    var notice: String?
+    private(set) var notice: String?
     /// A question over the picture.
     private(set) var prompt: PlayerPrompt?
     /// The gamma mpv reads from the picture, for the HDR badge.
@@ -32,6 +32,8 @@ final class PlayerModel {
 
     @ObservationIgnored private var skipped = SkippedSegments()
     @ObservationIgnored private var undoUntil = Date.distantPast
+    /// The skip button that is up, since when, and whether it was put away or ran out of time.
+    @ObservationIgnored private var offered: (key: String, since: Date, away: Bool)?
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
@@ -123,10 +125,10 @@ final class PlayerModel {
             if autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
                 perform(s, from: pos)
             } else {
-                activeSkip = skipButtonWanted(s, settings: settings, skipped: skipped) ? s : nil
+                offer(skipButtonWanted(s, settings: settings, skipped: skipped) ? s : nil, hideAfter: settings.hideAfterSec)
             }
         } else {
-            activeSkip = nil
+            offer(nil, hideAfter: 0)
         }
         if undo != nil, Date() > undoUntil { undo = nil }
 
@@ -167,6 +169,24 @@ final class PlayerModel {
             controlsShown = false
             NSCursor.setHiddenUntilMouseMoves(true)
         }
+    }
+
+    /// The button for a segment, until it is put away or its time is over.
+    private func offer(_ s: SkipSegment?, hideAfter: Int) {
+        if let s {
+            if offered?.key != s.key { offered = (s.key, Date(), false) }
+            if hideAfter > 0, let since = offered?.since, Date().timeIntervalSince(since) >= Double(hideAfter) { offered?.away = true }
+        } else {
+            offered = nil
+        }
+        let wanted = offered?.away == true ? nil : s
+        if activeSkip != wanted { activeSkip = wanted }
+    }
+
+    /// The X on the skip button.
+    func dismissSkip() {
+        offered?.away = true
+        activeSkip = nil
     }
 
     func activity() {
@@ -238,6 +258,15 @@ final class PlayerModel {
                     .chapters: { own.titled },
                     .chapterShapes: { own.shaped },
                 ]
+                if let kitsu = target.kitsu, let episode = target.episode {
+                    asks[.aniSkip] = {
+                        let maps = try await http.send(HTTPRequest("GET", SkipTimes.kitsuMappingsURL(kitsu: kitsu)))
+                        guard maps.ok else { return .failed }
+                        guard let mal = SkipTimes.malId(inKitsuMappings: maps.json) else { return SourceAnswer() }
+                        let r = try await http.send(HTTPRequest("GET", SkipTimes.aniSkipURL(mal: mal, episode: episode, durationSec: durationMs / 1000)))
+                        return r.ok ? SkipTimes.aniSkipAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
+                    }
+                }
                 if let imdb = target.imdb {
                     asks[.skipDb] = {
                         let r = try await http.send(HTTPRequest("GET", SkipTimes.skipDbURL(imdb: imdb, season: target.season, episode: target.episode, durationSec: durationMs / 1000)))
@@ -303,6 +332,8 @@ final class PlayerModel {
                 load(next)
             } else {
                 notice = tr("Could not find a source for the next episode.")
+                try? await Task.sleep(for: .seconds(4))
+                notice = nil
                 if state.ended { close() }
             }
             startingNext = false

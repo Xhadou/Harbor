@@ -1,3 +1,4 @@
+import AppKit
 import HarborKit
 import SwiftUI
 
@@ -31,23 +32,27 @@ struct SettingsView: View {
         .background(Theme.canvas)
         .coordinateSpace(.named("settings"))
         .overlay(alignment: .bottom) { note }
-        .overlay { dialog }
         .environment(\.settingsKeys, keys)
-        .environment(\.settingsLeaveField) { focused = true }
         .holdsKeys($focused, when: center.isOpen && center.dialog == nil, model: model)
-        .onKeyPress(.upArrow) { keys.move(-1); return .handled }
-        .onKeyPress(.downArrow) { keys.move(1); return .handled }
-        .onSideKeys { by in
-            if keys.lit == nil { nextTab(by) } else { keys.step(by) }
-            return .handled
-        }
-        .onKeyPress(.return) { keys.press(); return .handled }
-        .onKeyPress(.space) { keys.press(); return .handled }
+        .onKeyPress(.upArrow) { onPage { keys.move(-1) } }
+        .onKeyPress(.downArrow) { onPage { keys.move(1) } }
+        .onSideKeys { by in onPage { if keys.lit == nil { nextTab(by) } else { keys.step(by) } } }
+        .onKeyPress(.return) { onPage { keys.press() } }
+        .onKeyPress(.space) { onPage { keys.press() } }
         .onKeyPress(.escape) { escape(); return .handled }
+        .overlay { dialog }
+        .environment(\.settingsLeaveField) { focused = true }
         .onChange(of: center.page) { keys.clear(); focused = true }
         .onChange(of: center.inner) { keys.clear(); focused = true }
         // Escape from wherever the keyboard is (the page list, a button just pressed).
         .background { Button("", action: escape).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
+    }
+
+    /// The page's keys, which a field being typed in keeps for itself.
+    private func onPage(_ act: () -> Void) -> KeyPress.Result {
+        if NSApp.keyWindow?.firstResponder is NSTextView { return .ignored }
+        act()
+        return .handled
     }
 
     private func escape() {

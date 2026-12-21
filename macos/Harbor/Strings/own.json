@@ -253,5 +253,22 @@
   "es": "No se pudo traspasar la cuenta de Stremio de {name}. Inténtalo de nuevo.",
   "tr": "{name} profilinin Stremio hesabı devredilemedi. Tekrar dene.",
   "vi": "Không thể chuyển giao tài khoản Stremio của {name}. Hãy thử lại."
+ },
+ "Sign in from Settings on this profile. Library and addons stay separate.": {
+  "ar": "سجّل الدخول من الإعدادات في هذا الملف الشخصي. تبقى المكتبة والإضافات منفصلة.",
+  "zh": "在此个人资料的设置中登录。媒体库和插件保持独立。",
+  "fr": "Connectez-vous depuis les Réglages de ce profil. La bibliothèque et les addons restent séparés.",
+  "de": "Melde dich in den Einstellungen dieses Profils an. Bibliothek und Addons bleiben getrennt.",
+  "hi": "इस प्रोफ़ाइल की सेटिंग्स से साइन इन करें। लाइब्रेरी और ऐडऑन अलग रहते हैं।",
+  "id": "Masuk dari Pengaturan di profil ini. Pustaka dan addon tetap terpisah.",
+  "it": "Accedi dalle Impostazioni di questo profilo. Libreria e addon restano separati.",
+  "ja": "このプロフィールの設定からサインインします。ライブラリとアドオンは別々のままです。",
+  "ko": "이 프로필의 설정에서 로그인하세요. 라이브러리와 애드온은 따로 유지됩니다.",
+  "pl": "Zaloguj się w Ustawieniach tego profilu. Biblioteka i dodatki pozostają oddzielne.",
+  "pt": "Inicie sessão nas Definições deste perfil. A biblioteca e os addons ficam separados.",
+  "ru": "Войдите в настройках этого профиля. Библиотека и дополнения остаются отдельными.",
+  "es": "Inicia sesión desde los Ajustes de este perfil. La biblioteca y los addons siguen separados.",
+  "tr": "Bu profilin Ayarlar bölümünden giriş yapın. Kitaplık ve eklentiler ayrı kalır.",
+  "vi": "Đăng nhập từ Cài đặt của hồ sơ này. Thư viện và addon vẫn tách riêng."
  }
 }

@@ -209,6 +209,7 @@ extension AppModel {
         center.shelf = nil
         await readConnections()
         refreshHome()
+        await readShelf()
     }
 
     /// The shelf the active profile's addons are on: its Stremio account's, or Harbor's own.

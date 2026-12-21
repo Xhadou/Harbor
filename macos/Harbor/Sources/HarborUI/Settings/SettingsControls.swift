@@ -220,7 +220,7 @@ struct SettingButtonStyle: ButtonStyle {
             .lineLimit(1)
             .foregroundStyle(main ? Theme.canvas : danger ? Theme.danger : Theme.ink)
             .padding(.horizontal, 16).frame(height: 34)
-            .background(main ? Theme.ink.opacity(hovered ? 0.88 : 1) : hovered ? Theme.raised : Theme.elevated, in: .rect(cornerRadius: 10))
+            .background(main ? Theme.ink.opacity(hovered ? 0.88 : 1) : Theme.ink.opacity(hovered ? 0.13 : 0.08), in: .rect(cornerRadius: 10))
             .opacity(enabled ? configuration.isPressed ? 0.75 : 1 : 0.45)
             .fixedSize()
             .contentShape(Rectangle())
@@ -280,7 +280,7 @@ struct MenuButton: View {
             }
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 14).frame(height: 34)
-            .background(Theme.elevated, in: .rect(cornerRadius: 10))
+            .background(Theme.ink.opacity(0.08), in: .rect(cornerRadius: 10))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -356,6 +356,7 @@ struct SettingField: View {
             if secure { SecureField(placeholder, text: $text) } else { TextField(placeholder, text: $text) }
         }
         .textFieldStyle(.plain)
+        .tint(Theme.ink)
         .font(.system(size: 14))
         .focused(focus)
         .onSubmit(submit)

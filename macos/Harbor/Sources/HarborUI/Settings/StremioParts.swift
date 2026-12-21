@@ -21,7 +21,7 @@ struct StremioPart: View {
     @Environment(\.settingsLeaveField) private var leave
 
     var body: some View {
-        if let p = model.active, model.seesStremio {
+        if let p = model.active, !p.kid || model.seesStremio {
             let sharing = p.shareWith.flatMap { id in model.profiles.first { $0.syncId == id } }
             VStack(alignment: .leading, spacing: 20) {
                 SettingLines {
@@ -31,7 +31,9 @@ struct StremioPart: View {
                             Segments(options: [(true, tr("Use {name}'s", ["name": main.name])), (false, tr("Use my own"))], picked: sharing != nil) { choose($0 ? main : nil, p) }
                         }
                     }
-                    if let user = model.center.stremioUser {
+                    if !model.seesStremio {
+                        EmptyView()
+                    } else if let user = model.center.stremioUser {
                         let address = user["email"]?.text ?? ""
                         SettingLine(id: "stremio.me", title: tr("Signed in"), desc: address.isEmpty ? nil : shown ? address : Self.masked(address), press: { shown.toggle() }) {
                             if !address.isEmpty { Button(shown ? tr("Hide") : tr("Reveal")) { shown.toggle() }.buttonStyle(.setting) }

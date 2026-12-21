@@ -175,7 +175,7 @@ struct ProfileFields: View {
             if whole, model.isMain, !profile.isPrimary, let main = model.primary {
                 SettingLines {
                     SettingLine(id: "login", title: tr("Stremio account"),
-                                desc: profile.shareWith == nil ? tr("Sign in from the sidebar after saving. Library and addons stay separate.")
+                                desc: profile.shareWith == nil ? tr("Sign in from Settings on this profile. Library and addons stay separate.")
                                     : tr("Use the primary profile's Stremio library, watchlist, and addons."), step: { share($0 < 0 ? main : nil) }) {
                         Segments(options: [(true, tr("Use {name}'s", ["name": main.name])), (false, tr("Use my own"))], picked: profile.shareWith != nil) { share($0 ? main : nil) }
                     }
@@ -415,6 +415,7 @@ private struct PicturePicker: View {
                 .onChange(of: at) { _, i in if let i { withAnimation(Motion.quick) { proxy.scrollTo(i) } } }
             }
         }
+        .frame(width: CGFloat(Self.columns) * 82 + 12)
         .animation(Motion.quick, value: at)
         .focusable()
         .focusEffectDisabled()
