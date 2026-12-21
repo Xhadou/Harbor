@@ -98,11 +98,13 @@ public struct HomeContent: Hashable, Sendable, Codable {
     }
 
     public func keep(_ syncId: String) {
-        let url = Self.file(syncId)
         let copy = self
-        Task.detached(priority: .utility) {
-            if let data = try? JSONEncoder().encode(copy) { try? data.write(to: url, options: .atomic) }
-        }
+        Task.detached(priority: .utility) { copy.write(syncId) }
+    }
+
+    /// `keep` before the app quits, done when this returns.
+    func write(_ syncId: String) {
+        if let data = try? JSONEncoder().encode(self) { try? data.write(to: Self.file(syncId), options: .atomic) }
     }
 }
 

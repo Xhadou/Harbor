@@ -585,6 +585,7 @@ public final class AppModel {
     /// doesn't hold the app open past `limit`.
     public func settle(limit: Duration = .seconds(3)) async {
         leavePlayer?()
+        if let active, !home.isEmpty { home.write(active.syncId) }
         guard let saving else { return }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
@@ -601,6 +602,14 @@ public final class AppModel {
         saveSeq += 1
         let seq = saveSeq
         let point = point(req.title.id)
+        // A sources list still open under the player starts from here the next time.
+        let left = positionFinished(timeOffset: offsetMs, duration: durationMs, point: point) ? nil : offsetMs
+        for i in pages.indices {
+            if case .sources(var r) = pages[i].page, r.title.id == req.title.id, r.videoId == req.videoId {
+                r.startMs = left
+                pages[i].page = .sources(r)
+            }
+        }
         if privateWatching {
             let now = nowMs()
             let progress = OwnProgress.make(id: req.title.id, type: req.title.type, name: req.title.name, poster: req.title.poster,
@@ -655,8 +664,10 @@ public final class AppModel {
     func refreshContinue() {
         guard let p = active else { return }
         Task {
+            // Read before the save lands, the vault would put the old place back.
+            await saving?.value
             let items = await continueItems(p)
-            guard active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
+            guard playback == nil, active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
             home.keep(p.syncId)
         }
