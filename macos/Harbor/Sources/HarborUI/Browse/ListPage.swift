@@ -184,14 +184,16 @@ private struct FilterScreen: View {
     private var feed: FeedModel? { feeds[kind] }
 
     var body: some View {
+        // Read here: set as the page appears, a change would go unseen if only the page's inside read them.
+        let feed = feed, grid = grid
         UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: lines) { sizes in
             let _ = (shape.columns = sizes.columns)
             PageHeading(title: name, under: true)
             controls.padding(.top, 22).padding(.bottom, 30)
             if showsAll {
-                everything(sizes).transition(.opacity)
+                everything(grid, sizes).transition(.opacity)
             } else {
-                rows(sizes).id(kind).transition(.opacity)
+                rows(feed, sizes).id(kind).transition(.opacity)
             }
         }
         .onAppear { open(); nav.onDwell = dwell }
@@ -252,7 +254,7 @@ private struct FilterScreen: View {
         return stride(from: now, through: 1950, by: -10).map { ($0, "\($0)–\($0 + 9)") }
     }
 
-    @ViewBuilder private func rows(_ sizes: CardSizes) -> some View {
+    @ViewBuilder private func rows(_ feed: FeedModel?, _ sizes: CardSizes) -> some View {
         if let feed {
             switch feed.state {
             case .loading:
@@ -269,7 +271,7 @@ private struct FilterScreen: View {
         }
     }
 
-    @ViewBuilder private func everything(_ sizes: CardSizes) -> some View {
+    @ViewBuilder private func everything(_ grid: GridModel?, _ sizes: CardSizes) -> some View {
         if let grid {
             if let why = grid.failure, grid.items.isEmpty {
                 FailureNote(why: why, model: model, retry: grid.more)

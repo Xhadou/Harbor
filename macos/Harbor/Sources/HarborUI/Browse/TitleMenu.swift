@@ -33,7 +33,7 @@ struct SaveMenuItem: View {
 
     var body: some View {
         let saved = session.isSaved(title)
-        Button(saved ? tr("Remove from watchlist") : tr("Add to watchlist"), systemImage: saved ? "bookmark.slash" : "bookmark") { model.save(title, !saved) }
+        Button(saved ? tr("Remove from library") : tr("Add to library"), systemImage: saved ? "bookmark.slash" : "bookmark") { model.save(title, !saved) }
     }
 }
 

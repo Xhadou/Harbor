@@ -104,10 +104,10 @@ struct SayingView: View {
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 18)
             .padding(.vertical, 11)
-            .frame(maxWidth: 460)
             .fixedSize(horizontal: false, vertical: true)
             .glassEffect(.regular, in: .capsule)
             .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+            .padding(.horizontal, Theme.pageInset)
             .padding(.bottom, 28)
             .transition(.opacity.combined(with: .offset(y: 24)))
     }

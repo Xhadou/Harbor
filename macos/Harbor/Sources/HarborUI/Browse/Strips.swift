@@ -460,6 +460,7 @@ struct PageSearchField: View {
             Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkSubtle)
             TextField("", text: $text, prompt: Text(prompt).foregroundStyle(Theme.inkSubtle))
                 .textFieldStyle(.plain)
+                .tint(Theme.ink)
                 .font(Typeface.body)
                 .focused(focus)
             if !text.isEmpty {

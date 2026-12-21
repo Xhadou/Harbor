@@ -87,7 +87,7 @@ struct MyCollectionScreen: View {
     private var collection: TitleCollection? { session.mine.first { $0.id == id } }
 
     var body: some View {
-        let titles = collection?.titles ?? []
+        let titles = collection?.titles ?? [], target = over
         UnderPage(model: model, nav: nav, active: active && model.editing == nil, focused: $focused, lines: { [.init(row: "items", items: collection?.titles.map(\.id) ?? [], columns: shape.columns)] }) { sizes in
             let _ = (shape.columns = sizes.columns)
             if let c = collection {
@@ -99,16 +99,16 @@ struct MyCollectionScreen: View {
                     Button { model.openSearch() } label: { Label(tr("Add titles"), systemImage: "plus") }.buttonStyle(OnArtButton())
                 }
                 if titles.isEmpty {
-                    PageNote(symbol: "plus.rectangle.on.rectangle", title: tr("Nothing here yet."), text: tr("Search for a title, then pick this collection from its card's menu."), action: (tr("Search"), { model.openSearch() }))
+                    PageNote(symbol: "plus.rectangle.on.rectangle", title: tr("Nothing here yet."), text: tr("Search for a title, then pick this collection from its card's menu."))
                 } else {
-                    grid(c, titles, sizes).padding(.top, 8)
+                    grid(c, titles, target, sizes).padding(.top, 8)
                 }
             }
         }
         .onAppear { nav.onDwell = { i in if let t = collection?.titles.first(where: { $0.id == i.item }) { session.rested(on: t) } } }
     }
 
-    private func grid(_ c: TitleCollection, _ titles: [TitleRef], _ sizes: CardSizes) -> some View {
+    private func grid(_ c: TitleCollection, _ titles: [TitleRef], _ target: String?, _ sizes: CardSizes) -> some View {
         let w = sizes.gridPoster
         return LazyVGrid(columns: Array(repeating: GridItem(.fixed(w), spacing: CardSizes.gridGap, alignment: .top), count: sizes.columns), alignment: .leading, spacing: 24) {
             ForEach(Array(titles.enumerated()), id: \.element.id) { i, t in
@@ -123,7 +123,7 @@ struct MyCollectionScreen: View {
                             Button(tr("Take out of this collection"), systemImage: "minus.circle") { model.put(t, in: c, false) }
                         }
                 }
-                .opacity(over == t.id ? 0.55 : 1)
+                .opacity(target == t.id ? 0.55 : 1)
                 .draggable(t.id) { RemoteImage(t.poster, width: 90, height: 135).frame(width: 90, height: 135).clipShape(.rect(cornerRadius: 8)) }
                 .dropDestination(for: String.self) { dropped, _ in
                     guard let from = dropped.first, titles.contains(where: { $0.id == from }) else { return false }
@@ -219,6 +219,7 @@ struct CollectionEditor: View {
     private func field(_ prompt: String, _ text: Binding<String>, _ f: Field, lines: Int = 1) -> some View {
         TextField("", text: text, prompt: Text(prompt).foregroundStyle(Theme.inkSubtle), axis: lines > 1 ? .vertical : .horizontal)
             .textFieldStyle(.plain)
+            .tint(Theme.ink)
             .font(.system(size: 14))
             .lineLimit(lines, reservesSpace: lines > 1)
             .focused($focus, equals: f)

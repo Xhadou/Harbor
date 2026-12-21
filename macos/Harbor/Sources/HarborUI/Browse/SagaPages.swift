@@ -254,6 +254,8 @@ struct SagaScreen: View {
     private var films: [TitleRef] { found?.parts.map(TitleRef.init) ?? [] }
 
     var body: some View {
+        // Read here: they are set after the page appears, and its inside alone reading them isn't enough.
+        let found = found, failure = failure, nothing = nothing
         UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: { [.init(row: "films", items: films.map(\.id), columns: shape.columns)] }) { sizes in
             let _ = (shape.columns = sizes.columns)
             ArtHead(art: found?.backdrop ?? session.sagas.art(saga), title: saga.name,
