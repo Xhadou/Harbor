@@ -118,6 +118,12 @@ export function clearCwCache(): void {
 }
 
 export function useContinueWatching(excludeId?: string, limit = 12): CwCard[] {
+  const items = useContinueWatchingItems(excludeId, limit);
+  return useMemo(() => items.map(toCard), [items]);
+}
+
+/** The same list as library entries, for a page that shows them as Home does. */
+export function useContinueWatchingItems(excludeId?: string, limit = 12): LibraryItem[] {
   const { authKey } = useAuth();
   const { settings } = useSettings();
   const { activeProfile, profiles } = useProfiles();
@@ -192,7 +198,7 @@ export function useContinueWatching(excludeId?: string, limit = 12): CwCard[] {
 
   useEffect(() => subscribeLocalCw(() => setLocalVersion((v) => v + 1)), []);
 
-  const cards = useMemo(() => {
+  const shown = useMemo(() => {
     void localVersion;
     void animeIdsVersion;
     void dismissVersion;
@@ -243,9 +249,7 @@ export function useContinueWatching(excludeId?: string, limit = 12): CwCard[] {
       .map((i) => ({ i, k: cwSortKey(i) }))
       .sort((a, b) => b.k - a.k)
       .map((e) => e.i);
-    return dedupeAnimeCw(merged.filter((i) => i._id !== excludeId))
-      .slice(0, limit)
-      .map(toCard);
+    return dedupeAnimeCw(merged.filter((i) => i._id !== excludeId)).slice(0, limit);
   }, [
     items,
     externalCw,
@@ -259,7 +263,7 @@ export function useContinueWatching(excludeId?: string, limit = 12): CwCard[] {
     activeProfile?.id,
   ]);
   useEffect(() => {
-    void warmCwAnimeIdentities(cards, { tmdbKey: settings.tmdbKey });
-  }, [cards, settings.tmdbKey]);
-  return cards;
+    void warmCwAnimeIdentities(shown, { tmdbKey: settings.tmdbKey });
+  }, [shown, settings.tmdbKey]);
+  return shown;
 }

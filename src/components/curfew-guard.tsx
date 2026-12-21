@@ -63,7 +63,7 @@ export function CurfewGuard() {
 }
 
 const WAY_ON =
-  "h-11 rounded-full bg-white/15 px-6 text-[14px] font-bold text-white ring-1 ring-white/30 transition-colors hover:bg-white/25";
+  "h-11 rounded-full bg-ink/[0.09] px-6 text-[15px] font-semibold text-ink transition-colors duration-200 hover:bg-ink/[0.15]";
 
 function CurfewLockdown({
   profile,
@@ -87,40 +87,36 @@ function CurfewLockdown({
     // any of it.
     <SoftDiv
       data-arrives=""
-      className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#3aa6c4] via-[#1c789f] to-[#0a3d5c] px-8 text-center text-white"
+      className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden bg-canvas px-8 text-center"
     >
-      <Bubbles />
-      <div className="curfew-bob pointer-events-none absolute bottom-[14%] left-[8%]">
-        <img
-          src="/kids/doodles/liloctored.png"
-          alt=""
-          draggable={false}
-          className="h-24 w-auto opacity-80"
-        />
-      </div>
-      <img
-        src="/kids/doodles/lilpurpocto.png"
-        alt=""
-        draggable={false}
-        className="pointer-events-none absolute bottom-[10%] right-[10%] h-20 w-auto opacity-70"
-      />
-
-      <HarborMark className="curfew-sail relative h-24 w-24" />
-      <h1 className="relative mt-4 font-display text-[clamp(40px,7vw,72px)] font-bold leading-none tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.35)]">
+      <HarborMark className="picker-rise h-14 w-14" />
+      <h1
+        className="picker-rise mt-6 font-display text-[44px] font-semibold leading-none tracking-tight text-ink"
+        style={{ animationDelay: "90ms" }}
+      >
         {t("Time's up!")}
       </h1>
-      <p className="relative mt-4 max-w-md text-[18px] font-medium leading-relaxed text-white/90">
+      <p
+        className="picker-rise mt-4 max-w-md text-[16px] leading-relaxed text-ink-muted"
+        style={{ animationDelay: "160ms" }}
+      >
         {t(
           "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.",
         )}
       </p>
 
       {!hash && (
-        <p className="relative mt-8 text-[14px] text-white/80">
+        <p
+          className="picker-rise mt-6 text-[14px] text-ink-subtle"
+          style={{ animationDelay: "230ms" }}
+        >
           {t("Ask a grown-up to switch profiles.")}
         </p>
       )}
-      <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
+      <div
+        className="picker-rise mt-9 flex flex-wrap items-center justify-center gap-3"
+        style={{ animationDelay: "230ms" }}
+      >
         {hash && (
           <button type="button" autoFocus onClick={() => setAsking(true)} className={WAY_ON}>
             {t("Keep watching")}
@@ -141,35 +137,5 @@ function CurfewLockdown({
       )}
     </SoftDiv>,
     document.body,
-  );
-}
-
-const BUBBLES = [
-  { left: 8, size: 14 },
-  { left: 22, size: 9 },
-  { left: 38, size: 18 },
-  { left: 56, size: 11 },
-  { left: 70, size: 15 },
-  { left: 84, size: 10 },
-  { left: 93, size: 13 },
-];
-
-function Bubbles() {
-  return (
-    <div className="pointer-events-none absolute inset-0">
-      {BUBBLES.map((b, i) => (
-        <span
-          key={i}
-          className="curfew-bubble absolute bottom-0 rounded-full bg-white/25"
-          style={{
-            left: `${b.left}%`,
-            width: `${b.size}px`,
-            height: `${b.size}px`,
-            animationDelay: `-${(1 + ((i * 1.7) % 6)).toFixed(1)}s`,
-            animationDuration: `${6 + (i % 4)}s`,
-          }}
-        />
-      ))}
-    </div>
   );
 }

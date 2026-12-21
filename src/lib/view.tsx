@@ -210,7 +210,6 @@ export type GridSpec = {
   initial?: Meta[];
   /** Last complete page in initial; use 0 for a capped/filtered row preview. */
   initialPage?: number;
-  kidsHero?: { grad: string; art: string; name: string };
 };
 
 export type MetaFilter =

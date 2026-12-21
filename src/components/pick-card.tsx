@@ -54,13 +54,7 @@ import {
   AnimeAwardTab,
 } from "./card-award";
 import { useCardSharedState } from "@/components/use-card-shared-state";
-import {
-  CinemaBadge,
-  RerunBadge,
-  StatusBadge,
-  KidsStarBadge,
-  stackTop,
-} from "@/components/card-status-badges";
+import { CinemaBadge, RerunBadge, StatusBadge, stackTop } from "@/components/card-status-badges";
 import { findTopAward, parseAwardYear } from "@/lib/anime-awards";
 import { isCardAnimeId } from "@/lib/card-anime";
 
@@ -96,6 +90,18 @@ function getTitleFromKitsu(
   if (lang === "native") return titles.ja_jp || titles.en_jp || titles.en || null;
   return null;
 }
+
+/** A child's card is the poster and its name. */
+const NO_BADGES = {
+  hasDub: false,
+  showTop10: false,
+  inCinema: false,
+  rerun: false,
+  newBadge: null,
+  inWatchlist: false,
+  inLocalLibrary: false,
+};
+const NO_SCORES: never[] = [];
 
 const PosterCard = memo(function PosterCard({
   meta,
@@ -169,16 +175,18 @@ const PosterCard = memo(function PosterCard({
     watched,
     inWatchlist,
     inLocalLibrary,
-  } = sharedCardState;
+  } = kids ? { ...sharedCardState, ...NO_BADGES } : sharedCardState;
   const showCinema = inCinema && !rerun;
   const statusBadge = settings.showCardBadges && (rerun || showCinema || !!newBadge);
   const ribbonLeft = showTop10 && settings.top10RibbonSide === "left";
   const ribbonRight = showTop10 && settings.top10RibbonSide === "right";
   const awardYear = parseAwardYear(meta.releaseInfo);
-  const awardImdb = !isAnimeCardId && settings.cardAwardDisplay !== "none" ? imdbId : undefined;
-  const classicWin = useClassicAwardWin(meta, awardImdb);
+  const awards = !kids && settings.cardAwardDisplay !== "none";
+  const awardImdb = !isAnimeCardId && awards ? imdbId : undefined;
+  const foundWin = useClassicAwardWin(meta, awardImdb);
+  const classicWin = awards ? foundWin : null;
   const animeAwardWin =
-    settings.cardAwardDisplay !== "none" && isAnimeCardId
+    awards && isAnimeCardId
       ? (findTopAward(awardLookupName ?? meta.name, awardYear) ??
         findTopAward(meta.name, awardYear))
       : null;
@@ -187,16 +195,16 @@ const PosterCard = memo(function PosterCard({
   const onlyBadge = mac
     ? oneCardBadge({
         status: statusBadge,
-        award: settings.cardAwardDisplay !== "none" && (!!animeAwardWin || !!classicWin),
+        award: awards && (!!animeAwardWin || !!classicWin),
         dub: dubbed,
       })
     : null;
   // macOS: the art carries no score; it is a line under the title (when titles are shown).
-  const scoreUnderTitle = mac && !kids && !settings.hidePosterTitles;
+  const scoreUnderTitle = mac && !settings.hidePosterTitles;
   const showWatched = settings.showWatchedBadge && watched;
   const hasDub = mac ? onlyBadge === "dub" : dubbed;
   const hasStatusBadge = mac ? onlyBadge === "status" : statusBadge;
-  const showAward = !mac || onlyBadge === "award";
+  const showAward = awards && (!mac || onlyBadge === "award");
   const topLeftBadges = (hasDub ? 1 : 0) + (hasStatusBadge ? 1 : 0);
   const hasAwardWin = showAward && (!!animeAwardWin || !!classicWin);
   const awardTabTop = hasAwardWin && settings.awardTabPosition === "top";
@@ -226,7 +234,7 @@ const PosterCard = memo(function PosterCard({
       ? meta.imdbRating
       : undefined
     : undefined;
-  const { cardRating, cardBadges } = useCardScoreState({
+  const { cardBadges: scores } = useCardScoreState({
     meta,
     settings,
     imdbId,
@@ -235,6 +243,7 @@ const PosterCard = memo(function PosterCard({
     cardRef: ref,
     prefetchPosterIds: true,
   });
+  const cardBadges = kids ? NO_SCORES : scores;
   const tilt = useTilt<HTMLDivElement>();
   // macOS: a poster under the pointer stays flat and in place.
   const tiltable = !activeCustom && !mac;
@@ -701,7 +710,6 @@ const PosterCard = memo(function PosterCard({
                 <StatusBadge
                   label={t(newBadge.label)}
                   tone={newBadge.tone}
-                  kids={kids}
                   dubShift={hasDub}
                   ribbonShift={ribbonLeft}
                 />
@@ -758,9 +766,7 @@ const PosterCard = memo(function PosterCard({
               className={`bottom-1.5 ${settings.watchlistBadge === "bottomStart" ? "start-9" : "start-1.5"}`}
             />
           )}
-          {kids ? (
-            cardRating && <KidsStarBadge value={cardRating} placement={settings.badgePlacement} />
-          ) : scoreUnderTitle ? null : (
+          {scoreUnderTitle ? null : (
             <ScoreStack
               badges={cardBadges}
               limit={mac ? 1 : settings.cardBadgeLimit}
@@ -773,12 +779,8 @@ const PosterCard = memo(function PosterCard({
       {!settings.hidePosterTitles && (
         <div className="mac-card-under min-h-9">
           <p
-            style={{ fontSize: `${(kids || mac ? 15 : 13) * settings.cardTitleScale}px` }}
-            className={
-              kids
-                ? "line-clamp-2 text-[15px] font-bold leading-snug text-[#0e3a43]"
-                : `${(reason && !kids) || scoreUnderTitle ? "line-clamp-1" : "line-clamp-2"} mac-card-title text-[13px] font-medium leading-snug text-ink`
-            }
+            style={{ fontSize: `${(mac ? 15 : 13) * settings.cardTitleScale}px` }}
+            className={`${(reason && !kids) || scoreUnderTitle ? "line-clamp-1" : "line-clamp-2"} mac-card-title text-[13px] font-medium leading-snug text-ink`}
           >
             {preferredTitle || translatedTitle || meta.name}
           </p>

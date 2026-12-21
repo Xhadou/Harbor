@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackToTop } from "@/components/back-to-top";
 import { CatalogRows } from "@/components/catalog/catalog-rows";
-import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
+import { CinemaHero } from "@/components/cinema-hero";
+import { MacPageHero } from "@/components/mac-page-hero";
 import { ScrollRootContext } from "@/components/row";
-import { TmdbNudge } from "@/components/nudge";
 import { topMovies, type Meta } from "@/lib/cinemeta";
 import { recentlyPlayed } from "@/lib/playback-history";
+import { useT } from "@/lib/i18n";
 import { listPager } from "@/lib/list-pager";
 import { DEFAULT_KID, useActiveKid } from "@/lib/profiles";
-import { hasPageRowChanges, resetPageRows, usePageRows } from "@/lib/page-rows";
+import { closeKidsPlay, useKidsPlayOpen } from "@/lib/kids-play";
+import { resetPageRows } from "@/lib/page-rows";
+import { isMacDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
-import { KidsDoodles } from "./kids/kids-doodles";
+import { KidsContinue } from "./kids/kids-continue";
 import { dropUnreleased, dropUnsafeCinemetaKids, dropUnsafeGenres } from "./kids/kids-filter";
-import { KidsFranchiseRail } from "./kids/kids-franchise-rail";
-import { KidsHero } from "./kids/kids-hero";
-import { KidsPlayZone } from "./kids/play/play-zone";
+import { KidsPlay } from "./kids/play/play-page";
 import { buildKidsHero, kidsSpecs } from "./kids/kids-specs";
 
 const MAX_PER_ROW = 120;
+
+// A child gets the page as it is made: rows that could be hidden here had nobody to bring them back.
+const AS_BUILT = resetPageRows();
+const keepAsBuilt = () => {};
 
 type KidsRow = {
   key: string;
@@ -30,12 +35,12 @@ type KidsRow = {
 };
 
 export function Kids({ active = true }: { active?: boolean }) {
+  const t = useT();
   const { settings } = useSettings();
   const age = useActiveKid()?.age ?? DEFAULT_KID.age;
-  const pageRows = usePageRows("kids");
   const [hero, setHero] = useState<Meta[]>([]);
   const [rows, setRows] = useState<KidsRow[]>([]);
-  const [playOpen, setPlayOpen] = useState(false);
+  const playOpen = useKidsPlayOpen();
   const rowsRef = useRef<KidsRow[]>([]);
   const loadingRef = useRef<Set<string>>(new Set());
   const scrollRef = useRef<HTMLElement>(null);
@@ -47,13 +52,8 @@ export function Kids({ active = true }: { active?: boolean }) {
 
   useScrollMemory("kids", scrollRef, active);
 
-  useEffect(() => {
-    const openPlay = () => setPlayOpen(true);
-    window.addEventListener("harbor:kids-play", openPlay);
-    return () => {
-      window.removeEventListener("harbor:kids-play", openPlay);
-    };
-  }, []);
+  // Another profile, or this one later, starts on the page itself.
+  useEffect(() => closeKidsPlay, []);
 
   const scrollCb = useCallback((el: HTMLElement | null) => {
     (scrollRef as { current: HTMLElement | null }).current = el;
@@ -94,7 +94,8 @@ export function Kids({ active = true }: { active?: boolean }) {
           ),
         );
         if (cancelled) return;
-        setHero(animation.filter((m) => m.background).slice(0, 5));
+        // Nothing here says what a title is rated, so the big picture keeps to ones people know.
+        setHero(animation.filter((m) => m.background && Number(m.imdbRating) >= 6).slice(0, 5));
         setRows(
           [
             { key: "cinemeta-animation", title: "Animated Movies", metas: animation },
@@ -159,116 +160,34 @@ export function Kids({ active = true }: { active?: boolean }) {
       .filter((r) => r.metas.length >= 4);
   }, [rows, hero]);
 
-  const playZoneCta = (
-    <button
-      type="button"
-      onClick={() => setPlayOpen(true)}
-      className="group relative flex w-full items-center gap-6 overflow-hidden rounded-2xl border-4 border-white/40 px-8 py-6 text-start shadow-[0_24px_60px_-24px_rgba(6,44,71,0.55)] transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
-      style={{
-        background: "linear-gradient(115deg, #1a7d9e 0%, #10618a 55%, #0a4062 100%)",
-      }}
-    >
-      <span aria-hidden className="kids-sparkles opacity-50" />
-      <img
-        src="/kids/doodles/lilbluewhale.png"
-        alt=""
-        draggable={false}
-        className="h-20 w-auto shrink-0 transition-transform duration-300 group-hover:scale-110"
-        style={{ animation: "curfew-sail 4.5s ease-in-out infinite" }}
-      />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="font-display text-[30px] font-medium leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,20,40,0.45)]">
-          Play Zone
-        </span>
-        <span className="text-[15.5px] font-semibold text-white/80">
-          Games, puzzles and amazing ocean facts. Dive in!
-        </span>
-      </span>
-      <img
-        src="/kids/doodles/lilpurpocto.png"
-        alt=""
-        draggable={false}
-        className="hidden h-16 w-auto shrink-0 sm:block"
-        style={{ animation: "kids-drift 8s ease-in-out infinite" }}
-      />
-      <span className="flex h-14 shrink-0 items-center rounded-full bg-[#ffd166] px-7 text-[17px] font-bold text-[#4a3200] transition-transform duration-150 group-hover:scale-105">
-        Let's play!
-      </span>
-    </button>
-  );
+  const mac = isMacDesktop();
 
   return (
-    <main ref={scrollCb} data-kids="on" className="relative h-full overflow-y-auto bg-canvas">
-      <ScrollRootContext.Provider value={scrollEl}>
-        <KidsHero featured={hero} />
-        <div className="relative z-10 -mt-[14vh] flex w-full flex-col gap-6 px-12 pb-32 pt-3">
-          <div aria-hidden className="kids-page-glow pointer-events-none absolute inset-0 -z-10" />
-          <KidsDoodles />
-          <div className="relative">
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 bottom-0">
-              <img
-                src="/kids/doodles/lilleaflitter.png"
-                alt=""
-                draggable={false}
-                className="absolute left-[2%] top-6 h-11 w-auto -rotate-12 opacity-90"
-              />
-              <img
-                src="/kids/doodles/lilpurpocto.png"
-                alt=""
-                draggable={false}
-                className="absolute left-[26%] top-9 h-12 w-auto opacity-90"
-              />
-              <img
-                src="/kids/doodles/lilwhitestar.png"
-                alt=""
-                draggable={false}
-                className="absolute left-[46%] top-3 h-6 w-auto opacity-80"
-              />
-              <img
-                src="/kids/doodles/lilorangestar2.png"
-                alt=""
-                draggable={false}
-                className="absolute left-[56%] top-11 h-9 w-auto opacity-90"
-              />
-              <img
-                src="/kids/doodles/lilpurplestar.png"
-                alt=""
-                draggable={false}
-                className="absolute left-[67%] top-4 h-14 w-auto opacity-85"
-              />
-            </div>
-            <CatalogCustomizeBar
-              editMode={pageRows.editMode}
-              hasChanges={hasPageRowChanges(pageRows.custom)}
-              onToggleEdit={() => pageRows.setEditMode((v) => !v)}
-              onReset={() => pageRows.persist(resetPageRows())}
+    <div className="relative h-full">
+      <main
+        ref={scrollCb}
+        data-mac-bleed
+        className="relative h-full overflow-y-auto overflow-x-hidden bg-canvas"
+      >
+        <ScrollRootContext.Provider value={scrollEl}>
+          {!mac && <CinemaHero slides={hero} eyebrow={t("Just for kids")} />}
+          <div className="mac-pad relative flex w-full flex-col gap-12 px-12 pb-32 pt-12">
+            {mac && <MacPageHero metas={hero} pull="-mt-12" />}
+            <KidsContinue />
+            <CatalogRows
+              rows={restRows}
+              editMode={false}
+              custom={AS_BUILT}
+              onPersist={keepAsBuilt}
+              scrollPrefix="kids"
+              onLoadMore={loadMore}
               kids
             />
           </div>
-          {!settings.tmdbKey && <TmdbNudge />}
-          <CatalogRows
-            rows={restRows}
-            editMode={pageRows.editMode}
-            custom={pageRows.custom}
-            onPersist={pageRows.persist}
-            scrollPrefix="kids"
-            onLoadMore={loadMore}
-            kids
-            injectAfter={2}
-            injectNode={settings.tmdbKey ? <KidsFranchiseRail /> : undefined}
-            injectAfter2={4}
-            injectNode2={playZoneCta}
-          />
-          <img
-            src="/kids/octofooter.svg"
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute bottom-0 end-0 w-[clamp(150px,18vw,280px)] opacity-95"
-          />
-        </div>
-        <BackToTop scrollRef={scrollRef} />
-        {playOpen && <KidsPlayZone onClose={() => setPlayOpen(false)} />}
-      </ScrollRootContext.Provider>
-    </main>
+          <BackToTop scrollRef={scrollRef} />
+        </ScrollRootContext.Provider>
+      </main>
+      {playOpen && <KidsPlay active={active} onClose={closeKidsPlay} />}
+    </div>
   );
 }

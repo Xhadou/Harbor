@@ -174,8 +174,8 @@ test("kid play entry", () => {
   const { items } = buildNativeSidebar([entry("kids", true)], "kids", t, { ...opts, kid: true });
   assert.deepEqual(items.at(-1), {
     id: "kids-play",
-    title: "Play",
-    symbol: "play.circle",
+    title: "T:Play",
+    symbol: "gamecontroller",
     section: "browse",
     active: false,
     gated: false,

@@ -38,7 +38,6 @@ export function stackTop(
 export function StatusBadge({
   label,
   tone = "default",
-  kids = false,
   dubShift = false,
   ribbonShift = false,
   side = "start",
@@ -46,15 +45,13 @@ export function StatusBadge({
 }: {
   label: string;
   tone?: BadgeTone;
-  kids?: boolean;
   dubShift?: boolean;
   ribbonShift?: boolean;
   side?: "start" | "end";
   layout?: CardLayout;
 }) {
-  const styles = kids
-    ? "bg-black text-white"
-    : tone === "accent"
+  const styles =
+    tone === "accent"
       ? "bg-accent/90 text-canvas"
       : "border border-edge-soft bg-canvas/95 text-ink";
   return (
@@ -111,32 +108,6 @@ export function RerunBadge({
       <span>
         {t("Rerun")}
         {year ? ` · ${year}` : ""}
-      </span>
-    </span>
-  );
-}
-
-export function KidsStarBadge({
-  value,
-  placement = "bottom",
-}: {
-  value: string;
-  placement?: "top" | "bottom";
-}) {
-  return (
-    <span
-      className={`pointer-events-none absolute end-1 grid h-9 w-9 place-items-center ${
-        placement === "top" ? "top-1" : "bottom-1"
-      }`}
-    >
-      <img
-        src="/kids/starbadge.svg"
-        alt=""
-        draggable={false}
-        className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]"
-      />
-      <span className="relative translate-y-[1px] text-[9px] font-extrabold leading-none text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]">
-        {value}
       </span>
     </span>
   );

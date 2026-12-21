@@ -1550,11 +1550,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const peopleAlive = useIdleEvict(peopleTop, false, stackRoot === "people");
 
   return (
-    <div
-      data-harbor-shell
-      data-kids={kidsTop || kid ? "on" : undefined}
-      className="relative flex h-full"
-    >
+    <div data-harbor-shell className="relative flex h-full">
       <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
         {!settingsTop && !playerActive && !standaloneLive && !pickerTop && !isMacDesktop() && (
           <Sidebar />

@@ -98,6 +98,13 @@ test("only the PIN that was asked for comes off", () => {
   assert.equal(pin.withoutPin("own:gone", all), null);
 });
 
+test("a child's one PIN comes off the way in and the way out together", () => {
+  const one = [dad, { ...kid, passwordHash: "h3" }];
+  const off = { passwordHash: null, kid: { age: 7, curfewMinutes: 60, parentPinHash: null } };
+  assert.deepEqual(pin.withoutPin("own:kid", one), off);
+  assert.deepEqual(pin.withoutPin("parent:kid", one), off);
+});
+
 test("a PIN Nuvio's server keeps is not Harbor's to reset", () => {
   assert.equal(pin.canResetPin("own:nuvio-2"), false);
   assert.equal(pin.canResetPin("parent:nuvio-2"), false);

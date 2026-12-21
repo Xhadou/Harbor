@@ -1,21 +1,15 @@
+import { RotateCcw } from "lucide-react";
+import { useRef, useState } from "react";
 import { SoftDiv } from "@/components/soft-swap";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { PartyPopper, RotateCcw } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { PLAY_MAIN, PLAY_QUIET, PLAY_WON } from "./play-kit";
 
-const PAIRS = [
-  "lilbluewhale",
-  "lilwhale1",
-  "liloctored",
-  "lilpurpocto",
-  "lilorangestar2",
-  "lilpurplestar",
-];
+const PALS = ["🐳", "🐙", "🐠", "🦀", "🐢", "⭐️"];
 
-type Card = { key: number; art: string };
+type Card = { key: number; pal: string };
 
 function buildDeck(): Card[] {
-  const deck = [...PAIRS, ...PAIRS].map((art, key) => ({ key, art }));
+  const deck = [...PALS, ...PALS].map((pal, key) => ({ key, pal }));
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -46,11 +40,9 @@ export function MemoryMatch() {
     setFlipped(next);
     if (next.length < 2) return;
     setMoves((m) => m + 1);
-    const [a, b] = next;
-    const cardA = deck.find((c) => c.key === a);
-    const cardB = deck.find((c) => c.key === b);
-    if (cardA && cardB && cardA.art === cardB.art) {
-      setMatched((prev) => new Set([...prev, a, b]));
+    const [a, b] = next.map((k) => deck.find((c) => c.key === k));
+    if (a?.pal === b?.pal) {
+      setMatched((prev) => new Set([...prev, ...next]));
       setFlipped([]);
       return;
     }
@@ -61,104 +53,62 @@ export function MemoryMatch() {
     }, 850);
   };
 
-  const confetti = useMemo(
-    () =>
-      Array.from({ length: 14 }, (_, i) => ({
-        left: (i * 41) % 100,
-        delay: (i * 0.17) % 1.4,
-        art: PAIRS[i % PAIRS.length],
-      })),
-    [],
-  );
-
-  useEffect(() => {
-    if (!won) return;
-    lockRef.current = true;
-    return () => {
-      lockRef.current = false;
-    };
-  }, [won]);
-
   return (
-    <div className="relative flex h-full flex-col items-center justify-center gap-6 px-6">
-      <div className="flex items-center gap-4">
-        <span className="rounded-full bg-white/20 px-5 py-2 text-[16px] font-bold text-white">
-          {t("Moves: {moves}", { moves })}
-        </span>
-        <button
-          type="button"
-          onClick={reset}
-          className="flex h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-[15px] font-bold text-[#123a52] transition-transform duration-150 hover:scale-[1.04] active:scale-95"
-        >
-          <RotateCcw size={16} strokeWidth={2.6} />
-          {t("Shuffle")}
-        </button>
-      </div>
-      <div className="grid w-[min(100%,520px,calc(100vh-290px))] grid-cols-4 gap-3">
+    <div className="relative flex h-full flex-col items-center justify-center gap-5">
+      <div className="grid h-[min(100%-64px,660px)] max-w-full grid-cols-4 grid-rows-3 gap-3 [aspect-ratio:4/3.3]">
         {deck.map((card) => {
-          const isUp = matched.has(card.key) || flipped.includes(card.key);
           const isMatched = matched.has(card.key);
+          const isUp = isMatched || flipped.includes(card.key);
           return (
             <button
               key={card.key}
               type="button"
               onClick={() => tap(card.key)}
-              aria-label={isUp ? t("Card") : t("Hidden card")}
-              className="aspect-[3/4] [perspective:600px]"
+              aria-label={isUp ? card.pal : t("Hidden card")}
+              className="min-h-0 [perspective:700px]"
             >
               <span
-                className="relative block h-full w-full transition-transform duration-300 [transform-style:preserve-3d]"
-                style={{ transform: isUp ? "rotateY(180deg)" : "rotateY(0deg)" }}
+                className="relative block h-full w-full transition-transform duration-[420ms] ease-[var(--ease-out)] [transform-style:preserve-3d]"
+                style={{ transform: isUp ? "rotateY(180deg)" : "none" }}
               >
-                <span className="absolute inset-0 flex items-center justify-center rounded-2xl border-4 border-white/30 bg-gradient-to-br from-[#1d84a8] to-[#0d5379] text-[28px] font-bold text-white/80 shadow-[0_10px_24px_-8px_rgba(0,20,40,0.55)] [backface-visibility:hidden]">
+                <span className="absolute inset-0 grid place-items-center rounded-2xl bg-gradient-to-br from-[#5b4bd6] to-[#8a3fc4] text-[30px] font-semibold text-white/70 [backface-visibility:hidden]">
                   ?
                 </span>
                 <span
-                  className={`absolute inset-0 flex items-center justify-center rounded-2xl border-4 bg-white/95 p-2 shadow-[0_10px_24px_-8px_rgba(0,20,40,0.55)] [backface-visibility:hidden] [transform:rotateY(180deg)] ${
-                    isMatched ? "border-[#ffd166]" : "border-white/70"
+                  className={`absolute inset-0 grid place-items-center rounded-2xl text-[clamp(40px,8vh,72px)] leading-none transition-colors duration-500 [backface-visibility:hidden] [transform:rotateY(180deg)] ${
+                    isMatched ? "bg-ink/[0.16]" : "bg-elevated"
                   }`}
                 >
-                  <img
-                    src={`/kids/doodles/${card.art}.png`}
-                    alt=""
-                    draggable={false}
-                    className="max-h-full w-auto max-w-full"
-                  />
+                  {card.pal}
                 </span>
               </span>
             </button>
           );
         })}
       </div>
+      <div className="flex shrink-0 items-center gap-5">
+        <span className="text-[15px] tabular-nums text-ink-muted">
+          {t("Moves: {moves}", { moves })}
+        </span>
+        <button type="button" onClick={reset} className={PLAY_QUIET}>
+          <RotateCcw size={16} strokeWidth={2.2} />
+          {t("Shuffle")}
+        </button>
+      </div>
       {won && (
-        <SoftDiv className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-6 bg-[#0a2a3f]/75 animate-in fade-in duration-200">
-          {confetti.map((c, i) => (
-            <img
-              key={i}
-              src={`/kids/doodles/${c.art}.png`}
-              alt=""
-              draggable={false}
-              className="pointer-events-none absolute top-[-40px] w-9"
-              style={{
-                left: `${c.left}%`,
-                animation: `kid-confetti-fall 2.6s ease-in ${c.delay}s infinite`,
-              }}
-            />
-          ))}
-          <div className="kids-card flex flex-col items-center gap-4 rounded-2xl border-4 border-[#ffd166] bg-white/95 px-12 py-10 text-center">
-            <PartyPopper size={44} className="text-[#e08900]" strokeWidth={2} />
-            <p className="font-display text-[30px] font-medium text-[#123a52]">
-              {t("You found them all!")}
-            </p>
-            <p className="text-[16px] font-semibold text-[#3c6a84]">
+        <SoftDiv
+          data-arrives=""
+          className="absolute inset-0 z-30 grid place-items-center bg-canvas/75"
+        >
+          <div className={`picker-rise ${PLAY_WON}`}>
+            <span aria-hidden className="text-[52px] leading-none">
+              🎉
+            </span>
+            <p className="mt-2 text-[24px] font-semibold text-ink">{t("You found them all!")}</p>
+            <p className="text-[15px] text-ink-muted">
               {t("{moves} moves. Amazing memory!", { moves })}
             </p>
-            <button
-              type="button"
-              onClick={reset}
-              className="mt-1 flex h-14 items-center gap-2 rounded-full bg-[#ffd166] px-8 text-[18px] font-bold text-[#4a3200] transition-transform duration-150 hover:scale-[1.04] active:scale-95"
-            >
-              <RotateCcw size={18} strokeWidth={2.6} />
+            <button type="button" onClick={reset} className={`mt-4 ${PLAY_MAIN}`}>
               {t("Play again")}
             </button>
           </div>

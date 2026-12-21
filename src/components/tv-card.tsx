@@ -425,7 +425,6 @@ export function TvCardArtwork({
             <StatusBadge
               label={t(newBadge.label)}
               tone={newBadge.tone}
-              kids={kids}
               dubShift={hasDub}
               ribbonShift={overlayRibbonShift}
               side={curatedPosition}

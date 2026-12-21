@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { avatarFace, useAccountAvatarInputs } from "@/chrome/account-menu/account-avatar";
 import { AccountMenu } from "@/chrome/account-menu/account-menu";
 import { useSidebarNavigation } from "@/chrome/context-page-navigation";
+import { closeKidsPlay, openKidsPlay, useKidsPlayOpen } from "@/lib/kids-play";
 import { useT } from "@/lib/i18n";
 import { useSearchActions } from "@/lib/search-context";
 import { useProfiles } from "@/lib/profiles";
@@ -49,6 +50,7 @@ export function NativeSidebarBridge({
   const { entries, customization, kid, settings } = useSidebarNavigation();
   const { view, setView, goBack, canGoBack } = useView();
   const t = useT();
+  const kidsPlaying = useKidsPlayOpen();
   const reminderCount = useUnseenReminderCount();
   const { go, pinModal } = useGatedNavigation();
   const toggleSidebar = useSidebarToggle();
@@ -63,6 +65,7 @@ export function NativeSidebarBridge({
   const navigation = buildNativeSidebar(entries, view, t, {
     renamed: customization.renamed,
     kid: !!kid,
+    kidsPlaying,
     reminderCount,
     customOrder: customization.order.length > 0,
   });
@@ -159,9 +162,10 @@ export function NativeSidebarBridge({
         }
         if (id === KIDS_PLAY_ID) {
           now.setView("kids");
-          window.dispatchEvent(new CustomEvent("harbor:kids-play"));
+          openKidsPlay();
           return;
         }
+        closeKidsPlay();
         if (target) now.go(target.view as View, target.gated);
       }),
       onNativeEvent("toolbar-toggle-sidebar", () => latest.current.toggleSidebar()),

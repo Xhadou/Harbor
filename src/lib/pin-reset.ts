@@ -68,6 +68,10 @@ export function withoutPin(
   const { kind, profileId } = lockParts(lock);
   const profile = profiles.find((p) => p.id === profileId);
   if (!profile) return null;
+  // A child's profile is opened and left with one PIN: forgotten, it is forgotten for both.
+  const { passwordHash, kid } = profile;
+  if (kid?.parentPinHash && kid.parentPinHash === passwordHash)
+    return { passwordHash: null, kid: { ...kid, parentPinHash: null } };
   if (kind === "own") return profile.passwordHash ? { passwordHash: null } : null;
   return profile.kid?.parentPinHash ? { kid: { ...profile.kid, parentPinHash: null } } : null;
 }

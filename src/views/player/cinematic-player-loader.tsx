@@ -18,8 +18,6 @@ import { StreamLoadingBar } from "./stream-loading-bar";
 import { useP2pPreparingStatus } from "./use-p2p-preparing-status";
 import { useMedia } from "@/components/hover-preview/scene";
 
-const LOADER_BUBBLES = [8, 20, 33, 47, 60, 72, 85, 94];
-
 function fmtSpeed(bps: number): string {
   if (bps >= 1024 ** 2) return `${(bps / 1024 ** 2).toFixed(1)} MB/s`;
   if (bps >= 1024) return `${(bps / 1024).toFixed(0)} KB/s`;
@@ -116,9 +114,9 @@ export function CinematicPlayerLoader({
   return (
     <div
       data-tauri-drag-region
-      className={`harbor-connecting absolute inset-0 z-[80] overflow-hidden transition-opacity duration-300 ${
-        kid ? "bg-[#0c4a6e]" : "bg-black"
-      } ${showing ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+      className={`harbor-connecting absolute inset-0 z-[80] overflow-hidden bg-black transition-opacity duration-300 ${
+        showing ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      }`}
     >
       <Topbar connecting />
       {backdrop && (
@@ -126,55 +124,10 @@ export function CinematicPlayerLoader({
           src={backdrop}
           alt=""
           aria-hidden
-          className={`harbor-connecting-art absolute inset-0 h-full w-full object-cover saturate-150 ${
-            kid ? "opacity-20 blur-[36px]" : "opacity-40 blur-[28px]"
-          }`}
+          className="harbor-connecting-art absolute inset-0 h-full w-full object-cover opacity-40 blur-[28px] saturate-150"
         />
       )}
-      <div
-        className={`harbor-connecting-veil absolute inset-0 ${
-          kid
-            ? "bg-gradient-to-b from-[#3aa6c4]/85 via-[#1c789f]/88 to-[#0a3d5c]/94"
-            : "bg-gradient-to-b from-black/65 via-black/55 to-black/85"
-        }`}
-      />
-      {kid && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {LOADER_BUBBLES.map((left, i) => (
-            <span
-              key={i}
-              className="curfew-bubble absolute bottom-0 rounded-full bg-white/25"
-              style={{
-                left: `${left}%`,
-                width: 12 + (i % 3) * 6,
-                height: 12 + (i % 3) * 6,
-                animationDelay: `-${(1 + ((i * 1.7) % 6)).toFixed(1)}s`,
-                animationDuration: `${6 + (i % 4)}s`,
-              }}
-            />
-          ))}
-          <div className="curfew-bob absolute bottom-[14%] left-[10%]">
-            <img
-              src="/kids/doodles/liloctored.png"
-              alt=""
-              draggable={false}
-              className="h-24 w-auto opacity-85"
-            />
-          </div>
-          <img
-            src="/kids/doodles/lilpurpocto.png"
-            alt=""
-            draggable={false}
-            className="absolute bottom-[12%] right-[12%] h-20 w-auto opacity-75"
-          />
-          <img
-            src="/kids/doodles/lilorangestar2.png"
-            alt=""
-            draggable={false}
-            className="absolute right-[18%] top-[18%] h-10 w-auto opacity-90"
-          />
-        </div>
-      )}
+      <div className="harbor-connecting-veil absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/85" />
       <div
         data-tauri-drag-region
         className="harbor-connecting-body relative flex h-full flex-col items-center justify-center gap-7 px-8 text-center"

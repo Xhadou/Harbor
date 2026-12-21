@@ -1,38 +1,45 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { useMemo, useState } from "react";
-import { PartyPopper } from "lucide-react";
+import { useT } from "@/lib/i18n";
+import { PLAY_MAIN, PLAY_QUIET, PLAY_WON } from "./play-kit";
 
 const LEVELS = [3, 4, 5, 6, 7, 8, 9, 10];
+const COLORS = ["#2f8fe6", "#8a5cf0", "#e0559a", "#e8803a", "#1fa88b"];
 
 type Bubble = { n: number; left: number; top: number; size: number; bob: number };
 
+/** The numbers land in shuffled places over the whole page, so each one has to be found. */
 function layoutBubbles(count: number, salt: number): Bubble[] {
-  const cols = Math.min(count, 5);
-  return Array.from({ length: count }, (_, i) => {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const jitterX = ((i * 37 + salt * 13) % 12) - 6;
-    const jitterY = ((i * 53 + salt * 7) % 14) - 7;
-    return {
-      n: i + 1,
-      left: 10 + col * (80 / Math.max(1, cols - 1 || 1)) + jitterX,
-      top: 18 + row * 34 + jitterY,
-      size: 84 + ((i * 29 + salt * 11) % 22),
-      bob: 2.6 + ((i * 17) % 14) / 10,
-    };
-  });
+  let seed = salt * 7919 + count;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const cols = Math.ceil(Math.sqrt(count * 1.6));
+  const rows = Math.ceil(count / cols);
+  const places = Array.from({ length: cols * rows }, (_, i) => i);
+  for (let i = places.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [places[i], places[j]] = [places[j], places[i]];
+  }
+  const drift = (room: number) => (random() - 0.5) * (room / 100) * 24;
+  return places.slice(0, count).map((place, i) => ({
+    n: i + 1,
+    left: ((place % cols) + 0.5) * (100 / cols) + drift(100 / cols),
+    top: (Math.floor(place / cols) + 0.5) * (100 / rows) + drift(100 / rows),
+    size: 100 + Math.round(random() * 20),
+    bob: 2.6 + random() * 1.4,
+  }));
 }
 
 export function BubblePop() {
+  const t = useT();
   const [levelIdx, setLevelIdx] = useState(0);
-  const [salt, setSalt] = useState(1);
+  const [salt, setSalt] = useState(() => 1 + Math.floor(Math.random() * 10000));
   const [nextUp, setNextUp] = useState(1);
   const [wrongKey, setWrongKey] = useState<number | null>(null);
   const count = LEVELS[levelIdx];
-  const bubbles = useMemo(() => {
-    const shuffledPos = layoutBubbles(count, salt);
-    return shuffledPos;
-  }, [count, salt]);
+  const bubbles = useMemo(() => layoutBubbles(count, salt), [count, salt]);
   const done = nextUp > count;
 
   const startLevel = (idx: number) => {
@@ -53,11 +60,11 @@ export function BubblePop() {
   };
 
   return (
-    <div className="relative flex h-full flex-col items-center gap-4 px-6 pt-2">
-      <p className="rounded-full bg-white/20 px-6 py-2 text-[17px] font-bold text-white">
-        Pop the bubbles in order! Find number {done ? "..." : nextUp}
+    <div className="relative flex h-full flex-col items-center gap-2">
+      <p className="text-[17px] text-ink-muted">
+        {done ? " " : t("Pop the bubbles in order. Find number {n}!", { n: nextUp })}
       </p>
-      <div className="relative w-full max-w-[720px] flex-1">
+      <div className="relative w-full max-w-[860px] flex-1">
         {bubbles.map((b) => {
           const popped = b.n < nextUp;
           return (
@@ -66,15 +73,16 @@ export function BubblePop() {
               type="button"
               onClick={() => pop(b.n)}
               disabled={popped}
-              aria-label={`Bubble ${b.n}`}
-              className="absolute flex items-center justify-center rounded-full border-4 border-white/50 bg-white/15 font-display text-[30px] font-semibold text-white shadow-[inset_-6px_-8px_18px_rgba(255,255,255,0.18),0_10px_24px_-10px_rgba(0,20,40,0.5)] transition-[transform,opacity] duration-300"
+              aria-label={String(b.n)}
+              className="absolute grid place-items-center rounded-full text-[34px] font-semibold text-white transition-[transform,opacity] duration-300"
               style={{
-                left: `${b.left}%`,
-                top: `${b.top}%`,
-                width: `${b.size}px`,
-                height: `${b.size}px`,
+                left: `calc(${b.left}% - ${b.size / 2}px)`,
+                top: `calc(${b.top}% - ${b.size / 2}px)`,
+                width: b.size,
+                height: b.size,
+                background: `radial-gradient(circle at 32% 26%, rgba(255,255,255,0.75) 0 6%, rgba(255,255,255,0.18) 16%, transparent 42%), ${COLORS[(b.n + salt) % COLORS.length]}`,
                 opacity: popped ? 0 : 1,
-                transform: popped ? "scale(1.5)" : "scale(1)",
+                transform: popped ? "scale(1.5)" : "none",
                 pointerEvents: popped ? "none" : undefined,
                 animation:
                   wrongKey === b.n
@@ -86,35 +94,36 @@ export function BubblePop() {
             </button>
           );
         })}
-        {done && (
-          <SoftDiv className="fixed inset-0 z-30 flex items-center justify-center bg-[#0a2a3f]/60 animate-in fade-in duration-200">
-            <div className="kids-card flex flex-col items-center gap-4 rounded-2xl border-4 border-[#ffd166] bg-white/95 px-12 py-10 text-center">
-              <PartyPopper size={44} className="text-[#e08900]" strokeWidth={2} />
-              <p className="font-display text-[30px] font-medium text-[#123a52]">
-                You counted to {count}!
-              </p>
-              <div className="flex items-center gap-3">
+      </div>
+      {done && (
+        <SoftDiv
+          data-arrives=""
+          className="absolute inset-0 z-30 grid place-items-center bg-canvas/75"
+        >
+          <div className={`picker-rise ${PLAY_WON}`}>
+            <span aria-hidden className="text-[52px] leading-none">
+              🎉
+            </span>
+            <p className="mt-2 text-[24px] font-semibold text-ink">
+              {t("You counted to {n}!", { n: count })}
+            </p>
+            <div className="mt-4 flex items-center gap-3">
+              <button type="button" onClick={() => startLevel(levelIdx)} className={PLAY_QUIET}>
+                {t("Play again")}
+              </button>
+              {levelIdx < LEVELS.length - 1 && (
                 <button
                   type="button"
-                  onClick={() => startLevel(levelIdx)}
-                  className="flex h-14 items-center rounded-full border-4 border-[#bcdcea] bg-white px-7 text-[17px] font-bold text-[#123a52] transition-transform duration-150 hover:scale-[1.04] active:scale-95"
+                  onClick={() => startLevel(levelIdx + 1)}
+                  className={PLAY_MAIN}
                 >
-                  Again
+                  {t("Bigger numbers")}
                 </button>
-                {levelIdx < LEVELS.length - 1 && (
-                  <button
-                    type="button"
-                    onClick={() => startLevel(levelIdx + 1)}
-                    className="flex h-14 items-center rounded-full bg-[#ffd166] px-8 text-[18px] font-bold text-[#4a3200] transition-transform duration-150 hover:scale-[1.04] active:scale-95"
-                  >
-                    Bigger numbers!
-                  </button>
-                )}
-              </div>
+              )}
             </div>
-          </SoftDiv>
-        )}
-      </div>
+          </div>
+        </SoftDiv>
+      )}
     </div>
   );
 }

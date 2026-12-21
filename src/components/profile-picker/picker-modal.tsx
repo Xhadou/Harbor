@@ -573,9 +573,10 @@ export function ProfilePickerModal() {
             </SoftDiv>
           )}
         </div>
-        {moreBelow && (
+        {/* A form keeps its buttons at the bottom edge, which says as much. */}
+        {moreBelow && !showClose && (
           <>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-canvas via-canvas/60 to-transparent" />
             <button
               type="button"
               onClick={() =>

@@ -1,12 +1,14 @@
 import { smartPlayEpisode } from "@/lib/smart-play";
 import { useInProgress } from "@/hooks/use-in-progress";
 import { Play } from "@/components/icons/play-filled";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
+import { episodesFromMeta } from "@/lib/kids-episodes";
 import { tmdbDetails, type TmdbDetail } from "@/lib/providers/tmdb";
+import { isMacDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { CollectionRow } from "./detail/collection-row";
@@ -31,7 +33,7 @@ export function KidsDetailView({
       (episodeHint.season === leftAt?.season && episodeHint.episode === leftAt?.episode));
   const [base, setBase] = useState<Meta | null>(null);
   const [detail, setDetail] = useState<TmdbDetail | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,9 +73,26 @@ export function KidsDetailView({
     openPicker(meta, episodeHint ?? leftAt, { autoPlay: true, resume: true });
   };
 
+  const tvId = detail?.seasons.length ? detail.id : null;
+  // With a key the title's own list waits for TMDB, so the row doesn't change under the child.
+  const own = useMemo(
+    () => (detail || !settings.tmdbKey ? episodesFromMeta(base ?? meta) : []),
+    [detail, settings.tmdbKey, base, meta],
+  );
+  const seasons = detail?.seasons.length
+    ? detail.seasons.map((s) => s.seasonNumber)
+    : [...new Set(own.map((ep) => ep.season))];
+
+  const facts = [year, runtime, ...genres.slice(0, 2).map((g) => t(g))].filter(Boolean);
+  const mac = isMacDesktop();
+
   return (
-    <div ref={scrollRef} className="relative h-full overflow-y-auto bg-canvas">
-      <section className="relative h-[66vh] min-h-[460px] w-full overflow-hidden">
+    <main
+      ref={scrollRef}
+      data-mac-bleed="absolute"
+      className="harbor-detail-enter absolute inset-0 overflow-y-auto overflow-x-hidden bg-canvas"
+    >
+      <section className="relative h-[72vh] min-h-[520px] w-full overflow-hidden">
         {backdrop && (
           <img
             src={backdrop}
@@ -82,57 +101,52 @@ export function KidsDetailView({
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-canvas via-canvas/35 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-transparent" />
-
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-5 px-12 pb-9">
+        <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/45 via-45% to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas/80 via-canvas/25 to-transparent rtl:bg-gradient-to-l" />
+        <div className="mac-pad absolute inset-x-0 bottom-0 flex flex-col items-start px-12 pb-10">
           {logo ? (
             <img
               src={logo}
               alt={meta.name}
               draggable={false}
-              className="max-h-32 w-auto max-w-[60%] object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+              className="max-h-36 w-auto max-w-[min(56%,520px)] object-contain"
             />
           ) : (
-            <h1 className="font-display text-[clamp(34px,5vw,60px)] font-semibold leading-none tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,0.55)]">
+            <h1 className="max-w-3xl font-display text-[clamp(34px,5vw,60px)] font-semibold leading-none tracking-tight text-ink">
               {meta.name}
             </h1>
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            {year && <Chip>{year}</Chip>}
-            {runtime && <Chip>{runtime}</Chip>}
-            {genres.slice(0, 2).map((g) => (
-              <Chip key={g}>{t(g)}</Chip>
-            ))}
-          </div>
+          {facts.length > 0 && (
+            <p className="mt-5 text-[15px] font-medium text-ink-muted">{facts.join(" · ")}</p>
+          )}
+          {overview && (
+            <p className="mt-3 line-clamp-3 max-w-2xl text-[16px] leading-relaxed text-ink/85">
+              {overview}
+            </p>
+          )}
           <button
             type="button"
             onClick={onPlay}
-            className="group inline-flex h-16 items-center gap-3 rounded-full bg-[#1f8f88] ps-6 pe-9 text-white shadow-[0_18px_40px_-14px_rgba(20,90,90,0.7)] transition-transform duration-200 hover:scale-[1.05] active:scale-[0.97]"
+            className={`mt-7 ${
+              mac
+                ? "mac-btn mac-btn-lg mac-btn-onart flex"
+                : "flex h-12 items-center gap-2.5 rounded-full bg-ink px-7 text-[15px] font-semibold text-canvas"
+            }`}
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/25 transition-transform duration-200 group-hover:rotate-6">
-              <Play size={26} strokeWidth={0} fill="currentColor" className="ms-0.5" />
-            </span>
-            <span className="font-display text-[22px] font-extrabold tracking-tight">
-              {inProgress ? t("Resume") : t("Play")}
-            </span>
+            <Play size={mac ? 13 : 18} fill="currentColor" />
+            {inProgress ? t("Resume") : t("Play")}
           </button>
         </div>
       </section>
 
-      <div className="flex flex-col gap-10 px-12 pb-32 pt-3">
-        {overview && (
-          <p className="max-w-3xl text-[17px] font-medium leading-relaxed text-ink">{overview}</p>
-        )}
-        {meta.type === "series" && detail && detail.seasons.length > 0 && (
-          <KidsEpisodes meta={meta} tvId={detail.id} seasons={detail.seasons} />
+      <div className="mac-pad flex flex-col gap-12 px-12 pb-32 pt-6">
+        {meta.type === "series" && seasons.length > 0 && (
+          <KidsEpisodes key={tvId ?? "own"} meta={meta} tvId={tvId} seasons={seasons} own={own} />
         )}
         {detail?.collection && <CollectionRow collection={detail.collection} currentId={meta.id} />}
         {recs.length > 0 && (
           <Row
-            title={<span className="font-display text-[#0e3a43]">{t("More to explore")}</span>}
-            titleClassName="text-[#0e3a43]"
-            titleScale={1.28}
+            title={t("More to explore")}
             min={148}
             shape="portrait"
             scrollKey={`kids-detail:${meta.id}`}
@@ -143,15 +157,7 @@ export function KidsDetailView({
           </Row>
         )}
       </div>
-    </div>
-  );
-}
-
-function Chip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="rounded-full bg-white/75 px-3.5 py-1.5 text-[13.5px] font-bold text-[#0e3a43] ring-1 ring-white/60 backdrop-blur-sm">
-      {children}
-    </span>
+    </main>
   );
 }
 

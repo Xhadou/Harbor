@@ -24,6 +24,7 @@ function fixture(active = "me") {
     { id: "me", name: "Main", isPrimary: true, createdAt: 0 },
     { id: "kid", name: "Kid", isPrimary: false, createdAt: 0 },
     { id: "new", name: "New", isPrimary: false, createdAt: NEWER },
+    { id: "child", name: "Child", isPrimary: false, createdAt: NEWER, kid: { age: 7 } },
   ];
   const state = { active };
   const mocks: Record<string, unknown> = {
@@ -65,12 +66,35 @@ function fixture(active = "me") {
   return {
     api,
     secrets,
+    local,
     events,
     set,
     state,
     unload: () => (loaded = false),
   };
 }
+
+test("a child takes the primary's API keys until someone chooses, and never its sign-ins", () => {
+  const f = fixture();
+  let own = false;
+  f.api.registerCredentialItems(["tmdbKey"], (p: string) => p === "child" && own);
+  const source = (item: string) => f.api.sourceOf("child", item);
+  // Written down as a new profile's first answer, by a build before this rule.
+  f.local.set(
+    "harbor.credential-sources.v1",
+    JSON.stringify({ child: { tmdbKey: { t: 2, v: "own" } } }),
+  );
+  assert.equal(source("tmdbKey"), "primary");
+  assert.equal(source("harbor.trakt.session.v1"), "own");
+  assert.deepEqual(f.api.sourcesFor("child").tmdbKey, { t: 3, v: "primary" });
+
+  f.api.setSource("child", "tmdbKey", "own");
+  assert.equal(source("tmdbKey"), "own");
+
+  f.local.clear();
+  own = true;
+  assert.equal(source("tmdbKey"), "own", "a key it already holds stays its own");
+});
 
 const TRAKT = "harbor.trakt.session.v1";
 const ME = `${TRAKT}.me`;

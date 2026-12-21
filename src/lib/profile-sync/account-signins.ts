@@ -119,14 +119,24 @@ export function credentialItems(): string[] {
  * Where the profile's `item` comes from. The primary always uses its own. With no choice
  * made, a profile made before choices existed keeps what it had: the primary's, unless it
  * held one of its own; a newer profile starts on its own. That first answer is written down
- * as the oldest possible change, so a choice made anywhere replaces it.
+ * as the oldest possible change, so a choice made anywhere replaces it. A kids profile starts
+ * on the primary's API keys, and on sign-ins of its own.
  */
 export function sourceOf(profileId: string, item: string): Source {
   const primary = primaryProfileId();
   if (!primary || profileId === primary) return "own";
   const entry = readSources()[profileId]?.[item];
+  const profile = readLocalRoster().find((p) => p.id === profileId);
+  // A child has no Settings to type a key into, so the first answer is the primary's keys. Later
+  // than any first answer (t 1 and 2), so the TV and profiles made before this take it too.
+  const chosen = !!entry && entry.t > 2;
+  if (profile?.kid && !chosen && !KEYS.has(item) && secretsLoaded()) {
+    const v: Source = ownChecks.some((c) => c(profileId, item, primary)) ? "own" : "primary";
+    putSource(profileId, item, { t: 3, v });
+    return v;
+  }
   if (entry && (entry.v === "own" || entry.v === "primary")) return entry.v;
-  const createdAt = readLocalRoster().find((p) => p.id === profileId)?.createdAt ?? 0;
+  const createdAt = profile?.createdAt ?? 0;
   const newer = createdAt >= OWN_BY_DEFAULT_SINCE;
   const v: Source = newer || ownChecks.some((c) => c(profileId, item, primary)) ? "own" : "primary";
   // A profile made here knows when it was made (t 2); a device that learnt of it later may not (t 1).

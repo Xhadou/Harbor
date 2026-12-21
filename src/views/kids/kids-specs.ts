@@ -5,6 +5,10 @@ import { rotateDaily, type RowSpec } from "../movies/movie-specs";
 
 /** Up to this age only G films are shown; the TV app draws the line at the same place. */
 const LITTLE_ONES = 6;
+/** Below this age an animated film has to be a family film too: PG alone lets in thrillers. */
+const FAMILY_ONLY_UNTIL = 10;
+
+const animated = (age: number): string => (age < FAMILY_ONLY_UNTIL ? "16,10751" : "16");
 
 const kidMovie = (age: number): Record<string, string> => ({
   certification_country: "US",
@@ -34,7 +38,7 @@ export async function buildKidsHero(
       ...films,
     }).catch(() => [] as Meta[]),
     tmdbDiscover(key, "movie", {
-      with_genres: "16",
+      with_genres: animated(age),
       "vote_count.gte": "500",
       sort_by: "popularity.desc",
       page: "1",
@@ -81,7 +85,7 @@ export function kidsSpecs(key: string, age: number): RowSpec[] {
       title: "Animated Movies",
       fetcher: (p) =>
         tmdbDiscover(key, "movie", {
-          with_genres: "16",
+          with_genres: animated(age),
           "vote_count.gte": "150",
           sort_by: "popularity.desc",
           page: String(p),

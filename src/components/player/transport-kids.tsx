@@ -74,17 +74,15 @@ export function TransportKids({
       >
         <button
           onClick={onBack}
-          className="pointer-events-auto flex h-14 items-center gap-2.5 rounded-full bg-white/90 ps-4 pe-6 text-[18px] font-extrabold text-[#0e3a43] shadow-[0_10px_26px_-10px_rgba(0,0,0,0.6)] transition-transform hover:scale-105 active:scale-95"
+          className="pointer-events-auto flex h-11 items-center gap-2 rounded-full bg-black/45 ps-3.5 pe-5 text-[15px] font-semibold text-white backdrop-blur-md transition-colors duration-200 hover:bg-black/65"
         >
-          <ArrowLeft size={26} strokeWidth={2.8} className="dir-icon" />
+          <ArrowLeft size={19} strokeWidth={2.2} className="dir-icon" />
           {t("common.back")}
         </button>
         <div className="pointer-events-none flex min-w-0 items-center gap-3 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-          <span className="truncate font-display text-[22px] font-bold">{title}</span>
+          <span className="truncate text-[17px] font-semibold">{title}</span>
           {resolution && (
-            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-[13px] font-extrabold uppercase">
-              {resolution}
-            </span>
+            <span className="shrink-0 text-[13px] font-medium text-white/70">{resolution}</span>
           )}
         </div>
         <div className="flex min-w-[7rem] shrink-0 justify-end">
@@ -101,12 +99,12 @@ export function TransportKids({
 
       <div
         ref={controlsRef}
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-5 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-8 pb-8 pt-14 transition-opacity duration-300 ${
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-5 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-8 pb-8 pt-14 transition-opacity duration-300 ${
           visible ? "opacity-100" : "opacity-0"
         }`}
       >
         <div className="pointer-events-auto flex items-center gap-5">
-          <span className="w-[68px] shrink-0 font-mono text-[17px] font-bold tabular-nums text-white">
+          <span className="w-[60px] shrink-0 text-[14px] font-medium tabular-nums text-white">
             {fmtTime(snap.positionSec)}
           </span>
           <KidsSeekBar
@@ -115,7 +113,7 @@ export function TransportKids({
             buffered={snap.bufferedSec}
             onSeek={onSeek}
           />
-          <span className="w-[68px] shrink-0 text-end font-mono text-[17px] font-bold tabular-nums text-white">
+          <span className="w-[60px] shrink-0 text-end text-[14px] font-medium tabular-nums text-white">
             {fmtTime(snap.durationSec)}
           </span>
         </div>
@@ -135,12 +133,12 @@ export function TransportKids({
             <button
               onClick={onPlayPause}
               aria-label={playing ? t("Pause") : t("Play")}
-              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-white text-[#1f8f88] shadow-[0_14px_36px_-10px_rgba(0,0,0,0.7)] transition-transform hover:scale-105 active:scale-95"
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-white text-black transition-transform duration-200 hover:scale-[1.04]"
             >
               {playing ? (
-                <Pause size={46} strokeWidth={0} fill="currentColor" />
+                <Pause size={36} strokeWidth={0} fill="currentColor" />
               ) : (
-                <Play size={46} strokeWidth={0} fill="currentColor" className="ms-1.5" />
+                <Play size={36} strokeWidth={0} fill="currentColor" className="ms-1" />
               )}
             </button>
             <SeekBtn dir={1} onClick={() => onSeekStep(10)} label={t("Forward 10s")} />
@@ -149,23 +147,23 @@ export function TransportKids({
           <div className="flex items-center gap-3 justify-self-end">
             {snap.subtitleTracks.length > 0 && (
               <RoundBtn onClick={toggleSub} active={subActive} label={t("Subtitles")}>
-                <Captions size={28} strokeWidth={2.2} />
+                <Captions size={24} strokeWidth={2.2} />
               </RoundBtn>
             )}
             {canPickAnother && (
               <button
                 onClick={onPickAnother}
-                className="flex h-16 shrink-0 items-center gap-2 rounded-full bg-white/15 ps-5 pe-6 text-[16px] font-extrabold text-white transition hover:bg-white/25 active:scale-95"
+                className="flex h-14 shrink-0 items-center gap-2 rounded-full bg-black/45 backdrop-blur-md ps-4 pe-5 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-black/65"
               >
-                <Shuffle size={24} strokeWidth={2.4} />
+                <Shuffle size={20} strokeWidth={2.2} />
                 {t("Switch")}
               </button>
             )}
             <RoundBtn onClick={onFullscreen} label={t("Fullscreen")}>
               {fullscreen ? (
-                <Minimize size={28} strokeWidth={2.2} />
+                <Minimize size={24} strokeWidth={2.2} />
               ) : (
-                <Maximize size={28} strokeWidth={2.2} />
+                <Maximize size={24} strokeWidth={2.2} />
               )}
             </RoundBtn>
           </div>
@@ -216,7 +214,7 @@ function KidsSeekBar({
         if (drag != null && duration > 0) onSeek(drag * duration);
         setDrag(null);
       }}
-      className="relative h-5 flex-1 cursor-pointer rounded-full bg-white/25 ring-1 ring-white/20"
+      className="relative h-2.5 flex-1 cursor-pointer rounded-full bg-white/35"
     >
       <div
         className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white/45"
@@ -227,7 +225,7 @@ function KidsSeekBar({
         style={{ width: `${frac * 100}%` }}
       />
       <div
-        className="pointer-events-none absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_2px_12px_rgba(0,0,0,0.6)] ring-4 ring-[#1f8f88]/30"
+        className="pointer-events-none absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5)]"
         style={{ left: `${frac * 100}%` }}
       />
     </div>
@@ -259,12 +257,12 @@ function KidsVolume({
       <button
         onClick={onMute}
         aria-label={v === 0 ? t("Unmute") : t("Mute")}
-        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-md text-white transition-colors duration-200 hover:bg-black/65"
       >
         {v === 0 ? (
-          <VolumeX size={28} strokeWidth={2.2} />
+          <VolumeX size={24} strokeWidth={2.2} />
         ) : (
-          <Volume2 size={28} strokeWidth={2.2} />
+          <Volume2 size={24} strokeWidth={2.2} />
         )}
       </button>
       <div
@@ -277,7 +275,7 @@ function KidsVolume({
           if (!(e.buttons & 1)) return;
           fromX(e.clientX);
         }}
-        className="relative h-4 w-36 cursor-pointer rounded-full bg-white/25"
+        className="relative h-2 w-32 cursor-pointer rounded-full bg-white/35"
       >
         <div
           className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-white"
@@ -298,10 +296,10 @@ function SeekBtn({ dir, onClick, label }: { dir: -1 | 1; onClick: () => void; la
     <button
       onClick={onClick}
       aria-label={label}
-      className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
+      className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-black/45 backdrop-blur-md text-white transition-colors duration-200 hover:bg-black/65"
     >
-      <Icon size={42} strokeWidth={2.1} />
-      <span className="absolute text-[13px] font-extrabold">10</span>
+      <Icon size={36} strokeWidth={1.8} />
+      <span className="absolute text-[12px] font-semibold">10</span>
     </button>
   );
 }
@@ -321,8 +319,8 @@ function RoundBtn({
     <button
       onClick={onClick}
       aria-label={label}
-      className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
-        active ? "bg-white text-[#1f8f88]" : "bg-white/15 text-white hover:bg-white/25"
+      className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
+        active ? "bg-white text-black" : "bg-black/45 backdrop-blur-md text-white hover:bg-black/65"
       }`}
     >
       {children}

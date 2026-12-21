@@ -95,10 +95,6 @@ export const CatalogRows = memo(function CatalogRows({
   onLoadMore,
   flagRerunKeys,
   kids = false,
-  injectAfter = -1,
-  injectNode,
-  injectAfter2 = -1,
-  injectNode2,
 }: {
   rows: CatalogRow[];
   editMode: boolean;
@@ -108,10 +104,6 @@ export const CatalogRows = memo(function CatalogRows({
   onLoadMore: (key: string) => void;
   flagRerunKeys?: string[];
   kids?: boolean;
-  injectAfter?: number;
-  injectNode?: React.ReactNode;
-  injectAfter2?: number;
-  injectNode2?: React.ReactNode;
 }) {
   const t = useT();
   const { openGrid } = useViewActions();
@@ -136,13 +128,10 @@ export const CatalogRows = memo(function CatalogRows({
           row.variant === "rank" ? (
             <Row
               title={title}
-              titleClassName={kids ? "text-[#0e3a43]" : "text-ink"}
-              titleScale={kids ? 1.28 : 1}
               min={216}
               shape="rank"
               scrollKey={`${scrollPrefix}:${row.key}`}
               onViewAll={viewAll}
-              viewAllClassName={kids ? "text-[#0e3a43]/70 hover:text-[#1f8f88]" : undefined}
             >
               {row.metas.slice(0, 10).map((m, ri) => (
                 <TopRankCard key={m.id} meta={m} rank={ri + 1} />
@@ -151,13 +140,10 @@ export const CatalogRows = memo(function CatalogRows({
           ) : (
             <Row
               title={title}
-              titleClassName={kids ? "text-[#0e3a43]" : "text-ink"}
-              titleScale={kids ? 1.28 : 1}
               {...posterRow}
               scrollKey={`${scrollPrefix}:${row.key}`}
               onEndReached={row.hasMore ? () => onLoadMore(row.key) : undefined}
               onViewAll={viewAll}
-              viewAllClassName={kids ? "text-[#0e3a43]/70 hover:text-[#1f8f88]" : undefined}
             >
               {row.metas.map((m) => (
                 <PickCard
@@ -169,7 +155,7 @@ export const CatalogRows = memo(function CatalogRows({
               ))}
             </Row>
           );
-        const node = (
+        return (
           <div key={row.key} data-scroll-anchor={`row:${row.key}`}>
             {editMode && (
               <RowControls
@@ -183,19 +169,11 @@ export const CatalogRows = memo(function CatalogRows({
                 onRename={(label) => onPersist(renamePageRow(custom, row.key, label))}
                 onResetName={() => onPersist(renamePageRow(custom, row.key, ""))}
                 isRenamed={row.key in custom.renamed}
-                kids={kids}
               />
             )}
             {!hidden && (eager ? rowEl : <LazyMount minHeight={340}>{rowEl}</LazyMount>)}
           </div>
         );
-        if (i === injectAfter && injectNode) {
-          return [node, <div key={`${row.key}::inject`}>{injectNode}</div>];
-        }
-        if (i === injectAfter2 && injectNode2) {
-          return [node, <div key={`${row.key}::inject2`}>{injectNode2}</div>];
-        }
-        return node;
       })}
     </>
   );

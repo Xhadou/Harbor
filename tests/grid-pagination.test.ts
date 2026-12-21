@@ -64,6 +64,7 @@ function fixture(grid: any) {
     "@/components/row": { TV_CARD_MIN: 250 },
     "@/lib/i18n": { useT: () => (s: string) => s },
     "@/lib/platform": { isMacDesktop: () => false },
+    "@/lib/profiles": { useActiveKid: () => null },
     "@/lib/settings": { useSettings: () => ({ settings: {} }) },
     "@/lib/view": { useView: () => ({ goBack() {} }), useScrollMemory() {} },
   };

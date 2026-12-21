@@ -53,6 +53,7 @@ import {
 } from "@/lib/profile-import";
 import { useT } from "@/lib/i18n";
 import { ownPin, parentPin } from "@/lib/pin-guard";
+import { kidPinHashes, kidPinOf, sameKidPin, type KidPin } from "@/lib/kid-pin";
 import { hashProfilePassword, verifyProfilePassword } from "@/lib/profile-password";
 import { fetchTraktAvatar } from "@/lib/trakt/profile";
 import { useTrakt } from "@/lib/trakt/provider";
@@ -106,7 +107,10 @@ type SubView =
   | { kind: "pin-change" }
   | { kind: "pin-remove" }
   | { kind: "tabs" }
-  | { kind: "pin-delete" };
+  | { kind: "pin-delete" }
+  | { kind: "kid-pin-set" }
+  | { kind: "kid-pin-change" }
+  | { kind: "kid-pin-remove" };
 
 export function EditorView({
   mode,
@@ -233,7 +237,8 @@ export function EditorView({
     editing?.lockedTabs ?? null,
   );
   const [draftKid, setDraftKid] = useState<KidConfig | null>(editing?.kid ?? null);
-  const [draftParentPin, setDraftParentPin] = useState<string | null>(null);
+  const [savedKidPin] = useState(() => kidPinOf(editing));
+  const [kidPin, setKidPin] = useState(savedKidPin);
   const [subView, setSubView] = useState<SubView>({ kind: "main" });
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -256,7 +261,12 @@ export function EditorView({
       e.preventDefault();
       e.stopPropagation();
       setSubView({
-        kind: subView.kind === "security" || subView.kind === "pin-delete" ? "main" : "security",
+        kind:
+          subView.kind === "security" ||
+          subView.kind === "pin-delete" ||
+          subView.kind.startsWith("kid-")
+            ? "main"
+            : "security",
       });
     };
     document.addEventListener("keydown", onBack);
@@ -264,8 +274,7 @@ export function EditorView({
   }, [subView.kind]);
 
   const trimmed = name.trim();
-  const canSave =
-    trimmed.length > 0 && (!draftKid || !draftParentPin || draftParentPin.length === 4);
+  const canSave = trimmed.length > 0;
   const isPrimary = isNuvio
     ? nuvioSlot === 1 || (!editing && nuvioState.profiles.length === 0)
     : editing?.isPrimary === true;
@@ -449,14 +458,10 @@ export function EditorView({
     try {
       let kidToSave = isPrimary ? null : draftKid;
       if (draftKid && !isPrimary) {
-        let parentPinHash = editing?.kid?.parentPinHash ?? null;
-        if (draftParentPin && draftParentPin.length === 4) {
-          parentPinHash = await hashProfilePassword(draftParentPin);
-        }
         kidToSave = {
           age: draftKid.age,
           curfewMinutes: draftKid.curfewMinutes ?? null,
-          parentPinHash,
+          parentPinHash: kidPin.hash,
         };
       }
       if (isNuvio) {
@@ -555,19 +560,26 @@ export function EditorView({
         return;
       }
 
+      // The way into a child's profile is locked with the parent PIN, or not at all.
+      const kidLock =
+        kidToSave && !sameKidPin(kidPin, savedKidPin)
+          ? kidPinHashes(kidPin).passwordHash
+          : undefined;
       if (editing) {
         updateProfile(editing.id, {
           name: trimmed,
           avatar,
           color,
           kid: kidToSave,
+          ...(kidLock !== undefined ? { passwordHash: kidLock } : {}),
           ...(canShare ? { shareStremioWith: shareWith } : {}),
         });
       } else {
         const p = createProfile({ name: trimmed, avatar, color, kid: kidToSave });
         const patch: Parameters<typeof updateProfile>[1] = {};
         if (canShare && shareWith !== p.shareStremioWith) patch.shareStremioWith = shareWith;
-        if (draftPin) patch.passwordHash = await hashProfilePassword(draftPin);
+        if (kidLock !== undefined) patch.passwordHash = kidLock;
+        else if (draftPin) patch.passwordHash = await hashProfilePassword(draftPin);
         if (anyTabLocked(draftLockedTabs)) patch.lockedTabs = draftLockedTabs;
         const importList =
           shareWith === null && primary
@@ -597,6 +609,15 @@ export function EditorView({
     } finally {
       setSaving(false);
     }
+  };
+
+  // Back on the form at the PIN, where it was left, rather than at the top.
+  const backToKid = (change?: (was: KidPin) => KidPin) => {
+    if (change) setKidPin(change);
+    setSubView({ kind: "main" });
+    requestAnimationFrame(() =>
+      document.querySelector("[data-kid-pin]")?.scrollIntoView({ block: "center" }),
+    );
   };
 
   if (subView.kind === "pin-set") {
@@ -677,6 +698,47 @@ export function EditorView({
             updateProfile(editing.id, { passwordHash: null });
           }
           setSubView({ kind: "security" });
+        }}
+      />
+    );
+  }
+
+  if (subView.kind === "kid-pin-set") {
+    return (
+      <PinEntry
+        key={subView.kind}
+        title={t("Set a parent PIN")}
+        subtitle={t("Pick a 4-digit PIN only you know.")}
+        mode="set"
+        onBack={() => backToKid()}
+        onComplete={async (pin) => {
+          const hash = await hashProfilePassword(pin);
+          backToKid((was) => ({ hash, opens: was.hash ? was.opens : true }));
+        }}
+      />
+    );
+  }
+
+  if ((subView.kind === "kid-pin-change" || subView.kind === "kid-pin-remove") && kidPin.hash) {
+    const changing = subView.kind === "kid-pin-change";
+    const { hash } = kidPin;
+    return (
+      <PinEntry
+        key={subView.kind}
+        title={t("Enter current PIN")}
+        subtitle={
+          changing
+            ? t("Confirm your current PIN, then pick a new one.")
+            : t("Confirm your current PIN to remove protection.")
+        }
+        mode="verify"
+        lock={!isNuvio && editing && hash === savedKidPin.hash ? parentPin(editing.id) : undefined}
+        verify={(pin) => verifyProfilePassword(pin, hash)}
+        onBack={() => backToKid()}
+        onForgotten={() => backToKid(() => ({ hash: null, opens: false }))}
+        onComplete={() => {
+          if (changing) setSubView({ kind: "kid-pin-set" });
+          else backToKid(() => ({ hash: null, opens: false }));
         }}
       />
     );
@@ -940,9 +1002,15 @@ export function EditorView({
               }}
               kid={draftKid}
               setKid={setDraftKid}
-              parentPin={draftParentPin}
-              setParentPin={setDraftParentPin}
-              hasExistingPin={!!editing?.kid?.parentPinHash}
+              pin={{
+                isSet: kidPin.hash !== null,
+                opens: kidPin.opens,
+                onSet: () => setSubView({ kind: "kid-pin-set" }),
+                onChange: () => setSubView({ kind: "kid-pin-change" }),
+                onRemove: () => setSubView({ kind: "kid-pin-remove" }),
+                // Nuvio's server keeps the lock on opening its profiles.
+                onOpens: isNuvio ? undefined : (opens) => setKidPin((was) => ({ ...was, opens })),
+              }}
             />
           </SoftDiv>
         )}
@@ -1421,7 +1489,8 @@ export function EditorView({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-edge-soft pt-3">
+      {/* As the heading does at the top: what saves the form is in reach however long it is. */}
+      <div className="sticky -bottom-4 z-10 -mx-5 -mb-4 flex items-center justify-between gap-3 border-t border-edge-soft bg-elevated/90 px-5 py-3 backdrop-blur-xl">
         <div className="flex items-center gap-3">
           <button type="button" onClick={onCancel} className={`${PANEL_QUIET} h-9`}>
             {t("common.cancel")}

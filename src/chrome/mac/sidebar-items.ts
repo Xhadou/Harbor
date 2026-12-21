@@ -46,6 +46,8 @@ export function buildNativeSidebar(
   opts: {
     renamed: Record<string, string>;
     kid: boolean;
+    /** The child's Play page is over the Kids page. */
+    kidsPlaying?: boolean;
     reminderCount: number;
     /** The user arranged navigation themselves; keep their order within each group. */
     customOrder: boolean;
@@ -62,7 +64,7 @@ export function buildNativeSidebar(
       title: opts.renamed[item.id] ?? t(item.label),
       symbol: (NAV_SYMBOLS as Record<string, string | undefined>)[item.id] ?? "circle",
       section: sectionOf(item.id),
-      active: item.view === view,
+      active: item.view === view && !(item.view === "kids" && opts.kidsPlaying),
       gated,
     };
     if (item.id === "calendar" && opts.reminderCount > 0) out.badge = opts.reminderCount;
@@ -81,10 +83,10 @@ export function buildNativeSidebar(
   if (opts.kid) {
     const play: NativeSidebarItem = {
       id: KIDS_PLAY_ID,
-      title: "Play",
-      symbol: "play.circle",
+      title: t("Play"),
+      symbol: "gamecontroller",
       section: "browse",
-      active: false,
+      active: view === "kids" && opts.kidsPlaying === true,
       gated: false,
     };
     // After the last browse row, so it stays in the unlabelled first group.

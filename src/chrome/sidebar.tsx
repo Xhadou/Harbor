@@ -8,9 +8,9 @@ import { useSettings } from "@/lib/settings";
 import { useHarborLogo } from "@/lib/harbor-logo";
 import { ParentalPinModal } from "@/components/parental-pin-modal";
 import { useParental } from "@/lib/parental";
+import { closeKidsPlay, openKidsPlay, useKidsPlayOpen } from "@/lib/kids-play";
 import { useActiveKid } from "@/lib/profiles";
 import { useView, type View } from "@/lib/view";
-import { KidsSidebarDoodles } from "./kids-sidebar-doodles";
 import { CollapseToggle } from "@/chrome/sidebar/collapse-toggle";
 import { SidebarBigPictureEntry } from "@/chrome/sidebar/big-picture-entry";
 import type { NavItemId } from "@/chrome/nav-items";
@@ -23,7 +23,6 @@ export function Sidebar() {
   const { view, setView, chromeHidden } = useView();
   const { unlock, pinLock } = useParental();
   const { settings } = useSettings();
-  const kid = useActiveKid();
   const [pendingPinView, setPendingPinView] = useState<View | null>(null);
 
   const { mark: customMark, wordmark: customWordmark } = useHarborLogo();
@@ -44,7 +43,6 @@ export function Sidebar() {
             : "translate-x-0 opacity-100"
         }`}
       >
-        {kid && <KidsSidebarDoodles />}
         <div
           data-tauri-drag-region
           data-harbor-sidebar-brand
@@ -74,30 +72,6 @@ export function Sidebar() {
                 aria-hidden={collapsed || undefined}
                 className="hidden h-8 w-auto object-contain lg:inline-block"
               />
-            ) : kid ? (
-              <span
-                data-harbor-sidebar-label
-                aria-hidden={collapsed || undefined}
-                className="hidden whitespace-nowrap text-[42px] font-bold leading-none tracking-tight lg:inline-flex lg:items-center"
-                style={{
-                  fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-                  transform: "translateY(1px)",
-                }}
-              >
-                Harb
-                <img
-                  src="/kids/wheel.png"
-                  alt="o"
-                  draggable={false}
-                  className="inline-block h-[0.92em] w-auto"
-                  style={{
-                    transform: "translateY(0.08em)",
-                    marginLeft: "-5px",
-                    marginRight: "-5px",
-                  }}
-                />
-                r
-              </span>
             ) : (
               <span
                 data-harbor-sidebar-label
@@ -167,6 +141,7 @@ function ScrollableNav({
   onPinNav: (v: View) => void;
 }) {
   const kid = useActiveKid();
+  const playing = useKidsPlayOpen();
   const t = useT();
   const { open: openContextMenu } = useContextMenu();
   const openEmptyMenu = (e: React.MouseEvent) => {
@@ -227,21 +202,22 @@ function ScrollableNav({
               key={item.id}
               {...item}
               collapsed={collapsed}
-              big={!!kid}
-              active={view === item.view}
-              onClick={() => setView(item.view)}
+              active={view === item.view && !(item.view === "kids" && playing)}
+              onClick={() => {
+                closeKidsPlay();
+                setView(item.view);
+              }}
             />
           ))}
           {kid && (
             <NavItem
               render={(active) => <KidsPlayIcon active={active} />}
               label="Play"
-              big
               collapsed={collapsed}
-              active={false}
+              active={view === "kids" && playing}
               onClick={() => {
                 setView("kids");
-                window.dispatchEvent(new CustomEvent("harbor:kids-play"));
+                openKidsPlay();
               }}
             />
           )}
@@ -330,7 +306,6 @@ function NavItem({
   onClick,
   gated,
   collapsed,
-  big,
   view,
 }: {
   id?: NavItemId;
@@ -340,7 +315,6 @@ function NavItem({
   onClick?: () => void;
   gated?: boolean;
   collapsed?: boolean;
-  big?: boolean;
   view?: View;
 }) {
   const t = useT();
@@ -368,11 +342,9 @@ function NavItem({
         data-nav-drop-id={id}
         aria-label={gated ? t("chrome.lockedRequiresPin", { label: text }) : text}
         title={gated ? t("chrome.lockedShort", { label: text }) : text}
-        className={`group relative flex items-center justify-center gap-4 transition-colors duration-150 ${
-          big ? "h-[68px] rounded-2xl text-[20px] font-bold" : "h-14 rounded-lg text-[16px]"
-        } ${collapsed ? "" : big ? "lg:justify-start lg:px-5" : "lg:justify-start lg:px-4"} ${
-          drag.over ? "ring-2 ring-accent" : ""
-        } ${
+        className={`group relative flex h-14 items-center justify-center gap-4 rounded-lg text-[16px] transition-colors duration-150 ${
+          collapsed ? "" : "lg:justify-start lg:px-4"
+        } ${drag.over ? "ring-2 ring-accent" : ""} ${
           collapsed
             ? active
               ? "text-accent"
@@ -382,10 +354,7 @@ function NavItem({
               : "text-ink-muted hover:bg-elevated/50 hover:text-ink"
         }`}
       >
-        <span
-          data-harbor-sidebar-icon
-          className={`relative ${big ? "scale-110" : ""} ${gated ? "opacity-70" : ""}`}
-        >
+        <span data-harbor-sidebar-icon className={`relative ${gated ? "opacity-70" : ""}`}>
           {render(Boolean(active || hovered), hovered)}
           {gated && (
             <span className="absolute -bottom-1 -end-1 flex h-4 w-4 items-center justify-center rounded-full bg-canvas text-ink-subtle ring-1 ring-edge">
