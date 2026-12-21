@@ -775,16 +775,10 @@ const misc: Record<string, string> = {
   "Wrong PIN": "Неверный PIN",
   "PINs didn't match. Start over.": "PIN-коды не совпали. Начните заново.",
   "Enter your PIN": "Введите PIN",
-  "Set a 4-digit PIN": "Задайте PIN из 4 цифр",
   "Confirm your PIN": "Подтвердите PIN",
   "Parental controls are on. Enter your PIN to access settings.":
     "Родительский контроль включён. Введите PIN для доступа к настройкам.",
-  "You'll need this to access settings while controls are on.":
-    "Он понадобится для доступа к настройкам, пока контроль включён.",
-  "Type the same PIN one more time.": "Введите тот же PIN ещё раз.",
   "Focus PIN entry": "Перейти к вводу PIN",
-  "Type on your keyboard or tap the digits above.":
-    "Печатайте на клавиатуре или нажимайте цифры выше.",
   "Top 100 Actors": "Топ-100 актёров",
   "Most popular performers right now": "Самые популярные актёры сейчас",
   "Top 100 Directors": "Топ-100 режиссёров",

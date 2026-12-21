@@ -350,7 +350,6 @@ const misc: Record<string, string> = {
   seeders: "sembradores",
   "Send rating": "Enviar calificación",
   Serif: "Con serifas",
-  "Set a 4-digit PIN": "Establecer un PIN de 4 dígitos",
   "Set as theme backdrop": "Establecer como imagen de fondo del tema",
   "Set sail": "Zarpar",
   "Set up a debrid": "Configurar un servicio debrid",
@@ -461,9 +460,6 @@ const misc: Record<string, string> = {
   Turkish: "Turco",
   "Turn off": "Desactivar",
   "Turn on": "Activar",
-  "Type on your keyboard or tap the digits above.":
-    "Escribe con el teclado o toca los dígitos de arriba.",
-  "Type the same PIN one more time.": "Escribe el mismo PIN una vez más.",
   Types: "Tipos",
   Ukrainian: "Ucraniano",
   "uncached on debrid": "sin caché en debrid",
@@ -512,8 +508,6 @@ const misc: Record<string, string> = {
     "Puedes cambiarlo más tarde en Configuración, en Biblioteca y metadatos.",
   "You haven't commented yet": "Aún no comentaste",
   "You rated this build {label}.": "Calificaste esta compilación como {label}.",
-  "You'll need this to access settings while controls are on.":
-    "Necesitarás esto para acceder a la configuración mientras los controles estén activados.",
   "You're in": "Estás dentro",
   "You're set.": "Todo listo.",
   "Your Discovery Queue": "Tu cola de descubrimiento",

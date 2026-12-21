@@ -577,7 +577,6 @@ const catalog07: Record<string, string> = {
   Services: "Servizi",
   "Services you have": "I tuoi servizi",
   "Set PIN": "Imposta PIN",
-  "Set a 4-digit PIN": "Imposta un PIN di 4 cifre",
   "Set a Harbor profile picture first": "Prima imposta un'immagine del profilo Harbor",
   "Set a PIN": "Imposta un PIN",
   "Set a PIN for {name}": "Imposta un PIN per {name}",

@@ -742,7 +742,6 @@ const catalog: Record<string, string> = {
   "Services on the TV": "Layanan di TV",
   "Services you have": "Layanan yang Anda miliki",
   "Set PIN": "Atur PIN",
-  "Set a 4-digit PIN": "Atur PIN 4 digit",
   "Set a Harbor profile picture first": "Atur foto profil Harbor terlebih dahulu",
   "Set a PIN": "Atur PIN",
   "Set a PIN for {name}": "Atur PIN untuk {name}",

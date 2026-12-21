@@ -586,7 +586,6 @@ const sweepE: Record<string, string> = {
   Services: "服务",
   "Services on the TV": "电视端服务",
   "Services you have": "你拥有的服务",
-  "Set a 4-digit PIN": "设置 4 位 PIN",
   "Set a course": "规划航程",
   "Set a PIN": "设置 PIN",
   "Set a PIN for {name}": "为 {name} 设置 PIN",

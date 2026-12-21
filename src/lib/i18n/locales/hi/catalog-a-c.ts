@@ -39,8 +39,6 @@ const catalogAC: Record<string, string> = {
     "TV, हैंडहेल्ड और बड़े मॉनिटर के लिए फ़ुल-स्क्रीन, सोफ़े से आसानी से इस्तेमाल होने वाला Harbor।",
   "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
     "एक सही सुधार केवल एक बार खोजना होता है। Harbor सत्यापित सुधार साझा कर सकता है, ताकि उसी फ़ाइल और सबटाइटल वाले अगले व्यक्ति को तुरंत नतीजा मिले। रिकॉर्ड की पहचान सॉल्टेड फ़िंगरप्रिंट से होती है, आपकी फ़ाइलों या किसी निजी जानकारी से कभी नहीं।",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "देखना जारी रखने के लिए कोई वयस्क पैरेंट PIN डाल सकता है।",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "ऊपर एक हीरो सेक्शन, फिर टॉप 10, ट्रेंडिंग, सिनेमाघरों में और आपकी सेवाओं की पंक्तियाँ।",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":

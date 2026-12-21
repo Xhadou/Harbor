@@ -315,8 +315,6 @@ const settings: Record<string, string> = {
   "Captions in your language": "您所选语言的字幕",
   "Parental controls are on. Enter your PIN to access settings.":
     "家长控制已开启。请输入 PIN 以访问设置。",
-  "You'll need this to access settings while controls are on.":
-    "家长控制开启时，需要此 PIN 才能访问设置。",
   "View profile": "查看个人资料",
   "Pick a home layout": "选择首页布局",
   "Don't have an account?": "还没有账号？",

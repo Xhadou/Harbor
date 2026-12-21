@@ -132,11 +132,9 @@ const catalog11: Record<string, string> = {
   "Two-factor authentication code": "2단계 인증 코드",
   "Type a key on this TV": "이 TV에서 키 입력",
   "Type into the focused field on the display": "디스플레이에서 포커스된 필드에 입력",
-  "Type on your keyboard or tap the digits above.": "키보드로 입력하거나 위의 숫자를 탭하세요.",
   "Type on your phone": "휴대폰에서 입력",
   "Type the code showing on that Harbor.": "해당 Harbor에 표시된 코드를 입력하세요.",
   "Type the same 4-digit PIN again.": "같은 4자리 PIN을 다시 입력하세요.",
-  "Type the same PIN one more time.": "같은 PIN을 한 번 더 입력하세요.",
   "Type to search…": "검색어 입력…",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "원하는 내용을 자연어로 입력하면 모델이 찾아줍니다. 두 서비스 중 하나에서 발급받은 API 키를 사용하세요.",
@@ -743,8 +741,6 @@ const catalog11: Record<string, string> = {
   "You ★ {rating}": "내 평점 ★ {rating}",
   "You'll leave the player and open the full details page.":
     "플레이어를 나가 전체 상세 정보 페이지를 엽니다.",
-  "You'll need this to access settings while controls are on.":
-    "자녀 보호 기능이 켜져 있는 동안 설정에 접근할 때 필요합니다.",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "어느 쪽을 선택해도 방에는 남아 있습니다. 혼자 계속 시청하거나 플레이어에서 나가세요.",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

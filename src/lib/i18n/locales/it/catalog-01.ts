@@ -171,8 +171,6 @@ const catalog01: Record<string, string> = {
     "Una versione di Harbor a schermo intero, comoda dal divano, per TV, dispositivi portatili e grandi monitor.",
   "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
     "Una buona correzione deve essere trovata una sola volta. Harbor può condividere le correzioni verificate, così chi usa lo stesso file e lo stesso sottotitolo ottiene subito il risultato. I record sono associati a impronte digitali con salt, mai ai tuoi file o a dati personali.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "Un adulto può inserire il PIN per i genitori per continuare la visione.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "Un contenuto in evidenza in alto, poi Top 10, Di tendenza, Al cinema e le sezioni dei tuoi servizi.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":

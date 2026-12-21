@@ -200,8 +200,6 @@ const appFill: Record<string, string> = {
   "Time's up!": "انتهى الوقت!",
   "The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups.":
     "السفينة تبحر مبتعدة. شكرًا لمشاهدتك مع Harbor، حان وقت الإصغاء إلى الكبار.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "يمكن لشخص بالغ إدخال رمز PIN الأبوي لمواصلة المشاهدة.",
   "Ask a grown-up to switch profiles.": "اطلب من شخص بالغ تبديل الملفات الشخصية.",
   "Switch profile": "تبديل الملف الشخصي",
   "Use your Harbor color": "استخدم لون Harbor الخاص بك",

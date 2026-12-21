@@ -370,16 +370,10 @@ const misc: Record<string, string> = {
   "Wrong PIN": "Sai mã PIN",
   "PINs didn't match. Start over.": "Mã PIN không khớp. Hãy bắt đầu lại.",
   "Enter your PIN": "Nhập mã PIN",
-  "Set a 4-digit PIN": "Đặt mã PIN gồm 4 chữ số",
   "Confirm your PIN": "Xác nhận mã PIN",
   "Parental controls are on. Enter your PIN to access settings.":
     "Kiểm soát của phụ huynh đang bật. Nhập mã PIN để truy cập Cài đặt.",
-  "You'll need this to access settings while controls are on.":
-    "Bạn sẽ cần mã này để truy cập Cài đặt khi tính năng kiểm soát đang bật.",
-  "Type the same PIN one more time.": "Nhập lại cùng mã PIN một lần nữa.",
   "Focus PIN entry": "Chuyển tiêu điểm đến ô nhập PIN",
-  "Type on your keyboard or tap the digits above.":
-    "Nhập bằng bàn phím hoặc chạm vào các chữ số phía trên.",
   "Top 100 Actors": "Top 100 diễn viên",
   "Most popular performers right now": "Những diễn viên được yêu thích nhất hiện nay",
   "Top 100 Directors": "Top 100 đạo diễn",

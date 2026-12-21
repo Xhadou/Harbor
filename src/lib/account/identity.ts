@@ -3,6 +3,7 @@ import {
   applyServerUser,
   currentAuthor,
   captureSessionScope,
+  endedUsername,
   refreshToken,
   type RawUser,
 } from "@/lib/theme-auth";
@@ -52,9 +53,14 @@ export async function loginIdentity(username: string, password: string): Promise
   await authenticate("/identity/api/login", username, password);
 }
 
+/** The account the password is asked for; one Harbor signed this device out of still counts. */
+export function accountUsername(): string | null {
+  return currentAuthor()?.username ?? endedUsername();
+}
+
 /** For a device signed in before passwords unlocked the vault: the same sign-in, in place. */
 export async function confirmPassword(password: string): Promise<void> {
-  const username = currentAuthor()?.username;
+  const username = accountUsername();
   if (!username) throw new Error("Sign in first.");
   await loginIdentity(username, password);
   requestSyncPull();

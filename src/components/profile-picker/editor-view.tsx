@@ -603,7 +603,6 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
-        framed={false}
         title={
           editing ? t("Set a PIN for {name}", { name: trimmed || editing.name }) : t("Set a PIN")
         }
@@ -633,7 +632,6 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
-        framed={false}
         title={t("Enter current PIN")}
         subtitle={t("Confirm your current PIN, then pick a new one.")}
         mode="verify"
@@ -659,7 +657,6 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
-        framed={false}
         title={t("Remove profile PIN")}
         subtitle={t("Confirm your current PIN to remove protection.")}
         mode="verify"
@@ -694,7 +691,6 @@ export function EditorView({
     return (
       <PinEntry
         key={subView.kind}
-        framed={false}
         title={t("Enter PIN to delete")}
         subtitle={t(
           editing.kid?.parentPinHash && !editing.passwordHash
@@ -710,6 +706,11 @@ export function EditorView({
         lock={
           isNuvio ? undefined : editing.passwordHash ? ownPin(editing.id) : parentPin(editing.id)
         }
+        // Only the PIN goes: deleting is asked for again, now without one.
+        onForgotten={() => {
+          setConfirmingDelete(false);
+          setSubView({ kind: "main" });
+        }}
         verify={async (pin) => {
           if (isNuvio && nuvioSlot && editing.passwordHash) {
             const res = await verifyNuvioPin(nuvioSlot, pin);

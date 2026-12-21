@@ -185,8 +185,6 @@ const coverage: Record<string, string> = {
     "Harbor layar penuh yang nyaman digunakan dari sofa untuk TV, perangkat genggam, dan monitor besar.",
   "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
     "Koreksi yang tepat hanya perlu ditemukan sekali. Harbor dapat membagikan perbaikan terverifikasi agar pengguna berikutnya dengan file dan subtitle yang sama langsung mendapatkan hasil. Data diidentifikasi dengan sidik jari yang diberi salt, bukan file atau informasi pribadi Anda.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "Orang dewasa dapat memasukkan PIN orang tua untuk terus menonton.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "Hero di bagian atas, lalu Top 10, Sedang Tren, Sedang Tayang di Bioskop, dan deretan layanan Anda.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":

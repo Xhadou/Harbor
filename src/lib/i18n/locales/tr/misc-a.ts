@@ -98,8 +98,6 @@ const miscA: Record<string, string> = {
   "A filter applies everywhere Harbor picks a stream: the source picker, the instant pick, and Big Picture on TV.":
     "Filtre, Harbor'ın yayın seçtiği her yerde geçerlidir: kaynak seçici, anında seçim ve TV'deki Big Picture.",
   "A fixed amount every month": "Her ay sabit bir tutar",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "İzlemeye devam etmek için bir yetişkin ebeveyn PIN'ini girebilir.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "En üstte öne çıkan içerik; ardından İlk 10, Trendler, Vizyondakiler ve hizmet satırlarınız.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":

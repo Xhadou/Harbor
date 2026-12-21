@@ -366,7 +366,6 @@ const catalogSU: Record<string, string> = {
   "Services on the TV": "TV पर सेवाएँ",
   "Services you have": "आपके पास उपलब्ध सेवाएँ",
   "Set PIN": "PIN सेट करें",
-  "Set a 4-digit PIN": "4-अंकों का PIN सेट करें",
   "Set a Harbor profile picture first": "पहले Harbor प्रोफ़ाइल चित्र सेट करें",
   "Set a PIN": "PIN सेट करें",
   "Set a PIN for {name}": "{name} के लिए PIN सेट करें",
@@ -1876,6 +1875,15 @@ const catalogSU: Record<string, string> = {
   "Tonight's marquee": "आज रात की खास पेशकश",
   "Too many requests from your IP. Wait a minute and try again.":
     "आपके IP से बहुत ज़्यादा अनुरोध आए हैं। एक मिनट रुकें और फिर कोशिश करें।",
+  "Forgot PIN?": "PIN भूल गए?",
+  "Take the PIN off": "PIN हटाएँ",
+  "Back to the PIN": "PIN पर वापस जाएँ",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "{name} का Harbor पासवर्ड लिखें। इससे यह PIN आपके सभी डिवाइस से हट जाएगा।",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "{name} का Stremio पासवर्ड लिखें। इससे यह PIN हट जाएगा।",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "भूला हुआ PIN आपके Harbor पासवर्ड से हटता है, लेकिन यह डिवाइस Harbor में साइन इन नहीं है। किसी दूसरी प्रोफ़ाइल की सेटिंग्स से साइन इन करें, फिर दोबारा कोशिश करें।",
   "Too many tries. Try again in {seconds}s.": "बहुत ज़्यादा कोशिशें की गईं। {seconds}s बाद फिर कोशिश करें।",
   "Too new. Subtitles haven't been published yet.":
     "यह टाइटल बहुत नया है। सबटाइटल अभी प्रकाशित नहीं हुए हैं।",
@@ -2134,12 +2142,9 @@ const catalogSU: Record<string, string> = {
   Type: "प्रकार",
   "Type a key on this TV": "इस TV पर कोई कुंजी टाइप करें",
   "Type into the focused field on the display": "डिस्प्ले पर फ़ोकस किए गए फ़ील्ड में टाइप करें",
-  "Type on your keyboard or tap the digits above.":
-    "अपने कीबोर्ड पर टाइप करें या ऊपर दिए गए अंकों पर टैप करें।",
   "Type on your phone": "अपने फ़ोन पर टाइप करें",
   "Type the code showing on that Harbor.": "उस Harbor पर दिख रहा कोड टाइप करें।",
   "Type the same 4-digit PIN again.": "वही 4-अंकों का PIN फिर से टाइप करें।",
-  "Type the same PIN one more time.": "वही PIN एक बार और टाइप करें।",
   "Type to search…": "खोजने के लिए टाइप करें…",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "साफ़-सादी भाषा में लिखें कि आपको क्या चाहिए और मॉडल को उसे खोजने दें। दोनों सेवाओं में से किसी एक की अपनी API कुंजी इस्तेमाल करें।",

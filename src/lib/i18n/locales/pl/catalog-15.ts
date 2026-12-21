@@ -295,8 +295,6 @@ const catalog15: Record<string, string> = {
   "You ★ {rating}": "Twoja ★ {rating}",
   "You'll leave the player and open the full details page.":
     "Opuścisz odtwarzacz i otworzysz pełną stronę szczegółów.",
-  "You'll need this to access settings while controls are on.":
-    "Ten kod będzie potrzebny do otwierania ustawień przy włączonej kontroli rodzicielskiej.",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "Niezależnie od wyboru pozostaniesz w pokoju. Oglądaj dalej w pojedynkę albo wyjdź z odtwarzacza.",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

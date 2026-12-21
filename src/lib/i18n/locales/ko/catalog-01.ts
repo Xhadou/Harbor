@@ -17,8 +17,6 @@ const catalog01: Record<string, string> = {
     "TV, 휴대용 기기, 대형 모니터에 적합한 Harbor의 전체 화면 모드입니다.",
   "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
     "좋은 보정값은 한 번만 찾으면 됩니다. Harbor는 검증된 수정값을 공유하여 다음에 같은 파일과 자막을 쓰는 사용자가 즉시 결과를 얻도록 할 수 있습니다. 기록은 솔트 처리된 지문을 기준으로 하며, 파일이나 개인 정보는 절대 사용하지 않습니다.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "계속 시청하려면 보호자가 부모 PIN을 입력해야 합니다.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "상단의 히어로 콘텐츠에 이어 Top 10, 인기 콘텐츠, 극장 상영작 및 이용 중인 서비스 행이 표시됩니다.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":

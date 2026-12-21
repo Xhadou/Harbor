@@ -803,17 +803,11 @@ const misc: Record<string, string> = {
   "Wrong PIN": "رمز PIN خاطئ",
   "PINs didn't match. Start over.": "رمزا PIN غير متطابقين. ابدأ من جديد.",
   "Enter your PIN": "أدخل رمز PIN الخاص بك",
-  "Set a 4-digit PIN": "عيّن رمز PIN مكوّنًا من 4 أرقام",
   "Confirm your PIN": "أكّد رمز PIN الخاص بك",
   "Parental controls are on. Enter your PIN to access settings.":
     "الرقابة الأبوية مفعّلة. أدخل رمز PIN للوصول إلى الإعدادات.",
-  "You'll need this to access settings while controls are on.":
-    "ستحتاج إلى هذا للوصول إلى الإعدادات أثناء تفعيل الرقابة.",
-  "Type the same PIN one more time.": "اكتب رمز PIN نفسه مرة أخرى.",
   "Focus PIN entry": "تركيز إدخال PIN",
   PIN: "رمز PIN",
-  "Type on your keyboard or tap the digits above.":
-    "اكتب باستخدام لوحة المفاتيح أو انقر الأرقام أعلاه.",
 
   "Top 100 Actors": "أفضل 100 ممثل",
   "Most popular performers right now": "أكثر الفنانين شهرة الآن",

@@ -779,15 +779,10 @@ const misc: Record<string, string> = {
   "Wrong PIN": "PIN incorreto",
   "PINs didn't match. Start over.": "Os PINs não coincidem. Comece de novo.",
   "Enter your PIN": "Insira seu PIN",
-  "Set a 4-digit PIN": "Defina um PIN de 4 dígitos",
   "Confirm your PIN": "Confirme seu PIN",
   "Parental controls are on. Enter your PIN to access settings.":
     "O controle parental está ativado. Digite seu PIN para acessar as configurações.",
-  "You'll need this to access settings while controls are on.":
-    "Você precisará disso para acessar as configurações enquanto os controles estiverem ativos.",
-  "Type the same PIN one more time.": "Digite o mesmo PIN mais uma vez.",
   "Focus PIN entry": "Focar no campo do PIN",
-  "Type on your keyboard or tap the digits above.": "Digite no teclado ou toque nos números acima.",
   "Top 100 Actors": "Top 100 Atores",
   "Most popular performers right now": "Artistas mais populares no momento",
   "Top 100 Directors": "Top 100 Diretores",

@@ -347,7 +347,6 @@ const misc: Record<string, string> = {
   "Search wider": "Suche ausweiten",
   "Send rating": "Bewertung senden",
   Serif: "Serifenschrift",
-  "Set a 4-digit PIN": "4-stellige PIN festlegen",
   "Set as theme backdrop": "Als Designhintergrund festlegen",
   "Set sail": "In See stechen",
   "Set up": "Einrichten",
@@ -456,9 +455,6 @@ const misc: Record<string, string> = {
     "Versuche, dich bei Stremio anzumelden, damit Harbor deine Add-on-Sammlung verwenden kann. Für ältere oder ausländische Titel brauchst du oft Torrentio und ein Debrid-Add-on, um überhaupt etwas zu finden.",
   "Turn off": "Ausschalten",
   "Turn on": "Einschalten",
-  "Type on your keyboard or tap the digits above.":
-    "Tippe auf deiner Tastatur oder auf die Ziffern oben.",
-  "Type the same PIN one more time.": "Dieselbe PIN noch einmal eingeben.",
   "URLs can carry debrid keys or tokens; reveal when you need to copy":
     "URLs können Debrid-Schlüssel oder Token enthalten; blende sie ein, wenn du sie kopieren musst",
   Ukrainian: "Ukrainisch",
@@ -494,8 +490,6 @@ const misc: Record<string, string> = {
     "Du kannst dies später in den Einstellungen unter Mediathek & Metadaten ändern.",
   "You haven't commented yet": "Du hast noch keinen Kommentar verfasst",
   "You rated this build {label}.": "Du hast diesen Build mit {label} bewertet.",
-  "You'll need this to access settings while controls are on.":
-    "Du brauchst dies, um bei aktivierter Zugriffskontrolle auf die Einstellungen zuzugreifen.",
   "You're in": "Du bist drin",
   "You're set.": "Du bist startklar.",
   "You've reached the end · {n} addons": "Du hast das Ende erreicht · {n} Add-ons",

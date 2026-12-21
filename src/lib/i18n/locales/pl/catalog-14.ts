@@ -39,6 +39,15 @@ const catalog14: Record<string, string> = {
   "Tonight's marquee": "Gwiazdy dzisiejszego wieczoru",
   "Too many requests from your IP. Wait a minute and try again.":
     "Z Twojego adresu IP wysłano zbyt wiele żądań. Odczekaj minutę i spróbuj ponownie.",
+  "Forgot PIN?": "Nie pamiętasz kodu PIN?",
+  "Take the PIN off": "Usuń kod PIN",
+  "Back to the PIN": "Wróć do kodu PIN",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "Wpisz hasło Harbor dla {name}. Usunie ono ten kod PIN na wszystkich Twoich urządzeniach.",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "Wpisz hasło Stremio dla {name}. Usunie ono ten kod PIN.",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "Zapomniany kod PIN usuwa hasło Harbor, ale to urządzenie nie jest zalogowane do Harbor. Zaloguj się w Ustawieniach innego profilu i spróbuj ponownie.",
   "Too many tries. Try again in {seconds}s.": "Zbyt wiele prób. Spróbuj ponownie za {seconds} s.",
   "Too new. Subtitles haven't been published yet.":
     "Ten tytuł jest zbyt nowy. Napisy nie zostały jeszcze opublikowane.",
@@ -284,12 +293,9 @@ const catalog14: Record<string, string> = {
   "Two-factor authentication code": "Kod uwierzytelniania dwuskładnikowego",
   "Type a key on this TV": "Wpisz klucz na tym telewizorze",
   "Type into the focused field on the display": "Wpisz tekst w aktywnym polu na ekranie",
-  "Type on your keyboard or tap the digits above.":
-    "Wpisz cyfry na klawiaturze lub dotknij ich powyżej.",
   "Type on your phone": "Pisz na telefonie",
   "Type the code showing on that Harbor.": "Wpisz kod wyświetlany w tej aplikacji Harbor.",
   "Type the same 4-digit PIN again.": "Wprowadź ponownie ten sam 4-cyfrowy PIN.",
-  "Type the same PIN one more time.": "Wpisz ponownie ten sam PIN.",
   "Type to search…": "Wpisz, aby wyszukać…",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "Opisz prostym językiem, czego szukasz, a model to znajdzie. Użyj własnego klucza API z dowolnej z tych usług.",

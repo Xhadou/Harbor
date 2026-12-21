@@ -698,6 +698,15 @@ const catalog: Record<string, string> = {
   "Tonight's marquee": "Acara unggulan malam ini",
   "Too many requests from your IP. Wait a minute and try again.":
     "Terlalu banyak permintaan dari IP Anda. Tunggu sebentar dan coba lagi.",
+  "Forgot PIN?": "Lupa PIN?",
+  "Take the PIN off": "Hapus PIN",
+  "Back to the PIN": "Kembali ke PIN",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "Ketik kata sandi Harbor untuk {name}. PIN ini akan dihapus di semua perangkat Anda.",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "Ketik kata sandi Stremio untuk {name}. PIN ini akan dihapus.",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "Kata sandi Harbor menghapus PIN yang terlupa, tetapi perangkat ini belum masuk ke Harbor. Masuk dari Pengaturan di profil lain, lalu coba lagi.",
   "Too many tries. Try again in {seconds}s.":
     "Terlalu banyak percobaan. Coba lagi dalam {seconds}s.",
   "Too new. Subtitles haven't been published yet.": "Terlalu baru. Subtitle belum diterbitkan.",

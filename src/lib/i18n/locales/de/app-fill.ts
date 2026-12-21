@@ -13,8 +13,6 @@ const appFill: Record<string, string> = {
     "Im Browser hat sich ein Tab mit AniList geöffnet. Bestätige dort Harbor, kopiere dann die Adresse oben im Tab (oder den Token, falls einer angezeigt wird) und füge sie unten ein.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Ein Browser-Tab mit MyAnimeList wurde geöffnet. Genehmige dort den Zugriff für Harbor, kopiere dann den Code oder die Seiten-URL und füge ihn unten ein.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "Ein Erwachsener kann die Eltern-PIN eingeben, um weiterzuschauen.",
   "A public profile with your stats, lists, badges, and custom styling.":
     "Ein öffentliches Profil mit deinen Statistiken, Listen, Abzeichen und individuellen Designs.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":

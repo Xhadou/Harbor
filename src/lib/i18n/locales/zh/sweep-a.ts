@@ -479,7 +479,6 @@ const sweepA: Record<string, string> = {
     "强烈建议使用免费的 TMDB 密钥，它能解锁完整的 Harbor 体验。其余密钥均为可选，Cinemeta 无需配置即可使用。",
   "A full screen, couch friendly Harbor for TVs, handhelds and big monitors.":
     "专为电视、掌机和大屏显示器打造的全屏 Harbor 模式，坐在沙发上也能轻松使用。",
-  "A grown-up can enter the parent PIN to keep watching.": "家长可以输入家长 PIN 以继续观看。",
   'A job offer\'s compensation is described as "competitive". That tells you:':
     "职位邀请中的薪酬被称为“有竞争力”。这表示：",
   'A laid-off employee receives "severance". That\'s:': "被裁员工会收到“离职补偿金”。这是指：",

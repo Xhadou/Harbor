@@ -132,6 +132,7 @@ test("a refused renewal is remembered until someone signs in or out here", async
   assert.equal(await refused, false);
   assert.equal(h.auth.currentAuthor(), null);
   assert.equal(h.auth.sessionEnded(), true);
+  assert.equal(h.auth.endedUsername(), "author-a", "its password can still vouch for a PIN");
   h.login("author-a");
   assert.equal(h.auth.sessionEnded(), false);
 });

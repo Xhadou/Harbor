@@ -202,15 +202,25 @@ let sessionGeneration = 0;
 /** The service refused this device's sign-in, and nobody has signed in or out here since. */
 export function sessionEnded(): boolean {
   try {
-    return localStorage.getItem(ENDED_KEY) === "1";
+    return localStorage.getItem(ENDED_KEY) !== null;
   } catch {
     return false;
   }
 }
 
-function markSessionEnded(ended: boolean): void {
+/** Whose sign-in that was; null when it was refused before this was noted down ("1"). */
+export function endedUsername(): string | null {
   try {
-    if (ended) localStorage.setItem(ENDED_KEY, "1");
+    const name = localStorage.getItem(ENDED_KEY);
+    return name && name !== "1" ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+function markSessionEnded(username: string | null): void {
+  try {
+    if (username) localStorage.setItem(ENDED_KEY, username);
     else localStorage.removeItem(ENDED_KEY);
   } catch {
     /* the notice is the only thing lost */
@@ -218,7 +228,7 @@ function markSessionEnded(ended: boolean): void {
 }
 
 function setSession(next: Session | null): void {
-  if (next) markSessionEnded(false);
+  if (next) markSessionEnded(null);
   if (next?.user.id !== session?.user.id) sessionGeneration += 1;
   session = next;
   loadedProfile = activeProfileId();
@@ -395,7 +405,7 @@ export async function refreshToken(rejectedToken?: string): Promise<boolean> {
       if (!matches(origin)) return false;
       // Only an explicit invalid-refresh response is evidence of an ended session.
       if (r.status === 401 && d?.error === "refresh_invalid") {
-        markSessionEnded(true);
+        markSessionEnded(origin?.user.username || "1");
         save(null);
         return false;
       }
@@ -472,7 +482,7 @@ export async function logoutAuthor(): Promise<void> {
   if (pending && pending.refresh === session?.refresh) pending.revokeOnComplete = true;
   refreshes.delete(sessionKey());
   sessionGeneration += 1;
-  markSessionEnded(false);
+  markSessionEnded(null);
   setSession(null);
   // The account vault forgets this account's key on this device (see vault-keys.ts).
   if (signedOut && typeof window !== "undefined") {

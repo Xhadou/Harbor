@@ -456,8 +456,6 @@ const catalogVZ: Record<string, string> = {
   "You'll compete with peers for it": "इसके लिए आपकी प्रतिस्पर्धा अपने साथियों से होगी",
   "You'll leave the player and open the full details page.":
     "आप प्लेयर से बाहर निकलकर पूरी जानकारी वाला पेज खोलेंगे।",
-  "You'll need this to access settings while controls are on.":
-    "कंट्रोल चालू होने पर सेटिंग्स खोलने के लिए आपको इसकी ज़रूरत होगी।",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "दोनों ही स्थितियों में आप रूम में बने रहेंगे। अकेले देखते रहें या प्लेयर से बाहर निकलें।",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

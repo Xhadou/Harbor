@@ -102,7 +102,7 @@ export function AccountMenuFloating() {
           }}
           verify={(pin) => verifyProfilePassword(pin, activeProfile.kid!.parentPinHash!)}
           lock={parentPin(activeProfile.id)}
-          kids
+          parent
         />
       )}
     </>

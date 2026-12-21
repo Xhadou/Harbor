@@ -57,8 +57,6 @@ const extra: Record<string, string> = {
     "Uma aba do navegador abriu no AniList. Aprove o Harbor lá, depois copie o endereço no topo dessa aba (ou o token, se for mostrado) e cole abaixo.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Uma aba do navegador foi aberta no MyAnimeList. Aprove o Harbor lá, depois copie o código ou a URL da página e cole abaixo.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "Um adulto pode inserir o PIN dos pais para continuar assistindo.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "Um espaço seguro e simples: títulos para crianças, arte grande, reprodução com um toque e limite de tempo de tela.",
   "A-Z": "A-Z",

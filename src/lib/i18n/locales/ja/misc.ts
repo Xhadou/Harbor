@@ -771,16 +771,10 @@ const misc: Record<string, string> = {
   "Wrong PIN": "PINが違います",
   "PINs didn't match. Start over.": "PINが一致しません。最初からやり直してください。",
   "Enter your PIN": "PINを入力",
-  "Set a 4-digit PIN": "4桁のPINを設定",
   "Confirm your PIN": "PINを確認",
   "Parental controls are on. Enter your PIN to access settings.":
     "ペアレンタルコントロールが有効です。設定にアクセスするにはPINを入力してください。",
-  "You'll need this to access settings while controls are on.":
-    "コントロールが有効な間、設定へのアクセスに必要です。",
-  "Type the same PIN one more time.": "同じPINをもう一度入力してください。",
   "Focus PIN entry": "PIN入力欄にフォーカス",
-  "Type on your keyboard or tap the digits above.":
-    "キーボードで入力するか、上の数字をタップしてください。",
   "Top 100 Actors": "人気俳優トップ100",
   "Most popular performers right now": "今最も人気のある俳優",
   "Top 100 Directors": "人気監督トップ100",

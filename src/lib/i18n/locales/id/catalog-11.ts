@@ -105,12 +105,9 @@ const catalog: Record<string, string> = {
   Type: "Jenis",
   "Type a key on this TV": "Ketik kunci di TV ini",
   "Type into the focused field on the display": "Ketik di bidang yang difokuskan pada layar",
-  "Type on your keyboard or tap the digits above.":
-    "Ketik dengan keyboard atau ketuk angka di atas.",
   "Type on your phone": "Ketik di ponsel Anda",
   "Type the code showing on that Harbor.": "Ketik kode yang ditampilkan di Harbor tersebut.",
   "Type the same 4-digit PIN again.": "Ketik lagi PIN 4 digit yang sama.",
-  "Type the same PIN one more time.": "Ketik PIN yang sama sekali lagi.",
   "Type to search…": "Ketik untuk mencari…",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "Ketik keinginan Anda dengan bahasa sehari-hari dan biarkan model mencarikannya. Gunakan kunci API Anda sendiri dari salah satu layanan.",
@@ -778,8 +775,6 @@ const catalog: Record<string, string> = {
   "You'll compete with peers for it": "Anda akan bersaing dengan rekan-rekan untuk mendapatkannya",
   "You'll leave the player and open the full details page.":
     "Anda akan keluar dari pemutar dan membuka halaman detail lengkap.",
-  "You'll need this to access settings while controls are on.":
-    "Anda memerlukan ini untuk mengakses pengaturan saat kontrol aktif.",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "Anda akan tetap berada di ruang. Lanjutkan menonton sendiri, atau keluar dari pemutar.",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

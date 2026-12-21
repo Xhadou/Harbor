@@ -388,7 +388,6 @@ const misc: Record<string, string> = {
   seeders: "sources",
   "Send rating": "Envoyer la note",
   Serif: "Avec empattements",
-  "Set a 4-digit PIN": "Définir un code PIN à 4 chiffres",
   "Set as theme backdrop": "Définir comme arrière-plan du thème",
   "Set sail": "Lever l’ancre",
   "Set up": "Configurer",
@@ -511,9 +510,6 @@ const misc: Record<string, string> = {
     "Essayez de vous connecter à Stremio pour que Harbor puisse utiliser votre collection d’extensions. Pour les titres anciens ou étrangers, Torrentio et une extension de débridage sont souvent nécessaires pour trouver des sources.",
   "Turn off": "Désactiver",
   "Turn on": "Activer",
-  "Type on your keyboard or tap the digits above.":
-    "Utilisez votre clavier ou appuyez sur les chiffres ci-dessus.",
-  "Type the same PIN one more time.": "Saisissez encore une fois le même code PIN.",
   Types: "Types",
   Ukrainian: "Ukrainien",
   "uncached on debrid": "non mis en cache sur le service de débridage",
@@ -566,8 +562,6 @@ const misc: Record<string, string> = {
     "Vous pourrez changer ce choix plus tard dans les Paramètres, sous Bibliothèque et métadonnées.",
   "You haven't commented yet": "Vous n’avez pas encore commenté",
   "You rated this build {label}.": "Vous avez attribué la note {label} à cette version.",
-  "You'll need this to access settings while controls are on.":
-    "Vous en aurez besoin pour accéder aux réglages lorsque les commandes sont activées.",
   "You're in": "Vous en faites partie",
   "You're set.": "Tout est prêt.",
   "You've reached the end · {n} addons": "Vous avez atteint la fin · {n} extensions",

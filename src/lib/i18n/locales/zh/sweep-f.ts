@@ -330,6 +330,15 @@ const sweepF: Record<string, string> = {
   "Tonight's Slate": "今晚片单",
   "Too many requests from your IP. Wait a minute and try again.":
     "你的 IP 请求过多。请等待一分钟后重试。",
+  "Forgot PIN?": "忘记 PIN 码？",
+  "Take the PIN off": "移除 PIN 码",
+  "Back to the PIN": "返回 PIN 码",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "输入 {name} 的 Harbor 密码。此 PIN 码将从你的所有设备上移除。",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "输入 {name} 的 Stremio 密码。此 PIN 码将被移除。",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "忘记的 PIN 码可用 Harbor 密码移除，但此设备尚未登录 Harbor。请在其他个人资料的设置中登录，然后重试。",
   "Too many tries. Try again in {seconds}s.": "尝试次数过多。请在 {seconds} 秒后重试。",
   "Too new. Subtitles haven't been published yet.": "内容太新，字幕尚未发布。",
   Tools: "工具",
@@ -496,11 +505,9 @@ const sweepF: Record<string, string> = {
   Type: "类型",
   "Type a key on this TV": "在此电视上输入密钥",
   "Type into the focused field on the display": "在屏幕上当前聚焦的输入框中输入",
-  "Type on your keyboard or tap the digits above.": "使用键盘输入，或点击上方数字。",
   "Type on your phone": "在手机上输入",
   "Type the code showing on that Harbor.": "输入那台 Harbor 上显示的代码。",
   "Type the same 4-digit PIN again.": "再次输入相同的 4 位 PIN。",
-  "Type the same PIN one more time.": "请再次输入相同的 PIN。",
   Typeface: "字体",
   Types: "类型",
   "Typing on your computer": "正在电脑上输入",

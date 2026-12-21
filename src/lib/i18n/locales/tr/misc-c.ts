@@ -19,7 +19,6 @@ const miscC: Record<string, string> = {
     "Hizmete özel gezinme için TMDB anahtarı gerekir. Cinemeta üzerinden gezinmek için Tümü / Filmler / Diziler'i seçin.",
   Services: "Hizmetler",
   "Services you have": "Sahip olduğunuz hizmetler",
-  "Set a 4-digit PIN": "4 haneli bir PIN belirleyin",
   "Set a Harbor profile picture first": "Önce bir Harbor profil resmi ayarlayın",
   "Set as theme backdrop": "Tema arka planı olarak ayarla",
   "Set on <html>. Use them to scope styles to a specific layout/card/button choice.":
@@ -599,6 +598,15 @@ const miscC: Record<string, string> = {
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Yarın",
   Tonight: "Bu Gece",
+  "Forgot PIN?": "PIN'i unuttunuz mu?",
+  "Take the PIN off": "PIN'i kaldır",
+  "Back to the PIN": "PIN'e dön",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "{name} için Harbor parolasını yazın. Bu PIN'i tüm cihazlarınızdan kaldırır.",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "{name} için Stremio parolasını yazın. Bu PIN'i kaldırır.",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "Unutulan PIN'i Harbor parolanız kaldırır, ancak bu cihazda Harbor oturumu açık değil. Başka bir profilin Ayarlar bölümünden oturum açıp yeniden deneyin.",
   "Too many tries. Try again in {seconds}s.":
     "Çok fazla deneme yaptınız. {seconds} sn. sonra tekrar deneyin.",
   Top: "Üst",
@@ -717,10 +725,7 @@ const miscC: Record<string, string> = {
   "Turn on to show the Trakt comments section on movies, shows, and episodes.":
     "Filmlerde, dizilerde ve bölümlerde Trakt yorumları bölümünü göstermek için açın.",
   "Turning them on": "Bunları açma",
-  "Type on your keyboard or tap the digits above.":
-    "Klavyenizden yazın veya yukarıdaki rakamlara dokunun.",
   "Type the code showing on that Harbor.": "O Harbor'da gösterilen kodu girin.",
-  "Type the same PIN one more time.": "Aynı PIN'i bir kez daha girin.",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "İstediğinizi doğal bir dille yazın, model sizin için bulsun. İki hizmetten birine ait kendi API anahtarınızı kullanın.",
   Typeface: "Yazı tipi",
@@ -971,8 +976,6 @@ const miscC: Record<string, string> = {
   "You were mentioned": "Sizden bahsedildi",
   "You ★ {rating}": "Siz ★ {rating}",
   "You'll compete with peers for it": "Bunu almak için meslektaşlarınızla rekabet edeceğinizi",
-  "You'll need this to access settings while controls are on.":
-    "Denetimler açıkken ayarlara erişmek için bu PIN'e ihtiyacınız olacak.",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "Her iki durumda da odada kalacaksın. Tek başına izlemeye devam et veya oynatıcıdan çık.",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

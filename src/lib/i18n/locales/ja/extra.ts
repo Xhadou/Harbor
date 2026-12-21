@@ -56,8 +56,6 @@ const extra: Record<string, string> = {
     "ブラウザで AniList のタブが開きました。そこで Harbor を承認し、そのタブ上部のアドレス（トークンが表示されていればそれ）をコピーして、下に貼り付けてください。",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "ブラウザでMyAnimeListのタブが開きました。そこでHarborを承認し、コードまたはページのURLをコピーして下に貼り付けてください。",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "視聴を続けるには、大人の方が保護者用PINを入力してください。",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "お子様向け作品、大きな画像、ワンタップ再生、視聴時間制限を備えた、安全でシンプルなスペースです。",
   "A-Z": "A-Z",

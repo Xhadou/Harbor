@@ -27,9 +27,6 @@ export const PANEL_INPUT =
 // A small round control in a panel's corner (close, back).
 export const PANEL_CORNER_BUTTON =
   "grid h-7 w-7 shrink-0 place-items-center rounded-lg text-ink-subtle transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-40";
-// A digit on a PIN pad inside a panel.
-export const PANEL_KEY =
-  "flex h-11 w-11 items-center justify-center rounded-full bg-ink/[0.06] text-[17px] font-medium tabular-nums text-ink ring-1 ring-edge-soft transition-[background-color,transform] duration-150 hover:bg-ink/[0.12] active:scale-95 active:bg-ink/[0.16] disabled:cursor-not-allowed disabled:opacity-40";
 // A card inside a panel: a soft ground and a hairline, for a choice or a row that opens more.
 export const PANEL_CARD = "rounded-xl bg-ink/[0.04] ring-1 ring-edge-soft";
 export const PANEL_CARD_HOVER = "transition-colors duration-150 hover:bg-ink/[0.07]";

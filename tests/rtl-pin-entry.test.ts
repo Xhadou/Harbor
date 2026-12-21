@@ -11,10 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const at = (p: string) => new URL(`../${p}`, import.meta.url);
 const read = (p: string) => readFileSync(at(p), "utf8");
-const KEYPADS = [
-  "src/components/parental-pin-modal.tsx",
-  "src/components/profile-picker/pin-entry.tsx",
-];
+const KEYPADS = ["src/components/profile-picker/pin-entry.tsx"];
 
 const BP_KEYPADS = ["src/views/big-picture/bp-who-is-watching-pin.tsx"];
 
@@ -28,7 +25,7 @@ test("every numeric keypad stays left to right", () => {
     const src = read(p);
     assert.match(
       src,
-      /<div dir="ltr" className="grid grid-cols-3 gap-2\.5 pt-1">/,
+      /<div dir="ltr" className="grid grid-cols-3 gap-3 pt-2">/,
       `${p} keypad would render 3,2,1 in Arabic`,
     );
     assert.match(

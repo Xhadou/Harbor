@@ -166,8 +166,6 @@ const catalog01: Record<string, string> = {
     "Pełnoekranowy Harbor przystosowany do obsługi z kanapy na telewizorach, urządzeniach przenośnych i dużych monitorach.",
   "A good correction only has to be found once. Harbor can share verified fixes so the next person with the same file and subtitle gets an instant result. Records are keyed by salted fingerprints, never your files or anything personal.":
     "Dobrą korektę wystarczy znaleźć raz. Harbor może udostępniać zweryfikowane poprawki, aby kolejna osoba z tym samym plikiem i napisami otrzymała natychmiastowy wynik. Rekordy są identyfikowane za pomocą skrótów z solą, nigdy na podstawie plików ani danych osobowych.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "Aby oglądać dalej, osoba dorosła może wprowadzić kod PIN rodzica.",
   "A hero up top, then Top 10, Trending, In Theaters and your service rows.":
     "U góry materiał główny, a dalej Top 10, Na czasie, W kinach oraz wiersze Twoich serwisów.",
   "A high quality chroma upscaler. Fixes the color blur and bleeding of default chroma scaling, most visible on saturated edges and subtitles.":

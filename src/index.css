@@ -713,9 +713,6 @@ main[data-kids="on"]::-webkit-scrollbar-thumb:hover {
     transform: translateX(6px);
   }
 }
-.curfew-shake {
-  animation: curfew-shake 0.3s ease-in-out 2;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,

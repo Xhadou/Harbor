@@ -56,8 +56,6 @@ const extra: Record<string, string> = {
     "Một tab trình duyệt đã mở trên AniList. Hãy phê duyệt Harbor ở đó, rồi sao chép địa chỉ ở đầu tab (hoặc token nếu có hiển thị) và dán vào bên dưới.",
   "A browser tab opened on MyAnimeList. Approve Harbor there, then copy the code or the page URL and paste it below.":
     "Một thẻ trình duyệt đã mở trên MyAnimeList. Hãy phê duyệt Harbor tại đó, rồi sao chép mã hoặc URL của trang và dán vào bên dưới.",
-  "A grown-up can enter the parent PIN to keep watching.":
-    "Người lớn có thể nhập mã PIN phụ huynh để tiếp tục xem.",
   "A safe, simple space: kid-friendly titles, big art, one-tap play, and a watch-time limit.":
     "Không gian an toàn, đơn giản: nội dung phù hợp với trẻ em, hình ảnh lớn, phát bằng một lần chạm và giới hạn thời gian xem.",
   "A-Z": "A-Z",

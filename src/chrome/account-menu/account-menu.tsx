@@ -230,7 +230,7 @@ export function AccountMenu({
           }}
           verify={(pin) => verifyProfilePassword(pin, activeProfile.kid!.parentPinHash!)}
           lock={parentPin(activeProfile.id)}
-          kids
+          parent
         />
       )}
     </div>

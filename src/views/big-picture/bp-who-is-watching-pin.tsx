@@ -1,10 +1,12 @@
 import { ChevronLeft, Delete } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useForgotPin } from "@/hooks/use-forgot-pin";
 import { usePinWait } from "@/hooks/use-pin-wait";
 import { guardPin, ownPin } from "@/lib/pin-guard";
 import { verifyProfilePassword } from "@/lib/profile-password";
 import { verifyNuvioPin } from "@/lib/nuvio/nuvio-profiles";
 import { profileInitials, type Profile } from "@/lib/profiles";
+import { BpForgotPin } from "./bp-forgot-pin";
 import { useBpT } from "./bp-i18n";
 import { setBpFocus } from "./use-bp-focus";
 import { bpWhoPrefersReducedMotion } from "./bp-who-is-watching-logic";
@@ -24,7 +26,8 @@ export function BpWhoPin({
   onSuccess: () => void;
 }) {
   const t = useBpT();
-  const hash = profile.passwordHash ?? "";
+  // A forgotten PIN is off before the pad has gone.
+  const [hash] = useState(profile.passwordHash ?? "");
   const ref = useRef<HTMLDivElement | null>(null);
   const [reduce] = useState(bpWhoPrefersReducedMotion);
   const [pin, setPin] = useState("");
@@ -33,10 +36,15 @@ export function BpWhoPin({
   const [blink, setBlink] = useState(false);
   const secondsLeft = usePinWait(ownPin(profile.id));
   const cooling = secondsLeft > 0;
+  const lock = useMemo(() => ownPin(profile.id), [profile.id]);
+  const forgot = useForgotPin(lock);
+  const [forgetting, setForgetting] = useState(false);
+  const stopForgetting = useCallback(() => setForgetting(false), []);
 
   // The route-level seed pass is keyed on the shell's routeKey and this view
   // opens inside the layer that is already up, so it has to seed itself.
   useEffect(() => {
+    if (forgetting) return;
     const id = window.setTimeout(() => {
       const first = ref.current?.querySelector<HTMLElement>(
         "[data-bp-focusable]:not([data-bp-disabled='true'])",
@@ -44,7 +52,7 @@ export function BpWhoPin({
       if (first) setBpFocus(first, { silent: true });
     }, 30);
     return () => window.clearTimeout(id);
-  }, [cooling]);
+  }, [cooling, forgetting]);
 
   const reject = useCallback(() => {
     if (reduce) {
@@ -85,7 +93,19 @@ export function BpWhoPin({
     [busy, check, cooling, pin],
   );
 
-  if (!profile.passwordHash) return null;
+  if (!hash) return null;
+
+  if (forgetting && forgot)
+    return (
+      <BpForgotPin
+        forgot={forgot}
+        onBack={stopForgetting}
+        onProved={() => {
+          forgot.takeOff();
+          onSuccess();
+        }}
+      />
+    );
 
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
@@ -209,6 +229,22 @@ export function BpWhoPin({
           <ChevronLeft size="46%" strokeWidth={2.2} />
         </button>
       </div>
+
+      {forgot && (
+        <button
+          type="button"
+          data-bp-focusable
+          data-bp-chip
+          onClick={() => {
+            setPin("");
+            setForgetting(true);
+          }}
+          className="rounded-[var(--bp-r-md)] px-[clamp(16px,1.6vw,30px)] py-[clamp(8px,1.1vh,16px)] font-semibold text-ink-muted outline-none"
+          style={{ fontSize: "clamp(13px, 1.8vh, 24px)" }}
+        >
+          {t("Forgot PIN?")}
+        </button>
+      )}
     </div>
   );
 }

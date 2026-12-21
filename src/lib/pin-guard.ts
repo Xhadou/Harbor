@@ -65,7 +65,11 @@ export async function guardPin(lock: PinLock, verify: () => Promise<boolean>): P
   return false;
 }
 
+export function forgetTries(lock: PinLock): void {
+  write(lock, null);
+}
+
 export function forgetPinTries(profileId: string): void {
-  write(ownPin(profileId), null);
-  write(parentPin(profileId), null);
+  forgetTries(ownPin(profileId));
+  forgetTries(parentPin(profileId));
 }

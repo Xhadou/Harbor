@@ -1578,6 +1578,15 @@ const sweep: Record<string, string> = {
   "Toggle Anime4K": "Alternar Anime4K",
   "Tokyo Anime Award Festival": "Tokyo Anime Award Festival",
   Tomorrow: "Amanhã",
+  "Forgot PIN?": "Esqueceu o PIN?",
+  "Take the PIN off": "Remover o PIN",
+  "Back to the PIN": "Voltar ao PIN",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "Digite a senha do Harbor de {name}. Ela remove este PIN em todos os seus dispositivos.",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "Digite a senha do Stremio de {name}. Ela remove este PIN.",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "Sua senha do Harbor remove um PIN esquecido, mas este dispositivo não está conectado ao Harbor. Entre pelas Configurações de outro perfil e tente de novo.",
   "Too many tries. Try again in {seconds}s.": "Muitas tentativas. Tente de novo em {seconds}s.",
   "Top 100 Actor": "Top 100 Atores",
   "Top 100 Director": "Top 100 Diretores",

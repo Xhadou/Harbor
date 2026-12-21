@@ -1,6 +1,15 @@
 const catalog09: Record<string, string> = {
   "Too many requests from your IP. Wait a minute and try again.":
     "Troppe richieste dal tuo IP. Attendi un minuto e riprova.",
+  "Forgot PIN?": "PIN dimenticato?",
+  "Take the PIN off": "Rimuovi il PIN",
+  "Back to the PIN": "Torna al PIN",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "Scrivi la password Harbor di {name}. Rimuove questo PIN su tutti i tuoi dispositivi.",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "Scrivi la password Stremio di {name}. Rimuove questo PIN.",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "La password Harbor rimuove un PIN dimenticato, ma questo dispositivo non ha effettuato l'accesso a Harbor. Accedi dalle Impostazioni di un altro profilo, poi riprova.",
   "Too many tries. Try again in {seconds}s.": "Troppi tentativi. Riprova tra {seconds}s.",
   "Too new. Subtitles haven't been published yet.":
     "Troppo recente. I sottotitoli non sono ancora stati pubblicati.",
@@ -251,12 +260,9 @@ const catalog09: Record<string, string> = {
   "Two-factor authentication code": "Codice di autenticazione a due fattori",
   Type: "Tipo",
   "Type a key on this TV": "Premi un tasto su questa TV",
-  "Type on your keyboard or tap the digits above.":
-    "Digita sulla tastiera o tocca le cifre qui sopra.",
   "Type on your phone": "Digita sul telefono",
   "Type the code showing on that Harbor.": "Digita il codice mostrato su quell'Harbor.",
   "Type the same 4-digit PIN again.": "Digita di nuovo lo stesso PIN di 4 cifre.",
-  "Type the same PIN one more time.": "Digita ancora una volta lo stesso PIN.",
   "Type what you want in plain language and let a model find it. Bring your own API key from either service.":
     "Descrivi ciò che vuoi con parole semplici e lascia che un modello lo trovi. Usa una tua chiave API di uno dei due servizi.",
   "Type what you want in plain language and let a model find it. Bring your own API key.":
@@ -885,8 +891,6 @@ const catalog09: Record<string, string> = {
   "You'll compete with peers for it": "Dovrai competere con i colleghi per ottenerla",
   "You'll leave the player and open the full details page.":
     "Uscirai dal lettore e aprirai la pagina completa dei dettagli.",
-  "You'll need this to access settings while controls are on.":
-    "Ti servirà per accedere alle Impostazioni quando i controlli sono attivi.",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "Resterai comunque nella stanza. Continua a guardare da solo oppure esci dal player.",
   "You'll stay in the room either way. Keep watching with the others, or step out of the player.":

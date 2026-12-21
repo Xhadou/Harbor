@@ -436,7 +436,6 @@ const catalog11: Record<string, string> = {
   "Services on the TV": "Usługi w telewizorze",
   "Services you have": "Dostępne usługi",
   "Set PIN": "Ustaw PIN",
-  "Set a 4-digit PIN": "Ustaw 4-cyfrowy PIN",
   "Set a Harbor profile picture first": "Najpierw ustaw zdjęcie profilowe Harbor",
   "Set a PIN": "Ustaw PIN",
   "Set a PIN for {name}": "Ustaw PIN profilu {name}",

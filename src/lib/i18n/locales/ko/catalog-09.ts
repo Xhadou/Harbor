@@ -89,7 +89,6 @@ const catalog09: Record<string, string> = {
   "Services on the TV": "TV 서비스",
   "Services you have": "보유 중인 서비스",
   "Set PIN": "PIN 설정",
-  "Set a 4-digit PIN": "4자리 PIN 설정",
   "Set a Harbor profile picture first": "먼저 Harbor 프로필 사진을 설정하세요",
   "Set a PIN": "PIN 설정",
   "Set a PIN for {name}": "{name}의 PIN 설정",

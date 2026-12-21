@@ -747,6 +747,15 @@ const catalog10: Record<string, string> = {
   "Tonight's marquee": "오늘 밤의 대표작",
   "Too many requests from your IP. Wait a minute and try again.":
     "사용 중인 IP에서 너무 많은 요청을 보냈습니다. 잠시 후 다시 시도하세요.",
+  "Forgot PIN?": "PIN을 잊으셨나요?",
+  "Take the PIN off": "PIN 해제",
+  "Back to the PIN": "PIN으로 돌아가기",
+  "Type the Harbor password for {name}. It takes this PIN off on all your devices.":
+    "{name}의 Harbor 비밀번호를 입력하세요. 모든 기기에서 이 PIN이 해제됩니다.",
+  "Type the Stremio password for {name}. It takes this PIN off.":
+    "{name}의 Stremio 비밀번호를 입력하세요. 이 PIN이 해제됩니다.",
+  "Your Harbor password takes a forgotten PIN off, but this device isn't signed in to Harbor. Sign in from Settings on another profile, then try again.":
+    "잊어버린 PIN은 Harbor 비밀번호로 해제할 수 있지만, 이 기기는 Harbor에 로그인되어 있지 않습니다. 다른 프로필의 설정에서 로그인한 후 다시 시도하세요.",
   "Too many tries. Try again in {seconds}s.":
     "시도 횟수가 너무 많습니다. {seconds}초 후 다시 시도하세요.",
   "Too new. Subtitles haven't been published yet.":

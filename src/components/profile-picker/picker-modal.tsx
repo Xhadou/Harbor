@@ -17,6 +17,7 @@ import { PANEL, PANEL_CORNER_BUTTON } from "@/components/panel-kit";
 import { PasswordPrompt } from "./password-prompt";
 import { ProfileTile } from "./profile-tile";
 import { PinEntry } from "./pin-entry";
+import { PinFace } from "./pin-face";
 import { isNuvioSignedIn, loadNuvioState } from "@/lib/nuvio/nuvio-client";
 import { getSecondaryPrivileges } from "@/lib/profiles/privileges";
 import {
@@ -454,7 +455,8 @@ export function ProfilePickerModal() {
                     })()
                   : (() => {
                       const target = profiles.find((p) => p.id === pickerView.profileId);
-                      if (!target || !target.passwordHash) {
+                      // Being entered, it may just have had a forgotten PIN taken off.
+                      if (!target || (!target.passwordHash && selectingId == null)) {
                         return <NotFoundFallback onBack={goList} />;
                       }
                       return (
@@ -545,7 +547,7 @@ export function ProfilePickerModal() {
             }}
             verify={(pin) => verifyProfilePassword(pin, activeKid.parentPinHash!)}
             lock={activeProfile ? parentPin(activeProfile.id) : undefined}
-            kids
+            parent
           />
         )}
         {parentalPromptStremio && activeKid?.parentPinHash && (
@@ -561,7 +563,7 @@ export function ProfilePickerModal() {
             }}
             verify={(pin) => verifyProfilePassword(pin, activeKid.parentPinHash!)}
             lock={activeProfile ? parentPin(activeProfile.id) : undefined}
-            kids
+            parent
           />
         )}
       </div>
@@ -840,36 +842,31 @@ function NuvioPasswordPrompt({
   const color = profile.avatar_color_hex || "#1E88E5";
 
   return (
-    <div className="flex w-full max-w-[420px] flex-col items-center gap-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
-      <span className="relative inline-flex">
-        <span
-          data-profile-avatar=""
-          className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-elevated ring-[3px]"
-          style={{ boxShadow: `0 0 0 3px ${color}` }}
-        >
-          <NuvioAvatarDisplay
-            url={avatarUrl}
-            color={color}
-            name={profile.name}
-            fontSizeClass="text-[26px]"
-          />
-        </span>
-        <span className="absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-ink shadow-md ring-1 ring-edge">
-          <Lock size={13} strokeWidth={2.4} />
-        </span>
-      </span>
-      <PinEntry
-        title={t("Enter {name}'s PIN", { name: profile.name })}
-        subtitle={subtitle || t("Profile is locked. Enter the 4-digit PIN to continue.")}
-        mode="verify"
-        verify={async (pin) => {
-          const res = await verifyNuvioPin(profile.profile_index, pin);
-          return { ok: res.unlocked, message: res.message };
-        }}
-        onComplete={onSuccess}
-        onBack={onCancel}
-      />
-    </div>
+    <PinEntry
+      size="page"
+      face={
+        <PinFace
+          color={color}
+          picture={
+            <NuvioAvatarDisplay
+              url={avatarUrl}
+              color={color}
+              name={profile.name}
+              fontSizeClass="text-[26px]"
+            />
+          }
+        />
+      }
+      title={t("Enter {name}'s PIN", { name: profile.name })}
+      subtitle={subtitle || t("Profile is locked. Enter the 4-digit PIN to continue.")}
+      mode="verify"
+      verify={async (pin) => {
+        const res = await verifyNuvioPin(profile.profile_index, pin);
+        return { ok: res.unlocked, message: res.message };
+      }}
+      onComplete={onSuccess}
+      onBack={onCancel}
+    />
   );
 }
 
