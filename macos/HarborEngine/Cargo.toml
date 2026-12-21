@@ -1,0 +1,57 @@
+[package]
+name = "harbor-engine"
+version = "0.1.0"
+description = "Harbor's Rust helpers (torrents, stream proxy, downloads, casting, trailers) behind a small C interface, for the native Mac app"
+edition = "2021"
+publish = false
+
+# The helpers themselves stay in src-tauri/src and are compiled from there (see src/lib.rs), so
+# the versions below are the ones src-tauri/Cargo.toml asks for. Cargo.lock began as a copy of
+# src-tauri's: both apps run the same crates.
+[lib]
+name = "harbor_engine"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+harbor-engine-command = { path = "command" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io", "rt"] }
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["stream", "json", "gzip", "native-tls"] }
+futures-util = "0.3"
+regex = "1"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+sha2 = "0.10"
+walkdir = "2"
+flate2 = "1"
+socket2 = "0.5"
+zip = { version = "4", default-features = false, features = ["deflate-flate2", "aes-crypto"] }
+discord-rich-presence = "1.1"
+rust_cast = { path = "../../src-tauri/vendor/rust_cast", version = "0.20" }
+mdns-sd = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+librqbit = { version = "=8.1.1", default-features = false, features = ["rust-tls"] }
+
+[dev-dependencies]
+# For the shared files' own unit tests, which run here too.
+futures = "0.3"
+
+[patch.crates-io]
+librqbit = { path = "../../src-tauri/vendor/librqbit" }
+
+# As src-tauri: whole-program optimisation, symbol names kept. Panics must unwind: every one is
+# caught before it reaches Swift.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
