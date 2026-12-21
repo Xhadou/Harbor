@@ -7,7 +7,8 @@ let package = Package(
     products: [.library(name: "HarborKit", targets: ["HarborKit"])],
     targets: [
         // Rules and data. No SwiftUI and no AppKit, so all of it runs in tests.
-        .target(name: "HarborKit"),
+        .systemLibrary(name: "CZlib", path: "Sources/CZlib"),
+        .target(name: "HarborKit", dependencies: ["CZlib"]),
         .testTarget(name: "HarborKitTests", dependencies: ["HarborKit"], resources: [.copy("Fixtures")]),
     ]
 )
