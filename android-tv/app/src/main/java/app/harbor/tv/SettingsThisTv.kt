@@ -30,13 +30,14 @@ private fun ThisTvTop(model: AppModel) {
             status is UpdateStatus.Downloading -> "Downloading Harbor TV ${release?.version.orEmpty()}…"
             status is UpdateStatus.Installing -> "Installing…"
             status is UpdateStatus.Failed -> status.message
+            status is UpdateStatus.NeedsPermission -> needsPermission(status)
             release != null -> "Harbor TV ${release.version} is ready"
             model.updateChecking -> "Looking for a newer version…"
             model.updateChecked -> "Harbor TV ${model.version} is the newest"
             else -> "Harbor TV ${model.version}"
         },
-        if (release != null) "Install" else "Check now",
-    ) { if (release != null) model.startUpdate() else model.checkUpdateNow() }
+        if (release == null) "Check now" else if ((status as? UpdateStatus.Failed)?.byHand == true) "Open browser" else "Update",
+    ) { if (release != null) model.updatePressed() else model.checkUpdateNow() }
     SettingRow("Licences", "Open-source software in Harbor TV and its source", "Open") { model.push(Screen.Licences) }
 }
 

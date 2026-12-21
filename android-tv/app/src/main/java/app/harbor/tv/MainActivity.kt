@@ -89,11 +89,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         model.onForeground()
-        // Back from the "install unknown apps" page: carry on if it was allowed.
-        if (model.updateStatus == UpdateStatus.NeedsPermission && Updates.canInstall(this)) {
-            model.updateStatus = UpdateStatus.Idle
-            model.startUpdate()
-        }
+        model.backFromInstallPage()
     }
 
     // While the opening plays, the first key only skips it: it must not also move focus or press a profile.

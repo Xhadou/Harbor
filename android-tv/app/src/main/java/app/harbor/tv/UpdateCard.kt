@@ -62,13 +62,13 @@ fun UpdateCard(model: AppModel, leaveFocus: () -> Unit, modifier: Modifier = Mod
                 val line = when (status) {
                     is UpdateStatus.Failed -> status.message
                     UpdateStatus.Installing -> "Android will ask you to confirm."
-                    UpdateStatus.NeedsPermission -> "Allow Harbor to install apps on the page that opened, then come back."
+                    is UpdateStatus.NeedsPermission -> needsPermission(status)
                     else -> r.notes.joinToString("  ·  ")
                 }
                 if (line.isNotEmpty()) Text(
                     line,
                     style = H.body.copy(color = if (status is UpdateStatus.Failed) Color(0xFFFF8A80) else H.dim),
-                    maxLines = 2,
+                    maxLines = if (status is UpdateStatus.Failed) 3 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -79,10 +79,10 @@ fun UpdateCard(model: AppModel, leaveFocus: () -> Unit, modifier: Modifier = Mod
                     when (status) {
                         is UpdateStatus.Downloading -> progress(status.done, status.total)
                         UpdateStatus.Installing -> "Installing…"
-                        is UpdateStatus.Failed -> "Try again"
+                        is UpdateStatus.Failed -> if (status.byHand) "Open browser" else "Try again"
                         else -> "Update"
                     },
-                ) { if (!busy) { model.updateStatus = UpdateStatus.Idle; model.startUpdate() } }
+                ) { if (!busy) model.updatePressed() }
                 // Focus moves to a safe place the screen picks before the card goes: never nowhere, and
                 // never onto a neighbour like "Sign out" where one more OK does something drastic.
                 if (!busy) FocusButton("Later") { leaveFocus(); model.updateLater() }
@@ -90,6 +90,11 @@ fun UpdateCard(model: AppModel, leaveFocus: () -> Unit, modifier: Modifier = Mod
         }
     }
 }
+
+/** On the way to being allowed to install, on the card and in Settings. */
+internal fun needsPermission(status: UpdateStatus.NeedsPermission) =
+    if (status.refused) "Harbor still isn't allowed to install apps. Press Update to go on: the TV may ask you about it."
+    else "Allow Harbor to install apps on the page that opened, then come back."
 
 private fun progress(done: Long, total: Long): String {
     fun mb(b: Long) = String.format(Locale.US, "%.1f", b / 1_048_576.0)

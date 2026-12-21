@@ -29,10 +29,31 @@ data class TvRelease(val version: String, val notes: List<String>, val apkUrl: S
 sealed interface UpdateStatus {
     data object Idle : UpdateStatus
     data class Downloading(val done: Long, val total: Long) : UpdateStatus
-    /** Android has to be told once that Harbor may install apps. */
-    data object NeedsPermission : UpdateStatus
+    /** Android has to be told once that Harbor may install apps; [refused]: back from its page without that. */
+    data class NeedsPermission(val refused: Boolean = false) : UpdateStatus
     data object Installing : UpdateStatus
-    data class Failed(val message: String) : UpdateStatus
+    /** [byHand]: this TV keeps Harbor from installing, so what is left is its web browser. */
+    data class Failed(val message: String, val byHand: Boolean = false) : UpdateStatus
+}
+
+/*
+ * Some TVs have no page to allow installs on, or one that allows nothing. There the update goes on
+ * all the same, since Android can ask about it itself; and when that comes to nothing, the TV's web
+ * browser, which got Harbor onto it in the first place, gets the new version too.
+ */
+
+internal val BY_HAND = UpdateStatus.Failed("This TV doesn't let Harbor update itself. Get the new version in the TV's web browser and install it from there.", byHand = true)
+
+/** After the browser was asked for: the address too, in case it didn't open or didn't download. */
+internal fun byHandAddress(opened: Boolean) =
+    UpdateStatus.Failed("In the TV's web browser, open github.com/Xhadou/Harbor/releases and install the newest Harbor TV .apk.", byHand = opened)
+
+/** What the card says of an install Android ended with `status`; `said` is Android's own reason. */
+internal fun afterInstall(status: Int, allowed: Boolean, said: String?): UpdateStatus = when {
+    // Not allowed, a refusal may be the TV's own and not the person's: saying nothing would lead nowhere.
+    !allowed || status == PackageInstaller.STATUS_FAILURE_BLOCKED -> BY_HAND
+    status == PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateStatus.Idle
+    else -> UpdateStatus.Failed(said?.takeIf { it.isNotBlank() } ?: "Android didn't install the update.")
 }
 
 /**
@@ -117,13 +138,21 @@ object Updates {
     fun canInstall(context: Context): Boolean =
         context.packageManager.canRequestPackageInstalls()
 
-    /** Opens the system page that allows Harbor to install apps. False when this TV has no such page. */
-    fun askInstallPermission(context: Context): Boolean = runCatching {
-        context.startActivity(
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
-    }.isSuccess
+    /**
+     * Opens the system page that allows Harbor to install apps: Harbor's own, else the list of all
+     * apps, else the security settings, whichever this TV has. False when it has none of them.
+     */
+    fun askInstallPermission(context: Context): Boolean = sequenceOf(
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES),
+        Intent(Settings.ACTION_SECURITY_SETTINGS),
+    ).any { opens(context, it) }
+
+    /** The APK in the TV's web browser, which downloads and installs it. False when nothing opened. */
+    fun openInBrowser(context: Context, release: TvRelease): Boolean = opens(context, Intent(Intent.ACTION_VIEW, Uri.parse(release.apkUrl)))
+
+    fun opens(context: Context, intent: Intent): Boolean =
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
 
     /** The APK's own compile profile, repacked as the file Android reads beside an APK; null if it has none. */
     fun dexMetadata(apk: File): ByteArray? = ZipFile(apk).use { zip ->

@@ -848,14 +848,33 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun startUpdate() {
+    /** The update's button, on its card and in Settings: starts it, starts it again, or does what is left on this TV. */
+    fun updatePressed() {
+        val r = update ?: return
+        if ((updateStatus as? UpdateStatus.Failed)?.byHand == true) {
+            updateStatus = byHandAddress(Updates.openInBrowser(getApplication(), r))
+            return
+        }
+        startUpdate()
+    }
+
+    /** The page that allows installs was opened, or this TV has none: from then on the update goes ahead. */
+    private var installAsked = false
+
+    /** Back in Harbor. From that page, the update carries on if it was allowed there. */
+    fun backFromInstallPage() {
+        if (updateStatus !is UpdateStatus.NeedsPermission) return
+        if (Updates.canInstall(getApplication())) startUpdate()
+        else updateStatus = UpdateStatus.NeedsPermission(refused = true)
+    }
+
+    private fun startUpdate() {
         val r = update ?: return
         val app = getApplication<Application>()
         if (updateStatus is UpdateStatus.Downloading || updateStatus is UpdateStatus.Installing) return
-        if (!Updates.canInstall(app)) {
-            updateStatus = if (Updates.askInstallPermission(app)) UpdateStatus.NeedsPermission
-            else UpdateStatus.Failed("This TV does not let apps install updates. Install it with adb instead.")
-            return
+        if (!Updates.canInstall(app) && !installAsked) {
+            installAsked = true
+            if (Updates.askInstallPermission(app)) { updateStatus = UpdateStatus.NeedsPermission(); return }
         }
         if (!listening) {
             listening = true
@@ -865,13 +884,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         updateStatus = UpdateStatus.Downloading(0, r.apkBytes)
         viewModelScope.launch {
-            runCatching {
-                val apk = Updates.download(app, r) { done, total ->
+            val apk = runCatching {
+                Updates.download(app, r) { done, total ->
                     viewModelScope.launch { updateStatus = UpdateStatus.Downloading(done, total) }
                 }
-                updateStatus = UpdateStatus.Installing
-                withContext(Dispatchers.IO) { Updates.install(app, apk) }
-            }.onFailure { updateStatus = UpdateStatus.Failed("The update didn't download. Check the connection, then try again.") }
+            }.getOrElse {
+                updateStatus = UpdateStatus.Failed("The update didn't download. Check the connection, then try again.")
+                return@launch
+            }
+            updateStatus = UpdateStatus.Installing
+            runCatching { withContext(Dispatchers.IO) { Updates.install(app, apk) } }.onFailure {
+                android.util.Log.w("HarborTV", "install didn't start: $it")
+                updateStatus = afterInstall(android.content.pm.PackageInstaller.STATUS_FAILURE, Updates.canInstall(app), "Android couldn't start the install. Try again.")
+            }
         }
     }
 
@@ -880,18 +905,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Android's answer after an install attempt. Success replaces this app, so it never lands here. */
     private val installStatus = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
-            when (intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, Int.MIN_VALUE)) {
+            when (val status = intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, Int.MIN_VALUE)) {
                 // Android's own confirmation screen.
                 android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     @Suppress("DEPRECATION")
                     val confirm = intent.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)
-                    confirm?.let { context.startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    if (confirm == null || !Updates.opens(context, confirm)) updateStatus = BY_HAND
                 }
                 android.content.pm.PackageInstaller.STATUS_SUCCESS -> Unit
-                android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED -> updateStatus = UpdateStatus.Idle
-                else -> updateStatus = UpdateStatus.Failed(
-                    intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE)?.takeIf { it.isNotBlank() }
-                        ?: "Android didn't install the update.",
+                else -> updateStatus = afterInstall(
+                    status, Updates.canInstall(context), intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE),
                 )
             }
         }
