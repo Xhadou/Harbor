@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
-use tauri::{Emitter, State};
+use crate::host::{Emitter, State};
 use tokio::io::AsyncWriteExt;
 use tokio::process::{Child, Command};
 use tokio::sync::{mpsc, oneshot, Mutex, Notify, OnceCell};
@@ -257,7 +257,7 @@ async fn send_ipc_message(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_set_url(
     state: State<'_, ThumbsState>,
     url: String,
@@ -291,7 +291,7 @@ pub async fn thumbs_set_url(
     Ok(session)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_spawn_eager(state: State<'_, ThumbsState>) -> Result<(), String> {
     let _spawn_guard = state.spawn_lock.lock().await;
     let (url, headers, session, pending) = {
@@ -325,9 +325,9 @@ pub async fn thumbs_spawn_eager(state: State<'_, ThumbsState>) -> Result<(), Str
     Ok(())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_get(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     state: State<'_, ThumbsState>,
     time_sec: f64,
     session: String,
@@ -369,9 +369,9 @@ pub async fn thumbs_get(
     Ok(None)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_prefetch(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     state: State<'_, ThumbsState>,
     session: String,
     times: Vec<f64>,
@@ -483,7 +483,7 @@ async fn worker(
     inner_arc: Arc<Mutex<Inner>>,
     spawn_lock: Arc<Mutex<()>>,
     worker_id: u64,
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
 ) {
     loop {
         let (bucket, url, headers, session, pending, shadow) = {
@@ -876,7 +876,7 @@ async fn ipc_request(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn thumbs_stop(state: State<'_, ThumbsState>) -> Result<(), String> {
     state.stop().await;
     Ok(())
@@ -911,11 +911,11 @@ impl ThumbsState {
     }
 }
 
-pub(crate) fn shutdown(app: &tauri::AppHandle) {
-    use tauri::Manager;
+pub(crate) fn shutdown(app: &crate::host::AppHandle) {
+    use crate::host::Manager;
 
     let state = app.state::<ThumbsState>();
-    tauri::async_runtime::block_on(state.stop());
+    crate::host::async_runtime::block_on(state.stop());
 }
 
 /// HDR frames are tone mapped by libswscale itself (FFmpeg 8+): `scale` converts PQ/HLG
@@ -949,7 +949,7 @@ async fn spawn_shadow(
 
     // Use the same HTTP identity as the player. Some hosts serve a signed URL
     // differently (or much slower) for a header-less, mpv-user-agent request.
-    let (user_agent, header_fields) = crate::mpv::stream_http_options(headers);
+    let (user_agent, header_fields) = crate::mpv_http::stream_http_options(headers);
 
     let mut args: Vec<String> = vec![
         format!("--input-ipc-server={}", pipe),

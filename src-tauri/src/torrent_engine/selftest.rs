@@ -1,7 +1,7 @@
 mod stream_probe;
 mod types;
 
-use tauri::AppHandle;
+use crate::host::AppHandle;
 
 use super::{current_port, current_side_dht, ensure_session, netcheck};
 use types::{finish, step, warn_step};

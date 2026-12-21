@@ -520,7 +520,7 @@ pub async fn handle_transcode(
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn cast_ffmpeg_present() -> bool {
     ffmpeg_present()
 }

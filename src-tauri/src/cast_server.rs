@@ -1,4 +1,4 @@
-use tauri::AppHandle;
+use crate::host::AppHandle;
 
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct CastServerStatus {
@@ -24,12 +24,12 @@ pub fn ensure_started_on_setup(_app: &AppHandle) {
     kill_orphan_sidecars();
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn stop_stremio_sidecar() {
     kill_orphan_sidecars();
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn cast_server_status() -> CastServerStatus {
     let (running, port, last_error) = crate::torrent_engine::lan_status();
     CastServerStatus {
@@ -42,14 +42,14 @@ pub fn cast_server_status() -> CastServerStatus {
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn cast_server_restart(app: AppHandle) -> Result<(), String> {
     crate::torrent_engine::start_lan_server(&app)
         .await
         .map(|_| ())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn cast_server_stop() {
     crate::torrent_engine::stop_lan_server();
     kill_orphan_sidecars();

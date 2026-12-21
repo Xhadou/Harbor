@@ -1,7 +1,7 @@
 use crate::download_file_policy::{inspect_download_file, remove_download_file, same_file_path};
 use serde::Serialize;
-use std::path::{Path, PathBuf};
-use tauri::Manager;
+use std::path::Path;
+use crate::host::Manager;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -11,7 +11,7 @@ pub struct DownloadFileInfo {
     canonical_path: Option<String>,
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn download_file_info(path: String) -> Result<DownloadFileInfo, String> {
     let path = Path::new(&path);
     let result = inspect_download_file(path)?;
@@ -29,9 +29,9 @@ pub fn download_file_info(path: String) -> Result<DownloadFileInfo, String> {
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn download_delete_file(
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
     path: String,
     expected_canonical_path: Option<String>,
     protected_paths: Option<Vec<String>>,
@@ -55,19 +55,12 @@ pub async fn download_delete_file(
             }
         }
     }
-    #[cfg(desktop)]
-    let playing = if let Some(state) = app.try_state::<crate::mpv::MpvState>() {
-        state.active_file_path().await?.map(PathBuf::from)
-    } else {
-        None
-    };
-    #[cfg(not(desktop))]
-    let playing: Option<PathBuf> = None;
+    let playing = crate::host::playing_file(&app).await?;
     remove_download_file(path, playing.as_deref())
 }
 
-#[tauri::command]
-pub fn harbor_download_dir(app: tauri::AppHandle) -> Result<String, String> {
+#[crate::host::command]
+pub fn harbor_download_dir(app: crate::host::AppHandle) -> Result<String, String> {
     let directory = app
         .path()
         .download_dir()

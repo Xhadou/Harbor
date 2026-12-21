@@ -335,7 +335,7 @@ fn is_renderer_st(st: &str) -> bool {
         || st.contains("renderingcontrol")
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn lan_ip() -> Option<String> {
     local_ipv4_interfaces()
         .into_iter()
