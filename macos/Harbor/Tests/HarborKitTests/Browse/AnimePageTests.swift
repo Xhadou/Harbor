@@ -239,10 +239,17 @@ struct AddonCatalogueTests {
 
     @Test func aCancelledWaitGivesUpItsPlace() async throws {
         let gate = RequestGate(1)
-        let first = Task { try await gate.run { try await Task.sleep(for: .milliseconds(150)); return 1 } }
-        try await Task.sleep(for: .milliseconds(30))
-        #expect(await within(20) { try await gate.run { 2 } } == nil)
-        let (third, one) = try await (gate.run { 3 }, first.value)
+        let (entered, enter) = AsyncStream<Void>.makeStream(), (released, release) = AsyncStream<Void>.makeStream()
+        let first = Task { try await gate.run { enter.finish(); for await _ in released {}; return 1 } }
+        for await _ in entered {}
+        // The place is held until it is let go below, so the second can only end by being cancelled.
+        let second = Task { try await gate.run { 2 } }
+        for _ in 0..<50 { await Task.yield() }
+        second.cancel()
+        await #expect(throws: CancellationError.self) { try await second.value }
+        let last = Task { try await gate.run { 3 } }
+        release.finish()
+        let one = try await first.value, third = try await last.value
         #expect(third == 3 && one == 1)
     }
 }
