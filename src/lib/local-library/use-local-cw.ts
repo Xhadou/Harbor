@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { findLocalSeriesEpisodes, useLocalLibrary, type LocalEntry } from "@/lib/local-library";
 import { localTitleKey } from "@/lib/local-library/group-key";
-import { listLocalCw, subscribeLocalCw } from "@/lib/local-cw";
+import { listLocalCw, localCwFinished, subscribeLocalCw } from "@/lib/local-cw";
 import { localToLibraryItem } from "@/lib/continue-watching";
 import { cwSortKey, episodeFromVideoId, isCwMember, type LibraryItem } from "@/lib/stremio";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import { useSettings } from "@/lib/settings";
 import { useProfiles } from "@/lib/profiles";
 
-/** Matches local-cw's own finished threshold. */
-const FINISHED_RATIO = 0.92;
 const MAX_CARDS = 20;
 
 export type LocalCwCard = {
@@ -40,9 +38,11 @@ function episodeOf(item: LibraryItem): { season: number; episode: number } | nul
 }
 
 function isFinished(item: LibraryItem): boolean {
-  const duration = item.state?.duration ?? 0;
-  const offset = item.state?.timeOffset ?? 0;
-  return duration > 0 && offset / duration >= FINISHED_RATIO;
+  return localCwFinished(
+    { id: item._id, isAnime: item.isAnime },
+    item.state?.timeOffset ?? 0,
+    item.state?.duration ?? 0,
+  );
 }
 
 /**

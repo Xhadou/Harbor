@@ -92,6 +92,12 @@ function harness() {
     "@/lib/request-scheduler": { putNewRequestsFirst() {} },
     "@/lib/theme-auth": { authToken: () => null, currentAuthor: () => null },
     "@/lib/active-profile-id": { isNuvioProviderActive: () => false },
+    "@/lib/settings": {
+      useSettings: () => ({
+        settings: { animeWatchedThreshold: 85, nonAnimeWatchedThreshold: 85 },
+      }),
+    },
+    "@/lib/watched-threshold": { isAnimePlayback: () => false, watchedThreshold: () => 85 },
     "@/lib/nuvio/nuvio-client": {
       isNuvioSignedIn: () => false,
       isNuvioProviderActive: () => false,

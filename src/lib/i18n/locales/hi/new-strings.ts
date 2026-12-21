@@ -1552,6 +1552,7 @@ const newStrings: Record<string, string> = {
   "Problems only": "केवल समस्याएँ",
   "Type an mpv option, or help": "mpv का कोई विकल्प लिखें, या help",
   "Not a command. Type help for examples.": "यह कमांड नहीं है। उदाहरणों के लिए help लिखें।",
+  "Next season": "अगला सीज़न",
 };
 
 export default newStrings;

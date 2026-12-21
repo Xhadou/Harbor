@@ -7,6 +7,7 @@ import { activeScopedProfileId } from "@/lib/active-profile-id";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import { readResumeEntry, saveResumeBatch } from "@/lib/resume";
 import type { LibraryItem } from "@/lib/stremio";
+import { watchedThresholdForId } from "@/lib/watched-threshold";
 
 type Ids = {
   imdb?: string;
@@ -196,7 +197,8 @@ function isValidSimklPlaybackItem(item: LibraryItem): boolean {
   const offset = item.state.timeOffset ?? 0;
   const dur = item.state.duration ?? 0;
   if (offset <= 0 || (item.state.flaggedWatched ?? 0) > 0) return false;
-  if (dur > 0 && offset / dur >= 0.9) return false;
+  if (dur > 0 && offset / dur >= watchedThresholdForId(item._id, item.isAnime, 90) / 100)
+    return false;
   return true;
 }
 

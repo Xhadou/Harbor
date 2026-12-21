@@ -1590,6 +1590,7 @@ const newStrings: Record<string, string> = {
   "Problems only": "Hanya masalah",
   "Type an mpv option, or help": "Ketik opsi mpv, atau help",
   "Not a command. Type help for examples.": "Bukan perintah. Ketik help untuk contoh.",
+  "Next season": "Musim berikutnya",
 };
 
 export default newStrings;

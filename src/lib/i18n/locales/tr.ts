@@ -14,6 +14,7 @@ import sportsHub from "./tr/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./tr/settings-refinements";
+import watching from "./tr/watching";
 import miscA from "./tr/misc-a";
 import miscB from "./tr/misc-b";
 import miscC from "./tr/misc-c";
@@ -88,6 +89,7 @@ const tr: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...newStrings,
+  ...watching,
 };
 
 export default tr;

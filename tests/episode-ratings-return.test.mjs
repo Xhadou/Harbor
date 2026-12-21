@@ -11,7 +11,11 @@ test("a TMDB outage fallback keeps the season's IMDb ratings on its rows", () =>
   const CinemetaEpisodeRow = () => null;
   const { CinemetaFallback } = load("src/views/detail/series-episodes/cinemeta-fallback.tsx", {
     "@/lib/settings": { useSettings: () => ({ settings: {} }) },
-    "@/lib/spoilers": { episodeSpoilerMasks: (_s, items) => new Map(items.map((i) => [i, NO_MASK])), spoilerMaskFor: () => NO_MASK, NO_MASK },
+    "@/lib/spoilers": {
+      episodeSpoilerMasks: (_s, items) => new Map(items.map((i) => [i, NO_MASK])),
+      spoilerMaskFor: () => NO_MASK,
+      NO_MASK,
+    },
     react: { useMemo: (fn) => fn() },
     "@/lib/i18n": { useT: () => (value) => value },
     "../cinemeta-episodes": { CinemetaEpisodeRow },
@@ -169,6 +173,7 @@ test("Cinemeta episode grids receive genuine episode IMDb badges", () => {
       useState: (initial) => [typeof initial === "function" ? initial() : initial, () => {}],
       useEffect: () => {},
       useMemo: (fn) => fn(),
+      useCallback: (fn) => fn,
       useRef: (value) => ({ current: value }),
       useSyncExternalStore: () => 0,
     },
@@ -183,8 +188,15 @@ test("Cinemeta episode grids receive genuine episode IMDb badges", () => {
       manualEpisodeKeys: () => ({ watched: new Set(), unwatched: new Set() }),
     },
     "@/lib/local-library/use-series-play": { useLocalAwareSeriesPlay: () => () => {} },
+    "@/lib/opening-episode": { openingEpisode: () => null },
+    "@/components/season-stepper": { SeasonStepper: "SeasonStepper", seasonStepKeys: () => [] },
+    "./use-open-at-episode": { useOpenAtEpisode: () => () => {} },
     "@/lib/episode-progress": { resumeDefaultSeason: () => 3 },
-    "@/lib/spoilers": { episodeSpoilerMasks: (_s, items) => new Map(items.map((i) => [i, NO_MASK])), spoilerMaskFor: () => NO_MASK, NO_MASK },
+    "@/lib/spoilers": {
+      episodeSpoilerMasks: (_s, items) => new Map(items.map((i) => [i, NO_MASK])),
+      spoilerMaskFor: () => NO_MASK,
+      NO_MASK,
+    },
     "@/lib/season-view-pref": { getViewedSeason: () => undefined, setViewedSeason: () => {} },
     "./episode-groups": { groupEpisodes, episodeNumber, episodeSeason },
     "./helpers": { isUpcomingDate: () => false },

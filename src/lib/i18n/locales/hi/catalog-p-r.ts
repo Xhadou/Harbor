@@ -203,8 +203,6 @@ const catalogPR: Record<string, string> = {
     "अपनी सार्वजनिक प्रोफ़ाइल के ऊपर वाली पंक्ति में दिखने वाले आँकड़े चुनें। कम से कम एक दिखाई देना चाहिए।",
   "Pick up an episode": "एपिसोड वहीं से जारी रखें",
   "Pick up exactly where you left off.": "ठीक वहीं से जारी रखें जहाँ आपने छोड़ा था।",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "अधूरे देखे एपिसोड और फ़िल्में सेव की गई जगह से शुरू करें। 80% से ज़्यादा देखी गई कोई भी चीज़ हमेशा शुरू से चलेगी। हमेशा शुरुआत से चलाने के लिए इसे बंद करें, जो शो दोबारा देखते समय उपयोगी है।",
   "Pick up to five. It shapes what Harbor surfaces first.":
     "अधिकतम पाँच चुनें। इससे तय होता है कि Harbor पहले क्या दिखाएगा।",
   "Pick up to {max} artists to show on your profile.":

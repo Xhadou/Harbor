@@ -14,6 +14,7 @@ import sportsHub from "./zh/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./zh/settings-refinements";
+import watching from "./zh/watching";
 import coverage from "./zh/coverage";
 import subtitles from "./zh/subtitles";
 import sweepA from "./zh/sweep-a";
@@ -91,6 +92,7 @@ const zh: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default zh;

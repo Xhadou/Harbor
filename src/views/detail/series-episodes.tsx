@@ -17,8 +17,13 @@ import {
 import { useHiddenEpisodes } from "@/lib/hidden-episodes";
 import type { Meta } from "@/lib/cinemeta";
 import { episodeSearchVideos } from "@/lib/episode-search";
-import { getEpisodeProgress, resumeDefaultSeason } from "@/lib/episode-progress";
-import { scrollToDataEp } from "@/lib/episode-scroll";
+import {
+  createEpisodeProgressSnapshot,
+  getEpisodeProgress,
+  resumeDefaultSeason,
+} from "@/lib/episode-progress";
+import { openingEpisode } from "@/lib/opening-episode";
+import { SeasonStepper, seasonStepKeys } from "@/components/season-stepper";
 import { getViewedSeason } from "@/lib/season-view-pref";
 import { tmdbSeasonEpisodes, type Episode, type Season } from "@/lib/providers/tmdb";
 import { effectiveTmdbLanguage, tmdbLanguageIso } from "@/lib/providers/tmdb/tmdb-client";
@@ -58,6 +63,7 @@ import { useSeriesTvdbStills } from "./series-episodes/use-series-tvdb-stills";
 import { TvdbOrderPanel } from "./series-episodes/tvdb-order-panel";
 import { SeasonExplorer } from "./season-explorer";
 import { useSeasonExplorerView } from "./use-season-explorer";
+import { useOpenAtEpisode } from "./use-open-at-episode";
 
 export function SeriesEpisodes({
   meta,
@@ -71,6 +77,7 @@ export function SeriesEpisodes({
   stremioWatched,
   resumeSeason,
   resumeEpisode,
+  keepPlace,
   orderProviderOverride,
   seasonOverviewsBySource,
   synopsisOrder,
@@ -86,6 +93,7 @@ export function SeriesEpisodes({
   stremioWatched?: Set<string>;
   resumeSeason?: number;
   resumeEpisode?: number;
+  keepPlace: boolean;
   orderProviderOverride?: "tmdb" | "tvdb";
   seasonOverviewsBySource?: Record<
     string,
@@ -143,7 +151,6 @@ export function SeriesEpisodes({
     });
   };
   const userPickedRef = useRef(false);
-  const scrolledRef = useRef(false);
   const [active, setActive] = useState<number>(
     () =>
       getViewedSeason(meta.id, seasons) ??
@@ -209,7 +216,6 @@ export function SeriesEpisodes({
 
   useEffect(() => {
     userPickedRef.current = false;
-    scrolledRef.current = false;
   }, [meta.id]);
 
   useEffect(() => {
@@ -571,14 +577,6 @@ export function SeriesEpisodes({
 
   const activeSeason = seasons.find((s) => s.seasonNumber === active);
 
-  useEffect(() => {
-    if (scrolledRef.current) return;
-    if (resumeEpisode == null || resumeSeason == null || active !== resumeSeason) return;
-    if (loading || enrichedEpisodes.length === 0) return;
-    scrolledRef.current = true;
-    scrollToDataEp(scrollRef.current, resumeEpisode, { center: true });
-  }, [resumeEpisode, resumeSeason, active, loading, enrichedEpisodes.length, scrollRef]);
-
   const { progressByEp, spoilerFor, allWatched } = useEpisodeProgressMap({
     episodes: enrichedEpisodes,
     metaId: meta.id,
@@ -590,6 +588,63 @@ export function SeriesEpisodes({
     mwVersion,
     settings,
   });
+  const opening = useMemo(() => {
+    if (!settings.episodeAutoScroll) return null;
+    const local = createEpisodeProgressSnapshot();
+    return openingEpisode(altActive ? visibleOrderedEps : visibleEpisodes, {
+      number: (ep) => ep.episodeNumber,
+      isResume: (ep) => ep.seasonNumber === resumeSeason && ep.episodeNumber === resumeEpisode,
+      isWatched: (ep) =>
+        altActive
+          ? getEpisodeProgress(
+              meta.id,
+              ep.seasonNumber,
+              ep.episodeNumber,
+              ep.runtime,
+              traktKey,
+              traktWatched,
+              stremioWatched,
+              undefined,
+              simklWatched,
+              undefined,
+              undefined,
+              undefined,
+              pmdbWatched,
+              undefined,
+              local,
+            ).watched
+          : (progressByEp.get(ep.episodeNumber)?.watched ?? false),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- marks set by hand live outside React
+  }, [
+    settings.episodeAutoScroll,
+    altActive,
+    visibleOrderedEps,
+    visibleEpisodes,
+    progressByEp,
+    resumeSeason,
+    resumeEpisode,
+    meta.id,
+    traktKey,
+    traktWatched,
+    stremioWatched,
+    simklWatched,
+    pmdbWatched,
+    mwVersion,
+  ]);
+  const beforePick = useOpenAtEpisode({
+    scrollRef,
+    titleId: meta.id,
+    listKey: altActive ? `${source}:${picker.activeKey}` : String(active),
+    target: opening,
+    ready: altActive ? !orderedLoading && visibleOrderedEps.length > 0 : !loading,
+    enabled: settings.episodeAutoScroll,
+    keepPlace,
+  });
+  const selectSeason = (key: string) => {
+    beforePick();
+    picker.onSelect(key);
+  };
   const markSeason = useMarkSeason({ meta, enrichedEpisodes, imdbId });
   const downloadEpisodes = useMemo(
     () =>
@@ -640,7 +695,7 @@ export function SeriesEpisodes({
           data={explorer}
           background={meta.background}
           activeKey={picker.activeKey}
-          onSelect={picker.onSelect}
+          onSelect={selectSeason}
         />
       )}
       <div className="flex items-start justify-between gap-4">
@@ -699,23 +754,37 @@ export function SeriesEpisodes({
             }}
           />
           {panelActive ? (
-            <TvdbOrderPanel
-              items={explorer.items}
+            <SeasonStepper
+              keys={seasonStepKeys(picker.items)}
               activeKey={picker.activeKey}
-              onSelect={picker.onSelect}
-              orderTypes={orderTypesEff}
-              activeType={settings.tvdbSeasonType}
-              onSelectType={(v) => update({ tvdbSeasonType: v as typeof settings.tvdbSeasonType })}
-            />
-          ) : (
-            (picker.items.length > 1 || arcAvailable) && (
-              <SeasonArcPicker
+              onSelect={selectSeason}
+            >
+              <TvdbOrderPanel
                 items={explorer.items}
                 activeKey={picker.activeKey}
-                onSelect={picker.onSelect}
-                mode={arcAvailable ? mode : undefined}
-                onModeChange={arcAvailable ? setMode : undefined}
+                onSelect={selectSeason}
+                orderTypes={orderTypesEff}
+                activeType={settings.tvdbSeasonType}
+                onSelectType={(v) =>
+                  update({ tvdbSeasonType: v as typeof settings.tvdbSeasonType })
+                }
               />
+            </SeasonStepper>
+          ) : (
+            (picker.items.length > 1 || arcAvailable) && (
+              <SeasonStepper
+                keys={seasonStepKeys(picker.items)}
+                activeKey={picker.activeKey}
+                onSelect={selectSeason}
+              >
+                <SeasonArcPicker
+                  items={explorer.items}
+                  activeKey={picker.activeKey}
+                  onSelect={selectSeason}
+                  mode={arcAvailable ? mode : undefined}
+                  onModeChange={arcAvailable ? setMode : undefined}
+                />
+              </SeasonStepper>
             )
           )}
           {/* macOS keeps search and the season on the bar; layout, order,
@@ -759,6 +828,7 @@ export function SeriesEpisodes({
         <>
           {altActive && (
             <OrderedEpisodes
+              openAt={opening?.episode}
               key={`${ratingScope}:${source}`}
               meta={meta}
               episodes={visibleOrderedEps}
@@ -820,6 +890,7 @@ export function SeriesEpisodes({
             <div key={settings.episodeLayout} className="animate-fade-in">
               {settings.episodeLayout !== "list" ? (
                 <EpisodeStrip
+                  openAt={opening?.episode}
                   layout={settings.episodeLayout === "grid" ? "grid" : "strip"}
                   meta={meta}
                   seriesImdbId={imdbId}

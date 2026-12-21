@@ -14,6 +14,7 @@ import sportsHub from "./pl/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./pl/settings-refinements";
+import watching from "./pl/watching";
 import catalog01 from "./pl/catalog-01";
 import catalog02 from "./pl/catalog-02";
 import catalog03 from "./pl/catalog-03";
@@ -94,6 +95,7 @@ const pl: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...newStrings,
+  ...watching,
 };
 
 export default pl;

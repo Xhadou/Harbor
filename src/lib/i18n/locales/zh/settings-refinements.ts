@@ -732,6 +732,10 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "请选择剩余空间充足的驱动器。Harbor 只会在自己的子文件夹中写入。",
   "Disk cache folder": "磁盘缓存文件夹",
+  "Harbor couldn't find this episode's file in this source. Pick another source.":
+    "Harbor 未能在此来源中找到这一集的文件。请选择其他来源。",
+  "Your debrid couldn't serve the selected file from this source. Pick another source.":
+    "你的 Debrid 服务无法从此来源提供所选文件。请选择其他来源。",
   "Local subtitles": "本地字幕",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "选择文件夹后，Harbor 会自动加载与电影和剧集匹配的字幕。",

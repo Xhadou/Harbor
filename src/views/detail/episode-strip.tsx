@@ -37,6 +37,7 @@ export function EpisodeStrip({
   seriesImdbId,
   cinemetaVideos,
   markRatingSeasons = false,
+  openAt,
 }: {
   meta: Meta;
   episodes: Episode[];
@@ -48,6 +49,7 @@ export function EpisodeStrip({
   seriesImdbId?: string | null;
   cinemetaVideos?: Meta["videos"];
   markRatingSeasons?: boolean;
+  openAt?: number;
 }) {
   const { settings } = useSettings();
   const playLocalAware = useLocalAwareSeriesPlay();
@@ -119,6 +121,7 @@ export function EpisodeStrip({
   if (layout === "grid") {
     return (
       <EpisodeGrid
+        openAt={openAt}
         meta={meta}
         episodes={gridEpisodes}
         progressFor={(g) => progressFor(epByKey.get(g.key)!)}

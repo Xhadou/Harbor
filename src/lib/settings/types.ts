@@ -227,6 +227,9 @@ export type Settings = {
   bigPicturePlayerUi: "tenFoot" | "desktop";
   resumePrompt: boolean;
   resumePlayback: boolean;
+  /** Percent of playback that marks an episode or movie watched; null keeps each service's own cut-off. */
+  animeWatchedThreshold: number | null;
+  nonAnimeWatchedThreshold: number | null;
   keepFullscreenOnExit: boolean;
   fullscreenRestorePosition: boolean;
   contentAdvisoryToast: boolean;
@@ -245,6 +248,7 @@ export type Settings = {
   episodeLayout: "list" | "strip" | "grid";
   episodeCardScale: number;
   episodeSort: "oldest" | "newest";
+  episodeAutoScroll: boolean;
   showEpisodeRating: boolean;
   showEpisodeDescription: boolean;
   episodeHiding: boolean;
@@ -385,6 +389,7 @@ export type Settings = {
   /** Levels the slow-GPU guard took off, by content and resolution ("anime:FHD"). */
   playerSmartStepDown: Record<string, number>;
   preferredSubLangs: string[];
+  localSubtitleFolder: string;
   preferredAudioLangs: string[];
   subFontSize: number;
   subFontColor: string;
@@ -686,6 +691,7 @@ export type Settings = {
     playButtonSquare?: boolean;
     secondaryMoreInfo?: boolean;
     cwTop?: boolean;
+    addonNames?: boolean;
   };
   navCustomization: {
     order: string[];

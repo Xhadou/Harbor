@@ -11,6 +11,7 @@ import { setExternalCwSources } from "@/lib/feed/external-cw";
 import { useExternalCw } from "@/lib/feed/external-cw";
 import {
   ANIME_CLOUD_ID,
+  cwItemFinishedRatio,
   cwMemberViaResume,
   cwSortKey,
   episodeFromVideoId,
@@ -218,7 +219,7 @@ export function useContinueWatchingItems(excludeId?: string, limit = 12): Librar
         const offset = i.state?.timeOffset ?? 0;
         const dur = i.state?.duration ?? 0;
         if (offset <= 0 || (i.state?.flaggedWatched ?? 0) > 0) return false;
-        if (dur > 0 && offset / dur >= 0.9) return false;
+        if (dur > 0 && offset / dur >= cwItemFinishedRatio(i)) return false;
       }
       return true;
     });
@@ -261,6 +262,8 @@ export function useContinueWatchingItems(excludeId?: string, limit = 12): Librar
     hideSharedCw,
     cwSources,
     activeProfile?.id,
+    settings.animeWatchedThreshold,
+    settings.nonAnimeWatchedThreshold,
   ]);
   useEffect(() => {
     void warmCwAnimeIdentities(shown, { tmdbKey: settings.tmdbKey });

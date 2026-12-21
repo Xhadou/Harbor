@@ -7,5 +7,6 @@ const newStrings: Record<string, string> = {
   "Problems only": "المشكلات فقط",
   "Type an mpv option, or help": "اكتب خيارًا من mpv أو help",
   "Not a command. Type help for examples.": "ليس أمرًا. اكتب help لعرض أمثلة.",
+  "Next season": "الموسم التالي",
 };
 export default newStrings;

@@ -15,6 +15,7 @@ import bpSports from "./ar/bp-sports";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ar/settings-refinements";
+import watching from "./ar/watching";
 import uiFallback from "./ui-fallback";
 import updateChannel from "./ar/update-channel";
 import coverage from "./ar/coverage";
@@ -133,6 +134,7 @@ const ar: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ar;

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
+import { isAnimePlayback, watchedThresholdForId } from "@/lib/watched-threshold";
 import type { PlayerSrc } from "@/lib/view";
 import { mediaServerConnections } from "./connections";
 import { identityMatches, mediaServerItems } from "./index-store";
@@ -72,6 +73,7 @@ async function report(src: PlayerSrc, snap: Snap, watched: boolean) {
 }
 
 export function useMediaServerProgress({ src, snap }: { src: PlayerSrc; snap: Snap }) {
+  const finishRatio = watchedThresholdForId(src.meta.id, isAnimePlayback(src), 90) / 100;
   const lastStatus = useRef("");
   const latest = useRef({ src, snap });
   const activeSession = useRef<string | null>(null);
@@ -81,12 +83,12 @@ export function useMediaServerProgress({ src, snap }: { src: PlayerSrc; snap: Sn
     if (!eligible) return;
     const watched =
       snap.status === "ended" ||
-      (snap.durationSec > 0 && getPlaybackPosition() / snap.durationSec >= 0.9);
+      (snap.durationSec > 0 && getPlaybackPosition() / snap.durationSec >= finishRatio);
     if (snap.status === "ended") void report(src, snap, watched);
     else if (snap.status === "paused" && lastStatus.current === "playing")
       void report(src, snap, watched);
     lastStatus.current = snap.status;
-  }, [src, snap.status, snap.durationSec]);
+  }, [src, snap.status, snap.durationSec, finishRatio]);
   useEffect(() => {
     if (snap.status !== "playing" || snap.durationSec < 150) return;
     const id = window.setInterval(() => {

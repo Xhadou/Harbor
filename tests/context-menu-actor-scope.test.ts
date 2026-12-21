@@ -112,7 +112,17 @@ async function fixture({ presentation = false, pageShare = false, watched = fals
       }),
       readActiveStremioAuthKey: () => "fixture-auth",
     },
-    "@/lib/queue": { queueAdd: empty, queueIndexOf: () => -1, useQueue: () => [] },
+    "@/lib/queue": {
+      QUEUE_OPEN_EVENT: "harbor:open-queue",
+      canQueueNewEpisodes: (meta: { type: string }) => meta.type === "series",
+      queueShowFor: () => undefined,
+      toggleQueueShow: () => {},
+      useQueueShows: () => [],
+      useQueueHistory: () => [],
+      queueAdd: empty,
+      queueIndexOf: () => -1,
+      useQueue: () => [],
+    },
     "@/lib/queue-resolve-episode": { resolveQueueEpisode: async () => null },
     "@/hooks/use-queue-surface": { useQueueSurface: () => false },
     "@/lib/membership-operations": {

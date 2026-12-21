@@ -73,6 +73,7 @@ export const DEVICE_SETTING_FIELDS = [
   "remoteStreamServerStrict",
   "castAlwaysTranscode",
   "downloadDir",
+  "localSubtitleFolder",
   "downloadCreateFolders",
   "localPlaybackMode",
   "localMinFileSizeMb",

@@ -37,6 +37,7 @@ export function AnimeEpisodeStrip({
   metaForEp,
   showSeason,
   unairedIds,
+  openAt,
 }: {
   meta: Meta;
   episodes: KitsuEpisode[];
@@ -56,6 +57,7 @@ export function AnimeEpisodeStrip({
   showSeason?: boolean;
   /** Episode ids the air-date frontier marks as unaired (undated unaired rows included). */
   unairedIds?: Set<number>;
+  openAt?: number;
 }) {
   const { openPicker, openEpisodeDetail } = useView();
   const { settings } = useSettings();
@@ -122,6 +124,7 @@ export function AnimeEpisodeStrip({
   if (layout === "grid") {
     return (
       <EpisodeGrid
+        openAt={openAt}
         meta={meta}
         episodes={episodes}
         present={presentEpisode}

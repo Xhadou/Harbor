@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import type { LibraryItem } from "../src/lib/stremio.ts";
+import * as watchedThreshold from "../src/lib/watched-threshold.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -28,6 +29,7 @@ function cwApi(marked: Set<string>) {
     "@/lib/safe-fetch": { safeFetch: async () => ({ ok: false, status: 0, text: async () => "" }) },
     "@/lib/resume": { readResumeEntry: () => null, readResumeSource: () => undefined },
     "@/lib/active-profile-id": { isNuvioProviderActive: () => false },
+    "@/lib/watched-threshold": watchedThreshold,
     "@/lib/manual-watched": {
       manualWatchedState: (metaId: string, season: number, episode: number) =>
         marked.has(`${metaId}|${season}|${episode}`) ? true : undefined,

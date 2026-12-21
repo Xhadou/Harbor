@@ -14,6 +14,7 @@ import sportsHub from "./ja/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ja/settings-refinements";
+import watching from "./ja/watching";
 import addons from "./ja/addons";
 import appFill from "./ja/app-fill";
 import awards from "./ja/awards";
@@ -124,6 +125,7 @@ const ja: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ja;

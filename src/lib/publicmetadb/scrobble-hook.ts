@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import { useSettings } from "@/lib/settings";
+import { configuredWatchedThreshold, isAnimePlayback } from "@/lib/watched-threshold";
 import type { PlayerSrc } from "@/lib/view";
 import { resolvePmdbEpisodeTarget, resolvePmdbTarget } from "./ids";
 import { usePublicMetaDb } from "./provider";
@@ -16,16 +17,19 @@ type Snap = {
 };
 
 const STUB_MAX_SEC = 120;
-const COMPLETION_RATIO = 0.9;
 // Position snapshots are crash insurance only; PMDB asks for event-based
 // saves (pause/stop/close), and each save counts against a 300/hour budget.
 const MIN_SAVE_INTERVAL_MS = 60_000;
+const COMPLETION_RATIO = 0.9;
 const SEEK_SAVE_DEBOUNCE_MS = 800;
 
 export function usePublicMetaDbScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }): void {
   const { isConnected } = usePublicMetaDb();
   const { settings } = useSettings();
   const enabled = isConnected && settings.publicmetadbScrobbleEnabled;
+  const pickedPct = configuredWatchedThreshold(settings, isAnimePlayback(src));
+  const pickedRatioRef = useRef<number | null>(null);
+  pickedRatioRef.current = pickedPct == null ? null : pickedPct / 100;
 
   const targetRef = useRef<PmdbTarget | null>(null);
   const durationRef = useRef(0);
@@ -73,12 +77,15 @@ export function usePublicMetaDbScrobble({ src, snap }: { src: PlayerSrc; snap: S
     const posMs = Math.round(clampedPos * 1000);
     const durMs = Math.round(durSec * 1000);
 
-    if (ratio >= COMPLETION_RATIO) {
+    const picked = pickedRatioRef.current;
+    if (ratio >= (picked ?? COMPLETION_RATIO)) {
+      // The server only takes a replayed save for watched near the end, so say the end.
+      const donePosMs = picked == null ? posMs : durMs;
       const completion = completionRef.current;
       if (completion.done || completion.inFlight) return;
       if (mode === "live" && Date.now() < completion.retryAt) return;
       if (mode === "unload") {
-        recordPendingResume(target, posMs, durMs);
+        recordPendingResume(target, donePosMs, durMs);
         return;
       }
       completion.inFlight = true;
@@ -87,7 +94,7 @@ export function usePublicMetaDbScrobble({ src, snap }: { src: PlayerSrc; snap: S
       lastSavedPosRef.current = clampedPos;
       // A completed flush replays as a 100% resume save, which the server
       // answers as completed and converts to watched + resume cleanup.
-      void syncPendingResume(target, posMs, durMs, async () => {
+      void syncPendingResume(target, donePosMs, durMs, async () => {
         const ok = await markPmdbWatched(target);
         if (!ok) return false;
         await pmdbDeleteResumeForTarget(target);

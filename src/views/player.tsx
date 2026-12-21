@@ -19,6 +19,7 @@ import { nameColor } from "@/lib/together/colors";
 import { useTogether } from "@/lib/together/provider";
 import { buildPlayInvite } from "@/lib/together/build-invite";
 import { useView, type PlayerSrc, type PlayEpisode } from "@/lib/view";
+import { configuredWatchedThreshold, isAnimePlayback } from "@/lib/watched-threshold";
 import { useQueue, useSleepAtEnd, queueItemAfter, setQueuePlaying } from "@/lib/queue";
 import { useSkipSegments, useAdSegments } from "@/lib/skip-intro";
 import { withinAdWindow } from "@/lib/ad-report/window";
@@ -446,7 +447,12 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     setAutoNextCancelled(false);
   }, [src.url]);
 
-  const startedNearEndRef = useStartedNearEnd(src.url, snap.status, snap.durationSec);
+  const startedNearEndRef = useStartedNearEnd(
+    src.url,
+    snap.status,
+    snap.durationSec,
+    configuredWatchedThreshold(settings, isAnimePlayback(src)),
+  );
 
   const queue = useQueue();
   const queueSessionAvailable = queueSessionIndex(src, queue) >= 0;

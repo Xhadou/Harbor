@@ -14,6 +14,7 @@ import sportsHub from "./ru/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ru/settings-refinements";
+import watching from "./ru/watching";
 import gap from "./ru/gap";
 import updateChannel from "./ru/update-channel";
 import coverage from "./ru/coverage";
@@ -141,6 +142,7 @@ const ru: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ru;

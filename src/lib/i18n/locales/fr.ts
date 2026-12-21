@@ -14,6 +14,7 @@ import sportsHub from "./fr/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./fr/settings-refinements";
+import watching from "./fr/watching";
 import inventory from "./fr/inventory";
 import wired from "./fr/wired";
 import sweep from "./fr/sweep";
@@ -122,6 +123,7 @@ const fr: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default fr;

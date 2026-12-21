@@ -3,7 +3,15 @@ import { getPlaybackPosition, subscribePlaybackClock } from "@/lib/player/playba
 
 const NEAR_END_RATIO = 0.8;
 
-export function useStartedNearEnd(srcUrl: string, status: string, durationSec: number) {
+/** `watchedPct` is the percentage the viewer picked: below it a video resumes, even late in it. */
+export function useStartedNearEnd(
+  srcUrl: string,
+  status: string,
+  durationSec: number,
+  watchedPct: number | null = null,
+) {
+  const nearEndRatioRef = useRef(NEAR_END_RATIO);
+  nearEndRatioRef.current = Math.max(NEAR_END_RATIO, (watchedPct ?? 0) / 100);
   const startedNearEndRef = useRef(false);
   const capturedRef = useRef(false);
   const durationRef = useRef(durationSec);
@@ -30,7 +38,7 @@ export function useStartedNearEnd(srcUrl: string, status: string, durationSec: n
       const pos = getPlaybackPosition();
       if (pos <= 0) return;
       capturedRef.current = true;
-      startedNearEndRef.current = pos / dur >= NEAR_END_RATIO;
+      startedNearEndRef.current = pos / dur >= nearEndRatioRef.current;
     });
   }, []);
 

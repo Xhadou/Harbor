@@ -8,7 +8,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { scrollToDataEp } from "@/lib/episode-scroll";
+import { openingEpisode } from "@/lib/opening-episode";
+import { SeasonStepper, seasonStepKeys } from "@/components/season-stepper";
 import { type FranchiseEntry } from "@/lib/providers/anime-detail";
 import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { isUpcomingDate } from "@/lib/dates";
@@ -71,6 +72,7 @@ import { useEntryEpisodeRatings } from "./use-episode-imdb-ratings";
 import { TvdbOrderPanel } from "./series-episodes/tvdb-order-panel";
 import { SeasonExplorer } from "./season-explorer";
 import { useSeasonExplorerView } from "./use-season-explorer";
+import { useOpenAtEpisode } from "./use-open-at-episode";
 import { parseKitsuId } from "@/lib/providers/kitsu";
 import { aiIsGroq, aiKey, providerForModel } from "@/lib/ai-models";
 import { animeSeasonKey } from "./anime-episodes/anime-season-key";
@@ -120,6 +122,8 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
   franchise,
   currentId,
   scrollRef,
+  keepPlace,
+  resumeStreamId,
   trackId,
   imdbId,
   episodeHint,
@@ -135,6 +139,8 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
   franchise: FranchiseEntry[];
   currentId: string;
   scrollRef: React.RefObject<HTMLElement | null>;
+  keepPlace: boolean;
+  resumeStreamId?: string;
   trackId?: string;
   imdbId?: string | null;
   episodeHint?: { season: number; episode: number };
@@ -581,7 +587,7 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
     });
   };
 
-  const { progressFor, nextUpNum, nextUpId, spoilerFor, allWatched } = useAnimeProgressMap({
+  const { progressFor, spoilerFor, allWatched } = useAnimeProgressMap({
     episodes,
     displayEpisodes,
     metaId: meta.id,
@@ -633,15 +639,6 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
       ),
     [orderedEpisodes.length],
   );
-  const reveal = useCallback(
-    (n: number, epId?: number | null) => {
-      const byId = epId != null ? orderedEpisodes.findIndex((e) => e.id === epId) : -1;
-      const idx = byId >= 0 ? byId : orderedEpisodes.findIndex((e) => e.number === n);
-      const target = idx >= 0 ? idx : n;
-      setRenderCount((c) => Math.max(c, Math.min(orderedEpisodes.length, target + 20)));
-    },
-    [orderedEpisodes],
-  );
   const sentinelRef = useRef<HTMLDivElement>(null);
   const listEpisodes = windowed ? orderedEpisodes.slice(0, renderCount) : orderedEpisodes;
 
@@ -685,23 +682,37 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
     return () => io.disconnect();
   }, [settings.episodeLayout, hasMore, grow, scrollRef]);
 
-  const didJumpRef = useRef("");
-  useEffect(() => {
-    if (order || tvdbPanel.panel) return;
-    if (nextUpNum == null || didJumpRef.current === meta.id) return;
-    const idx = episodes.findIndex((ep) => ep.id === nextUpId);
-    if (idx < 12) return;
-    didJumpRef.current = meta.id;
-    if ((scrollRef.current?.scrollTop ?? 0) > 240) return;
-    reveal(nextUpNum, nextUpId);
-    scrollToDataEp(scrollRef.current, nextUpNum, {
-      behavior: "auto",
-      center: true,
-      epId: nextUpId,
-    });
-  }, [nextUpNum, nextUpId, episodes, meta.id, reveal, scrollRef]);
-
   const isOneOff = meta.type === "movie" || episodes.length <= 1;
+  const opening = settings.episodeAutoScroll
+    ? openingEpisode(orderedEpisodes, {
+        number: (ep) => ep.number,
+        isResume: (ep) => resumeStreamId != null && ep.streamId === resumeStreamId,
+        isWatched: (ep) => progressFor(ep).watched,
+      })
+    : null;
+  const beforePick = useOpenAtEpisode({
+    scrollRef,
+    titleId: meta.id,
+    listKey: `${activeEntryId}:${tvdbPanel.panel?.activeKey ?? order?.activeKey ?? ""}`,
+    target: opening,
+    ready: !isOneOff && displayEpisodes.length > 0 && !(tvdbPanel.active && !tvdbPanel.panel),
+    enabled: settings.episodeAutoScroll,
+    keepPlace,
+    beforeScroll: ({ index }) =>
+      setRenderCount((c) => Math.max(c, Math.min(orderedEpisodes.length, index + 20))),
+  });
+  const pickSeason = (key: string) => {
+    beforePick();
+    onPickerSelect(key);
+  };
+  const pickTvdbSeason = (key: string) => {
+    beforePick();
+    onTvdbSelect(key);
+  };
+  const pickEntry = (entryId: string) => {
+    beforePick();
+    onSelectEntry(entryId);
+  };
   const downloadEpisodes = useMemo(
     () =>
       displayEpisodes.map((e) => ({
@@ -776,7 +787,7 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
           data={explorer}
           background={meta.background}
           activeKey={tvdbPanel.panel?.activeKey ?? franchiseActiveKey ?? explorerPicker.activeKey}
-          onSelect={tvdbPanel.panel ? onTvdbSelect : onPickerSelect}
+          onSelect={tvdbPanel.panel ? pickTvdbSeason : pickSeason}
         />
       )}
       <div className="flex flex-col gap-4">
@@ -837,30 +848,48 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
                 />
               ) : null
             ) : tvdbPanel.panel ? (
-              <TvdbOrderPanel
-                items={explorer.items}
+              <SeasonStepper
+                keys={seasonStepKeys(tvdbPanel.panel.items)}
                 activeKey={tvdbPanel.panel.activeKey}
-                onSelect={onTvdbSelect}
-                orderTypes={tvdbPanel.panel.orderTypes}
-                activeType={tvdbPanel.panel.activeType}
-                onSelectType={(v) =>
-                  update({ tvdbSeasonType: v as typeof settings.tvdbSeasonType })
-                }
-              />
+                onSelect={pickTvdbSeason}
+              >
+                <TvdbOrderPanel
+                  items={explorer.items}
+                  activeKey={tvdbPanel.panel.activeKey}
+                  onSelect={pickTvdbSeason}
+                  orderTypes={tvdbPanel.panel.orderTypes}
+                  activeType={tvdbPanel.panel.activeType}
+                  onSelectType={(v) =>
+                    update({ tvdbSeasonType: v as typeof settings.tvdbSeasonType })
+                  }
+                />
+              </SeasonStepper>
             ) : tvdbPanel.active ? (
               <div aria-hidden className="h-10 w-44 animate-pulse rounded-full bg-white/[0.06]" />
             ) : effectiveOrder ? (
-              <SeasonArcPicker
-                items={explorer.items}
+              <SeasonStepper
+                keys={seasonStepKeys(pickerItems)}
                 activeKey={franchiseActiveKey ?? effectiveOrder.activeKey}
-                onSelect={onPickerSelect}
-              />
+                onSelect={pickSeason}
+              >
+                <SeasonArcPicker
+                  items={explorer.items}
+                  activeKey={franchiseActiveKey ?? effectiveOrder.activeKey}
+                  onSelect={pickSeason}
+                />
+              </SeasonStepper>
             ) : franchise.length > 1 ? (
-              <AnimeSeasonPicker
-                franchise={pickerFranchise}
-                activeEntryId={activeEntryId}
-                onSelectEntry={onSelectEntry}
-              />
+              <SeasonStepper
+                keys={pickerFranchise.filter((f) => !isFranchiseExtra(f)).map((f) => f.meta.id)}
+                activeKey={activeEntryId}
+                onSelect={pickEntry}
+              >
+                <AnimeSeasonPicker
+                  franchise={pickerFranchise}
+                  activeEntryId={activeEntryId}
+                  onSelectEntry={pickEntry}
+                />
+              </SeasonStepper>
             ) : null}
           </div>
         </div>
@@ -918,6 +947,7 @@ export const AnimeEpisodes = memo(function AnimeEpisodes({
             </div>
           ) : (
             <AnimeEpisodeStrip
+              openAt={opening?.episode}
               layout={settings.episodeLayout === "grid" ? "grid" : "strip"}
               meta={meta}
               episodes={settings.episodeLayout === "grid" ? gridEpisodes : windowEpisodes}

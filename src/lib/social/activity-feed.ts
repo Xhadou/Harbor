@@ -1,6 +1,7 @@
 import { socialPost } from "./client";
 import type { CwCard } from "@/lib/continue-watching";
 import type { WatchEvent } from "@/lib/watch-events";
+import { reachedWatched } from "@/lib/watched-threshold";
 
 export type ActivityKind = "watched" | "finished";
 
@@ -41,7 +42,7 @@ export function buildActivityFeed(input: {
 
   for (const c of input.cw) {
     if (!(c.progress > 0)) continue;
-    const finished = c.progress >= 0.9;
+    const finished = reachedWatched(c.id, c.progress, 1, 90);
     const sub =
       c.type === "series" && c.season && c.episode ? `S${c.season} E${c.episode}` : undefined;
     items.push({

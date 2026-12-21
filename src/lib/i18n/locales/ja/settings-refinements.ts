@@ -778,6 +778,10 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "空き容量に余裕のあるドライブを選んでください。Harbor は専用のサブフォルダー内にのみ書き込みます。",
   "Disk cache folder": "ディスクキャッシュフォルダー",
+  "Harbor couldn't find this episode's file in this source. Pick another source.":
+    "このソースにこのエピソードのファイルが見つかりませんでした。別のソースを選んでください。",
+  "Your debrid couldn't serve the selected file from this source. Pick another source.":
+    "デブリッドサービスがこのソースから選択したファイルを提供できませんでした。別のソースを選んでください。",
   "Local subtitles": "ローカル字幕",
   "Choose a folder to automatically load matching subtitles for movies and episodes.":
     "フォルダーを選択すると、映画やエピソードに対応する字幕を自動で読み込みます。",

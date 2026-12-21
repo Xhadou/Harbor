@@ -482,8 +482,6 @@ const library: Record<string, string> = {
     "你看过的电影和已有观看进度的剧集将不再出现在内置目录栏中。此功能使用本地观看历史记录（如已连接 Trakt，也会使用其记录）。“继续观看”不受影响。",
   "Options for the Library → Local tab: folders you scan from your own drive. When you export metadata, Harbor writes a Kodi-style .nfo and downloads artwork next to each file at the sizes below.":
     "“媒体库”→“本地”选项卡的设置：从你自己的硬盘中扫描的文件夹。导出元数据时，Harbor 会写入 Kodi 样式的 .nfo 文件，并按下方尺寸将图片下载到每个文件旁边。",
-  "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.":
-    "从保存的位置继续播放未看完的剧集和电影。观看进度超过 80% 的内容始终会从头播放。关闭此项后所有内容都会从头播放，适合重看剧集。",
   Queue: "播放队列",
   "Rate on SIMKL": "在 SIMKL 上评分",
   "Read titles, ids, and any poster/logo/backdrop already saved next to your files. Missing images are filled from TMDB.":

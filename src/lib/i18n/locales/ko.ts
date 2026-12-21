@@ -14,6 +14,7 @@ import sportsHub from "./ko/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./ko/settings-refinements";
+import watching from "./ko/watching";
 import coverage from "./ko/coverage";
 import subtitles from "./ko/subtitles";
 import newStrings from "./ko/new-strings";
@@ -88,6 +89,7 @@ const ko: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default ko;

@@ -10,7 +10,8 @@ import { TopRankCard } from "@/components/top-rank-card";
 import { LetterboxdRowMenu } from "@/components/letterboxd/letterboxd-row-menu";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { useT } from "@/lib/i18n";
-import type { HomeRowCustomization } from "@/lib/home-customization";
+import { homeRowAddonLabel, type HomeRowCustomization } from "@/lib/home-customization";
+import { SoftDiv } from "@/components/soft-swap";
 import { useViewActions } from "@/lib/view";
 import type { HomeRow } from "./home-types";
 import { RowControls } from "./row-controls";
@@ -90,6 +91,20 @@ function RowTitle({ row, title }: { row: HomeRow; title: string }) {
         Letterboxd
       </span>
     </>
+  );
+}
+
+/** The addon a row comes from, in quiet words after its title. */
+export function RowAddonTag({ label }: { label: string | null }) {
+  if (!label) return null;
+  return (
+    <SoftDiv
+      data-row-addon=""
+      data-arrives=""
+      className="max-w-[16rem] shrink-0 truncate text-[12px] text-ink-subtle"
+    >
+      {label}
+    </SoftDiv>
   );
 }
 
@@ -205,6 +220,12 @@ const CustomizableRow = memo(function CustomizableRow({
     return null;
   const idx = orderKeys.indexOf(row.key);
   const title = displayRowTitle(row, row.key in customization.renamed, t);
+  const titleExtra = (
+    <>
+      <RowAddonTag label={homeRowAddonLabel(row, title, !!customization.addonNames)} />
+      <RowTitleExtra row={row} />
+    </>
+  );
   const viewAll = row.fetcher
     ? () => openGrid({ title, fetcher: row.fetcher!, initial: row.metas, initialPage: 0 })
     : undefined;
@@ -225,7 +246,7 @@ const CustomizableRow = memo(function CustomizableRow({
       rowEl = (
         <Row
           title={<RowTitle row={row} title={title} />}
-          titleExtra={<RowTitleExtra row={row} />}
+          titleExtra={titleExtra}
           min={180}
           shape="rank"
           scrollKey={`home:${row.key}`}
@@ -241,7 +262,7 @@ const CustomizableRow = memo(function CustomizableRow({
         <Row
           {...posterRow}
           title={<RowTitle row={row} title={title} />}
-          titleExtra={<RowTitleExtra row={row} />}
+          titleExtra={titleExtra}
           scrollKey={`home:${row.key}`}
           onEndReached={row.hasMore ? () => onLoadMore(row.key) : undefined}
           onViewAll={viewAll}

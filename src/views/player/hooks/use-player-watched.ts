@@ -16,6 +16,8 @@ import { usePublicMetaDb } from "@/lib/publicmetadb/provider";
 import type { PlayEpisode } from "@/lib/view";
 import { isNuvioSignedIn, isNuvioProviderActive } from "@/lib/nuvio/nuvio-client";
 import { readCachedWatchProgress, resolveNuvioProfileIndex } from "@/lib/nuvio/nuvio-sync";
+import { useSettings } from "@/lib/settings";
+import { isAnimePlayback, watchedThreshold } from "@/lib/watched-threshold";
 
 export function usePlayerWatched(params: {
   meta: Meta;
@@ -34,6 +36,8 @@ export function usePlayerWatched(params: {
   const { isConnected: traktConnected } = useTrakt();
   const { isConnected: simklConnected } = useSimkl();
   const { isConnected: pmdbConnected } = usePublicMetaDb();
+  const { settings } = useSettings();
+  const watchedThresholdRatio = watchedThreshold(settings, isAnimePlayback({ meta }), 85) / 100;
   useSyncExternalStore(subscribeManualWatched, manualWatchedVersion);
   const [traktWatched, setTraktWatched] = useState<Set<string>>(() => new Set());
   const [simklWatched, setSimklWatched] = useState<Set<string>>(() => new Set());
@@ -98,7 +102,7 @@ export function usePlayerWatched(params: {
         if (matches && r.season != null && r.episode != null) {
           const ratio =
             r.progress_seconds && r.duration_seconds ? r.progress_seconds / r.duration_seconds : 0;
-          if (ratio >= 0.85) {
+          if (ratio >= watchedThresholdRatio) {
             set.add(`${r.season}:${r.episode}`);
           }
         }
@@ -112,7 +116,7 @@ export function usePlayerWatched(params: {
       window.removeEventListener("harbor:nuvio-progress-pushed", updateNuvio);
       window.removeEventListener("harbor:nuvio-watched-updated", updateNuvio);
     };
-  }, [enabled, meta.id, imdbId]);
+  }, [enabled, meta.id, imdbId, watchedThresholdRatio]);
 
   useEffect(() => {
     if (!enabled || !authKey || isNuvioProviderActive() || !cloudWatchedIsActiveProfile()) return;
@@ -138,6 +142,10 @@ export function usePlayerWatched(params: {
     entryImdbId: string | null = null,
     allowAlias = true,
   ): boolean => {
+    const animePlayback = isAnimePlayback({
+      meta: { id: entryId, type: meta.type },
+      episode: { kitsuStreamId: ep.kitsuStreamId },
+    });
     const sameEntry = entryId === meta.id;
     const entryImdb = entryImdbId ?? (sameEntry ? imdbKey : null);
     const read = (id: string, traktImdbId: string | null, entrySets: boolean) =>
@@ -156,6 +164,8 @@ export function usePlayerWatched(params: {
         ep.imdbEpisode,
         entrySets ? pmdbWatched : undefined,
         ep.absoluteNumber,
+        undefined,
+        animePlayback,
       ).watched;
     if (isNuvio && sameEntry && nuvioWatched.has(`${ep.season}:${ep.episode}`)) {
       return true;

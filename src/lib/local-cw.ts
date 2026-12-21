@@ -1,12 +1,13 @@
 import { cwProfileScope, privateCwProfileId } from "./cw-profile";
 import { isNuvioProviderActive, getNuvioActiveSlot } from "./active-profile-id";
+import { watchedThresholdForId } from "./watched-threshold";
 
 const KEY_PREFIX = "harbor.localcw.v1.";
 const PRIVATE_PREFIX = "harbor.localcw.private.v1.";
 const LEGACY_KEY = "harbor.localcw.v1";
 const PROFILES_KEY = "harbor.profiles.v1";
 const MAX = 60;
-const FINISHED_RATIO = 0.92;
+const FINISHED_PCT = 92;
 
 export type LocalCwEntry = {
   id: string;
@@ -159,8 +160,18 @@ function emit(): void {
   for (const fn of subs) fn();
 }
 
+/** Whether a locally kept title is over: past 92%, or past the percentage the viewer picked. */
+export function localCwFinished(
+  title: Pick<LocalCwEntry, "id" | "isAnime">,
+  positionMs: number,
+  durationMs: number,
+): boolean {
+  const finishedPct = watchedThresholdForId(title.id, title.isAnime, FINISHED_PCT);
+  return durationMs > 0 && positionMs / durationMs >= finishedPct / 100;
+}
+
 function applyEntry(all: Record<string, LocalCwEntry>, entry: LocalCwEntry): boolean {
-  const finished = entry.durationMs > 0 && entry.positionMs / entry.durationMs >= FINISHED_RATIO;
+  const finished = localCwFinished(entry, entry.positionMs, entry.durationMs);
   if (finished && entry.type === "movie") {
     if (!(entry.id in all)) return false;
     delete all[entry.id];

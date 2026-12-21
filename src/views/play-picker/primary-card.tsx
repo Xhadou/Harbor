@@ -22,6 +22,7 @@ import {
   torrentFilename,
 } from "./picker-utils";
 import { PlayProvenance } from "./play-provenance";
+import { PlayedLastNote } from "./played-last-note";
 
 export function PrimaryCard({
   meta,
@@ -36,6 +37,7 @@ export function PrimaryCard({
   queued,
   inSession,
   isPreviouslyPlayed = false,
+  playedLast = false,
   match = null,
 }: {
   meta: Meta;
@@ -50,6 +52,7 @@ export function PrimaryCard({
   queued: boolean;
   inSession: boolean;
   isPreviouslyPlayed?: boolean;
+  playedLast?: boolean;
   match?: "same" | "close" | null;
 }) {
   const t = useT();
@@ -181,6 +184,7 @@ export function PrimaryCard({
               </p>
             )}
             <HostMatchChip match={match} long />
+            {playedLast && <PlayedLastNote />}
             <p className="break-all font-mono text-[15.5px] leading-relaxed text-ink">{title}</p>
             {fname && fname !== title && (
               <p className="break-all font-mono text-[12.5px] leading-relaxed text-ink-subtle/80">

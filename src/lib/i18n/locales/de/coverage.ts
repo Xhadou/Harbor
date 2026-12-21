@@ -400,6 +400,7 @@ const coverage: Record<string, string> = {
   "Shift + Arrows": "Shift + Pfeiltasten",
   "Short {word} {n} seconds": "Kurz {word} {n} Sekunden",
   "Show More info button": "Schaltfläche „Weitere Infos“ anzeigen",
+  "Show addon names": "Add-on-Namen anzeigen",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Eine Minecraft-Karte in deinem Profil anzeigen. Lass den Benutzernamen leer, um sie auszublenden.",
   "Show a Minecraft card with your username":

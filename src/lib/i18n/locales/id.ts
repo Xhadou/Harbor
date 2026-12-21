@@ -14,6 +14,7 @@ import sportsHub from "./id/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./id/settings-refinements";
+import watching from "./id/watching";
 import coverage from "./id/coverage";
 import subtitles from "./id/subtitles";
 import catalog01 from "./id/catalog-01";
@@ -89,6 +90,7 @@ const id: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...newStrings,
+  ...watching,
 };
 
 export default id;

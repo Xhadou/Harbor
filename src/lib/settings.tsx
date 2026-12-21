@@ -45,6 +45,7 @@ import {
   routeKeyPatch,
 } from "./profile-sync/profile-keys";
 import { SECRETS_READY, subscribeSecretChanges } from "./secret-store";
+import { setCurrentWatchedThresholds } from "./watched-threshold";
 
 export type {
   ContentCategory,
@@ -101,6 +102,7 @@ export function SettingsProvider({
     setUiLanguage(s.uiLanguage, s.region);
     return s;
   });
+  setCurrentWatchedThresholds(settings);
   const [settingsReady, setSettingsReady] = useState(false);
   // Bumped when a key the active profile reads changes outside its settings: its own keys,
   // the primary's, or where it takes them from (profile-keys.ts).

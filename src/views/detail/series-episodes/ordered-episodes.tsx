@@ -22,6 +22,7 @@ export function OrderedEpisodes({
   seriesImdbId,
   onContextMenu,
   onSeasonVisible,
+  openAt,
 }: {
   meta: Meta;
   episodes: Episode[];
@@ -35,6 +36,7 @@ export function OrderedEpisodes({
   seriesImdbId?: string | null;
   onContextMenu: (e: React.MouseEvent, season: number, episode: number, watched: boolean) => void;
   onSeasonVisible?: (season: number) => void;
+  openAt?: number;
 }) {
   const { settings } = useSettings();
   const mwVersion = useSyncExternalStore(subscribeManualWatched, manualWatchedVersion);
@@ -112,6 +114,8 @@ export function OrderedEpisodes({
     simklWatched,
     pmdbWatched,
     mwVersion,
+    settings.animeWatchedThreshold,
+    settings.nonAnimeWatchedThreshold,
   ]);
 
   const nextUpKey = useMemo(() => {
@@ -128,6 +132,7 @@ export function OrderedEpisodes({
     return (
       <div ref={rootRef}>
         <EpisodeStrip
+          openAt={openAt}
           meta={meta}
           episodes={episodes}
           layout={settings.episodeLayout === "grid" ? "grid" : "strip"}

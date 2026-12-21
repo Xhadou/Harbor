@@ -3,8 +3,9 @@ import { localCwEntry } from "./local-cw";
 import { isMovieWatchedLocal } from "./movie-watched";
 import { tmdbImdbCached } from "./providers/tmdb";
 import { lastPlayedEpisode, readResumeEntry } from "./resume";
-import { CW_FINISHED_RATIO, movieDoneWith, type LibraryItem } from "./stremio";
+import { cwFinishedRatio, movieDoneWith, type LibraryItem } from "./stremio";
 import type { PlayEpisode } from "./view";
+import { isAnimeTitle } from "./watched-threshold";
 
 /** A title is kept under its IMDb id, and most rows open it by its TMDB one. */
 function titleIds(meta: Meta): string[] {
@@ -54,7 +55,10 @@ export function filmInProgress(ids: readonly string[], cloud?: LibraryItem | nul
     .reduce<(typeof places)[number] | null>((best, p) => (best && best.t >= p.t ? best : p), null);
   if (!last) return false;
   const watched = ids.some((id) => isMovieWatchedLocal(id)) || !!cloud?.state?.flaggedWatched;
-  return !movieDoneWith({ timeOffset: last.at, flaggedWatched: watched ? 1 : 0 }, last.length);
+  return !movieDoneWith({ timeOffset: last.at, flaggedWatched: watched ? 1 : 0 }, last.length, {
+    id: ids[0] ?? "",
+    isAnime: ids.some((id) => isAnimeTitle(id)),
+  });
 }
 
 /** Whether Play on a card or a hero carries on from where the title was left. */
@@ -62,5 +66,6 @@ export function titleInProgress(meta: Meta): boolean {
   if (meta.type === "movie") return filmInProgress(titleIds(meta));
   if (meta.type !== "series") return false;
   const last = lastPlayed(meta);
-  return !!last && last.ms > 0 && (last.pct ?? 0) < CW_FINISHED_RATIO;
+  const isAnime = titleIds(meta).some((id) => isAnimeTitle(id));
+  return !!last && last.ms > 0 && (last.pct ?? 0) < cwFinishedRatio({ id: meta.id, isAnime });
 }

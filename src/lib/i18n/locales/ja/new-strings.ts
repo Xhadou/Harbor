@@ -1588,6 +1588,7 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "mpvのオプション、またはhelpを入力",
   "Not a command. Type help for examples.":
     "コマンドではありません。例を見るにはhelpと入力してください。",
+  "Next season": "次のシーズン",
 };
 
 export default newStrings;

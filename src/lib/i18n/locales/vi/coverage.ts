@@ -283,6 +283,7 @@ const coverage: Record<string, string> = {
   Servers: "Máy chủ",
   Share: "Chia sẻ",
   "Show More info button": "Hiện nút Thông tin thêm",
+  "Show addon names": "Hiển thị tên tiện ích bổ sung",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "Hiện thẻ Minecraft trên hồ sơ của bạn. Để trống tên người dùng để ẩn thẻ.",
   "Show a Minecraft card with your username": "Hiện thẻ Minecraft kèm tên người dùng của bạn",

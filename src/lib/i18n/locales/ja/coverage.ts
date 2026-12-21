@@ -282,6 +282,7 @@ const coverage: Record<string, string> = {
   Servers: "サーバー",
   Share: "共有",
   "Show More info button": "「詳細情報」ボタンを表示",
+  "Show addon names": "アドオン名を表示",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "プロフィールにMinecraftカードを表示します。非表示にするには、ユーザー名を空欄にしてください。",
   "Show a Minecraft card with your username": "ユーザー名入りのMinecraftカードを表示",

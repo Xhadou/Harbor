@@ -1585,5 +1585,6 @@ const newStrings: Record<string, string> = {
   "Problems only": "Yalnızca sorunlar",
   "Type an mpv option, or help": "Bir mpv seçeneği ya da help yazın",
   "Not a command. Type help for examples.": "Bu bir komut değil. Örnekler için help yazın.",
+  "Next season": "Sonraki sezon",
 };
 export default newStrings;

@@ -1523,6 +1523,7 @@ const newStrings: Record<string, string> = {
   "Problems only": "仅显示问题",
   "Type an mpv option, or help": "输入 mpv 选项，或 help",
   "Not a command. Type help for examples.": "这不是命令。输入 help 查看示例。",
+  "Next season": "下一季",
 };
 
 export default newStrings;

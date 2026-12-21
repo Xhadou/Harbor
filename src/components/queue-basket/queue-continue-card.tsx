@@ -19,14 +19,15 @@ export function QueueContinueCard() {
 
   if (!resumeItem) return null;
 
-  const title = resumeItem.episode
-    ? resumeItem.episode.name ||
-      `${resumeItem.meta.name} · S${resumeItem.episode.season} E${resumeItem.episode.episode}`
-    : resumeItem.meta.name;
+  const { meta, episode } = resumeItem;
+  const title = episode
+    ? `${meta.name} · S${episode.imdbSeason ?? episode.season} E${episode.imdbEpisode ?? episode.episode}`
+    : meta.name;
+  const waiting = queue.slice(queue.findIndex((item) => item.id === resumeItem.id) + 1);
 
   const posters = Array.from(
     new Set(
-      [resumeItem, ...queue]
+      [resumeItem, ...waiting]
         .map((item) => item.meta.poster)
         .filter((poster): poster is string => Boolean(poster)),
     ),

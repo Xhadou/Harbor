@@ -7,6 +7,7 @@ import { isMacDesktop } from "@/lib/platform";
 import { RowDesc, RowTitle, Segmented, ToggleRow, useRegisterRowTitle } from "../shared";
 import { Dropdown } from "@/components/dropdown";
 import { mediaServerConnections } from "@/lib/media-server/connections";
+import { WATCHED_THRESHOLD_OPTIONS } from "@/lib/watched-threshold";
 import { Anchored, Nested } from "./choice";
 import { PressPlayPreview } from "./press-play-preview";
 import {
@@ -59,6 +60,10 @@ export function PlayModeChoice() {
 export function PlayModePanel() {
   const { settings, update } = useSettings();
   const t = useT();
+  const thresholdOptions = [
+    { value: "", label: t("Automatic") },
+    ...WATCHED_THRESHOLD_OPTIONS.map((value) => ({ value: String(value), label: `${value}%` })),
+  ];
 
   return (
     <div className="flex flex-col gap-5">
@@ -162,7 +167,7 @@ export function PlayModePanel() {
           label={t("Resume where you left off")}
           preview={<ResumeArt />}
           sub={t(
-            "Pick up partly-watched episodes and movies at your saved spot. Anything watched past 80% always restarts. Turn this off to always start from the beginning, handy if you rewatch shows.",
+            "Pick up partly-watched episodes and movies at your saved spot. Anything already watched starts again from the beginning. Turn this off to always start from the beginning, handy if you rewatch shows.",
           )}
           value={settings.resumePlayback}
           onChange={(v) => update({ resumePlayback: v })}
@@ -176,6 +181,33 @@ export function PlayModePanel() {
           value={settings.resumePrompt}
           onChange={(v) => update({ resumePrompt: v })}
         />
+      </SettingGroup>
+
+      <SettingGroup label={t("Counts as watched")}>
+        <SettingRow
+          label={t("Movies and series")}
+          desc={t(
+            "How much has to play before a title is marked watched and leaves Continue Watching. Trackers follow it too.",
+          )}
+        >
+          <Dropdown
+            className="w-40"
+            value={String(settings.nonAnimeWatchedThreshold ?? "")}
+            onChange={(value) => update({ nonAnimeWatchedThreshold: value ? Number(value) : null })}
+            options={thresholdOptions}
+          />
+        </SettingRow>
+        <SettingRow
+          label={t("Anime series and films")}
+          desc={t("The same for anime, which often ends early.")}
+        >
+          <Dropdown
+            className="w-40"
+            value={String(settings.animeWatchedThreshold ?? "")}
+            onChange={(value) => update({ animeWatchedThreshold: value ? Number(value) : null })}
+            options={thresholdOptions}
+          />
+        </SettingRow>
       </SettingGroup>
 
       <SettingGroup label={t("Streams")}>

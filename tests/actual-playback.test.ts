@@ -108,7 +108,10 @@ test("actor changes reject delayed writes and account changes hide previous acco
 
 test("intentional shared Stremio history scope is preserved but delayed actor writes are rejected", () => {
   values.clear();
-  values.set("harbor.settings.shared", JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }));
+  values.set(
+    "harbor.settings.shared",
+    JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }),
+  );
   const one = actor();
   history.recordActualPlayback(fixture("shared", "C:/fixture/a.mp4", Date.now(), one));
   actor("two", "account-one", "one");
@@ -202,7 +205,14 @@ test("an invalid prior snapshot cannot supply EOF audio or prevent the new snaps
 test("legacy dismissal flags cannot hide the newest shared or private playback or replace it with an older item", () => {
   for (const privateCw of [false, true]) {
     values.clear();
-    values.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: privateCw, libraryPerProfile: false, _libraryPerProfileV1: true }));
+    values.set(
+      "harbor.settings.shared",
+      JSON.stringify({
+        cwPerProfile: privateCw,
+        libraryPerProfile: false,
+        _libraryPerProfileV1: true,
+      }),
+    );
     actor("one", "account-one", "one");
     const older = fixture("old", "C:/fixture/old.mp4", Date.now(), history.capturePlaybackActor());
     older.src.meta.id = "local:older";
@@ -345,6 +355,7 @@ test("private CW keeps same-title actual playback independent and ignores old fl
   const two = actor("two", "account-one", "one");
   assert.equal(history.readLastActualPlayback(), null);
   assert.equal(history.readActualPlaybackFor(first.src), null);
+  assert.equal(history.readActualPlaybackForTarget(first.src.meta.id), null);
   assert.equal(history.readPlayback(first.src.meta.id)?.addonId, "shared-addon");
   const second = fixture("private-two", "C:/fixture/two.mp4", first.playedAt + 1, two);
   assert.equal(history.recordActualPlayback(second), true);
@@ -352,6 +363,7 @@ test("private CW keeps same-title actual playback independent and ignores old fl
   assert.equal(history.readLastActualPlayback()?.id, second.id);
   actor("one", "account-one", "one");
   assert.equal(history.readLastActualPlayback()?.id, first.id);
+  assert.equal(history.readActualPlaybackForTarget(first.src.meta.id)?.id, first.id);
   history.savePlayback(first.src.meta.id, { title: "Metadata only" });
   history.clearPlayback(first.src.meta.id);
   assert.equal(history.readLastActualPlayback()?.id, first.id);
@@ -359,7 +371,10 @@ test("private CW keeps same-title actual playback independent and ignores old fl
   assert.equal(history.readLastActualPlayback()?.id, second.id);
   assert.equal(history.readActualPlaybackFor(second.src)?.id, second.id);
   actor("one", "account-one", "one");
-  values.set("harbor.settings.shared", JSON.stringify({ cwPerProfile: false, libraryPerProfile: false, _libraryPerProfileV1: true }));
+  values.set(
+    "harbor.settings.shared",
+    JSON.stringify({ cwPerProfile: false, libraryPerProfile: false, _libraryPerProfileV1: true }),
+  );
   assert.equal(
     history.readLastActualPlayback()?.id,
     second.id,
@@ -437,7 +452,10 @@ test("a fresh shared entry cannot extend an expired private actual session", () 
 
 test("privacy policy changes invalidate captured writes without hiding the existing session", () => {
   values.clear();
-  values.set("harbor.settings.shared", JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }));
+  values.set(
+    "harbor.settings.shared",
+    JSON.stringify({ libraryPerProfile: false, _libraryPerProfileV1: true }),
+  );
   const one = actor("one", "account-one", "one");
   const first = fixture("shared-one", "C:/fixture/one.mp4", Date.now(), one);
   history.recordActualPlayback(first);
@@ -566,4 +584,25 @@ test("scope events notify only for account, provider, profile, slot, or privacy 
     if (previousWindow) Object.defineProperty(globalThis, "window", previousWindow);
     else Reflect.deleteProperty(globalThis, "window");
   }
+});
+
+test("the source list finds the exact source this title was last played from", () => {
+  values.clear();
+  actor("one", "account-one", "one");
+  const playback = fixture("listed", "https://fixture.invalid/a.mkv", Date.now());
+  playback.src.streamRef = { infoHash: "ABC", fileIdx: 2, addonId: "addon-one" };
+  history.recordActualPlayback(playback);
+  const id = playback.src.meta.id;
+  const played = { infoHash: "abc", fileIdx: 2, addonId: "addon-one" };
+  const list = [
+    { infoHash: "abc", fileIdx: 1, addonId: "addon-one" },
+    { infoHash: "abc", fileIdx: 2, addonId: "addon-two" },
+    { url: "https://fixture.invalid/other.mkv", addonId: "addon-one" },
+    played,
+  ];
+  assert.equal(history.findLastPlayedStream(list, id), played);
+  assert.equal(history.findLastPlayedStream(list.slice(0, 3), id), null);
+  assert.equal(history.findLastPlayedStream(list, id, 1, 2), null, "another episode");
+  actor("two", "account-two", "one");
+  assert.equal(history.findLastPlayedStream(list, id), null, "another profile");
 });

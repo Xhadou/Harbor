@@ -1590,5 +1590,6 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "Wpisz opcję mpv lub help",
   "Not a command. Type help for examples.":
     "To nie jest polecenie. Wpisz help, aby zobaczyć przykłady.",
+  "Next season": "Następny sezon",
 };
 export default newStrings;

@@ -14,6 +14,7 @@ import sportsHub from "./hi/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./hi/settings-refinements";
+import watching from "./hi/watching";
 import catalogSymbols from "./hi/catalog-symbols";
 import catalogAC from "./hi/catalog-a-c";
 import catalogDF from "./hi/catalog-d-f";
@@ -77,6 +78,7 @@ const hi: Record<string, string> = {
   ...smartPicture,
   ...liveWeb,
   ...newStrings,
+  ...watching,
 };
 
 export default hi;

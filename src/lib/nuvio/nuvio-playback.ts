@@ -12,6 +12,7 @@ import {
 } from "./nuvio-sync";
 import { getNuvioAccountId, isNuvioSignedIn } from "./nuvio-client";
 import type { LibraryItem } from "@/lib/stremio";
+import { reachedWatched } from "@/lib/watched-threshold";
 import { readResumeEntry, saveResumeMs } from "@/lib/resume";
 import { isCwDismissed } from "@/lib/cw-dismiss";
 import type { NuvioWatchProgress, NuvioWatchedItem } from "./nuvio-types";
@@ -260,7 +261,7 @@ function reconcileResumeProgress(
     if (duration > 0) note(durations, record.content_id, record.season, record.episode, duration);
     const position = (record.progress_seconds || 0) * 1000;
     const finished =
-      (duration > 0 && position / duration >= 0.9) ||
+      reachedWatched(record.content_id, position, duration, 90) ||
       (record as Record<string, unknown>).watched === true;
     if (!finished || !(record.last_watched && record.last_watched > 0)) continue;
     note(completions, record.content_id, record.season, record.episode, record.last_watched);
@@ -534,8 +535,8 @@ export function buildNuvioPlaybackItems(
         offsetMs = existing.ms;
       }
 
-      // Filter out movies that are finished (> 92%) or barely started (< 5 seconds)
-      if (durMs > 0 && offsetMs / durMs >= 0.92) {
+      // Filter out movies that are finished or barely started (< 5 seconds)
+      if (reachedWatched(contentId, offsetMs, durMs, 92)) {
         if (isNuvioProviderActive() && profileIndex === resolveNuvioProfileIndex()) {
           setMovieWatchedLocal(contentId, true);
         }
@@ -599,7 +600,7 @@ export function buildNuvioPlaybackItems(
           : DURATION_MS.series;
     const latestOffsetMs = latestProgressSec * 1000;
     const isLatestFinished =
-      (latestDurMs > 0 && latestOffsetMs / latestDurMs >= 0.9) ||
+      reachedWatched(contentId, latestOffsetMs, latestDurMs, 90) ||
       (latest as Record<string, unknown>).watched === true;
 
     // If the latest episode is unfinished, it is actively in progress
@@ -675,7 +676,7 @@ export function buildNuvioPlaybackItems(
         if (r.season == null || r.episode == null) return false;
         const dur = (r.duration_seconds || 0) * 1000 || DURATION_MS.series;
         const pos = (r.progress_seconds || 0) * 1000;
-        const finished = dur > 0 && pos / dur >= 0.9;
+        const finished = reachedWatched(contentId, pos, dur, 90);
         return (
           !finished &&
           (r.season > latestSeason || (r.season === latestSeason && r.episode > latestEpisode))
@@ -763,7 +764,7 @@ export function buildNuvioPlaybackItems(
     const dur = (r.duration_seconds || 0) * 1000 || DURATION_MS.series;
     const pos = (r.progress_seconds || 0) * 1000;
     const isFinished =
-      (dur > 0 && pos / dur >= 0.9) || (r as Record<string, unknown>).watched === true;
+      reachedWatched(r.content_id, pos, dur, 90) || (r as Record<string, unknown>).watched === true;
     if (!isFinished) continue;
     const clean = r.content_id.replace(/^(series|movie|tmdb|tmdb:tv|tmdb:movie):/, "");
     if (
@@ -989,7 +990,7 @@ export function buildNuvioPlaybackItems(
           : loc.type === "movie"
             ? DURATION_MS.movie
             : DURATION_MS.series;
-      if (dur > 0 && loc.positionMs / dur >= 0.92 && loc.type === "movie") continue;
+      if (loc.type === "movie" && reachedWatched(loc.id, loc.positionMs, dur, 92)) continue;
       // Only discard movies that were barely started, NEVER discard Next Up series with positionMs === 0!
       if (loc.type === "movie" && loc.positionMs < 5000 && dur > 60000) continue;
       const when = new Date(loc.t).toISOString();

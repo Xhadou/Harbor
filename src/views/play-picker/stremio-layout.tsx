@@ -17,6 +17,7 @@ import { FilterBuilder } from "./filter-builder";
 
 export function StremioLayout({
   streams,
+  lastPlayedStream,
   addons,
   pipelineDone,
   loadingAddonCount,
@@ -29,6 +30,7 @@ export function StremioLayout({
   isAnime = false,
 }: {
   streams: ScoredStream[];
+  lastPlayedStream?: ScoredStream | null;
   addons: Addon[] | null;
   pipelineDone: boolean;
   loadingAddonCount: number;
@@ -226,6 +228,7 @@ export function StremioLayout({
             key={`${s.url ?? s.infoHash ?? s.title}-${i}`}
             stream={s}
             failed={failedStreams.has(s)}
+            playedLast={s === lastPlayedStream}
             addonLogo={addonLogoMap.get(s.addonUrl ?? "") ?? addonLogoMap.get(s.addonId) ?? null}
             match={matchFor ? matchFor(s) : null}
             onPlay={() => onPlay(s)}

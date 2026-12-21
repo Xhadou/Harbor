@@ -8,6 +8,7 @@ import type { KitsuEpisode } from "@/lib/providers/kitsu";
 import { spoilerMaskFor, type SpoilerMask } from "@/lib/spoilers";
 import { airedOnly } from "../helpers";
 import { animeSeasonKey } from "./anime-season-key";
+import type { Settings } from "@/lib/settings/types";
 
 const NO_PROGRESS: EpisodeProgress = { ratio: 0, watched: false, startedAt: 0 };
 
@@ -38,7 +39,8 @@ export function useAnimeProgressMap({
   entryAnilistWatched?: Set<string>;
   entryMalWatched?: Set<string>;
   mwVersion: number;
-  settings: Parameters<typeof spoilerMaskFor>[0];
+  settings: Parameters<typeof spoilerMaskFor>[0] &
+    Pick<Settings, "animeWatchedThreshold" | "nonAnimeWatchedThreshold">;
 }) {
   const progressById = useMemo(() => {
     const local = createEpisodeProgressSnapshot();
@@ -64,6 +66,7 @@ export function useAnimeProgressMap({
         pmdbWatched,
         ep.absoluteNumber,
         local,
+        true,
       );
       if (
         isCurrent &&
@@ -109,6 +112,8 @@ export function useAnimeProgressMap({
     entryAnilistWatched,
     entryMalWatched,
     mwVersion,
+    settings.animeWatchedThreshold,
+    settings.nonAnimeWatchedThreshold,
   ]);
 
   const progressFor = (ep: KitsuEpisode) => progressById.get(ep.id) ?? NO_PROGRESS;

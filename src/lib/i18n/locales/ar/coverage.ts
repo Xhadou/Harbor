@@ -279,6 +279,7 @@ const coverage: Record<string, string> = {
   Servers: "الخوادم",
   Share: "مشاركة",
   "Show More info button": 'عرض زر "مزيد من المعلومات"',
+  "Show addon names": "إظهار أسماء الإضافات",
   "Show a Minecraft card on your profile. Leave the username blank to hide it.":
     "عرض بطاقة Minecraft في ملفك الشخصي. اترك اسم المستخدم فارغًا لإخفائها.",
   "Show a Minecraft card with your username": "عرض بطاقة Minecraft باسم المستخدم الخاص بك",

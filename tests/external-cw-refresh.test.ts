@@ -62,6 +62,7 @@ function fixture() {
         detectionBatches.push(items);
       },
     },
+    "@/lib/watched-threshold": { watchedThresholdForId: () => 90 },
     "@/lib/render-cause": { noteNotify: () => {} },
     "@/lib/nuvio/nuvio-playback": {
       fetchNuvioPlaybackItems: async () => {

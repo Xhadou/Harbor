@@ -131,6 +131,7 @@ import {
 import { openUrl } from "@/lib/window";
 import { profileFromDetail, trackEvent } from "@/lib/discover";
 import { MOVIE_GENRES, TV_GENRES } from "@/lib/feed/tags";
+import { reachedWatched } from "@/lib/watched-threshold";
 import { useScrollMemory, useView, wasReachedByBack, type PlayEpisode } from "@/lib/view";
 import { prefetchSegments } from "@/lib/skip-intro";
 import { useT } from "@/lib/i18n";
@@ -1041,8 +1042,9 @@ export function DetailView({
           const matches = progressItems.filter((p) => targetIds.has(p.content_id));
           for (const m of matches) {
             if (m.season != null && m.episode != null && m.season >= 1 && m.episode >= 1) {
-              const dur = m.duration_seconds || 1;
-              if (m.progress_seconds > dur * 0.9) {
+              if (
+                reachedWatched(meta.id, m.progress_seconds, m.duration_seconds || 1, 90, isAnime)
+              ) {
                 watchedKeys.add(`${m.season}:${m.episode}`);
               }
               // Prior episodes in the same season and prior seasons must NEVER be synthesized as watched in Nuvio mode!
@@ -1103,7 +1105,7 @@ export function DetailView({
             let latest = matches[0];
             if (latest.season != null && latest.episode != null) {
               const dur = latest.duration_seconds || 1;
-              const isFinished = latest.progress_seconds > dur * 0.9;
+              const isFinished = reachedWatched(meta.id, latest.progress_seconds, dur, 90, isAnime);
               if (isFinished) {
                 const curSeasonObj = detail?.seasons?.find((s) => s.seasonNumber === latest.season);
                 const hasSeasonBoundary =
@@ -1132,8 +1134,13 @@ export function DetailView({
                 );
                 if (
                   immediateInProgress &&
-                  (immediateInProgress.progress_seconds || 0) <
-                    (immediateInProgress.duration_seconds || 1) * 0.9
+                  !reachedWatched(
+                    meta.id,
+                    immediateInProgress.progress_seconds || 0,
+                    immediateInProgress.duration_seconds || 1,
+                    90,
+                    isAnime,
+                  )
                 ) {
                   latest = immediateInProgress;
                 } else {
@@ -1845,6 +1852,7 @@ export function DetailView({
             meta.name,
             cinemetaFull?.name,
             detail?.originalTitle,
+            ...(detail?.altTitles ?? []),
             ...(meta.alternateTitles ?? []),
           ].filter(
             (candidate): candidate is string =>
@@ -1875,6 +1883,7 @@ export function DetailView({
       detail?.releaseDate,
       detail?.year,
       detail?.originalTitle,
+      detail?.altTitles,
       detail?.originalLanguage,
       cinemetaFull?.name,
       cinemetaFull?.releaseInfo,
@@ -2125,7 +2134,8 @@ export function DetailView({
       if (stremioWatched.has(`${s}:${e}`)) return true;
       for (const id of ids) {
         const entry = readResumeEntry(id, s, e);
-        if (entry && entry.ms > 0 && typeof entry.pct === "number" && entry.pct >= 0.9) return true;
+        if (entry && entry.ms > 0 && reachedWatched(meta.id, entry.pct ?? 0, 1, 90, isAnime))
+          return true;
       }
       return false;
     };
@@ -2163,6 +2173,7 @@ export function DetailView({
           { season: top.season, episode: top.episode },
           allOrdered,
           stremioWatched,
+          isAnime,
         );
       }
 
@@ -2210,6 +2221,8 @@ export function DetailView({
     localCwVer,
     stremioWatched,
     cinemetaFull?.videos,
+    settings.animeWatchedThreshold,
+    settings.nonAnimeWatchedThreshold,
   ]);
 
   useEffect(() => {
@@ -2374,7 +2387,7 @@ export function DetailView({
           matched.episode >= 1
         ) {
           const dur = matched.duration_seconds || 1;
-          const isFinished = matched.progress_seconds > dur * 0.9;
+          const isFinished = reachedWatched(meta.id, matched.progress_seconds, dur, 90, isAnime);
           if (isFinished) {
             const subsequent = matches.find((m) => {
               if (
@@ -3203,6 +3216,8 @@ export function DetailView({
                 franchise={franchise}
                 currentId={currentFranchiseId}
                 scrollRef={scrollRef}
+                keepPlace={reachedByBack}
+                resumeStreamId={animeResumeTarget?.kitsuStreamId}
                 trackId={animeCanonicalId ?? undefined}
                 episodeHint={episodeHint}
                 imdbId={
@@ -3261,6 +3276,7 @@ export function DetailView({
               stremioWatched={stremioWatched}
               resumeSeason={lastPlay?.season}
               resumeEpisode={lastPlay?.episode}
+              keepPlace={reachedByBack}
               seasonOverviewsBySource={sourceText.seasonOverviewsBySource}
               synopsisOrder={sourceText.chains?.seasonSynopsis}
               orderProviderOverride={
@@ -3306,6 +3322,8 @@ export function DetailView({
                 stremioWatched={stremioWatched}
                 resumeSeason={lastPlay?.season}
                 resumeEpisode={lastPlay?.episode}
+                scrollRef={scrollRef}
+                keepPlace={reachedByBack}
               />
             </FadeInUp>
           )}

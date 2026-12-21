@@ -4,6 +4,8 @@ import { TRAKT_API_BASE, TRAKT_API_VERSION, TRAKT_CLIENT_ID } from "./config";
 import { getSession } from "./session";
 import { getPlaybackPosition } from "@/lib/player/playback-clock";
 import type { PlayerSrc } from "@/lib/view";
+import { useSettings } from "@/lib/settings";
+import { configuredWatchedThreshold, isAnimePlayback } from "@/lib/watched-threshold";
 
 type Snap = {
   status: string;
@@ -20,9 +22,16 @@ const WATCHED_MARK_PCT = 90;
 
 export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }): void {
   const { isConnected, resolveTarget, scrobble } = useTrakt();
+  const { settings } = useSettings();
+  const pickedPct = configuredWatchedThreshold(settings, isAnimePlayback(src));
+  const watchedMarkPct = pickedPct ?? WATCHED_MARK_PCT;
   const lastActionRef = useRef<LastAction>(null);
   const lastKeyRef = useRef<string | null>(null);
-  const prevIdentityRef = useRef({ metaId: src.meta.id, episode: src.episode });
+  const prevIdentityRef = useRef({
+    metaId: src.meta.id,
+    episode: src.episode,
+    watchedMarkPct,
+  });
   const progressRef = useRef(0);
   const loadResetSeenRef = useRef(true);
 
@@ -31,8 +40,8 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
   const episode = src.episode?.episode;
   const key = `${metaId}|${season ?? ""}|${episode ?? ""}`;
 
-  const stopArgsRef = useRef({ metaId, episode: src.episode, snap });
-  stopArgsRef.current = { metaId, episode: src.episode, snap };
+  const stopArgsRef = useRef({ metaId, episode: src.episode, snap, watchedMarkPct });
+  stopArgsRef.current = { metaId, episode: src.episode, snap, watchedMarkPct };
 
   useEffect(() => {
     if (!isConnected) return;
@@ -44,7 +53,7 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       if (lastActionRef.current !== "start" && lastActionRef.current !== "pause") return;
       const live = (getPlaybackPosition() / a.snap.durationSec) * 100;
       const progress = Math.min(100, Math.max(0, progressRef.current, live));
-      const action = progress >= WATCHED_MARK_PCT ? "stop" : "pause";
+      const action = progress >= a.watchedMarkPct ? "stop" : "pause";
       sendBeacon(target, action === "stop" ? 100 : progress, action);
       // Beacon is fire-and-forget and may drop on exit, so also run the
       // confirmed stop to clear Trakt's "Now Playing" and write history.
@@ -60,7 +69,7 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       const prev = prevIdentityRef.current;
       const prevProgress = progressRef.current;
       if (lastActionRef.current !== "stop") {
-        if (prevProgress >= WATCHED_MARK_PCT) {
+        if (prevProgress >= prev.watchedMarkPct) {
           scrobble("stop", { metaId: prev.metaId, episode: prev.episode, progress: 100 });
         } else if (prevProgress > 0) {
           scrobble("pause", { metaId: prev.metaId, episode: prev.episode, progress: prevProgress });
@@ -71,8 +80,8 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       loadResetSeenRef.current = false;
     }
     lastKeyRef.current = key;
-    prevIdentityRef.current = { metaId, episode: src.episode };
-  }, [key, metaId, src.episode, scrobble]);
+    prevIdentityRef.current = { metaId, episode: src.episode, watchedMarkPct };
+  }, [key, metaId, src.episode, scrobble, watchedMarkPct]);
 
   useEffect(() => {
     if (!isConnected) return;
@@ -90,7 +99,13 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
                 Math.max(0, progressRef.current, (getPlaybackPosition() / snap.durationSec) * 100),
               )
             : 100;
-        scrobble("stop", { metaId, episode: src.episode, progress: endPct });
+        if (pickedPct == null) {
+          scrobble("stop", { metaId, episode: src.episode, progress: endPct });
+        } else if (endPct >= pickedPct) {
+          scrobble("stop", { metaId, episode: src.episode, progress: 100 });
+        } else {
+          scrobble("pause", { metaId, episode: src.episode, progress: endPct });
+        }
         lastActionRef.current = "stop";
       }
       return;
@@ -113,7 +128,16 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       scrobble("pause", { metaId, episode: src.episode, progress });
       lastActionRef.current = "pause";
     }
-  }, [isConnected, resolveTarget, scrobble, metaId, src.episode, snap.status, snap.durationSec]);
+  }, [
+    isConnected,
+    resolveTarget,
+    scrobble,
+    metaId,
+    src.episode,
+    snap.status,
+    snap.durationSec,
+    pickedPct,
+  ]);
 
   const seekTrackRef = useRef({ pos: 0, at: 0, lastResyncAt: 0 });
   useEffect(() => {
@@ -154,7 +178,7 @@ export function useTraktScrobble({ src, snap }: { src: PlayerSrc; snap: Snap }):
       if (a.snap.durationSec > 0) {
         const live = (getPlaybackPosition() / a.snap.durationSec) * 100;
         const progress = Math.min(100, Math.max(progressRef.current, live));
-        const action = progress >= WATCHED_MARK_PCT ? "stop" : "pause";
+        const action = progress >= a.watchedMarkPct ? "stop" : "pause";
         scrobble(action, {
           metaId: a.metaId,
           episode: a.episode,

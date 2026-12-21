@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowDownToLine,
   ArrowUp,
@@ -30,11 +30,14 @@ import { filterStreamsByMode } from "@/lib/streams/mode";
 import { consumeRecentStubEvent } from "@/lib/dead-streams";
 import { peekCachedLogo, resolveLogo } from "@/lib/logo";
 import {
+  getPlaybackRevision,
   readPlayback,
+  subscribePlayback,
   isPlaybackActorCurrent,
   streamMatchesPreferredSource,
   streamMatchesRememberedSource,
   streamMatchesSource,
+  findLastPlayedStream,
   findPreferredSourceMatch,
   findRememberedSourceMatch,
   preferredSourceAddonPending,
@@ -494,6 +497,16 @@ export function PlayPicker({
         ? readPlayback(meta.id, episode?.season, episode?.episode)
         : null),
     [meta.id, episode?.season, episode?.episode, settings.rememberLastStream, continuation],
+  );
+
+  const playbackRevision = useSyncExternalStore(subscribePlayback, getPlaybackRevision);
+  const lastPlayedStream = useMemo(
+    () =>
+      isDownload
+        ? null
+        : findLastPlayedStream(displayStreams, meta.id, episode?.season, episode?.episode),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the history lives outside React
+    [isDownload, displayStreams, meta.id, episode?.season, episode?.episode, playbackRevision],
   );
 
   // The same episode's exact source is more specific than the series lineage,
@@ -1318,6 +1331,7 @@ export function PlayPicker({
         filteredPicker.all.length > 0 ? (
           <StremioLayout
             streams={displayStreams}
+            lastPlayedStream={lastPlayedStream}
             addons={addons}
             pipelineDone={pipelineDone}
             loadingAddonCount={Math.max(0, (addons?.length ?? 0) - addonCount)}
@@ -1353,6 +1367,7 @@ export function PlayPicker({
                 queued={currentPick.infoHash != null && queuedHash === currentPick.infoHash}
                 inSession={inSession}
                 isPreviouslyPlayed={previousMatch === currentPick}
+                playedLast={lastPlayedStream === currentPick}
                 match={matchFor(currentPick)}
               />
             )}
@@ -1408,6 +1423,7 @@ export function PlayPicker({
                   addonCount={addonCount}
                   usedAddons={usedAddons}
                   streams={displayStreams}
+                  lastPlayedStream={lastPlayedStream}
                   debrids={debrids}
                   getAddonLogo={lookupLogo}
                   matchFor={hostMatch ? matchFor : undefined}

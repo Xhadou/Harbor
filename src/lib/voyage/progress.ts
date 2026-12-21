@@ -3,8 +3,9 @@ import { externalWatchedIds } from "@/lib/feed/external-watched";
 import { isMovieWatchedLocal } from "@/lib/movie-watched";
 import { readResumeEntry } from "@/lib/resume";
 import { isWatchedFlagged } from "@/lib/watched-flag";
+import { watchedThresholdForId } from "@/lib/watched-threshold";
 
-const DONE_RATIO = 0.9;
+const DONE_PCT = 90;
 const START_MS = 60_000;
 
 export function runtimeMs(meta: Meta | undefined): number {
@@ -37,5 +38,7 @@ export function voyageProgress(id: string, meta: Meta | undefined): number {
 
 export function isVoyageWatched(id: string, meta: Meta | undefined): boolean {
   if (watchedOutright(id)) return true;
-  return voyageProgress(id, meta) >= DONE_RATIO;
+  return (
+    voyageProgress(id, meta) >= watchedThresholdForId(id, meta?.type === "anime", DONE_PCT) / 100
+  );
 }

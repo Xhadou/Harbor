@@ -32,7 +32,21 @@ function fixture(
     {
       "@/lib/player/playback-clock": { getPlaybackPosition: () => position },
       "@/lib/settings": {
-        useSettings: () => ({ settings: { publicmetadbScrobbleEnabled: true } }),
+        useSettings: () => ({
+          settings: {
+            publicmetadbScrobbleEnabled: true,
+            animeWatchedThreshold: null,
+            nonAnimeWatchedThreshold: null,
+          },
+        }),
+      },
+      "@/lib/watched-threshold": {
+        isAnimePlayback: (src: any) =>
+          src.meta.type === "anime" ||
+          src.isAnime === true ||
+          /^(kitsu|mal|anilist|anidb):/.test(src.meta.id),
+        configuredWatchedThreshold: (settings: any, anime: boolean) =>
+          anime ? settings.animeWatchedThreshold : settings.nonAnimeWatchedThreshold,
       },
       "./provider": { usePublicMetaDb: () => ({ isConnected: true }) },
       "./ids": {

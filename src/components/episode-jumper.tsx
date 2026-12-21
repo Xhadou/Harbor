@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { scrollToDataEp } from "@/lib/episode-scroll";
 import { useT } from "@/lib/i18n";
+import { useView } from "@/lib/view";
 
 const CHUNK_SIZE = 50;
 
@@ -17,6 +18,9 @@ export function EpisodeJumper({
   onReveal?: (n: number) => void;
 }) {
   const t = useT();
+  const { topKind, player } = useView();
+  // The page stays mounted behind the player, and this is drawn over everything.
+  const visible = topKind === "meta" && player == null && totalEpisodes >= 12;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,6 +35,10 @@ export function EpisodeJumper({
     }
     return out;
   }, [totalEpisodes]);
+
+  useEffect(() => {
+    if (!visible) setOpen(false);
+  }, [visible]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +57,7 @@ export function EpisodeJumper({
     };
   }, [open]);
 
-  if (totalEpisodes < 12) return null;
+  if (!visible) return null;
 
   const jumpToEpisode = (n: number) => {
     onReveal?.(n);

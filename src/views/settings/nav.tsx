@@ -4839,6 +4839,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
+    label: "Local subtitles",
+    section: "subtitles",
+    tab: "languages",
+    anchorTitle: "Local subtitles",
+    keywords: ["subtitle folder", "local captions", "automatic local subtitles", "subtitle files"],
+  },
+  {
     label: "Start with subtitles off",
     section: "subtitles",
     tab: "languages",
@@ -5243,6 +5250,19 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "continue watching",
       "start from beginning",
       "rewatch shows",
+    ],
+  },
+  {
+    label: "Counts as watched",
+    section: "player",
+    tab: "play",
+    anchorTitle: "Counts as watched",
+    keywords: [
+      "watched percentage",
+      "watched threshold",
+      "mark watched",
+      "completion percent",
+      "anime watched percentage",
     ],
   },
   {
@@ -7675,6 +7695,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "clear finished",
       "hide watched shows",
     ],
+  },
+  {
+    label: "Open shows at the next episode",
+    section: "library",
+    tab: "detail",
+    anchorTitle: "Episode cards",
+    keywords: ["scroll to episode", "first unwatched", "next up", "jump to episode"],
   },
   {
     label: "Hide and skip episodes",

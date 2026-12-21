@@ -47,6 +47,7 @@ function fixture(initial: LibraryItem | null) {
   let failedRead = false;
   const writes: LibraryItem[] = [];
   const api = load("src/lib/stremio.ts", {
+    "@/lib/watched-threshold": { watchedThresholdForId: () => 90 },
     "@/lib/safe-fetch": {
       safeFetch: async (url: string, options: { body: string }) => {
         const body = JSON.parse(options.body);

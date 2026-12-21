@@ -80,6 +80,9 @@ function loadCinemeta(captured) {
     "@/lib/local-library/use-series-play": { useLocalAwareSeriesPlay: () => stub },
     "./episode-download-button": { EpisodeDownloadButton: stub },
     "./episode-reviews-dialog": { EpisodeReviewsButton: stub },
+    "@/lib/opening-episode": { openingEpisode: () => null },
+    "@/components/season-stepper": { SeasonStepper: "div", seasonStepKeys: () => [] },
+    "./use-open-at-episode": { useOpenAtEpisode: () => () => {} },
     "@/lib/episode-progress": { resumeDefaultSeason: () => 1 },
     "@/components/drag-strip": { DragStrip: ({ children }) => children },
     "./episode-grid": {

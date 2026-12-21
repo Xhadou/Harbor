@@ -14,6 +14,7 @@ import sportsHub from "./pt/sports-hub";
 import contextActionsFallback from "./context-actions-fallback";
 
 import settingsRefinements from "./pt/settings-refinements";
+import watching from "./pt/watching";
 import updateChannel from "./pt/update-channel";
 import coverage from "./pt/coverage";
 import subtitles from "./pt/subtitles";
@@ -131,6 +132,7 @@ const pt: Record<string, string> = {
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
+  ...watching,
 };
 
 export default pt;

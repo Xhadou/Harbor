@@ -8,7 +8,10 @@ import { createPortal } from "react-dom";
 import { JSDOM } from "jsdom";
 import { useQueueGesture } from "../src/components/queue-basket/use-queue-gesture.ts";
 
-async function setup(extraDependencies: Record<string, unknown> = {}) {
+async function setup(
+  extraDependencies: Record<string, unknown> = {},
+  more: { history?: unknown[]; shows?: unknown[]; empty?: boolean } = {},
+) {
   const dom = new JSDOM("<!doctype html><div id='root'></div>", { url: "https://fixture.invalid" });
   Object.assign(globalThis, {
     window: dom.window,
@@ -41,7 +44,8 @@ async function setup(extraDependencies: Record<string, unknown> = {}) {
       this.open = false;
     },
   });
-  let queue = ["a", "b", "c"].map((id) => ({
+  let history = more.history ?? [];
+  let queue = (more.empty ? [] : ["a", "b", "c"]).map((id) => ({
     id,
     meta: { id, name: id, type: "movie" },
     addedAt: 1,
@@ -61,6 +65,18 @@ async function setup(extraDependencies: Record<string, unknown> = {}) {
     "@/lib/i18n": { useT: () => (key: string) => key },
     "./queue-basket.css": {},
     "./queue-row-art": { QueueRowArt: empty },
+    "./queue-history-panel": {
+      QueueHistoryPanel: () => React.createElement("p", null, `history ${history.length}`),
+    },
+    "./queue-shows-panel": { QueueShowsPanel: () => React.createElement("p", null, "shows") },
+    "./collapse-row": { collapseRow: (_row: unknown, done: () => void) => done() },
+    "@/components/soft-swap": {
+      SoftDiv: ({ children }: { children: React.ReactNode }) =>
+        React.createElement("div", null, children),
+    },
+    "@/hooks/use-queue-new-episodes": { useQueueNewEpisodes: () => {} },
+    "@/lib/settings": { useSettings: () => ({ settings: { instantPlay: false } }) },
+    "@/lib/view": { usePlayerNavigation: () => ({ openPicker: () => {} }) },
     "@/lib/queue": {
       useQueue: () =>
         React.useSyncExternalStore(
@@ -73,6 +89,13 @@ async function setup(extraDependencies: Record<string, unknown> = {}) {
           () => queue,
         ),
       useQueueResumeItem: () => null,
+      QUEUE_OPEN_EVENT: "harbor:open-queue",
+      useQueueHistory: () => history,
+      useQueueShows: () => more.shows ?? [],
+      queueHistoryClear: () => {
+        history = [];
+        notify();
+      },
       queueClear: () => {
         queue = [];
         notify();
@@ -109,9 +132,11 @@ async function setup(extraDependencies: Record<string, unknown> = {}) {
   const root = createRoot(document.getElementById("root")!);
   await React.act(() => root.render(React.createElement(api.QueueBasket)));
   await React.act(() =>
-    document.querySelector<HTMLButtonElement>(".queue-basket-trigger")!.click(),
+    more.empty
+      ? window.dispatchEvent(new dom.window.Event("harbor:open-queue"))
+      : document.querySelector<HTMLButtonElement>(".queue-basket-trigger")!.click(),
   );
-  const list = document.querySelector("ol")!;
+  const list = document.querySelector("ol") ?? document.createElement("ol");
   const row = () => document.querySelector<HTMLLIElement>("li")!;
   const rect = (top: number, height: number) => ({
     left: 0,
@@ -294,6 +319,48 @@ test("clearing is confirmed inside the panel before anything is removed", async 
     await press("Clear");
     await press("Clear");
     assert.deepEqual(h.ids(), []);
+  } finally {
+    await h.cleanup();
+  }
+});
+
+const pressButton = (label: string) =>
+  React.act(() =>
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent === label && !button.disabled)!
+      .click(),
+  );
+
+test("finished items and chosen shows have their own lists, there only when they are used", async () => {
+  const plain = await setup();
+  assert.equal(document.querySelectorAll("[aria-pressed]").length, 0);
+  await plain.cleanup();
+
+  const h = await setup({}, { history: [{ id: "h" }], shows: [{ id: "s" }] });
+  try {
+    await pressButton("Finished");
+    assert.match(document.body.textContent!, /history 1/);
+    assert.equal(document.querySelector("ol"), null);
+    await pressButton("Clear");
+    assert.match(document.body.textContent!, /Clear this list\?/);
+    await pressButton("Clear");
+    assert.match(document.body.textContent!, /history 0/);
+    assert.deepEqual(h.ids(), ["a", "b", "c"], "clearing the finished list keeps the queue");
+    await pressButton("Shows");
+    assert.ok(![...document.querySelectorAll("button")].some((b) => b.textContent === "Clear"));
+    await pressButton("Queue");
+    assert.equal(document.querySelectorAll("ol li").length, 3);
+  } finally {
+    await h.cleanup();
+  }
+});
+
+test("with nothing queued there is no queue button, and the title menu still opens the shows", async () => {
+  const h = await setup({}, { empty: true, shows: [{ id: "s" }] });
+  try {
+    assert.equal(document.querySelector(".queue-basket-trigger"), null);
+    assert.equal(document.querySelector("dialog")!.open, true);
+    assert.match(document.body.textContent!, /shows/);
   } finally {
     await h.cleanup();
   }

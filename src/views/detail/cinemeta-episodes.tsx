@@ -5,7 +5,7 @@ import { EpisodeReleaseCountdown } from "@/components/episode-release-countdown"
 import { ChevronDown } from "lucide-react";
 import { WatchedNote } from "@/components/watched-mark";
 import { Play } from "@/components/icons/play-filled";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Meta } from "@/lib/cinemeta";
 import { EpisodeWatchedMenu, type WatchedMenuTarget } from "@/components/episode-watched-menu";
@@ -30,6 +30,9 @@ import { useT } from "@/lib/i18n";
 import { EpisodeDownloadButton } from "./episode-download-button";
 import { EpisodeReviewsButton } from "./episode-reviews-dialog";
 import { resumeDefaultSeason } from "@/lib/episode-progress";
+import { openingEpisode } from "@/lib/opening-episode";
+import { SeasonStepper, seasonStepKeys } from "@/components/season-stepper";
+import { useOpenAtEpisode } from "./use-open-at-episode";
 import { DragStrip } from "@/components/drag-strip";
 import { EpisodeGrid } from "./episode-grid";
 import { EpisodeGridCard } from "./episode-grid-card";
@@ -58,6 +61,8 @@ export function CinemetaEpisodes({
   stremioWatched,
   resumeSeason,
   resumeEpisode,
+  scrollRef,
+  keepPlace,
   imdbId,
   tmdbTvId,
   seasonPosters,
@@ -72,6 +77,8 @@ export function CinemetaEpisodes({
   stremioWatched?: Set<string>;
   resumeSeason?: number;
   resumeEpisode?: number;
+  scrollRef: React.RefObject<HTMLElement | null>;
+  keepPlace: boolean;
   imdbId?: string | null;
   tmdbTvId?: number;
   seasonPosters?: Record<number, string>;
@@ -198,7 +205,41 @@ export function CinemetaEpisodes({
     settings.omdbKey,
   );
 
+  const activeEps = useMemo(
+    () => grouped.find((g) => g.seasonNumber === active)?.episodes ?? [],
+    [grouped, active],
+  );
+  const watchedAt = useCallback(
+    (season: number, number: number): boolean => {
+      const st = manualWatchedState(meta.id, season, number);
+      return st === true || (st === undefined && combinedWatched.has(`${season}:${number}`));
+    },
+    [meta.id, combinedWatched],
+  );
+  const opening = useMemo(() => {
+    if (!settings.episodeAutoScroll) return null;
+    const rows = activeEps.map((ep, i) => ({
+      season: episodeSeason(ep),
+      number: episodeNumber(ep, i),
+    }));
+    return openingEpisode(rows, {
+      number: (row) => row.number,
+      isResume: (row) => row.season === resumeSeason && row.number === resumeEpisode,
+      isWatched: (row) => watchedAt(row.season, row.number),
+    });
+  }, [settings.episodeAutoScroll, activeEps, resumeSeason, resumeEpisode, watchedAt]);
+  const beforePick = useOpenAtEpisode({
+    scrollRef,
+    titleId: meta.id,
+    listKey: String(active),
+    target: opening,
+    ready: activeEps.length > 0,
+    enabled: settings.episodeAutoScroll,
+    keepPlace,
+  });
+
   const selectSeason = (season: number) => {
+    beforePick();
     userPickedRef.current = true;
     setViewedSeason(meta.id, season);
     setActive(season);
@@ -228,13 +269,6 @@ export function CinemetaEpisodes({
       };
     });
   }, [grouped, seasons, seasonPosters, t]);
-
-  const activeEps = grouped.find((g) => g.seasonNumber === active)?.episodes ?? [];
-
-  const watchedAt = (season: number, number: number): boolean => {
-    const st = manualWatchedState(meta.id, season, number);
-    return st === true || (st === undefined && combinedWatched.has(`${season}:${number}`));
-  };
 
   const progressFor = (g: GridEpisode): Progress => ({
     ratio: 0,
@@ -354,12 +388,18 @@ export function CinemetaEpisodes({
         </h3>
         <div className="flex items-center gap-3">
           {grouped.length > 1 && (
-            <SeasonDropdown
-              seasons={grouped.map((g) => g.seasonNumber)}
-              items={explorer.items}
-              active={active}
-              onChange={selectSeason}
-            />
+            <SeasonStepper
+              keys={seasonStepKeys(explorerItems.filter((i) => i.seasonNumber != null))}
+              activeKey={String(active)}
+              onSelect={(key) => selectSeason(Number(key))}
+            >
+              <SeasonDropdown
+                seasons={grouped.map((g) => g.seasonNumber)}
+                items={explorer.items}
+                active={active}
+                onChange={selectSeason}
+              />
+            </SeasonStepper>
           )}
           <EpisodeLayoutToggle
             value={settings.episodeLayout}
@@ -375,6 +415,7 @@ export function CinemetaEpisodes({
       <div key={settings.episodeLayout} className="animate-fade-in">
         {settings.episodeLayout === "grid" ? (
           <EpisodeGrid
+            openAt={opening?.episode}
             meta={meta}
             episodes={gridEpisodes}
             progressFor={progressFor}

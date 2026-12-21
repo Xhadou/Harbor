@@ -1570,6 +1570,7 @@ const newStrings: Record<string, string> = {
   "Problems only": "문제만",
   "Type an mpv option, or help": "mpv 옵션 또는 help 입력",
   "Not a command. Type help for examples.": "명령이 아닙니다. 예시를 보려면 help를 입력하세요.",
+  "Next season": "다음 시즌",
 };
 
 export default newStrings;
