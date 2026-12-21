@@ -34,7 +34,7 @@ struct LibraryPage: View {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = sizes.columns)
                         PageHeading(title: tr("My Library")) {
-                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("History"))], value: $session.libraryTab)
+                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("Watch history"))], value: $session.libraryTab)
                         }
                         if session.libraryState == .ready, !entries.isEmpty { controls.padding(.top, 24).transition(.opacity) }
                         content(groups, sizes).padding(.top, 26).id(session.libraryTab)

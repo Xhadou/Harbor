@@ -74,4 +74,5 @@ struct HarborApp: App {
 }
 
 Timing.mark("main")
+AppModel.mirrorWindow()
 HarborApp.main()

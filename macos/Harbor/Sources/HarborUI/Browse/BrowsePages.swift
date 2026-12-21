@@ -77,3 +77,14 @@ struct CollectionSheets: ViewModifier {
             } message: { Text(tr("The titles in it stay where they are.")) }
     }
 }
+
+extension AppModel {
+    /// The window's own parts, its buttons and the search box, stand the way the language is read,
+    /// whatever language the Mac is in. AppKit asks once, so this comes before the app starts and
+    /// a change of language shows there at the next launch.
+    public static func mirrorWindow(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        guard Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? DefaultsStore().string("uiLanguage")) == "ar" else { return }
+        let d = UserDefaults.standard, own = d.volatileDomain(forName: UserDefaults.argumentDomain)
+        d.setVolatileDomain(own.merging(["AppleTextDirection": true, "NSForceRightToLeftWritingDirection": true]) { _, new in new }, forName: UserDefaults.argumentDomain)
+    }
+}

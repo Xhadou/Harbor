@@ -1409,5 +1409,39 @@
   "es": "Las tuyas y todas las sagas de películas que existen.",
   "tr": "Kendi koleksiyonların ve var olan tüm film serileri.",
   "vi": "Của riêng bạn, và mọi loạt phim điện ảnh hiện có."
+ },
+ "Film series need a TMDB key": {
+  "ar": "تحتاج سلاسل الأفلام إلى مفتاح TMDB",
+  "zh": "系列电影需要 TMDB 密钥",
+  "fr": "Les sagas de films nécessitent une clé TMDB",
+  "de": "Für Filmreihen wird ein TMDB-Schlüssel benötigt",
+  "hi": "फ़िल्म श्रृंखलाओं के लिए TMDB कुंजी चाहिए",
+  "id": "Seri film memerlukan kunci TMDB",
+  "it": "Le saghe cinematografiche richiedono una chiave TMDB",
+  "ja": "映画シリーズにはTMDBキーが必要です",
+  "ko": "영화 시리즈에는 TMDB 키가 필요합니다",
+  "pl": "Serie filmów wymagają klucza TMDB",
+  "pt": "As séries de filmes precisam de uma chave do TMDB",
+  "ru": "Для серий фильмов нужен ключ TMDB",
+  "es": "Las sagas de películas necesitan una clave de TMDB",
+  "tr": "Film serileri için bir TMDB anahtarı gerekiyor",
+  "vi": "Loạt phim điện ảnh cần khóa TMDB"
+ },
+ "Watch history": {
+  "ar": "سجل المشاهدة",
+  "zh": "观看记录",
+  "fr": "Historique",
+  "de": "Verlauf",
+  "hi": "देखने का इतिहास",
+  "id": "Riwayat tontonan",
+  "it": "Cronologia",
+  "ja": "視聴履歴",
+  "ko": "시청 기록",
+  "pl": "Historia oglądania",
+  "pt": "Histórico",
+  "ru": "История просмотров",
+  "es": "Historial",
+  "tr": "İzleme geçmişi",
+  "vi": "Lịch sử xem"
  }
 }

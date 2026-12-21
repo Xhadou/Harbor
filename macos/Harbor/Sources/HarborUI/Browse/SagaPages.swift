@@ -122,7 +122,7 @@ struct CollectionsPage: View {
                         }
                         mine(sizes).padding(.top, 34)
                         if session.hasKey { sagas(sizes) } else {
-                            FailureNote(why: .noKey, model: model) {}.padding(.top, 20)
+                            PageNote(symbol: "key", title: tr("Film series need a TMDB key"), text: tr("It is free. Add one in Settings."))
                         }
                     }
                 }
