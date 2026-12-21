@@ -60,6 +60,7 @@ import contextActions from "./ar/context-actions";
 import nytTv from "./ar/nyt-tv";
 
 import queueBasket from "./ar/queue-basket";
+import smartPicture from "./ar/smart-picture";
 import liveWeb from "./ar/live-web";
 
 const ar: Record<string, string> = {
@@ -130,6 +131,7 @@ const ar: Record<string, string> = {
   ...contextActions,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
 };
 

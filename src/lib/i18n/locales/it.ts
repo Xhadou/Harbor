@@ -32,6 +32,7 @@ import plugins from "./it/plugins";
 import brands from "./it/brands";
 import bpSports from "./it/bp-sports";
 import queueBasket from "./it/queue-basket";
+import smartPicture from "./it/smart-picture";
 import liveWeb from "./it/live-web";
 import newStrings from "./it/new-strings";
 
@@ -80,6 +81,7 @@ const it: Record<string, string> = {
   ...playOrders,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
   ...newStrings,
 };

@@ -1582,6 +1582,10 @@ const newStrings: Record<string, string> = {
   "Bottom center": "Giữa dưới",
   "its name": "tên của nó",
   "TV Short": "TV ngắn",
+  "Playback console": "Bảng điều khiển phát",
+  "Problems only": "Chỉ sự cố",
+  "Type an mpv option, or help": "Nhập một tùy chọn mpv, hoặc help",
+  "Not a command. Type help for examples.": "Không phải lệnh. Nhập help để xem ví dụ.",
 };
 
 export default newStrings;

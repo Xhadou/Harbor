@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FastForward, X } from "lucide-react";
+import { FastForward, Undo2, X } from "lucide-react";
 import { AdSkipIcon } from "@/components/icons/adskip-icon";
 import { useGamepads } from "@/lib/gamepad/store";
+import { usePillPresence } from "@/components/player/skip-pill";
 import { SFX } from "@/lib/sfx";
 import type { SkipSegment } from "@/lib/skip-intro";
 import type { SpoilerMask } from "@/lib/spoilers";
@@ -212,6 +213,50 @@ export function BpSkipPill({
             <X size={24} strokeWidth={2.6} />
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** The Skip button's place for a few seconds after a skip. */
+export function BpUndoSkipPill({ visible, onUndo }: { visible: boolean; onUndo?: () => void }) {
+  const t = useBpT();
+  const shell = useBpPlayerOptional();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const { mounted, show } = usePillPresence(!!onUndo, EXIT_MS);
+  const shown = visible && show;
+  const focusable = (shell ? shell.chromeUp : true) && shown;
+  useBpStageRing(rootRef, focusable);
+  useLayoutEffect(() => ensureBpPlayerSurfaceTokens(), []);
+  if (!mounted) return null;
+  return (
+    <div
+      ref={rootRef}
+      data-bp-player-surface="true"
+      style={bpSurfaceVars()}
+      className="pointer-events-none absolute inset-0 z-30"
+    >
+      <div
+        className={`absolute end-[var(--bp-gutter)] transition-[opacity,transform,bottom] duration-[var(--bp-dur)] ease-[var(--bp-ease)] motion-reduce:transition-none ${
+          shown ? "pointer-events-auto translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+        }`}
+        style={{ bottom: BP_STAGE_BOTTOM }}
+      >
+        <button
+          type="button"
+          data-bp-focusable={focusable ? "" : undefined}
+          data-bp-chip
+          onKeyDown={blockSpaceActivate}
+          onClick={() => {
+            SFX.click();
+            onUndo?.();
+          }}
+          className="flex shrink-0 items-center gap-[clamp(9px,0.9vw,16px)] rounded-[var(--bp-r-md)] border-2 border-[var(--bp-touch)] bg-[var(--bp-panel-2)] px-[clamp(18px,1.7vw,34px)] text-[clamp(15px,2.05vh,25px)] font-bold text-ink shadow-[0_26px_60px_-22px_rgba(0,0,0,0.9)]"
+          style={{ height: PILL_H }}
+        >
+          <Undo2 size={24} strokeWidth={2.3} />
+          {t("Undo skip")}
+        </button>
       </div>
     </div>
   );

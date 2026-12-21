@@ -52,6 +52,7 @@ import plugins from "./fr/plugins";
 import brands from "./fr/brands";
 import bpSports from "./fr/bp-sports";
 import queueBasket from "./fr/queue-basket";
+import smartPicture from "./fr/smart-picture";
 import liveWeb from "./fr/live-web";
 
 import nytTv from "./fr/nyt-tv";
@@ -119,6 +120,7 @@ const fr: Record<string, string> = {
   ...playOrders,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
 };
 

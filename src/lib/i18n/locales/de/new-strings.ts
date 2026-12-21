@@ -1631,5 +1631,9 @@ const newStrings: Record<string, string> = {
   "Bottom center": "Unten Mitte",
   "its name": "sein Name",
   "TV Short": "TV-Kurzserie",
+  "Playback console": "Wiedergabekonsole",
+  "Problems only": "Nur Probleme",
+  "Type an mpv option, or help": "mpv-Option eingeben, oder help",
+  "Not a command. Type help for examples.": "Kein Befehl. Gib help ein, um Beispiele zu sehen.",
 };
 export default newStrings;

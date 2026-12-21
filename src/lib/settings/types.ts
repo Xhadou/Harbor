@@ -350,6 +350,11 @@ export type Settings = {
   streamCacheDir: string;
   /** Legacy custom mpv cache folder; only used to clean up old leftovers. */
   playbackCacheDir: string;
+  /** Opt-in: mpv buffers network streams on disk instead of RAM. */
+  playerDiskCache: boolean;
+  /** Parent folder for the disk cache; empty uses the app cache folder. */
+  playerDiskCacheDir: string;
+  playerDiskCacheMaxGb: number;
   remoteStreamServerUrl: string;
   remoteStreamServerStrict: boolean;
   castAlwaysTranscode: boolean;
@@ -359,6 +364,16 @@ export type Settings = {
   playerAnime4kFolder: string;
   playerAnime4kOverride: string;
   playerShaders: Record<string, { enabled: boolean; variant?: string; dir?: string }>;
+  /** Harbor picks the shader chain per video; the manual Anime4K and shader choices rest. */
+  playerSmartPicture: boolean;
+  playerSmartLook: "faithful" | "stylized";
+  playerSmartStrength: "light" | "balanced" | "max";
+  playerSmartSharpen: boolean;
+  playerSmartLineThinner: boolean;
+  /** Folder of each downloaded Smart picture pack, by pack id. */
+  playerSmartDirs: Record<string, string>;
+  /** Levels the slow-GPU guard took off, by content and resolution ("anime:FHD"). */
+  playerSmartStepDown: Record<string, number>;
   preferredSubLangs: string[];
   preferredAudioLangs: string[];
   subFontSize: number;

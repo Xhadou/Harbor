@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { hookHarness } from "./helpers/hook-harness.ts";
+import * as hotkeys from "../src/lib/hotkeys.ts";
+import * as interactionLock from "../src/lib/player/interaction-lock.ts";
 import * as upNext from "../src/lib/player/up-next.ts";
 import { mergeSkipSources } from "../src/lib/skip-intro/merge.ts";
 import * as skippedOnce from "../src/lib/skip-intro/skipped-once.ts";
@@ -141,26 +143,47 @@ function container(settings: Record<string, unknown> = {}) {
   const active = (segments: ReturnType<typeof seg>[], at: number) =>
     segments.find((s) => at >= s.startSec && at < s.endSec - 0.75) ?? null;
   const mount = () =>
-    hookHarness("src/views/player/skip-pill-container.tsx", "SkipPillContainer", {
-      "react/jsx-runtime": { jsx: (_type: any, props: any) => props },
-      "@/lib/player/playback-clock": { usePlaybackPosition: () => position },
-      "@/lib/player/up-next": upNext,
-      "@/components/player/skip-pill": { SkipPill() {} },
-      "@/views/big-picture/player/bp-skip-pill": { BpSkipPill() {} },
-      "@/lib/skip-intro": { activeSegment: active },
-      "@/lib/skip-intro/skipped-once": skippedOnce,
-      "@/lib/settings": {
-        useSettings: () => ({
-          settings: {
-            autoSkipOutro: true,
-            nextEpisodeLeadSec: -1,
-            showSkipButton: true,
-            skipButtonHideSec: 0,
-            ...settings,
-          },
-        }),
+    hookHarness(
+      "src/views/player/skip-pill-container.tsx",
+      "SkipPillContainer",
+      {
+        "react/jsx-runtime": {
+          jsx: (_type: any, props: any) => props,
+          // The pill's props; Undo is tested in skip-undo.test.ts.
+          jsxs: (_type: any, props: any) => props.children[0],
+        },
+        "@/lib/player/playback-clock": {
+          usePlaybackPosition: () => position,
+          getPlaybackPosition: () => position,
+        },
+        "@/lib/player/up-next": upNext,
+        "@/components/player/skip-pill": { SkipPill() {}, UndoSkipPill() {} },
+        "@/views/big-picture/player/bp-skip-pill": { BpSkipPill() {}, BpUndoSkipPill() {} },
+        "@/lib/hotkeys": hotkeys,
+        "@/lib/player/interaction-lock": interactionLock,
+        "@/lib/skip-intro": { activeSegment: active },
+        "@/lib/skip-intro/skipped-once": skippedOnce,
+        "@/lib/settings": {
+          useSettings: () => ({
+            settings: {
+              autoSkipOutro: true,
+              nextEpisodeLeadSec: -1,
+              showSkipButton: true,
+              skipButtonHideSec: 0,
+              ...settings,
+            },
+          }),
+        },
       },
-    });
+      {
+        window: {
+          addEventListener() {},
+          removeEventListener() {},
+          setTimeout: () => 0,
+          clearTimeout() {},
+        },
+      },
+    );
   let h = mount();
   const args: Record<string, any> = {
     skipSegments: [seg("outro", 1200, 1500)],

@@ -18,11 +18,13 @@ import { isMacDesktop } from "@/lib/platform";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { autoBufferProfile, formatMpvBytes, isBlockedDiskCacheOptionLine } from "./buffer-profile";
+import type { MpvDiskCache } from "./disk-cache";
 import { getTotalPhysBytes } from "@/lib/native-memory";
 import type { SubtitleLoadMetadata } from "@/lib/subtitles/types";
 import type { SubCue } from "@/lib/subtitles/parser";
 import {
   markMpvSubtitleFpsSessionRecreated,
+  readMpvProp,
   resetMpvSubtitleFpsForTransition,
 } from "./mpv-properties";
 import { SUBTITLE_FPS_TRANSITION_FAILED_EVENT } from "./subtitle-fps";
@@ -141,6 +143,7 @@ export type MpvOptions = {
   renderer?: "gpu-next" | "gpu";
   forceYuv420p?: boolean;
   extraOptions?: string;
+  diskCache?: MpvDiskCache | null;
   getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
 };
 
@@ -329,7 +332,8 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
     profile: "standard" | "high-bitrate",
     phase: BufferPhase,
   ) => {
-    if (hasCustomBufferPolicy(mpvOptions?.extraOptions)) return;
+    // The disk cache sets its own byte cap natively; the RAM phases would shrink it.
+    if (mpvOptions?.diskCache || hasCustomBufferPolicy(mpvOptions?.extraOptions)) return;
     await Promise.all(
       defaultVodBufferProperties(profile, phase).map(async ([name, value]) => {
         try {
@@ -1085,6 +1089,9 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
             macEdr: opts.macEdr === true,
             isLive: src.isLive === true,
             startupProfile: nextStartupProfile,
+            diskCache: opts.diskCache != null,
+            diskCacheDir: opts.diskCache?.dir || null,
+            diskCacheMaxBytes: opts.diskCache?.maxBytes ?? null,
             headers: src.headers ?? null,
             renderer: opts.renderer ?? "gpu-next",
             forceYuv420p: opts.forceYuv420p === true,
@@ -1281,6 +1288,9 @@ export function createMpvBridge(mpvOptions?: MpvOptions): PlayerBridge {
           console.warn("[shaders] companion prop failed", name, e),
         );
       }
+    },
+    readProp(name) {
+      return readMpvProp(name);
     },
     async addSubtitle(url, lang, title, select, metadata, origin = "manual"): Promise<boolean> {
       return await addSubtitleInternal(url, lang, title, select, metadata, origin);

@@ -21,6 +21,7 @@ import { readEmbedRect } from "@/lib/player/embed-rect";
 import { svpEnsureRunning } from "@/lib/svp";
 import { isSvpActiveForMedia } from "@/lib/player/svp-policy";
 import { ensureNativeMemory } from "@/lib/native-memory";
+import { mpvDiskCache } from "@/lib/player/disk-cache";
 import { pickBridge } from "../player-utils";
 
 function snapChangedIgnoringClock(a: PlayerSnapshot, b: PlayerSnapshot): boolean {
@@ -154,6 +155,7 @@ export function usePlayerBridge(params: {
         ]
           .filter(Boolean)
           .join("\n"),
+        diskCache: mpvDiskCache(settings),
         getEmbedRect,
         external: externalMpv
           ? {

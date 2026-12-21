@@ -734,58 +734,15 @@ const settingsRefinements: Record<string, string> = {
     "Bilah samping pengaturan menggunakan set ikon terpisah yang tidak digambar oleh Abiyyu.",
   "Controller button glyphs:": "Simbol tombol pengontrol:",
   "Previous season": "Musim sebelumnya",
-  "Next season": "Musim berikutnya",
-  "Jump to the next unwatched episode": "Lompat ke episode berikutnya yang belum ditonton",
-  "Scroll the episode list to the first episode you have not watched when you open a show or change season.":
-    "Gulir daftar episode ke episode pertama yang belum Anda tonton saat membuka acara atau mengganti musim.",
-  "Loading releases…": "Memuat rilis…",
-  "Checking {done} of {total} titles": "Memeriksa {done} dari {total} judul",
   "Undo skip": "Batalkan lewati",
-  "Hide Undo skip": "Sembunyikan Batalkan lewati",
   "Jump back to where you were before the last skip, while Undo skip is showing.":
     "Kembali ke posisi sebelum lewati terakhir, selama Batalkan lewati masih tampil.",
   "Skip intro / credits": "Lewati intro / kredit",
   "Skip the intro, recap, credits or ad that is playing now.":
     "Lewati intro, rekap, kredit, atau iklan yang sedang diputar.",
   "Auto-skip": "Lewati otomatis",
-  Recaps: "Rekap",
   Credits: "Kredit",
-  "Injected ads": "Iklan sisipan",
-  "Scroll over the speed button to change speed":
-    "Gulir di atas tombol kecepatan untuk mengubah kecepatan",
-  "Wheel up speeds playback up and wheel down slows it down, by the speed step above.":
-    "Gulir ke atas mempercepat dan gulir ke bawah memperlambat pemutaran, sesuai langkah kecepatan di atas.",
   Resumed: "Dilanjutkan",
-  "Speed pop-up": "Pop-up kecepatan",
-  "Speed pop-up while watching": "Pop-up kecepatan saat menonton",
-  "Speed pop-up position": "Posisi pop-up kecepatan",
-  "Show the playback speed when you change it with a shortcut or the speed menu.":
-    "Tampilkan kecepatan putar saat Anda mengubahnya dengan pintasan atau menu kecepatan.",
-  "This remote isn't paired. Scan the QR code in Harbor's settings on your computer again.":
-    "Remote ini belum dipasangkan. Pindai lagi kode QR di pengaturan Harbor pada komputer Anda.",
-  "Pair {name} with this Harbor?": "Pasangkan {name} dengan Harbor ini?",
-  "Type this code on that computer. Only pair computers you trust.":
-    "Ketik kode ini di komputer tersebut. Pasangkan hanya komputer yang Anda percayai.",
-  "Another computer": "Komputer lain",
-  "Paired computers": "Komputer yang dipasangkan",
-  "These computers paired with this Harbor and can send it titles with Play on.":
-    "Komputer ini sudah dipasangkan dengan Harbor ini dan dapat mengirim judul dengan Play on.",
-  "No computer has paired with this Harbor yet.":
-    "Belum ada komputer yang dipasangkan dengan Harbor ini.",
-  "This theme's script is turned off": "Skrip tema ini dimatikan",
-  "This theme's script is running": "Skrip tema ini sedang berjalan",
-  "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
-    "Skrip tema mendapat akses penuh ke Harbor dan file Anda. Jalankan skrip hanya dari tema yang Anda percayai.",
-  "Run this theme's script": "Jalankan skrip tema ini",
-  "Turn off script": "Matikan skrip",
-  "Previous channel (Live TV)": "Saluran sebelumnya (TV Langsung)",
-  "Stop GIF recording": "Hentikan rekaman GIF",
-  "Save the last {n} seconds": "Simpan {n} detik terakhir",
-  "Clip length": "Panjang klip",
-  "How many seconds Save video clip keeps, counting back from where you are.":
-    "Berapa detik yang disimpan Simpan klip video, dihitung mundur dari posisi Anda.",
-  "Save the last seconds of video, set by Clip length, as a clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "Simpan detik terakhir video, sesuai Panjang klip, sebagai klip dengan audio, dengan atau tanpa subtitle. Disimpan ke Pictures/Harbor.",
   "Cycle subtitles backward": "Ganti subtitel mundur",
   "Cycle through subtitle tracks in reverse order.":
     "Berpindah antar trek subtitel dalam urutan terbalik.",
@@ -799,48 +756,15 @@ const settingsRefinements: Record<string, string> = {
   "Click any binding to rebind it. Press Esc while capturing to cancel. Shift counts, so K and Shift+K can do different things.":
     "Klik pintasan mana pun untuk mengubahnya. Tekan Esc saat merekam untuk membatalkan. Shift ikut dihitung, jadi K dan Shift+K bisa melakukan hal berbeda.",
   "A-B loop": "Pengulangan A-B",
-  "Looping {a} – {b}": "Mengulang {a} – {b}",
-  "Start set at {a}": "Awal di {a}",
-  "Show stats": "Tampilkan statistik",
-  "Hide stats": "Sembunyikan statistik",
-  "Open search": "Buka pencarian",
-  "Open or close the search overlay.": "Buka atau tutup pencarian.",
-  "Next room": "Bagian berikutnya",
-  "Go to the next room in the sidebar. Off while the player is open.":
-    "Pindah ke bagian berikutnya di bilah samping. Nonaktif saat pemutar terbuka.",
-  "Previous room": "Bagian sebelumnya",
-  "Go to the previous room in the sidebar. Off while the player is open.":
-    "Pindah ke bagian sebelumnya di bilah samping. Nonaktif saat pemutar terbuka.",
-  "Go to room 1-9": "Ke bagian 1-9",
-  "Hold this modifier and press 1-9 to open that sidebar room. When changing it, press any digit with the modifier you want, or Delete to turn it off. Off while the player is open.":
-    "Tahan pengubah ini dan tekan 1-9 untuk membuka bagian bilah samping tersebut. Untuk mengubahnya, tekan angka apa saja dengan pengubah yang diinginkan, atau Delete untuk mematikannya. Nonaktif saat pemutar terbuka.",
-  "Toggle window fullscreen": "Alihkan layar penuh jendela",
-  "Make Harbor's window fill the screen, or restore it.":
-    "Membuat jendela Harbor memenuhi layar, atau memulihkannya.",
-  "Toggle memory monitor": "Alihkan monitor memori",
-  "Show or hide the memory and cache monitor.":
-    "Tampilkan atau sembunyikan monitor memori dan cache.",
-  "Show test error page": "Tampilkan halaman galat uji",
-  "Open Harbor's error page with a sample error, to check how it looks.":
-    "Buka halaman galat Harbor dengan galat contoh untuk melihat tampilannya.",
-  "Jump through video 0-9": "Lompat dalam video 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Tekan 0-9 untuk melompat ke sepersepuluh video tersebut (0 adalah awal, 5 tengah). Untuk mengubahnya, tekan angka apa saja dengan pengubah yang diinginkan, atau Delete untuk mematikannya.",
-  "Write a chat message": "Tulis pesan obrolan",
-  "Open the watch-party chat box (in a Together room).":
-    "Buka kotak obrolan nonton bareng (di ruang Together).",
-  "Enter or exit fullscreen while reading.": "Masuk atau keluar layar penuh saat membaca.",
   "Press {key}": "Tekan {key}",
-  "Press a modifier + digit…": "Tekan pengubah + angka…",
   Developer: "Pengembang",
-  "Jump to {time}": "Lompat ke {time}",
   "Start set": "Awal diatur",
   "End set": "Akhir diatur",
   "Checking GitHub for a newer build.": "Memeriksa apakah ada build yang lebih baru di GitHub.",
-  "Harbor checks its GitHub releases for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "Harbor memeriksa versi baru di GitHub dan menginstalnya langsung. Tidak ada yang diinstal sampai Anda memilihnya, dan pembaruan yang diabaikan tidak akan mengganggu Anda lagi.",
-  "Harbor offers the newest build again on its next check. Dismiss that update to stay on the earlier one.":
-    "Harbor akan kembali menawarkan build terbaru pada pemeriksaan berikutnya. Abaikan pembaruan itu untuk tetap memakai build sebelumnya.",
+  "Harbor couldn't find this episode's file in this source. Pick another source.":
+    "Harbor tidak menemukan file episode ini di sumber ini. Pilih sumber lain.",
+  "Your debrid couldn't serve the selected file from this source. Pick another source.":
+    "Layanan debrid Anda tidak dapat menyajikan file yang dipilih dari sumber ini. Pilih sumber lain.",
   "Disk cache": "Cache disk",
   "Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory.":
     "Buffer stream di folder pada disk, bukan di memori. Berguna untuk komputer bermemori kecil atau remux besar. Jika mati, buffer tetap di memori.",
@@ -853,10 +777,47 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "Pilih drive dengan ruang yang cukup. Harbor hanya menulis di dalam subfoldernya sendiri.",
   "Disk cache folder": "Folder cache disk",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "Harbor tidak menemukan file episode ini di sumber ini. Pilih sumber lain.",
-  "Your debrid couldn't serve the selected file from this source. Pick another source.":
-    "Layanan debrid Anda tidak dapat menyajikan file yang dipilih dari sumber ini. Pilih sumber lain.",
+  "Local subtitles": "Subtitle lokal",
+  "Choose a folder to automatically load matching subtitles for movies and episodes.":
+    "Pilih folder untuk memuat otomatis subtitle yang cocok untuk film dan episode.",
+  "Subtitle folder": "Folder subtitle",
+  "No folder selected": "Belum ada folder yang dipilih",
+  "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
+    "Harbor tidak dapat membaca folder ini, jadi tidak ada subtitle yang dimuat darinya. Pilih lagi atau pilih folder lain.",
+  "Send anyway": "Kirim saja",
+  "Discard message": "Buang pesan",
+  "This message may already have been delivered. Sending it again can post it twice.":
+    "Pesan ini mungkin sudah terkirim. Mengirimnya lagi dapat membuatnya terkirim dua kali.",
+  "Save the last": "Simpan yang terakhir",
+  Shorter: "Lebih pendek",
+  Longer: "Lebih panjang",
+  "Right-click or hold for more options": "Klik kanan atau tahan untuk opsi lainnya",
+  "Short seek": "Lompatan pendek",
+  "Change seek steps": "Ubah lompatan",
+  Started: "Dimulai",
+  Screenshots: "Tangkapan layar",
+  GIFs: "GIF",
+  "Video clips": "Klip video",
+  "Player captures": "Tangkapan pemutar",
+  "Pictures/Harbor": "Gambar/Harbor",
+  "Save the current frame (video only, no subtitles) as a PNG to the Screenshots folder.":
+    "Simpan bingkai saat ini (hanya video, tanpa subtitle) sebagai PNG ke folder tangkapan layar.",
+  "Start or stop recording a GIF of the video (no subtitles). Saves to the GIFs folder.":
+    "Mulai atau hentikan perekaman GIF dari video (tanpa subtitle). Disimpan ke folder GIF.",
+  "Save the last seconds of video, set by Clip length, as a clip with audio, choosing subtitles on or off. Saves to the Video clips folder.":
+    "Simpan detik terakhir video, sesuai panjang klip, sebagai klip dengan audio, dengan atau tanpa subtitle. Disimpan ke folder klip video.",
+  "Start downloading the video you are watching, or cancel a download in progress.":
+    "Mulai mengunduh video yang sedang ditonton, atau batalkan unduhan yang berjalan.",
+  "Open the list of devices to cast to.": "Buka daftar perangkat untuk transmisi.",
+  "Cycle audio tracks backward": "Putar trek audio mundur",
+  "Switch to the previous audio track.": "Beralih ke trek audio sebelumnya.",
+  "Drop here": "Lepaskan di sini",
+  "Drop here to hide": "Lepaskan di sini untuk menyembunyikan",
+  "Click any control to edit it, or drag it to a new spot.":
+    "Klik kontrol mana pun untuk mengeditnya, atau seret ke tempat baru.",
+  "Show {label}, or drag it onto the player": "Tampilkan {label}, atau seret ke pemutar",
+  "Open the layout editor over the video, without leaving playback.":
+    "Buka editor tata letak di atas video, tanpa meninggalkan pemutaran.",
 };
 
 export default settingsRefinements;

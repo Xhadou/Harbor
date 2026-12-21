@@ -50,5 +50,9 @@ const newStrings: Record<string, string> = {
   "Bottom center": "Снизу по центру",
   "its name": "его название",
   "TV Short": "Короткий ТВ-сериал",
+  "Playback console": "Консоль воспроизведения",
+  "Problems only": "Только проблемы",
+  "Type an mpv option, or help": "Введите параметр mpv или help",
+  "Not a command. Type help for examples.": "Это не команда. Введите help, чтобы увидеть примеры.",
 };
 export default newStrings;

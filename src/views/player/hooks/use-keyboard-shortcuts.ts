@@ -1,18 +1,30 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import type { PlayerBridge, PlayerSnapshot } from "@/lib/player/bridge";
+import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { writePlayerVolume } from "@/lib/player-volume";
-import { createHotkeyMatcher, isPlayerHotkeyTarget, isTypingTarget } from "@/lib/hotkeys";
+import {
+  createHotkeyMatcher,
+  effectiveBinding,
+  eventToUnshiftedBinding,
+  isPlayerHotkeyTarget,
+  isTypingTarget,
+  type HotkeyId,
+} from "@/lib/hotkeys";
 import { mediaKeyGate } from "@/lib/media-session";
 import { useSettings } from "@/lib/settings";
 import { isAnyFullscreen, exitAnyFullscreen } from "@/lib/fullscreen-state";
 import { isBigPictureActive } from "@/lib/big-picture";
 import { getLeaveConfirm, openLeaveConfirm } from "@/lib/player/leave-confirm";
 import { isPlayerInteractionLocked } from "@/lib/player/interaction-lock";
+import { togglePlayerConsole } from "@/lib/player/console";
 import { HOLD_SPEED_DELAY_MS, holdSpeedRate } from "@/lib/player/hold-speed";
 import { tracePlayback } from "@/lib/player/pause-trace";
 import { round2 } from "../player-utils";
 import { SFX } from "@/lib/sfx";
+import type { ActionFeedback } from "@/components/player/action-indicator";
+import { fmtTime } from "@/components/player/transport/transport-utils";
+import { useT } from "@/lib/i18n";
+import { subtitleTrackLanguageLabel } from "@/lib/subtitles/track-label";
 
 export function useKeyboardShortcuts(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
@@ -28,9 +40,10 @@ export function useKeyboardShortcuts(params: {
   toggleFullscreen: () => void;
   togglePip?: () => void;
   fullscreen: boolean;
-  cycleSubtitles: () => void;
+  cycleSubtitles: (direction: 1 | -1) => TrackInfo | null | undefined;
   cycleAudio?: () => void;
   onSubSize?: (direction: 1 | -1) => void;
+  onEditLayout?: () => void;
   setShowStats: (updater: (prev: boolean) => boolean) => void;
   showShortcuts: boolean;
   setShowShortcuts: (updater: (prev: boolean) => boolean) => void;
@@ -58,6 +71,10 @@ export function useKeyboardShortcuts(params: {
   onReloadSource?: () => void;
   onRestartServer?: () => void;
   onVolumeFeedback?: (volume: number, muted: boolean) => void;
+  onOsd?: (feedback: ActionFeedback) => void;
+  onLoopStart?: () => void;
+  onLoopEnd?: () => void;
+  onLoopClear?: () => void;
 }) {
   const {
     bridgeRef,
@@ -75,6 +92,7 @@ export function useKeyboardShortcuts(params: {
     cycleSubtitles,
     cycleAudio,
     onSubSize,
+    onEditLayout,
     setShowStats,
     showShortcuts,
     setShowShortcuts,
@@ -102,7 +120,12 @@ export function useKeyboardShortcuts(params: {
     onReloadSource,
     onRestartServer,
     onVolumeFeedback,
+    onOsd,
+    onLoopStart,
+    onLoopEnd,
+    onLoopClear,
   } = params;
+  const t = useT();
   const { settings, update } = useSettings();
   const overrides = settings.hotkeys ?? {};
   const seekBackStepSec = settings.seekBackStepSec;
@@ -129,6 +152,18 @@ export function useKeyboardShortcuts(params: {
     },
     [],
   );
+
+  // Pause and resume from a key or media button name the state they reached.
+  const togglePlayRef = useRef(() => {});
+  togglePlayRef.current = () => {
+    const pausing = mediaRef.current.status === "playing";
+    playPauseToggle();
+    onOsd?.({
+      icon: pausing ? "pause" : "play",
+      title: t("Playback"),
+      value: pausing ? t("Paused") : t("Resumed"),
+    });
+  };
 
   const holdRef = useRef<{
     key: string | null;
@@ -165,25 +200,42 @@ export function useKeyboardShortcuts(params: {
         if (e.cancelable) e.preventDefault();
         return;
       }
+      // The in-player layout editor owns the keyboard while it is open.
+      if (document.querySelector("[data-layout-editor]")) return;
       if (isTypingTarget(e)) return;
 
       const match = createHotkeyMatcher(e, overrides, "Player");
+      // Shift picks the fine step for these, so Shift plus their key still reaches them.
+      const matchOrShifted = (id: HotkeyId) =>
+        match(id) || (e.shiftKey && eventToUnshiftedBinding(e) === effectiveBinding(id, overrides));
+      const seekBy = (delta: number) => {
+        seekStep(delta);
+        onOsd?.({
+          icon: delta < 0 ? "rewind" : "forward",
+          title: t("Seek"),
+          value: `${delta < 0 ? "−" : "+"}${Math.abs(delta)}s`,
+        });
+      };
+      const jumpTo = (sec: number, icon: "start" | "end" | "forward") => {
+        seekTo(sec);
+        onOsd?.({ icon, title: t("Position"), value: fmtTime(sec) });
+      };
 
       if (e.key.startsWith("Media")) tracePlayback(`media-key-dom ${e.key}`);
 
       if (e.key === "MediaPlayPause") {
         e.preventDefault();
-        if (mediaKeyGate()) playPauseToggle();
+        if (mediaKeyGate()) togglePlayRef.current();
         return;
       }
       if (e.key === "MediaPlay") {
         e.preventDefault();
-        if (mediaRef.current.status !== "playing" && mediaKeyGate()) playPauseToggle();
+        if (mediaRef.current.status !== "playing" && mediaKeyGate()) togglePlayRef.current();
         return;
       }
       if (e.key === "MediaPause" || e.key === "MediaStop") {
         e.preventDefault();
-        if (mediaRef.current.status === "playing" && mediaKeyGate()) playPauseToggle();
+        if (mediaRef.current.status === "playing" && mediaKeyGate()) togglePlayRef.current();
         return;
       }
       if (e.key === "MediaTrackNext" && hasNextEp && onNextEp) {
@@ -261,45 +313,47 @@ export function useKeyboardShortcuts(params: {
       }
       if (match("playerSeekBack10")) {
         e.preventDefault();
-        seekStep(-seekBackStepSec);
+        seekBy(-seekBackStepSec);
         return;
       }
       if (match("playerSeekForward10")) {
         e.preventDefault();
-        seekStep(seekForwardStepSec);
+        seekBy(seekForwardStepSec);
         return;
       }
       if (match("playerSeekBackShort")) {
         e.preventDefault();
-        seekStep(-seekBackStepShortSec);
+        seekBy(-seekBackStepShortSec);
         return;
       }
       if (match("playerSeekForwardShort")) {
         e.preventDefault();
-        seekStep(seekForwardStepShortSec);
+        seekBy(seekForwardStepShortSec);
         return;
       }
       if (match("playerSeekBack30")) {
         e.preventDefault();
-        seekStep(-30);
+        seekBy(-30);
         return;
       }
       if (match("playerSeekForward30")) {
         e.preventDefault();
-        seekStep(30);
+        seekBy(30);
         return;
       }
       if (match("playerFrameForward") && onFrameStep) {
         e.preventDefault();
         onFrameStep(1);
+        onOsd?.({ icon: "frame-forward", title: t("Next frame"), value: "" });
         return;
       }
       if (match("playerFrameBack") && onFrameStep) {
         e.preventDefault();
         onFrameStep(-1);
+        onOsd?.({ icon: "frame-back", title: t("Previous frame"), value: "" });
         return;
       }
-      if (match("playerVolumeUp")) {
+      if (matchOrShifted("playerVolumeUp")) {
         e.preventDefault();
         const step = e.shiftKey ? 0.5 : 0.05;
         const max =
@@ -314,7 +368,7 @@ export function useKeyboardShortcuts(params: {
         if (settings.playerVolumeSfx) SFX.volumeChange(true);
         return;
       }
-      if (match("playerVolumeDown")) {
+      if (matchOrShifted("playerVolumeDown")) {
         e.preventDefault();
         const step = e.shiftKey ? 0.5 : 0.05;
         const max =
@@ -378,9 +432,42 @@ export function useKeyboardShortcuts(params: {
         onPrevChannel();
         return;
       }
-      if (match("playerSubtitleCycle") || match("playerSubtitleCycleAlt")) {
+      const cycleForward = match("playerSubtitleCycle") || match("playerSubtitleCycleAlt");
+      if (cycleForward || match("playerSubtitleCycleBack")) {
         e.preventDefault();
-        cycleSubtitles();
+        const track = cycleSubtitles(cycleForward ? 1 : -1);
+        if (track !== undefined) {
+          onOsd?.(
+            track
+              ? {
+                  icon: "subtitles",
+                  title: t("Subtitles"),
+                  value: t(subtitleTrackLanguageLabel(track)),
+                }
+              : { icon: "subtitles-off", title: t("Subtitles"), value: t("Off") },
+          );
+        }
+        return;
+      }
+      if (match("playerLoopStart") && onLoopStart) {
+        e.preventDefault();
+        if (e.repeat) return;
+        onLoopStart();
+        onOsd?.({ icon: "loop", title: t("A-B loop"), value: t("Start set") });
+        return;
+      }
+      if (match("playerLoopEnd") && onLoopEnd) {
+        e.preventDefault();
+        if (e.repeat) return;
+        onLoopEnd();
+        onOsd?.({ icon: "loop", title: t("A-B loop"), value: t("End set") });
+        return;
+      }
+      if (match("playerLoopClear") && onLoopClear) {
+        e.preventDefault();
+        if (e.repeat) return;
+        onLoopClear();
+        onOsd?.({ icon: "loop", title: t("A-B loop"), value: t("Off") });
         return;
       }
       if (match("playerNextEpisode") && hasNextEp && onNextEp) {
@@ -395,12 +482,12 @@ export function useKeyboardShortcuts(params: {
       }
       if (match("playerStart")) {
         e.preventDefault();
-        seekTo(0);
+        jumpTo(0, "start");
         return;
       }
       if (match("playerEnd")) {
         e.preventDefault();
-        if (snap.durationSec > 0) seekTo(snap.durationSec - 0.5);
+        if (snap.durationSec > 0) jumpTo(snap.durationSec - 0.5, "end");
         return;
       }
       if (match("playerStats")) {
@@ -408,10 +495,20 @@ export function useKeyboardShortcuts(params: {
         setShowStats((v) => !v);
         return;
       }
+      if (match("playerConsole")) {
+        e.preventDefault();
+        if (!e.repeat) togglePlayerConsole();
+        return;
+      }
       if (match("playerAudioCycle") && cycleAudio) {
         e.preventDefault();
         if (e.repeat) return;
         cycleAudio();
+        return;
+      }
+      if (match("playerEditLayout") && onEditLayout) {
+        e.preventDefault();
+        if (!e.repeat) onEditLayout();
         return;
       }
       if (match("playerSubSizeDown") && onSubSize) {
@@ -436,6 +533,7 @@ export function useKeyboardShortcuts(params: {
         const r = Math.max(0.25, +(snap.rate - 0.25).toFixed(2));
         bridgeRef.current?.setRate(r);
         writePlayerPrefs(metaId, { rate: r });
+        onOsd?.({ icon: "speed", title: t("Speed"), value: `${r}×` });
         return;
       }
       if (match("playerSpeedUp")) {
@@ -443,9 +541,10 @@ export function useKeyboardShortcuts(params: {
         const r = Math.min(3, +(snap.rate + 0.25).toFixed(2));
         bridgeRef.current?.setRate(r);
         writePlayerPrefs(metaId, { rate: r });
+        onOsd?.({ icon: "speed", title: t("Speed"), value: `${r}×` });
         return;
       }
-      if (match("playerSubDelayDown")) {
+      if (matchOrShifted("playerSubDelayDown")) {
         e.preventDefault();
         const step = e.shiftKey ? 0.05 : 0.1;
         const delay = round2(snap.subDelaySec - step);
@@ -454,7 +553,7 @@ export function useKeyboardShortcuts(params: {
         writePlayerPrefs(metaId, { subDelaySec: delay });
         return;
       }
-      if (match("playerSubDelayUp")) {
+      if (matchOrShifted("playerSubDelayUp")) {
         e.preventDefault();
         const step = e.shiftKey ? 0.05 : 0.1;
         const delay = round2(snap.subDelaySec + step);
@@ -521,14 +620,14 @@ export function useKeyboardShortcuts(params: {
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         if (e.key === "0") {
           e.preventDefault();
-          seekTo(0);
+          jumpTo(0, "start");
           return;
         }
         const digit = parseInt(e.key, 10);
         if (!Number.isNaN(digit) && digit >= 1 && digit <= 9) {
           e.preventDefault();
           if (snap.durationSec > 0) {
-            seekTo((snap.durationSec * digit) / 10);
+            jumpTo((snap.durationSec * digit) / 10, "forward");
           }
           return;
         }
@@ -557,7 +656,7 @@ export function useKeyboardShortcuts(params: {
         return;
       }
       if (h.key == null || e.key !== h.key) return;
-      if (releaseHold() === "tap") playPauseToggle();
+      if (releaseHold() === "tap") togglePlayRef.current();
     };
     const onBlur = () => {
       if (holdRef.current.key != null) releaseHold();
@@ -581,6 +680,7 @@ export function useKeyboardShortcuts(params: {
     canShowShortcuts,
     cycleAudio,
     onSubSize,
+    onEditLayout,
     snap.muted,
     snap.volume,
     snap.rate,
@@ -611,6 +711,11 @@ export function useKeyboardShortcuts(params: {
     onRestartServer,
     onFrameStep,
     onVolumeFeedback,
+    onOsd,
+    t,
+    onLoopStart,
+    onLoopEnd,
+    onLoopClear,
     settings.playerEscExitsFullscreen,
     settings.playerConfirmLeave,
     settings.playerVolumeSfx,
@@ -628,14 +733,14 @@ export function useKeyboardShortcuts(params: {
         tracePlayback(`media-key ${e.payload} status=${m.status}`);
         switch (e.payload) {
           case "playpause":
-            if (mediaKeyGate()) m.playPauseToggle();
+            if (mediaKeyGate()) togglePlayRef.current();
             break;
           case "play":
-            if (!playing && mediaKeyGate()) m.playPauseToggle();
+            if (!playing && mediaKeyGate()) togglePlayRef.current();
             break;
           case "pause":
           case "stop":
-            if (playing && mediaKeyGate()) m.playPauseToggle();
+            if (playing && mediaKeyGate()) togglePlayRef.current();
             break;
           case "next":
             if (m.hasNextEp && m.onNextEp && mediaKeyGate()) m.onNextEp();

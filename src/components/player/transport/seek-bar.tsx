@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSettings } from "@/lib/settings";
+import { useT } from "@/lib/i18n";
 import {
   usePlaybackPositionGated,
   usePlaybackBufferedGated,
@@ -9,7 +10,7 @@ import {
 import { useTrickplayState } from "@/lib/trickplay";
 import { useSeekrState } from "@/lib/seekr";
 import { useSkipSegmentsView } from "@/lib/skip-intro/segment-store";
-import { ThumbPreview } from "@/components/player/thumb-preview";
+import { ChapterLabel, ThumbPreview } from "@/components/player/thumb-preview";
 import { SeekBarVisual } from "./seek-bar-visual";
 import { useHoverExitGuard } from "./use-hover-exit-guard";
 import { fmtTime } from "./transport-utils";
@@ -17,6 +18,7 @@ import type { Chapter } from "@/lib/player/bridge";
 
 const BUFFER_PAD_SEC = 4;
 const PENDING_MAX_MS = 2500;
+const NO_MARKS: number[] = [];
 
 // This bar is the mouse-era scrubber and it stays that way. The ten-foot
 // scrubber is views/big-picture/player/bp-player-scrub.tsx, which lives inside
@@ -59,6 +61,36 @@ export function SeekBar({
       fullyCached || settings.seekBarFill === false ? 0 : Math.max(cacheFill, downloaded) * 100,
     [fullyCached, settings.seekBarFill, cacheFill, downloaded],
   );
+  const t = useT();
+  const orderedChapters = useMemo(
+    () =>
+      chapters
+        .filter((chapter) => Number.isFinite(chapter.startSec))
+        .sort((a, b) => a.startSec - b.startSec),
+    [chapters],
+  );
+  const chapterBounds = useMemo(
+    () =>
+      orderedChapters
+        .filter((chapter) => chapter.startSec > 0 && chapter.startSec < durationSec)
+        .map((chapter) => (chapter.startSec / durationSec) * 100),
+    [orderedChapters, durationSec],
+  );
+  // The marks are a setting; the name under the pointer shows either way.
+  const chapterMarks = settings.seekBarChapters !== false ? chapterBounds : NO_MARKS;
+  // No boundary on the bar means no chapter worth naming on hover either.
+  const hoverChapterIndex =
+    hover == null || chapterBounds.length === 0
+      ? -1
+      : orderedChapters.reduce(
+          (found, chapter, index) => (chapter.startSec <= hover ? index : found),
+          -1,
+        );
+  const hoverChapter =
+    hoverChapterIndex < 0
+      ? null
+      : orderedChapters[hoverChapterIndex].title ||
+        t("Chapter {chapter}", { chapter: hoverChapterIndex + 1 });
   const skipSegments = useSkipSegmentsView();
   const segmentSpans = useMemo(
     () =>
@@ -189,20 +221,8 @@ export function SeekBar({
           scrubbing={scrub != null}
           hovered={hover != null}
           segments={segmentSpans}
+          marks={chapterMarks}
         />
-        {settings.seekBarChapters !== false &&
-          durationSec > 0 &&
-          chapters
-            .filter((chapter) => chapter.startSec > 0 && chapter.startSec < durationSec)
-            .map((chapter, index) => (
-              <span
-                key={`${chapter.startSec}-${index}`}
-                title={chapter.title || `Chapter ${index + 1}`}
-                aria-hidden
-                className="pointer-events-none absolute top-1/2 z-[2] h-3 -translate-x-1/2 -translate-y-1/2 border-l border-black/65 bg-white/90 shadow-[0_0_2px_rgba(0,0,0,0.8)]"
-                style={{ left: `${(chapter.startSec / durationSec) * 100}%`, width: 1 }}
-              />
-            ))}
         {hover != null &&
           !(overDot && scrub == null) &&
           (previewActive ? (
@@ -210,12 +230,14 @@ export function SeekBar({
               time={hover}
               dur={dur}
               canFetch={!bufferedOnly || hover <= position + Math.max(0, buffered - BUFFER_PAD_SEC)}
+              chapter={hoverChapter}
             />
           ) : (
             <div
-              className="pointer-events-none absolute -top-9 -translate-x-1/2 rounded-md border border-white/10 bg-black/90 px-2 py-1 font-mono text-[12px] font-semibold tabular-nums text-white shadow-lg backdrop-blur-md"
+              className="pointer-events-none absolute -top-9 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-md border border-white/10 bg-black/90 px-2 py-1 font-mono text-[12px] font-semibold tabular-nums text-white shadow-lg backdrop-blur-md"
               style={{ left: `${(hover / dur) * 100}%` }}
             >
+              {hoverChapter && <ChapterLabel title={hoverChapter} />}
               {fmtTime(hover)}
             </div>
           ))}

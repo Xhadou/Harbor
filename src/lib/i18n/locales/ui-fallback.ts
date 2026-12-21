@@ -2011,6 +2011,357 @@ const uiFallback: Record<string, string> = {
   "Request log copied.": "Request log copied.",
   "Request log saved.": "Request log saved.",
   "Could not copy the request log.": "Could not copy the request log.",
+  "Your name and the details shown at the top of your profile.":
+    "Your name and the details shown at the top of your profile.",
+  Alias: "Alias",
+  "Display name": "Display name",
+  Status: "Status",
+  "Shows as a bubble on your profile": "Shows as a bubble on your profile",
+  "Here for the late-night sci-fi": "Here for the late-night sci-fi",
+  Pronouns: "Pronouns",
+  "they/them": "they/them",
+  Location: "Location",
+  "Custom url": "Custom url",
+  "Profile song": "Profile song",
+  "YouTube, SoundCloud or Spotify link": "YouTube, SoundCloud or Spotify link",
+  Look: "Look",
+  "Your avatar, banner, and how the whole profile is styled.":
+    "Your avatar, banner, and how the whole profile is styled.",
+  Remove: "Remove",
+  "Customize profile": "Customize profile",
+  "Custom font, page background, and a freeform HTML/CSS canvas":
+    "Custom font, page background, and a freeform HTML/CSS canvas",
+  "Arrange cards": "Arrange cards",
+  "Reorder or hide the cards on your profile": "Reorder or hide the cards on your profile",
+  Arrange: "Arrange",
+  Showcase: "Showcase",
+  "Pick what appears on your profile, and the order it shows in.":
+    "Pick what appears on your profile, and the order it shows in.",
+  "Featured lists": "Featured lists",
+  "Show up to 6 of your lists on your profile": "Show up to 6 of your lists on your profile",
+  Manage: "Manage",
+  Favourites: "Favourites",
+  "Show your favourite games, books and music on your profile":
+    "Show your favourite games, books and music on your profile",
+  Games: "Games",
+  Books: "Books",
+  Music: "Music",
+  "Shown badges": "Shown badges",
+  "Choose which badges appear by your name, and their order":
+    "Choose which badges appear by your name, and their order",
+  Choose: "Choose",
+  "Hero stats": "Hero stats",
+  "Choose which stats show in the row at the top of your profile":
+    "Choose which stats show in the row at the top of your profile",
+  "Profile cards": "Profile cards",
+  "Showing {name}": "Showing {name}",
+  "Show a Minecraft card with your username": "Show a Minecraft card with your username",
+  Privacy: "Privacy",
+  "Control who can see your friends, activity, and stats.":
+    "Control who can see your friends, activity, and stats.",
+  "Private profile": "Private profile",
+  "Show join date": "Show join date",
+  "Show when you joined Harbor on your profile, cards, and other public views.":
+    "Show when you joined Harbor on your profile, cards, and other public views.",
+  "Friends list": "Friends list",
+  "Choose who can see the friends on your profile":
+    "Choose who can see the friends on your profile",
+  "Share watch activity": "Share watch activity",
+  "Off by default. Let visitors see what you have been watching":
+    "Off by default. Let visitors see what you have been watching",
+  "Share live watching status": "Share live watching status",
+  "Show your Simkl card": "Show your Simkl card",
+  "Show your Letterboxd card": "Show your Letterboxd card",
+  "A–Z": "A–Z",
+  "Show most written reviews first": "Show most written reviews first",
+  "Show least written reviews first": "Show least written reviews first",
+  "Select only Written reviews to change order": "Select only Written reviews to change order",
+  "Least written reviews first": "Least written reviews first",
+  "Most written reviews first": "Most written reviews first",
+  "Customize filters": "Customize filters",
+  "Join-date privacy requires the latest backend deployment.":
+    "Join-date privacy requires the latest backend deployment.",
+  Cached: "Cached",
+  Caching: "Caching",
+  "Toggle P2P stats": "Toggle P2P stats",
+  "Refract sync": "Refract sync",
+  "Sync watched history and Harbor watchlist changes with Refract.":
+    "Sync watched history and Harbor watchlist changes with Refract.",
+  "Refract personal API key": "Refract personal API key",
+  "Verifying...": "Verifying...",
+  "Connect Refract": "Connect Refract",
+  "Refract key saved in Harbor's secret store": "Refract key saved in Harbor's secret store",
+  "Sync watched history and watchlist": "Sync watched history and watchlist",
+  "Send watched history and watchlist changes from Harbor to Refract. Only the primary Harbor profile is synced.":
+    "Send watched history and watchlist changes from Harbor to Refract. Only the primary Harbor profile is synced.",
+  "Retry pending watches": "Retry pending watches",
+  "Disconnect Refract": "Disconnect Refract",
+  "Connected to Refract ({identity}). Watched history sync is enabled.":
+    "Connected to Refract ({identity}). Watched history sync is enabled.",
+  "Could not verify the key via Refract /v1/me. Check permissions and connectivity.":
+    "Could not verify the key via Refract /v1/me. Check permissions and connectivity.",
+  "Disconnected from Refract.": "Disconnected from Refract.",
+  "Create a personal API key in Refract with profile:read, library:read, library:write and history:write. Never share or commit the key.":
+    "Create a personal API key in Refract with profile:read, library:read, library:write and history:write. Never share or commit the key.",
+  "Automatic watch threshold": "Automatic watch threshold",
+  "After {count} minutes": "After {count} minutes",
+  "{count}% (default)": "{count}% (default)",
+  "Log a movie or episode in Refract when playback reaches the selected time or percentage. Seeking past it also qualifies. Early logging counts as watched in Refract, not partially watched. Harbor's own completion threshold is unchanged.":
+    "Log a movie or episode in Refract when playback reaches the selected time or percentage. Seeking past it also qualifies. Early logging counts as watched in Refract, not partially watched. Harbor's own completion threshold is unchanged.",
+  "Harbor → Refract Plan to Watch": "Harbor → Refract Plan to Watch",
+  "New watchlist additions and removals are sent automatically while sync is enabled. Requires library:write; reconnect with an updated key if needed. Existing Refract history and other library statuses are preserved.":
+    "New watchlist additions and removals are sent automatically while sync is enabled. Requires library:write; reconnect with an updated key if needed. Existing Refract history and other library statuses are preserved.",
+  "{sent} sent · {pending} pending · {failed} unmatched":
+    "{sent} sent · {pending} pending · {failed} unmatched",
+  "Unmatched items": "Unmatched items",
+  "Refract queue full; unable to save another watch":
+    "Refract queue full; unable to save another watch",
+  "No verified IMDb/TMDB/TVDB identity": "No verified IMDb/TMDB/TVDB identity",
+  "Movie not found in Refract": "Movie not found in Refract",
+  "Episode not found; verify season numbering": "Episode not found; verify season numbering",
+  "Last watched item sent successfully": "Last watched item sent successfully",
+  "Unknown error": "Unknown error",
+  "Some items could not be matched or sent": "Some items could not be matched or sent",
+  "Refract denied access; check key and permissions":
+    "Refract denied access; check key and permissions",
+  "Network error; retry scheduled": "Network error; retry scheduled",
+  "No verified IMDb/TMDB/TVDB identity is available for this title.":
+    "No verified IMDb/TMDB/TVDB identity is available for this title.",
+  "Refract could not uniquely identify this title.":
+    "Refract could not uniquely identify this title.",
+  "Refract preserved an existing library entry or viewing history.":
+    "Refract preserved an existing library entry or viewing history.",
+  "Added to Refract Plan to Watch.": "Added to Refract Plan to Watch.",
+  "Removed from Refract Plan to Watch.": "Removed from Refract Plan to Watch.",
+  "Refract watchlist requires library:write. Reconnect with a key that has this scope.":
+    "Refract watchlist requires library:write. Reconnect with a key that has this scope.",
+  "Refract could not confirm the watchlist change. Try again.":
+    "Refract could not confirm the watchlist change. Try again.",
+  "Refract HTTP {status}": "Refract HTTP {status}",
+  // New v1.0.4 interface strings use the English fallback until translated per locale.
+  "music.spotify.playbackChecking": "Checking playback connection",
+  "music.spotify.playbackConnected": "Local playback connected",
+  "music.youtubeAccount.signedIn": "Signed in as {account}.",
+  "music.youtubeAccount.intro":
+    "Harbor browses YouTube Music anonymously. Sign in inside the YouTube Music window to use your own home, mixes and a signed-in stream.",
+  "music.youtubeAccount.open": "Open YouTube Music",
+  "music.youtubeAccount.signOut": "Sign out",
+  "music.youtubeAccount.checking": "Checking the session",
+  "music.youtubeAccount.use": "Use this session",
+  "music.youtubeAccount.sessionNote":
+    "Harbor borrows the session from that window and keeps it in memory; no password is stored.",
+  "music.youtubeAccount.hint":
+    "Sign in inside the YouTube Music window, then choose Use this session.",
+  "music.ytLibrary.notSignedIn":
+    "Sign in to YouTube Music to see your playlists, liked songs and artists here.",
+  "music.ytLibrary.title": "YouTube Music library",
+  "music.ytLibrary.empty": "Your YouTube Music library is empty.",
+  "Install as a second copy and keep the existing one":
+    "Install as a second copy and keep the existing one",
+  "Could not remove source": "Could not remove source",
+  pack: "pack",
+  works: "works",
+  windows: "windows",
+  "Not downloaded yet": "Not downloaded yet",
+  "Anime identity data": "Anime identity data",
+  "Delete local data": "Delete local data",
+  "Anime identity (experimental)": "Anime identity (experimental)",
+  "Download a local anime mapping database so Continue Watching can group parts of the same show and write progress to the correct tracker entry. Off by default.":
+    "Download a local anime mapping database so Continue Watching can group parts of the same show and write progress to the correct tracker entry. Off by default.",
+  "Use the local anime identity database": "Use the local anime identity database",
+  "Downloads about six megabytes once a week and keeps a small local database. Without it, the app behaves exactly as before.":
+    "Downloads about six megabytes once a week and keeps a small local database. Without it, the app behaves exactly as before.",
+  "Repair verified anime Continue Watching identities":
+    "Repair verified anime Continue Watching identities",
+  "Opt in to a display-only correction when a saved native stream or exact catalog episode proof and the local database establish one anime owner. Saved progress stays intact; external tracker, next-up and ambiguous cards are untouched.":
+    "Opt in to a display-only correction when a saved native stream or exact catalog episode proof and the local database establish one anime owner. Saved progress stays intact; external tracker, next-up and ambiguous cards are untouched.",
+  "Use the anime database for live scrobbling": "Use the anime database for live scrobbling",
+  "Resolve an anime episode once as playback starts and use its verified owner for AniList, MAL, Simkl, Trakt and PublicMetaDB. Does not backfill history or synchronize accounts. Off by default.":
+    "Resolve an anime episode once as playback starts and use its verified owner for AniList, MAL, Simkl, Trakt and PublicMetaDB. Does not backfill history or synchronize accounts. Off by default.",
+  "Licence texts and attribution notices": "Licence texts and attribution notices",
+  "Licence texts for bundled software and attribution notices for external data sources. Select any entry to save a copy.":
+    "Licence texts for bundled software and attribution notices for external data sources. Select any entry to save a copy.",
+  "Add up to {n} screenshots to show your theme in action. Screenshots are optional.":
+    "Add up to {n} screenshots to show your theme in action. Screenshots are optional.",
+  // P2P diagnostics use the shared English fallback until translations are available.
+  "Could not copy diagnostics to the clipboard. Select and copy them manually.":
+    "Could not copy diagnostics to the clipboard. Select and copy them manually.",
+  "Could not collect P2P diagnostics. Try again.": "Could not collect P2P diagnostics. Try again.",
+  "Copying...": "Copying...",
+  "P2P diagnostics": "P2P diagnostics",
+  "Clipboard access was blocked. Select the JSON below and copy it manually.":
+    "Clipboard access was blocked. Select the JSON below and copy it manually.",
+  "P2P diagnostics JSON": "P2P diagnostics JSON",
+  // Listen Along, tracker feedback, and episode-jumper labels await localized overrides.
+  "Suggest Song": "Suggest Song",
+  "Add to host’s queue": "Add to host’s queue",
+  "Start sharing": "Start sharing",
+  "Let listeners add songs to the queue": "Let listeners add songs to the queue",
+  "Queue additions are unavailable in this session.":
+    "Queue additions are unavailable in this session.",
+  "Song suggestions": "Song suggestions",
+  "Suggested by {name}": "Suggested by {name}",
+  "The host could not receive this request": "The host could not receive this request",
+  "Retry AniList": "Retry AniList",
+  "Loading AniList...": "Loading AniList...",
+  "AniList update failed. Try again.": "AniList update failed. Try again.",
+  "Show episode Jump button": "Show episode Jump button",
+  "Show a floating shortcut to jump to an episode in long lists. Automatically hides during playback.":
+    "Show a floating shortcut to jump to an episode in long lists. Automatically hides during playback.",
+  "Start when everyone is ready": "Start when everyone is ready",
+  "Counts down, then plays for the room": "Counts down, then plays for the room",
+  "Starting together in {n}…": "Starting together in {n}…",
+  "Waiting for {name} to load…": "Waiting for {name} to load…",
+  "{name} lost connection. Waiting for them to come back…":
+    "{name} lost connection. Waiting for them to come back…",
+  "Waiting for {names} to load…": "Waiting for {names} to load…",
+  "Starting in {n}… Cancel": "Starting in {n}… Cancel",
+  "When someone drops": "When someone drops",
+  "Keep playing": "Keep playing",
+  "Always wait": "Always wait",
+  "Everyone else carries on": "Everyone else carries on",
+  "Pauses and waits in rooms of up to 3 people": "Pauses and waits in rooms of up to 3 people",
+  "Pauses and waits up to 2 minutes for them to rejoin":
+    "Pauses and waits up to 2 minutes for them to rejoin",
+  "Waiting for {names} to reconnect…": "Waiting for {names} to reconnect…",
+  "Rejoin watch party": "Rejoin watch party",
+  Rejoin: "Rejoin",
+  "Keep watching": "Keep watching",
+  "Update your relay to use this": "Update your relay to use this",
+  "Only I control playback": "Only I control playback",
+  "Guests can't play, pause or skip": "Guests can't play, pause or skip",
+  "{name} locked playback": "{name} locked playback",
+  "{name} unlocked playback": "{name} unlocked playback",
+  "Only {name} can control playback": "Only {name} can control playback",
+  "{name} paused": "{name} paused",
+  "{name} resumed": "{name} resumed",
+  "{name} skipped to {time}": "{name} skipped to {time}",
+  "{name} skipped": "{name} skipped",
+  Reactions: "Reactions",
+  " · loading": " · loading",
+  " · {n}s behind": " · {n}s behind",
+  " · {n}s ahead": " · {n}s ahead",
+  "−{n}s": "−{n}s",
+  "+{n}s": "+{n}s",
+  // The Harbor Modern picker look. Each language says these in its picker-modern.ts.
+  "Single episode": "Single episode",
+  Batch: "Batch",
+  Subbed: "Subbed",
+  Dubbed: "Dubbed",
+  Dual: "Dual",
+  "More filters": "More filters",
+  "Fewer filters": "Fewer filters",
+  "{n} source so far": "{n} source so far",
+  "{n} sources so far": "{n} sources so far",
+  "{ready} ready to start at once": "{ready} ready to start at once",
+  "No source matches these filters.": "No source matches these filters.",
+  "None of the {n} sources match these filters.": "None of the {n} sources match these filters.",
+  "Harbor's pick is {name} in {resolution}, {size}.":
+    "Harbor's pick is {name} in {resolution}, {size}.",
+  "With these filters, Harbor's pick is {name} in {resolution}, {size}.":
+    "With these filters, Harbor's pick is {name} in {resolution}, {size}.",
+  "Harbor's pick comes from {addon}, in {resolution}, {size}.":
+    "Harbor's pick comes from {addon}, in {resolution}, {size}.",
+  "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.":
+    "With these filters, Harbor's pick comes from {addon}, in {resolution}, {size}.",
+  "unknown quality": "unknown quality",
+  "size unknown": "size unknown",
+  "Played last time.": "Played last time.",
+  "In your {providers} library.": "In your {providers} library.",
+  "Cached on {providers}, so it starts at once.": "Cached on {providers}, so it starts at once.",
+  "Cached, so it starts at once.": "Cached, so it starts at once.",
+  "Not cached yet, so {provider} has to fetch it first.":
+    "Not cached yet, so {provider} has to fetch it first.",
+  "Not cached yet.": "Not cached yet.",
+  "Streams from peers.": "Streams from peers.",
+  "Most seeders at {resolution}.": "Most seeders at {resolution}.",
+  "Exactly this episode.": "Exactly this episode.",
+  "A batch.": "A batch.",
+  "With {first} and {second}.": "With {first} and {second}.",
+  "With {format}.": "With {format}.",
+  "In Harbor ranking order.": "In Harbor ranking order.",
+  "In addon order.": "In addon order.",
+  "In Watch Together order, the host's source first.":
+    "In Watch Together order, the host's source first.",
+  "Click a heading to sort by it.": "Click a heading to sort by it.",
+  "Sorted by release, A to Z.": "Sorted by release, A to Z.",
+  "Sorted by release, Z to A.": "Sorted by release, Z to A.",
+  "Sorted by resolution, highest first.": "Sorted by resolution, highest first.",
+  "Sorted by resolution, lowest first.": "Sorted by resolution, lowest first.",
+  "Sorted by seeders, most first.": "Sorted by seeders, most first.",
+  "Sorted by seeders, fewest first.": "Sorted by seeders, fewest first.",
+  "Sorted by size, largest first.": "Sorted by size, largest first.",
+  "Sorted by size, smallest first.": "Sorted by size, smallest first.",
+  "Back to Harbor ranking": "Back to Harbor ranking",
+  "Back to addon order": "Back to addon order",
+  "Back to Watch Together order": "Back to Watch Together order",
+  "The list has changed.": "The list has changed.",
+  Seeders: "Seeders",
+  "Harbor's pick": "Harbor's pick",
+  "Harbor Modern": "Harbor Modern",
+  "Harbor Modern puts the picture and the filters at the side and every source in one list you sort by its headings.":
+    "Harbor Modern puts the picture and the filters at the side and every source in one list you sort by its headings.",
+  "In Harbor Modern it shows file names in full, and the addon's whole description where there is no file name.":
+    "In Harbor Modern it shows file names in full, and the addon's whole description where there is no file name.",
+  "Artwork behind the picker": "Artwork behind the picker",
+  "Fades the title's artwork in behind the whole picker. Harbor Modern only.":
+    "Fades the title's artwork in behind the whole picker. Harbor Modern only.",
+  "Waiting for the video's size": "Waiting for the video's size",
+  "8K video: nothing to add": "8K video: nothing to add",
+  "Shader files are missing. Open Settings, Shaders.":
+    "Shader files are missing. Open Settings, Shaders.",
+  "Film or series": "Film or series",
+  "Full chain": "Full chain",
+  "Lighter upscaler": "Lighter upscaler",
+  "No upscaler": "No upscaler",
+  "Sharpen only": "Sharpen only",
+  "Smart picture": "Smart picture",
+  "Switch Smart picture off in Settings, Shaders to choose shaders yourself.":
+    "Switch Smart picture off in Settings, Shaders to choose shaders yourself.",
+  Faithful: "Faithful",
+  "Keeps the drawing as it is: a neural upscaler, a gentle restore and thinner lines.":
+    "Keeps the drawing as it is: a neural upscaler, a gentle restore and thinner lines.",
+  Stylized: "Stylized",
+  "Hands anime to Anime4K, with the preset chosen under Anime Shaders. Sharper and more processed.":
+    "Hands anime to Anime4K, with the preset chosen under Anime Shaders. Sharper and more processed.",
+  "No neural upscaler. For laptops and older graphics cards.":
+    "No neural upscaler. For laptops and older graphics cards.",
+  "A lighter neural upscaler. Runs on most graphics cards.":
+    "A lighter neural upscaler. Runs on most graphics cards.",
+  "The full chain. Needs a strong graphics card.": "The full chain. Needs a strong graphics card.",
+  "Harbor picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.":
+    "Harbor picks the shaders for each video by itself: one set for anime, one for films and series, matched to the video's resolution.",
+  "Enable Smart picture": "Enable Smart picture",
+  "Downloads the shader files it needs once. Your own Anime4K and shader choices rest while this is on.":
+    "Downloads the shader files it needs once. Your own Anime4K and shader choices rest while this is on.",
+  "Downloading the shader files...": "Downloading the shader files...",
+  "Resting: the mpv profile is set to Smooth on weak PCs.":
+    "Resting: the mpv profile is set to Smooth on weak PCs.",
+  "Resting: videos open in an external player.": "Resting: videos open in an external player.",
+  "Resting: RTX Video Super Resolution is on and upscales the video itself.":
+    "Resting: RTX Video Super Resolution is on and upscales the video itself.",
+  "Anime4K, fast": "Anime4K, fast",
+  Upscaler: "Upscaler",
+  "Anime look": "Anime look",
+  Strength: "Strength",
+  "Automatic step-down": "Automatic step-down",
+  "Playback stuttered before, so Smart picture now runs lighter for that kind of video on this computer.":
+    "Playback stuttered before, so Smart picture now runs lighter for that kind of video on this computer.",
+  "If a video stutters, Smart picture runs lighter for that kind of video and remembers it.":
+    "If a video stutters, Smart picture runs lighter for that kind of video and remembers it.",
+  Finishing: "Finishing",
+  "Adaptive sharpening, tuned for each resolution.":
+    "Adaptive sharpening, tuned for each resolution.",
+  "Thinner anime lines": "Thinner anime lines",
+  "Makes line art finer after upscaling. Anime only, with the faithful look.":
+    "Makes line art finer after upscaling. Anime only, with the faithful look.",
+  "The choices follow mpv-anime-build by Chinna95P, and its tuned shader files are used.":
+    "The choices follow mpv-anime-build by Chinna95P, and its tuned shader files are used.",
+  "Smart picture is on and picks the shaders. The choices here rest until you switch it off.":
+    "Smart picture is on and picks the shaders. The choices here rest until you switch it off.",
+  "Running lighter": "Running lighter",
+  "With the mpv profile Maximum quality, Smart picture uses its own scalers and deband while it runs.":
+    "With the mpv profile Maximum quality, Smart picture uses its own scalers and deband while it runs.",
 };
 
 export default uiFallback;

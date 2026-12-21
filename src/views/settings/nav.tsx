@@ -2496,6 +2496,27 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
   },
 
   {
+    label: "Smart picture",
+    section: "shaders",
+    tab: "smart",
+    anchorTitle: "Smart picture",
+    keywords: [
+      "smart picture",
+      "automatic shaders",
+      "auto shaders",
+      "auto upscale",
+      "upscale",
+      "upscaling",
+      "mpv-anime-build",
+      "anime build",
+      "fsrcnnx",
+      "nnedi3",
+      "sharpen",
+      "line thinner",
+      "weak gpu",
+    ],
+  },
+  {
     label: "Anime4K upscaling",
     section: "shaders",
     tab: "anime4k",
@@ -5786,6 +5807,21 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     ],
   },
   {
+    label: "Cache streams on disk",
+    section: "mpv",
+    tab: "network",
+    anchorTitle: "Disk cache",
+    keywords: [
+      "disk cache",
+      "cache on disk",
+      "playback cache folder",
+      "low memory",
+      "save ram",
+      "mpv cache",
+      "cache location",
+    ],
+  },
+  {
     label: "Audio downmix",
     section: "player",
     tab: "audio",
@@ -6367,6 +6403,27 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["end key", "skip to end", "finish", "last seconds"],
   },
   {
+    label: "Set loop start (A)",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["ab loop start", "loop point a", "repeat section", "shift i"],
+  },
+  {
+    label: "Set loop end (B)",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["ab loop end", "loop point b", "repeat section", "shift o"],
+  },
+  {
+    label: "Clear A-B loop",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["stop ab loop", "clear loop", "end repeat", "shift l"],
+  },
+  {
     label: "Volume up",
     section: "hotkeys",
     tab: "keys",
@@ -6400,6 +6457,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     tab: "keys",
     anchorTitle: "Player",
     keywords: ["alternate subtitle key", "c key", "muscle memory", "second binding"],
+  },
+  {
+    label: "Cycle subtitles backward",
+    section: "hotkeys",
+    tab: "keys",
+    anchorTitle: "Player",
+    keywords: ["previous subtitle", "reverse subtitle cycle", "shift s", "subtitles back"],
   },
   {
     label: "Subtitle delay −0.1s",
@@ -10305,7 +10369,9 @@ export function SettingsNav({
           : "max",
     anime: settings.playerMotionInterp || settings.playerSvp ? "on" : null,
     shaders:
-      settings.playerAnime4k || Object.values(settings.playerShaders ?? {}).some((s) => s?.enabled)
+      settings.playerSmartPicture ||
+      settings.playerAnime4k ||
+      Object.values(settings.playerShaders ?? {}).some((s) => s?.enabled)
         ? "on"
         : null,
     playerLayout: null,

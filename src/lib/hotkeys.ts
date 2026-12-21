@@ -21,7 +21,12 @@ export type HotkeyId =
   | "playerPip"
   | "playerSubtitleCycle"
   | "playerSubtitleCycleAlt"
+  | "playerSubtitleCycleBack"
+  | "playerLoopStart"
+  | "playerLoopEnd"
+  | "playerLoopClear"
   | "playerAudioCycle"
+  | "playerEditLayout"
   | "playerSubSizeDown"
   | "playerSubSizeUp"
   | "playerNextEpisode"
@@ -30,10 +35,13 @@ export type HotkeyId =
   | "playerStart"
   | "playerEnd"
   | "playerStats"
+  | "playerConsole"
   | "playerAnime4kToggle"
   | "playerAnime4kOn"
   | "playerAnime4kOff"
   | "playerCrop"
+  | "playerSkipSegment"
+  | "playerUndoSkip"
   | "playerPanscanUp"
   | "playerPanscanDown"
   | "playerScreenshot"
@@ -158,6 +166,30 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     defaultBinding: "i",
   },
   {
+    id: "playerConsole",
+    scope: "Player",
+    group: "Playback",
+    label: "Playback console",
+    description: "Show mpv's log over the video and a line to type its options into.",
+    defaultBinding: "`",
+  },
+  {
+    id: "playerSkipSegment",
+    scope: "Player",
+    group: "Playback",
+    label: "Skip intro / credits",
+    description: "Skip the intro, recap, credits or ad that is playing now.",
+    defaultBinding: "k",
+  },
+  {
+    id: "playerUndoSkip",
+    scope: "Player",
+    group: "Playback",
+    label: "Undo skip",
+    description: "Jump back to where you were before the last skip, while Undo skip is showing.",
+    defaultBinding: "shift+k",
+  },
+  {
     id: "playerCrop",
     scope: "Player",
     group: "Playback",
@@ -206,6 +238,14 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     description:
       "Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.",
     defaultBinding: "c",
+  },
+  {
+    id: "playerEditLayout",
+    scope: "Player",
+    group: "Panels",
+    label: "Edit player layout",
+    description: "Open the layout editor over the video, without leaving playback.",
+    defaultBinding: "ctrl+e",
   },
   {
     id: "playerAnime4kToggle",
@@ -312,6 +352,30 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     description: "Seek to the last half second.",
     defaultBinding: "End",
   },
+  {
+    id: "playerLoopStart",
+    scope: "Player",
+    group: "Seeking",
+    label: "Set loop start (A)",
+    description: "Mark where the A-B loop starts.",
+    defaultBinding: "shift+i",
+  },
+  {
+    id: "playerLoopEnd",
+    scope: "Player",
+    group: "Seeking",
+    label: "Set loop end (B)",
+    description: "Mark where the A-B loop ends; playback then repeats between the two marks.",
+    defaultBinding: "shift+o",
+  },
+  {
+    id: "playerLoopClear",
+    scope: "Player",
+    group: "Seeking",
+    label: "Clear A-B loop",
+    description: "Clear the A-B loop and play on normally.",
+    defaultBinding: "shift+l",
+  },
 
   {
     id: "playerVolumeUp",
@@ -353,6 +417,14 @@ const BASE_HOTKEYS: HotkeyDef[] = [
     label: "Cycle subtitles (alt)",
     description: "A second binding for the same action so muscle memory survives.",
     defaultBinding: "c",
+  },
+  {
+    id: "playerSubtitleCycleBack",
+    scope: "Player",
+    group: "Tracks",
+    label: "Cycle subtitles backward",
+    description: "Cycle through subtitle tracks in reverse order.",
+    defaultBinding: "shift+s",
   },
   {
     id: "playerAudioCycle",
@@ -521,9 +593,10 @@ function bindingForKey(
   modifiers: { ctrl: boolean; shift: boolean; alt: boolean; meta: boolean },
 ): string {
   const mods: string[] = [];
+  // Letters are stored lowercase, so Caps Lock never changes a binding and Shift+K is its own key.
   const isLetter = key.length === 1 && /[a-zA-Z]/.test(key);
   if (modifiers.ctrl) mods.push("ctrl");
-  if (modifiers.shift && !isLetter) mods.push("shift");
+  if (modifiers.shift) mods.push("shift");
   if (modifiers.alt) mods.push("alt");
   if (modifiers.meta) mods.push("meta");
   if (key === " ") key = "Space";
@@ -538,6 +611,11 @@ export function eventToBinding(e: KeyboardEvent): string {
     alt: e.altKey,
     meta: e.metaKey,
   });
+}
+
+/** The binding a press would have without Shift, for actions that use Shift as a step-size modifier. */
+export function eventToUnshiftedBinding(e: KeyboardEvent): string {
+  return bindingForKey(e.key, { ctrl: e.ctrlKey, shift: false, alt: e.altKey, meta: e.metaKey });
 }
 
 export function isModifierOnly(e: KeyboardEvent): boolean {
@@ -566,7 +644,15 @@ function bindingOverride(id: HotkeyId, overrides: Record<string, string>): strin
 }
 
 export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>): string {
-  return bindingOverride(id, overrides) ?? HOTKEY_MAP[id].defaultBinding;
+  const own = bindingOverride(id, overrides);
+  if (own) return own;
+  const def = HOTKEY_MAP[id];
+  // A key the user picked for another action wins over a default, so a new default never steals it.
+  // Global keys stay live inside the player, so both scopes share one key space.
+  const claimed = Object.entries(overrides).some(
+    ([other, binding]) => other !== id && other in HOTKEY_MAP && binding === def.defaultBinding,
+  );
+  return claimed ? "" : def.defaultBinding;
 }
 
 function keyLabel(p: string): string {
@@ -656,7 +742,7 @@ function defaultBindingFallbacks(e: KeyboardEvent): string[] {
   if (!altGraph && e.key.length === 1 && e.key.charCodeAt(0) > 0x7f) {
     const letter = /^Key([A-Z])$/.exec(e.code);
     if (letter && /^\p{L}$/u.test(e.key)) {
-      add(letter[1], false);
+      add(letter[1], e.shiftKey);
     } else {
       const us = US_PUNCTUATION_BY_CODE[e.code];
       if (us) add(e.shiftKey ? us[1] : us[0], e.shiftKey);
@@ -687,10 +773,11 @@ export function createHotkeyMatcher(
   );
   if (exactMatchExists) return matchesExact;
 
-  return (id) =>
-    isEligible(id) &&
-    !bindingOverride(id, overrides) &&
-    fallbacks.includes(HOTKEY_MAP[id].defaultBinding);
+  return (id) => {
+    if (!isEligible(id) || bindingOverride(id, overrides)) return false;
+    const binding = effectiveBinding(id, overrides);
+    return !!binding && fallbacks.includes(binding);
+  };
 }
 
 export function findHotkeyMatch(

@@ -1,5 +1,5 @@
 import { WheelVolume, type WheelSample } from "@/lib/player/wheel-volume";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { writePlayerPrefs } from "@/lib/player-prefs";
 import { nextAudioTrack, stepSubFontSize, trackDisplayName } from "@/lib/player/track-cycle";
 import { SportsDockControls } from "./sports/dock-controls";
@@ -97,6 +97,8 @@ import { usePlaybackPresence } from "./player/hooks/use-playback-presence";
 import { usePlayerExit } from "./player/hooks/use-player-exit";
 import { usePendingSeekApply } from "./player/hooks/use-pending-seek-apply";
 import { usePlayerHotkeys } from "./player/hooks/use-player-hotkeys";
+import { usePlayerOsd } from "./player/hooks/use-player-osd";
+import type { ActionFeedback } from "@/components/player/action-indicator";
 import { clearMediaControls, updateMediaControls } from "@/lib/media-session";
 import { usePlayerMedia } from "./player/hooks/use-player-media";
 import { useTrickplay } from "./player/hooks/use-trickplay";
@@ -107,7 +109,8 @@ import { useBridgeLoad } from "./player/hooks/use-bridge-load";
 import { useSportsDockSurface } from "./player/hooks/use-sports-dock-surface";
 import { useVideoFill } from "./player/hooks/use-video-fill";
 import { useLivePictureEq } from "./player/hooks/use-live-picture-eq";
-import { useAnime4k } from "./player/hooks/use-anime4k";
+import { smartPictureOn, useAnime4k } from "./player/hooks/use-anime4k";
+import { useSmartPicture } from "./player/hooks/use-smart-picture";
 import { useSdrBoostGate } from "./player/hooks/use-sdr-boost-gate";
 import { PlayerOverlayLayers, type PlayerOverlayLayersProps } from "./player/player-overlay-layers";
 import { StillWatchingPrompt } from "./player/still-watching-prompt";
@@ -129,6 +132,9 @@ import { PlayerInteractionLockControls } from "@/components/player/player-intera
 import { usePlayerInteractionLock } from "./player/hooks/use-player-interaction-lock";
 import { isNextAired } from "@/lib/cw-resurface";
 import { exitAnyFullscreen } from "@/lib/fullscreen-state";
+import { setLayoutEditorOpen, useLayoutEditorOpen } from "@/lib/player/layout-editor";
+
+const InPlayerLayoutEditor = lazy(() => import("./settings/player-layout-panel/in-player-editor"));
 
 /** `leaving`: closed, and kept a moment to fade out over the page (lib/player-leave.ts). */
 export function PlayerView({ src, leaving = false }: { src: PlayerSrc; leaving?: boolean }) {
@@ -167,6 +173,8 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const isKid = useActiveKid() != null;
   const t = useT();
   const chromeTheme = resolveChromeTheme(settings.playerChromeTheme);
+  const layoutEditorOpen = useLayoutEditorOpen();
+  useEffect(() => () => setLayoutEditorOpen(false), []);
   useEffect(() => {
     const root = document.documentElement;
     if (!settings.playerMenuBlack) {
@@ -491,7 +499,6 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   const ab = useAbLoop({
     bridgeRef,
     durationSec: snap.durationSec,
-    enabled: quickToolsEnabled,
     resetKey: src.url,
   });
   const sleep = useSleepTimer({
@@ -950,6 +957,9 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     volume: snap.volume,
     muted: snap.muted,
   });
+  const osd = usePlayerOsd();
+  const hideOsd = osd.hide;
+  const osdFlash = osd.flash;
   const volumeHudEnabled = settings.playerVolumeHud;
   const showVolumeFeedback = useCallback(
     (volume: number, muted: boolean) => {
@@ -957,13 +967,14 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
       if (volumeIndicatorTimerRef.current != null) {
         window.clearTimeout(volumeIndicatorTimerRef.current);
       }
+      hideOsd();
       setVolumeIndicator({ visible: true, volume, muted });
       volumeIndicatorTimerRef.current = window.setTimeout(() => {
         setVolumeIndicator((current) => ({ ...current, visible: false }));
         volumeIndicatorTimerRef.current = null;
       }, 1200);
     },
-    [volumeHudEnabled],
+    [volumeHudEnabled, hideOsd],
   );
   useEffect(() => {
     return () => {
@@ -973,7 +984,45 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     };
   }, []);
 
-  const videoFill = useVideoFill(bridgeRef, src.url, playing);
+  const showActionFeedback = useCallback(
+    (feedback: ActionFeedback) => {
+      // One card at a time in the shared slot: an action replaces a volume card still on screen.
+      if (volumeIndicatorTimerRef.current != null) {
+        window.clearTimeout(volumeIndicatorTimerRef.current);
+        volumeIndicatorTimerRef.current = null;
+      }
+      setVolumeIndicator((current) => (current.visible ? { ...current, visible: false } : current));
+      osdFlash(feedback);
+    },
+    [osdFlash],
+  );
+  // The Anime4K badge already reports the mode, so the card only confirms a change while it is off.
+  const flashAnime4k = (on: boolean) => {
+    // Smart picture has no badge, so its card always confirms the change.
+    if (smartPictureOn(settings)) {
+      showActionFeedback({
+        icon: "upscale",
+        title: t("Smart picture"),
+        value: on ? t("On") : t("Off"),
+      });
+      return;
+    }
+    if (settings.playerAnime4kIndicator) return;
+    showActionFeedback({ icon: "upscale", title: "Anime4K", value: on ? t("On") : t("Off") });
+  };
+  // Ctrl+=, Ctrl+- and Ctrl+0 scale the interface app-wide; the player confirms the new scale.
+  const uiScaleSeen = useRef(settings.uiScale);
+  useEffect(() => {
+    if (uiScaleSeen.current === settings.uiScale) return;
+    uiScaleSeen.current = settings.uiScale;
+    showActionFeedback({
+      icon: "zoom",
+      title: t("Interface scale"),
+      value: `${Math.round(settings.uiScale * 100)}%`,
+    });
+  }, [settings.uiScale, showActionFeedback, t]);
+
+  const videoFill = useVideoFill(bridgeRef, src.url, playing, showActionFeedback);
   useLivePictureEq(bridgeRef, src.url);
   const anime4k = useAnime4k(
     bridgeRef,
@@ -982,6 +1031,15 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     snap.videoWidth,
     snap.videoSourceWidth,
     bridgeReady,
+    snap.videoSourceHeight,
+    snap.firstFrameReady,
+  );
+  useSmartPicture(bridgeRef, bridgeKey, src.url, snap.status === "playing" && !snap.buffering, () =>
+    showActionFeedback({
+      icon: "upscale",
+      title: t("Smart picture"),
+      value: t("Running lighter"),
+    }),
   );
   const holdSpeed = useHoldSpeed({
     enabled: !drawMode && !pipMode && !screenLocked,
@@ -1102,6 +1160,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     cycleSubtitles,
     cycleAudio,
     onSubSize: stepSubtitleSize,
+    onEditLayout: bigPictureActive ? undefined : () => setLayoutEditorOpen(true),
     canShowShortcuts,
     playNext,
     playPrev,
@@ -1113,13 +1172,16 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     toggleDvr: () => setDvrOpen((v) => !v),
     sleep,
     quickToolsEnabled,
+    ab,
     frameGrab,
     onToggleAnime4k: () => {
       if (!anime4k.available) {
         showSyncToast("error", t("Anime4K isn't set up yet. Turn it on in Settings under Anime."));
         return;
       }
-      anime4k.setMode(anime4k.mode === "off" ? "auto" : "off");
+      const turningOn = anime4k.mode === "off";
+      anime4k.setMode(turningOn ? "auto" : "off");
+      flashAnime4k(turningOn);
     },
     onAnime4kOn: () => {
       if (!anime4k.available) {
@@ -1127,9 +1189,11 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
         return;
       }
       anime4k.setMode("auto");
+      flashAnime4k(true);
     },
     onAnime4kOff: () => {
       anime4k.setMode("off");
+      flashAnime4k(false);
     },
     onReloadSource: reloadSource,
     onRestartServer: restartStreamServer,
@@ -1137,6 +1201,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     clip,
     videoFill,
     onVolumeFeedback: showVolumeFeedback,
+    onOsd: showActionFeedback,
   });
 
   useEffect(() => {
@@ -1395,7 +1460,12 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
   // button, the X-ray overlay and the P2P chip, and none of them belong on a
   // television. Big Picture renders its own.
   const showChrome =
-    !screenLocked && !loaderActive && !loaderShowing && !tenFoot && (chromeVisible || drawMode);
+    !screenLocked &&
+    !layoutEditorOpen &&
+    !loaderActive &&
+    !loaderShowing &&
+    !tenFoot &&
+    (chromeVisible || drawMode);
   const liveShellSnap =
     cast.castDevice && !cast.audioRouting
       ? { ...snap, status: (cast.castPlaying ? "playing" : "paused") as typeof snap.status }
@@ -1483,7 +1553,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     subtitleOffsetSec,
     volumeIndicator,
     volumeHudPosition: settings.playerVolumeHudPosition,
-    videoFillPill: videoFill.pill,
+    actionIndicator: osd.state,
     cropMode: videoFill.mode,
     onCropMode: videoFill.setMode,
     anime4kMode: anime4k.mode,
@@ -1748,6 +1818,11 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
         />
       )}
       {!docked && <PlayerOverlayLayers {...overlayProps} />}
+      {layoutEditorOpen && !leaving && (
+        <Suspense fallback={null}>
+          <InPlayerLayoutEditor theme={chromeTheme} onClose={() => setLayoutEditorOpen(false)} />
+        </Suspense>
+      )}
       {endScreen.open && (
         <EndScreen
           mode={endScreen.mode}

@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlaybackPosition } from "@/lib/player/playback-clock";
 import { nextEpisodeLead, upNextFrom, upNextPlan, upNextSecondsLeft } from "@/lib/player/up-next";
-import { SkipPill } from "@/components/player/skip-pill";
-import { BpSkipPill } from "@/views/big-picture/player/bp-skip-pill";
+import { SkipPill, UndoSkipPill } from "@/components/player/skip-pill";
+import { BpSkipPill, BpUndoSkipPill } from "@/views/big-picture/player/bp-skip-pill";
+import { createHotkeyMatcher, isPlayerHotkeyTarget, isTypingTarget } from "@/lib/hotkeys";
+import { isPlayerInteractionLocked } from "@/lib/player/interaction-lock";
 import { activeSegment, type SkipSegment } from "@/lib/skip-intro";
-import { claimAutoSkip, markSkipped, type SkippedOnce } from "@/lib/skip-intro/skipped-once";
+import {
+  claimAutoSkip,
+  markSkipped,
+  skipKey,
+  type SkippedOnce,
+} from "@/lib/skip-intro/skipped-once";
 import { useSettings } from "@/lib/settings";
 import type { SpoilerMask } from "@/lib/spoilers";
 import type { PlayEpisode } from "@/lib/view";
 
 export { nextEpisodeLead };
+
+const UNDO_SKIP_MS = 4000;
 
 export function SkipPillContainer({
   engine,
@@ -109,6 +118,15 @@ export function SkipPillContainer({
     if (onCountdownNext()) skipped.upNextKept = true;
   }, [countdownDone, allowAutoSkip, skipped, onCountdownNext]);
 
+  const [undo, setUndo] = useState<{ fromSec: number; key: string } | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const id = window.setTimeout(() => setUndo(null), UNDO_SKIP_MS);
+    return () => window.clearTimeout(id);
+  }, [undo]);
+  // `skipped` is a new one for each video.
+  useEffect(() => setUndo(null), [skipped]);
+
   useEffect(() => {
     if (!allowAutoSkip || positionSec <= 0 || !realActiveSkip) return;
     // With a next episode the card is the credits' skip: its countdown starts the episode.
@@ -124,6 +142,7 @@ export function SkipPillContainer({
       (realActiveSkip.kind === "ad" && settings.autoSkipAd);
     if (!wantSkip) return;
     if (!claimAutoSkip(skipped, realActiveSkip)) return;
+    setUndo({ fromSec: positionSec, key: skipKey(realActiveSkip) });
     onSkip(realActiveSkip.endSec);
   }, [
     settings.autoSkipIntro,
@@ -146,10 +165,7 @@ export function SkipPillContainer({
     setDismissedKeys(new Set());
     prevSkipKeyRef.current = null;
   }, [skipSegments]);
-  const buttonKey =
-    realActiveSkip && settings.showSkipButton
-      ? `${realActiveSkip.kind}:${Math.round(realActiveSkip.startSec)}:${Math.round(realActiveSkip.endSec)}`
-      : null;
+  const buttonKey = realActiveSkip && settings.showSkipButton ? skipKey(realActiveSkip) : null;
   useEffect(() => {
     if (!buttonKey || settings.skipButtonHideSec <= 0) return;
     const id = window.setTimeout(
@@ -194,7 +210,10 @@ export function SkipPillContainer({
     visible,
     onSkip: () => {
       if (!activeSkip) return;
-      if (displaySkip) markSkipped(skipped, displaySkip);
+      if (displaySkip) {
+        markSkipped(skipped, displaySkip);
+        setUndo({ fromSec: positionSec, key: skipKey(displaySkip) });
+      }
       onSkip(activeSkip.endSec);
     },
     onNextEpisode,
@@ -208,6 +227,62 @@ export function SkipPillContainer({
         : undefined,
   };
 
-  if (tenFoot) return <BpSkipPill {...shared} />;
-  return <SkipPill engine={engine} {...shared} />;
+  // Back inside the segment its Skip button is offered again, whatever had hidden it.
+  const undoSkip = undo
+    ? () => {
+        setAutoHiddenKey((prev) => (prev === undo.key ? null : prev));
+        setDismissedKeys((prev) => new Set([...prev].filter((key) => key !== undo.key)));
+        setUndo(null);
+        onSkip(undo.fromSec);
+      }
+    : undefined;
+
+  const keysRef = useRef<Record<"skip" | "undo", () => boolean>>({
+    skip: () => false,
+    undo: () => false,
+  });
+  keysRef.current = {
+    skip: () => {
+      if (!realActiveSkip || (plan && realActiveSkip.kind === "outro")) return false;
+      markSkipped(skipped, realActiveSkip);
+      setUndo({ fromSec: positionSec, key: skipKey(realActiveSkip) });
+      onSkip(realActiveSkip.endSec);
+      return true;
+    },
+    undo: () => {
+      undoSkip?.();
+      return !!undoSkip;
+    },
+  };
+  const overrides = settings.hotkeys;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || !isPlayerHotkeyTarget(e) || isTypingTarget(e)) return;
+      if (isPlayerInteractionLocked()) return;
+      const match = createHotkeyMatcher(e, overrides ?? {}, "Player");
+      if (
+        match("playerSkipSegment")
+          ? keysRef.current.skip()
+          : match("playerUndoSkip") && keysRef.current.undo()
+      )
+        e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [overrides]);
+
+  const undoVisible = visible && !activeSkip;
+  if (tenFoot)
+    return (
+      <>
+        <BpSkipPill {...shared} />
+        <BpUndoSkipPill visible={undoVisible} onUndo={undoSkip} />
+      </>
+    );
+  return (
+    <>
+      <SkipPill engine={engine} {...shared} />
+      <UndoSkipPill engine={engine} visible={undoVisible} onUndo={undoSkip} />
+    </>
+  );
 }

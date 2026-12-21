@@ -61,6 +61,7 @@ test("Cinemeta episode grids restore the saved season after recreation", () => {
     },
     "@/lib/local-library/use-series-play": { useLocalAwareSeriesPlay: () => () => {} },
     "@/lib/episode-progress": { resumeDefaultSeason: () => 1 },
+    "@/lib/spoilers": { episodeSpoilerMasks: () => new Map() },
     "./episode-groups": { groupEpisodes, episodeNumber, episodeSeason },
     "./helpers": { isUpcomingDate: () => false },
     "./episode-grid": { EpisodeGrid },

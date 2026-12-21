@@ -38,6 +38,7 @@ export const SECTION_TABS: Partial<Record<SectionId, TabEntry[]>> = {
     { id: "advanced", label: "mpv.conf", icon: "FileCode" },
   ],
   shaders: [
+    { id: "smart", label: "Smart picture", icon: "Contrast" },
     { id: "anime4k", label: "Anime Shaders", icon: "Sparkles" },
     { id: "more", label: "More shaders", icon: "Layers" },
   ],

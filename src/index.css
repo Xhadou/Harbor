@@ -3534,6 +3534,7 @@ html:not([data-input-modality="pointer"])
       [data-harbor-player][tabindex="-1"],
       .hset-title[tabindex="-1"],
       [data-search-overlay] input,
+      [data-player-console] input,
       [data-settings-search-field] input,
       [data-plugins-search] input
     )

@@ -35,6 +35,17 @@ async function readMpvBoolean(name: string): Promise<boolean | null> {
   }
 }
 
+/** A property as mpv holds it now; null when there is no mpv to ask. */
+export async function readMpvProp(name: string): Promise<string | null> {
+  if (!isTauri) return null;
+  try {
+    const value = await invoke<number | string | null>("mpv_get_property", { name });
+    return value == null ? null : String(value);
+  } catch {
+    return null;
+  }
+}
+
 export async function readMpvVideoFps(): Promise<number | null> {
   const estimated = await readMpvNumber("estimated-vf-fps");
   if (estimated != null && estimated > 0) return estimated;

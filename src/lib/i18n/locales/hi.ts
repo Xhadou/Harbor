@@ -29,6 +29,7 @@ import plugins from "./hi/plugins";
 import brands from "./hi/brands";
 import bpSports from "./hi/bp-sports";
 import queueBasket from "./hi/queue-basket";
+import smartPicture from "./hi/smart-picture";
 import liveWeb from "./hi/live-web";
 
 import nytTv from "./hi/nyt-tv";
@@ -73,6 +74,7 @@ const hi: Record<string, string> = {
   ...playOrders,
   ...reviews,
   ...queueBasket,
+  ...smartPicture,
   ...liveWeb,
   ...newStrings,
 };

@@ -738,57 +738,15 @@ const settingsRefinements: Record<string, string> = {
     "A barra lateral das configurações usa um conjunto separado de ícones, que não foi desenhado por Abiyyu.",
   "Controller button glyphs:": "Símbolos dos botões dos controles:",
   "Previous season": "Temporada anterior",
-  "Next season": "Próxima temporada",
-  "Jump to the next unwatched episode": "Ir para o próximo episódio não assistido",
-  "Scroll the episode list to the first episode you have not watched when you open a show or change season.":
-    "Rola a lista até o primeiro episódio que você não assistiu ao abrir uma série ou trocar de temporada.",
-  "Loading releases…": "Carregando lançamentos…",
-  "Checking {done} of {total} titles": "Verificando {done} de {total} títulos",
   "Undo skip": "Desfazer pulo",
-  "Hide Undo skip": "Ocultar Desfazer pulo",
   "Jump back to where you were before the last skip, while Undo skip is showing.":
     "Volta para onde você estava antes do último pulo, enquanto Desfazer pulo estiver visível.",
   "Skip intro / credits": "Pular abertura / créditos",
   "Skip the intro, recap, credits or ad that is playing now.":
     "Pula a abertura, o resumo, os créditos ou o anúncio que está passando agora.",
   "Auto-skip": "Pular automaticamente",
-  Recaps: "Resumos",
   Credits: "Créditos",
-  "Injected ads": "Anúncios inseridos",
-  "Scroll over the speed button to change speed": "Role sobre o botão de velocidade para alterá-la",
-  "Wheel up speeds playback up and wheel down slows it down, by the speed step above.":
-    "Rolar para cima acelera e para baixo desacelera a reprodução, pelo passo de velocidade acima.",
   Resumed: "Retomado",
-  "Speed pop-up": "Indicador de velocidade",
-  "Speed pop-up while watching": "Indicador de velocidade durante a exibição",
-  "Speed pop-up position": "Posição do indicador de velocidade",
-  "Show the playback speed when you change it with a shortcut or the speed menu.":
-    "Mostra a velocidade de reprodução quando você a altera com um atalho ou o menu de velocidade.",
-  "This remote isn't paired. Scan the QR code in Harbor's settings on your computer again.":
-    "Este controle não está pareado. Escaneie novamente o código QR nas configurações do Harbor no seu computador.",
-  "Pair {name} with this Harbor?": "Parear {name} com este Harbor?",
-  "Type this code on that computer. Only pair computers you trust.":
-    "Digite este código naquele computador. Pareie apenas computadores em que você confia.",
-  "Another computer": "Outro computador",
-  "Paired computers": "Computadores pareados",
-  "These computers paired with this Harbor and can send it titles with Play on.":
-    "Estes computadores estão pareados com este Harbor e podem enviar títulos a ele com Play on.",
-  "No computer has paired with this Harbor yet.":
-    "Nenhum computador foi pareado com este Harbor ainda.",
-  "This theme's script is turned off": "O script deste tema está desativado",
-  "This theme's script is running": "O script deste tema está em execução",
-  "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
-    "Os scripts de temas têm acesso total ao Harbor e aos seus arquivos. Execute apenas o script de um tema em que você confia.",
-  "Run this theme's script": "Executar o script deste tema",
-  "Turn off script": "Desativar script",
-  "Previous channel (Live TV)": "Canal anterior (TV ao vivo)",
-  "Stop GIF recording": "Parar gravação de GIF",
-  "Save the last {n} seconds": "Salvar os últimos {n} segundos",
-  "Clip length": "Duração do clipe",
-  "How many seconds Save video clip keeps, counting back from where you are.":
-    "Quantos segundos Salvar clipe de vídeo guarda, contando para trás a partir de onde você está.",
-  "Save the last seconds of video, set by Clip length, as a clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor.":
-    "Salva os últimos segundos do vídeo, conforme a duração do clipe, como um clipe com áudio, com ou sem legendas. Salva em Pictures/Harbor.",
   "Cycle subtitles backward": "Alternar legendas para trás",
   "Cycle through subtitle tracks in reverse order.":
     "Percorre as faixas de legendas em ordem inversa.",
@@ -802,47 +760,15 @@ const settingsRefinements: Record<string, string> = {
   "Click any binding to rebind it. Press Esc while capturing to cancel. Shift counts, so K and Shift+K can do different things.":
     "Clique em um atalho para alterá-lo. Pressione Esc durante a captura para cancelar. Shift conta, então K e Shift+K podem fazer coisas diferentes.",
   "A-B loop": "Loop A-B",
-  "Looping {a} – {b}": "Repetindo {a} – {b}",
-  "Start set at {a}": "Início em {a}",
-  "Show stats": "Mostrar estatísticas",
-  "Hide stats": "Ocultar estatísticas",
-  "Open search": "Abrir pesquisa",
-  "Open or close the search overlay.": "Abre ou fecha a pesquisa.",
-  "Next room": "Próxima seção",
-  "Go to the next room in the sidebar. Off while the player is open.":
-    "Vai para a próxima seção da barra lateral. Desativado com o player aberto.",
-  "Previous room": "Seção anterior",
-  "Go to the previous room in the sidebar. Off while the player is open.":
-    "Vai para a seção anterior da barra lateral. Desativado com o player aberto.",
-  "Go to room 1-9": "Ir para a seção 1-9",
-  "Hold this modifier and press 1-9 to open that sidebar room. When changing it, press any digit with the modifier you want, or Delete to turn it off. Off while the player is open.":
-    "Segure este modificador e pressione 1-9 para abrir essa seção da barra lateral. Para mudar, pressione qualquer dígito com o modificador desejado, ou Delete para desativar. Desativado com o player aberto.",
-  "Toggle window fullscreen": "Alternar tela cheia da janela",
-  "Make Harbor's window fill the screen, or restore it.":
-    "Faz a janela do Harbor ocupar a tela, ou a restaura.",
-  "Toggle memory monitor": "Alternar monitor de memória",
-  "Show or hide the memory and cache monitor.": "Mostra ou oculta o monitor de memória e cache.",
-  "Show test error page": "Mostrar página de erro de teste",
-  "Open Harbor's error page with a sample error, to check how it looks.":
-    "Abre a página de erro do Harbor com um erro de exemplo para ver como ela fica.",
-  "Jump through video 0-9": "Pular pelo vídeo 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Pressione 0-9 para ir a esse décimo do vídeo (0 é o início, 5 o meio). Para mudar, pressione qualquer dígito com o modificador desejado, ou Delete para desativar.",
-  "Write a chat message": "Escrever mensagem no chat",
-  "Open the watch-party chat box (in a Together room).":
-    "Abre a caixa de chat da sessão em grupo (em uma sala Together).",
-  "Enter or exit fullscreen while reading.": "Entra ou sai da tela cheia durante a leitura.",
   "Press {key}": "Pressione {key}",
-  "Press a modifier + digit…": "Pressione um modificador + dígito…",
   Developer: "Desenvolvedor",
-  "Jump to {time}": "Ir para {time}",
   "Start set": "Início definido",
   "End set": "Fim definido",
   "Checking GitHub for a newer build.": "Verificando GitHub em busca de uma build mais recente.",
-  "Harbor checks its GitHub releases for new versions and installs them in place. Nothing installs until you choose to, and a dismissed update never nags you again.":
-    "O Harbor verifica o GitHub em busca de novas versões e as instala no local. Nada é instalado até você decidir, e uma atualização dispensada nunca mais incomoda.",
-  "Harbor offers the newest build again on its next check. Dismiss that update to stay on the earlier one.":
-    "O Harbor volta a oferecer a build mais recente na próxima verificação. Dispense essa atualização para continuar na build anterior.",
+  "Harbor couldn't find this episode's file in this source. Pick another source.":
+    "O Harbor não encontrou o arquivo deste episódio nesta fonte. Escolha outra fonte.",
+  "Your debrid couldn't serve the selected file from this source. Pick another source.":
+    "Seu serviço debrid não conseguiu fornecer o arquivo selecionado desta fonte. Escolha outra fonte.",
   "Disk cache": "Cache em disco",
   "Buffer streams in a folder on disk instead of memory. Useful on low-memory computers or for big remuxes. Off keeps buffering in memory.":
     "Armazena os streams em uma pasta no disco em vez da memória. Útil em computadores com pouca memória ou para remuxes grandes. Desativado, o buffer continua na memória.",
@@ -855,10 +781,48 @@ const settingsRefinements: Record<string, string> = {
   "Pick a drive with room to spare. Harbor only writes inside its own subfolder.":
     "Escolha uma unidade com espaço de sobra. O Harbor só grava dentro da própria subpasta.",
   "Disk cache folder": "Pasta do cache em disco",
-  "Harbor couldn't find this episode's file in this source. Pick another source.":
-    "O Harbor não encontrou o arquivo deste episódio nesta fonte. Escolha outra fonte.",
-  "Your debrid couldn't serve the selected file from this source. Pick another source.":
-    "Seu serviço debrid não conseguiu fornecer o arquivo selecionado desta fonte. Escolha outra fonte.",
+  "Local subtitles": "Legendas locais",
+  "Choose a folder to automatically load matching subtitles for movies and episodes.":
+    "Escolha uma pasta para carregar automaticamente as legendas correspondentes a filmes e episódios.",
+  "Subtitle folder": "Pasta de legendas",
+  "No folder selected": "Nenhuma pasta selecionada",
+  "Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.":
+    "O Harbor não consegue ler esta pasta, então nenhuma legenda será carregada dela. Escolha-a novamente ou escolha outra pasta.",
+  "Send anyway": "Enviar mesmo assim",
+  "Discard message": "Descartar mensagem",
+  "This message may already have been delivered. Sending it again can post it twice.":
+    "Esta mensagem pode já ter sido entregue. Enviá-la novamente pode publicá-la duas vezes.",
+  "Save the last": "Salvar os últimos",
+  Shorter: "Mais curto",
+  Longer: "Mais longo",
+  "Right-click or hold for more options":
+    "Clique com o botão direito ou mantenha pressionado para mais opções",
+  "Short seek": "Salto curto",
+  "Change seek steps": "Alterar os saltos",
+  Started: "Iniciado",
+  Screenshots: "Capturas de tela",
+  GIFs: "GIFs",
+  "Video clips": "Clipes de vídeo",
+  "Player captures": "Capturas do player",
+  "Pictures/Harbor": "Imagens/Harbor",
+  "Save the current frame (video only, no subtitles) as a PNG to the Screenshots folder.":
+    "Salva o quadro atual (só o vídeo, sem legendas) como PNG na pasta de capturas de tela.",
+  "Start or stop recording a GIF of the video (no subtitles). Saves to the GIFs folder.":
+    "Inicia ou para a gravação de um GIF do vídeo (sem legendas). Salva na pasta de GIFs.",
+  "Save the last seconds of video, set by Clip length, as a clip with audio, choosing subtitles on or off. Saves to the Video clips folder.":
+    "Salva os últimos segundos do vídeo, conforme a duração do clipe, como um clipe com áudio, com ou sem legendas. Salva na pasta de clipes de vídeo.",
+  "Start downloading the video you are watching, or cancel a download in progress.":
+    "Começa a baixar o vídeo que você está assistindo ou cancela um download em andamento.",
+  "Open the list of devices to cast to.": "Abre a lista de dispositivos para transmitir.",
+  "Cycle audio tracks backward": "Percorrer faixas de áudio para trás",
+  "Switch to the previous audio track.": "Muda para a faixa de áudio anterior.",
+  "Drop here": "Solte aqui",
+  "Drop here to hide": "Solte aqui para ocultar",
+  "Click any control to edit it, or drag it to a new spot.":
+    "Clique em um controle para editá-lo ou arraste-o para outro lugar.",
+  "Show {label}, or drag it onto the player": "Mostrar {label} ou arrastá-lo para o player",
+  "Open the layout editor over the video, without leaving playback.":
+    "Abre o editor de layout sobre o vídeo, sem sair da reprodução.",
 };
 
 export default settingsRefinements;

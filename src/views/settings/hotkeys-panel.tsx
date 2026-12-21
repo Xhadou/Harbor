@@ -93,10 +93,7 @@ export function HotkeysPanel() {
       if (isModifierOnly(e)) return;
       const binding = eventToBinding(e);
       const dupe = HOTKEYS.find(
-        (h) =>
-          h.id !== capturing &&
-          h.scope === HOTKEY_MAP[capturing].scope &&
-          effectiveBinding(h.id, overrides) === binding,
+        (h) => h.id !== capturing && effectiveBinding(h.id, overrides) === binding,
       );
       if (dupe) {
         setConflict({ target: capturing, existing: dupe.id, binding });
@@ -165,7 +162,7 @@ export function HotkeysPanel() {
         <>
           <p className={`max-w-[70ch] ${ROW_DESC}`}>
             {t(
-              "Click any binding to rebind it. Press Esc while capturing to cancel. Letters ignore Shift (so K and Shift+K trigger the same action).",
+              "Click any binding to rebind it. Press Esc while capturing to cancel. Shift counts, so K and Shift+K can do different things.",
             )}
           </p>
 

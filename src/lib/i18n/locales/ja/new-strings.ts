@@ -1583,6 +1583,11 @@ const newStrings: Record<string, string> = {
   "Bottom center": "下中央",
   "its name": "その名前",
   "TV Short": "TV短編",
+  "Playback console": "再生コンソール",
+  "Problems only": "問題のみ",
+  "Type an mpv option, or help": "mpvのオプション、またはhelpを入力",
+  "Not a command. Type help for examples.":
+    "コマンドではありません。例を見るにはhelpと入力してください。",
 };
 
 export default newStrings;
