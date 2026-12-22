@@ -190,7 +190,9 @@ public actor LocalLibraryStore {
         return nil
     }
 
-    public func save(_ l: LocalLibrary) throws {
+    public func save(_ l: LocalLibrary) throws { try Self.write(l, to: file) }
+
+    static func write(_ l: LocalLibrary, to file: URL) throws {
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(l).write(to: file, options: .atomic)
     }

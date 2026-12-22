@@ -16,15 +16,16 @@ public struct CarryOver {
     private let store: any Store
     private let secrets: any Store
     private let downloads: URL?
+    private let library: URL?
     private let now: Int
     /// Its own ids for the profiles, by the ones the account knows them under.
     private let ids: [(local: String, sync: String)]
     private let profiles: [JSON.Object]
     public private(set) var taken: [String: Int] = [:]
 
-    /// `downloads`: the file this app lists its downloads in.
-    public init(_ old: OldApp, store: any Store, secrets: any Store, downloads: URL?, now: Int = nowMs()) {
-        self.old = old; self.store = store; self.secrets = secrets; self.downloads = downloads; self.now = now
+    /// `downloads`: the file this app lists its downloads in; `library`: the one of the files on this Mac.
+    public init(_ old: OldApp, store: any Store, secrets: any Store, downloads: URL?, library: URL? = nil, now: Int = nowMs()) {
+        self.old = old; self.store = store; self.secrets = secrets; self.downloads = downloads; self.library = library; self.now = now
         let known = Self.object(old.local["harbor.sync.idmap"])
         profiles = Self.object(old.local["harbor.profiles.v1"]).array("profiles")?.compactMap(\.object) ?? []
         ids = profiles.compactMap { p in p.string("id").flatMap { local in known.string(local).map { (local, $0) } } }
@@ -38,6 +39,7 @@ public struct CarryOver {
         "harbor.player.prefs.v1", "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
+        "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
@@ -60,6 +62,8 @@ public struct CarryOver {
         browsing()
         playback()
         savedFiles()
+        servers()
+        localLibrary()
         rest()
         return .done
     }
@@ -295,6 +299,40 @@ public struct CarryOver {
         for (to, value) in [("poster", o.string("poster")), ("label", o.string("streamLabel")), ("episodeName", o.string("subtitle"))] { if let value { out[to] = .string(value) } }
         for (to, value) in [("season", season), ("episode", episode), ("total", o.int("totalBytes"))] { if let value { out[to] = JSON(value) } }
         return .object(out)
+    }
+
+    // MARK: Home servers and the files on this Mac
+
+    /// Each profile's servers, still signed in. What they hold isn't taken: it is read from them anew.
+    private mutating func servers() {
+        guard store.string(ServerConnections.key) == nil else { return }
+        let sync = Dictionary(ids.map { ($0.local, $0.sync) }) { a, _ in a }
+        let list = (Self.array(old.local["harbor.media-server.connections.v1"]) ?? []).compactMap { c -> JSON? in
+            guard var o = c.object, let id = o.string("id"), let local = o.string("profileId"), let mine = sync[local] else { return nil }
+            o["profileId"] = .string(mine)
+            o["lastSyncAt"] = nil; o["lastSyncResult"] = nil
+            secret(ServerConnections.tokenKey(profile: mine, id: id), old.secrets.string("harbor.media-server.token.v1.\(local).\(id)"), as: "home server sign-ins")
+            return .object(o)
+        }
+        if !list.isEmpty {
+            store.set(JSON.array(list).serialized, for: ServerConnections.key)
+            taken["home servers"] = list.count
+        }
+        for (local, mine) in ids { secret(PlexSignIn.deviceKey(mine), old.secrets.string("harbor.plex-auth.device.v1.\(local)"), as: "home server sign-ins") }
+    }
+
+    /// The old app moved its list to a database only a web view reads; what is still in its local
+    /// storage is taken, and what was removed from the list stays off it when a folder is added again.
+    private mutating func localLibrary() {
+        guard let library, !FileManager.default.fileExists(atPath: library.path(percentEncoded: false)) else { return }
+        let files = (Self.array(old.local["harbor.library.local.v1"]) ?? []).compactMap { $0.object.flatMap(LocalFile.init) }
+        let removed = Set((Self.array(old.local["harbor.library.local.removed.v1"]) ?? []).compactMap(\.string))
+        guard !files.isEmpty || !removed.isEmpty else { return }
+        let all = LocalLibrary(files: files, removed: removed)
+        do {
+            try LocalLibraryStore.write(all, to: library)
+            taken["local files"] = all.files.count
+        } catch { taken["local files"] = 0 }
     }
 
     // MARK: The rest
