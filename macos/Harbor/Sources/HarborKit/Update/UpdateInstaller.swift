@@ -1,0 +1,100 @@
+import Darwin
+import Foundation
+import Security
+
+/// Turns a downloaded archive into the installed app. Every check comes before the first change to
+/// the app, and the change itself is one exchange of two folders.
+public struct UpdateInstaller: Sendable {
+    /// The app that is running.
+    public var app: URL
+    public var current: String
+    public var bundleId: String
+
+    public init(app: URL, current: String, bundleId: String) { self.app = app; self.current = current; self.bundleId = bundleId }
+
+    /// An app checked and ready, on the installed one's own disk.
+    public struct Ready: Sendable {
+        public let app: URL
+        /// Holds it, and after `install` the version before; to be deleted once Harbor has quit.
+        public let folder: URL
+    }
+
+    /// Whether the app can be replaced where it is, asked before anything is fetched.
+    public func checkPlace() throws(UpdateFailure) {
+        let path = app.path(percentEncoded: false)
+        // macOS runs an app opened from a download or a disk image from a read-only copy.
+        if path.contains("/AppTranslocation/") || access(path, W_OK) != 0 || access(app.appending(path: "Contents").path(percentEncoded: false), W_OK) != 0 { throw .place }
+    }
+
+    /// Unpacks `archive`, whose signature is good, and checks that it holds `version` of this app.
+    /// The version in the feed is not signed, so an old archive under a new number stops here.
+    public func prepare(_ archive: URL, version: String) async throws -> Ready {
+        try checkPlace()
+        let folder: URL
+        do { folder = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true) } catch { throw UpdateFailure.place }
+        do {
+            guard try await Self.run("/usr/bin/tar", ["-xzf", archive.path(percentEncoded: false), "-C", folder.path(percentEncoded: false)]) == 0 else {
+                throw UpdateFailure.install("tar")
+            }
+            let found = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.pathExtension == "app" }
+            guard found.count == 1, let new = found.first else { throw UpdateFailure.notGenuine }
+            try check(new, version: version)
+            return Ready(app: new, folder: folder)
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+            throw error
+        }
+    }
+
+    private func check(_ bundle: URL, version: String) throws {
+        let plist = try? Data(contentsOf: bundle.appending(path: "Contents/Info.plist"))
+        guard let info = plist.flatMap({ try? PropertyListSerialization.propertyList(from: $0, format: nil) }) as? [String: Any],
+              info["CFBundleIdentifier"] as? String == bundleId, let theirs = info["CFBundleShortVersionString"] as? String, theirs == version,
+              let new = UpdateVersion(theirs), let mine = UpdateVersion(current), mine < new else { throw UpdateFailure.notGenuine }
+        if let needs = info["LSMinimumSystemVersion"] as? String {
+            let v = ProcessInfo.processInfo.operatingSystemVersion
+            if [v.majorVersion, v.minorVersion, v.patchVersion].lexicographicallyPrecedes(needs.split(separator: ".").compactMap { Int($0) }) {
+                throw UpdateFailure.system(needs)
+            }
+        }
+        var code: SecStaticCode?
+        let strict = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
+        guard SecStaticCodeCreateWithPath(bundle as CFURL, [], &code) == errSecSuccess, let code,
+              SecStaticCodeCheckValidity(code, strict, nil) == errSecSuccess else { throw UpdateFailure.notGenuine }
+    }
+
+    /// Puts the new version in the installed app's own folder. The folder itself stays, because the
+    /// Dock knows an app by it: a new one there would leave the pinned icon on the old copy.
+    public func install(_ ready: Ready) throws(UpdateFailure) {
+        let new = ready.app.appending(path: "Contents").path(percentEncoded: false), old = app.appending(path: "Contents").path(percentEncoded: false)
+        guard renamex_np(new, old, UInt32(RENAME_SWAP)) == 0 else {
+            let why = errno
+            throw why == EACCES || why == EPERM || why == EROFS ? .place : .install(String(cString: strerror(why)))
+        }
+        // LaunchServices reads an app's Info.plist again when its folder has changed.
+        utimes(app.path(percentEncoded: false), nil)
+    }
+
+    /// Opens the app again once this process has ended, and deletes the version before.
+    public func relaunch(after pid: Int32 = getpid(), clearing folder: URL?) throws {
+        let helper = Process()
+        helper.executableURL = URL(filePath: "/bin/sh")
+        helper.arguments = [
+            "-c", #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; [ -n "$3" ] && /bin/rm -rf "$3"; exec /usr/bin/open "$2""#, "harbor-relaunch",
+            String(pid), app.path(percentEncoded: false), folder?.path(percentEncoded: false) ?? "",
+        ]
+        try helper.run()
+    }
+
+    private static func run(_ tool: String, _ arguments: [String]) async throws -> Int32 {
+        let process = Process()
+        process.executableURL = URL(filePath: tool)
+        process.arguments = arguments
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        return try await withCheckedThrowingContinuation { done in
+            process.terminationHandler = { done.resume(returning: $0.terminationStatus) }
+            do { try process.run() } catch { process.terminationHandler = nil; done.resume(throwing: error) }
+        }
+    }
+}

@@ -6,6 +6,7 @@ enum Log {
     static let account = Logger(subsystem: "app.harbor.mac.native", category: "account")
     static let trackers = Logger(subsystem: "app.harbor.mac.native", category: "trackers")
     static let data = Logger(subsystem: "app.harbor.mac.native", category: "data")
+    static let carry = Logger(subsystem: "app.harbor.mac.native", category: "carry")
 
     /// The kind of an error, as the TV logs `javaClass.simpleName`: never its message, which may hold a URL.
     static func kind(_ e: Error) -> String {

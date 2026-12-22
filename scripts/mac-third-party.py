@@ -9,6 +9,9 @@ its source.
 
   notices --frameworks DIR --out FILE    the notices file that goes inside the app
   source  --frameworks DIR --out FILE    the source archive attached to a release
+
+The native app (macos/scripts/package-app.sh) adds --native, for its own Rust crates and no
+JavaScript, and --homebrew with the folder macos/scripts/libraries.py laid its packages out in.
 """
 
 import argparse
@@ -28,6 +31,8 @@ CACHE = ROOT / "src-tauri" / "target" / "source-cache"
 REPO = "https://github.com/Xhadou/Harbor"
 LICENSE_NAME = re.compile(r"(?i)^(copying|license|licence|notice|copyright|unlicense)")
 TOOLS = ("ffmpeg", "ffprobe", "mpv")
+HOMEBREW = Path("/opt/homebrew")
+NATIVE = False
 
 
 def run(*cmd: str) -> str:
@@ -51,12 +56,12 @@ def kegs(frameworks: Path) -> list[tuple[str, str, Path, list[str]]]:
     found: dict[tuple[str, str], list[str]] = {}
     for name in names:
         folder = "bin" if name in TOOLS else "lib"
-        hits = sorted({p.resolve() for p in Path("/opt/homebrew/opt").glob(f"*/{folder}/{name}")})
+        hits = sorted({p.resolve() for p in (HOMEBREW / "opt").glob(f"*/{folder}/{name}")})
         if not hits:
             sys.exit(f"[third-party] {name} is not from a Homebrew package; add its source by hand")
-        match = re.match(r"/opt/homebrew/Cellar/([^/]+)/([^/]+)/", str(hits[0]))
-        found.setdefault((match[1], match[2]), []).append(name)
-    return [(f, v, Path("/opt/homebrew/Cellar") / f / v, sorted(files)) for (f, v), files in sorted(found.items())]
+        match = hits[0].relative_to((HOMEBREW / "Cellar").resolve()).parts
+        found.setdefault((match[0], match[1]), []).append(name)
+    return [(f, v, HOMEBREW / "Cellar" / f / v, sorted(files)) for (f, v), files in sorted(found.items())]
 
 
 def recipe(keg: Path, formula: str) -> Path:
@@ -98,11 +103,11 @@ def rust_packages(kinds: tuple[str | None, ...] = (None,)) -> list[tuple[str, st
     `kinds` is the kinds of dependency to follow; None is the ordinary one, which reaches the
     app, and "build" adds what only runs while it is built.
     """
+    crate = ["macos/HarborEngine/Cargo.toml"] if NATIVE else ["src-tauri/Cargo.toml", "--no-default-features", "--features", "plugins,silero-vad"]
     meta = json.loads(
         run(
             "cargo", "metadata", "--format-version", "1", "--offline", "--locked",
-            "--manifest-path", "src-tauri/Cargo.toml", "--filter-platform", host_target(),
-            "--no-default-features", "--features", "plugins,silero-vad",
+            "--filter-platform", host_target(), "--manifest-path", *crate,
         )
     )  # fmt: skip
     nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
@@ -122,6 +127,8 @@ def rust_packages(kinds: tuple[str | None, ...] = (None,)) -> list[tuple[str, st
 
 
 def js_packages() -> list[tuple[str, str, str, Path]]:
+    if NATIVE:
+        return []
     listed = json.loads(run("pnpm", "licenses", "list", "--prod", "--json"))
     out = set()
     for license_name, entries in listed.items():
@@ -140,7 +147,8 @@ def rule(title: str) -> str:
 
 def write_notices(frameworks: Path, out: Path) -> None:
     v = version()
-    packages = kegs(frameworks)
+    components = kegs(frameworks)
+    packages = "Rust crates" if NATIVE else "Rust and JavaScript packages"
     gpl = (ROOT / "src/assets/licenses/GPL-3.0-or-later.txt").read_text()
     ytdlp = run(f"src-tauri/binaries/yt-dlp-{host_target()}", "--version").strip()
     parts = [
@@ -153,12 +161,12 @@ def write_notices(frameworks: Path, out: Path) -> None:
         "SOURCE CODE. The matching source is offered for download, at no charge, beside the app:\n\n"
         f"  {REPO}/releases/tag/v{v}\n\n"
         f"  - Harbor itself: the tag v{v} ({REPO}/tree/v{v}), with the scripts that build it\n"
-        f"  - The libraries, tools, Rust crates and JavaScript packages: harbor-v{v}-macos-source.tar\n"
+        f"  - The libraries, tools and {packages}: harbor-v{v}-macos-source.tar\n"
         "    on that page\n",
         rule("Native libraries and tools (built by Homebrew)"),
     ]
     texts: dict[str, list[str]] = {}
-    for formula, ver, keg, files in packages:
+    for formula, ver, keg, files in components:
         parts.append(f"{formula} {ver}  [{license_of(recipe(keg, formula).read_text())}]\n  {', '.join(files)}\n")
         for text in texts_in(keg):
             texts.setdefault(text, []).append(f"{formula} {ver}")
@@ -167,6 +175,8 @@ def write_notices(frameworks: Path, out: Path) -> None:
         "  yt-dlp, from https://github.com/yt-dlp/yt-dlp\n"
     )
     for title, items in (("Rust crates", rust_packages()), ("JavaScript packages", js_packages())):
+        if not items:
+            continue
         parts.append(rule(title))
         for name, ver, license_name, folder in items:
             parts.append(f"{name} {ver}  [{license_name}]\n")
@@ -180,7 +190,7 @@ def write_notices(frameworks: Path, out: Path) -> None:
         parts.append(f"\n{'-' * 80}\n{', '.join(dict.fromkeys(owners))}\n{'-' * 80}\n{text}\n")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(parts))
-    print(f"[third-party] notices for {len(packages)} packages -> {out}")
+    print(f"[third-party] notices for {len(components)} packages -> {out}")
 
 
 # ---------------------------------------------------------------- source
@@ -283,10 +293,10 @@ def write_source(frameworks: Path, out: Path) -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     readme.write_text(
         f"Source for what is built into Harbor {v} for Mac.\n\n"
-        "rust/ and javascript/ hold the packages as published, at the versions the app was built\n"
+        f"{'rust/ holds' if NATIVE else 'rust/ and javascript/ hold'} the packages as published, at the versions the app was built\n"
         "with. Each other folder holds one component: the source its Homebrew package was built from, any\n"
         "patches, and the recipe (.rb) with the build commands. `brew install --build-from-source`\n"
-        "builds a recipe. Harbor's own source and build scripts (scripts/mac-build.sh) are at\n"
+        f"builds a recipe. Harbor's own source and build scripts ({'macos/scripts/package-app.sh' if NATIVE else 'scripts/mac-build.sh'}) are at\n"
         f"{REPO}/tree/v{v}.\n"
     )
     with tarfile.open(out, "w") as tar:
@@ -308,11 +318,15 @@ def write_source(frameworks: Path, out: Path) -> None:
 
 
 def main() -> None:
+    global HOMEBREW, NATIVE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("what", choices=["notices", "source"])
     parser.add_argument("--frameworks", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--homebrew", type=Path, default=HOMEBREW)
+    parser.add_argument("--native", action="store_true")
     args = parser.parse_args()
+    HOMEBREW, NATIVE = args.homebrew.resolve(), args.native
     (write_notices if args.what == "notices" else write_source)(args.frameworks.resolve(), args.out.resolve())
 
 
