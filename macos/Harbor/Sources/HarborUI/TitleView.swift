@@ -80,8 +80,17 @@ struct TitleView: View {
     @State private var title: TitleModel
     @State private var viewport: CGSize = .zero
     @State private var focus = -1
-    /// Right of Play, on a film: Mark watched.
-    @State private var onWatched = false
+    /// Right of Play: Mark watched (on a film), then the trailer.
+    @State private var button = Spot.play
+    @State private var trailer = BackdropTrailer()
+    @State private var trailers: [String] = []
+    @State private var trailerPlace = CGRect.zero
+    @State private var visible = 1.0
+    private enum Spot: Hashable { case play, watched, trailer }
+    private var onWatched: Bool { button == .watched }
+    private var spots: [Spot] {
+        [.play] + (title.ref.isMovie && title.meta != nil ? [.watched] : []) + (trailers.isEmpty ? [] : [.trailer])
+    }
     @State private var hovered: String?
     @FocusState private var focused: Bool
 
@@ -120,7 +129,7 @@ struct TitleView: View {
         }
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .holdsKeys($focused, when: active, model: model)
+        .holdsKeys($focused, when: active && model.trailer == nil, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
@@ -128,7 +137,10 @@ struct TitleView: View {
         .onKeyPress(.downArrow) { move(1) }
         .onSideKeys(side)
         .onKeyPress(.return) { activate(); return .handled }
-        .task { await title.load(model) }
+        .task {
+            await title.load(model)
+            trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta)
+        }
     }
 
     // MARK: Hero
@@ -145,6 +157,7 @@ struct TitleView: View {
                     .blur(radius: 48).opacity(0.6).clipped()
                 RemoteImage(t.backdrop, width: Self.backdropWidth, height: height)
                     .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
+                BackdropReel(trailer: trailer).frame(height: height)
                 LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
                                        .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)],
                                startPoint: .bottom, endPoint: .top)
@@ -165,6 +178,16 @@ struct TitleView: View {
         .frame(height: height)
         // A hairline of artwork shows along the bottom edge otherwise; cover it.
         .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
+        .overlay(alignment: .bottomTrailing) {
+            TrailerSoundButton(model: model, trailer: trailer, title: t, place: .title).padding(.trailing, Theme.pageInset).padding(.bottom, 56)
+        }
+        .onGeometryChange(for: Double.self) { g in
+            heroShare(g)
+        } action: { visible = $0 }
+        .runsTrailer(trailer, .title, model: model, title: t, meta: title.meta,
+                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && model.trailer == nil, visible: visible)
+        .modifier(ScrollUpTrailer(on: model.settings?["scrollUpTrailer"]?.bool == true && active && !trailers.isEmpty && !model.playerCovers && model.trailer == nil,
+                                  atTop: visible >= 1, open: watchTrailer))
         .id("top")
     }
 
@@ -190,7 +213,7 @@ struct TitleView: View {
             }
             .buttonStyle(OnArtButton(primary: true))
             .compositingGroup() // the button casts the shadow, not its words
-            .lift(focus == -1 && !onWatched && active, width: 160)
+            .lift(focus == -1 && button == .play && active, width: 160)
             .disabled(title.meta == nil && !title.ref.isMovie)
             if title.ref.isMovie, let m = title.meta {
                 Button { toggleFilm(m) } label: {
@@ -202,13 +225,24 @@ struct TitleView: View {
                 .transition(.opacity)
                 DownloadButton(model: model, title: title.ref, videoId: m.id, onArt: true).transition(.opacity)
             }
+            if !trailers.isEmpty {
+                Button(action: watchTrailer) { Label(tr("Trailer"), systemImage: "film") }
+                    .buttonStyle(OnArtButton())
+                    .lift(focus == -1 && button == .trailer && active, width: 130)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { trailerPlace = $0 }
+                    .help(tr("Watch trailer"))
+                    .transition(.opacity)
+            }
             if title.failed {
                 Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
             }
         }
         .animation(Motion.quick, value: title.meta != nil)
         .animation(Motion.quick, value: title.failed)
+        .animation(Motion.quick, value: trailers.isEmpty)
     }
+
+    private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace)) }
 
     private var playLabel: String {
         if title.ref.isMovie {
@@ -362,8 +396,9 @@ struct TitleView: View {
     /// Between a film's two buttons; on a show, to the season before or after.
     private func side(_ by: Int) -> KeyPress.Result {
         withAnimation(Motion.quick) {
-            if title.ref.isMovie {
-                onWatched = by > 0 && title.meta != nil
+            if title.ref.isMovie || (focus < 0 && spots.count > 1 && (button != .play || by > 0)) {
+                let all = spots, at = all.firstIndex(of: button) ?? 0
+                button = all[min(max(at + by, 0), all.count - 1)]
             } else if let i = title.seasons.firstIndex(of: title.season), title.seasons.indices.contains(i + by) {
                 title.season = title.seasons[i + by]
                 focus = min(focus, 0)
@@ -380,7 +415,10 @@ struct TitleView: View {
     }
 
     private func activate() {
-        if onWatched, let m = title.meta { return toggleFilm(m) }
+        if focus < 0 {
+            if onWatched, let m = title.meta { return toggleFilm(m) }
+            if button == .trailer, !trailers.isEmpty { return watchTrailer() }
+        }
         if focus < 0 { playMain() } else if title.episodes.indices.contains(focus) { play(title.episodes[focus]) }
     }
 }

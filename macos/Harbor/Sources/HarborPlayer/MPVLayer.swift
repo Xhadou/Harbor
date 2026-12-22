@@ -86,12 +86,26 @@ extension Player {
         place.addSubview(view, positioned: .below, relativeTo: nil)
     }
 
+    /// A view on its way out of the window is moved to another parent first, where the video is
+    /// black for a moment. With this it goes at once instead, leaving what is behind it.
+    public var hidesWhenMoved: Bool {
+        get { videoView?.hidesWhenMoved ?? false }
+        set { videoView?.hidesWhenMoved = newValue }
+    }
+
     /// Back to the view SwiftUI shows it in.
     public func returnVideo() { if let home { showVideo(in: home) } }
 }
 
 /// Keeps the layer's pixel scale in step with the screen the window is on.
 final class VideoHostView: NSView {
+    var hidesWhenMoved = false
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if hidesWhenMoved { isHidden = true }
+    }
+
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
         if let scale = window?.backingScaleFactor { layer?.contentsScale = scale }

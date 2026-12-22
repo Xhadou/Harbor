@@ -38,6 +38,11 @@ public struct RootView: View {
                     .zIndex(10)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
             }
+            if let trailer = model.trailer {
+                TrailerScreen(model: model, request: trailer)
+                    .zIndex(11)
+                    .transition(reduceMotion ? .opacity : .grows(from: trailer.origin))
+            }
         }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

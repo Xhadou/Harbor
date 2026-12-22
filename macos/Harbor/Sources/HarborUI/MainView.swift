@@ -22,7 +22,7 @@ struct MainView: View {
             Sidebar(model: model)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
-                .toolbar(removing: model.playerCovers ? .sidebarToggle : nil)
+                .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
             // detail's size and never ask for one.

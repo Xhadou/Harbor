@@ -31,6 +31,8 @@ public final class AppModel {
     public var place: Place = .home
     public private(set) var pages: [PageEntry] = []
     public private(set) var playback: PlaybackRequest?
+    /// The trailer screen, over everything.
+    var trailer: TrailerRequest?
     /// The film plays in a window of its own and Harbor is there to browse.
     var playingAside = false
     /// The player covers the window.
@@ -68,7 +70,7 @@ public final class AppModel {
     @ObservationIgnored private(set) var privateWatching = true
     @ObservationIgnored private var library: [LibItem] = []
     public private(set) var language: String
-    @ObservationIgnored var settings: JSON.Object?
+    var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
     @ObservationIgnored private var saveSeq = 0
 

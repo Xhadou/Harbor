@@ -12,6 +12,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
     /// The list of downloads is read when something first asks about it.
     @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
+    @ObservationIgnored private(set) lazy var trailers = TrailerDesk(app: app)
     @ObservationIgnored private var torrentsOn: Bool?
 
     init(app: AppModel) { self.app = app }

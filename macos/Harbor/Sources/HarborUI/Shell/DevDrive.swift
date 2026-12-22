@@ -53,7 +53,7 @@ enum DevDrive {
         case "scroll" where n.count >= 3:
             guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(n[2]), wheel2: 0, wheel3: 0) else { return }
             e.location = CGPoint(x: window.frame.minX + n[0], y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + n[1])
-            if let e = NSEvent(cgEvent: e) { window.sendEvent(e) }
+            if let e = NSEvent(cgEvent: e) { NSApp.sendEvent(e) }
         case "key":
             let parts = (w.dropFirst().first ?? "").split(separator: ":"), mods = parts.dropFirst().first ?? ""
             guard let code = parts.first.flatMap({ UInt16($0) }) else { return }
