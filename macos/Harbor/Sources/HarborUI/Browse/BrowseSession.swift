@@ -169,6 +169,10 @@ final class BrowseSession {
         refreshIds()
     }
 
+    /// Shows found watched as far as they are out, and those being asked about.
+    var showsSeen: [String: Bool] = [:]
+    @ObservationIgnored var showsAsked: Set<String> = []
+
     enum SaveAnswer { case done, locked, failed }
 
     func save(_ t: TitleRef, _ on: Bool) async -> SaveAnswer {

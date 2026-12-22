@@ -142,6 +142,15 @@ struct VaultTests {
         #expect(await vault.privatePlaces(profile).first?.state?.timeOffset == 60_000)
     }
 
+    @Test func aShowsEpisodesAreMarkedTogether() async throws {
+        let (_, _, _, vault) = unlockedVault()
+        let both = [SeasonEpisode(season: 1, episode: 1), SeasonEpisode(season: 1, episode: 2)]
+        #expect(try await vault.recordEpisodes(profile, id: "tt2", both, on: true))
+        #expect(await vault.watchedMarks(profile).episodes == ["tt2|1|1", "tt2|1|2"])
+        #expect(try await vault.recordEpisodes(profile, id: "tt2", both, on: false))
+        #expect(await vault.watchedMarks(profile).episodes.isEmpty)
+    }
+
     @Test func whatTheMacSealedOpensHere() async throws {
         // The documents and recovery key src/lib/profile-sync/vault-crypto.ts made.
         let fx = try fixture("vault-fixtures")

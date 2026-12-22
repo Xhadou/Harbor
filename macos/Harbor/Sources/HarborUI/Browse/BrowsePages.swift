@@ -84,8 +84,15 @@ private struct BarBox: View {
         .disabled(!there)
         .animation(Motion.quick, value: there)
         .onChange(of: focused) { _, on in if on, !model.searching { model.openSearch() } }
-        // The page beneath loses the keyboard as this one's opens, and the box's with it: asked for again.
-        .task(id: model.searching) { if model.searching { await claimKeys($focused) } else { focused = false } }
+        .task(id: model.searching) {
+            guard model.searching else { focused = false; return }
+            // The page beneath loses the keyboard as this one's opens, and the box's with it: asked
+            // for again. Not while it has it, which would end the typing.
+            for wait in [0, 60, 300, 700] {
+                guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+                if !(NSApp.keyWindow?.firstResponder is NSTextView) { focused = false; focused = true }
+            }
+        }
     }
 
     /// Return opens the best match, or the person whose name was typed.

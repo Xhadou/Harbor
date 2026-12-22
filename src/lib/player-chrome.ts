@@ -347,7 +347,7 @@ export const CONTROL_META: Record<
   picture: { label: "Picture adjustments", group: "actions", defaultSlot: "bottom-right" },
   screenshot: { label: "Screenshot", group: "actions", defaultSlot: "bottom-right" },
   pip: { label: "Picture-in-picture", group: "actions", defaultSlot: "bottom-right" },
-  cast: { label: "Cast", group: "actions", defaultSlot: "bottom-right" },
+  cast: { label: "Cast to a device", group: "actions", defaultSlot: "bottom-right" },
   "more-menu": { label: "More", group: "menus", defaultSlot: "bottom-right" },
   fullscreen: { label: "Fullscreen", group: "transport", defaultSlot: "bottom-right" },
 };

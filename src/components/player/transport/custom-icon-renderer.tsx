@@ -200,7 +200,11 @@ export function renderCustomIconControl(
     case "cast": {
       if (ctx.tight) return null;
       return (
-        <BigButton onClick={ctx.onCast} ariaLabel={t("Cast")} tooltip={t("Cast")}>
+        <BigButton
+          onClick={ctx.onCast}
+          ariaLabel={t("Cast to a device")}
+          tooltip={t("Cast to a device")}
+        >
           <CustomIcon url={iconUrl} size={22} />
         </BigButton>
       );
@@ -302,8 +306,8 @@ export function renderCustomIconControlStremio(
       );
     case "cast":
       return (
-        <Tooltip label={t("Cast")}>
-          <StremioBtn onClick={ctx.onCast} ariaLabel={t("Cast")}>
+        <Tooltip label={t("Cast to a device")}>
+          <StremioBtn onClick={ctx.onCast} ariaLabel={t("Cast to a device")}>
             <CustomIcon url={iconUrl} size={26} />
           </StremioBtn>
         </Tooltip>

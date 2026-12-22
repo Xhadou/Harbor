@@ -498,7 +498,8 @@ public actor Trackers {
 
     /// Adds a film or an episode ticked by hand to the profile's Trakt and Simkl history. As in the
     /// Mac and TV apps, taking a tick back leaves the history alone.
-    public func addWatched(_ profile: String, _ target: ScrobbleTarget) async {
+    /// With `episodes`, those of the show and not the target's own.
+    public func addWatched(_ profile: String, _ target: ScrobbleTarget, episodes: [SeasonEpisode]? = nil) async {
         var ids = JSON.Object()
         if let imdb = target.imdb { ids["imdb"] = .string(imdb) }
         if let tmdb = target.tmdb { ids["tmdb"] = JSON(tmdb) }
@@ -512,9 +513,15 @@ public actor Trackers {
                 film["ids"] = .object(ids)
                 body["movies"] = [.object(film)]
             } else {
-                var episode = stamp
-                episode["number"] = JSON(target.episode)
-                body["shows"] = [["ids": .object(ids), "seasons": [["number": JSON(target.season), "episodes": [.object(episode)]]]]]
+                let all = episodes ?? [SeasonEpisode(season: target.season ?? 0, episode: target.episode ?? 0)]
+                let seasons = Dictionary(grouping: all, by: \.season).sorted { $0.key < $1.key }.map { s, es -> JSON in
+                    ["number": JSON(s), "episodes": .array(es.map { e in
+                        var episode = stamp
+                        episode["number"] = JSON(e.episode)
+                        return .object(episode)
+                    })]
+                }
+                body["shows"] = [["ids": .object(ids), "seasons": .array(seasons)]]
             }
             do {
                 let owner = serving(profile, t)

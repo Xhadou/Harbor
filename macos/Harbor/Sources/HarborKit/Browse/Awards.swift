@@ -209,7 +209,7 @@ public actor Awards {
 
     static func isSeries(_ name: String) -> Bool { name.lowercased().contains(/\bseries\b|television|\btv\b/) }
 
-    static func namesSeries(_ name: String) -> Bool {
+    public static func namesSeries(_ name: String) -> Bool {
         name.lowercased().contains(/series|television|\btv\b|daytime|talk|host|reality|variety|game show|soap|anthology/)
     }
 

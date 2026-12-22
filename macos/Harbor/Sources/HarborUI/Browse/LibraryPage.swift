@@ -138,7 +138,7 @@ struct LibraryPage: View {
             Button(tr("View details"), systemImage: "info.circle") { model.open(t) }
             Divider()
             if session.isSaved(t) {
-                Button(tr("Remove from library"), systemImage: "bookmark.slash") { model.save(t, false) }
+                Button(tr("Remove from watchlist"), systemImage: "bookmark.slash") { model.save(t, false) }
             } else {
                 Button(tr("Add to watchlist"), systemImage: "bookmark") { model.save(t, true) }
             }

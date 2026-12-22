@@ -177,7 +177,6 @@ const player: Record<string, string> = {
   "Cached only": "المخزّن مؤقتًا فقط",
   Cancel: "إلغاء",
   "Cancel autoplay": "إلغاء التشغيل التلقائي",
-  Cast: "البثّ",
   "Cast to a device": "البثّ إلى جهاز",
   "Channel is taking a while": "تستغرق القناة وقتًا",
   "Channel won't load": "تعذّر تحميل القناة",

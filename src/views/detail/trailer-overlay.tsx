@@ -323,7 +323,7 @@ function CastButton({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement |
           if (!v || !v.remote) return;
           v.remote.prompt().catch(() => {});
         }}
-        aria-label={t("Cast")}
+        aria-label={t("Cast to a device")}
         className="flex h-11 w-11 items-center justify-center rounded-full bg-canvas/90 text-ink shadow-[0_8px_22px_rgba(0,0,0,0.4)] transition-colors duration-200 hover:bg-canvas active:scale-[0.94]"
       >
         <Cast size={20} strokeWidth={2} />

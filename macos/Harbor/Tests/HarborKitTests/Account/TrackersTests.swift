@@ -242,6 +242,8 @@ struct SigninsTests {
         let simkl = try JSON(parsing: all[1].bodyText)["shows"]?.array?.first?["seasons"]?.array?.first?["episodes"]?.array?.first
         #expect(simkl?["number"] == 5 && simkl?["watched_at"]?.string?.hasSuffix("Z") == true)
         #expect(try JSON(parsing: all[2].bodyText) == ["movies": [["ids": ["imdb": "tt0080684"]]]])
+        await tr.addWatched("me", ScrobbleTarget(imdb: "tt1", tmdb: nil, movie: false), episodes: [.init(season: 2, episode: 1), .init(season: 1, episode: 1), .init(season: 1, episode: 2)])
+        #expect(try JSON(parsing: sent.withLock { $0[4].bodyText }) == ["shows": [["ids": ["imdb": "tt1"], "seasons": [["number": 1, "episodes": [["number": 1], ["number": 2]]], ["number": 2, "episodes": [["number": 1]]]]]]])
     }
 }
 

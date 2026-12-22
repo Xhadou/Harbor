@@ -19,6 +19,11 @@ struct TitleMenu: View {
                 let seen = session.isWatched(title)
                 Button(seen ? tr("Mark as unwatched") : tr("Mark as watched"), systemImage: seen ? "eye.slash" : "eye") { model.markFilm(title, !seen) }
             }
+            if !title.isMovie {
+                let _ = model.askSeen(title)
+                let seen = session.showsSeen[title.id] ?? false
+                Button(seen ? tr("Mark released episodes as unwatched") : tr("Mark released episodes as watched"), systemImage: seen ? "eye.slash" : "eye") { model.markShow(title, !seen) }
+            }
             CollectionsMenu(model: model, session: session, title: title)
             Divider()
             Button(tr("Share as link"), systemImage: "link") { model.copyLink(title) }
@@ -33,7 +38,7 @@ struct SaveMenuItem: View {
 
     var body: some View {
         let saved = session.isSaved(title)
-        Button(saved ? tr("Remove from library") : tr("Add to library"), systemImage: saved ? "bookmark.slash" : "bookmark") { model.save(title, !saved) }
+        Button(saved ? tr("Remove from watchlist") : tr("Add to watchlist"), systemImage: saved ? "bookmark.slash" : "bookmark") { model.save(title, !saved) }
     }
 }
 

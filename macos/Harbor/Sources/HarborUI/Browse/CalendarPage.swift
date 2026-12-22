@@ -387,7 +387,7 @@ private struct ReleaseRow: View {
             }
             .lineLimit(1)
             Spacer(minLength: 0)
-            if saved { Image(systemName: "bookmark.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle).accessibilityLabel(tr("In your library")) }
+            if saved { Image(systemName: "bookmark.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle).accessibilityLabel(tr("In Watchlist")) }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.raised.opacity(lit ? 0.6 : 0)))

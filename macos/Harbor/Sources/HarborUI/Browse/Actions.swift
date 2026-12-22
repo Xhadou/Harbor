@@ -39,7 +39,7 @@ extension AppModel {
         guard let b = browse else { return }
         Task {
             switch await b.save(t, on) {
-            case .done: say(on ? tr("Saved to your library.") : tr("Removed from your library"), on ? "bookmark.fill" : "bookmark")
+            case .done: say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
             case .locked: say(tr("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more."), "lock")
             case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
             }
@@ -53,6 +53,30 @@ extension AppModel {
             let known = await b.resolved(t)
             let m = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
             if await !setWatched(m, video: nil, on: on) { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle") }
+        }
+    }
+
+    /// "Mark released episodes as watched" on a show's card.
+    func markShow(_ t: TitleRef, _ on: Bool) {
+        guard let b = browse else { return }
+        Task {
+            guard let m = try? await meta(t) else { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle"); return }
+            if await setShowWatched(m, on: on) {
+                b.showsSeen[t.id] = on
+                // A film's card says so by itself; a show's has nothing that changes.
+                say(on ? tr("Marked as watched") : tr("Marked as unwatched"), on ? "eye" : "eye.slash")
+            } else { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle") }
+        }
+    }
+
+    /// Finds out whether all of a show that is out was watched, for its card's menu.
+    func askSeen(_ t: TitleRef) {
+        guard let b = browse, b.showsAsked.insert(t.id).inserted else { return }
+        Task {
+            defer { b.showsAsked.remove(t.id) }
+            guard let m = try? await meta(t) else { return }
+            let out = releasedEpisodes(m.videos, now: nowMs()), seen = await watched(m, place: await place(of: t, imdb: m.imdbId)).episodes
+            b.showsSeen[t.id] = !out.isEmpty && out.allSatisfy { seen.contains("\($0.season):\($0.episode)") }
         }
     }
 

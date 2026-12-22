@@ -558,12 +558,13 @@ public final class AppModel {
     /// The box in the window's corner: its page goes over whatever is open, once.
     public func openSearch() {
         guard browse != nil, active?.kid == false else { return }
+        // Before its page is there, which would take the keyboard from the box otherwise.
+        searching = true
         if let i = pages.lastIndex(where: { $0.page == .search }) {
             if i < pages.count - 1 { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { pages.removeSubrange((i + 1)...) } }
         } else {
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: .search)) }
         }
-        searching = true
     }
 
     public func showSources(_ request: SourcesRequest) {
@@ -642,6 +643,28 @@ public final class AppModel {
         guard await keepWatched(meta, video: video, on: on) else { return false }
         if on, let p = active, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: video?.id ?? meta.id) {
             Task { await trackers.addWatched(p.syncId, target) }
+        }
+        return true
+    }
+
+    /// Every episode of a show that is out, or takes those marks back.
+    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool {
+        let episodes = releasedEpisodes(meta.videos, now: nowMs())
+        guard let p = active, !episodes.isEmpty else { return false }
+        do {
+            if privateWatching {
+                guard try await vault.recordEpisodes(p.syncId, id: meta.id, episodes, on: on) else { return false }
+            } else {
+                guard let key = activeKey else { return false }
+                try await stremio.setEpisodesWatched(key, id: meta.id, name: meta.name, poster: meta.poster, videos: meta.videos, episodes, on: on)
+                library = (try? await stremio.library(key)) ?? library
+            }
+        } catch {
+            log.warning("watched marks not saved: \(String(describing: error), privacy: .public)")
+            return false
+        }
+        if on, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: "\(meta.id):\(episodes[0].season):\(episodes[0].episode)") {
+            Task { await trackers.addWatched(p.syncId, target, episodes: episodes) }
         }
         return true
     }

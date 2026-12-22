@@ -18,6 +18,7 @@ final class PersonModel {
     private(set) var counts: (total: Int, shown: Int) = (0, 0)
     private(set) var seen: (seen: Int, of: Int)?
     private(set) var bio: [PersonPage.BioPart] = []
+    private(set) var awards: [PersonAward] = []
     var sort = FilmographySort.popularity { didSet { arrange() } }
     var minRating = 0.0 { didSet { arrange() } }
 
@@ -46,13 +47,17 @@ final class PersonModel {
     func load(_ session: BrowseSession) async {
         guard page == nil else { return }
         if state != .loading { withAnimation(Motion.quick) { state = .loading } }
+        // From the app's own files, so it is there with the page and nothing moves down for it.
+        async let won = session.isKid ? [] : session.extras.history.of(person: ref.name)
         do {
             guard let p = try await session.people.person(ref.number) else { withAnimation(Motion.quick) { state = .missing }; return }
             let parts = await Task.detached(priority: .userInitiated) { (Credits(p.knownFor), Credits(p.topPerformances), p.bioParts) }.value
             seen = p.completion { m in session.isWatched(TitleRef(m)) }
+            let honours = await won
             withAnimation(Motion.quick) {
                 page = p
                 (knownFor, best, bio) = parts
+                awards = honours
                 arrange()
                 state = .ready
             }
@@ -84,6 +89,8 @@ struct PersonScreen: View {
     @State private var person: PersonModel
     @State private var nav = CardNav()
     @State private var wholeBio = false
+    /// The award whose wins are shown.
+    @State private var opened: String?
     @FocusState private var focused: Bool
 
     init(model: AppModel, session: BrowseSession, ref: PersonRef, active: Bool) {
@@ -116,7 +123,7 @@ struct PersonScreen: View {
     }
 
     private func lines(_ p: PersonModel) -> [CardNav.Line] {
-        [.init(row: "known", items: p.knownFor.items.map(\.id)), .init(row: "best", items: p.best.items.map(\.id)), .init(row: "others", items: p.others.map(\.id))]
+        [.init(row: "awards", items: p.awards.map(\.id)), .init(row: "known", items: p.knownFor.items.map(\.id)), .init(row: "best", items: p.best.items.map(\.id)), .init(row: "others", items: p.others.map(\.id))]
             + p.work.map { .init(row: $0.group.rawValue, items: $0.credits.items.map(\.id)) }
     }
 
@@ -136,6 +143,7 @@ struct PersonScreen: View {
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 Text(person.ref.name).font(.system(size: narrow ? 38 : 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 6)
                 Text(facts).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
+                if !person.awards.isEmpty { honours.padding(.top, 14).transition(.opacity) }
                 if !person.bio.isEmpty { story.padding(.top, 14) }
                 if person.state == .loading {
                     VStack(alignment: .leading, spacing: 12) { ForEach([520, 560, 480, 300], id: \.self) { Bar(width: narrow ? $0 * 0.7 : $0, height: 11) } }.padding(.top, 20)
@@ -163,6 +171,25 @@ struct PersonScreen: View {
             .clipped()
             .backgroundExtensionEffect()
         }
+    }
+
+    /// What they won, by award (award-laurel-strip.tsx); one opens to its years.
+    private var honours: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                ForEach(person.awards) { a in
+                    CardButton(id: CardID(row: "awards", item: a.id), nav: nav, press: { _ in opened = a.id }) { lit in HonourChip(award: a, lit: lit) }
+                        .popover(isPresented: Binding(get: { opened == a.id }, set: { if !$0 { opened = nil } }), arrowEdge: .bottom) {
+                            HonourList(award: a, person: person.ref.name, open: { t in opened = nil; model.open(t) }, whole: { opened = nil; model.open(.award(a.award)) })
+                                .presentationBackground(Theme.elevated)
+                        }
+                }
+            }
+            .padding(.vertical, 8)
+        }
+        .scrollIndicators(.never)
+        .scrollClipDisabled()
+        .id("awards")
     }
 
     private var facts: String {
@@ -253,6 +280,77 @@ struct PersonScreen: View {
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 12)
         .padding(.bottom, -14)
+    }
+}
+
+private struct HonourChip: View {
+    let award: PersonAward
+    let lit: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            LaurelMark(award: award.award, size: 46)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 5) {
+                    if award.wins > 0 { Text(award.wins == 1 ? tr("{n} win", ["n": 1]) : tr("{n} wins", ["n": award.wins])).foregroundStyle(Theme.ink) }
+                    if award.nominations > 0 {
+                        let n = award.nominations == 1 ? tr("{n} nom", ["n": 1]) : tr("{n} noms", ["n": award.nominations])
+                        Text(award.wins > 0 ? "· " + n : n).foregroundStyle(award.wins > 0 ? Theme.inkSubtle : Theme.ink)
+                    }
+                }
+                .font(.system(size: 12.5, weight: .semibold))
+                Text(Words.current.text(award.award.label)).font(Typeface.small).foregroundStyle(Theme.inkMuted)
+            }
+        }
+        .padding(.leading, 8).padding(.trailing, 18)
+        .frame(height: 56)
+        .background(Theme.elevated, in: .capsule)
+        .lift(lit, width: 170)
+        .fixedSize()
+    }
+}
+
+private struct HonourList: View {
+    let award: PersonAward
+    let person: String
+    let open: (TitleRef) -> Void
+    let whole: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(Words.current.text(award.award.title)).font(Typeface.heading).foregroundStyle(Theme.ink)
+                Spacer()
+                Button(tr("View all"), action: whole).buttonStyle(PillButton())
+            }
+            .padding(16)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(award.entries.enumerated()), id: \.offset) { _, e in
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(verbatim: String(e.year)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 38, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                if let w = e.work, w != person {
+                                    if let id = e.imdb, id.hasPrefix("tt") {
+                                        Button { open(TitleRef(Meta(id: id, type: Awards.namesSeries(e.category) ? "series" : "movie", name: w, poster: "https://images.metahub.space/poster/small/\(id)/img", releaseInfo: String(e.year)))) } label: {
+                                            Text(verbatim: w).fontWeight(.semibold).foregroundStyle(Theme.ink)
+                                        }
+                                        .buttonStyle(.plain)
+                                    } else { Text(verbatim: w).fontWeight(.semibold).foregroundStyle(Theme.ink) }
+                                }
+                                Text(Words.current.text(e.category)).foregroundStyle(Theme.inkMuted)
+                            }
+                            Spacer(minLength: 12)
+                            Text(e.won ? tr("Won") : tr("Nominated")).foregroundStyle(e.won ? Theme.ink : Theme.inkSubtle)
+                        }
+                        .font(Typeface.body)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.bottom, 16)
+            }
+        }
+        .frame(width: 380)
+        .frame(maxHeight: 420)
     }
 }
 

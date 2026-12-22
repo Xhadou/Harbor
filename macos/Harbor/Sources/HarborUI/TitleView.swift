@@ -288,7 +288,7 @@ struct TitleView: View {
             }
             if let session, !kid {
                 let saved = session.isSaved(title.ref)
-                ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In your library") : tr("Add to library"), symbol: saved ? "bookmark.fill" : "bookmark") { model.save(title.ref, !saved) }
+                ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In Watchlist") : tr("Add to Watchlist"), symbol: saved ? "bookmark.fill" : "bookmark") { model.save(title.ref, !saved) }
                     .contentTransition(.opacity)
                     .animation(Motion.quick, value: saved)
                     .contextMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
