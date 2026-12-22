@@ -73,5 +73,6 @@ struct HarborApp: App {
     }
 }
 
+PackageCheck.runIfAsked()
 Timing.mark("main")
 HarborApp.main()
