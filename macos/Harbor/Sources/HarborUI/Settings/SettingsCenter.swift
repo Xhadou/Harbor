@@ -242,12 +242,12 @@ extension AppModel {
 
     /// The profile's settings with this Mac's beside them, and what hasn't been sent yet over both.
     func readSettings(_ syncId: String) async -> JSON.Object {
-        let stored = effectiveSettings(profile: await profileSettings.read(syncId), device: device.document)
+        let stored = effectiveSettings(profile: await profileSettings.read(syncId), device: device.document(deviceSettingsOwner(profiles, of: syncId)))
         return center.waitingFor == syncId ? applied(stored, center.waiting) : stored
     }
 
     /// What a change does right away.
-    private func settingsChanged(_ keys: Set<String>) {
+    func settingsChanged(_ keys: Set<String>) {
         if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l) }
         if keys.contains("trayAlwaysOnTop") { applyWindowLevel() }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }

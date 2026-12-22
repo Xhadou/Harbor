@@ -86,7 +86,7 @@ struct HarborAccountPart: View {
     }
 
     private static func show(_ code: String, _ model: AppModel) {
-        model.center.ask { close in RecoveryKeyDialog(code: code, close: close) }
+        model.center.ask(letsGo: false) { close in RecoveryKeyDialog(code: code, close: close) }
     }
 
     private static func unreachable(_ model: AppModel) {

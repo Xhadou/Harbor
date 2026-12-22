@@ -56,7 +56,7 @@ struct SettingsView: View {
     }
 
     private func escape() {
-        if center.dialog != nil { center.closeDialog(); return }
+        if center.dialog != nil { center.waveDialogAway(); return }
         if keys.lit != nil, center.inner.isEmpty { keys.clear() } else if !center.inner.isEmpty { center.pop() } else { model.closeSettings() }
     }
 
@@ -99,7 +99,7 @@ struct SettingsView: View {
     private var dialog: some View {
         ZStack {
             if let d = center.dialog {
-                Rectangle().fill(.black.opacity(0.55)).onTapGesture { center.closeDialog() }.transition(.opacity)
+                Rectangle().fill(.black.opacity(0.55)).onTapGesture { center.waveDialogAway() }.transition(.opacity)
                 d.content
                     .padding(28)
                     .background(Theme.surface, in: .rect(cornerRadius: 22))

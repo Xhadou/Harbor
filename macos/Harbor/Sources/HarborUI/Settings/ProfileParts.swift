@@ -336,10 +336,7 @@ struct ProfileFields: View {
     private func link(_ on: Bool) {
         guard on != profile.settingsLinked else { return }
         let model = model, id = id
-        Task {
-            await model.flushSettings()
-            if await model.edit({ setSettingsLinked($0, syncId: id, linked: on, now: $1) }), id == model.active?.syncId { model.refreshHome() }
-        }
+        Task { await model.linkSettings(id, on) }
     }
 
     private func share(_ main: Profile?) {

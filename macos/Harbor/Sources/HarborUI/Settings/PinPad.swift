@@ -257,13 +257,18 @@ struct QuietButtonStyle: ButtonStyle {
 struct SettingsDialog: Identifiable {
     let id = UUID()
     let content: AnyView
+    /// Escape or a click outside puts it away; not when it shows something that can't be shown again.
+    var letsGo = true
 }
 
 extension SettingsCenter {
-    func ask<V: View>(@ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
+    func ask<V: View>(letsGo: Bool = true, @ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
         let view = AnyView(content { [weak self] in self?.closeDialog() })
-        withAnimation(Motion.quick) { dialog = SettingsDialog(content: view) }
+        withAnimation(Motion.quick) { dialog = SettingsDialog(content: view, letsGo: letsGo) }
     }
+
+    /// Escape, or a click outside.
+    func waveDialogAway() { if dialog?.letsGo == true { closeDialog() } }
 
     func closeDialog() { withAnimation(Motion.quick) { dialog = nil } }
 

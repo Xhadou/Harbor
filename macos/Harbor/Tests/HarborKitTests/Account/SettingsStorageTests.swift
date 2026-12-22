@@ -47,7 +47,7 @@ struct SettingsStorageTests {
         store.set(#"{"aFieldFromANewerMac":1}"#, for: "settings.thisMac")
         let w = writer(store, vault, primary: "main")
         #expect(await w.write(["mpvQuality": "quality", "rdKey": "own", "homeRows": [], "traktAccessToken": "x", "autoSkipIntro": true], for: "other", among: list))
-        #expect(DeviceSettings(store: store).document == ["aFieldFromANewerMac": 1, "mpvQuality": "quality"])
+        #expect(DeviceSettings(store: store).document() == ["aFieldFromANewerMac": 1, "mpvQuality": "quality"])
         #expect(await vault.sealedSetting("other", "rdKey") == "own")
         #expect(await vault.sealedSetting("main", "rdKey") == nil)
         for id in ["main", "other"] {
@@ -56,8 +56,33 @@ struct SettingsStorageTests {
             for k in ["mpvQuality", "rdKey", "homeRows", "traktAccessToken"] { #expect(doc[k] == nil) }
         }
         #expect(await w.write(["mpvQuality": nil, "rdKey": nil], for: "other", among: list))
-        #expect(DeviceSettings(store: store).document == ["aFieldFromANewerMac": 1])
+        #expect(DeviceSettings(store: store).document() == ["aFieldFromANewerMac": 1])
         #expect(await vault.sealedSetting("other", "rdKey") == nil)
+    }
+
+    @Test func aProfileOnItsOwnKeepsItsOwnMacSettings() async throws {
+        let (store, _, service, vault) = unlockedVault()
+        var list = [profile("main", primary: true), profile("other"), profile("alone", linked: false)]
+        for (id, size) in [("main", 32), ("other", 32), ("alone", 60)] { service.put("\(id):settings", rev: 1, ["subFontSize": JSON(size)]) }
+        await vault.ingest(try await service.state())
+        let w = writer(store, vault, primary: "main"), device = DeviceSettings(store: store)
+        #expect(await w.write(["mpvQuality": "quality"], for: "other", among: list))
+        #expect(device.document(deviceSettingsOwner(list, of: "main")) == ["mpvQuality": "quality"])
+        // Without a document yet it uses the shared one; its first change is its own.
+        #expect(device.document(deviceSettingsOwner(list, of: "alone")) == ["mpvQuality": "quality"])
+        #expect(await w.write(["mpvExtraOptions": "deband=yes"], for: "alone", among: list))
+        #expect(device.document("alone") == ["mpvQuality": "quality", "mpvExtraOptions": "deband=yes"])
+        #expect(device.document() == ["mpvQuality": "quality"])
+        // Leaving the shared settings starts from them again; joining takes them over.
+        list[2].settingsLinked = true
+        await w.link("alone", true, among: list)
+        #expect(service.value("alone:settings")?["subFontSize"] == 32)
+        #expect(device.document(deviceSettingsOwner(list, of: "alone")) == ["mpvQuality": "quality"])
+        list[2].settingsLinked = false
+        await w.link("alone", false, among: list)
+        #expect(device.document("alone") == ["mpvQuality": "quality"])
+        device.forget("alone")
+        #expect(!store.keys.contains("settings.thisMac.alone"))
     }
 
     @Test func thisMacsFieldsLieOverTheProfiles() {

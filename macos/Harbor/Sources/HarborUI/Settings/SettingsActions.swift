@@ -53,6 +53,16 @@ extension AppModel {
         }
     }
 
+    /// On the settings everyone shares, or on its own.
+    func linkSettings(_ id: String, _ on: Bool) async {
+        await flushSettings()
+        guard await edit({ setSettingsLinked($0, syncId: id, linked: on, now: $1) }) else { return }
+        await settingsWriter.link(id, on, among: profiles)
+        guard id == active?.syncId else { return }
+        settings = await readSettings(id)
+        settingsChanged(["uiLanguage", "trayAlwaysOnTop", "hideWatchedInCatalogs"])
+    }
+
     /// The new profile's id.
     func addProfile(_ name: String) async -> String? {
         let before = Set(profiles.map(\.syncId))
@@ -97,6 +107,7 @@ extension AppModel {
         await trackers.forget(ids)
         for id in ids {
             pinGuard.forget(id)
+            device.forget(id)
             store.remove("sharedPin.\(id)")
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
