@@ -97,6 +97,7 @@ extension AppModel {
 
 struct SayingView: View {
     let saying: Saying
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Label(saying.text, systemImage: saying.symbol)
@@ -109,6 +110,6 @@ struct SayingView: View {
             .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
             .padding(.horizontal, Theme.pageInset)
             .padding(.bottom, 28)
-            .transition(.opacity.combined(with: .offset(y: 24)))
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 24)))
     }
 }

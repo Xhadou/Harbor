@@ -142,7 +142,7 @@ struct MyCollectionScreen: View {
         order.insert(order.remove(at: from), at: to)
         do throws(MyCollections.Failure) {
             _ = try session.collections.reorder(c.id, order)
-            withAnimation(Motion.open) { session.reloadCollections() }
+            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { session.reloadCollections() }
         } catch { model.say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
 }
