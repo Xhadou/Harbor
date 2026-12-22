@@ -312,7 +312,8 @@ final class Party {
         }
         var next = PlaybackRequest(title: title, meta: meta, videoId: videoId, source: pick, startMs: nil)
         next.roomId = film.id
-        play(next)
+        // Asked before another viewer's computer is a source, here as everywhere.
+        app.asking(pick) { [weak self] in self?.play(next) }
     }
 
     /// In the player that is up, else in a new one.

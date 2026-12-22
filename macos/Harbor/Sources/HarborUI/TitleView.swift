@@ -254,6 +254,7 @@ struct TitleView: View {
     private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace)) }
 
     private var playLabel: String {
+        if model.extras.party.shared { return tr("Play Together") }
         if title.ref.isMovie {
             return title.resumeMs(title.ref.id) != nil ? tr("Resume") : tr("Play")
         }

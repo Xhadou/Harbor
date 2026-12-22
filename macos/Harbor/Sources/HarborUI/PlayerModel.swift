@@ -137,6 +137,8 @@ final class PlayerModel {
         cameUp = false
         scrobblers = app?.scrobblers(for: req) ?? []
         seatInRoom()
+        // The room must not take the last film's place and length for this one's.
+        filesBefore = state.files
         room?.look()
         picturesAsked = false
         folderAsked = false
@@ -406,7 +408,7 @@ final class PlayerModel {
 
         // The controls go away by themselves only while the film runs, and here: a television's stay.
         if cast.onScreen, !controlsShown { controlsShown = true }
-        if controlsShown, scrubbing == nil, !tools.holdsControls, !cast.onScreen, !tools.askLeave, upNextLeftMs == nil,
+        if controlsShown, !inLobby, scrubbing == nil, !tools.holdsControls, !cast.onScreen, !tools.askLeave, upNextLeftMs == nil,
            Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) {
             controlsShown = false
             NSCursor.setHiddenUntilMouseMoves(true)

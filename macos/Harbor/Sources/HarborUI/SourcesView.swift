@@ -43,7 +43,7 @@ struct SourcesView: View {
         .onKeyPress(.upArrow) { focus = max(focus - 1, saved == nil ? 0 : -1); return .handled }
         .onKeyPress(.downArrow) { focus = min(focus + 1, max((ranked?.count ?? 1) - 1, 0)); return .handled }
         .onKeyPress(.return) {
-            if focus == -1, let saved { model.extras.downloads.play(saved) } else if let list = ranked, list.indices.contains(focus) { play(list[focus]) }
+            if focus == -1, let saved { model.extras.downloads.play(saved) } else if let list = arranged, list.indices.contains(focus) { play(list[focus]) }
             return .handled
         }
         .task {
@@ -52,7 +52,7 @@ struct SourcesView: View {
             let list = await found
             meta = await details
             guard !Task.isCancelled else { return }
-            if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title) {
+            if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title, host: host) {
                 model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick && model.mayStart($0.parsed) })
                 model.dropSources()
                 return
@@ -60,6 +60,12 @@ struct SourcesView: View {
             withAnimation(Motion.quick) { ranked = list; if saved != nil { focus = -1 } }
         }
     }
+
+    /// What the party's host has on, when this is what the party watches.
+    private var host: RoomSource? { request.download ? nil : model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId) }
+
+    /// The nearest to the host's first; else as ranked.
+    private var arranged: [ScoredStream]? { ranked.map { list in host?.nearest(list) ?? list } }
 
     /// The one on this Mac already, before all others.
     private var saved: DownloadItem? { request.download ? nil : model.extras.downloads.saved(title: request.title.id, video: request.videoId) }
@@ -87,7 +93,8 @@ struct SourcesView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if let ranked {
+        if let host { HostSource(source: host).padding(.bottom, 8).transition(.opacity) }
+        if let ranked = arranged {
             if ranked.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tr("No sources found")).font(Typeface.heading).foregroundStyle(Theme.ink)
@@ -126,6 +133,7 @@ struct SourcesView: View {
                                 .font(Typeface.caption.weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                         }
+                        HostMatch(match: host?.closeness(s.parsed), long: true)
                     }
                     Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
                     if let words = description(s), !words.isEmpty {

@@ -31,7 +31,9 @@ extension AppModel {
     }
 
     /// The source to start by itself; nil shows the list.
-    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef) -> ScoredStream? {
+    /// In a party the nearest to the host's goes before what was played last.
+    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef, host: RoomSource? = nil) -> ScoredStream? {
+        if let near = host?.nearest(ranked).first, host?.closeness(near.parsed) != nil { return mayStart(near.parsed) ? near : nil }
         let pick = (auto.last || auto.season ? carryOn(ranked, last: lastSource(title)) : nil) ?? (auto.best ? ranked.first : nil)
         return pick.flatMap { mayStart($0.parsed) ? $0 : nil }
     }

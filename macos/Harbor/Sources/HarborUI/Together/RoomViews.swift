@@ -11,7 +11,7 @@ struct RoomLayer: View {
 
     var body: some View {
         if let room = model.room {
-            let on = room.inRoom && !model.tools.editing
+            let on = room.inRoom && !model.tools.editing && !model.tools.askLeave
             ZStack {
                 if on {
                     PersonDock(model: model, party: party).transition(.opacity)
@@ -21,11 +21,13 @@ struct RoomLayer: View {
                 if on, room.inLobby, model.failure == nil { Lobby(model: model, party: party, room: room).transition(lobby) }
                 notices(room, on: on && !room.inLobby)
                 if on, !room.inLobby { MismatchChip(model: model, party: party) }
-                if let other = room.elsewhere, on { elsewhere(other.title, room).transition(rise(.bottom)) }
+                // The invitation to it says the same, and offers to go along.
+                if let other = room.elsewhere, on, party.call == nil { elsewhere(other.title, room).transition(rise(.bottom)) }
             }
             .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: on)
             .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: room.inLobby)
             .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: room.elsewhere?.title)
+            .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: party.call == nil)
         }
     }
 
@@ -138,6 +140,50 @@ private struct HoldPill: View {
     }
 }
 
+// MARK: The host's source
+
+/// The release the host has on, over the sources of the same film (host-source-banner.tsx).
+struct HostSource: View {
+    let source: RoomSource
+    var small = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "crown.fill").font(.system(size: small ? 12 : 14)).foregroundStyle(Color(hex: 0xFACC15))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tr("Host is watching")).font(Typeface.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                Text(source.title ?? tr("Unknown release")).font(.system(size: small ? 12.5 : 14, weight: .medium)).foregroundStyle(.white).lineLimit(1).truncationMode(.middle)
+            }
+            Spacer(minLength: 8)
+            Text(facts).font(Typeface.small).monospacedDigit().foregroundStyle(.white.opacity(0.6)).lineLimit(1).layoutPriority(1)
+        }
+        .padding(.horizontal, small ? 14 : 18).padding(.vertical, small ? 9 : 13)
+        .background(RoundedRectangle(cornerRadius: small ? 12 : 16).fill(.white.opacity(0.07)))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var facts: String {
+        [source.resolution ?? "", source.sizeBytes.map { DownloadText.size(Int64($0)) } ?? "", source.durationSec.map(clockText) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// How near a source is to the host's.
+struct HostMatch: View {
+    let match: RoomSource.Closeness?
+    var long = false
+
+    var body: some View {
+        if let match {
+            let same = match == .same
+            Text(same ? (long ? tr("Same file as host") : tr("Same file")) : (long ? tr("Close match to host") : tr("Close match")))
+                .font(.system(size: 11, weight: .semibold)).foregroundStyle(same ? .black : .white.opacity(0.75))
+                .padding(.horizontal, 8).frame(height: 20)
+                .background(Capsule().fill(.white.opacity(same ? 0.92 : 0.13)))
+                .fixedSize()
+        }
+    }
+}
+
 // MARK: The lobby
 
 private struct Lobby: View {
@@ -179,9 +225,9 @@ private struct Lobby: View {
             PersonFace(person: p, size: 24)
             Text(p.name + (p.id == party.id ? tr(" (you)") : "") + (!p.ready && slow ? tr(" · still loading") : "")).font(.system(size: 13, weight: .medium)).lineLimit(1)
             ZStack {
-                if p.ready { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).transition(.opacity.combined(with: .scale(scale: 0.5))) } else { ProgressView().controlSize(.mini).tint(.white).transition(.opacity) }
+                if p.ready { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).transition(.opacity.combined(with: .scale(scale: 0.5))) } else { ProgressView().controlSize(.small).tint(.white).scaleEffect(0.85).transition(.opacity) }
             }
-            .frame(width: 14, height: 14)
+            .frame(width: 16, height: 16)
         }
         .padding(.leading, 6).padding(.trailing, 12).frame(height: 36)
         .background(Capsule().fill(.white.opacity(p.ready ? 0.16 : 0.09)))
@@ -268,7 +314,7 @@ private struct PersonDock: View {
                     .transition(.opacity)
             }
         }
-        .padding(.top, 62).padding(.trailing, 28)
+        .padding(.top, PlayerModel.isFullScreen ? 78 : 62).padding(.trailing, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         .opacity(shown && !(model.room?.inLobby ?? false) ? 1 : 0)
         .animation(.easeOut(duration: 0.3), value: shown)
@@ -342,17 +388,18 @@ private struct ChatOverFilm: View {
     var body: some View {
         let history = tools.history || party.settings.historyOpen
         let list = RoomMessage.overFilm(party.chat, now: party.now, history: history)
-        let bar = (model.controlsShown || tools.writing || tools.reacting) && !tools.locked
+        let low = model.controlsShown && !model.inLobby
+        let bar = (low || tools.writing || tools.reacting) && !tools.locked
         VStack(alignment: .leading, spacing: 10) {
             messages(list, history: history)
             if bar { foot.transition(.opacity) }
         }
         .frame(width: 330, alignment: .bottomLeading)
-        .padding(.leading, 28).padding(.bottom, model.controlsShown ? 176 : 56)
+        .padding(.leading, 28).padding(.bottom, low ? 176 : 56)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: list)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: bar)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.controlsShown)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: low)
         .onChange(of: tools.writing) { _, on in if on { draft = ""; writing = true } }
         .onChange(of: writing) { _, on in if !on, tools.writing { tools.set { tools.writing = false } } }
         // An empty line puts itself away.
@@ -423,6 +470,7 @@ private struct ChatOverFilm: View {
                 }
             }
             .foregroundStyle(.white)
+            .fixedSize()
         }
     }
 }

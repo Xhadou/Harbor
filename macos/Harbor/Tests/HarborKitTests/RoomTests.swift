@@ -303,6 +303,10 @@ struct RoomTests {
         #expect(source.closeness(parsed("Another 480p")) == nil)
         #expect(source.stream?.infoHash == hash && RoomSource(title: "x").stream == nil)
         #expect(RoomSource(nil) == nil)
+
+        func scored(_ p: ParsedStream) -> ScoredStream { ScoredStream(parsed: p, score: 0, reasons: [], tier: .p1080) }
+        let list = [parsed("Another 480p"), parsed("Test Show S01E02 1080p WEB-DL x265-GRP"), parsed("Something 720p"), mine].map(scored)
+        #expect(source.nearest(list).prefix(2).map(\.parsed) == [list[3].parsed, list[1].parsed])
     }
 
     @Test func remembersTheRoomForItsProfileOnly() {
@@ -525,5 +529,38 @@ struct RoomTests {
         p.host.client.leave()
         p.clock.advance(1000)
         #expect(!p.guest.playback.inRoom && p.guest.playback.wants(.pause) == .here && !p.guest.player.roomPaused)
+    }
+
+    @Test func playsOnThroughADroppedRelayThatForgotTheRoom() {
+        let p = Party()
+        p.begin()
+        p.clock.advance(20_000)
+        let at = p.host.player.roomAt
+        p.relay.refuse = true
+        p.host.line?.cut()
+        p.guest.line?.cut()
+        p.relay.people = []; p.relay.host = nil; p.relay.started = false; p.relay.state = .null; p.relay.stateAt = nil
+        p.clock.advance(2000)
+        #expect(!p.host.playback.inRoom && !p.host.player.roomPaused && !p.guest.player.roomPaused)
+        p.relay.refuse = false
+        p.clock.advance(15_000)
+        #expect(p.host.playback.inRoom && p.host.playback.isHost && p.relay.started)
+        #expect(!p.host.playback.inLobby && !p.guest.playback.inLobby)
+        #expect(!p.host.player.roomPaused && !p.guest.player.roomPaused)
+        #expect(p.host.player.roomAt > at + 16 && abs(p.gap) < 0.6)
+        _ = p.guest.playback.wants(.pause)
+        p.clock.advance(500)
+        #expect(p.host.player.roomPaused && p.guest.player.roomPaused)
+    }
+
+    @Test func whoComesAfterTheOthersLeftJoinsTheFilmAsItRuns() {
+        let p = Party()
+        p.begin()
+        p.guest.client.leave()
+        p.clock.advance(1000)
+        #expect(!p.host.playback.inRoom && !p.host.player.roomPaused)
+        p.guest.client.join("ROOM22")
+        p.clock.advance(6000)
+        #expect(!p.host.playback.inLobby && !p.host.player.roomPaused && !p.guest.playback.inLobby && abs(p.gap) < 0.6)
     }
 }

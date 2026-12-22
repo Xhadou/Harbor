@@ -26,6 +26,9 @@ extension PlayerModel: RoomPlayer {
     func roomSpeed(_ speed: Double) { self.speed = speed; applySpeed() }
     func roomNudge(_ factor: Double) { nudge = factor; applySpeed() }
 
+    /// Everyone gets ready first: the lobby stands where the controls do.
+    var inLobby: Bool { room.map { $0.inRoom && $0.inLobby } ?? false }
+
     /// Someone else leads the room.
     var follows: Bool { room?.follows ?? false }
 

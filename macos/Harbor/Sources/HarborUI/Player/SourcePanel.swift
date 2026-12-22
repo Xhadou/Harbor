@@ -40,7 +40,7 @@ struct SourcePanel: View {
                     IconChip(icon: "arrow.clockwise", label: tr("Refresh sources")) { list.load(model.sourcesRequest, again: true) }
                 }
             }
-            SourceRows(list: list, playing: model.request.url) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
+            SourceRows(list: list, playing: model.request.url, host: model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId)) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
             PanelNote(text: tr("Click any source to swap in place"))
         }
         .onAppear { list.load(model.sourcesRequest) }
@@ -51,6 +51,8 @@ struct SourcePanel: View {
 struct SourceRows: View {
     let list: SourceList
     var playing: String?
+    /// What the party's host has on.
+    var host: RoomSource?
     let pick: (ScoredStream) -> Void
     @State private var quality: String?
     @State private var addon: String?
@@ -62,6 +64,7 @@ struct SourceRows: View {
             let rows = arranged(all)
             VStack(spacing: 0) {
                 if all.count > 3 { filters(all) }
+                if let host { HostSource(source: host, small: true).padding(.horizontal, 12).padding(.bottom, 8) }
                 if rows.isEmpty { PanelNote(text: tr("No sources found")) }
                 PanelList(most: 380) {
                     ForEach(Array(rows.prefix(shown).enumerated()), id: \.offset) { _, s in row(s) }
@@ -103,6 +106,7 @@ struct SourceRows: View {
     /// What plays now stands first.
     private func arranged(_ all: [ScoredStream]) -> [ScoredStream] {
         var out = all.filter { (quality == nil || $0.parsed.resolution.rawValue == quality) && (addon == nil || $0.parsed.stream.addonName == addon) }
+        if let host { out = host.nearest(out) }
         if bySize { out = out.enumerated().sorted { ($0.element.parsed.size ?? -1, $1.offset) > ($1.element.parsed.size ?? -1, $0.offset) }.map(\.element) }
         if let i = out.firstIndex(where: { $0.parsed.stream.sourceKey == playing }) { out.insert(out.remove(at: i), at: 0) }
         return out
@@ -117,6 +121,7 @@ struct SourceRows: View {
                         detail: ([s.parsed.stream.addonName] + swarm + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · "), chosen: now) {
             if !now { pick(s) }
         } trailing: {
+            HostMatch(match: host?.closeness(s.parsed))
             if now { Text(tr("Playing")).font(Typeface.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7)) }
         }
     }

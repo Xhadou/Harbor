@@ -66,7 +66,7 @@ struct PlayerScreen: View {
     }
 
     private var controls: some View {
-        let shown = model.controlsShown && !model.tools.locked
+        let shown = model.controlsShown && !model.tools.locked && !model.inLobby
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
         }

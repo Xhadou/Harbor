@@ -295,7 +295,8 @@ public final class RoomPlayback {
         if inRoom != isIn { inRoom = isIn }
         if isHost != host { isHost = host }
         if !isIn {
-            if begun { begun = false }
+            // Alone or cut off for a moment is still past the lobby; only leaving the room is not.
+            if begun, room.room == nil { begun = false }
             elsewhere = nil
             endWait(release: true)
             endLobby()

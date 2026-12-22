@@ -12,7 +12,7 @@ struct PartyNotes: View {
         ZStack {
             VStack(spacing: 10) {
                 if let c = party.call { CallCard(party: party, call: c).id(c.id).transition(drop) }
-                if !app.playerCovers {
+                if !app.playerCovers, !app.center.isOpen {
                     if let o = party.offer {
                         NoteCard(art: o.film?.poster, title: tr("Rejoin watch party"), detail: o.film?.title ?? o.room, yes: tr("Rejoin"), accept: party.rejoin, dismiss: party.dismissOffer).transition(drop)
                     }
@@ -116,6 +116,7 @@ private struct LeavingCard: View {
     let party: Party
     let leaving: Party.Leaving
     @State private var always = false
+    @State private var keys = CardKeys()
 
     var body: some View {
         ZStack {
@@ -137,6 +138,8 @@ private struct LeavingCard: View {
             .background(RoundedRectangle(cornerRadius: 20).fill(Theme.surface))
             .shadow(color: .black.opacity(0.5), radius: 40, y: 16)
         }
+        .onAppear { keys.start(yes: { party.answerLeaving(out: false, always: always) }, no: { party.answerLeaving(out: false, always: always) }) }
+        .onDisappear { keys.stop() }
     }
 
     private func face(_ title: String, bright: Bool) -> some View {

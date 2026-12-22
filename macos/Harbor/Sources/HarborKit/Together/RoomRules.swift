@@ -61,6 +61,11 @@ extension RoomSource {
         return score >= 1000 ? .same : score >= 300 ? .close : nil
     }
 
+    /// The likeliest first, the rest in the order they had.
+    public func nearest(_ list: [ScoredStream]) -> [ScoredStream] {
+        list.map { ($0, match($0.parsed)) }.enumerated().sorted { ($0.element.1, $1.offset) > ($1.element.1, $0.offset) }.map(\.element.0)
+    }
+
     /// The host's own torrent as a source, for a viewer whose addons don't list it.
     public var stream: AddonStream? {
         guard let infoHash, infoHash.count == 40 else { return nil }
