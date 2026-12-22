@@ -45,6 +45,9 @@ public actor Sessions {
     private func ownKey(_ account: String) -> String { "session.\(account)" }
     private func orderKey(_ account: String) -> String { "sessionOrder.\(account)" }
 
+    /// The account was deleted: nothing of its sessions stays on this Mac.
+    public func forget(_ account: String) { for k in [ownKey(account), orderKey(account)] { store.remove(k) } }
+
     struct Own {
         let id: String
         let signedInAt: Int

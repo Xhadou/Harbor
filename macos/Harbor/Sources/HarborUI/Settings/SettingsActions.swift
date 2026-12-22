@@ -108,6 +108,7 @@ extension AppModel {
         for id in ids {
             pinGuard.forget(id)
             device.forget(id)
+            sourceMemory.forget(id)
             store.remove("sharedPin.\(id)")
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
@@ -337,10 +338,15 @@ extension AppModel {
     // MARK: Harbor account
 
     func deleteAccount(password: String) async -> String? {
+        let account = harbor.accountId
         switch await edits.deleteAccount(password: password, active: active, profiles: profiles) {
         case .deleted(let gone):
             await forget(gone)
             await signOut(announce: false)
+            if let account {
+                await sessions.forget(account)
+                await edits.forgetPrivileges(account)
+            }
             return nil
         case .refused(let why): return tr(why)
         case .ignored: return tr("Something went wrong. Try again.")

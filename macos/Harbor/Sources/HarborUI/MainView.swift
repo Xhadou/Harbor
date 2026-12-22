@@ -137,7 +137,7 @@ extension View {
     /// The page on top has the keyboard: when it opens, when what covered it closes, and when the
     /// player over it goes.
     func holdsKeys(_ focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel) -> some View {
-        modifier(HoldsKeys(focused: focused, active: active, playing: model.playback != nil))
+        modifier(HoldsKeys(focused: focused, active: active, model: model))
     }
 }
 
@@ -161,22 +161,27 @@ private struct SideKeys: ViewModifier {
 private struct HoldsKeys: ViewModifier {
     let focused: FocusState<Bool>.Binding
     let active: Bool
-    let playing: Bool
+    let model: AppModel
 
     func body(content: Content) -> some View {
+        let playing = model.playback != nil
         content
             .focusable(active)
             .focusEffectDisabled()
             .focused(focused)
-            // Again on the next turns: a view still on its way out keeps the keyboard until it has gone.
             .task(id: active && !playing) {
                 guard active && !playing else { return }
-                focused.wrappedValue = true
-                for wait in [60, 300] {
-                    guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
-                    if !focused.wrappedValue { focused.wrappedValue = true }
-                }
+                // Asked anew each time: a page on its way out runs on, and would take the player's keys.
+                await claimKeys(focused, unless: { model.playback != nil })
             }
+    }
+}
+
+/// Asks for the keyboard now and on the next turns: a view on its way out keeps it until it has gone.
+@MainActor func claimKeys(_ focused: FocusState<Bool>.Binding, unless busy: () -> Bool = { false }) async {
+    for wait in [0, 60, 300, 700] {
+        guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+        if !focused.wrappedValue, !busy() { focused.wrappedValue = true }
     }
 }
 

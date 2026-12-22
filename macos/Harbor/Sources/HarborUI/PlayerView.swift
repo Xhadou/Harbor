@@ -63,6 +63,7 @@ struct PlayerScreen: View {
             focused = true
             model.start()
         }
+        .task { await claimKeys($focused, unless: { model.prompt != nil }) }
         .onChange(of: model.controlsShown) { _, on in WindowButtons.show(on) }
         .onDisappear { WindowButtons.show(true) }
         .onKeyPress(phases: [.down, .repeat, .up]) { press in key(press) }

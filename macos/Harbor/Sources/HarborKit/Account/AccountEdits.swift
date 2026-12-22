@@ -52,6 +52,9 @@ public actor AccountEdits {
 
     private func localKey() -> String { "privileges.\(harbor.accountId ?? "null")" }
 
+    /// The account was deleted.
+    public func forgetPrivileges(_ account: String) { store.remove("privileges.\(account)") }
+
     /// The primary's privileges for the others. Its settings document says, once it carries them;
     /// until then what was last set on this Mac.
     public func privileges(_ profiles: [Profile]) async -> SecondaryPrivileges {
