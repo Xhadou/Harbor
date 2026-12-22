@@ -11,7 +11,9 @@ struct Lift: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(on && !reduceMotion ? 1 + 18 / max(width, 1) : 1, anchor: .center)
-            .shadow(color: .black.opacity(on ? 0.75 : 0.4), radius: on ? 15 : 4, y: on ? 14 : 2)
+            // Only the lifted one casts a shadow: on the page's near-black one at rest can't be seen, and
+            // blurring one for every picture held the window server up while scrolling.
+            .shadow(color: .black.opacity(on ? 0.75 : 0), radius: on ? 15 : 4, y: on ? 14 : 2)
             .animation(on ? Motion.liftIn : Motion.liftOut, value: on)
             .zIndex(on ? 1 : 0)
     }
@@ -61,12 +63,12 @@ struct PosterCard: View {
                 .frame(width: width, height: width * 1.5)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5).blendMode(.plusLighter))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title.name)
                     .font(Typeface.cardTitle)
-                    .foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                    .foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
                     .lineLimit(1)
                 words
             }

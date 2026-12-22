@@ -37,6 +37,11 @@ final class CardNav {
     @ObservationIgnored private var lits: [CardID: Lit] = [:]
     @ObservationIgnored private var presses: [CardID: () -> Void] = [:]
     @ObservationIgnored private var lastKey = Date.distantPast
+    /// The card the pointer is over, lifted or not.
+    @ObservationIgnored private var under: CardID?
+    @ObservationIgnored private var rolling = false
+    /// When a page of cards was last scrolled.
+    private(set) static var lastMove = Date.distantPast
     @ObservationIgnored private var dwelling: Task<Void, Never>?
     /// Called when a card has been stayed on for a moment.
     @ObservationIgnored var onDwell: ((CardID) -> Void)?
@@ -66,8 +71,24 @@ final class CardNav {
 
     func hover(_ id: CardID, _ inside: Bool) {
         // Cards sliding under a still pointer while the keys scroll the page aren't a hover.
-        if Date().timeIntervalSince(lastKey) < 0.8 { return }
+        if inside { under = id } else if under == id { under = nil }
+        if Date().timeIntervalSince(lastKey) < 0.8 || rolling { return }
         if inside { set(id) } else if focus == id { set(nil) }
+    }
+
+    /// Cards passing under the pointer while the page is scrolled don't lift: each would start and
+    /// drop its movement within a few frames. The one it comes to rest on does.
+    /// Told of each movement, as a wheel's scrolling has no beginning or end to be told of.
+    func moved() {
+        Self.lastMove = Date()
+        guard !rolling else { return }
+        rolling = true
+        Task { [weak self] in
+            while self != nil, Date().timeIntervalSince(Self.lastMove) < 0.14 { try? await Task.sleep(for: .milliseconds(50)) }
+            guard let self else { return }
+            rolling = false
+            if Date().timeIntervalSince(lastKey) >= 0.8 { set(under) }
+        }
     }
 
     /// Moves by keys. False when there is nowhere to go that way, so the page can do something else.
@@ -178,6 +199,11 @@ struct KeyScroller: View {
 }
 
 extension View {
+    /// On a scroll view of cards: tells them when it moves.
+    func quiets(_ nav: CardNav) -> some View {
+        onScrollGeometryChange(for: CGPoint.self) { $0.contentOffset } action: { _, _ in nav.moved() }
+    }
+
     /// The arrow keys, Return and Escape for a page of cards.
     func cardKeys(_ nav: CardNav, focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel, escape: (() -> Void)? = nil) -> some View {
         holdsKeys(focused, when: active, model: model)

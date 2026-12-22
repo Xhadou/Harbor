@@ -110,6 +110,7 @@ private struct FeedRows: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
+            .quiets(nav)
         }
         .overlay {
             if feed.state == .loading {

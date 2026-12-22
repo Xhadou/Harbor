@@ -137,6 +137,7 @@ struct TitleView: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
+            .quiets(nav)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.55 } action: { _, past in
                 withAnimation(Motion.quick) { pastHero = past }
             }

@@ -89,11 +89,16 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     var more: (() -> Void)?
     let press: (Item, CGRect?) -> Void
     @ViewBuilder let card: (Item, Int, Bool) -> Card
+    /// How many cards are there yet. A row built during a scroll is still out of sight: its cards
+    /// come a few to a frame, as all of them take longer than one.
+    @State private var begun = 2
+    @Environment(\.rowAtOnce) private var atOnce
 
     var body: some View {
+        let shown = atOnce || begun > 8 ? items[...] : items.prefix(begun)
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: spacing) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
                     CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
                         .onAppear { if i >= items.count - 5 { more?() } }
                 }
@@ -101,8 +106,12 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             .padding(.horizontal, Theme.pageInset)
             .padding(.vertical, 18)
         }
+        .task {
+            while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(25))) != nil { begun += 2 }
+        }
         .scrollIndicators(.never)
         .scrollClipDisabled()
+        .quiets(nav)
         .onScrollGeometryChange(for: Int.self) { g in
             max(0, Int(((g.contentOffset.x + cell * 0.3) / (cell + spacing)).rounded(.down)))
         } action: { _, first in nav.first[row] = first }
@@ -122,11 +131,13 @@ struct RowSlot<Content: View>: View {
     @Environment(\.artLive) private var live
     @State private var reach = Reach.far
     @State private var built = false
+    private let atOnce: Bool
 
     init(id: String, height: CGFloat, first: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.id = id
         self.height = height
         self.content = content
+        atOnce = first
         _reach = State(initialValue: first ? .near : .far)
         _built = State(initialValue: first)
     }
@@ -134,7 +145,7 @@ struct RowSlot<Content: View>: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            if built { content().environment(\.artLive, live && reach != .far) }
+            if built { content().environment(\.artLive, live && reach != .far).environment(\.rowAtOnce, atOnce) }
         }
         .frame(height: height, alignment: .top)
         .id(id)
@@ -149,6 +160,11 @@ struct RowSlot<Content: View>: View {
             if now == .near { built = true }
         }
     }
+}
+
+extension EnvironmentValues {
+    /// The page's first rows, which are in sight from the start, come whole.
+    @Entry var rowAtOnce = true
 }
 
 // MARK: Cards
@@ -197,10 +213,10 @@ struct WideCard: View {
                 .frame(width: width, height: height)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5).blendMode(.plusLighter))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(Typeface.cardTitle).foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                Text(name).font(Typeface.cardTitle).foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
                 if let caption { Text(caption).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle) }
             }
             .lineLimit(1)
@@ -224,7 +240,7 @@ struct PersonCard: View {
                 .clipShape(.circle)
                 .lift(lit, width: width)
             VStack(spacing: 2) {
-                Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
                 if let caption, !caption.isEmpty { Text(caption).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
             }
             .lineLimit(1)

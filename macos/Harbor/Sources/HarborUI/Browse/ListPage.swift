@@ -78,6 +78,7 @@ struct UnderPage<Content: View>: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
+            .quiets(nav)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 24 } action: { _, past in withAnimation(Motion.quick) { scrolled = past } }
         }
         .background(Theme.canvas)
