@@ -44,7 +44,7 @@ final class PlayerModel {
     @ObservationIgnored private var closed = false
     @ObservationIgnored private var loadedAt = Date()
     /// A picture came up for the file now loaded.
-    @ObservationIgnored private var cameUp = false
+    private var cameUp = false
     /// Episodes that followed one another with nobody at the controls.
     @ObservationIgnored private var unattended = 0
     /// Paused because the window was put away, so it goes on when it is back.

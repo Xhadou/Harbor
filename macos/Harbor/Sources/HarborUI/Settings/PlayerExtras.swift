@@ -21,10 +21,12 @@ struct PlayerTitle: View {
 
     private var lines: (String, String?) {
         let r = model.request
-        guard let se = seasonEpisode(r.title.id, r.title.isMovie ? nil : r.videoId) else { return (r.title.name, r.sourceLabel) }
+        // The release's own words stand in where the picture has no badge.
+        let quality = app.flag("showQualityInfo") && model.badges.isEmpty ? r.sourceLabel : nil
+        guard let se = seasonEpisode(r.title.id, r.title.isMovie ? nil : r.videoId) else { return (r.title.name, quality) }
         let place = tr("S{s} E{e}", ["s": se.season, "e": se.episode])
         let name = r.meta?.videos.first { $0.id == r.videoId }?.label
-        let source = r.sourceLabel.map { " · \($0)" } ?? ""
+        let source = quality.map { " · \($0)" } ?? ""
         guard let name, !app.flag("playerTitleSeriesFirst") else { return (r.title.name, place + (name.map { " · \($0)" } ?? "") + source) }
         return (name, "\(r.title.name) · \(place)\(source)")
     }

@@ -95,7 +95,7 @@ struct DialsPart: View {
 private struct Grid2<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) { content }
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 12) { content }
     }
 }
 
@@ -116,7 +116,7 @@ private struct LookCard: View {
                 Dot(on: on)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
             .background(hovered || on ? Theme.raised : Theme.elevated, in: .rect(cornerRadius: 12))
             .contentShape(Rectangle())
         }
