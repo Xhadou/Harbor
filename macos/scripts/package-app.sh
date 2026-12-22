@@ -92,6 +92,8 @@ info |= {
     "LSMinimumSystemVersion": minimum,
     "LSApplicationCategoryType": "public.app-category.video",
     "NSDockTilePlugIn": "HarborDockTile.docktileplugin",
+    # Addons may be on plain http, which macOS otherwise refuses an app for names on the internet.
+    "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
     # The released app also opens stremio: links and video files. Name them here once this one does,
     # or macOS hands them to an app that ignores them.
     "CFBundleURLTypes": [{
