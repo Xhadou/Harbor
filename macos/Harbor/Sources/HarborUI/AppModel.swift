@@ -71,6 +71,10 @@ public final class AppModel {
     @ObservationIgnored private(set) var privateWatching = true
     @ObservationIgnored private var library: [LibItem] = []
     public private(set) var language: String
+    /// The language last asked for: the screens follow it after the turn, when the direction changes.
+    @ObservationIgnored private var spoken: String
+    /// The window is covered while it is built the other way round.
+    private(set) var turning = false
     /// The active profile's settings, with this Mac's own beside them.
     var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
@@ -81,6 +85,7 @@ public final class AppModel {
         let store = DefaultsStore()
         let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
         self.language = language
+        spoken = language
         Words.current = Self.words(language)
         let secrets = KeychainStore(service: AppPaths.bundleId)
         let service = HarborEnvironment.serviceURL(environment)
@@ -323,7 +328,7 @@ public final class AppModel {
         defer { homeLoading = false }
         settings = await readSettings(p.syncId)
         applyWindowLevel()
-        if let l = settings?["uiLanguage"]?.string { speak(l) }
+        if let l = setting("uiLanguage")?.string { speak(l) }
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key
@@ -776,10 +781,25 @@ public final class AppModel {
     /// The language picked in Harbor's settings, kept for the next launch's first screens.
     func speak(_ code: String) {
         let code = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? code)
-        guard code != language, playback == nil else { return }
-        Words.current = Self.words(code)
+        guard code != spoken, playback == nil else { return }
+        spoken = code
         store.set(code, for: "uiLanguage")
-        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { language = code }
+        func write(_ how: Animation?) {
+            Words.current = Self.words(code)
+            withAnimation(how) { language = code }
+        }
+        guard (code == "ar") != (language == "ar") else { return write(Motion.pick(Motion.quick, reduce: reduceMotion)) }
+        // The other way round, the window is built again. Unseen: two split views at once leave the
+        // sidebar under the window's buttons.
+        guard phase == .main else { return write(nil) }
+        Task {
+            withAnimation(.easeOut(duration: 0.18)) { turning = true }
+            try? await Task.sleep(for: .milliseconds(220))
+            if spoken == code { write(nil) }
+            refreshHome() // its rows are named as they load
+            try? await Task.sleep(for: .milliseconds(120))
+            withAnimation(.easeOut(duration: 0.3)) { turning = false }
+        }
     }
 
     private static func words(_ code: String) -> Words {

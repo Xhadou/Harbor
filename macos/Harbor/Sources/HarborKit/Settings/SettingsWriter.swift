@@ -12,9 +12,9 @@ public struct SettingsWriter: Sendable {
         self.device = device
     }
 
-    /// Puts `id` on the shared settings, which its document then follows, or on its own, which start as they were.
+    /// Puts `id` on the shared settings or on its own; either way it starts from the shared ones.
     public func link(_ id: String, _ on: Bool, among list: [Profile]) async {
-        guard on else { return device.fork(id) }
+        if !on { device.fork(id) }
         guard let from = list.first(where: { $0.syncId != id && $0.settingsLinked })?.syncId, let shared = await profiles.read(from) else { return }
         var changes: [String: JSON?] = [:]
         for (k, v) in shared { changes[k] = .some(v) }

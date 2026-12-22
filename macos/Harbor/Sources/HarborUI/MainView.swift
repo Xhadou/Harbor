@@ -20,7 +20,10 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
+            // A new language writes each column anew, never the split view itself: two of those at
+            // once leave the sidebar under the window's buttons.
             SidebarColumn(model: model)
+                .id(model.language)
                 .navigationSplitViewColumnWidth(min: 240, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
                 .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
@@ -45,6 +48,7 @@ struct MainView: View {
                             .allowsHitTesting(i == model.pages.count - 1)
                     }
                 }
+                .id(model.language)
             }
             .background(Theme.canvas)
             .clipped()
@@ -54,7 +58,7 @@ struct MainView: View {
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         }
         .navigationSplitViewStyle(.balanced)
-        .overlay { SettingsLayer(model: model, detail: detail) }
+        .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .environment(\.cardLook, model.cardLook)
     }
