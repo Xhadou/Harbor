@@ -110,8 +110,8 @@ struct LoaderView: View {
             Text(tr("Couldn't connect to any peers for this torrent. It may be unreachable on your network (some ISPs and VPNs block torrent traffic)."))
                 .font(Typeface.lead).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center).frame(maxWidth: 440)
             HStack(spacing: 10) {
-                PillButton(tr("Go back"), prominent: false, action: cancel)
-                PillButton(tr("Try again"), prominent: true, action: retry)
+                FilmPill(tr("Go back"), prominent: false, action: cancel)
+                FilmPill(tr("Try again"), prominent: true, action: retry)
             }
             .padding(.top, 8)
         }
@@ -136,7 +136,7 @@ struct FilmBackdrop: View {
     }
 }
 
-struct PillButton: View {
+struct FilmPill: View {
     let label: String
     var symbol: String?
     let prominent: Bool
@@ -316,8 +316,8 @@ struct SourceErrorCard: View {
                 .background(Theme.fillWell, in: .rect(cornerRadius: 10))
             }
             HStack(spacing: 10) {
-                PillButton(tr("Retry"), symbol: "arrow.clockwise", prominent: choose == nil, action: retry)
-                if let choose { PillButton(tr("Choose another source"), symbol: "list.bullet", prominent: true, action: choose) }
+                FilmPill(tr("Retry"), symbol: "arrow.clockwise", prominent: choose == nil, action: retry)
+                if let choose { FilmPill(tr("Choose another source"), symbol: "list.bullet", prominent: true, action: choose) }
             }
             .padding(.top, 4)
         }

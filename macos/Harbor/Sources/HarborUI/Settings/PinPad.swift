@@ -273,8 +273,8 @@ extension SettingsCenter {
     func closeDialog() { withAnimation(Motion.quick) { dialog = nil } }
 
     /// A yes or no.
-    func confirm(_ title: String, _ text: String, _ action: String, danger: Bool = true, _ go: @escaping () async -> Void) {
-        ask { close in ConfirmDialog(title: title, text: text, action: action, danger: danger, go: go, close: close) }
+    func confirm(_ title: String, _ text: String, _ action: String, danger: Bool = true, dismiss: String? = nil, _ go: @escaping () async -> Void) {
+        ask { close in ConfirmDialog(title: title, text: text, action: action, danger: danger, dismiss: dismiss, go: go, close: close) }
     }
 }
 
@@ -297,6 +297,7 @@ private struct ConfirmDialog: View {
     let text: String
     let action: String
     let danger: Bool
+    var dismiss: String?
     let go: () async -> Void
     let close: () -> Void
     @State private var busy = false
@@ -306,7 +307,7 @@ private struct ConfirmDialog: View {
             DialogText(title: title, text: text)
             HStack(spacing: 10) {
                 Spacer()
-                Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
+                Button(dismiss ?? tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
                 Button(busy ? tr("Working…") : action) {
                     busy = true
                     Task { await go(); close() }

@@ -44,6 +44,17 @@ public final class AppModel {
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored private var allRows: [ShelfRow] = []
 
+    /// What the profile browses with: made when its Home loads, gone when it leaves.
+    private(set) var browse: BrowseSession?
+    @ObservationIgnored private var browseStale = false
+    /// A short word on what just happened.
+    public internal(set) var saying: Saying?
+    /// The collection being made or changed, and the one about to be deleted.
+    public var editing: CollectionDraft?
+    public var deleting: TitleCollection?
+    /// The search box has the keyboard.
+    public var searching = false
+
     /// Films the profile has seen, for the "Watched" words under their posters.
     public private(set) var watchedFilms: Set<String> = []
 
@@ -75,6 +86,8 @@ public final class AppModel {
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
 
+    /// The profile's history is kept in a Stremio account.
+    var hasStremioLogin: Bool { !privateWatching }
     /// The active profile's Stremio key, when it (or the profile it shares with) has one.
     @ObservationIgnored private var activeKey: String?
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
@@ -235,6 +248,7 @@ public final class AppModel {
         profiles = []
         pages = []
         home = HomeContent()
+        browse = nil
         guard playback != nil else { return go(.signIn) }
         leavePlayer?()
         playback = nil
@@ -293,6 +307,7 @@ public final class AppModel {
         guard playback != nil else { return go(.who) }
         leavePlayer?()
         playback = nil
+        searching = false
         nextFrame { self.go(.who) }
     }
 
@@ -313,8 +328,9 @@ public final class AppModel {
         homeTask?.cancel()
         settings = nil
         active = p
-        place = .home
+        place = p.kid ? .kids : .home
         pages = []
+        browse = nil
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
         settingUp = true
@@ -345,23 +361,37 @@ public final class AppModel {
         defer { homeLoading = false }
         settings = Self.devSettings(await readSettings(p.syncId), environment)
         applyWindowLevel()
+        if browse == nil { await startBrowsing(p, descriptors: []) }
         if let l = setting("uiLanguage")?.string { speak(l) }
         extras.party.offerRejoin()
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key
-        privateWatching = key == nil || source != p.syncId
+        privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
         let shelf: AddonShelf = key.map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: source)
         if key == nil { await seedDevAddons(shelf) }
         async let readAddons = (try? await shelf.read()) ?? []
         async let readLibrary: [LibItem] = key != nil ? ((try? await stremio.library(key!)) ?? []) : await vault.titles(p.syncId).map(\.item)
-        let found = await readAddons.compactMap(Stremio.addonOf)
+        let descriptors = await readAddons
+        let found = descriptors.compactMap(Stremio.addonOf)
         guard active?.syncId == p.syncId else { return }
         addons = found
         library = await readLibrary
         watchedFilms = privateWatching
             ? await vault.watchedMarks(p.syncId).movies
             : Set(library.filter { ($0.state?.flaggedWatched ?? 0) > 0 || ($0.state?.timesWatched ?? 0) > 0 }.map(\.id))
+        await startBrowsing(p, descriptors: descriptors)
+        if p.kid {
+            // A child has the Kids page alone; of its own things only what it left part-way.
+            var kid = HomeContent()
+            kid.continueWatching = await continueItems(p)
+            try? await Task.sleep(until: settled)
+            guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+            if kid != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = kid } }
+            kid.keep(p.syncId)
+            browseReady()
+            return
+        }
         var next = HomeContent()
         next.continueWatching = await continueItems(p)
         var seenSaved = Set<String>()
@@ -374,6 +404,35 @@ public final class AppModel {
         if next != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next } }
         next.keep(p.syncId)
         Timing.mark("home loaded")
+        browseReady()
+    }
+
+    /// The profile's `BrowseSession`, made again only where what it is made from has changed.
+    private func startBrowsing(_ p: Profile, descriptors: [JSON.Object]) async {
+        let main = profiles.first(where: \.isPrimary)?.syncId
+        let from = await trackers.source(p.syncId, "tmdbKey") == "own" ? p.syncId : main ?? p.syncId
+        let key = await vault.sealedSetting(from, "tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"]
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        if !browseStale, let b = browse, b.tmdbKey == key, b.reads == BrowseSession.reads(settings), b.descriptors == descriptors, b.profile == p { return }
+        browseStale = false
+        browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
+                               model: self, service: HarborEnvironment.serviceURL(environment))
+        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey)] {
+            let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
+            browse?[keyPath: path] = await vault.sealedSetting(from, field)
+        }
+    }
+
+    /// The keys or the sign-ins changed: every page is asked for anew with them.
+    func browseAgain() {
+        browseStale = true
+        refreshHome()
+    }
+
+    private func browseReady() {
+        guard let b = browse else { return }
+        Task { await b.loadLibrary() }
+        Task { await b.warm() }
     }
 
     private func continueItems(_ p: Profile) async -> [ContinueItem] {
@@ -384,6 +443,7 @@ public final class AppModel {
         } else {
             items = library.filter { !$0.removed && $0.inProgress(point: point($0.id)) }.sorted { $0.mtimeMs > $1.mtimeMs }
         }
+        if let b = browse, b.isKid { return await b.browsing.gate.allowed(Array(items.prefix(20))).map(ContinueItem.init) }
         return items.prefix(20).map(ContinueItem.init)
     }
 
@@ -495,24 +555,46 @@ public final class AppModel {
         homeTask = Task { await loadHome() }
     }
 
-    public func rows(for place: Place) -> [ShelfRow] {
-        switch place {
-        case .home: home.rows
-        case .movies: home.rows.filter { $0.type == "movie" }
-        case .shows: home.rows.filter { $0.type == "series" }
-        case .library, .downloads: []
+    // MARK: Pages
+
+    public func open(_ title: TitleRef, from rect: CGRect?) { open(title, from: rect.map { PageOrigin(rect: $0, art: title.poster) }) }
+
+    public func open(_ title: TitleRef, from origin: PageOrigin? = nil) {
+        fits(title) { [self] in open(.title(title), from: origin) }
+    }
+
+    public func open(_ page: Page, from origin: PageOrigin? = nil) {
+        searching = false
+        if case .search = pages.last?.page { browse?.search.remember() }
+        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: page, origin: origin)) }
+    }
+
+    /// Whatever way a title was come by, a child gets only what suits its age.
+    private func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
+        guard active?.kid == true else { return go() }
+        guard let b = browse else { return }
+        if b.offered(title) { return go() }
+        Task {
+            if await b.fits(title) { go() } else { say(tr("That isn't for this profile."), "hand.raised") }
         }
     }
 
-    // MARK: Pages
-
-    public func open(_ title: TitleRef, from origin: CGRect? = nil) {
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
-            pages.append(PageEntry(page: .title(title), origin: origin))
+    /// The box in the window's corner: its page goes over whatever is open, once.
+    public func openSearch() {
+        guard browse != nil, active?.kid == false else { return }
+        if let i = pages.lastIndex(where: { $0.page == .search }) {
+            if i < pages.count - 1 { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { pages.removeSubrange((i + 1)...) } }
+        } else {
+            withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: .search)) }
         }
+        searching = true
     }
 
     public func showSources(_ request: SourcesRequest) {
+        fits(request.title) { [self] in layOverSources(request) }
+    }
+
+    private func layOverSources(_ request: SourcesRequest) {
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }
@@ -533,7 +615,13 @@ public final class AppModel {
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
     }
 
+    /// The places the sidebar has for this profile.
+    public var places: [Place] { sidebar.all.map(\.place) }
+    var sidebar: SidebarPlaces { SidebarPlaces(profile: active, locked: locksHold, settings: settings) }
+
     public func backToPlace(_ p: Place) {
+        guard places.contains(p) else { return }
+        searching = false
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {
             pages = []
             place = p
@@ -543,7 +631,9 @@ public final class AppModel {
     // MARK: Titles
 
     public func meta(_ ref: TitleRef) async throws -> Meta {
-        try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name)
+        let ref = await browse?.resolved(ref) ?? ref
+        if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
+        return try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name)
     }
 
     /// Where the profile left each title: its own places, or the Stremio library's.
@@ -588,7 +678,7 @@ public final class AppModel {
                 let id = meta.id, s = video?.season, e = video?.episode
                 let done = on ? try await vault.recordWatched(p.syncId, id: id, season: s, episode: e)
                               : try await vault.recordUnwatched(p.syncId, id: id, season: s, episode: e)
-                if done && video == nil { if on { watchedFilms.insert(id) } else { watchedFilms.remove(id) } }
+                if done && video == nil { if on { watchedFilms.insert(id) } else { watchedFilms.remove(id) }; browse?.markedWatched(id, on) }
                 return done
             }
             guard let key = activeKey else { return false }
@@ -598,6 +688,7 @@ public final class AppModel {
             } else {
                 try await stremio.setMovieWatched(key, id: meta.id, name: meta.name, poster: meta.poster, on: on)
                 if on { watchedFilms.insert(meta.id) } else { watchedFilms.remove(meta.id) }
+                browse?.markedWatched(meta.id, on)
             }
             library = (try? await stremio.library(key)) ?? library
             return true
@@ -761,7 +852,7 @@ public final class AppModel {
             }
             home.continueWatching = cw
             home.keep(profile.syncId)
-            if progress.watched && req.title.isMovie { watchedFilms.insert(req.title.id) }
+            if progress.watched && req.title.isMovie { watchedFilms.insert(req.title.id); browse?.markedWatched(req.title.id, true) }
             let vault = vault
             saving = Task.detached { [weak self] in
                 _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { @Sendable in true }) {

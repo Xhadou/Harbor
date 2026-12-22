@@ -55,5 +55,85 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "Введите параметр mpv или help",
   "Not a command. Type help for examples.": "Это не команда. Введите help, чтобы увидеть примеры.",
   "Next season": "Следующий сезон",
+  "1 second": "1 секунда",
+  "{n} seconds": "{n} с",
+  "Accessible for primary profile": "Доступно основному профилю",
+  "Allow adding new profiles": "Разрешить добавление профилей",
+  "Allow managing Harbor account": "Разрешить управление аккаунтом Harbor",
+  "Allow managing Stremio & Nuvio account": "Разрешить управление аккаунтом Stremio и Nuvio",
+  "Allow signing out of Stremio & Nuvio from menu": "Разрешить выход из Stremio и Nuvio через меню",
+  "Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.":
+    "Позволяет дополнительным профилям открывать вкладку аккаунта Harbor, чтобы видеть состояние синхронизации и управлять облачными данными для входа.",
+  "Allows secondary profiles to access the Stremio or Nuvio account tab to view credentials, profile mapping, install links, and synced addons.":
+    "Позволяет дополнительным профилям открывать вкладку аккаунта Stremio или Nuvio, чтобы видеть данные для входа, привязку профилей, ссылки установки и синхронизированные дополнения.",
+  "Allows secondary profiles to disconnect or log out of the root Stremio or Nuvio account from the top-right profile dropdown.":
+    "Позволяет дополнительным профилям отключать главный аккаунт Stremio или Nuvio либо выходить из него через меню профиля в правом верхнем углу.",
+  "Also remove hardcoded styling": "Убирать и встроенное оформление",
+  "By default, secondary profiles can only customize their own profile and preferences. You can grant secondary profiles permission to perform administrative actions below.":
+    "По умолчанию дополнительные профили могут менять только свой профиль и настройки. Ниже можно разрешить им действия администратора.",
+  "Card title size": "Размер названия на карточке",
+  "Change the shortcut for {name}": "Изменить сочетание клавиш для «{name}»",
+  "Confirm your current PIN to remove protection.": "Введите текущий PIN-код, чтобы снять защиту.",
+  "Could not find a source for the next episode.": "Не удалось найти источник для следующей серии.",
+  "Displays the '+ Add profile' button in Settings and 'Who's watching' for secondary profiles.":
+    "Показывает кнопку «+ Добавить профиль» в настройках и на экране «Кто смотрит» для дополнительных профилей.",
+  "During playback": "Во время просмотра",
+  Elsewhere: "В остальных местах",
+  "Enter PIN to delete": "Введите PIN-код для удаления",
+  "Fade the text back if it sits too hard over bright scenes.":
+    "Сделайте текст прозрачнее, если он слишком резкий на светлых сценах.",
+  "Fewer settings": "Меньше настроек",
+  "More settings": "Больше настроек",
+  "Frosts the still image on each unwatched episode in the list.":
+    "Размывает кадр каждой непросмотренной серии в списке.",
+  "Harbor master cloud account management is restricted to the primary profile.":
+    "Управлять главным облачным аккаунтом Harbor может только основной профиль.",
+  "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.":
+    "Ранжирование Harbor ставит первыми источники с лучшей оценкой. Порядок дополнений оставляет результаты каждого дополнения в том виде, в каком оно их вернуло, как в Stremio. Приоритет потоков ниже определяет, какое дополнение идёт первым в обоих режимах.",
+  "Hides the episode name, which often gives the twist away on its own.":
+    "Скрывает название серии: оно часто само выдаёт поворот сюжета.",
+  "Hides the synopsis text under each unwatched episode.":
+    "Скрывает описание под каждой непросмотренной серией.",
+  "How heavy the stroke around each letter is.": "Толщина обводки вокруг букв.",
+  "How large subtitles are drawn on the video, at any window size.":
+    "Размер субтитров на видео при любом размере окна.",
+  "How many episodes auto-play back to back before Harbor pauses to ask.":
+    "Сколько серий подряд включается автоматически, прежде чем Harbor остановится и спросит.",
+  "How solid the panel behind the text looks over the video.":
+    "Насколько непрозрачна подложка под текстом на видео.",
+  "Keep the file's look": "Как в файле",
+  "Lift subtitles clear of a letterbox bar or a burned-in logo.":
+    "Поднимите субтитры выше чёрной полосы или вшитого логотипа.",
+  "Lifts subtitles while the player controls are showing so the controls never cover them. Subtitles you have already placed higher stay where they are.":
+    "Поднимает субтитры, пока видны элементы управления, чтобы те их не закрывали. Субтитры, которые вы уже разместили выше, остаются на месте.",
+  "Match my size": "Мой размер",
+  "Move subtitles above player controls": "Поднимать субтитры над элементами управления",
+  "Movie and TV show titles beneath poster cards.": "Названия фильмов и сериалов под постерами.",
+  "Pick a 4-digit PIN to lock this profile.":
+    "Придумайте PIN-код из 4 цифр, чтобы заблокировать этот профиль.",
+  "Privileges for secondary profiles": "Права дополнительных профилей",
+  "Remove profile PIN": "Удалить PIN-код профиля",
+  "Removes tags the subtitle hardcodes per line, such as its own font or colors. Needed when Use my style does not change the text. Breaks signs and karaoke.":
+    "Убирает оформление, заданное в самих строках субтитров, например шрифт или цвета. Нужно, когда «Мой стиль» не меняет текст. Ломает надписи и караоке.",
+  "Renders subtitles in a heavier weight. Turn off to use your font's normal weight.":
+    "Показывает субтитры более жирным шрифтом. Выключите, чтобы вернуть обычную толщину.",
+  "Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode.":
+    "Меняйте размер заголовков рядов, названий под постерами и названия в плеере по отдельности. В плеере можно ставить первым название сериала, а не серии.",
+  "Sign out of Stremio": "Выйти из Stremio",
+  "Signed in": "Вход выполнен",
+  "Simple color mode": "Простой режим цветов",
+  "Still watching check-in": "Проверка «Вы ещё смотрите?»",
+  "Stop playback when you minimize Harbor to the Dock.":
+    "Останавливать воспроизведение, когда Harbor свёрнут в Dock.",
+  "Stops syncing on this device. Your library stays safe in your Stremio account.":
+    "Останавливает синхронизацию на этом устройстве. Библиотека останется в вашем аккаунте Stremio.",
+  "Stremio account credentials, install links, and synced addons are restricted to the primary profile.":
+    "Данные для входа в Stremio, ссылки установки и синхронизированные дополнения доступны только основному профилю.",
+  "The color of the panel behind the text.": "Цвет подложки под текстом.",
+  "The fill color of the subtitle letters themselves.": "Цвет самих букв субтитров.",
+  "The stroke or halo drawn behind the letters.": "Обводка или ореол вокруг букв.",
+  "Title pages": "Страницы фильмов и сериалов",
+  "Where a subtitle line sits across the width of the video.":
+    "Положение строки субтитров по ширине видео.",
 };
 export default newStrings;

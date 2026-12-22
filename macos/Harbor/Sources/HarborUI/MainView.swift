@@ -13,7 +13,6 @@ extension EnvironmentValues {
 /// The signed-in app: the sidebar, the place it picks, and the pages laid over that place.
 struct MainView: View {
     let model: AppModel
-    @State private var frames = FrameBook()
     @State private var columns: NavigationSplitViewVisibility = .all
     @State private var detail: CGRect = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -24,18 +23,19 @@ struct MainView: View {
             // once leave the sidebar under the window's buttons.
             SidebarColumn(model: model)
                 .id(model.language)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
                 .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
             // detail's size and never ask for one.
             GeometryReader { geo in
                 let container = geo.frame(in: .global)
                 ZStack(alignment: .topLeading) {
-                    PlaceView(model: model, frames: frames)
+                    PlaceView(model: model)
                         .frame(width: geo.size.width, height: geo.size.height)
                         .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
+                        .environment(\.artLive, model.pages.count < 2)
                         // A page's last row of pixels lets the one below through; cover it.
                         .overlay(alignment: .bottom) {
                             Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
@@ -46,6 +46,9 @@ struct MainView: View {
                             .zIndex(Double(i + 1))
                             .transition(transition(entry, container: container))
                             .allowsHitTesting(i == model.pages.count - 1)
+                            // The one under the top keeps its pictures for the way back; those further
+                            // down get theirs again when they are next.
+                            .environment(\.artLive, i >= model.pages.count - 2)
                     }
                 }
                 .id(model.language)
@@ -62,6 +65,9 @@ struct MainView: View {
                     ToolbarItem(placement: .primaryAction) { PartyButton(party: model.extras.party) }
                 }
             }
+            .overlay(alignment: .bottom) { if let s = model.saying { SayingView(saying: s).id(s.id) } }
+            .modifier(SearchBox(model: model))
+            .modifier(CollectionSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
@@ -73,19 +79,21 @@ struct MainView: View {
         switch entry.page {
         case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
         case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
+        default: if let b = model.browse { BrowsePageView(model: model, session: b, page: entry.page, active: top && !model.center.isOpen) }
         }
     }
 
     private func transition(_ entry: PageEntry, container: CGRect) -> AnyTransition {
         if reduceMotion { return .opacity }
         switch entry.page {
-        case .title(let ref):
+        case .search: return .opacity.combined(with: .offset(y: -14))
+        case .title, .list, .person, .people, .saga, .collection:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
             return .modifier(
-                active: ZoomFromCard(progress: 0, origin: origin, container: container, art: ref.poster),
-                identity: ZoomFromCard(progress: 1, origin: origin, container: container, art: ref.poster))
+                active: ZoomFromCard(progress: 0, origin: origin, container: container),
+                identity: ZoomFromCard(progress: 1, origin: origin, container: container))
         case .sources:
             return .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                removal: .move(edge: .trailing).combined(with: .opacity))
@@ -98,9 +106,8 @@ struct MainView: View {
 /// picture fills it at first and fades as the page takes over.
 struct ZoomFromCard: ViewModifier, Animatable {
     var progress: Double
-    let origin: CGRect
+    let origin: PageOrigin
     let container: CGRect
-    let art: String?
     @Environment(\.layoutDirection) private var direction
 
     nonisolated var animatableData: Double {
@@ -111,9 +118,9 @@ struct ZoomFromCard: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         let p = progress
         let full = container.size
-        // The poster alone: the card's frame has its words under the picture too.
-        let start = CGRect(x: origin.minX - container.minX, y: origin.minY - container.minY,
-                           width: origin.width, height: origin.width * 1.5)
+        // The picture alone: the card's frame has its words under it too.
+        let start = CGRect(x: origin.rect.minX - container.minX, y: origin.rect.minY - container.minY,
+                           width: origin.rect.width, height: origin.rect.width * origin.aspect)
         let width = start.width + (full.width - start.width) * p
         let height = start.height + (full.height - start.height) * p
         content
@@ -124,14 +131,15 @@ struct ZoomFromCard: ViewModifier, Animatable {
             .background(Theme.canvas)
             .overlay {
                 if p < 1 {
-                    RemoteImage(art, width: start.width, height: start.height)
+                    RemoteImage(origin.art, width: start.width, height: start.height, atOnce: true)
+                        .frame(width: start.width, height: start.height)
                         .scaleEffect(max(width / max(start.width, 1), height / max(start.height, 1)))
                         .frame(width: width, height: height)
                         .opacity(max(0, min(1, 1.15 - p * 2.4)))
                         .allowsHitTesting(false)
                 }
             }
-            .clipShape(.rect(cornerRadius: Theme.cardRadius * (1 - p), style: .continuous))
+            .clipShape(.rect(cornerRadius: (origin.round ? start.width / 2 : Theme.cardRadius) * (1 - p), style: .continuous))
             .shadow(color: .black.opacity(0.5 * (1 - p)), radius: 20, y: 12)
             .offset(x: start.minX * (1 - p), y: start.minY * (1 - p))
             .frame(width: full.width, height: full.height, alignment: .topLeading)
@@ -225,17 +233,19 @@ struct Sidebar: View {
             get: { model.place },
             set: { if let p = $0 { model.backToPlace(p) } })
         ) {
-            Section {
-                ForEach(model.places) { p in
-                    Label {
-                        Text(p.title)
-                    } icon: {
-                        Image(systemName: p.symbol)
-                            .foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
+            ForEach(model.sidebar.groups, id: \.group) { group in
+                Section {
+                    ForEach(group.entries) { e in
+                        Label {
+                            Text(e.title)
+                        } icon: {
+                            PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
+                        }
+                        .badge(e.place == .downloads ? model.extras.downloads.activeCount : 0)
+                        .quietSelection()
+                        .tag(e.place)
                     }
-                    .badge(p == .downloads ? model.extras.downloads.activeCount : 0)
-                    .tag(p)
-                }
+                } header: { if let t = group.group.title { Text(t) } }
             }
         }
         .listStyle(.sidebar)
@@ -286,21 +296,17 @@ struct Sidebar: View {
 
 struct PlaceView: View {
     let model: AppModel
-    let frames: FrameBook
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             switch model.place {
-            case .home: HomeView(model: model, frames: frames, rows: model.home.rows, hero: true, withContinue: true)
-            case .movies: HomeView(model: model, frames: frames, rows: model.rows(for: .movies), hero: false, heading: Place.movies.title)
-            case .shows: HomeView(model: model, frames: frames, rows: model.rows(for: .shows), hero: false, heading: Place.shows.title)
-            case .library:
-                HomeView(model: model, frames: frames,
-                         rows: model.home.saved.isEmpty ? [] : [ShelfRow(id: "saved", title: tr("Watchlist"), type: "", items: model.home.saved)],
-                         heading: Place.library.title, withContinue: true,
-                         empty: tr("Nothing saved yet. Add a title from any details page."))
+            case .home: HomeView(model: model)
+            case .discover, .movies, .shows, .anime, .kids: FeedPage(model: model, place: model.place)
+            case .library: if let b = model.browse { LibraryPage(model: model, session: b) }
+            case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
             case .downloads: DownloadsView(model: model, center: model.extras.downloads)
+            case .calendar: if let b = model.browse { CalendarPage(model: model, session: b) }
             }
         }
         .id(model.place)

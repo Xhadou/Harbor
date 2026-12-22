@@ -18,7 +18,7 @@ struct SettingsSidebar: View {
             HStack(spacing: 7) {
                 Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 TextField(tr("Search settings"), text: $center.query)
-                    .textFieldStyle(.plain).font(.system(size: 13)).focused($searching)
+                    .textFieldStyle(.plain).fieldSide().font(.system(size: 13)).focused($searching)
                     .onSubmit(openFirst)
                     .onExitCommand { if center.query.isEmpty { model.closeSettings() } else { center.query = "" }; searching = false }
                 if !center.query.isEmpty {
@@ -42,6 +42,7 @@ struct SettingsSidebar: View {
                         Label { Text(center.showMore ? tr("Fewer settings") : tr("More settings")) } icon: {
                             Image(systemName: "ellipsis.circle").foregroundStyle(Self.tint)
                         }
+                        .quietSelection()
                         .tag("more")
                     }
                 } else {
@@ -59,7 +60,7 @@ struct SettingsSidebar: View {
     }
 
     private func row(_ p: SettingsPage) -> some View {
-        Label { Text(tr(p.label)) } icon: { Image(systemName: p.symbol).foregroundStyle(Self.tint) }.tag(p.id)
+        Label { Text(tr(p.label)) } icon: { Image(systemName: p.symbol).foregroundStyle(Self.tint) }.quietSelection().tag(p.id)
     }
 
     // MARK: Search
@@ -91,6 +92,7 @@ struct SettingsSidebar: View {
                             .font(.system(size: 11)).foregroundStyle(Theme.inkSubtle)
                     }
                     .padding(.vertical, 2)
+                    .quietSelection()
                     .tag("hit:" + h.id)
                 }
             }

@@ -11,7 +11,9 @@ struct Lift: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(on && !reduceMotion ? 1 + 18 / max(width, 1) : 1, anchor: .center)
-            .shadow(color: .black.opacity(on ? 0.75 : 0.4), radius: on ? 15 : 4, y: on ? 14 : 2)
+            // Only the lifted one casts a shadow: on the page's near-black one at rest can't be seen, and
+            // blurring one for every picture held the window server up while scrolling.
+            .shadow(color: .black.opacity(on ? 0.75 : 0), radius: on ? 15 : 4, y: on ? 14 : 2)
             .animation(on ? Motion.liftIn : Motion.liftOut, value: on)
             .zIndex(on ? 1 : 0)
     }
@@ -52,6 +54,8 @@ struct PosterCard: View {
     let width: CGFloat
     let lit: Bool
     var watched = false
+    /// Said under the name in place of the year and rating.
+    var caption: String?
     @Environment(\.cardLook) private var look
 
     var body: some View {
@@ -60,7 +64,7 @@ struct PosterCard: View {
                 .frame(width: width, height: width * 1.5)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5).blendMode(.plusLighter))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .overlay(alignment: .topTrailing) {
                     // A card without words says it with the tick alone.
                     if watched, look.tick, !look.words {
@@ -73,18 +77,20 @@ struct PosterCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title.name)
                         .font(.system(size: 15 * look.titleScale, weight: .medium))
-                        .foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                        .foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
                         .lineLimit(1)
-                    caption
+                    words
                 }
-                .frame(width: width, alignment: .leading)
+                .frame(width: width, height: look.wordsHeight, alignment: .topLeading)
                 .belowLift(lit, width: width, height: width * 1.5)
             }
         }
     }
 
-    @ViewBuilder private var caption: some View {
-        let parts = [title.releaseInfo, title.imdbRating.flatMap { $0.isEmpty ? nil : "IMDb \($0)" }].compactMap { $0 }
+    @ViewBuilder private var words: some View {
+        // Only an IMDb title's score is IMDb's.
+        let score = title.imdbRating.flatMap { $0.isEmpty || $0 == "0.0" ? nil : title.id.hasPrefix("tt") ? "IMDb \($0)" : "★ \($0)" }
+        let parts = (caption.map { [$0] } ?? [title.releaseInfo, score].compactMap { $0 }).filter { !$0.isEmpty }
         let watched = watched && look.tick
         if watched || !parts.isEmpty {
             HStack(spacing: 4) {
@@ -160,48 +166,4 @@ struct CardID: Hashable {
     var row: String
     var item: String
     var key: String { "\(row)#\(item)" }
-}
-
-/// One row: its name, then its cards side by side, sized from the window (row.tsx).
-struct ShelfRowView<Item: Identifiable, Card: View>: View {
-    let rowId: String
-    let title: String
-    var addon: String?
-    let items: [Item]
-    let cell: CGFloat
-    let focus: CardID?
-    let frames: FrameBook
-    let onHover: (CardID?) -> Void
-    let onPress: (Item, CardID) -> Void
-    @ViewBuilder let card: (Item, Bool) -> Card
-    @Environment(\.cardLook) private var look
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
-                if let label = addonLabel(title: title, addon: addon) {
-                    Text(label).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                }
-            }
-            .padding(.leading, Theme.pageInset)
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: Theme.rowGap) {
-                    ForEach(items) { item in
-                        let id = CardID(row: rowId, item: "\(item.id)")
-                        Button { onPress(item, id) } label: { card(item, focus == id) }
-                            .buttonStyle(.plain)
-                            .onHover { onHover($0 ? id : nil) }
-                            .id(id.key)
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames.set(id.key, $0) }
-                    }
-                }
-                .padding(.horizontal, Theme.pageInset)
-                .padding(.vertical, 18)
-            }
-            .scrollIndicators(.never)
-            .scrollClipDisabled()
-            .padding(.vertical, -18)
-        }
-    }
 }

@@ -26,8 +26,13 @@ struct HarborApp: App {
                     .keyboardShortcut(",", modifiers: .command)
                     .disabled(!model.canOpenSettings)
             }
+            CommandGroup(after: .textEditing) {
+                Button(tr("Search")) { model.openSearch() }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .disabled(!model.canSearch)
+            }
             CommandGroup(before: .sidebar) {
-                ForEach(Array(model.places.enumerated()), id: \.element) { i, place in
+                ForEach(Array(model.places.prefix(9).enumerated()), id: \.element) { i, place in
                     Button(place.title) { model.closeSettings(); model.backToPlace(place) }
                         .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                 }
@@ -77,5 +82,7 @@ struct HarborApp: App {
     }
 }
 
+PackageCheck.runIfAsked()
+TakeOver.ifFirst()
 Timing.mark("main")
 HarborApp.main()

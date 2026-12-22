@@ -1,0 +1,220 @@
+import SwiftUI
+
+/// Whether one card is the lifted one. Each card reads only its own, so moving from one card to
+/// the next redraws two cards and not the page.
+@MainActor
+@Observable
+final class Lit { fileprivate(set) var on = false }
+
+/// Which card of a page has the pointer or the keyboard, and what the arrow keys do from there.
+@MainActor
+@Observable
+final class CardNav {
+    /// One row of cards, or a grid's cards with how many stand side by side.
+    struct Line {
+        var row: String
+        var items: [String]
+        var columns: Int?
+    }
+
+    struct Target: Equatable {
+        var id: CardID
+        var row: Bool
+        /// In a grid, where the row is as long as the page.
+        var grid = false
+        var turn: Int
+    }
+
+    /// Where the keys have moved to, for the page to scroll there. The pointer never sets it: a
+    /// card under it is in view already.
+    private(set) var target: Target?
+
+    @ObservationIgnored var lines: () -> [Line] = { [] }
+    @ObservationIgnored private(set) var focus: CardID?
+    @ObservationIgnored let frames = FrameBook()
+    /// The first card in view of each row, so going down keeps to the same place on screen.
+    @ObservationIgnored var first: [String: Int] = [:]
+    @ObservationIgnored private var lits: [CardID: Lit] = [:]
+    @ObservationIgnored private var presses: [CardID: () -> Void] = [:]
+    @ObservationIgnored private var lastKey = Date.distantPast
+    /// The card the pointer is over, lifted or not.
+    @ObservationIgnored private var under: CardID?
+    @ObservationIgnored private var rolling = false
+    /// When a page of cards was last scrolled.
+    private(set) static var lastMove = Date.distantPast
+    @ObservationIgnored private var dwelling: Task<Void, Never>?
+    /// Called when a card has been stayed on for a moment.
+    @ObservationIgnored var onDwell: ((CardID) -> Void)?
+
+    func lit(_ id: CardID) -> Lit {
+        if let l = lits[id] { return l }
+        let l = Lit()
+        l.on = focus == id
+        lits[id] = l
+        return l
+    }
+
+    func pressing(_ id: CardID, _ action: @escaping () -> Void) { presses[id] = action }
+
+    func set(_ id: CardID?) {
+        guard id != focus else { return }
+        if let old = focus { lits[old]?.on = false }
+        focus = id
+        if let id { lit(id).on = true }
+        dwelling?.cancel()
+        guard let id, onDwell != nil else { return }
+        dwelling = Task { [weak self] in
+            guard (try? await Task.sleep(for: .milliseconds(180))) != nil else { return }
+            self?.onDwell?(id)
+        }
+    }
+
+    func hover(_ id: CardID, _ inside: Bool) {
+        // Cards sliding under a still pointer while the keys scroll the page aren't a hover.
+        if inside { under = id } else if under == id { under = nil }
+        if Date().timeIntervalSince(lastKey) < 0.8 || rolling { return }
+        if inside { set(id) } else if focus == id { set(nil) }
+    }
+
+    /// Cards passing under the pointer while the page is scrolled don't lift: each would start and
+    /// drop its movement within a few frames. The one it comes to rest on does.
+    /// Told of each movement, as a wheel's scrolling has no beginning or end to be told of.
+    func moved() {
+        Self.lastMove = Date()
+        guard !rolling else { return }
+        rolling = true
+        Task { [weak self] in
+            while self != nil, Date().timeIntervalSince(Self.lastMove) < 0.14 { try? await Task.sleep(for: .milliseconds(50)) }
+            guard let self else { return }
+            rolling = false
+            if Date().timeIntervalSince(lastKey) >= 0.8 { set(under) }
+        }
+    }
+
+    /// Moves by keys. False when there is nowhere to go that way, so the page can do something else.
+    @discardableResult
+    func move(dx: Int, dy: Int) -> Bool {
+        let all = lines().filter { !$0.items.isEmpty }
+        guard let top = all.first else { return false }
+        lastKey = Date()
+        guard let f = focus, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
+            go(CardID(row: top.row, item: top.items[min(first[top.row] ?? 0, top.items.count - 1)]), row: true)
+            return true
+        }
+        let line = all[r]
+        if dx != 0 {
+            let to = c + dx
+            guard line.items.indices.contains(to) else { return false }
+            go(CardID(row: line.row, item: line.items[to]), row: false)
+            return true
+        }
+        if let n = line.columns {
+            let to = c + dy * n
+            let lastRow = (line.items.count - 1) / n
+            if line.items.indices.contains(to) { go(CardID(row: line.row, item: line.items[to]), row: false); return true }
+            if dy > 0, c / n < lastRow { go(CardID(row: line.row, item: line.items[line.items.count - 1]), row: false); return true }
+        }
+        let next = r + dy
+        guard all.indices.contains(next) else { return false }
+        let slot = line.columns.map { c % $0 } ?? c - (first[line.row] ?? 0)
+        let there = all[next]
+        let at: Int
+        if let n = there.columns {
+            at = dy > 0 ? min(slot, there.items.count - 1) : min((there.items.count - 1) / n * n + min(slot, n - 1), there.items.count - 1)
+        } else {
+            at = min(max((first[there.row] ?? 0) + max(slot, 0), 0), there.items.count - 1)
+        }
+        go(CardID(row: there.row, item: there.items[at]), row: true)
+        return true
+    }
+
+    private func go(_ id: CardID, row: Bool) {
+        set(id)
+        target = Target(id: id, row: row, grid: lines().first { $0.row == id.row }?.columns != nil, turn: (target?.turn ?? 0) + 1)
+    }
+
+    /// Return on the focused card.
+    func press() -> Bool {
+        guard let f = focus, let action = presses[f] else { return false }
+        action()
+        return true
+    }
+}
+
+/// A card that can be pointed at, reached with the keys and pressed. `press` gets where it stands
+/// in the window, for the page to grow out of.
+struct CardButton<Content: View>: View {
+    let id: CardID
+    let nav: CardNav
+    var scrolls = true
+    let press: (CGRect?) -> Void
+    @ViewBuilder let content: (Bool) -> Content
+
+    var body: some View {
+        let on = nav.lit(id).on
+        let act = { press(nav.frames[id.key]) }
+        let _ = nav.pressing(id, act)
+        Button(action: act) { content(on) }
+            .buttonStyle(CardPress(id: id, nav: nav, lit: on))
+            .onHover { nav.hover(id, $0) }
+            .id(id.key)
+    }
+}
+
+/// Says where the card is only while it is the lifted or pressed one: a page of cards that each
+/// reported their place would do so on every frame of a scroll.
+private struct CardPress: ButtonStyle {
+    let id: CardID
+    let nav: CardNav
+    let lit: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let live = lit || configuration.isPressed
+        configuration.label
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .global) : nil } action: { rect in
+                if let rect { nav.frames.set(id.key, rect) }
+            }
+    }
+}
+
+/// Scrolls to what the keys moved to: the row in the page, then the card in its row. One
+/// `scrollTo` moves only the scroll view nearest its target, so both are needed.
+struct KeyScroller: View {
+    let nav: CardNav
+    let proxy: ScrollViewProxy
+
+    var body: some View {
+        Color.clear.frame(width: 0, height: 0)
+            .onChange(of: nav.target) { _, t in
+                guard let t else { return }
+                withAnimation(Motion.quick) {
+                    if t.grid { proxy.scrollTo(t.id.key, anchor: .center) } else {
+                        if t.row { proxy.scrollTo(t.id.row, anchor: .center) }
+                        proxy.scrollTo(t.id.key)
+                    }
+                }
+            }
+    }
+}
+
+extension View {
+    /// On a scroll view of cards: tells them when it moves.
+    func quiets(_ nav: CardNav) -> some View {
+        onScrollGeometryChange(for: CGPoint.self) { $0.contentOffset } action: { _, _ in nav.moved() }
+    }
+
+    /// The arrow keys, Return and Escape for a page of cards.
+    func cardKeys(_ nav: CardNav, focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel, escape: (() -> Void)? = nil) -> some View {
+        holdsKeys(focused, when: active && !model.center.isOpen, model: model)
+            .onSideKeys { nav.move(dx: $0, dy: 0); return .handled }
+            .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
+            .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }
+            .onKeyPress(.return) { nav.press() ? .handled : .ignored }
+            .onKeyPress(.escape) {
+                guard let escape else { return .ignored }
+                escape()
+                return .handled
+            }
+    }
+}

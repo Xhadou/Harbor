@@ -228,8 +228,9 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("Profiles"),
                             subtitle: trKey("Create profiles for the people who use Harbor. Each can have its own appearance, settings, and PIN."), rows: [
                 toggle("profiles", trKey("Add profile")), toggle("profiles", trKey("Kids profile")), toggle("profiles", trKey("Lock sidebar tabs")),
-                toggle("profiles", trKey("Parent PIN")), toggle("profiles", trKey("Privileges for secondary profiles")),
+                toggle("profiles", trKey("Parent PIN")), toggle("profiles", trKey("Daily watch time")), toggle("profiles", trKey("Privileges for secondary profiles")),
             ], view: .profiles),
+            librarySection,
         ]),
         SettingsTab(id: "harbor", label: trKey("Harbor account"), sections: [
             SettingsSection(rows: [
@@ -317,9 +318,11 @@ enum SettingsCatalog {
 
     private static let languages = SettingsPage(id: "languages", label: trKey("Languages"), symbol: "globe", tabs: [
         SettingsTab(id: "app", label: trKey("Harbor"), sections: [
+            regionSection,
             SettingsSection(title: trKey("Display language"),
                             subtitle: trKey("The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings."),
                             rows: [toggle("uiLanguage", trKey("Display language"))], view: .appLanguage),
+            titleLanguageSection,
         ]),
         SettingsTab(id: "audio", label: trKey("Audio"), sections: [
             SettingsSection(title: trKey("Audio languages"), subtitle: trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list."),
@@ -337,6 +340,7 @@ enum SettingsCatalog {
             ]),
         ]),
         SettingsTab(id: "discovery", label: trKey("What you see"), sections: [
+            discoverySection,
             SettingsSection(title: trKey("Stream ranking"), subtitle: trKey("Sources in these languages sort to the top of the picker."),
                             rows: [toggle("preferredLanguages", trKey("Stream ranking"))], view: .languages("preferredLanguages", original: false)),
             SettingsSection(rows: [
@@ -474,6 +478,7 @@ enum SettingsCatalog {
                 }),
                 toggle("hideWatchedInCatalogs", trKey("Hide watched titles in catalogs"),
                        trKey("Movies you've watched and shows you've made progress on stop appearing in the built-in catalog rows, using your local watch history (and Trakt if connected). Continue Watching is never touched.")),
+                savedOnly,
             ]),
         ]),
         SettingsTab(id: "cards", label: trKey("Cards"), sections: [
@@ -546,6 +551,7 @@ enum SettingsCatalog {
                 KeyRow(field: "fanartKey", label: trKey("Fanart.tv · logos and backdrops"), desc: trKey("Logos and backdrops where TMDB comes up empty."), placeholder: trKey("personal key")),
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
             ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
+            searchSection,
         ]),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),

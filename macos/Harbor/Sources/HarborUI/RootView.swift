@@ -53,6 +53,8 @@ public struct RootView: View {
             }
         }
         .onOpenURL { model.open(link: $0) }
+        .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
+        .modifier(CurfewGuard(model: model))
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -60,7 +62,7 @@ public struct RootView: View {
         .environment(\.locale, Locale(identifier: model.language))
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
-        .frame(minWidth: 960, minHeight: 600)
+        .frame(minWidth: 900, minHeight: 600)
     }
 
     @ViewBuilder private var screen: some View {

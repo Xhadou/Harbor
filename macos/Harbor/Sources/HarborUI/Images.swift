@@ -41,6 +41,16 @@ public final class ImageCache: @unchecked Sendable {
     /// Already decoded at this size: shown in the same frame, without a fade.
     public func cached(_ url: String, pixels: Int) -> CGImage? { memory.object(forKey: Self.key(url, pixels) as NSString)?.image }
 
+    /// Decoded at this size or, failing that, at the nearest one there is.
+    func nearest(_ url: String, pixels: Int) -> CGImage? {
+        for step in 0...12 {
+            for size in Set([pixels + step * 64, pixels - step * 64]) where size > 0 {
+                if let hit = cached(url, pixels: size) { return hit }
+            }
+        }
+        return nil
+    }
+
     public func image(_ url: String, pixels: Int) async -> CGImage? {
         let key = Self.key(url, pixels)
         if let hit = memory.object(forKey: key as NSString) { return hit.image }
@@ -71,7 +81,7 @@ public final class ImageCache: @unchecked Sendable {
     private func load(_ url: String, pixels: Int) async -> CGImage? {
         let path = file(url)
         var data = try? Data(contentsOf: path)
-        if data == nil, let remote = URL(string: url) {
+        if data == nil, let remote = URL(string: DevTmdb.address(url)) {
             guard let (body, response) = try? await session.data(from: remote),
                   (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
@@ -111,6 +121,8 @@ public struct RemoteImage: View {
     let url: String?
     let pixels: Int
     var contentMode: ContentMode = .fill
+    /// Takes the picture at whatever size it is in memory: for one that must be there at once.
+    var atOnce = false
     @State private var loaded: Loaded?
 
     /// Held by the view for as long as it is shown: the memory cache may drop it at any time.
@@ -120,16 +132,18 @@ public struct RemoteImage: View {
         let fetched: Bool
     }
     @Environment(\.displayScale) private var scale
+    @Environment(\.artLive) private var live
 
     /// `width` and `height` in points: the picture is decoded for the larger side at this screen's scale.
-    public init(_ url: String?, width: CGFloat, height: CGFloat, contentMode: ContentMode = .fill) {
+    public init(_ url: String?, width: CGFloat, height: CGFloat, contentMode: ContentMode = .fill, atOnce: Bool = false) {
         self.url = url
         pixels = ImageCache.bucket(max(width, height) * 2)
         self.contentMode = contentMode
+        self.atOnce = atOnce
     }
 
     public var body: some View {
-        let ready = loaded?.image ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        let ready = !live ? nil : loaded?.image ?? url.flatMap { atOnce ? ImageCache.shared.nearest($0, pixels: pixels) : ImageCache.shared.cached($0, pixels: pixels) }
         ZStack {
             if let ready {
                 Image(decorative: ready, scale: 1)
@@ -139,9 +153,10 @@ public struct RemoteImage: View {
                     .transition(loaded?.fetched != true ? .identity : .opacity.animation(.easeOut(duration: 0.25)))
             }
         }
-        .task(id: url) {
+        .task(id: live ? url : nil) {
+            guard live else { loaded = nil; return }
             guard let url, loaded?.url != url else { return }
-            if let here = ImageCache.shared.cached(url, pixels: pixels) {
+            if let here = atOnce ? ImageCache.shared.nearest(url, pixels: pixels) : ImageCache.shared.cached(url, pixels: pixels) {
                 loaded = Loaded(url: url, image: here, fetched: false)
                 return
             }
@@ -150,6 +165,11 @@ public struct RemoteImage: View {
             loaded = Loaded(url: url, image: image, fetched: true)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// False far from what is on screen: pictures there are let go of until they are near again.
+    @Entry var artLive = true
 }
 
 /// Where this app keeps its files: its own, never the released app's.

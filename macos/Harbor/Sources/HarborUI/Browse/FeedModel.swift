@@ -1,0 +1,119 @@
+import HarborKit
+import Observation
+import SwiftUI
+
+/// A page of rows as it stands on screen. The rows come in any order and take titles from each
+/// other as they do; what is shown waits until the page is whole, and from then on nothing that is
+/// on screen moves: what comes later goes below, or at the end of its row.
+@MainActor
+@Observable
+final class FeedModel {
+    struct Row: Identifiable, Equatable {
+        var key: String
+        var title: String
+        var kicker: String?
+        var addon: String?
+        var items: [TitleRef]
+        var ranked: Bool
+        var hasMore: Bool
+        var id: String { key }
+
+        init(_ r: BrowseRow) {
+            key = r.key
+            // A collection's and an addon's row keep the name their owner gave them.
+            title = r.key.hasPrefix("collection-") || r.key.hasPrefix("addon:") ? r.title : RowNames.shown(r.title)
+            kicker = r.kicker.map(RowNames.shown)
+            addon = r.addon
+            items = r.items.map(TitleRef.init)
+            ranked = r.ranked
+            hasMore = r.hasMore
+        }
+    }
+
+    enum State: Equatable { case loading, ready, empty, failed(BrowseFailure) }
+
+    private(set) var state = State.loading
+    private(set) var hero: [TitleRef] = []
+    private(set) var rows: [Row] = []
+    /// Rows that couldn't be had, though the page has others.
+    private(set) var missing = 0
+    @ObservationIgnored private let loader: RowsLoader
+    @ObservationIgnored private var running: Task<Void, Never>?
+    @ObservationIgnored private var began = Date.distantFuture
+    @ObservationIgnored private var leading: [Row] = []
+
+    /// How long the page waits to be whole before it shows what there is.
+    private static let patience: TimeInterval = 3.5
+
+    /// The title under the id addons know it by: its logo is kept under that one.
+    @ObservationIgnored private let resolve: (TitleRef) async -> TitleRef
+
+    init(_ loader: RowsLoader, resolve: @escaping (TitleRef) async -> TitleRef = { $0 }) { self.loader = loader; self.resolve = resolve }
+
+    func start() {
+        guard running == nil else { return }
+        began = Date()
+        running = Task { [weak self, loader] in
+            let updates = await loader.updates()
+            let work = Task { _ = await loader.load() }
+            for await page in updates {
+                guard let self else { work.cancel(); return }
+                self.take(page)
+            }
+        }
+    }
+
+    func retry() {
+        state = rows.isEmpty ? .loading : state
+        began = Date()
+        Task { [loader] in _ = await loader.retry() }
+    }
+
+    func more(_ key: String) {
+        guard rows.first(where: { $0.key == key })?.hasMore == true else { return }
+        Task { [loader] in await loader.more(key) }
+    }
+
+    /// Rows from elsewhere, over the page's own.
+    func lead(_ list: [BrowseRow]) {
+        leading = list.map(Row.init)
+        if state == .ready { withAnimation(Motion.screen) { rows = leading + rows.filter { r in !leading.contains { $0.key == r.key } } } }
+    }
+
+    private func logos() {
+        Task { [weak self, resolve, hero] in
+            for (i, t) in hero.enumerated() where t.logoArt == nil {
+                let logo = await resolve(t).logoArt
+                guard let self, self.hero.indices.contains(i) else { return }
+                if let logo { withAnimation(Motion.quick) { self.hero[i].logo = logo } }
+            }
+        }
+    }
+
+    private func take(_ page: BrowsePage) {
+        if page.state == .loading, state == .loading, Date().timeIntervalSince(began) < Self.patience || page.rows.count < 3 { return }
+        missing = page.missing.count
+        var next = page.rows.map(Row.init)
+        if state == .ready {
+            let shown = Dictionary(rows.map { ($0.key, $0) }) { a, _ in a }
+            let here = Dictionary(next.map { ($0.key, $0) }) { a, _ in a }
+            next = rows.map { old in
+                guard var now = here[old.key] else { return old }
+                let had = Set(old.items.map(\.id))
+                now.items = old.items + now.items.filter { !had.contains($0.id) }
+                return now
+            } + next.filter { shown[$0.key] == nil }
+        } else {
+            next = leading + next
+        }
+        if next != rows { rows = next }
+        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(8).map(TitleRef.init); logos() }
+        let to: State = switch page.state {
+        case .loading: next.isEmpty ? .loading : .ready
+        case .ready: .ready
+        case .empty: next.isEmpty ? .empty : .ready
+        case .failed(let why): next.isEmpty ? .failed(why) : .ready
+        }
+        if to != state { state = to }
+    }
+}
