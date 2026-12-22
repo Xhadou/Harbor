@@ -553,6 +553,7 @@ enum SettingsCatalog {
             ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
             searchSection,
         ]),
+        SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),

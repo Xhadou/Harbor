@@ -14,6 +14,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
     @ObservationIgnored private(set) lazy var trailers = TrailerDesk(app: app)
     @ObservationIgnored private(set) lazy var reminders = ReminderDesk(app: app)
+    @ObservationIgnored private(set) lazy var discord = DiscordDesk(app: app)
     @ObservationIgnored private(set) lazy var party = Party(app: app)
     @ObservationIgnored private(set) lazy var shaders = ShaderDesk(app: app)
     /// Bumped when the player's layout was changed outside the player.

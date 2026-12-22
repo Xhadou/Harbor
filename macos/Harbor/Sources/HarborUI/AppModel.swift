@@ -160,6 +160,7 @@ public final class AppModel {
         Timing.mark("model ready")
         _ = notices
         dock.start()
+        extras.discord.start()
         DevRun.begin(self)
     }
 

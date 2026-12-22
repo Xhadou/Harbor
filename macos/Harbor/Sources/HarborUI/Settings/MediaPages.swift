@@ -282,6 +282,20 @@ extension SettingsCatalog {
             ], view: .relay),
         ]),
     ])
+
+    // MARK: Privacy
+
+    static let discord: [SettingsSection] = [
+        SettingsSection(title: trKey("Discord Rich Presence"), subtitle: trKey("Control what appears on your Discord profile while you use Harbor."), rows: [
+            toggle("discordRichPresence", trKey("Show on Discord"), trKey("Display what you are watching on your Discord profile, with the show poster and a live progress bar. Requires the Discord desktop app to be running.")),
+            toggle("discordHideTitle", trKey("Hide the title"), trKey("Show 'Watching something' with no show name or poster."), shown: { $0.flag("discordRichPresence") }),
+            toggle("discordShowWhenPaused", trKey("Show while paused"), trKey("Keep the presence visible when playback is paused."), shown: { $0.flag("discordRichPresence") }),
+            toggle("discordShowWhenBrowsing", trKey("Show while browsing"), trKey("Display 'Browsing Harbor' when nothing is playing."), shown: { $0.flag("discordRichPresence") }),
+            toggle("discordShowPoster", trKey("Show poster"), trKey("Reveal the show or movie artwork. Off keeps the title but hides the poster."), shown: { $0.flag("discordRichPresence") && !$0.flag("discordHideTitle") }),
+            toggle("discordShowTimestamp", trKey("Show elapsed time"), trKey("Display the live progress bar showing how far into the title you are."), shown: { $0.flag("discordRichPresence") && !$0.flag("discordHideTitle") }),
+        ]),
+        SettingsSection(view: .note(trKey("Activity from adult addons is never shown on Discord.")), shown: { $0.flag("discordRichPresence") }),
+    ]
 }
 
 /// What Play looks at before it streams.

@@ -45,6 +45,7 @@ final class NowPlaying {
     /// From the player's tick; the system is told only when something it can't work out has changed.
     func tick() {
         guard let model else { return }
+        model.app?.extras.discord.follow(model)
         let s = model.state
         // A television takes the film from this Mac, so the Mac stays up, though its display need not.
         let paused = model.resting, position = model.at
@@ -99,6 +100,7 @@ final class NowPlaying {
     }
 
     func stop() {
+        model?.app?.extras.discord.stopped()
         keepAwake(false)
         for (command, target) in targets { command.removeTarget(target) }
         targets = []
