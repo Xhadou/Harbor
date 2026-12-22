@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history }
+enum LibraryTab: Hashable { case saved, history, servers }
 
 /// My Library: what the profile saved, and what it watched (library.tsx).
 struct LibraryPage: View {
@@ -11,6 +11,7 @@ struct LibraryPage: View {
     @State private var viewport: CGSize = .zero
     @State private var shape = GridShape()
     @State private var clearing: TitleRef?
+    @State private var home = HomeShelves()
     /// The years found for the sort by year.
     @State private var years: [String: Int] = [:]
     @FocusState private var focused: Bool
@@ -36,10 +37,14 @@ struct LibraryPage: View {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = sizes.columns)
                         PageHeading(title: tr("My Library")) {
-                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("Watch history"))], value: $session.libraryTab)
+                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("Watch history")), (.servers, tr("Media Servers"))], value: $session.libraryTab)
                         }
-                        if session.libraryState == .ready, !entries.isEmpty { controls.padding(.top, 24).transition(.opacity) }
-                        content(groups, sizes).padding(.top, 26).id(session.libraryTab)
+                        if session.libraryTab == .servers {
+                            ServersTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
+                        } else {
+                            if session.libraryState == .ready, !entries.isEmpty { controls.padding(.top, 24).transition(.opacity) }
+                            content(groups, sizes).padding(.top, 26).id(session.libraryTab)
+                        }
                     }
                 }
                 .padding(.bottom, 72)
@@ -49,9 +54,9 @@ struct LibraryPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching && !home.typing, model: model)
         .onAppear {
-            nav.lines = { self.groups.map { .init(row: "\(session.libraryTab)-\($0.id)", items: $0.items.map(\.id), columns: shape.columns) } }
+            nav.lines = { home.lines[session.libraryTab]?() ?? self.groups.map { .init(row: "\(session.libraryTab)-\($0.id)", items: $0.items.map(\.id), columns: shape.columns) } }
             nav.onDwell = { id in if let e = entries.first(where: { $0.id == id.item }) { session.rested(on: TitleRef(e.item)) } }
         }
         .task { await session.loadLibrary() }

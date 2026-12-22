@@ -18,7 +18,12 @@ public struct ServerTitle: Hashable, Sendable, Identifiable {
     public var posterPath: String?
     public var posterConnection: String?
     public var addedAt: Int?
+    public var genres: [String] = []
+    public var rating: Double?
+    public var runtimeMs: Int?
     public var progress: ServerProgress?
+
+    public var isKnown: Bool { identity.isKnown }
 
     static func key(_ i: ServerIdentity, _ kind: Kind) -> String? {
         if let t = i.tmdbId { return "tmdb:\(kind == .movie ? "movie" : "tv"):\(t)" }
@@ -44,6 +49,11 @@ public struct ServerTitle: Hashable, Sendable, Identifiable {
                 out.append(ServerTitle(id: key, kind: kind, identity: of.identity.title, name: of.title, year: of.year))
             }
             if out[i].posterPath == nil, let p = item.posterPath, item.kind != .episode { out[i].posterPath = p; out[i].posterConnection = item.connectionId }
+            if item.kind != .episode {
+                if out[i].genres.isEmpty { out[i].genres = item.genres ?? [] }
+                out[i].rating = out[i].rating ?? item.rating
+                out[i].runtimeMs = out[i].runtimeMs ?? item.runtimeMs
+            }
             out[i].itemKeys.append(item.key)
             if !out[i].connections.contains(item.connectionId) { out[i].connections.append(item.connectionId) }
             out[i].libraries.insert("\(item.connectionId):\(item.libraryId)")
@@ -67,7 +77,7 @@ public struct ServerCopy: Hashable, Sendable, Identifiable {
 }
 
 extension [ServerItem] {
-    private func show(of item: ServerItem, _ shows: [String: ServerItem]) -> ServerIdentity {
+    func show(of item: ServerItem, _ shows: [String: ServerItem]) -> ServerIdentity {
         (item.kind == .episode ? item.parentId.flatMap { shows["\(item.connectionId):\($0)"] }?.identity : nil) ?? item.identity
     }
 

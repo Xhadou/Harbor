@@ -237,6 +237,57 @@
     "tr": "Yazımı kontrol et ya da daha az kelime dene.",
     "vi": "Hãy kiểm tra chính tả hoặc thử ít từ hơn."
   },
+  "Choose episode": {
+    "ar": "اختر حلقة",
+    "zh": "选择剧集",
+    "fr": "Choisir un épisode",
+    "de": "Folge auswählen",
+    "hi": "एपिसोड चुनें",
+    "id": "Pilih episode",
+    "it": "Scegli episodio",
+    "ja": "エピソードを選択",
+    "ko": "에피소드 선택",
+    "pl": "Wybierz odcinek",
+    "pt": "Escolher episódio",
+    "ru": "Выбрать серию",
+    "es": "Elegir episodio",
+    "tr": "Bölüm seç",
+    "vi": "Chọn tập"
+  },
+  "Choose source for this episode": {
+    "ar": "اختر مصدرًا لهذه الحلقة",
+    "zh": "为这一集选择来源",
+    "fr": "Choisir la source de cet épisode",
+    "de": "Quelle für diese Folge wählen",
+    "hi": "इस एपिसोड के लिए स्रोत चुनें",
+    "id": "Pilih sumber untuk episode ini",
+    "it": "Scegli la fonte per questo episodio",
+    "ja": "このエピソードのソースを選択",
+    "ko": "이 에피소드의 소스 선택",
+    "pl": "Wybierz źródło dla tego odcinka",
+    "pt": "Escolher fonte para este episódio",
+    "ru": "Выбрать источник для этой серии",
+    "es": "Elegir fuente para este episodio",
+    "tr": "Bu bölüm için kaynak seç",
+    "vi": "Chọn nguồn cho tập này"
+  },
+  "Choose version": {
+    "ar": "اختر إصدارًا",
+    "zh": "选择版本",
+    "fr": "Choisir une version",
+    "de": "Version auswählen",
+    "hi": "संस्करण चुनें",
+    "id": "Pilih versi",
+    "it": "Scegli versione",
+    "ja": "バージョンを選択",
+    "ko": "버전 선택",
+    "pl": "Wybierz wersję",
+    "pt": "Escolher versão",
+    "ru": "Выбрать версию",
+    "es": "Elegir versión",
+    "tr": "Sürüm seç",
+    "vi": "Chọn phiên bản"
+  },
   "Collection deleted": {
     "ar": "تم حذف المجموعة",
     "zh": "合集已删除",
@@ -508,6 +559,23 @@
     "es": "Reduce la velocidad de reproducción en 0,25x.",
     "tr": "Oynatma hızını 0,25x düşürür.",
     "vi": "Giảm tốc độ phát 0,25x."
+  },
+  "Direct play": {
+    "ar": "تشغيل مباشر",
+    "zh": "直接播放",
+    "fr": "Lecture directe",
+    "de": "Direktwiedergabe",
+    "hi": "सीधा प्लेबैक",
+    "id": "Putar langsung",
+    "it": "Riproduzione diretta",
+    "ja": "ダイレクト再生",
+    "ko": "직접 재생",
+    "pl": "Odtwarzanie bezpośrednie",
+    "pt": "Reprodução direta",
+    "ru": "Прямое воспроизведение",
+    "es": "Reproducción directa",
+    "tr": "Doğrudan oynatma",
+    "vi": "Phát trực tiếp từ tệp"
   },
   "Family Movies": {
     "ar": "أفلام عائلية",
@@ -832,6 +900,23 @@
     "tr": "Kitaplıklar",
     "vi": "Thư viện"
   },
+  "Manage home servers": {
+    "ar": "إدارة خوادم المنزل",
+    "zh": "管理家庭服务器",
+    "fr": "Gérer les serveurs domestiques",
+    "de": "Heimserver verwalten",
+    "hi": "होम सर्वर प्रबंधित करें",
+    "id": "Kelola server rumah",
+    "it": "Gestisci server domestici",
+    "ja": "ホームサーバーを管理",
+    "ko": "홈 서버 관리",
+    "pl": "Zarządzaj serwerami domowymi",
+    "pt": "Gerenciar servidores domésticos",
+    "ru": "Управление домашними серверами",
+    "es": "Gestionar servidores domésticos",
+    "tr": "Ev sunucularını yönet",
+    "vi": "Quản lý máy chủ tại nhà"
+  },
   "Media server request failed ({status})": {
     "ar": "فشل طلب خادم الوسائط ({status})",
     "zh": "媒体服务器请求失败（{status}）",
@@ -1053,6 +1138,23 @@
     "tr": "Bu Harbor'daki herkesin kullandığı tek bir tercih kümesi.",
     "vi": "Một bộ tùy chọn dùng chung cho mọi người trên Harbor này."
   },
+  "Original quality remains available.": {
+    "ar": "تظل الجودة الأصلية متاحة.",
+    "zh": "原始画质仍然可用。",
+    "fr": "La qualité d'origine reste disponible.",
+    "de": "Die Originalqualität ist weiterhin verfügbar.",
+    "hi": "मूल गुणवत्ता अभी भी उपलब्ध है।",
+    "id": "Kualitas asli tetap tersedia.",
+    "it": "La qualità originale resta disponibile.",
+    "ja": "オリジナル画質は引き続き利用できます。",
+    "ko": "원본 화질은 계속 사용할 수 있습니다.",
+    "pl": "Oryginalna jakość jest nadal dostępna.",
+    "pt": "A qualidade original continua disponível.",
+    "ru": "Исходное качество по-прежнему доступно.",
+    "es": "La calidad original sigue disponible.",
+    "tr": "Orijinal kalite kullanılabilir durumda.",
+    "vi": "Chất lượng gốc vẫn có sẵn."
+  },
   "Others use {name}'s Stremio account. Unlock this Mac first, so it can be passed on": {
     "ar": "يستخدم آخرون حساب Stremio الخاص بـ {name}. افتح قفل هذا الـ Mac أولاً حتى يمكن نقله",
     "zh": "其他人正在使用 {name} 的 Stremio 账户。请先解锁此 Mac，以便转交该账户",
@@ -1103,6 +1205,23 @@
     "es": "Reproducir T{s}:E{e}",
     "tr": "S{s}:E{e} oynat",
     "vi": "Phát M{s}:T{e}"
+  },
+  "Play this version": {
+    "ar": "تشغيل هذا الإصدار",
+    "zh": "播放此版本",
+    "fr": "Lire cette version",
+    "de": "Diese Version abspielen",
+    "hi": "यह संस्करण चलाएं",
+    "id": "Putar versi ini",
+    "it": "Riproduci questa versione",
+    "ja": "このバージョンを再生",
+    "ko": "이 버전 재생",
+    "pl": "Odtwórz tę wersję",
+    "pt": "Reproduzir esta versão",
+    "ru": "Воспроизвести эту версию",
+    "es": "Reproducir esta versión",
+    "tr": "Bu sürümü oynat",
+    "vi": "Phát phiên bản này"
   },
   "Plex sign-in expired. Try again.": {
     "ar": "انتهت صلاحية تسجيل الدخول إلى Plex. حاول مرة أخرى.",
@@ -1767,6 +1886,23 @@
     "tr": "Parça {n}",
     "vi": "Bản âm thanh {n}"
   },
+  "Transcode": {
+    "ar": "تحويل الترميز",
+    "zh": "转码",
+    "fr": "Transcodage",
+    "de": "Transkodierung",
+    "hi": "ट्रांसकोड",
+    "id": "Transkode",
+    "it": "Transcodifica",
+    "ja": "トランスコード",
+    "ko": "트랜스코딩",
+    "pl": "Transkodowanie",
+    "pt": "Transcodificação",
+    "ru": "Перекодирование",
+    "es": "Transcodificación",
+    "tr": "Kod dönüştürme",
+    "vi": "Chuyển mã"
+  },
   "Transcoding is disabled for this server. Choose Original quality.": {
     "ar": "تحويل الترميز معطّل لهذا الخادم. اختر الجودة الأصلية.",
     "zh": "此服务器已停用转码。请选择原始画质。",
@@ -1987,5 +2123,22 @@
     "es": "Las tuyas y todas las sagas de películas que existen.",
     "tr": "Kendi koleksiyonların ve var olan tüm film serileri.",
     "vi": "Của riêng bạn, và mọi loạt phim điện ảnh hiện có."
+  },
+  "{n} versions on home servers": {
+    "ar": "{n} إصدارات على خوادم المنزل",
+    "zh": "家庭服务器上有 {n} 个版本",
+    "fr": "{n} versions sur les serveurs domestiques",
+    "de": "{n} Versionen auf Heimservern",
+    "hi": "होम सर्वर पर {n} संस्करण",
+    "id": "{n} versi di server rumah",
+    "it": "{n} versioni sui server domestici",
+    "ja": "ホームサーバーに{n}バージョン",
+    "ko": "홈 서버에 {n}개 버전",
+    "pl": "{n} wersji na serwerach domowych",
+    "pt": "{n} versões nos servidores domésticos",
+    "ru": "Версий на домашних серверах: {n}",
+    "es": "{n} versiones en servidores domésticos",
+    "tr": "Ev sunucularında {n} sürüm",
+    "vi": "{n} phiên bản trên máy chủ tại nhà"
   }
 }

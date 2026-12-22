@@ -22,6 +22,8 @@ public final class ImageCache: @unchecked Sendable {
     private let inflight = Locked<[String: Task<CGImage?, Never>]>([:])
     private let folder: URL
     private let session: URLSession
+    /// Hosts whose pictures are fetched another way: a home server wants a sign-in with it.
+    let doors = Locked<[String: @Sendable (String) async -> Data?]>([:])
 
     init(folder: URL = AppPaths.caches.appendingPathComponent("images", isDirectory: true)) {
         self.folder = folder
@@ -82,12 +84,16 @@ public final class ImageCache: @unchecked Sendable {
         let path = file(url)
         var data = try? Data(contentsOf: path)
         if data == nil, let remote = URL(string: DevTmdb.address(url)) {
-            guard let (body, response) = try? await session.data(from: remote),
-                  (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
+            var fetched: Data?
+            if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
+            else if let (body, response) = try? await session.data(from: remote), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }
+            guard let body = fetched, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
             data = body
         }
         guard let data, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        // What isn't a picture (a server's error page) isn't kept as one.
+        guard CGImageSourceGetCount(source) > 0 else { try? FileManager.default.removeItem(at: path); return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,

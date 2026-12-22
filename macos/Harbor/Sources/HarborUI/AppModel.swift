@@ -79,6 +79,8 @@ public final class AppModel {
     @ObservationIgnored let outside: OutsideHTTP
     /// The profile's Plex, Jellyfin and Emby.
     let servers: HomeServers
+    /// Questions over the whole window: which copy to play, what a title is.
+    let desk = HomeDesk()
 
     /// The profile's history is kept in a Stremio account.
     var hasStremioLogin: Bool { !privateWatching }
@@ -551,7 +553,7 @@ public final class AppModel {
     }
 
     /// Whatever way a title was come by, a child gets only what suits its age.
-    private func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
+    func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
         guard active?.kid == true else { return go() }
         guard let b = browse else { return }
         if b.offered(title) { return go() }
@@ -723,12 +725,12 @@ public final class AppModel {
     func remember(_ req: PlaybackRequest) {
         guard let p = active else { return }
         sourceMemory.put(profile: p.syncId, title: req.title.id,
-                         source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
+                         source: LastSource(videoId: req.videoId, url: req.kept, addon: req.addon, bingeGroup: req.bingeGroup))
     }
 
     /// Continue Watching: straight back in with the source last played, else as Play does.
     public func resume(_ item: ContinueItem) {
-        launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil))
+        launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil), carriesOn: true)
     }
 
     /// Where to start a video: the saved place when it is this video and not finished.
@@ -748,12 +750,13 @@ public final class AppModel {
         guard let videos = req.meta?.videos, !videos.isEmpty else { return nil }
         let ordered = videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
         guard let i = ordered.firstIndex(where: { $0.id == req.videoId }), i + 1 < ordered.count else { return nil }
-        return ordered[i + 1]
+        return ordered[(i + 1)...].first { !req.holds($0) }
     }
 
     /// The next episode from the same release when the profile keeps to it and its addon has it, else the best ranked source.
     func playNext(after req: PlaybackRequest) async -> PlaybackRequest? {
         guard let next = nextEpisode(after: req) else { return nil }
+        if let home = await nextAtHome(after: req, next) { return home }
         let request = SourcesRequest(title: req.title, videoId: next.id, episode: next)
         let ranked = await sources(request)
         let last = flag("keepSourceNextEpisode") || flag("seasonSourceLock")
@@ -783,7 +786,7 @@ public final class AppModel {
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
         let progress = saving
-        let saving = Task { await flushSettings(); await progress?.value }
+        let saving = Task { await flushSettings(); await progress?.value; await servers.leaving?.value }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
             let finish = { @MainActor in waiting?.resume(); waiting = nil }

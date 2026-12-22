@@ -1,0 +1,284 @@
+import HarborKit
+import Observation
+import SwiftUI
+
+/// A question over the whole window, whatever page is open: which copy to play, which episode, what
+/// a title is. Settings has its own (`SettingsCenter.ask`), drawn the same way.
+@MainActor
+@Observable
+final class HomeDesk {
+    private(set) var dialog: SettingsDialog?
+
+    func ask<V: View>(@ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
+        let view = AnyView(content { [weak self] in self?.close() })
+        withAnimation(Motion.quick) { dialog = SettingsDialog(content: view) }
+    }
+
+    func close() { withAnimation(Motion.quick) { dialog = nil } }
+
+    /// Gone at once, where the player opens over it: what fades out under that is left standing.
+    func drop() { dialog = nil }
+}
+
+struct DeskLayer: View {
+    let desk: HomeDesk
+    let saying: Saying?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if let d = desk.dialog {
+                Rectangle().fill(.black.opacity(0.55)).ignoresSafeArea().onTapGesture { desk.close() }.transition(.opacity)
+                d.content
+                    .padding(24)
+                    .background(Theme.surface, in: .rect(cornerRadius: 22))
+                    .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
+                    .id(d.id)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
+                    .background { Button("", action: desk.close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(alignment: .bottom) { if let saying { SayingView(saying: saying).id(saying.id) } }
+            }
+        }
+    }
+}
+
+/// One line of a chooser.
+struct Choice: Identifiable {
+    var id: String
+    var enabled = true
+    var press: () -> Void
+    var menu: [MenuButton.MenuItem] = []
+    /// Given whether it is the one the keys or the pointer are on.
+    var line: (Bool) -> AnyView
+
+    init(id: String, enabled: Bool = true, menu: [MenuButton.MenuItem] = [], press: @escaping () -> Void, @ViewBuilder line: @escaping (Bool) -> some View) {
+        self.id = id; self.enabled = enabled; self.menu = menu; self.press = press
+        self.line = { AnyView(line($0)) }
+    }
+}
+
+struct ChoiceSection: Identifiable {
+    var id: String
+    var title: String?
+    var choices: [Choice]
+}
+
+/// A list to pick from over the page: Up and Down move, Return picks, Escape leaves.
+struct Chooser<Above: View>: View {
+    let title: String
+    var note: String?
+    var poster: String?
+    let sections: [ChoiceSection]
+    /// The line to begin on.
+    var first: String?
+    /// Left and Right, where the chooser has something beside the list.
+    var side: ((Int) -> Void)?
+    var width: CGFloat = 580
+    let close: () -> Void
+    @ViewBuilder var above: () -> Above
+
+    @State private var lit: String?
+    @State private var over: String?
+    @State private var height: CGFloat = 0
+    @FocusState private var focused: Bool
+
+    private var open: [Choice] { sections.flatMap(\.choices).filter(\.enabled) }
+    private var now: String? { open.contains { $0.id == lit } ? lit : open.first { $0.id == first }?.id ?? open.first?.id }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 14) {
+                if let poster {
+                    RemoteImage(poster, width: 40, height: 60).frame(width: 40, height: 60).background(Theme.elevated).clipShape(.rect(cornerRadius: 6))
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+                    if let note { Text(note).font(.system(size: 13)).foregroundStyle(Theme.inkMuted) }
+                }
+                Spacer(minLength: 0)
+                Button(action: close) {
+                    Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkMuted).frame(width: 30, height: 30).background(Theme.fillWell, in: .circle)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr("Close"))
+            }
+            above()
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(sections) { s in
+                            if let t = s.title {
+                                Text(t).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkSubtle).padding(.horizontal, 12).padding(.top, s.id == sections.first?.id ? 0 : 12).padding(.bottom, 2)
+                            }
+                            ForEach(s.choices) { row($0) }
+                        }
+                    }
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+                }
+                .scrollIndicators(.automatic)
+                .frame(height: min(max(height, 40), 430))
+                .onChange(of: lit) { _, l in if let l { withAnimation(Motion.quick) { proxy.scrollTo(l) } } }
+                .task { try? await Task.sleep(for: .milliseconds(80)); if let now { proxy.scrollTo(now, anchor: .center) } }
+            }
+        }
+        .frame(width: width)
+        .focusable()
+        .focusEffectDisabled()
+        .focused($focused)
+        .task { for wait in [0, 60, 200] { try? await Task.sleep(for: .milliseconds(wait)); focused = true } }
+        .onKeyPress(.upArrow) { move(-1) }
+        .onKeyPress(.downArrow) { move(1) }
+        .onSideKeys { by in side?(by); return side == nil ? .ignored : .handled }
+        .onKeyPress(.return) { open.first { $0.id == now }?.press(); return .handled }
+        .onKeyPress(.escape) { close(); return .handled }
+    }
+
+    private func move(_ by: Int) -> KeyPress.Result {
+        let ids = open.map(\.id)
+        guard let at = now.flatMap(ids.firstIndex) else { return .handled }
+        lit = ids[min(max(at + by, 0), ids.count - 1)]
+        return .handled
+    }
+
+    private func row(_ c: Choice) -> some View {
+        let on = c.enabled && c.id == (over ?? now)
+        return Button(action: c.press) {
+            c.line(on)
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Theme.raised.opacity(on ? 1 : 0)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!c.enabled)
+        .opacity(c.enabled ? 1 : 0.45)
+        .animation(Motion.quick, value: on)
+        .onHover { inside in if inside, c.enabled { over = c.id; lit = c.id } else if over == c.id { over = nil } }
+        .contextMenu { ForEach(Array(c.menu.enumerated()), id: \.offset) { _, m in Button(m.title, action: m.action) } }
+        .id(c.id)
+    }
+}
+
+/// The round play mark at a line's end, which fills under the pointer or the keys.
+struct PlayMark: View {
+    let lit: Bool
+    var symbol = "play.fill"
+
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(lit ? .black : Theme.inkSubtle)
+            .frame(width: 30, height: 30).background(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fillWell), in: .circle)
+    }
+}
+
+// MARK: Which copy (local-versions-modal.tsx)
+
+extension AppModel {
+    /// The files there are of a film or an episode. `online`: the addons' sources, where they were
+    /// what Play was pressed for.
+    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, online: (@MainActor () -> Void)? = nil) {
+        desk.ask { close in CopyChooser(model: self, request: r, copies: copies, poster: poster ?? r.title.poster, online: online, close: close) }
+    }
+
+    /// Settings, at the home servers.
+    func manageServers() {
+        desk.close()
+        openSettings(page: "sources", tab: SettingsCatalog.homeServers.id)
+    }
+}
+
+private struct CopyChooser: View {
+    let model: AppModel
+    let request: SourcesRequest
+    let copies: [HeldCopy]
+    let poster: String?
+    let online: (@MainActor () -> Void)?
+    let close: () -> Void
+    @State private var starting: String?
+
+    private var servers: [ServerCopy] { copies.compactMap { if case .server(let c) = $0 { c } else { nil } } }
+
+    var body: some View {
+        Chooser(title: heading, note: note, poster: poster, sections: sections, close: close) { EmptyView() }
+            .task { await model.servers.watchHealth() }
+    }
+
+    private var heading: String {
+        guard let e = request.episode else { return request.title.name }
+        return "\(request.title.name) · \(tr("S{s} E{e}", ["s": e.season, "e": e.episode]))"
+    }
+
+    private var note: String { online != nil ? tr("Choose where to watch") : tr("{n} versions on home servers", ["n": servers.count]) }
+
+    private var sections: [ChoiceSection] {
+        var out: [ChoiceSection] = []
+        if !servers.isEmpty { out.append(ChoiceSection(id: "servers", title: tr("Home servers"), choices: servers.map(line))) }
+        if let online {
+            out.append(ChoiceSection(id: "online", title: tr("Streaming sources"), choices: [Choice(id: "online", press: { close(); online() }) { lit in
+                HStack(spacing: 14) {
+                    Image(systemName: "globe").font(.system(size: 16)).foregroundStyle(Theme.inkMuted).frame(width: 34, height: 34).background(Theme.elevated, in: .rect(cornerRadius: 8))
+                    Text(tr("Browse addon sources")).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
+                    Spacer(minLength: 0)
+                    PlayMark(lit: lit, symbol: "chevron.forward")
+                }
+            }]))
+        }
+        return out
+    }
+
+    private func line(_ c: ServerCopy) -> Choice {
+        let here = model.servers.connections.first { $0.id == c.connection.id }
+        let state = here.map(model.servers.state) ?? .inactive
+        return Choice(id: c.id, enabled: state == .active, menu: [.init(title: tr("Play this version")) { play(.server(c)) }, .init(title: tr("Manage home servers"), action: model.manageServers)],
+                      press: { play(.server(c)) }) { lit in
+            HeldLine(copy: .server(c), state: state, lit: lit, busy: starting == c.address)
+        }
+    }
+
+    private func play(_ c: HeldCopy) {
+        guard starting == nil else { return }
+        starting = c.id
+        Task {
+            await model.play(c, for: request)
+            starting = nil
+        }
+    }
+}
+
+/// A file at home in one line: whose it is, its name, and what is known of it.
+struct HeldLine: View {
+    let copy: HeldCopy
+    var state = HomeServers.Health.active
+    let lit: Bool
+    var busy = false
+    var playedLast = false
+
+    var body: some View {
+        let facts = SourceDescription.facts(copy.parsed)
+        HStack(spacing: 14) {
+            switch copy { case .server(let c): ServerMark(provider: c.connection.provider, size: 34) }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
+                    if playedLast {
+                        Label(tr("Played last"), systemImage: "clock.arrow.circlepath").font(Typeface.caption.weight(.semibold)).foregroundStyle(Theme.accent).fixedSize()
+                    }
+                }
+                Text(([place, Words.current.text(facts.quality)] + facts.facts).joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if state != .active {
+                Text(state == .checking ? tr("Checking…") : tr("Offline")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
+            } else if busy {
+                ProgressView().controlSize(.small).frame(width: 30, height: 30)
+            } else { PlayMark(lit: lit) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(state == .inactive ? "\(name). \(tr("Server unavailable"))" : name)
+    }
+
+    private var name: String { switch copy { case .server(let c): c.filename } }
+    private var place: String { switch copy { case .server(let c): c.connection.name } }
+    static let words = [trKey("Unknown quality")]
+}

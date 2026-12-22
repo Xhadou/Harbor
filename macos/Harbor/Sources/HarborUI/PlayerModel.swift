@@ -51,6 +51,7 @@ final class PlayerModel {
     @ObservationIgnored private var pausedAway = false
     @ObservationIgnored private var watchers: [NSObjectProtocol] = []
     @ObservationIgnored private var scrobblers: [Scrobbler] = []
+    @ObservationIgnored private var home: HomeReporter?
     @ObservationIgnored private static let skipCache = SkipCache()
 
     var state: PlayerState { player.state }
@@ -84,7 +85,9 @@ final class PlayerModel {
         }
     }
 
-    private func load(_ req: PlaybackRequest, paused: Bool = false) {
+    func load(_ req: PlaybackRequest, paused: Bool = false) {
+        home?.left(state.positionMs, state.durationMs ?? 0)
+        home = app?.homeReporter(for: req)
         request = req
         cameUp = false
         gamma = nil
@@ -101,6 +104,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         skipLookup = nil
         loadedAt = Date()
+        HomePlay.hand(req.home, to: player)
         player.load(req.url, start: req.startMs.map { Double($0) / 1000 }, paused: paused)
         if let speed = app?.defaultSpeed, speed != 1 { player.setSpeed(speed) }
         lastSave = Date()
@@ -155,6 +159,7 @@ final class PlayerModel {
             if state.paused { save() }
         }
         if cameUp, dur > 0, !state.loading {
+            home?.tick(pos, dur, paused: state.paused, ended: state.ended)
             for i in scrobblers.indices { if state.paused { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
         }
         if !state.paused, Date().timeIntervalSince(lastSave) >= 60 { save() }
@@ -393,6 +398,9 @@ final class PlayerModel {
         if state.error == nil, !state.loading, state.duration != nil {
             cameUp = true
             Task { gamma = await player.property("video-params/gamma") }
+            if home?.addSubtitles(to: player) == true {
+                Task { try? await Task.sleep(for: .milliseconds(900)); tracksApplied = false }
+            }
             return
         }
         guard request.auto, !request.others.isEmpty, let app else { return }
@@ -441,6 +449,8 @@ final class PlayerModel {
         let pos = state.ended ? state.durationMs ?? 0 : state.positionMs, dur = state.durationMs ?? 0
         for i in scrobblers.indices { scrobblers[i].finished(pos, dur) }
         scrobblers = []
+        home?.left(pos, dur)
+        home = nil
     }
 
     // MARK: The badges
@@ -451,6 +461,12 @@ final class PlayerModel {
         let sound = state.audioTracks.first(where: \.selected)
         return [PictureLabel.resolution(width: state.videoWidth ?? 0, height: state.videoHeight ?? 0),
                 PictureLabel.hdr(gamma: gamma, format: request.hdr), PictureLabel.audio(codec: sound?.codec, channels: sound?.channels)].compactMap { $0 }
+    }
+
+    /// A word over the picture for a moment.
+    func tell(_ text: String) {
+        notice = text
+        Task { try? await Task.sleep(for: .seconds(4)); if notice == text { notice = nil } }
     }
 
     func dismissUpNext() { upNextDismissed = true }

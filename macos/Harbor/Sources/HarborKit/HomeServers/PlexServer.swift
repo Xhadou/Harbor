@@ -64,6 +64,9 @@ struct PlexServer: ServerAdapter {
                                           played: (raw["viewCount"]?.looseInt ?? 0) > 0, updatedAt: (raw["lastViewedAt"]?.looseInt ?? 0) * 1000)
         }
         out.addedAt = raw["addedAt"]?.looseInt.map { $0 * 1000 }
+        out.genres = raw["Genre"]?.array?.compactMap { $0["tag"]?.string }
+        out.rating = raw["audienceRating"]?.looseDouble ?? raw["rating"]?.looseDouble
+        out.runtimeMs = raw["duration"]?.looseInt
         return out
     }
 
@@ -154,7 +157,7 @@ struct PlexServer: ServerAdapter {
 
     func report(_ c: ServerConnection, _ item: ServerItem, positionMs: Int) async throws {
         let id = item.id.pathPart
-        try await door(c).ask(":/timeline?ratingKey=\(id)&key=\(id)&state=playing&time=\(positionMs)" + (item.progress?.durationMs.map { "&duration=\($0)" } ?? ""), headers: asking(c))
+        try await door(c).ask(":/timeline?ratingKey=\(id)&key=\(id)&state=playing&time=\(positionMs)" + ((item.progress?.durationMs ?? item.runtimeMs).map { "&duration=\($0)" } ?? ""), headers: asking(c))
     }
 
     func stop(_ c: ServerConnection, _ item: ServerItem, session: String, positionMs: Int) async throws {

@@ -78,4 +78,14 @@ public struct ServerWay: Sendable {
     }
 
     public func answers(_ c: ServerConnection) async -> Bool { (try? await adapter(c).libraries(c)) != nil }
+
+    // MARK: Pictures
+
+    /// Where a picture of the server's is, without the token it takes; `picture` brings that along.
+    public static func address(_ c: ServerConnection, picture path: String?) -> String? { path.flatMap { ServerAddress.url(c.origin, $0)?.absoluteString } }
+
+    public func picture(_ c: ServerConnection, _ url: String) async -> Data? {
+        guard let there = ServerAddress.url(c.origin, url)?.absoluteString, let r = try? await http.send(HTTPRequest("GET", there, headers: adapter(c).headers(for: c))), r.ok, !r.body.isEmpty else { return nil }
+        return r.body
+    }
 }

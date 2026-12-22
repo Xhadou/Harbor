@@ -186,6 +186,9 @@ public struct ServerItem: Codable, Hashable, Sendable {
     public var posterPath: String?
     public var progress: ServerProgress?
     public var addedAt: Int?
+    public var genres: [String]?
+    public var rating: Double?
+    public var runtimeMs: Int?
     public var updatedAt: Int
 
     public init(id: String, connectionId: String, libraryId: String, kind: Kind, title: String, year: Int? = nil,

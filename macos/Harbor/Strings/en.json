@@ -24,6 +24,9 @@
  "Checking GitHub for a newer build.": "Checking GitHub for a newer build.",
  "Choose a look or adjust each setting. Reset picture restores the original values.": "Choose a look or adjust each setting. Reset picture restores the original values.",
  "Choose a name, then select the resolutions, sources, codecs and audio you prefer.": "Choose a name, then select the resolutions, sources, codecs and audio you prefer.",
+ "Choose episode": "Choose episode",
+ "Choose source for this episode": "Choose source for this episode",
+ "Choose version": "Choose version",
  "Choose what happens when you close, minimize, or switch away from Harbor.": "Choose what happens when you close, minimize, or switch away from Harbor.",
  "Choose which addon results appear when you pick a stream.": "Choose which addon results appear when you pick a stream.",
  "Cinematography": "Cinematography",
@@ -65,6 +68,7 @@
  "Keep your settings and profiles in sync across your devices.": "Keep your settings and profiles in sync across your devices.",
  "Lightens or darkens the whole picture.": "Lightens or darkens the whole picture.",
  "Makes colors more vivid or more muted.": "Makes colors more vivid or more muted.",
+ "Manage home servers": "Manage home servers",
  "Match Dolby Vision, HDR10 and HLG streams.": "Match Dolby Vision, HDR10 and HLG streams.",
  "Match streams marked as cached or already in your debrid library.": "Match streams marked as cached or already in your debrid library.",
  "Maximum size (GB)": "Maximum size (GB)",
@@ -83,6 +87,7 @@
  "Oldest": "Oldest",
  "Pages": "Pages",
  "Picker details": "Picker details",
+ "Play this version": "Play this version",
  "Playback controls": "Playback controls",
  "Producer": "Producer",
  "Producers": "Producers",
@@ -156,5 +161,6 @@
  "{n} min": "{n} min",
  "{n} options formatted correctly": "{n} options formatted correctly",
  "{n} titles": "{n} titles",
+ "{n} versions on home servers": "{n} versions on home servers",
  "{seconds} seconds": "{seconds} seconds"
 }

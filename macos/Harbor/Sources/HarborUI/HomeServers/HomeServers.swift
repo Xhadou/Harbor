@@ -15,6 +15,8 @@ final class HomeServers {
     private(set) var syncing: [String: ServerSyncStep] = [:]
     private(set) var items: [ServerItem] = []
     private(set) var titles: [ServerTitle] = []
+    /// Changes with `items`: telling two lists of thousands apart takes longer.
+    private(set) var revision = 0
     /// What is known has been read from the disk.
     private(set) var ready = false
 
@@ -24,7 +26,9 @@ final class HomeServers {
     @ObservationIgnored private let sync: ServerSync
     @ObservationIgnored private var profile: String?
     @ObservationIgnored private var runner: Task<Void, Never>?
-    @ObservationIgnored private var asked: Set<String> = []
+    @ObservationIgnored private var shownAt = Date.distantPast
+    /// What is being said to the servers as a player goes away; quitting waits for it a moment.
+    @ObservationIgnored var leaving: Task<Void, Never>?
     @ObservationIgnored private var probes: [String: Task<Bool, Never>] = [:]
     /// "Every launch" is once, however often the profile is left and come back to.
     @ObservationIgnored private var launched: Set<String> = []
@@ -56,7 +60,15 @@ final class HomeServers {
         keepFresh()
     }
 
-    private func reload() { connections = profile.map(store.of) ?? [] }
+    private func reload() {
+        connections = profile.map(store.of) ?? []
+        let way = way, doors = connections.map { c in ("\(c.origin)/", { @Sendable (url: String) in await way.picture(c, url) }) }
+        ImageCache.shared.doors.withLock { $0 = Dictionary(doors) { a, _ in a } }
+    }
+
+    func picture(_ path: String?, on connection: String?) -> String? {
+        connections.first { $0.id == connection }.flatMap { ServerWay.address($0, picture: path) }
+    }
 
     func readItems() async {
         let of = profile, list = await index.items(enabled.map(\.id))
@@ -64,7 +76,13 @@ final class HomeServers {
         guard of == profile else { return }
         items = list
         titles = grouped
+        revision += 1
         ready = true
+    }
+
+    /// Right after the profile is chosen, its servers' lists may still be coming off the disk.
+    func settled() async {
+        for _ in 0..<40 where !ready { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
     // MARK: Keeping its list good
@@ -94,11 +112,20 @@ final class HomeServers {
     func read(_ c: ServerConnection) async {
         guard let c = store.find(c.id, profile: c.profile), syncing[c.id] == nil else { return }
         syncing[c.id] = ServerSyncStep()
-        let why = await sync.run(c, step: { step in Task { @MainActor [weak self] in if self?.syncing[c.id] != nil { self?.syncing[c.id] = step } } })
+        let why = await sync.run(c, step: { step in Task { @MainActor [weak self] in await self?.reached(step, of: c.id) } })
         syncing[c.id] = nil
         guard profile == c.profile else { return }
         reload()
         health[c.id] = why == nil ? .active : .inactive
+        await readItems()
+    }
+
+    /// Titles show as they come, now and then, so a new server's page isn't bare until its end.
+    private func reached(_ step: ServerSyncStep, of id: String) async {
+        guard syncing[id] != nil else { return }
+        syncing[id] = step
+        guard Date().timeIntervalSince(shownAt) > 1.5 else { return }
+        shownAt = Date()
         await readItems()
     }
 
@@ -175,5 +202,28 @@ final class HomeServers {
     /// A removed profile's servers go with it.
     func forget(_ profiles: Set<String>) async {
         for p in profiles { for id in store.removeAll(of: p) { await index.remove(id) } }
+    }
+
+    // MARK: Playing
+
+    /// The way to a copy's file, as it is or converted by the server. The copy was picked a while
+    /// ago: it has to be there still, on the same server under the same sign-in (context-copy.ts).
+    func open(_ copy: ServerCopy, quality: ServerQuality? = nil, startMs: Int) async throws -> HomePlay {
+        func now() -> ServerConnection? { store.find(copy.connection.id, profile: copy.connection.profile).flatMap { $0.enabled && $0.isSame(as: copy.connection) ? $0 : nil } }
+        guard let c = now(), let item = await index.items([c.id]).first(where: { $0.id == copy.item.id }), item.versions.contains(where: { $0.id == copy.version.id }) else { throw ServerError.changed }
+        // Else the player would open on nothing.
+        if health[c.id] == .inactive, await !probe(c) { throw ServerError.unreachable }
+        let playback = try await way.adapter(c).playback(c, item, version: copy.version.id, quality: quality ?? c.quality, startMs: startMs, session: nil)
+        guard now() != nil else { throw ServerError.changed }
+        var here = copy
+        here.connection = c
+        here.item.progress = item.progress
+        return HomePlay(copy: here, playback: playback)
+    }
+
+    /// An item is another title than its server says.
+    func match(_ t: ServerTitle, _ identity: ServerIdentity) async {
+        await index.match(t.itemKeys, identity)
+        await readItems()
     }
 }

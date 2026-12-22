@@ -6,7 +6,7 @@ struct JellyfinServer: ServerAdapter {
     let emby: Bool
     let token: ServerWay.Token
 
-    private static let fields = "ProviderIds,MediaSources,RunTimeTicks,DateCreated,UserData,ParentId,SeriesId,IndexNumber,ParentIndexNumber,ProductionYear,Path,ImageTags"
+    private static let fields = "ProviderIds,MediaSources,RunTimeTicks,DateCreated,UserData,ParentId,SeriesId,IndexNumber,ParentIndexNumber,ProductionYear,Path,ImageTags,Genres"
 
     /// Some Jellyfins refuse a request with Emby's older header, so each gets only its own.
     private static func headers(emby: Bool, token: String?) -> [String: String] {
@@ -133,6 +133,9 @@ struct JellyfinServer: ServerAdapter {
                                           played: seen["Played"]?.looseBool ?? false, updatedAt: seen["LastPlayedDate"]?.string.flatMap(ISODate.instantMs) ?? 0)
         }
         out.addedAt = raw["DateCreated"]?.string.flatMap(ISODate.instantMs)
+        out.genres = raw["Genres"]?.array?.compactMap(\.string)
+        out.rating = raw["CommunityRating"]?.looseDouble
+        out.runtimeMs = ms(raw["RunTimeTicks"])
         return out
     }
 
@@ -212,8 +215,11 @@ struct JellyfinServer: ServerAdapter {
         let wanted = session ?? UUID().uuidString.lowercased(), ticks = max(0, startMs) * 10_000
         let bits = (quality.limit?.kbps ?? v.bitrateKbps ?? 100_000) * 1000
         // Older servers refuse the profile but still convert for an address that says it all.
-        let info = try? await door.ask("POST", "Items/\(item.id.pathPart)/PlaybackInfo?" + query([("UserId", c.userId), ("StartTimeTicks", "\(ticks)")]),
-                                       headers: asking(c), body: Self.wants(c.userId, v.id, bits: bits, session: wanted))
+        var info: JSON?
+        do {
+            info = try await door.ask("POST", "Items/\(item.id.pathPart)/PlaybackInfo?" + query([("UserId", c.userId), ("StartTimeTicks", "\(ticks)")]),
+                                      headers: asking(c), body: Self.wants(c.userId, v.id, bits: bits, session: wanted))
+        } catch ServerError.unreachable { throw ServerError.unreachable } catch {}
         let sources = info?["MediaSources"]?.array ?? []
         let running = info?["PlaySessionId"]?.text ?? wanted
         out.sessionId = running

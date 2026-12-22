@@ -225,6 +225,7 @@ struct TitleView: View {
                 TitlePlate(title: t)
                 facts.padding(.top, 24)
                 actions.padding(.top, 32)
+                HeldNote(model: model, title: title.ref).padding(.top, 18)
             }
             .padding(.horizontal, Theme.pageInset)
             .padding(.bottom, 56)

@@ -183,4 +183,6 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     /// Started by itself: a source that doesn't come up gives way to the next of `others`.
     public var auto = false
     public var others: [ScoredStream] = []
+    /// It is a home server's copy, which `url` alone doesn't open.
+    public var home: HomePlay?
 }

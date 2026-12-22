@@ -328,7 +328,7 @@ struct SortMenu<Value: Hashable>: View {
     if on { Label(text, systemImage: "checkmark") } else { Text(text) }
 }
 
-private struct MenuPill: View {
+struct MenuPill: View {
     let text: String
     var symbol: String?
     var on = false

@@ -11,10 +11,12 @@ extension AppModel {
     }
 
     /// Play on a title, an episode or a Continue Watching card: the source the settings pick, or the list.
-    func launch(_ request: SourcesRequest) {
-        var r = request
-        r.auto = autoPick(r)
-        showSources(r)
+    func launch(_ request: SourcesRequest, carriesOn: Bool = false) {
+        atHome(request, carriesOn: carriesOn) { [self] in
+            var r = request
+            r.auto = autoPick(r)
+            showSources(r)
+        }
     }
 
     private func autoPick(_ r: SourcesRequest) -> AutoPick? {

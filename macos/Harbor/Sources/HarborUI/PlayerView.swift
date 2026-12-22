@@ -341,6 +341,7 @@ struct ControlsOverlay: View {
                 HStack(spacing: 14) {
                     trackMenu(.audio)
                     trackMenu(.sub)
+                    if let home = model.request.home { HomeQualityMenu(model: model, home: home) }
                     speedMenu
                     Button { NSApp.keyWindow?.toggleFullScreen(nil) } label: { icon("arrow.up.left.and.arrow.down.right") }
                         .buttonStyle(.plain)
