@@ -122,7 +122,7 @@ final class PlayerModel {
         let settings = app?.skipSettings ?? SkipSettings()
         let current = activeSegment(segments, positionMs: pos)
         if let s = current, !cardStandsFor(s, plan: plan) {
-            if autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
+            if prompt == nil, autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
                 perform(s, from: pos)
             } else {
                 offer(skipButtonWanted(s, settings: settings, skipped: skipped) ? s : nil, hideAfter: settings.hideAfterSec)

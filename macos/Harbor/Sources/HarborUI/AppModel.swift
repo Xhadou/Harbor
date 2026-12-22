@@ -540,8 +540,17 @@ public final class AppModel {
         return Watched(episodes: episodesWatched(ids: ids, cloud: cloud, videos: meta.videos, marks: marks, place: place, point: point(meta.id)), film: false)
     }
 
-    /// Ticks or unticks a film, or one episode, where the profile keeps its marks.
+    /// Ticks or unticks a film, or one episode; a tick also goes to the profile's Trakt and Simkl.
     public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
+        guard await keepWatched(meta, video: video, on: on) else { return false }
+        if on, let p = active, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: video?.id ?? meta.id) {
+            Task { await trackers.addWatched(p.syncId, target) }
+        }
+        return true
+    }
+
+    /// The mark itself, where the profile keeps them.
+    private func keepWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
         guard let p = active else { return false }
         do {
             if privateWatching {
