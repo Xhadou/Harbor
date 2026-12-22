@@ -41,10 +41,24 @@ final class Extras {
             try engine.start(c)
             torrentsOn = rules.enabled
             log.info("engine started")
+            Self.clearLeftovers()
             return engine
         } catch {
             log.error("engine did not start: \(error.localizedDescription, privacy: .public)")
             return nil
+        }
+    }
+
+    /// Preview players whose Harbor crashed or was ended by force wait for it for ever. Their parent
+    /// is launchd by then: one that belongs to a running Harbor is left alone.
+    private nonisolated static func clearLeftovers() {
+        DispatchQueue.global(qos: .utility).async {
+            let sweep = Process()
+            sweep.executableURL = URL(filePath: "/usr/bin/pkill")
+            sweep.arguments = ["-P", "1", "-U", String(getuid()), "-f", "input-ipc-server=.*/harbor-thumbs-"]
+            sweep.standardOutput = nil
+            sweep.standardError = nil
+            try? sweep.run()
         }
     }
 
