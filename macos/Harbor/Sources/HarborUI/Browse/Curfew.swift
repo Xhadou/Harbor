@@ -51,14 +51,18 @@ private struct CurfewView: View {
     let model: AppModel
     let kid: Profile
     let unlock: () -> Void
-    @State private var hash: String?
-    @State private var asking = false
+    /// What the parent's PIN is asked for.
+    private enum Wish { case stay, leave }
+    @State private var wish: Wish?
 
     var body: some View {
         ZStack {
             Theme.canvas.ignoresSafeArea()
-            if asking, let hash {
-                PinView(model: model, profile: kid, parent: ParentCheck(hash: hash, right: unlock, back: { set(false) })).transition(.opacity)
+            if let wish {
+                PinPad(model: model, profile: kid, title: tr("Parent PIN"),
+                       note: wish == .stay ? tr("Ask a grown-up to enter the parent PIN.") : tr("A parent's PIN is needed to leave the kids profile."),
+                       done: { if wish == .stay { unlock() } else { leave() } }, cancel: { set(nil) })
+                    .transition(.opacity)
             } else {
                 VStack(spacing: 0) {
                     HarborMark(size: 56)
@@ -66,12 +70,12 @@ private struct CurfewView: View {
                     Text(tr("The ship is sailing away. Thanks for watching with Harbor, it's time to listen to your grown-ups."))
                         .font(.system(size: 16)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(3)
                         .frame(maxWidth: 440).padding(.top, 16)
-                    if hash == nil {
+                    if !guarded {
                         Text(tr("Ask a grown-up to switch profiles.")).font(.system(size: 14)).foregroundStyle(Theme.inkSubtle).padding(.top, 22)
                     }
                     HStack(spacing: 12) {
-                        if hash != nil { Button(tr("Keep watching")) { set(true) }.keyboardShortcut(.defaultAction) }
-                        Button(tr("Switch profile"), action: model.switchProfile)
+                        if guarded { Button(tr("Keep watching")) { set(.stay) }.keyboardShortcut(.defaultAction) }
+                        Button(tr("Switch profile"), action: { if guarded { set(.leave) } else { leave() } })
                     }
                     .buttonStyle(PillButton(large: true))
                     .padding(.top, 34)
@@ -80,15 +84,14 @@ private struct CurfewView: View {
                 .transition(.opacity)
             }
         }
-        .task { hash = await model.vault.parentPin(kid.syncId) }
     }
 
-    private func set(_ on: Bool) { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { asking = on } }
-}
+    private var guarded: Bool { model.hasParentPin(kid) }
 
-/// A grown-up's PIN asked for in a child's profile, for something other than leaving it.
-struct ParentCheck {
-    let hash: String
-    let right: () -> Void
-    let back: () -> Void
+    private func leave() {
+        model.center.asksParent = true // asked and answered here
+        model.switchProfile()
+    }
+
+    private func set(_ to: Wish?) { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { wish = to } }
 }

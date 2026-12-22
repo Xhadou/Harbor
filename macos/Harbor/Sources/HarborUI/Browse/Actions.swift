@@ -30,7 +30,7 @@ extension AppModel {
         if t.isMovie, let b = browse {
             Task {
                 let known = await b.resolved(t)
-                showSources(SourcesRequest(title: known, videoId: known.id, startMs: resumeMs(known, videoId: known.id)))
+                launch(SourcesRequest(title: known, videoId: known.id, startMs: resumeMs(known, videoId: known.id)))
             }
         } else { open(t) }
     }

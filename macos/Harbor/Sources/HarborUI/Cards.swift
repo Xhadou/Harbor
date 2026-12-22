@@ -56,6 +56,7 @@ struct PosterCard: View {
     var watched = false
     /// Said under the name in place of the year and rating.
     var caption: String?
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -64,16 +65,25 @@ struct PosterCard: View {
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
                 .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
+                .overlay(alignment: .topTrailing) {
+                    // A card without words says it with the tick alone.
+                    if watched, look.tick, !look.words {
+                        Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 24, height: 24).background(.black.opacity(0.6), in: .circle).padding(8)
+                    }
+                }
                 .lift(lit, width: width)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title.name)
-                    .font(Typeface.cardTitle)
-                    .foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
-                    .lineLimit(1)
-                words
+            if look.words {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title.name)
+                        .font(.system(size: 15 * look.titleScale, weight: .medium))
+                        .foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
+                        .lineLimit(1)
+                    words
+                }
+                .frame(width: width, height: look.wordsHeight, alignment: .topLeading)
+                .belowLift(lit, width: width, height: width * 1.5)
             }
-            .frame(width: width, height: CardSizes.words, alignment: .topLeading)
-            .belowLift(lit, width: width, height: width * 1.5)
         }
     }
 
@@ -81,6 +91,7 @@ struct PosterCard: View {
         // Only an IMDb title's score is IMDb's.
         let score = title.imdbRating.flatMap { $0.isEmpty || $0 == "0.0" ? nil : title.id.hasPrefix("tt") ? "IMDb \($0)" : "★ \($0)" }
         let parts = (caption.map { [$0] } ?? [title.releaseInfo, score].compactMap { $0 }).filter { !$0.isEmpty }
+        let watched = watched && look.tick
         if watched || !parts.isEmpty {
             HStack(spacing: 4) {
                 if watched {
@@ -102,6 +113,7 @@ struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     let lit: Bool
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         let height = width * 9 / 16
@@ -129,7 +141,7 @@ struct ContinueCard: View {
             .clipShape(.rect(cornerRadius: Theme.cardRadius))
             .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title.name).font(Typeface.cardTitle).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(item.title.name).font(.system(size: 15 * look.titleScale, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
                 Text(caption).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1)
             }
             .frame(width: width, alignment: .leading)

@@ -21,7 +21,7 @@ public struct RootView: View {
                     .opacity(shown ? 1 : 0.01)
                     .allowsHitTesting(shown)
                     .accessibilityHidden(!shown)
-                    .id("main-\(model.active?.syncId ?? "")-\(model.language)")
+                    .id("main-\(model.active?.syncId ?? "")-\(model.language == "ar")")
                     .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }
             if model.phase != .main {
@@ -37,6 +37,7 @@ public struct RootView: View {
             }
         }
         .modifier(CurfewGuard(model: model))
+        .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)

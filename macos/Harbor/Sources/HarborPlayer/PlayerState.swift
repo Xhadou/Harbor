@@ -11,7 +11,10 @@ public struct Track: Hashable, Sendable, Identifiable {
     public var title: String?
     public var lang: String?
     public var codec: String?
+    /// Showing (or heard) as the main track of its kind.
     public var selected: Bool
+    /// Showing as the second subtitle.
+    public var second: Bool
     public var isDefault: Bool
     public var forced: Bool
     public var external: Bool
@@ -33,7 +36,9 @@ public struct Track: Hashable, Sendable, Identifiable {
         title = v["title"].string
         lang = v["lang"].string
         codec = v["codec"].string
-        selected = v["selected"].bool ?? false
+        let on = v["selected"].bool ?? false
+        second = on && v["main-selection"].int == 1
+        selected = on && !second
         isDefault = v["default"].bool ?? false
         forced = v["forced"].bool ?? false
         external = v["external"].bool ?? false

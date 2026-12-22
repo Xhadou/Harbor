@@ -266,13 +266,14 @@ struct TitleRow: View {
     var captions: [String: String] = [:]
     var all: (() -> Void)?
     var more: (() -> Void)?
+    @Environment(\.cardLook) private var look
 
     var body: some View {
-        let picture = sizes.poster * 1.5
-        RowSlot(id: row, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words, first: first) {
+        let tall = look.height(poster: sizes.poster * 1.5)
+        RowSlot(id: row, height: 22 + CardSizes.headGap + tall, first: first) {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: title, kicker: kicker, addon: addon, all: all)
-                Strip(row: row, items: items, nav: nav, cell: ranked ? RankCard.cell(sizes.poster) : sizes.poster, height: picture + 8 + CardSizes.words, more: more) { t, rect in
+                Strip(row: row, items: items, nav: nav, cell: ranked ? RankCard.cell(sizes.poster) : sizes.poster, height: tall, more: more) { t, rect in
                     model.open(t, from: rect.map { posterOrigin(t, $0) })
                 } card: { t, i, lit in
                     Group {
@@ -318,9 +319,10 @@ struct TitleGridView: View {
     var loading = false
     var captions: [String: String] = [:]
     var more: (() -> Void)?
+    @Environment(\.cardLook) private var look
 
     var body: some View {
-        let w = sizes.gridPoster, tall = w * 1.5 + 8 + CardSizes.words
+        let w = sizes.gridPoster, tall = look.height(poster: w * 1.5)
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(w), spacing: CardSizes.gridGap, alignment: .top), count: sizes.columns), alignment: .leading, spacing: 24) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, t in
                 CardButton(id: CardID(row: row, item: t.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in

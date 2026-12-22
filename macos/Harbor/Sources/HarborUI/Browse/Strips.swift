@@ -46,10 +46,11 @@ struct RowHeading: View {
     var addon: String?
     var all: (() -> Void)?
     @State private var over = false
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(Typeface.heading).foregroundStyle(Theme.ink)
+            Text(title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
             if let kicker, !kicker.isEmpty {
                 Text(kicker).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             } else if let label = addonLabel(title: title, addon: addon) {
@@ -179,6 +180,8 @@ struct RankCard: View {
 
     static func cell(_ poster: CGFloat) -> CGFloat { (poster * 1.46).rounded() }
 
+    @Environment(\.cardLook) private var look
+
     var body: some View {
         let cell = Self.cell(width)
         ZStack(alignment: .topTrailing) {
@@ -193,7 +196,7 @@ struct RankCard: View {
                 .accessibilityHidden(true)
             PosterCard(title: title, width: width, lit: lit, watched: watched)
         }
-        .frame(width: cell, height: width * 1.5 + 8 + CardSizes.words, alignment: .topTrailing)
+        .frame(width: cell, height: look.height(poster: width * 1.5), alignment: .topTrailing)
         .clipShape(Rectangle().inset(by: -24))
     }
 }
@@ -335,12 +338,17 @@ struct CardPlaceholder: View {
     let width: CGFloat
     let picture: CGFloat
 
+    @Environment(\.cardLook) private var look
+
+    /// Only posters go without their names.
+    private var words: Bool { look.words || picture < width }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.elevated.opacity(0.55)).frame(width: width, height: picture)
-            Bar(width: width * 0.7, height: 10).frame(height: CardSizes.words, alignment: .top).padding(.top, 4)
+            if words { Bar(width: width * 0.7, height: 10).frame(height: CardSizes.words, alignment: .top).padding(.top, 4) }
         }
-        .frame(height: picture + 8 + CardSizes.words, alignment: .top)
+        .frame(height: words ? picture + 8 + max(look.wordsHeight, CardSizes.words) : picture, alignment: .top)
     }
 }
 

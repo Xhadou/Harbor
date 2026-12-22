@@ -11,6 +11,8 @@ final class BrowseSession {
     @ObservationIgnored let profile: Profile
     @ObservationIgnored let browsing: Browsing
     @ObservationIgnored let settings: JSON.Object?
+    /// Of those, what a page is made from: another value of one of these, and the pages start again.
+    @ObservationIgnored let reads: JSON.Object
     /// The addons' descriptors as the shelf holds them.
     @ObservationIgnored let descriptors: [JSON.Object]
     @ObservationIgnored let tmdbKey: String?
@@ -47,6 +49,10 @@ final class BrowseSession {
     /// The profile's own collections, newest change first.
     private(set) var mine: [TitleCollection] = []
 
+    static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "streaming", "feedLocaleBias", "preferredLanguages",
+                         "calendarSource", "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "librarySort", "uiLanguage"]
+    static func reads(_ settings: JSON.Object?) -> JSON.Object { fields.reduce(into: JSON.Object()) { $0[$1] = settings?[$1] } }
+
     var hasKey: Bool { browsing.tmdb.hasKey }
     var isKid: Bool { browsing.viewer.isKid }
 
@@ -54,6 +60,7 @@ final class BrowseSession {
          model: AppModel, service: String) {
         self.profile = profile
         self.settings = settings
+        reads = Self.reads(settings)
         self.descriptors = descriptors
         self.tmdbKey = tmdbKey
         self.watched = watched
@@ -68,8 +75,7 @@ final class BrowseSession {
                               gate: browsing.gate, point: { points.of(anime: animeId($0)) })
         collections = MyCollections(model.store, profile: profile.syncId)
         collectionRows = CollectionRows(model.store)
-        let main = profiles.first(where: \.isPrimary)?.syncId
-        trackers = Trackers(store: model.store, secrets: model.secrets, version: AppModel.version, primary: { main })
+        trackers = model.trackers
         ids = IdBook()
         tiles = TileArt(browsing)
         libraryView = LibraryView(settings: settings)

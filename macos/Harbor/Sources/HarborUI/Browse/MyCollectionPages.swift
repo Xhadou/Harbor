@@ -86,6 +86,8 @@ struct MyCollectionScreen: View {
 
     private var collection: TitleCollection? { session.mine.first { $0.id == id } }
 
+    @Environment(\.cardLook) private var look
+
     var body: some View {
         let titles = collection?.titles ?? [], target = over
         UnderPage(model: model, nav: nav, active: active && model.editing == nil, focused: $focused, lines: { [.init(row: "items", items: collection?.titles.map(\.id) ?? [], columns: shape.columns)] }) { sizes in
@@ -114,7 +116,7 @@ struct MyCollectionScreen: View {
             ForEach(Array(titles.enumerated()), id: \.element.id) { i, t in
                 CardButton(id: CardID(row: "items", item: t.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
                     PosterCard(title: t, width: w, lit: lit, watched: session.isWatched(t), caption: c.numbered ? tr("Number {n}", ["n": i + 1]) : nil)
-                        .frame(height: w * 1.5 + 8 + CardSizes.words, alignment: .top)
+                        .frame(height: look.height(poster: w * 1.5), alignment: .top)
                         .contextMenu {
                             TitleMenu(model: model, session: session, title: t)
                             Divider()

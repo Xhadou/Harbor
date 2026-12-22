@@ -8,6 +8,8 @@ struct PlayerScreen: View {
     let app: AppModel
     @State private var model: PlayerModel
     @FocusState private var focused: Bool
+    /// The play and pause key, while it is down.
+    @State private var held: KeyEquivalent?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(app: AppModel, request: PlaybackRequest) {
@@ -39,6 +41,15 @@ struct PlayerScreen: View {
                 .allowsHitTesting(model.controlsShown)
                 .animation(model.controlsShown ? Motion.quick : .easeOut(duration: 0.4), value: model.controlsShown)
             pills
+            if let prompt = model.prompt {
+                PlayerPromptView(model: model, app: app, prompt: prompt).transition(.opacity)
+            }
+        }
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
+        .onChange(of: model.prompt == nil) { _, answered in
+            guard answered else { return }
+            // Once the question has gone: focus given while it still holds it is lost with it.
+            Task { try? await Task.sleep(for: .milliseconds(300)); focused = true }
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
@@ -52,6 +63,7 @@ struct PlayerScreen: View {
             focused = true
             model.start()
         }
+        .task { await claimKeys($focused, unless: { model.prompt != nil }) }
         .onChange(of: model.controlsShown) { _, on in WindowButtons.show(on) }
         .onDisappear { WindowButtons.show(true) }
         .onKeyPress(phases: [.down, .repeat, .up]) { press in key(press) }
@@ -62,11 +74,28 @@ struct PlayerScreen: View {
     private var pills: some View {
         VStack(alignment: .trailing, spacing: 12) {
             Spacer()
+            if let notice = model.notice {
+                Text(notice)
+                    .font(.system(size: 13, weight: .medium))
+                    .padding(.horizontal, 18).frame(height: 38)
+                    .glassEffect(.regular, in: .capsule)
+                    .transition(.opacity)
+            }
             if let s = model.activeSkip {
-                Button { model.skipNow() } label: {
-                    Label(skipLabel(s.kind), systemImage: "forward.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .padding(.horizontal, 20).frame(height: 42)
+                HStack(spacing: 0) {
+                    Button { model.skipNow() } label: {
+                        Label(skipLabel(s.kind), systemImage: "forward.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.leading, 20).padding(.trailing, 10).frame(height: 42)
+                            .contentShape(.rect)
+                    }
+                    Button { model.dismissSkip() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(.white.opacity(0.6))
+                            .padding(.leading, 8).padding(.trailing, 16).frame(height: 42)
+                            .contentShape(.rect)
+                    }
+                    .help(tr("Dismiss")).accessibilityLabel(tr("Dismiss"))
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)
@@ -93,6 +122,7 @@ struct PlayerScreen: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.activeSkip)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.undo)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.notice)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.upNextLeftMs == nil)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.controlsShown)
     }
@@ -108,51 +138,52 @@ struct PlayerScreen: View {
     // MARK: Keys (use-keyboard-shortcuts.ts, hotkeys.ts)
 
     private func key(_ press: KeyPress) -> KeyPress.Result {
+        if model.prompt != nil { return .ignored }
+        if press.phase == .up {
+            guard press.key == held else { return .ignored }
+            held = nil
+            model.spaceUp()
+            return .handled
+        }
+        let name = press.webName
         let shift = press.modifiers.contains(.shift)
-        if press.modifiers.contains(.command) { return .ignored }
-        if press.key == .space {
-            switch press.phase {
-            case .down: model.spaceDown()
-            case .up: model.spaceUp()
-            default: break
-            }
+        guard let action = Hotkeys.action(name, Hotkeys.picked(app.settings)) else {
+            guard name.count == 1, let n = Int(name), let d = state.duration else { return .ignored }
+            model.player.seek(to: d * Double(n) / 10)
             model.activity()
             return .handled
         }
-        guard press.phase != .up else { return .ignored }
-        let back = app.seekBackSec, forward = app.seekForwardSec
-        switch press.key {
-        case .leftArrow: model.seek(by: shift ? -app.seekShortSec : -back)
-        case .rightArrow: model.seek(by: shift ? app.seekShortSec : forward)
-        case .upArrow: model.volume(by: shift ? 50 : 5)
-        case .downArrow: model.volume(by: shift ? -50 : -5)
-        case .home: model.player.seek(to: 0)
-        case .end: if let d = state.duration { model.player.seek(to: max(d - 1, 0)) }
-        case .escape:
-            if NSApp.keyWindow?.styleMask.contains(.fullScreen) == true { NSApp.keyWindow?.toggleFullScreen(nil) } else { model.close() }
-        default:
-            guard press.phase == .down || press.key == .leftArrow else { return .ignored }
-            switch press.characters {
-            case "f", "F": NSApp.keyWindow?.toggleFullScreen(nil)
-            case "k": model.skipNow()
-            case "K": model.undoSkip()
-            case "m", "M": model.player.setMuted(!state.muted)
-            case "]", "}": model.setSpeed(state.speed + 0.25)
-            case "[", "{": model.setSpeed(state.speed - 0.25)
-            case ",", "<": model.seek(by: -30)
-            case ".", ">": model.seek(by: 30)
-            case "s": model.cycle(.sub)
-            case "S": model.cycle(.sub, back: true)
-            case "d", "D": model.cycle(.audio)
-            case "n", "N": if model.nextVideo != nil { model.playNext() }
-            case "z": nudgeSubs(-0.1)
-            case "x": nudgeSubs(0.1)
-            case "Z": nudgeSubs(-0.05)
-            case "X": nudgeSubs(0.05)
-            case let c where c.count == 1 && c.first!.isNumber:
-                if let d = state.duration, let n = Int(c) { model.player.seek(to: d * Double(n) / 10) }
-            default: return .ignored
-            }
+        let once = press.phase == .down
+        let prefs = app.prefs
+        switch action {
+        case "playerPlayPause":
+            if once { held = press.key; model.spaceDown() }
+            if app.flag("keyboardPauseShowsControls") { model.activity() } else { model.controlsShown = false }
+            return .handled
+        case "playerClose": if once { model.leave() }; return .handled
+        case "playerFullscreen": if once { NSApp.keyWindow?.toggleFullScreen(nil) }
+        case "playerSkipSegment": if once { model.skipNow() }
+        case "playerUndoSkip": if once { model.undoSkip() }
+        case "playerSeekBack10": model.seek(by: -prefs.seekBackSec)
+        case "playerSeekForward10": model.seek(by: prefs.seekForwardSec)
+        case "playerSeekBackShort": model.seek(by: -prefs.seekShortSec)
+        case "playerSeekForwardShort": model.seek(by: prefs.seekShortForwardSec)
+        case "playerSeekBack30": model.seek(by: -30)
+        case "playerSeekForward30": model.seek(by: 30)
+        case "playerStart": model.player.seek(to: 0)
+        case "playerEnd": if let d = state.duration { model.player.seek(to: max(d - 0.5, 0)) }
+        case "playerVolumeUp": model.volume(by: shift ? 50 : 5)
+        case "playerVolumeDown": model.volume(by: shift ? -50 : -5)
+        case "playerMute": if once { model.player.setMuted(!state.muted) }
+        case "playerSubtitleCycle": if once { model.cycle(.sub) }
+        case "playerSubtitleCycleBack": if once { model.cycle(.sub, back: true) }
+        case "playerAudioCycle": if once { model.cycle(.audio) }
+        case "playerSubDelayDown": nudgeSubs(shift ? -0.05 : -0.1)
+        case "playerSubDelayUp": nudgeSubs(shift ? 0.05 : 0.1)
+        case "playerNextEpisode": if once, model.nextVideo != nil { model.playNext() }
+        case "playerSpeedDown": model.setSpeed(state.speed - 0.25)
+        case "playerSpeedUp": model.setSpeed(state.speed + 0.25)
+        default: return .ignored
         }
         model.activity()
         return .handled
@@ -267,10 +298,7 @@ struct ControlsOverlay: View {
             }
             .buttonStyle(.plain)
             .help(tr("common.back"))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.request.title.name).font(.system(size: 17, weight: .semibold))
-                if let line = subtitle { Text(line).font(Typeface.body).foregroundStyle(.white.opacity(0.7)) }
-            }
+            if let app = model.app { PlayerTitle(model: model, app: app) }
             Spacer()
             Text(Date.now, format: .dateTime.hour().minute()).font(Typeface.body.monospacedDigit()).foregroundStyle(.white.opacity(0.7))
         }
@@ -279,17 +307,6 @@ struct ControlsOverlay: View {
         .padding(.top, 40)
         .padding(.bottom, 40)
         .background(LinearGradient(colors: [.black.opacity(0.55), .black.opacity(0.15), .clear], startPoint: .top, endPoint: .bottom))
-    }
-
-    private var subtitle: String? {
-        let r = model.request
-        var parts: [String] = []
-        if let se = seasonEpisode(r.title.id, r.title.isMovie ? nil : r.videoId) {
-            let name = r.meta?.videos.first { $0.id == r.videoId }?.label
-            parts.append(tr("S{s} E{e}", ["s": se.season, "e": se.episode]) + (name.map { " · \($0)" } ?? ""))
-        }
-        if let s = r.sourceLabel { parts.append(s) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var bottom: some View {
@@ -301,7 +318,7 @@ struct ControlsOverlay: View {
                         icon(state.muted || state.volume == 0 ? "speaker.slash.fill" : state.volume < 50 ? "speaker.wave.1.fill" : "speaker.wave.2.fill")
                     }
                     .buttonStyle(.plain)
-                    Slider(value: Binding(get: { min(state.volume, 200) }, set: { model.player.setVolume($0) }), in: 0...200)
+                    Slider(value: Binding(get: { min(state.volume, model.volumeMax) }, set: { model.player.setVolume($0) }), in: 0...model.volumeMax)
                         .frame(width: 96)
                         .controlSize(.small)
                         .tint(.white)
@@ -475,10 +492,5 @@ struct SeekBar: View {
             .frame(height: 22)
             Text(clock(duration)).font(Typeface.small.monospacedDigit()).foregroundStyle(.white.opacity(0.7)).frame(minWidth: 44, alignment: .leading)
         }
-    }
-
-    private func clock(_ seconds: Double) -> String {
-        let s = Int(max(seconds, 0))
-        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
     }
 }

@@ -20,6 +20,8 @@ final class TitleModel {
     var series: TmdbCollection?
     var people: [PersonRef] = []
     var related: [TitleRef] = []
+    /// Settings: partly watched videos pick up where they were left.
+    var resumes = true
 
     init(ref: TitleRef) { self.ref = ref }
 
@@ -72,6 +74,7 @@ final class TitleModel {
 
     func refresh(_ model: AppModel) async {
         guard let m = meta else { return }
+        resumes = model.flag("resumePlayback")
         place = await model.place(of: ref, imdb: m.imdbId)
         let w = await model.watched(m, place: place)
         watched = w.episodes
@@ -86,7 +89,7 @@ final class TitleModel {
 
     /// Where a film or episode was left, when it is the one asked about and not finished.
     func resumeMs(_ videoId: String) -> Int? {
-        guard let state = place?.state, state.timeOffset > 5_000,
+        guard resumes, let state = place?.state, state.timeOffset > 5_000,
               state.videoId == nil || state.videoId == videoId || ref.isMovie,
               !positionFinished(timeOffset: state.timeOffset, duration: state.duration) else { return nil }
         return state.timeOffset
@@ -155,7 +158,7 @@ struct TitleView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
-        .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await title.refresh(model) } } }
+        .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
         .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }
@@ -173,7 +176,8 @@ struct TitleView: View {
 
     private func lines(_ t: TitleModel) -> [CardNav.Line] {
         var top = ["play"]
-        if t.ref.isMovie, t.meta != nil, !kid { top.append("watched") }
+        if picksSources { top.append("sources") }
+        if marksFilm { top.append("watched") }
         if session != nil, !kid { top.append("save") }
         if !trailers.isEmpty { top.append("trailer") }
         return [.init(row: "top", items: top), .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
@@ -271,9 +275,14 @@ struct TitleView: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill", action: playMain)
+            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }
                 .disabled(title.meta == nil && !title.ref.isMovie)
-            if title.ref.isMovie, let m = title.meta, !kid {
+            if picksSources {
+                ArtAction(id: CardID(row: "top", item: "sources"), nav: nav, title: tr("Sources"), symbol: "list.bullet") { playMain(list: true) }
+                    .disabled(title.meta == nil && !title.ref.isMovie)
+                    .transition(.opacity)
+            }
+            if marksFilm, let m = title.meta {
                 ArtAction(id: CardID(row: "top", item: "watched"), nav: nav, title: title.filmWatched ? tr("Watched") : tr("Mark watched"), symbol: title.filmWatched ? "checkmark" : "eye") { toggleFilm(m) }
                     .transition(.opacity)
             }
@@ -302,19 +311,27 @@ struct TitleView: View {
         }
         guard let o = title.opening else { return tr("Play") }
         let s = o.episode.season, e = o.episode.episode
-        return o.resume ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
+        return o.resume && title.resumes ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
     }
 
-    private func playMain() {
+    /// The list has a button of its own where Play doesn't open it.
+    private var picksSources: Bool { model.flag("instantPlay") }
+    private var marksFilm: Bool { !kid && title.ref.isMovie && title.meta != nil && model.flag("showWatchedButton") }
+
+    private func playMain(list: Bool = false) {
         if title.ref.isMovie {
-            model.showSources(SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)))
+            start(SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)), list: list)
         } else if let o = title.opening {
-            play(o.episode)
+            play(o.episode, list: list)
         }
     }
 
-    private func play(_ v: Video) {
-        model.showSources(SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)))
+    private func play(_ v: Video, list: Bool = false) {
+        start(SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)), list: list)
+    }
+
+    private func start(_ r: SourcesRequest, list: Bool) {
+        if list { model.showSources(r) } else { model.launch(r) }
     }
 
     // MARK: Body
@@ -391,7 +408,8 @@ struct TitleView: View {
                 .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 .padding(.bottom, 8)
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(title.episodes, id: \.id) { v in episodeRow(v) }
+                let next = title.episodes.first { !title.watched.contains($0.key) }?.id
+                ForEach(title.episodes, id: \.id) { v in episodeRow(v, next: v.id == next) }
             }
             .id(title.season)
             .transition(.opacity)
@@ -401,9 +419,11 @@ struct TitleView: View {
 
     private func seasonName(_ s: Int) -> String { s == 0 ? tr("Specials") : tr("Season {n}", ["n": s]) }
 
-    private func episodeRow(_ v: Video) -> some View {
+    private func episodeRow(_ v: Video, next: Bool) -> some View {
         let id = CardID(row: "episodes", item: v.id), lit = nav.lit(id).on
         let seen = title.watched.contains(v.key)
+        // Shown while the pointer or the keyboard is on it.
+        let mask = lit ? AppModel.Mask() : model.mask(watched: seen, next: next)
         let partWay = title.place?.state?.videoId == v.id ? title.place?.progress : nil
         let _ = nav.pressing(id) { play(v) }
         return Button { play(v) } label: {
@@ -412,6 +432,7 @@ struct TitleView: View {
                     ZStack(alignment: .bottomLeading) {
                         RemoteImage(v.thumbnail ?? title.ref.backdrop, width: 200, height: 112)
                             .frame(width: 200, height: 112)
+                            .hidden(mask.still, radius: 14)
                             .background(Theme.elevated)
                         if let p = partWay, p > 0, !seen {
                             Rectangle().fill(Theme.accent).frame(width: 200 * CGFloat(p), height: 3)
@@ -435,9 +456,11 @@ struct TitleView: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text(v.label).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                        .hidden(mask.title, radius: 5)
                     Text(meta(v)).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                    if let o = v.overview, !o.isEmpty {
+                    if let o = v.overview, !o.isEmpty, model.flag("showEpisodeDescription") {
                         Text(o).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).lineLimit(2).padding(.top, 2)
+                            .hidden(mask.words, radius: 5)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -452,6 +475,7 @@ struct TitleView: View {
         .id(id.key)
         .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
         .contextMenu {
+            if picksSources { Button(tr("Sources")) { play(v, list: true) } }
             if let m = title.meta, !kid {
                 Button(seen ? tr("Mark as unwatched") : tr("Mark watched")) {
                     Task {

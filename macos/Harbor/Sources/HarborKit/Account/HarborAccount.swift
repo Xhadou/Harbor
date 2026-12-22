@@ -233,12 +233,16 @@ public actor HarborAccount: SyncDocs {
     /// The app was closed before a sign-out was through: it is completed now.
     public func finishSignOut() async { if store.string(Self.leaving) == "true" { await signOut() } }
 
+    /// Forgets the session here at once; the service is told to end it too, without holding anyone up.
     public func signOut() async {
         await renewals.reset()
-        session.withLock { $0 = (nil, nil) }
+        let token = session.withLock { s in defer { s = (nil, nil) }; return s.token }
         setEnded(false)
         for k in [Self.leaving, "harborUser", "harborUserId", "roster"] { store.remove(k) }
         for k in ["harborToken", "harborRefresh"] { secrets.remove(k) }
+        guard let token else { return }
+        let request = HTTPRequest.json("POST", "\(api)/auth/logout", [:], headers: ["User-Agent": Self.userAgent, "Authorization": "Bearer \(token)"])
+        Task.detached { [http] in _ = try? await http.send(request) }
     }
 
     /// Trades the refresh secret for a new token. False when the server refused it for good (the

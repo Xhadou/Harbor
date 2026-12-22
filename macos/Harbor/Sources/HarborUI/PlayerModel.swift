@@ -9,9 +9,11 @@ import Observation
 @MainActor
 @Observable
 final class PlayerModel {
-    let player = Player()
+    let player: Player
+    /// mpv options typed under Settings › mpv.conf: nothing else sets these.
+    @ObservationIgnored private let ownOptions: Set<String>
     private(set) var request: PlaybackRequest
-    @ObservationIgnored private weak var app: AppModel?
+    @ObservationIgnored private(set) weak var app: AppModel?
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -22,10 +24,16 @@ final class PlayerModel {
     private(set) var upNextDismissed = false
     private(set) var nextVideo: Video?
     private(set) var startingNext = false
-    var notice: String?
+    private(set) var notice: String?
+    /// A question over the picture.
+    private(set) var prompt: PlayerPrompt?
+    /// The gamma mpv reads from the picture, for the HDR badge.
+    private(set) var gamma: String?
 
     @ObservationIgnored private var skipped = SkippedSegments()
     @ObservationIgnored private var undoUntil = Date.distantPast
+    /// The skip button that is up, since when, and whether it was put away or ran out of time.
+    @ObservationIgnored private var offered: (key: String, since: Date, away: Bool)?
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
@@ -35,6 +43,14 @@ final class PlayerModel {
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
     @ObservationIgnored private var closed = false
     @ObservationIgnored private var loadedAt = Date()
+    /// A picture came up for the file now loaded.
+    private var cameUp = false
+    /// Episodes that followed one another with nobody at the controls.
+    @ObservationIgnored private var unattended = 0
+    /// Paused because the window was put away, so it goes on when it is back.
+    @ObservationIgnored private var pausedAway = false
+    @ObservationIgnored private var watchers: [NSObjectProtocol] = []
+    @ObservationIgnored private var scrobblers: [Scrobbler] = []
     @ObservationIgnored private static let skipCache = SkipCache()
 
     var state: PlayerState { player.state }
@@ -44,14 +60,22 @@ final class PlayerModel {
     init(request: PlaybackRequest, app: AppModel) {
         self.request = request
         self.app = app
+        let tuning = VideoTuning(settings: app.settings)
+        let fonts = Bundle.main.resourceURL?.appending(path: "Fonts").path
+        ownOptions = Set(VideoTuning.lines(app.setting(VideoTuning.linesField)?.string ?? "").map(\.0))
+        player = Player(PlayerConfiguration(hwdec: tuning.hwdec, extra: (fonts.map { [("sub-fonts-dir", $0)] } ?? []) + tuning.options))
         nextVideo = app.nextEpisode(after: request)
     }
 
     func start() {
         app?.leavePlayer = { [weak self] in self?.close() }
         look = SubtitleLook(settings: app?.settings)
-        for (name, value) in look.properties { player.set(name, value) }
-        load(request)
+        rules = TrackRules(settings: app?.settings)
+        for (name, value) in look.properties + SoundLook(settings: app?.settings).properties where !ownOptions.contains(name) { player.set(name, value) }
+        let asks = app?.flag("resumePrompt") == true && (request.startMs ?? 0) > 30_000
+        load(request, paused: asks)
+        if asks, let at = request.startMs { prompt = .resume(at) }
+        watchWindow()
         ticking = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
@@ -60,8 +84,12 @@ final class PlayerModel {
         }
     }
 
-    private func load(_ req: PlaybackRequest) {
+    private func load(_ req: PlaybackRequest, paused: Bool = false) {
         request = req
+        cameUp = false
+        gamma = nil
+        wasPaused = paused
+        scrobblers = app?.scrobblers(for: req) ?? []
         segments = []
         skipped = SkippedSegments()
         activeSkip = nil
@@ -73,7 +101,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         skipLookup = nil
         loadedAt = Date()
-        player.load(req.url, start: req.startMs.map { Double($0) / 1000 })
+        player.load(req.url, start: req.startMs.map { Double($0) / 1000 }, paused: paused)
         if let speed = app?.defaultSpeed, speed != 1 { player.setSpeed(speed) }
         lastSave = Date()
         log.info("playing \(req.videoId, privacy: .public) from \(req.startMs ?? 0)")
@@ -85,6 +113,7 @@ final class PlayerModel {
         guard !closed else { return }
         let pos = state.positionMs
         let dur = state.durationMs ?? 0
+        if !cameUp { watchStart() }
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
         if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
         if skipLookup == nil, dur > 0, !state.loading { lookUpSkips(durationMs: dur) }
@@ -93,13 +122,13 @@ final class PlayerModel {
         let settings = app?.skipSettings ?? SkipSettings()
         let current = activeSegment(segments, positionMs: pos)
         if let s = current, !cardStandsFor(s, plan: plan) {
-            if autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
+            if prompt == nil, autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
                 perform(s, from: pos)
             } else {
-                activeSkip = skipButtonWanted(s, settings: settings, skipped: skipped) ? s : nil
+                offer(skipButtonWanted(s, settings: settings, skipped: skipped) ? s : nil, hideAfter: settings.hideAfterSec)
             }
         } else {
-            activeSkip = nil
+            offer(nil, hideAfter: 0)
         }
         if undo != nil, Date() > undoUntil { undo = nil }
 
@@ -113,7 +142,7 @@ final class PlayerModel {
             }
             if let plan, upNextDue(plan, positionMs: pos, durationMs: dur), !upNextDismissed {
                 upNextLeftMs = HarborKit.upNextLeftMs(plan, positionMs: pos, durationMs: dur) ?? -1
-                if let left = upNextLeftMs, left == 0, !state.paused { playNext() }
+                if let left = upNextLeftMs, left == 0, !state.paused { goOn() }
             } else {
                 upNextLeftMs = nil
                 if let plan, pos < plan.showAtMs { upNextDismissed = false }
@@ -125,11 +154,14 @@ final class PlayerModel {
             wasPaused = state.paused
             if state.paused { save() }
         }
+        if cameUp, dur > 0, !state.loading {
+            for i in scrobblers.indices { if state.paused { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
+        }
         if !state.paused, Date().timeIntervalSince(lastSave) >= 60 { save() }
 
         // A new file's start clears `ended`; until mpv says it has started, the old end still shows.
-        if state.ended, Date().timeIntervalSince(loadedAt) > 1.5, !startingNext {
-            if nextVideo != nil, app?.autoPlayNext ?? true { playNext() } else { close() }
+        if state.ended, prompt == nil, Date().timeIntervalSince(loadedAt) > 1.5, !startingNext {
+            if nextVideo != nil, app?.autoPlayNext ?? true { goOn() } else { close() }
         }
 
         // The controls go away by themselves only while the film runs.
@@ -139,14 +171,34 @@ final class PlayerModel {
         }
     }
 
+    /// The button for a segment, until it is put away or its time is over.
+    private func offer(_ s: SkipSegment?, hideAfter: Int) {
+        if let s {
+            if offered?.key != s.key { offered = (s.key, Date(), false) }
+            if hideAfter > 0, let since = offered?.since, Date().timeIntervalSince(since) >= Double(hideAfter) { offered?.away = true }
+        } else {
+            offered = nil
+        }
+        let wanted = offered?.away == true ? nil : s
+        if activeSkip != wanted { activeSkip = wanted }
+    }
+
+    /// The X on the skip button.
+    func dismissSkip() {
+        offered?.away = true
+        activeSkip = nil
+    }
+
     func activity() {
         lastActivity = Date()
+        unattended = 0
         if !controlsShown { controlsShown = true }
     }
 
     // MARK: Subtitles
 
     @ObservationIgnored private var look = SubtitleLook()
+    @ObservationIgnored private var rules = TrackRules()
     @ObservationIgnored private var subtitlePos: Double?
     @ObservationIgnored private var placedStyled = false
     @ObservationIgnored private var gliding: Task<Void, Never>?
@@ -167,15 +219,17 @@ final class PlayerModel {
                 let t = still ? 1 : min(1, Date().timeIntervalSince(start) / 0.26)
                 let now = from + (to - from) * (1 - pow(1 - t, 3))
                 subtitlePos = now
-                player.set("sub-pos", String(format: "%.2f", now))
+                if !ownOptions.contains("sub-pos") { player.set("sub-pos", String(format: "%.2f", now)) }
+                player.set("secondary-sub-pos", String(format: "%.2f", rules.secondPosition(main: now)))
                 if t >= 1 { return }
                 try? await Task.sleep(for: .milliseconds(16))
             }
         }
     }
 
+    /// It keeps a layout of its own, which "Use my style" puts aside.
     private var styledSubtitle: Bool {
-        ["ass", "ssa"].contains(state.subtitleTracks.first(where: \.selected)?.codec ?? "")
+        !["force", "strip"].contains(look.own) && ["ass", "ssa"].contains(state.subtitleTracks.first(where: \.selected)?.codec ?? "")
     }
 
     private func area() async -> SubtitleLook.Area? {
@@ -193,6 +247,7 @@ final class PlayerModel {
         let key = SkipTimes.cacheKey(videoId: videoId, durationMs: durationMs)
         let target = SkipTimes.target(titleId: title.id, videoId: title.isMovie ? title.id : videoId)
         let http = URLSessionHTTP()
+        let introDbKey = app?.key("theIntroDbKey")
         skipLookup = Task { [weak self] in
             // The file's own chapters arrive with it; give mpv a moment to list them.
             try? await Task.sleep(for: .milliseconds(600))
@@ -203,10 +258,24 @@ final class PlayerModel {
                     .chapters: { own.titled },
                     .chapterShapes: { own.shaped },
                 ]
+                if let kitsu = target.kitsu, let episode = target.episode {
+                    asks[.aniSkip] = {
+                        let maps = try await http.send(HTTPRequest("GET", SkipTimes.kitsuMappingsURL(kitsu: kitsu)))
+                        guard maps.ok else { return .failed }
+                        guard let mal = SkipTimes.malId(inKitsuMappings: maps.json) else { return SourceAnswer() }
+                        let r = try await http.send(HTTPRequest("GET", SkipTimes.aniSkipURL(mal: mal, episode: episode, durationSec: durationMs / 1000)))
+                        return r.ok ? SkipTimes.aniSkipAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
+                    }
+                }
                 if let imdb = target.imdb {
                     asks[.skipDb] = {
                         let r = try await http.send(HTTPRequest("GET", SkipTimes.skipDbURL(imdb: imdb, season: target.season, episode: target.episode, durationSec: durationMs / 1000)))
                         return r.ok ? SkipTimes.skipDbAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
+                    }
+                    asks[.theIntroDb] = {
+                        let r = try await http.send(HTTPRequest("GET", SkipTimes.theIntroDbURL(imdb: imdb, season: target.season, episode: target.episode, durationMs: durationMs),
+                                                                headers: introDbKey.map { ["Authorization": "Bearer \($0)"] } ?? [:]))
+                        return r.ok ? SkipTimes.theIntroDbAnswer(r.json, durationMs: durationMs) : (r.status == 404 ? SourceAnswer() : .failed)
                     }
                     if let s = target.season, let e = target.episode {
                         asks[.introDbApp] = {
@@ -256,16 +325,132 @@ final class PlayerModel {
         guard !startingNext, let app else { return }
         startingNext = true
         save()
+        endScrobbles()
         let current = request
         Task {
             if let next = await app.playNext(after: current) {
                 load(next)
             } else {
                 notice = tr("Could not find a source for the next episode.")
+                try? await Task.sleep(for: .seconds(4))
+                notice = nil
                 if state.ended { close() }
             }
             startingNext = false
         }
+    }
+
+    /// The next episode by itself, unless nobody has touched a thing for as many as the profile allows.
+    private func goOn() {
+        guard prompt == nil, !startingNext, let app else { return }
+        if app.flag("stillWatching"), unattended + 1 >= max(app.setting("stillWatchingAfter")?.looseInt ?? 3, 1) {
+            player.pause()
+            prompt = .stillWatching(until: Date().addingTimeInterval(45))
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(45))
+                if case .stillWatching = self?.prompt { self?.close() }
+            }
+            return
+        }
+        unattended += 1
+        playNext()
+    }
+
+    // MARK: Questions
+
+    /// The way out by key: out of full screen first, then a question, as the profile has it.
+    func leave() {
+        let window = NSApp.keyWindow
+        if app?.flag("playerEscExitsFullscreen") ?? true, window?.styleMask.contains(.fullScreen) == true { window?.toggleFullScreen(nil) }
+        else if app?.flag("playerConfirmLeave") ?? true { prompt = .leave }
+        else { close() }
+    }
+
+    /// The first choice of a question, or its other one.
+    func answer(_ yes: Bool, dontAsk: Bool = false) {
+        guard let asked = prompt else { return }
+        prompt = nil
+        activity()
+        switch asked {
+        case .resume:
+            if !yes { player.seek(to: 0) }
+            player.play()
+        case .leave:
+            if yes {
+                if dontAsk { app?.change("playerConfirmLeave", false) }
+                close()
+            }
+        case .stillWatching:
+            if yes { playNext(); player.play() } else { close() }
+        }
+    }
+
+    // MARK: Sources that don't come up
+
+    private func watchStart() {
+        let waited = Date().timeIntervalSince(loadedAt)
+        guard waited > 0.5 else { return }
+        if state.error == nil, !state.loading, state.duration != nil {
+            cameUp = true
+            Task { gamma = await player.property("video-params/gamma") }
+            return
+        }
+        guard request.auto, !request.others.isEmpty, let app else { return }
+        let limit = Double(min(max(app.setting("autoNextStreamOnStallSec")?.looseInt ?? 10, 5), 120))
+        guard state.error != nil || (app.flag("autoNextStreamOnStall") && waited > limit) else { return }
+        var next = request
+        let s = next.others.removeFirst()
+        guard let url = s.parsed.stream.url else { return }
+        log.info("source didn't come up; trying the next")
+        next.url = url
+        next.addon = s.parsed.stream.addonName
+        next.bingeGroup = s.parsed.stream.behaviorHints?.bingeGroup
+        next.sourceLabel = SourceDescription.facts(s.parsed).quality
+        next.hdr = s.parsed.hdrFormat?.rawValue
+        app.remember(next)
+        load(next, paused: prompt != nil)
+    }
+
+    // MARK: The window put away
+
+    private func watchWindow() {
+        func on(_ name: Notification.Name, _ act: @escaping @MainActor (PlayerModel) -> Void) {
+            watchers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { if let self { act(self) } }
+            })
+        }
+        on(NSWindow.didMiniaturizeNotification) { $0.away("pauseMinimized") }
+        on(NSApplication.didResignActiveNotification) { $0.away("pauseUnfocused") }
+        on(NSWindow.didDeminiaturizeNotification) { $0.back() }
+        on(NSApplication.didBecomeActiveNotification) { if NSApp.windows.allSatisfy({ !$0.isMiniaturized }) { $0.back() } }
+    }
+
+    private func away(_ setting: String) {
+        guard app?.flag(setting) == true, !state.paused, !closed else { return }
+        pausedAway = true
+        player.pause()
+    }
+
+    private func back() {
+        guard pausedAway else { return }
+        pausedAway = false
+        player.play()
+    }
+
+    private func endScrobbles() {
+        let pos = state.ended ? state.durationMs ?? 0 : state.positionMs, dur = state.durationMs ?? 0
+        for i in scrobblers.indices { scrobblers[i].finished(pos, dur) }
+        scrobblers = []
+    }
+
+    // MARK: The badges
+
+    /// "4K", "HDR", "Dolby Digital+ 5.1", when the profile wants them under the title.
+    var badges: [String] {
+        guard cameUp, app?.flag("showQualityInfo") == true else { return [] }
+        let sound = state.audioTracks.first(where: \.selected)
+        return [PictureLabel.resolution(width: state.videoWidth ?? 0, height: state.videoHeight ?? 0),
+                PictureLabel.hdr(gamma: gamma, format: request.hdr), PictureLabel.audio(codec: sound?.codec, channels: sound?.channels)].compactMap { $0 }
     }
 
     func dismissUpNext() { upNextDismissed = true }
@@ -278,13 +463,26 @@ final class PlayerModel {
         guard let app else { return }
         let plan = trackPlan(app.trackDefaults, show: nil, anime: isAnime(id: request.title.id, genres: request.title.genres))
         let audio = state.audioTracks
-        if audio.count > 1, let pick = plan.audio.lazy.compactMap({ lang in audio.first { langKey($0.lang) == lang } }).first, !pick.selected {
-            player.select(.audio, number: pick.number)
+        var heard = audio.first(where: \.selected)
+        if audio.count > 1, let pick = first(plan.audio, in: rules.allowed(audio, name: \.title)) {
+            if !pick.selected { player.select(.audio, number: pick.number) }
+            heard = pick
         }
         let subs = state.subtitleTracks
-        if !plan.textOff, let pick = plan.text.lazy.compactMap({ lang in subs.first { langKey($0.lang) == lang && !$0.forced } }).first {
-            player.select(.sub, number: pick.number)
+        var shown: Track?
+        if !plan.textOff {
+            let native = rules.forcedWithNativeAudio && heard.map { plan.text.contains(langKey($0.lang)) } ?? false
+            shown = first(plan.text, in: native ? subs.filter(\.forced) : rules.allowed(subs.filter { !$0.forced }, name: \.title))
+            if let shown { player.select(.sub, number: shown.number) }
         }
+        if let second = rules.secondLanguage,
+           let pick = subs.first(where: { $0 != shown && langKey($0.lang) == second && !$0.forced && !TrackRules.isPicture(codec: $0.codec) }) {
+            player.set("secondary-sid", String(pick.number))
+        }
+    }
+
+    private func first(_ langs: [String], in tracks: [Track]) -> Track? {
+        langs.lazy.compactMap { lang in tracks.first { langKey($0.lang) == lang } }.first
     }
 
     func cycle(_ kind: Track.Kind, back: Bool = false) {
@@ -330,8 +528,11 @@ final class PlayerModel {
         }
     }
 
+    /// How far past 100 the profile lets the volume go.
+    var volumeMax: Double { (app?.prefs.volumeBoostMax ?? 2) * 100 }
+
     func volume(by delta: Double) {
-        player.setVolume(min(max(state.volume + delta, 0), 200))
+        player.setVolume(min(max(state.volume + delta, 0), volumeMax))
         if state.muted { player.setMuted(false) }
     }
 
@@ -345,7 +546,9 @@ final class PlayerModel {
     func close() {
         guard !closed else { return }
         save()
+        endScrobbles()
         closed = true
+        watchers.forEach { NotificationCenter.default.removeObserver($0) }
         ticking?.cancel()
         skipLookup?.cancel()
         let player = player
@@ -353,4 +556,12 @@ final class PlayerModel {
         app?.leavePlayer = nil
         app?.closePlayer()
     }
+}
+
+/// What the player asks over the picture.
+enum PlayerPrompt: Equatable {
+    /// Where the video was left, in milliseconds.
+    case resume(Int)
+    case stillWatching(until: Date)
+    case leave
 }

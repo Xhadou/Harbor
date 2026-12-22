@@ -21,14 +21,19 @@ struct HarborApp: App {
         .defaultSize(width: 1440, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .appSettings) {
+                Button(tr("Settings") + "…") { model.toggleSettings() }
+                    .keyboardShortcut(",", modifiers: .command)
+                    .disabled(!model.canOpenSettings)
+            }
             CommandGroup(after: .textEditing) {
-                Button(tr("Search")) { model.openSearch() }
+                Button(tr("Search")) { model.closeSettings(); model.openSearch() }
                     .keyboardShortcut("f", modifiers: .command)
                     .disabled(model.active == nil || model.active?.kid == true || model.playback != nil)
             }
             CommandGroup(before: .sidebar) {
                 ForEach(Array(model.places.prefix(9).enumerated()), id: \.element) { i, place in
-                    Button(place.title) { model.backToPlace(place) }
+                    Button(place.title) { model.closeSettings(); model.backToPlace(place) }
                         .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                 }
                 .disabled(model.active == nil || model.playback != nil)

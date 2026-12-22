@@ -59,6 +59,9 @@ public struct SourceMemory: Sendable {
         return LastSource(videoId: v, url: u, addon: o["a"]?.text, bingeGroup: o["b"]?.text)
     }
 
+    /// The profile was deleted; its links can carry an addon's own key.
+    public func forget(_ profile: String) { store.remove(key(profile)) }
+
     public func put(profile: String, title: String, source: LastSource) {
         var entry: JSON.Object = ["v": .string(source.videoId), "u": .string(source.url)]
         if let a = source.addon { entry["a"] = .string(a) }

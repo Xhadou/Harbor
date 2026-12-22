@@ -59,6 +59,14 @@ public final class PinStore: Sendable {
         let p = SharedPin(t: stamp(id), hash: nil); keep(id, p); return p
     }
 
+    /// The id a child's parent PIN is kept under (kid-pin.ts keeps the two apart as well).
+    public static func parent(_ id: String) -> String { "parent.\(id)" }
+
+    /// A hash already known: a child's one PIN asked for on the way in as well, or no longer.
+    @discardableResult public func keep(_ id: String, hash: String?) -> SharedPin {
+        let p = SharedPin(t: stamp(id), hash: hash); keep(id, p); return p
+    }
+
     /// What the profile's vault says, taken when it is newer than what is known here.
     public func take(_ id: String, _ theirs: SharedPin) {
         if theirs.newerThan(entry(id)) { keep(id, theirs) }

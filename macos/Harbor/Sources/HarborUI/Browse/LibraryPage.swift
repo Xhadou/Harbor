@@ -25,6 +25,8 @@ struct LibraryPage: View {
 
     private var groups: [LibraryGroup] { session.libraryView.groups(entries, clock: session.browsing.clock) }
 
+    @Environment(\.cardLook) private var look
+
     var body: some View {
         let groups = groups
         ScrollViewReader { proxy in
@@ -128,7 +130,7 @@ struct LibraryPage: View {
         let t = TitleRef(e.item)
         return CardButton(id: CardID(row: row, item: e.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
             PosterCard(title: t, width: w, lit: lit, watched: e.isMovie && (e.watched || session.isWatched(t)), caption: caption(e))
-                .frame(height: w * 1.5 + 8 + CardSizes.words, alignment: .top)
+                .frame(height: look.height(poster: w * 1.5), alignment: .top)
         }
         .contextMenu {
             Button(tr("View details"), systemImage: "info.circle") { model.open(t) }

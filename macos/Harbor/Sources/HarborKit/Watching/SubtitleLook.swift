@@ -25,6 +25,10 @@ public struct SubtitleLook: Hashable, Sendable {
     public var spacing = 0.0
     public var hideSdh = false
     public var liftsAboveControls = true
+    public var font = "Inter"
+    /// What happens to a subtitle's own look: "no" keeps it, "font" changes only its typeface,
+    /// "scale" its size too, "force" and "strip" put this look in its place.
+    public var own = "no"
 
     public init() {}
 
@@ -47,6 +51,22 @@ public struct SubtitleLook: Hashable, Sendable {
         spacing = between("subLineSpacing", -10, 50, spacing)
         hideSdh = s.bool("subHideSdh") ?? hideSdh
         liftsAboveControls = s.bool("subLiftAboveControls") ?? liftsAboveControls
+        font = Self.fontName(s.string("subFontFamily"), custom: s["customFonts"]?.array ?? [])
+        if let o = s.string("subAssOverride"), ["no", "scale", "font", "force", "strip"].contains(o) { own = o }
+    }
+
+    /// The families by their stored names (sub-style.ts `mpvFontFor`).
+    static func fontName(_ family: String?, custom: [JSON]) -> String {
+        switch family {
+        case "arabic": return "Vazirmatn"
+        case "serif": return "Times New Roman"
+        case "rounded": return "Fredoka"
+        case "system": return "Helvetica Neue"
+        case let f? where f.hasPrefix("custom:"):
+            let one = custom.first { $0["id"]?.string == String(f.dropFirst("custom:".count)) }
+            return one?["family"]?.string ?? one?["name"]?.string ?? "Inter"
+        default: return "Inter"
+        }
     }
 
     /// Everything but the place, which moves with the controls.
@@ -54,6 +74,10 @@ public struct SubtitleLook: Hashable, Sendable {
         let box = style == "box"
         return [
             ("sub-font-size", "32"),
+            ("sub-font", font),
+            // mpv's "yes" lets the one style line below swap the typeface and nothing else.
+            ("sub-ass-override", own == "font" ? "yes" : own),
+            ("sub-ass-style-overrides", own == "font" ? "FontName=\(font)" : ""),
             ("sub-scale", number(min(4, max(0.4, size / 32)))),
             ("sub-color", Self.color(color, opacity)),
             ("sub-border-color", Self.color(borderColor, opacity)),

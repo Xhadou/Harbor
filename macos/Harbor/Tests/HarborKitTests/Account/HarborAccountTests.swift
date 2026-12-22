@@ -208,6 +208,18 @@ struct HarborAccountTests {
         #expect(secrets.keys.isEmpty)
     }
 
+    @Test func signingOutEndsTheSessionOnTheServiceToo() async throws {
+        let http = StubHTTP { _ in HTTPResponse(200, #"{"ok":true}"#) }
+        let account = HarborAccount(store: MemoryStore(), secrets: MemoryStore(["harborToken": "t"]), http: http, api: "https://harbor.test")
+        await account.signOut()
+        #expect(!account.signedIn)
+        for _ in 0..<200 where http.sent.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(http.sent.map(\.url) == ["https://harbor.test/auth/logout"])
+        #expect(http.sent.first?.headers["Authorization"] == "Bearer t")
+        await account.signOut()
+        #expect(http.sent.count == 1)
+    }
+
     @Test func noConnectionIsSaidInWords() async {
         let account = HarborAccount(store: MemoryStore(), secrets: MemoryStore(["harborToken": "t"]), http: StubHTTP { _ in throw Unreachable() })
         do {
