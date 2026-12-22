@@ -703,6 +703,8 @@ public final class AppModel {
     /// Closes what is playing, saving its place. The player sets it while it is up.
     @ObservationIgnored var leavePlayer: (() -> Void)?
     @ObservationIgnored private var saving: Task<Void, Never>?
+    /// What the trackers are still being told, each in order.
+    @ObservationIgnored var telling: [Tracker: Task<Void, Never>] = [:]
 
     /// The window was closed: nothing plays on unseen.
     public func windowClosed() { leavePlayer?() }
@@ -716,8 +718,12 @@ public final class AppModel {
         if let active, !home.isEmpty { home.write(active.syncId) }
         async let engineGone: Void = extras.stop()
         defer { log.info("settled") }
-        let progress = saving
-        let saving = Task { await flushSettings(); await progress?.value }
+        let progress = saving, told = Array(telling.values)
+        let saving = Task {
+            await flushSettings()
+            await progress?.value
+            for t in told { await t.value }
+        }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
             let finish = { @MainActor in waiting?.resume(); waiting = nil }

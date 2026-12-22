@@ -44,9 +44,9 @@ extension AppModel {
         let trackers = trackers
         return [Tracker.trakt, .simkl].compactMap { t in
             guard center.connections[t]?.connected == true, t != .simkl || flag("simklScrobbleEnabled") else { return nil }
-            var before: Task<Void, Never>?
-            return Scrobbler(point: point(r.title.id)) { action, progress in
-                before = Task { [before] in
+            return Scrobbler(point: point(r.title.id), resyncs: t == .trakt) { [weak self] action, progress in
+                let before = self?.telling[t]
+                self?.telling[t] = Task {
                     await before?.value
                     await trackers.scrobble(p.syncId, t, action: action, target: target, progress: progress)
                 }
