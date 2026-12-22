@@ -33,6 +33,8 @@ final class SourceOpener {
     private unowned let extras: Extras
     private var leaving: [String: Task<Void, Never>] = [:]
     private var held: Set<String> = []
+    /// The file the player reads, by torrent.
+    private var playing: [String: Int] = [:]
 
     init(extras: Extras) { self.extras = extras }
 
@@ -90,9 +92,38 @@ final class SourceOpener {
             throw OpenFailure.wrongEpisode
         }
         try Task.checkCancellation()
-        try await engine.select(file: file, of: added.infoHash)
+        playing[added.infoHash] = file
+        await chooseFiles(of: added.infoHash)
         return OpenedSource(url: added.streamURL(for: file), live: false, highBitrate: highBitrate,
                             torrent: OpenTorrent(infoHash: added.infoHash, file: file))
+    }
+
+    /// A torrent's file for a download, which the player may be reading from as well.
+    func download(_ stream: AddonStream, episode: EpisodeHint?) async throws -> (OpenTorrent, String) {
+        guard let t = TorrentSource(stream) else { throw OpenFailure.failed("not a torrent") }
+        let engine = try await extras.torrents()
+        let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)
+        let files = added.files.map { TorrentSource.File(index: $0.index, path: $0.path, length: $0.length) }
+        guard let file = t.pick(files, episode: episode) else {
+            await finished(added.infoHash)
+            throw OpenFailure.wrongEpisode
+        }
+        return (OpenTorrent(infoHash: added.infoHash, file: file), added.streamURL(for: file))
+    }
+
+    /// Fetches exactly what is played and what is downloaded; with neither, the torrent rests.
+    func chooseFiles(of infoHash: String) async {
+        guard Engine.shared.isRunning else { return }
+        let torrents = Engine.shared.torrents, down = extras.downloads.files(of: infoHash)
+        if down.isEmpty, let file = playing[infoHash] { try? await torrents.select(file: file, of: infoHash); return }
+        try? await torrents.select(files: Array(Set(down + [playing[infoHash]].compactMap(\.self))).sorted(), of: infoHash)
+    }
+
+    /// A download let go of its torrent: its pieces go too, unless something else reads them.
+    func finished(_ infoHash: String) async {
+        guard Engine.shared.isRunning else { return }
+        guard !held.contains(infoHash), !extras.keepsTorrent(infoHash) else { return await chooseFiles(of: infoHash) }
+        try? await Engine.shared.torrents.remove(infoHash, deleteFiles: true)
     }
 
     func stats(_ t: OpenTorrent) async -> TorrentEngine.Stats? {
@@ -115,7 +146,10 @@ final class SourceOpener {
             guard !Task.isCancelled, let self else { return }
             leaving[t.infoHash] = nil
             held.remove(t.infoHash)
-            guard Engine.shared.isRunning, !extras.keepsTorrent(t.infoHash) else { return }
+            playing[t.infoHash] = nil
+            guard Engine.shared.isRunning else { return }
+            // A download goes on with its own files only.
+            if extras.keepsTorrent(t.infoHash) { return await chooseFiles(of: t.infoHash) }
             try? await Engine.shared.torrents.remove(t.infoHash, deleteFiles: purge)
         }
     }

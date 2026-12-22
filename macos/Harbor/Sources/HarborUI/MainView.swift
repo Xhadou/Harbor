@@ -182,13 +182,14 @@ struct Sidebar: View {
             set: { if let p = $0 { model.backToPlace(p) } })
         ) {
             Section {
-                ForEach(Place.allCases) { p in
+                ForEach(Place.allCases.filter { $0 != .downloads || model.canDownload }) { p in
                     Label {
                         Text(p.title)
                     } icon: {
                         Image(systemName: p.symbol)
                             .foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
                     }
+                    .badge(p == .downloads ? model.extras.downloads.activeCount : 0)
                     .tag(p)
                 }
             }
@@ -244,6 +245,7 @@ struct PlaceView: View {
                          rows: model.home.saved.isEmpty ? [] : [ShelfRow(id: "saved", title: tr("Watchlist"), type: "", items: model.home.saved)],
                          heading: Place.library.title, withContinue: true,
                          empty: tr("Nothing saved yet. Add a title from any details page."))
+            case .downloads: DownloadsView(model: model, center: model.extras.downloads)
             }
         }
         .id(model.place)

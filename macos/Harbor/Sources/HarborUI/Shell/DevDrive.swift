@@ -75,7 +75,11 @@ enum DevDrive {
     private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
 
     private static func mouse(_ type: NSEvent.EventType, _ x: Double, _ y: Double, _ count: Int = 1) {
-        guard let window, let e = NSEvent.mouseEvent(with: type, location: CGPoint(x: x, y: window.frame.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+        guard let main = window else { return }
+        // A question over the window takes the click.
+        let window = main.attachedSheet ?? main
+        let at = window.convertPoint(fromScreen: main.convertPoint(toScreen: CGPoint(x: x, y: main.frame.height - y)))
+        guard let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                                      windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1) else { return }
         // A click into a window behind others only brings it forward, unless its views want it.
         if type == .leftMouseDown, let hit = window.contentView?.hitTest(e.locationInWindow) {

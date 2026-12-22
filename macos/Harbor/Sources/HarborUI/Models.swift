@@ -110,7 +110,7 @@ public struct HomeContent: Hashable, Sendable, Codable {
 
 /// The sidebar's places this stage has.
 public enum Place: String, CaseIterable, Identifiable, Sendable {
-    case home, movies, shows, library
+    case home, movies, shows, library, downloads
     public var id: String { rawValue }
 
     public var title: String {
@@ -119,6 +119,7 @@ public enum Place: String, CaseIterable, Identifiable, Sendable {
         case .movies: tr("nav.movies")
         case .shows: tr("nav.shows")
         case .library: tr("nav.library")
+        case .downloads: tr("nav.downloads")
         }
     }
 
@@ -128,6 +129,7 @@ public enum Place: String, CaseIterable, Identifiable, Sendable {
         case .movies: "film"
         case .shows: "tv"
         case .library: "books.vertical"
+        case .downloads: "arrow.down.circle"
         }
     }
 }
@@ -139,6 +141,8 @@ public struct SourcesRequest: Hashable, Sendable {
     public var episode: Video?
     /// Where to start, when the viewer asked to carry on.
     public var startMs: Int?
+    /// Picked to be saved, not played.
+    public var download = false
 }
 
 /// A page laid over the place: a title, or the sources of one of its videos.
@@ -178,6 +182,13 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
         addon = source.stream.addonName
         bingeGroup = source.stream.behaviorHints?.bingeGroup
         sourceLabel = SourceDescription.facts(source).quality
+    }
+
+    /// A saved file: there is no source behind it.
+    init(download d: DownloadItem, meta: Meta?, startMs: Int?) {
+        title = TitleRef(d); self.meta = meta; videoId = d.videoId; self.startMs = startMs
+        url = d.path
+        sourceLabel = d.label
     }
 
     public var isLive: Bool { ["tv", "channel"].contains(title.type) }

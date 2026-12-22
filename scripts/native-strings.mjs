@@ -33,7 +33,7 @@ for (const file of swiftFiles(path.join(root, "macos/Harbor/Sources"))) {
   const code = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
   for (const m of code.matchAll(/\btr(?:Key)?\(\s*"((?:[^"\\]|\\.)*)"/g)) {
     if (m[1].includes("\\(")) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);
-    else used.add(m[1].replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(["\\])/g, "$1"));
+    else used.add(m[1].replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\n/g, "\n").replace(/\\(["\\])/g, "$1"));
   }
 }
 

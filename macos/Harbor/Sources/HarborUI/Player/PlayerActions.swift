@@ -240,6 +240,7 @@ extension AppModel {
     func find(_ title: TitleRef, _ video: Video?, meta: Meta?, like now: PlaybackRequest) async -> PlaybackRequest? {
         let details: Meta? = if let meta { meta } else { try? await self.meta(title) }
         let id = video?.id ?? title.id
+        if let saved = extras.downloads.saved(title: title.id, video: id) { return await extras.downloads.request(saved, meta: details) }
         let ranked = await sources(SourcesRequest(title: title, videoId: id, episode: video))
         let last = title.id == now.title.id ? LastSource(videoId: now.videoId, url: now.url, addon: now.addon, bingeGroup: now.bingeGroup) : lastSource(title)
         guard let pick = carryOn(ranked, last: last) ?? ranked.first else { return nil }

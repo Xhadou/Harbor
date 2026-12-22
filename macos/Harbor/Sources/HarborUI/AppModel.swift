@@ -415,7 +415,7 @@ public final class AppModel {
         case .home: home.rows
         case .movies: home.rows.filter { $0.type == "movie" }
         case .shows: home.rows.filter { $0.type == "series" }
-        case .library: []
+        case .library, .downloads: []
         }
     }
 
@@ -535,7 +535,8 @@ public final class AppModel {
 
     /// The source a title was last played from, so the next time carries on from it.
     func noteSource(_ req: PlaybackRequest) {
-        guard let p = active else { return }
+        // A saved file is not a source: the one it came from is still the title's last.
+        guard let p = active, req.source != nil else { return }
         sourceMemory.put(profile: p.syncId, title: req.title.id,
                          source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
     }
@@ -549,6 +550,8 @@ public final class AppModel {
 
     /// Continue Watching: straight back in with the source last played, else the list of sources.
     public func resume(_ item: ContinueItem) {
+        // The saved file, wherever the title was left; it needs no network.
+        if let saved = extras.downloads.saved(title: item.title.id, video: item.videoId) { return extras.downloads.play(saved) }
         Task {
             let meta = try? await meta(item.title)
             let request = SourcesRequest(

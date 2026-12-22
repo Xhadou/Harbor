@@ -200,6 +200,7 @@ struct TitleView: View {
                 .buttonStyle(OnArtButton())
                 .lift(onWatched && active, width: 160)
                 .transition(.opacity)
+                DownloadButton(model: model, title: title.ref, videoId: m.id, onArt: true).transition(.opacity)
             }
             if title.failed {
                 Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
@@ -321,6 +322,7 @@ struct TitleView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                DownloadButton(model: model, title: title.ref, videoId: v.id, video: v, shown: lit)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 18)

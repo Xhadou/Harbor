@@ -10,6 +10,8 @@ import Observation
 final class Extras {
     @ObservationIgnored unowned let app: AppModel
     @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
+    /// The list of downloads is read when something first asks about it.
+    @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
     @ObservationIgnored private var torrentsOn: Bool?
 
     init(app: AppModel) { self.app = app }
@@ -52,11 +54,12 @@ final class Extras {
     }
 
     /// A download still fetches from this torrent.
-    func keepsTorrent(_ infoHash: String) -> Bool { false }
+    func keepsTorrent(_ infoHash: String) -> Bool { downloads.keeps(infoHash) }
 
     /// Before the app quits: nothing the engine started may outlive it.
     func stop() async {
         guard Engine.shared.isRunning else { return }
+        await downloads.stopAll()
         await opener.releaseAll()
         await Engine.shared.stop()
     }

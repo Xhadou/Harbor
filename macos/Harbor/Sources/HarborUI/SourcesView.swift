@@ -40,10 +40,10 @@ struct SourcesView: View {
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
-        .onKeyPress(.upArrow) { focus = max(focus - 1, 0); return .handled }
+        .onKeyPress(.upArrow) { focus = max(focus - 1, saved == nil ? 0 : -1); return .handled }
         .onKeyPress(.downArrow) { focus = min(focus + 1, max((ranked?.count ?? 1) - 1, 0)); return .handled }
         .onKeyPress(.return) {
-            if let list = ranked, list.indices.contains(focus) { play(list[focus]) }
+            if focus == -1, let saved { model.extras.downloads.play(saved) } else if let list = ranked, list.indices.contains(focus) { play(list[focus]) }
             return .handled
         }
         .task {
@@ -51,13 +51,16 @@ struct SourcesView: View {
             async let details = try? model.meta(request.title)
             let list = await found
             meta = await details
-            withAnimation(Motion.quick) { ranked = list }
+            withAnimation(Motion.quick) { ranked = list; if saved != nil { focus = -1 } }
         }
     }
 
+    /// The one on this Mac already, before all others.
+    private var saved: DownloadItem? { request.download ? nil : model.extras.downloads.saved(title: request.title.id, video: request.videoId) }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(tr("Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
+            Text(request.download ? tr("Download") : tr("Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
             Text(request.title.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink)
             if let v = request.episode {
                 Text(tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
@@ -76,6 +79,7 @@ struct SourcesView: View {
             } else {
                 let last = model.lastSource(request.title)
                 let carry = model.carryOn(ranked, last: last)
+                if let saved { savedRow(saved).id(-1) }
                 ForEach(Array(ranked.enumerated()), id: \.offset) { i, s in
                     row(s, index: i, playedLast: carry != nil && carry == s).id(i)
                 }
@@ -111,7 +115,7 @@ struct SourcesView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Label(tr("Play"), systemImage: "play.fill")
+                Group { if request.download { SourceDownloadLabel(model: model, request: request, source: s) } else { Label(tr("Play"), systemImage: "play.fill") } }
                     .font(.system(size: 13, weight: .semibold))
                     .padding(.horizontal, 14).frame(height: 32)
                     .foregroundStyle(lit ? .black : Theme.ink)
@@ -124,10 +128,39 @@ struct SourcesView: View {
             .lift(lit, width: 900)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if !request.download {
+                Button(tr("Play"), systemImage: "play.fill") { play(s) }
+                if model.canDownload { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { model.download(s, for: request) } }
+            }
+        }
         .onHover { hovered = $0 ? index : (hovered == index ? nil : hovered) }
     }
 
+    private func savedRow(_ d: DownloadItem) -> some View {
+        let lit = (focus == -1 && active) || hovered == -1
+        return Button { model.extras.downloads.play(d) } label: {
+            HStack(spacing: 20) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(tr("Saved offline"), systemImage: "arrow.down.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text([d.label ?? "", DownloadText.size(d.bytes)].filter { !$0.isEmpty }.joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkMuted)
+                    Text(d.file.lastPathComponent).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(1).truncationMode(.middle)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Label(tr("Play"), systemImage: "play.fill").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 14).frame(height: 32)
+                    .foregroundStyle(lit ? .black : Theme.ink).background(Capsule().fill(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill)))
+            }
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.raised.opacity(lit ? 1 : 0.7)))
+            .contentShape(Rectangle())
+            .compositingGroup()
+            .lift(lit, width: 900)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 ? -1 : (hovered == -1 ? nil : hovered) }
+    }
+
     private func play(_ s: ScoredStream) {
-        model.play(s, for: request, meta: meta)
+        if request.download { model.download(s, for: request) } else { model.play(s, for: request, meta: meta) }
     }
 }
