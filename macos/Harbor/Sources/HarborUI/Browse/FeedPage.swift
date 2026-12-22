@@ -182,6 +182,7 @@ private struct FeedRows: View {
                  ranked: row.ranked && row.key == "top10", sizes: sizes, first: first,
                  all: row.hasMore || row.items.count > 12 ? { model.open(.list(.row(place, key: row.key, title: row.title))) } : nil,
                  more: { feed.more(row.key) })
+            .equatable()
     }
 
     // MARK: Discover's tiles
@@ -293,6 +294,16 @@ struct TitleRow: View {
         // A Top 10 card's poster is its right part.
         let r = ranked ? CGRect(x: rect.maxX - sizes.poster, y: rect.minY, width: sizes.poster, height: rect.height) : rect
         return PageOrigin(rect: r, art: t.poster)
+    }
+}
+
+/// The actions only ever differ in what these already say, so a row stays as it is when another
+/// row of its page gets more titles.
+extension TitleRow: @MainActor Equatable {
+    static func == (a: TitleRow, b: TitleRow) -> Bool {
+        a.row == b.row && a.items == b.items && a.title == b.title && a.kicker == b.kicker && a.addon == b.addon && a.ranked == b.ranked
+            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
+            && a.nav === b.nav && a.session === b.session
     }
 }
 
