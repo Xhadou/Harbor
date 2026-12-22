@@ -153,6 +153,8 @@ struct ContinueCard: View {
     private var caption: String {
         let leftMs = max(0, item.durationMs - item.offsetMs)
         let minutes = Int((Double(leftMs) / 60_000).rounded(.up))
+        // The next episode, not begun yet.
+        if item.durationMs == 0, let s = item.season, let e = item.episode { return tr("S{s} E{e}", ["s": s, "e": e]) }
         let left = minutes >= 60
             ? tr("{h}h {m}m left", ["h": minutes / 60, "m": minutes % 60])
             : tr("{m}m left", ["m": minutes])

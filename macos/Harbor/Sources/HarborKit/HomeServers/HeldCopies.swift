@@ -3,10 +3,12 @@ import Foundation
 /// A file of a title that is at home already, as the sources list and Play know it.
 public enum HeldCopy: Hashable, Sendable, Identifiable {
     case server(ServerCopy)
+    case local(LocalFile)
 
     public var id: String {
         switch self {
         case .server(let c): c.address
+        case .local(let f): f.path
         }
     }
 
@@ -15,10 +17,16 @@ public enum HeldCopy: Hashable, Sendable, Identifiable {
     public var stream: AddonStream {
         switch self {
         case .server(let c): c.stream
+        case .local(let f): f.stream
         }
     }
 
-    public var parsed: ParsedStream { StreamParser.parse(stream) }
+    public var parsed: ParsedStream {
+        switch self {
+        case .server: StreamParser.parse(stream)
+        case .local(let f): f.parsed
+        }
+    }
 }
 
 extension ServerCopy {

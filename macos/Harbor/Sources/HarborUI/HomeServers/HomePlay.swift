@@ -11,7 +11,10 @@ public struct HomePlay: Hashable, Sendable {
     @MainActor var line: String { "\(copy.connection.provider.label) · \(copy.connection.name) · \(playback.direct ? tr("Direct play") : tr("Transcode"))" }
 
     /// Tells mpv what to send along for this file, and nothing for any other.
-    @MainActor static func hand(_ home: HomePlay?, to player: Player) {
+    @MainActor static func hand(_ r: PlaybackRequest, to player: Player) {
+        let home = r.home
+        // mpv would take every subtitle of the folder, other films' too: a file on the disk is given its own.
+        player.set("sub-auto", r.file == nil ? "all" : "no")
         player.command(["change-list", "http-header-fields", "clr", ""])
         for (k, v) in home?.playback.headers ?? [:] where !(k + v).contains(where: \.isNewline) { player.command(["change-list", "http-header-fields", "append", "\(k): \(v)"]) }
     }
@@ -29,6 +32,7 @@ extension PlaybackRequest {
 
     /// The file that plays goes on into this episode.
     func holds(_ v: Video) -> Bool {
+        if let span = file?.span { return v.season == span.season && v.episode <= span.episodeEnd }
         guard let home, let end = home.copy.version.episodeEnd ?? home.copy.item.identity.episodeEnd, let s = home.copy.version.season ?? home.copy.item.identity.season else { return false }
         return v.season == s && v.episode <= end
     }
@@ -40,14 +44,16 @@ extension PlaybackRequest {
 extension AppModel {
     // MARK: What there is at home
 
-    /// The files of what is asked for that are at home already: each server's, in the order the
-    /// servers were connected.
+    /// The files of what is asked for that are at home already: those on the disk, the best first,
+    /// then each server's in the order the servers were connected.
     func held(_ r: SourcesRequest) async -> [HeldCopy] {
-        guard let p = active, !servers.enabled.isEmpty, let identity = identity(r) else { return [] }
+        guard let p = active else { return [] }
+        let files = await onDisk(r).map(HeldCopy.local)
+        guard !servers.enabled.isEmpty, let identity = identity(r) else { return files }
         await servers.settled()
         guard active?.syncId == p.syncId else { return [] }
         let items = servers.items, on = servers.enabled
-        return await Task.detached(priority: .userInitiated) { items.matching(identity).copies(on).map(HeldCopy.server) }.value
+        return await files + Task.detached(priority: .userInitiated) { items.matching(identity).copies(on).map(HeldCopy.server) }.value
     }
 
     /// As the servers know it: by any id it has, and the episode.
@@ -65,15 +71,19 @@ extension AppModel {
     /// Play where the title may be at home too: there, online, or a question, as the profile has it
     /// (playback-policy.ts). `carriesOn`: Continue Watching, which goes back to the link it was on.
     func atHome(_ r: SourcesRequest, carriesOn: Bool = false, else online: @escaping @MainActor () -> Void) {
-        guard playbackPlace != .online, !servers.enabled.isEmpty else { return online() }
-        if carriesOn, flag("rememberLastStream"), let last = lastSource(r.title), last.videoId == r.videoId, !ServerCopy.isAddress(last.url) { return online() }
+        let last = carriesOn && flag("rememberLastStream") ? lastSource(r.title).flatMap { $0.videoId == r.videoId ? $0.url : nil } : nil
+        let wasHere = last.map { $0.hasPrefix("/") || ServerCopy.isAddress($0) } ?? false
+        guard wasHere || playbackPlace != .online && last == nil, !servers.enabled.isEmpty || !local.library.files.isEmpty else { return online() }
         fits(r.title) { [self] in
             Task {
-                let copies = await held(r).compactMap { if case .server(let c) = $0 { c } else { nil } }
-                switch playbackPlace.decide(local: 0, copies: copies, preferred: setting("preferredMediaServerId")?.string) {
-                case .online, .local: online()
-                case .server(let c): _ = await play(.server(c), for: r)
-                case .choose: chooseCopy(of: r, copies.map(HeldCopy.server), online: online)
+                let held = await held(r)
+                if wasHere, let same = held.first(where: { $0.id == last }) { await play(same, for: r); return }
+                let copies = held.compactMap { if case .server(let c) = $0 { c } else { nil } }, files = held.filter { if case .local = $0 { true } else { false } }
+                switch playbackPlace.decide(local: files.count, copies: copies, preferred: setting("preferredMediaServerId")?.string) {
+                case .online: online()
+                case .local: if files.count > 1, !carriesOn { chooseCopy(of: r, files) } else { await play(files[0], for: r) }
+                case .server(let c): await play(.server(c), for: r)
+                case .choose: chooseCopy(of: r, held, online: online)
                 }
             }
         }
@@ -83,6 +93,10 @@ extension AppModel {
     @discardableResult
     func play(_ copy: HeldCopy, for r: SourcesRequest, meta known: Meta? = nil) async -> Bool {
         guard let p = active else { return false }
+        if case .local(let f) = copy, !f.isThere {
+            say(tr("This local file is no longer available."), "exclamationmark.triangle")
+            return false
+        }
         async let details = known == nil ? soon(r.title) : known
         do {
             let request: PlaybackRequest
@@ -92,6 +106,13 @@ extension AppModel {
                 let home = try await servers.open(c, startMs: startMs ?? 0)
                 var made = PlaybackRequest(title: r.title, meta: await details, videoId: r.videoId, url: "", startMs: startMs)
                 made.take(home)
+                request = made
+            case .local(let f):
+                let own = local.places.places[f.id]
+                let kept = own.flatMap { flag("resumePlayback") && !positionFinished(timeOffset: $0.offsetMs, duration: $0.durationMs, point: point(r.title.id)) ? $0.offsetMs : nil }
+                // Where the title was left counts first: it may have been watched on elsewhere.
+                var made = PlaybackRequest(title: r.title, meta: await details, videoId: r.videoId, url: "", startMs: r.startMs ?? resumeMs(r.title, videoId: r.videoId) ?? (LocalFile.isOwnId(r.title.id) ? kept : nil))
+                made.take(f)
                 request = made
             }
             guard active?.syncId == p.syncId else { return false }
@@ -126,10 +147,17 @@ extension AppModel {
         return there.startMs(own: own.flatMap { r.title.isMovie || $0.state?.videoId == r.videoId ? $0.mtimeMs : nil }) ?? here
     }
 
-    /// The next episode from the server this one came from.
+    /// The next episode from the disk or the server this one came from.
     func nextAtHome(after req: PlaybackRequest, _ next: Video) async -> PlaybackRequest? {
-        guard let now = req.home else { return nil }
         let r = SourcesRequest(title: req.title, videoId: next.id, episode: next)
+        if req.file != nil {
+            guard let f = await onDisk(r).first(where: \.isThere) else { return nil }
+            var out = PlaybackRequest(title: req.title, meta: req.meta, videoId: next.id, url: "")
+            out.take(f)
+            remember(out)
+            return out
+        }
+        guard let now = req.home else { return nil }
         for case .server(let c) in await held(r) where c.connection.id == now.copy.connection.id {
             guard let home = try? await servers.open(c, startMs: 0) else { return nil }
             var out = PlaybackRequest(title: req.title, meta: req.meta, videoId: next.id, url: "")
@@ -141,8 +169,8 @@ extension AppModel {
     }
 
     func homeReporter(for r: PlaybackRequest) -> HomeReporter? {
-        guard servers.enabled.contains(where: \.writesProgress) || r.home?.playback.sessionId != nil else { return nil }
-        return HomeReporter(servers: servers, home: r.home, identity: identity(SourcesRequest(title: r.title, videoId: r.videoId)), point: point(r.title.id))
+        guard servers.enabled.contains(where: \.writesProgress) || r.home?.playback.sessionId != nil || r.file != nil else { return nil }
+        return HomeReporter(servers: servers, home: r.home, file: r.file, identity: identity(SourcesRequest(title: r.title, videoId: r.videoId)), point: point(r.title.id))
     }
 }
 
@@ -152,18 +180,24 @@ extension AppModel {
 final class HomeReporter {
     private let servers: HomeServers
     private let home: HomePlay?
+    private let file: LocalFile?
     private var identity: ServerIdentity?
     private var reports: ServerReports
 
-    init(servers: HomeServers, home: HomePlay?, identity: ServerIdentity?, point: Double?) {
-        self.servers = servers; self.home = home; self.identity = identity
+    init(servers: HomeServers, home: HomePlay?, file: LocalFile?, identity: ServerIdentity?, point: Double?) {
+        self.servers = servers; self.home = home; self.file = file; self.identity = identity
         // One file of two episodes is told of both.
-        if let end = home.flatMap({ $0.copy.version.episodeEnd ?? $0.copy.item.identity.episodeEnd }) { self.identity?.episodeEnd = end }
+        if let end = file?.span?.episodeEnd ?? home.flatMap({ $0.copy.version.episodeEnd ?? $0.copy.item.identity.episodeEnd }) { self.identity?.episodeEnd = end }
         reports = ServerReports(point: point)
     }
 
-    /// The server's own subtitles for the file. True when there are some.
+    /// The server's own subtitles for the file, or those beside it on the disk. True when there are some.
     func addSubtitles(to player: Player) -> Bool {
+        if let file {
+            let list = FolderScan.sidecars(of: file.path)
+            for s in list { player.addSubtitle(s.path, select: false, title: s.title, lang: s.language) }
+            return !list.isEmpty
+        }
         let list = home?.playback.subtitles ?? []
         for s in list { if let url = s.url { player.addSubtitle(url, select: false, title: s.title ?? "", lang: s.language) } }
         return !list.isEmpty

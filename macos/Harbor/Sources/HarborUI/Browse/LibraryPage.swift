@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history, servers }
+enum LibraryTab: Hashable { case saved, history, local, servers }
 
 /// My Library: what the profile saved, and what it watched (library.tsx).
 struct LibraryPage: View {
@@ -37,10 +37,12 @@ struct LibraryPage: View {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = sizes.columns)
                         PageHeading(title: tr("My Library")) {
-                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("Watch history")), (.servers, tr("Media Servers"))], value: $session.libraryTab)
+                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("Watch history")), (.local, tr("Local")), (.servers, tr("Media Servers"))], value: $session.libraryTab)
                         }
                         if session.libraryTab == .servers {
                             ServersTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
+                        } else if session.libraryTab == .local {
+                            LocalTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
                         } else {
                             if session.libraryState == .ready, !entries.isEmpty { controls.padding(.top, 24).transition(.opacity) }
                             content(groups, sizes).padding(.top, 26).id(session.libraryTab)

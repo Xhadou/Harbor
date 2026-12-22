@@ -520,7 +520,7 @@ enum SettingsCatalog {
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
             ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
             searchSection,
-        ]),
+        ] + localLibrary),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),

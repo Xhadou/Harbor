@@ -197,6 +197,7 @@ private struct CopyChooser: View {
     let close: () -> Void
     @State private var starting: String?
 
+    private var files: [LocalFile] { copies.compactMap { if case .local(let f) = $0 { f } else { nil } } }
     private var servers: [ServerCopy] { copies.compactMap { if case .server(let c) = $0 { c } else { nil } } }
 
     var body: some View {
@@ -209,10 +210,20 @@ private struct CopyChooser: View {
         return "\(request.title.name) · \(tr("S{s} E{e}", ["s": e.season, "e": e.episode]))"
     }
 
-    private var note: String { online != nil ? tr("Choose where to watch") : tr("{n} versions on home servers", ["n": servers.count]) }
+    private var note: String {
+        if online != nil || !files.isEmpty && !servers.isEmpty { return tr("Choose where to watch") }
+        return files.isEmpty ? tr("{n} versions on home servers", ["n": servers.count]) : tr("{n} versions on your disk", ["n": files.count])
+    }
 
     private var sections: [ChoiceSection] {
         var out: [ChoiceSection] = []
+        if !files.isEmpty {
+            out.append(ChoiceSection(id: "files", title: tr("This device"), choices: files.map { f in
+                Choice(id: f.path, menu: [.init(title: tr("Play this version")) { play(.local(f)) }, .init(title: tr("Show in folder")) { model.showInFinder(f) }], press: { play(.local(f)) }) { lit in
+                    HeldLine(copy: .local(f), lit: lit, busy: starting == f.path)
+                }
+            }))
+        }
         if !servers.isEmpty { out.append(ChoiceSection(id: "servers", title: tr("Home servers"), choices: servers.map(line))) }
         if let online {
             out.append(ChoiceSection(id: "online", title: tr("Streaming sources"), choices: [Choice(id: "online", press: { close(); online() }) { lit in
@@ -257,7 +268,10 @@ struct HeldLine: View {
     var body: some View {
         let facts = SourceDescription.facts(copy.parsed)
         HStack(spacing: 14) {
-            switch copy { case .server(let c): ServerMark(provider: c.connection.provider, size: 34) }
+            switch copy {
+            case .server(let c): ServerMark(provider: c.connection.provider, size: 34)
+            case .local: Image(systemName: "internaldrive").font(.system(size: 16)).foregroundStyle(Theme.inkMuted).frame(width: 34, height: 34).background(Theme.elevated, in: .rect(cornerRadius: 8))
+            }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
                     Text(name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
@@ -278,7 +292,18 @@ struct HeldLine: View {
         .accessibilityLabel(state == .inactive ? "\(name). \(tr("Server unavailable"))" : name)
     }
 
-    private var name: String { switch copy { case .server(let c): c.filename } }
-    private var place: String { switch copy { case .server(let c): c.connection.name } }
+    private var name: String {
+        switch copy {
+        case .server(let c): c.filename
+        case .local(let f): f.filename
+        }
+    }
+
+    private var place: String {
+        switch copy {
+        case .server(let c): c.connection.name
+        case .local(let f): f.url.deletingLastPathComponent().lastPathComponent
+        }
+    }
     static let words = [trKey("Unknown quality")]
 }

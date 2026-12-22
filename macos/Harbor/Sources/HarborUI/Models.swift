@@ -185,4 +185,6 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var others: [ScoredStream] = []
     /// It is a home server's copy, which `url` alone doesn't open.
     public var home: HomePlay?
+    /// It is a file on this Mac's disk.
+    public var file: LocalFile?
 }

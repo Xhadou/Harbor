@@ -270,5 +270,5 @@ extension AppModel {
 let deviceDefaults: JSON.Object = [
     "mpvQuality": "balanced", "mpvHwdec": "auto", "mpvForceYuv420p": false, "mpvBufferSize": "auto", "mpvTweaks": .object([:]),
     "mpvExtraOptions": "", "trayAlwaysOnTop": false, "pauseMinimized": true, "pauseUnfocused": false, "audioDevice": "",
-    "playerHdrToSdr": true,
+    "playerHdrToSdr": true, "localPlaybackMode": "ask", "localAutoScan": true, "localMinFileSizeMb": 50,
 ]

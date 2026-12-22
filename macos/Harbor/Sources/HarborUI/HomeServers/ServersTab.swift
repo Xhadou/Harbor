@@ -11,6 +11,7 @@ final class HomeShelves {
     /// A search box of theirs has the keyboard.
     var typing = false
     @ObservationIgnored var servers: ServersModel?
+    @ObservationIgnored var local: LocalModel?
 }
 
 @MainActor

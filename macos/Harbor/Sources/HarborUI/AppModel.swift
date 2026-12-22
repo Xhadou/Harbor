@@ -79,6 +79,7 @@ public final class AppModel {
     @ObservationIgnored let outside: OutsideHTTP
     /// The profile's Plex, Jellyfin and Emby.
     let servers: HomeServers
+    let local: LocalFiles
     /// Questions over the whole window: which copy to play, what a title is.
     let desk = HomeDesk()
 
@@ -88,7 +89,7 @@ public final class AppModel {
     @ObservationIgnored private var activeKey: String?
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
     @ObservationIgnored private(set) var privateWatching = true
-    @ObservationIgnored private var library: [LibItem] = []
+    @ObservationIgnored private(set) var library: [LibItem] = []
     public private(set) var language: String
     /// The language last asked for: the screens follow it after the turn, when the direction changes.
     @ObservationIgnored private var spoken: String
@@ -135,6 +136,7 @@ public final class AppModel {
         pinGuard = PinGuard(store: store)
         sourceMemory = SourceMemory(store)
         servers = HomeServers(store: store, secrets: secrets)
+        local = LocalFiles(store: store, file: AppPaths.support.appending(path: "local-library.json"))
         if harbor.signedIn && !harbor.ended {
             profiles = harbor.cachedRoster()
             phase = .who
@@ -241,6 +243,7 @@ public final class AppModel {
         homeTask?.cancel()
         active = nil
         servers.use(nil)
+        local.use(nil)
         profiles = []
         pages = []
         playback = nil
@@ -320,6 +323,7 @@ public final class AppModel {
         settings = nil
         active = p
         servers.use(p.syncId)
+        local.use(p.syncId)
         place = p.kid ? .kids : .home
         pages = []
         browse = nil
@@ -614,6 +618,8 @@ public final class AppModel {
     // MARK: Titles
 
     public func meta(_ ref: TitleRef) async throws -> Meta {
+        // A file nobody knows the title of: there is no one to ask.
+        if LocalFile.isOwnId(ref.id) { throw CancellationError() }
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         return try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name)
@@ -786,7 +792,7 @@ public final class AppModel {
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
         let progress = saving
-        let saving = Task { await flushSettings(); await progress?.value; await servers.leaving?.value }
+        let saving = Task { await flushSettings(); await progress?.value; await servers.leaving?.value; await local.saving?.value }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
             let finish = { @MainActor in waiting?.resume(); waiting = nil }
@@ -799,6 +805,8 @@ public final class AppModel {
     /// network drops is tried again unless a newer one has come since.
     func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
         guard offsetMs >= 5_000, durationMs > 0, let profile = active else { return }
+        if let f = req.file { local.place(f.id, offsetMs: offsetMs, durationMs: durationMs) }
+        if LocalFile.isOwnId(req.title.id) { return }
         saveSeq += 1
         let seq = saveSeq
         let point = point(req.title.id)

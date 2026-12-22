@@ -104,7 +104,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         skipLookup = nil
         loadedAt = Date()
-        HomePlay.hand(req.home, to: player)
+        HomePlay.hand(req, to: player)
         player.load(req.url, start: req.startMs.map { Double($0) / 1000 }, paused: paused)
         if let speed = app?.defaultSpeed, speed != 1 { player.setSpeed(speed) }
         lastSave = Date()

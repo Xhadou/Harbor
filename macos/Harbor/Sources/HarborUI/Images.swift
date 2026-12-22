@@ -82,7 +82,9 @@ public final class ImageCache: @unchecked Sendable {
 
     private func load(_ url: String, pixels: Int) async -> CGImage? {
         let path = file(url)
-        var data = try? Data(contentsOf: path)
+        // One on this Mac is read where it is, and isn't kept twice.
+        var data = url.hasPrefix("file:") ? URL(string: url).flatMap { try? Data(contentsOf: $0) } : try? Data(contentsOf: path)
+        if data == nil, url.hasPrefix("file:") { return nil }
         if data == nil, let remote = URL(string: DevTmdb.address(url)) {
             var fetched: Data?
             if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
@@ -93,7 +95,7 @@ public final class ImageCache: @unchecked Sendable {
         }
         guard let data, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
         // What isn't a picture (a server's error page) isn't kept as one.
-        guard CGImageSourceGetCount(source) > 0 else { try? FileManager.default.removeItem(at: path); return nil }
+        guard CGImageSourceGetCount(source) > 0 else { if !url.hasPrefix("file:") { try? FileManager.default.removeItem(at: path) }; return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
