@@ -53,7 +53,7 @@ struct SourcesView: View {
             meta = await details
             guard !Task.isCancelled else { return }
             if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title) {
-                model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick })
+                model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick && model.mayStart($0.parsed) })
                 model.dropSources()
                 return
             }
@@ -189,6 +189,6 @@ struct SourcesView: View {
     }
 
     private func play(_ s: ScoredStream) {
-        if request.download { model.download(s, for: filled) } else { model.play(s, for: filled, meta: meta) }
+        if request.download { model.download(s, for: filled) } else { model.asking(s.parsed) { model.play(s, for: filled, meta: meta) } }
     }
 }

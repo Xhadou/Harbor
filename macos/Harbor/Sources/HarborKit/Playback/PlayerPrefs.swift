@@ -47,7 +47,7 @@ public struct PlayerExtras: Hashable, Sendable {
     public var speeds: [Double] = []
     public var lockButton = false
     public var delayCard = true
-    public var delayAtTop = false
+    public var delayPlace = DelayPlace()
     public var chapterMarks = false
     public var queueLeads = true
     public var subtitleFolder = ""
@@ -60,6 +60,21 @@ public struct PlayerExtras: Hashable, Sendable {
     var audioShape = ""
 
     /// Where the player's short confirmations stand.
+    /// Where the subtitle timing shows while it is nudged, and how large.
+    public struct DelayPlace: Hashable, Sendable {
+        /// -1 left or top, 0 the middle, 1 right or bottom.
+        public var x = 0, y = 1
+        public var text = 13.0
+
+        public init() {}
+
+        init(_ place: String, size: String) {
+            x = place.hasSuffix("left") ? -1 : place.hasSuffix("right") ? 1 : 0
+            y = place.hasPrefix("top") ? -1 : place.hasPrefix("bottom") ? 1 : 0
+            text = ["small": 11.5, "large": 15][size] ?? 13
+        }
+    }
+
     public enum CardPlace: String, Sendable { case top, center, topLeft = "top-left", topRight = "top-right" }
 
     /// The speeds the menu always has; the viewer's own come between them.
@@ -100,7 +115,7 @@ public struct PlayerExtras: Hashable, Sendable {
         speeds = (s?.array("customPlaybackSpeeds") ?? []).compactMap(\.double).filter { (0.25...3).contains($0) }
         lockButton = s?.bool("playerScreenLockEnabled") ?? false
         delayCard = s?.bool("subOffsetIndicatorEnabled") ?? true
-        delayAtTop = s?.string("subOffsetIndicatorPosition")?.hasPrefix("top") ?? false
+        delayPlace = DelayPlace(s?.string("subOffsetIndicatorPosition") ?? "bottom", size: s?.string("subOffsetIndicatorSize") ?? "medium")
         chapterMarks = s?.bool("seekBarChapters") ?? false
         queueLeads = s?.bool("queueDrivesNav") ?? true
         subtitleFolder = s?.string("localSubtitleFolder") ?? ""

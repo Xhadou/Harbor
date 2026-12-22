@@ -119,4 +119,31 @@ import Testing
         #expect(MpvTuning(settings: ["playerDiskCache": true, "playerDiskCacheMaxGb": 0.1]).diskCache?.maxBytes == 512 << 20)
         #expect(MpvTuning(settings: ["playerDiskCache": true, "playerDiskCacheMaxGb": 900]).diskCache?.maxBytes == 100 << 30)
     }
+
+    @Test func theCacheCanBeUnlimited() {
+        #expect(TorrentStore(settings: nil).gigabytes == 20 && TorrentStore(settings: nil).folder == nil)
+        #expect(TorrentStore(settings: ["streamCacheMaxGb": 0, "streamCacheDir": " "]).gigabytes == 0)
+        #expect(TorrentStore(settings: ["streamCacheMaxGb": 0, "streamCacheDir": " "]).folder == nil)
+    }
+
+    @Test func theSyncReadoutStandsWhereItWasPut() {
+        let usual = PlayerExtras(settings: nil).delayPlace
+        #expect((usual.x, usual.y) == (0, 1) && usual.text == 13)
+        let corner = PlayerExtras(settings: ["subOffsetIndicatorPosition": "top-left", "subOffsetIndicatorSize": "large"]).delayPlace
+        #expect((corner.x, corner.y) == (-1, -1) && corner.text == 15)
+        let side = PlayerExtras(settings: ["subOffsetIndicatorPosition": "center-right", "subOffsetIndicatorSize": "small"]).delayPlace
+        #expect((side.x, side.y) == (1, 0) && side.text == 11.5)
+    }
+
+    @Test func everyShaderPackKnowsItsFiles() {
+        for pack in ShaderPack.all {
+            let files = ShaderFiles.whole(pack.id)
+            #expect(!files.isEmpty && files.allSatisfy { $0.url.hasPrefix("https://") && $0.url.hasSuffix($0.name) }, "\(pack.id)")
+        }
+    }
+
+    @Test func aRelayIsAskedOverHttp() async {
+        let http = StubHTTP { r in HTTPResponse(status: r.url == "http://127.0.0.1:1/health" ? 200 : 404, body: Data()) }
+        #expect(await RoomFailure.healthy("ws://127.0.0.1:1/", http: http))
+    }
 }

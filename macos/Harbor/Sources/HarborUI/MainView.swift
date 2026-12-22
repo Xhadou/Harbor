@@ -170,7 +170,7 @@ private struct HoldsKeys: ViewModifier {
     let model: AppModel
 
     func body(content: Content) -> some View {
-        let playing = model.playerCovers
+        let playing = model.playerCovers || model.peerQuestion != nil
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -178,7 +178,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { model.playerCovers })
+                await claimKeys(focused, unless: { model.playerCovers || model.peerQuestion != nil })
             }
     }
 }

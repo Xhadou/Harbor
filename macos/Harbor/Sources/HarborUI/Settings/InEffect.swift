@@ -13,7 +13,10 @@ extension AppModel {
     /// Play on a title, an episode or a Continue Watching card: the source the settings pick, or the list.
     func launch(_ request: SourcesRequest) {
         var r = request
-        r.auto = autoPick(r)
+        // In a party the source is the host's, so a copy on this Mac isn't it.
+        let saved = r.download || extras.party.joined ? nil : extras.downloads.saved(title: r.title.id, video: r.videoId)
+        if let saved, playsFirst == .local { return extras.downloads.play(saved) }
+        r.auto = saved != nil && playsFirst == .ask ? nil : autoPick(r)
         showSources(r)
     }
 
@@ -29,8 +32,8 @@ extension AppModel {
 
     /// The source to start by itself; nil shows the list.
     func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef) -> ScoredStream? {
-        if auto.last || auto.season, let same = carryOn(ranked, last: lastSource(title)) { return same }
-        return auto.best ? ranked.first : nil
+        let pick = (auto.last || auto.season ? carryOn(ranked, last: lastSource(title)) : nil) ?? (auto.best ? ranked.first : nil)
+        return pick.flatMap { mayStart($0.parsed) ? $0 : nil }
     }
 
     /// Tells the trackers the profile is signed in to what plays, one after another in order.

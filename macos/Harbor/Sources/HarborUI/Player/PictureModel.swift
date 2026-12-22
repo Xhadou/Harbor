@@ -15,7 +15,7 @@ final class PictureModel {
     private(set) var anime = false
     /// The files mpv draws with now.
     private(set) var running: [String] = []
-    private(set) var fetching = false
+    var fetching: Bool { app?.extras.shaders.busy.contains("smart") ?? false }
 
     @ObservationIgnored private let player: Player
     @ObservationIgnored private weak var app: AppModel?
@@ -167,45 +167,13 @@ final class PictureModel {
         }
     }
 
-    // MARK: Smart picture's files
-
-    /// Fetched once, the first time Smart picture is on; a film meanwhile plays without them.
+    /// Smart picture's files, once; a film meanwhile plays without them.
     private func fetchSmartFiles() {
-        guard shaders.smart, !fetching, app?.environment["HARBOR_DEV_ISOLATED"] == nil || app?.environment["HARBOR_DEV_SHADERS"] != nil else { return }
-        let root = AppPaths.support.appending(path: "shaders")
-        fetching = true
+        guard shaders.smart, let desk = app?.extras.shaders else { return }
         Task { [weak self] in
-            let folders = await Self.fetch(to: root)
-            guard let self else { return }
-            self.fetching = false
-            guard folders != self.shaders.smartFolders, !folders.isEmpty else { return }
-            self.shaders.smartFolders = folders
-            var o = JSON.Object()
-            for (k, v) in folders { o[k] = .string(v) }
-            self.app?.change("playerSmartDirs", .object(o))
+            guard await desk.fetchSmart(), let self else { return }
+            self.shaders.smartFolders = ShaderChoice(settings: self.app?.settings).smartFolders
             self.draw(force: true)
-        }
-    }
-
-    /// Every pack whose files are all there, after fetching those that weren't.
-    private nonisolated static func fetch(to root: URL) async -> [String: String] {
-        await withTaskGroup(of: (String, String)?.self) { group in
-            for pack in SmartPlan.packs.keys {
-                group.addTask {
-                    let folder = root.appending(path: pack)
-                    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    for file in ShaderFiles.sources(pack) {
-                        let to = folder.appending(path: file.name)
-                        if let size = try? to.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0 { continue }
-                        guard let url = URL(string: file.url), let (data, r) = try? await URLSession.shared.data(from: url),
-                              (r as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty, (try? data.write(to: to, options: .atomic)) != nil else { return nil }
-                    }
-                    return (pack, folder.path)
-                }
-            }
-            var out: [String: String] = [:]
-            for await one in group { if let (pack, folder) = one { out[pack] = folder } }
-            return out
         }
     }
 

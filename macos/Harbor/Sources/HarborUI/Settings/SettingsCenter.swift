@@ -257,6 +257,7 @@ extension AppModel {
         if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l); refreshHome() }
         if keys.contains("trayAlwaysOnTop") { applyWindowLevel() }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        extras.settingsChanged(keys)
     }
 
     private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs"]
@@ -275,5 +276,12 @@ extension AppModel {
 let deviceDefaults: JSON.Object = [
     "mpvQuality": "balanced", "mpvHwdec": "auto", "mpvForceYuv420p": false, "mpvBufferSize": "auto", "mpvTweaks": .object([:]),
     "mpvExtraOptions": "", "trayAlwaysOnTop": false, "pauseMinimized": true, "pauseUnfocused": false, "audioDevice": "",
-    "playerHdrToSdr": true,
+    "playerHdrToSdr": true, "playerDisplayPanel": "auto",
+    "localPlaybackMode": "ask", "pipBehavior": "resize", "downloadDir": "", "downloadCreateFolders": false, "localSubtitleFolder": "",
+    "playerDiskCache": false, "playerDiskCacheDir": "", "playerDiskCacheMaxGb": 5,
+    "torrentsDisabled": true, "directTorrentStream": true, "p2pAutoConsent": false,
+    "streamCacheDir": "", "streamCacheRetentionHours": 12, "streamCacheMaxGb": 20,
+    "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
+    "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
+    "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),
 ]

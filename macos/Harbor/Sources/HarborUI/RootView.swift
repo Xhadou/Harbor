@@ -45,6 +45,13 @@ public struct RootView: View {
             }
         }
         .overlay { if model.phase == .main { PartyNotes(app: model, party: model.extras.party) } }
+        .overlay {
+            ZStack {
+                if let q = model.peerQuestion {
+                    PeerQuestionView(model: model, question: q).transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.03)))
+                }
+            }
+        }
         .onOpenURL { model.open(link: $0) }
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }
         .environment(\.windowWidth, width)

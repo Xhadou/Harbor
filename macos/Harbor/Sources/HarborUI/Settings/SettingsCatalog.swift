@@ -38,6 +38,17 @@ enum SettingsPart {
     case keys([KeyRow])
     case languages(String, original: Bool)
     case about
+    /// One of a few, each with what it means.
+    case choices(String, [SettingsChoice])
+    case note(String)
+    case shaderPacks([String]), anime4k, torrentEngine, relay
+}
+
+struct SettingsChoice {
+    let value: String
+    let label: String
+    var desc: String?
+    var recommended = false
 }
 
 struct KeyRow {
@@ -62,6 +73,9 @@ enum SettingsControl {
     case slider(ClosedRange<Double>, step: Double, unit: SettingsUnit)
     case color
     case text(String)
+    /// A folder, by the setting that names it; `usual` is where things go while none is named.
+    case folder(usual: (@MainActor () -> String)?)
+    case button(String, danger: Bool = false, @MainActor (AppModel) -> Void)
 }
 
 enum SettingsUnit { case plain, percent, times }
@@ -75,6 +89,8 @@ struct SettingsRow: Identifiable {
     var shown: @MainActor (AppModel) -> Bool = { _ in true }
     var get: (@MainActor (AppModel) -> JSON?)?
     var set: (@MainActor (AppModel, JSON) -> Void)?
+    /// Said in `desc`'s place: what the row stands at. Shown as it is.
+    var says: (@MainActor (AppModel) -> String?)?
 }
 
 @MainActor
@@ -82,50 +98,51 @@ enum SettingsCatalog {
     static func page(_ id: String) -> SettingsPage? { pages.first { $0.id == id } }
 
     static let pages: [SettingsPage] = [
-        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced, tuning, streamFilters,
+        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
+        tuning, shaders, torrents, streamFilters, storage, playerLayout, relay,
     ]
 
     // MARK: Pieces
 
-    private static func toggle(
+    static func toggle(
         _ id: String, _ label: String, _ desc: String? = nil, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, shown: shown)
     }
 
-    private static func segments(
+    static func segments(
         _ id: String, _ label: String, _ desc: String? = nil, _ options: [(JSON, String)], shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .segments(options.map { SettingsOption(value: $0.0, label: $0.1) }), shown: shown)
     }
 
-    private static func menu(
+    static func menu(
         _ id: String, _ label: String, _ desc: String? = nil, _ options: [(JSON, String)], shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         let list = options.map { SettingsOption(value: $0.0, label: $0.1) }
         return SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in list }, shown: shown)
     }
 
-    private static func slider(
+    static func slider(
         _ id: String, _ label: String, _ desc: String? = nil, _ range: ClosedRange<Double>, step: Double, unit: SettingsUnit = .plain,
         shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .slider(range, step: step, unit: unit), shown: shown)
     }
 
-    private static func color(_ id: String, _ label: String, _ desc: String, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }) -> SettingsRow {
+    static func color(_ id: String, _ label: String, _ desc: String, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .color, shown: shown)
     }
 
-    private static func seconds(_ n: Int) -> SettingsOption {
+    static func seconds(_ n: Int) -> SettingsOption {
         SettingsOption(value: JSON(n), label: n == 1 ? tr("1 second") : tr("{n} seconds", ["n": n]), plain: true)
     }
 
-    private static func step(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
+    static func step(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in [1, 3, 5, 10, 15, 30, 60, 90].map(seconds) })
     }
 
-    private static func point(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
+    static func point(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in
             [SettingsOption(value: .null, label: trKey("Automatic"))]
                 + [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100].map { SettingsOption(value: JSON($0), label: "\($0)%", plain: true) }
@@ -136,7 +153,9 @@ enum SettingsCatalog {
 
     private static let general = SettingsPage(id: "general", label: trKey("General"), symbol: "gearshape", tabs: [
         SettingsTab(id: "playing", label: trKey("Playing"), sections: [
+            SettingsSection(group: trKey("Picture in picture"), rows: [pipStyle]),
             SettingsSection(group: trKey("Playback"), rows: [
+                whereFirst,
                 segments("instantPlay", trKey("When you press Play"),
                          trKey("Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself."),
                          [(true, trKey("Instant")), (false, trKey("Pick a source"))]),
@@ -182,9 +201,12 @@ enum SettingsCatalog {
                     menu("stillWatchingAfter", trKey("Still watching check-in"), trKey("How many episodes auto-play back to back before Harbor pauses to ask."),
                          [(2, trKey("After 2")), (3, trKey("After 3")), (4, trKey("After 4")), (5, trKey("After 5"))],
                          shown: { $0.flag("autoPlayNextEpisode") && $0.flag("stillWatching") }),
+                    toggle("queueDrivesNav", trKey("Queue drives Next/Previous"),
+                           trKey("After the current show's episodes, Next flows into your queue. Off keeps Next/Previous within the current show only.")),
                 ]),
         ]),
         SettingsTab(id: "window", label: trKey("Window"), sections: [
+            downloads,
             SettingsSection(title: trKey("Window behavior"), subtitle: trKey("Choose what happens when you close, minimize, or switch away from Harbor."), rows: [
                 toggle("trayAlwaysOnTop", trKey("Always on top"), trKey("Keep the Harbor window above other windows.")),
                 toggle("pauseMinimized", trKey("Pause when minimized"), trKey("Stop playback when you minimize Harbor to the Dock.")),
@@ -232,6 +254,7 @@ enum SettingsCatalog {
     // MARK: Playback
 
     private static let playback = SettingsPage(id: "playback", label: trKey("Playback"), symbol: "play.rectangle", tabs: [
+        engine,
         SettingsTab(id: "sound", label: trKey("Sound"), sections: [
             SettingsSection(title: trKey("Audio"), rows: [
                 toggle("audioNormalize", trKey("Normalize loudness"), trKey("Evens out quiet dialogue and loud action scenes with a dynamic normalizer.")),
@@ -258,6 +281,7 @@ enum SettingsCatalog {
                 toggle("showQualityInfo", trKey("Show stream quality under the title"), trKey("See the resolution, HDR format and audio while you watch.")),
                 segments("qualityBadgeStyle", trKey("Quality badge style"), nil, [("bar", trKey("Bar")), ("chips", trKey("Chips"))], shown: { $0.flag("showQualityInfo") }),
             ]),
+            volumePopUp,
             SettingsSection(title: trKey("Playback controls"), rows: [
                 toggle("keyboardPauseShowsControls", trKey("Show controls when pausing with keyboard"),
                        trKey("Turn off to keep the controls hidden when you pause or resume with the keyboard.")),
@@ -282,9 +306,10 @@ enum SettingsCatalog {
                 KeyRow(field: "theIntroDbKey", label: trKey("TheIntroDB · intro and credits timing"), desc: "", placeholder: trKey("Paste your TheIntroDB API key")),
             ]),
         ]),
+        trailerTab,
     ])
 
-    private static func keySection(_ title: String?, _ keys: [KeyRow], subtitle: String? = nil) -> SettingsSection {
+    static func keySection(_ title: String?, _ keys: [KeyRow], subtitle: String? = nil) -> SettingsSection {
         SettingsSection(title: title, subtitle: subtitle, rows: keys.map { toggle($0.field, $0.label) }, view: .keys(keys))
     }
 
@@ -323,7 +348,7 @@ enum SettingsCatalog {
 
     // MARK: Subtitles
 
-    private static func style(_ s: String) -> @MainActor (AppModel) -> Bool { { ($0.setting("subStyle")?.string ?? "shadow") == s } }
+    static func style(_ s: String) -> @MainActor (AppModel) -> Bool { { ($0.setting("subStyle")?.string ?? "shadow") == s } }
     private static let assHow: [(JSON, String)] = [
         ("no", trKey("Keep the file's look")), ("scale", trKey("Match my size")), ("font", trKey("Change font only")), ("force", trKey("Use my style")),
     ]
@@ -332,7 +357,10 @@ enum SettingsCatalog {
         SettingsTab(id: "languages", label: trKey("Languages"), sections: [
             SettingsSection(title: trKey("Subtitle languages"), subtitle: trKey("Harbor looks for subtitles in this order. Put your preferred language first."),
                             rows: [toggle("preferredSubLangs", trKey("Subtitle languages"))], view: .languages("preferredSubLangs", original: false)),
+            localSubtitles,
             SettingsSection(title: trKey("Choosing a track"), subtitle: trKey("Which subtitle Harbor lands on when more than one is available."), rows: [
+                toggle("preferEmbeddedSubs", trKey("Prefer embedded subtitles"),
+                       trKey("Keep the subtitle track included in the video file instead of switching to a downloaded one.")),
                 toggle("forcedSubsWhenNativeAudio", trKey("Forced subs with native audio"),
                        trKey("When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.")),
             ]),
@@ -384,10 +412,14 @@ enum SettingsCatalog {
                        trKey("Removes bracketed descriptions like [door creaks] and shouted speaker labels like JOHN: while subtitles play, so a release that only ships an SDH track still reads as plain dialogue. Song lyrics, ordinary parentheses and non-Latin scripts are left alone. Skipped on forced and picture-based tracks.")),
             ]),
             SettingsSection(group: trKey("Elsewhere"), rows: [
+                toggle("subShowInPip", trKey("Show subtitles in Picture-in-Picture"),
+                       trKey("Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.")),
                 toggle("subLiftAboveControls", trKey("Move subtitles above player controls"),
                        trKey("Lifts subtitles while the player controls are showing so the controls never cover them. Subtitles you have already placed higher stay where they are.")),
             ]),
+            syncIndicator,
         ]),
+        subtitleSources,
     ])
 
     // MARK: Sources
@@ -434,6 +466,7 @@ enum SettingsCatalog {
 
     private static let appearance = SettingsPage(id: "appearance", label: trKey("Appearance"), symbol: "paintpalette", tabs: [
         SettingsTab(id: "home", label: trKey("Home"), sections: [
+            heroTrailers,
             SettingsSection(title: trKey("Rows"), rows: [toggle("homeRows", trKey("Rows"))], view: .homeRows),
             SettingsSection(rows: [
                 SettingsRow(id: addonNamesKey, label: trKey("Show addon names"), get: { .bool($0.homeArrangement.addonNames) }, set: { model, v in
@@ -549,6 +582,7 @@ enum SettingsCatalog {
                     ("auto", trKey("Auto")), ("small", trKey("Small")), ("medium", trKey("Medium")), ("large", trKey("Large")), ("max", trKey("Maximum")),
                 ]),
             ]),
+            diskCache,
         ]),
         SettingsTab(id: "advanced", label: trKey("mpv.conf"), sections: [
             SettingsSection(title: trKey("Advanced (mpv.conf)"),

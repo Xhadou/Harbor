@@ -31,6 +31,8 @@ public final class AppModel {
     public var place: Place = .home
     public private(set) var pages: [PageEntry] = []
     public private(set) var playback: PlaybackRequest?
+    /// Asked before a source comes from peers.
+    var peerQuestion: PeerQuestion?
     /// The trailer screen, over everything.
     var trailer: TrailerRequest?
     /// The film plays in a window of its own and Harbor is there to browse.
@@ -232,10 +234,11 @@ public final class AppModel {
         active = nil
         profiles = []
         pages = []
+        home = HomeContent()
+        guard playback != nil else { return go(.signIn) }
         leavePlayer?()
         playback = nil
-        home = HomeContent()
-        go(.signIn)
+        nextFrame { self.go(.signIn) }
     }
 
     /// Whether the last change of screen went further in (sign-in, picker, Home) or back out.
@@ -287,9 +290,10 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        guard playback != nil else { return go(.who) }
         leavePlayer?()
         playback = nil
-        go(.who)
+        nextFrame { self.go(.who) }
     }
 
     public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
@@ -648,14 +652,23 @@ public final class AppModel {
     func start(_ req: PlaybackRequest) {
         noteSource(req)
         // Something else plays in its own window: this takes its place.
-        if playback != nil { extras.party.movingOn { leavePlayer?() } }
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
+        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = req } }
+        guard playback != nil else { return open() }
+        extras.party.movingOn { leavePlayer?() }
+        nextFrame(open)
+    }
+
+    /// Two animated changes that one view reads must not share a turn: the second draws the first as it is
+    /// being made, the view reads the old value of its own, and nothing draws the new one.
+    func nextFrame(_ work: @escaping () -> Void) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(20))
+            work()
+        }
     }
 
     /// Continue Watching: straight back in with the source last played, else as Play does.
     public func resume(_ item: ContinueItem) {
-        // The saved file, wherever the title was left; it needs no network.
-        if let saved = extras.downloads.saved(title: item.title.id, video: item.videoId) { return extras.downloads.play(saved) }
         launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil))
     }
 

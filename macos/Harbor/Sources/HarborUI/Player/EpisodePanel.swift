@@ -100,8 +100,7 @@ struct EpisodePanel: View {
             PanelRow(icon: "chevron.backward", title: tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)", ticks: false) { withAnimation(Motion.quick) { choosing = nil } }
                 .padding(.horizontal, 8).padding(.bottom, 6)
             SourceRows(list: list, playing: v.id == model.request.videoId ? model.request.url : nil) { s in
-                choosing = nil
-                model.play(s, episode: v)
+                model.app?.asking(s.parsed) { choosing = nil; model.play(s, episode: v) }
             }
         }
         .transition(.opacity)

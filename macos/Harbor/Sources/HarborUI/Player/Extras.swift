@@ -14,6 +14,9 @@ final class Extras {
     @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
     @ObservationIgnored private(set) lazy var trailers = TrailerDesk(app: app)
     @ObservationIgnored private(set) lazy var party = Party(app: app)
+    @ObservationIgnored private(set) lazy var shaders = ShaderDesk(app: app)
+    /// Bumped when the player's layout was changed outside the player.
+    var layoutChanged = 0
     @ObservationIgnored private var torrentsOn: Bool?
 
     init(app: AppModel) { self.app = app }
@@ -44,8 +47,9 @@ final class Extras {
     }
 
     /// The torrent engine set as the profile's settings have it now.
-    func torrents() async throws -> TorrentEngine {
+    func torrents(evenIfOff: Bool = false) async throws -> TorrentEngine {
         guard let engine = engine() else { throw EngineError.notBuilt }
+        if evenIfOff, torrentsOn != true { return engine.torrents }
         if torrentsOn != true {
             _ = try await engine.torrents.setEnabled(true)
             torrentsOn = true
@@ -53,6 +57,24 @@ final class Extras {
         let options = TorrentStore(settings: app.settings)
         _ = try? await engine.torrents.setOptions(.init(directory: options.folder, retentionHours: options.hours, maxGigabytes: options.gigabytes))
         return engine.torrents
+    }
+
+    /// What a changed setting means for an engine that is already up; one that isn't reads it when it starts.
+    func settingsChanged(_ keys: Set<String>) {
+        guard Engine.shared.isRunning, torrentsOn != nil else { return }
+        let on = TorrentRules(settings: app.settings).enabled
+        if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream"]), on != torrentsOn {
+            torrentsOn = on
+            Task { _ = try? await Engine.shared.torrents.setEnabled(on) }
+        }
+        guard on, !keys.isDisjoint(with: ["streamCacheDir", "streamCacheRetentionHours", "streamCacheMaxGb"]) else { return }
+        let s = TorrentStore(settings: app.settings), moved = keys.contains("streamCacheDir")
+        Task {
+            // The sweep and the folder follow a moment later, so a slip of the hand costs nothing.
+            try? await Task.sleep(for: .milliseconds(600))
+            guard s == TorrentStore(settings: app.settings) else { return }
+            _ = try? await Engine.shared.torrents.setOptions(.init(directory: s.folder, retentionHours: s.hours, maxGigabytes: s.gigabytes, restart: moved))
+        }
     }
 
     /// A download still fetches from this torrent.

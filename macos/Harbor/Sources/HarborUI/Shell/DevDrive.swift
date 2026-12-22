@@ -53,7 +53,12 @@ enum DevDrive {
         case "scroll" where n.count >= 3:
             guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(n[2]), wheel2: 0, wheel3: 0) else { return }
             e.location = CGPoint(x: window.frame.minX + n[0], y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + n[1])
-            if let e = NSEvent(cgEvent: e) { NSApp.sendEvent(e) }
+            guard let e = NSEvent(cgEvent: e) else { return }
+            if e.windowNumber != 0 { return NSApp.sendEvent(e) }
+            // With another app under the point the event belongs to no window: straight to what scrolls there.
+            var v = window.contentView?.superview?.hitTest(CGPoint(x: n[0], y: window.frame.height - n[1]))
+            while v != nil, !(v is NSScrollView) { v = v?.superview }
+            v?.scrollWheel(with: e)
         case "key":
             let parts = (w.dropFirst().first ?? "").split(separator: ":"), mods = parts.dropFirst().first ?? ""
             guard let code = parts.first.flatMap({ UInt16($0) }) else { return }

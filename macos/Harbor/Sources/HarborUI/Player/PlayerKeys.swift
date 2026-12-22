@@ -70,7 +70,7 @@ extension PlayerModel {
         if pip.on { return pip.hasKeys && inPicture(e, stroke) }
         guard let window = NSApp.keyWindow, window === Self.window else { return false }
         // A question's own view reads its keys.
-        if prompt != nil { return false }
+        if prompt != nil || app?.peerQuestion != nil { return false }
         if tools.askLeave {
             guard e.type == .keyDown else { return true }
             if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }

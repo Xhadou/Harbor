@@ -675,7 +675,16 @@ public final class URLRoomSocket: NSObject, RoomSocket {
 extension RoomFailure {
     /// Asks the relay how it is, once joining has failed for good.
     public static func ask(_ relay: String, http: HTTPClient = URLSessionHTTP()) async -> RoomFailure {
-        guard !relay.isEmpty, let r = try? await http.send(HTTPRequest("GET", "\(relay)/health")) else { return .unreachable }
+        guard let r = await health(relay, http) else { return .unreachable }
         return r.status == 429 ? .overLimit : r.ok ? .refused : .answered(r.status)
+    }
+
+    public static func healthy(_ relay: String, http: HTTPClient = URLSessionHTTP()) async -> Bool { await health(relay, http)?.ok ?? false }
+
+    /// Asked over http, on the address the socket has.
+    private static func health(_ relay: String, _ http: HTTPClient) async -> HTTPResponse? {
+        guard !relay.isEmpty else { return nil }
+        let base = relay.hasPrefix("ws") ? "http" + relay.dropFirst(2) : relay
+        return try? await http.send(HTTPRequest("GET", "\(base.withoutEndSlash)/health"))
     }
 }

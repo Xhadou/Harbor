@@ -392,7 +392,7 @@ struct CatalogRow: View {
     private func put(_ v: JSON) { if let set = row.set { set(model, v) } else { model.change(row.id, v) } }
 
     var body: some View {
-        let title = tr(row.label), desc = row.desc.map { tr($0) }
+        let title = tr(row.label), desc = row.says?(model) ?? row.desc.map { tr($0) }
         switch row.control {
         case .toggle:
             let on = value?.looseBool ?? false
@@ -429,6 +429,33 @@ struct CatalogRow: View {
             }
             .onAppear { draft = value?.text ?? "" }
             .onChange(of: draft) { _, d in if typing { put(.string(d)) } }
+        case .folder(let usual):
+            let own = value?.text ?? "", at = own.isEmpty ? usual?() : own
+            SettingLine(id: row.id, title: title, desc: [desc, at.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? tr("No folder selected")].compactMap { $0 }.joined(separator: "\n"),
+                        press: { choose(from: at) }) {
+                HStack(spacing: 8) {
+                    if let at { SettingIcon(symbol: "folder", label: tr("Open")) { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: at)]) } }
+                    if !own.isEmpty { SettingIcon(symbol: "arrow.counterclockwise", label: usual == nil ? tr("Clear") : tr("Reset to default")) { put("") } }
+                    Button(own.isEmpty ? tr("Choose folder") : tr("Change folder")) { choose(from: at) }.buttonStyle(.setting)
+                }
+                .animation(Motion.quick, value: own.isEmpty)
+            }
+        case .button(let label, let danger, let run):
+            SettingLine(id: row.id, title: title, desc: desc, press: { run(model) }) {
+                Button(tr(label)) { run(model) }.buttonStyle(SettingButtonStyle(danger: danger))
+            }
+        }
+    }
+
+    private func choose(from at: String?) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.directoryURL = at.map { URL(filePath: $0, directoryHint: .isDirectory) }
+        panel.begin { answer in
+            guard answer == .OK, let url = panel.url else { return }
+            MainActor.assumeIsolated { put(.string(url.path(percentEncoded: false).withoutEndSlash)) }
         }
     }
 

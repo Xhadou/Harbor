@@ -12,10 +12,9 @@ struct PlayerOverlays: View {
     var body: some View {
         ZStack {
             cards
-            VStack {
-                Spacer()
-                if tools.delayShown, model.extras.delayCard, !model.extras.delayAtTop { delay.padding(.bottom, model.controlsShown ? 200 : 130) }
-            }
+            ZStack { if tools.delayShown, model.extras.delayCard { delay } }
+                .padding(.horizontal, 32).padding(.top, delayUnderCard ? 110 : 96).padding(.bottom, model.controlsShown ? 200 : 128)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: delayAlignment)
             if tools.stats { StatsView(model: model).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.leading, 28).padding(.top, 110).transition(.opacity) }
             if tools.console { ConsoleView(model: model).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(28).padding(.top, 70).transition(rise(.topTrailing)) }
             VStack {
@@ -44,13 +43,21 @@ struct PlayerOverlays: View {
 
     private func rise(_ edge: UnitPoint) -> AnyTransition { reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: edge)) }
 
+    /// The volume's card sits at the same edge.
+    private var delayUnderCard: Bool { model.extras.delayPlace.y < 0 && (tools.volumeShown || tools.flash != nil) }
+
+    private var delayAlignment: Alignment {
+        let p = model.extras.delayPlace
+        return Alignment(horizontal: p.x < 0 ? .leading : p.x > 0 ? .trailing : .center, vertical: p.y < 0 ? .top : p.y > 0 ? .bottom : .center)
+    }
+
     private var delay: some View {
         HStack(spacing: 10) {
             Image(systemName: "captions.bubble")
             Text(tr("Subtitle sync")).foregroundStyle(.white.opacity(0.75))
             Text(delayText(model.state.subtitleDelay)).fontWeight(.semibold).monospacedDigit().contentTransition(.numericText())
         }
-        .font(.system(size: 15, weight: .medium)).foregroundStyle(.white)
+        .font(.system(size: model.extras.delayPlace.text + 2, weight: .medium)).foregroundStyle(.white)
         .shadow(color: .black.opacity(0.9), radius: 4, y: 2)
         .transition(rise(.center))
     }
@@ -73,7 +80,6 @@ struct PlayerOverlays: View {
                 .darkGlass(in: .capsule)
                 .transition(rise(.center))
             }
-            if tools.delayShown, model.extras.delayCard, model.extras.delayAtTop { delay }
         }
         .padding(place == .center ? 0 : 36)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place == .center ? .center : place == .topLeft ? .topLeading : place == .topRight ? .topTrailing : .top)

@@ -165,7 +165,7 @@ public struct ShaderChoice: Sendable {
 }
 
 extension String {
-    var withoutEndSlash: String {
+    public var withoutEndSlash: String {
         var s = self
         while s.hasSuffix("/") { s.removeLast() }
         return s

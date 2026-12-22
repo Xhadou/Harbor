@@ -172,13 +172,14 @@ public struct TorrentStore: Hashable, Sendable {
     public var folder: String?
     /// 0: gone as soon as the film is closed.
     public var hours: Int
+    /// 0: as much as there is.
     public var gigabytes: Int
 
     public init(settings s: JSON.Object?) {
         folder = s?.string("streamCacheDir")?.trimmed
         if folder?.isEmpty == true { folder = nil }
         hours = max(0, s?.int("streamCacheRetentionHours") ?? 12)
-        gigabytes = max(1, s?.int("streamCacheMaxGb") ?? 20)
+        gigabytes = max(0, s?.int("streamCacheMaxGb") ?? 20)
     }
 }
 

@@ -13,6 +13,7 @@ public enum Theme {
     public static let edge = Color(hex: 0x48484A)
     public static let accent = Color(hex: 0x0A84FF)
     public static let danger = Color(hex: 0xFF453A)
+    public static let success = Color(hex: 0x30D158)
 
     /// Fills are ink at a low alpha.
     public static let fillWell = ink.opacity(0.07)

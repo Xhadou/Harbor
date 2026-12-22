@@ -40,7 +40,7 @@ struct SourcePanel: View {
                     IconChip(icon: "arrow.clockwise", label: tr("Refresh sources")) { list.load(model.sourcesRequest, again: true) }
                 }
             }
-            SourceRows(list: list, playing: model.request.url) { model.swap(to: $0) }
+            SourceRows(list: list, playing: model.request.url) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
             PanelNote(text: tr("Click any source to swap in place"))
         }
         .onAppear { list.load(model.sourcesRequest) }
