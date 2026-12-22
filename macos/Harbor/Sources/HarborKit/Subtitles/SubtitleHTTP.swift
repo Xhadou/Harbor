@@ -62,6 +62,8 @@ public struct URLSessionSubtitleHTTP: SubtitleHTTP {
         }
         guard let url = URL(string: address) else { throw Unreachable() }
         var r = URLRequest(url: url, timeoutInterval: timeout)
+        r.httpMethod = request.method
+        r.httpBody = request.body
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
         do {
             let (bytes, response) = try await Self.session.bytes(for: r, delegate: Redirects(local: local || standIn != nil))

@@ -45,6 +45,8 @@ const wyzie = await load("providers/wyzie.ts");
 const os3 = await load("providers/opensubtitles-v3.ts");
 const classify = await load("provider-classification.ts");
 const label = await load("provider-label.ts");
+// Addresses under strem.io ask the page where it is served from; node has no page.
+globalThis.window ??= { location: { hostname: "app.invalid" } };
 
 // --- Words, addresses, files ---------------------------------------------------------------------
 

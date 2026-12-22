@@ -239,13 +239,10 @@ enum JS {
     static func toFixed(_ x: Double, _ fractionDigits: Int) -> String {
         if x.isNaN { return "NaN" }
         if abs(x) >= 1e21 || x.isInfinite { return string(x) }
-        if x < 0 {
-            let s = toFixed(-x, fractionDigits)
-            // -0.00 prints without its sign, as does a negative that rounds to zero.
-            return s.allSatisfy { $0 == "0" || $0 == "." } ? s : "-" + s
-        }
+        // A negative that rounds to zero keeps its sign; -0 itself has none.
+        if x < 0 { return "-" + toFixed(-x, fractionDigits) }
         // The decimal expansion of a double is finite; with enough digits it is exact, so a tie is seen as one.
-        let exact = String(format: "%.100f", x)
+        let exact = String(format: "%.100f", abs(x))
         let parts = exact.split(separator: ".", omittingEmptySubsequences: false)
         var intDigits = Array(parts[0])
         let frac = Array(parts[1])
