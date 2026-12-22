@@ -183,7 +183,7 @@ public actor TmdbBrowse {
     private let http: HTTPClient
     private let gate = RequestGate(6)
     private let sleep: @Sendable (Int) async throws -> Void
-    private var kept: [String: (until: Int, page: JSON.Object)] = [:]
+    private var kept: [String: (until: Int, page: Packed)] = [:]
     private var order: [String] = []
     private var asking: [String: Task<JSON.Object, Error>] = [:]
 
@@ -208,7 +208,7 @@ public actor TmdbBrowse {
         let url = "https://api.themoviedb.org/3/\(path)?api_key=\(key)\(query)"
         guard Self.isList(path) else { return try await ask(url) }
         if let hit = kept[url] {
-            if hit.until > clock.now() { return hit.page }
+            if hit.until > clock.now(), let page = hit.page.json?.object { return page }
             kept[url] = nil
             order.removeAll { $0 == url }
         }
@@ -218,7 +218,7 @@ public actor TmdbBrowse {
         defer { asking[url] = nil }
         let page = try await task.value
         if kept[url] == nil { order.append(url) }
-        kept[url] = (clock.now() + Self.keptFor, page)
+        kept[url] = (clock.now() + Self.keptFor, Packed(.object(page)))
         if order.count > Self.mostKept { kept[order.removeFirst()] = nil }
         return page
     }

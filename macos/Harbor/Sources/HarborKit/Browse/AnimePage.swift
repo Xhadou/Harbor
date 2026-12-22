@@ -14,7 +14,7 @@ actor AnimeCatalogs {
     private let clock: BrowseClock
     private let sleep: @Sendable (Int) async throws -> Void
     private let turn = RequestGate(1)
-    private var kept: [String: (until: Int, items: [JSON.Object])] = [:]
+    private var kept: [String: (until: Int, items: Packed)] = [:]
 
     init(http: HTTPClient, hideAdult: Bool, clock: BrowseClock, sleep: @escaping @Sendable (Int) async throws -> Void) {
         self.http = http; self.hideAdult = hideAdult; self.clock = clock; self.sleep = sleep
@@ -28,11 +28,11 @@ actor AnimeCatalogs {
     /// The entries as they came, adult ones left out.
     func raw(_ path: String, page: Int = 1, limit: Int = 25) async throws -> [JSON.Object] {
         let address = path + (path.contains("?") ? "&" : "?") + "limit=\(limit)&sfw=true&page=\(page)"
-        if let hit = kept[address], hit.until > clock.now() { return hit.items }
+        if let hit = kept[address], hit.until > clock.now(), let items = hit.items.json?.array { return items.compactMap(\.object) }
         let all = try await turn.run { try await self.ask(address) }
         let items = all.filter { !hideAdult || !AdultText.matches($0.content("title_english"), $0.content("title"), $0.content("title_japanese")) }
         // Searches would push the page's own lists out (jikan-cache.ts).
-        if !path.contains("q=") { kept[address] = (clock.now() + 6 * 3_600_000, items) }
+        if !path.contains("q=") { kept[address] = (clock.now() + 6 * 3_600_000, Packed(.array(items.map(JSON.object)))) }
         return items
     }
 

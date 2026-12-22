@@ -38,11 +38,11 @@ struct MineCard: View {
                 if posters.count == 3 {
                     HStack(spacing: 2) {
                         ForEach(Array(posters.enumerated()), id: \.offset) { _, p in
-                            RemoteImage(p, width: width / 3, height: height).frame(width: (width - 4) / 3, height: height).clipped()
+                            CardPicture(p, width: width / 3, height: height).frame(width: (width - 4) / 3, height: height).clipped()
                         }
                     }
                 } else if let art = collection.cover {
-                    RemoteImage(art, width: width, height: height).frame(width: width, height: height)
+                    CardPicture(art, width: width, height: height).frame(width: width, height: height)
                 } else {
                     Image(systemName: "rectangle.stack").font(.system(size: 28, weight: .light)).foregroundStyle(Theme.inkSubtle)
                 }
@@ -277,7 +277,7 @@ struct CollectionEditor: View {
         return Button { withAnimation(Motion.quick) { draft.cover = art } } label: {
             ZStack {
                 Theme.elevated
-                if let art { RemoteImage(art, width: 120, height: 68).frame(width: 120, height: 68) } else { Text(tr("Automatic")).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
+                if let art { CardPicture(art, width: 120, height: 68).frame(width: 120, height: 68) } else { Text(tr("Automatic")).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
                 if on {
                     Color.black.opacity(0.45)
                     Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)

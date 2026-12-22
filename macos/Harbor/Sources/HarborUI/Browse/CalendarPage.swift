@@ -301,10 +301,10 @@ private struct DayCell: View {
             }
             .padding(.leading, day.isToday ? -2 : 0)
             if narrow {
-                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, 40); RemoteImage(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
+                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, 40); CardPicture(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
             } else { ForEach(shown) { r in
                 HStack(spacing: 7) {
-                    RemoteImage(r.title.poster, width: 22, height: 33).frame(width: 22, height: 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
+                    CardPicture(r.title.poster, width: 22, height: 33).frame(width: 22, height: 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.title.name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.ink)
                         if let n = ReleaseRow.short(r) { Text(n).font(.system(size: 10.5)).foregroundStyle(Theme.inkMuted) }
@@ -378,7 +378,7 @@ private struct ReleaseRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            RemoteImage(release.title.poster, width: 56, height: 84).frame(width: 56, height: 84).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
+            CardPicture(release.title.poster, width: 56, height: 84).frame(width: 56, height: 84).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
                 .lift(lit, width: 130)
             VStack(alignment: .leading, spacing: 4) {
                 Text(release.title.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)

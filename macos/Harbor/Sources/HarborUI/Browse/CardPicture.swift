@@ -9,39 +9,46 @@ struct CardPicture: View {
     let pixels: Int
     /// Which part stays when the picture is taller than its frame.
     var anchor: Anchor = .center
+    /// Takes the picture at whatever size it is in memory: for one that must be there at once.
+    var atOnce = false
     @State private var loaded: Loaded?
     @Environment(\.artLive) private var live
 
     enum Anchor { case center, top }
 
     /// Held for as long as it is shown: the memory cache may drop it at any time.
-    private struct Loaded { let url: String; let image: CGImage; let fetched: Bool }
+    private struct Loaded { let url: String; let image: ImageCache.Surface; let fetched: Bool }
 
-    init(_ url: String?, width: CGFloat, height: CGFloat, anchor: Anchor = .center) {
+    init(_ url: String?, width: CGFloat, height: CGFloat, anchor: Anchor = .center, atOnce: Bool = false) {
+        self.atOnce = atOnce
         self.url = url
         pixels = ImageCache.bucket(max(width, height) * 2)
         self.anchor = anchor
     }
 
+    private func here(_ url: String) -> ImageCache.Surface? {
+        atOnce ? ImageCache.shared.nearestSurface(url, pixels: pixels) : ImageCache.shared.cachedSurface(url, pixels: pixels)
+    }
+
     var body: some View {
-        let ready = !live ? nil : loaded?.image ?? url.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        let ready = !live ? nil : loaded?.image ?? url.flatMap { here($0) }
         PictureLayer(image: ready, fades: loaded?.fetched == true, anchor: anchor)
             .accessibilityHidden(true)
             .task(id: live ? url : nil) {
                 guard live else { loaded = nil; return }
                 guard let url, loaded?.url != url else { return }
-                if let here = ImageCache.shared.cached(url, pixels: pixels) {
+                if let here = here(url) {
                     loaded = Loaded(url: url, image: here, fetched: false)
                     return
                 }
-                guard let image = await ImageCache.shared.image(url, pixels: pixels), !Task.isCancelled else { return }
+                guard let image = await ImageCache.shared.surface(url, pixels: pixels), !Task.isCancelled else { return }
                 loaded = Loaded(url: url, image: image, fetched: true)
             }
     }
 }
 
 private struct PictureLayer: NSViewRepresentable {
-    let image: CGImage?
+    let image: ImageCache.Surface?
     let fades: Bool
     let anchor: CardPicture.Anchor
 
@@ -51,7 +58,7 @@ private struct PictureLayer: NSViewRepresentable {
 
 private final class PictureView: NSView {
     private let picture = CALayer()
-    private var image: CGImage?
+    private var image: ImageCache.Surface?
     private var anchor = CardPicture.Anchor.center
 
     init() {
@@ -74,13 +81,13 @@ private final class PictureView: NSView {
         crop()
     }
 
-    func show(_ new: CGImage?, fades: Bool, anchor: CardPicture.Anchor) {
+    func show(_ new: ImageCache.Surface?, fades: Bool, anchor: CardPicture.Anchor) {
         guard new !== image || anchor != self.anchor else { return }
         let first = image == nil
         image = new
         self.anchor = anchor
         crop()
-        picture.contents = new
+        picture.contents = new?.contents
         guard first, fades, new != nil else { return }
         let fade = CABasicAnimation(keyPath: "opacity")
         fade.fromValue = 0
