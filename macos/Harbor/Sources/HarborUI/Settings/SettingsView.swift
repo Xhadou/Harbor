@@ -338,21 +338,33 @@ struct GrowFromButton: ViewModifier, Animatable {
         let p = progress, full = container.size
         let start = CGRect(x: button.minX - container.minX, y: button.minY - container.minY, width: max(button.width, 1), height: max(button.height, 1))
         let width = start.width + (full.width - start.width) * p, height = start.height + (full.height - start.height) * p
+        // Drawn, not laid out: a view on its way out keeps the size it had.
+        let pane = Pane(size: CGSize(width: width, height: height), radius: p < 1 ? 14 * (1 - p) + 2 : 0)
         content
             .environment(\.layoutDirection, direction)
             .frame(width: full.width, height: full.height)
             .opacity(min(1, max(0, p * 2.2 - 0.25)))
             .scaleEffect(max(width / max(full.width, 1), 0.01), anchor: .topLeading)
-            .frame(width: width, height: height, alignment: .topLeading)
-            .background(p < 1 ? Theme.elevated.mix(with: Theme.canvas, by: min(1, p * 1.6)) : Theme.canvas)
-            .overlay {
+            .background(pane.fill(p < 1 ? Theme.elevated.mix(with: Theme.canvas, by: min(1, p * 1.6)) : Theme.canvas))
+            .overlay(alignment: .topLeading) {
                 Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.ink)
+                    .frame(width: start.width, height: start.height)
+                    .offset(x: (width - start.width) / 2, y: (height - start.height) / 2)
                     .opacity(max(0, 1 - p * 5)).allowsHitTesting(false)
             }
-            .clipShape(.rect(cornerRadius: p < 1 ? 14 * (1 - p) + 2 : 0, style: .continuous))
+            .clipShape(pane)
             .shadow(color: .black.opacity(0.45 * (1 - p)), radius: 24, y: 10)
             .offset(x: container.minX + start.minX * (1 - p), y: container.minY + start.minY * (1 - p))
             .environment(\.layoutDirection, .leftToRight) // the rectangles are measured from the left
+    }
+}
+
+private struct Pane: Shape {
+    let size: CGSize
+    let radius: Double
+
+    func path(in rect: CGRect) -> Path {
+        Path(roundedRect: CGRect(origin: rect.origin, size: size), cornerRadius: radius, style: .continuous)
     }
 }
 

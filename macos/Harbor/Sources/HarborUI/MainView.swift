@@ -165,7 +165,7 @@ private struct HoldsKeys: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .focusable()
+            .focusable(active)
             .focusEffectDisabled()
             .focused(focused)
             // Again on the next turns: a view still on its way out keeps the keyboard until it has gone.
@@ -189,7 +189,7 @@ private struct SidebarColumn: View {
     var body: some View {
         let open = model.center.isOpen
         ZStack {
-            Sidebar(model: model).opacity(open ? 0 : 1).allowsHitTesting(!open).accessibilityHidden(open)
+            Sidebar(model: model).opacity(open ? 0 : 1).allowsHitTesting(!open).disabled(open).accessibilityHidden(open)
             if open { SettingsSidebar(model: model).transition(.opacity) }
         }
         .frame(minWidth: 240, maxWidth: .infinity)
@@ -200,6 +200,16 @@ struct Sidebar: View {
     let model: AppModel
 
     var body: some View {
+        // The foot stays while Settings is open, as Settings shrinks back into its button. The list
+        // goes, because Tab finds a hidden one.
+        ZStack {
+            Color.clear
+            if !model.center.isOpen { list.transition(.opacity) }
+        }
+        .safeAreaInset(edge: .bottom) { foot }
+    }
+
+    private var list: some View {
         List(selection: Binding<Place?>(
             get: { model.place },
             set: { if let p = $0 { model.backToPlace(p) } })
@@ -218,7 +228,6 @@ struct Sidebar: View {
         }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom) { foot }
     }
 
     private var foot: some View {
