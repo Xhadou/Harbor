@@ -1,0 +1,297 @@
+import HarborKit
+import Observation
+import SwiftUI
+
+@MainActor
+@Observable
+final class PersonModel {
+    enum State: Equatable { case loading, ready, missing, failed(BrowseFailure) }
+
+    let ref: PersonRef
+    private(set) var state = State.loading
+    private(set) var page: PersonPage?
+    private(set) var rank: Int?
+    private(set) var knownFor = Credits()
+    private(set) var best = Credits()
+    private(set) var others: [PersonRef] = []
+    private(set) var work: [(group: FilmographyGroup, credits: Credits)] = []
+    private(set) var counts: (total: Int, shown: Int) = (0, 0)
+    private(set) var seen: (seen: Int, of: Int)?
+    private(set) var bio: [PersonPage.BioPart] = []
+    var sort = FilmographySort.popularity { didSet { arrange() } }
+    var minRating = 0.0 { didSet { arrange() } }
+
+    /// Credits as a row of cards: each title once, with everything they did on it under it.
+    struct Credits: Equatable {
+        var items: [TitleRef] = []
+        var roles: [String: String] = [:]
+
+        init() {}
+        init(_ credits: [PersonCredit]) {
+            for c in credits {
+                let id = c.meta.id, role = c.role?.trimmingCharacters(in: .whitespaces) ?? ""
+                if let had = roles[id] {
+                    if !role.isEmpty, !had.components(separatedBy: ", ").contains(role) { roles[id] = had.isEmpty ? role : had + ", " + role }
+                } else {
+                    items.append(TitleRef(c.meta))
+                    roles[id] = role
+                }
+            }
+            for t in items where roles[t.id]?.isEmpty == true { roles[t.id] = t.releaseInfo }
+        }
+    }
+
+    init(_ ref: PersonRef) { self.ref = ref }
+
+    func load(_ session: BrowseSession) async {
+        guard page == nil else { return }
+        if state != .loading { withAnimation(Motion.quick) { state = .loading } }
+        do {
+            guard let p = try await session.people.person(ref.number) else { withAnimation(Motion.quick) { state = .missing }; return }
+            let parts = await Task.detached(priority: .userInitiated) { (Credits(p.knownFor), Credits(p.topPerformances), p.bioParts) }.value
+            seen = p.completion { m in session.isWatched(TitleRef(m)) }
+            withAnimation(Motion.quick) {
+                page = p
+                (knownFor, best, bio) = parts
+                arrange()
+                state = .ready
+            }
+            async let place = session.people.place(p.id, p.department)
+            async let found = try? session.people.collaborators(of: p)
+            let (r, c) = await (place, found)
+            withAnimation(Motion.quick) {
+                rank = r
+                others = (c ?? []).map { PersonRef(number: $0.id, name: $0.name, photo: $0.photo, note: tr("{n} titles together", ["n": $0.titles])) }
+            }
+        } catch is CancellationError {
+        } catch { withAnimation(Motion.quick) { state = .failed((error as? BrowseFailure) ?? .unreachable) } }
+    }
+
+    private func arrange() {
+        guard let page else { return }
+        let f = page.filmography(sort, minRating: minRating)
+        work = f.sections.map { ($0.group, Credits($0.credits)) }
+        counts = (f.total, f.shown)
+    }
+}
+
+/// A person's page (person.tsx): who they are over a blurred still of their work, then what they
+/// are known for, who they work with, and everything they did.
+struct PersonScreen: View {
+    let model: AppModel
+    let session: BrowseSession
+    let active: Bool
+    @State private var person: PersonModel
+    @State private var nav = CardNav()
+    @State private var wholeBio = false
+    @FocusState private var focused: Bool
+
+    init(model: AppModel, session: BrowseSession, ref: PersonRef, active: Bool) {
+        self.model = model; self.session = session; self.active = active
+        _person = State(initialValue: PersonModel(ref))
+    }
+
+    var body: some View {
+        UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: { [person] in lines(person) }) { sizes in
+            head(sizes)
+            switch person.state {
+            case .loading:
+                VStack(alignment: .leading, spacing: 44) { ForEach(0..<2, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }.transition(.opacity)
+            case .missing: PageNote(symbol: "person", title: tr("No filmography on record."), text: person.ref.name)
+            case .failed(let why): FailureNote(why: why, model: model) { Task { await person.load(session) } }
+            case .ready: rows(sizes).transition(.opacity)
+            }
+        }
+        .task { await person.load(session) }
+        .onAppear {
+            nav.onDwell = { [person, session] id in
+                let row = switch id.row {
+                case "known": person.knownFor
+                case "best": person.best
+                default: person.work.first { $0.group.rawValue == id.row }?.credits ?? .init()
+                }
+                if let t = row.items.first(where: { $0.id == id.item }) { session.rested(on: t) }
+            }
+        }
+    }
+
+    private func lines(_ p: PersonModel) -> [CardNav.Line] {
+        [.init(row: "known", items: p.knownFor.items.map(\.id)), .init(row: "best", items: p.best.items.map(\.id)), .init(row: "others", items: p.others.map(\.id))]
+            + p.work.map { .init(row: $0.group.rawValue, items: $0.credits.items.map(\.id)) }
+    }
+
+    // MARK: Who
+
+    private func head(_ sizes: CardSizes) -> some View {
+        let narrow = sizes.available < 900
+        return HStack(alignment: .top, spacing: narrow ? 28 : 40) {
+            PersonPicture(name: person.ref.name, photo: person.page?.photo ?? person.ref.photo, width: narrow ? 170 : 220, height: narrow ? 255 : 330)
+                .clipShape(.rect(cornerRadius: Theme.panelRadius))
+                .shadow(color: .black.opacity(0.5), radius: 24, y: 14)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Text(person.page?.department.map(Departments.shown) ?? person.ref.note ?? " ")
+                    if let r = person.rank { Text("·"); Text(tr("Top {n}", ["n": r])).foregroundStyle(Theme.ink).transition(.opacity) }
+                }
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
+                Text(person.ref.name).font(.system(size: narrow ? 38 : 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 6)
+                Text(facts).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
+                if !person.bio.isEmpty { story.padding(.top, 14) }
+                if person.state == .loading {
+                    VStack(alignment: .leading, spacing: 12) { ForEach([520, 560, 480, 300], id: \.self) { Bar(width: narrow ? $0 * 0.7 : $0, height: 11) } }.padding(.top, 20)
+                }
+            }
+            .frame(maxWidth: 760, alignment: .leading)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, 116)
+        .padding(.bottom, 44)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .top) {
+            ZStack {
+                if let art = person.page?.backdrop {
+                    RemoteImage(art, width: 640, height: 360)
+                        .frame(maxWidth: .infinity).frame(height: 560)
+                        .blur(radius: 40)
+                        .opacity(0.34)
+                        .transition(.opacity)
+                }
+                LinearGradient(colors: [Theme.canvas.opacity(0.2), Theme.canvas.opacity(0.65), Theme.canvas], startPoint: .top, endPoint: .bottom)
+            }
+            .frame(height: 560)
+            .clipped()
+            .backgroundExtensionEffect()
+        }
+    }
+
+    private var facts: String {
+        guard let p = person.page else { return " " }
+        func day(_ s: String?) -> String? { s.flatMap { Days.long($0) } }
+        var out: [String] = []
+        if let b = day(p.born) { out.append(p.died == nil ? (p.age().map { "\(b) (\($0))" } ?? b) : b) }
+        if let d = day(p.died) { out.append(tr("Died {date}", ["date": d]) + (p.age().map { " (\($0))" } ?? "")) }
+        if let place = p.place { out.append(place) }
+        return out.isEmpty ? " " : out.joined(separator: " · ")
+    }
+
+    /// Titles named in it that are theirs open from it.
+    private var story: some View {
+        var text = AttributedString()
+        for (i, part) in person.bio.enumerated() {
+            var s = AttributedString(part.text)
+            if part.credit != nil { s.link = URL(string: "harbor-bio:\(i)"); s.foregroundColor = Theme.ink; s.font = .system(size: 15, weight: .medium) }
+            text += s
+        }
+        let long = person.bio.reduce(0) { $0 + $1.text.count } > 420
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(text)
+                .font(Typeface.lead).lineSpacing(3)
+                .foregroundStyle(Theme.ink.opacity(0.8))
+                .tint(Theme.ink)
+                .lineLimit(wholeBio ? nil : 5)
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.openURL, OpenURLAction { url in
+                    if let i = Int(url.absoluteString.dropFirst("harbor-bio:".count)), person.bio.indices.contains(i), let c = person.bio[i].credit { model.open(TitleRef(c.meta)) }
+                    return .handled
+                })
+            if long {
+                Button(wholeBio ? tr("Show less") : tr("Show more")) { withAnimation(Motion.quick) { wholeBio.toggle() } }
+                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
+            }
+        }
+    }
+
+    // MARK: What they did
+
+    @ViewBuilder private func rows(_ sizes: CardSizes) -> some View {
+        VStack(alignment: .leading, spacing: 40) {
+            row("known", tr("Known For"), person.knownFor, sizes, first: true)
+            row("best", tr("Top Performances"), person.best, sizes)
+            if !person.others.isEmpty {
+                VStack(alignment: .leading, spacing: CardSizes.headGap) {
+                    RowHeading(title: tr("Often works with"))
+                    Strip(row: "others", items: person.others, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
+                }
+                .id("others")
+                .transition(.opacity)
+            }
+            if person.counts.total > 0 {
+                filmographyHead
+                if person.work.allSatisfy(\.credits.items.isEmpty) {
+                    PageNote(symbol: "star", title: tr("No titles clear that rating."), text: tr("Pick a lower one to see more."))
+                }
+                ForEach(person.work, id: \.group) { g in
+                    row(g.group.rawValue, "\(Words.current.text(g.group.title)) · \(g.credits.items.count)", g.credits, sizes)
+                }
+            } else if person.knownFor.items.isEmpty {
+                PageNote(symbol: "film.stack", title: tr("No filmography on record."), text: tr("TMDB lists nothing for them yet."))
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits, _ sizes: CardSizes, first: Bool = false) -> some View {
+        if !c.items.isEmpty {
+            TitleRow(model: model, session: session, nav: nav, row: id, title: title, items: c.items, sizes: sizes, first: first, captions: c.roles)
+        }
+    }
+
+    private var filmographyHead: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tr("Filmography")).font(Typeface.title).foregroundStyle(Theme.ink)
+                if let s = person.seen { Text(tr("Seen {n} of {total} films", ["n": s.seen, "total": s.of])).font(Typeface.body).foregroundStyle(Theme.inkMuted) }
+            }
+            Spacer()
+            ChoiceMenu(title: tr("Any rating"), none: tr("Any rating"), options: [6.0, 7, 7.5, 8].map { ($0, tr("Rated {r}+", ["r": $0.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: Words.current.language)))])) },
+                       value: Binding(get: { person.minRating == 0 ? nil : person.minRating }, set: { v in withAnimation(Motion.quick) { person.minRating = v ?? 0 } }))
+            SortMenu(options: FilmographySort.allCases.map { ($0, SortNames.shown($0.label)) },
+                     value: Binding(get: { person.sort }, set: { v in withAnimation(Motion.quick) { person.sort = v } }))
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, 12)
+        .padding(.bottom, -14)
+    }
+}
+
+enum Departments {
+    static func shown(_ d: String) -> String { Words.current.text(d) }
+    static let keys = [
+        trKey("Acting"), trKey("Directing"), trKey("Production"), trKey("Writing"), trKey("Movies"), trKey("TV Shows"), trKey("Producing"), trKey("Cinematography"), trKey("Editing"),
+        trKey("Production Design"), trKey("Costume Design"), trKey("Other Work"),
+    ]
+}
+
+/// Days as the person's language writes them.
+enum Days {
+    static func date(_ iso: String) -> Date? {
+        let p = iso.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return Calendar(identifier: .gregorian).date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12))
+    }
+
+    private static func format(_ template: String, _ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: Words.current.language)
+        f.setLocalizedDateFormatFromTemplate(template)
+        return f.string(from: d)
+    }
+
+    /// "3 March 1970"
+    static func long(_ iso: String) -> String? { date(iso).map { format("dMMMMy", $0) } }
+    /// "Tuesday 3 March"
+    static func weekday(_ iso: String) -> String? { date(iso).map { format("EEEEdMMMM", $0) } }
+    static func month(_ year: Int, _ month: Int) -> String { date("\(year)-\(month)-1").map { format("LLLLy", $0) } ?? "" }
+    static func time(_ ms: Int) -> String {
+        Date(timeIntervalSince1970: Double(ms) / 1000).formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: Words.current.language)))
+    }
+    /// "Mon" … as a week starts here.
+    static func weekdays(mondayFirst: Bool) -> [String] {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: Words.current.language)
+        let all = f.shortStandaloneWeekdaySymbols ?? []
+        return mondayFirst && all.count == 7 ? Array(all[1...]) + [all[0]] : all
+    }
+}

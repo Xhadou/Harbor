@@ -1,145 +1,82 @@
 import HarborKit
 import SwiftUI
 
-/// Home (and Movies and Shows, which are its rows of one kind): the hero, Continue Watching, then
-/// the addons' catalogues. Arrow keys move between cards, Return opens one.
+/// Home: the hero, Continue Watching, then the addons' catalogues. Arrow keys move between cards,
+/// Return opens one.
 struct HomeView: View {
     let model: AppModel
-    let frames: FrameBook
-    let rows: [ShelfRow]
-    var hero = false
-    var heading: String?
-    /// Continue Watching above the rows: Home and My Library.
-    var withContinue = false
-    var empty = tr("Nothing to show yet")
-
-    @State private var focus: CardID?
-    @State private var byKeys = false
-    @State private var lastKey = Date.distantPast
+    @State private var nav = CardNav()
     @State private var viewport: CGSize = .zero
     @FocusState private var focused: Bool
     @Environment(\.windowWidth) private var windowWidth
 
-    private static let continueRow = "continue"
-
-    private var showsContinue: Bool { withContinue && !model.home.continueWatching.isEmpty }
-
-    /// Every row's card ids, top to bottom, for the arrow keys.
-    private var grid: [(row: String, items: [String])] {
-        var out: [(String, [String])] = []
-        if showsContinue { out.append((Self.continueRow, model.home.continueWatching.map(\.id))) }
-        for r in rows { out.append((r.id, r.items.map(\.id))) }
-        return out
-    }
-
     var body: some View {
-        let available = max(viewport.width - Theme.pageInset, 300)
-        let poster = RowFit.fit(available: available, min: RowFit.posterMin, windowWidth: windowWidth).cell
-        let wide = RowFit.fit(available: available, min: 260, windowWidth: windowWidth).cell
+        let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth), rows = model.home.rows
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 44) {
-                    if hero, !model.home.hero.isEmpty {
-                        HeroView(model: model, items: model.home.hero, height: max(560, viewport.height * 0.74).rounded())
-                            .padding(.bottom, -8)
-                    } else {
-                        Text(heading ?? Place.home.title)
-                            .font(.system(size: 34, weight: .bold))
-                            .foregroundStyle(Theme.ink)
-                            .padding(.leading, Theme.pageInset)
-                            .padding(.top, 64)
-                    }
-                    if showsContinue {
-                        ShelfRowView(
-                            rowId: Self.continueRow, title: tr("Continue Watching"), items: model.home.continueWatching,
-                            cell: wide, focus: focus, frames: frames, onHover: hover,
-                            onPress: { item, _ in model.resume(item) },
-                            card: { item, lit in ContinueCard(item: item, width: wide, lit: lit) })
-                        .id(Self.continueRow)
-                    }
-                    ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                        ShelfRowView(
-                            rowId: row.id, title: row.title, addon: row.addon, items: row.items, cell: poster, focus: focus,
-                            frames: frames, onHover: hover,
-                            onPress: { item, id in model.open(item, from: frames[id.key]) },
-                            card: { item, lit in PosterCard(title: item, width: poster, lit: lit, watched: model.watchedFilms.contains(item.id)) })
-                        .id(row.id)
-                        .onAppear { prefetch(after: i, width: poster) }
-                    }
-                    if rows.isEmpty && !model.homeLoading && !showsContinue {
-                        Text(empty)
-                            .font(Typeface.lead).foregroundStyle(Theme.inkMuted)
-                            .padding(.leading, Theme.pageInset)
+                    if viewport.width > 0 {
+                        if model.home.hero.isEmpty { PageHeading(title: Place.home.title) } else {
+                            HeroView(model: model, items: model.home.hero, height: heroHeight(viewport.height), nav: nav).padding(.bottom, -8).id(HeroView.row)
+                        }
+                        ContinueRow(model: model, nav: nav, sizes: sizes)
+                        ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
+                            TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, sizes: sizes, first: i < 2)
+                        }
+                        if rows.isEmpty, !model.homeLoading, model.home.continueWatching.isEmpty {
+                            PageNote(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."))
+                        } else if rows.isEmpty {
+                            ForEach(0..<3, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) }
+                        }
                     }
                 }
                 .padding(.bottom, 56)
+                .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
-            .onChange(of: focus) { _, id in
-                // Only the keyboard scrolls: a card under the pointer is already in view.
-                guard let id, byKeys else { return }
-                // The row first, in the page's scroll; then the card, in the row's own. One
-                // scrollTo only moves the scroll view nearest the target, so both are needed.
-                withAnimation(Motion.quick) {
-                    proxy.scrollTo(id.row, anchor: .center)
-                    proxy.scrollTo(id.key)
-                }
-            }
+            .quiets(nav)
         }
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .task(id: focus) {
-            // The backdrop of a card that is stayed on, so its page opens with the picture there.
-            guard let f = focus, (try? await Task.sleep(for: .milliseconds(200))) != nil,
-                  let url = rows.first(where: { $0.id == f.row })?.items.first(where: { $0.id == f.item })?.backdrop else { return }
-            ImageCache.shared.prefetch([url], pixels: ImageCache.bucket(TitleView.backdropWidth * 2))
-        }
-        .holdsKeys($focused, when: model.pages.isEmpty && !model.center.isOpen, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty, model: model)
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
+            nav.lines = { [model] in
+                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
+            }
+            nav.onDwell = { [model] id in
+                guard let t = model.home.rows.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) else { return }
+                model.browse?.rested(on: t)
+            }
         }
-        .onSideKeys { move(dx: $0, dy: 0) }
-        .onKeyPress(.upArrow) { move(dx: 0, dy: -1) }
-        .onKeyPress(.downArrow) { move(dx: 0, dy: 1) }
-        .onKeyPress(.return) { press() }
     }
+}
 
-    private func hover(_ id: CardID?) {
-        // Cards sliding under a still pointer while the keys scroll the page aren't a hover.
-        if Date().timeIntervalSince(lastKey) < 0.8 { return }
-        byKeys = false
-        if let id { focus = id } else if focus != nil { focus = nil }
-    }
+/// What was left part-way, each where it was left.
+struct ContinueRow: View {
+    let model: AppModel
+    let nav: CardNav
+    let sizes: CardSizes
+    static let row = "continue"
 
-    private func move(dx: Int, dy: Int) -> KeyPress.Result {
-        let g = grid
-        guard !g.isEmpty else { return .ignored }
-        byKeys = true
-        lastKey = Date()
-        guard let f = focus, let r = g.firstIndex(where: { $0.row == f.row }), let c = g[r].items.firstIndex(of: f.item) else {
-            focus = CardID(row: g[0].row, item: g[0].items[0])
-            return .handled
+    @MainActor static func line(_ model: AppModel) -> CardNav.Line { .init(row: row, items: model.home.continueWatching.map(\.id)) }
+
+    var body: some View {
+        let items = model.home.continueWatching, picture = sizes.wide * 9 / 16
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
+                RowHeading(title: tr("Continue Watching"))
+                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { item, _ in model.resume(item) } card: { item, _, lit in
+                    ContinueCard(item: item, width: sizes.wide, lit: lit)
+                        .contextMenu {
+                            Button(tr("Resume"), systemImage: "play") { model.resume(item) }
+                            if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
+                        }
+                }
+            }
+            .id(Self.row)
+            .transition(.opacity)
         }
-        let row = min(max(r + dy, 0), g.count - 1)
-        let col = min(max((dy == 0 ? c + dx : c), 0), g[row].items.count - 1)
-        focus = CardID(row: g[row].row, item: g[row].items[col])
-        return .handled
-    }
-
-    private func press() -> KeyPress.Result {
-        guard let f = focus else { return .ignored }
-        if f.row == Self.continueRow, let item = model.home.continueWatching.first(where: { $0.id == f.item }) {
-            model.resume(item)
-        } else if let row = rows.first(where: { $0.id == f.row }), let item = row.items.first(where: { $0.id == f.item }) {
-            model.open(item, from: frames[f.key])
-        }
-        return .handled
-    }
-
-    /// The next row's first posters, decoded before it scrolls in.
-    private func prefetch(after i: Int, width: CGFloat) {
-        guard rows.indices.contains(i + 1) else { return }
-        let urls = rows[i + 1].items.prefix(10).compactMap(\.poster)
-        ImageCache.shared.prefetch(urls, pixels: ImageCache.bucket(width * 1.5 * 2))
     }
 }
 
@@ -148,7 +85,11 @@ struct HeroView: View {
     let model: AppModel
     let items: [TitleRef]
     let height: CGFloat
+    let nav: CardNav
     @State private var index = 0
+
+    static let row = "hero"
+    static let buttons = ["play", "info"]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -183,22 +124,8 @@ struct HeroView: View {
                         .frame(maxWidth: 560, alignment: .leading)
                 }
                 HStack(spacing: 12) {
-                    Button {
-                        if item.isMovie {
-                            model.launch(SourcesRequest(title: item, videoId: item.id))
-                        } else {
-                            model.open(item)
-                        }
-                    } label: {
-                        Label(tr("Play"), systemImage: "play.fill")
-                    }
-                    .buttonStyle(OnArtButton(primary: true))
-                    Button {
-                        model.open(item)
-                    } label: {
-                        Label(tr("More info"), systemImage: "info.circle")
-                    }
-                    .buttonStyle(OnArtButton())
+                    ArtAction(id: CardID(row: Self.row, item: "play"), nav: nav, primary: true, title: tr("Play"), symbol: "play.fill") { model.playTitle(item) }
+                    ArtAction(id: CardID(row: Self.row, item: "info"), nav: nav, title: tr("More info"), symbol: "info.circle") { model.open(item) }
                 }
                 .padding(.top, 6)
             }
@@ -222,6 +149,26 @@ struct HeroView: View {
     }
 }
 
+/// A button on artwork that the arrow keys reach like a card.
+struct ArtAction: View {
+    let id: CardID
+    let nav: CardNav
+    var primary = false
+    let title: String
+    let symbol: String
+    let action: () -> Void
+
+    var body: some View {
+        let _ = nav.pressing(id, action)
+        Button(action: action) { Label(title, systemImage: symbol) }
+            .buttonStyle(OnArtButton(primary: primary))
+            .compositingGroup() // the button casts the shadow, not its words
+            .lift(nav.lit(id).on, width: 160)
+            .onHover { nav.hover(id, $0) }
+            .id(id.key)
+    }
+}
+
 /// A title's logo when it has one, else its name in large type (title-plate.tsx).
 struct TitlePlate: View {
     let title: TitleRef
@@ -240,6 +187,7 @@ struct TitlePlate: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: 640, alignment: .leading)
+                .transition(.opacity)
         }
     }
 }

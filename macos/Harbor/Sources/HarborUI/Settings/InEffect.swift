@@ -68,6 +68,11 @@ struct CardLook: Equatable {
     var tick = true
     var titleScale: CGFloat = 1
     var rowScale: CGFloat = 1
+
+    /// The room under a poster for its name and a line below.
+    var wordsHeight: CGFloat { words ? CardSizes.words + max(0, titleScale - 1) * 20 : 0 }
+    /// A poster with what stands under it.
+    func height(poster: CGFloat) -> CGFloat { poster + (words ? 8 + wordsHeight : 0) }
 }
 
 extension AppModel {

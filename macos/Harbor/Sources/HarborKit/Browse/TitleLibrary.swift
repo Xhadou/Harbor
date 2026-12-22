@@ -53,11 +53,7 @@ public actor TitleLibrary {
     private var shared: LibraryShare? { LibraryShare(profile, profiles, settings: settings) }
 
     /// cw-profile.ts `cwIsPrivate`: what the profile watched is its own record, not the shared cloud's.
-    private var watchesApart: Bool {
-        let holder = loginHolder(profiles, profile.syncId)
-        guard profiles.contains(where: { $0.syncId != profile.syncId && loginHolder(profiles, $0.syncId) == holder }) else { return false }
-        return settings?.bool("cwPerProfile") == true || (LibraryShare.separates(settings) && holder != profile.syncId)
-    }
+    private var watchesApart: Bool { HarborKit.watchesApart(profile, among: profiles, settings: settings) }
 
     private func key() async -> String? { await vault.stremioKey(loginHolder(profiles, profile.syncId)) }
 
@@ -169,4 +165,11 @@ public actor TitleLibrary {
         try await stremio.clearHistory(key, id: id)
         return true
     }
+}
+
+/// Whether what the profile watches is kept apart from the Stremio account it shares with others here.
+public func watchesApart(_ profile: Profile, among profiles: [Profile], settings: JSON.Object?) -> Bool {
+    let holder = loginHolder(profiles, profile.syncId)
+    guard profiles.contains(where: { $0.syncId != profile.syncId && loginHolder(profiles, $0.syncId) == holder }) else { return false }
+    return settings?.bool("cwPerProfile") == true || (LibraryShare.separates(settings) && holder != profile.syncId)
 }
