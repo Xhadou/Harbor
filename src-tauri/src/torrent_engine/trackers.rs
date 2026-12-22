@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const ALL: &[&str] = &[
     "https://tracker.zhuqiy.com:443/announce",
@@ -36,12 +37,30 @@ pub const ALL: &[&str] = &[
     "udp://exodus.desync.com:6969/announce",
 ];
 
+/// Off only when the engine stays local (`crate::host::stays_local`).
+static PUBLIC: AtomicBool = AtomicBool::new(true);
+
+pub fn set_public(on: bool) {
+    PUBLIC.store(on, Ordering::Relaxed);
+}
+
+fn announced() -> &'static [&'static str] {
+    if PUBLIC.load(Ordering::Relaxed) {
+        ALL
+    } else {
+        &[]
+    }
+}
+
 pub fn as_url_set() -> HashSet<url::Url> {
-    ALL.iter().filter_map(|t| url::Url::parse(t).ok()).collect()
+    announced()
+        .iter()
+        .filter_map(|t| url::Url::parse(t).ok())
+        .collect()
 }
 
 pub fn merge_into(mut trackers: Vec<String>) -> Vec<String> {
-    for t in ALL {
+    for t in announced() {
         let s = t.to_string();
         if !trackers.contains(&s) {
             trackers.push(s);

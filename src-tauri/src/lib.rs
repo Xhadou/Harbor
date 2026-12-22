@@ -16,6 +16,7 @@ mod download_file_policy;
 mod download_files;
 mod fonts;
 mod gamepad;
+mod host;
 mod http_fetch;
 mod http_redirect;
 mod local_lib;
@@ -98,6 +99,8 @@ mod modal_overlay;
 #[cfg(desktop)]
 mod mpv;
 #[cfg(desktop)]
+mod mpv_http;
+#[cfg(desktop)]
 mod mpv_preload;
 #[cfg(target_os = "macos")]
 mod mpv_render_mac;
@@ -133,6 +136,8 @@ mod svp;
 mod thumbs;
 #[cfg(desktop)]
 mod trailer;
+#[cfg(desktop)]
+mod trailer_sidecar;
 #[cfg(desktop)]
 mod tray;
 

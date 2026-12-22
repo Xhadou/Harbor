@@ -1,0 +1,5 @@
+module CHarborEngine {
+    header "harbor_engine.h"
+    link "harbor_engine"
+    export *
+}

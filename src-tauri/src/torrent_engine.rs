@@ -28,7 +28,7 @@ use librqbit::dht::PersistentDhtConfig;
 #[cfg(not(target_os = "android"))]
 use librqbit::{SessionOptions, SessionPersistenceConfig};
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use crate::host::{AppHandle, Manager};
 use tokio::net::TcpListener;
 use tokio::time::timeout;
 use tokio_util::sync::CancellationToken;
@@ -506,10 +506,19 @@ async fn init(app: AppHandle, cancellation: CancellationToken) -> Result<(), Str
             eprintln!("[torrent-engine] could not pre-pause persisted torrents: {error}")
         }
     }
-    let (session, dht_tier) = match new_session(&dir, true, true, true, cancellation.child_token())
-        .await
+    let local = crate::host::stays_local(&app);
+    trackers::set_public(!local);
+    let (session, dht_tier) = match new_session(
+        &dir,
+        !local,
+        !local,
+        !local,
+        cancellation.child_token(),
+    )
+    .await
     {
         Ok(s) => (s, 1u8),
+        Err(e1) if local => return Err(e1),
         Err(e1) => {
             eprintln!("[torrent-engine] tier1 (inbound + warm dht) unavailable ({e1}); trying no-inbound + warm dht");
             match new_session(&dir, false, true, true, cancellation.child_token()).await {
@@ -536,7 +545,11 @@ async fn init(app: AppHandle, cancellation: CancellationToken) -> Result<(), Str
     // Persisted stream-cache torrents must never resume peer traffic merely
     // because Harbor started. A real HTTP stream request resumes them on demand.
     pause_all_torrents(&session).await;
-    let side_dht = dht_boot::build(session.cancellation_token().child_token()).await;
+    let side_dht = if local {
+        None
+    } else {
+        dht_boot::build(session.cancellation_token().child_token()).await
+    };
     let listener = TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], 0)))
         .await
         .map_err(|e| e.to_string())?;
@@ -596,7 +609,7 @@ pub fn ensure_started_on_setup(app: &AppHandle) {
         return;
     }
     let app = app.clone();
-    tauri::async_runtime::spawn(async move {
+    crate::host::async_runtime::spawn(async move {
         if let Err(error) = ensure_session(&app).await {
             if lifecycle().is_enabled() {
                 engine().lock().unwrap().last_error = Some(error);
@@ -649,10 +662,10 @@ pub async fn stop_async() {
 }
 
 pub fn stop() {
-    tauri::async_runtime::block_on(stop_async());
+    crate::host::async_runtime::block_on(stop_async());
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_set_enabled(enabled: bool) -> Result<EngineStatusDto, String> {
     let change = lifecycle().request(enabled);
     let _transition = lifecycle().lock().await;
@@ -674,7 +687,7 @@ pub async fn torrent_engine_set_enabled(enabled: bool) -> Result<EngineStatusDto
     Ok(torrent_engine_status())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn torrent_engine_status() -> EngineStatusDto {
     let (port, ready, last_error, dht_tier) = {
         let st = engine().lock().unwrap();
@@ -771,7 +784,7 @@ async fn add_result_from_handle(
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_add(
     app: AppHandle,
     magnet: String,
@@ -906,10 +919,10 @@ pub fn lan_status() -> (bool, Option<u16>, Option<String>) {
     (st.lan_server.is_some(), st.lan_port, st.lan_error.clone())
 }
 
-async fn bind_lan_listener() -> Result<(TcpListener, u16), String> {
+async fn bind_lan_listener(address: [u8; 4]) -> Result<(TcpListener, u16), String> {
     let mut first_error: Option<String> = None;
     for port in std::iter::once(LAN_SERVER_PORT).chain(LAN_FALLBACK_PORTS) {
-        match TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port))).await {
+        match TcpListener::bind(SocketAddr::from((address, port))).await {
             Ok(listener) => return Ok((listener, port)),
             Err(e) => {
                 if first_error.is_none() {
@@ -932,7 +945,12 @@ pub async fn start_lan_server(app: &AppHandle) -> Result<u16, String> {
     };
     run_session(&session, async {
         stop_lan_server();
-        let (listener, port) = match bind_lan_listener().await {
+        let address = if crate::host::stays_local(app) {
+            [127, 0, 0, 1]
+        } else {
+            [0, 0, 0, 0]
+        };
+        let (listener, port) = match bind_lan_listener(address).await {
             Ok(bound) => bound,
             Err(msg) => {
                 engine().lock().unwrap().lan_error = Some(msg.clone());
@@ -966,7 +984,7 @@ pub fn stop_lan_server() {
     st.lan_port = None;
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_select(info_hash: String, file_idx: usize) -> Result<(), String> {
     let session = current_session().ok_or_else(|| "engine not ready".to_string())?;
     run_session(&session, async {
@@ -981,7 +999,7 @@ pub async fn torrent_engine_select(info_hash: String, file_idx: usize) -> Result
 
 // Select an exact set of files in one shot (no per-file re-add/replace storm) and
 // unpause. An empty set pauses the torrent so nothing keeps downloading.
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_select_set(
     info_hash: String,
     file_idxs: Vec<usize>,
@@ -1008,7 +1026,7 @@ pub async fn torrent_engine_select_set(
     .await
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_stats(
     info_hash: String,
     file_idx: Option<usize>,
@@ -1050,7 +1068,7 @@ pub async fn torrent_engine_stats(
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_remove(info_hash: String, delete_files: bool) -> Result<(), String> {
     let session = current_session().ok_or_else(|| "engine not ready".to_string())?;
     let id = TorrentIdOrHash::parse(&info_hash).map_err(|e| e.to_string())?;
@@ -1061,7 +1079,7 @@ pub async fn torrent_engine_remove(info_hash: String, delete_files: bool) -> Res
     Ok(())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_restart(app: AppHandle) -> Result<EngineStatusDto, String> {
     let _transition = lifecycle().lock().await;
     stop_locked().await;
@@ -1074,7 +1092,7 @@ pub async fn torrent_engine_restart(app: AppHandle) -> Result<EngineStatusDto, S
     Ok(torrent_engine_status())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_hard_reset(app: AppHandle) -> Result<EngineStatusDto, String> {
     let _transition = lifecycle().lock().await;
     stop_locked().await;
@@ -1090,7 +1108,7 @@ pub async fn torrent_engine_hard_reset(app: AppHandle) -> Result<EngineStatusDto
     Ok(torrent_engine_status())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_set_options(
     app: AppHandle,
     dir: Option<String>,
@@ -1121,7 +1139,7 @@ pub async fn torrent_engine_set_options(
     Ok(torrent_engine_status())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_selftest(app: AppHandle) -> selftest::SelfTestResult {
     let result = async {
         let session = ensure_session(&app).await?;
@@ -1147,7 +1165,7 @@ pub struct TorrentListItem {
     pub state: String,
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub fn torrent_engine_list() -> Vec<TorrentListItem> {
     let Some(session) = current_session() else {
         return Vec::new();
@@ -1193,7 +1211,7 @@ pub fn torrent_engine_list() -> Vec<TorrentListItem> {
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_pause(info_hash: String) -> Result<(), String> {
     let session = current_session().ok_or_else(|| "engine not ready".to_string())?;
     let id = TorrentIdOrHash::parse(&info_hash).map_err(|e| e.to_string())?;
@@ -1202,7 +1220,7 @@ pub async fn torrent_engine_pause(info_hash: String) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_engine_resume(info_hash: String) -> Result<(), String> {
     let session = current_session().ok_or_else(|| "engine not ready".to_string())?;
     run_session(&session, async {

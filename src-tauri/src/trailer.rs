@@ -1,8 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
-use tauri_plugin_shell::process::{Command, CommandChild, CommandEvent};
-use tauri_plugin_shell::ShellExt;
 
 const MERGED_DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(240);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(120);
@@ -155,34 +153,12 @@ fn yt_dlp_failure(source: &str, label: &str, output: &YtDlpOutput) -> String {
     }
 }
 
-trait KillProcess {
+pub(crate) trait KillProcess {
     fn terminate(self);
 }
 
-impl KillProcess for CommandChild {
-    fn terminate(self) {
-        let _ = self.kill();
-    }
-}
-
-fn ytdlp_temp_dir() -> PathBuf {
+pub(crate) fn ytdlp_temp_dir() -> PathBuf {
     std::env::temp_dir().join("harbor-ytdlp")
-}
-
-fn ytdlp_sidecar(app: &tauri::AppHandle, label: &str) -> Result<Command, String> {
-    let command = app
-        .shell()
-        .sidecar("yt-dlp")
-        .map_err(|error| format!("bundled yt-dlp {label} unavailable: {error}"))?;
-    let dir = ytdlp_temp_dir();
-    if std::fs::create_dir_all(&dir).is_err() {
-        return Ok(command);
-    }
-    let path = dir.to_string_lossy().to_string();
-    Ok(command
-        .env("TMPDIR", &path)
-        .env("TMP", &path)
-        .env("TEMP", &path))
 }
 
 fn is_ytdlp_extraction(dir: &Path) -> bool {
@@ -262,10 +238,10 @@ impl KillProcess for std::process::Child {
     }
 }
 
-struct KillProcessOnDrop<T: KillProcess>(Option<T>);
+pub(crate) struct KillProcessOnDrop<T: KillProcess>(pub(crate) Option<T>);
 
 impl<T: KillProcess> KillProcessOnDrop<T> {
-    fn disarm(&mut self) {
+    pub(crate) fn disarm(&mut self) {
         self.0.take();
     }
 }
@@ -276,59 +252,6 @@ impl<T: KillProcess> Drop for KillProcessOnDrop<T> {
             child.terminate();
         }
     }
-}
-
-async fn collect_sidecar_output(
-    command: Command,
-    args: Vec<String>,
-    label: &str,
-) -> Result<YtDlpOutput, String> {
-    let (mut events, child) = command
-        .args(args)
-        .spawn()
-        .map_err(|error| format!("yt-dlp {label} could not start: {error}"))?;
-    let mut child = KillProcessOnDrop(Some(child));
-    let mut stdout = Vec::new();
-    let mut stderr = Vec::new();
-    while let Some(event) = events.recv().await {
-        match event {
-            CommandEvent::Stdout(mut bytes) => {
-                stdout.append(&mut bytes);
-                stdout.push(b'\n');
-            }
-            CommandEvent::Stderr(mut bytes) => {
-                stderr.append(&mut bytes);
-                stderr.push(b'\n');
-            }
-            CommandEvent::Terminated(status) => {
-                child.disarm();
-                return Ok(YtDlpOutput {
-                    success: status.code == Some(0),
-                    exit_code: status.code,
-                    stdout,
-                    stderr,
-                });
-            }
-            CommandEvent::Error(error) => {
-                return Err(format!("yt-dlp {label}: {error}"));
-            }
-            _ => {}
-        }
-    }
-    Err(format!("yt-dlp {label} ended without an exit status"))
-}
-
-pub(crate) async fn run_yt_dlp(
-    app: &tauri::AppHandle,
-    args: Vec<String>,
-    timeout: Duration,
-    label: &str,
-) -> Result<YtDlpOutput, String> {
-    let command = ytdlp_sidecar(app, label)?;
-    let output = tokio::time::timeout(timeout, collect_sidecar_output(command, args, label))
-        .await
-        .map_err(|_| format!("yt-dlp {label} timed out"))??;
-    Ok(output)
 }
 
 fn download_args(format: &str, output: &str, url: &str, ffmpeg: Option<&Path>) -> Vec<String> {
@@ -543,11 +466,11 @@ fn stream_from_format(
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn resolve_youtube_stream(
     video_id: String,
     quality: Option<String>,
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
 ) -> Result<YoutubeStream, String> {
     let id = sanitize_id(&video_id)?;
     // A muxed rendition lets every player backend consume one seekable URL.
@@ -682,11 +605,11 @@ fn parse_youtube_stream(bytes: &[u8]) -> Result<YoutubeStream, String> {
     stream_from_format(&payload, None, false)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn fetch_trailer(
     video_id: String,
     quality: Option<String>,
-    app: tauri::AppHandle,
+    app: crate::host::AppHandle,
 ) -> Result<TrailerInfo, String> {
     let quality = normalize_quality(quality);
     let safe_id = sanitize_id(&video_id)?;

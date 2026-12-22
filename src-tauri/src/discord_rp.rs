@@ -7,7 +7,7 @@ use discord_rich_presence::activity::{
 };
 use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
 use serde::Deserialize;
-use tauri::{AppHandle, Manager};
+use crate::host::{AppHandle, Manager};
 
 const APP_ID: &str = "1584579101849686018";
 /// The Harbor mark is uploaded to the Discord application, so it renders even when no
@@ -156,8 +156,8 @@ fn safe_buttons(buttons: Vec<ButtonInput>) -> Vec<(String, String)> {
         .collect()
 }
 
-#[tauri::command]
-pub fn discord_set_presence(state: tauri::State<'_, DiscordState>, p: PresenceInput) {
+#[crate::host::command]
+pub fn discord_set_presence(state: crate::host::State<'_, DiscordState>, p: PresenceInput) {
     {
         let mut d = state.desired.lock().unwrap();
         d.active = true;
@@ -183,8 +183,8 @@ pub fn discord_set_presence(state: tauri::State<'_, DiscordState>, p: PresenceIn
     state.signal();
 }
 
-#[tauri::command]
-pub fn discord_clear(state: tauri::State<'_, DiscordState>) {
+#[crate::host::command]
+pub fn discord_clear(state: crate::host::State<'_, DiscordState>) {
     {
         let mut d = state.desired.lock().unwrap();
         *d = Desired::default();
@@ -193,8 +193,8 @@ pub fn discord_clear(state: tauri::State<'_, DiscordState>) {
     state.signal();
 }
 
-#[tauri::command]
-pub fn discord_set_enabled(state: tauri::State<'_, DiscordState>, on: bool) {
+#[crate::host::command]
+pub fn discord_set_enabled(state: crate::host::State<'_, DiscordState>, on: bool) {
     state.enabled.store(on, Ordering::SeqCst);
     state.generation.fetch_add(1, Ordering::SeqCst);
     state.signal();
@@ -219,7 +219,7 @@ pub fn run_loop(app: AppHandle) {
     let mut backoff_ms: u64 = 1000;
     let mut last_sent_at: Option<Instant> = None;
 
-    loop {
+    while !crate::host::stopping(&app) {
         let state = app.state::<DiscordState>();
         // A presence change wakes the loop immediately; the timeout keeps connection retries
         // and the paused-hide grace period moving when nothing else changes.

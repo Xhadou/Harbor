@@ -218,6 +218,16 @@ public struct StremioAPI: Sendable {
         }
     }
 
+    /// Forgets what was watched of a title, and leaves it in the library or out of it as it was
+    /// (stremio-history.ts). Anime ids have no history in the cloud.
+    public func clearHistory(_ authKey: String, id: String) async throws {
+        guard let item = try await stored(authKey, id), let state = item["state"]?.object else { return }
+        let cleared = state.removing(["lastWatched", "video_id", "season", "episode"]).merging([
+            "timeOffset": 0, "timeWatched": 0, "overallTimeWatched": 0, "flaggedWatched": 0, "timesWatched": 0, "watched": "",
+        ])
+        try await put(authKey, item.merging(["state": .object(cleared), "manualWatched": false, "_mtime": .string(isoOf(now()))]))
+    }
+
     /// The account's addon collection as Stremio keeps it: in order, each descriptor whole.
     public func addonCollection(_ authKey: String) async throws -> [JSON.Object] {
         let r = try await call("addonCollectionGet", ["authKey": .string(authKey), "update": true])

@@ -416,7 +416,7 @@ fn dedupe_by_host(devices: Vec<CastDeviceInfo>) -> Vec<CastDeviceInfo> {
     by_host.into_values().collect()
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn cast_discover() -> Result<Vec<CastDeviceInfo>, String> {
     let (cc, dl, rk, ap) = tokio::join!(
         discover_chromecasts(),
@@ -504,9 +504,9 @@ fn launch_receiver_app<'a>(
     Ok((transport_id, session_id))
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn cast_load(
-    proxy_state: tauri::State<'_, ProxyState>,
+    proxy_state: crate::host::State<'_, ProxyState>,
     host: String,
     port: u16,
     url: String,
@@ -974,7 +974,7 @@ fn snapshot_airplay() -> Option<(String, u16)> {
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn cast_play() -> Result<(), String> {
     let _operation = TRANSPORT_OPS.lock().await;
     if let Some((cu, id)) = snapshot_dlna_audio() {
@@ -1009,7 +1009,7 @@ pub async fn cast_play() -> Result<(), String> {
     .map_err(|e| format!("join: {e}"))?
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn cast_pause() -> Result<(), String> {
     let _operation = TRANSPORT_OPS.lock().await;
     if let Some((cu, id)) = snapshot_dlna_audio() {
@@ -1044,8 +1044,8 @@ pub async fn cast_pause() -> Result<(), String> {
     .map_err(|e| format!("join: {e}"))?
 }
 
-#[tauri::command]
-pub async fn cast_seek(proxy_state: tauri::State<'_, ProxyState>, sec: f64) -> Result<(), String> {
+#[crate::host::command]
+pub async fn cast_seek(proxy_state: crate::host::State<'_, ProxyState>, sec: f64) -> Result<(), String> {
     let _operation = TRANSPORT_OPS.lock().await;
     if let Some((cu, id)) = snapshot_dlna_audio() {
         if !dlna::uri_has_audio_session(&dlna::current_uri(&cu).await?, &id) { return Err("The speaker source changed".into()); }
@@ -1082,8 +1082,8 @@ pub async fn cast_seek(proxy_state: tauri::State<'_, ProxyState>, sec: f64) -> R
     .map_err(|e| format!("join: {e}"))?
 }
 
-#[tauri::command]
-pub async fn cast_stop(proxy_state: tauri::State<'_, ProxyState>) -> Result<(), String> {
+#[crate::host::command]
+pub async fn cast_stop(proxy_state: crate::host::State<'_, ProxyState>) -> Result<(), String> {
     let _operation = TRANSPORT_OPS.lock().await;
     let (session, epoch) = {
         let mut active = ACTIVE.lock().map_err(|e| format!("lock: {e}"))?;
@@ -1130,8 +1130,8 @@ pub async fn cast_stop(proxy_state: tauri::State<'_, ProxyState>) -> Result<(), 
     Ok(())
 }
 
-#[tauri::command]
-pub async fn cast_status(proxy_state: tauri::State<'_, ProxyState>) -> Result<Option<CastStatus>, String> {
+#[crate::host::command]
+pub async fn cast_status(proxy_state: crate::host::State<'_, ProxyState>) -> Result<Option<CastStatus>, String> {
     if let Some((cu, id)) = snapshot_dlna_audio() {
         if !dlna::uri_has_audio_session(&dlna::current_uri(&cu).await?, &id) { return Ok(None); }
         let input = proxy_state.audio_cast_input(&id).await.ok_or("Speaker audio route ended")?;

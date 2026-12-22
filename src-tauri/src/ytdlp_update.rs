@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use tauri::Manager;
+use crate::host::Manager;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::Mutex;
 
@@ -66,7 +66,7 @@ struct Asset {
 
 /// One total deadline includes a remote attempt and the existing bundled fallback.
 pub async fn run(
-    app: &tauri::AppHandle,
+    app: &crate::host::AppHandle,
     args: Vec<String>,
     timeout: Duration,
     label: &str,
@@ -77,7 +77,7 @@ pub async fn run(
 /// An extractor exit code does not prove that its signed stream URL is usable.
 /// Validation shares the extraction deadline and can advance to the next helper.
 pub(crate) async fn run_validated<T, Validate, Validated>(
-    app: &tauri::AppHandle,
+    app: &crate::host::AppHandle,
     args: Vec<String>,
     timeout: Duration,
     label: &str,
@@ -110,7 +110,7 @@ where
 }
 
 async fn run_with_fallback<T, Validate, Validated>(
-    app: &tauri::AppHandle,
+    app: &crate::host::AppHandle,
     args: Vec<String>,
     timeout: Duration,
     label: &str,
@@ -125,6 +125,7 @@ where
         .path()
         .app_cache_dir()
         .ok()
+        .filter(|_| !crate::host::stays_local(app))
         .map(|path| path.join("music/yt-dlp"));
     #[cfg(target_os = "macos")]
     let home = directory.clone();
@@ -172,7 +173,7 @@ where
     } else {
         remaining
     };
-    let output = crate::trailer::run_yt_dlp(app, args.clone(), budget, label).await;
+    let output = crate::trailer_sidecar::run_yt_dlp(app, args.clone(), budget, label).await;
     let error = match output {
         Ok(output) if output.success => match validate_output(output, &validate).await {
             Ok(validated) => return Ok(validated),
@@ -255,7 +256,7 @@ fn needs_refresh(cached: Option<&CachedRelease>, now: u64) -> bool {
 }
 
 /// Keeps the extractor current in the background, so the first play does not pay for the check.
-pub async fn warm(app: &tauri::AppHandle) {
+pub async fn warm(app: &crate::host::AppHandle) {
     let Some(directory) = app
         .path()
         .app_cache_dir()

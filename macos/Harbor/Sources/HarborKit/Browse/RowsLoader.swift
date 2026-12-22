@@ -1,0 +1,291 @@
+import Foundation
+
+/// A row a page can have, and where its titles come from; pages count from 1.
+public struct RowSpec: Sendable {
+    public let key: String
+    public let title: String
+    /// A line over the title, on Discover.
+    public let kicker: String?
+    /// The addon whose catalogue it is.
+    public let addon: String?
+    /// Numbered 1, 2, 3.
+    public let ranked: Bool
+    /// The profile put it here itself (a pinned catalogue, a collection): shown whole, whatever else shows its titles.
+    let own: Bool
+    /// It may show what other rows show.
+    let repeats: Bool
+    let pages: Bool
+    /// The rows it shares its titles with, where `RowRules.Repeats.franchise` keeps them apart.
+    var pool = ""
+    let fetch: @Sendable (Int) async throws -> [Meta]
+
+    public init(
+        _ key: String, _ title: String, kicker: String? = nil, addon: String? = nil, ranked: Bool = false, own: Bool = false, repeats: Bool = false, pages: Bool = true,
+        fetch: @escaping @Sendable (Int) async throws -> [Meta]
+    ) {
+        self.key = key; self.title = title; self.kicker = kicker; self.addon = addon; self.ranked = ranked; self.own = own
+        self.repeats = repeats || own; self.pages = pages; self.fetch = fetch
+    }
+}
+
+public struct BrowseRow: Hashable, Sendable, Identifiable {
+    public let key: String
+    public var title: String
+    public var kicker: String?
+    public var addon: String?
+    public var items: [Meta]
+    public var ranked: Bool
+    /// Scrolled to its end, the row has more to ask for: `RowsLoader.more(key)`.
+    public var hasMore: Bool
+    public var id: String { key }
+
+    public init(key: String, title: String, kicker: String? = nil, addon: String? = nil, items: [Meta], ranked: Bool = false, hasMore: Bool = false) {
+        self.key = key; self.title = title; self.kicker = kicker; self.addon = addon; self.items = items; self.ranked = ranked; self.hasMore = hasMore
+    }
+}
+
+/// A page as far as it has loaded.
+public struct BrowsePage: Hashable, Sendable {
+    public enum State: Hashable, Sendable {
+        /// Rows may already be there; more are on their way.
+        case loading
+        case ready
+        /// Everything answered and there is nothing to show.
+        case empty
+        case failed(BrowseFailure)
+    }
+    public var hero: [Meta] = []
+    public var rows: [BrowseRow] = []
+    public var state: State = .loading
+    /// Rows that couldn't be loaded: `RowsLoader.retry()` asks for them again.
+    public var missing: [String] = []
+
+    public init(hero: [Meta] = [], rows: [BrowseRow] = [], state: State = .loading, missing: [String] = []) {
+        self.hero = hero; self.rows = rows; self.state = state; self.missing = missing
+    }
+}
+
+/// How a page's rows live together.
+public struct RowRules: Sendable {
+    public enum Repeats: Sendable {
+        /// A title shows once on the page, in the first row that has it (Movies, Kids).
+        case once
+        /// Rows may repeat each other, not the big picture (Shows).
+        case notHero
+        /// Once, but a row short of `least` is topped up from its own list; `first` choose before the others (Discover).
+        case topUp(least: Int, first: [String])
+        /// A show and its later seasons are one title, shown once within each pool of rows (Anime).
+        case franchise
+        case any
+    }
+    public var repeats: Repeats
+    /// A row left with fewer is not shown.
+    public var least: Int
+    public var most: Int
+    /// A first page this long has a second.
+    public var fullPage: Int
+    /// With ten titles or more, the row "trending" becomes this numbered one.
+    public var topTen: String?
+    /// The pages past which a row stops.
+    public var mostPages: Int
+    /// A page with fewer is the row's last.
+    public var leastPage: Int
+    /// A row left shorter than this by the others gets its next pages at once.
+    public var fill: Int
+
+    public init(repeats: Repeats = .once, least: Int = 4, most: Int = 30, fullPage: Int = 14, topTen: String? = nil, mostPages: Int = .max, leastPage: Int = 1, fill: Int = 0) {
+        self.repeats = repeats; self.least = least; self.most = most; self.fullPage = fullPage; self.topTen = topTen; self.mostPages = mostPages; self.leastPage = leastPage; self.fill = fill
+    }
+}
+
+/// Loads a page of rows: all are asked at once and each is shown, in its place, as it comes
+/// (movies.tsx, shows.tsx, kids.tsx, discover.tsx). `updates()` gives the page now and after
+/// every change; `load()` returns when the first pages are in. Cancelling the task that called
+/// `load` stops it.
+public actor RowsLoader {
+    private struct Loaded { var items: [Meta], page: Int, hasMore: Bool }
+
+    /// What the page is made of, whatever stands in for it now.
+    private let made: [RowSpec]
+    private var specs: [RowSpec]
+    /// Used instead when none of `specs` gave anything: Cinemeta's lists where TMDB can't be asked.
+    private let fallback: [RowSpec]
+    private let rules: RowRules
+    private let hero: @Sendable () async throws -> [Meta]
+    private let fallbackHero: @Sendable () async throws -> [Meta]
+
+    private var rows: [String: Loaded] = [:]
+    private var failures: [String: BrowseFailure] = [:]
+    private var shownHero: [Meta] = []
+    private var state: BrowsePage.State = .loading
+    private var busy: Set<String> = []
+    private var listeners: [Int: AsyncStream<BrowsePage>.Continuation] = [:]
+    private var nextListener = 0
+
+    public init(
+        _ specs: [RowSpec], rules: RowRules = RowRules(), fallback: [RowSpec] = [],
+        hero: @escaping @Sendable () async throws -> [Meta] = { [] }, fallbackHero: @escaping @Sendable () async throws -> [Meta] = { [] }
+    ) {
+        made = specs; self.specs = specs; self.rules = rules; self.fallback = fallback; self.hero = hero; self.fallbackHero = fallbackHero
+    }
+
+    public var page: BrowsePage {
+        BrowsePage(
+            hero: shownHero, rows: arrange(specs.compactMap { s in rows[s.key].map { (s, $0.items, $0.hasMore) } }, hero: shownHero, rules: rules),
+            state: state, missing: specs.map(\.key).filter { failures[$0] != nil })
+    }
+
+    public func updates() -> AsyncStream<BrowsePage> {
+        let (stream, out) = AsyncStream.makeStream(of: BrowsePage.self, bufferingPolicy: .bufferingNewest(1))
+        let id = nextListener
+        nextListener += 1
+        listeners[id] = out
+        out.onTermination = { _ in Task { await self.drop(id) } }
+        out.yield(page)
+        return stream
+    }
+
+    private func drop(_ id: Int) { listeners[id] = nil }
+    private func tell() { let p = page; for l in listeners.values { l.yield(p) } }
+
+    /// Loads the page from the start. What is there stays until its row has come again.
+    @discardableResult
+    public func load() async -> BrowsePage {
+        state = .loading
+        if specs.map(\.key) != made.map(\.key) { specs = made; rows = [:]; failures = [:] }
+        tell()
+        async let picture: Void = showHero(hero)
+        await ask(specs)
+        await picture
+        if !specs.contains(where: { !$0.own && rows[$0.key] != nil }), !fallback.isEmpty, !Task.isCancelled {
+            let first = failures
+            failures = [:]
+            specs = fallback
+            async let picture: Void = showHero(fallbackHero)
+            await ask(fallback)
+            await picture
+            if rows.isEmpty, failures.isEmpty { failures = first }
+        }
+        await fill()
+        if Task.isCancelled { return page }
+        settle()
+        return page
+    }
+
+    private func fill() async {
+        guard rules.fill > 0 else { return }
+        for _ in 0..<4 where !Task.isCancelled {
+            let shown = Dictionary(page.rows.map { ($0.key, $0.items.count) }) { $1 }
+            let short = specs.map(\.key).filter { rows[$0]?.hasMore == true && (shown[$0] ?? 0) < rules.fill }
+            if short.isEmpty { return }
+            await withTaskGroup(of: Void.self) { group in for k in short { group.addTask { await self.more(k) } } }
+        }
+    }
+
+    /// Asks again for the rows that didn't come.
+    @discardableResult
+    public func retry() async -> BrowsePage {
+        let missing = specs.filter { failures[$0.key] != nil }
+        if missing.isEmpty { return page }
+        state = .loading
+        tell()
+        await ask(missing)
+        if !Task.isCancelled { settle() }
+        return page
+    }
+
+    private func settle() {
+        state = !rows.isEmpty ? .ready : (failures.isEmpty ? .empty : .failed(specs.lazy.compactMap { self.failures[$0.key] }.first ?? .unreachable))
+        tell()
+    }
+
+    private func showHero(_ from: @Sendable () async throws -> [Meta]) async {
+        guard let list = try? await from(), !Task.isCancelled, !list.isEmpty else { return }
+        shownHero = list
+        tell()
+    }
+
+    private func ask(_ list: [RowSpec]) async {
+        await withTaskGroup(of: (RowSpec, Result<[Meta], Error>).self) { group in
+            for s in list {
+                group.addTask { do { return (s, .success(try await s.fetch(1))) } catch { return (s, .failure(error)) } }
+            }
+            for await (s, answer) in group {
+                if Task.isCancelled { continue }
+                switch answer {
+                case .success(let items):
+                    failures[s.key] = nil
+                    var seen = Set<String>()
+                    let own = items.filter { seen.insert($0.id).inserted }
+                    rows[s.key] = own.isEmpty ? nil : Loaded(items: Array(own.prefix(rules.most)), page: 1, hasMore: s.pages && items.count >= rules.fullPage && own.count < rules.most)
+                case .failure(let e):
+                    failures[s.key] = .of(e)
+                }
+                tell()
+            }
+        }
+    }
+
+    /// The next page of a row, when its end comes into view. Asked twice at once, it is fetched
+    /// once; one that fails can be asked again.
+    public func more(_ key: String) async {
+        guard let spec = specs.first(where: { $0.key == key }), let row = rows[key], row.hasMore, busy.insert(key).inserted else { return }
+        defer { busy.remove(key) }
+        guard let got = try? await spec.fetch(row.page + 1), !Task.isCancelled, var now = rows[key], now.page == row.page else { return }
+        var ids = Set(now.items.map(\.id))
+        now.items = Array((now.items + got.filter { ids.insert($0.id).inserted }).prefix(rules.most))
+        now.page += 1
+        now.hasMore = got.count >= rules.leastPage && now.items.count < rules.most && now.page < rules.mostPages
+        rows[key] = now
+        tell()
+    }
+}
+
+/// The rows as the page shows them: repeats taken out by its rules, short ones left out.
+func arrange(_ loaded: [(spec: RowSpec, items: [Meta], hasMore: Bool)], hero: [Meta], rules: RowRules) -> [BrowseRow] {
+    func row(_ s: RowSpec, _ items: [Meta], _ more: Bool) -> BrowseRow {
+        BrowseRow(key: s.key, title: s.title, kicker: s.kicker, addon: s.addon, items: items, ranked: s.ranked, hasMore: more)
+    }
+    var seen = Set(hero.map(\.id))
+    var top: [BrowseRow] = []
+    var rest = loaded
+    if let name = rules.topTen, let t = loaded.first(where: { $0.spec.key == "trending" }), t.items.count >= 10 {
+        let ten = Array(t.items.prefix(10))
+        top = [BrowseRow(key: "top10", title: name, items: ten, ranked: true)]
+        if case .once = rules.repeats { seen.formUnion(ten.map(\.id)) }
+        rest.removeAll { $0.spec.key == "trending" }
+    }
+    var shown: [String: [Meta]] = [:]
+    switch rules.repeats {
+    case .any: for r in rest { shown[r.spec.key] = r.items }
+    case .notHero: for r in rest { shown[r.spec.key] = r.spec.repeats ? r.items : r.items.filter { !seen.contains($0.id) } }
+    case .once: for r in rest { shown[r.spec.key] = r.spec.repeats ? r.items : r.items.filter { seen.insert($0.id).inserted } }
+    case .franchise:
+        let held = Set(hero.map { Anime.franchiseKey($0.name) })
+        var pools: [String: Set<String>] = [:]
+        for r in rest {
+            shown[r.spec.key] = r.spec.repeats ? r.items : r.items.compactMap { m in
+                guard pools[r.spec.pool, default: held].insert(Anime.franchiseKey(m.name)).inserted else { return nil }
+                var m = m
+                m.name = Anime.franchiseName(m.name)
+                return m
+            }
+        }
+    case .topUp(let least, let first):
+        let guarded = seen
+        for r in first.compactMap({ k in rest.first { $0.spec.key == k || $0.spec.key.startsWith(k + ":") } }) + rest where shown[r.spec.key] == nil {
+            if r.spec.repeats { shown[r.spec.key] = r.items; continue }
+            var taken = r.items.filter { seen.insert($0.id).inserted }
+            var ids = Set(taken.map(\.id))
+            // First from what other rows show, and only then from the big picture.
+            for hold in [guarded, []] where taken.count < least {
+                for m in r.items where taken.count < least && !hold.contains(m.id) && ids.insert(m.id).inserted { taken.append(m) }
+            }
+            shown[r.spec.key] = taken
+        }
+    }
+    return top + rest.compactMap { r in
+        let items = shown[r.spec.key] ?? []
+        return items.isEmpty || (!r.spec.own && items.count < rules.least) ? nil : row(r.spec, items, r.hasMore)
+    }
+}

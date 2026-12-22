@@ -104,7 +104,11 @@ impl ProxyState {
     }
 
     pub async fn start() -> Result<Self, String> {
-        let listener = TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], 0)))
+        Self::start_on([0, 0, 0, 0]).await
+    }
+
+    pub async fn start_on(address: [u8; 4]) -> Result<Self, String> {
+        let listener = TcpListener::bind(SocketAddr::from((address, 0)))
             .await
             .map_err(|e| format!("bind failed: {}", e))?;
         let port = listener
@@ -363,11 +367,11 @@ fn hold_while_streaming(session: &Session, response: Response) -> Response {
     Response::from_parts(parts, Body::from_stream(body))
 }
 
-pub(crate) fn shutdown(app: &tauri::AppHandle) {
-    use tauri::Manager;
+pub(crate) fn shutdown(app: &crate::host::AppHandle) {
+    use crate::host::Manager;
 
     let state = app.state::<ProxyState>().inner().clone();
-    tauri::async_runtime::block_on(async move {
+    crate::host::async_runtime::block_on(async move {
         state.stop_all_hls().await;
     });
 }
@@ -968,25 +972,25 @@ fn inject_hls_codecs(body: &str) -> String {
     out
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn proxy_register(
     args: RegisterArgs,
-    state: tauri::State<'_, ProxyState>,
+    state: crate::host::State<'_, ProxyState>,
 ) -> Result<RegisterResult, String> {
     Ok(state.register(args).await)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn proxy_unregister(
     session_id: String,
-    state: tauri::State<'_, ProxyState>,
+    state: crate::host::State<'_, ProxyState>,
 ) -> Result<(), String> {
     state.unregister(&session_id).await;
     Ok(())
 }
 
-#[tauri::command]
-pub async fn proxy_gc_idle(state: tauri::State<'_, ProxyState>) -> Result<usize, String> {
+#[crate::host::command]
+pub async fn proxy_gc_idle(state: crate::host::State<'_, ProxyState>) -> Result<usize, String> {
     Ok(state.gc_idle().await)
 }
 
