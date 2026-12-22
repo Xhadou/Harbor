@@ -1,5 +1,5 @@
 pub mod analysis_control;
-mod analysis_windows;
+pub(crate) mod analysis_windows;
 pub mod cache_audio;
 mod cache_subtitles;
 pub mod playback_vad;
@@ -47,7 +47,7 @@ impl Drop for BusyGuard {
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn sync_subtitle(
     url: String,
     headers: Option<HashMap<String, String>>,

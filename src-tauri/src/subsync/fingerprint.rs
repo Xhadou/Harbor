@@ -287,7 +287,7 @@ pub fn acoustid_lookup_url(client_key: &str, duration: f64, compressed: &str) ->
     )
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn compute_chromaprint(
     url: String,
     headers: Option<HashMap<String, String>>,

@@ -222,7 +222,7 @@ fn store_mask(info_hash: &str, file_idx: usize, sig: String, mask: Vec<(f32, f32
     cache.insert((info_hash.to_string(), file_idx), (sig, mask));
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn torrent_sync_availability(
     info_hash: String,
     file_idx: usize,
@@ -241,7 +241,7 @@ pub async fn torrent_sync_availability(
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn torrent_sync_subtitle(
     info_hash: String,
@@ -323,7 +323,7 @@ pub async fn torrent_sync_subtitle(
     }))
 }
 
-#[tauri::command]
+#[crate::host::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn torrent_score_transform(
     info_hash: String,

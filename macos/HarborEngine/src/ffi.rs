@@ -61,9 +61,23 @@ fn slot() -> MutexGuard<'static, Slot> {
     SLOT.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// Subtitle sync answers with codes of plain words: "moonshine-python3-required".
+fn is_worded_code(text: &str) -> bool {
+    let words = text.split('-').collect::<Vec<_>>();
+    words.len() > 1
+        && words.iter().all(|word| {
+            let letters = word.strip_suffix(|c: char| c.is_ascii_digit()).unwrap_or(word);
+            (1..=16).contains(&letters.len()) && letters.bytes().all(|b| b.is_ascii_lowercase())
+        })
+}
+
 /// Some errors open with a code the app acts on ("ROKU_MEDIA_ASSISTANT_MISSING: …"), which would
 /// otherwise look like a token.
 fn without_private_parts(error: &str) -> String {
+    let (code, rest) = error.split_at(error.find(':').unwrap_or(error.len()));
+    if is_worded_code(code) {
+        return format!("{code}{}", scrub(rest));
+    }
     match error.split_once(": ") {
         Some((code, rest)) if code.bytes().all(|b| b.is_ascii_uppercase() || b == b'_') => {
             format!("{code}: {}", scrub(rest))
@@ -196,5 +210,7 @@ mod tests {
         let error = without_private_parts("request: https://cdn.example/dl/s3cr3t?token=abcdef");
         assert!(error.contains("cdn.example"));
         assert!(!error.contains("s3cr3t") && !error.contains("abcdef"));
+        assert_eq!(without_private_parts("moonshine-python3-required"), "moonshine-python3-required");
+        assert_eq!(without_private_parts("0b8f42aa-11c4-4f7e-9f0e-1c2d3e4f5a6b"), "[REDACTED]");
     }
 }
