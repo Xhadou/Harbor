@@ -181,7 +181,7 @@ struct ControlView: View {
         case .back:
             Button { model.askToLeave() } label: { Image(systemName: "chevron.backward").font(.system(size: 19, weight: .semibold)) }
                 .buttonStyle(BarButton()).help(tr("common.back"))
-        case .title: TitleLines(model: model)
+        case .title: if let app = model.app { PlayerTitle(model: model, app: app) }
         case .clock: ClockText()
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
@@ -248,28 +248,6 @@ struct ControlView: View {
     }
 }
 
-/// The title, the episode under it, and the picture's size.
-private struct TitleLines: View {
-    let model: PlayerModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(model.request.title.name).font(.system(size: 18, weight: .semibold)).lineLimit(1)
-            if let line { Text(line).font(Typeface.body).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
-        }
-        .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
-    }
-
-    private var line: String? {
-        let r = model.request
-        var parts: [String] = []
-        if let n = r.numbers, !r.title.isMovie {
-            parts.append(tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (r.episode.map { " · \($0.label)" } ?? ""))
-        }
-        if let s = r.sourceLabel { parts.append(s) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-}
 
 private struct ClockText: View {
     var body: some View {

@@ -11,6 +11,7 @@ public struct Track: Hashable, Sendable, Identifiable {
     public var title: String?
     public var lang: String?
     public var codec: String?
+    /// Showing (or heard) as the main track of its kind.
     public var selected: Bool
     /// Shown as the second subtitle, over the first.
     public var second: Bool

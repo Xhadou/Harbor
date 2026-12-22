@@ -1,0 +1,88 @@
+import HarborKit
+import SwiftUI
+
+// What the profile's settings mean for Play, the sources and the title pages.
+
+extension AppModel {
+    func asked(_ r: SourcesRequest) -> StreamChoices.Asked {
+        let video = r.title.isMovie ? nil : seasonEpisode(r.title.id, r.videoId)
+        return .init(type: r.title.type, id: r.title.id, name: r.title.name, year: r.title.releaseInfo.flatMap { Int($0.prefix(4)) },
+                     genres: r.title.genres, season: r.episode?.season ?? video?.season, episode: r.episode?.episode ?? video?.episode)
+    }
+
+    /// Play on a title, an episode or a Continue Watching card: the source the settings pick, or the list.
+    func launch(_ request: SourcesRequest) {
+        var r = request
+        r.auto = autoPick(r)
+        showSources(r)
+    }
+
+    private func autoPick(_ r: SourcesRequest) -> AutoPick? {
+        let last = lastSource(r.title)
+        var pick = AutoPick(best: flag("instantPlay"))
+        if let last {
+            pick.last = flag("rememberLastStream") && last.videoId == r.videoId
+            if flag("seasonSourceLock"), !r.title.isMovie, let was = seasonEpisode(r.title.id, last.videoId), let now = asked(r).season { pick.season = was.season == now }
+        }
+        return pick.last || pick.season || pick.best ? pick : nil
+    }
+
+    /// The source to start by itself; nil shows the list.
+    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef) -> ScoredStream? {
+        if auto.last || auto.season, let same = carryOn(ranked, last: lastSource(title)) { return same }
+        return auto.best ? ranked.first : nil
+    }
+
+    /// Tells the trackers the profile is signed in to what plays, one after another in order.
+    func scrobblers(for r: PlaybackRequest) -> [Scrobbler] {
+        guard let p = active, let target = ScrobbleTarget.of(type: r.title.type, id: r.title.id, videoId: r.videoId) else { return [] }
+        let trackers = trackers
+        return [Tracker.trakt, .simkl].compactMap { t in
+            guard center.connections[t]?.connected == true, t != .simkl || flag("simklScrobbleEnabled") else { return nil }
+            var before: Task<Void, Never>?
+            return Scrobbler(point: point(r.title.id)) { action, progress in
+                before = Task { [before] in
+                    await before?.value
+                    await trackers.scrobble(p.syncId, t, action: action, target: target, progress: progress)
+                }
+            }
+        }
+    }
+
+    // MARK: Spoilers (spoilers.ts)
+
+    struct Mask: Equatable { var still = false, title = false, words = false }
+
+    /// What stays hidden of an episode until it has been watched.
+    func mask(watched: Bool, next: Bool) -> Mask {
+        guard flag("hideSpoilers"), !watched, !(next && flag("spoilerSkipNext")) else { return Mask() }
+        return Mask(still: flag("spoilerHideThumbnails"), title: flag("spoilerHideTitles"), words: flag("spoilerHideDescriptions"))
+    }
+
+    func scale(_ key: String) -> CGFloat { CGFloat(min(max(setting(key)?.looseDouble ?? 1, 0.8), 1.6)) }
+}
+
+/// How cards and rows are written, as the profile's settings have it.
+struct CardLook: Equatable {
+    var words = true
+    var tick = true
+    var titleScale: CGFloat = 1
+    var rowScale: CGFloat = 1
+}
+
+extension AppModel {
+    var cardLook: CardLook {
+        CardLook(words: !flag("hidePosterTitles"), tick: flag("showWatchedBadge"), titleScale: scale("cardTitleScale"), rowScale: scale("rowTitleScale"))
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var cardLook = CardLook()
+}
+
+extension View {
+    /// Out of focus until the pointer is over it.
+    func hidden(_ on: Bool, radius: CGFloat) -> some View {
+        blur(radius: on ? radius : 0).animation(Motion.quick, value: on)
+    }
+}

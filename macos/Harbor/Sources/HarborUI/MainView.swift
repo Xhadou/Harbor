@@ -15,12 +15,16 @@ struct MainView: View {
     let model: AppModel
     @State private var frames = FrameBook()
     @State private var columns: NavigationSplitViewVisibility = .all
+    @State private var detail: CGRect = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
+            // A new language writes each column anew, never the split view itself: two of those at
+            // once leave the sidebar under the window's buttons.
+            SidebarColumn(model: model)
+                .id(model.language)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 240, max: 300)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
                 .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
         } detail: {
@@ -31,7 +35,7 @@ struct MainView: View {
                 ZStack(alignment: .topLeading) {
                     PlaceView(model: model, frames: frames)
                         .frame(width: geo.size.width, height: geo.size.height)
-                        .allowsHitTesting(model.pages.isEmpty)
+                        .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
                         // A page's last row of pixels lets the one below through; cover it.
                         .overlay(alignment: .bottom) {
                             Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
@@ -44,9 +48,11 @@ struct MainView: View {
                             .allowsHitTesting(i == model.pages.count - 1)
                     }
                 }
+                .id(model.language)
             }
             .background(Theme.canvas)
             .clipped()
+            .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
@@ -58,12 +64,15 @@ struct MainView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
+        .overlay { SettingsPinGate(model: model) }
+        .environment(\.cardLook, model.cardLook)
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
         switch entry.page {
-        case .title(let ref): TitleView(model: model, ref: ref, active: top)
-        case .sources(let request): SourcesView(model: model, request: request, active: top)
+        case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
+        case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
         }
     }
 
@@ -134,7 +143,7 @@ extension View {
     /// The page on top has the keyboard: when it opens, when what covered it closes, and when the
     /// player over it goes.
     func holdsKeys(_ focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel) -> some View {
-        modifier(HoldsKeys(focused: focused, active: active, playing: model.playerCovers))
+        modifier(HoldsKeys(focused: focused, active: active, model: model))
     }
 }
 
@@ -158,37 +167,66 @@ private struct SideKeys: ViewModifier {
 private struct HoldsKeys: ViewModifier {
     let focused: FocusState<Bool>.Binding
     let active: Bool
-    let playing: Bool
+    let model: AppModel
 
     func body(content: Content) -> some View {
+        let playing = model.playerCovers
         content
-            .focusable()
+            .focusable(active)
             .focusEffectDisabled()
             .focused(focused)
-            // Again on the next turns: a view still on its way out keeps the keyboard until it has gone.
             .task(id: active && !playing) {
                 guard active && !playing else { return }
-                focused.wrappedValue = true
-                for wait in [60, 300] {
-                    guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
-                    if !focused.wrappedValue { focused.wrappedValue = true }
-                }
+                // Asked anew each time: a page on its way out runs on, and would take the player's keys.
+                await claimKeys(focused, unless: { model.playerCovers })
             }
+    }
+}
+
+/// Asks for the keyboard now and on the next turns: a view on its way out keeps it until it has gone.
+@MainActor func claimKeys(_ focused: FocusState<Bool>.Binding, unless busy: () -> Bool = { false }) async {
+    for wait in [0, 60, 300, 700] {
+        guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+        if !focused.wrappedValue, !busy() { focused.wrappedValue = true }
     }
 }
 
 // MARK: Sidebar
 
+/// The app's places, or Settings' pages while it is open.
+private struct SidebarColumn: View {
+    let model: AppModel
+
+    var body: some View {
+        let open = model.center.isOpen
+        ZStack {
+            Sidebar(model: model).opacity(open ? 0 : 1).allowsHitTesting(!open).disabled(open).accessibilityHidden(open)
+            if open { SettingsSidebar(model: model).transition(.opacity) }
+        }
+        .frame(minWidth: 240, maxWidth: .infinity)
+    }
+}
+
 struct Sidebar: View {
     let model: AppModel
 
     var body: some View {
+        // The foot stays while Settings is open, as Settings shrinks back into its button. The list
+        // goes, because Tab finds a hidden one.
+        ZStack {
+            Color.clear
+            if !model.center.isOpen { list.transition(.opacity) }
+        }
+        .safeAreaInset(edge: .bottom) { foot }
+    }
+
+    private var list: some View {
         List(selection: Binding<Place?>(
             get: { model.place },
             set: { if let p = $0 { model.backToPlace(p) } })
         ) {
             Section {
-                ForEach(Place.allCases.filter { $0 != .downloads || model.canDownload }) { p in
+                ForEach(model.places) { p in
                     Label {
                         Text(p.title)
                     } icon: {
@@ -202,7 +240,6 @@ struct Sidebar: View {
         }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom) { foot }
     }
 
     private var foot: some View {
@@ -210,9 +247,11 @@ struct Sidebar: View {
             if let p = model.active {
                 Menu {
                     Button(tr("Switch profile"), systemImage: "person.2", action: model.switchProfile)
-                    Divider()
-                    Button(tr("Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
-                        Task { await model.signOut() }
+                    if !p.kid {
+                        Divider()
+                        Button(tr("Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
+                            Task { await model.signOut() }
+                        }
                     }
                 } label: {
                     HStack(spacing: 8) {
@@ -227,6 +266,16 @@ struct Sidebar: View {
                 .fixedSize()
             }
             Spacer(minLength: 0)
+            if model.active?.kid != true {
+                Button(action: model.toggleSettings) {
+                    Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
+                        .frame(width: 28, height: 28).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(tr("Settings"))
+                .accessibilityLabel(tr("Settings"))
+                .background { WindowFrame { model.center.button = $0 } }
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

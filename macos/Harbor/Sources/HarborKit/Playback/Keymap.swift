@@ -106,7 +106,7 @@ public struct KeyStroke: Hashable, Sendable {
 }
 
 /// The player's keys with the viewer's own on top (the `hotkeys` setting).
-public struct Hotkeys: Sendable {
+public struct Keymap: Sendable {
     private let own: [String: String]
 
     public init(settings: JSON.Object? = nil) {
@@ -167,67 +167,8 @@ public struct Hotkeys: Sendable {
         return order.filter { mods.contains($0.0) && !($0.0 == "shift" && typed) }.map(\.1).joined() + (signs[key] ?? key.uppercased())
     }
 
-    /// In the order of the shortcuts list.
-    static let table: [PlayerShortcut] = [
-        row(.close, "Playback", trKey("Close player"), "Escape"),
-        row(.playPause, "Playback", trKey("Play / pause"), "Space"),
-        row(.fullScreen, "Playback", trKey("Toggle fullscreen"), "f"),
-        row(.pictureInPicture, "Playback", trKey("Picture-in-picture"), "u"),
-        row(.lock, "Playback", trKey("Lock player controls"), "meta+l"),
-        row(.stats, "Playback", trKey("Toggle stats overlay"), "i"),
-        row(.console, "Playback", trKey("Playback console"), "`"),
-        row(.skip, "Playback", trKey("Skip intro / credits"), "k"),
-        row(.undoSkip, "Playback", trKey("Undo skip"), "shift+k"),
-        row(.crop, "Playback", trKey("Cycle aspect / crop"), "v"),
-        row(.zoomOut, "Playback", trKey("Zoom out"), "-"),
-        row(.zoomIn, "Playback", trKey("Zoom in"), "="),
-        row(.screenshot, "Playback", trKey("Screenshot"), "p"),
-        row(.editLayout, "Panels", trKey("Edit player layout"), "ctrl+e"),
-        row(.anime4kToggle, "Playback", trKey("Toggle Anime4K"), "a"),
-        row(.anime4kOn, "Playback", trKey("Anime4K on"), "ctrl+1"),
-        row(.anime4kOff, "Playback", trKey("Anime4K off"), "ctrl+0"),
-        row(.seekBack, "Seeking", trKey("Seek back"), "ArrowLeft"),
-        row(.seekForward, "Seeking", trKey("Seek forward"), "ArrowRight"),
-        row(.seekBackShort, "Seeking", trKey("Short seek back"), "shift+ArrowLeft"),
-        row(.seekForwardShort, "Seeking", trKey("Short seek forward"), "shift+ArrowRight"),
-        row(.seekBack30, "Seeking", trKey("Seek back 30s"), ","),
-        row(.seekForward30, "Seeking", trKey("Seek forward 30s"), "."),
-        row(.frameBack, "Seeking", trKey("Previous frame"), "shift+<"),
-        row(.frameForward, "Seeking", trKey("Next frame"), "shift+>"),
-        row(.toStart, "Seeking", trKey("Jump to start"), "Home"),
-        row(.toEnd, "Seeking", trKey("Jump to end"), "End"),
-        row(.loopStart, "Seeking", trKey("Set loop start (A)"), "shift+i"),
-        row(.loopEnd, "Seeking", trKey("Set loop end (B)"), "shift+o"),
-        row(.loopClear, "Seeking", trKey("Clear A-B loop"), "shift+l"),
-        row(.volumeUp, "Volume", trKey("Volume up"), "ArrowUp"),
-        row(.volumeDown, "Volume", trKey("Volume down"), "ArrowDown"),
-        row(.mute, "Volume", trKey("Toggle mute"), "m"),
-        row(.subtitles, "Tracks", trKey("Cycle subtitles"), "s"),
-        row(.subtitlesAlt, "Tracks", trKey("Cycle subtitles (alt)"), "c"),
-        row(.subtitlesBack, "Tracks", trKey("Cycle subtitles backward"), "shift+s"),
-        row(.audio, "Tracks", trKey("Cycle audio tracks"), "d"),
-        row(.subtitlesSmaller, "Tracks", trKey("Smaller subtitles"), "shift+{"),
-        row(.subtitlesLarger, "Tracks", trKey("Larger subtitles"), "shift+}"),
-        row(.subtitlesEarlier, "Tracks", trKey("Subtitle delay −0.1s"), "z"),
-        row(.subtitlesLater, "Tracks", trKey("Subtitle delay +0.1s"), "x"),
-        row(.nextEpisode, "Navigation", trKey("Next episode"), "n"),
-        row(.previousEpisode, "Navigation", trKey("Previous episode"), "b"),
-        row(.slower, "Speed", trKey("Speed down"), "["),
-        row(.faster, "Speed", trKey("Speed up"), "]"),
-        row(.switchSource, "Panels", trKey("Stream switcher"), "w"),
-        row(.episodes, "Panels", trKey("Up next / episodes"), "e"),
-        row(.shortcuts, "Panels", trKey("Show keyboard shortcuts"), "shift+?"),
-        row(.sleepAtEnd, "Panels", trKey("Sleep at end of episode"), "l"),
-        row(.reload, "Recovery", trKey("Reload source"), "ctrl+alt+r"),
-    ]
-
-    private static func row(_ a: PlayerAction, _ group: String, _ label: String, _ key: String) -> PlayerShortcut {
-        PlayerShortcut(action: a, group: group, label: label, binding: key)
+    /// In the order of the shortcuts list, which Settings has with more words (Hotkeys.all).
+    static let table: [PlayerShortcut] = Hotkeys.all.compactMap { k in
+        PlayerAction(rawValue: k.id).map { PlayerShortcut(action: $0, group: k.group, label: k.label, binding: k.standard) }
     }
-
-    /// The groups' names, for the string tables.
-    static let groupNames = [
-        trKey("Playback"), trKey("Panels"), trKey("Seeking"), trKey("Volume"), trKey("Tracks"), trKey("Navigation"),
-        trKey("Speed"), trKey("Recovery"),
-    ]
 }

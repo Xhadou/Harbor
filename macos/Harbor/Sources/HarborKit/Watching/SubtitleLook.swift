@@ -25,7 +25,11 @@ public struct SubtitleLook: Hashable, Sendable {
     public var spacing = 0.0
     public var hideSdh = false
     public var liftsAboveControls = true
+    /// By its stored name: "inter", "serif", "custom:…".
     public var font = "inter"
+    /// What happens to a subtitle's own look: "no" keeps it, "font" changes only its typeface,
+    /// "scale" its size too, "force" and "strip" put this look in its place.
+    public var own = "no"
 
     public init() {}
 
@@ -51,9 +55,10 @@ public struct SubtitleLook: Hashable, Sendable {
         font = s.string("subFontFamily") ?? font
         if font.hasPrefix("custom:") {
             let id = font.dropFirst(7)
-            let own = (s.array("customFonts") ?? []).first { $0["id"]?.string == String(id) }
-            customFont = own?["family"]?.string ?? own?["name"]?.string
+            let mine = (s.array("customFonts") ?? []).first { $0["id"]?.string == String(id) }
+            customFont = mine?["family"]?.string ?? mine?["name"]?.string
         }
+        if let o = s.string("subAssOverride"), ["no", "scale", "font", "force", "strip"].contains(o) { own = o }
     }
 
     var customFont: String?
@@ -63,13 +68,13 @@ public struct SubtitleLook: Hashable, Sendable {
         ("inter", trKey("Inter")), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
     ]
 
-    /// The font mpv is asked for: Inter comes with the app, the others with every Mac.
-    var family: String {
+    /// The font mpv is asked for (sub-style.ts `mpvFontFor`); the app brings the ones a Mac hasn't.
+    public var family: String {
         switch font {
-        case "system": "Helvetica Neue"
-        case "rounded": "Arial Rounded MT Bold"
+        case "arabic": "Vazirmatn"
         case "serif": "Times New Roman"
-        case "arabic": "Geeza Pro"
+        case "rounded": "Fredoka"
+        case "system": "Helvetica Neue"
         default: customFont ?? "Inter"
         }
     }
@@ -80,6 +85,9 @@ public struct SubtitleLook: Hashable, Sendable {
         return [
             ("sub-font-size", "32"),
             ("sub-font", family),
+            // mpv's "yes" lets the one style line below swap the typeface and nothing else.
+            ("sub-ass-override", own == "font" ? "yes" : own),
+            ("sub-ass-style-overrides", own == "font" ? "FontName=\(family)" : ""),
             ("sub-scale", number(min(4, max(0.4, size / 32)))),
             ("sub-color", Self.color(color, opacity)),
             ("sub-border-color", Self.color(borderColor, opacity)),

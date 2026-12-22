@@ -93,7 +93,7 @@ struct HomeView: View {
                   let url = rows.first(where: { $0.id == f.row })?.items.first(where: { $0.id == f.item })?.backdrop else { return }
             ImageCache.shared.prefetch([url], pixels: ImageCache.bucket(TitleView.backdropWidth * 2))
         }
-        .holdsKeys($focused, when: model.pages.isEmpty, model: model)
+        .holdsKeys($focused, when: model.pages.isEmpty && !model.center.isOpen, model: model)
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
         }
@@ -191,7 +191,7 @@ struct HeroView: View {
                 HStack(spacing: 12) {
                     Button {
                         if item.isMovie {
-                            model.showSources(SourcesRequest(title: item, videoId: item.id))
+                            model.launch(SourcesRequest(title: item, videoId: item.id))
                         } else {
                             model.open(item)
                         }

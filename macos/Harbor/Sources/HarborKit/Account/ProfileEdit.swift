@@ -39,7 +39,7 @@ public func colourName(_ hex: String) -> String {
 public func newSyncId() -> String { "s_" + UUID().uuidString.lowercased() }
 
 private let nameMax = 32
-private let kidAge = 7
+public let kidAge = 7
 
 private func idOf(_ e: JSON) -> String? { e.object?["syncId"]?.text }
 
@@ -95,6 +95,14 @@ public func setProfileColour(_ value: JSON.Object, syncId: String, colour: Strin
     editOne(value, syncId, now) { _ in [("color", .string(colour)), ("avatar", .null)] }
 }
 
+/// The picture put back beside a changed colour, whichever kind it is.
+public func keepPicture(_ value: JSON.Object, syncId: String, picture: String) -> JSON.Object? {
+    var list = profilesOf(value)
+    guard let at = list.firstIndex(where: { idOf($0) == syncId && live($0) }), let p = list[at].object else { return nil }
+    list[at] = .object(p.setting([("avatar", .string(picture))]))
+    return value.setting([("profiles", .array(list))])
+}
+
 /// One of the pictures bundled with the apps ("/avatars/…" or "/kids/avatars/…"), the only kind every device can show.
 public func setProfilePicture(_ value: JSON.Object, syncId: String, avatar: String, now: Int) -> JSON.Object? {
     if !avatar.startsWith("/avatars/") && !avatar.startsWith("/kids/avatars/") { return nil }
@@ -146,4 +154,28 @@ public func removeProfile(_ value: JSON.Object, syncId: String, active: String?,
         next = changed
     }
     return next
+}
+
+// MARK: Locks and scope
+
+/// The sidebar's places a profile can put behind its PIN, by the current app's names (lockable-tabs.ts).
+public let lockableTabs: [(key: String, name: String)] = [
+    ("discover", trKey("Discover")), ("movies", trKey("Movies")), ("shows", trKey("Shows")), ("sports", trKey("Sports")),
+    ("anime", trKey("Anime")), ("liveTv", trKey("Live TV")), ("calendar", trKey("Calendar")), ("library", trKey("My Library")),
+    ("addons", trKey("Addons")),
+]
+
+/// Which places wait for the PIN. As the current app writes it: every place named, or null when none does.
+public func setLockedTabs(_ value: JSON.Object, syncId: String, tabs: Set<String>, now: Int) -> JSON.Object? {
+    editOne(value, syncId, now) { p in
+        if tabs.isEmpty { return [("lockedTabs", .null)] }
+        // A place a newer build added stays as it was.
+        let kept = p["lockedTabs"]?.object ?? JSON.Object()
+        return [("lockedTabs", .object(kept.setting(lockableTabs.map { ($0.key, JSON.bool(tabs.contains($0.key))) })))]
+    }
+}
+
+/// On the household's shared settings, or on its own.
+public func setSettingsLinked(_ value: JSON.Object, syncId: String, linked: Bool, now: Int) -> JSON.Object? {
+    editOne(value, syncId, now) { _ in [("settingsLinked", .bool(linked))] }
 }

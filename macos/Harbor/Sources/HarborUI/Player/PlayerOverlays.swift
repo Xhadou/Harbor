@@ -113,7 +113,7 @@ private struct LockedView: View {
             Color.black.opacity(0.001).onContinuousHover { _ in near = true }
             if near {
                 Button { model.setLocked(false) } label: {
-                    Label(tr("Unlock controls") + "  " + Hotkeys.display(model.hotkeys.binding(.lock)), systemImage: "lock.fill")
+                    Label(tr("Unlock controls") + "  " + Keymap.display(model.hotkeys.binding(.lock)), systemImage: "lock.fill")
                         .font(.system(size: 14, weight: .semibold)).padding(.horizontal, 20).frame(height: 44)
                 }
                 .buttonStyle(.plain).foregroundStyle(.white)
@@ -163,7 +163,7 @@ private struct ShortcutsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tr("Keyboard shortcuts")).font(.system(size: 22, weight: .bold))
-                    Text(tr("Press {key} to close. Change these in Settings.", ["key": Hotkeys.display(model.hotkeys.binding(.shortcuts))])).font(Typeface.body).foregroundStyle(.white.opacity(0.6))
+                    Text(tr("Press {key} to close. Change these in Settings.", ["key": Keymap.display(model.hotkeys.binding(.shortcuts))])).font(Typeface.body).foregroundStyle(.white.opacity(0.6))
                 }
                 ScrollView(.vertical) {
                     HStack(alignment: .top, spacing: 40) {
@@ -176,7 +176,7 @@ private struct ShortcutsView: View {
                                             HStack {
                                                 Text(tr(r.label)).font(Typeface.body)
                                                 Spacer(minLength: 12)
-                                                Text(Hotkeys.display(r.binding)).font(.system(size: 12, weight: .semibold)).padding(.horizontal, 8).frame(minWidth: 26, minHeight: 22)
+                                                Text(Keymap.display(r.binding)).font(.system(size: 12, weight: .semibold)).padding(.horizontal, 8).frame(minWidth: 26, minHeight: 22)
                                                     .background(RoundedRectangle(cornerRadius: 6).fill(.white.opacity(0.13)))
                                             }
                                         }

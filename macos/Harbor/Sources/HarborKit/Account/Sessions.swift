@@ -24,15 +24,15 @@ public struct DeviceDescription: Sendable {
 /// really was idle that long; anything else is refused and marked so.
 public actor Sessions {
     private let store: Store
-    private let harbor: HarborAccount
-    private let sync: SyncDocs
-    private let device: DeviceDescription
-    private let now: @Sendable () -> Int
+    let harbor: HarborAccount
+    let sync: SyncDocs
+    let device: DeviceDescription
+    let now: @Sendable () -> Int
 
-    private static let key = "account:devices"
+    static let key = "account:devices"
     private static let heartbeatMs = 10 * 60_000
-    private static let dayMs = 24 * 3_600_000
-    private static let autoEndDays = 180
+    static let dayMs = 24 * 3_600_000
+    static let autoEndDays = 180
 
     public init(store: Store, harbor: HarborAccount, device: DeviceDescription, sync: SyncDocs? = nil, now: @escaping @Sendable () -> Int = nowMs) {
         self.store = store
@@ -45,13 +45,16 @@ public actor Sessions {
     private func ownKey(_ account: String) -> String { "session.\(account)" }
     private func orderKey(_ account: String) -> String { "sessionOrder.\(account)" }
 
-    private struct Own {
+    /// The account was deleted: nothing of its sessions stays on this Mac.
+    public func forget(_ account: String) { for k in [ownKey(account), orderKey(account)] { store.remove(k) } }
+
+    struct Own {
         let id: String
         let signedInAt: Int
         let lastActive: Int
     }
 
-    private func readOwn(_ account: String) -> Own? {
+    func readOwn(_ account: String) -> Own? {
         guard let o = store.string(ownKey(account)).flatMap({ try? JSON(parsing: $0) })?.object,
               let id = Self.str(o, "id"), let at = Self.num(o, "signedInAt") else { return nil }
         return Own(id: id, signedInAt: at, lastActive: Self.num(o, "lastActive") ?? 0)
@@ -67,14 +70,14 @@ public actor Sessions {
     }
 
     /// Session id → the place it first appeared in; sessions seen in the same pull share one.
-    private func readOrder(_ account: String) -> [String: Int] {
+    func readOrder(_ account: String) -> [String: Int] {
         var out: [String: Int] = [:]
         for (k, v) in store.string(orderKey(account)).flatMap({ try? JSON(parsing: $0) })?.object ?? JSON.Object() { out[k] = v.looseInt ?? 0 }
         return out
     }
 
     @discardableResult
-    private func observe(_ account: String, _ sessions: JSON.Object) -> [String: Int] {
+    func observe(_ account: String, _ sessions: JSON.Object) -> [String: Int] {
         var order = readOrder(account)
         let fresh = sessions.keys.filter { order[$0] == nil }
         if !fresh.isEmpty {
@@ -87,12 +90,12 @@ public actor Sessions {
         return order
     }
 
-    private func isOlder(_ order: [String: Int], _ older: String?, _ newer: String) -> Bool {
+    func isOlder(_ order: [String: Int], _ older: String?, _ newer: String) -> Bool {
         guard let older, let a = order[older], let b = order[newer] else { return false }
         return a < b
     }
 
-    private static func sessionsOf(_ value: JSON?) -> JSON.Object {
+    static func sessionsOf(_ value: JSON?) -> JSON.Object {
         var out = JSON.Object()
         for (k, v) in value?["sessions"]?.object ?? JSON.Object() where v.object != nil { out[k] = v }
         return out
@@ -170,7 +173,7 @@ public actor Sessions {
     }
 
     /// `(this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull`
-    private static func str(_ o: JSON.Object, _ k: String) -> String? { o[k]?.text }
+    static func str(_ o: JSON.Object, _ k: String) -> String? { o[k]?.text }
     /// The same, `longOrNull`.
-    private static func num(_ o: JSON.Object, _ k: String) -> Int? { o[k]?.looseInt }
+    static func num(_ o: JSON.Object, _ k: String) -> Int? { o[k]?.looseInt }
 }

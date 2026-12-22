@@ -52,6 +52,7 @@ struct PosterCard: View {
     let width: CGFloat
     let lit: Bool
     var watched = false
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -60,21 +61,31 @@ struct PosterCard: View {
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
                 .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5).blendMode(.plusLighter))
+                .overlay(alignment: .topTrailing) {
+                    // A card without words says it with the tick alone.
+                    if watched, look.tick, !look.words {
+                        Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 24, height: 24).background(.black.opacity(0.6), in: .circle).padding(8)
+                    }
+                }
                 .lift(lit, width: width)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title.name)
-                    .font(Typeface.cardTitle)
-                    .foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
-                    .lineLimit(1)
-                caption
+            if look.words {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title.name)
+                        .font(.system(size: 15 * look.titleScale, weight: .medium))
+                        .foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
+                        .lineLimit(1)
+                    caption
+                }
+                .frame(width: width, alignment: .leading)
+                .belowLift(lit, width: width, height: width * 1.5)
             }
-            .frame(width: width, alignment: .leading)
-            .belowLift(lit, width: width, height: width * 1.5)
         }
     }
 
     @ViewBuilder private var caption: some View {
         let parts = [title.releaseInfo, title.imdbRating.flatMap { $0.isEmpty ? nil : "IMDb \($0)" }].compactMap { $0 }
+        let watched = watched && look.tick
         if watched || !parts.isEmpty {
             HStack(spacing: 4) {
                 if watched {
@@ -96,6 +107,7 @@ struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     let lit: Bool
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         let height = width * 9 / 16
@@ -123,7 +135,7 @@ struct ContinueCard: View {
             .clipShape(.rect(cornerRadius: Theme.cardRadius))
             .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title.name).font(Typeface.cardTitle).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(item.title.name).font(.system(size: 15 * look.titleScale, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
                 Text(caption).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1)
             }
             .frame(width: width, alignment: .leading)
@@ -162,11 +174,12 @@ struct ShelfRowView<Item: Identifiable, Card: View>: View {
     let onHover: (CardID?) -> Void
     let onPress: (Item, CardID) -> Void
     @ViewBuilder let card: (Item, Bool) -> Card
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(title).font(Typeface.heading).foregroundStyle(Theme.ink)
+                Text(title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
                 if let label = addonLabel(title: title, addon: addon) {
                     Text(label).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 }

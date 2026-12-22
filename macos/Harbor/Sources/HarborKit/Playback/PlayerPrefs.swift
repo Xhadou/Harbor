@@ -6,6 +6,7 @@ public struct PlayerPrefs: Hashable, Sendable {
     public var seekBackSec: Double = 10
     public var seekForwardSec: Double = 10
     public var seekShortSec: Double = 3
+    public var seekShortForwardSec: Double = 3
     public var autoPlayNext = true
     /// -1: 4% of the length, within 15 to 45 seconds; 0: no Up Next card.
     public var nextEpisodeLeadSec = -1
@@ -24,6 +25,7 @@ public struct PlayerPrefs: Hashable, Sendable {
         seekBackSec = number("seekBackStepSec", in: 1...600) ?? seekBackSec
         seekForwardSec = number("seekForwardStepSec", in: 1...600) ?? seekForwardSec
         seekShortSec = number("seekBackStepShortSec", in: 0.5...120) ?? seekShortSec
+        seekShortForwardSec = number("seekForwardStepShortSec", in: 0.5...120) ?? seekShortForwardSec
         autoPlayNext = s["autoPlayNextEpisode"]?.looseBool ?? autoPlayNext
         nextEpisodeLeadSec = number("nextEpisodeLeadSec", in: -1...600).map { Int($0) } ?? nextEpisodeLeadSec
         defaultSpeed = number("defaultPlaybackSpeed", in: 0.25...3) ?? defaultSpeed

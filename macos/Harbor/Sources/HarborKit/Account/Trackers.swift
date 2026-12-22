@@ -469,7 +469,7 @@ public actor Trackers {
     /// a tracker that's down must not touch playback.
     public func scrobble(_ profile: String, _ t: Tracker, action: String, target: ScrobbleTarget, progress: Double) async {
         if t.anime { return }
-        guard var s = session(profile, t) else { return }
+        guard let s = session(profile, t) else { return }
         let owner = serving(profile, t)
         let p = (min(max(progress, 0), 100) * 100 + 0.5).rounded(.down) / 100
         var ids = JSON.Object()
@@ -485,12 +485,7 @@ public actor Trackers {
         do {
             switch t {
             case .trakt:
-                if s.refresh != nil && s.expiresAt - now() < Self.traktRefreshMs { s = try await refreshTrakt(owner, s) ?? s }
-                var code = try await call("POST", "\(Self.traktApi)/scrobble/\(action)", .object(body), traktHeaders(s)).0
-                if code == 401, let renewed = try await refreshTrakt(owner, s) {
-                    code = try await call("POST", "\(Self.traktApi)/scrobble/\(action)", .object(body), traktHeaders(renewed)).0
-                }
-                log(t, action, code)
+                log(t, action, try await traktPost(owner, s, "/scrobble/\(action)", body))
             case .simkl:
                 log(t, action, try await simklPost(owner, s, "/scrobble/\(action)", body))
             case .mal, .aniList:
@@ -499,6 +494,44 @@ public actor Trackers {
         } catch {
             Log.trackers.warning("\(t.label, privacy: .public) \(action, privacy: .public) failed: \(Log.kind(error), privacy: .public)")
         }
+    }
+
+    /// Adds a film or an episode ticked by hand to the profile's Trakt and Simkl history. As in the
+    /// Mac and TV apps, taking a tick back leaves the history alone.
+    public func addWatched(_ profile: String, _ target: ScrobbleTarget) async {
+        var ids = JSON.Object()
+        if let imdb = target.imdb { ids["imdb"] = .string(imdb) }
+        if let tmdb = target.tmdb { ids["tmdb"] = JSON(tmdb) }
+        for t in [Tracker.trakt, .simkl] {
+            guard let s = session(profile, t) else { continue }
+            var stamp = JSON.Object()
+            if t == .simkl { stamp["watched_at"] = .string(Date(timeIntervalSince1970: Double(now()) / 1000).ISO8601Format()) }
+            var body = JSON.Object()
+            if target.movie {
+                var film = stamp
+                film["ids"] = .object(ids)
+                body["movies"] = [.object(film)]
+            } else {
+                var episode = stamp
+                episode["number"] = JSON(target.episode)
+                body["shows"] = [["ids": .object(ids), "seasons": [["number": JSON(target.season), "episodes": [.object(episode)]]]]]
+            }
+            do {
+                let owner = serving(profile, t)
+                log(t, "history", t == .trakt ? try await traktPost(owner, s, "/sync/history", body) : try await simklPost(owner, s, "/sync/history", body))
+            } catch {
+                Log.trackers.warning("\(t.label, privacy: .public) history failed: \(Log.kind(error), privacy: .public)")
+            }
+        }
+    }
+
+    /// A call as the profile's Trakt, renewing its token when due or refused.
+    private func traktPost(_ owner: String, _ s: TrackerSession, _ path: String, _ body: JSON.Object) async throws -> Int {
+        func post(_ with: TrackerSession) async throws -> Int { try await call("POST", Self.traktApi + path, .object(body), traktHeaders(with)).0 }
+        let live = s.refresh != nil && s.expiresAt - now() < Self.traktRefreshMs ? try await refreshTrakt(owner, s) ?? s : s
+        let code = try await post(live)
+        guard code == 401, let renewed = try await refreshTrakt(owner, live) else { return code }
+        return try await post(renewed)
     }
 
     private func log(_ t: Tracker, _ action: String, _ code: Int) {

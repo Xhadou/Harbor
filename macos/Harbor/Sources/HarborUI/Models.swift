@@ -49,6 +49,8 @@ public struct ShelfRow: Hashable, Sendable, Codable, Identifiable {
     public var addon: String?
     public var type: String
     public var items: [TitleRef]
+    /// The row's name in the profile's arrangement of Home.
+    public var key: String?
 }
 
 /// A Continue Watching card: the title, where it was left, and which episode.
@@ -141,10 +143,22 @@ public struct SourcesRequest: Hashable, Sendable {
     public var episode: Video?
     /// Where to start, when the viewer asked to carry on.
     public var startMs: Int?
+    /// Plays by itself once the sources are in, as the profile's settings say; the list otherwise.
+    public var auto: AutoPick?
     /// Picked to be saved, not played.
     public var download = false
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
+}
+
+/// Which source a press of Play may start without asking.
+public struct AutoPick: Hashable, Sendable {
+    /// The very stream this video was last played from.
+    public var last = false
+    /// The release the season is being watched from.
+    public var season = false
+    /// The best ranked one.
+    public var best = false
 }
 
 /// A page laid over the place: a title, or the sources of one of its videos.
@@ -168,24 +182,28 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var videoId: String
     /// What names the source (`AddonStream.sourceKey`): mostly its link. `SourceOpener` makes of it
     /// what mpv is given.
-    public var url: String
+    public var url = ""
     /// The source as it was picked; nil for a file on this Mac.
     public var source: ParsedStream?
     public var addon: String?
     public var bingeGroup: String?
     /// "1080p WEB-DL": what the source list called it, for the player's title.
     public var sourceLabel: String?
+    /// "DV", "HDR10+": what the source said of its picture.
+    public var hdr: String?
     public var startMs: Int?
     public var subtitles: [AddonSubtitle] = []
+    /// Started by itself: a source that doesn't come up gives way to the next of `others`.
+    public var auto = false
+    public var others: [ScoredStream] = []
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
 
-    init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?) {
-        self.title = title; self.meta = meta; self.videoId = videoId; self.source = source; self.startMs = startMs
-        url = source.stream.sourceKey ?? ""
-        addon = source.stream.addonName
-        bingeGroup = source.stream.behaviorHints?.bingeGroup
-        sourceLabel = SourceDescription.facts(source).quality
+    init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?, others: [ScoredStream]? = nil) {
+        self.title = title; self.meta = meta; self.videoId = videoId; self.startMs = startMs
+        auto = others != nil
+        self.others = others ?? []
+        take(source)
     }
 
     /// A saved file: there is no source behind it.
@@ -193,6 +211,15 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
         title = TitleRef(d); self.meta = meta; videoId = d.videoId; self.startMs = startMs
         url = d.path
         sourceLabel = d.label
+    }
+
+    mutating func take(_ s: ParsedStream) {
+        source = s
+        url = s.stream.sourceKey ?? ""
+        addon = s.stream.addonName
+        bingeGroup = s.stream.behaviorHints?.bingeGroup
+        sourceLabel = SourceDescription.facts(s).quality
+        hdr = s.hdrFormat?.rawValue
     }
 
     public var isLive: Bool { ["tv", "channel"].contains(title.type) }

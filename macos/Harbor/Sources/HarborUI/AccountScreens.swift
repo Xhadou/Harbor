@@ -216,6 +216,8 @@ struct Avatar: View {
             Circle().fill(Color(css: profile.color).gradient)
             if let url = profile.avatar, url.hasPrefix("http") {
                 RemoteImage(url, width: size, height: size).clipShape(Circle())
+            } else if let picture = profile.avatar.flatMap(BundledAvatars.image) {
+                Image(nsImage: picture).resizable().interpolation(.high).scaledToFill().frame(width: size, height: size).clipShape(Circle())
             } else {
                 Text(profile.name.prefix(1).uppercased())
                     .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
@@ -223,6 +225,27 @@ struct Avatar: View {
             }
         }
         .frame(width: size, height: size)
+    }
+}
+
+/// The pictures that come with the apps, by the address the roster keeps ("/avatars/harbor_cat_01.webp").
+@MainActor
+enum BundledAvatars {
+    private static var read: [String: NSImage] = [:]
+
+    static func image(_ address: String) -> NSImage? {
+        guard address.hasPrefix("/avatars/") || address.hasPrefix("/kids/avatars/"), !address.contains("..") else { return nil }
+        if let known = read[address] { return known }
+        guard let file = Bundle.main.resourceURL?.appending(path: String(address.dropFirst())), let image = NSImage(contentsOf: file) else { return nil }
+        read[address] = image
+        return image
+    }
+
+    /// What the picker offers, a child's own set for a kids profile.
+    static func offered(kid: Bool) -> [String] {
+        let folder = kid ? "kids/avatars" : "avatars"
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: Bundle.main.resourceURL?.appending(path: folder).path ?? "")) ?? []
+        return files.filter { $0.hasSuffix(".webp") && !$0.hasPrefix("harbor_face_") && $0 != "harbor_misc_02.webp" }.sorted().map { "/\(folder)/\($0)" }
     }
 }
 
@@ -317,116 +340,39 @@ struct WhoView: View {
 
 // MARK: PIN
 
-/// Four cells typed from the keyboard; checked on the fourth digit (pin-entry.tsx).
+/// The lock in front of a profile: its PIN, or the Harbor password when it is forgotten.
 struct PinView: View {
     let model: AppModel
     let profile: Profile
-    @State private var digits = ""
-    @State private var wrong = false
-    @State private var shake: CGFloat = 0
-    @State private var waitMs = 0
-    @FocusState private var focused: Bool
+    @State private var forgot = false
 
     var body: some View {
         VStack(spacing: 28) {
             Avatar(profile: profile, size: 72)
-            VStack(spacing: 8) {
-                Text(tr("Enter {name}'s PIN", ["name": profile.name]))
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-                Text(tr("Profile is locked. Enter the 4-digit PIN to continue."))
-                    .font(Typeface.lead)
-                    .foregroundStyle(Theme.inkMuted)
-            }
-            HStack(spacing: 12) {
-                ForEach(0..<4, id: \.self) { i in cell(i) }
-            }
-            .offset(x: shake)
-            ZStack {
-                if waitMs > 0 {
-                    Text(tr("Too many tries. Try again in {seconds}s.", ["seconds": Int((Double(waitMs) / 1000).rounded(.up))]))
-                        .foregroundStyle(Theme.danger)
-                } else if wrong {
-                    Text(tr("Wrong PIN")).foregroundStyle(Theme.danger)
+            if forgot {
+                ForgotPin(model: model, profile: profile, done: { model.enter(profile) }, back: { forgot = false }).transition(.opacity)
+            } else {
+                VStack(spacing: 28) {
+                    VStack(spacing: 8) {
+                        Text(tr("Enter {name}'s PIN", ["name": profile.name]))
+                            .font(.system(size: 34, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text(tr("Profile is locked. Enter the 4-digit PIN to continue."))
+                            .font(Typeface.lead)
+                            .foregroundStyle(Theme.inkMuted)
+                    }
+                    PinEntry(check: { model.tryPin(profile, $0) }, waitMs: { model.pinWaitMs(profile) })
+                    HStack(spacing: 28) {
+                        Button(tr("common.back"), action: model.cancelPin).keyboardShortcut(.cancelAction)
+                        Button(tr("Forgot PIN?")) { forgot = true }
+                    }
+                    .buttonStyle(QuietButtonStyle())
                 }
+                .transition(.opacity)
             }
-            .font(Typeface.body)
-            .frame(height: 18)
-            Button(tr("common.back"), action: model.cancelPin)
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.inkMuted)
-                .keyboardShortcut(.cancelAction)
         }
         .padding(48)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .onAppear {
-            focused = true
-            waitMs = model.pinWaitMs(profile)
-        }
-        .onKeyPress(characters: .decimalDigits, phases: .down) { press in
-            type(press.characters)
-            return .handled
-        }
-        .onKeyPress(.delete) {
-            if !digits.isEmpty { digits.removeLast() }
-            return .handled
-        }
-        .task(id: waitMs > 0) {
-            while waitMs > 0 {
-                try? await Task.sleep(for: .milliseconds(250))
-                waitMs = model.pinWaitMs(profile)
-            }
-        }
-    }
-
-    private func cell(_ i: Int) -> some View {
-        let filled = i < digits.count
-        let current = i == digits.count && waitMs == 0
-        return RoundedRectangle(cornerRadius: 14)
-            .fill(wrong ? Theme.danger.opacity(0.1) : Theme.ink.opacity(current ? 0.1 : 0.06))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14).strokeBorder(
-                    wrong ? Theme.danger.opacity(0.6) : current ? Theme.ink.opacity(0.55) : Theme.edge.opacity(0.55),
-                    lineWidth: current ? 2 : 1))
-            .overlay {
-                Circle().fill(Theme.ink).frame(width: 14, height: 14)
-                    .scaleEffect(filled ? 1 : 0.2)
-                    .opacity(filled ? 1 : 0)
-            }
-            .frame(width: 58, height: 68)
-            .animation(Motion.quick, value: filled)
-            .animation(Motion.quick, value: current)
-    }
-
-    private func type(_ s: String) {
-        guard waitMs == 0 else { return }
-        wrong = false
-        for c in s where c.isNumber && digits.count < 4 { digits.append(c) }
-        guard digits.count == 4 else { return }
-        let typed = digits
-        switch model.tryPin(profile, typed) {
-        case .right: break
-        case .wrong:
-            failed()
-        case .wait(let ms):
-            failed()
-            waitMs = ms
-        }
-    }
-
-    /// Clears the digits and shakes: -8, 8, -5, 5, 0 over 340 ms.
-    private func failed() {
-        digits = ""
-        wrong = true
-        Task {
-            for x in [-8.0, 8, -5, 5, 0] {
-                withAnimation(.easeInOut(duration: 0.068)) { shake = x }
-                try? await Task.sleep(for: .milliseconds(68))
-            }
-        }
+        .animation(Motion.quick, value: forgot)
     }
 }

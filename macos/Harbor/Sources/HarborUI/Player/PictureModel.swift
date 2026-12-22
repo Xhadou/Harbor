@@ -55,7 +55,7 @@ final class PictureModel {
     private func fitted() {
         for (k, v) in fill.options { player.set(k, v) }
         // Zoom is for this film; a mode is for the next one too.
-        app?.remember("cropMode", .string(fill.mode.id == "zoom" ? "fit" : fill.mode.id))
+        app?.change("cropMode", .string(fill.mode.id == "zoom" ? "fit" : fill.mode.id))
     }
 
     // MARK: Dials
@@ -80,7 +80,7 @@ final class PictureModel {
         keeping = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled, let self, let app = self.app else { return }
-            app.remember("mpvTweaks", .object(self.dials.tweaks(over: app.settings?["mpvTweaks"]?.object)))
+            app.change("mpvTweaks", .object(self.dials.tweaks(over: app.settings?["mpvTweaks"]?.object)))
         }
     }
 
@@ -93,7 +93,7 @@ final class PictureModel {
         if var all = app?.settings?["playerShaders"]?.object, var one = all[pack]?.object {
             one["enabled"] = .bool(on)
             all[pack] = .object(one)
-            app?.remember("playerShaders", .object(all))
+            app?.change("playerShaders", .object(all))
         }
         draw(force: true)
     }
@@ -158,7 +158,7 @@ final class PictureModel {
                     self.shaders.smartSteps[key, default: 0] += plan.stepDown
                     var steps = JSON.Object()
                     for (k, v) in self.shaders.smartSteps { steps[k] = JSON(v) }
-                    self.app?.remember("playerSmartStepDown", .object(steps))
+                    self.app?.change("playerSmartStepDown", .object(steps))
                     log.notice("smart picture: lighter for \(key, privacy: .public)")
                     self.draw(force: true)
                     return
@@ -182,7 +182,7 @@ final class PictureModel {
             self.shaders.smartFolders = folders
             var o = JSON.Object()
             for (k, v) in folders { o[k] = .string(v) }
-            self.app?.remember("playerSmartDirs", .object(o))
+            self.app?.change("playerSmartDirs", .object(o))
             self.draw(force: true)
         }
     }

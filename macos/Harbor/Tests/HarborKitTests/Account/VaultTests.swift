@@ -256,6 +256,22 @@ struct VaultTests {
         #expect(service.writes.isEmpty)
     }
 
+    @Test func aChildsTwoPinsGoTogetherAndLeaveTheRestAlone() async throws {
+        let (_, _, service, vault) = unlockedVault()
+        let theirs: JSON.Object = ["pin": ["t": 300, "v": .string(pinHash("4444"))], "signins": ["x": 1]]
+        service.put("kid:vault", rev: 1, sealedByAnother(theirs, context: "acct|kid", packed: false))
+        await vault.ingest(try await service.state())
+        let hash = pinHash("7777")
+        #expect(try await vault.writeKidPins("kid", parent: SharedPin(t: 200, hash: hash), own: SharedPin(t: 200, hash: hash)))
+        // The way in was changed later on another device, so that one stays.
+        #expect(await vault.sharedParentPin("kid") == SharedPin(t: 200, hash: hash))
+        #expect(await vault.pin("kid") == SharedPin(t: 300, hash: pinHash("4444")))
+        #expect(try opened(service, "kid:vault")["signins"] == ["x": 1])
+        service.clearWrites()
+        #expect(try await vault.writeKidPins("kid", parent: SharedPin(t: 100, hash: nil), own: nil))
+        #expect(service.writes.isEmpty)
+    }
+
     // MARK: Sign-ins
 
     @Test func signinsAreReadAndOnlyNewerOnesWritten() async throws {

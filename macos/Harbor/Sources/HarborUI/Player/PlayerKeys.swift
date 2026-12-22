@@ -69,6 +69,8 @@ extension PlayerModel {
         let stroke = KeyStroke(e)
         if pip.on { return pip.hasKeys && inPicture(e, stroke) }
         guard let window = NSApp.keyWindow, window === Self.window else { return false }
+        // A question's own view reads its keys.
+        if prompt != nil { return false }
         if tools.askLeave {
             guard e.type == .keyDown else { return true }
             if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }
@@ -163,7 +165,7 @@ extension PlayerModel {
         case .seekBack: seekSaid(-seekBack)
         case .seekForward: seekSaid(seekForward)
         case .seekBackShort: seekSaid(-seekShort)
-        case .seekForwardShort: seekSaid(seekShort)
+        case .seekForwardShort: seekSaid(seekShortForward)
         case .seekBack30: seekSaid(-30)
         case .seekForward30: seekSaid(30)
         case .frameBack:
@@ -224,7 +226,7 @@ extension PlayerModel {
     }
 
     func leave(remember: Bool = false) {
-        if remember { app?.remember("playerConfirmLeave", false) }
+        if remember { app?.change("playerConfirmLeave", false) }
         close()
     }
 

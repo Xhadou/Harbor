@@ -33,10 +33,12 @@ struct PlayerScreen: View {
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             PlayerOverlays(model: model)
             cover
+            if let prompt = model.prompt { PlayerPromptView(model: model, prompt: prompt).transition(.opacity) }
             if let party = model.party { RoomLayer(model: model, party: party) }
         }
         .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: model.awaitingFrame)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
         .ignoresSafeArea()
         .contentShape(Rectangle())
@@ -104,10 +106,20 @@ struct PlayerScreen: View {
         VStack(alignment: .trailing, spacing: 12) {
             Spacer()
             if let s = model.activeSkip {
-                Button { model.skipNow() } label: {
-                    Label(skipLabel(s.kind), systemImage: "forward.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .padding(.horizontal, 20).frame(height: 42)
+                HStack(spacing: 0) {
+                    Button { model.skipNow() } label: {
+                        Label(skipLabel(s.kind), systemImage: "forward.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.leading, 20).padding(.trailing, 10).frame(height: 42)
+                            .contentShape(.rect)
+                    }
+                    Button { model.dismissSkip() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .bold)).foregroundStyle(.white.opacity(0.6))
+                            .padding(.leading, 8).padding(.trailing, 16).frame(height: 42)
+                            .contentShape(.rect)
+                    }
+                    .help(tr("Dismiss")).accessibilityLabel(tr("Dismiss"))
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)

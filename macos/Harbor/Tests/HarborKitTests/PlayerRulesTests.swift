@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 @Suite struct HotkeysTests {
-    private func keys(_ own: JSON.Object = [:]) -> Hotkeys { Hotkeys(settings: ["hotkeys": .object(own)]) }
+    private func keys(_ own: JSON.Object = [:]) -> Keymap { Keymap(settings: ["hotkeys": .object(own)]) }
 
     @Test func theMacsOwnKeys() {
         let k = keys()
@@ -37,11 +37,11 @@ import Testing
     }
 
     @Test func shortcutsAsAMacWritesThem() {
-        #expect(Hotkeys.display("shift+k") == "⇧K")
-        #expect(Hotkeys.display("ctrl+alt+r") == "⌃⌥R")
-        #expect(Hotkeys.display("shift+?") == "?")
-        #expect(Hotkeys.display("meta+l") == "⌘L")
-        #expect(Hotkeys.display("ctrl++") == "⌃+")
+        #expect(Keymap.display("shift+k") == "⇧K")
+        #expect(Keymap.display("ctrl+alt+r") == "⌃⌥R")
+        #expect(Keymap.display("shift+?") == "?")
+        #expect(Keymap.display("meta+l") == "⌘L")
+        #expect(Keymap.display("ctrl++") == "⌃+")
     }
 }
 

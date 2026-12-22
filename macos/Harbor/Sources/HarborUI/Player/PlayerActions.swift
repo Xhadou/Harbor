@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// What the bars, panels and keys ask of the player.
 extension PlayerModel {
-    func remember(_ key: String, _ value: JSON?) { app?.remember(key, value) }
+    func remember(_ key: String, _ value: JSON?) { app?.change(key, value) }
 
     func open(bar: PlayerTools.Bar) { tools.set { tools.closePanel(); tools.bar = bar } }
 
@@ -247,8 +247,10 @@ extension AppModel {
         let id = video?.id ?? title.id
         if let saved = extras.downloads.saved(title: title.id, video: id) { return await extras.downloads.request(saved, meta: details) }
         let ranked = await sources(SourcesRequest(title: title, videoId: id, episode: video))
-        let last = title.id == now.title.id ? LastSource(videoId: now.videoId, url: now.url, addon: now.addon, bingeGroup: now.bingeGroup) : lastSource(title)
-        guard let pick = carryOn(ranked, last: last) ?? ranked.first else { return nil }
-        return PlaybackRequest(title: title, meta: details, videoId: id, source: pick.parsed, startMs: resumeMs(title, videoId: id))
+        let same = title.id == now.title.id
+        let keeps = !same || flag("keepSourceNextEpisode") || flag("seasonSourceLock")
+        let last = same ? LastSource(videoId: now.videoId, url: now.url, addon: now.addon, bingeGroup: now.bingeGroup) : lastSource(title)
+        guard let pick = (keeps ? carryOn(ranked, last: last) : nil) ?? ranked.first else { return nil }
+        return PlaybackRequest(title: title, meta: details, videoId: id, source: pick.parsed, startMs: resumeMs(title, videoId: id), others: ranked.filter { $0 != pick })
     }
 }

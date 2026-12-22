@@ -228,6 +228,21 @@ struct SigninsTests {
         #expect(r.headers["Authorization"] == "Bearer acc")
         #expect(try JSON(parsing: r.bodyText) == ["progress": 12.35, "show": ["ids": ["imdb": "tt0903747"]], "episode": ["season": 2, "number": 5]])
     }
+
+    @Test func aTickGoesToBothHistories() async throws {
+        let sent = Locked<[HTTPRequest]>([])
+        let http = StubHTTP { r in sent.withLock { $0.append(r) }; return HTTPResponse(status: 201, body: Data("{}".utf8)) }
+        let tr = Trackers(store: MemoryStore(), secrets: MemoryStore(), version: "test", primary: { "me" }, http: http)
+        for t in [Tracker.trakt, .simkl] { await tr.save("me", t, TrackerSession(access: "acc", refresh: "ref", expiresAt: nowMs() + 7 * Self.day, username: "me")) }
+        await tr.addWatched("me", ScrobbleTarget(imdb: "tt0903747", tmdb: nil, movie: false, season: 2, episode: 5))
+        await tr.addWatched("me", ScrobbleTarget(imdb: "tt0080684", tmdb: nil, movie: true))
+        let all = sent.withLock { $0 }
+        #expect(all.count == 4 && all.allSatisfy { $0.url.contains("/sync/history") })
+        #expect(try JSON(parsing: all[0].bodyText) == ["shows": [["ids": ["imdb": "tt0903747"], "seasons": [["number": 2, "episodes": [["number": 5]]]]]]])
+        let simkl = try JSON(parsing: all[1].bodyText)["shows"]?.array?.first?["seasons"]?.array?.first?["episodes"]?.array?.first
+        #expect(simkl?["number"] == 5 && simkl?["watched_at"]?.string?.hasSuffix("Z") == true)
+        #expect(try JSON(parsing: all[2].bodyText) == ["movies": [["ids": ["imdb": "tt0080684"]]]])
+    }
 }
 
 struct ScrobbleTests {

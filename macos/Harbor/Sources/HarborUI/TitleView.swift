@@ -14,6 +14,8 @@ final class TitleModel {
     var filmWatched = false
     var season = 1
     var opening: Opening?
+    /// Settings: partly watched videos pick up where they were left.
+    var resumes = true
 
     init(ref: TitleRef) { self.ref = ref }
 
@@ -40,6 +42,7 @@ final class TitleModel {
 
     func refresh(_ model: AppModel) async {
         guard let m = meta else { return }
+        resumes = model.flag("resumePlayback")
         place = await model.place(of: ref, imdb: m.imdbId)
         let w = await model.watched(m, place: place)
         watched = w.episodes
@@ -54,7 +57,7 @@ final class TitleModel {
 
     /// Where a film or episode was left, when it is the one asked about and not finished.
     func resumeMs(_ videoId: String) -> Int? {
-        guard let state = place?.state, state.timeOffset > 5_000,
+        guard resumes, let state = place?.state, state.timeOffset > 5_000,
               state.videoId == nil || state.videoId == videoId || ref.isMovie,
               !positionFinished(timeOffset: state.timeOffset, duration: state.duration) else { return nil }
         return state.timeOffset
@@ -80,16 +83,15 @@ struct TitleView: View {
     @State private var title: TitleModel
     @State private var viewport: CGSize = .zero
     @State private var focus = -1
-    /// Right of Play: Mark watched (on a film), then the trailer.
+    /// Right of Play: the sources, Mark watched (on a film), then the trailer.
     @State private var button = Spot.play
     @State private var trailer = BackdropTrailer()
     @State private var trailers: [String] = []
     @State private var trailerPlace = CGRect.zero
     @State private var visible = 1.0
-    private enum Spot: Hashable { case play, watched, trailer }
-    private var onWatched: Bool { button == .watched }
+    private enum Spot: Hashable { case play, sources, watched, trailer }
     private var spots: [Spot] {
-        [.play] + (title.ref.isMovie && title.meta != nil ? [.watched] : []) + (trailers.isEmpty ? [] : [.trailer])
+        [.play] + (picksSources ? [.sources] : []) + (marksFilm ? [.watched] : []) + (trailers.isEmpty ? [] : [.trailer])
     }
     @State private var hovered: String?
     @FocusState private var focused: Bool
@@ -131,7 +133,7 @@ struct TitleView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
-        .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await title.refresh(model) } } }
+        .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { move(-1) }
         .onKeyPress(.downArrow) { move(1) }
@@ -208,20 +210,27 @@ struct TitleView: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            Button(action: playMain) {
+            Button { playMain() } label: {
                 Label(playLabel, systemImage: "play.fill")
             }
             .buttonStyle(OnArtButton(primary: true))
             .compositingGroup() // the button casts the shadow, not its words
             .lift(focus == -1 && button == .play && active, width: 160)
             .disabled(title.meta == nil && !title.ref.isMovie)
-            if title.ref.isMovie, let m = title.meta {
+            if picksSources {
+                Button { playMain(list: true) } label: { Label(tr("Sources"), systemImage: "list.bullet") }
+                    .buttonStyle(OnArtButton())
+                    .lift(focus == -1 && button == .sources && active, width: 160)
+                    .disabled(title.meta == nil && !title.ref.isMovie)
+                    .transition(.opacity)
+            }
+            if marksFilm, let m = title.meta {
                 Button { toggleFilm(m) } label: {
                     Label(title.filmWatched ? tr("Watched") : tr("Mark watched"),
                           systemImage: title.filmWatched ? "checkmark" : "eye")
                 }
                 .buttonStyle(OnArtButton())
-                .lift(onWatched && active, width: 160)
+                .lift(focus == -1 && button == .watched && active, width: 160)
                 .transition(.opacity)
                 DownloadButton(model: model, title: title.ref, videoId: m.id, onArt: true).transition(.opacity)
             }
@@ -250,19 +259,27 @@ struct TitleView: View {
         }
         guard let o = title.opening else { return tr("Play") }
         let s = o.episode.season, e = o.episode.episode
-        return o.resume ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
+        return o.resume && title.resumes ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
     }
 
-    private func playMain() {
+    /// The list has a button of its own where Play doesn't open it.
+    private var picksSources: Bool { model.flag("instantPlay") }
+    private var marksFilm: Bool { title.ref.isMovie && title.meta != nil && model.flag("showWatchedButton") }
+
+    private func playMain(list: Bool = false) {
         if title.ref.isMovie {
-            model.showSources(SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)))
+            start(SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)), list: list)
         } else if let o = title.opening {
-            play(o.episode)
+            play(o.episode, list: list)
         }
     }
 
-    private func play(_ v: Video) {
-        model.showSources(SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)))
+    private func play(_ v: Video, list: Bool = false) {
+        start(SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)), list: list)
+    }
+
+    private func start(_ r: SourcesRequest, list: Bool) {
+        if list { model.showSources(r) } else { model.launch(r) }
     }
 
     // MARK: Body
@@ -305,8 +322,9 @@ struct TitleView: View {
                 .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 .padding(.bottom, 8)
             LazyVStack(alignment: .leading, spacing: 0) {
+                let next = title.episodes.first { !title.watched.contains($0.key) }?.id
                 ForEach(Array(title.episodes.enumerated()), id: \.element.id) { i, v in
-                    episodeRow(v, index: i).id("ep\(i)")
+                    episodeRow(v, index: i, next: v.id == next).id("ep\(i)")
                 }
             }
             .id(title.season)
@@ -317,9 +335,11 @@ struct TitleView: View {
 
     private func seasonName(_ s: Int) -> String { s == 0 ? tr("Specials") : tr("Season {n}", ["n": s]) }
 
-    private func episodeRow(_ v: Video, index: Int) -> some View {
+    private func episodeRow(_ v: Video, index: Int, next: Bool) -> some View {
         let lit = (focus == index && active) || hovered == v.id
         let seen = title.watched.contains(v.key)
+        // Shown while the pointer or the keyboard is on it.
+        let mask = lit ? AppModel.Mask() : model.mask(watched: seen, next: next)
         let partWay = title.place?.state?.videoId == v.id ? title.place?.progress : nil
         return Button { play(v) } label: {
             HStack(alignment: .top, spacing: 20) {
@@ -327,6 +347,7 @@ struct TitleView: View {
                     ZStack(alignment: .bottomLeading) {
                         RemoteImage(v.thumbnail ?? title.ref.backdrop, width: 200, height: 112)
                             .frame(width: 200, height: 112)
+                            .hidden(mask.still, radius: 14)
                             .background(Theme.elevated)
                         if let p = partWay, p > 0, !seen {
                             Rectangle().fill(Theme.accent).frame(width: 200 * CGFloat(p), height: 3)
@@ -350,9 +371,11 @@ struct TitleView: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text(v.label).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                        .hidden(mask.title, radius: 5)
                     Text(meta(v)).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                    if let o = v.overview, !o.isEmpty {
+                    if let o = v.overview, !o.isEmpty, model.flag("showEpisodeDescription") {
                         Text(o).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).lineLimit(2).padding(.top, 2)
+                            .hidden(mask.words, radius: 5)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -367,6 +390,7 @@ struct TitleView: View {
         .onHover { hovered = $0 ? v.id : (hovered == v.id ? nil : hovered) }
         .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
         .contextMenu {
+            if picksSources { Button(tr("Sources")) { play(v, list: true) } }
             if let m = title.meta {
                 Button(seen ? tr("Mark as unwatched") : tr("Mark watched")) {
                     Task {
@@ -393,7 +417,7 @@ struct TitleView: View {
         return .handled
     }
 
-    /// Between a film's two buttons; on a show, to the season before or after.
+    /// Between the buttons beside Play; under them on a show, to the season before or after.
     private func side(_ by: Int) -> KeyPress.Result {
         withAnimation(Motion.quick) {
             if title.ref.isMovie || (focus < 0 && spots.count > 1 && (button != .play || by > 0)) {
@@ -416,10 +440,13 @@ struct TitleView: View {
 
     private func activate() {
         if focus < 0 {
-            if onWatched, let m = title.meta { return toggleFilm(m) }
-            if button == .trailer, !trailers.isEmpty { return watchTrailer() }
-        }
-        if focus < 0 { playMain() } else if title.episodes.indices.contains(focus) { play(title.episodes[focus]) }
+            switch spots.contains(button) ? button : .play {
+            case .play: playMain()
+            case .sources: playMain(list: true)
+            case .watched: if let m = title.meta { toggleFilm(m) }
+            case .trailer: watchTrailer()
+            }
+        } else if title.episodes.indices.contains(focus) { play(title.episodes[focus]) }
     }
 }
 

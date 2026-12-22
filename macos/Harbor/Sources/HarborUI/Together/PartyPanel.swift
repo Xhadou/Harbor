@@ -195,7 +195,7 @@ struct PartyPanel: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tr("When someone drops")).font(.system(size: 13, weight: .medium))
                             Text(holds ? Self.hint(now) : tr("Update your relay to use this")).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
-                            Picker("", selection: Binding(get: { now }, set: { party.app.remember("togetherDropPolicy", .string($0.rawValue)) })) {
+                            Picker("", selection: Binding(get: { now }, set: { party.app.change("togetherDropPolicy", .string($0.rawValue)) })) {
                                 ForEach(DropPolicy.allCases, id: \.self) { Text(Self.name($0)).tag($0) }
                             }
                             .pickerStyle(.segmented).labelsHidden().disabled(!holds).padding(.top, 4)
@@ -231,7 +231,7 @@ struct PartyPanel: View {
                 Text(detail).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 6)
-            Toggle(title, isOn: Binding(get: { on }, set: { party.app.remember(key, .bool($0)) })).toggleStyle(.switch).controlSize(.mini).labelsHidden()
+            Toggle(title, isOn: Binding(get: { on }, set: { party.app.change(key, .bool($0)) })).toggleStyle(.switch).controlSize(.mini).labelsHidden()
         }
     }
 

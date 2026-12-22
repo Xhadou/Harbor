@@ -107,7 +107,7 @@ final class Party {
     func join(_ text: String) -> Bool {
         guard available else { return false }
         if let link = RoomLink(text) {
-            if link.relay != relay { app.remember("togetherRelayUrl", .string(link.relay)) }
+            if link.relay != relay { app.change("togetherRelayUrl", .string(link.relay)) }
             enter(link.room, relay: link.relay)
             return true
         }

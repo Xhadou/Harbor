@@ -162,6 +162,26 @@ public enum VaultCrypto {
         return raw.count == 32 ? raw : nil
     }
 
+    /// Whether `request` was made by a device showing `code`.
+    public static func matches(_ request: LinkRequest, code: String) -> Bool {
+        guard let tag = Data(base64Encoded: request.mac) else { return false }
+        let said = Data(["req", request.id, request.pub, request.name, String(request.at)].joined(separator: "|").utf8)
+        let key = hkdf(Data(code.utf8), salt: Data(request.id.utf8), info: "harbor-vault-link-mac")
+        return HMAC<SHA256>.isValidAuthenticationCode(tag, authenticating: said, using: SymmetricKey(data: key))
+    }
+
+    /// The vault key for the device that asked, which only the one showing `code` can open
+    /// (vault-crypto.ts `answerLinkRequest`). Nil when the code isn't that request's.
+    public static func answer(_ request: LinkRequest, code: String, raw: Data, now: Int) -> JSON.Object? {
+        guard matches(request, code: code) else { return nil }
+        let mine = P256.KeyAgreement.PrivateKey()
+        let pub = mine.publicKey.x963Representation.base64EncodedString()
+        guard let key = try? transportKey(mine, peer: request.pub, code: code, id: request.id) else { return nil }
+        let sealed = aesSeal(key, raw, aad: "harbor-vault-link|\(request.id)|\(request.pub)|\(pub)")
+        let tag = linkMac(code, request.id, ["res", request.id, request.pub, pub, sealed.iv, sealed.ct, String(now)]).base64EncodedString()
+        return ["id": .string(request.id), "pub": .string(pub), "iv": .string(sealed.iv), "ct": .string(sealed.ct), "mac": .string(tag), "at": JSON(now)]
+    }
+
     // MARK: Packing
 
     /// The sealed sections that grow are gzipped before sealing (sealed-section.ts `pack`).

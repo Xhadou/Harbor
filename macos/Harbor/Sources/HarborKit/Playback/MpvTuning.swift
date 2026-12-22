@@ -30,6 +30,7 @@ public struct MpvTuning: Sendable {
         case "off": perFile.append(("hwdec", "no"))
         default: break
         }
+        if s.bool("mpvForceYuv420p") == true { perFile.append(("vf", "format=yuv420p")) }
         let size = s.string("mpvBufferSize").flatMap(BufferSize.init(rawValue:)) ?? (s.bool("mpvBufferBoost") == true ? .large : .auto)
         perFile += size.options(memory: memory)
         if s.bool("mpvDownmixStereo") == true { perFile.append(("audio-channels", "stereo")) }
@@ -43,10 +44,6 @@ public struct MpvTuning: Sendable {
             case "scripts", "load-script": if !v.isEmpty { scripts.append(v) }
             case "script-opts": if !v.isEmpty { scriptOptions.append(v) }
             case "load-scripts": if !v.isEmpty { atStart.append((k, v)) }
-            // The disk cache has a switch of its own, with a limit.
-            case "cache-on-disk", "cache-dir", "demuxer-cache-dir": break
-            // Harbor's window is the only one, and it draws through the render API.
-            case "vo", "wid": break
             default: perFile.append((k, v))
             }
         }
@@ -80,18 +77,29 @@ public struct MpvTuning: Sendable {
         ],
     ]
 
-    /// "key=value", "--key=value" or "key value", one a line; `#` and `//` start a comment.
-    static func lines(_ raw: String) -> [(String, String)] {
+    /// "key=value", "--key=value" or "key value", one a line; `#` and `//` start a comment. What
+    /// the app keeps to itself is left out.
+    public static func lines(_ raw: String) -> [(String, String)] {
         raw.split(whereSeparator: \.isNewline).compactMap { line in
             let line = line.trimmingCharacters(in: .whitespaces)
             if line.isEmpty || line.hasPrefix("#") || line.hasPrefix("//") { return nil }
             let cut = line.firstIndex(of: "=") ?? line.firstIndex(where: \.isWhitespace)
             var key = (cut.map { String(line[..<$0]) } ?? line).trimmingCharacters(in: .whitespaces)
             while key.hasPrefix("-") { key.removeFirst() }
-            let value = cut.map { String(line[line.index(after: $0)...]).trimmingCharacters(in: .whitespaces) } ?? "yes"
-            return key.isEmpty || ["log-file", "terminal"].contains(key.lowercased()) ? nil : (key, value)
+            var value = cut.map { String(line[line.index(after: $0)...]).trimmingCharacters(in: .whitespaces) } ?? "yes"
+            if value.count > 1, let q = value.first, q == "\"" || q == "'", value.last == q { value = String(value.dropFirst().dropLast()) }
+            return key.isEmpty || kept.contains(key.lowercased()) ? nil : (key, value)
         }
     }
+
+    private static let kept: Set<String> = [
+        // The disk cache has a switch of its own, with a limit.
+        "cache-on-disk", "cache-dir", "demuxer-cache-dir",
+        // Harbor's window is the only one, and it draws through the render API.
+        "vo", "wid", "idle", "ytdl",
+        // Other files, and a door into the player.
+        "include", "config", "config-dir", "input-conf", "input-ipc-server", "input-ipc-client", "log-file", "terminal",
+    ]
 
     enum BufferSize: String {
         case auto, small, medium, large, max

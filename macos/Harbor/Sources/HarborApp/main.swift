@@ -21,9 +21,14 @@ struct HarborApp: App {
         .defaultSize(width: 1440, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .appSettings) {
+                Button(tr("Settings") + "…") { model.toggleSettings() }
+                    .keyboardShortcut(",", modifiers: .command)
+                    .disabled(!model.canOpenSettings)
+            }
             CommandGroup(before: .sidebar) {
-                ForEach(Array(Place.allCases.enumerated()), id: \.element) { i, place in
-                    Button(place.title) { model.backToPlace(place) }
+                ForEach(Array(model.places.enumerated()), id: \.element) { i, place in
+                    Button(place.title) { model.closeSettings(); model.backToPlace(place) }
                         .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                 }
                 .disabled(model.active == nil || model.playerCovers)

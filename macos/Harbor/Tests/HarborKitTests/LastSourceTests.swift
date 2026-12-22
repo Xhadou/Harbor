@@ -93,6 +93,15 @@ struct LastSourceTests {
         #expect(stored["t124"]!.object!.keys == ["v", "u", "b", "at"])
     }
 
+    @Test func aDeletedProfilesSourcesGoAndTheOthersStay() {
+        let memory = SourceMemory(MemoryStore())
+        let source = LastSource(videoId: "v", url: "u", addon: nil, bingeGroup: nil)
+        for p in ["a", "b"] { memory.put(profile: p, title: "t", source: source) }
+        memory.forget("a")
+        #expect(memory.get(profile: "a", title: "t") == nil)
+        #expect(memory.get(profile: "b", title: "t")?.url == "u")
+    }
+
     @Test func damagedMemoryIsNoMemory() {
         let store = MemoryStore(["sources.p": "[1,2"])
         #expect(SourceMemory(store).get(profile: "p", title: "t") == nil)

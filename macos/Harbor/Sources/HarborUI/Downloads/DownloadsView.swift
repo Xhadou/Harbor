@@ -420,7 +420,7 @@ private struct SaveLocation: View {
                 Text(tr("Create a folder by movie or series name")).font(Typeface.small).foregroundStyle(Theme.inkMuted)
             }
             .toggleStyle(.switch).tint(Theme.accent)
-            .onChange(of: each) { _, on in if on != center.settings.folderPerTitle { model.remember("downloadCreateFolders", .bool(on)) } }
+            .onChange(of: each) { _, on in if on != center.settings.folderPerTitle { model.change("downloadCreateFolders", .bool(on)) } }
         }
         .padding(18).frame(width: 330)
         .onAppear { folder = center.folder; each = center.settings.folderPerTitle }
@@ -437,7 +437,7 @@ private struct SaveLocation: View {
     }
 
     private func set(_ path: String) {
-        model.remember("downloadDir", .string(path))
+        model.change("downloadDir", .string(path))
         folder = center.folder
     }
 }
