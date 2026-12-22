@@ -37,6 +37,7 @@ struct PlayerOverlays: View {
             }
             if tools.locked { LockedView(model: model).transition(.opacity) }
             if tools.shortcuts { ShortcutsView(model: model).transition(.opacity) }
+            if let help = model.cast.help { CastHelpView(help: help) { model.closeCastHelp() }.transition(.opacity) }
             if tools.askLeave { LeaveView(model: model).transition(.opacity) }
         }
     }

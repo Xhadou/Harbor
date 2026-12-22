@@ -23,6 +23,7 @@ final class PlayerModel {
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
+    @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?
     var layout: PlayerLayout { didSet { keepLayout() } }
@@ -103,6 +104,7 @@ final class PlayerModel {
             player.set("ab-loop-a", "no")
             player.set("ab-loop-b", "no")
         }
+        cast.anotherFilm()
         request = req
         picturesAsked = false
         folderAsked = false
@@ -206,7 +208,7 @@ final class PlayerModel {
         } else {
             player.set("cache-on-disk", "no")
         }
-        player.load(source.url, start: startMs.map { Double($0) / 1000 })
+        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows)
         watch(source.torrent)
     }
 
@@ -275,7 +277,8 @@ final class PlayerModel {
             failed(status: state.error?.httpStatus)
             return
         }
-        let pos = state.positionMs
+        cast.tick()
+        let pos = atMs
         let dur = state.durationMs ?? 0
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
         picture.draw()
@@ -283,7 +286,7 @@ final class PlayerModel {
         if state.started { openPictures(); openFolder() }
         if sleep.due(Date()) {
             sleep = .off
-            player.pause()
+            rest()
             tools.say("moon.fill", tr("Sleep timer"), tr("Paused"))
         }
         if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
@@ -314,7 +317,7 @@ final class PlayerModel {
             // The sleep timer ends the evening here: nothing is offered after it.
             if let plan, sleep != .episodes(1), upNextDue(plan, positionMs: pos, durationMs: dur), !upNextDismissed {
                 upNextLeftMs = HarborKit.upNextLeftMs(plan, positionMs: pos, durationMs: dur) ?? -1
-                if let left = upNextLeftMs, left == 0, !state.paused { playNext() }
+                if let left = upNextLeftMs, left == 0, !resting { playNext() }
             } else {
                 upNextLeftMs = nil
                 if let plan, pos < plan.showAtMs { upNextDismissed = false }
@@ -322,13 +325,13 @@ final class PlayerModel {
         }
 
         // Saves: on pause, and every minute while playing.
-        if state.paused != wasPaused {
-            wasPaused = state.paused
-            if state.paused { save() }
+        if resting != wasPaused {
+            wasPaused = resting
+            if resting { save() }
         }
-        if !state.paused, Date().timeIntervalSince(lastSave) >= 60 { save() }
+        if !resting, Date().timeIntervalSince(lastSave) >= 60 { save() }
 
-        if state.ended, !startingNext, !sleptAtEnd {
+        if state.ended, !cast.active, !startingNext, !sleptAtEnd {
             // Well before the end the connection broke: picked up again where it stopped, once.
             if request.source != nil, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
                 mended = true
@@ -339,8 +342,9 @@ final class PlayerModel {
             if hasNext, app?.autoPlayNext ?? true { playNext() } else { close() }
         }
 
-        // The controls go away by themselves only while the film runs.
-        if controlsShown, scrubbing == nil, !tools.holdsControls, !tools.askLeave, upNextLeftMs == nil,
+        // The controls go away by themselves only while the film runs, and here: a television's stay.
+        if cast.onScreen, !controlsShown { controlsShown = true }
+        if controlsShown, scrubbing == nil, !tools.holdsControls, !cast.onScreen, !tools.askLeave, upNextLeftMs == nil,
            Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) {
             controlsShown = false
             NSCursor.setHiddenUntilMouseMoves(true)
@@ -485,9 +489,9 @@ final class PlayerModel {
 
     /// k: the segment playing now, skipped.
     func skipNow() {
-        guard let s = activeSkip ?? activeSegment(segments, positionMs: state.positionMs) else { return }
+        guard let s = activeSkip ?? activeSegment(segments, positionMs: atMs) else { return }
         _ = skipped.first(s)
-        perform(s, from: state.positionMs)
+        perform(s, from: atMs)
     }
 
     private func perform(_ s: SkipSegment, from: Int) {
@@ -499,7 +503,7 @@ final class PlayerModel {
         undo = undoAfter(s, fromMs: from, showing: undo)
         undoUntil = Date().addingTimeInterval(Double(undoSkipMs) / 1000)
         activeSkip = nil
-        player.seek(to: Double(s.endMs) / 1000)
+        go(to: Double(s.endMs) / 1000)
     }
 
     /// Shift+K: back to before the skip; the segment then only offers its button.
@@ -507,7 +511,7 @@ final class PlayerModel {
         guard let u = undo else { return }
         for s in u.segments { skipped.undo(s) }
         undo = nil
-        player.seek(to: Double(u.backToMs) / 1000)
+        go(to: Double(u.backToMs) / 1000)
     }
 
     // MARK: Episodes
@@ -583,10 +587,13 @@ final class PlayerModel {
 
     func seek(by seconds: Double) {
         activity()
-        player.seek(by: seconds)
+        go(by: seconds)
     }
 
-    func setSpeed(_ s: Double) { player.setSpeed(min(max(s, 0.25), 3)) }
+    func setSpeed(_ s: Double) {
+        if cast.holdsSound(trKey("video.cast.settings")) { return }
+        player.setSpeed(min(max(s, 0.25), 3))
+    }
 
     /// Space held past 350 ms plays at double speed until let go (hold-speed.ts).
     func spaceDown() {
@@ -594,7 +601,7 @@ final class PlayerModel {
         let base = state.speed
         holdSpeed = (base, Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled, let self, !self.state.paused else { return }
+            guard !Task.isCancelled, let self, !self.state.paused, !self.cast.active else { return }
             self.player.setSpeed(max(2, base))
             self.tools.say("forward.fill", tr("Speed"), speedText(max(2, base)))
             self.holdSpeed?.task = nil
@@ -612,7 +619,13 @@ final class PlayerModel {
         }
     }
 
+    func setMuted(_ on: Bool) {
+        if cast.holdsSound(trKey("video.cast.volume")) { return }
+        player.setMuted(on)
+    }
+
     func setVolume(_ v: Double) {
+        if cast.holdsSound(trKey("video.cast.volume")) { return }
         player.setVolume(min(max(v, 0), extras.volumeMax))
         if state.muted, v > 0 { player.setMuted(false) }
     }
@@ -625,8 +638,8 @@ final class PlayerModel {
     func sayVolume() { if extras.volumeCard { tools.sayVolume() } }
 
     func togglePause() {
-        let on = !state.paused
-        player.togglePause()
+        let on = !resting
+        on ? rest() : run()
         tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed"))
     }
 
@@ -634,7 +647,7 @@ final class PlayerModel {
         guard let app, let dur = state.durationMs, dur > 0 else { return }
         lastSave = Date()
         let ended = state.ended
-        app.saveProgress(request, offsetMs: ended ? dur : state.positionMs, durationMs: dur)
+        app.saveProgress(request, offsetMs: ended && !cast.active ? dur : atMs, durationMs: dur)
     }
 
     func close() {
@@ -652,7 +665,8 @@ final class PlayerModel {
         subtitles.stop()
         picture.stop()
         let player = player, opener = app?.extras.opener, source = opened
-        Task {
+        Task { [cast] in
+            await cast.end()
             await player.shutdown()
             if let source { opener?.release(source) }
         }

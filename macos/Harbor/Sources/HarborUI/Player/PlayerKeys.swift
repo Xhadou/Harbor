@@ -74,6 +74,10 @@ extension PlayerModel {
             if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }
             return true
         }
+        if cast.help != nil {
+            if e.type == .keyDown, ["Escape", "Enter"].contains(stroke.key) { closeCastHelp() }
+            return true
+        }
         if KeyWatch.typing {
             // A field has the keys; Escape still puts away what it is in.
             guard e.type == .keyDown, stroke.key == "Escape" else { return false }
@@ -168,7 +172,7 @@ extension PlayerModel {
         case .volumeUp: volume(by: shift ? 50 : 5)
         case .volumeDown: volume(by: shift ? -50 : -5)
         case .mute:
-            player.setMuted(!state.muted)
+            setMuted(!state.muted)
             sayVolume()
         case .subtitles, .subtitlesAlt: cycleSaid(.sub)
         case .subtitlesBack: cycleSaid(.sub, back: true)
@@ -219,7 +223,7 @@ extension PlayerModel {
     }
 
     private func goTo(_ seconds: Double) {
-        player.seek(to: seconds)
+        go(to: seconds)
         activity()
         tools.say(seconds <= 0 ? "backward.end.fill" : "forward.end.fill", tr("Position"), clockText(seconds))
     }

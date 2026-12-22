@@ -132,6 +132,7 @@ private struct SlotRow: View {
         case .chapters: !model.state.chapters.isEmpty
         case .download: model.canDownload && width > 1000
         case .cast: model.canCast
+        case .pip: !model.cast.onScreen
         case .hdr: model.state.isHDR
         case .clock: PlayerModel.isFullScreen
         default: true
@@ -191,10 +192,10 @@ struct ControlView: View {
         case .seekForward: button(seekIcon("goforward", model.seekForward), tr("Forward {n}s", ["n": Int(model.seekForward)]), size: 21) { model.seek(by: model.seekForward) }
         case .play:
             Button { model.togglePause() } label: {
-                Image(systemName: state.paused ? "play.fill" : "pause.fill").font(.system(size: 30)).contentTransition(.symbolEffect(.replace))
+                Image(systemName: model.resting ? "play.fill" : "pause.fill").font(.system(size: 30)).contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(BarButton(size: 56))
-            .help(state.paused ? tr("Play") : tr("Pause"))
+            .help(model.resting ? tr("Play") : tr("Pause"))
         case .sources: panel(.sources, "arrow.trianglehead.swap", tr("Switch stream"))
         case .audio: panel(.audio, "waveform", tr("Audio"))
         case .subtitles: panel(.subtitles, state.subtitleTracks.contains(where: \.selected) ? "captions.bubble.fill" : "captions.bubble", tr("Subtitles"))
@@ -285,7 +286,7 @@ private struct TimeText: View {
     let end: Bool
 
     var body: some View {
-        let s = model.state, d = s.duration ?? 0, at = model.scrubbing ?? s.position
+        let s = model.state, d = s.duration ?? 0, at = model.scrubbing ?? model.at
         let text = !end ? clockText(at)
             : model.layout.timeFormat == .remaining ? "-" + clockText(d - at)
             : model.layout.timeFormat == .elapsedOnly ? "" : clockText(d)
@@ -309,7 +310,7 @@ struct VolumeControl: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Button { model.player.setMuted(!state.muted); model.sayVolume() } label: {
+            Button { model.setMuted(!state.muted); model.sayVolume() } label: {
                 Image(systemName: Self.icon(state)).font(.system(size: 19, weight: .medium)).contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(BarButton()).help(state.muted ? tr("Unmute") : tr("Mute"))
@@ -376,8 +377,8 @@ struct SeekBar: View {
         let duration = state.duration ?? 0
         GeometryReader { g in
             let w = g.size.width
-            let played = duration > 0 ? CGFloat((model.scrubbing ?? state.position) / duration) : 0
-            let ahead = duration > 0 ? CGFloat(min(1, (state.position + state.bufferedAhead) / duration)) : 0
+            let played = duration > 0 ? CGFloat((model.scrubbing ?? model.at) / duration) : 0
+            let ahead = duration > 0 ? CGFloat(min(1, (model.at + (model.cast.onScreen ? 0 : state.bufferedAhead)) / duration)) : 0
             let h: CGFloat = scrub != nil ? 10 : hover != nil ? 8 : 6
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.15))
@@ -421,7 +422,7 @@ struct SeekBar: View {
                     model.activity()
                 }
                 .onEnded { v in
-                    if duration > 0 { model.player.seek(to: Double(min(max(v.location.x / w, 0), 1)) * duration) }
+                    if duration > 0 { model.go(to: Double(min(max(v.location.x / w, 0), 1)) * duration) }
                     scrub = nil
                     // Until mpv says where it is, the bar stays where it was let go.
                     Task { try? await Task.sleep(for: .milliseconds(250)); if scrub == nil { model.scrubbing = nil } }

@@ -164,7 +164,7 @@ final class PictureInPicture {
 }
 
 extension PlayerModel {
-    func togglePictureInPicture() { pip.on ? pip.leave() : pip.enter() }
+    func togglePictureInPicture() { if pip.on { pip.leave() } else if !cast.onScreen { pip.enter() } }
 }
 
 /// Above every window and on every desktop; moved by its picture, resized in the film's shape.
@@ -231,7 +231,7 @@ private struct PipControls: View {
             VStack(spacing: 2) {
                 if !model.request.isLive { PipSeekBar(model: model) }
                 HStack(spacing: 6) {
-                    HStack(spacing: 0) { button(VolumeControl.icon(state), 13, state.muted ? tr("Unmute") : tr("Mute")) { model.player.setMuted(!state.muted) } }.frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 0) { button(VolumeControl.icon(state), 13, state.muted ? tr("Unmute") : tr("Mute")) { model.setMuted(!state.muted) } }.frame(maxWidth: .infinity, alignment: .leading)
                     if model.hasPrevious || model.hasNext { button("backward.end.fill", 13, tr("Previous episode"), on: model.hasPrevious) { model.playPrevious() } }
                     button("gobackward", 16, tr("Back {n}s", ["n": Int(model.seekBack)])) { model.seek(by: -model.seekBack) }
                     button(state.paused ? "play.fill" : "pause.fill", 22, state.paused ? tr("Play") : tr("Pause")) { model.togglePause(); pip.activity() }
@@ -274,7 +274,7 @@ private struct PipSeekBar: View {
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { v in model.scrubbing = min(max(v.location.x / w, 0), 1) * d; model.pip.activity() }
                 .onEnded { v in
-                    if d > 0 { model.player.seek(to: min(max(v.location.x / w, 0), 1) * d) }
+                    if d > 0 { model.go(to: min(max(v.location.x / w, 0), 1) * d) }
                     Task { try? await Task.sleep(for: .milliseconds(250)); model.scrubbing = nil }
                 })
         }

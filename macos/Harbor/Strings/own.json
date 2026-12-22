@@ -66,5 +66,22 @@
   "es": "Arrastra un control a donde quieras.",
   "tr": "Bir denetimi istediğiniz yere sürükleyin.",
   "vi": "Kéo một nút điều khiển đến vị trí bạn muốn."
+ },
+ "{deviceName} stopped answering.": {
+  "ar": "توقف {deviceName} عن الاستجابة.",
+  "zh": "{deviceName} 停止响应。",
+  "fr": "{deviceName} ne répond plus.",
+  "de": "{deviceName} antwortet nicht mehr.",
+  "hi": "{deviceName} ने जवाब देना बंद कर दिया।",
+  "id": "{deviceName} berhenti merespons.",
+  "it": "{deviceName} non risponde più.",
+  "ja": "{deviceName}が応答しなくなりました。",
+  "ko": "{deviceName}이(가) 응답하지 않습니다.",
+  "pl": "{deviceName} przestał odpowiadać.",
+  "pt": "{deviceName} parou de responder.",
+  "ru": "{deviceName} больше не отвечает.",
+  "es": "{deviceName} ha dejado de responder.",
+  "tr": "{deviceName} yanıt vermeyi bıraktı.",
+  "vi": "{deviceName} đã ngừng phản hồi."
  }
 }

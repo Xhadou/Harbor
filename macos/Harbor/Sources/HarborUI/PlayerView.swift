@@ -21,12 +21,14 @@ struct PlayerScreen: View {
         ZStack {
             Color.black
             PlayerVideoView(player: model.player)
+            CastCover(model: model)
             if !model.awaitingFrame, state.buffering || state.seeking {
                 ProgressView().controlSize(.large).tint(.white)
                     .transition(.opacity)
                     .allowsHitTesting(false)
             }
             controls
+            CastBar(model: model)
             pills
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             PlayerOverlays(model: model)

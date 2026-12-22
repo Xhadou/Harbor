@@ -16,8 +16,8 @@ final class NowPlaying {
 
     func start() {
         let c = MPRemoteCommandCenter.shared()
-        on(c.playCommand) { $0.player.play() }
-        on(c.pauseCommand) { $0.player.pause() }
+        on(c.playCommand) { $0.run() }
+        on(c.pauseCommand) { $0.rest() }
         on(c.togglePlayPauseCommand) { $0.togglePause() }
         on(c.nextTrackCommand) { if $0.hasNext { $0.playNext() } }
         on(c.previousTrackCommand) { $0.playPrevious() }
@@ -29,7 +29,7 @@ final class NowPlaying {
         targets.append((seek, seek.addTarget { [weak self] e in
             guard let e = e as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
             let to = e.positionTime
-            Task { @MainActor in self?.model?.player.seek(to: to) }
+            Task { @MainActor in self?.model?.go(to: to) }
             return .success
         }))
     }
@@ -46,20 +46,22 @@ final class NowPlaying {
     func tick() {
         guard let model else { return }
         let s = model.state
-        keepAwake(!s.paused && !s.ended && model.current)
+        // A television takes the film from this Mac, so the Mac stays up, though its display need not.
+        let paused = model.resting, position = model.at
+        keepAwake(!paused && !(s.ended && !model.cast.active) && model.current, display: !model.cast.onScreen)
         let r = model.request
         let center = MPNowPlayingInfoCenter.default()
         MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = model.hasNext
         MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = model.hasPrevious
-        let key = "\(r.id)|\(s.paused)|\(s.speed)|\(s.duration ?? 0)|\(artwork?.url ?? "")"
+        let key = "\(r.id)|\(paused)|\(s.speed)|\(s.duration ?? 0)|\(artwork?.url ?? "")"
         let expected = saidAt
-        if key == said, abs(s.position - expected) < 2 { if !s.paused { saidAt += 0.25 * s.speed }; return }
+        if key == said, abs(position - expected) < 2 { if !paused { saidAt += 0.25 * s.speed }; return }
         said = key
-        saidAt = s.position
+        saidAt = position
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: r.episode.map { "\(tr("S{s} E{e}", ["s": $0.season, "e": $0.episode])) · \($0.label)" } ?? r.title.name,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: s.position,
-            MPNowPlayingInfoPropertyPlaybackRate: s.paused ? 0 : s.speed,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
+            MPNowPlayingInfoPropertyPlaybackRate: paused ? 0 : s.speed,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: 1,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
             MPNowPlayingInfoPropertyIsLiveStream: r.isLive,
@@ -68,7 +70,7 @@ final class NowPlaying {
         if let d = s.duration { info[MPMediaItemPropertyPlaybackDuration] = d }
         if let artwork, artwork.url == r.title.poster ?? r.title.backdrop { info[MPMediaItemPropertyArtwork] = artwork.image } else { fetchArtwork(r.title.poster ?? r.title.backdrop) }
         center.nowPlayingInfo = info
-        center.playbackState = s.paused ? .paused : .playing
+        center.playbackState = paused ? .paused : .playing
     }
 
     private var fetching: String?
@@ -83,9 +85,13 @@ final class NowPlaying {
         }
     }
 
-    private func keepAwake(_ on: Bool) {
+    private var lit = true
+    private func keepAwake(_ on: Bool, display: Bool = true) {
+        if on, awake != nil, display != lit { keepAwake(false) }
         if on, awake == nil {
-            awake = ProcessInfo.processInfo.beginActivity(options: [.idleDisplaySleepDisabled, .idleSystemSleepDisabled, .userInitiated], reason: "Harbor playback")
+            lit = display
+            awake = ProcessInfo.processInfo.beginActivity(options: display ? [.idleDisplaySleepDisabled, .idleSystemSleepDisabled, .userInitiated] : [.idleSystemSleepDisabled, .userInitiated],
+                                                          reason: "Harbor playback")
         } else if !on, let held = awake {
             ProcessInfo.processInfo.endActivity(held)
             awake = nil

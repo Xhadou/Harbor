@@ -60,6 +60,7 @@ final class Extras {
     func stop() async {
         guard Engine.shared.isRunning else { return }
         await downloads.stopAll()
+        try? await Engine.shared.casting.stop()
         await opener.releaseAll()
         await Engine.shared.stop()
     }

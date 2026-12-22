@@ -12,6 +12,7 @@ extension PlayerModel {
     // MARK: Tracks
 
     func pickAudio(_ t: Track) {
+        if cast.holdsSound(trKey("video.cast.settings")) { return }
         player.select(.audio, number: t.number)
         noteChoice { $0.audio = langKey(t.lang) }
     }
@@ -163,7 +164,7 @@ extension PlayerModel {
     func playPrevious() { if let v = previousVideo { play(episode: v) } }
 
     func play(episode v: Video) {
-        if v.id == request.videoId { player.seek(to: 0); player.play(); return }
+        if v.id == request.videoId { go(to: 0); run(); return }
         sleep.startedAnother()
         start(request.title, v, queued: nil)
     }
@@ -208,7 +209,7 @@ extension PlayerModel {
     /// The same film from somewhere else, at the place it is at.
     func swap(to s: ScoredStream) {
         guard s.parsed.stream.sourceKey != request.url else { return }
-        let at = state.position > 5 ? state.positionMs : request.startMs
+        let at = at > 5 ? atMs : request.startMs
         let next = PlaybackRequest(title: request.title, meta: request.meta, videoId: request.videoId, source: s.parsed, startMs: at)
         app?.noteSource(next)
         tools.closePanel()

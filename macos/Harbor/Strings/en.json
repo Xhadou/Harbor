@@ -59,6 +59,16 @@
  "nav.library": "My Library",
  "nav.movies": "Movies",
  "nav.shows": "Shows",
+ "video.cast.audioRoute": "Speaker audio",
+ "video.cast.loading": "Connecting to speaker…",
+ "video.cast.localPicture": "Video stays on this computer",
+ "video.cast.retryReturn": "Check the speaker, then retry returning audio to this computer.",
+ "video.cast.return": "Return audio to this computer",
+ "video.cast.settings": "Return audio to this computer before changing speed or audio tracks.",
+ "video.cast.speakerHelp": "Adjust volume on the speaker. Network audio may lag behind the picture.",
+ "video.cast.stop": "Stop casting",
+ "video.cast.stopping": "Stopping speaker…",
+ "video.cast.volume": "Adjust volume on the speaker. Computer volume and boost do not apply.",
  "welcome.title": "Welcome to Harbor",
  "{n} min": "{n} min"
 }

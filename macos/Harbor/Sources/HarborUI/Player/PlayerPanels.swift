@@ -336,7 +336,7 @@ private struct ChapterPanel: View {
     let model: PlayerModel
     var body: some View {
         let list = model.state.chapters
-        let now = list.lastIndex { $0.startMs <= model.state.positionMs }
+        let now = list.lastIndex { $0.startMs <= model.atMs }
         VStack(spacing: 0) {
             PanelHeader(title: tr("Chapters"), count: list.count) {
                 IconChip(icon: "ruler", label: tr("Show chapter marks on seekbar"), on: model.extras.chapterMarks) {
@@ -347,7 +347,7 @@ private struct ChapterPanel: View {
                 PanelList {
                     ForEach(Array(list.enumerated()), id: \.offset) { i, c in
                         PanelRow(title: c.title.isEmpty ? tr("Chapter {n}", ["n": i + 1]) : c.title, chosen: i == now) {
-                            model.player.seek(to: Double(c.startMs) / 1000)
+                            model.go(to: Double(c.startMs) / 1000)
                         } trailing: {
                             Text(clockText(Double(c.startMs) / 1000)).font(Typeface.small.monospacedDigit()).foregroundStyle(.white.opacity(0.55))
                         }
