@@ -60,7 +60,7 @@ struct PosterCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            RemoteImage(title.poster, width: width, height: width * 1.5)
+            CardPicture(title.poster, width: width, height: width * 1.5)
                 .frame(width: width, height: width * 1.5)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
@@ -119,7 +119,7 @@ struct ContinueCard: View {
         let height = width * 9 / 16
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .bottom) {
-                RemoteImage(item.title.backdrop, width: width, height: height)
+                CardPicture(item.title.backdrop, width: width, height: height)
                     .frame(width: width, height: height)
                     .background(Theme.elevated)
                 LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)

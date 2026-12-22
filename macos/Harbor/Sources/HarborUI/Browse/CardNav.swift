@@ -91,6 +91,12 @@ final class CardNav {
         }
     }
 
+    /// Returns once no page of cards has moved for a moment, or after `limit`.
+    static func rest(within limit: Duration) async {
+        let end = ContinuousClock.now + limit
+        while Date().timeIntervalSince(lastMove) < 0.15, ContinuousClock.now < end, (try? await Task.sleep(for: .milliseconds(50))) != nil {}
+    }
+
     /// Moves by keys. False when there is nowhere to go that way, so the page can do something else.
     @discardableResult
     func move(dx: Int, dy: Int) -> Bool {
