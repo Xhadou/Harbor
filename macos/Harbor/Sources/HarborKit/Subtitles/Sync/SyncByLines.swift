@@ -12,7 +12,7 @@ public enum SyncByLines {
     public struct Part: Equatable, Sendable {
         public var lines: ClosedRange<Int>
         public var offset: Double
-        public init(lines: ClosedRange<Int>, offset: Double) { self.lines = lines; self.offset = offset }
+        public init(lines: ClosedRange<Int>, offset: Double) { self.lines = lines; self.offset = SyncMath.round3(offset) }
     }
 
     /// How far a time moves. Two lines far enough apart also give the rate.

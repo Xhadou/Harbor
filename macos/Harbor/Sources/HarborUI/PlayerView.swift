@@ -41,6 +41,7 @@ struct PlayerScreen: View {
                 .allowsHitTesting(model.controlsShown)
                 .animation(model.controlsShown ? Motion.quick : .easeOut(duration: 0.4), value: model.controlsShown)
             pills
+            SyncLayer(sync: model.sync)
             if let prompt = model.prompt {
                 PlayerPromptView(model: model, app: app, prompt: prompt).transition(.opacity)
             }
@@ -51,6 +52,7 @@ struct PlayerScreen: View {
             // Once the question has gone: focus given while it still holds it is lost with it.
             Task { try? await Task.sleep(for: .milliseconds(300)); focused = true }
         }
+        .onChange(of: model.sync.byLines.isOpen) { _, open in if !open { focused = true } }
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onContinuousHover { phase in if case .active = phase { model.activity() } }
@@ -138,7 +140,7 @@ struct PlayerScreen: View {
     // MARK: Keys (use-keyboard-shortcuts.ts, hotkeys.ts)
 
     private func key(_ press: KeyPress) -> KeyPress.Result {
-        if model.prompt != nil { return .ignored }
+        if model.prompt != nil || model.sync.byLines.isOpen { return .ignored }
         if press.phase == .up {
             guard press.key == held else { return .ignored }
             held = nil
@@ -369,11 +371,12 @@ struct ControlsOverlay: View {
         let tracks = kind == .audio ? state.audioTracks : state.subtitleTracks
         return Menu {
             if kind == .sub {
-                Toggle(tr("Off"), isOn: Binding(get: { !tracks.contains(where: \.selected) }, set: { _ in model.player.select(.sub, number: nil) }))
+                Toggle(tr("Off"), isOn: Binding(get: { !tracks.contains(where: \.selected) }, set: { _ in model.pickSubtitle(nil as Track?) }))
             }
             ForEach(tracks) { t in
-                Toggle(trackName(t), isOn: Binding(get: { t.selected }, set: { _ in model.player.select(kind, number: t.number) }))
+                Toggle(trackName(t), isOn: Binding(get: { t.selected }, set: { _ in kind == .sub ? model.pickSubtitle(t) : model.player.select(kind, number: t.number) }))
             }
+            if kind == .sub { onlineSubtitles }
         } label: {
             icon(kind == .audio ? "waveform" : "captions.bubble")
         }
@@ -381,8 +384,22 @@ struct ControlsOverlay: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .disabled(tracks.isEmpty)
+        .disabled(tracks.isEmpty && (kind == .audio || model.shelf.found.isEmpty))
         .help(kind == .audio ? tr("Audio") : tr("Subtitles"))
+    }
+
+    @ViewBuilder private var onlineSubtitles: some View {
+        if !model.shelf.found.isEmpty {
+            Section(tr("External")) {
+                ForEach(model.shelf.found.prefix(24)) { s in
+                    Button { model.pickSubtitle(s) } label: {
+                        Text(s.releaseName ?? langName(langKey(s.lang), in: Locale(identifier: Words.current.language)))
+                        Text("\(langName(langKey(s.lang), in: Locale(identifier: Words.current.language))) · \(s.from)")
+                    }
+                }
+            }
+        }
+        Section { SyncMenuItems(sync: model.sync) }
     }
 
     private func trackName(_ t: Track) -> String {

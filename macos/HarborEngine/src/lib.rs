@@ -47,6 +47,7 @@ mod shared {
     pub mod process_output;
     pub mod roku;
     pub mod stream_proxy;
+    pub mod sub_extract;
     pub mod subsync;
     pub mod thumbs;
     pub mod torrent_engine;

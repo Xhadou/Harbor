@@ -29,13 +29,13 @@ public extension SyncRun {
     static func refusal(_ d: SyncDecision) -> String {
         switch d.rule {
         case "never-worse" where d.reason.hasSuffix("below absolute floor"):
-            return "After the proposed adjustment, the subtitle lines still did not line up reliably with speech. No timing change was applied."
+            return trKey("After the proposed adjustment, the subtitle lines still did not line up reliably with speech. No timing change was applied.")
         case "promotion":
-            return "Harbor found a possible timing change, but the evidence was too weak to suggest it. Try Sync from playback during a scene with clear dialogue."
+            return trKey("Harbor found a possible timing change, but the evidence was too weak to suggest it. Try Sync from playback during a scene with clear dialogue.")
         case "quality-measurement" where d.reason.contains("insufficient data"):
-            return "Harbor couldn't read the audio needed to check the sync. If this is a torrent, let more of the video download; otherwise try a different source."
+            return trKey("Harbor couldn't read the audio needed to check the sync. If this is a torrent, let more of the video download; otherwise try a different source.")
         case "quality-measurement" where ["timeout", "audio-unavailable", "ffmpeg-unavailable"].contains(where: d.reason.contains):
-            return "Harbor couldn't finish verifying the subtitle timing through a separate audio read. Playback can still be fine. Try Sync from playback to analyze buffered audio, or use Manual offset."
+            return trKey("Harbor couldn't finish verifying the subtitle timing through a separate audio read. Playback can still be fine. Try Sync from playback to analyze buffered audio, or use Manual offset.")
         default: return d.reason
         }
     }
@@ -113,11 +113,11 @@ public enum SyncPlayback {
     public static func failure(heard: Bool, code: String?) -> Problem {
         let c = code ?? ""
         if c.contains("not-enough-cues") { return Problem("There aren't enough subtitle lines in this playback excerpt. Seek to a dialogue-heavy scene and try again.") }
-        if heard { return Problem("Harbor decoded the cached audio, but couldn't confirm a reliable subtitle offset. Try another scene or Manual offset.") }
+        if heard { return Problem(trKey("Couldn't find a reliable offset. Try another scene with clear dialogue.")) }
         if ["cache-audio", "ffmpeg", "timeout"].contains(where: c.contains) {
-            return Problem("Harbor couldn't extract usable audio from this playback cache. Try another source or a downloaded file.")
+            return Problem(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."))
         }
-        return Problem("Playback audio was unavailable for subtitle syncing. Try another source or Manual offset.")
+        return Problem(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."))
     }
 
     /// Which model hears this film's language, once everything it takes is in place.

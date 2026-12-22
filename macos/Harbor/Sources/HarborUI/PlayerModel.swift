@@ -43,8 +43,10 @@ final class PlayerModel {
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
     @ObservationIgnored private var closed = false
     @ObservationIgnored private var loadedAt = Date()
+    /// The remembered subtitle that was fetched again.
+    @ObservationIgnored private var brought: String?
     /// A picture came up for the file now loaded.
-    private var cameUp = false
+    private(set) var cameUp = false
     /// Episodes that followed one another with nobody at the controls.
     @ObservationIgnored private var unattended = 0
     /// Paused because the window was put away, so it goes on when it is back.
@@ -52,6 +54,8 @@ final class PlayerModel {
     @ObservationIgnored private var watchers: [NSObjectProtocol] = []
     @ObservationIgnored private var scrobblers: [Scrobbler] = []
     @ObservationIgnored private static let skipCache = SkipCache()
+    @ObservationIgnored private(set) lazy var sync = SyncSession(self, app: app)
+    let shelf = SubtitleShelf()
 
     var state: PlayerState { player.state }
     var seekBack: Double { app?.seekBackSec ?? 10 }
@@ -87,6 +91,7 @@ final class PlayerModel {
     private func load(_ req: PlaybackRequest, paused: Bool = false) {
         request = req
         cameUp = false
+        brought = nil
         gamma = nil
         wasPaused = paused
         scrobblers = app?.scrobblers(for: req) ?? []
@@ -114,6 +119,8 @@ final class PlayerModel {
         let pos = state.positionMs
         let dur = state.durationMs ?? 0
         if !cameUp { watchStart() }
+        sync.tick()
+        findSubtitles()
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
         if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
         if skipLookup == nil, dur > 0, !state.loading { lookUpSkips(durationMs: dur) }
@@ -407,6 +414,7 @@ final class PlayerModel {
         next.bingeGroup = s.parsed.stream.behaviorHints?.bingeGroup
         next.sourceLabel = SourceDescription.facts(s.parsed).quality
         next.hdr = s.parsed.hdrFormat?.rawValue
+        next.take(file: s.parsed)
         app.remember(next)
         load(next, paused: prompt != nil)
     }
@@ -485,6 +493,30 @@ final class PlayerModel {
         langs.lazy.compactMap { lang in tracks.first { langKey($0.lang) == lang } }.first
     }
 
+    /// A subtitle by the viewer's own hand; nil for none.
+    func pickSubtitle(_ t: Track?) {
+        player.select(.sub, number: t?.number)
+        sync.picked(t)
+    }
+
+    func pickSubtitle(_ s: OnlineSubtitle) {
+        Task {
+            guard let app, let film = syncFilm, let file = await shelf.file(s, app: app), syncFilm == film else { return }
+            if let have = state.subtitleTracks.first(where: { $0.externalFilename == file }) { player.select(.sub, number: have.number) }
+            else { player.addSubtitle(file, title: s.releaseName ?? s.from, lang: s.lang) }
+            for _ in 0..<30 {
+                try? await Task.sleep(for: .milliseconds(100))
+                if let t = state.subtitleTracks.first(where: \.selected), t.externalFilename == file { sync.picked(t, link: s.url); return }
+            }
+        }
+    }
+
+    private func findSubtitles() {
+        guard cameUp, let app, let film = syncFilm else { return }
+        shelf.begin(film, app: app)
+        if let link = sync.remembered, brought != link, let s = shelf.found.first(where: { $0.url == link }) { brought = link; pickSubtitle(s) }
+    }
+
     func cycle(_ kind: Track.Kind, back: Bool = false) {
         let list = kind == .audio ? state.audioTracks : state.subtitleTracks
         guard !list.isEmpty else { return }
@@ -493,7 +525,7 @@ final class PlayerModel {
         let now = list.first(where: \.selected)?.number
         let i = options.firstIndex(of: now) ?? 0
         let next = options[(i + (back ? -1 : 1) + options.count) % options.count]
-        player.select(kind, number: next)
+        if kind == .sub { pickSubtitle(list.first { $0.number == next }) } else { player.select(kind, number: next) }
     }
 
     // MARK: Keys and controls
@@ -551,10 +583,22 @@ final class PlayerModel {
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
         ticking?.cancel()
         skipLookup?.cancel()
+        sync.close()
+        shelf.close()
         let player = player
         Task { await player.shutdown() }
         app?.leavePlayer = nil
         app?.closePlayer()
+    }
+}
+
+extension PlayerModel: SyncPlayer {
+    var syncFilm: SyncFilm? {
+        // The first tracks are this file's, not the one's before.
+        guard cameUp else { return nil }
+        let r = request, now = r.meta?.videos.first { $0.id == r.videoId }
+        return SyncFilm(url: r.url, title: r.title, videoId: r.videoId, season: r.title.isMovie ? nil : now?.season, episode: r.title.isMovie ? nil : now?.episode,
+                        addon: r.addon, release: r.release, size: r.fileSize, hash: r.fileHash)
     }
 }
 

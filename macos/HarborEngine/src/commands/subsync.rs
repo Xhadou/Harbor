@@ -108,6 +108,10 @@ pub async fn run(app: &AppHandle, method: &str, args: &str) -> Result<Value, Str
             take!(args => path: String, session_id: Option<String>);
             ok(playback_vad::subsync_playback_speech(path, session_id).await?)
         }
+        "subtitle_extract" => {
+            take!(args => source: String, stream_index: Option<u32>, headers: Headers);
+            ok(crate::sub_extract::subtitle_extract(source, stream_index, headers).await?)
+        }
         "vad_speech_window" => {
             take!(args => url: String, headers: Headers, start_sec: f32, len_sec: f32,
                 map_spec: Option<String>);

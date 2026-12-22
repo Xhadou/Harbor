@@ -258,6 +258,8 @@ private struct SettingsPartView: View {
         case .mpvOptions: MpvOptionsPart(model: model)
         case .shortcuts: ShortcutsPart(model: model)
         case .subtitleSources: SubtitleSourcesPart(model: model)
+        case .subtitleSync: SubtitleSyncPart(model: model)
+        case .communitySync: CommunitySyncPart(model: model)
         case .subtitleOrder: SubtitleOrderPart(model: model)
         case .keys(let rows): KeysPart(model: model, rows: rows)
         case .languages(let field, let original): LanguageListPart(model: model, field: field, original: original)

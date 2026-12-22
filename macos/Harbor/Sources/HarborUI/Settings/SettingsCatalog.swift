@@ -35,7 +35,7 @@ enum SettingsPart {
     case you, profiles, harborAccount, stremio, addons, trackers
     case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview
     case dials, mpvOptions, shortcuts
-    case subtitleSources, subtitleOrder
+    case subtitleSources, subtitleOrder, subtitleSync, communitySync
     case keys([KeyRow])
     case languages(String, original: Bool)
     case about
@@ -399,6 +399,14 @@ enum SettingsCatalog {
                             rows: SubtitleSourcesPart.rows, view: .subtitleSources),
             SettingsSection(title: trKey("Preferred languages"), subtitle: trKey("All subtitle sources use the same preferred language order."),
                             rows: [toggle("subtitles.order", trKey("Subtitle language order"))], view: .subtitleOrder),
+        ]),
+        SettingsTab(id: "sync", label: trKey("Sync"), sections: [
+            SettingsSection(title: trKey("Subtitle auto-sync"),
+                            subtitle: trKey("Match downloaded subtitles to the audio in the mpv player. Embedded subtitle tracks keep their existing timing."),
+                            rows: SubtitleSyncPart.rows, view: .subtitleSync),
+            SettingsSection(title: trKey("Community sync"),
+                            subtitle: trKey("Find and share verified timing corrections for matching video and subtitle files. Turn on Private mode to stop community lookups and contributions."),
+                            rows: CommunitySyncPart.rows, view: .communitySync),
         ]),
     ])
 

@@ -14,14 +14,27 @@ final class SyncSession {
     /// A speech model that would help: fetched only if the viewer says so.
     struct ModelAsk: Equatable { var lang: String; var byTrack: Bool; var fetching = false; var problem: String? }
 
-    private(set) var status = Status.idle
+    private(set) var status = Status.idle { didSet { if status != oldValue { fold() } } }
     private(set) var offer: SyncOutcome?
     /// What it is doing, or why it did or didn't; in English, as the released app keeps it.
     private(set) var reason: String?
     private(set) var ask: ModelAsk?
 
+    /// The word about it over the film: put away, opened up, and what the viewer thought of it.
+    var isDismissed = false
+    var isUnfolded = false
+    private(set) var liked: Bool?
+
+    private func fold() { isDismissed = false; liked = nil; isUnfolded = hasMore }
+    /// There is something to read or press under the word.
+    var hasMore: Bool { ![.idle, .analyzing, .listening, .aligned].contains(status) }
+    /// How far lines were moved, or would be.
+    var correction: SyncTransform? { offer?.candidate ?? applied?.transform }
+
     var isBusy: Bool { status == .analyzing || status == .listening }
     var isApplied: Bool { [.synced, .matchedEmbedded, .bestEffort].contains(status) }
+    var hasSubtitle: Bool { selected != nil }
+    var anyExternal: Bool { state?.subtitleTracks.contains(where: \.external) == true }
     var hasExternal: Bool { selected?.external == true }
     var canListen: Bool { selected != nil && long }
 
@@ -51,7 +64,10 @@ final class SyncSession {
     @ObservationIgnored private var asked: Set<String> = []
     @ObservationIgnored private var restored: String?
     @ObservationIgnored private var files: [URL] = []
-    @ObservationIgnored private lazy var folder = FileManager.default.temporaryDirectory.appending(path: "harbor-subs-\(UUID().uuidString.prefix(8))")
+    @ObservationIgnored private(set) lazy var folder = FileManager.default.temporaryDirectory.appending(path: "harbor-subs-\(UUID().uuidString.prefix(8))")
+
+    /// Timing by the lines themselves.
+    @ObservationIgnored private(set) lazy var byLines = LinesSync(self, owner: owner, store: app?.store, saved: app?.subtitleFolder)
 
     init(_ owner: any SyncPlayer, app: AppModel?) { self.owner = owner; self.app = app }
 
@@ -78,9 +94,12 @@ final class SyncSession {
     // MARK: By itself
 
     func tick() {
+        byLines.tick()
+        // Its preview is another track, but not another choice.
+        guard !byLines.isOpen else { return }
         if let scope, !isCurrent(scope) { leave(scope) }
         guard long, let state, !state.loading, !state.tracks.isEmpty, let film = owner?.syncFilm else { return }
-        if restored != film.key { restored = film.key; bringBack(film); return }
+        if restored != film.key { restored = film.key; remembered = nil; bringBack(film); return }
         guard let t = selected, t.external, !Self.isMade(t), scope == nil, let now, let audio = audioKey else { return }
         let on = app?.flag("subtitleAutoSync") == true, media = savedMedia(film), known = saved?.has(media: media, audio: audio) == true
         guard on || known, byHand != film.key else { return }
@@ -93,16 +112,22 @@ final class SyncSession {
     private func bringBack(_ film: SyncFilm) {
         guard let app, let player, let choice = SubtitleMemory(app.store).get(film.memoryKey), SubtitleMemory.applies(choice, to: film.streamKey) else { return }
         if choice["off"]?.bool == true { player.select(.sub, number: nil); return }
+        remembered = choice["source"]?.string.flatMap { $0.hasPrefix("http") ? $0 : nil }
+        if let n = choice["trackId"]?.string.flatMap(Int.init), let t = state?.subtitleTracks.first(where: { !$0.external && $0.number == n }), !t.selected,
+           SubLang.normalize(t.lang) == SubLang.normalize(choice["lang"]?.string) { player.select(.sub, number: n) }
         guard let file = SubtitleMemory.file(choice), FileManager.default.fileExists(atPath: file), state?.subtitleTracks.contains(where: { $0.externalFilename == file }) != true else { return }
         player.addSubtitle(file, title: choice["title"]?.string, lang: choice["lang"]?.string)
     }
 
-    /// The viewer picked a subtitle, or none, by hand.
-    func picked(_ t: Track?) {
+    /// The online subtitle last chosen for this film, to be fetched again once it is found.
+    @ObservationIgnored private(set) var remembered: String?
+
+    /// The viewer picked a subtitle, or none, by hand; `link` is where a fetched one came from.
+    func picked(_ t: Track?, link: String? = nil) {
         guard let app, let film = owner?.syncFilm else { return }
-        let m = SubtitleMemory(app.store), file = t?.externalFilename, local = file?.hasPrefix("/") == true
+        let m = SubtitleMemory(app.store), file = t?.externalFilename, local = link == nil && file?.hasPrefix("/") == true
         guard let t else { m.set(film.memoryKey, [("off", true)]); return }
-        m.set(film.memoryKey, [("lang", JSON(t.lang)), ("title", JSON(t.title)), ("source", JSON(t.external ? file : nil)), ("imported", local ? true : .null),
+        m.set(film.memoryKey, [("lang", JSON(t.lang)), ("title", JSON(t.title)), ("source", JSON(t.external ? link ?? file : nil)), ("imported", local ? true : .null),
                                ("trackId", JSON(t.external ? nil : String(t.number))), ("streamKey", JSON(t.external ? film.streamKey : nil))])
     }
 
@@ -130,10 +155,10 @@ final class SyncSession {
             }
             applied?.saved = kept.id
             finish(w, kept.embedded ? .matchedEmbedded : kept.verified ? .synced : .bestEffort,
-                   kept.embedded && kept.focus == nil ? "Timing matches the embedded subtitle. Spoken audio has not been verified."
-                       : kept.focus != nil ? "Restored the saved correction near its calibrated scene. Other scenes are not verified."
-                       : kept.verified ? "Restored the saved Auto sync correction for this subtitle and source."
-                       : "Restored the saved estimated subtitle timing for this source.")
+                   kept.embedded && kept.focus == nil ? trKey("Timing matches the embedded subtitle. Spoken audio has not been verified.")
+                       : kept.focus != nil ? trKey("Timed to this scene. Other scenes may still need different timing.")
+                       : kept.verified ? trKey("Restored the timing saved for this subtitle and source.")
+                       : trKey("Restored the timing saved for this subtitle and source."))
         }
     }
 
@@ -150,6 +175,7 @@ final class SyncSession {
 
     /// What was rewritten is timed from the subtitle it came from.
     private func afterOriginal(_ go: @escaping @MainActor (SyncSession) -> Void) {
+        byLines.discard()
         guard let a = applied, a.file != nil else { return go(self) }
         revert()
         Task {
@@ -158,7 +184,10 @@ final class SyncSession {
         }
     }
 
-    func stop() { revert() }
+    func stop() {
+        byLines.discard()
+        revert()
+    }
 
     /// Puts the subtitle back as it was.
     func revert() {
@@ -176,7 +205,19 @@ final class SyncSession {
         show(.idle)
     }
 
-    /// The viewer takes over: what was moved stays, and nothing more moves by itself.
+    /// The viewer looks at the lines: nothing more is measured, and what was moved stays for now.
+    func makeRoom() {
+        isDismissed = true
+        guard isBusy else { return }
+        endWork()
+        if applied == nil {
+            if let scope { tried.tracks.remove("\(scope.track)|\(scope.audio ?? -1)") }
+            scope = nil
+        }
+        show(.idle)
+    }
+
+    /// The viewer timed it: what was moved is theirs, and nothing more moves by itself.
     func handOver() {
         endWork()
         byHand = owner?.syncFilm?.key
@@ -187,6 +228,7 @@ final class SyncSession {
     }
 
     func feedback(_ good: Bool) {
+        liked = good
         guard let r = report, let crowd = app?.syncCrowd else { return }
         Task {
             await crowd.feedback(r.film.cues, good: good)
@@ -271,9 +313,9 @@ final class SyncSession {
     // MARK: Reading and moving
 
     private func read(_ t: Track) async -> (cues: [SubCue], format: SubtitleFile.Format?)? {
-        guard let name = t.externalFilename, let app else { return nil }
+        guard let name = t.externalFilename else { return nil }
         if name.hasPrefix("http") {
-            guard let r = try? await app.subtitleDownload.fetch(name, SubtitleHints(lang: t.lang), trusted: true) else { return nil }
+            guard let app, let r = try? await app.subtitleDownload.fetch(name, SubtitleHints(lang: t.lang), trusted: true) else { return nil }
             return (r.cues, r.format == .sub ? nil : r.format)
         }
         let codec = t.codec, lang = t.lang, url = name.hasPrefix("file:") ? URL(string: name) : URL(filePath: name)
@@ -282,6 +324,14 @@ final class SyncSession {
             guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= SubtitleDownload.networkLimit, let data = try? Data(contentsOf: url) else { return nil }
             return SubtitleFile.opened(data, name: name, codec: codec, lang: lang)
         }.value
+    }
+
+    /// The lines of any subtitle that is text, the film's own too.
+    func lines(of t: Track, _ film: SyncFilm) async -> (cues: [SubCue], format: SubtitleFile.Format?)? {
+        if t.external { return await read(t) }
+        guard let i = state?.subtitleTracks.filter({ !$0.external }).firstIndex(where: { $0.number == t.number }), let engine = app?.subtitleEngine(),
+              let srt = try? await engine.subtitleSync.extract(.init(url: film.url, headers: film.headers, duration: 0), track: i) else { return nil }
+        return (await Task.detached { SubtitleFile.cues(srt, format: .srt) }.value, .srt)
     }
 
     /// False where the subtitle can't be written again without losing something.
@@ -335,7 +385,7 @@ final class SyncSession {
         guard let kind = SyncRequest.Kind(url: film.url, infoHash: film.infoHash) else { return }
         if byHand == film.key { guard byViewer else { return }; byHand = nil }
         guard let app, let engine = app.subtitleEngine() else {
-            if byViewer { scope = s; show(.error, "The player is not ready.") }
+            if byViewer { scope = s; show(.error, trKey("The player is not ready.")) }
             return
         }
         putBack()
@@ -343,11 +393,11 @@ final class SyncSession {
         focus = nil; report = nil
         start(s) { [self] w in
             show(.analyzing)
-            within(budget, w) { self.show(.error, "Reading the selected subtitle took too long.") }
+            within(budget, w) { self.show(.error, trKey("The selected subtitle could not be read.")) }
             let read = await read(t)
             guard goesOn(w) else { return }
             guard let read, read.cues.count >= 4 else {
-                byViewer ? finish(w, .error, read == nil ? "The selected subtitle could not be read." : "This subtitle has too few cues to sync.") : end(w)
+                byViewer ? finish(w, .error, read == nil ? trKey("The selected subtitle could not be read.") : trKey("This subtitle has too few lines to sync.")) : end(w)
                 return
             }
             let duration = state.duration ?? 0, audio = state.audioTracks, heard = audio.firstIndex(where: \.selected)
@@ -376,7 +426,7 @@ final class SyncSession {
                 }
             }
             guard goesOn(w) else { return }
-            within(budget, w) { self.show(.error, (unread?.start ?? "") + "Harbor couldn't finish verifying the separate audio. No correction was applied.") }
+            within(budget, w) { self.show(.error, trKey("Harbor couldn't finish verifying the timing. No correction was applied.")) }
             await byListening(ask, film, sync, read.format, unread, byViewer: byViewer, w)
         }
     }
@@ -389,14 +439,6 @@ final class SyncSession {
     /// Why the film's own subtitles were no help.
     private enum Unread {
         case empty, sparse, failed, unsure
-        var start: String {
-            switch self {
-            case .empty: "The embedded subtitle extractor returned no usable excerpts. "
-            case .sparse: "The embedded subtitle extractor returned too little dialogue to compare. "
-            case .failed: "Reading the embedded subtitle failed. "
-            case .unsure: "The embedded reference did not provide enough independent, confident matches. "
-            }
-        }
         var whole: String {
             switch self {
             case .empty: "FFmpeg did not return any usable embedded subtitle excerpts, so dialogue could not be compared."
@@ -505,14 +547,14 @@ final class SyncSession {
         guard let t = o.candidate, let cues else { return }
         let done = await apply(t, cues, format, w)
         guard goesOn(w) else { return }
-        guard done else { finish(w, .error, "This subtitle cannot be rewritten safely."); return }
+        guard done else { finish(w, .error, trKey("This subtitle cannot be rewritten safely.")); return }
         if heardLines == nil { keep(cues, t, rule) }
         switch rule {
         case "embedded-text-reference-local":
-            finish(w, .matchedEmbedded, "Calibrated to the current scene using embedded subtitle dialogue. The delay is applied to the whole track; other scenes may still differ. Not audio verified.")
+            finish(w, .matchedEmbedded, trKey("Timed to this scene. Other scenes may still need different timing."))
         case "embedded-text-reference":
-            finish(w, .matchedEmbedded, asked ? "Timing was adjusted to match the embedded subtitle, not verified against spoken dialogue."
-                : "Timing matches the embedded subtitle. Spoken audio has not been verified.")
+            finish(w, .matchedEmbedded, asked ? trKey("Timing matches the embedded subtitle. Spoken audio has not been verified.")
+                : trKey("Timing matches the embedded subtitle. Spoken audio has not been verified."))
         default: finish(w, o.bestEffort || Self.unverified.contains(rule) ? .bestEffort : .synced)
         }
     }
@@ -524,7 +566,7 @@ final class SyncSession {
         start(s) { [self] w in
             let read = heard == nil ? await read(t) : nil
             guard goesOn(w) else { return }
-            guard o.swap != nil || heard != nil || read != nil else { finish(w, .error, "The selected subtitle could not be read."); return }
+            guard o.swap != nil || heard != nil || read != nil else { finish(w, .error, trKey("The selected subtitle could not be read.")); return }
             let cues = heard ?? read?.cues ?? []
             if o.decision.rule == "embedded-text-reference-local", abs((state?.position ?? 0) - (focus ?? -1000)) > 90 {
                 finish(w, .declined, "Playback moved away from the calibrated scene. Run Auto sync again at the scene you want to fix.")
@@ -564,7 +606,7 @@ final class SyncSession {
     /// `loaded`: only what mpv has read; else the source is asked for the scene first.
     private func hear(loaded: Bool) {
         guard let film = owner?.syncFilm, let t = selected, !Self.isMade(t), let s = now, long else { return }
-        guard let engine = app?.subtitleEngine() else { scope = s; show(.error, "The player is not ready."); return }
+        guard let engine = app?.subtitleEngine() else { scope = s; show(.error, trKey("The player is not ready.")); return }
         putBack()
         heardLines = nil; ask = nil; report = nil
         start(s) { [self] w in
@@ -581,24 +623,23 @@ final class SyncSession {
     private func hearScene(_ film: SyncFilm, _ t: Track, _ sync: SubtitleSync, loaded: Bool, _ w: Work) async throws {
         guard let player, let state, let duration = state.duration else { return }
         let length = SyncScene.length, at = state.position, own = !t.external
-        guard duration >= length else { throw SyncPlayback.Problem("The video is too short to sync from playback.") }
+        guard duration >= length else { throw SyncPlayback.Problem(trKey("The video is too short to sync from playback.")) }
         if state.audioTracks.first(where: \.selected)?.external == true { throw SyncPlayback.Problem("Playback sync needs an audio track from the video to capture the dialogue.") }
         if own, state.subtitleTracks.contains(where: \.second) { throw SyncPlayback.Problem("Turn off the secondary subtitle before syncing an embedded track from playback.") }
         var cues = own ? [] : await read(t)?.cues ?? []
         guard goesOn(w) else { return }
-        guard own || cues.count >= 4 else { throw SyncPlayback.Problem("The selected subtitle could not be read or has too few cues.") }
+        guard own || cues.count >= 4 else { throw SyncPlayback.Problem(trKey("The selected subtitle could not be read.")) }
         let map = state.audioTracks.firstIndex(where: \.selected).map { "0:a:\($0)" } ?? "0:a:0"
-        late("Buffered playback audio wasn't available in time. Try a dialogue-heavy scene or Manual offset.", w)
+        late(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."), w)
 
         if !loaded, SyncPlayback.canReadAgain(film.url) {
             let near = SyncScene.near(at, cues, duration: duration)
             if let first = near.first {
                 let until = Date.now + 25
-                var timedOut = false
                 for scene in [first] + near.filter({ abs($0.start - first.start) >= 20 && $0.distance <= 30 }).prefix(1) {
                     let left = until.timeIntervalSinceNow
                     guard left >= 4 else { break }
-                    reason = "Checking nearby audio from the source"
+                    reason = trKey("Checking nearby audio from the source")
                     let lines = scene.spans.map { [$0.lowerBound, $0.upperBound] }
                     do {
                         let r = try await bounded(left, w, sync) {
@@ -606,16 +647,14 @@ final class SyncSession {
                         }
                         guard goesOn(w) else { return }
                         if let r, r.offsetSec.isFinite, abs(r.offsetSec) <= 60 { offerScene(r.offsetSec, r.confidence, nil, w); return }
-                    } catch { timedOut = error.localizedDescription.contains("timeout") }
+                    } catch {}
                     guard goesOn(w) else { return }
                 }
-                reason = timedOut ? "Nearby source audio timed out. Checking buffered playback audio instead."
-                    : "Nearby source audio was not usable. Checking buffered playback audio instead."
             }
         }
 
         // What mpv holds: near the viewer, behind or ahead. Playing on brings more of it.
-        reason = "Checking buffered dialogue audio"
+        reason = trKey("Checking buffered dialogue audio")
         var until = Date.now + 60, played = at, last = at, fresh = false, again: Double?, code: String?, heard = false
         while goesOn(w) {
             let p = state.position
@@ -627,17 +666,17 @@ final class SyncSession {
             let scene = if let again { SyncScene.retry(scenes, position: at, after: again) } else { scenes.first { !fresh || ($0.start >= played && $0.end <= p) } }
             guard let scene else {
                 if again != nil { throw SyncPlayback.Problem("The next dialogue excerpt is no longer buffered. Try Sync from playback again.") }
-                reason = state.paused ? "Resume playback to buffer audio" : "Waiting for buffered dialogue audio"
+                reason = state.paused ? trKey("Resume playback to buffer audio") : trKey("Waiting for buffered dialogue audio")
                 if Date.now >= until {
                     if code != nil { break }
-                    throw SyncPlayback.Problem(state.paused ? "Playback is paused. Resume playback and try Sync from playback again."
-                        : "Harbor could not capture a complete dialogue scene near your playback position.")
+                    throw SyncPlayback.Problem(state.paused ? trKey("Playback is paused. Resume playback and try Sync from playback again.")
+                        : trKey("Harbor could not capture a complete dialogue scene near your playback position."))
                 }
                 try await Task.sleep(for: .milliseconds(500))
                 continue
             }
             late("Verifying the buffered audio's movie timestamps took too long. No correction was applied.", w)
-            reason = "Reading buffered audio and checking its timestamps"
+            reason = trKey("Reading buffered audio and checking its timestamps")
             let clip: SubtitleSync.Clip
             do { clip = try await take(scene, sync, own: own, w) } catch {
                 guard goesOn(w) else { return }
@@ -647,7 +686,7 @@ final class SyncSession {
                 fresh = true
                 played = state.position
                 until = .now + 60
-                late("Buffered playback audio wasn't available in time. Try a dialogue-heavy scene or Manual offset.", w)
+                late(trKey("Harbor couldn't get usable audio from playback. Try a scene with more dialogue."), w)
                 continue
             }
             defer { try? FileManager.default.removeItem(atPath: clip.path) }
@@ -662,12 +701,12 @@ final class SyncSession {
             let lines = SyncPlayback.lines(cues, from: clip.startSec), direct = app?.setting("subtitleAutoSyncEngine")?.string == "moonshine"
             if !direct {
                 late("Buffered audio was decoded, but comparing it with subtitle timing took too long. No correction was applied.", w)
-                reason = "Comparing buffered speech with subtitle timing"
+                reason = trKey("Comparing buffered speech with subtitle timing")
                 do {
                     let pairs = lines.map { [$0.lowerBound, $0.upperBound] }
                     if let r = try await bounded(30, w, sync, { try await sync.sceneShift(.init(url: clip.path, audio: "0:a:0", duration: length, session: $0), cues: pairs) }) {
-                        guard r.offsetSec.isFinite else { throw SyncPlayback.Problem("Couldn't find a reliable offset from this playback excerpt. Try another scene or Manual offset.") }
-                        guard abs(r.offsetSec) <= 60 else { throw SyncPlayback.Problem("The estimated offset is too large to apply safely.") }
+                        guard r.offsetSec.isFinite else { throw SyncPlayback.Problem(trKey("Couldn't find a reliable offset. Try another scene with clear dialogue.")) }
+                        guard abs(r.offsetSec) <= 60 else { throw SyncPlayback.Problem(trKey("The estimated offset is too large to apply safely.")) }
                         focus = p
                         offerScene(r.offsetSec, r.confidence, nil, w)
                         return
@@ -676,18 +715,18 @@ final class SyncSession {
                 guard goesOn(w) else { return }
                 if again == nil, SyncScene.retry(scenes, position: at, after: clip.startSec) != nil {
                     again = clip.startSec
-                    reason = "Checking another buffered dialogue excerpt"
+                    reason = trKey("Checking another buffered dialogue excerpt")
                     continue
                 }
             }
             let offset = try await byWords(clip, lines, t, state, sync, w)
             guard goesOn(w) else { return }
-            guard abs(offset) <= 60 else { throw SyncPlayback.Problem("The estimated offset is too large to apply safely.") }
+            guard abs(offset) <= 60 else { throw SyncPlayback.Problem(trKey("The estimated offset is too large to apply safely.")) }
             focus = p
             if offset == 0 {
-                finish(w, .synced, "Moonshine speech timing indicates these subtitles are already aligned in the sampled scene. No timing change was made; other scenes are not verified.")
+                finish(w, .synced, trKey("Timed to this scene. Other scenes may still need different timing."))
             } else {
-                offerScene(offset, 0.6, "Moonshine speech timing suggests this shift for the current scene. Confirm it before keeping it; other scenes are not verified.", w)
+                offerScene(offset, 0.6, trKey("Moonshine suggests this shift for the current scene. Confirm it before keeping it."), w)
             }
             return
         }
@@ -700,6 +739,8 @@ final class SyncSession {
 
     /// The scene's sound out of mpv's cache, with its place in the film proven by a second, shorter cut.
     private func take(_ scene: SyncScene, _ sync: SubtitleSync, own: Bool, _ w: Work) async throws -> SubtitleSync.Clip {
+        // The one place the helper takes a recording from.
+        let folder = FileManager.default.temporaryDirectory.appending(path: "harbor-subs/live")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let id = nowMs(), clip = folder.appending(path: "tap-\(id).mkv").path(percentEncoded: false), anchor = folder.appending(path: "tap-\(id)-anchor.mkv").path(percentEncoded: false)
         defer { for f in [clip, anchor] { try? FileManager.default.removeItem(atPath: f) } }
@@ -719,7 +760,7 @@ final class SyncSession {
                                                 on: app?.flag("subtitleAutoSyncAsr") == true, anyLanguage: app?.flag("subtitleAutoSyncPivot") == true, status: helper.speechModel)
         guard goesOn(w) else { throw CancellationError() }
         late("Moonshine recognition of the buffered audio took too long. No correction was applied.", w)
-        reason = "Recognizing buffered dialogue with Moonshine"
+        reason = trKey("Recognizing buffered dialogue with Moonshine")
         let heard: [SubtitleSync.Heard]
         do {
             heard = try await bounded(90, w, sync) { try await sync.transcribe(.init(url: clip.path, audio: "0:a:0", duration: length, session: $0), lang: lang, count: 1, length: min(35, length - 10)) }

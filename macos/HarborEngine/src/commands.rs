@@ -53,6 +53,7 @@ pub async fn run(app: &AppHandle, method: &str, args: &str) -> Result<Value, Str
         | "torrent_sync_subtitle"
         | "torrent_score_transform"
         | "sync_subtitle"
+        | "subtitle_extract"
         | "vad_speech_window"
         | "audio_probe_tracks"
         | "compute_moviehash" => Box::pin(subsync::run(app, method, args)).await,

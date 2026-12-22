@@ -704,10 +704,12 @@ public final class AppModel {
         guard let url = s.parsed.stream.url else { return }
         var startMs = request.startMs
         if startMs == nil { startMs = resumeMs(request.title, videoId: request.videoId) }
-        start(PlaybackRequest(
+        var out = PlaybackRequest(
             title: request.title, meta: meta, videoId: request.videoId, url: url, addon: s.parsed.stream.addonName,
             bingeGroup: s.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(s.parsed).quality,
-            hdr: s.parsed.hdrFormat?.rawValue, startMs: startMs, auto: others != nil, others: others ?? []))
+            hdr: s.parsed.hdrFormat?.rawValue, startMs: startMs, auto: others != nil, others: others ?? [])
+        out.take(file: s.parsed)
+        start(out)
     }
 
     func start(_ req: PlaybackRequest) {
@@ -754,11 +756,12 @@ public final class AppModel {
         let last = flag("keepSourceNextEpisode") || flag("seasonSourceLock")
             ? LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup) : nil
         guard let pick = carryOn(ranked, last: last) ?? ranked.first, let url = pick.parsed.stream.url else { return nil }
-        let out = PlaybackRequest(
+        var out = PlaybackRequest(
             title: req.title, meta: req.meta, videoId: next.id, url: url, addon: pick.parsed.stream.addonName,
             bingeGroup: pick.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(pick.parsed).quality,
             hdr: pick.parsed.hdrFormat?.rawValue, startMs: nil,
             auto: true, others: ranked.filter { $0 != pick })
+        out.take(file: pick.parsed)
         remember(out)
         return out
     }

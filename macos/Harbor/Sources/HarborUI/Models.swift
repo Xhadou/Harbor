@@ -180,7 +180,18 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var hdr: String?
     public var startMs: Int?
     public var subtitles: [AddonSubtitle] = []
+    /// What the add-on said of the file, for finding subtitles made for it.
+    var release: String?
+    var fileSize: Int?
+    var fileHash: String?
     /// Started by itself: a source that doesn't come up gives way to the next of `others`.
     public var auto = false
     public var others: [ScoredStream] = []
+
+    mutating func take(file s: ParsedStream) {
+        let h = s.stream.behaviorHints
+        release = h?.filename ?? h?.fileName ?? s.stream.title
+        fileSize = h?.videoSize.map { Int($0) }
+        fileHash = h?.videoHash
+    }
 }

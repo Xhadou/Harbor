@@ -165,6 +165,12 @@ public struct SubtitleSync: Sendable {
         return try await engine.call("subsync_embedded_reference", A(source: s.url, headers: s.headers.isEmpty ? nil : s.headers, streamIndex: track, windows: windows, sessionId: s.session))
     }
 
+    /// All of the film's `track`th subtitle, as SRT.
+    public func extract(_ s: Source, track: Int) async throws -> String {
+        struct A: Encodable { let source: String, streamIndex: Int, headers: [String: String]? }
+        return try await engine.call("subtitle_extract", A(source: s.url, streamIndex: track, headers: s.headers.isEmpty ? nil : s.headers))
+    }
+
     /// Makes sound of what mpv dumped from its cache. The second, shorter dump places it in the film.
     public func prepare(clip: String, anchor: String, end: Double, anchorEnd: Double, subtitles: Bool, session: String?) async throws -> Clip {
         struct A: Encodable { let input, mapSpec: String, sessionId: String?, anchorInput: String, requestedEndSec, anchorEndSec: Double, embeddedSubtitles: Bool }
