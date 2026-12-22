@@ -39,6 +39,10 @@ public final class AppModel {
     var playingAside = false
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
+    /// The player or a trailer covers the window: nothing under it goes elsewhere.
+    public var covered: Bool { playerCovers || trailer != nil }
+    /// Brings the window forward, or back when it was closed.
+    @ObservationIgnored public var showWindow: () -> Void = {}
     public private(set) var home = HomeContent()
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
@@ -83,6 +87,7 @@ public final class AppModel {
     @ObservationIgnored let environment: [String: String]
     /// Everything around playback that outlives one film: the engine, downloads, casting, parties.
     @ObservationIgnored private(set) lazy var extras = Extras(app: self)
+    @ObservationIgnored public private(set) lazy var dock = DockDesk(app: self)
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
 
@@ -152,6 +157,7 @@ public final class AppModel {
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Timing.mark("model ready")
+        dock.start()
         DevRun.begin(self)
     }
 
@@ -174,6 +180,7 @@ public final class AppModel {
             if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
             if let shared = await vault.sharedParentPin(p.syncId) { pins.take(PinStore.parent(p.syncId), shared) }
         }
+        center.pinsChanged += 1
         await signins.merge(profiles)
         await readConnections()
         if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
@@ -807,6 +814,7 @@ public final class AppModel {
         await extras.party.quit()
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
+        dock.finish()
         async let engineGone: Void = extras.stop()
         defer { log.info("settled") }
         let progress = saving, told = Array(telling.values)

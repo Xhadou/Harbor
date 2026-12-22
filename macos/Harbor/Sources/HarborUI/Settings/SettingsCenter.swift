@@ -148,9 +148,9 @@ extension AppModel {
     public func toggleSettings() { center.isOpen ? closeSettings() : openSettings() }
 
     /// A child's profile has no Settings; the primary sets it up from its own.
-    public var canOpenSettings: Bool { active?.kid == false && !playerCovers && phase == .main }
+    public var canOpenSettings: Bool { active?.kid == false && !covered && phase == .main }
 
-    public var canSearch: Bool { active?.kid == false && !playerCovers && phase == .main && !center.isOpen }
+    public var canSearch: Bool { active?.kid == false && !covered && phase == .main && !center.isOpen }
 
     public func openSettings(page: String? = nil, tab: String? = nil) {
         guard canOpenSettings, !center.isOpen else { return }

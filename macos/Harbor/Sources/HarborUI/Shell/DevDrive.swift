@@ -70,6 +70,17 @@ enum DevDrive {
                 if let k = NSEvent(cgEvent: e) { NSApp.postEvent(k, atStart: false) }
             }
             await pause()
+        case "dock", "menu":
+            // What the Dock's menu (or the menu bar's named menu) holds, into <file>.menu; with a number, that line is chosen.
+            let bar = NSApp.mainMenu?.items.compactMap(\.submenu) ?? []
+            let menu = what == "dock" ? NSApp.delegate?.applicationDockMenu?(NSApp) : bar.first { $0.title == w.dropFirst().first?.replacingOccurrences(of: "_", with: " ") }
+            menu?.update()
+            let items = menu?.items ?? []
+            let lines = items.enumerated().map { i, m in "\(i) \(m.isSeparatorItem ? "---" : m.title) [\(m.isEnabled ? "on" : "off")] \(m.keyEquivalentModifierMask.rawValue >> 17) \(m.keyEquivalent)" }
+            let names = what == "menu" && menu == nil ? bar.map(\.title) : lines
+            try? names.joined(separator: "\n").write(toFile: (ProcessInfo.processInfo.environment["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
+            if let i = n.last.map(Int.init), items.indices.contains(i), let a = items[i].action { NSApp.sendAction(a, to: items[i].target, from: items[i]) }
+        case "close": window?.performClose(nil)
         case "text":
             ((popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
         default: break
