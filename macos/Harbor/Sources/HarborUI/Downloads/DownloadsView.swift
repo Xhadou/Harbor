@@ -419,7 +419,7 @@ private struct SaveLocation: View {
                 Text(tr("Organize downloads into folders"))
                 Text(tr("Create a folder by movie or series name")).font(Typeface.small).foregroundStyle(Theme.inkMuted)
             }
-            .toggleStyle(.switch).tint(Theme.accent)
+            .toggleStyle(InkToggleStyle())
             .onChange(of: each) { _, on in if on != center.settings.folderPerTitle { model.change("downloadCreateFolders", .bool(on)) } }
         }
         .padding(18).frame(width: 330)

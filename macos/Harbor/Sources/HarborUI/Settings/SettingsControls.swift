@@ -177,6 +177,16 @@ struct WhiteSwitch: View {
     }
 }
 
+/// The same switch beside its words, for a popover.
+struct InkToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) { configuration.label }.frame(maxWidth: .infinity, alignment: .leading)
+            WhiteSwitch(on: configuration.isOn) { configuration.isOn.toggle() }
+        }
+    }
+}
+
 /// Choices side by side; the picked one is filled with ink.
 struct Segments<Value: Hashable>: View {
     let options: [(Value, String)]

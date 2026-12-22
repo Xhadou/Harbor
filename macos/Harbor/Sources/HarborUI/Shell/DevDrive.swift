@@ -1,5 +1,6 @@
 #if HARBOR_DRIVE
 import AppKit
+import UserNotifications
 
 /// Presses and clicks for test builds, read from the file named in `HARBOR_DEV_DRIVE`, so a copy can
 /// be driven without being in front. Only compiled with `HARBOR_DRIVE=1 build-app.sh`.
@@ -80,6 +81,13 @@ enum DevDrive {
             let names = what == "menu" && menu == nil ? bar.map(\.title) : lines
             try? names.joined(separator: "\n").write(toFile: (ProcessInfo.processInfo.environment["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
             if let i = n.last.map(Int.init), items.indices.contains(i), let a = items[i].action { NSApp.sendAction(a, to: items[i].target, from: items[i]) }
+        case "notices":
+            // What Harbor has put in Notification Center, into <file>.menu, and out of it again.
+            let center = UNUserNotificationCenter.current()
+            let all = await center.deliveredNotifications().map { "\($0.request.content.title) | \($0.request.content.body) | \($0.request.content.userInfo["link"] ?? "")" }
+            let s = await center.notificationSettings()
+            try? (["status \(s.authorizationStatus.rawValue) list \(s.notificationCenterSetting.rawValue) banner \(s.alertSetting.rawValue)"] + all).joined(separator: "\n").write(toFile: (ProcessInfo.processInfo.environment["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
+            center.removeAllDeliveredNotifications()
         case "close": window?.performClose(nil)
         case "text":
             ((popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))

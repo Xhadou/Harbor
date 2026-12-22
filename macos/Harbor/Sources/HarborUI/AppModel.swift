@@ -87,6 +87,7 @@ public final class AppModel {
     @ObservationIgnored let environment: [String: String]
     /// Everything around playback that outlives one film: the engine, downloads, casting, parties.
     @ObservationIgnored private(set) lazy var extras = Extras(app: self)
+    @ObservationIgnored private(set) lazy var notices = Notices(app: self)
     @ObservationIgnored public private(set) lazy var dock = DockDesk(app: self)
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
@@ -157,6 +158,7 @@ public final class AppModel {
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Timing.mark("model ready")
+        _ = notices
         dock.start()
         DevRun.begin(self)
     }
@@ -252,6 +254,7 @@ public final class AppModel {
         homeTask?.cancel()
         extras.party.stepOut()
         active = nil
+        extras.reminders.turn(to: nil)
         profiles = []
         pages = []
         home = HomeContent()
@@ -335,6 +338,7 @@ public final class AppModel {
         homeTask?.cancel()
         settings = nil
         active = p
+        extras.reminders.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
         browse = nil
@@ -436,8 +440,12 @@ public final class AppModel {
         refreshHome()
     }
 
+    /// A title opened from outside before there was anyone to open it for.
+    @ObservationIgnored var linked: SharedTitle?
+
     private func browseReady() {
         guard let b = browse else { return }
+        openLinked()
         Task { await b.loadLibrary() }
         Task { await b.warm() }
     }

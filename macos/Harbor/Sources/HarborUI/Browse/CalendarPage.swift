@@ -131,7 +131,7 @@ struct CalendarPage: View {
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && day == nil, model: model)
-        .onAppear { nav.lines = lines }
+        .onAppear { nav.lines = lines; model.extras.reminders.clearUnseen() }
         .task(id: calendar.key) { await calendar.load() }
     }
 
@@ -146,6 +146,7 @@ struct CalendarPage: View {
         PageHeading(title: Days.month(calendar.year, calendar.month)) {
             HStack(spacing: 8) {
                 if !calendar.isNow { Button(tr("Today"), action: calendar.today).buttonStyle(PillButton(large: true)).transition(.opacity) }
+                RemindersMenu(model: model)
                 arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
                 arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
             }

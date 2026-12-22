@@ -187,6 +187,7 @@ struct TitleView: View {
         if marksFilm { top.append("watched") }
         if session != nil, !kid { top.append("save") }
         if !trailers.isEmpty { top.append("trailer") }
+        if !t.ref.isMovie { top.append("remind") }
         return [.init(row: "top", items: top), .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
                 .init(row: "related", items: t.related.map(\.id))]
@@ -310,6 +311,9 @@ struct TitleView: View {
                 ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { trailerPlace = $0 }
                     .transition(.opacity)
+            }
+            if !title.ref.isMovie {
+                ReminderButton(model: model, id: CardID(row: "top", item: "remind"), nav: nav, title: title.ref).transition(.opacity)
             }
             if title.failed {
                 Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)

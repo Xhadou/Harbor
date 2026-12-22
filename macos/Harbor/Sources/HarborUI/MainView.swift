@@ -241,7 +241,7 @@ struct Sidebar: View {
                         } icon: {
                             PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
                         }
-                        .badge(e.place == .downloads ? model.extras.downloads.activeCount : 0)
+                        .badge(e.place == .downloads ? model.extras.downloads.activeCount : e.place == .calendar ? model.extras.reminders.unseen.count : 0)
                         .quietSelection()
                         .tag(e.place)
                     }
