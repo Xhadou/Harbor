@@ -133,10 +133,10 @@ public enum AnimeShelves {
     ]
 
     /// `entries` are the `data` of every page of `/users/@me/animelist`.
-    static func ofMal(_ entries: [JSON]) -> [BrowseRow] {
+    static func ofMal(_ entries: [JSON], naming: AnimeNaming = .english) -> [BrowseRow] {
         var seen = Set<Int>()
         let all = entries.compactMap { e -> (status: String, at: String, meta: Meta)? in
-            guard let n = e["node"]?.object, let id = n.int("id"), let name = n.content("title"), let s = n.object("my_list_status"),
+            guard let n = e["node"]?.object, let id = n.int("id"), let name = naming.ofMal(n), let s = n.object("my_list_status"),
                   let status = s.content("status"), seen.insert(id).inserted else { return nil }
             let art = n.object("main_picture")
             return (status, s.content("updated_at") ?? "", Meta(
@@ -241,7 +241,7 @@ extension Browsing {
 
     private func malShelves(_ s: TrackerSession) async throws -> [BrowseRow] {
         let base = "https://api.myanimelist.net/v2/users/@me/animelist"
-        var next: String? = base + "?fields=my_list_status,mean,main_picture,media_type&nsfw=\(!options.hideAdult)&limit=1000"
+        var next: String? = base + "?fields=my_list_status,mean,main_picture,alternative_titles,media_type&nsfw=\(!options.hideAdult)&limit=1000"
         var entries: [JSON] = []
         // Only ever MyAnimeList's own next page: the sign-in goes with it.
         while let url = next, url.startsWith(base) {
@@ -251,7 +251,7 @@ extension Browsing {
             entries += o.array("data") ?? []
             next = o.object("paging")?.content("next")
         }
-        return AnimeShelves.ofMal(entries)
+        return AnimeShelves.ofMal(entries, naming: options.animeNaming)
     }
 
     private func aniListShelves(_ s: TrackerSession) async throws -> [BrowseRow] {

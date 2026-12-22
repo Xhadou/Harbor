@@ -44,11 +44,10 @@ struct DownloadsView: View {
                         .transition(.opacity)
                     }
                 }
-                .frame(maxWidth: 896, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Theme.pageInset)
                 .padding(.top, 64)
                 .padding(.bottom, 96)
-                .frame(maxWidth: .infinity)
             }
             .onChange(of: focus) { _, f in if let f { withAnimation(Motion.quick) { proxy.scrollTo(f, anchor: .center) } } }
         }

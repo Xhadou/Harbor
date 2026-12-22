@@ -15,6 +15,12 @@ public enum AnimeNaming: String, Hashable, Sendable {
         case .native: native ?? romaji ?? english
         }
     }
+
+    /// Of an anime as MyAnimeList lists it: the name there is the romaji one.
+    func ofMal(_ n: JSON.Object) -> String? {
+        let other = n.object("alternative_titles")
+        return pick(english: other?.content("en")?.nilIfBlank, romaji: n.content("title"), native: other?.content("ja")?.nilIfBlank)
+    }
 }
 
 /// `tmdbImageLangs` (tmdb-image-lang.ts): the languages artwork is wanted in, best first; nil

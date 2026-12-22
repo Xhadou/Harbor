@@ -81,7 +81,7 @@ struct TrackerListsTests {
     }
 
     @Test func aniListsOwnListsFollowTheStatuses() async throws {
-        let entry = #"{"id":90,"status":"REPEATING","progress":4,"private":true,"media":{"id":8,"idMal":5,"title":{"userPreferred":"X"},"format":"TV","episodes":10,"averageScore":80,"seasonYear":2012,"coverImage":{"large":"p"}}}"#
+        let entry = #"{"id":90,"status":"REPEATING","progress":4,"private":true,"media":{"id":8,"idMal":5,"title":{"romaji":"X"},"format":"TV","episodes":10,"averageScore":80,"seasonYear":2012,"coverImage":{"large":"p"}}}"#
         let (l, _, http) = await lists([.aniList]) { r in
             String(decoding: r.body ?? Data(), as: UTF8.self).contains("DeleteMediaListEntry") ? (200, #"{"data":{"DeleteMediaListEntry":{"deleted":false}}}"#)
                 : (200, #"{"data":{"MediaListCollection":{"lists":[{"status":"REPEATING","isCustomList":false,"entries":[\#(entry)]},{"status":"REPEATING","isCustomList":false,"entries":[\#(entry)]},{"name":"Rainy","isCustomList":true,"entries":[\#(entry)]}]}}}"#)

@@ -147,4 +147,12 @@ extension TitleLooksTests {
         let got = await b.languages(of: [("tt1", "movie"), ("tt2", "movie"), ("tt3", "movie"), ("tmdb:tv:5", "series")] + many)
         #expect(got["tt1"] == "ko" && got["tt2"] == "" && got["tt3"] == nil && got["tmdb:tv:5"] == "ja" && got.count == 193)
     }
+
+    /// MyAnimeList's own name for an anime is the romaji one; an empty other name is none.
+    @Test func anAnimeOnMyAnimeListIsNamedAsChosen() throws {
+        let one = try #require(try JSON(parsing: #"{"title":"Sousou no Frieren","alternative_titles":{"en":"Frieren","ja":"葬送のフリーレン"}}"#).object)
+        #expect([AnimeNaming.english, .romaji, .native].map { $0.ofMal(one) } == ["Frieren", "Sousou no Frieren", "葬送のフリーレン"])
+        let bare = try #require(try JSON(parsing: #"{"title":"Ippo","alternative_titles":{"en":"","ja":""}}"#).object)
+        #expect([AnimeNaming.english, .romaji, .native].map { $0.ofMal(bare) } == ["Ippo", "Ippo", "Ippo"])
+    }
 }

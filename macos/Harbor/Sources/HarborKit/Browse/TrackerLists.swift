@@ -104,8 +104,9 @@ public struct TrackerLists: Sendable {
     private let profile: String
     /// Where Simkl's list is kept between visits: it asks to be told what changed, not for everything.
     private let kept: Store
+    private let naming: AnimeNaming
 
-    public init(_ trackers: Trackers, profile: String, kept: Store) { self.trackers = trackers; self.profile = profile; self.kept = kept }
+    public init(_ trackers: Trackers, profile: String, kept: Store, naming: AnimeNaming = .english) { self.trackers = trackers; self.profile = profile; self.kept = kept; self.naming = naming }
 
     private static func poster(_ imdb: String?) -> String? { imdb.map { "https://images.metahub.space/poster/small/\($0)/img" } }
 
@@ -173,12 +174,12 @@ public struct TrackerLists: Sendable {
     public func anime(_ t: Tracker) async throws -> [TrackedList] { t == .mal ? try await mal() : try await aniList() }
 
     private func mal() async throws -> [TrackedList] {
-        var next: String? = "/users/@me/animelist?fields=my_list_status,num_episodes,mean,main_picture,media_type&nsfw=true&limit=1000"
+        var next: String? = "/users/@me/animelist?fields=my_list_status,num_episodes,mean,main_picture,alternative_titles,media_type&nsfw=true&limit=1000"
         var found: [TrackedTitle] = [], seen = Set<Int>()
         while let path = next {
             guard let page = try await trackers.ask(profile, .mal, "GET", path) else { break }
             for e in page["data"].array ?? [] {
-                guard let n = e["node"].object, let id = n.int("id"), let name = n.content("title"), let s = n.object("my_list_status"), seen.insert(id).inserted,
+                guard let n = e["node"].object, let id = n.int("id"), let name = naming.ofMal(n), let s = n.object("my_list_status"), seen.insert(id).inserted,
                       let status = TrackedStatus.allCases.first(where: { $0.mal == s.content("status") }) else { continue }
                 let art = n.object("main_picture")
                 found.append(TrackedTitle(
@@ -194,7 +195,7 @@ public struct TrackerLists: Sendable {
 
     private static let collection = """
         query ($userId: Int) { MediaListCollection(userId: $userId, type: ANIME) { lists { status name isCustomList entries {
-          id status progress private media { id idMal title { romaji english userPreferred } coverImage { extraLarge large } bannerImage format episodes averageScore seasonYear }
+          id status progress private media { id idMal title { romaji english native } coverImage { extraLarge large } bannerImage format episodes averageScore seasonYear }
         } } } }
         """
 
@@ -203,7 +204,7 @@ public struct TrackerLists: Sendable {
         let answer = try await trackers.ask(profile, .aniList, "POST", "", json: ["query": .string(Self.collection), "variables": ["userId": JSON(user)]])
         var mine: [TrackedTitle] = [], own: [TrackedList] = [], seen = Set<Int>()
         for list in answer?["data"]?["MediaListCollection"]?["lists"].array ?? [] {
-            let entries = (list["entries"].array ?? []).compactMap(Self.aniListTitle)
+            let entries = (list["entries"].array ?? []).compactMap(aniListTitle)
             if list["isCustomList"].looseBool == true {
                 if let name = list["name"].content?.trimmed, !name.isEmpty, !entries.isEmpty { own.append(TrackedList(name: name, items: entries)) }
             } else {
@@ -214,10 +215,10 @@ public struct TrackerLists: Sendable {
         return Self.sections(mine) + own
     }
 
-    private static func aniListTitle(_ e: JSON) -> TrackedTitle? {
+    private func aniListTitle(_ e: JSON) -> TrackedTitle? {
         guard let m = e["media"].object, let id = m.int("id"), let entry = e["id"].looseInt, let status = TrackedStatus.allCases.first(where: { $0.aniList == e["status"].content }) else { return nil }
         let t = m.object("title"), art = m.object("coverImage")
-        guard let name = t?.content("userPreferred") ?? t?.content("english") ?? t?.content("romaji") else { return nil }
+        guard let name = naming.pick(english: t?.content("english"), romaji: t?.content("romaji"), native: t?.content("native")) else { return nil }
         let meta = Meta(
             id: m.int("idMal").map { "mal:\($0)" } ?? "anilist:\(id)", type: m.content("format") == "MOVIE" ? "movie" : "series", name: name,
             poster: art?.content("extraLarge") ?? art?.content("large"), background: m.content("bannerImage"), releaseInfo: m.content("seasonYear"),

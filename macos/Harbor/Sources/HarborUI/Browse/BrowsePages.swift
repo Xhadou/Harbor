@@ -37,7 +37,13 @@ struct SearchBox: ViewModifier {
         if model.active?.kid == false, let search = model.browse?.search {
             content
                 .overlay(alignment: .topTrailing) {
-                    BarBox(model: model, search: search).padding(.top, 8).padding(.trailing, against ? 92 : Theme.pageInset).ignoresSafeArea(.container, edges: .top)
+                    HStack(spacing: 10) {
+                        BarBox(model: model, search: search)
+                        if !model.playerCovers, model.trailer == nil, PartyButton.shown(model.extras.party) { PartyButton(party: model.extras.party).transition(.opacity) }
+                    }
+                    .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
+                    .animation(Motion.quick, value: PartyButton.shown(model.extras.party))
+                    .padding(.top, 8).padding(.trailing, against ? 92 : Theme.pageInset).ignoresSafeArea(.container, edges: .top)
                 }
                 .onChange(of: search.text) { _, t in if !t.isEmpty, model.pages.last?.page != .search { model.openSearch() } }
                 .onChange(of: model.pages.contains { $0.page == .search }) { _, open in if !open { search.text = "" } }
@@ -79,7 +85,6 @@ private struct BarBox: View {
             }
         }
         .glassEffect(.regular, in: .capsule)
-        .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
         .opacity(there ? 1 : 0)
         .disabled(!there)
         .animation(Motion.quick, value: there)
@@ -118,8 +123,8 @@ private struct FieldSide: ViewModifier {
     }
 }
 
-/// The bar takes the clicks on what is beneath it, so the box gets its own from here.
-private struct BarClicks: NSViewRepresentable {
+/// The window's bar takes the clicks on what is beneath it, so what stands there gets its own from here.
+struct BarClicks: NSViewRepresentable {
     /// With whether it was at the end of the box, where its cross is. True when it was used.
     let clicked: (Bool) -> Bool
 

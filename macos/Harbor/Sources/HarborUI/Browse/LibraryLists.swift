@@ -35,8 +35,8 @@ final class ListsModel {
     /// The changes on their way, by the anime's number: quick presses go out as one.
     @ObservationIgnored private var sending: [Int: Task<Void, Never>] = [:]
 
-    init(trackers: Trackers, profile: Profile, torbox: TorBoxCloud?) {
-        lists = TrackerLists(trackers, profile: profile.syncId, kept: FileStore("lists"))
+    init(trackers: Trackers, profile: Profile, torbox: TorBoxCloud?, naming: AnimeNaming) {
+        lists = TrackerLists(trackers, profile: profile.syncId, kept: FileStore("lists"), naming: naming)
         self.trackers = trackers
         self.profile = profile.syncId
         kid = profile.kid

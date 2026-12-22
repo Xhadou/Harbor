@@ -36,7 +36,7 @@ final class BrowseSession {
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
-    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) })
+    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
     @ObservationIgnored private let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
     /// Posters in the artwork's language, where another than the usual is wanted.

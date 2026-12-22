@@ -344,8 +344,14 @@ struct PartyButton: View {
                     Text(party.room.room ?? "").font(.system(size: 12, weight: .semibold, design: .monospaced))
                 } else { Image(systemName: "person.2") }
             }
-            .padding(.horizontal, party.joined ? 6 : 0)
+            .font(.system(size: 14, weight: .medium))
+            .padding(.horizontal, party.joined ? 12 : 0)
+            .frame(minWidth: 36).frame(height: 36)
+            .contentShape(Capsule())
+            .background { BarClicks { _ in party.panelOpen.toggle(); return true } }
         }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
         .help(tr("Watch Together"))
         .accessibilityLabel(tr("Watch Together"))
         .popover(isPresented: Binding(get: { party.panelOpen }, set: { party.panelOpen = $0 }), arrowEdge: .bottom) {
