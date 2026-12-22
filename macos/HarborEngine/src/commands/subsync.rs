@@ -19,7 +19,7 @@ pub async fn run(app: &AppHandle, method: &str, args: &str) -> Result<Value, Str
                 info_hash: Option<String>, conf_min: Option<f32>, map_spec: Option<String>,
                 from_start: Option<bool>, window_start_sec: Option<f32>,
                 report_failures: Option<bool>, session_id: Option<String>,
-                playback_clip: Option<bool>);
+                playback_clip: Option<bool>, sampled_only: Option<bool>);
             ok(sync_subtitle(
                 url,
                 headers,
@@ -33,6 +33,7 @@ pub async fn run(app: &AppHandle, method: &str, args: &str) -> Result<Value, Str
                 report_failures,
                 session_id,
                 playback_clip,
+                sampled_only,
             )
             .await?)
         }
@@ -135,7 +136,8 @@ async fn torrents(method: &str, args: &str) -> Result<Value, String> {
         "torrent_sync_subtitle" => {
             take!(args => info_hash: String, file_idx: usize, url: String, headers: Headers,
                 cues: Vec<[f32; 2]>, duration_sec: f32, conf_min: Option<f32>,
-                want_late: Option<bool>, position_sec: Option<f32>, map_spec: Option<String>);
+                want_late: Option<bool>, position_sec: Option<f32>, map_spec: Option<String>,
+                sampled_only: Option<bool>);
             ok(torrent_sync::torrent_sync_subtitle(
                 info_hash,
                 file_idx,
@@ -147,6 +149,7 @@ async fn torrents(method: &str, args: &str) -> Result<Value, String> {
                 want_late,
                 position_sec,
                 map_spec,
+                sampled_only,
             )
             .await?)
         }

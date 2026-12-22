@@ -254,6 +254,8 @@ pub async fn torrent_sync_subtitle(
     want_late: Option<bool>,
     position_sec: Option<f32>,
     map_spec: Option<String>,
+    // The Mac edition's: judge by the sampled windows alone (`correlate::solve_sampled`).
+    sampled_only: Option<bool>,
 ) -> Result<Option<TorrentSyncOut>, String> {
     if !crate::transcode::ffmpeg_present() {
         return Err("ffmpeg-unavailable".into());
@@ -293,8 +295,17 @@ pub async fn torrent_sync_subtitle(
     }
 
     let cue_pairs: Vec<(f32, f32)> = cues.iter().map(|c| (c[0], c[1])).collect();
-    let Some(res) = correlate::solve(&audio, &cue_pairs, duration_sec, conf_min.unwrap_or(0.55))
-    else {
+    let confidence = conf_min.unwrap_or(0.55);
+    let solved = if sampled_only.unwrap_or(false) {
+        let heard: Vec<(f32, f32)> = used_windows
+            .iter()
+            .map(|window| (window.start_sec, window.len_sec))
+            .collect();
+        correlate::solve_sampled(&audio, &cue_pairs, &heard, duration_sec, confidence).0
+    } else {
+        correlate::solve(&audio, &cue_pairs, duration_sec, confidence)
+    };
+    let Some(res) = solved else {
         return Ok(None);
     };
 

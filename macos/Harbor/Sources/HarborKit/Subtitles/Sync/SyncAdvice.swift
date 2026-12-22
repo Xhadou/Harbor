@@ -156,6 +156,11 @@ public enum SyncPlayback {
         return o
     }
 
+    /// One scene's delay is always a question to the viewer.
+    public static func outcome(_ t: SyncTransform, sure: Double) -> SyncOutcome {
+        SyncOutcome(decision: SyncDecision(outcome: .offer, reason: "Single-scene dialogue estimate, confirm timing", rule: "live-tap", chance: sure, transform: t), candidate: t)
+    }
+
     /// The film's times of the lines near a clip, from the clip's start.
     public static func lines(_ cues: [SubCue], from start: Double) -> [ClosedRange<Double>] {
         cues.filter { SyncWords.isDialogue($0.text) && $0.end >= $0.start }.map { ($0.start - start)...($0.end - start) }
@@ -167,4 +172,16 @@ public enum SyncPlayback {
 public func startingDelay(external: Bool?, saved: Double?, savedExternal: Bool?) -> Double {
     guard let external, let saved, saved.isFinite, abs(saved) <= 120, savedExternal ?? true == external else { return 0 }
     return saved
+}
+
+public extension SyncRequest.Kind {
+    /// What a film comes from (autosync/torrent-sync.ts); nil for one the player's own servers on this Mac
+    /// hand out, which can't be read a second time.
+    init?(url: String, infoHash: String?) {
+        let u = url.lowercased(), hashed = infoHash?.isEmpty == false
+        let here = u.contains(/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:\/]/)
+        if here { guard hashed, u.contains("/stream/") else { return nil }; self = .torrent }
+        else if hashed, u.hasPrefix("http://") || u.hasPrefix("https://") { self = .debrid }
+        else { self = u.contains(".m3u8") ? .hls : u.hasPrefix("file://") || u.hasPrefix("/") ? .local : .http }
+    }
 }

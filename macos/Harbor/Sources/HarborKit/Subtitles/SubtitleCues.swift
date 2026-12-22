@@ -129,3 +129,16 @@ public enum SubtitleFile {
         return short && h == 0 ? rest : String(format: "%02d:", h) + rest
     }
 }
+
+public extension SubtitleFile {
+    /// The lines of a subtitle the player has open. Its format is nil where writing it again would lose
+    /// something or it isn't known.
+    static func opened(_ data: Data, name: String, codec: String?, lang: String?) -> (cues: [SubCue], format: Format?) {
+        let ext = name.lowercased().firstMatch(of: /\.(srt|vtt|ass|ssa)(?:$|[?#\s])/).map { String($0.1) }, codec = codec?.lowercased() ?? ""
+        let format = ext.flatMap(Format.init(rawValue:)) ?? (codec.contains("ass") ? .ass : codec.contains("ssa") ? .ssa : codec.contains("vtt") ? .vtt
+            : codec.contains("subrip") || codec.contains("srt") ? .srt : nil)
+        return (cues(SubtitleText(data, lang: lang).text, format: format), format)
+    }
+
+    static func written(_ cues: [SubCue], as format: Format) -> String { format == .vtt ? vtt(cues) : srt(cues) }
+}

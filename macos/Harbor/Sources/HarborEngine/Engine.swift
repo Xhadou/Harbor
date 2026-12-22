@@ -83,6 +83,7 @@ public final class Engine: Sendable {
     public var trailers: Trailers { Trailers(engine: self) }
     public var thumbnails: Thumbnails { Thumbnails(engine: self) }
     public var discord: DiscordPresence { DiscordPresence(engine: self) }
+    public var subtitleSync: SubtitleSync { SubtitleSync(engine: self) }
 
     // MARK: Life
 
