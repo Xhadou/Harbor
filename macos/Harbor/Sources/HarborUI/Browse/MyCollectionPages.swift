@@ -145,6 +145,7 @@ struct MyCollectionScreen: View {
         do throws(MyCollections.Failure) {
             _ = try session.collections.reorder(c.id, order)
             withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { session.reloadCollections() }
+            model.collectionsOnHome()
         } catch { model.say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
 }
@@ -178,6 +179,8 @@ struct CollectionEditor: View {
     @State var draft: CollectionDraft
     @State private var tag = ""
     @State private var problem: String?
+    @State private var picking = false
+    @State private var reading = false
     @FocusState private var focus: Field?
     @Environment(\.dismiss) private var dismiss
 
@@ -195,13 +198,13 @@ struct CollectionEditor: View {
             tags
             VStack(spacing: 0) {
                 toggle(tr("Number the titles"), isOn: $draft.numbered)
-                ForEach([(CollectionRows.Page.movies, tr("Show as a row on Movies")), (.shows, tr("Show as a row on Shows")), (.anime, tr("Show as a row on Anime"))], id: \.0) { page, label in
+                ForEach([(CollectionRows.Page.home, tr("Show as a row on Home")), (.movies, tr("Show as a row on Movies")), (.shows, tr("Show as a row on Shows")), (.anime, tr("Show as a row on Anime"))], id: \.0) { page, label in
                     Divider().overlay(Theme.fillWell)
                     toggle(label, isOn: Binding(get: { draft.pages.contains(page) }, set: { on in if on { draft.pages.insert(page) } else { draft.pages.remove(page) } }))
                 }
             }
             .background(Theme.fillWell, in: .rect(cornerRadius: Theme.cardRadius))
-            if titles.count > 1 { covers }
+            covers
             if let problem { Text(problem).font(Typeface.body).foregroundStyle(Theme.danger).transition(.opacity) }
             HStack {
                 Spacer()
@@ -232,9 +235,12 @@ struct CollectionEditor: View {
     }
 
     private func toggle(_ label: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) { Text(label).font(Typeface.body).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading) }
-            .toggleStyle(.switch).controlSize(.small)
-            .padding(.horizontal, 14).frame(height: 40)
+        HStack {
+            Text(label).font(Typeface.body).foregroundStyle(Theme.ink)
+            Spacer(minLength: 12)
+            WhiteSwitch(on: isOn.wrappedValue) { isOn.wrappedValue.toggle() }.scaleEffect(0.86, anchor: .trailing).accessibilityLabel(label)
+        }
+        .padding(.leading, 14).padding(.trailing, 12).frame(height: 40)
     }
 
     private var tags: some View {
@@ -264,11 +270,41 @@ struct CollectionEditor: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 8) {
                     cover(nil)
-                    ForEach(titles) { t in if let art = t.backdrop { cover(art) } }
+                    fromFile
+                    if let own = draft.cover, !titles.contains(where: { $0.backdrop == own }) { cover(own).transition(.opacity) }
+                    if titles.count > 1 { ForEach(titles) { t in if let art = t.backdrop { cover(art) } } }
                 }
             }
             .scrollIndicators(.never)
             .frame(height: 68)
+        }
+    }
+
+    private var fromFile: some View {
+        Button { picking = true } label: {
+            VStack(spacing: 6) {
+                Image(systemName: "photo.badge.plus").font(.system(size: 15, weight: .medium))
+                Text(tr("Choose a file")).font(Typeface.small).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 6)
+            .foregroundStyle(Theme.inkMuted)
+            .frame(width: 120, height: 68)
+            .background(Theme.elevated, in: .rect(cornerRadius: 8))
+            .opacity(reading ? 0.4 : 1)
+            .overlay { if reading { ProgressView().controlSize(.small) } }
+        }
+        .buttonStyle(.plain)
+        .disabled(reading)
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.image]) { result in
+            guard case .success(let file) = result else { return }
+            withAnimation(Motion.quick) { reading = true; problem = nil }
+            Task {
+                let made = await CoverFile.address(file)
+                withAnimation(Motion.quick) {
+                    reading = false
+                    if let made { draft.cover = made } else { problem = tr("That image could not be read.") }
+                }
+            }
         }
     }
 
@@ -277,7 +313,7 @@ struct CollectionEditor: View {
         return Button { withAnimation(Motion.quick) { draft.cover = art } } label: {
             ZStack {
                 Theme.elevated
-                if let art { CardPicture(art, width: 120, height: 68).frame(width: 120, height: 68) } else { Text(tr("Automatic")).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
+                if let art { CardPicture(art, width: 120, height: 68).frame(width: 120, height: 68) } else { Text(tr("Automatic")).font(Typeface.small).foregroundStyle(Theme.inkMuted).opacity(on ? 0 : 1) }
                 if on {
                     Color.black.opacity(0.45)
                     Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
@@ -306,10 +342,11 @@ struct CollectionEditor: View {
             c.name = draft.name; c.description = draft.about; c.tags = draft.tags; c.numbered = draft.numbered; c.coverImage = draft.cover
             try all.save(c)
             let known = all.all.map(\.id)
-            for p in CollectionRows.Page.allCases where p != .home && session.collectionRows.pages(with: id).contains(p) != draft.pages.contains(p) {
+            for p in CollectionRows.Page.allCases where session.collectionRows.pages(with: id).contains(p) != draft.pages.contains(p) {
                 _ = try session.collectionRows.set(id, on: p, draft.pages.contains(p), known: known)
             }
             withAnimation(Motion.quick) { session.reloadCollections() }
+            model.collectionsOnHome()
             session.refresh(draft.pages.union(draft.of == nil ? [] : [.movies, .shows, .anime]))
             dismiss()
             if draft.of == nil { model.say(draft.adding == nil ? tr("Created \"{name}\"", ["name": c.name]) : tr("Added to \"{name}\"", ["name": c.name]), "rectangle.stack") }

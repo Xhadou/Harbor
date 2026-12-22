@@ -125,8 +125,11 @@ public final class ImageCache: @unchecked Sendable {
     }
 
     private func load(_ url: String, pixels: Int) async -> CGImage? {
+        // A picture its owner chose from a file is its own address: nothing to fetch, nothing to keep twice.
+        let own = url.hasPrefix("data:") ? url.range(of: ";base64,").flatMap { Data(base64Encoded: String(url[$0.upperBound...])) } : nil
+        if own == nil, url.hasPrefix("data:") { return nil }
         let path = file(url)
-        var data = try? Data(contentsOf: path)
+        var data = own ?? (try? Data(contentsOf: path))
         if data == nil, let remote = URL(string: DevTmdb.address(url)) {
             guard let (body, response) = try? await session.data(from: remote),
                   (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }

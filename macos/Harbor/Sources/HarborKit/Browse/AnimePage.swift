@@ -11,19 +11,20 @@ actor AnimeCatalogs {
     private var sources = [Source(base: Anime.base, pause: 550), Source(base: Anime.fallback, pause: 1100)]
     private let http: HTTPClient
     private let hideAdult: Bool
+    private let naming: AnimeNaming
     private let clock: BrowseClock
     private let sleep: @Sendable (Int) async throws -> Void
     private let turn = RequestGate(1)
     private var kept: [String: (until: Int, items: Packed)] = [:]
 
-    init(http: HTTPClient, hideAdult: Bool, clock: BrowseClock, sleep: @escaping @Sendable (Int) async throws -> Void) {
-        self.http = http; self.hideAdult = hideAdult; self.clock = clock; self.sleep = sleep
+    init(http: HTTPClient, hideAdult: Bool, naming: AnimeNaming = .english, clock: BrowseClock, sleep: @escaping @Sendable (Int) async throws -> Void) {
+        self.http = http; self.hideAdult = hideAdult; self.naming = naming; self.clock = clock; self.sleep = sleep
     }
 
     /// A page of a list as cards, each show once by its first season. The cards are `mal:N`; the title page finds their Kitsu entry.
     func list(_ path: String, page: Int = 1) async throws -> [Meta] { cards(try await raw(path, page: page)) }
 
-    func cards(_ items: [JSON.Object]) -> [Meta] { Anime.parse(["data": .array(items.map(JSON.object))]) }
+    func cards(_ items: [JSON.Object]) -> [Meta] { Anime.parse(["data": .array(items.map(JSON.object))], naming: naming) }
 
     /// The entries as they came, adult ones left out.
     func raw(_ path: String, page: Int = 1, limit: Int = 25) async throws -> [JSON.Object] {
@@ -63,9 +64,10 @@ actor AnimeCatalogs {
 actor AniListBrowse {
     private let http: HTTPClient
     private let clock: BrowseClock
+    private let naming: AnimeNaming
     private var quietUntil = 0
 
-    init(http: HTTPClient, clock: BrowseClock) { self.http = http; self.clock = clock }
+    init(http: HTTPClient, naming: AnimeNaming = .english, clock: BrowseClock) { self.http = http; self.naming = naming; self.clock = clock }
 
     static let fields = "id idMal title { romaji english native userPreferred } coverImage { extraLarge large } bannerImage format averageScore seasonYear countryOfOrigin description status"
 
@@ -87,14 +89,14 @@ actor AniListBrowse {
         let data = try await ask(
             "query ($page: Int, $count: Int, $sort: [MediaSort]) { Page(page: $page, perPage: $count) { media(type: ANIME, sort: $sort, isAdult: false) { \(Self.fields) } } }",
             ["page": JSON(page), "count": JSON(count), "sort": [.string(sort)]])
-        return (data["Page"]?["media"]?.array ?? []).compactMap(Media.init).filter { !$0.unreleased }
+        return (data["Page"]?["media"]?.array ?? []).compactMap { Media($0, naming) }.filter { !$0.unreleased }
     }
 
     func search(_ text: String, count: Int) async throws -> [Media] {
         let data = try await ask(
             "query ($q: String, $count: Int) { Page(perPage: $count) { media(search: $q, type: ANIME, sort: SEARCH_MATCH) { \(Self.fields) } } }",
             ["q": .string(text), "count": JSON(count)])
-        return (data["Page"]?["media"]?.array ?? []).compactMap(Media.init)
+        return (data["Page"]?["media"]?.array ?? []).compactMap { Media($0, naming) }
     }
 
     struct Media: Hashable, Sendable {
@@ -104,9 +106,9 @@ actor AniListBrowse {
         var unreleased: Bool
 
         /// to-meta.ts: by its MyAnimeList id where it has one.
-        init?(_ j: JSON) {
+        init?(_ j: JSON, _ naming: AnimeNaming = .english) {
             guard let o = j.object, let id = o.int("id"), let t = o.object("title"),
-                  let name = t.content("english") ?? t.content("userPreferred") ?? t.content("romaji") else { return nil }
+                  let name = naming.pick(english: t.content("english"), romaji: t.content("romaji") ?? t.content("userPreferred"), native: t.content("native")) else { return nil }
             format = o.content("format")
             country = o.content("countryOfOrigin")
             unreleased = o.content("status") == "NOT_YET_RELEASED"
@@ -150,18 +152,18 @@ public enum AnimeShelves {
 
     /// The five states, then the profile's custom lists by their names. A title AniList files
     /// under two of the states' lists shows once.
-    static func ofAniList(_ data: JSON.Object) -> [BrowseRow] {
+    static func ofAniList(_ data: JSON.Object, naming: AnimeNaming = .english) -> [BrowseRow] {
         var by: [String: [Meta]] = [:], custom: [BrowseRow] = []
         var seen = Set<Int>()
         for list in (data["MediaListCollection"]?["lists"]?.array ?? []).compactMap(\.object) {
             let entries = (list.array("entries") ?? []).compactMap { $0["media"] }
             if list.bool("isCustomList") == true {
-                let metas = entries.compactMap { AniListBrowse.Media($0)?.meta }
+                let metas = entries.compactMap { AniListBrowse.Media($0, naming)?.meta }
                 if let name = list.content("name")?.trimmed.nilIfBlank, !metas.isEmpty { custom.append(BrowseRow(key: "anilist:custom:\(name)", title: "Your AniList: \(name)", items: metas)) }
             } else if let status = list.content("status") {
                 by[status, default: []] += entries.compactMap { m in
                     guard let id = m["id"]?.looseInt, seen.insert(id).inserted else { return nil }
-                    return AniListBrowse.Media(m)?.meta
+                    return AniListBrowse.Media(m, naming)?.meta
                 }
             }
         }
@@ -256,7 +258,7 @@ extension Browsing {
         guard let user = s.userId else { return [] }
         return AnimeShelves.ofAniList(try await aniList.ask(
             "query ($user: Int) { MediaListCollection(userId: $user, type: ANIME) { lists { status name isCustomList entries { media { \(AniListBrowse.fields) } } } } }",
-            ["user": JSON(user)], token: s.access))
+            ["user": JSON(user)], token: s.access), naming: options.animeNaming)
     }
 
     /// Each show once, by the name without its season.

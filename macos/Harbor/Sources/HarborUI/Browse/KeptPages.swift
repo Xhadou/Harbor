@@ -109,7 +109,7 @@ struct CuratedScreen: View {
         let t = TitleRef(list.meta(i)), w = min(sizes.gridPoster, 170), n = notes[i.imdb], row = "entry-\(i.id)"
         return HStack(alignment: .top, spacing: 26) {
             CardButton(id: CardID(row: row, item: i.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
-                CardPicture(t.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: 10)).lift(lit, width: w)
+                PosterPicture(title: t, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: 10)).lift(lit, width: w)
             }
             .contextMenu { TitleMenu(model: model, session: session, title: t) }
             VStack(alignment: .leading, spacing: 10) {

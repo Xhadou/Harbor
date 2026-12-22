@@ -254,7 +254,7 @@ extension AppModel {
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
     }
 
-    private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs"]
+    private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed"]
 
     func applyWindowLevel() {
         for w in NSApp.windows where w.identifier?.rawValue == "main" { w.level = flag("trayAlwaysOnTop") ? .floating : .normal }

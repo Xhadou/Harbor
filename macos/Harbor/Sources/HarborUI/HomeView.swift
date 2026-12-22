@@ -175,11 +175,14 @@ struct TitlePlate: View {
     var logoHeight: CGFloat = 124
     var logoWidth: CGFloat = 440
     var fontSize: CGFloat = 64
-    @State private var logoFailed = false
+    /// The one that couldn't be had; another may come.
+    @State private var failed: String?
 
     var body: some View {
-        if let logo = title.logoArt, !logoFailed {
-            LogoImage(url: logo, maxWidth: logoWidth, maxHeight: logoHeight, failed: $logoFailed)
+        if let logo = title.logoArt, failed != logo {
+            LogoImage(url: logo, maxWidth: logoWidth, maxHeight: logoHeight, failed: Binding(get: { failed == logo }, set: { failed = $0 ? logo : nil }))
+                .id(logo)
+                .transition(.opacity)
         } else {
             Text(title.name)
                 .font(.system(size: fontSize, weight: .bold))

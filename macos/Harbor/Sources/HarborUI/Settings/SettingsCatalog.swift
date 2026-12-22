@@ -37,6 +37,7 @@ enum SettingsPart {
     case dials, mpvOptions, shortcuts
     case keys([KeyRow])
     case languages(String, original: Bool)
+    case homeLanguages, metaSources
     case about
 }
 
@@ -298,6 +299,8 @@ enum SettingsCatalog {
                             subtitle: trKey("The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings."),
                             rows: [toggle("uiLanguage", trKey("Display language"))], view: .appLanguage),
             titleLanguageSection,
+            animeNamesSection,
+            artworkSection,
         ]),
         SettingsTab(id: "audio", label: trKey("Audio"), sections: [
             SettingsSection(title: trKey("Audio languages"), subtitle: trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list."),
@@ -315,6 +318,7 @@ enum SettingsCatalog {
             ]),
         ]),
         SettingsTab(id: "discovery", label: trKey("What you see"), sections: [
+            homeLanguagesSection,
             discoverySection,
             SettingsSection(title: trKey("Stream ranking"), subtitle: trKey("Sources in these languages sort to the top of the picker."),
                             rows: [toggle("preferredLanguages", trKey("Stream ranking"))], view: .languages("preferredLanguages", original: false)),
@@ -438,6 +442,7 @@ enum SettingsCatalog {
 
     private static let appearance = SettingsPage(id: "appearance", label: trKey("Appearance"), symbol: "paintpalette", tabs: [
         SettingsTab(id: "home", label: trKey("Home"), sections: [
+            heroSection,
             SettingsSection(title: trKey("Rows"), rows: [toggle("homeRows", trKey("Rows"))], view: .homeRows),
             SettingsSection(rows: [
                 SettingsRow(id: addonNamesKey, label: trKey("Show addon names"), get: { .bool($0.homeArrangement.addonNames) }, set: { model, v in
@@ -445,6 +450,8 @@ enum SettingsCatalog {
                 }),
                 toggle("hideWatchedInCatalogs", trKey("Hide watched titles in catalogs"),
                        trKey("Movies you've watched and shows you've made progress on stop appearing in the built-in catalog rows, using your local watch history (and Trakt if connected). Continue Watching is never touched.")),
+                toggle("hideUnreleased", trKey("Hide unreleased titles"),
+                       trKey("Movies and shows with a future release date stop appearing in the built-in home catalog rows, so Home only shows what you can watch right now.")),
                 savedOnly,
             ]),
         ]),
@@ -519,6 +526,8 @@ enum SettingsCatalog {
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
             ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
             searchSection,
+            strictSection,
+            sourceOrderSection,
         ]),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),

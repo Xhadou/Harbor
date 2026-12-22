@@ -39,6 +39,8 @@ final class BrowseSession {
     @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) })
     @ObservationIgnored private let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
+    /// Posters in the artwork's language, where another than the usual is wanted.
+    @ObservationIgnored let localArt: LocalArt?
     /// What My Library is showing, kept while the profile is in use.
     var libraryView: LibraryView
     var libraryTab = LibraryTab.saved
@@ -54,7 +56,8 @@ final class BrowseSession {
     private(set) var mine: [TitleCollection] = []
 
     static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "streaming", "feedLocaleBias", "preferredLanguages",
-                         "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage"]
+                         "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
+                         "translateDescriptions", "animeTitleLanguage", "tmdbImageLangs", "homeLanguages", "addonOnlyMetadata"]
     static func reads(_ settings: JSON.Object?) -> JSON.Object { fields.reduce(into: JSON.Object()) { $0[$1] = settings?[$1] } }
 
     var hasKey: Bool { browsing.tmdb.hasKey }
@@ -83,6 +86,7 @@ final class BrowseSession {
         outside = model.outside
         ids = IdBook()
         tiles = TileArt(browsing)
+        localArt = browsing.tmdb.hasKey && browsing.options.art.differs ? LocalArt(browsing) : nil
         libraryView = LibraryView(settings: settings)
         watchedIds = watched
         mine = profile.kid ? [] : collections.all
@@ -235,6 +239,9 @@ final class BrowseSession {
         await Ratings.fetch(http, imdb: m.imdbId ?? m.id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
     }
 
+    /// Who says what on a title's page.
+    func sources(_ addons: [Addon]) -> MetaSources { MetaSources(settings, addons: addons, tmdb: hasKey) }
+
     // MARK: Collections
 
     /// The pages whose rows a collection stands on are made again when next opened.
@@ -242,13 +249,43 @@ final class BrowseSession {
         for p in pages { feeds[p == .movies ? .movies : p == .shows ? .shows : p == .anime ? .anime : .home] = nil }
     }
 
+    /// The languages Home's titles were made in are found out, for the ones it is kept to. True when some were new.
+    func learnLanguages(_ rows: [ShelfRow]) async -> Bool {
+        guard hasKey else { return false }
+        var seen = Set<String>()
+        let unknown = rows.flatMap(\.items).filter { ids.language($0.id) == nil && ($0.id.hasPrefix("tt") || $0.id.hasPrefix("tmdb:")) && seen.insert($0.id).inserted }
+        let learnt = await browsing.languages(of: unknown.map { ($0.id, $0.type) })
+        ids.keepLanguages(learnt)
+        return !learnt.isEmpty
+    }
+
+    func language(_ id: String) -> String? { ids.language(id).flatMap { $0.isEmpty ? nil : $0 } }
+
+    /// Anime under the names the settings want, as far as they are known.
+    func named(_ items: [ContinueItem]) -> [ContinueItem] {
+        items.map { i in
+            var i = i
+            if let n = animeNames.string(nameKey(i.title.id)) { i.title.name = n }
+            return i
+        }
+    }
+
+    /// Those of `list` not known yet, asked of Kitsu once and kept.
+    func learnAnimeNames(_ list: [String]) async {
+        let unknown = Set(list).filter { $0.hasPrefix("kitsu:") && animeNames.string(nameKey($0)) == nil }
+        for (id, name) in await browsing.animeNames(of: Array(unknown)) { animeNames.set(name, for: nameKey(id)) }
+    }
+
+    private func nameKey(_ id: String) -> String { "\(id):\(browsing.options.animeNaming.rawValue)" }
+    @ObservationIgnored private let animeNames = FileStore("anime-names")
+
     func reloadCollections() { mine = isKid ? [] : collections.all }
 }
 
 /// Which IMDb id each TMDB number is, and the year of each title: found once and kept on disk.
 @MainActor
 final class IdBook {
-    private struct Entry: Codable { var tmdb: String?; var year: Int? }
+    private struct Entry: Codable { var tmdb: String?; var year: Int?; var lang: String? }
     private nonisolated static let file = "ids"
     private let store = FileStore("ids")
     private var byImdb: [String: Entry] = [:]
@@ -262,6 +299,12 @@ final class IdBook {
 
     func tmdb(_ imdb: String) -> String? { byImdb[imdb]?.tmdb }
     func imdb(_ other: String) -> String? { byOther[other] }
+    /// The language a title was made in; empty where TMDB doesn't say.
+    func language(_ id: String) -> String? { byImdb[id]?.lang }
+    func keepLanguages(_ found: [String: String]) {
+        for (id, l) in found { byImdb[id, default: Entry()].lang = l }
+        if !found.isEmpty { save() }
+    }
     func year(_ id: String) -> Int? { byImdb[id]?.year }
     func keep(_ other: String, _ id: String) {
         byOther[other] = id
@@ -290,7 +333,7 @@ final class IdBook {
                 return out
             }
             for case let (id, title?) in found {
-                byImdb[id] = Entry(tmdb: title.meta.id, year: title.meta.releaseInfo.flatMap { Int($0.prefix(4)) } ?? byImdb[id]?.year)
+                byImdb[id] = Entry(tmdb: title.meta.id, year: title.meta.releaseInfo.flatMap { Int($0.prefix(4)) } ?? byImdb[id]?.year, lang: title.language ?? byImdb[id]?.lang)
                 byOther[title.meta.id] = id
                 learnt = true
             }

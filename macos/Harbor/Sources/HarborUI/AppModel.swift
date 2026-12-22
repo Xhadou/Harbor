@@ -35,6 +35,8 @@ public final class AppModel {
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored private var allRows: [ShelfRow] = []
+    /// What Settings' choice for the big picture gave.
+    @ObservationIgnored private var heroPool: [TitleRef] = []
 
     /// What the profile browses with: made when its Home loads, gone when it leaves.
     private(set) var browse: BrowseSession?
@@ -377,18 +379,23 @@ public final class AppModel {
             return
         }
         var next = HomeContent()
-        next.continueWatching = await continueItems(p)
+        next.continueWatching = browse?.named(await continueItems(p)) ?? []
         var seenSaved = Set<String>()
         next.saved = library.filter { seenSaved.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
-        allRows = await catalogueRows(found)
+        async let picked = heroPicks(p)
+        let rows = await catalogueRows(found)
+        allRows = rows
+        heroPool = await picked
         next.rows = arranged(allRows)
-        next.hero = Self.hero(next.rows)
+        next.hero = hero(next.rows)
         try? await Task.sleep(until: settled)
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
         if next != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next } }
         next.keep(p.syncId)
         Timing.mark("home loaded")
         browseReady()
+        await languagesLearnt(p)
+        await animeNamed(p)
     }
 
     /// The profile's `BrowseSession`, made again only where what it is made from has changed.
@@ -417,6 +424,7 @@ public final class AppModel {
         guard let b = browse else { return }
         Task { await b.loadLibrary() }
         Task { await b.warm() }
+        Task { await b.lists.connect() }
     }
 
     private func continueItems(_ p: Profile) async -> [ContinueItem] {
@@ -447,8 +455,9 @@ public final class AppModel {
         }
         // Every row is offered in Settings; only the ones that show are asked for.
         let look = homeArrangement
+        let own = collectionShelves()
         let named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        center.homeChoices = named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -461,7 +470,7 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return wanted.enumerated().compactMap { i, pair in
+        return own + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -470,22 +479,89 @@ public final class AppModel {
         }
     }
 
+    /// The profile's collections that stand on Home, each a row of its own.
+    private func collectionShelves() -> [ShelfRow] {
+        guard let b = browse, !b.isKid else { return [] }
+        return b.collectionRows.ids(.home).compactMap { id in b.mine.first { $0.id == id } }.filter { !$0.items.isEmpty }.map { c in
+            ShelfRow(id: "collection-\(c.id)", title: c.name, addon: nil, type: "movie", items: c.titles, key: "collection-\(c.id)")
+        }
+    }
+
+    /// A collection was changed, or put on Home or taken off it.
+    func collectionsOnHome() {
+        let own = collectionShelves(), before = allRows.filter { $0.id.hasPrefix("collection-") }
+        guard own != before else { return }
+        allRows = own + allRows.filter { !$0.id.hasPrefix("collection-") }
+        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + center.homeChoices.filter { !$0.key.hasPrefix("collection-") }
+        arrangeRows()
+    }
+
+    /// The titles for the big picture, by Settings' choice of where they come from; the addons' own first row otherwise.
+    private func heroPicks(_ p: Profile) async -> [TitleRef] {
+        guard let b = browse, let feed = HeroFeed(rawValue: setting("heroFeed")?.string ?? "trending"), feed != .classic else { return [] }
+        let trackers = trackers, outside = outside
+        // Home doesn't wait long for it.
+        let task = Task { () -> [TitleRef] in
+            let found = await b.browsing.hero(feed, profile: p.syncId, trackers: trackers, outside: outside).prefix(16).map(TitleRef.init)
+            var out: [TitleRef] = []
+            for t in found { out.append(await b.resolved(t)) }
+            return out
+        }
+        let late = Task { try await Task.sleep(for: .seconds(4)); task.cancel() }
+        defer { late.cancel() }
+        return await task.value
+    }
+
+    /// Home is kept to some languages: the titles whose own isn't known are asked about, then sorted out together.
+    private func languagesLearnt(_ p: Profile) async {
+        guard let b = browse, !b.browsing.options.homeLanguages.isEmpty, await b.learnLanguages(allRows), active?.syncId == p.syncId, !Task.isCancelled else { return }
+        arrangeRows()
+    }
+
+    /// Continue Watching has each anime by the name Settings ask for.
+    private func animeNamed(_ p: Profile) async {
+        guard let b = browse else { return }
+        await b.learnAnimeNames(home.continueWatching.map(\.title.id))
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        let items = b.named(home.continueWatching)
+        guard items != home.continueWatching else { return }
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
+        home.keep(p.syncId)
+    }
+
     /// The rows as the profile arranged them, without what it has seen when it asked for that.
     private func arranged(_ rows: [ShelfRow]) -> [ShelfRow] {
-        let look = homeArrangement, hideSeen = flag("hideWatchedInCatalogs")
-        let seen = hideSeen ? watchedFilms.union(library.filter { $0.type == "series" && ($0.state?.timeOffset ?? 0) > 0 }.map(\.id))
-            .union(home.continueWatching.filter { !$0.title.isMovie }.map(\.id)) : []
+        let look = homeArrangement, languages = browse?.browsing.options.homeLanguages ?? [], released = flag("hideUnreleased"), now = nowMs()
+        let seen = flag("hideWatchedInCatalogs") ? seenTitles : []
+        func fits(_ t: TitleRef) -> Bool {
+            if released, comesLater(released: t.released, year: t.releaseInfo, now: now) { return false }
+            guard !languages.isEmpty, let l = browse?.language(t.id) else { return true }
+            return languages.contains(l)
+        }
         let byKey = Dictionary(rows.map { ($0.key ?? $0.id, $0) }, uniquingKeysWith: { a, _ in a })
         return look.ordered(rows.map { $0.key ?? $0.id }).filter { !look.hidden.contains($0) }.compactMap { key in
             guard var row = byKey[key] else { return nil }
             if let name = look.renamed[key] { row.title = name }
             if !look.addonNames { row.addon = nil }
-            if !seen.isEmpty { row.items = row.items.filter { !seen.contains($0.id) } }
+            row.items = row.items.filter { !seen.contains($0.id) && fits($0) }
             return row.items.isEmpty ? nil : row
         }
     }
 
-    private static func hero(_ rows: [ShelfRow]) -> [TitleRef] { Array(rows.first?.items.filter { $0.backdrop != nil }.prefix(6) ?? []) }
+    /// Films seen, and shows begun.
+    private var seenTitles: Set<String> {
+        watchedFilms.union(library.filter { $0.type == "series" && ($0.state?.timeOffset ?? 0) > 0 }.map(\.id))
+            .union(home.continueWatching.filter { !$0.title.isMovie }.map(\.id))
+    }
+
+    private func hero(_ rows: [ShelfRow]) -> [TitleRef] {
+        let seen = flag("hideWatchedInHero") ? seenTitles : [], released = flag("hideUnreleased"), now = nowMs()
+        func pick(_ list: [TitleRef]) -> [TitleRef] {
+            Array(list.filter { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }.prefix(6))
+        }
+        let pool = pick(heroPool)
+        return pool.count >= 4 ? pool : pick(rows.first { !$0.id.hasPrefix("collection-") }?.items ?? rows.first?.items ?? [])
+    }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.
     func arrangeRows() {
@@ -493,7 +569,7 @@ public final class AppModel {
         let rows = arranged(allRows)
         withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) {
             home.rows = rows
-            home.hero = Self.hero(rows)
+            home.hero = hero(rows)
         }
         if let p = active { home.keep(p.syncId) }
         if look.ordered(center.homeChoices.map(\.key)).filter({ !look.hidden.contains($0) }).prefix(14).contains(where: { !have.contains($0) }) { refreshHome() }
@@ -536,7 +612,10 @@ public final class AppModel {
     public func open(_ title: TitleRef, from rect: CGRect?) { open(title, from: rect.map { PageOrigin(rect: $0, art: title.poster) }) }
 
     public func open(_ title: TitleRef, from origin: PageOrigin? = nil) {
-        fits(title) { [self] in open(.title(title), from: origin) }
+        var origin = origin
+        // The page grows out of the picture the card shows, which may be the poster in another language.
+        if origin?.art == title.poster, let own = browse?.localArt?.known[title.id] ?? nil { origin?.art = own }
+        fits(title) { [self, origin] in open(.title(title), from: origin) }
     }
 
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
@@ -610,7 +689,14 @@ public final class AppModel {
     public func meta(_ ref: TitleRef) async throws -> Meta {
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
-        return try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name)
+        let strict = browse?.sources(addons).strict == true
+        do {
+            return try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name, strict: strict)
+        } catch where strict && ref.isMovie {
+            // No installed addon knows the film: what the card said still plays it.
+            return Meta(id: ref.id, type: ref.type, name: ref.name, poster: ref.poster, background: ref.background, logo: ref.logo,
+                        description: ref.description, releaseInfo: ref.releaseInfo, imdbRating: ref.imdbRating, genres: ref.genres)
+        }
     }
 
     /// Where the profile left each title: its own places, or the Stremio library's.

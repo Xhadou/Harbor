@@ -62,7 +62,7 @@ struct PosterCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CardPicture(title.poster, width: width, height: width * 1.5)
+            PosterPicture(title: title, width: width, height: width * 1.5)
                 .frame(width: width, height: width * 1.5)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))

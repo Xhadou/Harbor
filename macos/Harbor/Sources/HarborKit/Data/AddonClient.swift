@@ -16,11 +16,11 @@ public struct AddonClient: Sendable {
 
     /// Meta from the addons that serve this id (TMDB-style library ids), anime-kitsu for a Kitsu
     /// id, then Cinemeta; a `tmdb:` id that none serves is found in Cinemeta by its name.
-    public func meta(_ addons: [Addon], type: String, id: String, name: String) async throws -> Meta {
+    public func meta(_ addons: [Addon], type: String, id: String, name: String, strict: Bool = false) async throws -> Meta {
         var last: Error?
-        for base in Stremio.metaBases(addons, type: type, id: id) {
+        for base in Stremio.metaBases(addons, type: type, id: id, strict: strict) {
             do {
-                if let meta = try await http.getObject("\(base)/meta/\(type)/\(id).json")["meta"].flatMap(Meta.init(json:)) { return meta }
+                if let meta = try await meta(at: base, type: type, id: id) { return meta }
                 last = unexpectedAnswer()
             } catch is CancellationError {
                 throw CancellationError()
@@ -28,13 +28,18 @@ public struct AddonClient: Sendable {
                 last = error
             }
         }
-        if let search = Stremio.nameSearchPath(id: id, name: name) {
+        if !strict, let search = Stremio.nameSearchPath(id: id, name: name) {
             let hits = (try? await catalog(Stremio.cinemeta, type: type, id: search)) ?? []
             if let hit = hits.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
                 return try await meta([], type: type, id: hit.id, name: "")
             }
         }
         throw last ?? unexpectedAnswer()
+    }
+
+    /// What one addon says of a title.
+    func meta(at base: String, type: String, id: String) async throws -> Meta? {
+        try await http.getObject("\(base)/meta/\(type)/\(id).json")["meta"].flatMap(Meta.init(json:))
     }
 
     /// Streams from every installed addon that serves this title, all asked at once, listed in the

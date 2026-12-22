@@ -19,6 +19,17 @@ public struct BrowseOptions: Hashable, Sendable {
     public var localeBias = true
     /// Those languages: "en", "fr".
     public var languages: Set<String> = ["en"]
+    /// `translateDescriptions`: off, stories stay in English.
+    public var translateOverviews = true
+    /// `animeTitleLanguage`
+    public var animeNaming = AnimeNaming.english
+    /// `tmdbImageLangs`
+    public var art = ArtLanguages()
+    /// `homeLanguages`: the only ones Home shows, by their two letters; none for all.
+    public var homeLanguages: Set<String> = []
+
+    /// The language asked for is another than TMDB's own.
+    var translates: Bool { let l = language.lowercased().substringBefore("-"); return !l.isEmpty && l != "en" }
 
     public init() {}
 
@@ -32,12 +43,16 @@ public struct BrowseOptions: Hashable, Sendable {
         hiddenOrigins = Set(s.strings("animeExcludeOrigins") ?? [])
         services = (s.object("streaming") ?? JSON.Object()).compactMap { $1.looseBool == true ? $0 : nil }
         localeBias = s.bool("feedLocaleBias") ?? true
+        translateOverviews = s.bool("translateDescriptions") ?? true
+        animeNaming = s.string("animeTitleLanguage").flatMap(AnimeNaming.init) ?? .english
+        art = ArtLanguages(names: s.strings("tmdbImageLangs") ?? [], titles: language)
+        homeLanguages = Set(s.strings("homeLanguages") ?? [])
         languages = Set((s.strings("preferredLanguages") ?? []).compactMap(Self.code) + [Self.code(language.substringBefore("-"))].compactMap { $0 })
         if languages.isEmpty { languages = Set([Self.regionLanguage[region]].compactMap { $0 }) }
     }
 
     /// feed/locale.ts `toCode`: a language by its name or its two letters.
-    private static func code(_ name: String) -> String? {
+    static func code(_ name: String) -> String? {
         let v = name.trimmed.lowercased()
         if v.count == 2, v.allSatisfy({ $0.isASCII && $0.isLetter }) { return v }
         return names[v]
@@ -91,8 +106,8 @@ public struct BrowseTitle: Hashable, Sendable {
     /// tmdb-meta-mappers.ts `isAnimeItem`: Japanese animation.
     public var isAnime: Bool { genreIds.contains(16) && (language == "ja" || countries.contains("JP")) }
 
-    /// `english` stands in for a name TMDB had no translation of.
-    init?(_ e: JSON, kind: String, options: BrowseOptions, english: String? = nil) {
+    /// `english` stands in for a name TMDB had no translation of, `story` for an overview that stays in English.
+    init?(_ e: JSON, kind: String, options: BrowseOptions, english: String? = nil, story: String? = nil) {
         guard let o = e.object, var m = Tmdb.titleMeta(e, kind), let n = o.int("id") else { return nil }
         self.kind = kind
         number = n
@@ -108,7 +123,9 @@ public struct BrowseTitle: Hashable, Sendable {
         let anime = genreIds.contains(16) && (language == "ja" || countries.contains("JP"))
         if options.translateTitles {
             if let english, Self.untranslated(o, kind, options) { m.name = english }
-        } else if !anime, let original { m.name = original }
+        } else if !anime, let original { m.name = original } else if anime, options.translates, let english { m.name = english }
+        if options.translates, let story, !options.translateOverviews || m.description == nil { m.description = story }
+        m.released = releaseDate
         m.genres = Genres.names(genreIds, kind)
         meta = m
     }
@@ -254,22 +271,24 @@ public actor TmdbBrowse {
     /// One page of a list, in the profile's language. Titles without a poster stay in: the page decides.
     func titles(_ path: String, kind: String, _ params: [String: String] = [:]) async throws -> [BrowseTitle] {
         var p = params
-        if !options.translateTitles { p["language"] = "en-US" }
+        if !options.translateTitles && !options.translateOverviews { p["language"] = "en-US" }
         return try await read(try await get(path, p)["results"]?.array ?? [], path: path, kind: { _ in kind }, params: p)
     }
 
     /// The results as titles, with the English name where TMDB had no translation.
     func read(_ results: [JSON], path: String, kind: (JSON) -> String?, params: [String: String], list: String = "results") async throws -> [BrowseTitle] {
-        var english: [String: String] = [:]
-        if results.contains(where: { e in kind(e).map { k in e.object.map { BrowseTitle.untranslated($0, k, options) } ?? false } ?? false }) {
+        var english: [String: String] = [:], stories: [String: String] = [:]
+        let translated = options.translates && params["language"] != "en-US"
+        // Where one of the two stays in English, that one comes from the English list.
+        if translated && !(options.translateTitles && options.translateOverviews) || results.contains(where: { e in kind(e).map { k in e.object.map { BrowseTitle.untranslated($0, k, options) } ?? false } ?? false }) {
             var p = params
             p["language"] = "en-US"
             for e in (try? await get(path, p))?[list]?.array ?? [] {
-                if let o = e.object, let id = o.text("id"), let name = o.content("title") ?? o.content("name") { english[id] = name.trimmed }
+                if let o = e.object, let id = o.text("id"), let name = o.content("title") ?? o.content("name") { english[id] = name.trimmed; stories[id] = o.content("overview") }
             }
         }
         return results.compactMap { e in
-            kind(e).flatMap { BrowseTitle(e, kind: $0, options: options, english: e["id"]?.text.flatMap { english[$0] }) }
+            kind(e).flatMap { k in let id = e["id"]?.text; return BrowseTitle(e, kind: k, options: options, english: id.flatMap { english[$0] }, story: id.flatMap { stories[$0] }) }
         }.filter { !(options.hideAnime && $0.isAnime) }
     }
 

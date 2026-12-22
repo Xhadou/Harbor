@@ -100,6 +100,7 @@ extension AppModel {
         do throws(MyCollections.Failure) {
             _ = on ? try b.collections.add(.init(ref: t), to: c.id) : try b.collections.remove(t.id, from: c.id)
             withAnimation(reads) { b.reloadCollections() }
+            collectionsOnHome()
             say(on ? tr("Added to \"{name}\"", ["name": c.name]) : tr("Removed from \"{name}\"", ["name": c.name]), "rectangle.stack")
         } catch { say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
@@ -113,6 +114,7 @@ extension AppModel {
             b.collectionRows.purge(c.id)
             if pages.last?.page == .collection(c.id) { back() }
             withAnimation(reads) { b.reloadCollections() }
+            collectionsOnHome()
             b.refresh([.movies, .shows, .anime])
             say(tr("Collection deleted"), "trash")
         } catch { say(CollectionWords.why(error), "exclamationmark.triangle") }

@@ -49,12 +49,16 @@ public actor Tmdb {
     }
 
     /// `kidsOn` (today's date) keeps the related titles to what a kid profile may be shown.
-    public func extras(_ key: String, _ meta: Meta, region: String = "US", kidsOn: String? = nil) async -> TitleExtras? {
+    public func extras(_ key: String, _ meta: Meta, region: String = "US", kidsOn: String? = nil, options: BrowseOptions = BrowseOptions()) async -> TitleExtras? {
         guard let (kind, id) = await find(key, meta) else { return nil }
         // A series' cast across all its seasons is aggregate_credits; a film's is credits.
         let credits = kind == "tv" ? "aggregate_credits" : "credits"
         let ratings = kind == "tv" ? "content_ratings" : "release_dates"
-        guard let raw = await json(key, "\(kind)/\(id)", "&append_to_response=\(credits),recommendations,similar,videos,\(ratings)") else { return nil }
+        var more = ""
+        if options.translates { more += ",translations" }
+        // Unasked for a language, TMDB lists the artwork in every one.
+        if options.art.differs { more += ",images" }
+        guard let raw = await json(key, "\(kind)/\(id)", "&append_to_response=\(credits),recommendations,similar,videos,\(ratings)\(more)") else { return nil }
         let cast: [CastMember] = (raw[credits]?["cast"]?.array ?? []).compactMap { e in
             guard let c = e.object, let name = c["name"]?.text else { return nil }
             let character = c["character"]?.text
@@ -70,7 +74,26 @@ public actor Tmdb {
         // macOS shows one row: the recommendations, then the similar titles not already in it.
         var seen = Set<String>()
         let related = (metas("recommendations") + metas("similar")).filter { seen.insert($0.id).inserted }.filter { $0.poster != nil }
-        return TitleExtras(cast: cast, related: related, clips: Self.clips(raw["videos"]?.object), rating: Self.rating(raw[ratings]?.object, kind, region))
+        var out = TitleExtras(cast: cast, related: related, clips: Self.clips(raw["videos"]?.object), rating: Self.rating(raw[ratings]?.object, kind, region))
+        out.name = raw.content(kind == "movie" ? "title" : "name")
+        out.overview = raw.content("overview")
+        out.backdrop = raw.content("backdrop_path").map { "\(Self.img)/w1280\($0)" }
+        if options.translates, let theirs = Self.translation(raw["translations"]?["translations"]?.array, options.language) {
+            if options.translateTitles, let v = theirs.content("title") ?? theirs.content("name") { out.name = v; out.translatesName = true }
+            if options.translateOverviews, let v = theirs.content("overview") { out.overview = v; out.translatesOverview = true }
+        }
+        if options.art.differs { out.logo = options.art.best(raw["images"]?["logos"]?.array?.filter { $0["file_path"]?.text?.hasSuffix(".svg") != true }, original: raw.content("original_language")).map { "\(Self.img)/w500\($0)" } }
+        return out
+    }
+
+    /// TMDB's words for a title in a language ("pt-BR"), from that country where there are several.
+    static func translation(_ all: [JSON]?, _ language: String) -> JSON.Object? {
+        let parts = language.split(separator: "-").map(String.init)
+        let same = (all ?? []).compactMap(\.object).filter { $0.content("iso_639_1") == parts.first?.lowercased() }
+        let own: JSON.Object? = parts.count > 1 ? same.first { $0.content("iso_3166_1") == parts[1].uppercased() } : nil
+        let words = (own.map { [$0] } ?? []) + same
+        let data: [JSON.Object] = words.compactMap { $0.object("data") }
+        return data.first { $0.content("overview") != nil } ?? data.first { $0.content("title") != nil || $0.content("name") != nil }
     }
 
     /// A title's YouTube videos, best first, as the Mac ranks them (tmdb-trailers.ts): official

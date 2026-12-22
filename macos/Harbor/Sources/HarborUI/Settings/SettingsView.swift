@@ -259,6 +259,8 @@ private struct SettingsPartView: View {
         case .shortcuts: ShortcutsPart(model: model)
         case .keys(let rows): KeysPart(model: model, rows: rows)
         case .languages(let field, let original): LanguageListPart(model: model, field: field, original: original)
+        case .homeLanguages: HomeLanguagesPart(model: model)
+        case .metaSources: MetaSourcesPart(model: model)
         case .about: AboutPart(model: model)
         }
     }

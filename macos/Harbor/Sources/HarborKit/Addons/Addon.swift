@@ -46,6 +46,8 @@ public struct Addon: Hashable, Sendable {
         self.id = id
     }
 
+    var resourceNames: Set<String> { Set(resources.map(\.name)) }
+
     public func serves(_ resource: String, type: String, id: String) -> Bool {
         resources.contains { r in
             r.name.sameUnits(resource)
@@ -168,9 +170,10 @@ public enum Stremio {
 
     /// Where a title's meta is asked, in order: the installed addons that serve it, anime-kitsu for
     /// a Kitsu id, then Cinemeta.
-    public static func metaBases(_ addons: [Addon], type: String, id: String) -> [String] {
-        addons.filter { $0.serves("meta", type: type, id: id) }.map(\.base)
-            + (id.startsWith("kitsu:") ? [Anime.kitsuMeta] : []) + [cinemeta]
+    /// `strict` leaves the built-in ones out: only what is installed answers.
+    public static func metaBases(_ addons: [Addon], type: String, id: String, strict: Bool = false) -> [String] {
+        let installed = addons.filter { $0.serves("meta", type: type, id: id) }.map(\.base)
+        return strict ? installed : installed + (id.startsWith("kitsu:") ? [Anime.kitsuMeta] : []) + [cinemeta]
     }
 
     /// The Cinemeta search that finds a library id's title by name, for ids like `tmdb:movie:123`

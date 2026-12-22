@@ -67,6 +67,7 @@ struct MainView: View {
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .environment(\.cardLook, model.cardLook)
+        .environment(\.localArt, model.browse?.localArt)
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {

@@ -13,6 +13,8 @@ public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
     public var releaseInfo: String?
     public var imdbRating: String?
     public var genres: [String] = []
+    /// The day it came out, or will, where that was said.
+    public var released: String?
 
     public init(id: String, type: String, name: String, poster: String? = nil, background: String? = nil, logo: String? = nil,
                 description: String? = nil, releaseInfo: String? = nil, imdbRating: String? = nil, genres: [String] = []) {
@@ -23,6 +25,7 @@ public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
     public init(_ m: Meta) {
         self.init(id: m.id, type: m.type, name: m.name, poster: m.poster, background: m.background, logo: m.logo,
                   description: m.description, releaseInfo: m.releaseInfo, imdbRating: m.imdbRating, genres: m.genres)
+        released = m.released
     }
 
     public init(_ item: LibItem) {

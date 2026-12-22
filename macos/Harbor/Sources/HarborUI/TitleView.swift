@@ -20,6 +20,8 @@ final class TitleModel {
     var series: TmdbCollection?
     var people: [PersonRef] = []
     var related: [TitleRef] = []
+    /// The addon's own trailers stand before TMDB's.
+    var trailersFirst = false
     /// Settings: partly watched videos pick up where they were left.
     var resumes = true
 
@@ -40,6 +42,7 @@ final class TitleModel {
             let m = try await model.meta(ref)
             meta = m
             ref = TitleRef(m).merging(ref)
+            if model.browse?.sources(model.addons).strict == true { await sourced(model) }
         } catch {
             failed = meta == nil
         }
@@ -56,20 +59,44 @@ final class TitleModel {
             withAnimation(Motion.quick) { people = kid ? [] : m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
             return
         }
-        async let found = b.tmdb.extras(key, m, region: b.browsing.options.region, kidsOn: kid ? b.browsing.clock.today : nil)
+        async let found = b.tmdb.extras(key, m, region: b.browsing.options.region, kidsOn: kid ? b.browsing.clock.today : nil, options: b.browsing.options)
         async let part = b.browsing.series(of: m)
         let x = await found
+        // Under strict sources the words were chosen already.
+        let chosen = b.sources(model.addons)
+        if let x, !chosen.strict {
+            withAnimation(Motion.quick) {
+                if x.translatesOverview { meta?.description = x.overview }
+                if x.translatesName, let n = x.name { ref.name = n }
+                if let l = x.logo { ref.logo = l } else if x.translatesName, b.browsing.options.art.differs { ref.logo = nil }
+            }
+        }
         let like = await b.browsing.gate.allowed(x?.related ?? []).map(TitleRef.init)
         withAnimation(Motion.quick) {
             extras = x
             if !kid { people = (x?.cast ?? []).prefix(30).compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } } }
-            if !kid, people.isEmpty { people = m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
+            if !kid, people.isEmpty || (chosen.strict && !chosen.tmdbLeads(.cast) && !m.cast.isEmpty) { people = m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
             var seen = Set(people.map(\.id))
             if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
             related = like
         }
         let s = await part
         if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
+    }
+
+    /// The page's words and pictures from the sources the profile put first.
+    private func sourced(_ model: AppModel) async {
+        guard let m = meta, let b = model.browse else { return }
+        let x: TitleExtras? = if let key = b.tmdbKey { await b.tmdb.extras(key, m, region: b.browsing.options.region, options: b.browsing.options) } else { nil }
+        let s = b.sources(model.addons)
+        let now = await s.resolve(m, client: model.client, tmdb: x)
+        trailersFirst = !s.tmdbLeads(.trailers)
+        withAnimation(Motion.quick) {
+            meta = now
+            ref.name = now.name
+            ref.background = now.background ?? ref.background
+            ref.logo = now.logo
+        }
     }
 
     func refresh(_ model: AppModel) async {
@@ -269,8 +296,9 @@ struct TitleView: View {
     /// Its trailers, best first, where something here can play one.
     private var trailers: [Clip] {
         guard model.trailer != nil, !kid else { return [] }
-        if let c = title.extras?.clips, !c.isEmpty { return c }
-        return (title.meta?.trailerStreams ?? []).filter { !$0.ytId.isEmpty }.map { Clip(ytId: $0.ytId, name: $0.title ?? title.ref.name, kind: "Trailer") }
+        let theirs = title.extras?.clips ?? []
+        let own = (title.meta?.trailerStreams ?? []).filter { !$0.ytId.isEmpty }.map { Clip(ytId: $0.ytId, name: $0.title ?? title.ref.name, kind: "Trailer") }
+        return theirs.isEmpty || (title.trailersFirst && !own.isEmpty) ? own : theirs
     }
 
     private var actions: some View {

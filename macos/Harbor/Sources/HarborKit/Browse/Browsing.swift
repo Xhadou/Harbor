@@ -60,8 +60,8 @@ public struct Browsing: Sendable {
         options = BrowseOptions(settings: settings)
         tmdb = TmdbBrowse(http: http, key: tmdbKey, options: options, clock: clock, sleep: sleep)
         cinemeta = CinemetaBrowse(http: http)
-        animeCatalogs = AnimeCatalogs(http: http, hideAdult: options.hideAdult, clock: clock, sleep: sleep)
-        aniList = AniListBrowse(http: http, clock: clock)
+        animeCatalogs = AnimeCatalogs(http: http, hideAdult: options.hideAdult, naming: options.animeNaming, clock: clock, sleep: sleep)
+        aniList = AniListBrowse(http: http, naming: options.animeNaming, clock: clock)
         viewer = Viewer(profile)
         gate = KidsGate(tmdb: tmdb, viewer: viewer)
         self.http = http; self.clock = clock; self.sleep = sleep
