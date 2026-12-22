@@ -319,6 +319,22 @@ public actor Vault {
         }
     }
 
+    /// A child's parent PIN as its vault carries it; nil when it never had one.
+    public func sharedParentPin(_ syncId: String) -> SharedPin? { SharedPin.of(open(syncId, "vault"), "parentPin") }
+
+    /// Seals a child's PINs set or taken off here, unless another device changed them later.
+    public func writeKidPins(_ syncId: String, parent: SharedPin?, own: SharedPin?) async throws -> Bool {
+        try await editSealedIf(syncId, "vault") { next in
+            var changed = false
+            for (field, pin) in [("parentPin", parent), ("pin", own)] {
+                guard let pin, pin.newerThan(SharedPin.of(.object(next), field)) else { continue }
+                next[field] = .object(pin.json)
+                changed = true
+            }
+            return changed
+        }
+    }
+
     /// Takes the parent PIN off a kid profile everywhere; false when this Mac can't open its vault.
     public func clearParentPin(_ syncId: String, now: Int? = nil) async throws -> Bool {
         let at = now ?? self.now()

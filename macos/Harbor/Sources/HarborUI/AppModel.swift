@@ -143,6 +143,7 @@ public final class AppModel {
         vaultStatus = await vault.status()
         for p in profiles {
             if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
+            if let shared = await vault.sharedParentPin(p.syncId) { pins.take(PinStore.parent(p.syncId), shared) }
         }
         await signins.merge(profiles)
         await readConnections()
@@ -261,6 +262,10 @@ public final class AppModel {
     }
 
     public func switchProfile() {
+        if let p = active, hasParentPin(p), !center.asksParent {
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.asksParent = true }
+            return
+        }
         leaveSettings()
         homeTask?.cancel()
         settingUp = false
@@ -278,7 +283,7 @@ public final class AppModel {
         return answer
     }
 
-    public func pinWaitMs(_ p: Profile) -> Int { pinGuard.waitMs(p.syncId) }
+    public func pinWaitMs(_ p: Profile) -> Int { pinGuard.waitMs(p.syncId, parent: hasParentPin(p)) }
 
     public func cancelPin() { go(.who) }
 

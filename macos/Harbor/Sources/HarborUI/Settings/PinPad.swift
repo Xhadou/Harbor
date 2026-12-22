@@ -198,15 +198,16 @@ struct NewPin: View {
 
     var body: some View {
         ZStack {
-            if model.hasPin(profile), !proved {
+            if model.hasAnyPin(profile), !proved {
                 PinPad(model: model, profile: profile, title: tr("Enter current PIN"), note: tr("Confirm your current PIN, then pick a new one."),
                        done: { proved = true }, cancel: close)
                     .transition(.opacity)
             } else {
                 VStack(spacing: 22) {
                     VStack(spacing: 8) {
-                        Text(first == nil ? tr("Set a PIN") : tr("Confirm your PIN")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
-                        Text(first == nil ? tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens.") : tr("Type the same 4-digit PIN again."))
+                        Text(first != nil ? tr("Confirm your PIN") : profile.kid ? tr("Set a parent PIN") : tr("Set a PIN")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
+                        Text(first != nil ? tr("Type the same 4-digit PIN again.") : profile.kid ? tr("Pick a 4-digit PIN only you know.")
+                            : tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."))
                             .font(Typeface.lead).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
                     }
                     PinEntry(check: take).id(first == nil)

@@ -23,6 +23,8 @@ final class SettingsCenter {
     private(set) var note: SettingsNote?
     /// The PIN, asked for before Settings opens.
     var asksPin = false
+    /// A child's profile is being left, and a grown-up has to say so.
+    var asksParent = false
     /// The profile whose tab locks its PIN has lifted, until another is chosen.
     var unlocked: String?
     /// What the primary lets the others do.
@@ -145,7 +147,8 @@ extension AppModel {
     /// Opens Settings, after the PIN when it keeps tabs locked, or closes it when it is open.
     public func toggleSettings() { center.isOpen ? closeSettings() : openSettings() }
 
-    public var canOpenSettings: Bool { active != nil && playback == nil && phase == .main }
+    /// A child's profile has no Settings; the primary sets it up from its own.
+    public var canOpenSettings: Bool { active?.kid == false && playback == nil && phase == .main }
 
     public func openSettings(page: String? = nil, tab: String? = nil) {
         guard canOpenSettings, !center.isOpen else { return }
@@ -167,12 +170,13 @@ extension AppModel {
     func leaveSettings() {
         center.set(open: false)
         center.asksPin = false
+        center.asksParent = false
         center.unlocked = nil
         Task { await flushSettings() }
     }
 
     func cancelSettingsPin() {
-        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.asksPin = false }
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.asksPin = false; center.asksParent = false }
     }
 
     func settingsPinProved() {

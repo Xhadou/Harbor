@@ -98,19 +98,48 @@ extension AppModel {
         for id in ids {
             pinGuard.forget(id)
             store.remove("sharedPin.\(id)")
+            store.remove("sharedPin.\(PinStore.parent(id))")
+            pinGuard.forget(id, parent: true)
             try? FileManager.default.removeItem(at: HomeContent.file(id))
         }
     }
 
     // MARK: PINs
 
+    /// A child's one PIN, the parent's, is kept as two (kid-pin.ts): the way out, and the way in when asked for there.
+    /// One from before the profile became a child's is the parent's too.
+    func hasParentPin(_ p: Profile) -> Bool { p.kid && (pins.has(PinStore.parent(p.syncId)) || hasPin(p)) }
+
+    /// A PIN to change or take off, whichever kind the profile has.
+    func hasAnyPin(_ p: Profile) -> Bool { hasPin(p) || hasParentPin(p) }
+
     func setPin(_ p: Profile, _ pin: String) async {
-        await keepPin(p, pins.set(p.syncId, pin))
+        guard p.kid else { return await keepPin(p, pins.set(p.syncId, pin)) }
+        let parent = pins.set(PinStore.parent(p.syncId), pin)
+        await keepKidPins(p, parent: parent, own: hasPin(p) ? pins.keep(p.syncId, hash: parent.hash) : nil)
     }
 
     func clearPin(_ p: Profile) async {
-        await keepPin(p, pins.clear(p.syncId))
         pinGuard.forget(p.syncId)
+        pinGuard.forget(p.syncId, parent: true)
+        guard p.kid else { return await keepPin(p, pins.clear(p.syncId)) }
+        await keepKidPins(p, parent: pins.clear(PinStore.parent(p.syncId)), own: hasPin(p) ? pins.clear(p.syncId) : nil)
+    }
+
+    /// Whether a child's PIN is asked for on the way in too.
+    func setPinOpens(_ p: Profile, _ on: Bool) async {
+        let parent = PinStore.parent(p.syncId)
+        guard on != hasPin(p), let hash = (pins.entry(parent) ?? pins.entry(p.syncId))?.hash else { return }
+        // A PIN from before the profile became a child's is the parent's from now on.
+        let kept = pins.has(parent) ? nil : pins.keep(parent, hash: hash)
+        await keepKidPins(p, parent: kept, own: pins.keep(p.syncId, hash: on ? hash : nil))
+    }
+
+    private func keepKidPins(_ p: Profile, parent: SharedPin?, own: SharedPin?) async {
+        center.pinsChanged += 1
+        do { _ = try await vault.writeKidPins(p.syncId, parent: parent, own: own) } catch {
+            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
+        }
     }
 
     private func keepPin(_ p: Profile, _ pin: SharedPin) async {
@@ -121,10 +150,11 @@ extension AppModel {
 
     /// Checks a typed PIN against the wait the wrong tries have earned.
     func provePin(_ p: Profile, _ typed: String) -> PinAnswer {
-        let wait = pinGuard.waitMs(p.syncId)
+        let parent = hasParentPin(p), id = parent && pins.has(PinStore.parent(p.syncId)) ? PinStore.parent(p.syncId) : p.syncId
+        let wait = pinGuard.waitMs(p.syncId, parent: parent)
         if wait > 0 { return .wait(wait) }
-        if pinGuard.guarded(p.syncId, verify: { pins.check(p.syncId, typed) }) { return .right }
-        let after = pinGuard.waitMs(p.syncId)
+        if pinGuard.guarded(p.syncId, parent: parent, verify: { pins.check(id, typed) }) { return .right }
+        let after = pinGuard.waitMs(p.syncId, parent: parent)
         return after > 0 ? .wait(after) : .wrong
     }
 

@@ -28,7 +28,7 @@ struct ProfilesPart: View {
                         } control: {
                             HStack(spacing: 12) {
                                 if p.isPrimary { Tag(text: tr("Primary")) }
-                                if model.hasPin(p) {
+                                if model.hasAnyPin(p) {
                                     Image(systemName: "lock.fill").font(.system(size: 12)).foregroundStyle(Theme.inkMuted).accessibilityLabel(tr("PIN"))
                                 }
                                 if may { Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkSubtle) }
@@ -189,17 +189,27 @@ struct ProfileFields: View {
     // MARK: PIN and tab locks
 
     private var security: some View {
-        let has = model.hasPin(profile)
+        let has = model.hasAnyPin(profile), kid = profile.kid, opens = model.hasPin(profile)
         return VStack(alignment: .leading, spacing: 12) {
-            SettingHeading(title: tr("PIN & sidebar locks"))
+            SettingHeading(title: kid ? tr("Parent PIN") : tr("PIN & sidebar locks"))
             SettingLines {
-                SettingLine(id: "pin", title: tr("Profile PIN"), desc: has ? tr("4-digit PIN is set.") : tr("Pick a 4-digit PIN to lock this profile."), press: newPin) {
+                SettingLine(id: "pin", title: kid ? has ? tr("4-digit PIN is set.") : tr("No PIN set.") : tr("Profile PIN"),
+                            desc: kid ? tr("Asked for to leave this profile, to allow more watch time and to delete it.")
+                                : has ? tr("4-digit PIN is set.") : tr("Pick a 4-digit PIN to lock this profile."), press: newPin) {
                     HStack(spacing: 10) {
                         if has { Button(tr("common.remove"), action: removePin).buttonStyle(.setting) }
                         Button(has ? tr("Change") : tr("Set PIN"), action: newPin).buttonStyle(.setting)
                     }
                 }
+                if kid, has {
+                    SettingLine(id: "pin.opens", title: tr("Also ask before opening"),
+                                desc: opens ? tr("This profile opens only with the PIN.") : tr("Anyone can open this profile without a PIN."),
+                                press: { setOpens(!opens) }, step: { setOpens($0 > 0) }) {
+                        WhiteSwitch(on: opens) { setOpens(!opens) }
+                    }
+                }
             }
+            .animation(Motion.quick, value: has)
             if !profile.kid { SettingHeading(group: tr("Lock sidebar tabs")).padding(.top, 14) }
             SettingLines {
                 if !profile.kid {
@@ -220,6 +230,11 @@ struct ProfileFields: View {
         }
     }
 
+    private func setOpens(_ on: Bool) {
+        let model = model, p = profile
+        Task { await model.setPinOpens(p, on) }
+    }
+
     private func newPin() {
         let model = model, p = profile
         model.center.ask { close in NewPin(model: model, profile: p, close: close) }
@@ -230,7 +245,7 @@ struct ProfileFields: View {
         model.center.ask { close in
             PinPad(model: model, profile: p, title: tr("Remove profile PIN"), note: tr("Confirm your current PIN to remove protection."), done: {
                 close()
-                Task { if model.hasPin(p) { await model.clearPin(p) } }
+                Task { if model.hasAnyPin(p) { await model.clearPin(p) } }
             }, cancel: close)
         }
     }
@@ -268,7 +283,7 @@ struct ProfileFields: View {
                 if await model.removeProfile(p) { model.center.pop() }
             }
         }
-        guard model.hasPin(p) else { return ask() }
+        guard model.hasAnyPin(p) else { return ask() }
         model.center.ask { close in
             PinPad(model: model, profile: p, title: tr("Enter PIN to delete"), note: p.name, done: ask, cancel: close)
         }

@@ -222,9 +222,11 @@ struct Sidebar: View {
             if let p = model.active {
                 Menu {
                     Button(tr("Switch profile"), systemImage: "person.2", action: model.switchProfile)
-                    Divider()
-                    Button(tr("Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
-                        Task { await model.signOut() }
+                    if !p.kid {
+                        Divider()
+                        Button(tr("Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
+                            Task { await model.signOut() }
+                        }
                     }
                 } label: {
                     HStack(spacing: 8) {
@@ -239,14 +241,16 @@ struct Sidebar: View {
                 .fixedSize()
             }
             Spacer(minLength: 0)
-            Button(action: model.toggleSettings) {
-                Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
-                    .frame(width: 28, height: 28).contentShape(Rectangle())
+            if model.active?.kid != true {
+                Button(action: model.toggleSettings) {
+                    Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
+                        .frame(width: 28, height: 28).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(tr("Settings"))
+                .accessibilityLabel(tr("Settings"))
+                .background { WindowFrame { model.center.button = $0 } }
             }
-            .buttonStyle(.plain)
-            .help(tr("Settings"))
-            .accessibilityLabel(tr("Settings"))
-            .background { WindowFrame { model.center.button = $0 } }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

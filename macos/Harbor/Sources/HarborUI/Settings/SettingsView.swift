@@ -166,6 +166,8 @@ struct SettingsScroll<Content: View>: View {
     let model: AppModel
     @ViewBuilder var content: Content
     @Environment(\.settingsKeys) private var keys
+    @State private var position = ScrollPosition(edge: .top)
+    @State private var off = 0.0
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -174,6 +176,17 @@ struct SettingsScroll<Content: View>: View {
                     .settingsColumn()
                     .padding(.top, 34)
                     .padding(.bottom, 96)
+            }
+            .scrollPosition($position)
+            .onScrollGeometryChange(for: Double.self) { $0.contentOffset.y + $0.contentInsets.top } action: { off = $1 }
+            .task {
+                // Growing out of the button leaves AppKit's scroll view a few points off its top.
+                var last = off
+                for _ in 0..<9 {
+                    try? await Task.sleep(for: .milliseconds(220))
+                    if abs(off) > 0.1, abs(off) < 16, abs(off - last) < 1 { position.scrollTo(edge: .top) }
+                    last = off
+                }
             }
             .mask {
                 VStack(spacing: 0) {
@@ -386,11 +399,12 @@ struct SettingsPinGate: View {
 
     var body: some View {
         ZStack {
-            if model.center.asksPin, let p = model.active {
+            if model.center.asksPin || model.center.asksParent, let p = model.active {
+                let parent = model.center.asksParent
                 Rectangle().fill(.black.opacity(0.5)).ignoresSafeArea().onTapGesture { model.cancelSettingsPin() }.transition(.opacity)
-                PinPad(model: model, profile: p, title: tr("Enter your PIN"),
-                       note: tr("Parental controls are on. Enter your PIN to access settings."),
-                       done: model.settingsPinProved, cancel: model.cancelSettingsPin)
+                PinPad(model: model, profile: p, title: parent ? tr("Grown-ups only") : tr("Enter your PIN"),
+                       note: parent ? tr("Ask a grown-up to enter the parent PIN.") : tr("Parental controls are on. Enter your PIN to access settings."),
+                       done: parent ? model.switchProfile : model.settingsPinProved, cancel: model.cancelSettingsPin)
                     .padding(36)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
