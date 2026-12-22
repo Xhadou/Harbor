@@ -33,6 +33,10 @@ mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
 cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/"
 
+# The marks of the subtitle sources.
+mkdir "$app/Contents/Resources/sources"
+cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
+
 # Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
 mkdir "$app/Contents/Resources/Fonts"
 for f in "$repo"/src-tauri/fonts/*.ttf "$repo"/src-tauri/fonts/*.otf "$repo"/src-tauri/fonts/LICENSE*; do

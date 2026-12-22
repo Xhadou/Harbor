@@ -257,6 +257,8 @@ private struct SettingsPartView: View {
         case .dials: DialsPart(model: model)
         case .mpvOptions: MpvOptionsPart(model: model)
         case .shortcuts: ShortcutsPart(model: model)
+        case .subtitleSources: SubtitleSourcesPart(model: model)
+        case .subtitleOrder: SubtitleOrderPart(model: model)
         case .keys(let rows): KeysPart(model: model, rows: rows)
         case .languages(let field, let original): LanguageListPart(model: model, field: field, original: original)
         case .about: AboutPart(model: model)

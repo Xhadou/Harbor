@@ -35,6 +35,7 @@ enum SettingsPart {
     case you, profiles, harborAccount, stremio, addons, trackers
     case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview
     case dials, mpvOptions, shortcuts
+    case subtitleSources, subtitleOrder
     case keys([KeyRow])
     case languages(String, original: Bool)
     case about
@@ -391,6 +392,13 @@ enum SettingsCatalog {
                 toggle("subLiftAboveControls", trKey("Move subtitles above player controls"),
                        trKey("Lifts subtitles while the player controls are showing so the controls never cover them. Subtitles you have already placed higher stay where they are.")),
             ]),
+        ]),
+        SettingsTab(id: "sources", label: trKey("Sources"), sections: [
+            SettingsSection(title: trKey("Subtitle sources"),
+                            subtitle: trKey("Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed."),
+                            rows: SubtitleSourcesPart.rows, view: .subtitleSources),
+            SettingsSection(title: trKey("Preferred languages"), subtitle: trKey("All subtitle sources use the same preferred language order."),
+                            rows: [toggle("subtitles.order", trKey("Subtitle language order"))], view: .subtitleOrder),
         ]),
     ])
 
