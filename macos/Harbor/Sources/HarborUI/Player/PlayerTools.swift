@@ -21,6 +21,10 @@ final class PlayerTools {
     var editing = false
     var locked = false
     var askLeave = false
+    /// Over the film in a watch party: a message being written, the row of reactions, the chat kept open.
+    var writing = false
+    var reacting = false
+    var history = false
 
     /// "PLAYBACK · Paused": what a key just did.
     struct Flash: Equatable {
@@ -36,7 +40,7 @@ final class PlayerTools {
     @ObservationIgnored private var hiding: [String: Task<Void, Never>] = [:]
 
     /// The bars stay while someone is using what belongs to them.
-    var holdsControls: Bool { panel != nil || editing }
+    var holdsControls: Bool { panel != nil || editing || writing || reacting }
     /// Nothing over the film: a click pauses it.
     var clear: Bool { panel == nil && !episodes && !editing && !askLeave && bar == nil }
 
@@ -61,12 +65,15 @@ final class PlayerTools {
         var closed = true
         withAnimation(Motion.quick) {
             if askLeave { askLeave = false }
+            else if writing { writing = false }
+            else if reacting { reacting = false }
             else if panel != nil { panel = nil }
             else if episodes { episodes = false }
             else if shortcuts { shortcuts = false }
             else if console { console = false }
             else if editing { editing = false }
             else if bar != nil { bar = nil }
+            else if history { history = false }
             else { closed = false }
         }
         return closed

@@ -142,11 +142,12 @@ extension PlayerModel {
     /// Seasons in order, specials last.
     var seasons: [Int] { Set(videos.map(\.season)).sorted { ($0 == 0 ? .max : $0) < ($1 == 0 ? .max : $1) } }
     var hasShow: Bool { videos.count > 1 }
-    var hasEpisodes: Bool { !kid && !request.isLive && (hasShow || !queued.isEmpty) }
+    var hasEpisodes: Bool { !kid && !follows && !request.isLive && (hasShow || !queued.isEmpty) }
 
     /// What comes after this: the queue when the viewer lets it lead and it holds something, else
     /// the show's next episode.
     var upcoming: Upcoming? {
+        if follows { return nil }
         if !kid, extras.queueLeads, let q = queued.first(where: { $0.id != request.videoId }) { return Upcoming(title: TitleRef(q), video: q.video, queued: q) }
         return app?.nextEpisode(after: request).map { Upcoming(title: request.title, video: $0) }
     }
@@ -159,9 +160,9 @@ extension PlayerModel {
         return ordered[i - 1]
     }
 
-    var hasPrevious: Bool { previousVideo != nil }
+    var hasPrevious: Bool { !follows && previousVideo != nil }
 
-    func playPrevious() { if let v = previousVideo { play(episode: v) } }
+    func playPrevious() { if !follows, let v = previousVideo { play(episode: v) } }
 
     func play(episode v: Video) {
         if v.id == request.videoId { go(to: 0); run(); return }
@@ -181,8 +182,9 @@ extension PlayerModel {
         save()
         let now = request
         Task {
-            if let next = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now) {
+            if var next = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now) {
                 if let item { changeQueue { $0.remove(item.id) } }
+                if title.id == now.title.id { next.roomId = now.roomId }
                 app.noteSource(next)
                 load(next)
             } else {
@@ -199,18 +201,20 @@ extension PlayerModel {
         guard let app else { return }
         save()
         sleep.startedAnother()
-        let next = PlaybackRequest(title: request.title, meta: request.meta, videoId: v.id, source: s.parsed, startMs: app.resumeMs(request.title, videoId: v.id))
+        var next = PlaybackRequest(title: request.title, meta: request.meta, videoId: v.id, source: s.parsed, startMs: app.resumeMs(request.title, videoId: v.id))
+        next.roomId = request.roomId
         app.noteSource(next)
         load(next)
     }
 
-    var sourcesRequest: SourcesRequest { SourcesRequest(title: request.title, videoId: request.videoId, episode: request.episode, startMs: request.startMs) }
+    var sourcesRequest: SourcesRequest { SourcesRequest(title: request.title, videoId: request.videoId, episode: request.episode, startMs: request.startMs, roomId: request.roomId) }
 
     /// The same film from somewhere else, at the place it is at.
     func swap(to s: ScoredStream) {
         guard s.parsed.stream.sourceKey != request.url else { return }
         let at = at > 5 ? atMs : request.startMs
-        let next = PlaybackRequest(title: request.title, meta: request.meta, videoId: request.videoId, source: s.parsed, startMs: at)
+        var next = PlaybackRequest(title: request.title, meta: request.meta, videoId: request.videoId, source: s.parsed, startMs: at)
+        next.roomId = request.roomId
         app?.noteSource(next)
         tools.closePanel()
         load(next)

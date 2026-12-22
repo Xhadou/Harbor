@@ -66,19 +66,21 @@ enum DevDrive {
             }
             await pause()
         case "text":
-            (window?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
+            ((popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
         default: break
         }
     }
 
     private static var window: NSWindow? { NSApp.windows.filter { $0.isVisible && $0.canBecomeMain }.max { $0.frame.width < $1.frame.width } }
+    private static var popover: NSWindow? { NSApp.windows.first { $0.isVisible && $0.parent != nil && String(describing: Swift.type(of: $0)).contains("Popover") } }
     private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
 
     private static func mouse(_ type: NSEvent.EventType, _ x: Double, _ y: Double, _ count: Int = 1) {
         guard let main = window else { return }
-        // A question over the window takes the click.
-        let window = main.attachedSheet ?? main
-        let at = window.convertPoint(fromScreen: main.convertPoint(toScreen: CGPoint(x: x, y: main.frame.height - y)))
+        let spot = main.convertPoint(toScreen: CGPoint(x: x, y: main.frame.height - y))
+        // A question or a popover over the window takes the click.
+        let window = main.attachedSheet ?? popover.flatMap { $0.frame.contains(spot) ? $0 : nil } ?? main
+        let at = window.convertPoint(fromScreen: spot)
         guard let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                                      windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1) else { return }
         // A click into a window behind others only brings it forward, unless its views want it.

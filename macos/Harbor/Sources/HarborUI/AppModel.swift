@@ -190,6 +190,7 @@ public final class AppModel {
         vaultStatus = await vault.status()
         settingUp = false
         homeTask?.cancel()
+        extras.party.stepOut()
         active = nil
         profiles = []
         pages = []
@@ -239,6 +240,7 @@ public final class AppModel {
     }
 
     public func switchProfile() {
+        extras.party.stepOut()
         homeTask?.cancel()
         settingUp = false
         pages = []
@@ -300,6 +302,7 @@ public final class AppModel {
         defer { homeLoading = false }
         settings = Self.devSettings(withDevice(await profileSettings.read(p.syncId)), environment)
         if let l = settings?["uiLanguage"]?.string { speak(l) }
+        extras.party.offerRejoin()
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key
@@ -532,7 +535,9 @@ public final class AppModel {
 
     public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?) {
         let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
-        start(PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs))
+        var next = PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs)
+        next.roomId = request.roomId
+        start(next)
     }
 
     /// The source a title was last played from, so the next time carries on from it.
@@ -546,7 +551,7 @@ public final class AppModel {
     func start(_ req: PlaybackRequest) {
         noteSource(req)
         // Something else plays in its own window: this takes its place.
-        if playback != nil { leavePlayer?() }
+        if playback != nil { extras.party.movingOn { leavePlayer?() } }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
     }
 
@@ -609,6 +614,8 @@ public final class AppModel {
     /// Before quitting: saves the place and gives the write a moment to go out. A slow network
     /// doesn't hold the app open past `limit`.
     public func settle(limit: Duration = .seconds(3)) async {
+        // The party first: closing the film would tell it that its host walked out for good.
+        await extras.party.quit()
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
         async let engineGone: Void = extras.stop()

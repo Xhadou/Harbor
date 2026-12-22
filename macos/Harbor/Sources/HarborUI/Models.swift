@@ -143,6 +143,8 @@ public struct SourcesRequest: Hashable, Sendable {
     public var startMs: Int?
     /// Picked to be saved, not played.
     public var download = false
+    /// The id a watch party knows the title by, where it isn't the title's own.
+    var roomId: String?
 }
 
 /// A page laid over the place: a title, or the sources of one of its videos.
@@ -175,6 +177,8 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var sourceLabel: String?
     public var startMs: Int?
     public var subtitles: [AddonSubtitle] = []
+    /// The id a watch party knows the title by, where it isn't the title's own.
+    var roomId: String?
 
     init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?) {
         self.title = title; self.meta = meta; self.videoId = videoId; self.source = source; self.startMs = startMs

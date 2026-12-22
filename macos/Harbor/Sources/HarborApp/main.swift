@@ -28,6 +28,10 @@ struct HarborApp: App {
                 }
                 .disabled(model.active == nil || model.playerCovers)
                 Divider()
+                Button(tr("Watch Together") + "…") { model.showParty() }
+                    .keyboardShortcut("t", modifiers: [.command, .shift])
+                    .disabled(!model.canWatchTogether)
+                Divider()
             }
             CommandMenu(tr("Profile")) {
                 Button(tr("Switch profile")) { model.switchProfile() }

@@ -54,6 +54,12 @@ final class PlayerModel {
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
     @ObservationIgnored private var closed = false
+    /// The watch party this film is watched in.
+    var room: RoomPlayback?
+    @ObservationIgnored var roomClient: RoomClient?
+    /// What the viewer, or the room, set. mpv's own may be a little off it while a gap closes.
+    var speed = 1.0
+    @ObservationIgnored var nudge = 1.0
     @ObservationIgnored private static let skipCache = SkipCache()
 
     var state: PlayerState { player.state }
@@ -85,6 +91,7 @@ final class PlayerModel {
         for (name, value) in look.properties { player.set(name, value) }
         player.state.heard = { [console] level, from, text in console.add(level, from, text) }
         seekPictures.model = self
+        party?.player = self
         keys.start { [weak self] in self?.key($0) ?? false }
         nowPlaying = NowPlaying(model: self)
         nowPlaying?.start()
@@ -106,6 +113,8 @@ final class PlayerModel {
         }
         cast.anotherFilm()
         request = req
+        seatInRoom()
+        room?.look()
         picturesAsked = false
         folderAsked = false
         seekPictures.close()
@@ -125,7 +134,7 @@ final class PlayerModel {
         mended = false
         askedAt = Date()
         open(attempt: .first, startMs: req.startMs)
-        if let speed = app?.defaultSpeed, speed != 1 { player.setSpeed(speed) }
+        if let own = app?.defaultSpeed, own != 1 { speed = own; applySpeed() }
         lastSave = Date()
         log.info("playing \(req.videoId, privacy: .public) from \(req.startMs ?? 0)")
     }
@@ -208,7 +217,7 @@ final class PlayerModel {
         } else {
             player.set("cache-on-disk", "no")
         }
-        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows)
+        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true)
         watch(source.torrent)
     }
 
@@ -268,6 +277,8 @@ final class PlayerModel {
 
     private func tick() {
         guard !closed else { return }
+        seatInRoom()
+        room?.look()
         guard current else {
             giveUpIfSilent()
             return
@@ -295,7 +306,8 @@ final class PlayerModel {
         // Skips: the button while a segment plays, or the skip itself when the profile asks for it.
         let settings = app?.skipSettings ?? SkipSettings()
         let current = activeSegment(segments, positionMs: pos)
-        if let s = current, !cardStandsFor(s, plan: plan) {
+        // Who follows a host has its skips too.
+        if let s = current, !follows, !cardStandsFor(s, plan: plan) {
             if autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
                 perform(s, from: pos)
             } else {
@@ -339,6 +351,8 @@ final class PlayerModel {
                 return
             }
             if sleep.episodeEnded() { sleptAtEnd = true; controlsShown = true; return }
+            // The host goes on to something, or out; till then the last picture stays.
+            if follows { controlsShown = true; return }
             if hasNext, app?.autoPlayNext ?? true { playNext() } else { close() }
         }
 
@@ -585,24 +599,29 @@ final class PlayerModel {
 
     // MARK: Keys and controls
 
-    func seek(by seconds: Double) {
+    @discardableResult func seek(by seconds: Double) -> Bool {
         activity()
-        go(by: seconds)
+        return go(by: seconds)
     }
 
     func setSpeed(_ s: Double) {
         if cast.holdsSound(trKey("video.cast.settings")) { return }
-        player.setSpeed(min(max(s, 0.25), 3))
+        if follows { room?.refuse(); return }
+        speed = min(max(s, 0.25), 3)
+        applySpeed()
     }
 
     /// Space held past 350 ms plays at double speed until let go (hold-speed.ts).
     func spaceDown() {
         guard holdSpeed == nil else { return }
-        let base = state.speed
+        // Its speed is the room's: Space only plays and pauses.
+        if follows || room?.inLobby == true { togglePause(); return }
+        let base = speed
         holdSpeed = (base, Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled, let self, !self.state.paused, !self.cast.active else { return }
-            self.player.setSpeed(max(2, base))
+            self.speed = max(2, base)
+            self.applySpeed()
             self.tools.say("forward.fill", tr("Speed"), speedText(max(2, base)))
             self.holdSpeed?.task = nil
         })
@@ -615,7 +634,8 @@ final class PlayerModel {
             task.cancel()
             togglePause()
         } else {
-            player.setSpeed(hold.base)
+            speed = hold.base
+            applySpeed()
         }
     }
 
@@ -639,8 +659,7 @@ final class PlayerModel {
 
     func togglePause() {
         let on = !resting
-        on ? rest() : run()
-        tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed"))
+        if on ? rest() : run() { tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed")) }
     }
 
     func save() {
@@ -653,6 +672,8 @@ final class PlayerModel {
     func close() {
         guard !closed else { return }
         save()
+        room?.end(movingOn: party?.isMovingOn ?? false)
+        party?.closed()
         closed = true
         ticking?.cancel()
         skipLookup?.cancel()

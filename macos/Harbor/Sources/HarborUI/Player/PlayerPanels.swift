@@ -62,7 +62,7 @@ private struct PanelBody: View {
             case .sources: SourcePanel(model: model, list: model.sourceList)
             case .more: MorePanel(model: model)
             case .cast: CastPanel(model: model)
-            case .party: PartyPanel(model: model)
+            case .party: if let party = model.party { PartyPanel(party: party) }
             }
         }
         // The app's language runs its own way inside; only the panel's place is fixed.
@@ -303,7 +303,7 @@ private struct SpeedPanel: View {
                 PanelHeader(title: tr("Playback speed"))
                 PanelList {
                     ForEach(model.extras.allSpeeds, id: \.self) { s in
-                        PanelRow(title: s == 1 ? tr("Normal") : speedText(s), chosen: abs(model.state.speed - s) < 0.01) { model.setSpeed(s) }
+                        PanelRow(title: s == 1 ? tr("Normal") : speedText(s), chosen: abs(model.speed - s) < 0.01) { model.setSpeed(s) }
                     }
                 }
             }
@@ -370,7 +370,9 @@ private struct MorePanel: View {
             if model.hasEpisodes {
                 PanelRow(icon: "rectangle.stack", title: tr("Episodes"), ticks: false) { model.perform(.episodes) } trailing: { arrow }
             }
-            PanelRow(icon: "person.2", title: tr("Watch Together"), ticks: false) { model.tools.swap(.party) } trailing: { arrow }
+            if model.party?.available == true {
+                PanelRow(icon: "person.2", title: tr("Watch Together"), ticks: false) { model.tools.swap(.party) } trailing: { arrow }
+            }
             PanelLine().padding(.vertical, 4)
             PanelRow(icon: "keyboard", title: tr("Keyboard shortcuts"), ticks: false) { model.tools.closePanel(); model.perform(.shortcuts) }
             PanelRow(icon: "chart.xyaxis.line", title: tr("Stats overlay"), ticks: false) { model.tools.closePanel(); model.perform(.stats) }

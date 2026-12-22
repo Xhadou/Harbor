@@ -50,6 +50,12 @@ struct MainView: View {
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+            .toolbar {
+                if !model.playerCovers, model.trailer == nil, PartyButton.shown(model.extras.party) {
+                    ToolbarSpacer(.flexible)
+                    ToolbarItem(placement: .primaryAction) { PartyButton(party: model.extras.party) }
+                }
+            }
         }
         .navigationSplitViewStyle(.balanced)
     }

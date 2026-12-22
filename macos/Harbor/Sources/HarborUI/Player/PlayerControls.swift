@@ -235,7 +235,7 @@ struct ControlView: View {
         Button { tools.toggle(.speed, from: .speed) } label: {
             HStack(spacing: 4) {
                 if model.sleep != .off { Image(systemName: "moon.fill").font(.system(size: 11)) }
-                Text(speedText(state.speed)).font(.system(size: 14, weight: .semibold).monospacedDigit())
+                Text(speedText(model.speed)).font(.system(size: 14, weight: .semibold).monospacedDigit())
             }
         }
         .buttonStyle(BarButton(lit: tools.panel == .speed))

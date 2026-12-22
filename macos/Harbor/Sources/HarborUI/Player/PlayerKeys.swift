@@ -86,6 +86,7 @@ extension PlayerModel {
             return true
         }
         if e.modifierFlags.contains(.command) { return false }
+        if roomKey(e, stroke) { return true }
         let action = hotkeys.action(for: stroke)
         if action == .playPause {
             if tools.locked { return true }
@@ -119,7 +120,22 @@ extension PlayerModel {
     static var window: NSWindow? { NSApp.windows.first { $0.title == "Harbor" } }
     static var isFullScreen: Bool { window?.styleMask.contains(.fullScreen) == true }
 
+    /// What only the host of a watch party does.
+    static let hostOnly: Set<PlayerAction> = [
+        .slower, .faster, .frameBack, .frameForward, .loopStart, .loopEnd, .loopClear, .nextEpisode, .previousEpisode, .episodes, .skip, .undoSkip,
+    ]
+
+    /// T writes to the room, and Return in the lobby starts it.
+    private func roomKey(_ e: NSEvent, _ stroke: KeyStroke) -> Bool {
+        guard let room, room.inRoom, e.type == .keyDown, !e.isARepeat, !tools.locked else { return false }
+        if stroke.key == "Enter", room.inLobby, room.isHost, tools.clear { room.start(); return true }
+        guard stroke.key.lowercased() == "t" || stroke.us?.0 == "t", !stroke.ctrl, !stroke.alt, tools.panel == nil else { return false }
+        tools.set { tools.writing = true }
+        return true
+    }
+
     func perform(_ a: PlayerAction, shift: Bool = false) {
+        if follows, Self.hostOnly.contains(a) { room?.refuse(); return }
         switch a {
         case .close: escape()
         case .playPause: togglePause()
@@ -183,7 +199,7 @@ extension PlayerModel {
         case .nextEpisode: if hasNext { playNext() }
         case .previousEpisode: playPrevious()
         case .slower, .faster:
-            let to = min(max(state.speed + (a == .faster ? 0.25 : -0.25), 0.25), 3)
+            let to = min(max(speed + (a == .faster ? 0.25 : -0.25), 0.25), 3)
             setSpeed(to)
             tools.say("gauge.with.needle", tr("Speed"), speedText(to))
         case .switchSource: if request.source != nil { tools.toggle(.sources, from: .sources); activity() }
@@ -204,7 +220,7 @@ extension PlayerModel {
     }
 
     func askToLeave() {
-        if extras.confirmLeave, !awaitingFrame, failure == nil { tools.set { tools.askLeave = true } } else { close() }
+        if extras.confirmLeave, !awaitingFrame, failure == nil, room?.inLobby != true { tools.set { tools.askLeave = true } } else { close() }
     }
 
     func leave(remember: Bool = false) {
@@ -218,13 +234,13 @@ extension PlayerModel {
     }
 
     private func seekSaid(_ by: Double) {
-        seek(by: by)
+        guard seek(by: by) else { return }
         tools.say(by < 0 ? "backward.fill" : "forward.fill", tr("Seek"), "\(by < 0 ? "-" : "+")\(abs(by).formatted())s")
     }
 
     private func goTo(_ seconds: Double) {
-        go(to: seconds)
         activity()
+        guard go(to: seconds) else { return }
         tools.say(seconds <= 0 ? "backward.end.fill" : "forward.end.fill", tr("Position"), clockText(seconds))
     }
 

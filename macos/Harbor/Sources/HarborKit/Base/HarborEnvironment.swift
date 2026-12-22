@@ -14,4 +14,13 @@ public enum HarborEnvironment {
         while s.hasSuffix("/") { s.removeLast() }
         return s
     }
+
+    public static let relayVariable = "HARBOR_RELAY_URL"
+
+    /// A watch-party relay that stands in for the profile's own, for testing.
+    public static func relayURL(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> String? {
+        guard let raw = environment[relayVariable]?.trimmingCharacters(in: .whitespaces),
+              let url = URL(string: raw), ["ws", "wss"].contains(url.scheme?.lowercased() ?? ""), url.host != nil else { return nil }
+        return raw
+    }
 }

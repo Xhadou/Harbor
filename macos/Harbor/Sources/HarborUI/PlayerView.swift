@@ -33,6 +33,7 @@ struct PlayerScreen: View {
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             PlayerOverlays(model: model)
             cover
+            if let party = model.party { RoomLayer(model: model, party: party) }
         }
         .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: model.awaitingFrame)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)

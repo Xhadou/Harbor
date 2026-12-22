@@ -44,6 +44,8 @@ public struct RootView: View {
                     .transition(reduceMotion ? .opacity : .grows(from: trailer.origin))
             }
         }
+        .overlay { if model.phase == .main { PartyNotes(app: model, party: model.extras.party) } }
+        .onOpenURL { model.open(link: $0) }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
