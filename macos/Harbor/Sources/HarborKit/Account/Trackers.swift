@@ -177,6 +177,7 @@ public actor Trackers {
     /// Bumped on every change, so what shows the connections redraws.
     public private(set) var revision = 0
     private var simklRenewal: Task<TrackerSession?, Never>?
+    private var malRenewal: Task<TrackerSession?, Never>?
 
     private static let signinsKey = "signins.v2"
     private static let sourcesKey = "signinSources"
@@ -184,6 +185,8 @@ public actor Trackers {
     /// Sign-in calls only; everything else stays on the API host.
     private static let traktAuth = "https://auth.trakt.tv"
     private static let simklApi = "https://api.simkl.com"
+    static let malApi = "https://api.myanimelist.net/v2"
+    private static let aniListApi = "https://graphql.anilist.co"
     /// Simkl's token lasts 7 days and is renewed in its last one.
     private static let renewMs = 24 * 3600 * 1000
     /// Refreshed in its last day. A token lasts 7 days, and each refresh spends the refresh token
@@ -530,6 +533,76 @@ public actor Trackers {
                 Log.trackers.warning("\(t.label, privacy: .public) history failed: \(Log.kind(error), privacy: .public)")
             }
         }
+    }
+
+    /// What a tracker answers to a call as the profile, its token renewed when due or refused. AniList
+    /// has one address, so its path is empty. An answer without a body is nil.
+    func ask(_ profile: String, _ t: Tracker, _ method: String, _ path: String, json: JSON? = nil, form: [(String, String)]? = nil) async throws -> JSON? {
+        guard var s = session(profile, t) else { throw BrowseFailure.refused(401) }
+        let owner = serving(profile, t)
+        func send(_ s: TrackerSession) async throws -> HTTPResponse {
+            var url: String, headers = ["Accept": "application/json", "Authorization": "Bearer \(s.access)"]
+            switch t {
+            case .trakt: url = Self.traktApi + path; headers.merge(traktHeaders(s)) { $1 }
+            case .simkl:
+                url = Self.simklApi + path + (path.contains("?") ? "&" : "?") + "client_id=\(simklClientId)&app-name=harbor&app-version=\(version)"
+                headers.merge(simklHeaders(s)) { $1 }
+            case .mal: url = Self.malApi + path
+            case .aniList: url = Self.aniListApi
+            }
+            if let form {
+                headers["Content-Type"] = "application/x-www-form-urlencoded"
+                return try await http.send(HTTPRequest(method, url, headers: headers, body: Data(formEncoded(form).utf8)))
+            }
+            return try await http.send(json.map { .json(method, url, $0, headers: headers) } ?? HTTPRequest(method, url, headers: headers))
+        }
+        let r: HTTPResponse
+        do {
+            if due(t, s) { s = try await renew(owner, t, s) ?? s }
+            let first = try await send(s)
+            if first.status == 401, let next = try await renew(owner, t, s) { r = try await send(next) } else { r = first }
+        } catch is CancellationError { throw CancellationError() } catch { throw BrowseFailure.unreachable }
+        guard r.ok else { throw BrowseFailure.refused(r.status) }
+        return r.json
+    }
+
+    /// MyAnimeList's may last only an hour, so it is renewed when it is as good as over.
+    private func due(_ t: Tracker, _ s: TrackerSession) -> Bool { s.refresh != nil && s.expiresAt - now() < (t == .mal ? 5 * 60_000 : Self.renewMs) }
+
+    /// The connection with a token that works now, for whoever makes the calls themselves.
+    public func live(_ profile: String, _ t: Tracker) async -> TrackerSession? {
+        guard let s = session(profile, t) else { return nil }
+        return due(t, s) ? (try? await renew(serving(profile, t), t, s)) ?? s : s
+    }
+
+    private func renew(_ owner: String, _ t: Tracker, _ s: TrackerSession) async throws -> TrackerSession? {
+        switch t {
+        case .trakt: try await refreshTrakt(owner, s)
+        case .simkl: try await renewSimkl(owner, s)
+        case .mal: await renewMal(owner, s)
+        // AniList's lasts a year and can't be renewed.
+        case .aniList: nil
+        }
+    }
+
+    /// As `renewSimkl`: one at a time, and one already made by another call is used.
+    private func renewMal(_ owner: String, _ s: TrackerSession) async -> TrackerSession? {
+        while let r = malRenewal { _ = await r.value }
+        let task = Task { () -> TrackerSession? in
+            defer { malRenewal = nil }
+            guard let held = signins()[owner]?[Tracker.mal.key]?.v.flatMap({ MacSession.decode(.mal, $0, malApp: malApp) }) else { return nil }
+            if held.access != s.access { return held }
+            guard let refresh = held.refresh, let r = try? await http.send(HTTPRequest(
+                "POST", "https://myanimelist.net/v1/oauth2/token", headers: ["Content-Type": "application/x-www-form-urlencoded"],
+                body: Data(malRefreshForm(clientId: malApp, refresh: refresh).utf8))) else { return nil }
+            if r.status == 400 || r.status == 401 { save(owner, .mal, nil, quiet: true); return nil }
+            guard r.ok, let o = r.json?.object, let access = str(o, "access_token") else { return nil }
+            let next = TrackerSession(access: access, refresh: str(o, "refresh_token") ?? refresh, expiresAt: now() + (num(o, "expires_in") ?? 0) * 1000, username: held.username)
+            save(owner, .mal, next)
+            return next
+        }
+        malRenewal = task
+        return await task.value
     }
 
     /// A call as the profile's Trakt, renewing its token when due or refused.

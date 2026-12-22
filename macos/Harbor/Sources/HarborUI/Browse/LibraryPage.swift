@@ -1,9 +1,9 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history }
+enum LibraryTab: Hashable { case saved, history, torbox, trakt, aniList, mal, simkl }
 
-/// My Library: what the profile saved, and what it watched (library.tsx).
+/// My Library: what the profile saved, what it watched, and its lists elsewhere (library.tsx).
 struct LibraryPage: View {
     let model: AppModel
     @Bindable var session: BrowseSession
@@ -16,9 +16,46 @@ struct LibraryPage: View {
     @FocusState private var focused: Bool
     @FocusState private var searching: Bool
     @Environment(\.windowWidth) private var windowWidth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var lists: ListsModel { session.lists }
+    private var tab: LibraryTab { session.libraryTab }
+
+    /// The tabs there are for this profile, and those it shows. The open one always does.
+    private var offered: [LibraryTab] {
+        LibraryTab.order.filter { t in t.tracker.map(lists.connected.contains) ?? (t != .torbox || !session.isKid) }
+    }
+    private var hidden: Set<String> { Set((model.settings?["libraryHiddenTabs"]?.array ?? []).compactMap(\.text)) }
+
+    /// Everything of the tab, before its controls.
+    private var all: [LibraryEntry] {
+        switch tab {
+        case .saved: session.library.saved
+        case .history: session.library.history
+        case .trakt: lists.traktHistory ? lists.history : lists.watchlist
+        case .simkl: lists.simklEntries.filter { $0.statuses.contains(lists.simklStatus) }.map(\.saved)
+        case .mal, .aniList, .torbox: []
+        }
+    }
+
+    private var phase: ListsModel.Phase {
+        if tab != .saved, tab != .history { return lists.phase(tab) }
+        switch session.libraryState { case .loading: return .loading; case .ready: return .ready; case .failed: return .failed }
+    }
+
+    /// An anime list with the page's search and kind applied, without its empty sections.
+    private var anime: [TrackedList] {
+        guard let t = tab.tracker, t.anime else { return [] }
+        let q = session.libraryView.text.trimmingCharacters(in: .whitespaces), kind = session.libraryView.kind
+        return (lists.anime[t] ?? []).compactMap { l in
+            var l = l
+            l.items = l.items.filter { (kind == .all || $0.isMovie == (kind == .movie)) && (q.isEmpty || $0.meta.name.localizedCaseInsensitiveContains(q)) }
+            return l.items.isEmpty ? nil : l
+        }
+    }
 
     private var entries: [LibraryEntry] {
-        var list = session.libraryTab == .saved ? session.library.saved : session.library.history
+        var list = all
         if session.libraryView.sort == .year { for i in list.indices { list[i].year = list[i].ids.lazy.compactMap { years[$0] ?? session.ids.year($0) }.first } }
         return list
     }
@@ -35,11 +72,14 @@ struct LibraryPage: View {
                     if viewport.width > 0 {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = sizes.columns)
-                        PageHeading(title: tr("My Library")) {
-                            PillPicker([(LibraryTab.saved, tr("Library")), (.history, tr("Watch history"))], value: $session.libraryTab)
+                        PageHeading(title: tr("My Library")) { if !session.isKid { TabsMenu(model: model, tabs: offered, hidden: hidden) } }
+                        ScrollView(.horizontal) {
+                            PillPicker(offered.filter { $0 == tab || !hidden.contains($0.key) }.map { ($0, $0.title) }, value: $session.libraryTab).padding(.horizontal, Theme.pageInset)
                         }
-                        if session.libraryState == .ready, !entries.isEmpty { controls.padding(.top, 24).transition(.opacity) }
-                        content(groups, sizes).padding(.top, 26).id(session.libraryTab)
+                        .scrollIndicators(.never)
+                        .padding(.top, 20)
+                        if phase == .ready { controls.padding(.top, 18).transition(.opacity) }
+                        content(groups, sizes).padding(.top, 26).id(tab)
                     }
                 }
                 .padding(.bottom, 72)
@@ -49,13 +89,23 @@ struct LibraryPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching, model: model, escape: tab == .torbox && lists.folder != nil ? { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { lists.folder = nil } } : nil)
         .onAppear {
-            nav.lines = { self.groups.map { .init(row: "\(session.libraryTab)-\($0.id)", items: $0.items.map(\.id), columns: shape.columns) } }
+            nav.lines = {
+                if tab == .torbox { return [.init(row: CloudFiles.row, items: CloudFiles.shown(lists, session.libraryView.text), columns: 1)] }
+                if let t = tab.tracker, t.anime { return anime.map { .init(row: AnimeLists.row(t, $0), items: $0.items.map(\.id), columns: shape.columns) } }
+                return self.groups.map { .init(row: "\(tab)-\($0.id)", items: $0.items.map(\.id), columns: shape.columns) }
+            }
             nav.onDwell = { id in if let e = entries.first(where: { $0.id == id.item }) { session.rested(on: TitleRef(e.item)) } }
         }
         .task { await session.loadLibrary() }
-        .task(id: "\(session.libraryView.sort)\(session.libraryTab)\(session.libraryState)") { if session.libraryView.sort == .year { await learnYears() } }
+        .task {
+            await lists.connect()
+            // A service disconnected since: back to the library.
+            if !offered.contains(tab) { session.libraryTab = .saved }
+        }
+        .task(id: tab) { nav.set(nil); await lists.load(tab) }
+        .task(id: "\(session.libraryView.sort)\(tab)\(phase)") { if session.libraryView.sort == .year { await learnYears() } }
         .confirmationDialog(tr("Clear Stremio watch history for this title?"), isPresented: Binding(get: { clearing != nil }, set: { if !$0 { clearing = nil } })) {
             Button(tr("Clear title history"), role: .destructive) { if let t = clearing { clear(t) } }
             Button(tr("Cancel"), role: .cancel) {}
@@ -64,22 +114,50 @@ struct LibraryPage: View {
 
     // MARK: Controls
 
-    private var controls: some View {
-        let counts = LibraryView.counts(session.libraryTab == .saved ? session.library.saved : session.library.history)
-        return FlowLine(spacing: 12) {
-            PillPicker(counted: [(LibraryKind.all, tr("All"), counts[.all]), (.movie, tr("Movies"), counts[.movie]), (.series, tr("Shows"), counts[.series])], value: animated(\.kind))
-            PageSearchField(prompt: tr("Search title…"), text: $session.libraryView.text, focus: $searching).frame(width: 220)
-            SortMenu(options: LibrarySort.allCases.map { ($0, SortNames.shown($0.label)) }, value: animated(\.sort))
-            if session.libraryView.sort == .recent {
-                Button(tr("Group by date")) { withAnimation(Motion.quick) { session.libraryView.byDate.toggle() } }.buttonStyle(PillButton(on: session.libraryView.byDate, large: true)).transition(.opacity)
-            }
-            if session.libraryTab == .saved {
-                Button(tr("Hide watched")) { withAnimation(Motion.quick) { session.libraryView.hideWatched.toggle() } }.buttonStyle(PillButton(on: session.libraryView.hideWatched, large: true)).transition(.opacity)
+    /// Which of a service's lists is shown.
+    @ViewBuilder private var parts: some View {
+        if tab == .trakt {
+            PillPicker(counted: [(false, tr("Trakt watchlist"), lists.watchlist.count), (true, tr("Trakt history"), lists.history.count)], value: Bindable(lists).traktHistory)
+        } else if tab == .simkl {
+            PillPicker([(ListsModel.SimklKind.movies, tr("Movies")), (.shows, tr("TV Shows")), (.anime, tr("Anime"))], value: Bindable(lists).simklKind)
+                .onChange(of: lists.simklKind) { if !lists.simklStatuses.contains(lists.simklStatus) { lists.simklStatus = lists.simklStatuses[0] } }
+            PillPicker(counted: lists.simklStatuses.map { s in (s, AnimeLists.word(s.label), lists.simklEntries.count { $0.statuses.contains(s) }) }, value: Bindable(lists).simklStatus)
+        }
+    }
+
+    @ViewBuilder private var controls: some View {
+        FlowLine(spacing: 12) {
+            parts
+            if let t = tab.tracker, t.anime {
+                let all = Set((lists.anime[t] ?? []).flatMap(\.items).map { [$0.id, $0.isMovie ? "m" : "s"] }), films = all.count { $0[1] == "m" }
+                if !all.isEmpty {
+                    PillPicker(counted: [(LibraryKind.all, tr("All"), all.count), (.movie, tr("Movies"), films), (.series, tr("Shows"), all.count - films)], value: animated(\.kind))
+                    search(tr("Search title…"))
+                }
+            } else if tab == .torbox {
+                if !lists.cloud.isEmpty { search(tr("Search files")) }
+            } else if !all.isEmpty {
+                let counts = LibraryView.counts(all)
+                if tab != .simkl {
+                    PillPicker(counted: [(LibraryKind.all, tr("All"), counts[.all]), (.movie, tr("Movies"), counts[.movie]), (.series, tr("Shows"), counts[.series])], value: animated(\.kind))
+                }
+                search(tr("Search title…"))
+                SortMenu(options: LibrarySort.allCases.map { ($0, SortNames.shown($0.label)) }, value: animated(\.sort))
+                if session.libraryView.sort == .recent {
+                    Button(tr("Group by date")) { withAnimation(Motion.quick) { session.libraryView.byDate.toggle() } }.buttonStyle(PillButton(on: session.libraryView.byDate, large: true)).transition(.opacity)
+                }
+                if tab == .saved {
+                    Button(tr("Hide watched")) { withAnimation(Motion.quick) { session.libraryView.hideWatched.toggle() } }.buttonStyle(PillButton(on: session.libraryView.hideWatched, large: true)).transition(.opacity)
+                }
             }
         }
         .padding(.horizontal, Theme.pageInset)
         .onChange(of: session.libraryView.sort) { _, s in model.change("librarySort", .string(s.rawValue)) }
+        // What was typed and picked was for the tab that was open.
+        .onChange(of: tab) { session.libraryView.text = ""; session.libraryView.kind = .all }
     }
+
+    private func search(_ prompt: String) -> some View { PageSearchField(prompt: prompt, text: $session.libraryView.text, focus: $searching).frame(width: 220) }
 
     private func animated<V>(_ path: WritableKeyPath<LibraryView, V>) -> Binding<V> {
         Binding(get: { session.libraryView[keyPath: path] }, set: { v in withAnimation(Motion.quick) { session.libraryView[keyPath: path] = v } })
@@ -89,22 +167,43 @@ struct LibraryPage: View {
 
     @ViewBuilder private func content(_ groups: [LibraryGroup], _ sizes: CardSizes) -> some View {
         let w = sizes.gridPoster
-        switch session.libraryState {
+        switch phase {
+        case _ where tab == .torbox && lists.torbox == nil:
+            PageNote(symbol: "externaldrive.badge.icloud", title: "TorBox", text: tr("Add your TorBox API key to browse and play your cloud files here."), action: (tr("Connect TorBox"), { model.openSettings(page: "sources") }))
+        case .loading where tab == .torbox:
+            VStack(spacing: 2) { ForEach(0..<8, id: \.self) { _ in RoundedRectangle(cornerRadius: 10).fill(Theme.surface).frame(height: 46) } }.padding(.horizontal, Theme.pageInset).padding(.top, 44).transition(.opacity)
         case .loading:
             LazyVGrid(columns: columns(sizes), alignment: .leading, spacing: 24) { ForEach(0..<(sizes.columns * 3), id: \.self) { _ in CardPlaceholder(width: w, picture: w * 1.5) } }
                 .padding(.horizontal, Theme.pageInset).padding(.top, 58).transition(.opacity)
+        case .failed where lists.cloudRefused && tab == .torbox:
+            PageNote(symbol: "key.slash", title: tr("TorBox didn't accept the key"), text: tr("Check it in Settings."), action: (tr("Try again"), { Task { await lists.load(tab) } }))
         case .failed:
-            PageNote(symbol: "wifi.exclamationmark", title: tr("Couldn't load your library"), text: tr("Check your connection and try again."), action: (tr("Try again"), { Task { await session.loadLibrary() } }))
+            PageNote(symbol: "wifi.exclamationmark", title: failure, text: tr("Check your connection and try again."), action: (tr("Try again"), { Task { if tab == .saved || tab == .history { await session.loadLibrary() } else { await lists.load(tab) } } }))
+        case .ready where tab == .torbox:
+            if lists.cloud.isEmpty {
+                PageNote(symbol: "externaldrive.badge.icloud", title: tr("No finished downloads"), text: tr("Videos you download with TorBox show up here, ready to play."))
+            } else { CloudFiles(model: model, lists: lists, nav: nav, text: session.libraryView.text).transition(.opacity) }
+        case .ready where tab == .mal || tab == .aniList:
+            let t = tab.tracker!, shown = anime
+            if (lists.anime[t] ?? []).allSatisfy(\.items.isEmpty) {
+                PageNote(symbol: "bookmark", title: t == .mal ? tr("Your MyAnimeList is empty") : tr("Your AniList is empty"),
+                         text: t == .mal ? tr("Add anime to your MyAnimeList and they show up here, grouped by status and ready to edit.") : tr("Add anime to your AniList and they show up here, grouped by status and ready to edit."))
+            } else if shown.isEmpty { none } else {
+                AnimeLists(model: model, session: session, tracker: t, shown: shown, nav: nav, sizes: sizes).transition(.opacity)
+            }
         case .ready:
             if entries.isEmpty {
-                if session.libraryTab == .saved {
+                if tab == .trakt {
+                    PageNote(symbol: "bookmark", title: lists.traktHistory ? tr("No history yet.") : tr("Nothing saved on Trakt yet."), text: "")
+                } else if tab == .simkl {
+                    PageNote(symbol: "bookmark", title: tr("No items found in this section."), text: "")
+                } else if tab == .saved {
                     PageNote(symbol: "bookmark", title: tr("Your library is empty"), text: tr("Titles you save show up here. What you have watched is under History."))
                 } else {
                     PageNote(symbol: "clock", title: tr("Nothing watched yet"), text: tr("Press play on something. It'll show up here once you start watching."))
                 }
             } else if groups.isEmpty {
-                PageNote(symbol: "line.3.horizontal.decrease", title: tr("No matches for these filters."), text: tr("Try another word, or show everything."),
-                         action: (tr("Show everything"), { withAnimation(Motion.quick) { session.libraryView = LibraryView(sort: session.libraryView.sort, byDate: session.libraryView.byDate) } }))
+                none
             } else {
                 VStack(alignment: .leading, spacing: 36) {
                     ForEach(groups) { g in
@@ -123,6 +222,22 @@ struct LibraryPage: View {
                 .padding(.horizontal, Theme.pageInset)
                 .transition(.opacity)
             }
+        }
+    }
+
+    private var none: some View {
+        PageNote(symbol: "line.3.horizontal.decrease", title: tr("No matches for these filters."), text: tr("Try another word, or show everything."),
+                 action: (tr("Show everything"), { withAnimation(Motion.quick) { session.libraryView = LibraryView(sort: session.libraryView.sort, byDate: session.libraryView.byDate) } }))
+    }
+
+    private var failure: String {
+        switch tab {
+        case .trakt: tr("Couldn't reach Trakt.")
+        case .simkl: tr("Couldn't reach Simkl.")
+        case .aniList: tr("Couldn't reach AniList.")
+        case .mal: tr("Couldn't reach MyAnimeList.")
+        case .torbox: tr("Couldn't reach TorBox.")
+        case .saved, .history: tr("Couldn't load your library")
         }
     }
 
@@ -170,7 +285,7 @@ struct LibraryPage: View {
     static let groupKeys = [trKey("Today"), trKey("This week"), trKey("This month"), trKey("No date"), trKey("A to Z"), trKey("By year"), trKey("Everything")]
 
     private func learnYears() async {
-        let list = session.libraryTab == .saved ? session.library.saved : session.library.history
+        let list = all
         let missing = list.filter { e in !e.ids.contains { years[$0] != nil || session.ids.year($0) != nil } }.map { TitleRef($0.item) }
         for start in stride(from: 0, to: missing.count, by: 6) {
             let part = missing[start..<min(start + 6, missing.count)]

@@ -37,7 +37,10 @@ enum DevTmdb {
 
     struct Client: HTTPClient {
         let real = URLSessionHTTP()
+        let outside = OutsideHTTP(ProcessInfo.processInfo.environment)
         func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+            // A tracker's list goes with the profile's sign-in: to the stand-in for those, if there is one.
+            if request.headers["Authorization"] != nil, !request.url.hasPrefix("https://api.themoviedb.org") { return try await outside.send(request) }
             var r = request
             r.url = DevTmdb.address(r.url)
             return try await real.send(r)

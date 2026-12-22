@@ -20,6 +20,7 @@ final class BrowseSession {
     /// The profile's keys for the rating services.
     @ObservationIgnored var omdbKey: String?
     @ObservationIgnored var mdblistKey: String?
+    @ObservationIgnored var tbKey: String?
     @ObservationIgnored private let http: HTTPClient
     @ObservationIgnored let tmdb: Tmdb
     @ObservationIgnored let people: People
@@ -35,6 +36,8 @@ final class BrowseSession {
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
+    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) })
+    @ObservationIgnored private let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
     /// What My Library is showing, kept while the profile is in use.
     var libraryView: LibraryView
@@ -77,6 +80,7 @@ final class BrowseSession {
         collections = MyCollections(model.store, profile: profile.syncId)
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
+        outside = model.outside
         ids = IdBook()
         tiles = TileArt(browsing)
         libraryView = LibraryView(settings: settings)
@@ -108,8 +112,8 @@ final class BrowseSession {
     private func shelves(into feed: FeedModel) {
         let id = profile.syncId
         Task { [browsing, trackers] in
-            async let mal = trackers.session(id, .mal)
-            async let aniList = trackers.session(id, .aniList)
+            async let mal = trackers.live(id, .mal)
+            async let aniList = trackers.live(id, .aniList)
             let (m, a) = await (mal, aniList)
             guard m != nil || a != nil, let rows = try? await browsing.animeShelves(mal: m, aniList: a) else { return }
             feed.lead(rows)

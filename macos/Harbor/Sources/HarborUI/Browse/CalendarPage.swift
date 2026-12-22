@@ -58,8 +58,8 @@ final class CalendarModel {
         if again { withAnimation(Motion.quick) { state = .loading } }
         do {
             if calendar == nil {
-                async let trakt = session.trackers.session(session.profile.syncId, .trakt)
-                async let simkl = session.trackers.session(session.profile.syncId, .simkl)
+                async let trakt = session.trackers.live(session.profile.syncId, .trakt)
+                async let simkl = session.trackers.live(session.profile.syncId, .simkl)
                 calendar = ReleaseCalendar(browsing: session.browsing, settings: session.settings, trakt: await trakt, simkl: await simkl, appVersion: AppModel.version)
             }
             if source == .library, session.libraryState == .loading { await session.loadLibrary() }

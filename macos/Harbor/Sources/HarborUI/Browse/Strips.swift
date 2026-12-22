@@ -399,7 +399,7 @@ struct PageNote: View {
         VStack(spacing: 14) {
             Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(Theme.inkSubtle).padding(.bottom, 4)
             Text(title).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).frame(maxWidth: 440)
+            if !text.isEmpty { Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).frame(maxWidth: 440) }
             if let action { Button(action.title, action: action.run).buttonStyle(PillButton()).padding(.top, 6) }
         }
         .multilineTextAlignment(.center)

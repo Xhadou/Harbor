@@ -401,7 +401,7 @@ public final class AppModel {
         browseStale = false
         browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
                                model: self, service: HarborEnvironment.serviceURL(environment))
-        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey)] {
+        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey)] {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
             browse?[keyPath: path] = await vault.sealedSetting(from, field)
         }
@@ -739,7 +739,7 @@ public final class AppModel {
     }
 
     func remember(_ req: PlaybackRequest) {
-        guard let p = active else { return }
+        guard let p = active, !Self.isCloudFile(req.title.id) else { return }
         sourceMemory.put(profile: p.syncId, title: req.title.id,
                          source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
     }
@@ -814,6 +814,7 @@ public final class AppModel {
     /// network drops is tried again unless a newer one has come since.
     func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
         guard offsetMs >= 5_000, durationMs > 0, let profile = active else { return }
+        if Self.isCloudFile(req.title.id) { return keepCloudPlace(req.title.id, offsetMs: offsetMs, durationMs: durationMs) }
         saveSeq += 1
         let seq = saveSeq
         let point = point(req.title.id)
