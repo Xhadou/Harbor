@@ -148,9 +148,9 @@ extension AppModel {
     public func toggleSettings() { center.isOpen ? closeSettings() : openSettings() }
 
     /// A child's profile has no Settings; the primary sets it up from its own.
-    public var canOpenSettings: Bool { active?.kid == false && playback == nil && phase == .main }
+    public var canOpenSettings: Bool { active?.kid == false && !covered && phase == .main }
 
-    public var canSearch: Bool { active?.kid == false && playback == nil && phase == .main && !center.isOpen }
+    public var canSearch: Bool { active?.kid == false && !covered && phase == .main && !center.isOpen }
 
     public func openSettings(page: String? = nil, tab: String? = nil) {
         guard canOpenSettings, !center.isOpen else { return }
@@ -241,7 +241,9 @@ extension AppModel {
         // Without a document of its own a profile uses the primary's, which its first change starts from.
         var doc = await profileSettings.read(syncId)
         if doc == nil, let main = profiles.first(where: \.isPrimary)?.syncId, main != syncId { doc = await profileSettings.read(main) }
-        let stored = effectiveSettings(profile: doc, device: device.document(deviceSettingsOwner(profiles, of: syncId)))
+        var stored = effectiveSettings(profile: doc, device: device.document(deviceSettingsOwner(profiles, of: syncId)))
+        // The one sealed field the screens read as a setting: where the profile's watch parties meet.
+        stored["togetherRelayUrl"] = await vault.sealedSetting(syncId, "togetherRelayUrl").map(JSON.string)
         return center.waitingFor == syncId ? applied(stored, center.waiting) : stored
     }
 
@@ -252,6 +254,7 @@ extension AppModel {
         // After the write, so what is read again has it.
         if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        extras.settingsChanged(keys)
     }
 
     private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed"]
@@ -270,5 +273,12 @@ extension AppModel {
 let deviceDefaults: JSON.Object = [
     "mpvQuality": "balanced", "mpvHwdec": "auto", "mpvForceYuv420p": false, "mpvBufferSize": "auto", "mpvTweaks": .object([:]),
     "mpvExtraOptions": "", "trayAlwaysOnTop": false, "pauseMinimized": true, "pauseUnfocused": false, "audioDevice": "",
-    "playerHdrToSdr": true,
+    "playerHdrToSdr": true, "playerDisplayPanel": "auto",
+    "localPlaybackMode": "ask", "pipBehavior": "resize", "downloadDir": "", "downloadCreateFolders": false, "localSubtitleFolder": "",
+    "playerDiskCache": false, "playerDiskCacheDir": "", "playerDiskCacheMaxGb": 5,
+    "torrentsDisabled": true, "directTorrentStream": true, "p2pAutoConsent": false,
+    "streamCacheDir": "", "streamCacheRetentionHours": 12, "streamCacheMaxGb": 20,
+    "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
+    "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
+    "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),
 ]

@@ -362,11 +362,7 @@ async fn probe_source(url: &str, headers: &HashMap<String, String>) -> Result<Pr
         crate::transcode::locate_ffprobe().ok_or_else(|| "ffprobe not found".to_string())?;
     let mut cmd = tokio::process::Command::new(&ffprobe);
     cmd.arg("-v").arg("error");
-    for (k, v) in headers {
-        if k.to_lowercase() == "user-agent" {
-            cmd.arg("-user_agent").arg(v);
-        }
-    }
+    apply_headers(&mut cmd, headers);
     cmd.arg("-show_entries")
         .arg("stream=codec_name,codec_type,width,height,r_frame_rate,bit_rate:format=duration,bit_rate")
         .arg("-of")
@@ -459,6 +455,18 @@ fn parse_probe_output(stdout: &str) -> Result<Probe, String> {
     Ok(probe)
 }
 
+/// ffmpeg 6.1 and later.
+async fn can_pace(ffmpeg: &std::path::Path) -> bool {
+    let mut cmd = tokio::process::Command::new(ffmpeg);
+    cmd.args(["-hide_banner", "-h", "long"])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    crate::proc_guard::configure_command(&mut cmd);
+    cmd.output()
+        .await
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("readrate_initial_burst"))
+}
+
 async fn spawn_continuous_ffmpeg(
     media_url: &str,
     headers: &HashMap<String, String>,
@@ -485,6 +493,11 @@ async fn spawn_continuous_ffmpeg(
         .arg("-fflags")
         .arg("+genpts+discardcorrupt");
     apply_headers(&mut cmd, headers);
+    // As fast as the receiver plays, a minute ahead. At full speed the first segments were deleted
+    // before a receiver had asked for them.
+    if can_pace(&ffmpeg).await {
+        cmd.args(["-readrate", "1", "-readrate_initial_burst", "60"]);
+    }
     cmd.arg("-ss")
         .arg(format!("{:.6}", seek_start))
         .arg("-i")
@@ -532,7 +545,7 @@ async fn spawn_continuous_ffmpeg(
         .arg("-hls_segment_type")
         .arg("mpegts")
         .arg("-hls_list_size")
-        .arg("8")
+        .arg("40")
         .arg("-hls_delete_threshold")
         .arg("2")
         .arg("-hls_flags")
@@ -693,5 +706,43 @@ duration=120.5\n";
         assert_eq!(state.stop_all().await, 2);
         assert!(temp_dirs.iter().all(|path| !path.exists()));
         assert_eq!(state.stop_all().await, 0);
+    }
+
+    #[tokio::test]
+    async fn the_probe_sends_the_source_headers() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        if crate::transcode::locate_ffprobe().is_none() {
+            return;
+        }
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind a loopback source");
+        let url = format!("http://{}/film.mkv", listener.local_addr().expect("address"));
+        let asked = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut request = Vec::new();
+            let mut part = [0u8; 1024];
+            while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                match socket.read(&mut part).await {
+                    Ok(n) if n > 0 => request.extend_from_slice(&part[..n]),
+                    _ => break,
+                }
+            }
+            let _ = socket
+                .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                .await;
+            String::from_utf8_lossy(&request).to_lowercase()
+        });
+        let headers = HashMap::from([
+            ("User-Agent".to_string(), "Box/1".to_string()),
+            ("Referer".to_string(), "https://a.example/".to_string()),
+            ("X-Path".to_string(), "one".to_string()),
+        ]);
+        let _ = probe_source(&url, &headers).await;
+        let request = asked.await.expect("the source was asked");
+        for line in ["user-agent: box/1", "referer: https://a.example/", "x-path: one"] {
+            assert!(request.contains(line), "{line} is missing");
+        }
     }
 }

@@ -1,0 +1,124 @@
+#if HARBOR_DRIVE
+import AppKit
+import HarborKit
+import UserNotifications
+
+/// Presses and clicks for test builds, read from the file named in `HARBOR_DEV_DRIVE`, so a copy can
+/// be driven without being in front. Only compiled with `HARBOR_DRIVE=1 build-app.sh`.
+/// Lines: `click x y [count]`, `right x y`, `move x y`, `drag x y x2 y2`, `press x y x2 y2` and `release x y`, `scroll x y dy`, `key code[:shift,cmd,ctrl,alt]`,
+/// `text words`, `wait ms`; points from the window's top left.
+@MainActor
+enum DevDrive {
+    static let moved = Notification.Name("harbor.drive.moved")
+    private static var read = 0
+
+    static func start() {
+        guard let path = HarborEnvironment.current["HARBOR_DEV_DRIVE"] else { return }
+        pretendFront()
+        Task {
+            while true {
+                if let all = try? String(contentsOfFile: path, encoding: .utf8) {
+                    let lines = all.split(separator: "\n", omittingEmptySubsequences: false).dropLast()
+                    if lines.count < read { read = 0 }
+                    for l in lines.dropFirst(read) { read += 1; await run(l.split(separator: " ").map(String.init)) }
+                }
+                try? await Task.sleep(for: .milliseconds(40))
+            }
+        }
+    }
+
+    /// Several test apps can't all be in front: this one answers as if it were.
+    private static func pretendFront() {
+        let yes: @convention(block) (AnyObject) -> Bool = { _ in true }
+        for (c, name): (AnyClass, String) in [(NSApplication.self, "isActive"), (NSWindow.self, "isKeyWindow"), (NSWindow.self, "isMainWindow")] {
+            if let m = class_getInstanceMethod(c, Selector(name)) { method_setImplementation(m, imp_implementationWithBlock(yes)) }
+        }
+        let key: @convention(block) (AnyObject) -> NSWindow? = { _ in MainActor.assumeIsolated { window } }
+        if let m = class_getInstanceMethod(NSApplication.self, #selector(getter: NSApplication.keyWindow)) { method_setImplementation(m, imp_implementationWithBlock(key)) }
+    }
+
+    private static func run(_ w: [String]) async {
+        guard let what = w.first else { return }
+        let n = w.dropFirst().compactMap(Double.init)
+        switch what {
+        case "wait": try? await Task.sleep(for: .milliseconds(Int(n.first ?? 0)))
+        case "click" where n.count >= 2:
+            for i in 1...Int(n.count > 2 ? n[2] : 1) { mouse(.leftMouseDown, n[0], n[1], i); await pause(); mouse(.leftMouseUp, n[0], n[1], i) }
+        case "press" where n.count >= 4: mouse(.leftMouseDown, n[0], n[1]); await pause(); mouse(.leftMouseDragged, n[2], n[3])
+        case "release" where n.count >= 2: mouse(.leftMouseUp, n[0], n[1])
+        case "right" where n.count >= 2: mouse(.rightMouseDown, n[0], n[1]); await pause(); mouse(.rightMouseUp, n[0], n[1])
+        case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
+        case "drag" where n.count >= 4:
+            mouse(.leftMouseDown, n[0], n[1])
+            for i in 1...12 { await pause(); let t = Double(i) / 12; mouse(.leftMouseDragged, n[0] + (n[2] - n[0]) * t, n[1] + (n[3] - n[1]) * t) }
+            await pause(); mouse(.leftMouseUp, n[2], n[3])
+        case "scroll" where n.count >= 3:
+            guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(n[2]), wheel2: 0, wheel3: 0) else { return }
+            e.location = CGPoint(x: window.frame.minX + n[0], y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + n[1])
+            guard let e = NSEvent(cgEvent: e) else { return }
+            if e.windowNumber != 0 { return NSApp.sendEvent(e) }
+            // With another app under the point the event belongs to no window: straight to what scrolls there.
+            var v = window.contentView?.superview?.hitTest(CGPoint(x: n[0], y: window.frame.height - n[1]))
+            while v != nil, !(v is NSScrollView) { v = v?.superview }
+            v?.scrollWheel(with: e)
+        case "key":
+            let parts = (w.dropFirst().first ?? "").split(separator: ":"), mods = parts.dropFirst().first ?? ""
+            guard let code = parts.first.flatMap({ UInt16($0) }) else { return }
+            for down in [true, false] {
+                guard let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down) else { continue }
+                var f = CGEventFlags()
+                for (name, flag) in [("shift", CGEventFlags.maskShift), ("cmd", .maskCommand), ("ctrl", .maskControl), ("alt", .maskAlternate)] where mods.contains(name) { f.insert(flag) }
+                e.flags = f
+                if let k = NSEvent(cgEvent: e) { NSApp.postEvent(k, atStart: false) }
+            }
+            await pause()
+        case "dock", "menu":
+            // What the Dock's menu (or the menu bar's named menu) holds, into <file>.menu; with a number, that line is chosen.
+            let bar = NSApp.mainMenu?.items.compactMap(\.submenu) ?? []
+            let menu = what == "dock" ? NSApp.delegate?.applicationDockMenu?(NSApp) : bar.first { $0.title == w.dropFirst().first?.replacingOccurrences(of: "_", with: " ") }
+            menu?.update()
+            let items = menu?.items ?? []
+            let lines = items.enumerated().map { i, m in "\(i) \(m.isSeparatorItem ? "---" : m.title) [\(m.isEnabled ? "on" : "off")] \(m.keyEquivalentModifierMask.rawValue >> 17) \(m.keyEquivalent)" }
+            let names = what == "menu" && menu == nil ? bar.map(\.title) : lines
+            try? names.joined(separator: "\n").write(toFile: (HarborEnvironment.current["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
+            if let i = n.last.map(Int.init), items.indices.contains(i), let a = items[i].action { NSApp.sendAction(a, to: items[i].target, from: items[i]) }
+        case "notices":
+            // What Harbor has put in Notification Center, into <file>.menu, and out of it again.
+            let center = UNUserNotificationCenter.current()
+            let all = await center.deliveredNotifications().map { "\($0.request.content.title) | \($0.request.content.body) | \($0.request.content.userInfo["link"] ?? "")" }
+            let s = await center.notificationSettings()
+            try? (["status \(s.authorizationStatus.rawValue) list \(s.notificationCenterSetting.rawValue) banner \(s.alertSetting.rawValue)"] + all).joined(separator: "\n").write(toFile: (HarborEnvironment.current["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
+            center.removeAllDeliveredNotifications()
+        case "close": window?.performClose(nil)
+        case "text":
+            ((popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
+        default: break
+        }
+    }
+
+    private static var window: NSWindow? { NSApp.windows.filter { $0.isVisible && $0.canBecomeMain }.max { $0.frame.width < $1.frame.width } }
+    private static var popover: NSWindow? { NSApp.windows.first { $0.isVisible && $0.parent != nil && String(describing: Swift.type(of: $0)).contains("Popover") } }
+    private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
+
+    private static func mouse(_ type: NSEvent.EventType, _ x: Double, _ y: Double, _ count: Int = 1) {
+        guard let main = window else { return }
+        let spot = main.convertPoint(toScreen: CGPoint(x: x, y: main.frame.height - y))
+        // A question or a popover over the window takes the click.
+        let window = main.attachedSheet ?? popover.flatMap { $0.frame.contains(spot) ? $0 : nil } ?? main
+        let at = window.convertPoint(fromScreen: spot)
+        guard let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                     windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1) else { return }
+        // A click into a window behind others only brings it forward, unless its views want it.
+        if type == .leftMouseDown, let hit = window.contentView?.hitTest(e.locationInWindow) {
+            let yes: @convention(block) (AnyObject, NSEvent?) -> Bool = { _, _ in true }
+            var c: AnyClass? = Swift.type(of: hit)
+            while let k = c, k != NSResponder.self {
+                class_replaceMethod(k, #selector(NSView.acceptsFirstMouse(for:)), imp_implementationWithBlock(yes), "c@:@")
+                c = class_getSuperclass(k)
+            }
+        }
+        // Behind other windows nothing tells a view that the pointer moved.
+        if type == .mouseMoved { NotificationCenter.default.post(name: moved, object: nil) } else { window.sendEvent(e) }
+    }
+}
+#endif

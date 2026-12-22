@@ -16,7 +16,7 @@ extension Place {
         var places: [Place] {
             switch self {
             case .browse: [.home, .discover, .movies, .shows, .kids, .anime]
-            case .library: [.library, .collections, .calendar]
+            case .library: [.library, .collections, .downloads, .calendar]
             }
         }
     }
@@ -31,6 +31,7 @@ extension Place {
         case .anime: tr("nav.anime")
         case .library: tr("nav.library")
         case .collections: tr("Collections")
+        case .downloads: tr("nav.downloads")
         case .calendar: tr("nav.calendar")
         }
     }
@@ -45,6 +46,7 @@ extension Place {
         case .anime: ""
         case .library: "books.vertical"
         case .collections: "rectangle.stack"
+        case .downloads: "arrow.down.circle"
         case .calendar: "calendar"
         }
     }
@@ -53,7 +55,7 @@ extension Place {
     var lock: String? {
         switch self {
         case .discover, .movies, .shows, .anime, .library, .calendar: rawValue
-        case .home, .kids, .collections: nil
+        case .home, .kids, .collections, .downloads: nil
         }
     }
 }

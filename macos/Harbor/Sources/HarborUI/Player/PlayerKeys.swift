@@ -1,0 +1,255 @@
+import AppKit
+import HarborKit
+import HarborPlayer
+
+/// Reads the keyboard for the player. A monitor and not the focus system: a click into a panel must
+/// not cost the player its keys, and bindings can be any key with any modifier.
+@MainActor
+final class KeyWatch {
+    private var monitor: Any?
+
+    func start(_ handle: @escaping @MainActor (NSEvent) -> Bool) {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
+            let taken = MainActor.assumeIsolated { handle(event) }
+            return taken ? nil : event
+        }
+    }
+
+    func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    static var typing: Bool { NSApp.keyWindow?.firstResponder is NSTextView }
+}
+
+extension KeyStroke {
+    init(_ e: NSEvent) {
+        let named: [UInt16: String] = [
+            53: "Escape", 49: "Space", 123: "ArrowLeft", 124: "ArrowRight", 125: "ArrowDown", 126: "ArrowUp", 115: "Home", 119: "End",
+            36: "Enter", 76: "Enter", 48: "Tab", 51: "Backspace", 117: "Delete", 116: "PageUp", 121: "PageDown",
+        ]
+        let f = e.modifierFlags
+        self.init(key: named[e.keyCode] ?? e.charactersIgnoringModifiers ?? "", us: Self.us[e.keyCode],
+                  ctrl: f.contains(.control), shift: f.contains(.shift), alt: f.contains(.option), meta: f.contains(.command))
+    }
+
+    /// What each key gives on a US keyboard, for layouts whose letters are not Latin.
+    private static let us: [UInt16: (String, String)] = {
+        let keys: [(UInt16, String)] = [
+            (0, "aA"), (1, "sS"), (2, "dD"), (3, "fF"), (4, "hH"), (5, "gG"), (6, "zZ"), (7, "xX"), (8, "cC"), (9, "vV"), (11, "bB"),
+            (12, "qQ"), (13, "wW"), (14, "eE"), (15, "rR"), (16, "yY"), (17, "tT"), (31, "oO"), (32, "uU"), (34, "iI"), (35, "pP"),
+            (37, "lL"), (38, "jJ"), (40, "kK"), (45, "nN"), (46, "mM"), (33, "[{"), (30, "]}"), (43, ",<"), (47, ".>"), (44, "/?"),
+            (50, "`~"), (27, "-_"), (24, "=+"), (41, ";:"), (39, "'\""),
+        ]
+        return Dictionary(uniqueKeysWithValues: keys.map { ($0.0, (String($0.1.first!), String($0.1.last!))) })
+    }()
+}
+
+extension PlayerModel {
+    /// The small window answers to what makes sense in it; Escape puts the film back.
+    private func inPicture(_ e: NSEvent, _ stroke: KeyStroke) -> Bool {
+        if e.modifierFlags.contains(.command) { return false }
+        guard let a = hotkeys.action(for: stroke) else { return false }
+        guard e.type == .keyDown else { return true }
+        switch a {
+        case .close, .pictureInPicture, .fullScreen: pip.leave()
+        case .playPause: if !e.isARepeat { togglePause() }
+        case .seekBack, .seekForward, .seekBackShort, .seekForwardShort, .seekBack30, .seekForward30, .toStart, .toEnd,
+             .volumeUp, .volumeDown, .mute, .subtitles, .subtitlesAlt, .subtitlesBack, .audio, .nextEpisode, .previousEpisode, .skip: perform(a)
+        default: return true
+        }
+        pip.activity()
+        return true
+    }
+
+    /// True when the key was the player's.
+    func key(_ e: NSEvent) -> Bool {
+        let stroke = KeyStroke(e)
+        if pip.on { return pip.hasKeys && inPicture(e, stroke) }
+        guard let window = NSApp.keyWindow, window === Self.window else { return false }
+        // A question's own view reads its keys.
+        if prompt != nil || app?.peerQuestion != nil || party?.leaving != nil { return false }
+        if tools.askLeave {
+            guard e.type == .keyDown else { return true }
+            if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }
+            return true
+        }
+        if cast.help != nil {
+            if e.type == .keyDown, ["Escape", "Enter"].contains(stroke.key) { closeCastHelp() }
+            return true
+        }
+        if KeyWatch.typing {
+            // A field has the keys; Escape still puts away what it is in.
+            guard e.type == .keyDown, stroke.key == "Escape" else { return false }
+            window.makeFirstResponder(nil)
+            _ = tools.closeTop()
+            return true
+        }
+        if e.modifierFlags.contains(.command) { return false }
+        if roomKey(e, stroke) { return true }
+        let action = hotkeys.action(for: stroke)
+        if action == .playPause {
+            if tools.locked { return true }
+            if e.type == .keyUp { spaceUp() } else if !e.isARepeat { spaceDown() }
+            return true
+        }
+        guard e.type == .keyDown else { return false }
+        if tools.locked {
+            if action == .lock { setLocked(false) }
+            return true
+        }
+        if let action {
+            if e.isARepeat, !Self.repeats.contains(action) { return true }
+            perform(action, shift: stroke.shift)
+            return true
+        }
+        if tools.panel != nil || tools.episodes { return false }
+        if stroke.key.count == 1, let n = stroke.key.first?.wholeNumberValue, !stroke.ctrl, !stroke.alt, let d = state.duration {
+            goTo(d * Double(n) / 10)
+            return true
+        }
+        return false
+    }
+
+    static let repeats: Set<PlayerAction> = [
+        .seekBack, .seekForward, .seekBackShort, .seekForwardShort, .seekBack30, .seekForward30, .frameBack, .frameForward,
+        .volumeUp, .volumeDown, .zoomIn, .zoomOut, .subtitlesEarlier, .subtitlesLater, .subtitlesSmaller, .subtitlesLarger,
+    ]
+
+    /// The app's own window; the player is only ever in that one.
+    static var window: NSWindow? { NSApp.windows.first { $0.title == "Harbor" } }
+    static var isFullScreen: Bool { window?.styleMask.contains(.fullScreen) == true }
+
+    /// What only the host of a watch party does.
+    static let hostOnly: Set<PlayerAction> = [
+        .slower, .faster, .frameBack, .frameForward, .loopStart, .loopEnd, .loopClear, .nextEpisode, .previousEpisode, .episodes, .skip, .undoSkip,
+    ]
+
+    /// T writes to the room, and Return in the lobby starts it.
+    private func roomKey(_ e: NSEvent, _ stroke: KeyStroke) -> Bool {
+        guard let room, room.inRoom, e.type == .keyDown, !e.isARepeat, !tools.locked else { return false }
+        if stroke.key == "Enter", room.inLobby, room.isHost, tools.clear { room.start(); return true }
+        guard stroke.key.lowercased() == "t" || stroke.us?.0 == "t", !stroke.ctrl, !stroke.alt, tools.panel == nil else { return false }
+        tools.set { tools.writing = true }
+        return true
+    }
+
+    func perform(_ a: PlayerAction, shift: Bool = false) {
+        if follows, Self.hostOnly.contains(a) { room?.refuse(); return }
+        switch a {
+        case .close: escape()
+        case .playPause: togglePause()
+        case .fullScreen: Self.window?.toggleFullScreen(nil)
+        case .pictureInPicture: togglePictureInPicture()
+        case .lock: if extras.lockButton { setLocked(true) }
+        case .stats: tools.set { tools.stats.toggle() }
+        case .console: tools.set { tools.console.toggle() }
+        case .shortcuts: tools.set { tools.shortcuts.toggle() }
+        case .editLayout: if !kid { editLayout() }
+        case .skip: skipNow()
+        case .undoSkip: undoSkip()
+        case .crop:
+            picture.cycleFill()
+            tools.say("crop", tr("Aspect ratio"), tr(picture.fill.mode.label))
+        case .zoomIn, .zoomOut:
+            picture.zoom(a == .zoomIn ? 1 : -1)
+            tools.say("plus.magnifyingglass", tr("Zoom"), "\(picture.fill.percent)%")
+        case .screenshot: screenshot()
+        case .anime4kToggle, .anime4kOn, .anime4kOff:
+            guard picture.shaders.anime4kReady(anime: picture.anime) else { return }
+            let on = a == .anime4kOn || (a == .anime4kToggle && picture.shaders.anime4kPick == "off")
+            picture.pick(anime4k: on ? "auto" : "off")
+            tools.say("sparkles", tr("Anime4K"), on ? tr("On") : tr("Off"))
+        case .seekBack: seekSaid(-seekBack)
+        case .seekForward: seekSaid(seekForward)
+        case .seekBackShort: seekSaid(-seekShort)
+        case .seekForwardShort: seekSaid(seekShortForward)
+        case .seekBack30: seekSaid(-30)
+        case .seekForward30: seekSaid(30)
+        case .frameBack:
+            player.command(["frame-back-step"])
+            tools.say("backward.frame.fill", tr("Frames"), tr("Previous frame"))
+        case .frameForward:
+            player.command(["frame-step"])
+            tools.say("forward.frame.fill", tr("Frames"), tr("Next frame"))
+        case .toStart: goTo(0)
+        case .toEnd: if let d = state.duration { goTo(max(d - 0.5, 0)) }
+        case .loopStart:
+            player.set("ab-loop-a", String(format: "%.3f", state.position))
+            tools.say("repeat", tr("A-B loop"), tr("Start set"))
+        case .loopEnd:
+            guard let a = state.loopStart, state.position > a + 0.1 else { return }
+            player.set("ab-loop-b", String(format: "%.3f", state.position))
+            tools.say("repeat", tr("A-B loop"), tr("End set"))
+        case .loopClear:
+            player.set("ab-loop-a", "no")
+            player.set("ab-loop-b", "no")
+            tools.say("repeat", tr("A-B loop"), tr("Off"))
+        case .volumeUp: volume(by: shift ? 50 : 5)
+        case .volumeDown: volume(by: shift ? -50 : -5)
+        case .mute:
+            setMuted(!state.muted)
+            sayVolume()
+        case .subtitles, .subtitlesAlt: cycleSaid(.sub)
+        case .subtitlesBack: cycleSaid(.sub, back: true)
+        case .audio: cycleSaid(.audio)
+        case .subtitlesSmaller, .subtitlesLarger: changeLook { $0.size = min(max($0.size + (a == .subtitlesLarger ? 2 : -2), 16), 120) }
+        case .subtitlesEarlier: moveSubtitles(by: shift ? -0.05 : -0.1)
+        case .subtitlesLater: moveSubtitles(by: shift ? 0.05 : 0.1)
+        case .nextEpisode: if hasNext { playNext() }
+        case .previousEpisode: playPrevious()
+        case .slower, .faster:
+            let to = min(max(speed + (a == .faster ? 0.25 : -0.25), 0.25), 3)
+            setSpeed(to)
+            tools.say("gauge.with.needle", tr("Speed"), speedText(to))
+        case .switchSource: if request.hasOthers { tools.toggle(.sources, from: .sources); activity() }
+        case .episodes: if hasEpisodes { tools.set { tools.episodes.toggle(); if tools.episodes { tools.closePanel() } } }
+        case .sleepAtEnd:
+            sleep = sleep == .off ? .episodes(1) : .off
+            tools.say("moon.fill", tr("Sleep timer"), sleep == .off ? tr("Off") : request.title.isMovie ? tr("End of film") : tr("End of episode"))
+        case .reload: retry()
+        }
+        if ![.stats, .console, .shortcuts].contains(a) { activity() }
+    }
+
+    /// Escape: what is open, then full screen, then the film.
+    func escape() {
+        if tools.closeTop() { return }
+        if extras.escLeavesFullScreen, Self.isFullScreen { Self.window?.toggleFullScreen(nil); return }
+        askToLeave()
+    }
+
+    func askToLeave() {
+        if extras.confirmLeave, !awaitingFrame, failure == nil, room?.inLobby != true { tools.set { tools.askLeave = true } } else { close() }
+    }
+
+    func leave(remember: Bool = false) {
+        if remember { app?.change("playerConfirmLeave", false) }
+        close()
+    }
+
+    func setLocked(_ on: Bool) {
+        tools.set { tools.locked = on; if on { tools.closePanel() } }
+        tools.say(on ? "lock.fill" : "lock.open.fill", tr("Controls"), on ? tr("Player controls locked") : tr("Player controls unlocked"))
+    }
+
+    private func seekSaid(_ by: Double) {
+        guard seek(by: by) else { return }
+        tools.say(by < 0 ? "backward.fill" : "forward.fill", tr("Seek"), "\(by < 0 ? "-" : "+")\(abs(by).formatted())s")
+    }
+
+    private func goTo(_ seconds: Double) {
+        activity()
+        guard go(to: seconds) else { return }
+        tools.say(seconds <= 0 ? "backward.end.fill" : "forward.end.fill", tr("Position"), clockText(seconds))
+    }
+
+    private func cycleSaid(_ kind: Track.Kind, back: Bool = false) {
+        guard let to = cycle(kind, back: back) else { return }
+        let name = to.track.map { TrackWords.language($0) } ?? tr("Off")
+        if kind == .audio { tools.say("waveform", tr("Audio"), name) }
+        else { tools.say(to.track == nil ? "captions.bubble" : "captions.bubble.fill", tr("Subtitles"), name) }
+    }
+}

@@ -13,7 +13,10 @@ extension AppModel {
     /// Play on a title, an episode or a Continue Watching card: the source the settings pick, or the list.
     func launch(_ request: SourcesRequest) {
         var r = request
-        r.auto = autoPick(r)
+        // In a party the source is the host's, so a copy on this Mac isn't it.
+        let saved = r.download || extras.party.joined ? nil : extras.downloads.saved(title: r.title.id, video: r.videoId)
+        if let saved, playsFirst == .local { return extras.downloads.play(saved) }
+        r.auto = saved != nil && playsFirst == .ask ? nil : autoPick(r)
         showSources(r)
     }
 
@@ -28,9 +31,11 @@ extension AppModel {
     }
 
     /// The source to start by itself; nil shows the list.
-    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef) -> ScoredStream? {
-        if auto.last || auto.season, let same = carryOn(ranked, last: lastSource(title)) { return same }
-        return auto.best ? ranked.first : nil
+    /// In a party the nearest to the host's goes before what was played last.
+    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef, host: RoomSource? = nil) -> ScoredStream? {
+        if let near = host?.nearest(ranked).first, host?.closeness(near.parsed) != nil { return mayStart(near.parsed) ? near : nil }
+        let pick = (auto.last || auto.season ? carryOn(ranked, last: lastSource(title)) : nil) ?? (auto.best ? ranked.first : nil)
+        return pick.flatMap { mayStart($0.parsed) ? $0 : nil }
     }
 
     /// Tells the trackers the profile is signed in to what plays, one after another in order.
@@ -39,9 +44,9 @@ extension AppModel {
         let trackers = trackers
         return [Tracker.trakt, .simkl].compactMap { t in
             guard center.connections[t]?.connected == true, t != .simkl || flag("simklScrobbleEnabled") else { return nil }
-            var before: Task<Void, Never>?
-            return Scrobbler(point: point(r.title.id)) { action, progress in
-                before = Task { [before] in
+            return Scrobbler(point: point(r.title.id), resyncs: t == .trakt) { [weak self] action, progress in
+                let before = self?.telling[t]
+                self?.telling[t] = Task {
                     await before?.value
                     await trackers.scrobble(p.syncId, t, action: action, target: target, progress: progress)
                 }

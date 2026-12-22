@@ -1,4 +1,5 @@
 import AppKit
+import HarborEngine
 import HarborKit
 import HarborPlayer
 import Observation
@@ -10,10 +11,27 @@ import Observation
 @Observable
 final class PlayerModel {
     let player: Player
-    /// mpv options typed under Settings › mpv.conf: nothing else sets these.
-    @ObservationIgnored private let ownOptions: Set<String>
     private(set) var request: PlaybackRequest
     @ObservationIgnored private(set) weak var app: AppModel?
+
+    let tools = PlayerTools()
+    let picture: PictureModel
+    let subtitles: SubtitleFinder
+    let sourceList: SourceList
+    let seekPictures = SeekPictures()
+    let console = ConsoleLog()
+    @ObservationIgnored private var nowPlaying: NowPlaying?
+    @ObservationIgnored private let keys = KeyWatch()
+    @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
+    @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
+    /// Where the bar is being dragged to.
+    var scrubbing: Double?
+    var layout: PlayerLayout { didSet { keepLayout() } }
+    var sleep = SleepTimer.off
+    /// The episode or queued title that is being started, by its id.
+    var starting: String?
+    /// What was lined up by hand, for the list; kept by `changeQueue`.
+    var queued: [WatchQueue.Item] = []
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -22,18 +40,26 @@ final class PlayerModel {
     private(set) var plan: UpNextPlan?
     private(set) var upNextLeftMs: Int?
     private(set) var upNextDismissed = false
-    private(set) var nextVideo: Video?
-    private(set) var startingNext = false
-    private(set) var notice: String?
+    /// The film stays as it is until what comes next has a source.
+    var startingNext: Bool { starting != nil }
     /// A question over the picture.
     private(set) var prompt: PlayerPrompt?
-    /// The gamma mpv reads from the picture, for the HDR badge.
-    private(set) var gamma: String?
+    /// The file now loaded has shown a picture.
+    private(set) var cameUp = false
 
     @ObservationIgnored private var skipped = SkippedSegments()
     @ObservationIgnored private var undoUntil = Date.distantPast
     /// The skip button that is up, since when, and whether it was put away or ran out of time.
     @ObservationIgnored private var offered: (key: String, since: Date, away: Bool)?
+    /// Episodes that followed one another with nobody at the controls.
+    @ObservationIgnored private var unattended = 0
+    /// Paused because the window was put away, so it goes on when it is back.
+    @ObservationIgnored private var pausedAway = false
+    @ObservationIgnored private var watchers: [NSObjectProtocol] = []
+    @ObservationIgnored private var scrobblers: [Scrobbler] = []
+    @ObservationIgnored private var rules = TrackRules()
+    /// mpv options typed under Settings › mpv.conf: nothing else sets these.
+    @ObservationIgnored private var ownOptions: Set<String> = []
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
@@ -42,40 +68,55 @@ final class PlayerModel {
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
     @ObservationIgnored private var closed = false
-    @ObservationIgnored private var loadedAt = Date()
-    /// A picture came up for the file now loaded.
-    private var cameUp = false
-    /// Episodes that followed one another with nobody at the controls.
-    @ObservationIgnored private var unattended = 0
-    /// Paused because the window was put away, so it goes on when it is back.
-    @ObservationIgnored private var pausedAway = false
-    @ObservationIgnored private var watchers: [NSObjectProtocol] = []
-    @ObservationIgnored private var scrobblers: [Scrobbler] = []
+    /// The watch party this film is watched in.
+    var room: RoomPlayback?
+    @ObservationIgnored var roomClient: RoomClient?
+    /// What the viewer, or the room, set. mpv's own may be a little off it while a gap closes.
+    var speed = 1.0
+    @ObservationIgnored var nudge = 1.0
     @ObservationIgnored private static let skipCache = SkipCache()
 
     var state: PlayerState { player.state }
     var seekBack: Double { app?.seekBackSec ?? 10 }
     var seekForward: Double { app?.seekForwardSec ?? 10 }
+    var seekShort: Double { app?.prefs.seekShortSec ?? 3 }
+    var seekShortForward: Double { app?.prefs.seekShortForwardSec ?? 3 }
+    var kid: Bool { app?.active?.kid == true }
+    var hotkeys: Keymap { Keymap(settings: app?.settings) }
+    var extras: PlayerExtras { PlayerExtras(settings: app?.settings) }
+    var appModel: AppModel? { app }
 
     init(request: PlaybackRequest, app: AppModel) {
+        let tuning = MpvTuning(settings: app.settings)
+        var start = tuning.atStart
+        start.append(("volume-max", String(Int(PlayerExtras(settings: app.settings).volumeMax))))
+        if let fonts = Bundle.main.resourceURL?.appending(path: "Fonts").path { start.append(("sub-fonts-dir", fonts)) }
+        player = Player(PlayerConfiguration(extra: start))
+        ownOptions = tuning.ownKeys
         self.request = request
         self.app = app
-        let tuning = VideoTuning(settings: app.settings)
-        let fonts = Bundle.main.resourceURL?.appending(path: "Fonts").path
-        ownOptions = Set(VideoTuning.lines(app.setting(VideoTuning.linesField)?.string ?? "").map(\.0))
-        player = Player(PlayerConfiguration(hwdec: tuning.hwdec, extra: (fonts.map { [("sub-fonts-dir", $0)] } ?? []) + tuning.options))
-        nextVideo = app.nextEpisode(after: request)
+        picture = PictureModel(player: player, app: app)
+        subtitles = SubtitleFinder(app: app)
+        sourceList = SourceList(app: app)
+        layout = Self.keptLayout(app)
+        queued = app.queue?.items ?? []
     }
 
     func start() {
         app?.leavePlayer = { [weak self] in self?.close() }
         look = SubtitleLook(settings: app?.settings)
         rules = TrackRules(settings: app?.settings)
-        for (name, value) in look.properties + SoundLook(settings: app?.settings).properties where !ownOptions.contains(name) { player.set(name, value) }
-        let asks = app?.flag("resumePrompt") == true && (request.startMs ?? 0) > 30_000
-        load(request, paused: asks)
-        if asks, let at = request.startMs { prompt = .resume(at) }
+        applyLook()
+        player.state.heard = { [console] level, from, text in console.add(level, from, text) }
+        player.state.colorsChanged = { [weak self] in self?.showColors() }
+        seekPictures.model = self
+        party?.player = self
+        keys.start { [weak self] in self?.key($0) ?? false }
+        nowPlaying = NowPlaying(model: self)
+        nowPlaying?.start()
         watchWindow()
+        if let at = request.startMs, at > 30_000, app?.flag("resumePrompt") == true, party?.joined != true { prompt = .resume(at) }
+        load(request)
         ticking = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
@@ -84,44 +125,242 @@ final class PlayerModel {
         }
     }
 
-    private func load(_ req: PlaybackRequest, paused: Bool = false) {
+    /// The brightness HDR is mapped to, in nits, and the wait for the display to settle on it.
+    var peak = 0
+    var settling: Task<Void, Never>?
+
+    func load(_ req: PlaybackRequest) {
+        let another = req.videoId != request.videoId
+        if another {
+            for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
+            player.set("ab-loop-a", "no")
+            player.set("ab-loop-b", "no")
+        }
+        cast.anotherFilm()
+        endScrobbles()
         request = req
         cameUp = false
-        gamma = nil
-        wasPaused = paused
         scrobblers = app?.scrobblers(for: req) ?? []
+        seatInRoom()
+        // The room must not take the last film's place and length for this one's.
+        filesBefore = state.files
+        room?.look()
+        picturesAsked = false
+        folderAsked = false
+        seekPictures.close()
+        picture.begin(anime: isAnime(id: req.title.id, genres: req.title.genres))
+        subtitles.begin(req, langs: textLanguages) { [weak self] in self?.pickOnline() }
         segments = []
         skipped = SkippedSegments()
         activeSkip = nil
+        offered = nil
         plan = nil
         upNextLeftMs = nil
         upNextDismissed = false
         tracksApplied = false
-        nextVideo = app?.nextEpisode(after: req)
+        chosenByHand = false
+        sleptAtEnd = false
         skipLookup?.cancel()
         skipLookup = nil
-        loadedAt = Date()
-        player.load(req.url, start: req.startMs.map { Double($0) / 1000 }, paused: paused)
-        if let speed = app?.defaultSpeed, speed != 1 { player.setSpeed(speed) }
+        mended = false
+        askedAt = Date()
+        open(attempt: .first, startMs: req.startMs)
+        if let own = app?.defaultSpeed, own != 1 { speed = own; applySpeed() }
         lastSave = Date()
         log.info("playing \(req.videoId, privacy: .public) from \(req.startMs ?? 0)")
     }
+
+    // MARK: Opening the source
+
+    /// What mpv was given last; nil while that is still being found out.
+    private(set) var opened: OpenedSource?
+    private(set) var failure: SourceError?
+    /// How the torrent is doing, while one plays.
+    private(set) var swarm: Swarm?
+    /// mpv's count of files when this one was asked for: until it goes up, what mpv says is about
+    /// the file before.
+    private var filesBefore = 0
+    @ObservationIgnored private var attempt = SourceAttempt.first
+    @ObservationIgnored private var opening: Task<Void, Never>?
+    @ObservationIgnored private var watchingSwarm: Task<Void, Never>?
+    /// A broken connection has been picked up again once.
+    @ObservationIgnored private var mended = false
+    @ObservationIgnored private var askedAt = Date()
+
+    /// This file is the one mpv talks about.
+    var current: Bool { opened != nil && state.files > filesBefore }
+    /// Nothing of this file has been seen yet.
+    var awaitingFrame: Bool { !(current && state.started) }
+
+    private func open(attempt: SourceAttempt, startMs: Int?) {
+        self.attempt = attempt
+        failure = nil
+        opening?.cancel()
+        let before = opened
+        opened = nil
+        filesBefore = state.files
+        guard let opener = app?.extras.opener else { return }
+        if let now = opener.immediate(request, attempt: attempt) {
+            hand(now, startMs: startMs)
+            if let before { opener.release(before) }
+            return
+        }
+        if request.source.flatMap({ TorrentSource($0.stream) }) != nil {
+            swarm = Swarm()
+            // Its files are not even known until a peer says them.
+            watchingSwarm?.cancel()
+            watchingSwarm = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(75))
+                guard !Task.isCancelled, let self, self.opened == nil else { return }
+                self.swarm?.phase = .none
+            }
+        }
+        // The film before must not play on under the loader.
+        player.stop()
+        let request = request
+        opening = Task { [weak self] in
+            do {
+                let source = try await opener.open(request, attempt: attempt)
+                guard let self, !Task.isCancelled else { opener.release(source); return }
+                self.hand(source, startMs: startMs)
+            } catch is CancellationError {
+            } catch {
+                guard let self, !Task.isCancelled else { return }
+                log.warning("source not opened: \(error.localizedDescription, privacy: .public)")
+                // Nobody had it: the loader says so, with a way to try again.
+                if self.swarm != nil, error as? OpenFailure == nil { self.swarm?.phase = .none; return }
+                self.failed(status: nil)
+            }
+            if let before { opener.release(before) }
+        }
+    }
+
+    private func hand(_ source: OpenedSource, startMs: Int?) {
+        opened = source
+        for (k, v) in StreamSetup.options(source.opening) { player.set(k, v) }
+        for (k, v) in extras.toneMapping { player.set(k, v) }
+        showColors(again: true)
+        player.set("audio-device", extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
+        player.command(["af", "set", extras.audioFilters])
+        let tuning = MpvTuning(settings: app?.settings)
+        for (k, v) in tuning.perFile { player.set(k, v) }
+        if let cache = tuning.diskCache, !source.live, let folder = DiskCacheFolder.ready(cache) {
+            for (k, v) in MpvTuning.options(cache, folder: folder) { player.set(k, v) }
+        } else {
+            player.set("cache-on-disk", "no")
+        }
+        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil)
+        watch(source.torrent)
+    }
+
+    private func watch(_ torrent: OpenTorrent?) {
+        watchingSwarm?.cancel()
+        guard let torrent, let opener = app?.extras.opener else { swarm = nil; return }
+        let since = Date()
+        if swarm == nil { swarm = Swarm() }
+        watchingSwarm = Task { [weak self] in
+            while !Task.isCancelled {
+                if let s = await opener.stats(torrent) {
+                    guard let self, !Task.isCancelled else { return }
+                    var next = self.swarm ?? Swarm()
+                    next.take(s, waited: self.awaitingFrame ? Date().timeIntervalSince(since) : 0)
+                    if next != self.swarm { self.swarm = next }
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    /// The same again some other way, or the card that says what happened.
+    private func failed(status: Int?) {
+        let place = state.position > 5 && current ? state.positionMs : request.startMs
+        let next = attempt.next(local: request.source == nil, torrent: opened?.torrent != nil || swarm != nil,
+                                live: request.isLive, hasEngine: Engine.isBuilt, refused: status)
+        if let next {
+            log.notice("source failed (\(status ?? -1)), trying once more: \(next.rawValue)")
+            open(attempt: next, startMs: place)
+        } else if request.auto, !cameUp, tryAnother() {
+        } else {
+            failure = SourceError(status: status, host: nil)
+            player.stop()
+        }
+    }
+
+    /// A source the app picked itself, and that doesn't come up, gives way to the next best one.
+    private func tryAnother() -> Bool {
+        guard !request.others.isEmpty else { return false }
+        var next = request
+        next.take(next.others.removeFirst().parsed)
+        log.info("source didn't come up; trying the next")
+        app?.noteSource(next)
+        load(next)
+        return true
+    }
+
+    /// The same for one that only takes long, when the profile asks for it.
+    private func giveWayIfSlow() {
+        guard request.auto, !cameUp, app?.flag("autoNextStreamOnStall") == true else { return }
+        let limit = min(max(app?.setting("autoNextStreamOnStallSec")?.looseDouble ?? 10, 5), 120)
+        if Date().timeIntervalSince(askedAt) > limit { _ = tryAnother() }
+    }
+
+    /// 45 seconds without a word from the source: said, though mpv may go on trying under the card.
+    private func giveUpIfSilent() {
+        guard awaitingFrame, failure == nil, let opened, opened.torrent == nil, !request.isLive, request.source != nil, state.duration == nil,
+              !StreamSetup.isLocalNetwork(request.url), Date().timeIntervalSince(askedAt) > 45 else {
+            // It came after all.
+            if failure != nil, current, state.started { failure = nil }
+            return
+        }
+        failure = SourceError(status: 0, host: nil)
+    }
+
+    func retry() {
+        askedAt = Date()
+        swarm = nil
+        open(attempt: .first, startMs: state.position > 5 ? state.positionMs : request.startMs)
+    }
+
+    /// The list of sources, with the player gone from over it.
+    func chooseSource() { app?.chooseSource(for: request); close() }
 
     // MARK: The tick
 
     private func tick() {
         guard !closed else { return }
-        let pos = state.positionMs
+        seatInRoom()
+        room?.look()
+        giveWayIfSlow()
+        guard current else {
+            giveUpIfSilent()
+            return
+        }
+        giveUpIfSilent()
+        if state.error != nil, failure == nil {
+            failed(status: state.error?.httpStatus)
+            return
+        }
+        cast.tick()
+        let pos = atMs
         let dur = state.durationMs ?? 0
-        if !cameUp { watchStart() }
+        if !cameUp, state.started { cameUp = true }
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
+        picture.draw()
+        nowPlaying?.tick()
+        if state.started { openPictures(); openFolder() }
+        if sleep.due(Date()) {
+            sleep = .off
+            rest()
+            tools.say("moon.fill", tr("Sleep timer"), tr("Paused"))
+        }
         if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
         if skipLookup == nil, dur > 0, !state.loading { lookUpSkips(durationMs: dur) }
 
         // Skips: the button while a segment plays, or the skip itself when the profile asks for it.
         let settings = app?.skipSettings ?? SkipSettings()
         let current = activeSegment(segments, positionMs: pos)
-        if let s = current, !cardStandsFor(s, plan: plan) {
+        // Who follows a host has its skips too.
+        if let s = current, !follows, !cardStandsFor(s, plan: plan) {
             if prompt == nil, autoSkips(s, settings: settings, plan: plan), skipped.first(s) {
                 perform(s, from: pos)
             } else {
@@ -138,11 +377,12 @@ final class PlayerModel {
                 plan = upNextPlan(
                     segments: segments, durationMs: dur,
                     leadMs: nextEpisodeLeadMs(settingSec: app?.nextEpisodeLeadSec ?? -1, durationMs: dur),
-                    hasNext: nextVideo != nil, autoPlay: app?.autoPlayNext ?? true, autoSkipOutro: settings.autoOutro)
+                    hasNext: hasNext, autoPlay: app?.autoPlayNext ?? true, autoSkipOutro: settings.autoOutro)
             }
-            if let plan, upNextDue(plan, positionMs: pos, durationMs: dur), !upNextDismissed {
+            // The sleep timer ends the evening here: nothing is offered after it.
+            if let plan, sleep != .episodes(1), upNextDue(plan, positionMs: pos, durationMs: dur), !upNextDismissed {
                 upNextLeftMs = HarborKit.upNextLeftMs(plan, positionMs: pos, durationMs: dur) ?? -1
-                if let left = upNextLeftMs, left == 0, !state.paused { goOn() }
+                if let left = upNextLeftMs, left == 0, !resting { goOn() }
             } else {
                 upNextLeftMs = nil
                 if let plan, pos < plan.showAtMs { upNextDismissed = false }
@@ -150,24 +390,69 @@ final class PlayerModel {
         }
 
         // Saves: on pause, and every minute while playing.
-        if state.paused != wasPaused {
-            wasPaused = state.paused
-            if state.paused { save() }
+        if resting != wasPaused {
+            wasPaused = resting
+            if resting { save() }
         }
+        if !resting, Date().timeIntervalSince(lastSave) >= 60 { save() }
         if cameUp, dur > 0, !state.loading {
-            for i in scrobblers.indices { if state.paused { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
-        }
-        if !state.paused, Date().timeIntervalSince(lastSave) >= 60 { save() }
-
-        // A new file's start clears `ended`; until mpv says it has started, the old end still shows.
-        if state.ended, prompt == nil, Date().timeIntervalSince(loadedAt) > 1.5, !startingNext {
-            if nextVideo != nil, app?.autoPlayNext ?? true { goOn() } else { close() }
+            for i in scrobblers.indices { if resting { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
         }
 
-        // The controls go away by themselves only while the film runs.
-        if controlsShown, !state.paused, Date().timeIntervalSince(lastActivity) > 3, upNextLeftMs == nil {
+        if state.ended, !cast.active, !startingNext, !sleptAtEnd, prompt == nil {
+            // Well before the end the connection broke: picked up again where it stopped, once.
+            if request.source != nil, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
+                mended = true
+                open(attempt: .again, startMs: pos)
+                return
+            }
+            if sleep.episodeEnded() { sleptAtEnd = true; controlsShown = true; return }
+            // The host goes on to something, or out; till then the last picture stays.
+            if follows { controlsShown = true; return }
+            if hasNext, app?.autoPlayNext ?? true { goOn() } else { close() }
+        }
+
+        // The controls go away by themselves only while the film runs, and here: a television's stay.
+        if cast.onScreen, !controlsShown { controlsShown = true }
+        if controlsShown, !inLobby, scrubbing == nil, !tools.holdsControls, !cast.onScreen, !tools.askLeave, upNextLeftMs == nil,
+           Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) {
             controlsShown = false
             NSCursor.setHiddenUntilMouseMoves(true)
+        }
+    }
+
+    /// A film ended with the sleep timer on; it stays on its last picture.
+    @ObservationIgnored private var sleptAtEnd = false
+    @ObservationIgnored private var picturesAsked = false
+    @ObservationIgnored private var folderAsked = false
+
+    /// Pictures for the seek bar, once the film has a lead: they open it a second time.
+    private func openPictures() {
+        guard !picturesAsked, extras.seekPictures, !request.isLive, let opened, !state.paused else { return }
+        let local = !opened.url.hasPrefix("http") || opened.torrent != nil
+        guard local || state.bufferedAhead >= 5, let engine = app?.extras.engine() else { return }
+        picturesAsked = true
+        seekPictures.open(opened, engine: engine)
+    }
+
+    /// A subtitle of the viewer's own folder that belongs to this film.
+    private func openFolder() {
+        guard !folderAsked, tracksApplied, !request.isLive else { return }
+        folderAsked = true
+        let folder = extras.subtitleFolder
+        guard !folder.isEmpty else { return }
+        let r = request, langs = textLanguages
+        let hints = r.source?.stream.behaviorHints
+        let film = SubtitleFolder.Film(titles: [r.title.name], year: r.title.releaseInfo.flatMap { Int($0.prefix(4)) }, season: r.numbers?.season, episode: r.numbers?.episode,
+                                       isMovie: r.title.isMovie, file: hints?.filename ?? hints?.fileName ?? URL(string: r.url)?.lastPathComponent)
+        Task { [weak self] in
+            let best = await Task.detached(priority: .utility) { SubtitleFolder.matches(SubtitleFolder.scan(folder), film: film, langs: langs, root: folder).first }.value
+            guard let self, let best, self.request.id == r.id, !self.state.subtitleTracks.contains(where: { $0.externalFilename == best.path }) else { return }
+            let embedded = self.state.subtitleTracks.contains { $0.selected && !$0.external }
+            let wanted = best.lang.map(langs.contains) ?? true
+            let on = wanted && !self.textOff && !(embedded && self.extras.embeddedFirst)
+            self.player.addSubtitle(best.path, select: on, title: best.name, lang: best.lang)
+            if on { self.tools.tell(tr("Loaded {name}", ["name": best.name]), for: 3) }
         }
     }
 
@@ -197,8 +482,28 @@ final class PlayerModel {
 
     // MARK: Subtitles
 
-    @ObservationIgnored private var look = SubtitleLook()
-    @ObservationIgnored private var rules = TrackRules()
+    private var look = SubtitleLook()
+    var subtitleLook: SubtitleLook { look }
+
+    /// A change to how the subtitles look, seen at once and kept for every film.
+    func changeLook(_ change: (inout SubtitleLook) -> Void) {
+        change(&look)
+        applyLook()
+        placeSubtitles()
+        keepingLook?.cancel()
+        keepingLook = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled, let self else { return }
+            self.app?.change(["subFontSize": JSON(self.look.size), "subFontColor": .string(self.look.color), "subBold": .bool(self.look.bold),
+                                "subStyle": .string(self.look.style), "subFontFamily": .string(self.look.font)])
+        }
+    }
+
+    private func applyLook() {
+        for (name, value) in look.properties where !ownOptions.contains(name) { player.set(name, value) }
+    }
+
+    @ObservationIgnored private var keepingLook: Task<Void, Never>?
     @ObservationIgnored private var subtitlePos: Double?
     @ObservationIgnored private var placedStyled = false
     @ObservationIgnored private var gliding: Task<Void, Never>?
@@ -268,14 +573,14 @@ final class PlayerModel {
                     }
                 }
                 if let imdb = target.imdb {
-                    asks[.skipDb] = {
-                        let r = try await http.send(HTTPRequest("GET", SkipTimes.skipDbURL(imdb: imdb, season: target.season, episode: target.episode, durationSec: durationMs / 1000)))
-                        return r.ok ? SkipTimes.skipDbAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
-                    }
                     asks[.theIntroDb] = {
                         let r = try await http.send(HTTPRequest("GET", SkipTimes.theIntroDbURL(imdb: imdb, season: target.season, episode: target.episode, durationMs: durationMs),
                                                                 headers: introDbKey.map { ["Authorization": "Bearer \($0)"] } ?? [:]))
                         return r.ok ? SkipTimes.theIntroDbAnswer(r.json, durationMs: durationMs) : (r.status == 404 ? SourceAnswer() : .failed)
+                    }
+                    asks[.skipDb] = {
+                        let r = try await http.send(HTTPRequest("GET", SkipTimes.skipDbURL(imdb: imdb, season: target.season, episode: target.episode, durationSec: durationMs / 1000)))
+                        return r.ok ? SkipTimes.skipDbAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
                     }
                     if let s = target.season, let e = target.episode {
                         asks[.introDbApp] = {
@@ -294,21 +599,21 @@ final class PlayerModel {
 
     /// k: the segment playing now, skipped.
     func skipNow() {
-        guard let s = activeSkip ?? activeSegment(segments, positionMs: state.positionMs) else { return }
+        guard let s = activeSkip ?? activeSegment(segments, positionMs: atMs) else { return }
         _ = skipped.first(s)
-        perform(s, from: state.positionMs)
+        perform(s, from: atMs)
     }
 
     private func perform(_ s: SkipSegment, from: Int) {
         let dur = state.durationMs ?? 0
-        if skipsToNext(s, durationMs: dur, hasNext: nextVideo != nil) {
+        if skipsToNext(s, durationMs: dur, hasNext: hasNext) {
             playNext()
             return
         }
         undo = undoAfter(s, fromMs: from, showing: undo)
         undoUntil = Date().addingTimeInterval(Double(undoSkipMs) / 1000)
         activeSkip = nil
-        player.seek(to: Double(s.endMs) / 1000)
+        go(to: Double(s.endMs) / 1000)
     }
 
     /// Shift+K: back to before the skip; the segment then only offers its button.
@@ -316,35 +621,23 @@ final class PlayerModel {
         guard let u = undo else { return }
         for s in u.segments { skipped.undo(s) }
         undo = nil
-        player.seek(to: Double(u.backToMs) / 1000)
+        go(to: Double(u.backToMs) / 1000)
     }
 
     // MARK: Episodes
 
     func playNext() {
-        guard !startingNext, let app else { return }
-        startingNext = true
-        save()
-        endScrobbles()
-        let current = request
-        Task {
-            if let next = await app.playNext(after: current) {
-                load(next)
-            } else {
-                notice = tr("Could not find a source for the next episode.")
-                try? await Task.sleep(for: .seconds(4))
-                notice = nil
-                if state.ended { close() }
-            }
-            startingNext = false
-        }
+        guard let next = upcoming else { return }
+        start(next.title, next.video, queued: next.queued)
     }
+
+    func dismissUpNext() { upNextDismissed = true }
 
     /// The next episode by itself, unless nobody has touched a thing for as many as the profile allows.
     private func goOn() {
         guard prompt == nil, !startingNext, let app else { return }
-        if app.flag("stillWatching"), unattended + 1 >= max(app.setting("stillWatchingAfter")?.looseInt ?? 3, 1) {
-            player.pause()
+        if app.flag("stillWatching"), room?.inRoom != true, unattended + 1 >= max(app.setting("stillWatchingAfter")?.looseInt ?? 3, 1) {
+            rest()
             prompt = .stillWatching(until: Date().addingTimeInterval(45))
             Task { [weak self] in
                 try? await Task.sleep(for: .seconds(45))
@@ -356,59 +649,18 @@ final class PlayerModel {
         playNext()
     }
 
-    // MARK: Questions
-
-    /// The way out by key: out of full screen first, then a question, as the profile has it.
-    func leave() {
-        let window = NSApp.keyWindow
-        if app?.flag("playerEscExitsFullscreen") ?? true, window?.styleMask.contains(.fullScreen) == true { window?.toggleFullScreen(nil) }
-        else if app?.flag("playerConfirmLeave") ?? true { prompt = .leave }
-        else { close() }
-    }
-
     /// The first choice of a question, or its other one.
-    func answer(_ yes: Bool, dontAsk: Bool = false) {
+    func answer(_ yes: Bool) {
         guard let asked = prompt else { return }
         prompt = nil
         activity()
         switch asked {
         case .resume:
-            if !yes { player.seek(to: 0) }
-            player.play()
-        case .leave:
-            if yes {
-                if dontAsk { app?.change("playerConfirmLeave", false) }
-                close()
-            }
+            if !yes { go(to: 0) }
+            run()
         case .stillWatching:
-            if yes { playNext(); player.play() } else { close() }
+            if yes { playNext(); run() } else { close() }
         }
-    }
-
-    // MARK: Sources that don't come up
-
-    private func watchStart() {
-        let waited = Date().timeIntervalSince(loadedAt)
-        guard waited > 0.5 else { return }
-        if state.error == nil, !state.loading, state.duration != nil {
-            cameUp = true
-            Task { gamma = await player.property("video-params/gamma") }
-            return
-        }
-        guard request.auto, !request.others.isEmpty, let app else { return }
-        let limit = Double(min(max(app.setting("autoNextStreamOnStallSec")?.looseInt ?? 10, 5), 120))
-        guard state.error != nil || (app.flag("autoNextStreamOnStall") && waited > limit) else { return }
-        var next = request
-        let s = next.others.removeFirst()
-        guard let url = s.parsed.stream.url else { return }
-        log.info("source didn't come up; trying the next")
-        next.url = url
-        next.addon = s.parsed.stream.addonName
-        next.bingeGroup = s.parsed.stream.behaviorHints?.bingeGroup
-        next.sourceLabel = SourceDescription.facts(s.parsed).quality
-        next.hdr = s.parsed.hdrFormat?.rawValue
-        app.remember(next)
-        load(next, paused: prompt != nil)
     }
 
     // MARK: The window put away
@@ -419,49 +671,65 @@ final class PlayerModel {
                 MainActor.assumeIsolated { if let self { act(self) } }
             })
         }
+        on(NSWindow.didChangeScreenNotification) { $0.showColors(); $0.settlePeak() }
+        on(NSApplication.didChangeScreenParametersNotification) { $0.showColors(); $0.settlePeak() }
         on(NSWindow.didMiniaturizeNotification) { $0.away("pauseMinimized") }
         on(NSApplication.didResignActiveNotification) { $0.away("pauseUnfocused") }
         on(NSWindow.didDeminiaturizeNotification) { $0.back() }
         on(NSApplication.didBecomeActiveNotification) { if NSApp.windows.allSatisfy({ !$0.isMiniaturized }) { $0.back() } }
     }
 
+    /// Not where the film is still to be seen, on a television or in its small window, and not for
+    /// everyone else in a watch party.
     private func away(_ setting: String) {
-        guard app?.flag(setting) == true, !state.paused, !closed else { return }
+        guard app?.flag(setting) == true, !resting, !closed, !pip.on, !cast.active, room?.inRoom != true else { return }
         pausedAway = true
-        player.pause()
+        rest()
     }
 
     private func back() {
         guard pausedAway else { return }
         pausedAway = false
-        player.play()
+        run()
     }
 
+    // MARK: Trakt and Simkl
+
+    /// The end of this playback for them: the film ended, or something else begins.
     private func endScrobbles() {
-        let pos = state.ended ? state.durationMs ?? 0 : state.positionMs, dur = state.durationMs ?? 0
-        for i in scrobblers.indices { scrobblers[i].finished(pos, dur) }
+        let dur = state.durationMs ?? 0, pos = state.ended && !cast.active ? dur : atMs
+        if dur > 0 { for i in scrobblers.indices { scrobblers[i].finished(pos, dur) } }
         scrobblers = []
     }
-
-    // MARK: The badges
 
     /// "4K", "HDR", "Dolby Digital+ 5.1", when the profile wants them under the title.
     var badges: [String] {
         guard cameUp, app?.flag("showQualityInfo") == true else { return [] }
         let sound = state.audioTracks.first(where: \.selected)
         return [PictureLabel.resolution(width: state.videoWidth ?? 0, height: state.videoHeight ?? 0),
-                PictureLabel.hdr(gamma: gamma, format: request.hdr), PictureLabel.audio(codec: sound?.codec, channels: sound?.channels)].compactMap { $0 }
+                PictureLabel.hdr(gamma: state.gamma, format: request.hdr), PictureLabel.audio(codec: sound?.codec, channels: sound?.channels)].compactMap { $0 }
     }
 
-    func dismissUpNext() { upNextDismissed = true }
-
     // MARK: Tracks
+
+    private var trackPlan: TrackPlan {
+        guard let app else { return HarborKit.trackPlan(.fallback(), show: nil, anime: false) }
+        return HarborKit.trackPlan(app.trackDefaults, show: showTracks, anime: isAnime(id: request.title.id, genres: request.title.genres))
+    }
+
+    private var showTracks: ShowTracks? {
+        guard let app, let id = app.active?.syncId, !request.title.isMovie else { return nil }
+        return TrackMemory(app.store).get(profile: id, show: request.title.id)
+    }
+
+    /// The languages subtitles are wanted in, best first.
+    var textLanguages: [String] { trackPlan.text }
+    var textOff: Bool { trackPlan.textOff }
 
     /// The profile's languages, as the Mac picks them: audio first, then subtitles unless they start off.
     private func applyTracks() {
         tracksApplied = true
-        guard let app else { return }
-        let plan = trackPlan(app.trackDefaults, show: nil, anime: isAnime(id: request.title.id, genres: request.title.genres))
+        let plan = trackPlan
         let audio = state.audioTracks
         var heard = audio.first(where: \.selected)
         if audio.count > 1, let pick = first(plan.audio, in: rules.allowed(audio, name: \.title)) {
@@ -469,99 +737,160 @@ final class PlayerModel {
             heard = pick
         }
         let subs = state.subtitleTracks
+        let native = rules.forcedWithNativeAudio && heard.map { plan.text.contains(langKey($0.lang)) } ?? false
         var shown: Track?
-        if !plan.textOff {
-            let native = rules.forcedWithNativeAudio && heard.map { plan.text.contains(langKey($0.lang)) } ?? false
+        if plan.textOff {
+            if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
+        } else {
             shown = first(plan.text, in: native ? subs.filter(\.forced) : rules.allowed(subs.filter { !$0.forced }, name: \.title))
-            if let shown { player.select(.sub, number: shown.number) }
+            if let shown { player.select(.sub, number: shown.number) } else if !native { pickOnline() } else if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
         }
+        onlyForced = native
         if let second = rules.secondLanguage,
-           let pick = subs.first(where: { $0 != shown && langKey($0.lang) == second && !$0.forced && !TrackRules.isPicture(codec: $0.codec) }) {
-            player.set("secondary-sid", String(pick.number))
-        }
+           let t = subs.first(where: { $0 != shown && langKey($0.lang) == second && !$0.forced && !TrackRules.isPicture(codec: $0.codec) }) { pickSecond(t) }
     }
+
+    /// The film is heard in a language subtitles are wanted in: none are looked for.
+    @ObservationIgnored private var onlyForced = false
 
     private func first(_ langs: [String], in tracks: [Track]) -> Track? {
         langs.lazy.compactMap { lang in tracks.first { langKey($0.lang) == lang } }.first
     }
 
-    func cycle(_ kind: Track.Kind, back: Bool = false) {
+    /// Nothing in the film speaks the viewer's language: the best one found online, once there is one.
+    private func pickOnline() {
+        guard tracksApplied, !textOff, !onlyForced, !state.subtitleTracks.contains(where: \.selected), !chosenByHand, let best = subtitles.best(textLanguages) else { return }
+        use(best, byHand: false)
+    }
+
+    /// The viewer picked a subtitle, or none, for this film.
+    @ObservationIgnored var chosenByHand = false
+
+    struct Picked { var track: Track? }
+
+    /// The next track of a kind; nil when there is none to go to.
+    @discardableResult
+    func cycle(_ kind: Track.Kind, back: Bool = false) -> Picked? {
         let list = kind == .audio ? state.audioTracks : state.subtitleTracks
-        guard !list.isEmpty else { return }
-        var options: [Int?] = list.map(\.number)
+        guard !list.isEmpty else { return nil }
+        var options: [Track?] = list
         if kind == .sub { options.insert(nil, at: 0) }
-        let now = list.first(where: \.selected)?.number
-        let i = options.firstIndex(of: now) ?? 0
+        let now = list.first(where: \.selected)
+        let i = options.firstIndex { $0?.number == now?.number } ?? 0
         let next = options[(i + (back ? -1 : 1) + options.count) % options.count]
-        player.select(kind, number: next)
+        if kind == .audio, let next { pickAudio(next) } else if kind == .sub { pickSubtitle(next) }
+        return Picked(track: next)
     }
 
     // MARK: Keys and controls
 
-    func seek(by seconds: Double) {
+    @discardableResult func seek(by seconds: Double) -> Bool {
         activity()
-        player.seek(by: seconds)
+        return go(by: seconds)
     }
 
-    func setSpeed(_ s: Double) { player.setSpeed(min(max(s, 0.25), 3)) }
+    func setSpeed(_ s: Double) {
+        if cast.holdsSound(trKey("video.cast.settings")) { return }
+        if follows { room?.refuse(); return }
+        speed = min(max(s, 0.25), 3)
+        applySpeed()
+    }
 
     /// Space held past 350 ms plays at double speed until let go (hold-speed.ts).
     func spaceDown() {
         guard holdSpeed == nil else { return }
-        let base = state.speed
+        // Its speed is the room's: Space only plays and pauses.
+        if follows || room?.inLobby == true { pauseByKey(); return }
+        let base = speed
         holdSpeed = (base, Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled, let self, !self.state.paused else { return }
-            self.player.setSpeed(max(2, base))
+            guard !Task.isCancelled, let self, !self.state.paused, !self.cast.active else { return }
+            self.speed = max(2, base)
+            self.applySpeed()
+            self.tools.say("forward.fill", tr("Speed"), speedText(max(2, base)))
             self.holdSpeed?.task = nil
         })
     }
 
     func spaceUp() {
-        guard let hold = holdSpeed else { player.togglePause(); return }
+        guard let hold = holdSpeed else { return }
         holdSpeed = nil
         if let task = hold.task {
             task.cancel()
-            player.togglePause()
+            pauseByKey()
         } else {
-            player.setSpeed(hold.base)
+            speed = hold.base
+            applySpeed()
         }
     }
 
-    /// How far past 100 the profile lets the volume go.
-    var volumeMax: Double { (app?.prefs.volumeBoostMax ?? 2) * 100 }
+    private func pauseByKey() {
+        togglePause()
+        if app?.flag("keyboardPauseShowsControls") ?? true { activity() } else { controlsShown = false }
+    }
+
+    func setMuted(_ on: Bool) {
+        if cast.holdsSound(trKey("video.cast.volume")) { return }
+        player.setMuted(on)
+    }
+
+    func setVolume(_ v: Double) {
+        if cast.holdsSound(trKey("video.cast.volume")) { return }
+        player.setVolume(min(max(v, 0), extras.volumeMax))
+        if state.muted, v > 0 { player.setMuted(false) }
+    }
 
     func volume(by delta: Double) {
-        player.setVolume(min(max(state.volume + delta, 0), volumeMax))
-        if state.muted { player.setMuted(false) }
+        setVolume(state.volume + delta)
+        sayVolume()
+    }
+
+    func sayVolume() { if extras.volumeCard { tools.sayVolume() } }
+
+    func togglePause() {
+        let on = !resting
+        if on ? rest() : run() { tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed")) }
     }
 
     func save() {
         guard let app, let dur = state.durationMs, dur > 0 else { return }
         lastSave = Date()
         let ended = state.ended
-        app.saveProgress(request, offsetMs: ended ? dur : state.positionMs, durationMs: dur)
+        app.saveProgress(request, offsetMs: ended && !cast.active ? dur : atMs, durationMs: dur)
     }
 
     func close() {
         guard !closed else { return }
         save()
         endScrobbles()
-        closed = true
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
+        room?.end(movingOn: party?.isMovingOn ?? false)
+        party?.closed()
+        closed = true
         ticking?.cancel()
         skipLookup?.cancel()
-        let player = player
-        Task { await player.shutdown() }
+        opening?.cancel()
+        watchingSwarm?.cancel()
+        keys.stop()
+        nowPlaying?.stop()
+        pip.end()
+        seekPictures.close()
+        subtitles.stop()
+        picture.stop()
+        let player = player, opener = app?.extras.opener, source = opened
+        Task { [cast] in
+            await cast.end()
+            await player.shutdown()
+            if let source { opener?.release(source) }
+        }
         app?.leavePlayer = nil
         app?.closePlayer()
     }
 }
 
-/// What the player asks over the picture.
+/// What the player asks over the picture before it goes on.
 enum PlayerPrompt: Equatable {
     /// Where the video was left, in milliseconds.
     case resume(Int)
     case stillWatching(until: Date)
-    case leave
 }

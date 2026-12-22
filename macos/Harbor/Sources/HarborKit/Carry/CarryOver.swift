@@ -42,7 +42,7 @@ public struct CarryOver {
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
-        "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
+        "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
     ]
 
     static func wants(_ key: String) -> Bool { keys.contains(key) || prefixes.contains { key.hasPrefix($0) } }
@@ -161,6 +161,11 @@ public struct CarryOver {
                 if rows.changed { put("pageRows.\(sync).\(key.dropFirst("harbor.pageRows.".count))", rows.json.serialized, as: "page rows") }
             }
             put("harbor.search.recent.\(sync)", list(old.local["harbor.search.recent.\(local)"]), as: "recent searches")
+            let reminders = Self.object(old.local["harbor.reminders.v1.\(local)"])
+            if !reminders.isEmpty { put(ReminderStore.key(sync), JSON.object(reminders).serialized, as: "reminders") }
+            if let unseen = Self.array(old.local["harbor.reminders.unseen.v1.\(local)"]), !unseen.isEmpty {
+                put(ReminderStore.unseenKey(sync), unseen.compactMap(\.string).joined(separator: "\n"), as: "reminders")
+            }
             if let seen = Self.array(old.local["harbor.newEpisodes.dismissed.\(local)"] ?? old.local["harbor.newEpisodes.dismissed.v1"]) {
                 put("newEpisodesDismissed.\(sync)", seen.compactMap(\.string).joined(separator: "\n"), as: "dismissed new episodes")
             }

@@ -27,7 +27,7 @@ final class FileStore: Store {
 /// address and of its pictures', and `HARBOR_DEV_TMDB_KEY` is the key of a profile that has none.
 /// Neither is set in a released app.
 enum DevTmdb {
-    private static let base = ProcessInfo.processInfo.environment["HARBOR_DEV_TMDB_URL"].flatMap { $0.isEmpty ? nil : $0 }
+    private static let base = HarborEnvironment.current["HARBOR_DEV_TMDB_URL"].flatMap { $0.isEmpty ? nil : $0 }
 
     static func address(_ url: String) -> String {
         guard let base else { return url }
@@ -37,7 +37,7 @@ enum DevTmdb {
 
     struct Client: HTTPClient {
         let real = URLSessionHTTP()
-        let outside = OutsideHTTP(ProcessInfo.processInfo.environment)
+        let outside = OutsideHTTP(HarborEnvironment.current)
         func send(_ request: HTTPRequest) async throws -> HTTPResponse {
             // A tracker's list goes with the profile's sign-in: to the stand-in for those, if there is one.
             if request.headers["Authorization"] != nil, !request.url.hasPrefix("https://api.themoviedb.org") { return try await outside.send(request) }

@@ -24,7 +24,7 @@ struct MainView: View {
             SidebarColumn(model: model)
                 .id(model.language)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
-                .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
+                .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
@@ -59,6 +59,12 @@ struct MainView: View {
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+            .toolbar {
+                if !model.playerCovers, model.trailer == nil, PartyButton.shown(model.extras.party) {
+                    ToolbarSpacer(.flexible)
+                    ToolbarItem(placement: .primaryAction) { PartyButton(party: model.extras.party) }
+                }
+            }
             .overlay(alignment: .bottom) { if let s = model.saying { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
             .modifier(CollectionSheets(model: model))
@@ -173,7 +179,7 @@ private struct HoldsKeys: ViewModifier {
     let model: AppModel
 
     func body(content: Content) -> some View {
-        let playing = model.playback != nil
+        let playing = model.playerCovers || model.peerQuestion != nil
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -181,7 +187,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { model.playback != nil })
+                await claimKeys(focused, unless: { model.playerCovers || model.peerQuestion != nil })
             }
     }
 }
@@ -236,6 +242,7 @@ struct Sidebar: View {
                         } icon: {
                             PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
                         }
+                        .badge(e.place == .downloads ? model.extras.downloads.activeCount : e.place == .calendar ? model.extras.reminders.unseen.count : 0)
                         .quietSelection()
                         .tag(e.place)
                     }
@@ -299,6 +306,7 @@ struct PlaceView: View {
             case .discover, .movies, .shows, .anime, .kids: FeedPage(model: model, place: model.place)
             case .library: if let b = model.browse { LibraryPage(model: model, session: b) }
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
+            case .downloads: DownloadsView(model: model, center: model.extras.downloads)
             case .calendar: if let b = model.browse { CalendarPage(model: model, session: b) }
             }
         }

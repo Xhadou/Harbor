@@ -31,6 +31,18 @@ public final class AppModel {
     public var place: Place = .home
     public private(set) var pages: [PageEntry] = []
     public private(set) var playback: PlaybackRequest?
+    /// Asked before a source comes from peers.
+    var peerQuestion: PeerQuestion?
+    /// The trailer screen, over everything.
+    var trailer: TrailerRequest?
+    /// The film plays in a window of its own and Harbor is there to browse.
+    var playingAside = false
+    /// The player covers the window.
+    public var playerCovers: Bool { playback != nil && !playingAside }
+    /// The player or a trailer covers the window: nothing under it goes elsewhere.
+    public var covered: Bool { playerCovers || trailer != nil }
+    /// Brings the window forward, or back when it was closed.
+    @ObservationIgnored public var showWindow: () -> Void = {}
     public private(set) var home = HomeContent()
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
@@ -48,8 +60,6 @@ public final class AppModel {
     public var deleting: TitleCollection?
     /// The search box has the keyboard.
     public var searching = false
-    /// Set by whatever can play one: a title page then has a Trailer button.
-    @ObservationIgnored public var trailer: ((TitleRef, [Clip]) -> Void)?
 
     /// Films the profile has seen, for the "Watched" words under their posters.
     public private(set) var watchedFilms: Set<String> = []
@@ -77,6 +87,10 @@ public final class AppModel {
     let center: SettingsCenter
     @ObservationIgnored let sourceMemory: SourceMemory
     @ObservationIgnored let environment: [String: String]
+    /// Everything around playback that outlives one film: the engine, downloads, casting, parties.
+    @ObservationIgnored private(set) lazy var extras = Extras(app: self)
+    @ObservationIgnored private(set) lazy var notices = Notices(app: self)
+    @ObservationIgnored public private(set) lazy var dock = DockDesk(app: self)
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
 
@@ -97,7 +111,7 @@ public final class AppModel {
     @ObservationIgnored private var homeTask: Task<Void, Never>?
     @ObservationIgnored private var saveSeq = 0
 
-    public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+    public init(environment: [String: String] = HarborEnvironment.current) {
         self.environment = environment
         let store = DefaultsStore()
         let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
@@ -146,6 +160,10 @@ public final class AppModel {
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Timing.mark("model ready")
+        _ = notices
+        dock.start()
+        extras.discord.start()
+        DevRun.begin(self)
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1" }
@@ -167,6 +185,7 @@ public final class AppModel {
             if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
             if let shared = await vault.sharedParentPin(p.syncId) { pins.take(PinStore.parent(p.syncId), shared) }
         }
+        center.pinsChanged += 1
         await signins.merge(profiles)
         await readConnections()
         if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
@@ -236,13 +255,17 @@ public final class AppModel {
         vaultStatus = await vault.status()
         settingUp = false
         homeTask?.cancel()
+        extras.party.stepOut()
         active = nil
+        extras.reminders.turn(to: nil)
         profiles = []
         pages = []
-        playback = nil
         home = HomeContent()
         browse = nil
-        go(.signIn)
+        guard playback != nil else { return go(.signIn) }
+        leavePlayer?()
+        playback = nil
+        nextFrame { self.go(.signIn) }
     }
 
     /// Whether the last change of screen went further in (sign-in, picker, Home) or back out.
@@ -290,12 +313,15 @@ public final class AppModel {
             return
         }
         leaveSettings()
+        extras.party.stepOut()
         homeTask?.cancel()
         settingUp = false
         pages = []
+        guard playback != nil else { return go(.who) }
+        leavePlayer?()
         playback = nil
         searching = false
-        go(.who)
+        nextFrame { self.go(.who) }
     }
 
     public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
@@ -315,6 +341,7 @@ public final class AppModel {
         homeTask?.cancel()
         settings = nil
         active = p
+        extras.reminders.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
         browse = nil
@@ -346,10 +373,11 @@ public final class AppModel {
         guard let p = active else { return }
         homeLoading = true
         defer { homeLoading = false }
-        settings = await readSettings(p.syncId)
+        settings = Self.devSettings(await readSettings(p.syncId), environment)
         applyWindowLevel()
         if browse == nil { await startBrowsing(p, descriptors: []) }
         if let l = setting("uiLanguage")?.string { speak(l) }
+        extras.party.offerRejoin()
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key
@@ -420,8 +448,12 @@ public final class AppModel {
         refreshHome()
     }
 
+    /// A title opened from outside before there was anyone to open it for.
+    @ObservationIgnored var linked: SharedTitle?
+
     private func browseReady() {
         guard let b = browse else { return }
+        openLinked()
         Task { await b.loadLibrary() }
         Task { await b.warm() }
         Task { await b.lists.connect() }
@@ -600,6 +632,14 @@ public final class AppModel {
             next = added
         }
         if next.count != before.count { try? await shelf.write(before: before, next: next) }
+    }
+
+    /// `HARBOR_DEV_SETTINGS`, a JSON object laid over the profile's settings for one run.
+    private static func devSettings(_ s: JSON.Object?, _ environment: [String: String]) -> JSON.Object? {
+        guard let raw = environment["HARBOR_DEV_SETTINGS"], let over = (try? JSON(parsing: raw))?.object else { return s }
+        var out = s ?? JSON.Object()
+        for (k, v) in over { out[k] = v }
+        return out
     }
 
     public func refreshHome() {
@@ -789,8 +829,9 @@ public final class AppModel {
         let choices = StreamChoices(settings: settings), asked = asked(request)
         let streams = await client.addonStreams(addons, type: request.title.type, id: request.videoId, choices: choices)
         let clock = StreamClock(now: Date(), year: Calendar.current.component(.year, from: Date()), timeZone: .current)
+        let torrents = TorrentRules(settings: settings)
         return await Task.detached(priority: .userInitiated) {
-            RankedSources.rank(streams, for: asked, choices: choices, clock: clock)
+            RankedSources.rank(streams, for: asked, choices: choices, torrents: torrents, clock: clock)
         }.value
     }
 
@@ -802,7 +843,7 @@ public final class AppModel {
     /// The source that carries on from the last one: the same link, else the same release.
     func carryOn(_ ranked: [ScoredStream], last: LastSource?) -> ScoredStream? {
         guard let last else { return nil }
-        if let same = ranked.first(where: { $0.parsed.stream.url == last.url }) { return same }
+        if let same = ranked.first(where: { $0.parsed.stream.sourceKey == last.url }) { return same }
         return ranked.first { s in
             last.bingeGroup != nil && s.parsed.stream.behaviorHints?.bingeGroup == last.bingeGroup && s.parsed.stream.addonName == last.addon
         }
@@ -810,24 +851,36 @@ public final class AppModel {
 
     /// `others`: what to try when `s` was started by itself and doesn't come up.
     public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil) {
-        guard let url = s.parsed.stream.url else { return }
-        var startMs = request.startMs
-        if startMs == nil { startMs = resumeMs(request.title, videoId: request.videoId) }
-        start(PlaybackRequest(
-            title: request.title, meta: meta, videoId: request.videoId, url: url, addon: s.parsed.stream.addonName,
-            bingeGroup: s.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(s.parsed).quality,
-            hdr: s.parsed.hdrFormat?.rawValue, startMs: startMs, auto: others != nil, others: others ?? []))
+        let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
+        var next = PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs, others: others)
+        next.roomId = request.roomId
+        start(next)
+    }
+
+    /// The source a title was last played from, so the next time carries on from it.
+    func noteSource(_ req: PlaybackRequest) {
+        // A saved file is not a source: the one it came from is still the title's last.
+        guard let p = active, req.source != nil, !req.isCloudFile else { return }
+        sourceMemory.put(profile: p.syncId, title: req.title.id,
+                         source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
     }
 
     func start(_ req: PlaybackRequest) {
-        remember(req)
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { playback = req }
+        noteSource(req)
+        // Something else plays in its own window: this takes its place.
+        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = req } }
+        guard playback != nil else { return open() }
+        extras.party.movingOn { leavePlayer?() }
+        nextFrame(open)
     }
 
-    func remember(_ req: PlaybackRequest) {
-        guard let p = active, !Self.isCloudFile(req.title.id) else { return }
-        sourceMemory.put(profile: p.syncId, title: req.title.id,
-                         source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
+    /// Two animated changes that one view reads must not share a turn: the second draws the first as it is
+    /// being made, the view reads the old value of its own, and nothing draws the new one.
+    func nextFrame(_ work: @escaping () -> Void) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(20))
+            work()
+        }
     }
 
     /// Continue Watching: straight back in with the source last played, else as Play does.
@@ -847,6 +900,12 @@ public final class AppModel {
         refreshContinue()
     }
 
+    /// The sources of what is playing, under the player: there already when it was picked from them.
+    func chooseSource(for req: PlaybackRequest) {
+        if case .sources(let r)? = pages.last?.page, r.title.id == req.title.id, r.videoId == req.videoId { return }
+        showSources(SourcesRequest(title: req.title, videoId: req.videoId, episode: req.episode, startMs: req.startMs))
+    }
+
     /// The next episode, from the request's own episode list.
     func nextEpisode(after req: PlaybackRequest) -> Video? {
         guard let videos = req.meta?.videos, !videos.isEmpty else { return nil }
@@ -855,28 +914,13 @@ public final class AppModel {
         return ordered[i + 1]
     }
 
-    /// The next episode from the same release when the profile keeps to it and its addon has it, else the best ranked source.
-    func playNext(after req: PlaybackRequest) async -> PlaybackRequest? {
-        guard let next = nextEpisode(after: req) else { return nil }
-        let request = SourcesRequest(title: req.title, videoId: next.id, episode: next)
-        let ranked = await sources(request)
-        let last = flag("keepSourceNextEpisode") || flag("seasonSourceLock")
-            ? LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup) : nil
-        guard let pick = carryOn(ranked, last: last) ?? ranked.first, let url = pick.parsed.stream.url else { return nil }
-        let out = PlaybackRequest(
-            title: req.title, meta: req.meta, videoId: next.id, url: url, addon: pick.parsed.stream.addonName,
-            bingeGroup: pick.parsed.stream.behaviorHints?.bingeGroup, sourceLabel: SourceDescription.facts(pick.parsed).quality,
-            hdr: pick.parsed.hdrFormat?.rawValue, startMs: nil,
-            auto: true, others: ranked.filter { $0 != pick })
-        remember(out)
-        return out
-    }
-
     // MARK: Progress
 
     /// Closes what is playing, saving its place. The player sets it while it is up.
     @ObservationIgnored var leavePlayer: (() -> Void)?
     @ObservationIgnored private var saving: Task<Void, Never>?
+    /// What the trackers are still being told, each in order.
+    @ObservationIgnored var telling: [Tracker: Task<Void, Never>] = [:]
 
     /// The window was closed: nothing plays on unseen.
     public func windowClosed() { leavePlayer?() }
@@ -884,16 +928,26 @@ public final class AppModel {
     /// Before quitting: saves the place and gives the write a moment to go out. A slow network
     /// doesn't hold the app open past `limit`.
     public func settle(limit: Duration = .seconds(3)) async {
+        // The party first: closing the film would tell it that its host walked out for good.
+        await extras.party.quit()
         leavePlayer?()
         if let active, !home.isEmpty { home.write(active.syncId) }
-        let progress = saving
-        let saving = Task { await flushSettings(); await progress?.value }
+        dock.finish()
+        async let engineGone: Void = extras.stop()
+        defer { log.info("settled") }
+        let progress = saving, told = Array(telling.values)
+        let saving = Task {
+            await flushSettings()
+            await progress?.value
+            for t in told { await t.value }
+        }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
             let finish = { @MainActor in waiting?.resume(); waiting = nil }
             Task { await saving.value; finish() }
             Task { try? await Task.sleep(for: limit); finish() }
         }
+        await engineGone
     }
 
     /// On pause, on close, and every minute while playing; never stalls playback, and a save the
@@ -1018,11 +1072,12 @@ public final class AppModel {
     var seekForwardSec: Double { prefs.seekForwardSec }
     var defaultSpeed: Double { prefs.defaultSpeed }
     var trackDefaults: TrackDefaults { TrackDefaults.from(settings) }
+    var playerExtras: PlayerExtras { PlayerExtras(settings: settings) }
 }
 
 /// Moments from process start, for the cold-start measurement: printed when HARBOR_TIMING is set.
 public enum Timing {
-    static let on = ProcessInfo.processInfo.environment["HARBOR_TIMING"] != nil
+    static let on = HarborEnvironment.current["HARBOR_TIMING"] != nil
 
     public static func mark(_ what: String) {
         guard on else { return }

@@ -17,8 +17,13 @@ version="$(git -C "$repo" describe --tags --match 'v*' --abbrev=0 2>/dev/null | 
 version="${version:-0.1.0}"
 build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
 
-swift build -c release --package-path "$pkg" --product HarborApp
-bin="$(swift build -c release --package-path "$pkg" --show-bin-path)/HarborApp"
+# Test builds read the HARBOR_… switches (HarborEnvironment.current); package-app.sh asks for one
+# that doesn't. HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
+flags=(-c release --package-path "$pkg")
+[ -n "${HARBOR_SHIPPING:-}" ] || flags+=(-Xswiftc -DHARBOR_DEV)
+[ -z "${HARBOR_SHIPPING:-}" ] && [ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
+swift build "${flags[@]}" --product HarborApp
+bin="$(swift build "${flags[@]}" --show-bin-path)/HarborApp"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -27,6 +32,9 @@ cp "$bin" "$app/Contents/MacOS/Harbor Native"
 
 mkdir "$app/Contents/Resources/Strings"
 for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; done
+
+# The pictures of televisions and speakers in the cast menu.
+cp -R "$repo/src/assets/cast-icons" "$app/Contents/Resources/CastIcons"
 
 # The profile pictures the other apps offer, by the paths the roster stores.
 mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars"
@@ -64,7 +72,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>${HARBOR_BUNDLE_ID:-app.harbor.mac.native}</string>
+  <key>CFBundleIdentifier</key><string>$bundle</string>
   <key>CFBundleName</key><string>Harbor Native</string>
   <key>CFBundleDisplayName</key><string>Harbor Native</string>
   <key>CFBundleExecutable</key><string>Harbor Native</string>

@@ -84,11 +84,8 @@ extension AppModel {
     func copyLink(_ t: TitleRef) {
         Task {
             let known = await browse?.resolved(t) ?? t
-            var plain = CharacterSet.alphanumerics
-            plain.insert(charactersIn: "-_.!~*'()")
-            let id = known.id.addingPercentEncoding(withAllowedCharacters: plain) ?? known.id
             NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString("harbor://detail/\(known.type)/\(id)", forType: .string)
+            NSPasteboard.general.setString(SharedTitle(type: known.type, id: known.id).address, forType: .string)
             say(tr("Link copied"), "link")
         }
     }

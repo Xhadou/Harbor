@@ -727,23 +727,37 @@ public struct Scrobbler {
     private static let stubMs = 150_000
 
     private var last: String?
+    private var seen: (pos: Int, at: Int)?
+    private var resyncedAt = 0
+    private let resyncs: Bool
     private let watchedAt: Double
     private let send: (String, Double) -> Void
 
-    public init(point: Double? = nil, send: @escaping (_ action: String, _ progress: Double) -> Void) {
+    /// `resyncs`: a jump is told by another start, at most every half minute (Trakt shows the place).
+    public init(point: Double? = nil, resyncs: Bool = false, send: @escaping (_ action: String, _ progress: Double) -> Void) {
+        self.resyncs = resyncs
         watchedAt = point ?? Self.watchedRatio
         self.send = send
     }
 
     private func pct(_ pos: Int, _ dur: Int) -> Double { Double(pos) * 100 / Double(dur) }
 
-    public mutating func playing(_ pos: Int, _ dur: Int) {
-        if dur < Self.stubMs || last == "start" { return }
+    public mutating func playing(_ pos: Int, _ dur: Int, now: Int = nowMs()) {
+        if dur < Self.stubMs { return }
+        let before = seen
+        seen = (pos, now)
+        if last == "start" {
+            guard resyncs, let before, now - resyncedAt >= 30_000 else { return }
+            let moved = abs(pos - before.pos), took = now - before.at
+            guard moved > 8000, took < 1500 || moved > 4 * took else { return }
+            resyncedAt = now
+        }
         last = "start"
         send("start", pct(pos, dur))
     }
 
     public mutating func paused(_ pos: Int, _ dur: Int) {
+        seen = nil
         if dur < Self.stubMs || last != "start" { return }
         last = "pause"
         send("pause", pct(pos, dur))

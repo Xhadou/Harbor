@@ -115,7 +115,7 @@ public struct HomeContent: Hashable, Sendable, Codable {
 
 /// The sidebar's places (Browse/Places.swift has their names and order).
 public enum Place: String, CaseIterable, Identifiable, Sendable {
-    case home, discover, movies, shows, kids, anime, library, collections, calendar
+    case home, discover, movies, shows, kids, anime, library, collections, downloads, calendar
     public var id: String { rawValue }
 }
 
@@ -128,6 +128,10 @@ public struct SourcesRequest: Hashable, Sendable {
     public var startMs: Int?
     /// Plays by itself once the sources are in, as the profile's settings say; the list otherwise.
     public var auto: AutoPick?
+    /// Picked to be saved, not played.
+    public var download = false
+    /// The id a watch party knows the title by, where it isn't the title's own.
+    var roomId: String?
 }
 
 /// Which source a press of Play may start without asking.
@@ -179,7 +183,11 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var title: TitleRef
     public var meta: Meta?
     public var videoId: String
-    public var url: String
+    /// What names the source (`AddonStream.sourceKey`): mostly its link. `SourceOpener` makes of it
+    /// what mpv is given.
+    public var url = ""
+    /// The source as it was picked; nil for a file on this Mac.
+    public var source: ParsedStream?
     public var addon: String?
     public var bingeGroup: String?
     /// "1080p WEB-DL": what the source list called it, for the player's title.
@@ -191,4 +199,53 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     /// Started by itself: a source that doesn't come up gives way to the next of `others`.
     public var auto = false
     public var others: [ScoredStream] = []
+    /// The id a watch party knows the title by, where it isn't the title's own.
+    var roomId: String?
+
+    init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?, others: [ScoredStream]? = nil) {
+        self.title = title; self.meta = meta; self.videoId = videoId; self.startMs = startMs
+        auto = others != nil
+        self.others = others ?? []
+        take(source)
+    }
+
+    /// A saved file: there is no source behind it.
+    init(download d: DownloadItem, meta: Meta?, startMs: Int?) {
+        title = TitleRef(d); self.meta = meta; videoId = d.videoId; self.startMs = startMs
+        url = d.path
+        sourceLabel = d.label
+    }
+
+    /// A file kept on a debrid service: the link is all there is to it.
+    init(cloud t: TitleRef, url: String, addon: String, file: String, startMs: Int?) {
+        var s = AddonStream(addonId: "", addonName: addon)
+        s.url = url; s.title = file
+        var hints = AddonStream.BehaviorHints()
+        hints.filename = file
+        s.behaviorHints = hints
+        self.init(title: t, meta: nil, videoId: t.id, source: StreamParser.parse(s), startMs: startMs)
+    }
+
+    var isCloudFile: Bool { AppModel.isCloudFile(title.id) }
+    /// Whether another source could be picked in its place.
+    var hasOthers: Bool { source != nil && !isCloudFile }
+
+    mutating func take(_ s: ParsedStream) {
+        source = s
+        url = s.stream.sourceKey ?? ""
+        addon = s.stream.addonName
+        bingeGroup = s.stream.behaviorHints?.bingeGroup
+        sourceLabel = SourceDescription.facts(s).quality
+        hdr = s.hdrFormat?.rawValue
+    }
+
+    public var isLive: Bool { ["tv", "channel"].contains(title.type) }
+
+    public var episode: Video? { title.isMovie ? nil : meta?.videos.first { $0.id == videoId } }
+
+    /// Season and episode, from the episode list or the video's own id.
+    public var numbers: (season: Int, episode: Int)? {
+        if let e = episode { return (e.season, e.episode) }
+        return seasonEpisode(title.id, title.isMovie ? nil : videoId).map { ($0.season, $0.episode) }
+    }
 }

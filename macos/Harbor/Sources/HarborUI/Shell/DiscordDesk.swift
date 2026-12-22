@@ -1,0 +1,124 @@
+import Foundation
+import HarborEngine
+import HarborKit
+import Observation
+
+/// Shows on the viewer's Discord profile what Harbor is doing, when they asked for it
+/// (use-discord-presence.ts, use-playback-presence.ts).
+@MainActor
+final class DiscordDesk {
+    private unowned let app: AppModel
+    private var rules = DiscordRules(settings: nil)
+    private var playing: DiscordRules.Playing?
+    private var browsing: DiscordRules.Browsing?
+    private var party: Int?
+    private var on = false
+    private var told: DiscordRules.Shown?
+    private var telling: Task<Void, Never>?
+
+    init(app: AppModel) { self.app = app }
+
+    func start() { look() }
+
+    private func look() {
+        withObservationTracking {
+            rules = DiscordRules(settings: app.phase == .main ? app.settings : nil)
+            // Off, nothing else is followed.
+            browsing = rules.enabled ? place : nil
+            party = rules.enabled && app.extras.party.joined ? app.extras.party.people.count : nil
+        } onChange: { [weak self] in Task { @MainActor in self?.look() } }
+        settle()
+    }
+
+    private var place: DiscordRules.Browsing {
+        if app.center.isOpen { return .init("Tweaking settings") }
+        switch app.pages.last?.page {
+        case .title(let t):
+            guard !t.name.isEmpty else { return .home }
+            return .init(title: t.name, year: t.releaseInfo, movie: t.isMovie, poster: t.poster)
+        case .sources: return .init("Picking a stream")
+        case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
+        case .search, .list, .people, .saga, .collection, .queue, .curated, .award, .brands: return .init("Browsing Discover")
+        case nil: break
+        }
+        return switch app.place {
+        case .home, .kids: .home
+        case .discover: .init("Browsing Discover")
+        case .movies: .init("Browsing movies")
+        case .shows: .init("Browsing shows")
+        case .anime: .init("Browsing anime")
+        case .library, .collections, .downloads: .init("Browsing their library")
+        case .calendar: .init("Checking the calendar")
+        }
+    }
+
+    /// From the player's tick.
+    func follow(_ model: PlayerModel) {
+        guard rules.enabled else { return }
+        let r = model.request, year = r.title.releaseInfo.map { String($0.prefix(4)) }
+        let next: DiscordRules.Playing? = !model.current || model.state.duration == nil || adult(r) ? nil : .init(
+            title: r.title.name, episode: r.episode.map { e in "S\(e.season) E\(e.episode)" + (e.name ?? e.title).map { " · \($0)" }.orEmpty },
+            year: year, poster: r.title.poster, still: r.episode?.thumbnail, paused: model.resting, at: model.at, duration: model.state.duration ?? 0)
+        playing = next
+        settle()
+    }
+
+    func stopped() { playing = nil; settle() }
+
+    /// What an addon marked as adult plays is never shown.
+    private func adult(_ r: PlaybackRequest) -> Bool {
+        guard let name = r.addon, let all = app.browse?.descriptors else { return false }
+        return all.contains { d in
+            let m = d["manifest"]?.object
+            return m?["name"]?.string == name && m?["behaviorHints"]?.object?["adult"]?.bool == true
+        }
+    }
+
+    /// A burst of changes is told once.
+    private func settle() {
+        guard telling == nil, wants else { return }
+        telling = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(800))
+            await self?.tell()
+        }
+    }
+
+    private var wants: Bool {
+        guard rules.enabled else { return on }
+        let next = shown
+        return !on || (next == nil ? told != nil : next!.differs(from: told))
+    }
+
+    private var shown: DiscordRules.Shown? { rules.shown(playing: playing, browsing: browsing, party: party, now: nowMs() / 1000) }
+
+    private func tell() async {
+        telling = nil
+        let next = rules.enabled ? shown : nil
+        guard rules.enabled != on || next != told else { return }
+        guard let discord = (rules.enabled || on ? app.extras.engine() : nil)?.discord else { return }
+        let turning = rules.enabled != on
+        on = rules.enabled
+        told = next
+        do {
+            if turning { try await discord.setEnabled(on) }
+            guard on else { return }
+            if let next { try await discord.show(.init(next)) } else { try await discord.clear() }
+        } catch { log.warning("Discord not told: \(error.localizedDescription, privacy: .public)") }
+    }
+}
+
+private extension Optional<String> {
+    var orEmpty: String { self ?? "" }
+}
+
+private extension DiscordPresence.Activity {
+    init(_ s: DiscordRules.Shown) {
+        self.init(details: s.details, state: s.state)
+        posterURL = s.poster
+        posterText = s.posterText
+        badgeURL = s.badge
+        start = s.start.map { Date(timeIntervalSince1970: Double($0)) }
+        end = s.end.map { Date(timeIntervalSince1970: Double($0)) }
+        paused = s.paused
+    }
+}

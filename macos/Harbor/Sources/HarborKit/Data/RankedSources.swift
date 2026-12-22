@@ -37,19 +37,34 @@ public enum RankedSources {
         }
     }
 
-    /// What the app can open itself: a link, not a torrent (stage 5) or a page elsewhere.
-    public static func playable(_ s: AddonStream) -> Bool {
-        guard let url = s.url, !url.isEmpty else { return false }
-        return url.hasPrefix("http://") || url.hasPrefix("https://") || url.hasPrefix("file://")
+    /// What the app can open itself: a link, a YouTube video, and a torrent where they are switched
+    /// on. Not a page elsewhere.
+    public static func playable(_ s: AddonStream, torrents: Bool = false) -> Bool {
+        guard let key = s.sourceKey else { return false }
+        return key.hasPrefix("torrent:") ? torrents : true
     }
 
     /// Ranked best first. Only sources the app can play are kept.
-    public static func rank(_ streams: [AddonStream], type: String, preferredLanguages: [String] = [], clock: StreamClock) -> [ScoredStream] {
-        let playable = streams.filter(playable)
+    public static func rank(_ streams: [AddonStream], type: String, preferredLanguages: [String] = [],
+                            torrents: TorrentRules = TorrentRules(enabled: false), clock: StreamClock) -> [ScoredStream] {
+        let playable = streams.filter { playable($0, torrents: torrents.enabled) }
         if playable.isEmpty { return [] }
         let input = PipelineInput(score: ScoreOptions(
             activeDebrids: [], preferredLanguages: preferredLanguages.isEmpty ? nil : preferredLanguages,
             mediaKind: type == "movie" ? .movie : .series))
-        return StreamPipeline.run(addons: playable, input: input, clock: clock).picker.all
+        return StreamPipeline.run(addons: playable, input: input, clock: clock).picker.all.filter {
+            TorrentSource($0.parsed.stream) == nil || torrents.allows($0.parsed)
+        }
+    }
+}
+
+extension AddonStream {
+    /// What names this source from one time to the next: its link, or the torrent's file, whose
+    /// address on this Mac differs every time. Nil for what the app cannot open.
+    public var sourceKey: String? {
+        if let url, !url.isEmpty { return ["http://", "https://", "file://"].contains(where: url.hasPrefix) ? url : nil }
+        if let t = TorrentSource(self) { return "torrent:\(t.infoHash)/\(t.fileIdx.map(String.init) ?? "")" }
+        if let ytId, !ytId.isEmpty { return "youtube:\(ytId)" }
+        return nil
     }
 }

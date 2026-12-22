@@ -143,6 +143,10 @@ struct TitleView: View {
     @State private var title: TitleModel
     @State private var viewport: CGSize = .zero
     @State private var nav = CardNav()
+    @State private var trailer = BackdropTrailer()
+    @State private var trailers: [String] = []
+    @State private var trailerPlace = CGRect.zero
+    @State private var visible = 1.0
     @FocusState private var focused: Bool
 
     @State private var pastHero = false
@@ -183,7 +187,7 @@ struct TitleView: View {
         }
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .holdsKeys($focused, when: active, model: model)
+        .holdsKeys($focused, when: active && model.trailer == nil, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
@@ -196,7 +200,10 @@ struct TitleView: View {
             nav.onDwell = { [title] id in if id.row == "related", let t = title.related.first(where: { $0.id == id.item }) { model.browse?.rested(on: t) } }
             nav.set(Self.play)
         }
-        .task { await title.load(model) }
+        .task {
+            await title.load(model)
+            trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
+        }
     }
 
     private static let play = CardID(row: "top", item: "play")
@@ -207,6 +214,7 @@ struct TitleView: View {
         if marksFilm { top.append("watched") }
         if session != nil, !kid { top.append("save") }
         if !trailers.isEmpty { top.append("trailer") }
+        if !t.ref.isMovie { top.append("remind") }
         return [.init(row: "top", items: top), .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
                 .init(row: "related", items: t.related.map(\.id))]
@@ -239,6 +247,7 @@ struct TitleView: View {
                     .blur(radius: 48).opacity(0.6).clipped()
                 RemoteImage(t.backdrop, width: Self.backdropWidth, height: height)
                     .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
+                BackdropReel(trailer: trailer).frame(height: height)
                 LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
                                        .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)],
                                startPoint: .bottom, endPoint: .top)
@@ -259,6 +268,16 @@ struct TitleView: View {
         .frame(height: height)
         // A hairline of artwork shows along the bottom edge otherwise; cover it.
         .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
+        .overlay(alignment: .bottomTrailing) {
+            TrailerSoundButton(model: model, trailer: trailer, title: t, place: .title).padding(.trailing, Theme.pageInset).padding(.bottom, 56)
+        }
+        .onGeometryChange(for: Double.self) { g in
+            heroShare(g)
+        } action: { visible = $0 }
+        .runsTrailer(trailer, .title, model: model, title: t, meta: title.meta,
+                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && model.trailer == nil, visible: visible)
+        .modifier(ScrollUpTrailer(on: model.settings?["scrollUpTrailer"]?.bool == true && active && !trailers.isEmpty && !model.playerCovers && model.trailer == nil,
+                                  atTop: visible >= 1, open: watchTrailer))
         .id("top")
     }
 
@@ -293,14 +312,6 @@ struct TitleView: View {
         return out
     }
 
-    /// Its trailers, best first, where something here can play one.
-    private var trailers: [Clip] {
-        guard model.trailer != nil, !kid else { return [] }
-        let theirs = title.extras?.clips ?? []
-        let own = (title.meta?.trailerStreams ?? []).filter { !$0.ytId.isEmpty }.map { Clip(ytId: $0.ytId, name: $0.title ?? title.ref.name, kind: "Trailer") }
-        return theirs.isEmpty || (title.trailersFirst && !own.isEmpty) ? own : theirs
-    }
-
     private var actions: some View {
         HStack(spacing: 12) {
             ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }
@@ -313,6 +324,7 @@ struct TitleView: View {
             if marksFilm, let m = title.meta {
                 ArtAction(id: CardID(row: "top", item: "watched"), nav: nav, title: title.filmWatched ? tr("Watched") : tr("Mark watched"), symbol: title.filmWatched ? "checkmark" : "eye") { toggleFilm(m) }
                     .transition(.opacity)
+                DownloadButton(model: model, title: title.ref, videoId: m.id, onArt: true).transition(.opacity)
             }
             if let session, !kid {
                 let saved = session.isSaved(title.ref)
@@ -323,7 +335,12 @@ struct TitleView: View {
                     .transition(.opacity)
             }
             if !trailers.isEmpty {
-                ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper") { model.trailer?(title.ref, trailers) }.transition(.opacity)
+                ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { trailerPlace = $0 }
+                    .transition(.opacity)
+            }
+            if !title.ref.isMovie {
+                ReminderButton(model: model, id: CardID(row: "top", item: "remind"), nav: nav, title: title.ref).transition(.opacity)
             }
             if title.failed {
                 Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
@@ -331,9 +348,13 @@ struct TitleView: View {
         }
         .animation(Motion.quick, value: title.meta != nil)
         .animation(Motion.quick, value: title.failed)
+        .animation(Motion.quick, value: trailers.isEmpty)
     }
 
+    private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace)) }
+
     private var playLabel: String {
+        if model.extras.party.shared { return tr("Play Together") }
         if title.ref.isMovie {
             return title.resumeMs(title.ref.id) != nil ? tr("Resume") : tr("Play")
         }
@@ -492,6 +513,7 @@ struct TitleView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                DownloadButton(model: model, title: title.ref, videoId: v.id, video: v, shown: lit)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 18)

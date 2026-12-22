@@ -15,37 +15,27 @@ struct HarborApp: App {
                     Timing.mark("window shown")
                     delegate.model = model
                 }
+                .modifier(Reopens(model: model))
         }
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unified)
         .defaultSize(width: 1440, height: 900)
-        .commands {
-            CommandGroup(replacing: .newItem) {}
-            CommandGroup(replacing: .appSettings) {
-                Button(tr("Settings") + "…") { model.toggleSettings() }
-                    .keyboardShortcut(",", modifiers: .command)
-                    .disabled(!model.canOpenSettings)
-            }
-            CommandGroup(after: .textEditing) {
-                Button(tr("Search")) { model.openSearch() }
-                    .keyboardShortcut("f", modifiers: .command)
-                    .disabled(!model.canSearch)
-            }
-            CommandGroup(before: .sidebar) {
-                ForEach(Array(model.places.prefix(9).enumerated()), id: \.element) { i, place in
-                    Button(place.title) { model.closeSettings(); model.backToPlace(place) }
-                        .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
-                }
-                .disabled(model.active == nil || model.playback != nil)
-                Divider()
-            }
-            CommandMenu(tr("Profile")) {
-                Button(tr("Switch profile")) { model.switchProfile() }
-                    .keyboardShortcut("p", modifiers: [.command, .shift])
-                    .disabled(model.active == nil)
-                Button(tr("Reload")) { model.refreshHome() }
-                    .keyboardShortcut("r", modifiers: .command)
-                    .disabled(model.active == nil)
+        .commands { Menus(model: model) }
+    }
+}
+
+/// Lets the menus open the window again after it was closed.
+private struct Reopens: ViewModifier {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            model.showWindow = {
+                NSApp.activate()
+                let main = NSApp.windows.first { $0.identifier?.rawValue == "main" }
+                if main?.isMiniaturized == true { main?.deminiaturize(nil) }
+                if main?.isVisible != true { openWindow(id: "main") }
             }
         }
     }
@@ -65,6 +55,8 @@ struct HarborApp: App {
     @MainActor @objc private func closed(_ note: Notification) {
         if (note.object as? NSWindow)?.identifier?.rawValue == "main" { model?.windowClosed() }
     }
+
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? { model?.dock.menu() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 

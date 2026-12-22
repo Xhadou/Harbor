@@ -12,9 +12,10 @@ struct PlayerTitle: View {
         let lines = lines, scale = app.scale("playerTitleScale")
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(lines.0).font(.system(size: 17 * scale, weight: .semibold))
-                if let under = lines.1 { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)) }
+                Text(lines.0).font(.system(size: 18 * scale, weight: .semibold)).lineLimit(1)
+                if let under = lines.1 { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
             }
+            .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
             QualityBadges(labels: model.badges, bar: app.setting("qualityBadgeStyle") != "chips")
         }
     }
@@ -75,26 +76,21 @@ struct QualityBadges: View {
 /// A question over the picture: carry on or start over, still there, or leave.
 struct PlayerPromptView: View {
     let model: PlayerModel
-    let app: AppModel
     let prompt: PlayerPrompt
-    @State private var dontAsk = false
     @State private var second = false
     @FocusState private var focused: Bool
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.6).contentShape(Rectangle()).onTapGesture { if prompt == .leave { model.answer(false) } }
+            Color.black.opacity(0.6).contentShape(Rectangle()).onTapGesture {}
             VStack(spacing: 10) {
                 Text(heading).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.ink)
                 Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted)
-                if prompt == .leave {
-                    Toggle(tr("Don't ask me again"), isOn: $dontAsk).toggleStyle(.checkbox).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8)
-                }
                 HStack(spacing: 12) {
                     TimelineView(.periodic(from: .now, by: 1)) { t in
                         Button(other(t.date)) { model.answer(false) }.buttonStyle(PromptButton(primary: false, lit: second))
                     }
-                    Button(first) { model.answer(true, dontAsk: dontAsk) }.buttonStyle(PromptButton(primary: true, lit: !second))
+                    Button(first) { model.answer(true) }.buttonStyle(PromptButton(primary: true, lit: !second))
                 }
                 .padding(.top, 16)
             }
@@ -108,20 +104,15 @@ struct PlayerPromptView: View {
         .focused($focused)
         .onAppear { focused = true }
         .onSideKeys { second = $0 < 0; return .handled }
-        .onKeyPress(.return) { model.answer(!second, dontAsk: dontAsk); return .handled }
-        .onKeyPress(.space) { model.answer(!second, dontAsk: dontAsk); return .handled }
-        .onKeyPress(.escape) {
-            // Escape is the way out of the player here, but only back to the picture from its own question.
-            if case .leave = prompt { model.answer(false) } else { model.close() }
-            return .handled
-        }
+        .onKeyPress(.return) { model.answer(!second); return .handled }
+        .onKeyPress(.space) { model.answer(!second); return .handled }
+        .onKeyPress(.escape) { model.close(); return .handled }
     }
 
     private var heading: String {
         switch prompt {
         case .resume: tr("Pick up where you left off")
         case .stillWatching: tr("Still watching?")
-        case .leave: tr("Leave the show?")
         }
     }
 
@@ -129,16 +120,14 @@ struct PlayerPromptView: View {
         let r = model.request
         switch prompt {
         case .resume: return r.title.name
-        case .stillWatching: return r.title.name + (model.nextVideo.map { " · " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + " · \($0.label)" } ?? "")
-        case .leave: return tr("We'll save your spot so you can pick up right where you left off.")
+        case .stillWatching: return r.title.name + (model.upcoming?.video.map { " · " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + " · \($0.label)" } ?? "")
         }
     }
 
     private var first: String {
         switch prompt {
-        case .resume(let ms): tr("Resume from {time}", ["time": clock(Double(ms) / 1000)])
+        case .resume(let ms): tr("Resume from {time}", ["time": clockText(Double(ms) / 1000)])
         case .stillWatching: tr("Keep watching")
-        case .leave: tr("Leave")
         }
     }
 
@@ -146,7 +135,6 @@ struct PlayerPromptView: View {
         switch prompt {
         case .resume: tr("Start Over")
         case .stillWatching(let until): tr("Stop ({n})", ["n": max(0, Int(until.timeIntervalSince(now).rounded(.up)))])
-        case .leave: tr("Keep watching")
         }
     }
 }
@@ -165,21 +153,4 @@ private struct PromptButton: ButtonStyle {
             .opacity(configuration.isPressed ? 0.8 : 1)
             .lift(lit, width: 180)
     }
-}
-
-extension KeyPress {
-    /// The press as the web names it, as `NSEvent.webKey`.
-    var webName: String {
-        let named: [KeyEquivalent: String] = [
-            .escape: "Escape", .return: "Enter", .delete: "Backspace", .deleteForward: "Delete", .tab: "Tab", .space: " ", .leftArrow: "ArrowLeft",
-            .rightArrow: "ArrowRight", .downArrow: "ArrowDown", .upArrow: "ArrowUp", .home: "Home", .end: "End", .pageUp: "PageUp", .pageDown: "PageDown",
-        ]
-        return Hotkeys.name(named[key] ?? String(key.character), control: modifiers.contains(.control), shift: modifiers.contains(.shift),
-                            option: modifiers.contains(.option), command: modifiers.contains(.command))
-    }
-}
-
-func clock(_ seconds: Double) -> String {
-    let s = Int(max(seconds, 0))
-    return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
 }

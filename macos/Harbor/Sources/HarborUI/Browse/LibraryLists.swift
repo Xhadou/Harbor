@@ -424,7 +424,7 @@ struct CloudFiles: View {
             do {
                 let url = try await torbox.link(i, f)
                 let title = TitleRef(Meta(id: "torbox:\(id)", type: "movie", name: f.short))
-                model.start(PlaybackRequest(title: title, videoId: title.id, url: url, addon: "TorBox", startMs: model.cloudPlace(title.id)))
+                model.start(PlaybackRequest(cloud: title, url: url, addon: "TorBox", file: f.name, startMs: model.cloudPlace(title.id)))
             } catch is CancellationError {
             } catch { model.say(tr("Couldn't play this file"), "exclamationmark.triangle") }
         }
@@ -444,7 +444,7 @@ private struct ListRowStyle: ButtonStyle {
 /// Where a file of the viewer's own was left. It is no title, so it is kept on this Mac alone:
 /// never in the library, Continue Watching or on a tracker.
 extension AppModel {
-    static func isCloudFile(_ id: String) -> Bool { id.hasPrefix("torbox:") }
+    nonisolated static func isCloudFile(_ id: String) -> Bool { id.hasPrefix("torbox:") }
 
     private var cloudKey: String { "cloudPlaces.\(active?.syncId ?? "")" }
 
