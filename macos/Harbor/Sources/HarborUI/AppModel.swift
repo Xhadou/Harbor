@@ -109,7 +109,7 @@ public final class AppModel {
     @ObservationIgnored private var homeTask: Task<Void, Never>?
     @ObservationIgnored private var saveSeq = 0
 
-    public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+    public init(environment: [String: String] = HarborEnvironment.current) {
         self.environment = environment
         let store = DefaultsStore()
         let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
@@ -967,7 +967,7 @@ public final class AppModel {
 
 /// Moments from process start, for the cold-start measurement: printed when HARBOR_TIMING is set.
 public enum Timing {
-    static let on = ProcessInfo.processInfo.environment["HARBOR_TIMING"] != nil
+    static let on = HarborEnvironment.current["HARBOR_TIMING"] != nil
 
     public static func mark(_ what: String) {
         guard on else { return }

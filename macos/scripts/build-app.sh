@@ -17,9 +17,11 @@ version="$(git -C "$repo" describe --tags --match 'v*' --abbrev=0 2>/dev/null | 
 version="${version:-0.1.0}"
 build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
 
-# HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
+# Test builds read the HARBOR_… switches (HarborEnvironment.current); package-app.sh asks for one
+# that doesn't. HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
 flags=(-c release --package-path "$pkg")
-[ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
+[ -n "${HARBOR_SHIPPING:-}" ] || flags+=(-Xswiftc -DHARBOR_DEV)
+[ -z "${HARBOR_SHIPPING:-}" ] && [ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
 swift build "${flags[@]}" --product HarborApp
 bin="$(swift build "${flags[@]}" --show-bin-path)/HarborApp"
 

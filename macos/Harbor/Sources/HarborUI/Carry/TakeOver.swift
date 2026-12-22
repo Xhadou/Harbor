@@ -3,7 +3,7 @@ import HarborKit
 
 /// The first start in the old app's place, before anything reads this app's settings or session.
 public enum TakeOver {
-    public static func ifFirst(environment: [String: String] = ProcessInfo.processInfo.environment) {
+    public static func ifFirst(environment: [String: String] = HarborEnvironment.current) {
         // macOS keeps the windows an app had when it quit, by bundle id. The old app's can't be
         // brought back here, and SwiftUI, told that windows were restored, then opens none.
         UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])

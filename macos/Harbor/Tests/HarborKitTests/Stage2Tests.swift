@@ -128,6 +128,11 @@ struct EnvironmentTests {
         #expect(HarborEnvironment.serviceURL(["HARBOR_SERVICE_URL": "  "]) == harborService)
     }
 
+    @Test func aReleasedAppReadsNoSwitches() {
+        let set = ["HARBOR_DEV_OUTSIDE": "http://x", "HARBOR_SERVICE_URL": "http://x", "HOME": "/Users/a"]
+        #expect(HarborEnvironment.withoutSwitches(set) == ["HOME": "/Users/a"])
+    }
+
     @Test func defaultsStoreKeepsItsOwnKeys() {
         let suite = "app.harbor.tests.\(UUID().uuidString)"
         let d = UserDefaults(suiteName: suite)!
