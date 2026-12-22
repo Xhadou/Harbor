@@ -36,6 +36,7 @@ public struct RootView: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
             }
         }
+        .modifier(CurfewGuard(model: model))
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)

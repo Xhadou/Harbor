@@ -321,6 +321,8 @@ struct WhoView: View {
 struct PinView: View {
     let model: AppModel
     let profile: Profile
+    /// Set when a parent's PIN lets the child carry on, rather than leave.
+    var parent: ParentCheck?
     @State private var digits = ""
     @State private var wrong = false
     @State private var shake: CGFloat = 0
@@ -336,7 +338,7 @@ struct PinView: View {
                 Text(parents ? tr("Parent PIN") : tr("Enter {name}'s PIN", ["name": profile.name]))
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Text(parents ? tr("A parent's PIN is needed to leave the kids profile.") : tr("Profile is locked. Enter the 4-digit PIN to continue."))
+                Text(parent != nil ? tr("Ask a grown-up to enter the parent PIN.") : parents ? tr("A parent's PIN is needed to leave the kids profile.") : tr("Profile is locked. Enter the 4-digit PIN to continue."))
                     .font(Typeface.lead)
                     .foregroundStyle(Theme.inkMuted)
             }
@@ -354,7 +356,7 @@ struct PinView: View {
             }
             .font(Typeface.body)
             .frame(height: 18)
-            Button(tr("common.back"), action: model.cancelPin)
+            Button(tr("common.back"), action: parent?.back ?? model.cancelPin)
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.inkMuted)
                 .keyboardShortcut(.cancelAction)
@@ -367,8 +369,8 @@ struct PinView: View {
         .focused($focused)
         .onAppear {
             focused = true
-            parents = model.holdsParentPin(profile)
-            waitMs = model.pinWaitMs(profile)
+            parents = parent != nil || model.holdsParentPin(profile)
+            waitMs = wait()
         }
         .onKeyPress(characters: .decimalDigits, phases: .down) { press in
             type(press.characters)
@@ -381,7 +383,7 @@ struct PinView: View {
         .task(id: waitMs > 0) {
             while waitMs > 0 {
                 try? await Task.sleep(for: .milliseconds(250))
-                waitMs = model.pinWaitMs(profile)
+                waitMs = wait()
             }
         }
     }
@@ -405,13 +407,24 @@ struct PinView: View {
             .animation(Motion.quick, value: current)
     }
 
+    private func wait() -> Int { parent == nil ? model.pinWaitMs(profile) : model.pinGuard.waitMs(profile.syncId, parent: true) }
+
+    private func check(_ typed: String) -> AppModel.PinAnswer {
+        guard let parent else { return model.tryPin(profile, typed) }
+        if wait() == 0, model.pinGuard.guarded(profile.syncId, parent: true, verify: { pinHash(typed) == parent.hash }) {
+            parent.right()
+            return .right
+        }
+        return wait() > 0 ? .wait(wait()) : .wrong
+    }
+
     private func type(_ s: String) {
         guard waitMs == 0 else { return }
         wrong = false
         for c in s where c.isNumber && digits.count < 4 { digits.append(c) }
         guard digits.count == 4 else { return }
         let typed = digits
-        switch model.tryPin(profile, typed) {
+        switch check(typed) {
         case .right: break
         case .next: withAnimation(Motion.quick) { parents = false; digits = "" }
         case .wrong:
