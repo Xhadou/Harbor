@@ -252,7 +252,7 @@ struct LocalTab: View {
 }
 
 /// On a card of a file nobody has a picture of.
-private struct NoPicture: View {
+struct NoPicture: View {
     let lit: Bool
     var body: some View { Image(systemName: "film").font(.system(size: 30, weight: .light)).foregroundStyle(Theme.inkSubtle).scaleEffect(lit ? 1.08 : 1).animation(Motion.quick, value: lit).allowsHitTesting(false).accessibilityHidden(true) }
 }

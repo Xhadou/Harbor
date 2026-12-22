@@ -207,6 +207,7 @@ struct ServersTab: View {
         let w = sizes.gridPoster, ref = t.ref(poster: page.poster(t, servers, session))
         return CardButton(id: CardID(row: "servers", item: t.id), nav: nav, press: { _ in model.openAtHome(t, as: ref) }) { lit in
             PosterCard(title: ref, width: w, lit: lit, watched: t.kind == .movie && (session.isWatched(ref) || t.progress?.played == true), caption: caption(t))
+                .overlay(alignment: .top) { if ref.poster == nil { NoPicture(lit: lit).frame(width: w, height: w * 1.5) } }
                 .frame(height: look.height(poster: w * 1.5), alignment: .top)
         }
         .contextMenu {

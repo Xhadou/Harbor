@@ -117,6 +117,7 @@ final class HomeServers {
         guard profile == c.profile else { return }
         reload()
         health[c.id] = why == nil ? .active : .inactive
+        if why == nil, libraries[c.id] == nil { Task { await probe(c) } }
         await readItems()
     }
 

@@ -50,7 +50,9 @@ for (const code of codes) {
   for (const key of keys) {
     let found = false;
     for (const k of [key, ...FORMS.map((f) => `${key}#${f}`)]) {
-      const value = tables[code][k] ?? own[k]?.[code];
+      // A table that repeats the English words has no translation yet.
+      const theirs = tables[code][k] === key ? undefined : tables[code][k];
+      const value = theirs ?? own[k]?.[code] ?? tables[code][k];
       if (value === undefined) continue;
       if (k === key || code !== "en") found = true;
       table[k] = value;

@@ -67,6 +67,10 @@
     "tr": "Etiket ekle",
     "vi": "Thêm thẻ"
   },
+  "Add another home server": {
+    "ar": "إضافة خادم منزلي آخر",
+    "ru": "Добавить ещё один домашний сервер"
+  },
   "Add to library": {
     "ar": "إضافة إلى المكتبة",
     "zh": "添加到媒体库",
@@ -100,6 +104,18 @@
     "es": "Añadir a mis colecciones",
     "tr": "Koleksiyonlarıma ekle",
     "vi": "Thêm vào bộ sưu tập của tôi"
+  },
+  "Added 1 new title from your folders": {
+    "ar": "أُضيف عنوان جديد واحد من مجلداتك",
+    "ru": "Из ваших папок добавлено 1 новое название"
+  },
+  "Added {n} new titles from your folders": {
+    "ar": "عناوين جديدة أُضيفت من مجلداتك: {n}",
+    "ru": "Добавлено новых названий из ваших папок: {n}"
+  },
+  "Advanced: use an access token": {
+    "ar": "متقدم: استخدام رمز وصول",
+    "ru": "Дополнительно: использовать токен доступа"
   },
   "All {name} movies": {
     "ar": "كل أفلام {name}",
@@ -203,6 +219,10 @@
     "tr": "En İyi Film ödülü kazananlar",
     "vi": "Phim đoạt giải Phim hay nhất"
   },
+  "Caps what Harbor asks {name} to send. Original streams the file exactly as it is stored.": {
+    "ar": "يحدّ ما يطلبه Harbor من {name}. الخيار «الأصلية» يبث الملف كما هو مخزَّن تمامًا.",
+    "ru": "Ограничивает то, что Harbor запрашивает у {name}. «Оригинал» передаёт файл точно таким, каким он хранится."
+  },
   "Check it in Settings.": {
     "ar": "تحقق منه في الإعدادات.",
     "zh": "请在设置中检查。",
@@ -237,11 +257,15 @@
     "tr": "Yazımı kontrol et ya da daha az kelime dene.",
     "vi": "Hãy kiểm tra chính tả hoặc thử ít từ hơn."
   },
+  "Checks the folders already in your library when you open it and adds anything new it finds. Titles you already have are left alone, including any you corrected with Identify.": {
+    "ar": "يفحص المجلدات الموجودة في مكتبتك عند فتحها ويضيف كل جديد يجده. تبقى العناوين الموجودة لديك كما هي، بما فيها ما صحّحت مطابقته بنفسك.",
+    "ru": "Проверяет папки вашей библиотеки при её открытии и добавляет всё новое. Уже добавленные названия не меняются, в том числе исправленные вами."
+  },
   "Choose episode": {
-    "ar": "اختر حلقة",
+    "ar": "اختر الحلقة",
     "zh": "选择剧集",
     "fr": "Choisir un épisode",
-    "de": "Folge auswählen",
+    "de": "Episode auswählen",
     "hi": "एपिसोड चुनें",
     "id": "Pilih episode",
     "it": "Scegli episodio",
@@ -249,30 +273,30 @@
     "ko": "에피소드 선택",
     "pl": "Wybierz odcinek",
     "pt": "Escolher episódio",
-    "ru": "Выбрать серию",
+    "ru": "Выберите серию",
     "es": "Elegir episodio",
     "tr": "Bölüm seç",
     "vi": "Chọn tập"
   },
   "Choose source for this episode": {
-    "ar": "اختر مصدرًا لهذه الحلقة",
-    "zh": "为这一集选择来源",
+    "ar": "اختر مصدر هذه الحلقة",
+    "zh": "选择本集的来源",
     "fr": "Choisir la source de cet épisode",
-    "de": "Quelle für diese Folge wählen",
-    "hi": "इस एपिसोड के लिए स्रोत चुनें",
+    "de": "Quelle für diese Episode auswählen",
+    "hi": "इस एपिसोड का स्रोत चुनें",
     "id": "Pilih sumber untuk episode ini",
     "it": "Scegli la fonte per questo episodio",
     "ja": "このエピソードのソースを選択",
     "ko": "이 에피소드의 소스 선택",
     "pl": "Wybierz źródło dla tego odcinka",
-    "pt": "Escolher fonte para este episódio",
-    "ru": "Выбрать источник для этой серии",
-    "es": "Elegir fuente para este episodio",
+    "pt": "Escolher a fonte deste episódio",
+    "ru": "Выберите источник для этой серии",
+    "es": "Elegir la fuente de este episodio",
     "tr": "Bu bölüm için kaynak seç",
     "vi": "Chọn nguồn cho tập này"
   },
   "Choose version": {
-    "ar": "اختر إصدارًا",
+    "ar": "اختر النسخة",
     "zh": "选择版本",
     "fr": "Choisir une version",
     "de": "Version auswählen",
@@ -283,10 +307,14 @@
     "ko": "버전 선택",
     "pl": "Wybierz wersję",
     "pt": "Escolher versão",
-    "ru": "Выбрать версию",
+    "ru": "Выберите версию",
     "es": "Elegir versión",
     "tr": "Sürüm seç",
     "vi": "Chọn phiên bản"
+  },
+  "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.": {
+    "ar": "اختر ما إذا كان زر التشغيل يسألك، أو يفضّل هذا الجهاز، أو يفضّل المصادر على الإنترنت، أو ينتقل مباشرة إلى أحد خوادمك المنزلية.",
+    "ru": "Выберите, будет ли кнопка воспроизведения спрашивать вас, предпочитать это устройство, предпочитать онлайн-источники или сразу обращаться к домашнему серверу."
   },
   "Collection deleted": {
     "ar": "تم حذف المجموعة",
@@ -304,6 +332,10 @@
     "es": "Colección eliminada",
     "tr": "Koleksiyon silindi",
     "vi": "Đã xóa bộ sưu tập"
+  },
+  "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.": {
+    "ar": "اربط مكتبات Jellyfin وEmby وPlex على هذا الجهاز. تبقى بيانات الدخول في مخزن الأسرار الخاص بالنظام. لكل خادم جدول تحديث خاص به، وتبقى العناوين المحفوظة متاحة عندما يكون الخادم غير متصل.",
+    "ru": "Подключайте библиотеки Jellyfin, Emby и Plex на этом устройстве. Данные для входа остаются в системном хранилище секретов. У каждого сервера своё расписание обновления, а сохранённые названия доступны, даже когда сервер не в сети."
   },
   "Could not find a media server at that address": {
     "ar": "تعذّر العثور على خادم وسائط على هذا العنوان",
@@ -526,6 +558,14 @@
     "tr": "Tüm zamanların eleştirmenlerce övülenleri",
     "vi": "Được giới phê bình khen ngợi mọi thời đại"
   },
+  "Daily": {
+    "ar": "يوميًا",
+    "ru": "Ежедневно"
+  },
+  "Days": {
+    "ar": "أيام",
+    "ru": "Дни"
+  },
   "Decade": {
     "ar": "العقد",
     "zh": "年代",
@@ -730,6 +770,10 @@
     "tr": "Harbor bu klasörde kendini değiştiremiyor. Uygulamalar klasörüne taşıyın veya yeni sürümü GitHub'dan indirin.",
     "vi": "Harbor không thể tự thay thế trong thư mục này. Hãy chuyển vào Ứng dụng hoặc tải phiên bản mới từ GitHub."
   },
+  "Harbor tries HTTP, HTTPS, reverse proxies, and the provider's default port. Credentials are stored separately.": {
+    "ar": "يجرّب Harbor بروتوكولي HTTP وHTTPS والخوادم الوكيلة العكسية والمنفذ الافتراضي للمزوّد. تُحفظ بيانات الدخول بشكل منفصل.",
+    "ru": "Harbor пробует HTTP, HTTPS, обратные прокси и стандартный порт сервиса. Данные для входа хранятся отдельно."
+  },
   "Harbor {version} needs macOS {system} or newer.": {
     "ar": "يتطلب Harbor {version} نظام macOS {system} أو أحدث.",
     "zh": "Harbor {version} 需要 macOS {system} 或更高版本。",
@@ -780,6 +824,18 @@
     "es": "Historial borrado",
     "tr": "Geçmiş temizlendi",
     "vi": "Đã xóa lịch sử"
+  },
+  "Hours": {
+    "ar": "ساعات",
+    "ru": "Часы"
+  },
+  "How often Harbor re-reads the library index from {name}. Manual only refreshes when you press Sync now.": {
+    "ar": "عدد مرات إعادة قراءة Harbor لفهرس المكتبة من {name}. الخيار اليدوي يحدّث فقط عند الضغط على «مزامنة الآن».",
+    "ru": "Как часто Harbor заново читает каталог библиотеки с {name}. Вручную — только по кнопке «Синхронизировать»."
+  },
+  "How often Harbor re-reads this library automatically.": {
+    "ar": "عدد مرات إعادة قراءة Harbor لهذه المكتبة تلقائيًا.",
+    "ru": "Как часто Harbor автоматически перечитывает эту библиотеку."
   },
   "In Black and White": {
     "ar": "بالأبيض والأسود",
@@ -900,6 +956,10 @@
     "tr": "Kaldığın yerler ve izlendi işaretleri Stremio hesabından silinir. Kaydettiysen yapım kütüphanende kalır.",
     "vi": "Vị trí đang xem và dấu đã xem sẽ bị xóa khỏi tài khoản Stremio. Phim vẫn ở trong thư viện nếu bạn đã lưu."
   },
+  "Keep folders up to date": {
+    "ar": "إبقاء المجلدات محدَّثة",
+    "ru": "Следить за изменениями в папках"
+  },
   "Libraries": {
     "ar": "المكتبات",
     "zh": "媒体库",
@@ -968,6 +1028,10 @@
     "tr": "Medya sunucusu isteği başarısız oldu ({status})",
     "vi": "Yêu cầu tới máy chủ đa phương tiện thất bại ({status})"
   },
+  "Minutes": {
+    "ar": "دقائق",
+    "ru": "Минуты"
+  },
   "Month": {
     "ar": "شهر",
     "zh": "月",
@@ -1035,6 +1099,10 @@
     "es": "Películas nuevas: {name}",
     "tr": "Yeni Filmler: {name}",
     "vi": "Phim điện ảnh mới: {name}"
+  },
+  "No collections on these servers.": {
+    "ar": "لا توجد مجموعات على هذه الخوادم.",
+    "ru": "На этих серверах нет коллекций."
   },
   "No playable media version": {
     "ar": "لا توجد نسخة قابلة للتشغيل",
@@ -1258,11 +1326,11 @@
     "vi": "Phát tệp này"
   },
   "Play this version": {
-    "ar": "تشغيل هذا الإصدار",
+    "ar": "تشغيل هذه النسخة",
     "zh": "播放此版本",
     "fr": "Lire cette version",
     "de": "Diese Version abspielen",
-    "hi": "यह संस्करण चलाएं",
+    "hi": "यह संस्करण चलाएँ",
     "id": "Putar versi ini",
     "it": "Riproduci questa versione",
     "ja": "このバージョンを再生",
@@ -1359,38 +1427,50 @@
     "tr": "Yapım",
     "vi": "Sản xuất"
   },
+  "Recommended: sign in with Plex": {
+    "ar": "موصى به: تسجيل الدخول باستخدام Plex",
+    "ru": "Рекомендуется: войти через Plex"
+  },
+  "Refresh every": {
+    "ar": "التحديث كل",
+    "ru": "Обновлять каждые"
+  },
+  "Refresh this library": {
+    "ar": "تحديث هذه المكتبة",
+    "ru": "Обновлять эту библиотеку"
+  },
   "Remove from library; keep file": {
-    "ar": "إزالة من المكتبة مع الاحتفاظ بالملف",
-    "zh": "从资料库移除，保留文件",
-    "fr": "Retirer de la bibliothèque, garder le fichier",
-    "de": "Aus der Bibliothek entfernen, Datei behalten",
+    "ar": "إزالة من المكتبة مع إبقاء الملف",
+    "zh": "从媒体库移除，保留文件",
+    "fr": "Retirer de la médiathèque, garder le fichier",
+    "de": "Aus Mediathek entfernen, Datei behalten",
     "hi": "लाइब्रेरी से हटाएँ, फ़ाइल रखें",
-    "id": "Hapus dari pustaka, simpan file",
+    "id": "Hapus dari perpustakaan, simpan file",
     "it": "Rimuovi dalla libreria, conserva il file",
     "ja": "ライブラリから削除（ファイルは残す）",
-    "ko": "라이브러리에서 제거(파일 유지)",
+    "ko": "라이브러리에서 제거 (파일은 유지)",
     "pl": "Usuń z biblioteki, zachowaj plik",
     "pt": "Remover da biblioteca, manter o arquivo",
-    "ru": "Убрать из библиотеки, файл оставить",
-    "es": "Quitar de la biblioteca y conservar el archivo",
-    "tr": "Kitaplıktan kaldır, dosyayı koru",
+    "ru": "Убрать из библиотеки, сохранить файл",
+    "es": "Quitar de la biblioteca, conservar el archivo",
+    "tr": "Kütüphaneden kaldır, dosyayı tut",
     "vi": "Xóa khỏi thư viện, giữ lại tệp"
   },
   "Remove {count} entries from library; keep files": {
-    "ar": "إزالة {count} من العناصر من المكتبة مع الاحتفاظ بالملفات",
-    "zh": "从资料库移除 {count} 个条目，保留文件",
-    "fr": "Retirer {count} éléments de la bibliothèque, garder les fichiers",
-    "de": "{count} Einträge aus der Bibliothek entfernen, Dateien behalten",
-    "hi": "लाइब्रेरी से {count} एंट्री हटाएँ, फ़ाइलें रखें",
-    "id": "Hapus {count} entri dari pustaka, simpan file",
+    "ar": "إزالة {count} من العناصر من المكتبة مع إبقاء الملفات",
+    "zh": "从媒体库移除 {count} 个条目，保留文件",
+    "fr": "Retirer {count} entrées de la médiathèque, garder les fichiers",
+    "de": "{count} Einträge aus Mediathek entfernen, Dateien behalten",
+    "hi": "लाइब्रेरी से {count} प्रविष्टियाँ हटाएँ, फ़ाइलें रखें",
+    "id": "Hapus {count} entri dari perpustakaan, simpan file",
     "it": "Rimuovi {count} voci dalla libreria, conserva i file",
-    "ja": "ライブラリから {count} 件を削除（ファイルは残す）",
-    "ko": "라이브러리에서 {count}개 항목 제거(파일 유지)",
+    "ja": "ライブラリから{count}件を削除（ファイルは残す）",
+    "ko": "라이브러리에서 {count}개 항목 제거 (파일은 유지)",
     "pl": "Usuń z biblioteki pozycje: {count}, zachowaj pliki",
     "pt": "Remover {count} itens da biblioteca, manter os arquivos",
-    "ru": "Убрать из библиотеки записей: {count}, файлы оставить",
-    "es": "Quitar {count} elementos de la biblioteca y conservar los archivos",
-    "tr": "{count} öğeyi kitaplıktan kaldır, dosyaları koru",
+    "ru": "Убрать из библиотеки записи ({count}), сохранить файлы",
+    "es": "Quitar {count} entradas de la biblioteca, conservar los archivos",
+    "tr": "Kütüphaneden {count} öğeyi kaldır, dosyaları tut",
     "vi": "Xóa {count} mục khỏi thư viện, giữ lại tệp"
   },
   "Remove {count} entries from the local library? Files on disk are kept.": {
@@ -1579,6 +1659,10 @@
     "es": "Inicia sesión desde los Ajustes de este perfil. La biblioteca y los addons siguen separados.",
     "tr": "Bu profilin Ayarlar bölümünden giriş yapın. Kitaplık ve eklentiler ayrı kalır.",
     "vi": "Đăng nhập từ Cài đặt của hồ sơ này. Thư viện và addon vẫn tách riêng."
+  },
+  "Signed in. Enter your server address below.": {
+    "ar": "تم تسجيل الدخول. أدخل عنوان خادمك أدناه.",
+    "ru": "Вход выполнен. Введите адрес сервера ниже."
   },
   "Skipping": {
     "ar": "التخطي",
@@ -1921,21 +2005,21 @@
     "vi": "Danh sách này đến từ tài khoản bạn chưa kết nối. Hãy kết nối trong Cài đặt."
   },
   "This local file is no longer available.": {
-    "ar": "لم يعد هذا الملف المحلي متاحًا.",
+    "ar": "لم يعد هذا الملف المحلّي متاحًا.",
     "zh": "此本地文件已不可用。",
     "fr": "Ce fichier local n'est plus disponible.",
     "de": "Diese lokale Datei ist nicht mehr verfügbar.",
-    "hi": "यह लोकल फ़ाइल अब उपलब्ध नहीं है।",
+    "hi": "यह स्थानीय फ़ाइल अब उपलब्ध नहीं है।",
     "id": "File lokal ini tidak lagi tersedia.",
     "it": "Questo file locale non è più disponibile.",
-    "ja": "このローカルファイルはもう利用できません。",
-    "ko": "이 로컬 파일은 더 이상 사용할 수 없습니다.",
+    "ja": "このローカルファイルは利用できなくなりました。",
+    "ko": "이 로컬 파일을 더 이상 사용할 수 없습니다.",
     "pl": "Ten plik lokalny nie jest już dostępny.",
     "pt": "Este arquivo local não está mais disponível.",
     "ru": "Этот локальный файл больше недоступен.",
     "es": "Este archivo local ya no está disponible.",
-    "tr": "Bu yerel dosya artık mevcut değil.",
-    "vi": "Tệp cục bộ này không còn khả dụng."
+    "tr": "Bu yerel dosya artık kullanılamıyor.",
+    "vi": "Tệp cục bộ này không còn nữa."
   },
   "This page needs a TMDB key": {
     "ar": "تحتاج هذه الصفحة إلى مفتاح TMDB",
@@ -2124,6 +2208,10 @@
     "tr": "Başka bir kelime dene ya da her şeyi göster.",
     "vi": "Hãy thử từ khác hoặc hiện tất cả."
   },
+  "Unknown quality": {
+    "ar": "جودة غير معروفة",
+    "ru": "Качество неизвестно"
+  },
   "Unmatched": {
     "ar": "غير مطابَق",
     "zh": "未匹配",
@@ -2158,6 +2246,10 @@
     "tr": "İzleme geçmişi",
     "vi": "Lịch sử xem"
   },
+  "Weeks": {
+    "ar": "أسابيع",
+    "ru": "Недели"
+  },
   "What it is about": {
     "ar": "عمّ تدور",
     "zh": "内容简介",
@@ -2174,6 +2266,10 @@
     "es": "De qué trata",
     "tr": "Ne hakkında",
     "vi": "Nội dung"
+  },
+  "Where Play looks first": {
+    "ar": "أين يبحث التشغيل أولًا",
+    "ru": "Где искать в первую очередь"
   },
   "Which of the libraries on {name} Harbor shows.": {
     "ar": "مكتبات {name} التي يعرضها Harbor.",
