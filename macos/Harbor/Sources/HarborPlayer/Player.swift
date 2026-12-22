@@ -6,7 +6,7 @@ import AppKit
 public final class Player {
     public let state: PlayerState
     /// The picture, for `PlayerVideoView`; nil when playing without video.
-    public let videoLayer: MPVLayer?
+    public internal(set) var videoLayer: MPVLayer?
     let renderer: VideoRenderer?
     /// The view that shows the layer, and the place it has in the player's own screen.
     var videoView: VideoHostView?

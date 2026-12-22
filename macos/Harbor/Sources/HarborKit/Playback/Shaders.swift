@@ -154,6 +154,9 @@ public struct ShaderChoice: Sendable {
         return (before.flatMap(\.files) + middle + after.flatMap(\.files), stages.flatMap(\.options))
     }
 
+    /// Shaders turn HDR into an ordinary picture themselves.
+    public var mapsHDR: Bool { !hdrToSdr && installed["hdr-toys"]?.on == true }
+
     private var stages: [(order: Int, files: [String], options: [(String, String)])] {
         ShaderPack.all.compactMap { pack in
             guard let have = installed[pack.id], have.on, !(pack.id == "hdr-toys" && hdrToSdr) else { return nil }

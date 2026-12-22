@@ -38,6 +38,9 @@ extension SettingsCatalog {
     static let engine = SettingsTab(id: "engine", label: trKey("Engine"), sections: [
         SettingsSection(group: trKey("HDR"), rows: [
             toggle("playerHdrToSdr", trKey("HDR-to-SDR tonemapping"), trKey("Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.")),
+            SettingsRow(id: "playerMacEdr", label: trKey("True HDR, embedded"),
+                        desc: trKey("Sends HDR films to the display as HDR instead of mapping them down. Needs HDR-to-SDR tonemapping off and a display that can go brighter than white."),
+                        rests: { $0.flag("playerHdrToSdr") }),
             segments("playerDisplayPanel", trKey("Display panel"), trKey("Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR."),
                      [("auto", trKey("Auto")), ("oled", "OLED"), ("lcd", "LCD")], shown: { $0.flag("playerHdrToSdr") }),
         ]),

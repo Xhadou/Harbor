@@ -406,10 +406,12 @@ struct CatalogRow: View {
         let title = tr(row.label), desc = row.says?(model) ?? row.desc.map { tr($0) }
         switch row.control {
         case .toggle:
-            let on = value?.looseBool ?? false
-            SettingLine(id: row.id, title: title, desc: desc, press: { put(.bool(!on)) }, step: { put(.bool($0 > 0)) }) {
-                WhiteSwitch(on: on) { put(.bool(!on)) }
+            let on = value?.looseBool ?? false, rests = row.rests(model)
+            SettingLine(id: row.id, title: title, desc: desc, press: { if !rests { put(.bool(!on)) } }, step: { if !rests { put(.bool($0 > 0)) } }) {
+                WhiteSwitch(on: on) { put(.bool(!on)) }.disabled(rests)
             }
+            .opacity(rests ? 0.45 : 1)
+            .animation(.easeOut(duration: 0.25), value: rests)
         case .segments(let options):
             let now = options.firstIndex { same($0.value, value) }
             SettingLine(id: row.id, title: title, desc: desc, step: { step(options, now, $0) }) {

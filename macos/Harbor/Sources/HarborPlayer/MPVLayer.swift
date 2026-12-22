@@ -6,10 +6,18 @@ import SwiftUI
 /// frame queue when a frame is due), not by Core Animation's clock.
 public final class MPVLayer: CAOpenGLLayer {
     private let renderer: VideoRenderer?
+    /// The colours it is drawn in when it goes past an ordinary picture's brightness.
+    let hdr: HDRSpace?
 
-    init(renderer: VideoRenderer) {
+    init(renderer: VideoRenderer, hdr: HDRSpace? = nil) {
         self.renderer = renderer
+        self.hdr = hdr
         super.init()
+        if let hdr {
+            colorspace = CGColorSpace(name: hdr == .bt2020 ? CGColorSpace.itur_2100_PQ : CGColorSpace.displayP3_PQ)
+            contentsFormat = .RGBA16Float
+            wantsExtendedDynamicRangeContent = true
+        }
         isAsynchronous = false
         isOpaque = true
         needsDisplayOnBoundsChange = true
@@ -20,6 +28,7 @@ public final class MPVLayer: CAOpenGLLayer {
     // Core Animation's copies for presentation; they never draw.
     override init(layer: Any) {
         renderer = nil
+        hdr = nil
         super.init(layer: layer)
     }
 
@@ -27,7 +36,7 @@ public final class MPVLayer: CAOpenGLLayer {
 
     public override func copyCGLPixelFormat(forDisplayMask mask: UInt32) -> CGLPixelFormatObj {
         guard let renderer else { return super.copyCGLPixelFormat(forDisplayMask: mask) }
-        return CGLRetainPixelFormat(renderer.pixelFormat)
+        return CGLRetainPixelFormat(hdr == nil ? renderer.pixelFormat : renderer.floatFormat ?? renderer.pixelFormat)
     }
 
     public override func copyCGLContext(forPixelFormat pf: CGLPixelFormatObj) -> CGLContextObj {
@@ -39,7 +48,7 @@ public final class MPVLayer: CAOpenGLLayer {
     public override func releaseCGLPixelFormat(_ pf: CGLPixelFormatObj) { CGLReleasePixelFormat(pf) }
 
     public override func draw(inCGLContext ctx: CGLContextObj, pixelFormat pf: CGLPixelFormatObj, forLayerTime t: CFTimeInterval, displayTime ts: UnsafePointer<CVTimeStamp>?) {
-        renderer?.draw()
+        renderer?.draw(float: hdr != nil)
     }
 }
 
@@ -71,7 +80,34 @@ public struct PlayerVideoView: NSViewRepresentable {
     }
 }
 
+/// The colours of an HDR film, as the display is told of them.
+public enum HDRSpace: Sendable { case bt2020, displayP3 }
+
 extension Player {
+    /// HDR as it is, on a float surface in the film's own curve; nil for the ordinary 8-bit
+    /// picture. A surface can't change its kind, so the layer is another one, on the same mpv.
+    /// `peak` is what the display reaches, in nits: brighter parts are brought down to it rather
+    /// than cut off, and a display that can take all of the film gets it untouched.
+    public func showHDR(_ space: HDRSpace?, peak: Int = 0) {
+        guard let renderer, let old = videoLayer, space == nil || renderer.floatFormat != nil else { return }
+        for (name, value) in Self.target(space, peak: peak) { set(name, value) }
+        guard old.hdr != space else { return }
+        let layer = MPVLayer(renderer: renderer, hdr: space)
+        layer.contentsScale = old.contentsScale
+        layer.frame = old.frame
+        videoLayer = layer
+        videoView?.layer = layer
+        if videoView?.window != nil { renderer.show(in: layer) }
+    }
+
+    /// The colours the picture is shown in now, when that is HDR.
+    public var hdr: HDRSpace? { videoLayer?.hdr }
+
+    static func target(_ space: HDRSpace?, peak: Int) -> [(String, String)] {
+        guard let space else { return [("target-trc", "auto"), ("target-prim", "auto"), ("target-peak", "auto")] }
+        return [("target-prim", space == .bt2020 ? "bt.2020" : "display-p3"), ("target-trc", "pq"), ("target-peak", peak > 0 ? String(min(max(peak, 10), 10_000)) : "auto")]
+    }
+
     /// Moves the picture into another view, in any window: mpv and what it has read stay as they are.
     public func showVideo(in place: NSView) {
         let view = videoView ?? VideoHostView()
@@ -92,6 +128,9 @@ extension Player {
         get { videoView?.hidesWhenMoved ?? false }
         set { videoView?.hidesWhenMoved = newValue }
     }
+
+    /// The screen the picture is on.
+    public var videoScreen: NSScreen? { videoView?.window?.screen }
 
     /// Back to the view SwiftUI shows it in.
     public func returnVideo() { if let home { showVideo(in: home) } }

@@ -91,6 +91,8 @@ struct SettingsRow: Identifiable {
     var set: (@MainActor (AppModel, JSON) -> Void)?
     /// Said in `desc`'s place: what the row stands at. Shown as it is.
     var says: (@MainActor (AppModel) -> String?)?
+    /// Seen but not to be changed: another setting has to go first.
+    var rests: @MainActor (AppModel) -> Bool = { _ in false }
 }
 
 @MainActor

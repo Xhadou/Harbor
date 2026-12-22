@@ -19,20 +19,25 @@ final class VideoRenderer: @unchecked Sendable {
     private var render: OpaquePointer?
     private weak var layer: CALayer?
 
-    init?() {
+    /// The float surface of an HDR layer, made the first time a film needs it; nil on graphics
+    /// without one.
+    private(set) lazy var floatFormat = Self.format([kCGLPFAColorSize, CGLPixelFormatAttribute(64), kCGLPFAColorFloat])
+
+    private static func format(_ color: [CGLPixelFormatAttribute]) -> CGLPixelFormatObj? {
         var attributes: [CGLPixelFormatAttribute] = [
             kCGLPFAOpenGLProfile, CGLPixelFormatAttribute(kCGLOGLPVersion_3_2_Core.rawValue),
             kCGLPFAAccelerated, kCGLPFADoubleBuffer,
-            // 8 bits, as the current app uses outside HDR. Core Animation reads a float
-            // surface as linear light, which would encode mpv's output a second time.
-            kCGLPFAColorSize, CGLPixelFormatAttribute(24),
-            kCGLPFAAllowOfflineRenderers,
-            CGLPixelFormatAttribute(0),
-        ]
+        ] + color + [kCGLPFAAllowOfflineRenderers, CGLPixelFormatAttribute(0)]
         var format: CGLPixelFormatObj?
         var count: GLint = 0
         CGLChoosePixelFormat(&attributes, &format, &count)
-        guard let format else { return nil }
+        return format
+    }
+
+    init?() {
+        // 8 bits, as the current app uses outside HDR. Core Animation reads a float surface as
+        // linear light, which would encode mpv's output a second time.
+        guard let format = Self.format([kCGLPFAColorSize, CGLPixelFormatAttribute(24)]) else { return nil }
         var context: CGLContextObj?
         guard CGLCreateContext(format, nil, &context) == kCGLNoError, let context else {
             CGLReleasePixelFormat(format)
@@ -45,6 +50,7 @@ final class VideoRenderer: @unchecked Sendable {
     deinit {
         CGLReleaseContext(glContext)
         CGLReleasePixelFormat(pixelFormat)
+        if let floatFormat { CGLReleasePixelFormat(floatFormat) }
     }
 
     /// The layer that shows the frames; `display()` on it draws the next one.
@@ -136,7 +142,7 @@ final class VideoRenderer: @unchecked Sendable {
 
     /// Draws into the framebuffer Core Animation bound, at the viewport's size. The context is
     /// already current; the (recursive) lock is taken again so `render` is read under it.
-    func draw() {
+    func draw(float: Bool) {
         CGLLockContext(glContext)
         defer { CGLUnlockContext(glContext) }
         var fbo: GLint = 0
@@ -149,7 +155,7 @@ final class VideoRenderer: @unchecked Sendable {
             glFlush()
             return
         }
-        var target = mpv_opengl_fbo(fbo: fbo, w: viewport[2], h: viewport[3], internal_format: 0)
+        var target = mpv_opengl_fbo(fbo: fbo, w: viewport[2], h: viewport[3], internal_format: float ? GL_RGBA16F : 0)
         var flip: CInt = 1
         withUnsafeMutablePointer(to: &target) { target in
             withUnsafeMutablePointer(to: &flip) { flip in

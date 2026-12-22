@@ -279,3 +279,12 @@ import Testing
         }
     }
 }
+
+struct HDRSettingTests {
+    @Test func trueHDRNeedsTheMappingOff() throws {
+        let on = PlayerExtras(settings: try JSON(parsing: #"{"playerMacEdr":true,"playerHdrToSdr":false}"#).object)
+        #expect(on.showsHDR)
+        #expect(!PlayerExtras(settings: try JSON(parsing: #"{"playerMacEdr":true}"#).object).showsHDR)
+        #expect(!PlayerExtras(settings: nil).showsHDR)
+    }
+}

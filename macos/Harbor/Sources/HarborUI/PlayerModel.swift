@@ -108,6 +108,7 @@ final class PlayerModel {
         rules = TrackRules(settings: app?.settings)
         applyLook()
         player.state.heard = { [console] level, from, text in console.add(level, from, text) }
+        player.state.colorsChanged = { [weak self] in self?.showColors() }
         seekPictures.model = self
         party?.player = self
         keys.start { [weak self] in self?.key($0) ?? false }
@@ -123,6 +124,10 @@ final class PlayerModel {
             }
         }
     }
+
+    /// The brightness HDR is mapped to, in nits, and the wait for the display to settle on it.
+    var peak = 0
+    var settling: Task<Void, Never>?
 
     func load(_ req: PlaybackRequest) {
         let another = req.videoId != request.videoId
@@ -234,6 +239,7 @@ final class PlayerModel {
         opened = source
         for (k, v) in StreamSetup.options(source.opening) { player.set(k, v) }
         for (k, v) in extras.toneMapping { player.set(k, v) }
+        showColors(again: true)
         player.set("audio-device", extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
         player.command(["af", "set", extras.audioFilters])
         let tuning = MpvTuning(settings: app?.settings)
@@ -665,6 +671,8 @@ final class PlayerModel {
                 MainActor.assumeIsolated { if let self { act(self) } }
             })
         }
+        on(NSWindow.didChangeScreenNotification) { $0.showColors(); $0.settlePeak() }
+        on(NSApplication.didChangeScreenParametersNotification) { $0.showColors(); $0.settlePeak() }
         on(NSWindow.didMiniaturizeNotification) { $0.away("pauseMinimized") }
         on(NSApplication.didResignActiveNotification) { $0.away("pauseUnfocused") }
         on(NSWindow.didDeminiaturizeNotification) { $0.back() }

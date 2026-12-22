@@ -25,7 +25,7 @@ public final class MPVCore: @unchecked Sendable {
     public static let observed = [
         "time-pos", "duration", "pause", "eof-reached", "paused-for-cache", "demuxer-cache-duration",
         "seeking", "idle-active", "speed", "volume", "mute", "track-list", "chapter-list",
-        "dwidth", "dheight", "path", "hwdec-current", "width", "height", "video-params/gamma", "sub-delay", "audio-delay",
+        "dwidth", "dheight", "path", "hwdec-current", "width", "height", "video-params/primaries", "video-params/gamma", "sub-delay", "audio-delay",
         "ab-loop-a", "ab-loop-b",
     ]
 

@@ -2157,5 +2157,22 @@
   "es": "Mostrar u ocultar la barra lateral",
   "tr": "Kenar çubuğunu göster veya gizle",
   "vi": "Hiện hoặc ẩn thanh bên"
+ },
+ "Sends HDR films to the display as HDR instead of mapping them down. Needs HDR-to-SDR tonemapping off and a display that can go brighter than white.": {
+  "ar": "يرسل أفلام HDR إلى الشاشة كما هي بدلاً من تحويلها. يتطلب إيقاف تحويل HDR إلى SDR وشاشة يمكنها تجاوز سطوع اللون الأبيض.",
+  "zh": "将 HDR 影片以 HDR 直接输出到显示器，而不是映射为 SDR。需要关闭 HDR 到 SDR 色调映射，且显示器亮度可高于标准白。",
+  "fr": "Envoie les films HDR à l’écran en HDR au lieu de les convertir. Nécessite de désactiver la conversion HDR vers SDR et un écran capable de dépasser le blanc.",
+  "de": "Gibt HDR-Filme als HDR an den Bildschirm weiter, statt sie umzurechnen. Dafür muss die HDR-zu-SDR-Umrechnung aus sein und der Bildschirm heller als Weiß werden können.",
+  "hi": "HDR फ़िल्मों को घटाने के बजाय HDR में ही डिस्प्ले पर भेजता है। इसके लिए HDR-से-SDR टोनमैपिंग बंद और सफ़ेद से ज़्यादा चमक सकने वाला डिस्प्ले चाहिए।",
+  "id": "Mengirim film HDR ke layar sebagai HDR, bukan diturunkan. Perlu tonemapping HDR ke SDR dimatikan dan layar yang bisa lebih terang dari putih.",
+  "it": "Invia i film HDR allo schermo in HDR invece di convertirli. Richiede la conversione da HDR a SDR disattivata e uno schermo che superi la luminosità del bianco.",
+  "ja": "HDR映画をSDRに変換せず、HDRのままディスプレイに送ります。HDRからSDRへのトーンマッピングをオフにし、白より明るく表示できるディスプレイが必要です。",
+  "ko": "HDR 영화를 변환하지 않고 HDR 그대로 디스플레이에 보냅니다. HDR-SDR 톤 매핑을 끄고, 흰색보다 더 밝게 표시할 수 있는 디스플레이가 필요합니다.",
+  "pl": "Wysyła filmy HDR na ekran jako HDR zamiast je przeliczać. Wymaga wyłączonej konwersji HDR na SDR i ekranu, który może świecić jaśniej niż biel.",
+  "pt": "Envia filmes HDR para a tela em HDR em vez de convertê-los. Exige a conversão de HDR para SDR desligada e uma tela que passe do brilho do branco.",
+  "ru": "Выводит HDR-фильмы на экран в HDR, а не преобразует их. Нужно выключить преобразование HDR в SDR, а экран должен быть ярче обычного белого.",
+  "es": "Envía las películas HDR a la pantalla en HDR en vez de convertirlas. Requiere desactivar la conversión de HDR a SDR y una pantalla que supere el brillo del blanco.",
+  "tr": "HDR filmleri dönüştürmek yerine ekrana HDR olarak gönderir. HDR'den SDR'ye ton eşlemenin kapalı olması ve beyazdan daha parlak olabilen bir ekran gerekir.",
+  "vi": "Gửi phim HDR tới màn hình ở dạng HDR thay vì chuyển xuống. Cần tắt chuyển HDR sang SDR và một màn hình có thể sáng hơn màu trắng."
  }
 }

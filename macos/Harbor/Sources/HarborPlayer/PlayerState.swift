@@ -101,6 +101,7 @@ public final class PlayerState {
     public private(set) var sourceHeight: Int?
     /// The transfer curve ("pq", "hlg", "bt.1886"), which says whether the film is HDR.
     public private(set) var gamma: String?
+    public private(set) var primaries: String?
     public private(set) var hwdec: String?
     /// Seconds the subtitles and the sound are moved by.
     public private(set) var subtitleDelay: Double = 0
@@ -115,6 +116,9 @@ public final class PlayerState {
 
     /// mpv's own messages, for the playback console. Off the observed state: nothing redraws for them.
     @ObservationIgnored public var heard: ((_ level: String, _ from: String, _ text: String) -> Void)?
+
+    /// The film's curve or colours became known: what it is shown on may have to change.
+    @ObservationIgnored public var colorsChanged: (() -> Void)?
 
     private var entry: Int64?
     private var refused: Int?
@@ -131,7 +135,9 @@ public final class PlayerState {
     public var durationMs: Int? { duration.map { Int(($0 * 1000).rounded()) } }
 
     func apply(_ events: [MPVEvent]) {
+        let before = (gamma, primaries)
         for event in events { apply(event) }
+        if before != (gamma, primaries) { colorsChanged?() }
     }
 
     private func apply(_ event: MPVEvent) {
@@ -192,6 +198,7 @@ public final class PlayerState {
         case "width": sourceWidth = value.int
         case "height": sourceHeight = value.int
         case "video-params/gamma": gamma = value.string
+        case "video-params/primaries": primaries = value.string
         case "hwdec-current": hwdec = value.string
         case "sub-delay": subtitleDelay = value.double ?? 0
         case "audio-delay": audioDelay = value.double ?? 0

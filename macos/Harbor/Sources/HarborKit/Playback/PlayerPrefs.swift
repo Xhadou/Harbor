@@ -94,6 +94,9 @@ public struct PlayerExtras: Hashable, Sendable {
         ]
     }
 
+    /// HDR sent to the display as it is.
+    public var showsHDR: Bool { macEDR && !hdrToSdr }
+
     /// mpv's filter list for the sound; a limiter keeps whatever they add from clipping.
     public var audioFilters: String {
         var parts: [String] = []
