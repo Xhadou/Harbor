@@ -356,6 +356,7 @@ struct SettingField: View {
             if secure { SecureField(placeholder, text: $text) } else { TextField(placeholder, text: $text) }
         }
         .textFieldStyle(.plain)
+        .fieldSide()
         .tint(Theme.ink)
         .font(.system(size: 14))
         .focused(focus)

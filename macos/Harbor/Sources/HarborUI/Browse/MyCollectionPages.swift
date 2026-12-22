@@ -220,7 +220,7 @@ struct CollectionEditor: View {
 
     private func field(_ prompt: String, _ text: Binding<String>, _ f: Field, lines: Int = 1) -> some View {
         TextField("", text: text, prompt: Text(prompt).foregroundStyle(Theme.inkSubtle), axis: lines > 1 ? .vertical : .horizontal)
-            .textFieldStyle(.plain)
+            .textFieldStyle(.plain).fieldSide()
             .tint(Theme.ink)
             .font(.system(size: 14))
             .lineLimit(lines, reservesSpace: lines > 1)

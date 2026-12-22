@@ -50,7 +50,7 @@ final class BrowseSession {
     private(set) var mine: [TitleCollection] = []
 
     static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "streaming", "feedLocaleBias", "preferredLanguages",
-                         "calendarSource", "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "librarySort", "uiLanguage"]
+                         "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage"]
     static func reads(_ settings: JSON.Object?) -> JSON.Object { fields.reduce(into: JSON.Object()) { $0[$1] = settings?[$1] } }
 
     var hasKey: Bool { browsing.tmdb.hasKey }

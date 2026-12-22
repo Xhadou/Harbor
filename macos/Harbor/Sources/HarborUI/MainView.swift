@@ -235,6 +235,7 @@ struct Sidebar: View {
                         } icon: {
                             PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
                         }
+                        .quietSelection()
                         .tag(e.place)
                     }
                 } header: { if let t = group.group.title { Text(t) } }

@@ -150,6 +150,8 @@ extension AppModel {
     /// A child's profile has no Settings; the primary sets it up from its own.
     public var canOpenSettings: Bool { active?.kid == false && playback == nil && phase == .main }
 
+    public var canSearch: Bool { active?.kid == false && playback == nil && phase == .main && !center.isOpen }
+
     public func openSettings(page: String? = nil, tab: String? = nil) {
         guard canOpenSettings, !center.isOpen else { return }
         if locksHold {
@@ -247,6 +249,8 @@ extension AppModel {
     func settingsChanged(_ keys: Set<String>) {
         if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l); refreshHome() }
         if keys.contains("trayAlwaysOnTop") { applyWindowLevel() }
+        // After the write, so what is read again has it.
+        if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
     }
 

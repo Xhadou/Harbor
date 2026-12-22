@@ -38,7 +38,7 @@ struct HomeView: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !model.center.isOpen, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty, model: model)
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
             nav.lines = { [model] in

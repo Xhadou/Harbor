@@ -206,7 +206,7 @@ extension View {
 
     /// The arrow keys, Return and Escape for a page of cards.
     func cardKeys(_ nav: CardNav, focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel, escape: (() -> Void)? = nil) -> some View {
-        holdsKeys(focused, when: active, model: model)
+        holdsKeys(focused, when: active && !model.center.isOpen, model: model)
             .onSideKeys { nav.move(dx: $0, dy: 0); return .handled }
             .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
             .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }

@@ -38,6 +38,7 @@ public final class AppModel {
 
     /// What the profile browses with: made when its Home loads, gone when it leaves.
     private(set) var browse: BrowseSession?
+    @ObservationIgnored private var browseStale = false
     /// A short word on what just happened.
     public internal(set) var saying: Saying?
     /// The collection being made or changed, and the one about to be deleted.
@@ -350,7 +351,7 @@ public final class AppModel {
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key
-        privateWatching = key == nil || source != p.syncId
+        privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
         let shelf: AddonShelf = key.map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: source)
         if key == nil { await seedDevAddons(shelf) }
         async let readAddons = (try? await shelf.read()) ?? []
@@ -396,13 +397,20 @@ public final class AppModel {
         let from = await trackers.source(p.syncId, "tmdbKey") == "own" ? p.syncId : main ?? p.syncId
         let key = await vault.sealedSetting(from, "tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"]
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-        if let b = browse, b.tmdbKey == key, b.reads == BrowseSession.reads(settings), b.descriptors == descriptors, b.profile == p { return }
+        if !browseStale, let b = browse, b.tmdbKey == key, b.reads == BrowseSession.reads(settings), b.descriptors == descriptors, b.profile == p { return }
+        browseStale = false
         browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
                                model: self, service: HarborEnvironment.serviceURL(environment))
         for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey)] {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
             browse?[keyPath: path] = await vault.sealedSetting(from, field)
         }
+    }
+
+    /// The keys or the sign-ins changed: every page is asked for anew with them.
+    func browseAgain() {
+        browseStale = true
+        refreshHome()
     }
 
     private func browseReady() {

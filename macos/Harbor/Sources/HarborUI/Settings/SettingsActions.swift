@@ -189,12 +189,14 @@ extension AppModel {
         guard let p = active, !p.isPrimary else { return }
         await trackers.setSource(p.syncId, item, own ? "own" : "primary")
         await readConnections()
+        browseAgain()
     }
 
     func disconnect(_ t: Tracker) async {
         guard let p = active else { return }
         await trackers.disconnect(p.syncId, t)
         await readConnections()
+        browseAgain()
     }
 
     /// Saves a key typed for the profile; one that isn't the primary then uses its own. Blank takes it out.
@@ -207,6 +209,7 @@ extension AppModel {
         }
         if !p.isPrimary, !typed.isEmpty { await trackers.setSource(p.syncId, field, "own") }
         await readConnections()
+        browseAgain()
         return true
     }
 

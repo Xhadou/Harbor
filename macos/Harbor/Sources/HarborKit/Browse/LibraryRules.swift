@@ -27,7 +27,7 @@ public struct LibraryShare: Hashable, Sendable {
     }
 
     /// On unless chosen off; settings from before that was the default read as on.
-    static func separates(_ s: JSON.Object?) -> Bool { s?.bool("_libraryPerProfileV1") != true || s?.bool("libraryPerProfile") != false }
+    public static func separates(_ s: JSON.Object?) -> Bool { s?.bool("_libraryPerProfileV1") != true || s?.bool("libraryPerProfile") != false }
 
     /// The latest of a profile's records for any of a title's ids.
     func record(_ profile: String, _ ids: [String]) -> OwnerRecord? {

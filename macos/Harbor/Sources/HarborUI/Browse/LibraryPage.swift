@@ -45,6 +45,7 @@ struct LibraryPage: View {
                 .padding(.bottom, 72)
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
+            .quiets(nav)
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
@@ -77,6 +78,7 @@ struct LibraryPage: View {
             }
         }
         .padding(.horizontal, Theme.pageInset)
+        .onChange(of: session.libraryView.sort) { _, s in model.change("librarySort", .string(s.rawValue)) }
     }
 
     private func animated<V>(_ path: WritableKeyPath<LibraryView, V>) -> Binding<V> {

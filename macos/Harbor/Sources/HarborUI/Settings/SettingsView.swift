@@ -48,9 +48,9 @@ struct SettingsView: View {
         .background { Button("", action: escape).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
     }
 
-    /// The page's keys, which a field being typed in keeps for itself.
+    /// The page's keys, which a field being typed in keeps for itself, and a question over the page.
     private func onPage(_ act: () -> Void) -> KeyPress.Result {
-        if NSApp.keyWindow?.firstResponder is NSTextView { return .ignored }
+        if center.dialog != nil || NSApp.keyWindow?.firstResponder is NSTextView { return .ignored }
         act()
         return .handled
     }

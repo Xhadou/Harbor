@@ -27,9 +27,9 @@ struct HarborApp: App {
                     .disabled(!model.canOpenSettings)
             }
             CommandGroup(after: .textEditing) {
-                Button(tr("Search")) { model.closeSettings(); model.openSearch() }
+                Button(tr("Search")) { model.openSearch() }
                     .keyboardShortcut("f", modifiers: .command)
-                    .disabled(model.active == nil || model.active?.kid == true || model.playback != nil)
+                    .disabled(!model.canSearch)
             }
             CommandGroup(before: .sidebar) {
                 ForEach(Array(model.places.prefix(9).enumerated()), id: \.element) { i, place in
@@ -79,5 +79,4 @@ struct HarborApp: App {
 }
 
 Timing.mark("main")
-AppModel.mirrorWindow()
 HarborApp.main()

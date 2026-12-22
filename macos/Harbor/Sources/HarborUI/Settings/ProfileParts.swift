@@ -130,6 +130,7 @@ struct ProfileFields: View {
     let model: AppModel
     let profile: Profile
     var whole = false
+    @State private var limitOpener = MenuOpener()
 
     private var id: String { profile.syncId }
 
@@ -167,6 +168,12 @@ struct ProfileFields: View {
                         let age = profile.age ?? kidAge
                         SettingLine(id: "age", title: tr("Age level"), desc: tr("Sets the age level for the kids space."), step: stepAge) {
                             Segments(options: kidAges.map { ($0, "\($0)") }, picked: age, pick: setAge)
+                        }
+                        SettingLine(id: "limit", title: tr("Daily watch time"),
+                                    desc: tr("Stops playback when the daily limit is reached. A parent PIN lets you allow more time."), step: stepLimit) {
+                            MenuButton(label: tr(Self.limits.first { $0.minutes == profile.curfewMinutes }?.label ?? "No limit"), items: Self.limits.map { l in
+                                .init(title: tr(l.label), on: l.minutes == profile.curfewMinutes) { setLimit(l.minutes) }
+                            }, opener: limitOpener)
                         }
                     }
                 }
@@ -353,6 +360,21 @@ struct ProfileFields: View {
     private func setAge(_ age: Int) {
         let id = id
         Task { await model.edit { setKidAge($0, syncId: id, age: age, now: $1) } }
+    }
+
+    private static let limits: [(label: String, minutes: Int?)] = [
+        (trKey("No limit"), nil), (trKey("30 min"), 30), (trKey("1 hour"), 60), (trKey("1½ hr"), 90), (trKey("2 hr"), 120), (trKey("3 hr"), 180),
+    ]
+
+    private func setLimit(_ minutes: Int?) {
+        guard minutes != profile.curfewMinutes else { return }
+        let id = id
+        Task { await model.edit { setDailyLimit($0, syncId: id, minutes: minutes, now: $1) } }
+    }
+
+    private func stepLimit(_ by: Int) {
+        let i = Self.limits.firstIndex { $0.minutes == profile.curfewMinutes } ?? 0
+        if Self.limits.indices.contains(i + by) { setLimit(Self.limits[i + by].minutes) }
     }
 
     private func stepAge(_ by: Int) {

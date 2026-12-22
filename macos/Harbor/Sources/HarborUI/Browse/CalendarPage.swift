@@ -126,6 +126,7 @@ struct CalendarPage: View {
                 .padding(.bottom, 56)
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
+            .quiets(nav)
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
@@ -172,6 +173,7 @@ struct CalendarPage: View {
         }
         .padding(.horizontal, Theme.pageInset)
         .animation(Motion.quick, value: calendar.source)
+        .onChange(of: calendar.source) { _, s in model.change("calendarSource", .string(s.rawValue)) }
     }
 
     // MARK: Days
