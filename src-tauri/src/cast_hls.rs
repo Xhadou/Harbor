@@ -459,6 +459,18 @@ fn parse_probe_output(stdout: &str) -> Result<Probe, String> {
     Ok(probe)
 }
 
+/// ffmpeg 6.1 and later.
+async fn can_pace(ffmpeg: &std::path::Path) -> bool {
+    let mut cmd = tokio::process::Command::new(ffmpeg);
+    cmd.args(["-hide_banner", "-h", "long"])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    crate::proc_guard::configure_command(&mut cmd);
+    cmd.output()
+        .await
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("readrate_initial_burst"))
+}
+
 async fn spawn_continuous_ffmpeg(
     media_url: &str,
     headers: &HashMap<String, String>,
@@ -485,6 +497,11 @@ async fn spawn_continuous_ffmpeg(
         .arg("-fflags")
         .arg("+genpts+discardcorrupt");
     apply_headers(&mut cmd, headers);
+    // As fast as the receiver plays, a minute ahead. At full speed the first segments were deleted
+    // before a receiver had asked for them.
+    if can_pace(&ffmpeg).await {
+        cmd.args(["-readrate", "1", "-readrate_initial_burst", "60"]);
+    }
     cmd.arg("-ss")
         .arg(format!("{:.6}", seek_start))
         .arg("-i")
@@ -532,7 +549,7 @@ async fn spawn_continuous_ffmpeg(
         .arg("-hls_segment_type")
         .arg("mpegts")
         .arg("-hls_list_size")
-        .arg("8")
+        .arg("40")
         .arg("-hls_delete_threshold")
         .arg("2")
         .arg("-hls_flags")
