@@ -17,6 +17,10 @@ struct BrowsePageView: View {
         case .people: PeopleScreen(model: model, session: session, active: active)
         case .saga(let s): SagaScreen(model: model, session: session, saga: s, active: active)
         case .collection(let id): MyCollectionScreen(model: model, session: session, id: id, active: active)
+        case .queue: QueueScreen(model: model, session: session, active: active)
+        case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
+        case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)
+        case .brands(let kind): BrandsScreen(model: model, session: session, kind: kind, active: active)
         case .title, .sources: EmptyView()
         }
     }
@@ -24,52 +28,40 @@ struct BrowsePageView: View {
 
 /// The search box in the window's corner, on every page. A child has none.
 struct SearchBox: ViewModifier {
-    @Bindable var model: AppModel
-    @FocusState private var focused: Bool
+    let model: AppModel
 
-    /// The bar runs the Mac's way, whichever way the app is read, and always keeps its search on the
-    /// far side of the sidebar's divider: read the other way that is over the sidebar.
+    /// Read the other way than the Mac, the box's side is the one with the window's buttons.
     private var against: Bool { (model.language == "ar") != (NSApp.userInterfaceLayoutDirection == .rightToLeft) }
 
     func body(content: Content) -> some View {
         if model.active?.kid == false, let search = model.browse?.search {
-            box(content, search)
-                .onChange(of: focused) { _, on in if on { PlainField.apply(); model.openSearch() } else if model.searching { model.searching = false } }
-                .onChange(of: model.searching) { _, on in if on != focused { focused = on } }
+            content
+                .overlay(alignment: .topTrailing) {
+                    BarBox(model: model, search: search).padding(.top, 8).padding(.trailing, against ? 92 : Theme.pageInset).ignoresSafeArea(.container, edges: .top)
+                }
                 .onChange(of: search.text) { _, t in if !t.isEmpty, model.pages.last?.page != .search { model.openSearch() } }
                 .onChange(of: model.pages.contains { $0.page == .search }) { _, open in if !open { search.text = "" } }
                 .toolbar(model.playback == nil ? .automatic : .hidden, for: .windowToolbar)
-                // Settings has a search of its own.
-                .onChange(of: model.center.isOpen, initial: true) { _, open in PlainField.show(!open) }
-                // A change of language makes the bar's box anew.
-                .task(id: against) {
-                    if (try? await Task.sleep(for: .milliseconds(60))) != nil { PlainField.show(!model.center.isOpen) }
-                }
         } else { content }
     }
 
-    @ViewBuilder private func box(_ content: Content, _ search: SearchModel) -> some View {
-        if against {
-            content.overlay(alignment: .topTrailing) {
-                if !model.center.isOpen, model.playback == nil { drawn(search).transition(.opacity) }
-            }
-        } else {
-            content
-                // Without a title beside it the box would stand at the near end.
-                .toolbar { ToolbarSpacer(.flexible) }
-                .searchable(text: Bindable(search).text, placement: .toolbar, prompt: tr("Search"))
-                .searchFocused($focused)
-                .onSubmit(of: .search) { submit(search) }
-        }
-    }
+}
 
-    /// The bar's box, drawn beside the window's buttons.
-    private func drawn(_ search: SearchModel) -> some View {
-        HStack(spacing: 7) {
+/// Drawn beneath the window's bar and not an item of it: the bar runs the Mac's way, whichever way
+/// the app is read, and keeps its own search nearer to the window's edge than the page's words are.
+private struct BarBox: View {
+    let model: AppModel
+    @Bindable var search: SearchModel
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        // Settings has a search of its own.
+        let there = !model.center.isOpen && model.playback == nil
+        return HStack(spacing: 7) {
             Image(systemName: "magnifyingglass").foregroundStyle(Theme.inkMuted)
-            TextField(tr("Search"), text: Bindable(search).text)
+            TextField(tr("Search"), text: $search.text)
                 .textFieldStyle(.plain).fieldSide().tint(.white).focused($focused)
-                .onSubmit { submit(search) }
+                .onSubmit(submit)
                 .onExitCommand { if search.text.isEmpty { model.back() } else { search.text = "" } }
             if !search.text.isEmpty {
                 Button { search.text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.inkSubtle) }
@@ -79,14 +71,25 @@ struct SearchBox: ViewModifier {
         .font(.system(size: 13))
         .padding(.horizontal, 12)
         .frame(width: 280, height: 36)
+        .background {
+            BarClicks { far in
+                guard there else { return false }
+                if far, !search.text.isEmpty { search.text = "" } else { model.openSearch() }
+                return true
+            }
+        }
         .glassEffect(.regular, in: .capsule)
-        .padding(.top, 8)
-        .padding(.trailing, 92)
-        .ignoresSafeArea(.container, edges: .top)
+        .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
+        .opacity(there ? 1 : 0)
+        .disabled(!there)
+        .animation(Motion.quick, value: there)
+        .onChange(of: focused) { _, on in if on, !model.searching { model.openSearch() } }
+        // The page beneath loses the keyboard as this one's opens, and the box's with it: asked for again.
+        .task(id: model.searching) { if model.searching { await claimKeys($focused) } else { focused = false } }
     }
 
     /// Return opens the best match, or the person whose name was typed.
-    private func submit(_ search: SearchModel) {
+    private func submit() {
         guard !search.isEmpty else { return }
         search.remember()
         let q = search.text.trimmingCharacters(in: .whitespaces)
@@ -108,30 +111,44 @@ private struct FieldSide: ViewModifier {
     }
 }
 
-/// The system's search field without its blue: the ring goes, as the open page says the field has
-/// the keyboard, and the caret is the colour of the words.
-@MainActor private enum PlainField {
-    private static var items: [NSSearchToolbarItem] { NSApp.windows.flatMap { $0.toolbar?.items ?? [] }.compactMap { $0 as? NSSearchToolbarItem } }
+/// The bar takes the clicks on what is beneath it, so the box gets its own from here.
+private struct BarClicks: NSViewRepresentable {
+    /// With whether it was at the end of the box, where its cross is. True when it was used.
+    let clicked: (Bool) -> Bool
 
-    static func apply() {
-        for item in items {
-            item.searchField.focusRingType = .none
-            (item.searchField.currentEditor() as? NSTextView)?.insertionPointColor = .white
-        }
-    }
+    func makeNSView(context: Context) -> Spot { Spot() }
+    func updateNSView(_ view: Spot, context: Context) { view.clicked = clicked }
+    static func dismantleNSView(_ view: Spot, coordinator: ()) { view.stop() }
 
-    static func show(_ on: Bool) {
-        for item in items where item.isHidden == on {
-            let field = item.searchField
-            if on {
-                field.alphaValue = 0
-                item.isHidden = false
+    final class Spot: NSView {
+        var clicked: (Bool) -> Bool = { _ in false }
+        private var monitor: Any?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            stop()
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] e in
+                nonisolated(unsafe) let e = e
+                return MainActor.assumeIsolated { self?.takes(e) == true } ? nil : e
             }
-            NSAnimationContext.runAnimationGroup { c in
-                c.duration = 0.25
-                field.animator().alphaValue = on ? 1 : 0
-            } completionHandler: { MainActor.assumeIsolated { if !on, field.alphaValue == 0 { item.isHidden = true } } }
         }
+
+        private func takes(_ e: NSEvent) -> Bool {
+            guard let window, e.window === window else { return false }
+            let at = convert(e.locationInWindow, from: nil)
+            guard bounds.contains(at) else { return false }
+            let far = userInterfaceLayoutDirection == .rightToLeft ? at.x < 34 : at.x > bounds.width - 34
+            // In a box that has the keyboard already a click places the caret or marks words.
+            if !far, let words = window.firstResponder as? NSTextView, words.bounds.contains(words.convert(e.locationInWindow, from: nil)) {
+                words.mouseDown(with: e)
+                return true
+            }
+            return clicked(far)
+        }
+
+        func stop() { monitor.map(NSEvent.removeMonitor); monitor = nil }
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
     }
 }
 

@@ -34,6 +34,7 @@ final class BrowseSession {
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
+    @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
     @ObservationIgnored let tiles: TileArt
     /// What My Library is showing, kept while the profile is in use.
     var libraryView: LibraryView
@@ -99,6 +100,7 @@ final class BrowseSession {
         let f = FeedModel(loader) { [weak self] t in await self?.resolved(t) ?? t }
         feeds[place] = f
         if place == .anime { shelves(into: f) }
+        if place == .discover { extras.load() }
         return f
     }
 

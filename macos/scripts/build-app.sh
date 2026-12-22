@@ -33,6 +33,22 @@ mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
 cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/"
 
+# The lists, awards, studios and networks Discover shows: the released app's own files.
+lists="$app/Contents/Resources/Lists"
+mkdir -p "$lists/logos" "$lists/awards"
+cp "$pkg"/Lists/lists.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
+  "$repo"/src/lib/providers/tmdb/brand-index.json "$repo"/src/lib/providers/tmdb/brand-index-top.json "$lists/"
+cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"
+for f in $(grep -o '"logo": "[^"]*"' "$pkg/Lists/lists.json" | cut -d'"' -f4 | sort -u); do
+  [ -f "$repo/public/awards/$f" ] && cp "$repo/public/awards/$f" "$lists/awards/"
+done
+# The wreath around an award's mark is drawn in the page there; here it is a picture in one colour.
+{
+  echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1682"><g transform="translate(0 -159.2)">'
+  grep -o ' d="[^"]*"' "$repo/src/components/icons/laurel.tsx" | sed 's|.*|<path&/>|'
+  echo '</g></svg>'
+} > "$lists/laurel.svg"
+
 # Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
 mkdir "$app/Contents/Resources/Fonts"
 for f in "$repo"/src-tauri/fonts/*.ttf "$repo"/src-tauri/fonts/*.otf "$repo"/src-tauri/fonts/LICENSE*; do

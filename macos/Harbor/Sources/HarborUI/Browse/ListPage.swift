@@ -7,6 +7,8 @@ public enum ListPage: Hashable, Sendable {
     /// `kind` is "movie" or "tv".
     case filter(TitleFilter, kind: String)
     case row(Place, key: String, title: String)
+
+    static func brand(_ b: Brand) -> ListPage { .filter(b.kind == "tv" ? .network(id: b.number, name: b.name) : .studio(id: b.number, name: b.name), kind: b.kind) }
 }
 
 /// A grid's titles as they come, page after page.

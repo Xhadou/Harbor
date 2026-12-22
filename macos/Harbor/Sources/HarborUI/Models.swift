@@ -147,6 +147,11 @@ public enum Page: Hashable, Sendable {
     case people
     case saga(Saga)
     case collection(String)
+    case queue
+    /// A kept list, an award, the studios or networks, by their names in the app's files.
+    case curated(String)
+    case award(Award)
+    case brands(Brand.Kind)
 }
 
 /// What a page grew out of: where that was in the window, and the picture it showed.

@@ -1,0 +1,880 @@
+{
+ "lists": [
+  {
+   "id": "nyt-tv-100",
+   "title": "The 100 Best TV Shows of the 21st Century",
+   "curator": "The New York Times",
+   "blurb": "The paper's critics ranked the century's television, from Breaking Bad down to Scandal, and argued for every placement.",
+   "ordering": "ranked",
+   "kind": "series",
+   "discoverRow": true,
+   "brand": "nyt",
+   "publishedYear": 2026,
+   "companion": {
+    "youtubeId": "55iwZR_xCDQ",
+    "title": "Why Breaking Bad topped the list",
+    "forRank": 1
+   }
+  },
+  {
+   "id": "sight-and-sound-2022",
+   "title": "The Greatest Films of All Time",
+   "curator": "Sight and Sound",
+   "blurb": "1,639 critics, programmers and academics voted in the British Film Institute's decennial poll. Jeanne Dielman took first place and the argument has not stopped since.",
+   "ordering": "ranked",
+   "kind": "movie",
+   "publishedYear": 2022,
+   "source": {
+    "name": "Trakt",
+    "url": "https://trakt.tv/lists/24346444"
+   },
+   "logo": "sight-and-sound.png"
+  },
+  {
+   "id": "criterion-collection",
+   "title": "The Criterion Collection",
+   "curator": "Criterion",
+   "blurb": "Everything Criterion has released, in spine order, which is the order the collection grew rather than any ranking of it.",
+   "ordering": "spine",
+   "kind": "movie",
+   "source": {
+    "name": "Trakt",
+    "url": "https://trakt.tv/lists/10851163"
+   },
+   "logo": "criterion.svg"
+  },
+  {
+   "id": "afi-100-1998",
+   "title": "100 Years, 100 Movies",
+   "curator": "American Film Institute",
+   "blurb": "The AFI's first century list, chosen by 1,500 filmmakers, critics and historians. Citizen Kane leads it and Casablanca is second.",
+   "ordering": "ranked",
+   "kind": "movie",
+   "publishedYear": 1998,
+   "source": {
+    "name": "Trakt",
+    "url": "https://trakt.tv/lists/851497"
+   },
+   "logo": "afi.png"
+  },
+  {
+   "id": "national-film-registry",
+   "title": "The National Film Registry",
+   "curator": "Library of Congress",
+   "blurb": "Every December the Library of Congress selects twenty-five films as culturally, historically or aesthetically significant, and preserves them. Each entry carries the Library's own note on why the film was chosen.",
+   "ordering": "unordered",
+   "kind": "movie",
+   "prose": true,
+   "logo": "library-of-congress.svg"
+  },
+  {
+   "id": "national-film-registry-latest",
+   "title": "New to the National Film Registry",
+   "curator": "Library of Congress",
+   "blurb": "The films the Library of Congress added in its most recent December selection.",
+   "ordering": "unordered",
+   "kind": "movie",
+   "discoverRow": true,
+   "prose": true
+  },
+  {
+   "id": "nbr-top-ten",
+   "title": "Top Ten Films",
+   "curator": "National Board of Review",
+   "blurb": "A group of New York critics and academics has named ten films a year since 1930, which makes this the oldest unbroken top ten in American criticism.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q1966965"
+   },
+   "logo": "nbr.png"
+  },
+  {
+   "id": "locarno-golden-leopard",
+   "title": "Golden Leopard",
+   "curator": "Locarno Film Festival",
+   "blurb": "Locarno's top prize, awarded since 1946 by the jury of its international competition.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Golden Leopard",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q1700510"
+   },
+   "logo": "locarno.svg"
+  },
+  {
+   "id": "golden-horse-best-feature",
+   "title": "Best Feature Film",
+   "curator": "Golden Horse Awards",
+   "blurb": "Taipei has honoured the year's best Chinese-language feature since 1962, and the winners come from Taiwan, Hong Kong and the mainland alike.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Golden Horse Best Film",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q5579574"
+   },
+   "logo": "golden-horse.svg"
+  },
+  {
+   "id": "sundance-documentary-jury",
+   "title": "Documentary Grand Jury Prize",
+   "curator": "Sundance Film Festival",
+   "blurb": "The documentary jury prize at Sundance, awarded every January since 1985.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Sundance Documentary Prize",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q2366088"
+   },
+   "logo": "sundance.svg"
+  },
+  {
+   "id": "annecy-cristal-feature",
+   "title": "Cristal for a Feature Film",
+   "curator": "Annecy International Animation Film Festival",
+   "blurb": "Annecy is where animation is judged by animators, and the Cristal is what it gives a feature. Awarded since 1985.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Annecy Cristal",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q30327044"
+   },
+   "logo": "annecy.svg"
+  },
+  {
+   "id": "karlovy-vary-crystal-globe",
+   "title": "Crystal Globe",
+   "curator": "Karlovy Vary International Film Festival",
+   "blurb": "The oldest top prize in central Europe. Karlovy Vary has run since 1946, and for decades it alternated years with Moscow, which is why the winners skip.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Crystal Globe",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q2565389"
+   },
+   "logo": "karlovy-vary.svg"
+  },
+  {
+   "id": "san-sebastian-golden-shell",
+   "title": "Golden Shell",
+   "curator": "San Sebastián International Film Festival",
+   "blurb": "Best film at San Sebastián since 1957, with a gap in the early eighties when the festival lost its competition.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Golden Shell",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q775086"
+   },
+   "logo": "san-sebastian.svg"
+  },
+  {
+   "id": "cannes-camera-dor",
+   "title": "Caméra d'Or",
+   "curator": "Cannes Film Festival",
+   "blurb": "Cannes gives this to a first feature, whichever section it played in, so it is the one prize at the festival a director can only win once.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Caméra d'Or",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q775091"
+   },
+   "logo": "cannes.svg"
+  },
+  {
+   "id": "tiff-peoples-choice",
+   "title": "People's Choice Award",
+   "curator": "Toronto International Film Festival",
+   "blurb": "Toronto runs no competition jury. Its top award is counted from ballots handed in by festival audiences.",
+   "ordering": "awarded",
+   "kind": "movie",
+   "badge": "Toronto People's Choice",
+   "source": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q39087364"
+   },
+   "logo": "tiff.svg"
+  }
+ ],
+ "awards": [
+  {
+   "type": "oscar",
+   "name": "Academy Awards",
+   "sub": "Best Picture and beyond",
+   "title": "Academy Awards",
+   "shorthand": "The Oscars",
+   "founded": 1929,
+   "categories": [
+    {
+     "key": "best_picture",
+     "name": "Best Picture"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    },
+    {
+     "key": "best_actor",
+     "name": "Best Actor"
+    },
+    {
+     "key": "best_actress",
+     "name": "Best Actress"
+    },
+    {
+     "key": "best_supporting_actor",
+     "name": "Best Supporting Actor"
+    },
+    {
+     "key": "best_supporting_actress",
+     "name": "Best Supporting Actress"
+    },
+    {
+     "key": "best_animated_feature",
+     "name": "Best Animated Feature"
+    },
+    {
+     "key": "best_international_feature",
+     "name": "Best International Feature"
+    },
+    {
+     "key": "best_adapted_screenplay",
+     "name": "Best Adapted Screenplay"
+    },
+    {
+     "key": "best_original_screenplay",
+     "name": "Best Original Screenplay"
+    }
+   ],
+   "label": "Oscar",
+   "filmKeys": [
+    "best_picture"
+   ],
+   "tint": "#D4AF37",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "golden_globe",
+   "name": "Golden Globes",
+   "sub": "Film and television",
+   "title": "Golden Globe Awards",
+   "shorthand": "Golden Globes",
+   "founded": 1944,
+   "categories": [
+    {
+     "key": "best_picture_drama",
+     "name": "Best Motion Picture · Drama"
+    },
+    {
+     "key": "best_picture_musical_comedy",
+     "name": "Best Motion Picture · Musical or Comedy"
+    },
+    {
+     "key": "best_tv_drama",
+     "name": "Best Television Series · Drama"
+    },
+    {
+     "key": "best_tv_musical_comedy",
+     "name": "Best Television Series · Musical or Comedy"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    },
+    {
+     "key": "best_actor_drama",
+     "name": "Best Actor · Drama"
+    },
+    {
+     "key": "best_actress_drama",
+     "name": "Best Actress · Drama"
+    }
+   ],
+   "label": "Golden Globe",
+   "filmKeys": [
+    "best_picture_drama",
+    "best_picture_musical_comedy",
+    "best_tv_drama",
+    "best_tv_musical_comedy"
+   ],
+   "tint": "#D4AF37",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "bafta",
+   "name": "BAFTA",
+   "sub": "The British Academy",
+   "title": "BAFTA Awards",
+   "shorthand": "BAFTAs",
+   "founded": 1947,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best Film"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    },
+    {
+     "key": "best_actor",
+     "name": "Best Actor in a Leading Role"
+    },
+    {
+     "key": "best_actress",
+     "name": "Best Actress in a Leading Role"
+    }
+   ],
+   "label": "BAFTA",
+   "filmKeys": [
+    "best_film"
+   ],
+   "tint": "#CA9200",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "emmy",
+   "name": "Emmys",
+   "sub": "Television's finest",
+   "title": "Primetime Emmy Awards",
+   "shorthand": "The Emmys",
+   "founded": 1949,
+   "categories": [
+    {
+     "key": "outstanding_drama_series",
+     "name": "Outstanding Drama Series"
+    },
+    {
+     "key": "outstanding_comedy_series",
+     "name": "Outstanding Comedy Series"
+    },
+    {
+     "key": "outstanding_limited_series",
+     "name": "Outstanding Limited Series"
+    },
+    {
+     "key": "lead_actor_drama",
+     "name": "Lead Actor · Drama"
+    },
+    {
+     "key": "lead_actress_drama",
+     "name": "Lead Actress · Drama"
+    },
+    {
+     "key": "lead_actor_comedy",
+     "name": "Lead Actor · Comedy"
+    },
+    {
+     "key": "lead_actress_comedy",
+     "name": "Lead Actress · Comedy"
+    }
+   ],
+   "label": "Emmy",
+   "filmKeys": [
+    "outstanding_drama_series",
+    "outstanding_comedy_series",
+    "outstanding_limited_series"
+   ],
+   "tint": "#D4AF37",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "sag",
+   "name": "SAG Awards",
+   "sub": "Chosen by actors",
+   "title": "Screen Actors Guild Awards",
+   "shorthand": "SAG Awards",
+   "founded": 1995,
+   "categories": [
+    {
+     "key": "outstanding_cast_motion_picture",
+     "name": "Outstanding Cast in a Motion Picture"
+    },
+    {
+     "key": "outstanding_drama_ensemble",
+     "name": "Outstanding Ensemble · Drama Series"
+    },
+    {
+     "key": "outstanding_comedy_ensemble",
+     "name": "Outstanding Ensemble · Comedy Series"
+    },
+    {
+     "key": "lead_actor_motion_picture",
+     "name": "Outstanding Male Actor in a Leading Role"
+    },
+    {
+     "key": "lead_actress_motion_picture",
+     "name": "Outstanding Female Actor in a Leading Role"
+    }
+   ],
+   "label": "SAG",
+   "filmKeys": [
+    "outstanding_cast_motion_picture",
+    "outstanding_drama_ensemble",
+    "outstanding_comedy_ensemble"
+   ],
+   "tint": "#B08D57",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "critics_choice",
+   "name": "Critics' Choice",
+   "sub": "The critics' cut",
+   "title": "Critics' Choice Awards",
+   "shorthand": "Critics' Choice",
+   "founded": 1995,
+   "categories": [
+    {
+     "key": "best_picture",
+     "name": "Best Picture"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    },
+    {
+     "key": "best_actor",
+     "name": "Best Actor"
+    },
+    {
+     "key": "best_actress",
+     "name": "Best Actress"
+    },
+    {
+     "key": "best_drama_series",
+     "name": "Best Drama Series"
+    },
+    {
+     "key": "best_comedy_series",
+     "name": "Best Comedy Series"
+    }
+   ],
+   "label": "Critics' Choice",
+   "filmKeys": [
+    "best_picture",
+    "best_drama_series",
+    "best_comedy_series"
+   ],
+   "tint": "#CE8819",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "bafta_tv",
+   "name": "BAFTA Television",
+   "sub": "British TV's biggest night",
+   "title": "BAFTA Television Awards",
+   "shorthand": "BAFTA TV",
+   "founded": 1955,
+   "categories": [
+    {
+     "key": "best_drama_series",
+     "name": "Best Drama Series"
+    },
+    {
+     "key": "best_scripted_comedy",
+     "name": "Best Scripted Comedy"
+    },
+    {
+     "key": "best_actor",
+     "name": "Best Actor"
+    },
+    {
+     "key": "best_actress",
+     "name": "Best Actress"
+    },
+    {
+     "key": "best_international",
+     "name": "Best International Programme"
+    }
+   ],
+   "label": "BAFTA TV",
+   "filmKeys": [
+    "best_drama_series",
+    "best_scripted_comedy",
+    "best_international"
+   ],
+   "tint": "#CA9200",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "annie",
+   "name": "Annie Awards",
+   "sub": "Animation's finest",
+   "title": "Annie Awards",
+   "shorthand": "The Annies",
+   "founded": 1972,
+   "categories": [
+    {
+     "key": "best_animated_feature",
+     "name": "Best Animated Feature"
+    },
+    {
+     "key": "best_tv_production",
+     "name": "Best Animated Television Production"
+    }
+   ],
+   "label": "Annie",
+   "filmKeys": [
+    "best_animated_feature",
+    "best_tv_production"
+   ],
+   "tint": "#E0A93E",
+   "logo": "annie.png"
+  },
+  {
+   "type": "spirit",
+   "name": "Spirit Awards",
+   "sub": "Independent film",
+   "title": "Independent Spirit Awards",
+   "shorthand": "Spirit Awards",
+   "founded": 1985,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best Feature"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    },
+    {
+     "key": "best_first_film",
+     "name": "Best First Feature"
+    }
+   ],
+   "label": "Spirit",
+   "filmKeys": [
+    "best_film",
+    "best_first_film"
+   ],
+   "tint": "#3E8ED0",
+   "logo": "spirit.png"
+  },
+  {
+   "type": "saturn",
+   "name": "Saturn Awards",
+   "sub": "Sci-fi, fantasy & horror",
+   "title": "Saturn Awards",
+   "shorthand": "Saturns",
+   "founded": 1973,
+   "categories": [
+    {
+     "key": "best_scifi_film",
+     "name": "Best Science Fiction Film"
+    },
+    {
+     "key": "best_fantasy_film",
+     "name": "Best Fantasy Film"
+    },
+    {
+     "key": "best_horror_film",
+     "name": "Best Horror Film"
+    }
+   ],
+   "label": "Saturn",
+   "filmKeys": [
+    "best_scifi_film",
+    "best_fantasy_film",
+    "best_horror_film"
+   ],
+   "tint": "#9AA5B1",
+   "logo": "saturn.png"
+  },
+  {
+   "type": "cannes",
+   "name": "Cannes",
+   "sub": "Palme d'Or",
+   "title": "Cannes Film Festival",
+   "shorthand": "Cannes",
+   "founded": 1946,
+   "categories": [
+    {
+     "key": "palme_dor",
+     "name": "Palme d'Or"
+    },
+    {
+     "key": "grand_prix",
+     "name": "Grand Prix"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    }
+   ],
+   "label": "Cannes",
+   "filmKeys": [
+    "palme_dor"
+   ],
+   "tint": "#DAA520",
+   "logo": "trophy.png"
+  },
+  {
+   "type": "venice",
+   "name": "Venice",
+   "sub": "Golden Lion",
+   "title": "Venice Film Festival",
+   "shorthand": "Venice",
+   "founded": 1932,
+   "categories": [
+    {
+     "key": "golden_lion",
+     "name": "Golden Lion"
+    },
+    {
+     "key": "silver_lion_director",
+     "name": "Silver Lion · Best Director"
+    }
+   ],
+   "label": "Venice",
+   "filmKeys": [
+    "golden_lion"
+   ],
+   "tint": "#DAA520",
+   "logo": "venice.webp"
+  },
+  {
+   "type": "berlin",
+   "name": "Berlinale",
+   "sub": "Golden Bear",
+   "title": "Berlin International Film Festival",
+   "shorthand": "Berlinale",
+   "founded": 1951,
+   "categories": [
+    {
+     "key": "golden_bear",
+     "name": "Golden Bear"
+    },
+    {
+     "key": "silver_bear_director",
+     "name": "Silver Bear for Best Director"
+    }
+   ],
+   "label": "Berlin",
+   "filmKeys": [
+    "golden_bear"
+   ],
+   "tint": "#BFBFBF",
+   "logo": "berlin.png"
+  },
+  {
+   "type": "cesar",
+   "name": "César Awards",
+   "sub": "French cinema",
+   "title": "César Awards",
+   "shorthand": "Césars",
+   "founded": 1976,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best Film"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    }
+   ],
+   "label": "César",
+   "filmKeys": [
+    "best_film"
+   ],
+   "tint": "#C9A227",
+   "logo": "cesar.png"
+  },
+  {
+   "type": "goya",
+   "name": "Goya Awards",
+   "sub": "Spanish cinema",
+   "title": "Goya Awards",
+   "shorthand": "Goyas",
+   "founded": 1987,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best Film"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    }
+   ],
+   "label": "Goya",
+   "filmKeys": [
+    "best_film"
+   ],
+   "tint": "#8C6A3F",
+   "logo": "goya.png"
+  },
+  {
+   "type": "blue_dragon",
+   "name": "Blue Dragon",
+   "sub": "Korean cinema",
+   "title": "Blue Dragon Film Awards",
+   "shorthand": "Blue Dragons",
+   "founded": 1963,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best Film"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    }
+   ],
+   "label": "Blue Dragon",
+   "filmKeys": [
+    "best_film"
+   ],
+   "tint": "#3E7BD0",
+   "logo": "blue_dragon.png"
+  },
+  {
+   "type": "baeksang",
+   "name": "Baeksang",
+   "sub": "Korean film & drama",
+   "title": "Baeksang Arts Awards",
+   "shorthand": "Baeksang",
+   "founded": 1965,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best Film"
+    },
+    {
+     "key": "best_drama",
+     "name": "Best Drama"
+    }
+   ],
+   "label": "Baeksang",
+   "filmKeys": [
+    "best_film",
+    "best_drama"
+   ],
+   "tint": "#C9A227",
+   "logo": "baeksang.png"
+  },
+  {
+   "type": "bifa",
+   "name": "BIFA",
+   "sub": "British independent film",
+   "title": "British Independent Film Awards",
+   "shorthand": "BIFAs",
+   "founded": 1998,
+   "categories": [
+    {
+     "key": "best_film",
+     "name": "Best British Independent Film"
+    }
+   ],
+   "label": "BIFA",
+   "filmKeys": [
+    "best_film"
+   ],
+   "tint": "#B8B8B8",
+   "logo": "bifa.png"
+  }
+ ],
+ "words": [
+  "1,639 critics, programmers and academics voted in the British Film Institute's decennial poll. Jeanne Dielman took first place and the argument has not stopped since.",
+  "100 Years, 100 Movies",
+  "A group of New York critics and academics has named ten films a year since 1930, which makes this the oldest unbroken top ten in American criticism.",
+  "Academy Awards",
+  "American Film Institute",
+  "Animation",
+  "Animation's finest",
+  "Annecy International Animation Film Festival",
+  "Annecy is where animation is judged by animators, and the Cristal is what it gives a feature. Awarded since 1985.",
+  "Annie Awards",
+  "BAFTA",
+  "BAFTA Television",
+  "BIFA",
+  "Baeksang",
+  "Based on",
+  "Berlinale",
+  "Best Feature Film",
+  "Best Picture and beyond",
+  "Best film at San Sebastián since 1957, with a gap in the early eighties when the festival lost its competition.",
+  "Blue Dragon",
+  "British TV's biggest night",
+  "British independent film",
+  "Caméra d'Or",
+  "Cannes",
+  "Cannes Film Festival",
+  "Cannes gives this to a first feature, whichever section it played in, so it is the one prize at the festival a director can only win once.",
+  "Choreography",
+  "Chosen by actors",
+  "Cinematography",
+  "Costumes",
+  "Cristal for a Feature Film",
+  "Criterion",
+  "Critics' Choice",
+  "Crystal Globe",
+  "César Awards",
+  "Director",
+  "Documentary Grand Jury Prize",
+  "Editing",
+  "Emmys",
+  "Every December the Library of Congress selects twenty-five films as culturally, historically or aesthetically significant, and preserves them. Each entry carries the Library's own note on why the film was chosen.",
+  "Everything Criterion has released, in spine order, which is the order the collection grew rather than any ranking of it.",
+  "Film and television",
+  "French cinema",
+  "Golden Bear",
+  "Golden Globes",
+  "Golden Horse Awards",
+  "Golden Leopard",
+  "Golden Lion",
+  "Golden Shell",
+  "Goya Awards",
+  "Independent film",
+  "Karlovy Vary International Film Festival",
+  "Korean cinema",
+  "Korean film & drama",
+  "Library of Congress",
+  "Locarno Film Festival",
+  "Locarno's top prize, awarded since 1946 by the jury of its international competition.",
+  "Music",
+  "National Board of Review",
+  "New to the National Film Registry",
+  "Palme d'Or",
+  "People's Choice Award",
+  "Producer",
+  "Production design",
+  "SAG Awards",
+  "San Sebastián International Film Festival",
+  "Saturn Awards",
+  "Sci-fi, fantasy & horror",
+  "Screenplay",
+  "Sight and Sound",
+  "Sound",
+  "Spanish cinema",
+  "Spirit Awards",
+  "Sundance Film Festival",
+  "Taipei has honoured the year's best Chinese-language feature since 1962, and the winners come from Taiwan, Hong Kong and the mainland alike.",
+  "Television's finest",
+  "The 100 Best TV Shows of the 21st Century",
+  "The AFI's first century list, chosen by 1,500 filmmakers, critics and historians. Citizen Kane leads it and Casablanca is second.",
+  "The British Academy",
+  "The Criterion Collection",
+  "The Greatest Films of All Time",
+  "The National Film Registry",
+  "The New York Times",
+  "The critics' cut",
+  "The documentary jury prize at Sundance, awarded every January since 1985.",
+  "The films the Library of Congress added in its most recent December selection.",
+  "The oldest top prize in central Europe. Karlovy Vary has run since 1946, and for decades it alternated years with Moscow, which is why the winners skip.",
+  "The paper's critics ranked the century's television, from Breaking Bad down to Scandal, and argued for every placement.",
+  "Titles",
+  "Top Ten Films",
+  "Toronto International Film Festival",
+  "Toronto runs no competition jury. Its top award is counted from ballots handed in by festival audiences.",
+  "Venice",
+  "Visual effects"
+ ]
+}

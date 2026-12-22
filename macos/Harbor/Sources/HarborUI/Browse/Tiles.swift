@@ -2,7 +2,7 @@ import HarborKit
 import Observation
 import SwiftUI
 
-/// The tiles Discover browses by: genres, languages, countries, studios and networks, in the
+/// The tiles Discover browses by: genres, languages and countries, in the
 /// released app's order.
 enum TileList {
     struct Tile: Identifiable, Equatable {
@@ -47,17 +47,6 @@ enum TileList {
             Tile(id: "country-\(c.0)", name: countryName(c.0, c.1), hue: Double((i * 7) % 20) / 20, filter: .country(iso: c.0, name: c.1), kind: "movie")
         }
     }
-
-    static let studios: [Tile] = [
-        (174, "Warner Bros."), (33, "Universal Pictures"), (2, "Walt Disney Pictures"), (3, "Pixar"), (420, "Marvel Studios"), (4, "Paramount Pictures"), (5, "Columbia Pictures"),
-        (41077, "A24"), (10342, "Studio Ghibli"), (25, "20th Century Studios"), (521, "DreamWorks Animation"), (923, "Legendary Pictures"), (12, "New Line Cinema"),
-        (127_928, "Searchlight Pictures"), (10146, "Focus Features"), (3172, "Blumhouse"), (1632, "Lionsgate"), (43, "Fox Searchlight"),
-    ].enumerated().map { i, s in Tile(id: "studio-\(s.0)", name: s.1, hue: Double((i * 5) % 18) / 18, filter: .studio(id: s.0, name: s.1), kind: "movie") }
-
-    static let networks: [Tile] = [
-        (49, "HBO"), (213, "Netflix"), (2552, "Apple TV+"), (2739, "Disney+"), (1024, "Prime Video"), (453, "Hulu"), (174, "AMC"), (88, "FX"), (4, "BBC One"),
-        (67, "Showtime"), (6, "NBC"), (2, "ABC"), (16, "CBS"), (19, "FOX"), (3353, "Peacock"), (4330, "Paramount+"), (71, "The CW"), (26, "Channel 4"),
-    ].enumerated().map { i, s in Tile(id: "network-\(s.0)", name: s.1, hue: Double((i * 7 + 3) % 18) / 18, filter: .network(id: s.0, name: s.1), kind: "tv") }
 
     static func countryName(_ iso: String, _ fallback: String) -> String {
         Locale(identifier: Words.current.language).localizedString(forRegionCode: iso) ?? fallback

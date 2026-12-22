@@ -56,6 +56,8 @@ struct PosterCard: View {
     var watched = false
     /// Said under the name in place of the year and rating.
     var caption: String?
+    /// Its place in a list, on the picture.
+    var badge: String?
     @Environment(\.cardLook) private var look
 
     var body: some View {
@@ -65,6 +67,12 @@ struct PosterCard: View {
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
                 .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
+                .overlay(alignment: .topLeading) {
+                    if let badge {
+                        Text(verbatim: badge).font(.system(size: 12, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                            .padding(.horizontal, 8).frame(minWidth: 26).frame(height: 24).background(.black.opacity(0.66), in: .capsule).padding(8)
+                    }
+                }
                 .overlay(alignment: .topTrailing) {
                     // A card without words says it with the tick alone.
                     if watched, look.tick, !look.words {

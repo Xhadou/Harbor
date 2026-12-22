@@ -3,6 +3,8 @@
 //
 //   node --import ./scripts/node-test-environment.mjs --experimental-loader ./scripts/node-test-loader.mjs scripts/native-strings.mjs [--check] [--golden]
 //
+// Words the bundled lists bring along come from native-lists.mjs.
+//
 // Words the current app doesn't have go in macos/Harbor/Strings/own.json as { key: { de: "…", … } }.
 // --check writes nothing, and fails when a table is out of date or a translation is missing.
 // --golden also writes what the TypeScript answers, for WordsTests.
@@ -37,10 +39,15 @@ for (const file of swiftFiles(path.join(root, "macos/Harbor/Sources"))) {
   }
 }
 
+// Names and texts of the bundled lists (native-lists.mjs), as far as the current app translates them.
+const listed = JSON.parse(readFileSync(path.join(root, "macos/Harbor/Lists/lists.json"), "utf8")).words;
+
 const ownFile = path.join(out, "own.json");
 const own = existsSync(ownFile) ? JSON.parse(readFileSync(ownFile, "utf8")) : {};
 const tables = {};
 for (const code of codes) tables[code] = (await load(`src/lib/i18n/locales/${code}.ts`)).default;
+
+for (const word of listed) if (tables.de[word] !== undefined || own[word]) used.add(word);
 
 const keys = [...used].sort();
 const missing = [];

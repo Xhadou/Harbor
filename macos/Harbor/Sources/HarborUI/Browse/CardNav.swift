@@ -31,6 +31,8 @@ final class CardNav {
 
     @ObservationIgnored var lines: () -> [Line] = { [] }
     @ObservationIgnored private(set) var focus: CardID?
+    /// Where the keys start from while no card is lifted.
+    @ObservationIgnored var home: CardID?
     @ObservationIgnored let frames = FrameBook()
     /// The first card in view of each row, so going down keeps to the same place on screen.
     @ObservationIgnored var first: [String: Int] = [:]
@@ -103,7 +105,7 @@ final class CardNav {
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
         lastKey = Date()
-        guard let f = focus, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
+        guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
             go(CardID(row: top.row, item: top.items[min(first[top.row] ?? 0, top.items.count - 1)]), row: true)
             return true
         }
