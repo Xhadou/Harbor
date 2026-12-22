@@ -77,6 +77,8 @@ public final class AppModel {
     @ObservationIgnored let environment: [String: String]
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
+    /// The profile's Plex, Jellyfin and Emby.
+    let servers: HomeServers
 
     /// The profile's history is kept in a Stremio account.
     var hasStremioLogin: Bool { !privateWatching }
@@ -130,6 +132,7 @@ public final class AppModel {
         pins = PinStore(store: store)
         pinGuard = PinGuard(store: store)
         sourceMemory = SourceMemory(store)
+        servers = HomeServers(store: store, secrets: secrets)
         if harbor.signedIn && !harbor.ended {
             profiles = harbor.cachedRoster()
             phase = .who
@@ -235,6 +238,7 @@ public final class AppModel {
         settingUp = false
         homeTask?.cancel()
         active = nil
+        servers.use(nil)
         profiles = []
         pages = []
         playback = nil
@@ -313,6 +317,7 @@ public final class AppModel {
         homeTask?.cancel()
         settings = nil
         active = p
+        servers.use(p.syncId)
         place = p.kid ? .kids : .home
         pages = []
         browse = nil

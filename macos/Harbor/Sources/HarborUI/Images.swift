@@ -182,4 +182,7 @@ public enum AppPaths {
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }
+
+    /// What can't be fetched again.
+    public static var support: URL { URL.applicationSupportDirectory.appending(path: bundleId, directoryHint: .isDirectory) }
 }
