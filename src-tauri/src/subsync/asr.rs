@@ -281,7 +281,7 @@ fn load_engine(model_path: &str) -> Result<Box<dyn AsrEngine>, String> {
     )?))
 }
 
-#[tauri::command]
+#[crate::host::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn asr_transcribe_windows(
     url: String,
@@ -333,7 +333,7 @@ pub async fn asr_transcribe_windows(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn asr_verify(
     url: String,

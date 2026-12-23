@@ -209,6 +209,14 @@ private final class OldLibrary {
         #expect(memory.get(profile: "sync-1", show: "tt3") == nil)
     }
 
+    @Test func subtitleLooksAndChoicesComeAlong() {
+        store.set("[]", for: SavedLooks.key)
+        _ = carry([SavedLooks.key: #"[{"id":"a","name":"A","values":{}}]"#, SubtitleMemory.key: #"{"tt1||":{"source":"https://s.example/1.srt","updatedAt":5}}"#])
+        #expect(SavedLooks(store).all.isEmpty)
+        #expect(SubtitleMemory(store).get(SubtitleMemory.media("tt1", season: nil, episode: nil))?.string("source") == "https://s.example/1.srt")
+        #expect(CarryOver.wants(SyncSaved.key))
+    }
+
     @Test func theNewestSourceOfATitleWins() {
         _ = carry(["harbor.playback-history.v1.p1": """
             {"kitsu:7|s1e3":{"savedAt":9,"bingeGroup":"new","actualByProfile":{"p1":{"actual":{"src":{"streamRef":{"addonName":"A"}}}}}},

@@ -258,6 +258,82 @@ pub fn solve(
     solve_with_metrics(audio, cues, total_sec, conf_min).0
 }
 
+/// `solve_with_metrics` for a film heard only in `windows` (start and length). There every line outside
+/// them counts as one nobody spoke, so four minutes out of an hour can never reach `conf_min`, however
+/// well they fit. Here each lag is judged by the lines that fall into what was heard.
+pub fn solve_sampled(
+    audio: &[(f32, f32)],
+    cues: &[(f32, f32)],
+    windows: &[(f32, f32)],
+    total_sec: f32,
+    conf_min: f32,
+) -> (Option<SyncResult>, Option<MatchMetrics>) {
+    let len = ((total_sec * GRID_HZ).round() as usize).max(1);
+    if cues.is_empty() || audio.is_empty() || len < 2 || !total_sec.is_finite() {
+        return (None, None);
+    }
+    let heard = rasterize(
+        &windows
+            .iter()
+            .map(|w| (w.0, w.0 + w.1))
+            .collect::<Vec<_>>(),
+        1.0,
+        len,
+    );
+    let speech: Vec<f32> = rasterize(audio, 1.0, len)
+        .iter()
+        .zip(&heard)
+        .map(|(a, w)| a * w)
+        .collect();
+    let (n, spoken) = (heard.iter().sum::<f32>(), speech.iter().sum::<f32>());
+    let max_lag_sec = MAX_LAG_SEC.min((total_sec - 30.0).max(1.0));
+    let max_lag = (max_lag_sec * GRID_HZ) as usize;
+    let mut best: Option<MatchMetrics> = None;
+    let mut attempt: Option<MatchMetrics> = None;
+    for ratio in ratios() {
+        let lines = rasterize(cues, ratio, len);
+        let both = fft_xcorr(&speech, &lines, max_lag);
+        let shown = fft_xcorr(&heard, &lines, max_lag);
+        let ncc: Vec<f32> = both
+            .iter()
+            .zip(&shown)
+            .map(|(both, shown)| {
+                let spread = (spoken - spoken * spoken / n) * (shown - shown * shown / n);
+                if spread > 1.0 {
+                    (both - spoken * shown / n) / spread.sqrt()
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let (peak, z, dominance) = peak_stats(&ncc);
+        let metrics = MatchMetrics {
+            ratio,
+            offset_sec: (peak as isize - max_lag as isize) as f32 / GRID_HZ,
+            ncc: ncc[peak],
+            z,
+            dominance,
+        };
+        if !metrics.ncc.is_finite() {
+            continue;
+        }
+        if attempt.map_or(true, |a| metrics.ncc > a.ncc) {
+            attempt = Some(metrics);
+        }
+        if metrics.is_reliable(conf_min, total_sec) && best.map_or(true, |b| metrics.ncc > b.ncc) {
+            best = Some(metrics);
+        }
+    }
+    (
+        best.map(|m| SyncResult {
+            offset_sec: m.offset_sec,
+            ratio: m.ratio,
+            confidence: m.ncc,
+        }),
+        best.or(attempt),
+    )
+}
+
 #[derive(serde::Serialize)]
 pub struct AlignmentQuality {
     pub ncc: f32,
@@ -387,6 +463,58 @@ mod tests {
         let cues = cue_pattern();
         let audio = vec![(0.0f32, 260.0f32)];
         assert!(solve(&audio, &cues, 260.0, 0.55).is_none());
+    }
+
+    /// An hour with a line every few seconds, of which two times two minutes are heard.
+    fn hour() -> (Vec<(f32, f32)>, [(f32, f32); 2]) {
+        let mut seed = 11u32;
+        let mut random = move || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 8) as f32 / (1u32 << 24) as f32
+        };
+        let (mut t, mut cues) = (5.0f32, Vec::new());
+        while t < 3_580.0 {
+            let end = t + 0.9 + 2.6 * random();
+            cues.push((t, end));
+            t = end + 0.4 + 7.0 * random().powi(2);
+        }
+        (cues, [(540.0, 120.0), (2_940.0, 120.0)])
+    }
+
+    fn heard(cues: &[(f32, f32)], windows: &[(f32, f32)], at: impl Fn(f32) -> f32) -> Vec<(f32, f32)> {
+        let mut out = Vec::new();
+        for &(start, len) in windows {
+            for &(a, b) in cues {
+                let (a, b) = (at(a).max(start), at(b).min(start + len));
+                if b > a {
+                    out.push((a, b));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn a_long_film_is_judged_by_what_was_heard_of_it() {
+        let (cues, windows) = hour();
+        let audio = heard(&cues, &windows, |t| t - 2.7);
+        // What the whole film's lines make of the same four minutes.
+        assert!(solve(&audio, &cues, 3_600.0, 0.55).is_none());
+        let r = solve_sampled(&audio, &cues, &windows, 3_600.0, 0.55).0.expect("should sync");
+        assert!((r.offset_sec + 2.7).abs() < 0.05, "offset {}", r.offset_sec);
+        assert!((r.ratio - 1.0).abs() < 1e-4 && r.confidence > 0.95);
+
+        let audio = heard(&cues, &windows, |t| t / 1.0427);
+        let r = solve_sampled(&audio, &cues, &windows, 3_600.0, 0.55).0.expect("should sync drift");
+        assert!((r.ratio - 1.0 / 1.0427).abs() < 1e-3, "ratio {}", r.ratio);
+    }
+
+    #[test]
+    fn four_minutes_of_another_film_are_not_trusted() {
+        let (cues, windows) = hour();
+        let other: Vec<(f32, f32)> = cues.iter().map(|&(a, b)| (3_600.0 - b, 3_600.0 - a)).collect();
+        assert!(solve_sampled(&heard(&other, &windows, |t| t), &cues, &windows, 3_600.0, 0.55).0.is_none());
+        assert!(solve_sampled(&[(540.0, 660.0), (2_940.0, 3_060.0)], &cues, &windows, 3_600.0, 0.55).0.is_none());
     }
 
     #[test]

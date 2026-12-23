@@ -33,6 +33,8 @@ macro_rules! take {
     };
 }
 
+mod subsync;
+
 /// Files are looked at on tokio's blocking threads.
 async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
@@ -47,6 +49,17 @@ pub async fn run(app: &AppHandle, method: &str, args: &str) -> Result<Value, Str
         "resolve_youtube_stream" | "fetch_trailer" => Box::pin(trailers(app, method, args)).await,
         "resolve_playback_redirect" => Box::pin(streams(app, method, args)).await,
         "harbor_download_dir" => ok(harbor_download_dir(app.clone())?),
+        "torrent_sync_availability"
+        | "torrent_sync_subtitle"
+        | "torrent_score_transform"
+        | "sync_subtitle"
+        | "subtitle_extract"
+        | "vad_speech_window"
+        | "audio_probe_tracks"
+        | "compute_moviehash" => Box::pin(subsync::run(app, method, args)).await,
+        _ if method.starts_with("subsync_") || method.starts_with("moonshine_") => {
+            Box::pin(subsync::run(app, method, args)).await
+        }
         _ if method.starts_with("torrent_") => Box::pin(torrents(app, method, args)).await,
         _ if method.starts_with("proxy_") => Box::pin(streams(app, method, args)).await,
         _ if method.starts_with("download_") => Box::pin(downloads(app, method, args)).await,

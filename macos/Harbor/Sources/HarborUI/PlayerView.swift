@@ -31,6 +31,7 @@ struct PlayerScreen: View {
             CastBar(model: model)
             pills
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
+            if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
             PlayerOverlays(model: model)
             cover
             if let prompt = model.prompt { PlayerPromptView(model: model, prompt: prompt).transition(.opacity) }

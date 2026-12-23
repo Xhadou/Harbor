@@ -1,7 +1,8 @@
 #![allow(dead_code)]
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::{Ipv4Addr, Ipv6Addr};
+use std::sync::{Mutex, OnceLock};
 
 const HOP_BY_HOP: &[&str] = &[
     "connection",
@@ -46,7 +47,46 @@ fn check_v4(ip: Ipv4Addr, is_stream: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// Servers the viewer connected themselves (Plex, Jellyfin and the like), as scheme, host and port.
+/// Everything else in a private network stays refused.
+static TRUSTED: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+
+fn origin_of(url: &str) -> Option<String> {
+    let parsed = reqwest::Url::parse(url.trim()).ok()?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return None;
+    }
+    let port = parsed.port_or_known_default()?;
+    Some(format!(
+        "{}://{}:{}",
+        parsed.scheme(),
+        parsed.host_str()?,
+        port
+    ))
+}
+
+pub fn trust_server(url: &str) {
+    if let Some(origin) = origin_of(url) {
+        if let Ok(mut trusted) = TRUSTED.get_or_init(Default::default).lock() {
+            trusted.insert(origin);
+        }
+    }
+}
+
+fn is_trusted(url: &str) -> bool {
+    let Some(trusted) = TRUSTED.get() else {
+        return false;
+    };
+    let Some(origin) = origin_of(url) else {
+        return false;
+    };
+    trusted.lock().is_ok_and(|t| t.contains(&origin))
+}
+
 pub fn validate_media_url(url: &str, allow_local: bool) -> Result<(), String> {
+    if is_trusted(url) {
+        return Ok(());
+    }
     let trimmed = url.trim();
     let lower = trimmed.to_ascii_lowercase();
     if lower.starts_with("file://") || is_abs_path(trimmed) {
@@ -143,6 +183,20 @@ pub fn safe_map_spec(spec: Option<&str>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_very_server_the_viewer_connected_is_let_through() {
+        let film = "http://192.168.77.5:32400/library/parts/1/file.mkv?X-Plex-Token=a";
+        assert!(validate_media_url(film, true).is_err());
+        trust_server("http://192.168.77.5:32400/anything");
+        assert!(validate_media_url(film, true).is_ok());
+        assert!(validate_media_url("http://192.168.77.5:8096/film.mkv", true).is_err());
+        assert!(validate_media_url("https://192.168.77.5:32400/film.mkv", true).is_err());
+        assert!(validate_media_url("http://192.168.77.6:32400/film.mkv", true).is_err());
+        assert!(validate_media_url("http://192.168.77.5:32400@192.168.77.6/film.mkv", true).is_err());
+        trust_server("file:///etc");
+        assert!(validate_media_url("file:///etc/hosts", false).is_err());
+    }
 
     #[test]
     fn blocks_metadata_private_linklocal_and_bare_loopback() {

@@ -81,28 +81,6 @@ extension SettingsCatalog {
                      shown: { $0.flag("subOffsetIndicatorEnabled") }),
         ])
 
-    private static func provider(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
-        SettingsRow(id: "subProvidersEnabled.\(id)", label: label, desc: desc,
-                    get: { .bool($0.setting("subProvidersEnabled")?[id]?.looseBool ?? true) },
-                    set: { model, v in
-                        var all = model.setting("subProvidersEnabled")?.object ?? JSON.Object()
-                        all[id] = v
-                        model.change("subProvidersEnabled", .object(all))
-                    })
-    }
-
-    static let subtitleSources = SettingsTab(id: "sources", label: trKey("Sources"), sections: [
-        SettingsSection(title: trKey("Subtitle sources"),
-                        subtitle: trKey("Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed.")),
-        SettingsSection(group: trKey("Built into Harbor"), rows: [
-            provider("opensubtitles", trKey("OpenSubtitles"),
-                     trKey("Harbor's built-in OpenSubtitles search, on by default. If you install an OpenSubtitles addon, this steps aside automatically so your results are never duplicated.")),
-        ]),
-        SettingsSection(group: trKey("From your addons"), rows: [
-            provider("addons", trKey("Subtitle addons"), trKey("Any Stremio subtitle addons you have installed are searched here too.")),
-        ]),
-    ])
-
     // MARK: Video tuning
 
     static let diskCache = SettingsSection(

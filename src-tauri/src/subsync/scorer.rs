@@ -373,7 +373,7 @@ pub(crate) fn requested_provenance(value: Option<String>) -> Option<String> {
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 #[allow(clippy::too_many_arguments)]
 pub async fn subsync_score_transform(
     url: String,
@@ -612,7 +612,7 @@ fn score_preflight_candidate(
     }
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn subsync_preflight_candidates(
     url: String,
     headers: Option<HashMap<String, String>>,

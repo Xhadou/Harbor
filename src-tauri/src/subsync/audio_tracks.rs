@@ -321,7 +321,7 @@ pub fn select(streams: &[AudioStream], sub_lang: &str) -> Option<TrackSelection>
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn audio_probe_tracks(
     url: String,
     headers: Option<HashMap<String, String>>,

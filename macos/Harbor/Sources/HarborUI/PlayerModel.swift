@@ -78,6 +78,7 @@ final class PlayerModel {
     /// mpv's count of files when this one was given its own subtitles.
     @ObservationIgnored private var sidecarsFor = -1
     @ObservationIgnored private static let skipCache = SkipCache()
+    @ObservationIgnored private(set) lazy var sync = SyncSession(self, app: app)
 
     var state: PlayerState { player.state }
     var seekBack: Double { app?.seekBackSec ?? 10 }
@@ -108,6 +109,8 @@ final class PlayerModel {
     func start() {
         app?.leavePlayer = { [weak self] in self?.close() }
         look = SubtitleLook(settings: app?.settings)
+        // mpv asks the system for a font by its name.
+        if look.font.hasPrefix("custom:") { app?.subtitleFonts.register() }
         rules = TrackRules(settings: app?.settings)
         applyLook()
         player.state.heard = { [console] level, from, text in console.add(level, from, text) }
@@ -155,7 +158,8 @@ final class PlayerModel {
         folderAsked = false
         seekPictures.close()
         picture.begin(anime: isAnime(id: req.title.id, genres: req.title.genres))
-        subtitles.begin(req, langs: textLanguages) { [weak self] in self?.pickOnline() }
+        subtitles.begin(req.isLive ? nil : req.subtitleFilm, langs: askedLanguages) { [weak self] in self?.wantsOnline = true }
+        wantsOnline = false
         segments = []
         skipped = SkippedSegments()
         activeSkip = nil
@@ -356,9 +360,12 @@ final class PlayerModel {
         if !cameUp, state.started { cameUp = true }
         if state.started, sidecarsFor != state.files {
             sidecarsFor = state.files
-            if home?.addSubtitles(to: player) == true { Task { try? await Task.sleep(for: .milliseconds(900)); if !chosenByHand { tracksApplied = false } } }
+            if home?.addSubtitles(to: player) == true { Task { try? await Task.sleep(for: .milliseconds(900)); if !chosenByHand, sync.choice == nil { tracksApplied = false } } }
         }
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
+        sync.tick()
+        // Not before it is known what the viewer chose for this film; a short one keeps no choice.
+        if wantsOnline, tracksApplied, !state.loading, let d = state.duration, sync.hasLooked || d < 60 { wantsOnline = false; pickOnline() }
         picture.draw()
         nowPlaying?.tick()
         if state.started { openPictures(); openFolder() }
@@ -465,7 +472,7 @@ final class PlayerModel {
             guard let self, let best, self.request.id == r.id, !self.state.subtitleTracks.contains(where: { $0.externalFilename == best.path }) else { return }
             let embedded = self.state.subtitleTracks.contains { $0.selected && !$0.external }
             let wanted = best.lang.map(langs.contains) ?? true
-            let on = wanted && !self.textOff && !(embedded && self.extras.embeddedFirst)
+            let on = wanted && !self.textOff && !self.chosenByHand && self.sync.choice == nil && !(embedded && self.extras.embeddedFirst)
             self.player.addSubtitle(best.path, select: on, title: best.name, lang: best.lang)
             if on { self.tools.tell(tr("Loaded {name}", ["name": best.name]), for: 3) }
         }
@@ -501,24 +508,18 @@ final class PlayerModel {
     var subtitleLook: SubtitleLook { look }
 
     /// A change to how the subtitles look, seen at once and kept for every film.
-    func changeLook(_ change: (inout SubtitleLook) -> Void) {
-        change(&look)
+    func changeLook(_ changes: [String: JSON]) {
+        app?.change(changes.mapValues { $0 })
+        look = SubtitleLook(settings: app?.settings)
+        if changes["subFontFamily"] != nil { app?.subtitleFonts.register() }
         applyLook()
         placeSubtitles()
-        keepingLook?.cancel()
-        keepingLook = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled, let self else { return }
-            self.app?.change(["subFontSize": JSON(self.look.size), "subFontColor": .string(self.look.color), "subBold": .bool(self.look.bold),
-                                "subStyle": .string(self.look.style), "subFontFamily": .string(self.look.font)])
-        }
     }
 
     private func applyLook() {
         for (name, value) in look.properties where !ownOptions.contains(name) { player.set(name, value) }
     }
 
-    @ObservationIgnored private var keepingLook: Task<Void, Never>?
     @ObservationIgnored private var subtitlePos: Double?
     @ObservationIgnored private var placedStyled = false
     @ObservationIgnored private var gliding: Task<Void, Never>?
@@ -760,7 +761,7 @@ final class PlayerModel {
             if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
         } else {
             shown = first(plan.text, in: native ? subs.filter(\.forced) : rules.allowed(subs.filter { !$0.forced }, name: \.title))
-            if let shown { player.select(.sub, number: shown.number) } else if !native { pickOnline() } else if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
+            if let shown { player.select(.sub, number: shown.number) } else if !native { wantsOnline = true } else if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
         }
         onlyForced = native
         if let second = rules.secondLanguage,
@@ -768,20 +769,19 @@ final class PlayerModel {
     }
 
     /// The film is heard in a language subtitles are wanted in: none are looked for.
-    @ObservationIgnored private var onlyForced = false
+    @ObservationIgnored private(set) var onlyForced = false
+    /// Something online is to be picked, once the film is known well enough.
+    @ObservationIgnored private var wantsOnline = false
+    @ObservationIgnored var pickingOnline = false
 
     private func first(_ langs: [String], in tracks: [Track]) -> Track? {
         langs.lazy.compactMap { lang in tracks.first { langKey($0.lang) == lang } }.first
     }
 
-    /// Nothing in the film speaks the viewer's language: the best one found online, once there is one.
-    private func pickOnline() {
-        guard tracksApplied, !textOff, !onlyForced, !state.subtitleTracks.contains(where: \.selected), !chosenByHand, let best = subtitles.best(textLanguages) else { return }
-        use(best, byHand: false)
-    }
-
     /// The viewer picked a subtitle, or none, for this film.
     @ObservationIgnored var chosenByHand = false
+    /// Counts what the viewer picks: a file that comes later than the next pick stays out.
+    @ObservationIgnored var picks = 0
 
     struct Picked { var track: Track? }
 
@@ -893,6 +893,7 @@ final class PlayerModel {
         pip.end()
         seekPictures.close()
         subtitles.stop()
+        sync.close()
         picture.stop()
         let player = player, opener = app?.extras.opener, source = opened
         Task { [cast] in

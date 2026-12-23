@@ -59,6 +59,8 @@ public struct SubtitleLook: Hashable, Sendable {
             customFont = mine?["family"]?.string ?? mine?["name"]?.string
         }
         if let o = s.string("subAssOverride"), ["no", "scale", "font", "force", "strip"].contains(o) { own = o }
+        // The released app's "Match my size" beside the file's look.
+        if own == "no", s.bool("subAssNormalizeSize") == true { own = "scale" }
     }
 
     var customFont: String?
@@ -67,6 +69,11 @@ public struct SubtitleLook: Hashable, Sendable {
     public static let fonts: [(id: String, label: String)] = [
         ("inter", trKey("Inter")), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
     ]
+
+    /// The family a stored font name stands for.
+    public static func family(of font: String, _ settings: JSON.Object?) -> String {
+        SubtitleLook(settings: ["subFontFamily": .string(font), "customFonts": settings?["customFonts"] ?? .array([])]).family
+    }
 
     /// The font mpv is asked for (sub-style.ts `mpvFontFor`); the app brings the ones a Mac hasn't.
     public var family: String {
