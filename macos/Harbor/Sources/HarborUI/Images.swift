@@ -146,8 +146,10 @@ public final class ImageCache: @unchecked Sendable {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
+    static let most = 400_000_000
+
     /// Drops the oldest files past `limit` bytes; run once at launch, off the main thread.
-    public func trimDisk(limit: Int = 400 * 1024 * 1024) {
+    func trimDisk(limit: Int = most) {
         let keys: [URLResourceKey] = [.contentAccessDateKey, .totalFileAllocatedSizeKey]
         guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys) else { return }
         var entries = files.compactMap { url -> (URL, Date, Int)? in

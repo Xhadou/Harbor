@@ -44,7 +44,7 @@ public struct CarryOver {
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
-        "harbor.addons.disabled.",
+        "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.",
     ]
 
     static func wants(_ key: String) -> Bool { keys.contains(key) || prefixes.contains { key.hasPrefix($0) } }
@@ -183,6 +183,9 @@ public struct CarryOver {
     /// Their addresses can hold keys, so both lie with the secrets here. One list of saved orders for
     /// the whole Mac before; an order only ever sorts what a profile has.
     private mutating func addons() {
+        for (key, at) in old.local where key.hasPrefix("harbor.libraryNameRepair.v1.") {
+            put(LibraryRepair.namesKey(String(key.dropFirst("harbor.libraryNameRepair.v1.".count))), at, as: "library names put right")
+        }
         for (local, sync) in ids {
             let off = (Self.array(old.local["harbor.addons.disabled.\(local)"]) ?? []).compactMap(\.string)
             if !off.isEmpty { secret(AddonSwitches.key(sync), JSON.array(off.sorted().map(JSON.string)).serialized, as: "addons switched off") }

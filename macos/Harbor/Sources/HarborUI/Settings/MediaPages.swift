@@ -245,6 +245,11 @@ extension SettingsCatalog {
                             control: .button(trKey("Clear cache now"), danger: true) { $0.clearStreamCache() }),
             ]),
         ]),
+        SettingsTab(id: "caches", label: trKey("Caches"), sections: [
+            SettingsSection(title: trKey("Caches"), subtitle: trKey("Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins."),
+                            rows: [toggle("cache.pages", trKey("App data cache")), toggle("cache.pictures", trKey("Poster thumbnails"))], view: .caches([.pages, .pictures])),
+            SettingsSection(title: trKey("Temporary files"), rows: [toggle("cache.temporary", trKey("Clear temporary files"))], view: .caches([.temporary])),
+        ]),
     ])
 
     // MARK: Player layout

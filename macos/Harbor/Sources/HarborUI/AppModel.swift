@@ -392,6 +392,7 @@ public final class AppModel {
         guard active?.syncId == p.syncId else { return }
         addons = found
         library = await readLibrary
+        if let key { repairNamesOnce(key, library) }
         watchedFilms = privateWatching
             ? await vault.watchedMarks(p.syncId).movies
             : Set(library.filter { ($0.state?.flaggedWatched ?? 0) > 0 || ($0.state?.timesWatched ?? 0) > 0 }.map(\.id))

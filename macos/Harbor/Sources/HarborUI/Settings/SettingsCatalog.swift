@@ -43,7 +43,7 @@ enum SettingsPart {
     case choices(String, [SettingsChoice])
     case note(String)
     case shaderPacks([String]), anime4k, torrentEngine, relay
-    case backup
+    case backup, repair, caches([KeptCache]), licences, credits
 }
 
 struct SettingsChoice {
@@ -103,7 +103,7 @@ enum SettingsCatalog {
 
     static let pages: [SettingsPage] = [
         general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
-        tuning, shaders, torrents, streamFilters, storage, playerLayout, relay,
+        tuning, shaders, torrents, streamFilters, storage, playerLayout, relay, licences,
     ]
 
     // MARK: Pieces
@@ -579,10 +579,23 @@ enum SettingsCatalog {
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),
         ]),
+        SettingsTab(id: "repair", label: trKey("Repair"), sections: [
+            SettingsSection(title: trKey("Stremio library repair"), rows: [toggle("repair.library", trKey("Repair library")), toggle("repair.anime", trKey("Fix corrupted anime"))], view: .repair),
+        ]),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),
         ]),
+    ])
+
+    // MARK: Licences
+
+    private static let licences = SettingsPage(id: "licenses", label: trKey("Licenses & attribution"), symbol: "doc.text", more: true, tabs: [
+        SettingsTab(id: "texts", label: trKey("Licence texts"), sections: [
+            SettingsSection(rows: [toggle("licences.source", trKey("Source code for this version")), toggle("licences.terms", trKey("Terms of Use")), toggle("licences.privacy", trKey("Privacy Policy"))],
+                            view: .licences),
+        ]),
+        SettingsTab(id: "credits", label: trKey("Acknowledgements"), sections: [SettingsSection(rows: [toggle("licences.credits", trKey("Acknowledgements"))], view: .credits)]),
     ])
 
     // MARK: Video tuning

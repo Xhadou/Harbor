@@ -122,11 +122,11 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
 | Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                                           |
-| Advanced         | Metadata: source priority, episode order, custom poster service, local library, hide adult content; Repair page                                                                                                  |
-| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Plugins, Badges, Award icons, Webhooks, Licences                           |
+| Advanced         | Metadata: source priority, episode order, custom poster service, local library, hide adult content                                                                                                               |
+| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Plugins, Badges, Award icons, Webhooks                                     |
 
-The licences and notices are in the package (`Contents/Resources/licenses`); the page that shows
-them is missing.
+The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
+More settings, Licences.
 
 ## Before the switch
 
@@ -136,6 +136,5 @@ first day:
 1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins.
 2. Home servers and the local library.
 3. The subtitle sources and sync pages; debrid services other than TorBox.
-4. The licences page.
-5. Favourites and badges, whose data the import can't place yet
+4. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).
