@@ -32,8 +32,6 @@ final class PlayerModel {
     var sleep = SleepTimer.off
     /// The episode or queued title that is being started, by its id.
     var starting: String?
-    /// What was lined up by hand, for the list; kept by `changeQueue`.
-    var queued: [WatchQueue.Item] = []
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -107,7 +105,6 @@ final class PlayerModel {
         subtitles = SubtitleFinder(app: app)
         sourceList = SourceList(app: app)
         layout = app.playerLayout
-        queued = app.queue?.items ?? []
     }
 
     func start() {
@@ -151,6 +148,7 @@ final class PlayerModel {
         cast.anotherFilm()
         endScrobbles()
         request = req
+        if let id = req.queueId { lineup?.change { $0.began(id) } }
         cameUp = false
         scrobblers = app?.scrobblers(for: req) ?? []
         home = app?.homeReporter(for: req)
@@ -894,16 +892,19 @@ final class PlayerModel {
         if on ? rest() : run() { tools.say(on ? "pause.fill" : "play.fill", tr("Playback"), on ? tr("Paused") : tr("Resumed")) }
     }
 
-    func save() {
+    func save(closing: Bool = false) {
         guard let app, let dur = state.durationMs, dur > 0 else { return }
         lastSave = Date()
         let ended = state.ended
         app.saveProgress(request, offsetMs: ended && !cast.active ? dur : atMs, durationMs: dur)
+        if !ended, !cast.active, !closing { Task { [request, atMs, player] in await app.frames.take(request, atMs: atMs, of: dur, model: app, player: player, closing: false) } }
     }
 
     func close() {
         guard !closed else { return }
-        save()
+        finishQueued()
+        save(closing: true)
+        let left = state.ended || cast.active ? nil : state.durationMs.map { (atMs, $0) }
         endScrobbles()
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
         live?.end()
@@ -923,8 +924,9 @@ final class PlayerModel {
         sync.close()
         picture.stop()
         let player = player, opener = app?.extras.opener, source = opened
-        Task { [cast] in
+        Task { [cast, app, request] in
             await cast.end()
+            if let left, let app { await app.frames.take(request, atMs: left.0, of: left.1, model: app, player: player, closing: true) }
             await player.shutdown()
             if let source { opener?.release(source) }
         }

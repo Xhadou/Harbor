@@ -1,5 +1,5 @@
 /// How a profile arranged a page's rows (page-rows.ts): the order, what is hidden, what is renamed.
-/// Kept on the device as the Mac keeps it, one document a page.
+/// Kept on the device as the Mac keeps it, one document a page; Anime's goes with the profile.
 public struct PageRows: Hashable, Sendable {
     public var order: [String]
     public var hidden: [String]
@@ -59,6 +59,39 @@ public struct PageRows: Hashable, Sendable {
         var c = self
         c.order = next
         return c
+    }
+
+    /// To where another row stands, however many hidden ones are between them.
+    public func placing(_ key: String, at other: String, among available: [String]) -> PageRows {
+        var next = ordered(available)
+        guard key != other, let to = next.firstIndex(of: other), next.contains(key) else { return self }
+        next.removeAll { $0 == key }
+        next.insert(key, at: to)
+        var c = self
+        c.order = next
+        return c
+    }
+
+    public func showing(_ key: String, _ on: Bool) -> PageRows { hidden.contains(key) == on ? togglingHidden(key) : self }
+
+    /// The released app holds a site's anime lists in one row, here each has its own: what was said
+    /// of the one goes for all of them.
+    public func splitting(among available: [String]) -> PageRows {
+        var c = self
+        for (one, start) in [("yourMalLists", "mal:"), ("yourAnilistLists", "anilist:")] {
+            let own = available.filter { $0.hasPrefix(start) }
+            guard !own.isEmpty else { continue }
+            if let i = c.order.firstIndex(of: one) { c.order.replaceSubrange(i...i, with: own.filter { !order.contains($0) }) }
+            if let i = c.hidden.firstIndex(of: one) { c.hidden.replaceSubrange(i...i, with: own.filter { !hidden.contains($0) }) }
+        }
+        return c
+    }
+
+    /// A document with this change in it; fields this app doesn't know stay.
+    public static func changing(_ doc: JSON.Object, _ change: (PageRows) -> PageRows) -> JSON.Object {
+        var doc = doc
+        for (k, v) in change(PageRows(json: .object(doc))).json.object ?? JSON.Object() { doc[k] = v }
+        return doc
     }
 
     public func togglingHidden(_ key: String) -> PageRows {

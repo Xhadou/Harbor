@@ -77,6 +77,9 @@ struct MainView: View {
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
             .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
+            .overlay(alignment: .bottomTrailing) {
+                QueuePill(model: model).padding(.trailing, 24).padding(.bottom, model.extras.liveDesk.recorder.all.isEmpty ? 24 : 72)
+            }
             .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
             .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
@@ -90,8 +93,8 @@ struct MainView: View {
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
-        .environment(\.cardLook, model.cardLook)
         .environment(\.localArt, model.browse?.localArt)
+        .modifier(CardsInEffect(model: model))
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
@@ -108,7 +111,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .addon, .addonOrder, .sports:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .episode, .profile, .editProfile:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -286,28 +289,11 @@ struct Sidebar: View {
     private var foot: some View {
         HStack(spacing: 8) {
             if let p = model.active {
-                Menu {
-                    Button(tr("Switch profile"), systemImage: "person.2", action: model.switchProfile)
-                    if !p.kid {
-                        Divider()
-                        Button(tr("Sign out"), systemImage: "rectangle.portrait.and.arrow.right") {
-                            Task { await model.signOut() }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Avatar(profile: p, size: 26)
-                        Text(p.name).font(.system(size: 13, weight: .medium)).lineLimit(1)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
+                FootProfile(model: model, profile: p)
             }
             Spacer(minLength: 0)
             if model.active?.kid != true {
+                NoticeBell(desk: model.extras.notices)
                 Button(action: model.toggleSettings) {
                     Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
                         .frame(width: 28, height: 28).contentShape(Rectangle())

@@ -40,12 +40,4 @@ struct ServiceHealthTests {
         }
         #expect(await ServiceHealth.read([addon], http: http)?.services == [.init(id: "ds:rd", name: "Real-Debrid", slug: .rd, status: .expiring, daysLeft: 3, line: "Real-Debrid")])
     }
-
-    @Test func theTickedServices() {
-        #expect(StreamingServices.isOn("netflix", nil) && !StreamingServices.isOn("mubi", nil))
-        let one = StreamingServices.turned("mubi", nil)
-        #expect(one["mubi"] == true && one["netflix"] == true && one["tubi"] == false)
-        let kept = StreamingServices.turned("netflix", ["streaming": ["netflix": true, "own": true]])
-        #expect(kept["netflix"] == false && kept["own"] == true)
-    }
 }

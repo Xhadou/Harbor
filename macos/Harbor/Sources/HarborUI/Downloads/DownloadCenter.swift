@@ -105,7 +105,11 @@ final class DownloadCenter {
         do {
             try? FileManager.default.createDirectory(at: d.file.deletingLastPathComponent(), withIntermediateDirectories: true)
             let link: String
-            if TorrentSource(d.source.stream) != nil, let held = try await extras.debrids.link(d) {
+            var asked = headers[id] ?? [:]
+            if let address = d.source.url, ServerCopy.isAddress(address) {
+                let file = try await extras.app.servers.file(at: address)
+                (link, asked) = (file.url, file.headers)
+            } else if TorrentSource(d.source.stream) != nil, let held = try await extras.debrids.link(d) {
                 link = held
             } else if TorrentSource(d.source.stream) != nil {
                 let numbers = d.season.flatMap { s in d.episode.map { EpisodeHint(season: s, episode: $0) } }
@@ -120,7 +124,7 @@ final class DownloadCenter {
             guard self[id]?.status == .downloading else { return }
             var mark = (bytes: d.received, at: ContinuousClock.now)
             var shown = ContinuousClock.now - .seconds(1)
-            for try await step in engine.downloads.start(.init(id: id, url: link, destination: d.file, headers: headers[id] ?? [:])) {
+            for try await step in engine.downloads.start(.init(id: id, url: link, destination: d.file, headers: asked)) {
                 switch step {
                 case .started(let resumed, let total):
                     mark = (resumed, .now)
@@ -145,7 +149,7 @@ final class DownloadCenter {
             }
         } catch {
             guard self[id]?.status == .downloading else { return }
-            let why = (error as? OpenFailure).map { _ in tr("No sources found") } ?? error.localizedDescription
+            let why = (error as? OpenFailure).map { _ in tr("No sources found") } ?? (error as? ServerError)?.text ?? error.localizedDescription
             log.warning("download failed: \(why, privacy: .public)")
             change(id) { $0.status = .error; $0.error = tr(why) }
         }

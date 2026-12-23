@@ -32,15 +32,17 @@ final class ListsModel {
     @ObservationIgnored private let profile: String
     @ObservationIgnored private let kid: Bool
     @ObservationIgnored let torbox: TorBoxCloud?
+    @ObservationIgnored let sites: SiteLists
     /// The changes on their way, by the anime's number: quick presses go out as one.
     @ObservationIgnored private var sending: [Int: Task<Void, Never>] = [:]
 
-    init(trackers: Trackers, profile: Profile, torbox: TorBoxCloud?, naming: AnimeNaming) {
+    init(trackers: Trackers, profile: Profile, sites: SiteDesk, torbox: TorBoxCloud?, naming: AnimeNaming) {
         lists = TrackerLists(trackers, profile: profile.syncId, kept: FileStore("lists"), naming: naming)
         self.trackers = trackers
         self.profile = profile.syncId
         kid = profile.kid
         self.torbox = torbox
+        self.sites = SiteLists(sites, profile: profile.syncId)
     }
 
     /// Nothing here is rated for a child, so a kids profile has none of it.
@@ -59,7 +61,7 @@ final class ListsModel {
         if phase[tab] == .failed { phase[tab] = .loading }
         do {
             switch tab {
-            case .saved, .history, .local, .servers: return
+            case .saved, .history, .local, .servers, .groups: return
             case .trakt:
                 let found = try await lists.trakt()
                 show(tab) { watchlist = found.watchlist.map(\.saved); history = found.history.map(\.saved) }
@@ -71,6 +73,8 @@ final class ListsModel {
                 let t: Tracker = tab == .mal ? .mal : .aniList
                 let found = try await lists.anime(t)
                 if sending.isEmpty { show(tab) { anime[t] = found } }
+            case .publicMeta: show(tab, try await sites.readPublicMeta())
+            case .letterboxd: show(tab, try await sites.readLetterboxd())
             case .torbox:
                 guard let torbox else { return }
                 cloudRefused = false
@@ -150,7 +154,7 @@ final class ListsModel {
 }
 
 extension LibraryTab {
-    static let order: [LibraryTab] = [.saved, .history, .local, .servers, .torbox, .trakt, .aniList, .mal, .simkl]
+    static let order: [LibraryTab] = [.saved, .history, .local, .servers, .torbox, .groups, .trakt, .aniList, .mal, .simkl, .publicMeta, .letterboxd]
 
     var tracker: Tracker? {
         switch self {
@@ -158,7 +162,7 @@ extension LibraryTab {
         case .simkl: .simkl
         case .mal: .mal
         case .aniList: .aniList
-        case .saved, .history, .local, .servers, .torbox: nil
+        case .saved, .history, .local, .servers, .torbox, .groups, .publicMeta, .letterboxd: nil
         }
     }
 
@@ -169,7 +173,10 @@ extension LibraryTab {
         case .local: tr("Local")
         case .servers: tr("Media Servers")
         case .torbox: "TorBox"
+        case .groups: tr("My Groups")
         case .mal: "MAL"
+        case .publicMeta: "PublicMetaDB"
+        case .letterboxd: "Letterboxd"
         default: tracker!.label
         }
     }
@@ -182,6 +189,9 @@ extension LibraryTab {
         case .local: "local"
         case .servers: "media-servers"
         case .torbox: "torbox"
+        case .groups: "groups"
+        case .publicMeta: "publicmetadb"
+        case .letterboxd: "letterboxd"
         default: tracker!.name
         }
     }

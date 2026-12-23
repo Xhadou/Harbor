@@ -149,7 +149,7 @@ struct BackupFileTests {
         let store = MemoryStore(), secrets = MemoryStore()
         store.set("[\"a query\"]", for: "harbor.search.recent.sync-a")
         store.set(#"{"tt0000005":{"a":"en","t":"off","at":7},"tt0000006":{"t":"de","at":8}}"#, for: "tracks.sync-a")
-        store.set(#"[{"type":"series","id":"tt0000004","name":"Queued","poster":"https://p.example.org/4.jpg","background":null,"genres":["Drama"],"video":{"id":"tt0000004:1:2","title":"Two","season":1,"episode":2,"thumbnail":null}}]"#, for: "queue.sync-a")
+        store.set(#"{"items":[{"type":"series","id":"tt0000004","name":"Queued","poster":"https://p.example.org/4.jpg","background":null,"genres":["Drama"],"video":{"id":"tt0000004:1:2","title":"Two","season":1,"episode":2,"thumbnail":null}}],"history":[{"type":"series","id":"tt0000004","name":"Queued","poster":"https://p.example.org/4.jpg","background":null,"genres":["Drama"],"video":{"id":"tt0000004:1:2","title":"Two","season":1,"episode":2,"thumbnail":null},"at":9}],"shows":[{"type":"series","id":"tt0000005","name":"Followed","poster":null,"background":null,"genres":[],"runtime":null,"imdbId":"tt0000005","since":3,"checkedAt":4,"handled":["1:2"]}],"resume":"tt0000004:1:2"}"#, for: "queue.sync-a")
         store.set("tt0000007\ntt0000008", for: "newEpisodesDismissed.sync-a")
         secrets.set("[\"https://two.example.org/manifest.json\"]", for: AddonSwitches.key("sync-a"))
         secrets.set("never", for: "vaultKey.acct"); secrets.set("never", for: "harborToken")
@@ -217,9 +217,11 @@ struct BackupFileTests {
         let (_, from, _) = try await ours()
         let store = MemoryStore(), secrets = MemoryStore()
         s.keep(store: store, secrets: secrets)
-        for k in ["harbor.search.recent.sync-a", "tracks.sync-a", "queue.sync-a", "newEpisodesDismissed.sync-a"] {
+        for k in ["harbor.search.recent.sync-a", "tracks.sync-a", "newEpisodesDismissed.sync-a"] {
             #expect(try store.string(k).map(normal) == from.string(k).map(normal), "\(k)")
         }
+        let queue = WatchQueue(store: store, profile: "sync-a").state
+        #expect(queue == WatchQueue(store: from, profile: "sync-a").state && queue.resumeItem != nil && queue.history.count == 1 && queue.shows.count == 1)
     }
 
     private func normal(_ s: String) throws -> JSON { (try? JSON(parsing: s)) ?? .string(s) }

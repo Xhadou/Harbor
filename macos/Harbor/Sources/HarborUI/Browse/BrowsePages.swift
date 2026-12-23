@@ -17,13 +17,21 @@ struct BrowsePageView: View {
         case .people: PeopleScreen(model: model, session: session, active: active)
         case .saga(let s): SagaScreen(model: model, session: session, saga: s, active: active)
         case .collection(let id): MyCollectionScreen(model: model, session: session, id: id, active: active)
+        case .facts: FactsScreen(model: model, active: active)
         case .queue: QueueScreen(model: model, session: session, active: active)
         case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
         case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)
         case .brands(let kind): BrandsScreen(model: model, session: session, kind: kind, active: active)
+        case .service(let s): ServiceScreen(model: model, session: session, service: s, active: active)
+        case .profile(let h): ProfileScreen(model: model, handle: h, active: active)
+        case .editProfile: EditProfileScreen(model: model, active: active)
+        case .stats: StatsScreen(model: model, session: session, active: active)
+        case .group(let id): GroupScreen(model: model, session: session, id: id, active: active)
+        case .groupList(let a, let name): GroupListScreen(model: model, session: session, address: a, name: name, active: active)
         case .addon(let a): AddonPage(model: model, addon: a, active: active)
         case .addonOrder: AddonOrderPage(model: model, active: active)
         case .sports(let s): SportsScreenView(model: model, screen: s, active: active)
+        case .episode(let e): EpisodeScreen(model: model, session: session, ref: e, active: active).id(e)
         case .title, .sources: EmptyView()
         }
     }
@@ -108,7 +116,9 @@ private struct BarBox: View {
 
     /// Return opens the best match, or the person whose name was typed.
     private func submit() {
-        guard !search.isEmpty else { return }
+        guard !search.isEmpty, let ai = model.browse?.ai else { return }
+        // With Shift, or while it is on already, the words are for the model.
+        if ai.on || NSEvent.modifierFlags.union(NSApp.currentEvent?.modifierFlags ?? []).contains(.shift) { withAnimation(Motion.quick) { ai.on = true }; ai.ask(); return }
         search.remember()
         let q = search.text.trimmingCharacters(in: .whitespaces)
         if let p = search.people.first(where: { $0.name.caseInsensitiveCompare(q) == .orderedSame }), search.top?.name.caseInsensitiveCompare(q) != .orderedSame { model.open(.person(p), from: nil) } else if let t = search.top ?? search.groups.first?.items.first { model.open(t) }

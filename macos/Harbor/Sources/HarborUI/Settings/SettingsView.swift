@@ -164,6 +164,7 @@ private struct SettingsTabs: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .fixedSize()
             }
             Spacer(minLength: 0)
         }
@@ -258,8 +259,10 @@ private struct SettingsPartView: View {
         case .stremio: StremioPart(model: model)
         case .addons: AddonsPart(model: model)
         case .trackers: TrackersPart(model: model)
+        case .letterboxd: LetterboxdPart(model: model)
         case .appLanguage: AppLanguagePart(model: model)
         case .homeRows: HomeRowsPart(model: model)
+        case .pageLayouts: PageLayoutsPart(model: model)
         case .streamPriority: StreamPriorityPart(model: model)
         case .streamFilters: StreamFiltersPart(model: model)
         case .subtitlePreview: SubtitlePreviewPart(model: model)
@@ -286,6 +289,7 @@ private struct SettingsPartView: View {
         case .relay: RelayPart(model: model)
         case .backup: BackupPart(model: model)
         case .repair: RepairPart(model: model)
+        case .made(let part): part(model)
         case .caches(let which): CachesPart(model: model, which: which)
         case .licences: LicencesPart(model: model)
         case .credits: CreditsPart()

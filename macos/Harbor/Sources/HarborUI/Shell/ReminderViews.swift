@@ -1,36 +1,6 @@
 import HarborKit
 import SwiftUI
 
-/// "Remind me" on a show's page (reminder-button.tsx).
-struct ReminderButton: View {
-    let model: AppModel
-    let id: CardID
-    let nav: CardNav
-    let title: TitleRef
-    @State private var open = false
-
-    var body: some View {
-        let on = model.extras.reminders.all[title.id] != nil
-        let _ = nav.pressing(id) { open.toggle() }
-        Button { open.toggle() } label: {
-            Image(systemName: on ? "alarm.fill" : "alarm")
-                .font(.system(size: 14.5, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 38, height: 38).contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.ink)
-        .glassEffect(.regular.interactive(), in: .circle)
-        .lift(nav.lit(id).on, width: 80)
-        .onHover { nav.hover(id, $0) }
-        .animation(Motion.quick, value: on)
-        .help(on ? tr("Reminder on") : tr("Remind me"))
-        .accessibilityLabel(on ? tr("Edit reminder") : tr("Set reminder"))
-        .popover(isPresented: $open, arrowEdge: .bottom) { ReminderForm(desk: model.extras.reminders, title: title) { open = false } }
-        .id(id.key)
-    }
-}
-
 struct ReminderForm: View {
     let desk: ReminderDesk
     let close: () -> Void

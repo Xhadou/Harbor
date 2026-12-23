@@ -19,7 +19,7 @@ struct SourcesView: View {
         ZStack(alignment: .top) {
             RemoteImage(request.title.backdrop, width: 1600, height: 900)
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                .blur(radius: 60)
+                .blur(radius: model.flag("streamBackdropBlur") ? 60 : 0)
                 .opacity(0.35)
                 .clipped()
             Theme.canvas.opacity(0.72)
@@ -145,6 +145,7 @@ struct SourcesView: View {
                                 .foregroundStyle(Theme.accent)
                         }
                         HostMatch(match: host?.closeness(s.parsed), long: true)
+                        StreamBadgeChips(desk: model.streamBadges, source: s, art: model.flag("showQualityBadge"))
                     }
                     Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
                     if let words = description(s), !words.isEmpty {

@@ -17,6 +17,8 @@ public struct LibState: Hashable, Sendable {
     public var watched: String?
     /// When an episode or the film was last played (ISO), for new episodes since then.
     public var lastWatched: String?
+    /// Milliseconds spent on it in all.
+    public var timeWatched: Int = 0
 
     public init(
         timeOffset: Int = 0, duration: Int = 0, videoId: String? = nil, season: Int? = nil, episode: Int? = nil,
@@ -37,6 +39,7 @@ public struct LibState: Hashable, Sendable {
         timesWatched = o.int32("timesWatched") ?? 0
         watched = o.string("watched")
         lastWatched = o.string("lastWatched")
+        timeWatched = o.int("overallTimeWatched") ?? o.int("timeWatched") ?? 0
     }
 }
 
@@ -82,6 +85,13 @@ public struct LibItem: Hashable, Sendable {
         if type == "movie" { return !movieDoneWith(timeOffset: s.timeOffset, duration: s.duration, flaggedWatched: s.flaggedWatched > 0, point: point) }
         if let point { return !positionFinished(timeOffset: s.timeOffset, duration: s.duration, point: point) }
         return progress < 0.95
+    }
+
+    /// Where a film or this episode was left, when it is not finished.
+    public func leftAt(_ videoId: String, film: Bool, point: Double? = nil) -> Int? {
+        guard let s = state, s.timeOffset > 5_000, film || s.videoId == nil || s.videoId == videoId,
+              !positionFinished(timeOffset: s.timeOffset, duration: s.duration, point: point) else { return nil }
+        return s.timeOffset
     }
 
     public var mtimeMs: Int { isoMs(mtime) }

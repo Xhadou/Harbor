@@ -55,8 +55,8 @@ struct SigninsTests {
         _ = await tr.merge("me", incoming: [Tracker.trakt.key: SigninEntry(t: 200, v: nil)], incomingChoices: [:])
         #expect(await tr.session("me", .trakt) == nil)
         // Keys this app doesn't use are left alone.
-        _ = await tr.merge("me", incoming: ["harbor.letterboxd.session.v1": SigninEntry(t: 300, v: "x")], incomingChoices: [:])
-        #expect(await tr.entries("me")["harbor.letterboxd.session.v1"] == nil)
+        _ = await tr.merge("me", incoming: ["harbor.other.session.v1": SigninEntry(t: 300, v: "x")], incomingChoices: [:])
+        #expect(await tr.entries("me")["harbor.other.session.v1"] == nil)
     }
 
     @Test func eachProfileUsesItsOwnOrThePrimarys() async {

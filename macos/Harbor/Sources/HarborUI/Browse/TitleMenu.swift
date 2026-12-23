@@ -10,7 +10,7 @@ struct TitleMenu: View {
     var plays = true
 
     var body: some View {
-        if plays, title.isMovie { Button(tr("Play"), systemImage: "play") { model.playTitle(title) } }
+        if plays { Button(model.playWord(title), systemImage: "play") { model.playTitle(title) } }
         Button(tr("View details"), systemImage: "info.circle") { model.open(title) }
         if !session.isKid {
             Divider()
@@ -26,7 +26,18 @@ struct TitleMenu: View {
             }
             CollectionsMenu(model: model, session: session, title: title)
             Divider()
+            if model.queueBelongs { QueueMenuItems(model: model, title: title) }
+            if model.canDownload { Button(tr("Download"), systemImage: "arrow.down.to.line") { model.chooseDownload(title) } }
+            Divider()
             Button(tr("Share as link"), systemImage: "link") { model.copyLink(title) }
+            if model.extras.party.joined { Button(tr("Bring friends here"), systemImage: "person.badge.plus") { model.extras.party.bring(title) } }
+            if !title.isMovie {
+                let _ = model.askDroppable(title)
+                if let s = session.droppable[title.id] {
+                    Divider()
+                    Button(tr("Drop show"), systemImage: "nosign", role: .destructive) { model.askToDrop(title, s) { session.droppable[title.id] = nil } }
+                }
+            }
         }
     }
 }

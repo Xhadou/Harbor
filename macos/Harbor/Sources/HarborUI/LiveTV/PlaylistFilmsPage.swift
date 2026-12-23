@@ -7,6 +7,7 @@ struct PlaylistFilmsPage: View {
     let live: LiveModel
     @Bindable var shelf: PlaylistFilms
     @State private var nav = CardNav()
+    @Environment(\.windowWidth) private var windowWidth
     @State private var width: CGFloat = 0
     @State private var position = ScrollPosition(edge: .top)
     @FocusState private var focused: Bool
@@ -91,7 +92,7 @@ struct PlaylistFilmsPage: View {
     }
 
     private func grid(_ n: Int) -> some View {
-        let fit = GridFit(width: width - Theme.pageInset * 2, target: 172), films = shelf.films, series = shelf.series, isFilms = shelf.tab == .films
+        let fit = GridFit(width: width - Theme.pageInset * 2, target: RowFit.target(min: RowFit.posterMin * PageFit.shared.poster, windowWidth: windowWidth)), films = shelf.films, series = shelf.series, isFilms = shelf.tab == .films
         let ids = { (i: Int) in isFilms ? films[i].id : series[i].id }
         let tall = fit.cell * 1.5 + 8 + 40 + 24
         return ScrollView(.vertical) {

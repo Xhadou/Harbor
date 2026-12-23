@@ -22,7 +22,8 @@ struct CardSizes: Equatable {
 
     @MainActor init(width: CGFloat, windowWidth: CGFloat) {
         available = max(width - Theme.pageInset, 300)
-        poster = RowFit.fit(available: available, min: RowFit.posterMin, windowWidth: windowWidth).cell
+        let posterMin = RowFit.posterMin * PageFit.shared.poster
+        poster = RowFit.fit(available: available, min: posterMin, windowWidth: windowWidth).cell
         wide = RowFit.fit(available: available, min: 260, windowWidth: windowWidth).cell
         tile = RowFit.fit(available: available, min: 200, windowWidth: windowWidth).cell
         person = RowFit.fit(available: available, min: 116, windowWidth: windowWidth).cell
@@ -32,7 +33,7 @@ struct CardSizes: Equatable {
             let n = max(least, Int(((across + Self.gridGap) / (target + Self.gridGap)).rounded()))
             return (n, ((across - CGFloat(n - 1) * Self.gridGap) / CGFloat(n)).rounded(.down))
         }
-        (columns, gridPoster) = grid(RowFit.posterMin, least: 2)
+        (columns, gridPoster) = grid(posterMin, least: 2)
         (wideColumns, gridWide) = grid(270, least: 2)
     }
 }
@@ -47,16 +48,19 @@ struct RowHeading: View {
     var all: (() -> Void)?
     @State private var over = false
     @Environment(\.cardLook) private var look
+    @Environment(\.rowTools) private var tools
+    @Environment(\.rowName) private var own
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(own ?? title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
             if let kicker, !kicker.isEmpty {
                 Text(kicker).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             } else if let label = addonLabel(title: title, addon: addon) {
                 Text(label).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             }
             Spacer(minLength: 12)
+            if let tools { tools.transition(.opacity) }
             if let all {
                 Button(action: all) {
                     HStack(spacing: 3) {
@@ -88,26 +92,49 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     let height: CGFloat
     var spacing = Theme.rowGap
     var more: (() -> Void)?
+    /// A poster's width while its preview is open; nil where none opens.
+    var opens: CGFloat?
     let press: (Item, CGRect?) -> Void
     @ViewBuilder let card: (Item, Int, Bool) -> Card
     /// How many cards are there yet. A row built during a scroll is still out of sight: its cards
     /// come one to a frame, as all of them take longer than that.
     @State private var begun = 0
+    @State private var dock = DockPointer()
+    @Environment(\.cardLook) private var look
     @Environment(\.rowAtOnce) private var atOnce
+    @Environment(\.layoutDirection) private var direction
+    @State private var position = ScrollPosition()
+    @State private var span = ScrolledSpan()
+
+    /// An opened card stands clear of the window's edges, as the row's first one does.
+    private func makeRoom(for id: CardID) {
+        guard direction == .leftToRight, span.width > 0, let opens, let i = items.firstIndex(where: { $0.id == id.item }) else { return nav.reveal(id) }
+        let start = CGFloat(i) * (cell + spacing), end = start + opens + Theme.pageInset * 2
+        let x = min(start, max(span.x, end - span.width))
+        if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x) } }
+    }
 
     var body: some View {
         let shown = atOnce || begun > 8 ? items[...] : items.prefix(begun)
+        let open = opens == nil ? nil : nav.previews.open
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: spacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
                     CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
-                        .frame(width: cell, height: height, alignment: .top)
+                        .frame(width: open?.row == row && open?.item == item.id ? opens : cell, height: height, alignment: .top)
+                        .effects(CardID(row: row, item: item.id), nav, look, dock: dock)
                         .onAppear { if i >= items.count - 5 { more?() } }
                 }
             }
+            .docks(dock, on: look.effects.dock)
             .padding(.horizontal, Theme.pageInset)
             .padding(.vertical, 18)
         }
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: CGPoint.self) { g in
+            CGPoint(x: g.contentOffset.x + g.contentInsets.leading, y: g.containerSize.width)
+        } action: { _, now in span.x = now.x; span.width = now.y }
+        .onChange(of: open) { _, o in if let o, o.row == row { makeRoom(for: o) } }
         .task {
             while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(16))) != nil { begun += 1 }
         }
@@ -121,6 +148,9 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
         .padding(.vertical, -18)
     }
 }
+
+/// Where a row stands; read, never watched.
+private final class ScrolledSpan { var x: CGFloat = 0; var width: CGFloat = 0 }
 
 private enum Reach { case near, between, far }
 

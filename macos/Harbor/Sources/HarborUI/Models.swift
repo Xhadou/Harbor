@@ -54,6 +54,10 @@ public struct ShelfRow: Hashable, Sendable, Codable, Identifiable {
     public var items: [TitleRef]
     /// The row's name in the profile's arrangement of Home.
     public var key: String?
+    /// Numbered 1, 2, 3.
+    var ranked: Bool?
+    /// Shown whole, whatever other rows show.
+    var whole: Bool?
 }
 
 /// A Continue Watching card: the title, where it was left, and which episode.
@@ -64,6 +68,15 @@ public struct ContinueItem: Hashable, Sendable, Codable, Identifiable {
     public var durationMs: Int
     public var season: Int?
     public var episode: Int?
+    /// The next episode, not begun: the one before is done.
+    var upNext: Bool?
+    /// When an episode that isn't out yet comes; empty where nobody says.
+    var airs: String?
+    /// The episode's own picture.
+    var still: String?
+    var anime: Bool?
+    /// The tracker it was left part-way at.
+    var from: String?
 
     public var id: String { title.id }
     public var progress: Double { durationMs > 0 ? min(1, Double(offsetMs) / Double(durationMs)) : 0 }
@@ -157,13 +170,33 @@ public enum Page: Hashable, Sendable {
     case saga(Saga)
     case collection(String)
     case queue
+    /// A child's facts about the sea.
+    case facts
     /// A kept list, an award, the studios or networks, by their names in the app's files.
     case curated(String)
     case award(Award)
     case brands(Brand.Kind)
+    case service(StreamingService)
+    case stats
     case addon(DirectoryAddon)
     case addonOrder
     case sports(SportsScreen)
+    /// One of the profile's groups, and a list in one with the name it has there.
+    case group(String)
+    case groupList(GroupAddress, String)
+    /// Someone's page, by their name; and the account's own, being changed.
+    case profile(String)
+    case editProfile
+    case episode(EpisodeRef)
+}
+
+/// One episode of a show, for its own page (episode-detail.tsx).
+public struct EpisodeRef: Hashable, Sendable {
+    public var title: TitleRef
+    public var video: Video
+    public var meta: Meta
+    /// The show's number at TMDB.
+    public var show: String?
 }
 
 /// What a page grew out of: where that was in the window, and the picture it showed.
@@ -206,6 +239,8 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var others: [ScoredStream] = []
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
+    /// Played from the queue: what it is there.
+    var queueId: String?
 
     init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?, others: [ScoredStream]? = nil) {
         self.title = title; self.meta = meta; self.videoId = videoId; self.startMs = startMs

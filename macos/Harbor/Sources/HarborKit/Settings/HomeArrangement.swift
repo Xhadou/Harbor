@@ -7,6 +7,10 @@ public struct HomeArrangement: Hashable, Sendable {
     public var hidden: Set<String> = []
     public var renamed: [String: String] = [:]
     public var addonNames = false
+    /// The rows numbered 1, 2, 3 like the Top 10.
+    public var numerals: Set<String> = []
+    /// The row the big picture takes its titles from; Settings' own choice without one.
+    public var heroSource: String?
 
     public init(_ doc: JSON.Object?) {
         guard let doc else { return }
@@ -14,6 +18,8 @@ public struct HomeArrangement: Hashable, Sendable {
         hidden = Set(doc.strings("hidden") ?? [])
         for (k, v) in doc["renamed"]?.object ?? JSON.Object() { if let name = v.string, !name.isEmpty { renamed[k] = name } }
         addonNames = addonNamesOn(doc)
+        numerals = Set(doc.strings("numerals") ?? [])
+        heroSource = doc["heroSource"]?.string
     }
 
     /// The key of an addon's catalogue (addons.ts `buildHomeRows`).
@@ -41,6 +47,27 @@ public struct HomeArrangement: Hashable, Sendable {
         var hidden = (doc.strings("hidden") ?? []).filter { $0 != key }
         if on { hidden.append(key) }
         return doc.setting([("hidden", .array(hidden.map(JSON.string)))])
+    }
+
+    public static func number(_ doc: JSON.Object, _ key: String, _ on: Bool) -> JSON.Object {
+        doc.setting([("numerals", .array(((doc.strings("numerals") ?? []).filter { $0 != key } + (on ? [key] : [])).map(JSON.string)))])
+    }
+
+    /// Nil lets Settings choose again.
+    public static func feature(_ doc: JSON.Object, _ key: String?) -> JSON.Object { doc.setting([("heroSource", key.map(JSON.string) ?? .null)]) }
+
+    /// `key` to where `other` stands, everything between making room.
+    public static func place(_ doc: JSON.Object, _ key: String, at other: String, among keys: [String]) -> JSON.Object {
+        var order = HomeArrangement(doc).ordered(keys)
+        guard key != other, let from = order.firstIndex(of: key), let to = order.firstIndex(of: other) else { return doc }
+        order.remove(at: from)
+        order.insert(key, at: to)
+        return doc.setting([("order", .array(order.map(JSON.string)))])
+    }
+
+    /// Everything as it came, save for what isn't about the rows.
+    public static func reset(_ doc: JSON.Object) -> JSON.Object {
+        doc.setting([("order", []), ("hidden", []), ("renamed", .object(JSON.Object())), ("numerals", []), ("heroSource", .null)])
     }
 
     /// A blank name gives the row its own back.

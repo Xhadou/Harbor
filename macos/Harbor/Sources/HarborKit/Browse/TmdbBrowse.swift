@@ -13,6 +13,8 @@ public struct BrowseOptions: Hashable, Sendable {
     public var hideAdult = true
     /// `animeExcludeOrigins`: countries kept out of the Anime page's big picture ("CN").
     public var hiddenOrigins: Set<String> = []
+    /// `animeHideWatchedPicks`: what was watched stays out of it too.
+    public var hideWatchedAnime = true
     /// The streaming services ticked in Settings, by the Mac's names ("netflix").
     public var services: [String] = []
     /// `feedLocaleBias`: titles in the profile's languages come first on Discover.
@@ -41,7 +43,8 @@ public struct BrowseOptions: Hashable, Sendable {
         hideAnime = s.object("hideContent")?.bool("anime") ?? false
         hideAdult = s.object("hideContent")?.bool("adult") ?? true
         hiddenOrigins = Set(s.strings("animeExcludeOrigins") ?? [])
-        services = StreamingServices.all.map(\.key).filter { StreamingServices.isOn($0, s) }
+        hideWatchedAnime = s.bool("animeHideWatchedPicks") ?? true
+        services = StreamingService.ticked(s.object("streaming")).map(\.key)
         localeBias = s.bool("feedLocaleBias") ?? true
         translateOverviews = s.bool("translateDescriptions") ?? true
         animeNaming = s.string("animeTitleLanguage").flatMap(AnimeNaming.init) ?? .english

@@ -151,7 +151,7 @@ extension SettingsCatalog {
             toggle("fullscreenClockShowSeconds", trKey("Show seconds"), trKey("Update the clock every second."), shown: clockOn),
             toggle("fullscreenClockWindowed", trKey("Show in windowed mode"), trKey("Keep the clock on screen when the player is not fullscreen."), shown: clockOn),
             toggle("fullscreenClockShowEndTime", trKey("Show estimated finish time"), trKey("Display the local time when the current video is expected to end."), shown: clockOn),
-            slider("fullscreenClockSizePx", trKey("Clock size"), nil, 11...24, step: 1, unit: .pixels, shown: clockOn),
+            slider("fullscreenClockSizePx", trKey("Clock size"), nil, 11...24, step: 1, unit: .points, shown: clockOn),
         ]),
         SettingsSection(group: trKey("Clock style"), view: .choices("fullscreenClockStyle", [
             SettingsChoice(value: "glass", label: trKey("Glass"), desc: trKey("Soft blur with a floating pill.")),
@@ -180,7 +180,7 @@ extension SettingsCatalog {
         ])),
         SettingsSection(view: .note(trKey("Image bar active. Pick a style above to switch back, or clear the image below.")), shown: { $0.setting("seekBarStyle") == "image" }),
         SettingsSection(group: trKey("Bar"), rows: [
-            slider("seekBarHeight", trKey("Bar height"), trKey("How thick the timeline sits at the bottom of the player."), 3...14, step: 1, unit: .pixels),
+            slider("seekBarHeight", trKey("Bar height"), trKey("How thick the timeline sits at the bottom of the player."), 3...14, step: 1, unit: .points),
         ]),
         SettingsSection(rows: [toggle("seekBarColor", trKey("Bar color"))], view: .player(.seekColor)),
         SettingsSection(rows: [toggle("seekBarImage", trKey("Bar image"))], view: .player(.seekBarImage)),
@@ -196,8 +196,8 @@ extension SettingsCatalog {
             SettingsChoice(value: "hidden", label: trKey("Hidden"), desc: trKey("No dot, just the bar.")),
         ])),
         SettingsSection(group: trKey("Seek dot"), rows: [
-            slider("seekDotSize", trKey("Dot size"), trKey("How big the handle sits on the timeline while you scrub."), 8...64, step: 1, unit: .pixels, shown: { !["image", "hidden"].contains($0.setting("seekDotShape")?.text) }),
-            slider("seekDotSize", trKey("Image size"), trKey("How big the handle sits on the timeline while you scrub."), 8...200, step: 1, unit: .pixels, shown: { $0.setting("seekDotShape") == "image" }),
+            slider("seekDotSize", trKey("Dot size"), trKey("How big the handle sits on the timeline while you scrub."), 8...64, step: 1, unit: .points, shown: { !["image", "hidden"].contains($0.setting("seekDotShape")?.text) }),
+            slider("seekDotSize", trKey("Image size"), trKey("How big the handle sits on the timeline while you scrub."), 8...200, step: 1, unit: .points, shown: { $0.setting("seekDotShape") == "image" }),
         ]),
         SettingsSection(rows: [toggle("seekDotImage", trKey("Dot image"))], view: .player(.seekDotImage)),
     ]

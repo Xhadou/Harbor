@@ -29,16 +29,7 @@ enum DailyRows {
     private static let daysKept = 10
     private static let lambda = 0.85
 
-    /// The streaming services the Mac knows, in its order, with TMDB's ids for them (providers/streaming.ts).
-    static let services: [(key: String, name: String, ids: String)] = [
-        ("netflix", "Netflix", "8"), ("disney", "Disney+", "337"), ("hulu", "Hulu", "15"), ("prime", "Prime Video", "9|119"),
-        ("apple", "Apple TV+", "350"), ("max", "Max", "1899|384"), ("paramount", "Paramount+", "531|582|1715|1854"), ("peacock", "Peacock", "386|387"),
-        ("crunchyroll", "Crunchyroll", "283"), ("amcplus", "AMC+", "526"), ("starz", "STARZ", "43"), ("shudder", "Shudder", "99"), ("tubi", "Tubi", "73"),
-        ("plutotv", "Pluto TV", "300"), ("roku", "The Roku Channel", "207"), ("fubo", "Fubo", "257"), ("mgmplus", "MGM+", "34|583|636"),
-        ("philo", "Philo", "2383"), ("britbox", "BritBox", "151"), ("acorntv", "Acorn TV", "87"), ("mubi", "MUBI", "11"),
-        ("curiositystream", "CuriosityStream", "190"), ("kanopy", "Kanopy", "191"), ("hoopla", "Hoopla", "212"), ("pbs", "PBS", "209"),
-        ("cw", "The CW", "83"), ("hidive", "HIDIVE", "430"),
-    ]
+    private static let services = StreamingService.all
 
     /// Every row the day offers, before the order is made.
     static func candidates(day: Int, since: String, recent: String, today: String, options: BrowseOptions, taste: Taste) -> [DailyRow] {
@@ -224,7 +215,7 @@ extension Browsing {
     /// best rated and acclaimed, by quality and place in its list with a little of the day's
     /// chance, and never four of one genre in a row.
     private func featured(_ taste: Taste, _ seen: SeenTitles) async -> [Meta] {
-        let mine = DailyRows.services.filter { options.services.contains($0.key) }.prefix(6)
+        let mine = StreamingService.all.filter { options.services.contains($0.key) }.prefix(6)
         struct Lane: Sendable {
             let base: Double, trust: Double, strict: Bool
             let ask: @Sendable () async throws -> [BrowseTitle]

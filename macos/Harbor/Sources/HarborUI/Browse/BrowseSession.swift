@@ -19,36 +19,48 @@ final class BrowseSession {
     @ObservationIgnored let store: Store
     /// The profile's keys for the rating services.
     @ObservationIgnored var omdbKey: String?
+    @ObservationIgnored private var listedScores: [String: Double] = [:]
     @ObservationIgnored var mdblistKey: String?
     @ObservationIgnored var tbKey: String?
-    @ObservationIgnored private let http: HTTPClient
+    @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, kept: FileStore("tvdb")) } } }
+    /// With the profile's own key only.
+    @ObservationIgnored private(set) var tvdb: Tvdb?
+    @ObservationIgnored let episodes: EpisodeBook
+    @ObservationIgnored let http: HTTPClient
+    /// What the cards say of their titles.
+    @ObservationIgnored private(set) lazy var cards = CardDesk(self, settings: settings, local: local)
+    @ObservationIgnored private let local: LocalFiles
     @ObservationIgnored let tmdb: Tmdb
     @ObservationIgnored let people: People
     @ObservationIgnored let titles: TitleLibrary
     @ObservationIgnored let collections: MyCollections
     @ObservationIgnored let collectionRows: CollectionRows
     @ObservationIgnored let trackers: Trackers
+    @ObservationIgnored let sites: SiteDesk
     @ObservationIgnored let ids: IdBook
     @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored let backgrounds: TitleBackgrounds
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
+    @ObservationIgnored let ai: AiDesk
     @ObservationIgnored private(set) lazy var search = SearchModel(self)
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
-    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
-    @ObservationIgnored private let outside: HTTPClient
+    @ObservationIgnored private(set) lazy var picks = AnimePicksModel(self)
+    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, sites: sites, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
+    @ObservationIgnored private var arounds: [String: AroundModel] = [:]
+    @ObservationIgnored let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
     /// Posters in the artwork's language, where another than the usual is wanted.
-    @ObservationIgnored let localArt: LocalArt?
+    private(set) var localArt: LocalArt?
     /// What My Library is showing, kept while the profile is in use.
     var libraryView: LibraryView
     var libraryTab = LibraryTab.saved
 
     enum LibraryState: Equatable { case loading, ready, failed }
-    private(set) var library = ProfileLibrary()
+    private(set) var library = ProfileLibrary() { didSet { if library.saved.map(\.id) != oldValue.saved.map(\.id) { calendar.libraryChanged() } } }
     private(set) var libraryState = LibraryState.loading
     /// The library's and history's ids under every name they go by here.
     private(set) var savedIds: Set<String> = []
@@ -57,13 +69,30 @@ final class BrowseSession {
     /// The profile's own collections, newest change first.
     private(set) var mine: [TitleCollection] = []
 
-    static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "streaming", "feedLocaleBias", "preferredLanguages",
-                         "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
-                         "translateDescriptions", "animeTitleLanguage", "tmdbImageLangs", "homeLanguages", "addonOnlyMetadata"]
+    static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "animeHideWatchedPicks", "streaming", "feedLocaleBias", "preferredLanguages",
+                         "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
+                         "translateDescriptions", "animeTitleLanguage", "tmdbImageLangs", "homeLanguages", "addonOnlyMetadata", "posterBaseUrl"]
     static func reads(_ settings: JSON.Object?) -> JSON.Object { fields.reduce(into: JSON.Object()) { $0[$1] = settings?[$1] } }
 
     var hasKey: Bool { browsing.tmdb.hasKey }
+
+    /// The profile's RPDB key, or its own poster service, draws the posters.
+    func usePosters(rpdbKey: String?, settings: JSON.Object?) {
+        let art = browsing.options.art, wanted = art.wanted.compactMap { $0 }.first
+        let language = wanted ?? settings?["tmdbLanguage"]?.string?.split(separator: "-").first.map { $0.lowercased() } ?? settings?["uiLanguage"]?.string ?? ""
+        guard let service = PosterService(key: rpdbKey, base: settings?["posterBaseUrl"]?.string, language: language) else { return }
+        localArt = LocalArt(browsing, local: browsing.tmdb.hasKey && art.differs, service: service) { [weak self] t in await self?.resolved(t).id }
+    }
     var isKid: Bool { browsing.viewer.isKid }
+
+    /// What stands around a list's rows, kept so that coming back finds it there.
+    func around(_ filter: TitleFilter, _ kind: String) -> AroundModel {
+        let key = "\(kind)|\(filter)"
+        if let a = arounds[key] { return a }
+        let a = AroundModel(self, filter, kind)
+        arounds[key] = a
+        return a
+    }
 
     init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
          model: AppModel, service: String) {
@@ -74,6 +103,7 @@ final class BrowseSession {
         self.tmdbKey = tmdbKey
         self.watched = watched
         store = model.store
+        local = model.local
         let http = DevTmdb.http
         self.http = http
         browsing = Browsing(profile: profile, settings: settings, tmdbKey: tmdbKey, http: http)
@@ -85,10 +115,13 @@ final class BrowseSession {
         collections = MyCollections(model.store, profile: profile.syncId)
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
+        sites = model.extras.sites
         outside = model.outside
+        episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
-        wikidata = WikidataAwards(http: http, kept: FileStore("awards"))
+        wikidata = WikidataAwards(http: outside, kept: FileStore("awards"))
         backgrounds = TitleBackgrounds(http: outside, kept: FileStore("adaptations"), version: AppModel.version)
+        ai = AiDesk(app: model, catalogue: http)
         tiles = TileArt(browsing)
         localArt = browsing.tmdb.hasKey && browsing.options.art.differs ? LocalArt(browsing) : nil
         libraryView = LibraryView(settings: settings)
@@ -105,13 +138,19 @@ final class BrowseSession {
         let loader: RowsLoader = switch place {
         case .movies: browsing.movies(lead: pinned.rows(.movies, browsing) + browsing.rows(.movies, collectionRows, collections), seen: seen)
         case .shows: browsing.shows(lead: pinned.rows(.shows, browsing) + browsing.rows(.shows, collectionRows, collections))
-        case .anime: browsing.anime(addons: AddonCatalogue.of(descriptors), own: pinned.rows(.anime, browsing) + browsing.rows(.anime, collectionRows, collections))
+        case .anime: browsing.anime(addons: AddonCatalogue.of(descriptors), own: pinned.rows(.anime, browsing) + browsing.rows(.anime, collectionRows, collections), seen: seen)
         case .kids: browsing.kids()
         default: browsing.discover(store: store, profile: profile.syncId, seen: seen)
         }
         let f = FeedModel(loader) { [weak self] t in await self?.resolved(t) ?? t }
         feeds[place] = f
         if place == .anime { shelves(into: f) }
+        if place == .movies || place == .discover {
+            Task { [sites] in
+                let rows = await sites.rows()
+                if !rows.isEmpty { f.lead(rows.map { BrowseRow(key: $0.id, title: $0.name, addon: "Letterboxd", items: $0.items) }) }
+            }
+        }
         if place == .discover { extras.load() }
         return f
     }
@@ -181,9 +220,22 @@ final class BrowseSession {
         refreshIds()
     }
 
-    /// Shows found watched as far as they are out, and those being asked about.
+    /// Shows found watched as far as they are out.
     var showsSeen: [String: Bool] = [:]
-    @ObservationIgnored var showsAsked: Set<String> = []
+    /// Shows a tracker has, which can be dropped there.
+    var droppable: [String: TitleStanding] = [:]
+    /// How far down each title's page was, for as long as Harbor runs.
+    @ObservationIgnored var leftOff: [String: CGFloat] = [:]
+    @ObservationIgnored private var menuAsked: [String: ContinuousClock.Instant] = [:]
+
+    /// Whether an open menu may ask about this now. It asks as it is drawn, and is drawn again with
+    /// every answer, also after it has closed: what was asked a moment ago isn't asked again.
+    func menuAsks(_ what: String) -> Bool {
+        let now = ContinuousClock.now
+        if let at = menuAsked[what], now - at < .seconds(15) { return false }
+        menuAsked[what] = now
+        return true
+    }
 
     enum SaveAnswer { case done, locked, failed }
 
@@ -241,6 +293,14 @@ final class BrowseSession {
 
     func ratings(_ m: Meta) async -> TitleRatings? {
         await Ratings.fetch(http, imdb: m.imdbId ?? m.id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
+    }
+
+    /// Asked once for each title, for the lists that are narrowed by it.
+    func listedScore(_ m: Meta) async -> Double? {
+        if let had = listedScores[m.id] { return had }
+        let found = await browsing.listedScore(m, omdbKey: omdbKey)
+        if let found { listedScores[m.id] = found }
+        return found
     }
 
     /// Who says what on a title's page.

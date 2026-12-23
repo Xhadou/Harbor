@@ -28,7 +28,8 @@ public struct UpdateInstaller: Sendable {
 
     /// Unpacks `archive`, whose signature is good, and checks that it holds `version` of this app.
     /// The version in the feed is not signed, so an old archive under a new number stops here.
-    public func prepare(_ archive: URL, version: String) async throws -> Ready {
+    /// `older` where someone chose to go back to one.
+    public func prepare(_ archive: URL, version: String, older: Bool = false) async throws -> Ready {
         try checkPlace()
         let folder: URL
         do { folder = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true) } catch { throw UpdateFailure.place }
@@ -38,7 +39,7 @@ public struct UpdateInstaller: Sendable {
             }
             let found = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.pathExtension == "app" }
             guard found.count == 1, let new = found.first else { throw UpdateFailure.notGenuine }
-            try check(new, version: version)
+            try check(new, version: version, older: older)
             return Ready(app: new, folder: folder)
         } catch {
             try? FileManager.default.removeItem(at: folder)
@@ -46,11 +47,11 @@ public struct UpdateInstaller: Sendable {
         }
     }
 
-    private func check(_ bundle: URL, version: String) throws {
+    private func check(_ bundle: URL, version: String, older: Bool) throws {
         let plist = try? Data(contentsOf: bundle.appending(path: "Contents/Info.plist"))
         guard let info = plist.flatMap({ try? PropertyListSerialization.propertyList(from: $0, format: nil) }) as? [String: Any],
               info["CFBundleIdentifier"] as? String == bundleId, let theirs = info["CFBundleShortVersionString"] as? String, theirs == version,
-              let new = UpdateVersion(theirs), let mine = UpdateVersion(current), mine < new else { throw UpdateFailure.notGenuine }
+              let new = UpdateVersion(theirs), let mine = UpdateVersion(current), older ? new < mine : mine < new else { throw UpdateFailure.notGenuine }
         if let needs = info["LSMinimumSystemVersion"] as? String {
             let v = ProcessInfo.processInfo.operatingSystemVersion
             if [v.majorVersion, v.minorVersion, v.patchVersion].lexicographicallyPrecedes(needs.split(separator: ".").compactMap { Int($0) }) {

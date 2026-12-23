@@ -131,7 +131,7 @@ public struct TrackerLists: Sendable {
         }, history)
     }
 
-    private static func traktTitle(_ r: JSON, movie: Bool, date: String) -> TrackedTitle? {
+    static func traktTitle(_ r: JSON, movie: Bool, date: String) -> TrackedTitle? {
         guard let t = r[movie ? "movie" : "show"].object, let name = t.content("title") else { return nil }
         let imdb = t.object("ids")?.content("imdb")
         guard let id = imdb ?? t.object("ids")?.int("tmdb").map({ "tmdb:\(movie ? "movie" : "tv"):\($0)" }) else { return nil }

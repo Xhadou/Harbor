@@ -88,6 +88,7 @@ extension PlayerModel {
     func editLayout() {
         tools.closePanel()
         tools.editedControl = nil
+        tools.editedPanel = nil
         tools.set { tools.editing = true; tools.episodes = false }
         activity()
     }
@@ -110,11 +111,21 @@ extension PlayerModel {
     var hasShow: Bool { videos.count > 1 }
     var hasEpisodes: Bool { !kid && !follows && !request.isLive && (hasShow || !queued.isEmpty) }
 
-    /// What comes after this: the queue when the viewer lets it lead and it holds something, else
-    /// the show's next episode.
+    var showsEpisodeTab: Bool {
+        hasEpisodes && controlsShown && tools.clear && !tools.locked && !tools.drawing && !layout[.episodes].hidden && !awaitingFrame && failure == nil && !inLobby
+            && upNextLeftMs == nil && !cast.onScreen && !pip.on
+    }
+
+    var lineup: QueueDesk? { app?.extras.lineup }
+    /// What was lined up by hand, for the list.
+    var queued: [WatchQueue.Item] { lineup?.state.items ?? [] }
+    /// It was started from the queue and is still in it, and the viewer lets that lead (queue-session.ts).
+    private var inQueue: String? { extras.queueLeads ? request.queueId.flatMap { lineup?.has($0) == true ? $0 : nil } : nil }
+
+    /// What comes after this: the queue's next when it plays from there, else the show's next episode.
     var upcoming: Upcoming? {
         if follows { return nil }
-        if !kid, extras.queueLeads, let q = queued.first(where: { $0.id != request.videoId }) { return Upcoming(title: TitleRef(q), video: q.video, queued: q) }
+        if let id = inQueue { return lineup?.state.after(id).map { Upcoming(title: TitleRef($0), video: $0.video, queued: $0) } }
         return app?.nextEpisode(after: request).map { Upcoming(title: request.title, video: $0) }
     }
 
@@ -126,9 +137,20 @@ extension PlayerModel {
         return ordered[i - 1]
     }
 
-    var hasPrevious: Bool { !follows && previousVideo != nil }
+    private var previousQueued: WatchQueue.Item? { lineup?.state.before(inQueue) }
+    var hasPrevious: Bool { !follows && (inQueue != nil ? previousQueued != nil : previousVideo != nil) }
 
-    func playPrevious() { if !follows, let v = previousVideo { play(episode: v) } }
+    func playPrevious() {
+        guard !follows else { return }
+        if inQueue != nil { if let q = previousQueued { play(queued: q) } } else if let v = previousVideo { play(episode: v) }
+    }
+
+    /// Seen to its end, it goes from the queue to what was finished (use-queue-advance.ts).
+    func finishQueued() {
+        guard let id = request.queueId, cameUp, let dur = state.durationMs, dur > 150_000 else { return }
+        guard state.ended && !cast.active || positionFinished(timeOffset: atMs, duration: dur, point: app?.point(request.title.id)) else { return }
+        lineup?.change { $0.finish(id, now: nowMs()) }
+    }
 
     /// The next or last episode; of a channel, the one after or before it in its list.
     func canStep(_ by: Int) -> Bool { live?.canStep ?? (by > 0 ? hasNext : hasPrevious) }
@@ -155,7 +177,8 @@ extension PlayerModel {
         let now = request
         Task {
             if var next = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now) {
-                if let item { changeQueue { $0.remove(item.id) } }
+                finishQueued()
+                next.queueId = item?.id
                 if title.id == now.title.id { next.roomId = now.roomId }
                 app.noteSource(next)
                 load(next)
@@ -187,6 +210,7 @@ extension PlayerModel {
         let at = at > 5 ? atMs : request.startMs
         var next = PlaybackRequest(title: request.title, meta: request.meta, videoId: request.videoId, source: s.parsed, startMs: at)
         next.roomId = request.roomId
+        next.queueId = request.queueId
         app?.noteSource(next)
         tools.closePanel()
         load(next)
@@ -199,9 +223,7 @@ extension PlayerModel {
     }
 
     func changeQueue(_ change: (WatchQueue) -> Void) {
-        guard let q = app?.queue else { return }
-        change(q)
-        queued = q.items
+        lineup?.change(change)
     }
 }
 
@@ -210,9 +232,6 @@ extension TitleRef {
 }
 
 extension AppModel {
-    /// The active profile's queue.
-    var queue: WatchQueue? { active.map { WatchQueue(store: store, profile: $0.syncId) } }
-
     /// A video ready to play: from the release that plays now when its addon has it, else the best source.
     func find(_ title: TitleRef, _ video: Video?, meta: Meta?, like now: PlaybackRequest) async -> PlaybackRequest? {
         if let v = video, title.id.hasPrefix("vod:") { return extras.live?.films.episode(title.id, v.id) }

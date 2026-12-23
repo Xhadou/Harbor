@@ -22,9 +22,12 @@ final class CalendarModel {
     @ObservationIgnored private var calendar: ReleaseCalendar?
     @ObservationIgnored private var kept: [String: [Release]] = [:]
     @ObservationIgnored private var asked = ""
+    @ObservationIgnored private var settings: JSON.Object?
+    @ObservationIgnored private var filtering: Task<Void, Never>?
 
     init(_ session: BrowseSession) {
         self.session = session
+        settings = session.settings
         source = CalendarSource(settings: session.settings)
         let now = session.browsing.clock.wall()
         (year, month) = (now.year, now.month)
@@ -60,7 +63,7 @@ final class CalendarModel {
             if calendar == nil {
                 async let trakt = session.trackers.live(session.profile.syncId, .trakt)
                 async let simkl = session.trackers.live(session.profile.syncId, .simkl)
-                calendar = ReleaseCalendar(browsing: session.browsing, settings: session.settings, trakt: await trakt, simkl: await simkl, appVersion: AppModel.version)
+                calendar = ReleaseCalendar(browsing: session.browsing, settings: settings, trakt: await trakt, simkl: await simkl, appVersion: AppModel.version)
             }
             if source == .library, session.libraryState == .loading { await session.loadLibrary() }
             let list = try await calendar!.month(year, month, from: source, library: session.library, dubbed: dubbed) { [weak self] part in
@@ -79,6 +82,20 @@ final class CalendarModel {
         }
     }
 
+    /// The custom calendar's filters changed: what it had is asked for anew, what stands there staying until then.
+    func chosen(_ settings: JSON.Object?) {
+        self.settings = settings
+        calendar = nil
+        kept = kept.filter { !$0.key.hasPrefix("custom|") }
+        guard source == .custom else { return }
+        filtering?.cancel()
+        filtering = Task {
+            // Several in a row are one question.
+            guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
+            await load(again: true)
+        }
+    }
+
     /// The library changed: its calendar is made again.
     func libraryChanged() { kept = kept.filter { !$0.key.hasPrefix("library|") } }
 
@@ -92,7 +109,12 @@ struct CalendarPage: View {
     let session: BrowseSession
     @Bindable var calendar: CalendarModel
     @AppStorage("calendarList") private var asList = false
-    @AppStorage("calendarMonday") private var monday = false
+    @AppStorage("calendarFilters") private var keepsFilters = true
+    /// Whether the filters were asked for over the month, where there is no room beside it.
+    @State private var overFilters = false
+    @State private var whole: CGFloat = 0
+    /// Which of the two the keyboard is in, where both stand side by side.
+    @State private var keysInPanel = false
     @State private var nav = CardNav()
     @State private var viewport: CGSize = .zero
     @State private var day: String?
@@ -104,9 +126,43 @@ struct CalendarPage: View {
         calendar = session.calendar
     }
 
+    private var monday: Bool { model.flag("weekStartsMonday") }
+    private var large: Bool { model.setting("calendarPosterSize")?.string == "large" }
+    private var filters: CalendarChoices { CalendarChoices(settings: model.settings) }
+    private var beside: Bool { whole >= 1120 }
+    private var showsFilters: Bool { calendar.source == .custom && whole > 0 && (beside ? keepsFilters : overFilters) }
+
+    private func filter(_ on: Bool) {
+        withAnimation(Motion.pick(on ? Motion.open : Motion.close, reduce: reduceMotion)) { if beside { keepsFilters = on } else { overFilters = on } }
+        if !on { leavePanel() }
+    }
+
+    private func leavePanel() { keysInPanel = false; focused = true }
+
     private var month: ReleaseMonth { ReleaseMonth(year: calendar.year, month: calendar.month, releases: calendar.shown, mondayFirst: monday, clock: session.browsing.clock) }
 
     var body: some View {
+        HStack(spacing: 0) {
+            pages.onHover { if $0 { keysInPanel = false } }
+            if showsFilters, beside { panel }
+        }
+        .overlay {
+            if showsFilters, !beside {
+                Color.black.opacity(0.45).contentShape(Rectangle()).onTapGesture { filter(false) }.transition(.opacity)
+            }
+        }
+        .overlay(alignment: .trailing) { if showsFilters, !beside { panel.shadow(color: .black.opacity(0.5), radius: 30) } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { whole = $0 }
+        .onChange(of: model.settings?["customCalendar"]) { calendar.chosen(model.settings) }
+    }
+
+    private var panel: some View {
+        CalendarFilters(model: model, session: session, results: calendar.shown.count, active: model.pages.isEmpty && (keysInPanel || !beside), leave: beside ? leavePanel : { filter(false) }) { filter(false) }
+            .onHover { if $0 { keysInPanel = true } }
+            .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
+    }
+
+    @ViewBuilder private var pages: some View {
         let month = month
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
@@ -130,14 +186,14 @@ struct CalendarPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && day == nil, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && day == nil && !(showsFilters && (keysInPanel || !beside)), model: model)
         .onAppear { nav.lines = lines; model.extras.reminders.clearUnseen() }
         .task(id: calendar.key) { await calendar.load() }
     }
 
     private func lines() -> [CardNav.Line] {
-        asList ? month.busy().map { .init(row: $0.date, items: $0.releases.map(\.id), columns: 1) }
-            : [.init(row: "month", items: month.days.map(\.date), columns: 7)]
+        (calendar.source == .custom ? [.init(row: "filters", items: ["filters"])] : []) + (asList ? month.busy().map { .init(row: $0.date, items: $0.releases.map(\.id), columns: 1) }
+            : [.init(row: "month", items: month.days.map(\.date), columns: 7)])
     }
 
     // MARK: The top
@@ -146,6 +202,7 @@ struct CalendarPage: View {
         PageHeading(title: Days.month(calendar.year, calendar.month)) {
             HStack(spacing: 8) {
                 if !calendar.isNow { Button(tr("Today"), action: calendar.today).buttonStyle(PillButton(large: true)).transition(.opacity) }
+                options
                 RemindersMenu(model: model)
                 arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
                 arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
@@ -161,6 +218,18 @@ struct CalendarPage: View {
             .help(name)
     }
 
+    private var options: some View {
+        Menu {
+            Toggle(tr("Start week on Monday"), isOn: Binding(get: { monday }, set: { on in withAnimation(Motion.quick) { model.change("weekStartsMonday", .bool(on)) } }))
+            Picker(tr("Poster size"), selection: Binding(get: { large }, set: { on in withAnimation(Motion.quick) { model.change("calendarPosterSize", .string(on ? "large" : "default")) } })) {
+                Text(tr("Default")).tag(false)
+                Text(tr("Large")).tag(true)
+            }
+        } label: { Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).frame(width: 8) }
+            .menuStyle(.button).buttonStyle(PillButton(large: true)).menuIndicator(.hidden).fixedSize()
+            .help(tr("Options")).accessibilityLabel(tr("Options"))
+    }
+
     private var controls: some View {
         FlowLine(spacing: 12) {
             PillPicker([(false, tr("Month")), (true, tr("List"))], value: $asList)
@@ -170,11 +239,26 @@ struct CalendarPage: View {
             if calendar.source != .library {
                 Button(tr("Watchlist only")) { withAnimation(Motion.quick) { calendar.onlySaved.toggle() } }.buttonStyle(PillButton(on: calendar.onlySaved, large: true)).transition(.opacity)
             }
-            if !asList { Button(tr("Start week on Monday")) { withAnimation(Motion.quick) { monday.toggle() } }.buttonStyle(PillButton(on: monday, large: true)).transition(.opacity) }
+            if calendar.source == .custom { filtersButton.transition(.opacity) }
         }
         .padding(.horizontal, Theme.pageInset)
         .animation(Motion.quick, value: calendar.source)
         .onChange(of: calendar.source) { _, s in model.change("calendarSource", .string(s.rawValue)) }
+    }
+
+    private var filtersButton: some View {
+        let id = CardID(row: "filters", item: "filters"), count = filters.active
+        // By key it leads into the panel, by pointer it opens and closes it.
+        let _ = nav.pressing(id) { if !showsFilters { filter(true) }; keysInPanel = true }
+        return Button { let on = !showsFilters; filter(on); keysInPanel = on } label: {
+            HStack(spacing: 7) {
+                Image(systemName: "slider.horizontal.3").font(.system(size: 12, weight: .semibold))
+                Text(tr("Filters"))
+                if count > 0 { Text(verbatim: "\(count)").monospacedDigit().opacity(0.6).contentTransition(.numericText()) }
+            }
+        }
+        .buttonStyle(PillButton(on: showsFilters, large: true, lit: nav.lit(id).on))
+        .id(id.key)
     }
 
     // MARK: Days
@@ -206,7 +290,7 @@ struct CalendarPage: View {
         let gap: CGFloat = 6, w = ((viewport.width - Theme.pageInset * 2 - gap * 6) / 7).rounded(.down)
         let weeks = month.days.count / 7
         // The month fills the window when it can, so all of it is in view.
-        let h = max(118, min(170, (viewport.height - 64 - 41 - 22 - 36 - 24 - 30 - 48) / CGFloat(max(weeks, 1)) - gap)).rounded(.down)
+        let h = max(large ? 136 : 118, min(large ? 190 : 170, (viewport.height - 64 - 41 - 22 - 36 - 24 - 30 - 48) / CGFloat(max(weeks, 1)) - gap)).rounded(.down)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: gap) {
                 ForEach(Array(Days.weekdays(mondayFirst: monday).enumerated()), id: \.offset) { _, d in Text(d).font(Typeface.small).foregroundStyle(Theme.inkSubtle).frame(width: w, alignment: .leading).padding(.leading, 0) }
@@ -217,11 +301,11 @@ struct CalendarPage: View {
                     HStack(spacing: gap) {
                         ForEach(month.days[(week * 7)..<(week * 7 + 7)]) { d in
                             CardButton(id: CardID(row: "month", item: d.date), nav: nav, press: { rect in pressed(d, rect) }) { lit in
-                                DayCell(day: d, width: w, height: h, lit: lit, loading: calendar.state == .loading && calendar.releases.isEmpty)
+                                DayCell(day: d, width: w, height: h, lit: lit, large: large, loading: calendar.state == .loading && calendar.releases.isEmpty)
                             }
                             .disabled(d.releases.isEmpty)
                             .popover(isPresented: Binding(get: { day == d.date }, set: { if !$0, day == d.date { day = nil } }), arrowEdge: .trailing) {
-                                DayList(day: d, session: session) { r in day = nil; open(r, nil) }
+                                DayList(day: d, session: session, large: large) { r in day = nil; open(r, nil) }
                             }
                         }
                     }
@@ -258,8 +342,8 @@ struct CalendarPage: View {
                         .padding(.bottom, 4)
                         ForEach(d.releases) { r in
                             CardButton(id: CardID(row: d.date, item: r.id), nav: nav, press: { rect in
-                                open(r, rect.map { CGRect(x: Words.current.language == "ar" ? $0.maxX - 14 - 56 : $0.minX + 14, y: $0.minY + 8, width: 56, height: 84) })
-                            }) { lit in ReleaseRow(release: r, lit: lit, saved: session.isSaved(TitleRef(r.title))) }
+                                open(r, rect.map { CGRect(x: Words.current.language == "ar" ? $0.maxX - 14 - ReleaseRow.poster(large) : $0.minX + 14, y: $0.minY + 8, width: ReleaseRow.poster(large), height: ReleaseRow.poster(large) * 1.5) })
+                            }) { lit in ReleaseRow(release: r, lit: lit, saved: session.isSaved(TitleRef(r.title)), large: large) }
                                 .contextMenu { TitleMenu(model: model, session: session, title: TitleRef(r.title)) }
                                 .padding(.horizontal, -14)
                         }
@@ -283,13 +367,14 @@ private struct DayCell: View {
     let width: CGFloat
     let height: CGFloat
     let lit: Bool
+    let large: Bool
     let loading: Bool
 
     /// Too narrow for a name: posters alone, side by side.
     private var narrow: Bool { width < 112 }
 
     var body: some View {
-        let shown = Array(day.releases.prefix(narrow ? 2 : height > 150 ? 3 : 2)), more = day.releases.count - shown.count
+        let shown = Array(day.releases.prefix(narrow ? 2 : height > (large ? 183 : 150) ? 3 : 2)), more = day.releases.count - shown.count
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(verbatim: "\(day.day)")
@@ -302,10 +387,10 @@ private struct DayCell: View {
             }
             .padding(.leading, day.isToday ? -2 : 0)
             if narrow {
-                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, 40); CardPicture(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
+                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, large ? 52 : 40); CardPicture(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
             } else { ForEach(shown) { r in
                 HStack(spacing: 7) {
-                    CardPicture(r.title.poster, width: 22, height: 33).frame(width: 22, height: 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
+                    CardPicture(r.title.poster, width: large ? 28 : 22, height: large ? 42 : 33).frame(width: large ? 28 : 22, height: large ? 42 : 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.title.name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.ink)
                         if let n = ReleaseRow.short(r) { Text(n).font(.system(size: 10.5)).foregroundStyle(Theme.inkMuted) }
@@ -332,6 +417,7 @@ private struct DayCell: View {
 private struct DayList: View {
     let day: ReleaseMonth.Day
     let session: BrowseSession
+    let large: Bool
     let open: (Release) -> Void
     @State private var at = 0
     @FocusState private var focused: Bool
@@ -343,7 +429,7 @@ private struct DayList: View {
                 ScrollView {
                     VStack(spacing: 2) {
                         ForEach(Array(day.releases.enumerated()), id: \.element.id) { i, r in
-                            Button { open(r) } label: { ReleaseRow(release: r, lit: at == i, saved: session.isSaved(TitleRef(r.title))) }
+                            Button { open(r) } label: { ReleaseRow(release: r, lit: at == i, saved: session.isSaved(TitleRef(r.title)), large: large) }
                                 .buttonStyle(.plain)
                                 .onHover { if $0 { at = i } }
                                 .id(i)
@@ -352,7 +438,7 @@ private struct DayList: View {
                 }
                 .onChange(of: at) { _, n in withAnimation(Motion.quick) { proxy.scrollTo(n) } }
             }
-            .frame(height: min(CGFloat(day.releases.count) * 102, 440))
+            .frame(height: min(CGFloat(day.releases.count) * (ReleaseRow.poster(large) * 1.5 + 18), 440))
         }
         .padding(.vertical, 16)
         .frame(width: 400)
@@ -369,6 +455,9 @@ private struct ReleaseRow: View {
     let release: Release
     let lit: Bool
     let saved: Bool
+    let large: Bool
+
+    static func poster(_ large: Bool) -> CGFloat { large ? 78 : 56 }
 
     /// "S1 E2 · 21:00"
     static func short(_ r: Release) -> String? {
@@ -379,7 +468,8 @@ private struct ReleaseRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            CardPicture(release.title.poster, width: 56, height: 84).frame(width: 56, height: 84).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
+            let w = Self.poster(large)
+            CardPicture(release.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
                 .lift(lit, width: 130)
             VStack(alignment: .leading, spacing: 4) {
                 Text(release.title.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)

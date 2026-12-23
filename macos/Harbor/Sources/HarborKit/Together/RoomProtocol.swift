@@ -306,14 +306,31 @@ public struct RoomSummons: Hashable, Sendable {
     public var view: String?
     public var addon: String?
     public var label: String?
+    public var year: String?
+
+    public init(film: RoomFilm, movie: Bool, background: String?, year: String?) {
+        self.film = film; self.movie = movie; self.background = background; self.year = year
+    }
 
     init?(_ v: JSON?) {
         guard let o = v?.object else { return nil }
+        year = o["releaseInfo"]?.string
         film = o["mediaId"]?.string.map { RoomFilm(id: $0, title: o["mediaTitle"]?.string, poster: o["posterUrl"]?.string) }
         movie = o["mediaType"]?.string != "series"
         background = o["backgroundUrl"]?.string
         view = o["view"]?.string
         addon = o["addonId"]?.string
         label = o["label"]?.string
+    }
+
+    /// As the released app sends it to bring the others to a title (SummonTarget).
+    var json: JSON {
+        var o = JSON.Object()
+        if let film {
+            o["mediaId"] = .string(film.id)
+            o["mediaType"] = .string(movie ? "movie" : "series")
+            for (key, v) in [("mediaTitle", film.title), ("posterUrl", film.poster), ("backgroundUrl", background), ("releaseInfo", year)] { if let v { o[key] = .string(v) } }
+        }
+        return .object(o)
     }
 }

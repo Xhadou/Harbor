@@ -105,19 +105,3 @@ public struct ServiceHealth: Hashable, Sendable {
         return s
     }
 }
-
-/// The streaming services a profile has ticked (settings `streaming`).
-public enum StreamingServices {
-    public static let all = DailyRows.services.map { (key: $0.key, name: $0.name) }
-    static let first: Set<String> = ["netflix", "disney", "hulu", "prime", "apple", "max", "paramount", "peacock", "crunchyroll", "amcplus", "starz", "shudder"]
-
-    public static func isOn(_ key: String, _ settings: JSON.Object?) -> Bool { settings?.object("streaming")?[key]?.looseBool ?? first.contains(key) }
-
-    /// The whole of it as it is written, with one service turned over.
-    public static func turned(_ key: String, _ settings: JSON.Object?) -> JSON {
-        var o = settings?.object("streaming") ?? JSON.Object()
-        for s in all where o[s.key] == nil { o[s.key] = .bool(first.contains(s.key)) }
-        o[key] = .bool(!isOn(key, settings))
-        return .object(o)
-    }
-}

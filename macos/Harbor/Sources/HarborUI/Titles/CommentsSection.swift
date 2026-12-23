@@ -117,7 +117,7 @@ final class CommentReader {
         func at(_ t: String) -> String { "\(to)\u{0}\(t)" }
         if !wanted.isEmpty {
             withAnimation(Motion.quick) { busy.formUnion(wanted.map(at)) }
-            let got = await work.translate(wanted, to: to)
+            let got = await work.translate(wanted, to: to, model: await model.browse?.ai.translator())
             withAnimation(Motion.quick) {
                 for (t, g) in zip(wanted, got) { busy.remove(at(t)); if let g { texts[at(t)] = g; missed.remove(at(t)) } else { missed.insert(at(t)) } }
             }
@@ -428,22 +428,22 @@ private struct ThreadForm: View {
 
 // MARK: Parts of both
 
-private extension View {
+extension View {
     /// A place in the section the arrow keys and the pointer come by. The box around it is what the page
     /// scrolls to: it doesn't find the root of what a list repeats.
-    func stop(_ item: String, _ nav: CardNav, press: @escaping () -> Void) -> some View {
-        let id = CardID(row: "comments", item: item)
+    func stop(_ item: String, row: String = "comments", _ nav: CardNav, press: @escaping () -> Void) -> some View {
+        let id = CardID(row: row, item: item)
         nav.pressing(id, press)
         return VStack(spacing: 0) { onHover { nav.hover(id, $0) }.id(id.key) }
     }
 }
 
-@MainActor private func ago(_ ms: Int) -> String {
+@MainActor func ago(_ ms: Int) -> String {
     let mins = max(0, (nowMs() - ms) / 60_000), hours = mins / 60, days = hours / 24
     return mins < 1 ? tr("just now") : mins < 60 ? tr("{n}m ago", ["n": mins]) : hours < 24 ? tr("{n}h ago", ["n": hours]) : days < 30 ? tr("{n}d ago", ["n": days]) : tr("{n}mo ago", ["n": days / 30])
 }
 
-private struct Quiet: View {
+struct Quiet: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View { Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).transition(.opacity) }
@@ -472,8 +472,13 @@ private struct FoldHeading: View {
 }
 
 /// Settings: comments stay out of sight until asked for.
-private struct CommentVeil<Content: View>: View {
+struct CommentVeil<Content: View>: View {
     let on: Bool
+    var row = "comments"
+    var button = tr("Reveal comments")
+    var note = tr("Comments are hidden")
+    /// Where the keyboard goes once they are shown.
+    var after: String? = "head"
     let nav: CardNav
     let reveal: () -> Void
     @ViewBuilder let content: Content
@@ -485,10 +490,10 @@ private struct CommentVeil<Content: View>: View {
             .mask { if on { LinearGradient(colors: [.black, .black.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom) } else { Rectangle().padding(-40) } }
             .overlay(alignment: .top) {
                 if on {
-                    let show = { nav.set(CardID(row: "comments", item: "head")); withAnimation(Motion.open) { reveal() } }
+                    let show = { nav.set(after.map { CardID(row: row, item: $0) }); withAnimation(Motion.open) { reveal() } }
                     VStack(spacing: 12) {
-                        Button(tr("Reveal comments"), action: show).buttonStyle(PillButton(on: true, large: true, lit: nav.lit(CardID(row: "comments", item: "reveal")).on)).stop("reveal", nav, press: show)
-                        Text(tr("Comments are hidden")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+                        Button(button, action: show).buttonStyle(PillButton(on: true, large: true, lit: nav.lit(CardID(row: row, item: "reveal")).on)).stop("reveal", row: row, nav, press: show)
+                        Text(note).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                     }
                     .padding(.top, 64).transition(.opacity)
                 }
@@ -514,8 +519,9 @@ private struct ConnectLine: View {
     }
 }
 
-private struct MoreLine: View {
+struct MoreLine: View {
     let title: String
+    var row = "comments"
     let busy: Bool
     let nav: CardNav
     let go: () -> Void
@@ -524,11 +530,11 @@ private struct MoreLine: View {
         Button(action: go) {
             HStack(spacing: 8) { if busy { ProgressView().controlSize(.small) }; Text(busy ? tr("Loading more") : title) }.frame(maxWidth: .infinity)
         }
-        .buttonStyle(PillButton(large: true, lit: nav.lit(CardID(row: "comments", item: "more")).on)).disabled(busy).stop("more", nav, press: go)
+        .buttonStyle(PillButton(large: true, lit: nav.lit(CardID(row: row, item: "more")).on)).disabled(busy).stop("more", row: row, nav, press: go)
     }
 }
 
-private struct CommentGhosts: View {
+struct CommentGhosts: View {
     var body: some View {
         VStack(spacing: 12) {
             ForEach(0..<3, id: \.self) { _ in
@@ -549,7 +555,7 @@ private struct CommentGhosts: View {
 }
 
 /// Someone's picture over the first letter of their name.
-private struct CommentFace: View {
+struct CommentFace: View {
     let name: String
     let picture: String?
     var size: CGFloat = 36
@@ -597,7 +603,7 @@ struct Stars: View {
     }
 }
 
-private struct WritingField: View {
+struct WritingField: View {
     let prompt: String
     @Binding var text: String
     let tall: Bool
@@ -669,7 +675,7 @@ private struct CommentForm: View {
 }
 
 /// Target language, and all of them at once.
-private struct TranslateBar: View {
+struct TranslateBar: View {
     @Bindable var reader: CommentReader
     let texts: [String]
     @State private var missed = 0

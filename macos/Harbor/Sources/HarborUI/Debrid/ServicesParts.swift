@@ -135,7 +135,7 @@ struct StreamingCatalogsPart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
-                ForEach(StreamingServices.all, id: \.key) { s in tile(s.key, s.name) }
+                ForEach(StreamingService.all) { tile($0) }
             }
             if model.key("tmdbKey") == nil {
                 Text(tr("Save a TMDB key in Library & metadata to turn on streaming catalogs.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
@@ -143,12 +143,12 @@ struct StreamingCatalogsPart: View {
         }
     }
 
-    private func tile(_ key: String, _ name: String) -> some View {
-        let on = StreamingServices.isOn(key, model.settings)
-        return Button { model.change("streaming", StreamingServices.turned(key, model.settings)) } label: {
+    private func tile(_ s: StreamingService) -> some View {
+        let key = s.key, name = s.name, stored = model.setting("streaming")?.object, on = s.isOn(stored)
+        return Button { model.change("streaming", s.turned(stored)) } label: {
             VStack(spacing: 10) {
                 Group {
-                    if let mark = BundledArt.image("services/\(key).svg") ?? BundledArt.image("services/\(key).png") {
+                    if let mark = BundledArt.image("services/\(s.logo)") {
                         // Two marks are drawn dark, for a light page.
                         Image(nsImage: mark).renderingMode(["disney", "apple"].contains(key) ? .template : .original).resizable().scaledToFit()
                     } else { Text(name).font(.system(size: 14, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6) }

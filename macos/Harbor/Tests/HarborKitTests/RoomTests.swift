@@ -89,6 +89,11 @@ private final class HandRelay {
         case "status": all(["t": "participant-status", "clientId": .string(who), "phase": m["phase"] ?? .null, "offset": m["offset"] ?? .null])
         case "chat": all(["t": "chat", "from": .string(who), "name": "x", "text": m["text"] ?? "", "at": time])
         case "react": all(["t": "reaction", "from": .string(who), "name": "x", "emoji": m["emoji"] ?? ""], but: s)
+        case "draw":
+            guard var o = m.object else { return }
+            o["from"] = .string(who); o["name"] = "x"; o["clientId"] = nil; o["room"] = nil
+            all(.object(o), but: s)
+        case "summon": all(["t": "summon", "from": .string(who), "name": "x", "target": m["target"] ?? .null], but: s)
         case "invite": all(["t": "invite", "from": .string(who), "name": "x", "invite": m["invite"] ?? .null], but: s)
         case "host-leaving": all(["t": "host-leaving", "from": .string(who), "name": "x"], but: s)
         default: break
@@ -377,6 +382,65 @@ struct RoomTests {
         #expect(alone.client.snapshot.joined)
     }
 
+    @Test func drawsForTheOthersOnly() {
+        let p = Party()
+        let place = RoomPen.place(p.host.player.roomFilm)
+        #expect(place == "player:tt1")
+        #expect(RoomPen.place(RoomFilm(id: "tt2", title: nil, episode: RoomEpisode(season: 1, episode: 4))) == "player:tt2:1:4")
+        let pen = RoomPen(stroke: "s1", phase: .start, point: RoomPoint(x: 0.25, y: 0.5), color: "#ff8800", place: place)
+        p.guest.events = []; p.host.events = []
+        p.guest.client.draw(pen)
+        p.clock.advance(200)
+        let sent = p.relay.last("draw")
+        #expect(sent?["strokeId"]?.string == "s1" && sent?["phase"]?.string == "start" && sent?["x"]?.double == 0.25 && sent?["path"]?.string == place)
+        #expect(p.host.events.contains { if case .pen(let from, _, let got) = $0 { from == p.guest.client.id && got == pen } else { false } })
+        #expect(!p.guest.events.contains { if case .pen = $0 { true } else { false } })
+        // Not kept for later: by then nobody knows what it pointed at.
+        p.guest.line?.cut()
+        p.guest.client.draw(RoomPen(stroke: "s2", phase: .start, point: RoomPoint(x: 0, y: 0), place: place))
+        p.clock.advance(3000)
+        #expect(p.relay.last("draw")?["strokeId"]?.string == "s1")
+    }
+
+    @Test func linesFadeAndBelongToTheirHand() {
+        var d = RoomDrawing()
+        func pen(_ s: String, _ phase: RoomPen.Phase, _ x: Double) -> RoomPen { RoomPen(stroke: s, phase: phase, point: RoomPoint(x: x, y: 0.5), place: "p") }
+        d.take(pen("1", .start, 0.1), from: "a", name: "Ann", now: 0)
+        d.take(pen("1", .point, 0.2), from: "a", name: "Ann", now: 10)
+        d.take(pen("1", .point, 0.9), from: "b", name: "Ben", now: 20)
+        d.take(RoomPen(stroke: "1", phase: .end, place: "p"), from: "a", name: "Ann", now: 30)
+        #expect(d.strokes.count == 1 && d.strokes[0].points.map(\.x) == [0.1, 0.2])
+        #expect(!d.moves("1", to: RoomPoint(x: 0.203, y: 0.5)) && d.moves("1", to: RoomPoint(x: 0.205, y: 0.5)))
+        #expect(d.strokes[0].opacity(now: 5000) == 1 && abs(d.strokes[0].opacity(now: 7200) - 0.5) < 0.01 && d.strokes[0].opacity(now: 9500) == 0)
+        d.take(pen("2", .start, 90), from: "b", name: "Ben", now: 8000)
+        #expect(d.strokes.last?.points[0].x == 3)
+        d.prune(9000)
+        #expect(d.strokes.map(\.id) == ["2"])
+        for n in 0..<300 { d.take(pen("n\(n)", .start, 0.5), from: "b", name: "Ben", now: 9000) }
+        #expect(d.strokes.count == RoomDrawing.mostStrokes)
+        for _ in 0..<4000 { d.take(pen("n299", .point, 0.5), from: "b", name: "Ben", now: 9000) }
+        #expect(d.strokes.last?.points.count == RoomDrawing.mostPoints)
+        d.take(RoomPen(phase: .clear, place: "p"), from: "a", name: "Ann", now: 9001)
+        #expect(d.strokes.isEmpty)
+        #expect(RoomPen(["phase": "wave", "path": "p"]) == nil && RoomPen(["phase": "start"]) == nil)
+    }
+
+    @Test func aLineStaysOnTheSamePartOfThePicture() {
+        let view = CGSize(width: 1600, height: 1000), film = CGSize(width: 1920, height: 800)
+        func near(_ a: CGRect, _ b: CGRect) -> Bool { abs(a.minX - b.minX) < 0.5 && abs(a.minY - b.minY) < 0.5 && abs(a.width - b.width) < 0.5 && abs(a.height - b.height) < 0.5 }
+        var fill = PictureFill()
+        #expect(near(fill.box(in: view, picture: film), CGRect(x: 0, y: 166.7, width: 1600, height: 666.7)))
+        fill.pick("fill")
+        #expect(near(fill.box(in: view, picture: film), CGRect(x: -400, y: 0, width: 2400, height: 1000)))
+        fill.pick("stretch")
+        #expect(near(fill.box(in: view, picture: film), CGRect(origin: .zero, size: view)))
+        fill.pick("zoom")
+        for _ in 0..<40 { fill.step(1) }
+        #expect(near(fill.box(in: view, picture: film), CGRect(x: -800, y: -166.7, width: 3200, height: 1333.3)))
+        fill.pick("fit")
+        #expect(near(fill.box(in: view, picture: .zero), CGRect(origin: .zero, size: view)))
+    }
+
     @Test func invitesWhoeverComesLaterButNotWhoAlreadyWatches() {
         let clock = HandClock(), relay = HandRelay(clock)
         let host = Seat("a", "Ann", relay), guest = Seat("b", "Ben", relay)
@@ -394,6 +458,20 @@ struct RoomTests {
     }
 
     // MARK: Watching
+
+    @Test func bringsTheOthersToATitle() {
+        let clock = HandClock(), relay = HandRelay(clock)
+        let host = Seat("a", "Ann", relay), guest = Seat("b", "Ben", relay)
+        for seat in [host, guest] { seat.client.join("ROOM22") }
+        clock.advance(500)
+        host.client.summon(RoomSummons(film: RoomFilm(id: "tt0944947", title: "Show", poster: "https://p"), movie: false, background: "https://b", year: "2011"))
+        clock.advance(200)
+        #expect(guest.events.contains {
+            guard case .summons(_, _, let s) = $0 else { return false }
+            return s.film?.id == "tt0944947" && s.film?.title == "Show" && s.film?.poster == "https://p" && !s.movie && s.background == "https://b" && s.year == "2011"
+        })
+        #expect(!host.events.contains { if case .summons = $0 { true } else { false } })
+    }
 
     @Test func waitsInTheLobbyAndStartsTogether() {
         let p = Party(guestAt: 40)

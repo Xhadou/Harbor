@@ -32,12 +32,14 @@ extension AppModel {
         let borrowed = await trackers.borrowsSportsKey(p.syncId), sports = await trackers.sportsKey(p.syncId)
         keys[SportsKey.key] = KeyState(own: !borrowed, value: sports.isEmpty ? nil : sports, primaryHas: false)
         let user = await vault.stremioLogin(holder(p))?.user
-        let home = await vault.home(p.syncId)
+        let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
         guard active?.syncId == p.syncId else { return }
         if center.connections != connections { center.connections = connections }
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }
+        if center.animeDoc != anime { center.animeDoc = anime }
+        await extras.sites.read(p)
     }
 
     /// The key the active profile uses for a service.
@@ -215,6 +217,7 @@ extension AppModel {
             return false
         }
         if !p.isPrimary, !typed.isEmpty { await trackers.setSource(p.syncId, field, "own") }
+        if field == "omdbKey" { OmdbBudget.shared.newKey() }
         await readConnections()
         browseAgain()
         return true
@@ -231,6 +234,7 @@ extension AppModel {
                 return tr("This device needs your key")
             }
             if p.shareWith != nil { profilesChanged(try await harbor.setShareWith(p.syncId, nil)) }
+            await carry.signedIn(p.syncId)
             await accountChanged()
             return nil
         } catch let e as StremioRefused {
@@ -238,6 +242,14 @@ extension AppModel {
         } catch {
             return (error as? HarborError).map { tr($0.message) } ?? tr("Something went wrong. Try again.")
         }
+    }
+
+    /// What the profiles on this login kept without one goes into it, before it is read.
+    func carryIntoStremio(_ holder: String, _ key: String) async {
+        guard let p = profiles.first(where: { $0.syncId == holder }) else { return }
+        let group = profiles.filter { self.holder($0) == holder }.map(\.syncId)
+        let own = active?.syncId == holder ? settings : await readSettings(holder), points = WatchedPoints(settings: own)
+        await carry.run(holder: holder, group: group, key: key, apart: watchesApart(p, among: profiles, settings: own)) { points.of(anime: animeId($0)) }
     }
 
     func signOutStremio(_ p: Profile) async {

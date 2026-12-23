@@ -258,7 +258,7 @@ private final class OldLibrary {
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appending(path: "downloads.json")
         let taken = carry([
-            "harbor.queue.v2.profile.p1": #"{"items":[{"id":"q","meta":{"id":"tt1","type":"series","name":"S","genres":["Drama"]},"episode":{"season":1,"episode":2,"name":"E"},"addedAt":1}],"history":[]}"#,
+            "harbor.queue.v2.profile.p1": #"{"items":[{"id":"q","meta":{"id":"tt1","type":"series","name":"S","genres":["Drama"]},"episode":{"season":1,"episode":2,"name":"E"},"addedAt":1}],"history":[{"id":"h","meta":{"id":"tt2","type":"movie","name":"Done"},"addedAt":1,"finishedAt":77}],"shows":[{"id":"s","meta":{"id":"tmdb:tv:3","type":"series","name":"Followed"},"imdbId":"tt3","enabledAt":5,"checkedAt":6,"handled":["1:1"]}],"resumeItemId":"q","sleepAtEnd":false}"#,
             "harbor.player.chrome.profiles.v1": #"{"profiles":[{"id":"x","name":"X","config":{"controls":[{"id":"clock"}],"options":{"timeFormat":"24h"}}}],"active":{"default":"x"}}"#,
             "harbor.downloads.v1": """
                 [{"id":"d1","metaId":"tt1","title":"S","subtitle":"E","season":1,"episode":2,"url":"https://a.example/f","path":"/m/f.mkv","status":"done","receivedBytes":5,"totalBytes":5,"startedAt":1},
@@ -268,8 +268,11 @@ private final class OldLibrary {
             "harbor.together.name": "Annie", "harbor.together.clientId": "cid", "harbor.hero-muted.v1": "0",
             "harbor.curfew.k1": #"{"date":"2026-12-22","seconds":120,"unlocked":false}"#, "harbor.mal.rewatch-done.v1.p1": #"{"kitsu:7":12,"tt1":3}"#,
         ], downloads: file).1
-        let item = try json("queue.sync-1")[0]
-        #expect(item?["video"]?["id"]?.string == "tt1:1:2" && item?["genres"]?[0]?.string == "Drama")
+        let queue = WatchQueue.State(try json("queue.sync-1"))
+        #expect(queue.resumeItem?.id == queue.items[0].id && queue.history.map(\.at) == [77] && queue.history[0].item.titleId == "tt2")
+        #expect(queue.shows.count == 1 && queue.shows[0].matches(["tt3"]) && queue.shows[0].since == 5 && queue.shows[0].checkedAt == 6 && queue.shows[0].handled == ["1:1"])
+        let item = queue.items[0].json
+        #expect(item["video"]?["id"]?.string == "tt1:1:2" && item["genres"]?[0]?.string == "Drama")
         #expect(try json("player.layouts.sync-2")["profiles"]?[0]?["config"]?["options"]?["timeFormat"]?.string == "24h")
         let list = try #require(JSON(parsing: Data(contentsOf: file)).array)
         #expect(list.map { $0["status"]?.string } == ["done", "interrupted"])
@@ -392,5 +395,24 @@ extension CarryOverTests {
     @Test func aNewInstallIsStillAsked() {
         _ = carry(["harbor.onboarding": #"{"onboarded":false,"nudges":{"content-advisory":false}}"#])
         #expect(store.string("advisory.asked") == nil)
+    }
+
+    @Test func badgesAwardIconsHiddenEpisodesAndTipsComeAlongOnce() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "carry-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = [
+            StreamBadges.key: #"{"enabled":true,"overrides":{},"packs":[],"rules":[{"id":"r","name":"R","pattern":"x"}]}"#, AwardIconPacks.key: #"{"active":"a"}"#,
+            "harbor.hiddenepisodes.v1.p1": #"["tt1:1:2"]"#, "harbor.onboarding": #"{"onboarded":true}"#, "harbor.announce.seen": "n1",
+            "harbor.update.channel.v1": #"{"channel":"beta","normal":"beta"}"#,
+        ]
+        let library = folder.appending(path: "local.json")
+        #expect(carry(old, library: library).1["badges and award icons"] == 2)
+        #expect(try String(contentsOf: folder.appending(path: "stream-badges.json"), encoding: .utf8) == old[StreamBadges.key])
+        #expect(store.string(HiddenEpisodes.key("sync-1")) == #"["tt1:1:2"]"#)
+        #expect(Tips(store).setUp && store.string(Announcement.seenKey) == "n1" && UpdateChannel.beta(store) == true)
+        // What was made here since stays.
+        try Data("{}".utf8).write(to: folder.appending(path: "stream-badges.json"))
+        #expect(carry(old, library: library).1["badges and award icons"] == nil)
+        #expect(try String(contentsOf: folder.appending(path: "stream-badges.json"), encoding: .utf8) == "{}")
     }
 }

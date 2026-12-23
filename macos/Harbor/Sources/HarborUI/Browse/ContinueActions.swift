@@ -7,6 +7,7 @@ extension AppModel {
         guard let p = active, let at = home.continueWatching.firstIndex(where: { $0.id == item.id }) else { return }
         withAnimation(reads) { _ = home.continueWatching.remove(at: at) }
         home.keep(p.syncId)
+        forgetAtTrackers(item)
         Task {
             guard await !forgetPlace([item.title.id], videoId: item.videoId), active?.syncId == p.syncId else { return }
             if !home.continueWatching.contains(where: { $0.id == item.id }) {
@@ -18,6 +19,17 @@ extension AppModel {
     }
 
     // MARK: Dropping a show
+
+    /// Finds out whether a tracker has the show, for its card's menu; nothing is asked while none is connected.
+    func askDroppable(_ t: TitleRef) {
+        guard let b = browse, !b.isKid, !t.isMovie, b.menuAsks("drop \(t.id)") else { return }
+        Task {
+            await b.lists.connect()
+            guard !b.lists.connected.isEmpty, let m = try? await meta(t) else { return }
+            let s = await b.lists.lists.standing(await b.browsing.trackedIds(of: m, facts: nil)), now = s.canDrop ? s : nil
+            if b.droppable[t.id] != now { b.droppable[t.id] = now }
+        }
+    }
 
     /// Asks first (drop-show-confirm-modal.tsx), and says what each tracker made of it.
     func askToDrop(_ t: TitleRef, _ standing: TitleStanding, done: @escaping () -> Void = {}) {

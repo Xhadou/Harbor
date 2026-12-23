@@ -73,11 +73,12 @@ struct SettingLine<Lead: View, Control: View>: View {
     @Environment(\.settingsKeys) private var keys
     @State private var hovered = false
     @State private var frame: CGRect = .zero
+    @State private var hasField = false
 
     var body: some View {
         let lit = keys?.lit == id
         let _ = keys?.refresh(id, press: press, step: step)
-        HStack(spacing: 24) {
+        LineLayout {
             HStack(spacing: 14) {
                 lead
                 VStack(alignment: .leading, spacing: 4) {
@@ -90,8 +91,7 @@ struct SettingLine<Lead: View, Control: View>: View {
                 }
                 .frame(maxWidth: 620, alignment: .leading)
             }
-            Spacer(minLength: 0)
-            control
+            HStack(spacing: 8) { control }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 14)
@@ -106,10 +106,56 @@ struct SettingLine<Lead: View, Control: View>: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("settings")) } action: { frame = $0; tell() }
         .onAppear { tell() }
         .onDisappear { keys?.drop(id) }
-        .accessibilityElement(children: .combine)
+        .onPreferenceChange(FieldInRow.self) { hasField = $0 }
+        // A field has to stay an element of its own, or nothing but the pointer reaches it.
+        .accessibilityElement(children: hasField ? .contain : .combine)
+        .modifier(RowPress(press: hasField ? nil : press))
     }
 
     private func tell() { keys?.place(id, .init(frame: frame, press: press, step: step)) }
+}
+
+/// A line's words with its control at the end, or under them where it would leave the words no room.
+private struct LineLayout: Layout {
+    private static let gap: CGFloat = 24, below: CGFloat = 12, words: CGFloat = 190
+
+    private struct Fit { var words: CGSize; var control: CGSize; var under: Bool }
+
+    private func fit(_ width: CGFloat?, _ views: Subviews) -> Fit {
+        let own = views[1].sizeThatFits(.unspecified)
+        guard let width, width.isFinite else { return Fit(words: views[0].sizeThatFits(.unspecified), control: own, under: false) }
+        guard own.width > 0 else { return Fit(words: views[0].sizeThatFits(.init(width: width, height: nil)), control: .zero, under: false) }
+        let left = width - own.width - Self.gap
+        if left >= min(Self.words, views[0].sizeThatFits(.unspecified).width) {
+            return Fit(words: views[0].sizeThatFits(.init(width: left, height: nil)), control: own, under: false)
+        }
+        return Fit(words: views[0].sizeThatFits(.init(width: width, height: nil)), control: views[1].sizeThatFits(.init(width: min(own.width, width), height: nil)), under: true)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let f = fit(proposal.width, subviews)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? f.words.width + (f.control.width > 0 ? Self.gap + f.control.width : 0)
+        return CGSize(width: width, height: f.under ? f.words.height + Self.below + f.control.height : max(f.words.height, f.control.height))
+    }
+
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let f = fit(b.width, subviews)
+        subviews[0].place(at: CGPoint(x: b.minX, y: f.under ? b.minY : b.midY - f.words.height / 2), proposal: .init(f.words))
+        subviews[1].place(at: f.under ? CGPoint(x: b.minX, y: b.maxY - f.control.height) : CGPoint(x: b.maxX - f.control.width, y: b.midY - f.control.height / 2), proposal: .init(f.control))
+    }
+}
+
+private struct FieldInRow: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// The row's press for VoiceOver, also where the control is only a chevron.
+private struct RowPress: ViewModifier {
+    let press: (() -> Void)?
+    func body(content: Content) -> some View {
+        if let press { content.accessibilityAddTraits(.isButton).accessibilityAction { press() } } else { content }
+    }
 }
 
 extension SettingLine where Lead == EmptyView {
@@ -281,6 +327,8 @@ struct MenuButton: View {
         var on = false
         var image: NSImage?
         var danger = false
+        /// Smaller, under the title.
+        var note: String?
         /// A menu inside this one.
         var children: [MenuItem] = []
         var action: () -> Void = {}
@@ -335,6 +383,7 @@ final class MenuOpener: NSObject {
             actions.append(item.action)
             m.state = item.on ? .on : .off
             m.image = item.image
+            m.subtitle = item.note
             if item.danger { m.attributedTitle = NSAttributedString(string: item.title, attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuFont(ofSize: 0)]) }
             if !item.children.isEmpty { m.submenu = self.menu(item.children) }
             menu.addItem(m)
@@ -391,6 +440,7 @@ struct SettingField: View {
         .onExitCommand { focus.wrappedValue = false; leave() }
         .padding(.horizontal, 12)
         .frame(width: width, height: 34)
+        .preference(key: FieldInRow.self, value: true)
         .background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
         .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.5))
     }
@@ -513,7 +563,9 @@ extension SettingsUnit {
         switch self {
         case .plain: v.formatted(.number.precision(.fractionLength(0...2)))
         case .percent: "\(Int((v * 100).rounded()))%"
-        case .pixels: "\(Int(v.rounded())) px"
+        case .wholePercent: "\(Int(v.rounded()))%"
+        case .points: "\(Int(v.rounded())) px"
+        case .milliseconds: tr("{ms} ms", ["ms": Int(v.rounded())])
         case .times: "\(v.formatted(.number.precision(.fractionLength(0...2))))×"
         }
     }

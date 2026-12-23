@@ -47,7 +47,7 @@ extension AppModel {
     func scrobblers(for r: PlaybackRequest) -> [Scrobbler] {
         guard let p = active, let target = ScrobbleTarget.of(type: r.title.type, id: r.title.id, videoId: r.videoId) else { return [] }
         let trackers = trackers
-        return [Tracker.trakt, .simkl].compactMap { t in
+        return (extras.sites.keeper(r).map { [Scrobbler(places: $0)] } ?? []) + [Tracker.trakt, .simkl].compactMap { t in
             guard center.connections[t]?.connected == true, t != .simkl || flag("simklScrobbleEnabled") else { return nil }
             return Scrobbler(point: point(r.title.id), resyncs: t == .trakt) { [weak self] action, progress in
                 let before = self?.telling[t]
@@ -78,6 +78,21 @@ struct CardLook: Equatable {
     var tick = true
     var titleScale: CGFloat = 1
     var rowScale: CGFloat = 1
+    var radius: CGFloat = Theme.cardRadius
+    var rules = CardRules()
+    var wideRules = CardRules()
+    /// Rows of titles are wide pictures with the title's logo on them.
+    var wide = false
+    var logo: LogoPlace? = .bottomStart
+    /// A poster that is rested on opens into its wide picture and trailer.
+    var previews = true
+    var effects = CardEffects()
+    /// How dark the gradient behind the featured title is, and whether its picture is the largest there is.
+    var heroShadow = 1.0
+    var fullHero = true
+    var quality = PosterQuality.high
+
+    enum LogoPlace: String { case center, bottomStart, bottomEnd }
 
     /// The room under a poster for its name and a line below.
     var wordsHeight: CGFloat { words ? CardSizes.words + max(0, titleScale - 1) * 20 : 0 }
@@ -87,7 +102,13 @@ struct CardLook: Equatable {
 
 extension AppModel {
     var cardLook: CardLook {
-        CardLook(words: !flag("hidePosterTitles"), tick: flag("showWatchedBadge"), titleScale: scale("cardTitleScale"), rowScale: scale("rowTitleScale"))
+        let s = settings
+        return CardLook(words: !flag("hidePosterTitles"), tick: flag("showWatchedBadge"), titleScale: scale("cardTitleScale"), rowScale: scale("rowTitleScale"),
+                        radius: CGFloat(PosterShape(s).radius), rules: CardRules(s), wideRules: CardRules(s, wide: true), wide: s?["rowCardStyle"]?.string == "tv",
+                        logo: s?["tvCardLogoPos"]?.string.map { CardLook.LogoPlace(rawValue: $0) } ?? .bottomStart, previews: flag("cardPreviews") || flag("posterBackdropExpansion"),
+                        effects: CardEffects(dims: flag("posterFocusedCard"), dock: flag("posterDockMagnification"), dockSeconds: PosterDock.seconds(s?["posterDockTransitionMs"]?.looseDouble)),
+                        heroShadow: min(1, max(0, (setting("heroShadow")?.looseDouble ?? 100) / 100)), fullHero: flag("heroFullQuality"),
+                        quality: s?["posterQuality"]?.string.flatMap(PosterQuality.init) ?? .high)
     }
 }
 

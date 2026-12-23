@@ -19,7 +19,8 @@ build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
 
 # Test builds read the HARBOR_… switches (HarborEnvironment.current); package-app.sh asks for one
 # that doesn't. HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
-flags=(-c release --package-path "$pkg")
+# HARBOR_BUILD=debug builds in seconds after a small change; only for looking at it here.
+flags=(-c "${HARBOR_BUILD:-release}" --package-path "$pkg")
 [ -n "${HARBOR_SHIPPING:-}" ] || flags+=(-Xswiftc -DHARBOR_DEV)
 [ -z "${HARBOR_SHIPPING:-}" ] && [ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
 swift build "${flags[@]}" --product HarborApp
@@ -41,6 +42,9 @@ mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
 cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/"
 
+# The icons the Dock can wear.
+cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
+
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
 cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
@@ -53,9 +57,12 @@ cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-an
 # Sports: Harbor's own neutral pictures. League and team marks are loaded, never packed.
 mkdir -p "$lists/sports"
 cp "$repo"/public/sports/hero-photos/*.webp "$lists/sports/"
-# The marks of the services Kitsu links to (AnimeDetails.mark).
+# The marks of the streaming services, and of the ones Kitsu links to (AnimeDetails.mark).
 mkdir -p "$lists/services"
-cp "$repo"/public/services/{crunchyroll,netflix,hulu,prime,disney,apple,max}.svg "$repo"/public/services/{hidive,youtube}.png "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"
+cp "$repo"/public/services/*.{svg,png} "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"
+cp "$repo"/src/assets/publicmetadb.svg "$lists/services/"
+mkdir -p "$lists/ai"
+cp "$repo"/src/assets/ai-logos/* "$lists/ai/"
 cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"
 for f in $(grep -o '"logo": "[^"]*"' "$pkg/Lists/lists.json" | cut -d'"' -f4 | sort -u); do
   [ -f "$repo/public/awards/$f" ] && cp "$repo/public/awards/$f" "$lists/awards/"

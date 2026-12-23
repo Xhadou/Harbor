@@ -211,7 +211,10 @@ private struct FilterScreen: View {
         .onChange(of: [sort.rawValue, "\(genre ?? 0)", "\(decade ?? 0)", "\(showsAll)", kind]) { if showsAll { makeGrid() } }
     }
 
+    private var around: AroundModel { session.around(asked, kind) }
+
     private func open() {
+        around.start(model)
         if feeds[kind] == nil { feeds[kind] = FeedModel(session.browsing.titles(by: asked, kind: kind)) }
         feeds[kind]?.start()
     }
@@ -226,13 +229,13 @@ private struct FilterScreen: View {
     }
 
     private func dwell(_ id: CardID) {
-        let t = id.row == "grid" ? grid?.items.first { $0.id == id.item } : feed?.rows.first { $0.key == id.row }?.items.first { $0.id == id.item }
+        let t = id.row == "grid" ? grid?.items.first { $0.id == id.item } : feed?.rows.first { $0.key == id.row }?.items.first { $0.id == id.item } ?? around.title(id)
         if let t { session.rested(on: t) }
     }
 
     private func lines() -> [CardNav.Line] {
         showsAll ? [.init(row: "grid", items: grid?.items.map(\.id) ?? [], columns: shape.columns)]
-            : (feed?.rows ?? []).map { .init(row: $0.key, items: $0.items.map(\.id)) }
+            : around.above + (feed?.rows ?? []).map { .init(row: $0.key, items: $0.items.map(\.id)) } + around.below
     }
 
     private var controls: some View {
@@ -273,10 +276,23 @@ private struct FilterScreen: View {
             case .empty: PageNote(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else."))
             case .ready:
                 VStack(alignment: .leading, spacing: 44) {
+                    AroundTop(model: model, session: session, around: around, nav: nav, sizes: sizes)
                     ForEach(Array(feed.rows.enumerated()), id: \.element.id) { i, r in
-                        TitleRow(model: model, session: session, nav: nav, row: r.key, title: r.title, kicker: r.kicker, items: r.items, sizes: sizes, first: i < 2, more: { feed.more(r.key) })
+                        TitleRow(model: model, session: session, nav: nav, row: r.key, title: r.title, kicker: r.kicker, items: r.items, sizes: sizes, first: i < 2, all: person(r.key), more: { feed.more(r.key) })
                     }
+                    AroundRest(model: model, session: session, around: around, nav: nav, sizes: sizes, name: name)
                 }
+            }
+        }
+    }
+
+    /// The heading of a row about someone leads to their page.
+    private func person(_ key: String) -> (() -> Void)? {
+        guard case .genre(_, let genre) = filter, let p = GenrePerson.inRow(key, of: genre) else { return nil }
+        return {
+            Task {
+                guard let hit = try? await session.browsing.person(for: p) else { return }
+                model.open(.person(PersonRef(number: hit.id, name: hit.name, photo: hit.photo)), from: nil)
             }
         }
     }

@@ -14,7 +14,14 @@ public struct Hotkey: Sendable, Identifiable {
 public enum Hotkeys {
     public static let field = "hotkeys"
 
-    /// The ones this app has something to do for.
+    /// Outside the player.
+    public static let app: [Hotkey] = [
+        .init(id: "globalSearchFocus", group: trKey("Global"), label: trKey("Focus search"), desc: trKey("Jump to the top-bar search from anywhere."), standard: "/"),
+        .init(id: "globalSettingsOpen", group: trKey("Global"), label: trKey("Open settings"), desc: trKey("Open Harbor's settings outside playback."), standard: "ctrl+s"),
+    ]
+    public static let everything = app + all
+
+    /// The player's, those this app has something to do for.
     public static let all: [Hotkey] = [
         .init(id: "playerClose", group: trKey("Playback"), label: trKey("Close player"), desc: trKey("Exit playback and return to the previous view."), standard: "Escape"),
         .init(id: "playerPlayPause", group: trKey("Playback"), label: trKey("Play / pause"), desc: trKey("Toggle playback."), standard: "Space"),
@@ -89,7 +96,7 @@ public enum Hotkeys {
     /// other entry stays, those of actions this app doesn't have included.
     public static func setting(_ settings: JSON.Object?, _ id: String, to key: String?) -> JSON.Object {
         var map = settings?[field]?.object ?? JSON.Object()
-        map[id] = key == nil || key == all.first(where: { $0.id == id })?.standard ? nil : key.map(JSON.string)
+        map[id] = key == nil || key == everything.first(where: { $0.id == id })?.standard ? nil : key.map(JSON.string)
         return map
     }
 

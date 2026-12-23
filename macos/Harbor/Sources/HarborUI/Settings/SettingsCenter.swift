@@ -35,6 +35,10 @@ final class SettingsCenter {
     var keys: [String: KeyState] = [:]
     /// Its Home's arrangement, as synced.
     var homeDoc: JSON.Object?
+    /// Its Anime page's, the other pages' as changed since the start, and the page being arranged.
+    var animeDoc: JSON.Object?
+    var pageLooks: [String: PageRows] = [:]
+    var arranging: Place?
     /// Every row Home could show, hidden ones too, by its key and its own name.
     var homeChoices: [HomeChoice] = []
     /// Its Stremio account, as signed in to.
@@ -198,7 +202,11 @@ extension AppModel {
     // MARK: Values
 
     /// A setting as the profile (or this Mac) has it, else the current app's default.
-    func setting(_ key: String) -> JSON? { settings?[key] ?? macDefaultSettings[key] ?? deviceDefaults[key] }
+    func setting(_ key: String) -> JSON? {
+        // On, it only counts when it was switched on on a Mac: a title page opens at its top (mac-chrome.ts).
+        if key == "resumeDetailScroll", settings?["_macDetailTopV1"]?.looseBool != true { return false }
+        return settings?[key] ?? macDefaultSettings[key] ?? deviceDefaults[key]
+    }
 
     func flag(_ key: String) -> Bool { setting(key)?.looseBool ?? false }
 
@@ -207,6 +215,8 @@ extension AppModel {
     /// Shows a change at once and saves it a moment later, so a slider isn't a hundred writes.
     func change(_ changes: [String: JSON?]) {
         guard let p = active, !changes.isEmpty else { return }
+        var changes = changes
+        if changes["resumeDetailScroll"] != nil { changes["_macDetailTopV1"] = true }
         if center.waitingFor != p.syncId, center.waitingFor != nil { Task { await flushSettings() } }
         settings = applied(settings ?? macDefaultSettings, changes)
         center.waiting.merge(changes) { $1 }
@@ -256,10 +266,11 @@ extension AppModel {
         // After the write, so what is read again has it.
         if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        homeFollows(keys)
         extras.settingsChanged(keys)
     }
 
-    private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed"]
+    private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed", "homeMode", "homeShowAllAddonRows"]
 
     func applyWindowLevel() {
         for w in NSApp.windows where w.identifier?.rawValue == "main" { w.level = flag("trayAlwaysOnTop") ? .floating : .normal }
@@ -283,5 +294,5 @@ let deviceDefaults: JSON.Object = [
     "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
     "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
     "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),
-    "localAutoScan": true, "localMinFileSizeMb": 50,
+    "localAutoScan": true, "localMinFileSizeMb": 50, "episodeAutoScroll": true, "customAppIcon": "", "betaUpdates": false,
 ]

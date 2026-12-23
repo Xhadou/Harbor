@@ -79,6 +79,7 @@ public enum RoomEvent: Sendable {
     case summons(from: String, name: String, RoomSummons)
     case left(RoomPerson)
     case presence(from: String, at: Double, RoomPlace?)
+    case pen(from: String, name: String, RoomPen)
 }
 
 /// One place in a room on the relay (client.ts): joins, keeps the connection alive, comes back
@@ -273,6 +274,12 @@ public final class RoomClient {
         sendNow(message("react", [("emoji", .string(emoji))]))
     }
 
+    /// A step of drawing. One that can't go now isn't worth sending later.
+    public func draw(_ p: RoomPen) {
+        guard room != nil, isOpen else { return }
+        sendNow(message("draw", p.parts))
+    }
+
     public func chat(_ text: String) {
         let text = text.trimmed
         guard room != nil, !text.isEmpty else { return }
@@ -288,6 +295,7 @@ public final class RoomClient {
     public func clearInvite() { lastInvite = nil }
     public func ready(_ on: Bool) { if room != nil { send(message("ready", [("ready", JSON(on))])) } }
     public func start() { if room != nil { send(message("start")) } }
+    public func summon(_ s: RoomSummons) { if room != nil { send(message("summon", [("target", s.json)])) } }
     public func hostLeaves() { if room != nil { send(message("host-leaving")) } }
 
     public func claim(fresh: Bool) {
@@ -507,6 +515,9 @@ public final class RoomClient {
         case "reaction":
             guard from != id, let e = m["emoji"]?.string, RoomProtocol.reactions.contains(e) else { return }
             heard?(.reaction(from: from, name: name, e))
+        case "draw":
+            guard from != id, let p = RoomPen(m) else { return }
+            heard?(.pen(from: from, name: name, p))
         case "invite":
             // Hosts invite again on every reconnect and arrival: who watches that already stays in it.
             guard from != id, let i = RoomInvite(m["invite"]), playing != i.film.key else { return }

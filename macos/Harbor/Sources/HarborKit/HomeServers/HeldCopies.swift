@@ -38,6 +38,14 @@ extension ServerCopy {
 
     public static func isAddress(_ url: String?) -> Bool { url?.hasPrefix(scheme) == true }
 
+    /// The connection, the item and the version an address names.
+    public static func parts(of address: String?) -> (connection: String, item: String, version: String)? {
+        guard isAddress(address), let asked = address.flatMap(URLComponents.init(string:))?.queryItems else { return nil }
+        func value(_ name: String) -> String? { asked.first { $0.name == name }?.value }
+        guard let c = value("c"), let i = value("i"), let v = value("v") else { return nil }
+        return (c, i, v)
+    }
+
     public var filename: String { version.filename ?? label }
 
     /// media-server-version-badges.tsx: what the server says of the file, in the words releases use.

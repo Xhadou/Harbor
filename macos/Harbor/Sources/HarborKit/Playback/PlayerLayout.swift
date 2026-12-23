@@ -93,6 +93,44 @@ public struct PlayerLayout: Hashable, Sendable {
     public enum VolumeStyle: String, CaseIterable, Sendable { case slider, vertical, stepper, iconOnly = "icon-only" }
     public enum TimeFormat: String, CaseIterable, Sendable { case startEnd = "start-end", remaining, elapsedOnly = "elapsed-only" }
 
+    /// What floats over the film beside the bars, and where: the left and the right are the screen's.
+    public enum Panel: String, CaseIterable, Sendable {
+        case avatars, chat, episodes
+
+        public var label: String {
+            switch self {
+            case .avatars: trKey("Viewer avatars")
+            case .chat: trKey("Chat")
+            case .episodes: trKey("Next-up episodes tab")
+            }
+        }
+
+        /// The episodes stand at an edge, not in a corner.
+        public var atEdge: Bool { self == .episodes }
+        public var usual: Slot { self == .chat ? .bottomLeft : .topRight }
+        public static let corners: [Slot] = [.topLeft, .topRight, .bottomLeft, .bottomRight]
+    }
+
+    public struct Placement: Hashable, Sendable {
+        public var corner: Slot
+        public var hidden = false
+        public var isLeft: Bool { corner == .topLeft || corner == .bottomLeft }
+        public var isTop: Bool { corner == .topLeft || corner == .topRight }
+    }
+
+    private var panels: [Panel: Placement] = [:]
+
+    public subscript(_ p: Panel) -> Placement {
+        get { panels[p] ?? Placement(corner: p.usual) }
+        set { panels[p] = newValue == Placement(corner: p.usual) ? nil : newValue }
+    }
+
+    /// Previous and next with their word beside the arrow, or without it.
+    public enum Size: String, CaseIterable, Sendable { case auto, full, condensed }
+    public private(set) var sizes: [Control: Size] = [:]
+    public static let sized: Set<Control> = [.previous, .next]
+    public mutating func setSize(_ c: Control, _ s: Size) { if Self.sized.contains(c) { sizes[c] = s == .auto ? nil : s } }
+
     /// Harbor's own order, or Stremio's.
     public enum Style: String, CaseIterable, Sendable { case standard = "default", stremio }
     public private(set) var style = Style.standard
@@ -170,7 +208,13 @@ public struct PlayerLayout: Hashable, Sendable {
         for (k, v) in o.object("customIcons") ?? [:] { if let v = v.string, Self.isIcon(v), Self.drawn(k) { icons[k] = v } }
         if let v = o["options"]?["volumeStyle"]?.string.flatMap(VolumeStyle.init(rawValue:)) { volumeStyle = v }
         if let t = o["options"]?["timeFormat"]?.string.flatMap(TimeFormat.init(rawValue:)) { timeFormat = t }
+        for p in Panel.allCases {
+            guard let kept = o["panels"]?[p.rawValue]?.object else { continue }
+            let corner = kept.string("corner").flatMap(Slot.init(rawValue:)).flatMap { Panel.corners.contains($0) ? $0 : nil }
+            self[p] = Placement(corner: corner ?? p.usual, hidden: kept["hidden"]?.bool == true)
+        }
         guard let list = o["controls"]?.array, !Self.isStock(list) else { return }
+        for item in list { if let c = item["id"]?.string.flatMap(Control.init(rawValue:)), let s = item["variant"]?.string.flatMap(Size.init(rawValue:)) { setSize(c, s) } }
         var found: [Slot: [(order: Double, control: Control)]] = [:]
         var seen = Set<Control>()
         for item in list {
@@ -206,6 +250,7 @@ public struct PlayerLayout: Hashable, Sendable {
         func control(_ c: Control, _ slot: Slot, _ order: Int, hidden: Bool) -> JSON {
             var o = before.first { $0["id"]?.string == c.rawValue }?.object ?? JSON.Object()
             o["id"] = .string(c.rawValue); o["slot"] = .string(slot.rawValue); o["order"] = JSON(order); o["hidden"] = hidden ? .bool(true) : nil
+            if Self.sized.contains(c) { o["variant"] = sizes[c].map { .string($0.rawValue) } }
             return .object(o)
         }
         var list = Slot.allCases.flatMap { slot in self[slot].enumerated().map { control($1, slot, $0 * 10, hidden: false) } }
@@ -217,6 +262,15 @@ public struct PlayerLayout: Hashable, Sendable {
         for (k, v) in old?.object("customIcons") ?? [:] where !Self.drawn(k) && v.string.map(Self.isIcon) == true { pictures[k] = v }
         for (k, v) in icons.sorted(by: { $0.key < $1.key }) { pictures[k] = .string(v) }
         out["customIcons"] = pictures.isEmpty ? nil : .object(pictures)
+        var places = old?.object("panels") ?? JSON.Object()
+        for p in Panel.allCases {
+            let now = self[p]
+            if places[p.rawValue] == nil, now == Placement(corner: p.usual) { continue }
+            var o = places.object(p.rawValue) ?? JSON.Object()
+            o["corner"] = .string(now.corner.rawValue); o["hidden"] = now.hidden ? .bool(true) : nil
+            places[p.rawValue] = .object(o)
+        }
+        out["panels"] = places.isEmpty ? nil : .object(places)
         var options = old?.object("options") ?? JSON.Object()
         options["volumeStyle"] = .string(volumeStyle.rawValue); options["timeFormat"] = .string(timeFormat.rawValue)
         out["options"] = .object(options)

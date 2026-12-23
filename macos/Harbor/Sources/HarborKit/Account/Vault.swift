@@ -50,7 +50,7 @@ public actor Vault {
     static let keys = "account:vaultkeys"
     private static let link = "account:vaultlink"
     private static let linkTtlMs = 15 * 60_000
-    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home"]
+    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home", "anime"]
     /// How long a shown code stays good; a new one is asked for a little before.
     public static let codeLifetimeMs = linkTtlMs - 60_000
 
@@ -370,6 +370,9 @@ public actor Vault {
     /// How the profile's Home is arranged (the `home` section, its homeRows).
     public func home(_ syncId: String) -> JSON.Object? { docs["\(syncId):home"]?.object }
 
+    /// How its Anime page is arranged (the `anime` section, its animeRows).
+    public func anime(_ syncId: String) -> JSON.Object? { docs["\(syncId):anime"]?.object }
+
     /// A sealed setting of the profile, such as its TMDB key (vault-section.ts).
     public func sealedSetting(_ syncId: String, _ field: String) -> String? {
         open(syncId, "vault")?["settings"]?.object?[field]?.content
@@ -412,9 +415,12 @@ public actor Vault {
         return WatchedMarks(episodes: keys("episodes"), unwatched: keys("unwatched"), movies: keys("movies").union(keys("flags")))
     }
 
+    /// The same marks with the time each was set, for the Stats page.
+    public func watchedTimes(_ syncId: String) -> [WatchedMark] { watchedMarksOf(open(syncId, "sealed.watched")) }
+
     /// The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones.
-    public func privateContinue(_ syncId: String, point: @Sendable (String) -> Double?) -> [LibItem] {
-        privateContinueOf(open(syncId, "sealed.watching"), point: point) { open(syncId, "sealed.watched") }
+    public func privateContinue(_ syncId: String, finished: Bool = false, point: @Sendable (String) -> Double?) -> [LibItem] {
+        privateContinueOf(open(syncId, "sealed.watching"), point: point, finished: finished) { open(syncId, "sealed.watched") }
     }
 
     /// Where the profile last was in each title it keeps to itself, finished ones too.
@@ -433,6 +439,10 @@ public actor Vault {
     /// The same for the profile's `home` document.
     public func writeHome(_ syncId: String, change: @Sendable (JSON.Object) -> JSON.Object) async throws -> Bool {
         try await writePlain("\(syncId):home", { homeRows }, change)
+    }
+
+    public func writeAnime(_ syncId: String, change: @Sendable (JSON.Object) -> JSON.Object) async throws -> Bool {
+        try await writePlain("\(syncId):anime", { JSON.Object() }, change)
     }
 
     func writePlain(_ key: String, _ seed: () -> JSON.Object, _ change: (JSON.Object) -> JSON.Object) async throws -> Bool {

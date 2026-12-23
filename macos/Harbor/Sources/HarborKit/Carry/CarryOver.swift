@@ -42,14 +42,14 @@ public struct CarryOver {
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
         "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
-        "harbor.addonOrderBackups",
+        "harbor.addonOrderBackups", StreamBadges.key, AwardIconPacks.key, "harbor.hiddenepisodes.v1", Tips.key, Announcement.seenKey, UpdateChannel.key,
         SportsConsent.key, SportsStores.favouritesKey, SportsStores.remindersKey, SportsSources.key,
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
-        "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.",
+        "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
         SportsStores.favouritesKey + ".", SportsStores.remindersKey + ".",
     ]
 
@@ -73,6 +73,7 @@ public struct CarryOver {
         servers()
         localLibrary()
         sports()
+        pictures()
         rest()
         return .done
     }
@@ -211,9 +212,7 @@ public struct CarryOver {
             let sources = lastSources(Self.object(old.local["harbor.playback-history.v1.\(local)"]))
             merge(sources, into: "sources.\(sync)", most: 120, as: "last sources")
             merge(tracks(), into: "tracks.\(sync)", most: 200, as: "languages picked for a show")
-            if let queue = Self.object(old.local["harbor.queue.v2.profile.\(local)"]).array("items")?.compactMap(Self.queued), !queue.isEmpty {
-                put("queue.\(sync)", JSON.array(queue).serialized, as: "queue")
-            }
+            if let queue = Self.queue(Self.object(old.local["harbor.queue.v2.profile.\(local)"])) { put("queue.\(sync)", queue.serialized, as: "queue") }
             if let bars = playerBars() { put(LayoutProfiles.key(sync), bars, as: "player layouts") }
         }
         finished()
@@ -257,6 +256,25 @@ public struct CarryOver {
             out[show] = .object(o)
         }
         return out
+    }
+
+    private static func queue(_ o: JSON.Object) -> JSON? {
+        func all(_ key: String, _ more: (JSON.Object) -> [(String, JSON)]?) -> [JSON] {
+            (o.array(key) ?? []).compactMap { e in
+                guard let own = e.object, var out = queued(e)?.object, let extra = more(own) else { return nil }
+                for (k, v) in extra { out[k] = v }
+                return .object(out)
+            }
+        }
+        let items = all("items") { _ in [] }
+        let history = all("history") { h in h.int("finishedAt").map { [("at", JSON($0))] } }
+        let shows = all("shows") { s in
+            s.int("enabledAt").map { [("imdbId", JSON(s.string("imdbId"))), ("since", JSON($0)), ("checkedAt", JSON(s.int("checkedAt") ?? 0)), ("handled", .array((s.strings("handled") ?? []).map(JSON.string)))] }
+        }
+        guard !items.isEmpty || !history.isEmpty || !shows.isEmpty else { return nil }
+        // Known there by a number of its own, here by what it plays.
+        let at = o.string("resumeItemId").flatMap { id in o.array("items")?.first { $0["id"]?.string == id } }.flatMap(queued)
+        return ["items": .array(items), "history": .array(history), "shows": .array(shows), "resume": at?["video"]?["id"] ?? at?["id"] ?? .null]
     }
 
     private static func queued(_ item: JSON) -> JSON? {
@@ -384,6 +402,19 @@ public struct CarryOver {
         }
     }
 
+    // MARK: Badges and award icons
+
+    /// Files beside the list of the local ones: their pictures may be large.
+    private mutating func pictures() {
+        guard let folder = library?.deletingLastPathComponent() else { return }
+        for (key, name) in [(StreamBadges.key, "stream-badges.json"), (AwardIconPacks.key, "award-icons.json")] {
+            let file = folder.appending(path: name)
+            guard let text = old.local[key], !Self.object(text).isEmpty, !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { continue }
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            if (try? Data(text.utf8).write(to: file, options: .atomic)) != nil { taken["badges and award icons", default: 0] += 1 }
+        }
+    }
+
     // MARK: The rest
 
     private mutating func rest() {
@@ -393,6 +424,7 @@ public struct CarryOver {
         same("harbor.together.followHostExit", as: "watch together")
         for (local, sync) in ids {
             put("harbor.together.name.\(sync)", old.local["harbor.together.name"], as: "watch together")
+            put(HiddenEpisodes.key(sync), list(old.local["harbor.hiddenepisodes.v1.\(local)"] ?? old.local["harbor.hiddenepisodes.v1"]), as: "hidden episodes")
             let day = Self.object(old.local["harbor.curfew.\(local)"])
             if let date = day.string("date") { put("curfew.\(sync)", "\(date)|\(day.int("seconds") ?? 0)|\(day["unlocked"]?.bool ?? false)", as: "today's screen time") }
         }
@@ -402,8 +434,12 @@ public struct CarryOver {
         // Only a new install is asked about it.
         let told = Self.object(old.local["harbor.onboarding"])
         if !told.isEmpty, told.object("nudges")?["content-advisory"]?.bool != false { put("advisory.asked", "1", as: "questions already asked") }
+        // Set up there already: no second round here.
+        same(Tips.key, as: "tips")
+        same(Announcement.seenKey, as: "tips")
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
+        same(UpdateChannel.key, as: "update")
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")
     }
 

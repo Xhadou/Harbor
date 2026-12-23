@@ -261,36 +261,17 @@ struct SeasonDownloadView: View {
     }
 }
 
-/// Over a season's episodes: all of them at once, and whether new ones come by themselves
-/// (episode-downloads-menu.tsx).
-struct SeasonDownloadButton: View {
-    let model: AppModel
-    let title: TitleRef
-    let episodes: [Video]
-    var size: CGFloat = 34
-
-    var body: some View {
-        if model.canDownload {
-            let desk = model.extras.autoDownloads, on = desk[title.id] != nil
-            let left = SeasonPack.pending(episodes, title: title.id, in: model.extras.downloads.items).count
-            Menu {
-                Button { model.downloadSeason(title, episodes) } label: {
-                    Label(left > 0 ? tr("Download this season") : tr("Season saved offline"), systemImage: left > 0 ? "arrow.down.to.line" : "checkmark")
-                    if left > 0 { Text(tr("{n} episodes", ["n": left])) }
-                }
-                .disabled(left == 0)
-                Divider()
-                Toggle(isOn: Binding(get: { on }, set: { _ in desk.toggle(title) })) {
-                    Text(tr("Auto-download new episodes"))
-                    Text(on ? tr("Enabled for newly released episodes") : tr("Grab each new episode as it airs"))
-                }
-                if on { Button(tr("Schedule & options"), systemImage: "slider.horizontal.3") { model.backToPlace(.downloads); model.desk.ask { close in AutoDownloadDialog(model: model, close: close) } } }
-            } label: {
-                Image(systemName: on ? "arrow.down.circle.fill" : "arrow.down.to.line").font(.system(size: size * 0.4, weight: .semibold)).contentTransition(.symbolEffect(.replace))
-                    .frame(width: size, height: size).background(Circle().fill(Theme.fillWell)).contentShape(Circle())
-            }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().foregroundStyle(Theme.ink)
-            .help(on ? tr("Automatic downloads enabled") : tr("Download")).accessibilityLabel(tr("Download"))
-        }
+extension AppModel {
+    /// Saves the season, and new episodes by themselves (series-download-control.tsx).
+    func seasonDownloads(_ title: TitleRef, _ episodes: [Video]) -> [MenuButton.MenuItem] {
+        let auto = extras.autoDownloads, on = auto[title.id] != nil
+        let left = SeasonPack.pending(episodes, title: title.id, in: extras.downloads.items).count
+        var out: [MenuButton.MenuItem] = [
+            left > 0 ? .init(title: tr("Download this season"), note: tr("{n} episodes", ["n": left])) { self.downloadSeason(title, episodes) } : .init(title: tr("Season saved offline"), on: true),
+            .line,
+            .init(title: tr("Auto-download new episodes"), on: on, note: on ? tr("Enabled for newly released episodes") : tr("Grab each new episode as it airs")) { auto.toggle(title) }
+        ]
+        if on { out.append(.init(title: tr("Schedule & options")) { self.backToPlace(.downloads); self.desk.ask { close in AutoDownloadDialog(model: self, close: close) } }) }
+        return out
     }
 }

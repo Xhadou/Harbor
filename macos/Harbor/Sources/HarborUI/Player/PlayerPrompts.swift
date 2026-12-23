@@ -7,14 +7,22 @@ import SwiftUI
 struct PlayerTitle: View {
     let model: PlayerModel
     let app: AppModel
+    @State private var logo: CGImage?
+
+    private var logoURL: String? { app.flag("playerTitleLogo") && model.live == nil ? model.request.title.logoArt ?? model.request.meta?.logo : nil }
 
     var body: some View {
-        let lines = lines, scale = app.scale("playerTitleScale")
+        let lines = lines, scale = app.scale("playerTitleScale"), under = logo == nil ? lines.1 : beside
         HStack(alignment: .center, spacing: 14) {
             Button { model.openAbout() } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(lines.0).font(.system(size: 18 * scale, weight: .semibold)).lineLimit(1)
-                    if let under = lines.1 { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+                VStack(alignment: .leading, spacing: logo == nil ? 2 : 6) {
+                    if let logo {
+                        Image(decorative: logo, scale: 2).resizable().aspectRatio(contentMode: .fit).frame(maxWidth: 220 * scale, maxHeight: 44 * scale, alignment: .leading)
+                            .accessibilityHidden(false).accessibilityLabel(model.request.title.name).transition(.opacity)
+                    } else {
+                        Text(lines.0).font(.system(size: 18 * scale, weight: .semibold)).lineLimit(1)
+                    }
+                    if let under { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
                 }
                 .contentShape(Rectangle())
             }
@@ -24,6 +32,17 @@ struct PlayerTitle: View {
             .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
             QualityBadges(labels: model.badges, bar: app.setting("qualityBadgeStyle") != "chips")
         }
+        .task(id: logoURL) {
+            let found = if let logoURL { await ImageCache.shared.image(logoURL, pixels: ImageCache.bucket(440)) } else { CGImage?.none }
+            if !Task.isCancelled { withAnimation(Motion.quick) { logo = found } }
+        }
+    }
+
+    /// What stands under the artwork, which already says the name.
+    private var beside: String? {
+        let l = lines, name = model.request.title.name
+        if l.0 == name { return l.1 }
+        return ([l.0] + (l.1.map { [$0.hasPrefix(name + " · ") ? String($0.dropFirst(name.count + 3)) : $0] } ?? [])).joined(separator: " · ")
     }
 
     private var lines: (String, String?) {

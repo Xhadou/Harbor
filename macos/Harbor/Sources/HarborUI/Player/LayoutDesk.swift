@@ -194,6 +194,14 @@ struct ControlInspector: View {
                 }
                 IconChip(icon: "xmark", label: tr("Deselect")) { withAnimation(Motion.quick) { model.tools.editedControl = nil } }
             }
+            if PlayerLayout.sized.contains(control) {
+                HStack(spacing: 6) {
+                    Text(tr("Size")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
+                    let full = model.layout.sizes[control] == .full
+                    Chip(title: tr("Condensed"), on: !full) { change { $0.setSize(control, .condensed) } }
+                    Chip(title: tr("Full"), on: full) { change { $0.setSize(control, .full) } }
+                }
+            }
             if PlayerLayout.Control.drawable.contains(control) { icons }
         }
         .padding(12)
