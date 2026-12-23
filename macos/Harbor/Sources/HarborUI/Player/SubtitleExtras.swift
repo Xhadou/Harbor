@@ -68,6 +68,7 @@ struct RateKeeper: ViewModifier {
         content
             .onChange(of: "\(model.request.id)|\(s.first(where: \.selected)?.number ?? 0)|\(s.contains(where: \.second))") { model.rate.reset() }
             .onChange(of: model.sync.isBusy || model.sync.isApplied) { _, on in if on { model.rate.reset() } }
+            .onChange(of: "\(model.request.id)|\(Int(model.state.duration ?? 0))", initial: true) { model.askSeekr() }
     }
 }
 
@@ -136,6 +137,16 @@ struct RateField: View {
         guard let v = SubtitleRate.parse(model.rate.draft) else { return withAnimation(Motion.quick) { wrong = true } }
         wrong = false
         model.rate.apply(v)
+    }
+}
+
+extension PlayerModel {
+    /// Preview pictures from Seekr, once the film's length is known.
+    func askSeekr() {
+        guard let app, extras.seekPictures, !request.isLive, let duration = state.duration, duration > 0 else { return }
+        let ids = [request.meta?.imdbId, app.browse?.ids.imdb(request.title.id), request.title.id].compactMap { $0 }, n = request.numbers
+        seekPictures.ask(seekr: SeekrTrack.query(ids: ids, isSeries: !request.title.isMovie, season: n?.season, episode: n?.episode, duration: duration),
+                         key: app.key("seekrApiKey"), http: app.outside)
     }
 }
 

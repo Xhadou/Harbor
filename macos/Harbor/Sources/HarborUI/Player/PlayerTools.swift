@@ -19,6 +19,8 @@ final class PlayerTools {
     var shortcuts = false
     var console = false
     var editing = false
+    /// The control picked in the layout editor.
+    var editedControl: PlayerLayout.Control?
     var locked = false
     var askLeave = false
     /// Whether to save the last half minute with its subtitles.

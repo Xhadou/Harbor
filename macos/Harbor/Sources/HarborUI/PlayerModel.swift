@@ -104,7 +104,7 @@ final class PlayerModel {
         picture = PictureModel(player: player, app: app)
         subtitles = SubtitleFinder(app: app)
         sourceList = SourceList(app: app)
-        layout = Self.keptLayout(app)
+        layout = app.playerLayout
         queued = app.queue?.items ?? []
     }
 

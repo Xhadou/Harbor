@@ -87,7 +87,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | ------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------ |
 | Play, seek, volume and boost, speed, chapters, full screen                     | yes    |                                                                    |
 | Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                                    |
-| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    | Saving one to disk: the file dialog was opened, not used           |
+| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    |                                                                    |
 | Skip intro, recap and credits, undo; next episode; still watching              | yes    |                                                                    |
 | Sources and episodes in the player, queue                                      | yes    |                                                                    |
 | Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                    |
@@ -96,7 +96,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Picture in picture                                                             | yes    |                                                                    |
 | Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                                    |
 | Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes    | Drawing on the picture: no                                         |
-| Player layout editor                                                           | partly | No own icons, layout profiles, import and export, or Stremio order |
+| Player layout editor                                                           | yes    | Panel corners and button sizes are kept, not drawn                 |
 | Stats, console, screenshots, A-B loop, sleep timer, lock                       | yes    |                                                                    |
 | Clip and GIF recording                                                         | yes    |                                                                    |
 | X-Ray, cast and queue sheet over the film                                      | yes    | No X-Ray: the current Mac app has no way to turn it on             |
@@ -115,7 +115,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | General          | Prepare ahead while choosing; asking which profile and default profile at start in full                                                                                                                                   |
 | Account          | Nuvio as provider; own picture upload; account name sync; `stremio:` link switch; addon mode for profiles                                                                                                                 |
 | Trackers         | PublicMetaDB, Letterboxd, Last.fm                                                                                                                                                                                         |
-| Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
+| Playback         | Engine choice                                                                                                                                                                                                             |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
 | Sources          | Picker page                                                                                                                                                                                                               |

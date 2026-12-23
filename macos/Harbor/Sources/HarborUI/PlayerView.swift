@@ -41,6 +41,7 @@ struct PlayerScreen: View {
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
+        .environment(\.blackMenus, model.extras.blackMenus)
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onContinuousHover { phase in if case .active = phase { model.activity() } }

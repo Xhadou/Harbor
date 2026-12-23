@@ -13,6 +13,8 @@ public struct StreamChoices: Sendable {
     /// The addons put in order, by key.
     public var priority: [String] = []
     public var filter: CustomStreamFilter?
+    /// Megabits a second the line can carry; sources that need more rank lower.
+    public var bandwidth: Double?
 
     public init() {}
 
@@ -25,6 +27,7 @@ public struct StreamChoices: Sendable {
         addonTimeout = min(max(s["addonTimeoutSec"]?.looseDouble ?? 30, 8), 120)
         priority = StreamPriorityList.read(s).map(\.key)
         filter = CustomStreamFilters.active(s)
+        bandwidth = s["bandwidthMbps"]?.looseDouble.flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// What was asked for, for the checks: the title, its year, and the episode of a show.
@@ -84,7 +87,7 @@ extension RankedSources {
         if playable.isEmpty && services.library.isEmpty { return [] }
         let input = PipelineInput(
             trust: choices.trust(asked),
-            score: ScoreOptions(activeDebrids: services.slugs, preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
+            score: ScoreOptions(activeDebrids: services.slugs, preferredLanguages: choices.languages.isEmpty ? nil : choices.languages, bandwidthMbps: choices.bandwidth,
                                 mediaKind: asked.type == "movie" ? .movie : .series, respectAddonOrder: choices.addonOrder),
             debrids: services.holdings, priorityActive: !choices.priority.isEmpty)
         let all = StreamPipeline.run(library: services.library, addons: playable, input: input, clock: clock).picker.all

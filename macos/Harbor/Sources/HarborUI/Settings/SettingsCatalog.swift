@@ -60,6 +60,8 @@ struct KeyRow {
     let label: String
     let desc: String
     let placeholder: String
+    /// Where one is made, and the words for it.
+    var page: (words: String, address: String)?
 }
 
 struct SettingsOption: Hashable {
@@ -82,7 +84,7 @@ enum SettingsControl {
     case button(String, danger: Bool = false, @MainActor (AppModel) -> Void)
 }
 
-enum SettingsUnit { case plain, percent, times }
+enum SettingsUnit { case plain, percent, times, pixels }
 
 struct SettingsRow: Identifiable {
     /// The settings field, or a name of the row's own.

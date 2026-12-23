@@ -138,7 +138,7 @@ private struct SlotRow: View {
         case .cast: model.canCast
         case .pip: !model.cast.onScreen
         case .hdr: model.state.isHDR
-        case .clock: PlayerModel.isFullScreen
+        case .clock: model.extras.clock.on && (PlayerModel.isFullScreen || model.extras.clock.windowed)
         default: true
         }
     }
@@ -154,8 +154,11 @@ struct EditableControl: View {
         ControlView(model: model, control: control)
             .allowsHitTesting(false)
             .frame(minWidth: 44, minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(aimed ? 0.35 : 0.12)))
+            .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(aimed || model.tools.editedControl == control ? 0.35 : 0.12)))
             .contentShape(Rectangle())
+            .onTapGesture { withAnimation(Motion.quick) { model.tools.editedControl = model.tools.editedControl == control ? nil : control } }
+            .accessibilityElement().accessibilityLabel(tr(control.label)).accessibilityAddTraits(.isButton)
+            .accessibilityAction { withAnimation(Motion.quick) { model.tools.editedControl = control } }
             .draggable(control.rawValue)
             .dropDestination(for: String.self) { items, _ in
                 guard let c = items.first.flatMap(PlayerLayout.Control.init(rawValue:)) else { return false }
@@ -183,10 +186,13 @@ struct ControlView: View {
     @ViewBuilder private var content: some View {
         switch control {
         case .back:
-            Button { model.askToLeave() } label: { Image(systemName: "chevron.backward").font(.system(size: 19, weight: .semibold)) }
+            Button { model.askToLeave() } label: { BarIcon(model: model, control: .back, symbol: "chevron.backward", size: 19, weight: .semibold) }
                 .buttonStyle(BarButton()).help(tr("common.back"))
         case .title: if let app = model.app { PlayerTitle(model: model, app: app) }
-        case .clock: ClockText()
+        case .clock:
+            FilmClock(look: model.extras.clock) { now in
+                model.request.isLive ? nil : ClockLook.end(from: now, duration: state.duration ?? 0, position: model.at, speed: model.speed)
+            }
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
         case .volume: VolumeControl(model: model)
@@ -196,7 +202,7 @@ struct ControlView: View {
         case .seekForward: button(seekIcon("goforward", model.seekForward), tr("Forward {n}s", ["n": Int(model.seekForward)]), size: 21) { model.seek(by: model.seekForward) }
         case .play:
             Button { model.togglePause() } label: {
-                Image(systemName: model.resting ? "play.fill" : "pause.fill").font(.system(size: 30)).contentTransition(.symbolEffect(.replace))
+                BarIcon(model: model, control: .play, state: model.resting ? "paused" : "playing", symbol: model.resting ? "play.fill" : "pause.fill", size: 30, weight: .regular)
             }
             .buttonStyle(BarButton(size: 56))
             .help(model.resting ? tr("Play") : tr("Pause"))
@@ -211,17 +217,17 @@ struct ControlView: View {
         case .screenshot: button("camera", tr("Screenshot"), size: 18) { model.screenshot() }
         case .download: DownloadControl(model: model)
         case .cast: panel(.cast, "airplayvideo", tr("Cast"), lit: model.casting)
-        case .pip: button("pip.enter", tr("Picture-in-picture"), size: 18) { model.togglePictureInPicture() }
+        case .pip: button("pip.enter", tr("Picture-in-picture"), size: 18, state: model.pip.on ? "active" : "inactive") { model.togglePictureInPicture() }
         case .more: panel(.more, "ellipsis", tr("More"))
         case .fullScreen:
-            button(PlayerModel.isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", tr("Fullscreen"), size: 17) {
+            button(PlayerModel.isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", tr("Fullscreen"), size: 17, state: PlayerModel.isFullScreen ? "fullscreen" : "windowed") {
                 PlayerModel.window?.toggleFullScreen(nil)
             }
         }
     }
 
-    private func button(_ icon: String, _ label: String, size: CGFloat, on: Bool = true, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: icon).font(.system(size: size, weight: .medium)) }
+    private func button(_ icon: String, _ label: String, size: CGFloat, on: Bool = true, state: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { BarIcon(model: model, control: control, state: state, symbol: icon, size: size) }
             .buttonStyle(BarButton())
             .disabled(!on).opacity(on ? 1 : 0.35)
             .help(label).accessibilityLabel(label)
@@ -229,7 +235,7 @@ struct ControlView: View {
 
     private func panel(_ p: PlayerTools.Panel, _ icon: String, _ label: String, lit: Bool = false) -> some View {
         Button { tools.toggle(p, from: control) } label: {
-            Image(systemName: icon).font(.system(size: 19, weight: .medium)).contentTransition(.symbolEffect(.replace))
+            BarIcon(model: model, control: control, state: control == .cast ? (lit ? "connected" : "idle") : nil, symbol: icon, size: 19)
         }
         .buttonStyle(BarButton(lit: lit || (tools.panel == p && tools.origin == control)))
         .help(label).accessibilityLabel(label)
@@ -252,16 +258,6 @@ struct ControlView: View {
     }
 }
 
-
-private struct ClockText: View {
-    var body: some View {
-        TimelineView(.everyMinute) { t in
-            Text(t.date, format: .dateTime.hour().minute())
-                .font(.system(size: 15, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.85))
-        }
-    }
-}
-
 /// The time at either end of the bar; the one at the end changes between length and time left.
 private struct TimeText: View {
     let model: PlayerModel
@@ -275,7 +271,7 @@ private struct TimeText: View {
         Text(text)
             .font(.system(size: 13, weight: .medium).monospacedDigit())
             .foregroundStyle(.white.opacity(0.9))
-            .frame(minWidth: 46, alignment: end ? .trailing : .leading)
+            .frame(minWidth: 46, alignment: model.layout.isBeside(end ? .remaining : .elapsed) ? (end ? .trailing : .leading) : .center)
             .contentShape(Rectangle())
             .onTapGesture { if end, !model.tools.editing { model.layout.timeFormat = model.layout.timeFormat == .remaining ? .startEnd : .remaining } }
     }
@@ -285,6 +281,8 @@ private struct TimeText: View {
 struct VolumeControl: View {
     let model: PlayerModel
     @State private var dragging = false
+    @State private var near = false
+    @State private var risen = false
     /// Fixed for the length of a drag, so the point under the pointer keeps its value.
     @State private var boosted = false
     private var state: PlayerState { model.state }
@@ -296,15 +294,29 @@ struct VolumeControl: View {
                 Image(systemName: Self.icon(state)).font(.system(size: 19, weight: .medium)).contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(BarButton()).help(state.muted ? tr("Unmute") : tr("Mute"))
+            .overlay(alignment: .bottom) {
+                if model.layout.volumeStyle == .vertical, near || risen || dragging, !model.tools.editing {
+                    slider(upright: true)
+                        .padding(.vertical, 14).padding(.horizontal, 6)
+                        .darkGlass(in: .capsule)
+                        // The gap below it counts as being on it.
+                        .padding(.bottom, 6).contentShape(Rectangle())
+                        .onHover { risen = $0 }
+                        .offset(y: -44)
+                        .transition(.opacity.combined(with: .offset(y: 6)))
+                }
+            }
+            .onHover { near = $0 }
             switch model.layout.volumeStyle {
-            case .slider, .vertical: slider
+            case .slider: slider(upright: false)
             case .stepper:
                 Button { model.volume(by: -5) } label: { Image(systemName: "minus").font(.system(size: 13, weight: .semibold)) }.buttonStyle(BarButton(size: 32))
                 Text("\(Int(shown.rounded()))%").font(Typeface.small.monospacedDigit()).frame(width: 40)
                 Button { model.volume(by: 5) } label: { Image(systemName: "plus").font(.system(size: 13, weight: .semibold)) }.buttonStyle(BarButton(size: 32))
-            case .iconOnly: EmptyView()
+            case .iconOnly, .vertical: EmptyView()
             }
         }
+        .animation(Motion.quick, value: near || risen || dragging)
         .animation(Motion.quick, value: model.layout.volumeStyle)
     }
 
@@ -314,7 +326,7 @@ struct VolumeControl: View {
 
     private var shown: Double { state.muted ? 0 : state.volume }
 
-    private var slider: some View {
+    private func slider(upright: Bool) -> some View {
         let most = model.extras.volumeMax
         let wide = dragging ? boosted : shown > 100.1
         let share = !wide ? min(shown / 100, 1) : shown <= 100 ? shown / 100 * Self.normal : Self.normal + (shown - 100) / (most - 100) * (1 - Self.normal)
@@ -328,12 +340,13 @@ struct VolumeControl: View {
             Circle().fill(.white).frame(width: 12, height: 12).shadow(color: .black.opacity(0.4), radius: 2).offset(x: Self.track * share - 6)
         }
         .frame(width: Self.track, height: 5)
-        .frame(height: 32)
+        .rotationEffect(.degrees(upright ? -90 : 0))
+        .frame(width: upright ? 32 : Self.track, height: upright ? Self.track : 32)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { v in
                 if !dragging { dragging = true; boosted = shown > 100.1 }
-                let f = min(max(v.location.x / Self.track, 0), 1)
+                let f = min(max(upright ? 1 - v.location.y / Self.track : v.location.x / Self.track, 0), 1)
                 var to = !boosted ? f * 100 : f <= Self.normal ? f / Self.normal * 100 : 100 + (f - Self.normal) / (1 - Self.normal) * (most - 100)
                 if abs(to - 100) < 5 { to = 100 } else if to < 3 { to = 0 }
                 model.setVolume(to)
@@ -347,8 +360,8 @@ struct VolumeControl: View {
     }
 }
 
-/// The seek bar (seek-bar-visual.tsx): white fill, read-ahead behind it, a notch at every chapter
-/// when the viewer wants them, and the film's own picture over the pointer. Drag to scrub.
+/// The seek bar: drawn as the viewer has it, a notch at every chapter when they want them, and the
+/// film's own picture over the pointer. Drag to scrub.
 struct SeekBar: View {
     let model: PlayerModel
     @State private var hover: CGFloat?
@@ -361,22 +374,9 @@ struct SeekBar: View {
             let w = g.size.width
             let played = duration > 0 ? CGFloat((model.scrubbing ?? model.at) / duration) : 0
             let ahead = duration > 0 ? CGFloat(min(1, (model.at + (model.cast.onScreen ? 0 : state.bufferedAhead)) / duration)) : 0
-            let h: CGFloat = scrub != nil ? 10 : hover != nil ? 8 : 6
-            ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.15))
-                Capsule().fill(.white.opacity(0.35)).frame(width: w * ahead)
-                Capsule().fill(.white).frame(width: w * played)
-                marks(w: w, duration: duration, played: played)
-            }
+            let look = model.extras.seekLook, h = look.height(hovered: hover != nil, dragged: scrub != nil)
+            SeekTrack(look: look, played: played, ahead: ahead, hovered: hover != nil, dragged: scrub != nil) { w, _ in ZStack(alignment: .leading) { marks(w: w, duration: duration, played: played) } }
             .frame(height: h)
-            .clipShape(Capsule())
-            .overlay(alignment: .leading) {
-                let size: CGFloat = scrub != nil ? 22 : 16
-                Circle().fill(.white).frame(width: size, height: size)
-                    .shadow(color: .black.opacity(0.4), radius: 3)
-                    .offset(x: w * played - size / 2)
-                    .opacity(hover != nil || scrub != nil ? 1 : 0)
-            }
             .overlay(alignment: .bottomLeading) {
                 if let at = scrub ?? hover, duration > 0 {
                     SeekCard(model: model, seconds: Double(at) * duration)
@@ -391,7 +391,7 @@ struct SeekBar: View {
             .contentShape(Rectangle())
             .onContinuousHover { phase in
                 switch phase {
-                case .active(let p): hover = min(max(p.x / w, 0), 1); look(hover, duration)
+                case .active(let p): hover = min(max(p.x / w, 0), 1); preview(hover, duration)
                 case .ended: hover = nil; model.seekPictures.rest()
                 }
             }
@@ -400,7 +400,7 @@ struct SeekBar: View {
                     let at = min(max(v.location.x / w, 0), 1)
                     scrub = at
                     model.scrubbing = Double(at) * duration
-                    look(at, duration)
+                    preview(at, duration)
                     model.activity()
                 }
                 .onEnded { v in
@@ -409,13 +409,12 @@ struct SeekBar: View {
                     // Until mpv says where it is, the bar stays where it was let go.
                     Task { try? await Task.sleep(for: .milliseconds(250)); if scrub == nil { model.scrubbing = nil } }
                 })
-            .animation(Motion.quick, value: h)
             .animation(Motion.quick, value: hover == nil)
         }
         .frame(height: 24)
     }
 
-    private func look(_ at: CGFloat?, _ duration: Double) { if let at, duration > 0 { model.seekPictures.look(Double(at) * duration) } }
+    private func preview(_ at: CGFloat?, _ duration: Double) { if let at, duration > 0 { model.seekPictures.look(Double(at) * duration) } }
 
     @ViewBuilder private func marks(w: CGFloat, duration: Double, played: CGFloat) -> some View {
         if model.extras.chapterMarks, duration > 0 {
@@ -443,7 +442,7 @@ private struct SeekCard: View {
                     .frame(width: 192, height: 108)
                     .clipShape(.rect(cornerRadius: 9))
                     .shadow(color: .black.opacity(0.5), radius: 10, y: 4)
-            } else if model.seekPictures.on {
+            } else if model.seekPictures.shows {
                 RoundedRectangle(cornerRadius: 9).fill(.black.opacity(0.55)).frame(width: 192, height: 108)
             }
             VStack(spacing: 1) {

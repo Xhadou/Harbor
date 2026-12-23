@@ -246,7 +246,7 @@ private final class OldLibrary {
         ], downloads: file).1
         let item = try json("queue.sync-1")[0]
         #expect(item?["video"]?["id"]?.string == "tt1:1:2" && item?["genres"]?[0]?.string == "Drama")
-        #expect(try json("player.layout.sync-2")["options"]?["timeFormat"]?.string == "24h")
+        #expect(try json("player.layouts.sync-2")["profiles"]?[0]?["config"]?["options"]?["timeFormat"]?.string == "24h")
         let list = try #require(JSON(parsing: Data(contentsOf: file)).array)
         #expect(list.map { $0["status"]?.string } == ["done", "interrupted"])
         #expect(list[0]["videoId"]?.string == "tt1:1:2" && list[1]["source"]?["infoHash"]?.string == "abc" && list[1]["type"]?.string == "movie")

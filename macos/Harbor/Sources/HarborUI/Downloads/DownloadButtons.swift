@@ -164,7 +164,8 @@ struct DownloadControl: View {
         let d = model.download
         Button { model.downloadPressed() } label: {
             ZStack {
-                if let d, d.active {
+                let state = d == nil ? "idle" : d?.active == true ? "downloading" : d?.status == .done ? "complete" : "error"
+                if model.layout.icon(.download, state) != nil { BarIcon(model: model, control: .download, state: state, symbol: "", size: 18) } else if let d, d.active {
                     DownloadRing(ratio: d.ratio).frame(width: 30, height: 30)
                     Text("\(Int(d.ratio * 100))").font(.system(size: 10, weight: .bold).monospacedDigit())
                 } else {

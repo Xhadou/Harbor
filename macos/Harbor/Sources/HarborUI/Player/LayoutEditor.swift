@@ -15,7 +15,9 @@ struct LayoutEditor: View {
                     Text(tr("Drag a control to where you want it.")).font(Typeface.small).foregroundStyle(.white.opacity(0.6))
                 }
                 Spacer()
-                Chip(title: tr("Reset")) { withAnimation(Motion.quick) { model.layout = .standard } }
+                if let app = model.app {
+                    LayoutPicker(model: app, say: { model.tools.tell($0, for: 5) }) { if model.layout != app.playerLayout { model.layout = app.playerLayout } }
+                }
                 Chip(title: tr("Done"), on: true) { model.tools.set { model.tools.editing = false } }
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -25,6 +27,8 @@ struct LayoutEditor: View {
                         Text(tr(c.label)).font(.system(size: 12, weight: .medium)).padding(.horizontal, 12).frame(height: 30)
                             .background(Capsule().fill(.white.opacity(0.13))).contentShape(Capsule())
                             .draggable(c.rawValue)
+                            .onTapGesture { withAnimation(Motion.quick) { model.tools.editedControl = c } }
+                            .accessibilityAddTraits(.isButton)
                     }
                     if model.layout.hidden.isEmpty { Text(tr("Drop here")).font(Typeface.small).foregroundStyle(.white.opacity(0.5)).frame(height: 30) }
                 }
@@ -37,14 +41,15 @@ struct LayoutEditor: View {
                 withAnimation(Motion.quick) { model.layout.move(c, to: nil) }
                 return true
             } isTargeted: { aimed = $0 }
+            if let c = model.tools.editedControl { ControlInspector(model: model, control: c).transition(.opacity) }
             HStack(alignment: .top, spacing: 28) {
-                choice(tr("Volume"), [(.slider, tr("Slider")), (.stepper, tr("Buttons")), (.iconOnly, tr("Icon only"))], now: model.layout.volumeStyle) { model.layout.volumeStyle = $0 }
+                choice(tr("Volume"), [(.slider, tr("Slider")), (.vertical, tr("Vertical")), (.stepper, tr("Buttons")), (.iconOnly, tr("Icon only"))], now: model.layout.volumeStyle) { model.layout.volumeStyle = $0 }
                 choice(tr("Time"), [(.startEnd, tr("Length")), (.remaining, tr("Show remaining time")), (.elapsedOnly, tr("Elapsed only"))], now: model.layout.timeFormat) { model.layout.timeFormat = $0 }
                 Spacer(minLength: 0)
             }
         }
         .foregroundStyle(.white)
-        .padding(20).frame(width: 660)
+        .padding(20).frame(width: 720)
         .darkGlass(in: .rect(cornerRadius: 20))
         .contentShape(Rectangle())
         .onTapGesture {}

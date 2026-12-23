@@ -79,20 +79,15 @@ extension PlayerModel {
 
     // MARK: Layout
 
-    private static func layoutKey(_ app: AppModel) -> String { "player.layout.\(app.active?.syncId ?? "")" }
-
-    static func keptLayout(_ app: AppModel) -> PlayerLayout {
-        app.store.string(layoutKey(app)).flatMap { try? JSON(parsing: $0) }.flatMap { PlayerLayout(json: $0) } ?? .standard
-    }
-
-    func keepLayout() { if let app { Self.keep(layout, in: app) } }
-
-    static func keep(_ layout: PlayerLayout, in app: AppModel) {
-        if layout == .standard { app.store.remove(layoutKey(app)) } else { app.store.set(layout.json.serialized, for: layoutKey(app)) }
+    /// Every change is kept at once, in the layout that is on.
+    func keepLayout() {
+        guard let app, app.playerLayout != layout else { return }
+        if let why = app.changeLayouts({ l throws(LayoutProfiles.Fault) in try l.keep(layout, first: tr("My layout")) }) { tools.tell(why, for: 5) }
     }
 
     func editLayout() {
         tools.closePanel()
+        tools.editedControl = nil
         tools.set { tools.editing = true; tools.episodes = false }
         activity()
     }

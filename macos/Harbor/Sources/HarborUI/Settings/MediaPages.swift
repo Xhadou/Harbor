@@ -30,7 +30,7 @@ extension SettingsCatalog {
             segments("playerDisplayPanel", trKey("Display panel"), trKey("Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR."),
                      [("auto", trKey("Auto")), ("oled", "OLED"), ("lcd", "LCD")], shown: { $0.flag("playerHdrToSdr") }),
         ]),
-    ])
+    ] + bandwidth)
 
     static let volumePopUp = SettingsSection(title: trKey("Volume pop-up"), rows: [
         toggle("playerVolumeHud", trKey("Volume pop-up while watching"), trKey("Show the volume level when you adjust it with the player controls hidden.")),
@@ -214,7 +214,7 @@ extension SettingsCatalog {
     // MARK: Player layout
 
     static let playerLayout = SettingsPage(id: "playerLayout", label: trKey("Player layout"), symbol: "rectangle.3.group", more: true, tabs: [
-        SettingsTab(id: "layout", label: trKey("Player layout"), sections: [
+        SettingsTab(id: "layout", label: trKey("Player layout"), sections: layoutHead + [
             SettingsSection(title: trKey("Control bar"), subtitle: trKey("How the on-screen controls read while you watch."), rows: [
                 SettingsRow(id: "layout.timeFormat", label: trKey("Time format"), control: .menu { _ in
                     [("start-end", trKey("Elapsed and total")), ("remaining", trKey("Elapsed and remaining")), ("elapsed-only", trKey("Elapsed only"))]
@@ -228,17 +228,10 @@ extension SettingsCatalog {
                 }, get: { .string($0.playerLayout.volumeStyle.rawValue) }, set: { model, v in
                     if let s = v.string.flatMap(PlayerLayout.VolumeStyle.init(rawValue:)) { model.playerLayout.volumeStyle = s }
                 }),
-                toggle("playerScreenLockEnabled", trKey("Player screen lock"),
-                       trKey("Show a lock control in the player that blocks mouse, keyboard, remote, and media-key input until you unlock it.")),
                 SettingsRow(id: "layout.reset", label: trKey("Reset layout"), desc: trKey("Every control back in its usual place. Edit the layout itself in the player, from its More menu."),
-                            control: .button(trKey("Reset")) { $0.playerLayout = .standard }, shown: { $0.playerLayout != .standard }),
+                            control: .button(trKey("Reset")) { $0.playerLayout = .standard($0.layoutStyle) }, shown: { $0.playerLayout != .standard($0.layoutStyle) }),
             ]),
-        ] + advisory + [
-            SettingsSection(title: trKey("Seek bar"), rows: [
-                toggle("seekPreviewEnabled", trKey("Show thumbnail preview on hover"),
-                       trKey("Generates a frame on the fly as you scrub the seek bar. Works on debrid streams and local files.")),
-            ]),
-        ]),
+        ] + advisory + filmClock + seekBar),
     ])
 
     // MARK: Relay
@@ -277,11 +270,6 @@ extension AppModel {
         case .homeServer: .stream
         case .online, .local: setting("localPlaybackMode") == "stream" ? .stream : .local
         }
-    }
-
-    var playerLayout: PlayerLayout {
-        get { _ = extras.layoutChanged; return PlayerModel.keptLayout(self) }
-        set { PlayerModel.keep(newValue, in: self); extras.layoutChanged += 1 }
     }
 
     func fetchAnime4K(again: Bool = false) {

@@ -496,6 +496,7 @@ extension SettingsUnit {
         switch self {
         case .plain: v.formatted(.number.precision(.fractionLength(0...2)))
         case .percent: "\(Int((v * 100).rounded()))%"
+        case .pixels: "\(Int(v.rounded())) px"
         case .times: "\(v.formatted(.number.precision(.fractionLength(0...2))))×"
         }
     }

@@ -192,7 +192,7 @@ public struct CarryOver {
             if let queue = Self.object(old.local["harbor.queue.v2.profile.\(local)"]).array("items")?.compactMap(Self.queued), !queue.isEmpty {
                 put("queue.\(sync)", JSON.array(queue).serialized, as: "queue")
             }
-            if let bar = playerBar() { put("player.layout.\(sync)", bar, as: "player layout") }
+            if let bars = playerBars() { put(LayoutProfiles.key(sync), bars, as: "player layouts") }
         }
         finished()
     }
@@ -252,13 +252,10 @@ public struct CarryOver {
         return .object(out)
     }
 
-    /// The layout that was on for Harbor's own player.
-    private func playerBar() -> String? {
-        let all = Self.object(old.local["harbor.player.chrome.profiles.v1"])
-        guard let on = all.object("active")?.string("default"),
-              let layout = all.array("profiles")?.first(where: { $0.object?.string("id") == on })?.object?.object("config"),
-              let controls = layout["controls"] else { return nil }
-        return JSON.object(["controls": controls, "options": layout["options"] ?? .object(JSON.Object())]).serialized
+    /// The player's layouts, which were one list for the whole Mac.
+    private func playerBars() -> String? {
+        let all = LayoutProfiles(json: .object(Self.object(old.local["harbor.player.chrome.profiles.v1"])))
+        return all.list.isEmpty ? nil : all.json.serialized
     }
 
     /// The finales already counted, so that playing one again doesn't start a rewatch on the lists.

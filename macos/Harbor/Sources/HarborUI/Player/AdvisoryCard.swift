@@ -252,7 +252,7 @@ extension SettingsCatalog {
 }
 
 /// The parts of Settings the player's own pages bring.
-enum PlayerPart { case advisory }
+enum PlayerPart { case advisory, speedTest, layouts, clock, seekPreview, seekColor, seekBarImage, seekDotImage }
 
 struct PlayerPartView: View {
     let model: AppModel
@@ -261,6 +261,13 @@ struct PlayerPartView: View {
     var body: some View {
         switch part {
         case .advisory: AdvisoryPreviewPart(model: model)
+        case .speedTest: SpeedTestPart()
+        case .layouts: LayoutPart(model: model)
+        case .clock: ClockPreviewPart(model: model)
+        case .seekPreview: SeekPreviewPart(model: model)
+        case .seekColor: SeekColorPart(model: model)
+        case .seekBarImage: SeekImagePart(model: model, dot: false)
+        case .seekDotImage: SeekImagePart(model: model, dot: true)
         }
     }
 }
