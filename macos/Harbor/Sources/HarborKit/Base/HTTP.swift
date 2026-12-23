@@ -6,6 +6,8 @@ public struct HTTPRequest: Sendable {
     public var url: String
     public var headers: [String: String]
     public var body: Data?
+    /// Seconds the server may take, where that is more than usual.
+    public var patience: Double?
 
     public init(_ method: String = "GET", _ url: String, headers: [String: String] = [:], body: Data? = nil) {
         self.method = method; self.url = url; self.headers = headers; self.body = body
@@ -57,6 +59,13 @@ public protocol HTTPClient: Sendable {
 /// The real network, with the TV app's timeouts (10 s to connect, 25 s to read).
 public struct URLSessionHTTP: HTTPClient {
     private let session: URLSession
+    private static let patient: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForRequest = 130
+        c.timeoutIntervalForResource = 130
+        c.waitsForConnectivity = false
+        return URLSession(configuration: c)
+    }()
 
     public init(session: URLSession? = nil) {
         if let session {
@@ -77,7 +86,8 @@ public struct URLSessionHTTP: HTTPClient {
         r.httpBody = request.body
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
         do {
-            let (data, response) = try await session.data(for: r)
+            if let p = request.patience { r.timeoutInterval = p }
+            let (data, response) = try await (request.patience == nil ? session : Self.patient).data(for: r)
             let r = response as? HTTPURLResponse
             return HTTPResponse(status: r?.statusCode ?? 0, body: data, retryAfter: r?.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) })
         } catch is CancellationError {
@@ -99,8 +109,12 @@ extension HTTPClient {
     }
 
     /// The JSON object a successful GET answers with.
-    func getObject(_ url: String, headers: [String: String] = [:]) async throws -> JSON.Object {
-        guard let o = try JSON(parsing: try await get(url, headers: headers)).object else { throw HTTPStatus(status: 200) }
+    func getObject(_ url: String, headers: [String: String] = [:], patience: Double? = nil) async throws -> JSON.Object {
+        var q = HTTPRequest("GET", url, headers: headers)
+        q.patience = patience
+        let r = try await send(q)
+        guard r.ok else { throw HTTPStatus(status: r.status) }
+        guard let o = try JSON(parsing: r.body).object else { throw HTTPStatus(status: 200) }
         return o
     }
 }

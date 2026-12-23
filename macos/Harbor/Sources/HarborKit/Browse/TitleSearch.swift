@@ -150,7 +150,7 @@ public actor TitleSearch {
             group.addTask { (-2, await self.kept("cinemeta", query) { try await self.browsing.searchCinemeta(query) }, nil) }
             if !browsing.options.hideAnime { group.addTask { (-1, await self.kept("anime", query) { .anime(try await self.browsing.searchAnime(query)) }, nil) } }
             for (i, c) in asked.enumerated() {
-                group.addTask { (i, nil, await within(Self.addonLimit) { try await lanes.run { try await client.titles(c.url(query)) } }) }
+                group.addTask { (i, nil, await within(Self.addonLimit) { try await lanes.run { try await client.titles(c.url(query)).from(c.base) } }) }
             }
             for await (i, part, titles) in group {
                 switch (i, part) {

@@ -30,6 +30,9 @@ public final class Player {
             renderer = nil
             videoLayer = nil
         }
+        state.began = { [weak core] hook, t in
+            core?.begin(hook, audio: t?.audio.map(String.init) ?? "auto", text: t?.text.map(String.init) ?? "no")
+        }
     }
 
     deinit {
@@ -79,6 +82,9 @@ public final class Player {
         if let lang { args.append(lang) }
         core.command(args)
     }
+
+    /// Where sound goes, by mpv's name; "auto" is the system's output, and so is one that is gone.
+    public func setAudioDevice(_ name: String) { core.setAudioDevice(name) }
 
     /// For anything not covered above (filters, shaders, delays).
     public func set(_ property: String, _ value: String) { core.set(property, value) }

@@ -16,12 +16,15 @@ public struct PlayerConfiguration: Sendable {
     public var hwdec: String
     /// Applied last, so they win over the defaults (the Advanced setting's free-form options).
     public var extra: [(String, String)]
+    /// `PlayerState.preloaded` says which tracks a file starts with.
+    public var asksForTracks = false
 
-    public init(video: Video = .render, audio: Bool = true, hwdec: String = "videotoolbox", extra: [(String, String)] = []) {
+    public init(video: Video = .render, audio: Bool = true, hwdec: String = "videotoolbox", extra: [(String, String)] = [], asksForTracks: Bool = false) {
         self.video = video
         self.audio = audio
         self.hwdec = hwdec
         self.extra = extra
+        self.asksForTracks = asksForTracks
     }
 
     /// No picture, no sound: what the tests run with.

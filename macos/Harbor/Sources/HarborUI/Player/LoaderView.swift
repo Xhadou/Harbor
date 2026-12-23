@@ -272,6 +272,12 @@ struct SourceError: Equatable {
     /// Its debrid services are down, not the source.
     var down = false
 
+    /// A clip came in place of the film, and there is no other source to try.
+    init(placeholder: Bool) {
+        title = tr("Harbor couldn't play this source")
+        detail = tr("Last source wasn't actually cached on your debrid yet. Pick another from the list.")
+    }
+
     init(status: Int?, host: String?, exhausted: Bool = false) {
         self.status = status; self.host = host
         if exhausted {

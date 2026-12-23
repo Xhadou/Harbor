@@ -109,6 +109,8 @@ public struct Video: Hashable, Sendable {
     /// Where it aired in the show IMDb knows: an anime addon counts each entry from 1, though it may
     /// be the show's fourth season.
     public var aired: SeasonEpisode?
+    /// Sources some addons give along with the details.
+    public var streams: [AddonStream]?
 
     public init(
         id: String = "", title: String? = nil, name: String? = nil, season: Int = 0, episode: Int = 0,
@@ -125,6 +127,7 @@ public struct Video: Hashable, Sendable {
             thumbnail: o.string("thumbnail"), overview: o.string("overview"), released: o.string("released")
         )
         if let s = o.int("imdbSeason"), let e = o.int("imdbEpisode"), s >= 0, e >= 1 { aired = SeasonEpisode(season: s, episode: e) }
+        streams = o.array("streams")?.filter { $0.object != nil }.map(AddonStream.init(json:))
     }
 
     /// By which other services know it; nil for an anime's whose addon doesn't say.
@@ -166,6 +169,9 @@ public struct Meta: Hashable, Sendable {
     public var cast: [String] = []
     /// The day it came out, or will.
     public var released: String?
+    /// The addon whose list or details it came from (`Addon.origin`), and the video it says a film is.
+    public var origin: String?
+    public var defaultVideo: String?
 
     public init(
         id: String = "", type: String = "", name: String = "", poster: String? = nil, background: String? = nil,
@@ -177,6 +183,11 @@ public struct Meta: Hashable, Sendable {
         self.logo = logo; self.description = description; self.releaseInfo = releaseInfo
         self.imdbRating = imdbRating; self.runtime = runtime; self.imdbId = imdbId; self.genres = genres
         self.videos = videos; self.trailerStreams = trailerStreams; self.cast = cast; self.released = released
+    }
+
+    /// "120 min" as a number.
+    public var runtimeMinutes: Int? {
+        runtime.flatMap { $0.firstMatch(of: /[0-9]+/) }.flatMap { Int($0.output) }.flatMap { $0 > 0 ? $0 : nil }
     }
 
     public init?(json: JSON) {
@@ -191,6 +202,7 @@ public struct Meta: Hashable, Sendable {
             trailerStreams: o.array("trailerStreams")?.compactMap { $0.object.map(TrailerStream.init(json:)) } ?? [],
             cast: o.strings("cast") ?? [], released: o.content("released") ?? o.content("releaseDate")
         )
+        defaultVideo = o.object("behaviorHints")?.string("defaultVideoId")?.nilIfEmpty
     }
 }
 

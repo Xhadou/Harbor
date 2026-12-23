@@ -253,12 +253,10 @@ extension AppModel {
         let asked = SourcesRequest(title: title, videoId: id, episode: video), same = title.id == now.title.id
         // Another title from the queue: at home when the profile plays there, or when this one does.
         if !same, let home = await atHome(asked, any: now.file != nil || now.home != nil, meta: details) { return home }
-        var ranked = await sources(asked)
         // Peers were agreed to for what plays now, or not at all.
-        if now.source.map(mayStart) ?? true { ranked.removeAll { !mayStart($0.parsed) } }
-        let keeps = !same || flag("keepSourceNextEpisode") || flag("seasonSourceLock")
-        let last = same ? LastSource(videoId: now.videoId, url: now.url, addon: now.addon, bingeGroup: now.bingeGroup) : lastSource(title)
-        guard let pick = (keeps ? carryOn(ranked, last: last) : nil) ?? ranked.first else { return await atHome(asked, any: true, meta: details) }
-        return PlaybackRequest(title: title, meta: details, videoId: id, source: pick.parsed, startMs: resumeMs(title, videoId: id), others: ranked.filter { $0 != pick })
+        let agreed = now.source.map { !mayStart($0) } ?? false
+        let ranked = await automatic(asked).filter { agreed || mayStart($0.parsed) }
+        guard let pick = ranked.first else { return await atHome(asked, any: true, meta: details) }
+        return PlaybackRequest(title: title, meta: details, videoId: id, source: pick.parsed, startMs: resumeMs(title, videoId: id), others: Array(ranked.dropFirst()))
     }
 }

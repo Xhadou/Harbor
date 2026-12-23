@@ -525,6 +525,8 @@ enum SettingsCatalog {
             SettingsSection(rows: [
                 SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"), desc: trKey("Choose which addon results appear when you pick a stream."),
                             control: .segments([("strict", trKey("Strict")), ("balanced", trKey("Balanced")), ("off", trKey("Off"))].map { SettingsOption(value: $0.0, label: $0.1) })),
+                toggle("animePreferImdbStreams", trKey("Prefer IMDb IDs for anime"),
+                       trKey("Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.")),
                 SettingsRow(id: "addonTimeoutSec", label: trKey("Addon wait time"), desc: trKey("How long Harbor waits for each addon to return results."), control: .menu { _ in
                     [15, 30, 45, 60, 90].map {
                         SettingsOption(value: JSON($0), label: $0 == 30 ? tr("30 seconds (default)") : tr("{seconds} seconds", ["seconds": $0]), plain: true)

@@ -241,6 +241,17 @@ private final class OldLibrary {
         #expect(CarryOver.wants(SyncSaved.key))
     }
 
+    @Test func whatEpisodesAndSeasonsWereWatchedFromComesAlong() {
+        let now = nowMs()
+        _ = carry(["harbor.playback-history.v1.p1": #"{"tt1|s1e2":{"savedAt":\#(now),"addonId":"a","url":"https://x.example/key/1","releaseGroup":"ntb"},"local:1":{"savedAt":\#(now),"url":"file:///m/a.mkv"}}"#,
+                   "harbor.playback-online-source.v1.p1": #"{"tt1":{"savedAt":\#(now),"addonId":"a","bingeGroup":"g"}}"#,
+                   "harbor.season-lock.v1": #"{"tt1|s1":{"savedAt":\#(now),"addonId":"a","bingeGroup":"s"}}"#])
+        let h = SourceHistory(store)
+        #expect(h.played(profile: "sync-1", title: "tt1", season: 1, episode: 2)?.releaseGroup == "ntb")
+        #expect(h.last(profile: "sync-1", title: "tt1")?.bingeGroup == "g" && h.season(title: "tt1", 1)?.bingeGroup == "s")
+        #expect(!store.keys.contains { store.string($0)!.contains("key/1") } && CarryOver.wants("harbor.season-lock.v1"))
+    }
+
     @Test func theNewestSourceOfATitleWins() {
         _ = carry(["harbor.playback-history.v1.p1": """
             {"kitsu:7|s1e3":{"savedAt":9,"bingeGroup":"new","actualByProfile":{"p1":{"actual":{"src":{"streamRef":{"addonName":"A"}}}}}},

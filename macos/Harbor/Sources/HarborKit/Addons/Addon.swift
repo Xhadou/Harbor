@@ -59,7 +59,8 @@ public struct Addon: Hashable, Sendable {
         resources.contains { r in
             r.name.sameUnits(resource)
                 && (r.types == nil || r.types!.contains { $0.sameUnits(type) })
-                && (r.prefixes == nil || r.prefixes!.contains { id.startsWith($0) })
+                // None named is any.
+                && ((r.prefixes ?? []).isEmpty || r.prefixes!.contains { id.startsWith($0) })
         }
     }
 }

@@ -10,6 +10,9 @@ public struct MpvTuning: Sendable {
     /// What the viewer set by hand; the app leaves those alone from then on.
     public var ownKeys: Set<String> = []
     public var diskCache: DiskCache?
+    /// How much is read ahead is the viewer's own choice, or the disk cache's (mpv.ts, hasCustomBufferPolicy).
+    public var ownsBuffer: Bool { diskCache != nil || perFile.contains { Self.bufferKey.test($0.0) } }
+    private static let bufferKey = JSRegex(#"^(?:cache(?:-[\w-]+)?|demuxer-(?:max|readahead)[\w-]*|stream-buffer-size)$"#, "i")
 
     public struct DiskCache: Hashable, Sendable {
         /// Empty: the app's own cache folder.

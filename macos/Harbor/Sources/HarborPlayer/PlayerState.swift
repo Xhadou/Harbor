@@ -53,6 +53,13 @@ public struct Track: Hashable, Sendable, Identifiable {
     }
 }
 
+/// The tracks a file starts with, by mpv's numbers; nil: the file's own sound, and no subtitles.
+public struct StartTracks: Hashable, Sendable {
+    public var audio: Int?
+    public var text: Int?
+    public init(audio: Int? = nil, text: Int? = nil) { self.audio = audio; self.text = text }
+}
+
 public struct PlayerError: Hashable, Sendable {
     public var message: String
     /// What the server answered, when it refused: 403, 404…
@@ -123,6 +130,10 @@ public final class PlayerState {
     /// The film's curve or colours became known: what it is shown on may have to change.
     @ObservationIgnored public var colorsChanged: (() -> Void)?
 
+    /// The tracks a file starts with, asked before its first sound and picture. Nil: as the file has it.
+    @ObservationIgnored public var startsWith: ((_ tracks: [Track]) -> StartTracks?)?
+    @ObservationIgnored var began: ((_ hook: UInt64, _ tracks: StartTracks?) -> Void)?
+
     private var entry: Int64?
     private var refused: Int?
 
@@ -163,6 +174,7 @@ public final class PlayerState {
             loading = false
             started = true
         case .seek: break
+        case .preloaded(let hook, let list): began?(hook, startsWith?((list.array ?? []).compactMap(Track.init)))
         case .endFile(let id, let reason, let message):
             // A stop or a replacement is ours; only the file now playing can end or fail.
             guard id == entry || id == 0 else { return }

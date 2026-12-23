@@ -77,7 +77,7 @@ final class PickerState {
         changed = held.changed
         if !changed { shownSort = usedSort }
         mostSeeders = rows.compactMap(\.seeders).max() ?? 0
-        let carry = model.carryOn(all.map(\.source), last: model.lastSource(request.title))
+        let carry = model.playedLast(all.map(\.source), request)
         last = carry.flatMap { c in rows.first { $0.source == c }?.id }
         if changed, let now = pick, rows.contains(where: { $0.id == now.id }) { return }
 

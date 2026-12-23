@@ -72,15 +72,19 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 ## Choosing a source
 
-| Current app                                                              | Native |                                                 |
-| ------------------------------------------------------------------------ | ------ | ----------------------------------------------- |
-| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists |
-| Source first or instant, last source, one source per season              | yes    |                                                 |
-| Table to sort and filter                                                 | yes    | Beside the Stremio list                         |
-| Condensed: a pick, the other qualities, the rest folded                  | yes    |                                                 |
-| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                    |
-| Local copy or stream, home servers                                       | yes    |                                                 |
-| Cache on the service, copy link, open in browser                         | yes    |                                                 |
+| Current app                                                              | Native |                                                                                                                                                                                         |
+| ------------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists                                                                                                                                         |
+| Source first or instant, last source, one source per season              | yes    | The source of every episode is kept, and of a season for 120 days                                                                                                                       |
+| What starts by itself                                                    | yes    | One rule for Play, the next episode, the episodes panel and a party: ready and exactly this episode first, compared on recorded cases. After 45 seconds the list is left to choose from |
+| Sources that failed or were a placeholder                                | yes    | Passed over for four hours on this Mac, also after a restart                                                                                                                            |
+| Asking each addon by the id it knows                                     | yes    | IMDb, TMDB, Kitsu and MyAnimeList; the switch for anime is in Settings, Sources, Filters. A title's own addon is asked first                                                            |
+| A list seen in the last half hour shows at once                          | yes    |                                                                                                                                                                                         |
+| Table to sort and filter                                                 | yes    | Beside the Stremio list                                                                                                                                                                 |
+| Condensed: a pick, the other qualities, the rest folded                  | yes    |                                                                                                                                                                                         |
+| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                                                                                                                                                            |
+| Local copy or stream, home servers                                       | yes    |                                                                                                                                                                                         |
+| Cache on the service, copy link, open in browser                         | yes    |                                                                                                                                                                                         |
 
 ## Player
 
@@ -105,6 +109,9 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Reporting an inserted ad                                                       | -      | The released app never shows the button and sends nothing                                                 |
 | Playing in an external mpv                                                     | no     | Nor in the current Mac app, whose settings hide it there                                                  |
 | Next episode downloaded ahead                                                  | yes    |                                                                                                           |
+| Reading further ahead once the picture is there                                | yes    | Up to five minutes, unless a buffer size is chosen in Settings                                            |
+| Placeholder clips: no next episode, nothing marked watched, another source     | yes    |                                                                                                           |
+| After sleep, without a picture, or with a sound output that is gone            | yes    | Reconnects where it was, takes another source, or goes to the system output                               |
 | Media keys, Now Playing                                                        | yes    |                                                                                                           |
 
 ## Settings

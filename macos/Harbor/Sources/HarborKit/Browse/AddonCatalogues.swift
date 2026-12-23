@@ -135,7 +135,7 @@ actor CataloguePages {
     init(client: CatalogueClient, catalogue: AddonCatalogue, genre: String? = nil) { self.client = client; self.catalogue = catalogue; self.genre = genre }
 
     func page(_ n: Int) async throws -> [Meta] {
-        let got = try await client.titles(addonURL(catalogue.base, catalogue.path(genre: genre, skip: (n - 1) * size)))
+        let got = try await client.titles(addonURL(catalogue.base, catalogue.path(genre: genre, skip: (n - 1) * size))).from(catalogue.base)
         if n == 1, !got.isEmpty { size = got.count }
         return got
     }
@@ -152,7 +152,7 @@ extension Browsing {
 
     /// An addon's catalogue as a page of its own.
     public func grid(of c: AddonCatalogue, genre: String? = nil) -> TitleGrid {
-        TitleGrid { [gate, self] _, before in await gate.allowed(shown(try await catalogues.titles(addonURL(c.base, c.path(genre: genre, skip: before))))) }
+        TitleGrid { [gate, self] _, before in await gate.allowed(shown(try await catalogues.titles(addonURL(c.base, c.path(genre: genre, skip: before))).from(c.base))) }
     }
 }
 
