@@ -13,6 +13,8 @@ public struct WatchedMarks: Hashable, Sendable {
     public var episodes: Set<String>
     public var unwatched: Set<String>
     public var movies: Set<String>
+    /// When each "unwatched" was said: what Stremio was told later wins.
+    public var unwatchedAt: [String: Int] = [:]
 }
 
 /// A title's library record for one profile (profile-library.ts): the later record decides.
@@ -38,13 +40,19 @@ public struct SigninEntry: Hashable, Sendable {
 /// The documents are kept as the server sent them, still sealed, and opened when read. The vault
 /// key and the key the password unlocks it with sit in `secrets` (the keychain).
 public actor Vault {
-    private let store: Store
+    let store: Store
     let secrets: Store
     let harbor: HarborAccount
     let sync: SyncDocs
     let now: @Sendable () -> Int
     var docs: JSON.Object
     private var pending: VaultCrypto.PendingLink?
+    /// What is on its way to the account, by profile (Watching/VaultEdits.swift).
+    var held: [String: [VaultEdit]] = [:]
+    var heldFor: String?
+    var sending: Set<String> = []
+    /// How many entries of a document stayed behind because it was too large (status.ts notSyncing).
+    public internal(set) var leftBehind: [String: Int] = [:]
 
     private static let docsKey = "vaultDocs"
     static let keys = "account:vaultkeys"
@@ -128,6 +136,7 @@ public actor Vault {
         for k in secrets.keys where k.startsWith("vaultKey.") || k.startsWith("passwordKey.") { secrets.remove(k) }
         docs = JSON.Object()
         pending = nil
+        leftBehind = [:]
     }
 
     // MARK: Opening
@@ -247,8 +256,10 @@ public actor Vault {
             // Mac, what is left out here is only left out of the cloud copy: no removal record is
             // written for it, which would delete the entry on every other device.
             guard let fit = fitForSend(next, now: now(), budget: SyncLimits.budget(key), sizeOf: { seal($0).serialized.utf8.count }) else {
+                leftBehind[key] = max(1, leftBehind[key] ?? 0)
                 throw tooLarge()
             }
+            leftBehind[key] = fit.dropped > 0 ? fit.dropped : nil
             if fit.dropped > 0 { Log.account.warning("\(key, privacy: .public) over its size limit: \(fit.dropped) oldest entries left out") }
             let doc = seal(fit.payload)
             current = try await sync.push(key, baseRev: rev, value: doc)
@@ -410,21 +421,25 @@ public actor Vault {
 
     /// The profile's own watched marks, as raw keys per store; empty for the primary, whose marks are Stremio's.
     public func watchedMarks(_ syncId: String) -> WatchedMarks {
-        let payload = open(syncId, "sealed.watched")
+        let payload = openHeld(syncId, "sealed.watched")
         func keys(_ s: String) -> Set<String> { Set(storeItems(payload, s).map(\.key)) }
-        return WatchedMarks(episodes: keys("episodes"), unwatched: keys("unwatched"), movies: keys("movies").union(keys("flags")))
+        let said = Dictionary(storeItems(payload, "unwatchedAt").compactMap { e in (e.value["v"]?.millis ?? e.value["t"]?.millis).map { (e.key, $0) } }) { a, _ in a }
+        return WatchedMarks(episodes: keys("episodes"), unwatched: keys("unwatched"), movies: keys("movies").union(keys("flags")), unwatchedAt: said)
     }
 
     /// The same marks with the time each was set, for the Stats page.
-    public func watchedTimes(_ syncId: String) -> [WatchedMark] { watchedMarksOf(open(syncId, "sealed.watched")) }
+    public func watchedTimes(_ syncId: String) -> [WatchedMark] { watchedMarksOf(openHeld(syncId, "sealed.watched")) }
 
     /// The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones.
     public func privateContinue(_ syncId: String, finished: Bool = false, point: @Sendable (String) -> Double?) -> [LibItem] {
-        privateContinueOf(open(syncId, "sealed.watching"), point: point, finished: finished) { open(syncId, "sealed.watched") }
+        privateContinueOf(openHeld(syncId, "sealed.watching"), point: point, finished: finished) { openHeld(syncId, "sealed.watched") }
     }
 
     /// Where the profile last was in each title it keeps to itself, finished ones too.
-    public func privatePlaces(_ syncId: String) -> [LibItem] { privatePlacesOf(open(syncId, "sealed.watching")) }
+    public func privatePlaces(_ syncId: String) -> [LibItem] { privatePlacesOf(openHeld(syncId, "sealed.watching")) }
+
+    /// Every film's and episode's place the profile's vault has.
+    public func keptPlaces(_ syncId: String) -> KeptPlaces { KeptPlaces(watching: openHeld(syncId, "sealed.watching")) }
 
     // MARK: Plain documents set here
 
@@ -451,7 +466,8 @@ public actor Vault {
         for _ in 0..<4 {
             let rev = current?["rev"]?.looseInt ?? 0
             let next = change(current?["value"]?.object ?? seed())
-            if JSON.object(next).serialized.utf8.count > SyncLimits.limit(key) { throw tooLarge() }
+            if JSON.object(next).serialized.utf8.count > SyncLimits.limit(key) { leftBehind[key] = 1; throw tooLarge() }
+            leftBehind[key] = nil
             current = try await sync.push(key, baseRev: rev, value: .object(next))
             if current == nil {
                 docs[key] = .object(next)

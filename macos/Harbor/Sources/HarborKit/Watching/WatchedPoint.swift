@@ -8,10 +8,11 @@ public let titlesWatched = "nonAnimeWatchedThreshold"
 /// The choices offered, in percent.
 public let watchedPoints = Array(stride(from: 50, through: 100, by: 5))
 
-/// A synced value as the Mac reads it: a real number held within 50 to 100, anything else not chosen.
+/// A synced value as the Mac reads it: a real number held within 50 to 99, anything else not chosen. Many
+/// players never report the last second, so 100 counts from 99 (watched-threshold.ts).
 public func watchedPercent(_ v: JSON?) -> Double? {
     guard case .number(let n)? = v, let d = Double(n), d.isFinite else { return nil }
-    return min(max(d, 50), 100)
+    return min(max(d, 50), 99)
 }
 
 /// The share of its length past which a title counts as watched, as the profile chose it. Null

@@ -111,34 +111,6 @@ public enum MacSession {
     }
 }
 
-/// What's playing, as the trackers name it: a film, or an episode of a show, by IMDb or TMDB id.
-public struct ScrobbleTarget: Hashable, Sendable {
-    public var imdb: String?
-    public var tmdb: Int?
-    public var movie: Bool
-    public var season: Int?
-    public var episode: Int?
-
-    public init(imdb: String?, tmdb: Int?, movie: Bool, season: Int? = nil, episode: Int? = nil) {
-        self.imdb = imdb; self.tmdb = tmdb; self.movie = movie; self.season = season; self.episode = episode
-    }
-
-    /// From a playback's ids: `tt123` or `tmdb:movie:5` for a film, `tt123:1:2` for an episode.
-    public static func of(type: String, id: String, videoId: String) -> ScrobbleTarget? {
-        let imdb = id.startsWith("tt") ? id.substringBefore(":") : (videoId.startsWith("tt") ? videoId.substringBefore(":") : nil)
-        var tmdb: Int?
-        for prefix in ["tmdb:movie:", "tmdb:tv:"] where id.startsWith(prefix) {
-            let digits = id.dropFirst(prefix.count).prefix { $0.isASCII && $0.isNumber }
-            if !digits.isEmpty { tmdb = Int(digits) }
-        }
-        if imdb == nil && tmdb == nil { return nil }
-        if type == "movie" { return ScrobbleTarget(imdb: imdb, tmdb: tmdb, movie: true) }
-        let parts = videoId.split(on: ":")
-        guard parts.count >= 2, let season = parts[parts.count - 2].toInt, let episode = parts[parts.count - 1].toInt else { return nil }
-        return ScrobbleTarget(imdb: imdb, tmdb: tmdb, movie: false, season: season, episode: episode)
-    }
-}
-
 /// A code to type on another device, and how to keep asking whether it was.
 public struct DeviceCode: Hashable, Sendable {
     public let tracker: Tracker
@@ -174,6 +146,7 @@ public actor Trackers {
     private let malApp: String
     private let now: @Sendable () -> Int
     private let sleep: @Sendable (Int) async throws -> Void
+    private let waiting: ScrobblesWaiting
     /// Bumped on every change, so what shows the connections redraws.
     public private(set) var revision = 0
     private var simklRenewal: Task<TrackerSession?, Never>?
@@ -202,6 +175,7 @@ public actor Trackers {
     ) {
         self.store = store; self.secrets = secrets; self.version = version; self.primary = primary; self.http = http
         self.malApp = malApp; self.changed = changed; self.now = now; self.sleep = sleep
+        waiting = ScrobblesWaiting(store)
     }
 
     // MARK: Stored
@@ -337,7 +311,7 @@ public actor Trackers {
 
     /// Disconnects the profile's own connection; one it takes from the primary isn't its to end.
     public func disconnect(_ profile: String, _ t: Tracker) {
-        if source(profile, t.key) == "own" { save(profile, t, nil) }
+        if source(profile, t.key) == "own" { save(profile, t, nil); waiting.clear(profile, t) }
     }
 
     /// Connections made before this device had an account: the main profile's, unless the account has its own.
@@ -490,70 +464,67 @@ public actor Trackers {
     }
 
     /// Tells the tracker a playback started, paused or stopped at `progress` percent. Never throws:
-    /// a tracker that's down must not touch playback.
-    public func scrobble(_ profile: String, _ t: Tracker, action: String, target: ScrobbleTarget, progress: Double) async {
-        if t.anime { return }
-        guard let s = session(profile, t) else { return }
+    /// a tracker that's down must not touch playback. A stop is kept until the tracker has it.
+    @discardableResult
+    public func scrobble(_ profile: String, _ t: Tracker, action: String, target: ScrobbleTarget, progress: Double) async -> Told {
+        guard let s = session(profile, t), let body = target.body(t) else { return .notSent }
         let owner = serving(profile, t)
         let p = (min(max(progress, 0), 100) * 100 + 0.5).rounded(.down) / 100
-        var ids = JSON.Object()
-        if let imdb = target.imdb { ids["imdb"] = .string(imdb) }
-        if let tmdb = target.tmdb { ids["tmdb"] = JSON(tmdb) }
-        var body: JSON.Object = ["progress": JSON(p)]
-        if target.movie {
-            body["movie"] = ["ids": .object(ids)]
-        } else {
-            body["show"] = ["ids": .object(ids)]
-            body["episode"] = ["season": JSON(target.season), "number": JSON(target.episode)]
+        let stops = action == "stop" && p >= ScrobblesWaiting.from
+        if stops { waiting.note(.init(profile: profile, tracker: t, owner: owner, name: s.username, target: target, t: now())) }
+        var told = await tell(owner, t, s, "/scrobble/\(action)", body.merging(["progress": JSON(p)]), action)
+        if stops, told == .failed {
+            // Once more after a moment, then as history, which is enough for the watch.
+            try? await sleep(800)
+            told = await tell(owner, t, session(profile, t) ?? s, "/scrobble/stop", body.merging(["progress": JSON(p)]), action)
         }
-        do {
-            switch t {
-            case .trakt:
-                log(t, action, try await traktPost(owner, s, "/scrobble/\(action)", body))
-            case .simkl:
-                log(t, action, try await simklPost(owner, s, "/scrobble/\(action)", body))
-            case .mal, .aniList:
-                break
+        if stops, told != .failed { waiting.settle(profile, t, target) }
+        return told
+    }
+
+    /// Sends what a tracker didn't get while it couldn't be reached. Whatever is left is kept.
+    public func sendWaiting(_ profile: String, _ t: Tracker) async {
+        for w in waiting.of(profile, t) {
+            guard let s = session(profile, t), serving(profile, t) == w.owner, w.name == nil || s.username == nil || s.username == w.name else {
+                if session(profile, t) != nil { waiting.settle(profile, t, w.target) }
+                continue
             }
-        } catch {
-            Log.trackers.warning("\(t.label, privacy: .public) \(action, privacy: .public) failed: \(Log.kind(error), privacy: .public)")
+            // Trakt knows a stop it already has; Simkl's history takes one twice without counting it again.
+            let told: Told
+            if t == .trakt, let body = w.target.body(t) {
+                told = await tell(w.owner, t, s, "/scrobble/stop", body.merging(["progress": 100]), "stop")
+            } else if let body = ScrobbleTarget.history([w.target], t, at: w.t) {
+                told = await tell(w.owner, t, s, "/sync/history", body, "history")
+            } else { told = .refused }
+            if told == .failed { return }
+            waiting.settle(profile, t, w.target)
         }
     }
 
-    /// Adds a film or an episode ticked by hand to the profile's Trakt and Simkl history. As in the
-    /// Mac and TV apps, taking a tick back leaves the history alone.
-    /// With `episodes`, those of the show and not the target's own.
-    public func addWatched(_ profile: String, _ target: ScrobbleTarget, episodes: [SeasonEpisode]? = nil) async {
-        var ids = JSON.Object()
-        if let imdb = target.imdb { ids["imdb"] = .string(imdb) }
-        if let tmdb = target.tmdb { ids["tmdb"] = JSON(tmdb) }
-        for t in [Tracker.trakt, .simkl] {
-            guard let s = session(profile, t) else { continue }
-            var stamp = JSON.Object()
-            if t == .simkl { stamp["watched_at"] = .string(Date(timeIntervalSince1970: Double(now()) / 1000).ISO8601Format()) }
-            var body = JSON.Object()
-            if target.movie {
-                var film = stamp
-                film["ids"] = .object(ids)
-                body["movies"] = [.object(film)]
-            } else {
-                let all = episodes ?? [SeasonEpisode(season: target.season ?? 0, episode: target.episode ?? 0)]
-                let seasons = Dictionary(grouping: all, by: \.season).sorted { $0.key < $1.key }.map { s, es -> JSON in
-                    ["number": JSON(s), "episodes": .array(es.map { e in
-                        var episode = stamp
-                        episode["number"] = JSON(e.episode)
-                        return .object(episode)
-                    })]
-                }
-                body["shows"] = [["ids": .object(ids), "seasons": .array(seasons)]]
-            }
-            do {
-                let owner = serving(profile, t)
-                log(t, "history", t == .trakt ? try await traktPost(owner, s, "/sync/history", body) : try await simklPost(owner, s, "/sync/history", body))
-            } catch {
-                Log.trackers.warning("\(t.label, privacy: .public) history failed: \(Log.kind(error), privacy: .public)")
-            }
+    public func anyWaiting(_ profile: String) -> Bool { [Tracker.trakt, .simkl].contains { !waiting.of(profile, $0).isEmpty } }
+
+    private func tell(_ owner: String, _ t: Tracker, _ s: TrackerSession, _ path: String, _ body: JSON.Object, _ action: String) async -> Told {
+        do {
+            let code = t == .trakt ? try await traktPost(owner, s, path, body) : try await simklPost(owner, s, path, body)
+            log(t, action, code)
+            return Told(code)
+        } catch {
+            Log.trackers.warning("\(t.label, privacy: .public) \(action, privacy: .public) failed: \(Log.kind(error), privacy: .public)")
+            return .failed
         }
+    }
+
+    /// Adds films and episodes ticked by hand to the profile's Trakt and Simkl history. As in the
+    /// Mac and TV apps, taking a tick back leaves the history alone.
+    public func addWatched(_ profile: String, _ all: [ScrobbleTarget]) async {
+        for t in [Tracker.trakt, .simkl] {
+            guard let s = session(profile, t), let body = ScrobbleTarget.history(all, t, at: t == .simkl ? now() : nil) else { continue }
+            _ = await tell(serving(profile, t), t, s, "/sync/history", body, "history")
+        }
+    }
+
+    public func addWatched(_ profile: String, _ target: ScrobbleTarget, episodes: [SeasonEpisode]? = nil) async {
+        await addWatched(profile, episodes?.map { e in var x = target; x.season = e.season; x.episode = e.episode; return x } ?? [target])
     }
 
     /// A public list, or one the profile may see.
@@ -768,6 +739,8 @@ public struct Scrobbler {
 
     private var last: String?
     private var seen: (pos: Int, at: Int)?
+    /// The furthest point reached: going back over a scene doesn't take back what was seen.
+    private var furthest = 0
     private var resyncedAt = 0
     private let resyncs: Bool
     private let watchedAt: Double
@@ -791,6 +764,7 @@ public struct Scrobbler {
         if dur < Self.stubMs { return }
         let before = seen
         seen = (pos, now)
+        furthest = max(furthest, pos)
         if last == "start" {
             guard resyncs, let before, now - resyncedAt >= 30_000 else { return }
             let moved = abs(pos - before.pos), took = now - before.at
@@ -805,6 +779,7 @@ public struct Scrobbler {
         if places != nil { places?.paused(pos, dur, now: nowMs()); return }
         seen = nil
         if dur < Self.stubMs || last != "start" { return }
+        furthest = max(furthest, pos)
         last = "pause"
         send("pause", pct(pos, dur))
     }
@@ -813,13 +788,15 @@ public struct Scrobbler {
     public mutating func finished(_ pos: Int, _ dur: Int) {
         if places != nil { places?.finished(pos, dur, now: nowMs()); return }
         if dur < Self.stubMs || last == nil || last == "stop" { return }
-        let p = pct(pos, dur)
-        if Double(pos) / Double(dur) >= watchedAt {
+        let to = min(max(pos, furthest), dur)
+        if Double(to) / Double(dur) >= watchedAt {
             last = "stop"
             send("stop", 100)
-        } else if last == "start" {
+        } else {
+            // Told again though it was paused already: it may have got further before that.
+            guard last == "start" || to > pos else { return }
             last = "pause"
-            send("pause", p)
+            send("pause", pct(to, dur))
         }
     }
 }

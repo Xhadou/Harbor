@@ -18,6 +18,8 @@ public struct OwnProgress: Hashable, Sendable {
     public var done: Bool
     /// Seen far enough to count as watched (70%, or the profile's own point).
     public var watched: Bool
+    /// An episode seen to its end has no place to go back to (use-resume-autosave.ts).
+    public var over = false
     public var season: Int?
     public var episode: Int?
 
@@ -48,7 +50,7 @@ public struct OwnProgress: Hashable, Sendable {
         let watched = countsAsWatched(offsetMs: offsetMs, durationMs: durationMs, point: point) && (!series || (season != nil && episode != nil))
         return OwnProgress(
             cw: cw, resumeKey: resumeKey, resume: ["ms": JSON(offsetMs), "t": JSON(now)], finishedMovie: finishedMovie,
-            done: done, watched: watched, season: season, episode: episode)
+            done: done, watched: watched, over: series && positionFinished(timeOffset: offsetMs, duration: durationMs, point: point), season: season, episode: episode)
     }
 
     /// The same playback as a Continue Watching item, to show at once while the vault write is on its way.
@@ -82,7 +84,7 @@ public func episodesWatched(ids: [String], cloud: LibItem?, videos: [Video], mar
         for id in ids {
             let k = "\(id)|\(season)|\(episode)"
             if marks.episodes.contains(k) { return true }
-            if marks.unwatched.contains(k) { return false }
+            if marks.unwatched.contains(k) { return fromCloud.contains("\(season):\(episode)") && (cloud?.mtimeMs ?? 0) > marks.unwatchedAt[k] ?? .max }
         }
         return nil
     }
