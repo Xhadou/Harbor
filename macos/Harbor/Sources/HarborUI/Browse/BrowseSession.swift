@@ -21,6 +21,10 @@ final class BrowseSession {
     @ObservationIgnored var omdbKey: String?
     @ObservationIgnored var mdblistKey: String?
     @ObservationIgnored var tbKey: String?
+    @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, kept: FileStore("tvdb")) } } }
+    /// With the profile's own key only.
+    @ObservationIgnored private(set) var tvdb: Tvdb?
+    @ObservationIgnored let episodes: EpisodeBook
     @ObservationIgnored private let http: HTTPClient
     @ObservationIgnored let tmdb: Tmdb
     @ObservationIgnored let people: People
@@ -86,6 +90,7 @@ final class BrowseSession {
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
         outside = model.outside
+        episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
         wikidata = WikidataAwards(http: http, kept: FileStore("awards"))
         backgrounds = TitleBackgrounds(http: outside, kept: FileStore("adaptations"), version: AppModel.version)

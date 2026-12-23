@@ -452,7 +452,7 @@ public final class AppModel {
         browseStale = false
         browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
                                model: self, service: HarborEnvironment.serviceURL(environment))
-        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey)] {
+        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey)] {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
             browse?[keyPath: path] = await vault.sealedSetting(from, field)
         }
@@ -802,8 +802,9 @@ public final class AppModel {
     }
 
     /// Every episode of a show that is out, or takes those marks back.
-    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool {
-        let episodes = releasedEpisodes(meta.videos, now: nowMs())
+    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool { await setWatched(meta, episodes: releasedEpisodes(meta.videos, now: nowMs()), on: on) }
+
+    func setWatched(_ meta: Meta, episodes: [SeasonEpisode], on: Bool) async -> Bool {
         guard let p = active, !episodes.isEmpty else { return false }
         do {
             if privateWatching {

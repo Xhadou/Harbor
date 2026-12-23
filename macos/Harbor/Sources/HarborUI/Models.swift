@@ -161,6 +161,16 @@ public enum Page: Hashable, Sendable {
     case brands(Brand.Kind)
     case addon(DirectoryAddon)
     case addonOrder
+    case episode(EpisodeRef)
+}
+
+/// One episode of a show, for its own page (episode-detail.tsx).
+public struct EpisodeRef: Hashable, Sendable {
+    public var title: TitleRef
+    public var video: Video
+    public var meta: Meta
+    /// The show's number at TMDB.
+    public var show: String?
 }
 
 /// What a page grew out of: where that was in the window, and the picture it showed.

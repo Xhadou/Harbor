@@ -69,7 +69,11 @@ public struct TraktComments: Sendable {
     public var me: String? { get async { await trackers.session(profile, .trakt).map { $0.username ?? "" } } }
 
     public func list(_ order: CommentOrder, page: Int) async throws -> [TitleComment] {
-        try await read("\(place)/comments/\(order.rawValue)?extended=images&page=\(page)&limit=\(Self.page)")
+        try await list(order.rawValue, page: page, size: Self.page)
+    }
+
+    func list(_ sort: String, page: Int, size: Int) async throws -> [TitleComment] {
+        try await read("\(place)/comments/\(sort)?extended=images&page=\(page)&limit=\(size)")
     }
 
     public func replies(to id: Int) async throws -> [TitleComment] { try await read("/comments/\(id)/replies?extended=images") }

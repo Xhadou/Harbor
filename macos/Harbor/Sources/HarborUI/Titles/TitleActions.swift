@@ -46,7 +46,7 @@ extension TitleModel {
 }
 
 /// A round button on the artwork, with a menu under it.
-private struct RoundMenu: View {
+struct RoundMenu: View {
     let id: CardID
     let nav: CardNav
     let symbol: String
