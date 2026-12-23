@@ -80,20 +80,28 @@ struct ControlsOverlay: View {
                 if let live = model.live { LiveButtons(model: model, seat: live) }
                 slot(.seekTrailing, spacing: 8)
             }
-            HStack(spacing: 12) {
-                slot(.bottomLeft).frame(maxWidth: .infinity, alignment: .leading)
-                slot(.bottomCenter, spacing: 6)
-                HStack(spacing: 6) {
-                    if let home = model.request.home, !model.casting, !model.tools.editing { HomeQualityMenu(model: model, home: home) }
-                    slot(.bottomRight)
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            // More controls than the window has room for: they move sideways instead of running out of it.
+            ViewThatFits(in: .horizontal) {
+                buttons
+                ScrollView(.horizontal) { buttons }.scrollIndicators(.never).scrollClipDisabled()
             }
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { bottomHeight = $0; measure() }
         .padding(.horizontal, 28)
         .padding(.top, 60).padding(.bottom, 20)
         .background(LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 12) {
+            slot(.bottomLeft).frame(maxWidth: .infinity, alignment: .leading)
+            slot(.bottomCenter, spacing: 6)
+            HStack(spacing: 6) {
+                if let home = model.request.home, !model.casting, !model.tools.editing { HomeQualityMenu(model: model, home: home) }
+                slot(.bottomRight)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
     }
 }
 

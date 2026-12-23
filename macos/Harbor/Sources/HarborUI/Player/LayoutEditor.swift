@@ -20,6 +20,22 @@ struct LayoutEditor: View {
                 }
                 Chip(title: tr("Done"), on: true) { model.tools.set { model.tools.editing = false } }
             }
+            // The bars above and below stay free to drop a control on, however low the window is.
+            ViewThatFits(in: .vertical) {
+                choices
+                ScrollView { choices }.scrollIndicators(.automatic).scrollBounceBehavior(.basedOnSize)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(20).frame(maxWidth: 720)
+        .darkGlass(in: .rect(cornerRadius: 20))
+        .contentShape(Rectangle())
+        .onTapGesture {}
+        .padding(.top, 104).padding(.bottom, 128).padding(.horizontal, 16)
+    }
+
+    private var choices: some View {
+        VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(tr("Hidden")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
                 FlowRow(spacing: 6) {
@@ -43,10 +59,9 @@ struct LayoutEditor: View {
             } isTargeted: { aimed = $0 }
             if let c = model.tools.editedControl { ControlInspector(model: model, control: c).transition(.opacity) }
             if let p = model.tools.editedPanel { PanelInspector(model: model, panel: p).transition(.opacity) }
-            HStack(alignment: .top, spacing: 28) {
-                choice(tr("Volume"), [(.slider, tr("Slider")), (.vertical, tr("Vertical")), (.stepper, tr("Buttons")), (.iconOnly, tr("Icon only"))], now: model.layout.volumeStyle) { model.layout.volumeStyle = $0 }
-                choice(tr("Time"), [(.startEnd, tr("Length")), (.remaining, tr("Show remaining time")), (.elapsedOnly, tr("Elapsed only"))], now: model.layout.timeFormat) { model.layout.timeFormat = $0 }
-                Spacer(minLength: 0)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 28) { volume; time; Spacer(minLength: 0) }
+                VStack(alignment: .leading, spacing: 14) { volume; time }.frame(maxWidth: .infinity, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 7) {
                 Text(tr("Panels")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
@@ -58,11 +73,13 @@ struct LayoutEditor: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(.white)
-        .padding(20).frame(width: 720)
-        .darkGlass(in: .rect(cornerRadius: 20))
-        .contentShape(Rectangle())
-        .onTapGesture {}
+    }
+
+    private var volume: some View {
+        choice(tr("Volume"), [(.slider, tr("Slider")), (.vertical, tr("Vertical")), (.stepper, tr("Buttons")), (.iconOnly, tr("Icon only"))], now: model.layout.volumeStyle) { model.layout.volumeStyle = $0 }
+    }
+    private var time: some View {
+        choice(tr("Time"), [(.startEnd, tr("Length")), (.remaining, tr("Show remaining time")), (.elapsedOnly, tr("Elapsed only"))], now: model.layout.timeFormat) { model.layout.timeFormat = $0 }
     }
 
     private func choice<T: Hashable>(_ name: String, _ all: [(T, String)], now: T, pick: @escaping (T) -> Void) -> some View {
@@ -79,25 +96,39 @@ private struct PanelInspector: View {
     let panel: PlayerLayout.Panel
 
     var body: some View {
-        let now = model.layout[panel]
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(tr(panel.label)).font(.system(size: 13, weight: .semibold))
-                Text(panel == .episodes ? tr("Series tab") : tr("Watch Together panel")).font(Typeface.caption).foregroundStyle(.white.opacity(0.55))
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { name; Spacer(minLength: 8); places; marks }
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) { name; Spacer(minLength: 8); marks }
+                FlowRow(spacing: 6) { places }
             }
-            .lineLimit(1)
-            Spacer(minLength: 8)
-            if panel.atEdge {
-                Chip(title: tr("Left edge"), on: now.isLeft) { change { $0.corner = .topLeft } }
-                Chip(title: tr("Right edge"), on: !now.isLeft) { change { $0.corner = .topRight } }
-            } else {
-                ForEach(PlayerLayout.Panel.corners, id: \.self) { c in Chip(title: tr(c.label), on: now.corner == c) { change { $0.corner = c } } }
-            }
-            IconChip(icon: now.hidden ? "eye" : "eye.slash", label: now.hidden ? tr("Show this panel") : tr("Hide this panel")) { change { $0.hidden.toggle() } }
-            IconChip(icon: "xmark", label: tr("Deselect")) { withAnimation(Motion.quick) { model.tools.editedPanel = nil } }
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.07)))
+    }
+
+    private var name: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(tr(panel.label)).font(.system(size: 13, weight: .semibold))
+            Text(panel == .episodes ? tr("Series tab") : tr("Watch Together panel")).font(Typeface.caption).foregroundStyle(.white.opacity(0.55))
+        }
+        .lineLimit(1).fixedSize()
+    }
+
+    @ViewBuilder private var places: some View {
+        let now = model.layout[panel]
+        if panel.atEdge {
+            Chip(title: tr("Left edge"), on: now.isLeft) { change { $0.corner = .topLeft } }
+            Chip(title: tr("Right edge"), on: !now.isLeft) { change { $0.corner = .topRight } }
+        } else {
+            ForEach(PlayerLayout.Panel.corners, id: \.self) { c in Chip(title: tr(c.label), on: now.corner == c) { change { $0.corner = c } } }
+        }
+    }
+
+    @ViewBuilder private var marks: some View {
+        let hidden = model.layout[panel].hidden
+        IconChip(icon: hidden ? "eye" : "eye.slash", label: hidden ? tr("Show this panel") : tr("Hide this panel")) { change { $0.hidden.toggle() } }
+        IconChip(icon: "xmark", label: tr("Deselect")) { withAnimation(Motion.quick) { model.tools.editedPanel = nil } }
     }
 
     private func change(_ work: (inout PlayerLayout.Placement) -> Void) {
