@@ -71,12 +71,12 @@ extension AppModel {
 
     /// Finds out whether all of a show that is out was watched, for its card's menu.
     func askSeen(_ t: TitleRef) {
-        guard let b = browse, b.showsAsked.insert(t.id).inserted else { return }
+        guard let b = browse, b.menuAsks("seen \(t.id)") else { return }
         Task {
-            defer { b.showsAsked.remove(t.id) }
             guard let m = try? await meta(t) else { return }
             let out = releasedEpisodes(m.videos, now: nowMs()), seen = await watched(m, place: await place(of: t, imdb: m.imdbId)).episodes
-            b.showsSeen[t.id] = !out.isEmpty && out.allSatisfy { seen.contains("\($0.season):\($0.episode)") }
+            let all = !out.isEmpty && out.allSatisfy { seen.contains("\($0.season):\($0.episode)") }
+            if b.showsSeen[t.id] != all { b.showsSeen[t.id] = all }
         }
     }
 

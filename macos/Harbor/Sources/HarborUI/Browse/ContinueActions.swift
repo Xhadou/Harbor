@@ -22,9 +22,8 @@ extension AppModel {
 
     /// Finds out whether a tracker has the show, for its card's menu; nothing is asked while none is connected.
     func askDroppable(_ t: TitleRef) {
-        guard let b = browse, !b.isKid, !t.isMovie, b.dropAsked.insert(t.id).inserted else { return }
+        guard let b = browse, !b.isKid, !t.isMovie, b.menuAsks("drop \(t.id)") else { return }
         Task {
-            defer { b.dropAsked.remove(t.id) }
             await b.lists.connect()
             guard !b.lists.connected.isEmpty, let m = try? await meta(t) else { return }
             let s = await b.lists.lists.standing(await b.browsing.trackedIds(of: m, facts: nil)), now = s.canDrop ? s : nil

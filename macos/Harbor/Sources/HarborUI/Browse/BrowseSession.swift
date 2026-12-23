@@ -220,12 +220,20 @@ final class BrowseSession {
         refreshIds()
     }
 
-    /// Shows found watched as far as they are out, and those being asked about.
+    /// Shows found watched as far as they are out.
     var showsSeen: [String: Bool] = [:]
-    @ObservationIgnored var showsAsked: Set<String> = []
     /// Shows a tracker has, which can be dropped there.
     var droppable: [String: TitleStanding] = [:]
-    @ObservationIgnored var dropAsked: Set<String> = []
+    @ObservationIgnored private var menuAsked: [String: ContinuousClock.Instant] = [:]
+
+    /// Whether an open menu may ask about this now. It asks as it is drawn, and is drawn again with
+    /// every answer, also after it has closed: what was asked a moment ago isn't asked again.
+    func menuAsks(_ what: String) -> Bool {
+        let now = ContinuousClock.now
+        if let at = menuAsked[what], now - at < .seconds(15) { return false }
+        menuAsked[what] = now
+        return true
+    }
 
     enum SaveAnswer { case done, locked, failed }
 
