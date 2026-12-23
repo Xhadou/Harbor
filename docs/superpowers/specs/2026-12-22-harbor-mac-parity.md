@@ -63,10 +63,10 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Downloads from the page                                                                               | yes    | One episode, or a season at once                                              |
 | Backdrop trailer                                                                                      | yes    |                                                                               |
 | Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | yes    |                                                                               |
-| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | partly | No Letterboxd                                                                 |
+| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | yes    | Letterboxd as the released app reads it, through the person's own bridge      |
 | Awards, podcasts, streaming services, production details, collections it is in                        | yes    |                                                                               |
 | Pictures gallery; choosing another poster, backdrop or logo                                           | -      | The released Mac app has none: its title page leaves the gallery out on macOS |
-| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    |                                                                               |
+| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    | The search in the episodes can ask the model too                              |
 | Reminders, drop a show                                                                                | yes    |                                                                               |
 | Arranging the page's sections                                                                         | -      | Not offered by the released Mac app either                                    |
 
@@ -83,28 +83,28 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 ## Player
 
-| Current app                                                                    | Native  |                                                          |
-| ------------------------------------------------------------------------------ | ------- | -------------------------------------------------------- |
-| Play, seek, volume and boost, speed, chapters, full screen                     | yes     |                                                          |
-| Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes     |                                                          |
-| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes     |                                                          |
-| Skip intro, recap and credits, undo; next episode; still watching              | yes     |                                                          |
-| Sources and episodes in the player, queue                                      | Nothing |
-| Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes     |                                                          |
-| Anime4K, more shaders, Smart picture                                           | yes     |                                                          |
-| SVP motion smoothing                                                           | no      |                                                          |
-| Picture in picture                                                             | yes     |                                                          |
-| Casting (Google Cast, DLNA, AirPlay)                                           | yes     |                                                          |
-| Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes     | Drawing on the picture: no                               |
-| Player layout editor                                                           | yes     | Panel corners and button sizes are kept, not drawn       |
-| Stats, console, screenshots, A-B loop, sleep timer, lock                       | yes     |                                                          |
-| Clip and GIF recording                                                         | yes     |                                                          |
-| X-Ray, cast and queue sheet over the film                                      | yes     | No X-Ray: the current Mac app has no way to turn it on   |
-| Content advisory at the start, clock in full screen with the end time          | yes     | The clock is a layout control                            |
-| Reporting an inserted ad                                                       | no      |                                                          |
-| Playing in an external mpv                                                     | no      | Nor in the current Mac app, whose settings hide it there |
-| Next episode downloaded ahead                                                  | yes     |                                                          |
-| Media keys, Now Playing                                                        | yes     |                                                          |
+| Current app                                                                    | Native |                                                                                                           |
+| ------------------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------- |
+| Play, seek, volume and boost, speed, chapters, full screen                     | yes    |                                                                                                           |
+| Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                                                                           |
+| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    |                                                                                                           |
+| Skip intro, recap and credits, undo; next episode; still watching              | yes    |                                                                                                           |
+| Sources and episodes in the player, queue                                      | yes    | Episodes also from a tab at the edge of the picture                                                       |
+| Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                                                           |
+| Anime4K, more shaders, Smart picture                                           | yes    |                                                                                                           |
+| SVP motion smoothing                                                           | -      | The released Mac app always says it is unsupported                                                        |
+| Picture in picture                                                             | yes    |                                                                                                           |
+| Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                                                                           |
+| Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes    | With drawing on the picture                                                                               |
+| Player layout editor                                                           | yes    | Also places the viewers, the chat and the episodes tab. Previous and next show their word only when asked |
+| Stats, console, screenshots, A-B loop, sleep timer, lock                       | yes    |                                                                                                           |
+| Clip and GIF recording                                                         | yes    |                                                                                                           |
+| X-Ray, cast and queue sheet over the film                                      | yes    | No X-Ray: the current Mac app has no way to turn it on                                                    |
+| Content advisory at the start, clock in full screen with the end time          | yes    | The clock is a layout control                                                                             |
+| Reporting an inserted ad                                                       | -      | The released app never shows the button and sends nothing                                                 |
+| Playing in an external mpv                                                     | no     | Nor in the current Mac app, whose settings hide it there                                                  |
+| Next episode downloaded ahead                                                  | yes    |                                                                                                           |
+| Media keys, Now Playing                                                        | yes    |                                                                                                           |
 
 ## Settings
 
