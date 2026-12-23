@@ -318,6 +318,11 @@ impl ProxyState {
         self.hls.stop_session(session_id).await
     }
 
+    /// What of a converted stream a receiver can still be sent to, in the stream's own seconds.
+    pub(crate) async fn hls_window(&self, session_id: &str) -> Option<(f64, f64)> {
+        self.hls.window(session_id).await
+    }
+
     pub async fn stop_all_hls(&self) -> usize {
         self.audio.stop_all().await;
         self.hls.stop_all().await

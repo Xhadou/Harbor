@@ -138,6 +138,8 @@ export function useCastSession(
   const lastCastPositionRef = useRef<number>(0);
   const castStartTargetRef = useRef<number>(0);
   const castSeekConfirmedRef = useRef<boolean>(false);
+  const nextSeekRef = useRef<number | null>(null);
+  const seekingRef = useRef<Promise<void> | null>(null);
   const castDeviceRef = useRef<CastDeviceInfo | null>(null);
   castDeviceRef.current = castDevice;
   const castActiveRef = useRef<boolean>(false);
@@ -286,6 +288,8 @@ export function useCastSession(
         castPlayingRef.current = true;
         setCastPlaying(true);
       }
+      // Until the receiver is there it still tells the place it came from.
+      if (seekingRef.current) return;
       if (!castSeekConfirmedRef.current) {
         if (s.position_sec >= castStartTargetRef.current - 5) {
           castSeekConfirmedRef.current = true;
@@ -420,15 +424,27 @@ export function useCastSession(
         await audio.seek(sec).catch(() => {});
         return;
       }
-      try {
-        await owned(() => castSeek(sec));
-      } catch (error) {
-        setCastError(String(error));
-        return;
-      }
       lastCastPositionRef.current = sec;
       castStartTargetRef.current = sec;
-      castSeekConfirmedRef.current = true;
+      setCastPositionSec(sec);
+      nextSeekRef.current = sec;
+      // A skip may start a new conversion, so of quick ones only the last is sent on.
+      seekingRef.current ??= (async () => {
+        try {
+          while (nextSeekRef.current != null) {
+            const target = nextSeekRef.current;
+            nextSeekRef.current = null;
+            await owned(() => castSeek(target));
+          }
+          castSeekConfirmedRef.current = true;
+        } catch (error) {
+          setCastError(String(error));
+        } finally {
+          nextSeekRef.current = null;
+          seekingRef.current = null;
+        }
+      })();
+      await seekingRef.current;
     },
     [audio, owned],
   );

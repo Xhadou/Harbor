@@ -148,12 +148,14 @@ fn encoder_args(input: &AudioCastInput) -> Result<Vec<String>, String> {
         "-loglevel",
         "error",
         "-nostdin",
-        "-rw_timeout",
-        "10000000",
     ]
     .into_iter()
     .map(str::to_string)
     .collect();
+    // ffmpeg refuses to open a file that is given an option for the web.
+    if crate::transcode::is_remote(&input.url) {
+        args.extend(["-rw_timeout".into(), "10000000".into()]);
+    }
     let mut headers = String::new();
     if input.headers.len() > 64
         || input
