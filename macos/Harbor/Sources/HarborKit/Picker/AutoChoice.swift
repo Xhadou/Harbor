@@ -256,7 +256,7 @@ extension AutoChoice {
                                 "norwegian": "no", "danish": "da", "finnish": "fi", "czech": "cs", "hungarian": "hu", "romanian": "ro", "hebrew": "he", "thai": "th",
                                 "vietnamese": "vi", "ukrainian": "uk"]
 
-    private static func code(_ name: String) -> String {
+    static func code(_ name: String) -> String {
         let l = JS.lowercased(JS.trim(name))
         return l == "jp" ? "ja" : names[l] ?? String(l.prefix(2))
     }

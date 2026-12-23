@@ -19,6 +19,7 @@ public struct FoundSources: Sendable {
     /// How many came in, and why the checks let some go.
     public var raw = 0
     public var dropped: [String] = []
+    public var flagged: [FlaggedSource] = []
     /// A filter of the settings matched nothing, so everything is shown.
     public var fellBack = false
     /// Before the filters of the settings narrowed it: where the source of last time is looked for.
@@ -62,10 +63,10 @@ extension AddonClient {
     }
 
     /// Asks the addons for a video that may be played next, and leaves what they say with `ahead`.
-    public func askAhead(_ addons: [Addon], _ question: SourceQuestion, choices: StreamChoices, plugins: (@Sendable (Addon) async throws -> JSON)? = nil, _ ahead: AnswersAhead) async {
+    public func askAhead(_ addons: [Addon], _ question: SourceQuestion, choices: StreamChoices, plugins: (@Sendable (Addon) async throws -> JSON)? = nil, _ ahead: AnswersAhead, keeps: Duration? = nil) async {
         for addon in addons {
             guard let plan = question.plan(addon) else { continue }
-            await ahead.begin(address(addon, plan)) { try await body(addon, plan, choices, plugins) }
+            await ahead.begin(address(addon, plan), keeps: keeps) { try await body(addon, plan, choices, plugins) }
         }
     }
 
@@ -141,6 +142,8 @@ extension RankedSources {
             animeEpisodeCoordinates: facts?.coordinates, animeSplitPart: facts?.splitPart, priorityActive: !choices.priority.isEmpty)
         let result = StreamPipeline.run(library: services.library, addons: shown, input: input, clock: clock)
         out.dropped = result.rejected.map(\.reason)
+        out.flagged = result.rejected.map { .init(source: ScoredStream(parsed: $0.stream, score: 0, reasons: [], tier: .rough), reason: $0.reason) }
+            .filter { !$0.source.parsed.stream.opensPage && (!$0.source.parsed.playsFromPeers || fetched || torrents.allows($0.source.parsed)) }
         let usable = result.picker.all.filter { !$0.parsed.playsFromPeers || fetched || torrents.allows($0.parsed) }
         let listed = StreamModes.filter(usable, mode: mode)
         out.unfiltered = listed
