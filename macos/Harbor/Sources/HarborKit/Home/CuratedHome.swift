@@ -7,21 +7,21 @@ extension Browsing {
     /// By the released app's row keys, so an arrangement made there holds here.
     public func homeRows() -> [RowSpec] {
         guard tmdb.hasKey else {
-            return [("cinemeta-top-movies", "Popular Movies", "movie"), ("cinemeta-top-series", "Popular Series", "series")].map { key, name, type in
+            return [("cinemeta-top-movies", trKey("Popular Movies"), "movie"), ("cinemeta-top-series", trKey("Popular Series"), "series")].map { key, name, type in
                 RowSpec(key, name, pages: false) { [self] in $0 == 1 ? shown(try await cinemeta.top(type)) : [] }
-            } + ["Drama", "Comedy", "Action", "Sci-Fi", "Thriller", "Animation"].map { genre in
-                RowSpec("cinemeta-genre-movie-" + genre.lowercased().filter(\.isLetter), "Top \(genre)", pages: false) { [self] in $0 == 1 ? shown(try await cinemeta.top("movie", genre: genre)) : [] }
+            } + [("Drama", trKey("Top Drama")), ("Comedy", trKey("Top Comedy")), ("Action", trKey("Top Action")), ("Sci-Fi", trKey("Top Sci-Fi")), ("Thriller", trKey("Top Thriller")), ("Animation", trKey("Top Animation"))].map { genre, name in
+                RowSpec("cinemeta-genre-movie-" + genre.lowercased().filter(\.isLetter), name, pages: false) { [self] in $0 == 1 ? shown(try await cinemeta.top("movie", genre: genre)) : [] }
             }
         }
         return [
-            row("tmdb-trending-movies", "Trending This Week") { [tmdb] in try await tmdb.trending("movie", page: $0) },
-            row("tmdb-now-playing", "In Theaters Now") { [tmdb] in try await tmdb.movies("now_playing", page: $0) },
-            row("tmdb-popular-movies", "Popular Movies") { [tmdb] in try await tmdb.movies("popular", page: $0) },
-            row("tmdb-trending-tv", "Trending Series") { [tmdb] in try await tmdb.trending("tv", page: $0) },
-            row("tmdb-on-the-air", "On The Air") { [tmdb] in try await tmdb.shows("on_the_air", page: $0) },
-            row("tmdb-popular-tv", "Popular Series") { [tmdb] in try await tmdb.shows("popular", page: $0) },
-            row("tmdb-top-rated-tv", "Top Rated Series") { [tmdb] in try await tmdb.shows("top_rated", page: $0) },
-            row("tmdb-top-rated-movies", "Top Rated Movies") { [tmdb] in try await tmdb.movies("top_rated", page: $0) },
+            row("tmdb-trending-movies", trKey("Trending This Week")) { [tmdb] in try await tmdb.trending("movie", page: $0) },
+            row("tmdb-now-playing", trKey("In Theaters Now")) { [tmdb] in try await tmdb.movies("now_playing", page: $0) },
+            row("tmdb-popular-movies", trKey("Popular Movies")) { [tmdb] in try await tmdb.movies("popular", page: $0) },
+            row("tmdb-trending-tv", trKey("Trending Series")) { [tmdb] in try await tmdb.trending("tv", page: $0) },
+            row("tmdb-on-the-air", trKey("On The Air")) { [tmdb] in try await tmdb.shows("on_the_air", page: $0) },
+            row("tmdb-popular-tv", trKey("Popular Series")) { [tmdb] in try await tmdb.shows("popular", page: $0) },
+            row("tmdb-top-rated-tv", trKey("Top Rated Series")) { [tmdb] in try await tmdb.shows("top_rated", page: $0) },
+            row("tmdb-top-rated-movies", trKey("Top Rated Movies")) { [tmdb] in try await tmdb.movies("top_rated", page: $0) },
         ]
     }
 

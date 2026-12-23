@@ -143,10 +143,10 @@ private struct LogoArt: View {
                 Image(decorative: image, scale: 2).resizable().aspectRatio(contentMode: .fit).frame(maxWidth: width, maxHeight: height, alignment: alignment)
                     .shadow(color: .black.opacity(0.5), radius: 6, y: 1).transition(.opacity)
             } else if missing {
-                Text(title.name).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).lineLimit(2).shadow(color: .black.opacity(0.6), radius: 5)
+                Text(title.name).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8).shadow(color: .black.opacity(0.6), radius: 5)
             }
         }
-        .frame(width: width, height: height, alignment: alignment)
+        .frame(width: missing ? width * 1.75 : width, height: missing ? nil : height, alignment: alignment)
         .task(id: title.logoArt) {
             guard let url = title.logoArt else { missing = true; return }
             let found = await ImageCache.shared.image(url, pixels: ImageCache.bucket(width * 2))

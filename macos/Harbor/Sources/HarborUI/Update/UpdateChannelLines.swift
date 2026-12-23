@@ -22,7 +22,10 @@ struct UpdateChannelLines: View {
         }
     }
 
-    private func flip() { withAnimation(Motion.quick) { updater.take(beta: !updater.beta) } }
+    private func flip() {
+        withAnimation(Motion.quick) { updater.take(beta: !updater.beta) }
+        model.change("betaUpdates", .bool(updater.beta))
+    }
 
     private func unfold() {
         withAnimation(Motion.open) { open.toggle() }
