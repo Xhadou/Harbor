@@ -43,6 +43,7 @@ enum SettingsPart {
     case choices(String, [SettingsChoice])
     case note(String)
     case shaderPacks([String]), anime4k, torrentEngine, relay
+    case backup
 }
 
 struct SettingsChoice {
@@ -575,6 +576,9 @@ enum SettingsCatalog {
             sourceOrderSection,
         ]),
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
+        SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
+            SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),
+        ]),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),

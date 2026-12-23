@@ -22,7 +22,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | `stremio:` links, opening a video file from Finder                 | yes    | An addon is asked about first; a child's profile opens nothing from outside                                                                                                                                |
 | Updates: check, download, verify, replace, relaunch, what's new    | yes    |                                                                                                                                                                                                            |
 | Beta channel, going back to an earlier version                     | no     |                                                                                                                                                                                                            |
-| Back up to a file and restore, with a passphrase                   | no     |                                                                                                                                                                                                            |
+| Back up to a file and restore, with a passphrase                   | yes    | One profile's setup to a file; files go both ways between this app and the released one                                                                                                                    |
 | Notification centre, announcements, first-run walkthrough and tips | no     |                                                                                                                                                                                                            |
 | Discord presence                                                   | yes    |                                                                                                                                                                                                            |
 | Interface scale, interface sounds, changing the app icon           | no     |                                                                                                                                                                                                            |
@@ -121,7 +121,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Sources          | Services: Usenet and streaming catalogues, subscription health; Home servers page                                                                                                                            |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
-| Updates & backup | Beta channel, earlier versions, back-up. The update row sits in Advanced, About                                                                                                                                           |
+| Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                                           |
 | Advanced         | Metadata: source priority, episode order, custom poster service, local library, hide adult content; Repair page                                                                                                  |
 | More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Plugins, Badges, Award icons, Webhooks, Licences                           |
 
@@ -136,6 +136,6 @@ first day:
 1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins.
 2. Home servers and the local library.
 3. The subtitle sources and sync pages; debrid services other than TorBox.
-4. Back up and restore, and the licences page.
+4. The licences page.
 5. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).

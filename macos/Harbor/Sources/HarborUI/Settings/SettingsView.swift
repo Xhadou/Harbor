@@ -268,6 +268,7 @@ private struct SettingsPartView: View {
         case .anime4k: Anime4KPart(model: model)
         case .torrentEngine: TorrentEnginePart(model: model)
         case .relay: RelayPart(model: model)
+        case .backup: BackupPart(model: model)
         }
     }
 }

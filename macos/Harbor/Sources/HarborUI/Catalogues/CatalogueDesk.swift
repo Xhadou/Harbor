@@ -26,6 +26,9 @@ final class CatalogueDesk {
 
     init(app: AppModel) { self.app = app; pins = PinnedCatalogues(app.store) }
 
+    /// The pins were changed outside this page.
+    func again() { pins = PinnedCatalogues(app.store) }
+
     // MARK: The list
 
     var list: CatalogueList {
