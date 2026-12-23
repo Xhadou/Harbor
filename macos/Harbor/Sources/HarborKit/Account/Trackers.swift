@@ -291,7 +291,7 @@ public actor Trackers {
             }
             return mine.contains { k, e in (only == nil || only!.contains(k)) && e.t > (theirs[k]?.t ?? -1) }
         }
-        let signinsNewer = one(secrets, Self.signinsKey, incoming, only: Set(Tracker.allCases.map(\.key) + [LivePlaylists.key]))
+        let signinsNewer = one(secrets, Self.signinsKey, incoming, only: Set(Tracker.allCases.map(\.key) + [LivePlaylists.key, SportsKey.key]))
         let choicesNewer = one(store, Self.sourcesKey, incomingChoices, only: nil)
         return signinsNewer || choicesNewer
     }

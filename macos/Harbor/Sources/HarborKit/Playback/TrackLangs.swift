@@ -101,10 +101,6 @@ public struct TrackDefaults: Hashable, Sendable {
     }
 }
 
-private extension String {
-    var nilIfEmpty: String? { isEmpty ? nil : self }
-}
-
 /// The Mac's audio setting for "the title's own language" (audio-language.ts).
 public let originalLanguage = "Original"
 

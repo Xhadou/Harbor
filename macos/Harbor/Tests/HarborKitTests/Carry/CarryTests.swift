@@ -193,6 +193,20 @@ private final class OldLibrary {
         #expect(AnimeTitles(store).contains("tt6"))
     }
 
+    @Test func whatSportsKept() throws {
+        let team = #"{"leagues":["NBA"],"teams":[{"id":"1","leagueKey":"NBA","name":"Hawks"}],"home":{},"personalized":true}"#
+        _ = carry([
+            "harbor-sports-consent": #"{"version":1,"status":"accepted","acceptedAt":"2026-12-01T00:00:00.000Z"}"#,
+            "harbor.sports.favourites.v1": #"{"leagues":["NFL"],"teams":[],"home":{},"personalized":true}"#, "harbor.sports.favourites.v1.p2": team,
+            "harbor.sports.sources.v1": #"{"channels":{"NBA":["c1"]},"streams":{"g1":{"url":"https://a.example/t0ken.m3u8","kind":"hls","page":"","title":"","poster":""}}}"#,
+        ])
+        #expect(SportsStores(store, profile: "sync-1").consent == .accepted)
+        #expect(SportsStores(store, profile: "sync-1").favourites().leagues == ["NFL"])
+        #expect(SportsStores(store, profile: "sync-2").favourites().teams.map(\.name) == ["Hawks"])
+        #expect(SportsSources(secrets).streams["g1"]?.url == "https://a.example/t0ken.m3u8" && SportsSources(secrets).channels == ["NBA": ["c1"]])
+        #expect(!store.keys.contains { store.string($0)?.contains("t0ken") == true })
+    }
+
     @Test func thisMacsSettingsPerProfile() {
         _ = carry([
             "harbor.settings.shared": #"{"uiScale":0.9,"audioDevice":"a"}"#, "harbor.settings.p2": #"{"uiScale":1.1,"audioDevice":"b"}"#,
