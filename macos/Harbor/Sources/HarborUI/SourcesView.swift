@@ -106,7 +106,9 @@ struct SourcesView: View {
         if let host { HostSource(source: host).padding(.bottom, 8).transition(.opacity) }
         if ranked != nil { DebridTroubleNote(model: model) { recheck() } }
         if let ranked = arranged {
-            if ranked.isEmpty {
+            if ranked.isEmpty, !held.isEmpty || saved != nil {
+                // What stands above is enough.
+            } else if ranked.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tr("No sources found")).font(Typeface.heading).foregroundStyle(Theme.ink)
                     Text(request.title.name).font(Typeface.body).foregroundStyle(Theme.inkMuted)
