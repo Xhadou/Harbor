@@ -45,6 +45,8 @@ final class SettingsCenter {
     var homeChoices: [HomeChoice] = []
     /// Its Stremio account, as signed in to.
     var stremioUser: JSON.Object?
+    /// When the addons on the profile's shelf were last read.
+    var shelfRead: Date?
     /// The addon list, as its shelf holds it.
     var shelf: [JSON.Object]?
     @ObservationIgnored var shelfTurn: Task<Bool, Never>?

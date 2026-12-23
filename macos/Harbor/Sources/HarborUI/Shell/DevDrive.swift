@@ -120,6 +120,10 @@ enum DevDrive {
         case "close": window?.performClose(nil)
         case "text":
             ((window?.attachedSheet ?? popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
+        case "edit":
+            // What a key does in a field ("insertTab:", "deleteBackward:"): one in a window behind others gets no keys itself.
+            ((window?.attachedSheet ?? popover ?? window)?.firstResponder as? NSTextView)?.doCommand(by: Selector(w.dropFirst().joined()))
+            await pause()
         default: break
         }
     }

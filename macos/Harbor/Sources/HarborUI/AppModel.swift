@@ -15,7 +15,6 @@ public final class AppModel {
     public enum Phase: Equatable {
         case signIn
         /// After sign-up: the recovery key, shown once.
-        case recovery(String)
         case who
         case pin(Profile)
         case main
@@ -25,8 +24,8 @@ public final class AppModel {
     public private(set) var profiles: [Profile] = []
     public private(set) var active: Profile?
     public private(set) var vaultStatus: VaultStatus = .off
-    public var accountNote: String?
-    public private(set) var busy = false
+    /// The sign-in page, while nobody is signed in.
+    private(set) var gate: GateDesk?
 
     public var place: Place = .home
     public private(set) var pages: [PageEntry] = []
@@ -189,9 +188,12 @@ public final class AppModel {
             await harbor.finishSignOut()
             vaultStatus = await vault.status()
             if harbor.signedIn { await refreshAccount() }
+            // The session it was thought to have lost still holds.
+            if phase == .signIn, harbor.signedIn, !harbor.ended, !profiles.isEmpty { arrive() }
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Timing.mark("model ready")
+        if phase == .signIn { gate = GateDesk(app: self) }
         _ = notices
         dock.start()
         extras.discord.start()
@@ -213,6 +215,7 @@ public final class AppModel {
         profiles = harbor.roster(docs)
         if let a = active { active = profiles.first { $0.syncId == a.syncId } ?? a }
         await vault.ingest(docs)
+        do { try await vault.settlePassword(docs) } catch { log.warning("vault key not locked with the password: \(String(describing: error), privacy: .public)") }
         vaultStatus = await vault.status()
         for p in profiles {
             if let shared = await vault.pin(p.syncId) { pins.take(p.syncId, shared) }
@@ -223,7 +226,7 @@ public final class AppModel {
         await readConnections()
         extras.liveDesk.accountRead()
         extras.sports.check()
-        if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
+        if (try? await sessions.settle(docs)) == true { await turnedAway(.elsewhere) }
     }
 
     /// The profiles as a change here left them.
@@ -239,44 +242,74 @@ public final class AppModel {
             if profiles.isEmpty, harbor.signedIn, case .done(let list, _) = await edits.firstProfile() { profiles = list }
         } catch {
             log.warning("account pull failed: \(String(describing: error), privacy: .public)")
-            if harbor.ended { await signOut(announce: false) }
+            if harbor.ended { await turnedAway(.ended) }
         }
     }
 
-    public func signIn(username: String, password: String) async {
-        guard !busy else { return }
-        busy = true
-        accountNote = nil
-        defer { busy = false }
+    func signIn(username: String, password: String) async -> GateAnswer {
         do {
-            let wrap = try await harbor.signIn(username: username.trimmingCharacters(in: .whitespaces), password: password)
-            await vault.rememberPasswordKey(wrap)
+            await vault.rememberPasswordKey(try await harbor.signIn(username: username, password: password))
             await refreshAccount()
-            go(.who)
+            return .signedIn(code: nil)
         } catch {
-            accountNote = (error as? HarborError)?.message ?? tr("Something went wrong. Try again.")
+            return .refused(Self.said(error))
         }
     }
 
-    public func signUp(username: String, password: String, again: String) async {
-        guard !busy else { return }
-        busy = true
-        accountNote = nil
-        defer { busy = false }
+    func signUp(username: String, password: String, again: String) async -> GateAnswer {
         switch await edits.createAccount(username: username, password: password, again: again) {
         case .made(let code, let list):
             if let list { profiles = list }
             await refreshAccount()
-            go(code.isEmpty ? .who : .recovery(code))
-        case .refused(let why): accountNote = why
-        case .ignored: break
+            return .signedIn(code: code.isEmpty ? nil : code)
+        case .refused(let why): return .refused(tr(why))
+        case .ignored: return .ignored
         }
     }
 
-    public func recoverySaved() { go(.who) }
+    /// A new password for a forgotten one; the answer brings the account's next recovery key.
+    func recover(username: String, key: String, password: String) async -> GateAnswer {
+        do {
+            let made = try await harbor.recover(username: username, recoveryKey: key, password: password)
+            await vault.rememberPasswordKey(made.wrapKey)
+            await refreshAccount()
+            return .signedIn(code: made.recoveryCode)
+        } catch {
+            return .refused(Self.said(error))
+        }
+    }
 
-    public func signOut(announce: Bool = true) async {
-        if announce {
+    private static func said(_ e: Error) -> String { (e as? HarborError).map { tr($0.message) } ?? tr("Something went wrong. Try again.") }
+
+    /// In from the sign-in page: straight to the only profile, else to who is watching.
+    func arrive() {
+        guard profiles.count == 1, !pins.has(profiles[0].syncId) else { return go(.who) }
+        enter(profiles[0])
+    }
+
+    enum Leaving {
+        /// By whoever sits here.
+        case asked
+        /// By another of the account's devices, or for being away too long.
+        case elsewhere
+        /// The service refused this sign-in.
+        case ended
+        /// The account is gone.
+        case deleted
+    }
+
+    /// Kept until the film on screen is closed.
+    @ObservationIgnored private var leavesAfterFilm: Leaving?
+
+    /// The sign-in was ended by something other than a press here: what is playing is not cut off.
+    private func turnedAway(_ why: Leaving) async {
+        guard playback == nil else { return leavesAfterFilm = why }
+        await signOut(why)
+    }
+
+    func signOut(_ why: Leaving = .asked) async {
+        leavesAfterFilm = nil
+        if why == .asked {
             await harbor.beginSignOut()
             _ = await withTaskGroup(of: Void.self) { g in
                 g.addTask { [sessions] in await sessions.announceSignOut() }
@@ -286,9 +319,12 @@ public final class AppModel {
             }
         }
         leaveSettings()
-        await harbor.signOut()
-        await vault.forget()
+        await harbor.signOut(asked: why == .asked, deleted: why == .deleted)
+        // A sign-in the service ended leaves the key where it is: after a reset password it is what
+        // locks the vault with the new one.
+        if why != .ended { await vault.forget() }
         vaultStatus = await vault.status()
+        gate = GateDesk(app: self)
         settingUp = false
         homeTask?.cancel()
         extras.party.stepOut()
@@ -334,10 +370,9 @@ public final class AppModel {
     private static func depth(_ p: Phase) -> Int {
         switch p {
         case .signIn: 0
-        case .recovery: 1
-        case .who: 2
-        case .pin: 3
-        case .main: 4
+        case .who: 1
+        case .pin: 2
+        case .main: 3
         }
     }
 
@@ -1044,6 +1079,10 @@ public final class AppModel {
 
     public func closePlayer() {
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { playback = nil }
+        if let why = leavesAfterFilm {
+            Task { await signOut(why) }
+            return
+        }
         refreshContinue()
         openLinked()
     }

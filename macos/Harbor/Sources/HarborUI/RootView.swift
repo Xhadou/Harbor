@@ -77,8 +77,7 @@ public struct RootView: View {
 
     @ViewBuilder private var screen: some View {
         switch model.phase {
-        case .signIn: SignInView(model: model)
-        case .recovery(let code): RecoveryView(model: model, code: code)
+        case .signIn: if let desk = model.gate { SignInView(model: model, desk: desk) }
         case .who: WhoView(model: model)
         case .pin(let p): PinView(model: model, profile: p)
         case .main: EmptyView()
@@ -88,7 +87,6 @@ public struct RootView: View {
     private var screenKey: String {
         switch model.phase {
         case .signIn: "signIn"
-        case .recovery: "recovery"
         case .who: "who"
         case .pin(let p): "pin-\(p.syncId)"
         case .main: "main"

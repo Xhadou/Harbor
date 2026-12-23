@@ -95,7 +95,7 @@ private struct AccountRows: View {
             LineButton(tr("nav.settings"), .gear) { model.openSettings() }
             if open {
                 PanelRule()
-                LineButton(tr("Sign out of Harbor"), .leave) { model.asksToSignOut() }
+                LineButton(tr("Sign out of Harbor"), .leave) { Task { await model.signOut() } }
             }
         }
     }
@@ -143,12 +143,6 @@ extension AppModel {
             NameDialog(title: tr("Add profile"), placeholder: tr("Display name"), action: tr("Create profile"), go: { name in
                 if let id = await self.addProfile(name) { self.openProfileSettings(id) }
             }, close: close)
-        }
-    }
-
-    func asksToSignOut() {
-        desk.ask { close in
-            ConfirmDialog(title: tr("Sign out"), text: tr("Signed in as {username}", ["username": self.username ?? ""]), action: tr("Sign out"), danger: true, go: { await self.signOut() }, close: close)
         }
     }
 }

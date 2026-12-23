@@ -7,6 +7,27 @@ public struct SessionInfo: Hashable, Sendable, Identifiable {
     public let current: Bool
     /// This Mac may sign it out: it was on the account before that one arrived.
     public let endable: Bool
+
+    public init(id: String, name: String, app: String, os: String, lastSeen: Int, current: Bool, endable: Bool) {
+        (self.id, self.name, self.app, self.os) = (id, name, app, os)
+        (self.lastSeen, self.current, self.endable) = (lastSeen, current, endable)
+    }
+
+    /// The picture for the kind of device it is.
+    public var symbol: String {
+        if os.hasPrefix("Android") { return name == "Android TV" ? "tv" : "smartphone" }
+        return os.hasPrefix("macOS") ? "laptopcomputer" : "desktopcomputer"
+    }
+
+    /// When it was last used: the time within a day, the weekday within a week, a date after that.
+    public func seen(now: Date, language: String, zone: TimeZone = .current) -> String {
+        let at = Date(timeIntervalSince1970: Double(lastSeen) / 1000), age = now.timeIntervalSince(at)
+        var style = Date.FormatStyle(locale: Locale(identifier: language), timeZone: zone)
+        if age < 86_400 { style = style.hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits) }
+        else if age < 7 * 86_400 { style = style.weekday(.abbreviated) }
+        else { style = style.day(.twoDigits).month(.twoDigits).year(.twoDigits) }
+        return at.formatted(style)
+    }
 }
 
 public struct SessionList: Hashable, Sendable {

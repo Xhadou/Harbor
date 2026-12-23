@@ -25,6 +25,7 @@ struct LicencesPart: View {
     ]
 
     static let repo = "https://github.com/Xhadou/Harbor"
+    static let terms = "\(repo)/blob/HEAD/TERMS.md", privacy = "\(repo)/blob/HEAD/PRIVACY.md"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
@@ -33,8 +34,8 @@ struct LicencesPart: View {
                                subtitle: tr("This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License."))
                 SettingLines {
                     WebLine(id: "source", title: tr("Source code for this version"), page: "\(Self.repo)/releases/tag/v\(AppModel.version)")
-                    WebLine(id: "terms", title: tr("Terms of Use"), page: "\(Self.repo)/blob/HEAD/TERMS.md")
-                    WebLine(id: "privacy", title: tr("Privacy Policy"), page: "\(Self.repo)/blob/HEAD/PRIVACY.md")
+                    WebLine(id: "terms", title: tr("Terms of Use"), page: Self.terms)
+                    WebLine(id: "privacy", title: tr("Privacy Policy"), page: Self.privacy)
                 }
             }
             let there = Self.texts.filter { $0.url != nil }

@@ -77,13 +77,10 @@ private struct SetupCard: View {
     let desk: GreetingDesk
     let step: SetupStep
     @State private var forward = true
-    @State private var email = ""
-    @State private var password = ""
     @State private var link = ""
     @State private var busy = false
     @State private var error: String?
     @FocusState private var first: Bool
-    @FocusState private var second: Bool
 
     private var signedIn: Bool { model.activeKey != nil }
     private var sources: [Addon] { model.addons.filter { $0.has("stream") } }
@@ -97,7 +94,8 @@ private struct SetupCard: View {
             }
             .padding(.horizontal, 36).padding(.top, 34)
             HStack(spacing: 10) {
-                HStack(spacing: 7) { ForEach(SetupStep.allCases, id: \.self) { s in Circle().fill(Theme.ink.opacity(s == step ? 1 : 0.22)).frame(width: 6, height: 6) } }.accessibilityHidden(true)
+                HStack(spacing: 7) { ForEach(SetupStep.allCases, id: \.self) { s in Circle().fill(Theme.ink.opacity(s == step ? 1 : 0.22)).frame(width: 6, height: 6) } }
+                    .accessibilityElement(children: .ignore).accessibilityLabel(tr("Step {n}", ["n": i + 1]))
                 Spacer()
                 if i > 0 { Button(tr("Back")) { go(SetupStep.allCases[i - 1], false) }.buttonStyle(.setting) }
                 Group {
@@ -141,28 +139,32 @@ private struct SetupCard: View {
             }
         case .stremio:
             VStack(alignment: .leading, spacing: 18) {
-                if signedIn { head(tr("You're in"), tr("Library and addons will sync in once you're past setup.")) }
-                else {
+                if signedIn {
+                    head(tr("You're in"), tr("Library and addons will sync in once you're past setup."))
+                    if let user = model.center.stremioUser { StremioWho(user: user) }
+                } else if let p = model.active {
                     head(tr("Sign in to Stremio"), tr("Brings your library, Continue Watching and addons with you. You can skip this and sign in later from Settings."))
-                    SettingField(placeholder: tr("Email"), text: $email, width: 360, focus: $first) { second = true }.textContentType(.username)
-                    HStack(spacing: 10) {
-                        SettingField(placeholder: tr("Password"), text: $password, secure: true, width: 250, focus: $second, submit: signIn)
-                        Button(busy ? tr("Checking…") : tr("Sign in"), action: signIn).buttonStyle(.setting).disabled(busy || email.isEmpty || password.isEmpty)
-                    }
-                    wrong
+                    StremioSignIn(model: model, profile: p)
                 }
             }
         case .source:
             VStack(alignment: .leading, spacing: 18) {
                 let about = tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")
-                if sources.isEmpty {
+                if sources.isEmpty, signedIn, model.homeLoading {
+                    head(tr("Add a streaming source"), about)
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(tr("Looking for your addons…")).font(.system(size: 14)).foregroundStyle(Theme.inkSubtle)
+                    }
+                } else if sources.isEmpty {
                     head(tr("Add a streaming source"), "\(about) \(tr("You need one to play anything."))")
                     HStack(spacing: 10) {
                         SettingField(placeholder: "https://…/manifest.json", text: $link, width: 340, focus: $first, submit: add)
                         Button(busy ? tr("Adding…") : tr("Add"), action: add).buttonStyle(.setting).disabled(busy || link.isEmpty)
                     }
                     wrong
-                    Text(tr("Paste the link from an addon's page; a stremio:// link works too.")).font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted)
+                    Text(signedIn ? tr("Your Stremio account has no streaming source yet. Paste the link from an addon's page; a stremio:// link works too.")
+                        : tr("Paste the link from an addon's page; a stremio:// link works too.")).font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
                     Button(tr("Browse addons")) { desk.finish { model.goTo(.addons) } }.buttonStyle(.setting)
                 } else {
                     head(tr("Streaming sources"), "\(about) \(tr("These are ready:"))")
@@ -202,17 +204,6 @@ private struct SetupCard: View {
 
     @ViewBuilder private var wrong: some View { if let error { Text(error).font(.system(size: 13)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).transition(.opacity) } }
 
-    private func signIn() {
-        guard !busy, let p = model.active, !email.isEmpty, !password.isEmpty else { return }
-        busy = true; error = nil
-        Task {
-            let e = await model.signInStremio(p, email: email, password: password)
-            withAnimation(Motion.quick) { error = e }
-            busy = false
-            if e == nil { password = "" }
-        }
-    }
-
     private func add() {
         guard !busy, !link.isEmpty else { return }
         guard let url = AddonManager.normalise(link) else { withAnimation(Motion.quick) { error = tr("Paste a stremio:// link or an https://…/manifest.json URL.") }; return }
@@ -228,6 +219,31 @@ private struct SetupCard: View {
                 withAnimation(Motion.quick) { error = tr("{name} was added, but it does not find streams. Add one that does.", ["name": AddonManager.nameOf(a)]) }
             }
         }
+    }
+}
+
+/// Whose Stremio account came in.
+private struct StremioWho: View {
+    let user: JSON.Object
+
+    var body: some View {
+        let address = user["email"]?.text ?? "", name = user["fullname"]?.text?.trimmingCharacters(in: .whitespaces) ?? ""
+        HStack(spacing: 12) {
+            ZStack {
+                Circle().fill(Theme.raised)
+                Text((name.isEmpty ? address : name).prefix(1).uppercased()).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
+                if let picture = user["avatar"]?.text, picture.hasPrefix("http") { RemoteImage(picture, width: 40, height: 40).clipShape(Circle()) }
+            }
+            .frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                if !name.isEmpty { Text(name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1) }
+                if !address.isEmpty { Text(address).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).lineLimit(1) }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.inkMuted)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12).background(Theme.elevated, in: .rect(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
     }
 }
 

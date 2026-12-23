@@ -231,18 +231,28 @@ extension AppModel {
         do {
             let login = try await stremio.login(email: email.trimmingCharacters(in: .whitespaces), password: password)
             let user: JSON.Object? = if let known = login.user { known } else { await stremio.user(login.authKey) }
-            guard try await vault.writeStremio(p.syncId, authKey: login.authKey, user: user ?? JSON.Object()) else {
-                return tr("This device needs your key")
-            }
-            if p.shareWith != nil { profilesChanged(try await harbor.setShareWith(p.syncId, nil)) }
-            await carry.signedIn(p.syncId)
-            await accountChanged()
-            return nil
+            return try await keepStremio(p, login.authKey, user ?? JSON.Object())
         } catch let e as StremioRefused {
             return e.message
         } catch {
             return (error as? HarborError).map { tr($0.message) } ?? tr("Something went wrong. Try again.")
         }
+    }
+
+    /// The same with the key Stremio's own page handed over.
+    func signInStremio(_ p: Profile, key: String) async -> String? {
+        guard let user = await stremio.user(key) else { return tr("That Stremio sign-in did not go through. Try again.") }
+        do { return try await keepStremio(p, key, user) } catch {
+            return (error as? HarborError).map { tr($0.message) } ?? tr("Something went wrong. Try again.")
+        }
+    }
+
+    private func keepStremio(_ p: Profile, _ key: String, _ user: JSON.Object) async throws -> String? {
+        guard try await vault.writeStremio(p.syncId, authKey: key, user: user) else { return tr("This device needs your key") }
+        if p.shareWith != nil { profilesChanged(try await harbor.setShareWith(p.syncId, nil)) }
+        await carry.signedIn(p.syncId)
+        await accountChanged()
+        return nil
     }
 
     /// What the profiles on this login kept without one goes into it, before it is read.
@@ -274,6 +284,7 @@ extension AppModel {
     /// The library, the addons and Home, read again from the login now in use.
     func accountChanged() async {
         center.shelf = nil
+        center.shelfRead = nil
         await readConnections()
         refreshHome()
         await readShelf()
@@ -291,7 +302,7 @@ extension AppModel {
         guard let shelf = await addonShelf() else { return }
         do {
             let list = try await shelf.read()
-            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list }
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date() }
         } catch {
             if center.shelf == nil { center.shelf = [] }
             center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
@@ -380,7 +391,7 @@ extension AppModel {
         switch await edits.deleteAccount(password: password, active: active, profiles: profiles) {
         case .deleted(let gone):
             await forget(gone)
-            await signOut(announce: false)
+            await signOut(.deleted)
             if let account {
                 await sessions.forget(account)
                 await edits.forgetPrivileges(account)

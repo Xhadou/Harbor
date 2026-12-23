@@ -7,17 +7,12 @@ import SwiftUI
 struct HarborAccountPart: View {
     let model: AppModel
     @State private var sessions: SessionList?
+    @State private var leaving = false
 
     var body: some View {
         if model.allows(.harborAccount) {
             VStack(alignment: .leading, spacing: 34) {
-                SettingLines {
-                    SettingLine(id: "harbor.me", title: tr("Signed in as {username}", ["username": model.username ?? ""])) {
-                        Image(systemName: "person.crop.circle").font(.system(size: 26, weight: .light)).foregroundStyle(Theme.inkMuted)
-                    } control: {
-                        Button(tr("Sign out"), action: signOut).buttonStyle(.setting)
-                    }
-                }
+                me
                 key
                 devices
                 if model.allows(.deleteAccount) {
@@ -32,6 +27,25 @@ struct HarborAccountPart: View {
         } else {
             Restricted(model: model, text: tr("Harbor master cloud account management is restricted to the primary profile."))
         }
+    }
+
+    /// Who is signed in, large (account-identity-card.tsx).
+    private var me: some View {
+        let name = model.username ?? ""
+        return HStack(spacing: 20) {
+            HarborMark(size: 64)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: "@\(name.lowercased())").font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    .environment(\.layoutDirection, .leftToRight)
+                HStack(spacing: 8) {
+                    Circle().fill(Theme.success).frame(width: 6, height: 6)
+                    Text(tr("Signed in as {username}", ["username": name])).font(.system(size: 14)).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 12)
+            Button(leaving ? tr("Working…") : tr("Sign out"), action: signOut).buttonStyle(.settingDanger).disabled(leaving)
+        }
+        .padding(.vertical, 6)
     }
 
     // MARK: The key
@@ -98,9 +112,14 @@ struct HarborAccountPart: View {
         model.center.ask { close in
             CodeDialog(title: tr("Add a device"), text: tr("Type the code the new device shows."), placeholder: tr("Code"), secure: false, go: { typed in
                 do {
-                    guard try await model.vault.approveLink(typed) != nil else { return tr("No device is asking with that code yet. Check it and try again.") }
-                    model.center.say(tr("Sent. The other device finishes on its own."))
-                    return nil
+                    // The new device may only just have asked.
+                    for attempt in 0..<4 {
+                        if attempt > 0 { try await Task.sleep(for: .seconds(2.5)) }
+                        guard try await model.vault.approveLink(typed) != nil else { continue }
+                        model.center.say(tr("Sent. The other device finishes on its own."))
+                        return nil
+                    }
+                    return tr("No device is asking with that code yet. Check it and try again.")
                 } catch { return tr("Couldn't reach Harbor. Check your connection and try again.") }
             }, close: close)
         }
@@ -138,34 +157,35 @@ struct HarborAccountPart: View {
             SettingHeading(title: tr("Active sessions"))
             if let sessions {
                 SettingLines {
-                    ForEach(sessions.sessions) { s in
-                        let rename: (() -> Void)? = s.current ? { self.rename(s) } : nil
-                        SettingLine(id: "session.\(s.id)", title: s.name.isEmpty ? s.app : s.name, desc: about(s), press: rename) {
-                            Image(systemName: symbol(s)).font(.system(size: 20, weight: .light)).foregroundStyle(Theme.inkMuted).frame(width: 30)
-                        } control: {
-                            if s.current {
-                                Button(tr("Rename")) { self.rename(s) }.buttonStyle(.setting)
-                            } else if s.endable {
-                                Button(tr("Sign out")) { end([s.id], s.name) }.buttonStyle(.setting)
-                            } else {
-                                Text(tr("Signed in before this device")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
-                            }
-                        }
-                    }
+                    ForEach(sessions.sessions.filter(\.current)) { line($0) }
                     let newer = Set(sessions.sessions.filter(\.endable).map(\.id))
-                    if newer.count > 1 {
+                    if !newer.isEmpty {
                         SettingLine(id: "session.all", title: tr("Sign out all newer sessions"),
                                     desc: tr("Signs out every device that signed in after this one. Only a device that was here first can sign another out."), press: { end(newer, nil) }) {
-                            Button(tr("Sign out")) { end(newer, nil) }.buttonStyle(.setting)
+                            Button(tr("Sign out")) { end(newer, nil) }.buttonStyle(.settingDanger)
                         }
                     }
+                    ForEach(sessions.sessions.filter { !$0.current }) { line($0) }
+                    if sessions.sessions.count < 2 { SettingLine(id: "session.none", title: tr("No other devices are signed in.")) { EmptyView() } }
                     autoEnd(sessions.autoEndDays)
-                }
-                if sessions.sessions.count < 2 {
-                    Text(tr("No other devices are signed in.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
                 }
             } else {
                 ProgressView().controlSize(.small).padding(.vertical, 18)
+            }
+        }
+    }
+
+    private func line(_ s: SessionInfo) -> some View {
+        let rename: (() -> Void)? = s.current ? { self.rename(s) } : nil
+        return SettingLine(id: "session.\(s.id)", title: s.name.isEmpty ? s.app : s.name, desc: about(s), press: rename) {
+            Image(systemName: s.symbol).font(.system(size: 20, weight: .light)).foregroundStyle(Theme.inkMuted).frame(width: 30)
+        } control: {
+            if s.current {
+                Button(tr("Rename")) { self.rename(s) }.buttonStyle(.setting)
+            } else if s.endable {
+                Button(tr("Sign out")) { end([s.id], s.name) }.buttonStyle(.setting)
+            } else {
+                Text(tr("Signed in before this device")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
             }
         }
     }
@@ -192,14 +212,8 @@ struct HarborAccountPart: View {
     }
 
     private func about(_ s: SessionInfo) -> String {
-        let when = s.current ? tr("online")
-            : Date(timeIntervalSince1970: Double(s.lastSeen) / 1000).formatted(.relative(presentation: .named).locale(Locale(identifier: model.language)))
-        return [s.app, s.os, when].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    private func symbol(_ s: SessionInfo) -> String {
-        let what = (s.os + " " + s.app).lowercased()
-        return what.contains("android") || what.contains("tv") ? "tv" : what.contains("mac") ? "laptopcomputer" : "desktopcomputer"
+        let when = s.current ? tr("online") : s.seen(now: Date(), language: model.language)
+        return [[s.app, s.os].filter { !$0.isEmpty }.joined(separator: ", "), when].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func read() async {
@@ -229,8 +243,9 @@ struct HarborAccountPart: View {
     // MARK: Leaving
 
     private func signOut() {
+        leaving = true
         let model = model
-        model.center.confirm(tr("Sign out"), tr("Signed in as {username}", ["username": model.username ?? ""]), tr("Sign out")) { await model.signOut() }
+        Task { await model.signOut(); leaving = false }
     }
 
     private func delete() {
@@ -249,6 +264,25 @@ extension AppModel {
     func unlocked() async {
         await refreshAccount()
         refreshHome()
+    }
+
+    enum Linked { case done, expired, unreachable, left }
+
+    /// Asks the account's other devices for the key, `shown` getting the code to type there, and
+    /// waits for one to hand it over.
+    func link(shown: (String) -> Void) async -> Linked {
+        do { shown(try await vault.requestLink(name: "Mac")) } catch { return .unreachable }
+        let until = Date().addingTimeInterval(Double(Vault.codeLifetimeMs) / 1000)
+        while Date() < until, !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled, (try? await vault.checkLink()) == true {
+                await unlocked()
+                return .done
+            }
+        }
+        // On a task of its own: this one may have been called off.
+        await Task { [vault] in _ = try? await vault.cancelLink() }.value
+        return Task.isCancelled ? .left : .expired
     }
 
     func unlockWithPassword(_ password: String) async -> String? {
@@ -389,18 +423,11 @@ private struct LinkDialog: View {
         }
         .frame(width: 440)
         .task {
-            do { code = try await model.vault.requestLink(name: "Mac") } catch { failed = true; return }
-            let until = Date().addingTimeInterval(Double(Vault.codeLifetimeMs) / 1000)
-            while Date() < until, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(2))
-                if (try? await model.vault.checkLink()) == true {
-                    await model.unlocked()
-                    close()
-                    return
-                }
+            switch await model.link(shown: { code = $0 }) {
+            case .done, .expired: close()
+            case .unreachable: failed = true
+            case .left: break
             }
-            if !Task.isCancelled { close() }
         }
-        .onDisappear { Task { try? await model.vault.cancelLink() } }
     }
 }

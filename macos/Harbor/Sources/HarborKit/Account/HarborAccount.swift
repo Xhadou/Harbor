@@ -85,6 +85,8 @@ public actor HarborAccount: SyncDocs {
     private static let roster = "account:profiles"
     private static let vaultKeys = "account:vaultkeys"
     private static let leaving = "harborLeaving"
+    private static let knownKey = "harborKnown"
+    private static let endedUser = "harborEndedUser"
     private static let userAgent = "Mozilla/5.0 (Macintosh) Harbor"
 
     public init(store: Store, secrets: Store, http: HTTPClient = URLSessionHTTP(), api: String = harborService, ownSync: String? = nil,
@@ -116,6 +118,13 @@ public actor HarborAccount: SyncDocs {
     /// sign-out clears it.
     public nonisolated var ended: Bool { store.string("harborEnded") == "true" }
 
+    /// Whether an account has been signed in on this Mac; nil before the first.
+    /// False once that account was deleted here.
+    public nonisolated var known: Bool? { accountId != nil ? true : store.string(Self.knownKey).map { $0 == "true" } }
+
+    /// Whose sign-in was ended by something other than a sign-out here; nobody has signed in or out since.
+    public nonisolated var endedUsername: String? { ended ? username : store.string(Self.endedUser) }
+
     /// Told of every change to `ended`.
     public func observeEnded(_ f: @escaping @Sendable (Bool) -> Void) { onEndedChange = f }
 
@@ -141,19 +150,25 @@ public actor HarborAccount: SyncDocs {
         await Task.detached { PasswordKeys(username: username, password: password) }.value
     }
 
+    /// Sends what `password` proves, and what it unlocks the vault with stays here (password-keys.ts
+    /// `sendPassword`). The password itself goes only for an account made before passwords stayed on
+    /// the device: once, to move it over.
+    private func prove(_ path: String, _ username: String, _ password: String, _ more: JSON.Object = [:]) async throws -> (answer: JSON.Object, wrapKey: Data) {
+        let keys = await Self.derive(username, password)
+        var body = more
+        body["username"] = .string(username)
+        body["authKey"] = .string(keys.authKey)
+        var r = try await post(path, .object(body))
+        if r.json?["token"]?.text == nil, apiFailure(r.status, r.text).code == "password_upgrade" {
+            body["password"] = .string(password)
+            r = try await post(path, .object(body))
+        }
+        return (try await keepSession(r, username: username), keys.wrapKey)
+    }
+
     /// Returns what the password unlocks the vault with; the password itself stays here.
     public func signIn(username: String, password: String) async throws -> Data {
-        let keys = await Self.derive(username, password)
-        func send(_ sendPassword: Bool) async throws -> HTTPResponse {
-            var body: JSON.Object = ["username": .string(username), "authKey": .string(keys.authKey)]
-            // Only for an account made before passwords stayed on the device: sent once, to move it over.
-            if sendPassword { body["password"] = .string(password) }
-            return try await post("/identity/api/login", .object(body))
-        }
-        var r = try await send(false)
-        if r.status != 200 && apiFailure(r.status, r.text).code == "password_upgrade" { r = try await send(true) }
-        _ = try await keepSession(r, username: username)
-        return keys.wrapKey
+        try await prove("/identity/api/login", username, password).wrapKey
     }
 
     /// The session a sign-in or sign-up answered with; returns the answer, or throws its failure.
@@ -164,6 +179,8 @@ public actor HarborAccount: SyncDocs {
         let refresh = d["refresh"]?.text
         session.withLock { $0 = (t, refresh) }
         setEnded(false)
+        store.remove(Self.endedUser)
+        store.set("true", for: Self.knownKey)
         secrets.set(t, for: "harborToken")
         if let refresh { secrets.set(refresh, for: "harborRefresh") } else { secrets.remove("harborRefresh") }
         store.set(d["user"]?.object?["username"]?.text ?? username, for: "harborUser")
@@ -180,10 +197,15 @@ public actor HarborAccount: SyncDocs {
     /// Makes an account and signs in to it, as identity.ts `registerIdentity` does: the server is
     /// sent what the password proves, never the password.
     public func register(username: String, password: String) async throws -> Registered {
-        let keys = await Self.derive(username, password)
-        let r = try await post("/identity/api/register", ["username": .string(username), "authKey": .string(keys.authKey)])
-        let d = try await keepSession(r, username: username)
-        return Registered(wrapKey: keys.wrapKey, recoveryCode: d["recoveryCode"]?.text)
+        let (d, wrapKey) = try await prove("/identity/api/register", username, password)
+        return Registered(wrapKey: wrapKey, recoveryCode: d["recoveryCode"]?.text)
+    }
+
+    /// A new password for an account whose old one is forgotten, proved by the recovery key given at
+    /// sign-up. Signs in here and out everywhere else; the key is used up and a new one comes back.
+    public func recover(username: String, recoveryKey: String, password: String) async throws -> Registered {
+        let (d, wrapKey) = try await prove("/identity/api/recover", username, password, ["recoveryCode": .string(recoveryKey)])
+        return Registered(wrapKey: wrapKey, recoveryCode: d["recoveryCode"]?.text)
     }
 
     /// Sends the account's first `vaultkeys` document; false when the account already has one.
@@ -234,7 +256,10 @@ public actor HarborAccount: SyncDocs {
     public func finishSignOut() async { if store.string(Self.leaving) == "true" { await signOut() } }
 
     /// Forgets the session here at once; the service is told to end it too, without holding anyone up.
-    public func signOut() async {
+    /// `asked`: by whoever sits here, rather than by Harbor or another device. `deleted`: the account is gone.
+    public func signOut(asked: Bool = true, deleted: Bool = false) async {
+        if let name = username, !asked, !deleted { store.set(name, for: Self.endedUser) } else { store.remove(Self.endedUser) }
+        store.set(deleted ? "false" : "true", for: Self.knownKey)
         await renewals.reset()
         let token = session.withLock { s in defer { s = (nil, nil) }; return s.token }
         setEnded(false)

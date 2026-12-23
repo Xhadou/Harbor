@@ -204,7 +204,7 @@ struct HarborAccountTests {
         #expect(next.signedIn)
         await next.finishSignOut()
         #expect(!next.signedIn)
-        #expect(store.keys.isEmpty)
+        #expect(Array(store.keys) == ["harborKnown"])
         #expect(secrets.keys.isEmpty)
     }
 

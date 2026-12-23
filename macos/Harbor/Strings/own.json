@@ -7075,5 +7075,22 @@
     "es": "Mostrar duración total",
     "tr": "Toplam süreyi göster",
     "vi": "Hiện tổng thời lượng"
+  },
+  "Timed out waiting for the browser. Try again.": {
+    "ar": "انتهت مهلة انتظار المتصفح. حاول مرة أخرى.",
+    "zh": "等待浏览器超时。请重试。",
+    "fr": "Le navigateur n'a pas répondu à temps. Réessayez.",
+    "de": "Zeitüberschreitung beim Warten auf den Browser. Versuche es erneut.",
+    "hi": "ब्राउज़र की प्रतीक्षा का समय समाप्त हो गया। फिर से कोशिश करें।",
+    "id": "Waktu menunggu browser habis. Coba lagi.",
+    "it": "Tempo scaduto in attesa del browser. Riprova.",
+    "ja": "ブラウザの応答待ちがタイムアウトしました。もう一度お試しください。",
+    "ko": "브라우저를 기다리는 시간이 초과되었습니다. 다시 시도하세요.",
+    "pl": "Upłynął czas oczekiwania na przeglądarkę. Spróbuj ponownie.",
+    "pt": "O tempo de espera pelo navegador acabou. Tente novamente.",
+    "ru": "Время ожидания браузера истекло. Попробуйте ещё раз.",
+    "es": "Se agotó el tiempo de espera del navegador. Inténtalo de nuevo.",
+    "tr": "Tarayıcı beklenirken süre doldu. Tekrar deneyin.",
+    "vi": "Hết thời gian chờ trình duyệt. Hãy thử lại."
   }
 }

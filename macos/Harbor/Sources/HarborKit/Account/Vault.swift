@@ -89,15 +89,34 @@ public actor Vault {
         secrets.set(wrapKey.base64EncodedString(), for: passwordKeyName(account))
     }
 
+    private func passwordKey(_ account: String) -> Data? { secrets.string(passwordKeyName(account)).flatMap { Data(base64Encoded: $0) } }
+
     private func unlockWithPassword() {
-        guard status() == .locked, let account = harbor.accountId,
-              let wrapKey = secrets.string(passwordKeyName(account)).flatMap({ Data(base64Encoded: $0) }),
-              let wrap = docs[Self.keys]?.object?["password"]?.object else { return }
+        guard status() == .locked, let account = harbor.accountId, let raw = openedWithPassword(account) else { return }
+        storeKey(raw)
+    }
+
+    /// The account's key out of the copy its password locks; nil when that isn't the password known here.
+    private func openedWithPassword(_ account: String) -> Data? {
+        guard let wrapKey = passwordKey(account), let wrap = docs[Self.keys]?.object?["password"]?.object else { return nil }
         func f(_ k: String) -> String? { wrap[k]?.text }
         // Only the key the account uses now: a wrap left from an earlier one is not it.
-        guard f("kid") == accountKid(), let kid = f("kid"), let iv = f("iv"), let ct = f("ct"),
-              let raw = VaultCrypto.unwrapWithPassword(kid: kid, iv: iv, ct: ct, wrapKey: wrapKey, accountId: account) else { return }
-        storeKey(raw)
+        guard f("kid") == accountKid(), let kid = f("kid"), let iv = f("iv"), let ct = f("ct") else { return nil }
+        return VaultCrypto.unwrapWithPassword(kid: kid, iv: iv, ct: ct, wrapKey: wrapKey, accountId: account)
+    }
+
+    /// Locks the key this Mac holds with the password known here, when the account's copy isn't: the
+    /// first time, and after the password was reset (vault-keys.ts `settleWithPassword`). `state` is
+    /// the pull just taken in. Someone else's write in between wins; the next pull tries again.
+    public func settlePassword(_ state: [JSON]) async throws {
+        guard let account = harbor.accountId, let wrapKey = passwordKey(account), let raw = usableKey(),
+              let current = state.first(where: { Self.keyOf($0) == Self.keys })?.object, let doc = current["value"]?.object,
+              openedWithPassword(account) == nil else { return }
+        let kid = VaultCrypto.keyId(of: raw), wrap = VaultCrypto.wrapWithPassword(raw, wrapKey: wrapKey, accountId: account)
+        let next = doc.setting([("password", ["v": 1, "kid": .string(kid), "iv": .string(wrap.iv), "ct": .string(wrap.ct)])])
+        guard try await sync.push(Self.keys, baseRev: current["rev"]?.looseInt ?? 0, value: .object(next)) == nil, harbor.accountId == account else { return }
+        docs[Self.keys] = .object(next)
+        saveDocs()
     }
 
     private func storedKey() -> Data? {

@@ -11,14 +11,8 @@ extension AppModel {
 /// Stremio is optional: without a login the profile's library and addons live in its Harbor account.
 struct StremioPart: View {
     let model: AppModel
-    @State private var email = ""
-    @State private var password = ""
-    @State private var busy = false
-    @State private var error: String?
     @State private var shown = false
-    @FocusState private var onEmail: Bool
-    @FocusState private var onPassword: Bool
-    @Environment(\.settingsLeaveField) private var leave
+    @State private var syncing = false
 
     var body: some View {
         if let p = model.active, !p.kid || model.seesStremio {
@@ -37,7 +31,14 @@ struct StremioPart: View {
                         let address = user["email"]?.text ?? ""
                         SettingLine(id: "stremio.me", title: tr("Signed in"), desc: address.isEmpty ? nil : shown ? address : Self.masked(address), press: { shown.toggle() }) {
                             if !address.isEmpty { Button(shown ? tr("Hide") : tr("Reveal")) { shown.toggle() }.buttonStyle(.setting) }
+                            if sharing == nil { Button(tr("Re-authenticate")) { signInAgain(p) }.buttonStyle(.setting) }
                         }
+                        if let id = user["_id"]?.text, !id.isEmpty {
+                            SettingLine(id: "stremio.id", title: tr("Stremio ID"), desc: tr("The account identifier Stremio uses for your library and addon collection.")) {
+                                Text(id).font(.system(size: 12.5, design: .monospaced)).foregroundStyle(Theme.inkMuted).textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
+                            }
+                        }
+                        collection
                         if sharing == nil, p.isPrimary || p.shareWith == nil {
                             SettingLine(id: "stremio.out", title: tr("Sign out of Stremio"),
                                         desc: tr("Stops syncing on this device. Your library stays safe in your Stremio account."), press: { signOut(p) }) {
@@ -50,40 +51,37 @@ struct StremioPart: View {
                                         ?? tr("Sign in to sync your library, watch progress, and addons.")) { EmptyView() }
                     }
                 }
-                if model.center.stremioUser == nil, sharing == nil { form(p) }
+                if model.seesStremio, model.center.stremioUser == nil, sharing == nil { StremioSignIn(model: model, profile: p) }
             }
         } else {
             Restricted(model: model, text: tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
         }
     }
 
-    private func form(_ p: Profile) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                SettingField(placeholder: tr("Email"), text: $email, width: 260, focus: $onEmail, submit: { onPassword = true })
-                    .textContentType(.username)
-                SettingField(placeholder: tr("Password"), text: $password, secure: true, width: 220, focus: $onPassword, submit: { send(p) })
-                Button(busy ? tr("Checking…") : tr("Sign in")) { send(p) }.buttonStyle(.settingMain)
-                    .disabled(busy || email.isEmpty || password.isEmpty)
+    /// The addons the account brings: how many, how fresh, and where they are kept (synced-addons-card.tsx).
+    private var collection: some View {
+        let read = model.center.shelfRead, count = read == nil ? nil : model.center.shelf?.count
+        return SettingLine(id: "stremio.addons", title: tr("Your collection"), desc: read.map { tr("Last synced {n}s ago.", ["n": max(0, Int(-$0.timeIntervalSinceNow.rounded()))]) }
+            ?? tr("Pulled from your Stremio account."), press: sync) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text(count.map { "\($0)" } ?? "–").font(.system(size: 22, weight: .medium)).monospacedDigit().foregroundStyle(Theme.ink).contentTransition(.numericText())
+                Text(count == 1 ? tr("addon synced") : tr("addons synced")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
             }
-            if let error { Text(error).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }
+            .padding(.trailing, 8)
+            Button(syncing ? tr("Syncing…") : tr("Sync now"), action: sync).buttonStyle(.setting).disabled(syncing)
+            Button(tr("Manage")) { model.extras.addons.tab = .installed; model.goTo(.addons) }.buttonStyle(.setting)
         }
-        .animation(Motion.quick, value: error)
     }
 
-    private func send(_ p: Profile) {
-        guard !busy, !email.isEmpty, !password.isEmpty else { return }
-        busy = true
-        error = nil
-        Task {
-            error = await model.signInStremio(p, email: email, password: password)
-            busy = false
-            if error == nil {
-                password = ""
-                email = ""
-                leave()
-            }
-        }
+    private func sync() {
+        guard !syncing else { return }
+        syncing = true
+        Task { await model.readShelf(); syncing = false }
+    }
+
+    private func signInAgain(_ p: Profile) {
+        let model = model
+        model.center.ask { close in StremioSignInDialog(model: model, profile: p, close: close) }
     }
 
     private func signOut(_ p: Profile) {
