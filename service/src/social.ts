@@ -277,12 +277,12 @@ async function summary(
     friendStatus,
     friendEdgeId: edge?.id,
     private: prefs.private === true,
-    shareActivity: prefs.shareActivity !== false,
+    shareActivity: sharesActivity(prefs),
     friendsVisibility: FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "")
       ? prefs.friendsVisibility
       : "everyone",
   };
-  const activityPublic = !hidden && prefs.shareActivity !== false;
+  const activityPublic = !hidden && sharesActivity(prefs);
   const visibility = base.friendsVisibility;
   const friendsPublic =
     !hidden &&
@@ -297,8 +297,10 @@ async function summary(
       counts: { watched: 0, friends: 0, badges: 0, hoursWatched: 0 },
     };
   }
+  // What is on right now is for friends too, and for visitors only once activity is shared.
   const watching =
-    now - profile.watching_at < WATCHING_MS
+    now - profile.watching_at < WATCHING_MS &&
+    (owner || friendStatus === "friends" || sharesActivity(prefs))
       ? parse<Record<string, unknown>>(profile.watching)
       : null;
   return {
@@ -492,6 +494,9 @@ async function postActivity(request: Request, env: Env, account: string): Promis
   return json({ ok: true, stored: rows.length });
 }
 
+/** Off until the person turns it on, as the switch in the apps says. */
+const sharesActivity = (prefs: Prefs): boolean => prefs.shareActivity === true;
+
 /** What a viewer may see of someone's lists: the owner always; others per the person's choices. */
 async function canSee(
   env: Env,
@@ -503,7 +508,7 @@ async function canSee(
   const prefs = parse<Prefs>((await profileOf(env, user.id)).prefs);
   const friend = viewer ? (await edgeBetween(env, viewer, user.id))?.status === "friends" : false;
   if (prefs.private === true && !friend) return false;
-  if (kind === "activity") return prefs.shareActivity !== false;
+  if (kind === "activity") return sharesActivity(prefs);
   const visibility = FRIEND_VISIBILITY.has(prefs.friendsVisibility ?? "")
     ? prefs.friendsVisibility
     : "everyone";
