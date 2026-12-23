@@ -79,7 +79,7 @@ struct LivePage: View {
         .padding(.bottom, 14)
     }
 
-    private var modes: [(value: LiveBrowse.Mode, label: String)] { [(.home, tr("Home")), (.grid, tr("Grid")), (.guide, tr("Guide")), (.multiview, tr("Multiview"))] }
+    private var modes: [(value: LiveBrowse.Mode, label: String)] { [(.home, tr("Home")), (.grid, tr("Grid")), (.guide, tr("TV guide")), (.multiview, tr("Multiview"))] }
 
     // MARK: Content
 

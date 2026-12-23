@@ -193,7 +193,7 @@ private struct LiveOverlay: View {
                     .onSubmit { searching = false }
                     .onExitCommand { if browse.query.isEmpty { searching = false } else { browse.query = "" } }
                 Spacer(minLength: 0)
-                PillPicker([(LiveBrowse.Mode.guide, tr("Guide")), (.grid, tr("List"))], value: $browse.mode).help(tr("Toggle guide layout"))
+                PillPicker([(LiveBrowse.Mode.guide, tr("TV guide")), (.grid, tr("List"))], value: $browse.mode).help(tr("Toggle guide layout"))
             }
             .padding(.horizontal, Theme.pageInset)
             LiveGridView(model: app, live: live, browse: browse, nav: nav, width: width, active: details == nil && !searching, focused: $focused,

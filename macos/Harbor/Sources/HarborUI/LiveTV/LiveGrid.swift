@@ -91,12 +91,14 @@ private struct GridKeys: ViewModifier {
     @Binding var inGroups: Bool
     let escape: () -> Void
     let details: (LiveChannel) -> Void
+    @Environment(\.layoutDirection) private var direction
 
     func body(content: Content) -> some View {
         content
         .holdsKeys(focused, when: active && !model.center.isOpen, model: model)
         .onSideKeys { step in
-            if let guide { _ = guide.take(.side(step)); return .handled }
+            // Time runs from the left in every language.
+            if let guide { _ = guide.take(.side(direction == .rightToLeft ? -step : step)); return .handled }
             if inGroups { if step > 0, !browse.shown.isEmpty { inGroups = false; if browse.mode != .guide, nav.focus == nil { nav.move(dx: 0, dy: 1) } }; return .handled }
             if !nav.move(dx: step, dy: 0) || nav.focus == nil, step < 0 { inGroups = true; nav.set(nil) }
             return .handled

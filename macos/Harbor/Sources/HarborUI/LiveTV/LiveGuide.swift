@@ -416,6 +416,7 @@ struct GuideMatchSheet: View {
                 Text(verbatim: channel.name).font(Typeface.body).foregroundStyle(Theme.inkMuted)
             }
             PageSearchField(prompt: tr("Search {n} EPG channels", ["n": all.count.formatted()]), text: $query, focus: $typing)
+                .onSubmit { if !q.isEmpty, let g = shown.first { live.override(channel, with: g.id); close() } }
             ScrollView {
                 LazyVStack(spacing: 2) {
                     ForEach(shown, id: \.id) { g in
