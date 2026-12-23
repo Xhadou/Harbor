@@ -50,8 +50,11 @@ Names below are without the leading `harbor.`; `<p>` is a profile, `<a>` an acco
 | `reminders.v1.<p>`, `reminders.unseen.v1.<p>`                       | reminders for new episodes and seasons                                                                        | same                                                     |
 | `sub.presets.v1`, `subtitle.memory.v1`, `subtitle.autosync.v1`      | saved subtitle looks, the subtitle chosen per file, its sync                                                  | same                                                     |
 | the `fonts` folder (`harbor-custom-*`)                              | uploaded subtitle fonts; the folder is the same, so nothing is copied                                         | same                                                     |
+| `streamBadges.v1`, `awardpacks.v1`                                  | badges of one's own on the sources, award icon packs                                                          | `stream-badges.json`, `award-icons.json`                 |
+| `hiddenepisodes.v1`, `hiddenepisodes.v1.<p>`                        | hidden episodes                                                                                               | same, by the account's profile id                        |
+| `onboarding`, `announce.seen`                                       | that this Mac is set up, tips already told, the last announcement seen                                        | same                                                     |
 | `curfew.<p>`                                                        | the kids' time used today                                                                                     | same                                                     |
-| `update.pending`, `update.dismissed`                                | the update in progress, the version put off                                                                   | updater                                                  |
+| `update.pending`, `update.dismissed`, `update.channel.v1`           | the update in progress, the version put off, whether early builds are taken                                   | updater                                                  |
 
 ## On the account already
 
@@ -76,12 +79,10 @@ These stay on disk, unread. Each should be added to the import together with its
 
 | Stored as                                                                                                                                                    | What                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `favorites.v1.<p>`, `charfavorites.v1.<p>`                                                                                                                   | favourite people and characters                                                |
 | `feed.saved.*`, `feed.skipped.*`, `feed.blocked.*`, `feed-prefs.v2.*`, `discover.v1.*`, `surprise.recent.v1`                                                 | saved and skipped picks, Discover's taste                                      |
-| `streamBadges.v1`, `communitybadgepacks.v1`, `awardpacks.v1`                                                                                                 | stream badges, award icon packs                                                |
 | `player.volume.v1`, speed and subtitle delay per show in `player.prefs.v1`                                                                                   | volume; the native app starts at its own                                       |
 | `player.chrome.*` other than the active one                                                                                                                  | further player layouts, the Stremio-order layout                               |
-| `season-lock.v1`, `lastseason.v1`, `hiddenepisodes.v1`                                                                                                       | season source lock, last season looked at, hidden episodes                     |
+| `season-lock.v1`, `lastseason.v1`                                                                                                                            | season source lock, last season looked at                                      |
 | `auto-download.v1`, queue history                                                                                                                            | series set to download by themselves                                           |
 | `iptv.favorites.v2`, `iptv.pins.v1`, `iptv.groupPrefs.v1`, `iptv.countryPrefs.v1`, `iptv.epgmap.v1`, `iptv.stats.v1`, `multiview.*`, `guide.*`, `vod.active` | live TV                                                                        |
 | `sports.sources.v1`, `sports.favourites.v1`, `sports.reminders.v1`, `sports.api-sports.v1`                                                                   | sports                                                                         |
@@ -92,13 +93,14 @@ These stay on disk, unread. Each should be added to the import together with its
 | `watchevents.v1.<p>`                                                                                                                                         | the detailed record behind Wrapped; watched marks and dates are on the account |
 | `snap.*`                                                                                                                                                     | Continue Watching pictures                                                     |
 | `history.view`, `history.flat`, `library.filters.*`, `watchlist.flat`, `detailLayout`, `calendar.filtersOpen`                                                | how a page was last left                                                       |
-| `update.channel.v1`                                                                                                                                          | the beta channel                                                               |
 | `nuvio.*`                                                                                                                                                    | everything of a Nuvio account                                                  |
 | database `harbor-parked`, `parked-secrets.v1.<a>`, `sync.parked.*`                                                                                           | what the Mac holds back for another account that used it                       |
 
 ## Dropped
 
-Everything that is fetched or worked out again: metadata, awards, ranks, artwork, release lists and
+`favorites.v1.<p>` and `charfavorites.v1.<p>` (nothing in the released app reads or writes them any
+more), `communitybadgepacks.v1` (which community pack a picture came from; the pictures themselves
+come along). Everything that is fetched or worked out again: metadata, awards, ranks, artwork, release lists and
 picker caches (the prefixes in `src/lib/storage-recovery.ts`), sync bookkeeping (`sync.revs`,
-`sync.shadow.*`, `sync.sent`), one-time migration marks, dismissed tips, and keys only the TV, phone
+`sync.shadow.*`, `sync.sent`), one-time migration marks, and keys only the TV, phone
 and Big Picture layouts used.

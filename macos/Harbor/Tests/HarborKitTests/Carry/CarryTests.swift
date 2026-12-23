@@ -360,3 +360,24 @@ private final class OldLibrary {
         #expect(store.keys == ["carriedOver"])
     }
 }
+
+extension CarryOverTests {
+    @Test func badgesAwardIconsHiddenEpisodesAndTipsComeAlongOnce() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "carry-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = [
+            StreamBadges.key: #"{"enabled":true,"overrides":{},"packs":[],"rules":[{"id":"r","name":"R","pattern":"x"}]}"#, AwardIconPacks.key: #"{"active":"a"}"#,
+            "harbor.hiddenepisodes.v1.p1": #"["tt1:1:2"]"#, "harbor.onboarding": #"{"onboarded":true}"#, "harbor.announce.seen": "n1",
+            "harbor.update.channel.v1": #"{"channel":"beta","normal":"beta"}"#,
+        ]
+        let library = folder.appending(path: "local.json")
+        #expect(carry(old, library: library).1["badges and award icons"] == 2)
+        #expect(try String(contentsOf: folder.appending(path: "stream-badges.json"), encoding: .utf8) == old[StreamBadges.key])
+        #expect(store.string(HiddenEpisodes.key("sync-1")) == #"["tt1:1:2"]"#)
+        #expect(Tips(store).setUp && store.string(Announcement.seenKey) == "n1" && UpdateChannel.beta(store) == true)
+        // What was made here since stays.
+        try Data("{}".utf8).write(to: folder.appending(path: "stream-badges.json"))
+        #expect(carry(old, library: library).1["badges and award icons"] == nil)
+        #expect(try String(contentsOf: folder.appending(path: "stream-badges.json"), encoding: .utf8) == "{}")
+    }
+}
