@@ -142,7 +142,11 @@ private struct SettingsTabs: View {
         ViewThatFits(in: .horizontal) {
             row(26)
             row(16)
-            ScrollView(.horizontal) { row(16) }.scrollIndicators(.never)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) { row(16) }.scrollIndicators(.never)
+                    .onAppear { proxy.scrollTo(picked) }
+                    .onChange(of: picked) { withAnimation(Motion.quick) { proxy.scrollTo(picked) } }
+            }
         }
         .background(alignment: .bottom) { Rectangle().fill(Theme.ink.opacity(0.07)).frame(height: 1) }
     }

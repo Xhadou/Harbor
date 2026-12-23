@@ -78,7 +78,7 @@ struct SettingLine<Lead: View, Control: View>: View {
     var body: some View {
         let lit = keys?.lit == id
         let _ = keys?.refresh(id, press: press, step: step)
-        LineLayout {
+        LineLayout(words: Lead.self == EmptyView.self ? 190 : 250) {
             HStack(spacing: 14) {
                 lead
                 VStack(alignment: .leading, spacing: 4) {
@@ -117,7 +117,9 @@ struct SettingLine<Lead: View, Control: View>: View {
 
 /// A line's words with its control at the end, or under them where it would leave the words no room.
 private struct LineLayout: Layout {
-    private static let gap: CGFloat = 24, below: CGFloat = 12, words: CGFloat = 190
+    /// The least the words keep beside the control.
+    let words: CGFloat
+    private static let gap: CGFloat = 24, below: CGFloat = 12
 
     private struct Fit { var words: CGSize; var control: CGSize; var under: Bool }
 
@@ -126,7 +128,7 @@ private struct LineLayout: Layout {
         guard let width, width.isFinite else { return Fit(words: views[0].sizeThatFits(.unspecified), control: own, under: false) }
         guard own.width > 0 else { return Fit(words: views[0].sizeThatFits(.init(width: width, height: nil)), control: .zero, under: false) }
         let left = width - own.width - Self.gap
-        if left >= min(Self.words, views[0].sizeThatFits(.unspecified).width) {
+        if left >= min(words, views[0].sizeThatFits(.unspecified).width) {
             return Fit(words: views[0].sizeThatFits(.init(width: left, height: nil)), control: own, under: false)
         }
         return Fit(words: views[0].sizeThatFits(.init(width: width, height: nil)), control: views[1].sizeThatFits(.init(width: min(own.width, width), height: nil)), under: true)
@@ -439,7 +441,7 @@ struct SettingField: View {
         .onSubmit(submit)
         .onExitCommand { focus.wrappedValue = false; leave() }
         .padding(.horizontal, 12)
-        .frame(width: width, height: 34)
+        .frame(minWidth: min(width, 110), idealWidth: width, maxWidth: width).frame(height: 34)
         .preference(key: FieldInRow.self, value: true)
         .background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
         .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.5))
