@@ -63,6 +63,13 @@ public final class ImageCache: @unchecked Sendable {
         session = URLSession(configuration: config)
     }
 
+    /// `HARBOR_DEV_PICTURES` has a test ask a stand-in for pictures too, as `HARBOR_DEV_OUTSIDE` does for everything else.
+    private static let standIn = HarborEnvironment.current["HARBOR_DEV_PICTURES"].flatMap { $0.isEmpty ? nil : $0 }
+    private static func address(_ url: String) -> String {
+        guard let standIn, url.hasPrefix("https://") else { return DevTmdb.address(url) }
+        return standIn + "/" + url.dropFirst(8)
+    }
+
     /// Pictures are decoded at their shown size rounded up to 64 px, so near sizes share one.
     static func bucket(_ pixels: CGFloat) -> Int { max(64, Int((pixels / 64).rounded(.up)) * 64) }
 
@@ -134,7 +141,7 @@ public final class ImageCache: @unchecked Sendable {
         // One on this Mac is read where it is, and isn't kept twice.
         var data = own ?? (url.hasPrefix("file:") ? URL(string: url).flatMap { try? Data(contentsOf: $0) } : try? Data(contentsOf: path))
         if data == nil, url.hasPrefix("file:") { return nil }
-        if data == nil, let remote = URL(string: DevTmdb.address(url)) {
+        if data == nil, let remote = URL(string: Self.address(url)) {
             var fetched: Data?
             if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
             else if let (body, response) = try? await session.data(from: remote), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }

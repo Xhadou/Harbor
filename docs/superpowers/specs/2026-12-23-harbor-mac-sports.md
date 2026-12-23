@@ -10,6 +10,7 @@ The Sports section of the released Mac app, in the native one. The released code
 - **The page.** For you, Live now, Schedule, Explore sports, Hot Events; a lead story, sport chips, seven days each way, a league choice; rows for live, your teams, coming up, fight nights; esports.
 - **An event.** Two sides: score, breakdown, reminder, sources, line-ups, statistics, standings, where to watch. Fields and cards (racing, golf, fighting): the running order or the fight card.
 - **A league, a team, an athlete**, each with their own page.
+- **Esports.** Matches, results, official channels, the teams with their rankings, tournaments with a page of their own, a choice of tournament and day, and the maps of Dota 2, League of Legends and VALORANT. Teams are followed in the same list as other sports' teams.
 
 Built in the released code but reached from nowhere, so left out: the older hero, tabs, board states, favourites rail, fixture and team rows, league sections, team picker and "more" menu; the separate tennis scoreboard.
 

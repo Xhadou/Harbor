@@ -303,6 +303,308 @@ const leagueData = {
     { stream_url: "https://www.youtube.com/watch?v=abcdefghijk", name: "" },
   ],
 };
+async function teamsAndCups() {
+  const ranks = await at("esports-rankings.ts"),
+    people = await at("esports-profiles.ts"),
+    { esportsTeamDirectory } = await at("esports-team-directory.ts"),
+    { esportsTeamLeague } = await at("esports-team-identity.ts");
+  const series = await at("esports-series.ts"),
+    model = await import(path.join(root, "src/views/sports/esports-event-model.ts"));
+  const on = "2026-12-21",
+    rank = (id, name, place, extra = {}) => ({
+      rank: place,
+      score: 1000.5 - place * 100,
+      rank_diff: 1,
+      ranking_date: on,
+      team_id: id,
+      team: { id, name, slug: name.toLowerCase(), image_url: `https://files.bo3.gg/${id}.png` },
+      roster_players: [
+        {
+          id: 70 + place,
+          nickname: `p${place}`,
+          slug: `p-${place}`,
+          image_url: "https://other.example.com/x.png",
+        },
+        { id: 0, nickname: "none" },
+        { id: 5, nickname: "" },
+      ],
+      ...extra,
+    });
+  const table = (meta, data) => ({
+    meta: {
+      discipline_id: 1,
+      region: "worldwide",
+      ranking_date: on,
+      is_official: true,
+      updated_at: iso(-30),
+      ...meta,
+    },
+    data,
+  });
+  const rankings = {
+    good: table({}, [
+      rank(2, "Keel", 2, { rank_diff: "-3" }),
+      rank(1, "Tide", 1),
+      rank(3, "Buoy", 3, {
+        score: -4,
+        rank_diff: 1.5,
+        team: { id: 3, name: "Buoy", slug: "../x", image_url: "http://files.bo3.gg/3.png" },
+      }),
+      rank(2, "Keel again", 5),
+      rank(4, "Old", 4, { ranking_date: "2026-12-14" }),
+      rank(5, "Other", 5, { team_id: 6 }),
+      rank(6, "", 6),
+      rank(7, "Far", 101),
+      rank("x", "Id", 7),
+      rank(8, "Text", "8"),
+    ]),
+    old: table({ ranking_date: "2026-11-30", is_official: "true" }, [
+      rank(1, "Tide", 1, { ranking_date: "2026-11-30" }),
+    ]),
+    dota: table({ discipline_id: 4 }, [rank(1, "Tide", 1)]),
+    region: table({ region: "europe" }, [rank(1, "Tide", 1)]),
+    date: table({ ranking_date: "2026-02-31" }, [
+      rank(1, "Tide", 1, { ranking_date: "2026-02-31" }),
+    ]),
+    later: table({ ranking_date: "2026-12-26" }, [
+      rank(1, "Tide", 1, { ranking_date: "2026-12-26" }),
+    ]),
+    empty: table({}, []),
+  };
+  const ranked = (r) =>
+    maybe(() => {
+      const a = ranks.parseEsportsRankings(r, NOW);
+      return {
+        asOf: a.asOf,
+        official: a.isOfficial,
+        stale: a.stale,
+        teams: a.teams.map((t) => [
+          t.id,
+          t.name,
+          t.rank,
+          t.points ?? null,
+          t.rankChange ?? null,
+          t.logo || null,
+          t.url ?? null,
+          t.players.map((p) => [p.id, p.name, p.image ?? null, p.url ?? null]),
+        ]),
+      };
+    });
+  const rated = [
+    {
+      team_id: 11,
+      name: "Low",
+      tag: "LOW",
+      rating: 900.4,
+      wins: 3,
+      losses: 9,
+      last_match_time: sec(-24),
+      logo_url: "https://cdn.example.com/11.png",
+    },
+    {
+      team_id: 12,
+      name: "High",
+      tag: "HI",
+      rating: 1500,
+      wins: 30,
+      losses: 5,
+      last_match_time: sec(-48),
+      logo_url: "http://cdn.example.com/12.png",
+    },
+    { team_id: 13, name: "Gone", rating: 1600, last_match_time: sec(-24 * 100) },
+    { team_id: 14, name: "Never" },
+    { team_id: 15, name: "", last_match_time: sec(-1) },
+    { team_id: 1, name: "No rating", last_match_time: sec(-1), logo_url: null },
+  ];
+  // The same names among the tournaments as a year of them has.
+  const names = [
+    ["IEM Krakow 2027", "cs2"],
+    ["Intel Extreme Masters XXV", "cs2"],
+    ["ESL Pro League Season 23", "cs2"],
+    ["PGL Major Singapore 2026", "cs2"],
+    ["PGL Major RMR Qualifier", "cs2"],
+    ["Esports World Cup 2026: Playoffs", "dota2"],
+    ["EWC Riyadh", "lol"],
+    ["The International 2026", "dota2"],
+    ["TI15", "dota2"],
+    ["TI 15 Qualifier", "dota2"],
+    ["Tie Breaker League", "dota2"],
+    ["Dream League S27", "dota2"],
+    ["DreamLeague Division 2", "dota2"],
+    ["BLAST Slam VI", "dota2"],
+    ["BLAST Slam VI", "cs2"],
+    ["LCK · Rounds 1-2", "lol"],
+    ["LCK Challengers", "lol"],
+    ["LCK Academy Series", "lol"],
+    ["LEC Wïnter", "lol"],
+    ["Worlds", "lol"],
+    ["World Championship 2026", "lol"],
+    ["Mid-Season Invitational", "lol"],
+    ["VCT Americas Stage 1", "valorant"],
+    ["VALORANT Champions 2026", "valorant"],
+    ["Champions Tour EMEA", "valorant"],
+    ["VCT Masters Santiago", "valorant"],
+    ["Game Changers Champions", "valorant"],
+    ["RLCS 2027 Paris Major", "rocketleague"],
+    ["RLCS World Championship", "rocketleague"],
+    ["Rocket League Championship Series", "rocketleague"],
+    ["Major League Rocket League", "rocketleague"],
+    ["Ｍajor Open", "cs2"],
+    ["Harbor Cup", "cs2"],
+    ["Major Harbor Cup", null],
+    ["", "cs2"],
+  ];
+  const cup = (id, name, extra) => ({
+    tournament: {
+      id,
+      name,
+      slug: `cup-${id}`,
+      image_url: `https://files.bo3.gg/t${id}.png`,
+      ...extra,
+    },
+  });
+  const cups = {
+    total: { count: 9 },
+    results: [
+      bo3Row(
+        21,
+        "current",
+        -1,
+        cup(50, "IEM Krakow 2027", {
+          tier: "s",
+          event_level: "major",
+          prize: 1_250_000,
+          start_date: iso(-30),
+          end_date: iso(200),
+        }),
+      ),
+      bo3Row(
+        22,
+        "upcoming",
+        4,
+        cup(50, "IEM Krakow 2027", {
+          tier: "s",
+          event_level: "major",
+          prize: 1_250_000,
+          start_date: iso(-30),
+          end_date: iso(200),
+        }),
+      ),
+      bo3Row(23, "upcoming", 30, cup(51, "Nobody's Cup", { tier: "S", prize: 0 })),
+      bo3Row(24, "upcoming", 31, cup(52, "Small Cup", { tier: "c", prize: 5000 })),
+      bo3Row(
+        25,
+        "upcoming",
+        60,
+        cup(53, "PGL Harbor", { tier: "a", event_level: "LAN 2!", start_date: iso(24 * 20) }),
+      ),
+      bo3Row(
+        26,
+        "upcoming",
+        61,
+        cup(54, "ESL One  Tide", {
+          event_level: "major",
+          slug: "Not A Slug",
+          image_url: "http://x.example.com/y.png",
+        }),
+      ),
+      bo3Row(
+        27,
+        "upcoming",
+        62,
+        cup(55, "BLAST Premier Ended", { start_date: iso(-24 * 9), end_date: iso(-24 * 3) }),
+      ),
+      bo3Row(28, "upcoming", 63, {
+        ...cup(56, "ESL ONE TIDE", {}),
+        team1: side(3, "Buoy"),
+        team1_id: 3,
+      }),
+    ],
+  };
+  const query = { game: "cs2", statuses: ["current", "upcoming"] },
+    page = bo3api.parseBo3Matches(cups, query, NOW),
+    all = { ...parsed, cs2: bo3api.bo3FeedMatches(page) };
+  const sums = model.esportsEventSummaries(
+      Object.entries(all).map(([game, matches]) => ({
+        game,
+        matches,
+        fetchedAt: NOW,
+        status: "ready",
+      })),
+      page.tournaments,
+    ),
+    order = series.rankEsportsEvents(sums, { now: NOW });
+  const first = ranks.parseEsportsRankings(rankings.good, NOW).teams;
+  return {
+    rankings,
+    ranked: Object.fromEntries(Object.entries(rankings).map(([k, r]) => [k, ranked(r)])),
+    rated,
+    ratedOut: people
+      .parseEsportsTeams(rated, NOW)
+      .map((t) => [
+        String(t.id),
+        t.name,
+        t.tag,
+        t.logo || null,
+        t.rating ?? null,
+        t.wins ?? null,
+        t.losses ?? null,
+      ]),
+    directory: esportsTeamDirectory(Object.values(all).flat(), first).map((t) => [
+      t.game,
+      t.id,
+      t.name,
+      t.logo ?? null,
+      t.ranking?.rank ?? null,
+      t.matches.map((m) => m.id),
+    ]),
+    teamLeagues: [
+      ["lol", ["LCK · Week 2"]],
+      ["lol", ["LCK", "lec"]],
+      ["lol", ["MSI"]],
+      ["rocketleague", ["Rlcs Open"]],
+      ["rocketleague", ["Winter Major"]],
+      ["cs2", ["RLCS"]],
+    ].map(([game, events]) => ({
+      game,
+      events,
+      league:
+        esportsTeamLeague(
+          game,
+          events.map((name) => ({ game, event: { name } })),
+        ) ?? null,
+    })),
+    seriesNames: names.map(([name, game]) => [
+      name,
+      game,
+      series.normalizeSeriesName(name),
+      series.matchEsportsSeries(name, game ?? undefined)?.name ?? null,
+      series.isMajorEventName(name),
+    ]),
+    cups,
+    cupSums: sums.map((c) => [
+      c.id,
+      c.name,
+      c.eventIds,
+      c.logo ?? null,
+      c.teams.map((t) => t.name),
+      c.matchCount,
+      c.liveCount,
+      c.status,
+      c.startMs ?? null,
+      c.endMs ?? null,
+      c.prize?.totalUsd ?? null,
+      c.sourceUrl ?? null,
+    ]),
+    cupOrder: order.map((e) => [
+      e.event.id,
+      e.series?.name ?? null,
+      e.tierChip ?? (e.event.level === "major" ? "Major" : null),
+      e.weight,
+      e.score,
+    ]),
+  };
+}
 const esports = {
   dota,
   dotaDone: feeds.parseOpenDotaEsports(dota.done, false, NOW).map(row),
@@ -332,6 +634,7 @@ const esports = {
     games: keys && rails.esportsRailGames(keys),
     ids: board(keys ?? undefined),
   })),
+  ...(await teamsAndCups()),
   leagueData,
   broadcasts: dotaTv.parseDotaLeagueBroadcasts(leagueData).map((s) => [s.title, s.url, s.platform]),
 };

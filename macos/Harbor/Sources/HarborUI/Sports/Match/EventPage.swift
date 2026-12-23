@@ -123,6 +123,7 @@ struct EventPage: View {
             if desk.game.state != .post { WatchPanel(desk: watch, width: inner).id("watching").padding(.bottom, watch.offers ? 0 : -36) }
             if desk.isArena { EsportsMatchPart(desk: desk, width: inner) }
             if desk.kind == .event { EventContent(desk: desk, width: inner) }
+            if let t = Esports.Title(league: desk.game.league), let maps = sports.data.esportsMaps[t.rawValue] { MapExplorer(model: model, title: t, maps: maps, width: inner) }
             if desk.group == "combat" || desk.detail?.homeProfile != nil || desk.detail?.awayProfile != nil { FighterTable(game: desk.game, home: desk.detail?.homeProfile, away: desk.detail?.awayProfile) }
             else if desk.group == "boxing" { BoxingRecords(game: desk.game) }
             if desk.offersOdds { OddsPart(desk: desk) }
@@ -162,7 +163,7 @@ struct EventStage: View {
         let l = desk.league, press = { if let l { sports.open(l) } }
         return Button(action: press) {
             HStack(spacing: 9) {
-                if let t = desk.isArena ? sports.data.esports.first(where: { $0.logo == l?.logo }) : nil { GameMark(title: t, width: 58, height: 20) } else if let l { LeagueMark(league: l, size: 26) }
+                if let t = desk.isArena ? Esports.Title(league: desk.game.league)?.info(sports.data) : nil { GameMark(title: t, width: 58, height: 20) } else if let l { LeagueMark(league: l, size: 26) }
                 Text(verbatim: [SportsWords.league(desk.game), desk.kind == .match ? desk.game.context?.round ?? desk.published?.round ?? "" : ""].filter { !$0.isEmpty }.joined(separator: " · "))
                 if l != nil { Image(systemName: "chevron.forward").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.inkMuted) }
             }

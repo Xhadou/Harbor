@@ -14,6 +14,7 @@ struct SportsScreenView: View {
             case .league(let l): LeaguePage(model: model, sports: sports, league: l, active: active)
             case .team(let t): TeamPage(model: model, sports: sports, team: t, active: active)
             case .athlete(let a, let league): AthletePage(model: model, sports: sports, athlete: a, league: league, active: active)
+            case .cup(let c): CupPage(model: model, sports: sports, cup: c, active: active)
             }
         }
     }

@@ -47,7 +47,7 @@ final class EventDesk {
         if kind == .event, let league, league.isDb || ["motorsport", "golf"].contains(league.group) { info = CompetitionInfo(game, league) }
     }
 
-    var group: String { league?.group ?? "" }
+    var group: String { sports.data.group(ofTag: game.league) }
     var isArena: Bool { kind == .match && group == "esports" }
     var isIndividual: Bool { SportsPeople.individual.contains(group) }
     /// What the page calls it.
