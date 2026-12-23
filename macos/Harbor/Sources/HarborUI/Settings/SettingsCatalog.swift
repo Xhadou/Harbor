@@ -386,6 +386,21 @@ enum SettingsCatalog {
                          [("top", trKey("Top of the screen")), ("bottom", trKey("Above the main line"))], shown: { !($0.setting("secondarySubLang")?.string ?? "").isEmpty }),
             ]),
         ]),
+        SettingsTab(id: "sources", label: trKey("Sources"), sections: [
+            SettingsSection(title: trKey("Subtitle sources"),
+                            subtitle: trKey("Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed."),
+                            rows: SubtitleSourcesPart.rows, view: .subtitleSources),
+            SettingsSection(title: trKey("Preferred languages"), subtitle: trKey("All subtitle sources use the same preferred language order."),
+                            rows: [toggle("subtitles.order", trKey("Subtitle language order"))], view: .subtitleOrder),
+        ]),
+        SettingsTab(id: "sync", label: trKey("Sync"), sections: [
+            SettingsSection(title: trKey("Subtitle auto-sync"),
+                            subtitle: trKey("Match downloaded subtitles to the audio in the mpv player. Embedded subtitle tracks keep their existing timing."),
+                            rows: SubtitleSyncPart.rows, view: .subtitleSync),
+            SettingsSection(title: trKey("Community sync"),
+                            subtitle: trKey("Find and share verified timing corrections for matching video and subtitle files. Turn on Private mode to stop community lookups and contributions."),
+                            rows: CommunitySyncPart.rows, view: .communitySync),
+        ]),
         SettingsTab(id: "look", label: trKey("Look"), sections: [
             SettingsSection(title: trKey("Subtitle style"), view: .subtitlePreview),
             SettingsSection(rows: [SettingsRow(id: "subtitles.looks", label: trKey("Saved looks")), SettingsRow(id: "subtitles.reset", label: trKey("Reset subtitle style to defaults"))], view: .savedLooks),
@@ -405,8 +420,7 @@ enum SettingsCatalog {
                 color("subFontColor", trKey("Text color"), trKey("The fill color of the subtitle letters themselves.")),
                 color("subBorderColor", trKey("Outline color"), trKey("The stroke or halo drawn behind the letters.")),
             ]),
-            SettingsSection(group: trKey("Font"), rows: [SettingsRow(id: "subFontFamily", label: trKey("Font"), control: .menu { $0.fontChoices })]),
-            SettingsSection(rows: [SettingsRow(id: "subtitles.font.add", label: trKey("Upload font"))], view: .subtitleFonts),
+            SettingsSection(rows: [SettingsRow(id: "subFontFamily", label: trKey("Font")), SettingsRow(id: "subtitles.font.add", label: trKey("Upload font"))], view: .subtitleFonts),
             SettingsSection(rows: [
                 SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"),
                             control: .menu { _ in assHow.map { SettingsOption(value: $0.0, label: $0.1) } },
@@ -429,21 +443,6 @@ enum SettingsCatalog {
                        trKey("Lifts subtitles while the player controls are showing so the controls never cover them. Subtitles you have already placed higher stay where they are.")),
             ]),
             syncIndicator,
-        ]),
-        SettingsTab(id: "sources", label: trKey("Sources"), sections: [
-            SettingsSection(title: trKey("Subtitle sources"),
-                            subtitle: trKey("Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed."),
-                            rows: SubtitleSourcesPart.rows, view: .subtitleSources),
-            SettingsSection(title: trKey("Preferred languages"), subtitle: trKey("All subtitle sources use the same preferred language order."),
-                            rows: [toggle("subtitles.order", trKey("Subtitle language order"))], view: .subtitleOrder),
-        ]),
-        SettingsTab(id: "sync", label: trKey("Sync"), sections: [
-            SettingsSection(title: trKey("Subtitle auto-sync"),
-                            subtitle: trKey("Match downloaded subtitles to the audio in the mpv player. Embedded subtitle tracks keep their existing timing."),
-                            rows: SubtitleSyncPart.rows, view: .subtitleSync),
-            SettingsSection(title: trKey("Community sync"),
-                            subtitle: trKey("Find and share verified timing corrections for matching video and subtitle files. Turn on Private mode to stop community lookups and contributions."),
-                            rows: CommunitySyncPart.rows, view: .communitySync),
         ]),
     ])
 

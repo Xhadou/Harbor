@@ -780,6 +780,8 @@ final class PlayerModel {
 
     /// The viewer picked a subtitle, or none, for this film.
     @ObservationIgnored var chosenByHand = false
+    /// Counts what the viewer picks: a file that comes later than the next pick stays out.
+    @ObservationIgnored var picks = 0
 
     struct Picked { var track: Track? }
 

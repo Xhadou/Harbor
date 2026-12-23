@@ -25,6 +25,7 @@ final class PlayerTools {
     var writing = false
     /// A subtitle look is being given a name.
     var namingLook = false
+    var lookOptions = false
     var reacting = false
     var history = false
 
@@ -74,6 +75,7 @@ final class PlayerTools {
             else if shortcuts { shortcuts = false }
             else if console { console = false }
             else if editing { editing = false }
+            else if lookOptions { lookOptions = false }
             else if namingLook { namingLook = false }
             else if bar != nil { bar = nil }
             else if history { history = false }

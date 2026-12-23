@@ -6,6 +6,8 @@ import SwiftUI
 struct SubtitlePreviewPart: View {
     let model: AppModel
     @State private var size = CGSize(width: 860, height: 300)
+    /// Counts up once a font of the viewer's own can be drawn from.
+    @State private var fonts = 0
 
     var body: some View {
         let look = SubtitleLook(settings: model.settings), one = size.width * 9 / 16 / 720
@@ -13,7 +15,7 @@ struct SubtitlePreviewPart: View {
             LinearGradient(colors: [Color(white: 0.24), Color(white: 0.1)], startPoint: .top, endPoint: .bottom)
             RemoteImage(model.home.hero.first?.backdrop, width: size.width, height: size.height)
                 .frame(width: size.width, height: size.height).clipped()
-            SubtitleSample(look: look, one: one)
+            SubtitleSample(look: look, one: one).id(fonts)
                 .frame(maxWidth: .infinity, alignment: look.alignX == "left" ? .leading : look.alignX == "right" ? .trailing : .center)
                 .padding(.horizontal, 25 * one)
                 .padding(.bottom, min(look.marginY * one * 8.2, size.height * 0.7))
@@ -23,6 +25,12 @@ struct SubtitlePreviewPart: View {
         .frame(maxWidth: .infinity)
         .clipShape(.rect(cornerRadius: 14))
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .task {
+            guard look.font.hasPrefix("custom:") else { return }
+            let kept = model.subtitleFonts
+            await Task.detached { kept.register() }.value
+            fonts += 1
+        }
         .accessibilityHidden(true)
     }
 }

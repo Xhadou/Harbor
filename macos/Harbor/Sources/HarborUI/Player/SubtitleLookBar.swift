@@ -5,7 +5,7 @@ import SwiftUI
 /// looks the viewer keeps under them.
 struct SubtitleLookBar: View {
     let model: PlayerModel
-    @State private var more = false
+    @Environment(\.layoutDirection) private var direction
     private static let colours = ["#FFFFFF", "#FFE45E", "#9AE6B4", "#93C5FD", "#FCA5A5", "#C4B5FD"]
 
     private func put(_ field: String, _ value: JSON) { model.changeLook([field: value]) }
@@ -20,8 +20,8 @@ struct SubtitleLookBar: View {
                 line
                 colours
                 line
-                IconChip(icon: "slider.horizontal.3", label: tr("More subtitle options"), on: more) { more.toggle() }
-                    .popover(isPresented: $more, arrowEdge: .bottom) { LookOptions(model: model) }
+                IconChip(icon: "slider.horizontal.3", label: tr("More subtitle options"), on: model.tools.lookOptions) { model.tools.lookOptions.toggle() }
+                    .popover(isPresented: Binding(get: { model.tools.lookOptions }, set: { model.tools.lookOptions = $0 }), arrowEdge: .bottom) { LookOptions(model: model).environment(\.layoutDirection, direction) }
                 Chip(title: tr("Done"), on: true) { model.tools.set { model.tools.bar = nil } }
             }
             .padding(.horizontal, 18).frame(height: 54)
@@ -34,7 +34,8 @@ struct SubtitleLookBar: View {
         .fixedSize(horizontal: true, vertical: true)
         .foregroundStyle(.white)
         .darkGlass(in: .rect(cornerRadius: 24))
-        .modifier(IdleAway(seconds: 7, unless: more || model.tools.namingLook) { model.tools.set { model.tools.bar = nil } })
+        .modifier(IdleAway(seconds: 7, unless: model.tools.lookOptions || model.tools.namingLook) { model.tools.set { model.tools.bar = nil } })
+        .onDisappear { model.tools.lookOptions = false }
     }
 
     private var fonts: some View {
@@ -112,6 +113,7 @@ private struct LookOptions: View {
             }
             row(tr("Align")) {
                 Segments(options: [("left", tr("Left")), ("center", tr("Center")), ("right", tr("Right"))], picked: look.alignX) { model.changeLook(["subAlignX": .string($0)]) }
+                    .environment(\.layoutDirection, .leftToRight) // left is left in every language
             }
             row(tr("Line spacing")) { stepper("subLineSpacing", look.spacing, by: 1, in: 0...12) }
             row(tr("Override embedded styles")) {
@@ -151,22 +153,28 @@ struct SavedLooksRow: View {
     let looks: SavedLooks
     let settings: JSON.Object?
     @Binding var naming: Bool
+    /// The chips stand next to the button, at the end of the line, and take more lines where they need them.
+    var trailing = false
     let apply: ([String: JSON]) -> Void
     @State private var list: [SavedLook] = []
     @State private var picked: String?
     @State private var draft = ""
     @FocusState private var typing: Bool
+    @Environment(\.settingsLeaveField) private var leaveField
 
     var body: some View {
         let now = list.first { $0.id == picked }, changed = now.map { !$0.matches(settings) } ?? false
         ZStack {
             if naming { field.transition(.opacity) } else {
                 HStack(spacing: 6) {
+                    if trailing { Spacer(minLength: 0) }
                     ViewThatFits(in: .horizontal) {
-                        chips(changed)
-                        ScrollView(.horizontal) { chips(changed) }.scrollIndicators(.hidden)
+                        HStack(spacing: 6) { chips(changed) }
+                        if trailing { Flow(spacing: 6) { chips(changed) } } else {
+                            ScrollView(.horizontal) { HStack(spacing: 6) { chips(changed) } }.scrollIndicators(.hidden)
+                        }
                     }
-                    Spacer(minLength: 8)
+                    if !trailing { Spacer(minLength: 8) }
                     if let now, !changed {
                         Label(tr("Saved"), systemImage: "checkmark").font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.5)).id(now.id)
                     } else if let now {
@@ -188,19 +196,18 @@ struct SavedLooksRow: View {
         .animation(Motion.quick, value: picked)
         .animation(Motion.quick, value: changed)
         .onAppear { read() }
+        .onChange(of: naming) { if !naming { leaveField() } }
         .onDisappear { naming = false }
     }
 
     private func chips(_ changed: Bool) -> some View {
-        HStack(spacing: 6) {
-            ForEach(list) { l in
-                let on = l.id == picked
-                Chip(title: on && changed ? "\(l.name) •" : l.name, on: on && !changed) { picked = l.id; apply(l.values) }
-                    .help(tr("Click to apply · Right-click to delete"))
-                    .accessibilityHint(on && changed ? tr("unsaved changes") : "")
-                    .contextMenu { Button(tr("Remove {name}", ["name": l.name]), role: .destructive) { looks.remove(l.id); if on { picked = nil }; read() } }
-                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
-            }
+        ForEach(list) { l in
+            let on = l.id == picked
+            Chip(title: on && changed ? "\(l.name) •" : l.name, on: on && !changed) { picked = l.id; apply(l.values) }
+                .help(tr("Click to apply · Right-click to delete"))
+                .accessibilityHint(on && changed ? tr("unsaved changes") : "")
+                .contextMenu { Button(tr("Remove {name}", ["name": l.name]), role: .destructive) { looks.remove(l.id); if on { picked = nil }; read() } }
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
         }
     }
 

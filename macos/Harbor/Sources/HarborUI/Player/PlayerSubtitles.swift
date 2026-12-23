@@ -30,6 +30,7 @@ extension PlayerModel: SyncPlayer {
 
     func pickSubtitle(_ t: Track?) {
         chosenByHand = true
+        picks += 1
         subtitles.dropTranslations()
         if t?.second == true { player.set("secondary-sid", "no") }
         player.select(.sub, number: t?.number)
@@ -42,10 +43,13 @@ extension PlayerModel: SyncPlayer {
     /// One found online, by the viewer's own hand.
     func use(_ s: OnlineSubtitle) {
         chosenByHand = true
+        picks += 1
         if !subtitles.translating.contains(s.url) { subtitles.dropTranslations() }
-        let film = request.id
+        let film = request.id, pick = picks
         Task {
-            switch await subtitles.fetch(s, duration: state.duration) {
+            let answer = await subtitles.fetch(s, duration: state.duration)
+            guard pick == picks else { return }
+            switch answer {
             case .file(let file): if request.id == film { await show(file, s, byHand: true) }
             case .translating:
                 guard request.id == film else { return }
@@ -117,6 +121,7 @@ extension PlayerModel: SyncPlayer {
 
     func load(subtitle url: URL) {
         chosenByHand = true
+        picks += 1
         subtitles.dropTranslations()
         Task {
             let path = url.path(percentEncoded: false)

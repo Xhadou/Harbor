@@ -107,17 +107,25 @@ struct SubtitlePanel: View {
         }
     }
 
+    /// Without its counts where the words of a language are long.
+    private func filters(own: Int?, external: Int?) -> some View {
+        HStack(spacing: 6) {
+            Chip(title: tr("All"), on: place == .all) { place = .all }
+            Chip(title: tr("Embedded"), on: place == .embedded, count: own) { place = .embedded }
+            Chip(title: tr("External"), on: place == .external, count: external) { place = .external }
+            Spacer(minLength: 0)
+            Chip(title: "HI", on: onlyHI) { onlyHI.toggle() }
+            Chip(title: tr("Forced"), on: forcedOnly) { forcedOnly.toggle() }
+        }
+    }
+
     private func list(_ all: [SubtitleLine]) -> some View {
         let here = filtered
         let better = betterMatch(all)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Chip(title: tr("All"), on: place == .all) { place = .all }
-                Chip(title: tr("Embedded"), on: place == .embedded, count: all.count { !$0.external }) { place = .embedded }
-                Chip(title: tr("External"), on: place == .external, count: all.count(where: \.external)) { place = .external }
-                Spacer(minLength: 0)
-                Chip(title: "HI", on: onlyHI) { onlyHI.toggle() }
-                Chip(title: tr("Forced"), on: forcedOnly) { forcedOnly.toggle() }
+            ViewThatFits(in: .horizontal) {
+                filters(own: all.count { !$0.external }, external: all.count(where: \.external))
+                filters(own: nil, external: nil)
             }
             .padding(.horizontal, 10).padding(.bottom, 8)
             if let better {

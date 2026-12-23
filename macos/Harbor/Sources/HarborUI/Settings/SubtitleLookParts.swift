@@ -7,12 +7,6 @@ extension AppModel {
     /// The viewer's own subtitle fonts, in one folder of the app's for every profile.
     var subtitleFonts: SubtitleFonts { SubtitleFonts(folder: AppPaths.support.appending(path: "fonts", directoryHint: .isDirectory)) }
 
-    /// The faces to choose from, with the viewer's own after the app's.
-    var fontChoices: [SettingsOption] {
-        SubtitleLook.fonts.map { SettingsOption(value: .string($0.id), label: $0.label) }
-            + SubtitleFonts.listed(settings).map { SettingsOption(value: .string($0.value), label: $0.name, plain: true) }
-    }
-
     /// Puts the subtitles back as they came; the languages and sources stay.
     func resetSubtitleLook() {
         change(Dictionary(uniqueKeysWithValues: (SavedLooks.fields + ["subBold", "subAssNormalizeSize"]).map { ($0, macDefaultSettings[$0]) }))
@@ -29,7 +23,7 @@ struct SavedLooksPart: View {
         let looks = SavedLooks(model.store)
         SettingLines {
             SettingLine(id: "subtitles.looks", title: tr("Saved looks"), press: { naming = true }, step: { step(looks, $0) }) {
-                SavedLooksRow(looks: looks, settings: model.settings, naming: $naming) { model.change($0.mapValues { $0 }) }.id(turns).frame(maxWidth: 560)
+                SavedLooksRow(looks: looks, settings: model.settings, naming: $naming, trailing: true) { model.change($0.mapValues { $0 }) }.id(turns).frame(maxWidth: 640).layoutPriority(1)
             }
             SettingLine(id: "subtitles.reset", title: tr("Reset subtitle style to defaults"), press: { model.resetSubtitleLook(); turns += 1 }) {
                 Button(tr("Reset")) { model.resetSubtitleLook(); turns += 1 }.buttonStyle(.setting)
@@ -47,16 +41,22 @@ struct SavedLooksPart: View {
     }
 }
 
-/// Fonts of the viewer's own (subtitle-section.tsx `FontPicker`).
+/// The face of the letters, and fonts of the viewer's own (subtitle-section.tsx `FontPicker`).
 struct SubtitleFontsPart: View {
     let model: AppModel
     @State private var usable: Set<String>?
     @State private var problem: String?
+    @State private var menu = MenuOpener()
 
     var body: some View {
         let own = SubtitleFonts.listed(model.settings), now = model.setting("subFontFamily")?.string
+        let faces = SubtitleLook.fonts.map { ($0.id, tr($0.label)) } + own.map { ($0.value, $0.name) }
+        let items = faces.map { f in MenuButton.MenuItem(title: f.1, on: f.0 == now) { model.change("subFontFamily", .string(f.0)) } }
         VStack(alignment: .leading, spacing: 0) {
             SettingLines {
+                SettingLine(id: "subFontFamily", title: tr("Font"), desc: tr("The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit."), press: { menu.open(items) }) {
+                    MenuButton(label: faces.first { $0.0 == now }?.1 ?? tr("Inter"), items: items, opener: menu)
+                }
                 ForEach(own) { f in
                     let broken = usable.map { !$0.contains(f.id) } ?? false
                     SettingLine(id: "subtitles.font.\(f.id)", title: f.name, desc: broken ? tr("This font did not load. Remove it and upload it again.") : nil, danger: broken,
@@ -65,14 +65,14 @@ struct SubtitleFontsPart: View {
                     } control: {
                         HStack(spacing: 16) {
                             if !broken {
-                                Text("Aa Bb 123").font(.custom(SubtitleLook.family(of: f.value, model.settings), fixedSize: 19)).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                                Text("Aa Bb 123").font(.custom(SubtitleLook.family(of: f.value, model.settings), fixedSize: 19)).foregroundStyle(Theme.inkMuted).lineLimit(1).id(usable == nil)
                             }
                             SettingIcon(symbol: "trash", label: tr("Remove {name}", ["name": f.name]), danger: true) { ask(f) }
                         }
                     }
                     .transition(.opacity)
                 }
-                SettingLine(id: "subtitles.font.add", title: tr("Upload font"), desc: tr("The typeface subtitles are drawn in. Add your own TTF, OTF or WOFF file if none of these suit."), press: choose) {
+                SettingLine(id: "subtitles.font.add", title: tr("Upload font"), desc: "TTF, OTF, WOFF, WOFF2", press: choose) {
                     Button(tr("Upload font"), action: choose).buttonStyle(.setting)
                 }
             }
@@ -93,13 +93,15 @@ struct SubtitleFontsPart: View {
     }
 
     private func choose() {
+        // For trying it without the panel, which only the pointer reaches.
+        if let path = model.environment["HARBOR_DEV_FONT"] { return add(URL(filePath: path)) }
         let panel = NSOpenPanel()
         panel.allowedContentTypes = ["ttf", "otf", "woff", "woff2"].compactMap { UTType(filenameExtension: $0) }
         panel.allowsMultipleSelection = false
-        panel.begin { answer in
-            guard answer == .OK, let url = panel.url else { return }
-            MainActor.assumeIsolated { add(url) }
+        let done: @Sendable (NSApplication.ModalResponse) -> Void = { answer in
+            MainActor.assumeIsolated { if answer == .OK, let url = panel.url { add(url) } }
         }
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow { panel.beginSheetModal(for: window, completionHandler: done) } else { panel.begin(completionHandler: done) }
     }
 
     private func add(_ url: URL) {
