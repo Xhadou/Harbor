@@ -37,6 +37,8 @@ struct WindowFit: NSViewRepresentable {
 final class TrafficLights {
     static let x: CGFloat = 22
     static let y: CGFloat = 32
+    /// Their centre, from the window's top.
+    static let center: CGFloat = 30
     /// A layout that keeps undoing the move must not turn into a loop.
     private static let mostPerSecond = 6
 
@@ -91,8 +93,12 @@ final class TrafficLights {
             let container = close.superview?.superview
         else { return false }
         return abs(close.frame.origin.x - Self.x) > 0.5
+            || abs(close.frame.origin.y - Self.bottom(close)) > 0.5
             || abs(container.frame.height - (close.frame.height + Self.y)) > 0.5
     }
+
+    /// Their height in a title bar of ours. The system, laying a bar this tall out itself, puts them at its top.
+    private static func bottom(_ button: NSButton) -> CGFloat { button.frame.height / 2 + y - center }
 
     func restore() {
         guard let window, !window.styleMask.contains(.fullScreen), isDisplaced,
@@ -118,7 +124,7 @@ final class TrafficLights {
         let spacing = miniaturize.frame.origin.x - close.frame.origin.x
         for (index, button) in [close, miniaturize, zoom].enumerated() {
             button.setFrameOrigin(
-                NSPoint(x: Self.x + CGFloat(index) * spacing, y: button.frame.origin.y))
+                NSPoint(x: Self.x + CGFloat(index) * spacing, y: Self.bottom(button)))
         }
     }
 
