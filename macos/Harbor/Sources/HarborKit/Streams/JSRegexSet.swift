@@ -89,7 +89,7 @@ struct JSCharSet: Sendable {
 }
 
 enum JSUnicodeProperty: Sendable {
-    case letter, number, mark, arabic
+    case letter, number, mark, arabic, symbol, format, ignorable
 
     func contains(_ c: UInt32) -> Bool {
         let t: JSRangeTable
@@ -98,6 +98,9 @@ enum JSUnicodeProperty: Sendable {
         case .number: t = JSUnicodeTables.number
         case .mark: t = JSUnicodeTables.mark
         case .arabic: t = JSUnicodeTables.arabic
+        case .symbol: t = JSUnicodeTables.symbol
+        case .format: t = JSUnicodeTables.format
+        case .ignorable: t = JSUnicodeTables.ignorable
         }
         return t.contains(c)
     }

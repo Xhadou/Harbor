@@ -76,10 +76,10 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | ------------------------------------------------------------------------ | ------ | --------------------------------------------------------------- |
 | Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists                 |
 | Source first or instant, last source, one source per season              | yes    |                                                                 |
-| Table to sort and filter                                                 | no     | One list; the Condensed and Stremio pickers aren't there either |
-| Harbor's pick and its reasons, why nothing was found, addons that failed | partly |                                                                 |
+| Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there      |
+| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                                   |
 | Local copy or stream, home servers                                       | partly | Downloads made in Harbor; no home servers                       |
-| Cache on the service, copy link, open in browser                         | no     |                                                                 |
+| Cache on the service, copy link, open in browser                         | yes    | TorBox only; the other debrid services aren't there            |
 
 ## Player
 
@@ -118,7 +118,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
 | Subtitles        | Sources page (SubDL, Subsource, OpenSubtitles keys, order), Sync page                                                                                                                                                     |
-| Sources          | Services: Usenet and streaming catalogues, subscription health; Picker page; Home servers page                                                                                                                            |
+| Sources          | Services: Usenet and streaming catalogues, subscription health; Home servers page                                                                                                                            |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
 | Updates & backup | Beta channel, earlier versions, back-up. The update row sits in Advanced, About                                                                                                                                           |
@@ -136,7 +136,7 @@ first day:
 1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins, Catalogues, Addons.
 2. `stremio:` links and opening video files.
 3. Home servers and the local library.
-4. The Table picker and the subtitle sources and sync pages.
+4. The subtitle sources and sync pages; debrid services other than TorBox.
 5. Back up and restore, and the licences page.
 6. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).

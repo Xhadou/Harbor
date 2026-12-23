@@ -825,16 +825,6 @@ public final class AppModel {
 
     // MARK: Sources
 
-    public func sources(_ request: SourcesRequest) async -> [ScoredStream] {
-        let choices = StreamChoices(settings: settings), asked = asked(request)
-        let streams = await client.addonStreams(addons, type: request.title.type, id: request.videoId, choices: choices)
-        let clock = StreamClock(now: Date(), year: Calendar.current.component(.year, from: Date()), timeZone: .current)
-        let torrents = TorrentRules(settings: settings)
-        return await Task.detached(priority: .userInitiated) {
-            RankedSources.rank(streams, for: asked, choices: choices, torrents: torrents, clock: clock)
-        }.value
-    }
-
     func lastSource(_ title: TitleRef) -> LastSource? {
         guard let p = active else { return nil }
         return sourceMemory.get(profile: p.syncId, title: title.id)

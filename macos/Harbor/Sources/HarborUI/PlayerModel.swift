@@ -205,7 +205,7 @@ final class PlayerModel {
             if let before { opener.release(before) }
             return
         }
-        if request.source.flatMap({ TorrentSource($0.stream) }) != nil {
+        if request.source?.playsFromPeers == true {
             swarm = Swarm()
             // Its files are not even known until a peer says them.
             watchingSwarm?.cancel()
@@ -282,6 +282,7 @@ final class PlayerModel {
         } else if request.auto, !cameUp, tryAnother() {
         } else {
             failure = SourceError(status: status, host: nil)
+            FailedSources.shared.add(request.source?.stream)
             player.stop()
         }
     }

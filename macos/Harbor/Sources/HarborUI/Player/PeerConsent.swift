@@ -10,7 +10,7 @@ struct PeerQuestion {
 
 extension AppModel {
     /// Whether this may start by itself: from peers only when the profile said so, or for the title it said so of.
-    func mayStart(_ s: ParsedStream) -> Bool { TorrentSource(s.stream) == nil || flag("p2pAutoConsent") }
+    func mayStart(_ s: ParsedStream) -> Bool { !s.playsFromPeers || flag("p2pAutoConsent") }
 
     /// Picked by hand: goes on at once, or after the question.
     func asking(_ s: ParsedStream, _ go: @escaping () -> Void) {

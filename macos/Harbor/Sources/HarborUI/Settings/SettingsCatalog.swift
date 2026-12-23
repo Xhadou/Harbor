@@ -465,9 +465,16 @@ enum SettingsCatalog {
                             rows: [toggle("streamPriority", trKey("Stream priority"))], view: .streamPriority),
         ]),
         SettingsTab(id: "picker", label: trKey("Picker"), sections: [
+            SettingsSection(title: trKey("Picker layout"), rows: [
+                segments("pickerLayout", trKey("Picker layout"), nil, [("stremio", trKey("Stremio")), ("modern", trKey("Table"))]),
+            ]),
+            SettingsSection(title: trKey("Source mode"), rows: [
+                segments("streamMode", trKey("Prefer these sources"), nil, [("both", trKey("Both")), ("addons", trKey("Direct/debrid")), ("p2p", trKey("P2P"))]),
+            ]),
             SettingsSection(title: trKey("Picker details"), rows: [
                 toggle("pickerShowFilename", trKey("Show release name")),
                 toggle("fullStreamDescription", trKey("Show full descriptions")),
+                toggle("pickerModernBackdrop", trKey("Artwork behind the picker"), trKey("Shows the title's artwork behind the whole picker. Table only.")),
             ]),
         ]),
     ])

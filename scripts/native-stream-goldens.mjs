@@ -61,6 +61,9 @@ if (argValue("--unicode-tables")) {
     ["number", /^\p{N}$/u],
     ["mark", /^\p{M}$/u],
     ["arabic", /^\p{Script=Arabic}$/u],
+    ["symbol", /^\p{So}$/u],
+    ["format", /^\p{Cf}$/u],
+    ["ignorable", /^\p{DI}$/u],
   ]) {
     s += `    static let ${n} = JSRangeTable("${enc(ranges(rx))}")\n`;
   }

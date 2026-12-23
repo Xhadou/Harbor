@@ -283,7 +283,7 @@ extension AppModel {
         if let saved = extras.downloads.saved(title: title.id, video: id) { return await extras.downloads.request(saved, meta: details) }
         var ranked = await sources(SourcesRequest(title: title, videoId: id, episode: video))
         // Peers were agreed to for what plays now, or not at all.
-        if now.source.flatMap({ TorrentSource($0.stream) }) == nil { ranked.removeAll { !mayStart($0.parsed) } }
+        if now.source?.playsFromPeers != true { ranked.removeAll { !mayStart($0.parsed) } }
         let same = title.id == now.title.id
         let keeps = !same || flag("keepSourceNextEpisode") || flag("seasonSourceLock")
         let last = same ? LastSource(videoId: now.videoId, url: now.url, addon: now.addon, bingeGroup: now.bingeGroup) : lastSource(title)
