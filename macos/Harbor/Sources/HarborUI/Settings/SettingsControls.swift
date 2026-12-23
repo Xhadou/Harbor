@@ -78,7 +78,7 @@ struct SettingLine<Lead: View, Control: View>: View {
     var body: some View {
         let lit = keys?.lit == id
         let _ = keys?.refresh(id, press: press, step: step)
-        HStack(spacing: 24) {
+        LineLayout {
             HStack(spacing: 14) {
                 lead
                 VStack(alignment: .leading, spacing: 4) {
@@ -91,8 +91,7 @@ struct SettingLine<Lead: View, Control: View>: View {
                 }
                 .frame(maxWidth: 620, alignment: .leading)
             }
-            Spacer(minLength: 0)
-            control
+            HStack(spacing: 8) { control }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 14)
@@ -114,6 +113,36 @@ struct SettingLine<Lead: View, Control: View>: View {
     }
 
     private func tell() { keys?.place(id, .init(frame: frame, press: press, step: step)) }
+}
+
+/// A line's words with its control at the end, or under them where it would leave the words no room.
+private struct LineLayout: Layout {
+    private static let gap: CGFloat = 24, below: CGFloat = 12, words: CGFloat = 190
+
+    private struct Fit { var words: CGSize; var control: CGSize; var under: Bool }
+
+    private func fit(_ width: CGFloat?, _ views: Subviews) -> Fit {
+        let own = views[1].sizeThatFits(.unspecified)
+        guard let width, width.isFinite else { return Fit(words: views[0].sizeThatFits(.unspecified), control: own, under: false) }
+        guard own.width > 0 else { return Fit(words: views[0].sizeThatFits(.init(width: width, height: nil)), control: .zero, under: false) }
+        let left = width - own.width - Self.gap
+        if left >= min(Self.words, views[0].sizeThatFits(.unspecified).width) {
+            return Fit(words: views[0].sizeThatFits(.init(width: left, height: nil)), control: own, under: false)
+        }
+        return Fit(words: views[0].sizeThatFits(.init(width: width, height: nil)), control: views[1].sizeThatFits(.init(width: min(own.width, width), height: nil)), under: true)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let f = fit(proposal.width, subviews)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? f.words.width + (f.control.width > 0 ? Self.gap + f.control.width : 0)
+        return CGSize(width: width, height: f.under ? f.words.height + Self.below + f.control.height : max(f.words.height, f.control.height))
+    }
+
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let f = fit(b.width, subviews)
+        subviews[0].place(at: CGPoint(x: b.minX, y: f.under ? b.minY : b.midY - f.words.height / 2), proposal: .init(f.words))
+        subviews[1].place(at: f.under ? CGPoint(x: b.minX, y: b.maxY - f.control.height) : CGPoint(x: b.maxX - f.control.width, y: b.midY - f.control.height / 2), proposal: .init(f.control))
+    }
 }
 
 private struct FieldInRow: PreferenceKey {
