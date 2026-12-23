@@ -55,7 +55,8 @@ struct FoundChannels: View {
     }
 }
 
-/// The featured channel running without sound behind its words (live-hero.tsx). One attempt: a
+/// A channel running where it is only looked at: the featured one without sound behind its words
+/// (live-hero.tsx), one of the guide's in its corner (guide-hover-preview.tsx). One attempt: a
 /// provider that refuses has a picture instead. Many allow one connection, so it lets go as soon
 /// as the page isn't looked at or something is played.
 @MainActor
@@ -64,16 +65,21 @@ final class ChannelPreview {
     private(set) var player: Player?
     private(set) var playing = false
     @ObservationIgnored private var watch: Task<Void, Never>?
-    @ObservationIgnored private var refused = Set<String>()
+    @ObservationIgnored private let wait: Duration
+    @ObservationIgnored private let volume: Double?
+    private static var refused = Set<String>()
+
+    /// `volume`: mpv's scale; silent without one.
+    init(after wait: Duration = .milliseconds(900), volume: Double? = nil) { (self.wait, self.volume) = (wait, volume) }
 
     func show(_ ch: LiveChannel?) {
         close()
-        guard let ch, !ch.url.isEmpty, !refused.contains(ch.id) else { return }
+        guard let ch, !ch.url.isEmpty, !Self.refused.contains(ch.id) else { return }
         watch = Task { [weak self] in
             // Paging through them connects to none.
-            guard (try? await Task.sleep(for: .milliseconds(900))) != nil, let self else { return }
-            let p = Player(PlayerConfiguration(extra: [
-                ("mute", "yes"), ("sub-auto", "no"), ("aid", "no"), ("panscan", "1.0"),
+            guard let wait = self?.wait, (try? await Task.sleep(for: wait)) != nil, let self else { return }
+            let p = Player(PlayerConfiguration(extra: (volume.map { [("volume", "\($0)")] } ?? [("mute", "yes"), ("aid", "no")]) + [
+                ("sub-auto", "no"), ("panscan", "1.0"),
                 ("demuxer-max-bytes", "24MiB"), ("demuxer-max-back-bytes", "2MiB"), ("demuxer-readahead-secs", "8"), ("stream-buffer-size", "1MiB"),
             ]))
             for (k, v) in StreamSetup.options(StreamOpening(url: ch.url, headers: ch.headers, live: true, networkOnly: true)) { p.set(k, v) }
@@ -82,7 +88,7 @@ final class ChannelPreview {
             let began = Date()
             while (try? await Task.sleep(for: .milliseconds(300))) != nil {
                 let s = p.state
-                if s.error != nil || s.ended || (!s.started && Date().timeIntervalSince(began) > 25) { refused.insert(ch.id); return close() }
+                if s.error != nil || s.ended || (!s.started && Date().timeIntervalSince(began) > 25) { Self.refused.insert(ch.id); return close() }
                 if s.started, !s.waiting, !playing { withAnimation(.easeInOut(duration: 0.5)) { playing = true } }
             }
         }
@@ -92,6 +98,7 @@ final class ChannelPreview {
         watch?.cancel(); watch = nil
         guard let gone = player else { return }
         player = nil; playing = false
+        gone.setMuted(true)
         Task { await gone.shutdown() }
     }
 }
