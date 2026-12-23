@@ -562,6 +562,7 @@ test("backups neither enroll another device nor erase this device's channel or s
     "src/lib/backup.ts",
     {
       "@/lib/download-text": empty,
+      "@/lib/settings/file-store": { writeSettingsFile: async () => {} },
       "@/lib/profile-sync/backup-payload": { buildSyncBackup: () => ({}) },
       "@/lib/account/device-owner": { PARKED_SECRETS_PREFIX: "harbor.parked-secrets.v1." },
       "@/lib/backup-seal": { isSealedEntries: () => false },
