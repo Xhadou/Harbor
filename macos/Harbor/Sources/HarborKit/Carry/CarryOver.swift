@@ -40,6 +40,7 @@ public struct CarryOver {
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
+        "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
     ]
     static let prefixes = [
@@ -63,6 +64,7 @@ public struct CarryOver {
         browsing()
         playback()
         savedFiles()
+        savedByThemselves()
         servers()
         localLibrary()
         rest()
@@ -286,6 +288,15 @@ public struct CarryOver {
         } catch { taken["downloads"] = 0 }
     }
 
+    /// The shows whose new episodes save themselves, beside the list of downloads.
+    private mutating func savedByThemselves() {
+        guard let file = downloads?.deletingLastPathComponent().appending(path: AutoSeries.file), !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
+              let list = Self.array(old.local["harbor.auto-download.v1"])?.filter({ $0.object?.string("id") != nil }), !list.isEmpty else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let wrote: Void? = try? Data(JSON.array(list).serialized.utf8).write(to: file, options: .atomic)
+        taken["automatic downloads"] = wrote == nil ? 0 : list.count
+    }
+
     private static func download(_ item: JSON) -> JSON? {
         guard let o = item.object, let id = o.string("id"), let title = o.string("metaId"), let path = o.string("path"),
               o.string("kind") != "ebook", let status = o.string("status"), status != "canceled" else { return nil }
@@ -354,6 +365,11 @@ public struct CarryOver {
             if let date = day.string("date") { put("curfew.\(sync)", "\(date)|\(day.int("seconds") ?? 0)|\(day["unlocked"]?.bool ?? false)", as: "today's screen time") }
         }
         for key in [SavedLooks.key, SubtitleMemory.key, SyncSaved.key] { same(key, as: "subtitle looks and choices") }
+        same("harbor.player.skipExitConfirm", as: "questions already asked")
+        same("harbor.advisory.ignored.v1", as: "titles without an advisory")
+        // Only a new install is asked about it.
+        let told = Self.object(old.local["harbor.onboarding"])
+        if !told.isEmpty, told.object("nudges")?["content-advisory"]?.bool != false { put("advisory.asked", "1", as: "questions already asked") }
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")

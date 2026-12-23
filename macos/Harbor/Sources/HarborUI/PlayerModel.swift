@@ -23,6 +23,7 @@ final class PlayerModel {
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
+    @ObservationIgnored private(set) lazy var capture = CaptureDesk(model: self)
     @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?
@@ -67,7 +68,7 @@ final class PlayerModel {
     @ObservationIgnored private var skipLookup: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
-    @ObservationIgnored private var closed = false
+    @ObservationIgnored private(set) var closed = false
     /// The watch party this film is watched in.
     var room: RoomPlayback?
     @ObservationIgnored var roomClient: RoomClient?
@@ -904,6 +905,7 @@ final class PlayerModel {
         keys.stop()
         nowPlaying?.stop()
         pip.end()
+        capture.dropGif()
         seekPictures.close()
         subtitles.stop()
         sync.close()

@@ -11,6 +11,7 @@ struct EpisodePanel: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if !queueShown, choosing == nil { NextAheadRow(model: model).transition(.opacity) }
             if let choosing, let list { sources(choosing, list) } else if queueShown { queue } else { episodes }
         }
         .foregroundStyle(Theme.ink)

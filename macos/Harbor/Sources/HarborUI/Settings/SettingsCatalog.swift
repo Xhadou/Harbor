@@ -45,6 +45,7 @@ enum SettingsPart {
     case note(String)
     case shaderPacks([String]), anime4k, torrentEngine, relay
     case debridKeys([KeyRow]), usenet, streamingCatalogs
+    case player(PlayerPart)
 }
 
 struct SettingsChoice {

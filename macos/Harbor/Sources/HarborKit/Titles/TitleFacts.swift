@@ -46,6 +46,11 @@ public struct TitleFacts: Hashable, Sendable {
     public var credits: [Credit]
     public var lines: [Line]
     public var services: [Service]
+    /// Who directed, created and wrote it, without the rest of the crew.
+    public static func makers(_ all: [Credit]) -> [Credit] {
+        all.filter { ["Director", "Directors", "Creator", "Creators", "Writer", "Writers"].contains($0.label) }
+    }
+
     /// Animation from Japan.
     public var isAnime: Bool
 

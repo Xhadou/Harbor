@@ -351,6 +351,7 @@ public final class AppModel {
         settings = nil
         active = p
         extras.reminders.turn(to: p)
+        extras.autoDownloads.begin()
         servers.use(p.syncId)
         local.use(p.syncId)
         place = p.kid ? .kids : .home
@@ -669,7 +670,11 @@ public final class AppModel {
         fits(title) { [self, origin] in open(.title(title), from: origin) }
     }
 
+    /// The sheet over the film takes what is opened from it.
+    @ObservationIgnored var aside: ((Page) -> Bool)?
+
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
+        if aside?(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: page, origin: origin)) }
@@ -702,6 +707,7 @@ public final class AppModel {
     }
 
     private func layOverSources(_ request: SourcesRequest) {
+        _ = aside?(.sources(request))
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }
@@ -838,8 +844,11 @@ public final class AppModel {
 
     // MARK: Sources
 
-    /// `pages`: with those that only open in a browser.
-    public func sources(_ request: SourcesRequest, pages: Bool = false) async -> [ScoredStream] {
+    /// `pages`: with those that only open in a browser. `balanced`: whatever the profile's safety filter is.
+    public func sources(_ request: SourcesRequest, pages: Bool = false, balanced: Bool = false) async -> [ScoredStream] {
+        var settings = settings
+        // Whoever saves a file picks it by eye, or wants a whole season's: nothing is held back.
+        if balanced || request.download || !request.season.isEmpty { settings?["streamFilterLevel"] = balanced ? "balanced" : "off" }
         let choices = StreamChoices(settings: settings), asked = asked(request)
         let (streams, services) = await extras.debrids.gather(asked) { await client.addonStreams(addons, type: request.title.type, id: request.videoId, choices: choices) }
         let clock = StreamClock(now: Date(), year: Calendar.current.component(.year, from: Date()), timeZone: .current)

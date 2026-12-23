@@ -254,6 +254,25 @@ import Testing
         #expect(mine.items.count == 2 && theirs.items.isEmpty)
     }
 
+    @Test func theSheetsQueueKnowsHowLongItIsAndWhatFollows() {
+        let store = MemoryStore(), queue = WatchQueue(store: store, profile: "a")
+        func film(_ id: String, _ runtime: String?) -> WatchQueue.Item { .init(type: "movie", titleId: id, name: id, poster: nil, background: nil, runtime: runtime, video: nil) }
+        queue.toggle(film("tt1", "148 min")); queue.toggle(film("tt2", "52")); queue.toggle(film("tt3", nil))
+        #expect(queue.items.map(\.minutes) == [148, 52, 0] && WatchQueue.length(queue.items) == "3h 20m")
+        queue.toggle(film("tt1", nil))
+        #expect(queue.items.map(\.id) == ["tt2", "tt3"] && WatchQueue.length(queue.items) == "52m")
+        #expect(WatchQueue.length([film("a", "120")]) == "2h" && WatchQueue.length([]) == "")
+        let show = [(0, 1), (2, 1), (1, 2), (1, 1), (2, 2)].map { Video(id: "\($0.0):\($0.1)", season: $0.0, episode: $0.1) }
+        #expect(WatchQueue.following("1:1", in: show, limit: 2).map(\.id) == ["1:2", "2:1"])
+        #expect(WatchQueue.following("2:2", in: show, limit: 8).isEmpty)
+    }
+
+    @Test func aGenreHasANameForFilmsAndForShows() {
+        #expect(Genres.name("Action", as: "tv") == "Action & Adventure" && Genres.name("Action & Adventure", as: "movie") == "Action")
+        #expect(Genres.name("Sci-Fi & Fantasy", as: "movie") == "Sci-Fi" && Genres.name("Comedy", as: "tv") == "Comedy")
+        #expect(Genres.name("Music", as: "tv") == "Drama" && Genres.name("War", as: "movie") == "War")
+    }
+
     @Test func sleepStopsAfterTheEpisodesAsked() {
         var t = SleepTimer.episodes(2)
         #expect(!t.episodeEnded() && t == .episodes(1))

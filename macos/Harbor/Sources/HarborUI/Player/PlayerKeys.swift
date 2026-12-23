@@ -77,6 +77,7 @@ extension PlayerModel {
             if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }
             return true
         }
+        if !tools.about.isEmpty { return aboutKey(e, stroke) }
         if cast.help != nil {
             if e.type == .keyDown, ["Escape", "Enter"].contains(stroke.key) { closeCastHelp() }
             return true
@@ -126,6 +127,7 @@ extension PlayerModel {
     /// What only the host of a watch party does.
     static let hostOnly: Set<PlayerAction> = [
         .slower, .faster, .frameBack, .frameForward, .loopStart, .loopEnd, .loopClear, .nextEpisode, .previousEpisode, .episodes, .skip, .undoSkip,
+        .gif, .clip,
     ]
 
     /// T writes to the room, and Return in the lobby starts it.
@@ -158,6 +160,8 @@ extension PlayerModel {
             picture.zoom(a == .zoomIn ? 1 : -1)
             tools.say("plus.magnifyingglass", tr("Zoom"), "\(picture.fill.percent)%")
         case .screenshot: screenshot()
+        case .gif: capture.toggleGif()
+        case .clip: capture.choose()
         case .anime4kToggle, .anime4kOn, .anime4kOff:
             guard picture.shaders.anime4kReady(anime: picture.anime) else { return }
             let on = a == .anime4kOn || (a == .anime4kToggle && picture.shaders.anime4kPick == "off")

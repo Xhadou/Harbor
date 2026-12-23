@@ -138,6 +138,11 @@ public struct PlayerLayout: Hashable, Sendable {
 
 /// The name of a picture taken from the film: "Show S01E02 - 20261222_101500_123 - 12m05s.png".
 public func captureName(title: String, season: Int?, episode: Int?, at positionSec: Double, date: Date = .now, timeZone: TimeZone = .current) -> String {
+    let s = Int(max(0, positionSec).rounded())
+    return "\(captureName(title: title, season: season, episode: episode, date: date, timeZone: timeZone)) - \(s / 60)m\(String(format: "%02d", s % 60))s.png"
+}
+
+public func captureName(title: String, season: Int?, episode: Int?, date: Date = .now, timeZone: TimeZone = .current) -> String {
     var name = title
     if let season, let episode { name += String(format: " S%02dE%02d", season, episode) }
     name = String(name.replacing(/[<>:"\/\\|?*\x00-\x1F]/, with: "_").prefix(80))
@@ -145,6 +150,5 @@ public func captureName(title: String, season: Int?, episode: Int?, at positionS
     f.locale = Locale(identifier: "en_US_POSIX")
     f.timeZone = timeZone
     f.dateFormat = "yyyyMMdd_HHmmss_SSS"
-    let s = Int(max(0, positionSec).rounded())
-    return "\(name.isEmpty ? "Harbor" : name) - \(f.string(from: date)) - \(s / 60)m\(String(format: "%02d", s % 60))s.png"
+    return "\(name.isEmpty ? "Harbor" : name) - \(f.string(from: date))"
 }

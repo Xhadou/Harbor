@@ -233,6 +233,7 @@ extension SettingsCatalog {
                 SettingsRow(id: "layout.reset", label: trKey("Reset layout"), desc: trKey("Every control back in its usual place. Edit the layout itself in the player, from its More menu."),
                             control: .button(trKey("Reset")) { $0.playerLayout = .standard }, shown: { $0.playerLayout != .standard }),
             ]),
+        ] + advisory + [
             SettingsSection(title: trKey("Seek bar"), rows: [
                 toggle("seekPreviewEnabled", trKey("Show thumbnail preview on hover"),
                        trKey("Generates a frame on the fly as you scrub the seek bar. Works on debrid streams and local files.")),

@@ -71,6 +71,10 @@ public struct DownloadItem: Codable, Hashable, Sendable, Identifiable {
     public var total: Int64?
     public var error: String?
     public var startedAt: Int
+    /// When it was stopped by hand.
+    public var canceledAt: Int?
+    /// The release it is of, for the next episode's.
+    public var release: ReleaseMark?
 
     public init(id: String, titleId: String, type: String, name: String, videoId: String, source: DownloadSource, path: String, startedAt: Int) {
         self.id = id; self.titleId = titleId; self.type = type; self.name = name; self.videoId = videoId

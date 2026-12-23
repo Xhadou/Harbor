@@ -350,3 +350,23 @@ private final class OldLibrary {
         #expect(store.keys == ["carriedOver"])
     }
 }
+
+extension CarryOverTests {
+    @Test func whatSavesItselfAndWhatIsNotAskedAgain() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "carry-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let more = [
+            "harbor.auto-download.v1": #"[{"id":"tt1","title":"One","type":"series","addedAt":5,"allowP2p":true,"maxHeight":null,"stop":{"kind":"count","value":3,"from":1},"lastCheckedAt":null,"lastGrabbed":"S1E2","grabbedCount":2,"grabbedKeys":["tt1:S1E1"],"nextAirDate":null,"imdbId":"tt1","lastError":null},{"title":"no id"}]"#,
+            "harbor.advisory.ignored.v1": #"["tt9"]"#, "harbor.player.skipExitConfirm": "1", "harbor.onboarding": #"{"onboarded":true,"nudges":{}}"#,
+        ]
+        _ = carry(more, downloads: folder.appending(path: "downloads.json"))
+        let list = try JSONDecoder().decode([AutoSeries].self, from: Data(contentsOf: folder.appending(path: AutoSeries.file)))
+        #expect(list.count == 1 && list[0].allowP2p && list[0].stop == .init(.count, value: 3, from: 1) && list[0].grabbedCount == 2)
+        #expect(store.string("harbor.advisory.ignored.v1") == #"["tt9"]"# && store.string("advisory.asked") != nil && store.string("harbor.player.skipExitConfirm") == "1")
+    }
+
+    @Test func aNewInstallIsStillAsked() {
+        _ = carry(["harbor.onboarding": #"{"onboarded":false,"nudges":{"content-advisory":false}}"#])
+        #expect(store.string("advisory.asked") == nil)
+    }
+}

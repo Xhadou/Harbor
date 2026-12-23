@@ -16,6 +16,8 @@ public enum PlayerAction: String, CaseIterable, Sendable {
     case zoomOut = "playerPanscanDown"
     case zoomIn = "playerPanscanUp"
     case screenshot = "playerScreenshot"
+    case gif = "playerGifRecord"
+    case clip = "playerClipRecord"
     case editLayout = "playerEditLayout"
     case anime4kToggle = "playerAnime4kToggle"
     case anime4kOn = "playerAnime4kOn"

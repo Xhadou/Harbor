@@ -130,6 +130,8 @@ public struct SourcesRequest: Hashable, Sendable {
     public var auto: AutoPick?
     /// Picked to be saved, not played.
     public var download = false
+    /// Saved together, from one source that holds them all.
+    public var season: [Video] = []
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
 }
