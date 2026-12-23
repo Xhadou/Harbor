@@ -24,6 +24,7 @@ final class Extras {
     /// Live TV of the profile that is in, read when something first asks about it.
     var live: LiveModel? { liveDesk.model }
     @ObservationIgnored private(set) lazy var liveDesk = LiveDesk(app: app)
+    @ObservationIgnored private(set) lazy var sports = SportsDesk(app: app)
     @ObservationIgnored private(set) lazy var addons = AddonDesk(app: app)
     @ObservationIgnored private(set) lazy var catalogues = CatalogueDesk(app: app)
     /// Bumped when the player's layout was changed outside the player.
@@ -87,6 +88,7 @@ final class Extras {
     /// What a changed setting means for an engine that is already up; one that isn't reads it when it starts.
     func settingsChanged(_ keys: Set<String>) {
         liveDesk.settingsChanged(keys)
+        sports.leave()
         guard Engine.shared.isRunning, torrentsOn != nil else { return }
         let on = TorrentRules(settings: app.settings).enabled
         if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream"]), on != torrentsOn {

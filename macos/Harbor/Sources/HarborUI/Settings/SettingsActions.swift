@@ -29,6 +29,8 @@ extension AppModel {
             let main = theirs == nil ? nil : await vault.sealedSetting(theirs!, field)
             keys[field] = KeyState(own: own, value: own ? await vault.sealedSetting(p.syncId, field) : main, primaryHas: main != nil)
         }
+        let borrowed = await trackers.borrowsSportsKey(p.syncId), sports = await trackers.sportsKey(p.syncId)
+        keys[SportsKey.key] = KeyState(own: !borrowed, value: sports.isEmpty ? nil : sports, primaryHas: false)
         let user = await vault.stremioLogin(holder(p))?.user
         let home = await vault.home(p.syncId)
         guard active?.syncId == p.syncId else { return }
@@ -112,6 +114,7 @@ extension AppModel {
             device.forget(id)
             sourceMemory.forget(id)
             LocalPlaces.forget(store, profile: id)
+            SportsStores(store, profile: id).forget()
             store.remove("sharedPin.\(id)")
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
@@ -206,6 +209,7 @@ extension AppModel {
     func saveKey(_ field: String, _ value: String) async -> Bool {
         guard let p = active else { return false }
         let typed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if field == SportsKey.key { return await keepSportsKey(p, typed) }
         do { _ = try await vault.writeSealedSetting(p.syncId, field, typed.isEmpty ? nil : typed) } catch {
             center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
             return false

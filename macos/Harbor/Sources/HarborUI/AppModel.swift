@@ -198,6 +198,7 @@ public final class AppModel {
         await signins.merge(profiles)
         await readConnections()
         extras.liveDesk.accountRead()
+        extras.sports.check()
         if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
     }
 
@@ -473,6 +474,7 @@ public final class AppModel {
     private func browseReady() {
         guard let b = browse else { return }
         openLinked()
+        extras.sports.check()
         Task { await b.loadLibrary() }
         Task { await b.warm() }
         Task { await b.lists.connect() }
@@ -745,7 +747,7 @@ public final class AppModel {
 
     /// The places the sidebar has for this profile.
     public var places: [Place] { sidebar.all.map(\.place) }
-    var sidebar: SidebarPlaces { SidebarPlaces(profile: active, locked: locksHold, settings: settings) }
+    var sidebar: SidebarPlaces { SidebarPlaces(profile: active, locked: locksHold, settings: settings, sports: extras.sports.isOffered) }
 
     public func backToPlace(_ p: Place) {
         guard places.contains(p) else { return }

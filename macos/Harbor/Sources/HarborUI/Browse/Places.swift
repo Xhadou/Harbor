@@ -16,7 +16,7 @@ extension Place {
 
         var places: [Place] {
             switch self {
-            case .browse: [.home, .discover, .movies, .shows, .kids, .anime, .live, .vod]
+            case .browse: [.home, .discover, .movies, .shows, .kids, .anime, .live, .sports, .vod]
             case .library: [.library, .collections, .downloads, .calendar]
             case .more: [.catalogs, .addons]
             }
@@ -32,6 +32,7 @@ extension Place {
         case .kids: tr("nav.kids")
         case .anime: tr("nav.anime")
         case .live: tr("nav.live")
+        case .sports: tr("nav.sports")
         case .vod: tr("nav.playlists")
         case .library: tr("nav.library")
         case .collections: tr("Collections")
@@ -51,6 +52,7 @@ extension Place {
         case .kids: "popcorn"
         case .anime: ""
         case .live: "antenna.radiowaves.left.and.right"
+        case .sports: "sportscourt"
         case .vod: "play.rectangle.on.rectangle"
         case .library: "books.vertical"
         case .collections: "rectangle.stack"
@@ -64,7 +66,7 @@ extension Place {
     /// Its key among the tabs a profile can lock (lockable-tabs.ts); the rest can't be.
     var lock: String? {
         switch self {
-        case .discover, .movies, .shows, .anime, .library, .calendar, .catalogs, .addons: rawValue
+        case .discover, .movies, .shows, .anime, .sports, .library, .calendar, .catalogs, .addons: rawValue
         case .live: "liveTv"
         case .home, .kids, .vod, .collections, .downloads: nil
         }
@@ -87,7 +89,7 @@ struct SidebarPlaces: Equatable {
 
     var all: [Entry] { groups.flatMap(\.entries) }
 
-    init(profile: Profile?, locked: Bool, settings: JSON.Object?) {
+    init(profile: Profile?, locked: Bool, settings: JSON.Object?, sports: Bool = false) {
         let nav = settings?["navCustomization"]?.object
         func names(_ k: String) -> [String] { (nav?[k]?.array ?? []).compactMap(\.text) }
         let order = names("order"), hidden = Set(names("hidden")), renamed = nav?["renamed"]?.object
@@ -96,7 +98,7 @@ struct SidebarPlaces: Equatable {
         groups = Place.Group.allCases.map { group in
             let places = group.places.filter { p in
                 if profile?.kid == true { return p == .kids }
-                if p == .kids || hidden.contains(p.rawValue) || (p == .anime && noAnime) || (p == .live && noLive) || (p == .vod && !films) { return false }
+                if p == .kids || hidden.contains(p.rawValue) || (p == .anime && noAnime) || (p == .live && noLive) || (p == .vod && !films) || (p == .sports && !sports) { return false }
                 return !(locked && (p.lock.map { profile?.lockedTabs.contains($0) ?? false } ?? false))
             }
             let rank = Dictionary(order.enumerated().map { ($1, $0) }) { a, _ in a }

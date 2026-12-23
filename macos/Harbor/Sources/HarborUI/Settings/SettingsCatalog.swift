@@ -22,6 +22,8 @@ struct SettingsTab: Identifiable {
 struct SettingsSection {
     var title: String?
     var subtitle: String?
+    /// Words that fill the subtitle's gaps, looked up too.
+    var filled: [String: String] = [:]
     /// A quiet name over some of a section's rows.
     var group: String?
     var rows: [SettingsRow] = []
@@ -614,7 +616,7 @@ enum SettingsCatalog {
             searchSection,
             strictSection,
             sourceOrderSection,
-        ] + localLibrary),
+        ] + sports + localLibrary),
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),

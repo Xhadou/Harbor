@@ -467,7 +467,7 @@ final class Party {
         case .sources(let r)?:
             let e = r.episode.map { RoomEpisode(season: $0.season, episode: $0.episode, name: $0.label) }
             return RoomPlace(kind: "picker", film: RoomFilm(id: r.roomId ?? r.title.id, title: r.title.name, episode: e, poster: r.title.poster), movie: r.title.isMovie)
-        case .search?, .list?, .person?, .people?, .saga?, .collection?, .queue?, .curated?, .award?, .brands?, .addon?, .addonOrder?: return RoomPlace(kind: "discover")
+        case .search?, .list?, .person?, .people?, .saga?, .collection?, .queue?, .curated?, .award?, .brands?, .addon?, .addonOrder?, .sports?: return RoomPlace(kind: "discover")
         case nil: return RoomPlace(kind: app.place == .library ? "queue" : app.place == .home ? "home" : "discover")
         }
     }

@@ -48,10 +48,11 @@ final class DiscordDesk {
         case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
         case .search, .list, .people, .saga, .collection, .queue, .curated, .award, .brands: return .init("Browsing Discover")
         case .addon, .addonOrder: return .init("Browsing the addon store", state: "Stremio addons")
+        case .sports: return .home
         case nil: break
         }
         return switch app.place {
-        case .home, .kids, .catalogs: .home
+        case .home, .kids, .catalogs, .sports: .home
         case .discover: .init("Browsing Discover")
         case .movies: .init("Browsing movies")
         case .shows: .init("Browsing shows")
