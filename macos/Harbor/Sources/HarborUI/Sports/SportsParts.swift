@@ -152,8 +152,10 @@ struct SideMark: View {
     var body: some View {
         // Two fighters or squads without a picture aren't both their league.
         let own = side.name.isEmpty ? nil : ["combat": "person.fill", "boxing": "person.fill", "esports": "shield.fill"][league?.group ?? ""]
-        SportsMark([logo, side.logo, own == nil ? league?.logo : nil], size: size) {
-            Image(systemName: own ?? SportsWords.symbol(league?.group ?? "")).font(.system(size: size * 0.5, weight: .light)).foregroundStyle(Theme.inkSubtle)
+        if own == nil, let league, league.canvas == "light", side.logo.isEmpty, logo?.isEmpty != false { LeagueMark(league: league, size: size) } else {
+            SportsMark([logo, side.logo, own == nil ? league?.logo : nil], size: size) {
+                Image(systemName: own ?? SportsWords.symbol(league?.group ?? "")).font(.system(size: size * 0.5, weight: .light)).foregroundStyle(Theme.inkSubtle)
+            }
         }
     }
 }
@@ -245,9 +247,9 @@ struct PillLine<Content: View>: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) { HStack(spacing: spacing, content: content).padding(.horizontal, Theme.pageInset) }
-                .scrollIndicators(.never)
+                .scrollIndicators(.never).defaultScrollAnchor(.leading, for: .sizeChanges)
                 .onChange(of: picked) { if let picked { withAnimation(Motion.open) { proxy.scrollTo(picked, anchor: .center) } } }
-                .onAppear { if let picked { proxy.scrollTo(picked, anchor: .center) } }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in if let picked { proxy.scrollTo(picked, anchor: .center) } }
         }
     }
 }

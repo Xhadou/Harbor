@@ -43,8 +43,8 @@ struct EventPage: View {
             }
             .onAppear { keys.moved = { id in withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { proxy.scrollTo(id) } } }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Theme.canvas)
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active, model: model)

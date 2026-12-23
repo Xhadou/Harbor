@@ -343,7 +343,7 @@ private struct PasteStream: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(tr("Paste a stream")).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.ink)
             Text(verbatim: "\(SportsWords.title(desk.game))").font(Typeface.body).foregroundStyle(Theme.inkMuted)
-            TextField("https://", text: $address).textFieldStyle(.roundedBorder).focused($typing).onSubmit(save).onChange(of: address) { wrong = false }
+            TextField("https://", text: $address).textFieldStyle(.plain).fieldSide().tint(Theme.ink).font(.system(size: 13)).padding(.horizontal, 11).frame(height: 34).background(.white.opacity(0.1), in: .rect(cornerRadius: 9)).focused($typing).onSubmit(save).onChange(of: address) { wrong = false }
             Text(tr("The address of the stream itself: HLS, DASH or a video file.")).font(Typeface.small).foregroundStyle(wrong ? Theme.danger : Theme.inkSubtle)
             HStack(spacing: 10) {
                 Spacer()

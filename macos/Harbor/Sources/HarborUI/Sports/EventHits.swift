@@ -15,8 +15,12 @@ struct EventHits: View {
                 ForEach(hits) { h in
                     CardButton(id: CardID(row: "sports", item: h.id), nav: nav, press: { _ in open() }) { lit in
                         HStack(spacing: 16) {
-                            CardPicture(h.thumb ?? h.poster ?? h.badge, width: 96, height: 60).frame(width: 96, height: 60)
-                                .background { Theme.elevated; Image(systemName: "trophy").font(.system(size: 18)).foregroundStyle(Theme.inkSubtle) }
+                            Group {
+                                if let picture = h.thumb ?? h.poster { CardPicture(picture, width: 96, height: 60) } else {
+                                    SportsMark([h.badge], size: 46) { Image(systemName: "trophy").font(.system(size: 18)).foregroundStyle(Theme.inkSubtle) }
+                                }
+                            }
+                            .frame(width: 96, height: 60).background(Theme.elevated)
                                 .clipShape(.rect(cornerRadius: 10))
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(verbatim: h.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)

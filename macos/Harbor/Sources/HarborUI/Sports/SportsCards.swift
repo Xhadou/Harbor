@@ -176,16 +176,19 @@ struct SportsHero: View {
                 }
             }
             if games.count > 1 {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(games) { g in
-                            CardButton(id: CardID(row: Self.picks, item: g.id), nav: nav, press: { _ in show(g.id) }) { lit in HeroPick(game: g, on: g.id == game.id, lit: lit) }
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(games) { g in
+                                CardButton(id: CardID(row: Self.picks, item: g.id), nav: nav, press: { _ in show(g.id) }) { lit in HeroPick(game: g, on: g.id == game.id, lit: lit) }
+                            }
                         }
+                        .padding(.vertical, 8)
                     }
-                    .padding(.vertical, 8)
+                    .scrollIndicators(.never).scrollClipDisabled()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in proxy.scrollTo(game.id, anchor: .center) }
+                    .padding(.vertical, -8)
                 }
-                .scrollIndicators(.never).scrollClipDisabled()
-                .padding(.vertical, -8)
                 .id(Self.picks)
             }
         }

@@ -138,6 +138,14 @@ struct FixtureRow: View {
     let narrow: Bool
     let lit: Bool
 
+    /// The bouts and the place; without a place, who leads or who plays.
+    private func under(_ g: SportsGame) -> String {
+        let venue = g.context?.venue ?? ""
+        let parts = bouts.count > 1 ? [tr("{n} bouts", ["n": bouts.count]), venue] : !venue.isEmpty ? [venue] : [g.away.name, g.home.name]
+        let said = parts.filter { !$0.isEmpty && $0 != g.context?.name }
+        return said.isEmpty ? g.detail : said.joined(separator: " · ")
+    }
+
     var body: some View {
         let g = bouts[0], league = sports.data.league(tag: g.league), group = league?.group ?? ""
         let event = SportsWords.events.contains(group) || (g.source == "thesportsdb-hub" && g.away.name.isEmpty)
@@ -151,10 +159,10 @@ struct FixtureRow: View {
             .font(.system(size: 13, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
             .frame(width: narrow ? 90 : 112, alignment: .leading)
             if event {
-                if group == "esports" { HStack(spacing: 4) { SideMark(side: g.home, league: nil, size: 26); SideMark(side: g.away, league: nil, size: 26) } }
+                if group == "esports" { HStack(spacing: 4) { SideMark(side: g.home, league: league, size: 26); SideMark(side: g.away, league: league, size: 26) } }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: g.context?.name.isEmpty == false ? g.context!.name : g.home.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text(verbatim: bouts.count > 1 ? [tr("{n} bouts", ["n": bouts.count]), g.context?.venue ?? ""].filter { !$0.isEmpty }.joined(separator: " · ") : g.context?.venue.isEmpty == false ? g.context!.venue : g.detail)
+                    Text(verbatim: under(g))
                         .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 }
                 .lineLimit(1)

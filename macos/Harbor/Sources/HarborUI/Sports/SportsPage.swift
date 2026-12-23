@@ -52,6 +52,8 @@ private struct SportsHub: View {
             .onChange(of: sports.tab) { nav.set(nil); proxy.scrollTo("top", anchor: .top) }
             .onChange(of: sports.group) { filter.sport = "all"; filter.league = "all" }
         }
+        // Measured on a frame that can shrink: a scroll view is never narrower than what it holds.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: sports.tab)
         .cardKeys(nav, focused: $focused, when: active, model: model)
@@ -238,6 +240,7 @@ private struct DayStrip: View {
                 }
                 .scrollIndicators(.never)
                 .onChange(of: sports.day, initial: true) { proxy.scrollTo(sports.day, anchor: .center) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in proxy.scrollTo(sports.day, anchor: .center) }
             }
             Button { calendar = true } label: { Image(systemName: "calendar") }.buttonStyle(PillButton(large: true)).help(tr("Choose date")).accessibilityLabel(tr("Choose date"))
                 .popover(isPresented: $calendar, arrowEdge: .bottom) {
