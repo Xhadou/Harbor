@@ -43,12 +43,14 @@ public struct CarryOver {
         "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
         "harbor.addonOrderBackups", StreamBadges.key, AwardIconPacks.key, "harbor.hiddenepisodes.v1", Tips.key, Announcement.seenKey, UpdateChannel.key,
+        TasteBook.shared, VoyageBook.shared, SurprisePick.hidesKey,
         SportsConsent.key, SportsStores.favouritesKey, SportsStores.remindersKey, SportsSources.key,
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
+        TasteBook.key(""), VoyageBook.key(""),
         "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
         SportsStores.favouritesKey + ".", SportsStores.remindersKey + ".",
     ]
@@ -168,7 +170,14 @@ public struct CarryOver {
     }
 
     private mutating func browsing() {
+        // Kept once for the whole Mac before each profile had its own: the primary's (taste-scope.ts).
+        let main = (profiles.first { $0["isPrimary"]?.bool == true } ?? profiles.first)?.string("id")
+        same(SurprisePick.hidesKey, as: "Surprise me")
         for (local, sync) in ids {
+            for (shared, key, kind) in [(TasteBook.shared, TasteBook.key, "taste"), (VoyageBook.shared, VoyageBook.key, "voyages")] {
+                let had = Self.object(old.local[key(local)] ?? (local == main ? old.local[shared] : nil))
+                if !had.isEmpty { put(key(sync), JSON.object(had).serialized, as: kind) }
+            }
             // One arrangement for the whole Mac before; each profile starts from it now.
             for (key, value) in old.local where key.hasPrefix("harbor.pageRows.") {
                 let rows = PageRows(json: .object(Self.object(value)))

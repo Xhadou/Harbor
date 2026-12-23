@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 // Discover's fourteen rows (feed/daily-rows*.ts): what is asked changes with the day, the pages
 // with it, and a row shown in the last ten days gives way to one that wasn't.
@@ -102,6 +103,22 @@ enum DailyRows {
             p["with_genres"] = genres(mix(13), 1).first.map { String($0.id) }
             out.append(DailyRow(key: "provider:\(s.key)", title: "On \(s.name), picked for you", params: p))
         }
+        // daily-rows-people.ts
+        for id in taste.makers(2) {
+            out.append(DailyRow(
+                key: "person_director:\(id)", title: taste.names[id].map { "More from \($0)" } ?? "More from a Favorite Director", kicker: "A name you keep watching",
+                params: floor("6.5", 200, ["with_people": String(id)])))
+        }
+        for id in taste.players(2) {
+            out.append(DailyRow(
+                key: "person_cast:\(id)", title: taste.names[id].map { "Starring \($0)" } ?? "Starring a Favorite", kicker: "An actor you keep watching",
+                params: floor("6.5", 250, ["with_cast": String(id)], by: "popularity.desc")))
+        }
+        for id in taste.themes(2) {
+            out.append(DailyRow(
+                key: "keyword:\(id)", title: "More stories like these", kicker: "Themes you keep returning to",
+                params: floor("6.6", 200, ["with_keywords": String(id), "with_runtime.gte": "70"])))
+        }
         out += [
             DailyRow(key: "trending:_", title: "Trending This Week", kicker: "What people are watching", source: .trending, params: [:]),
             DailyRow(key: "award_winning:_", title: "Award Winning", kicker: "Best Picture winners", source: .awards, params: [:]),
@@ -159,9 +176,10 @@ enum DailyRows {
 extension Browsing {
     /// The Discover page: the day's rows, or Cinemeta's lists without a TMDB key. `store` keeps
     /// which rows were shown lately.
-    public func discover(store: Store, profile: String, taste: Taste = Taste(), seen: SeenTitles = SeenTitles()) -> RowsLoader {
+    /// `picture` keeps what the big picture was chosen from.
+    public func discover(store: Store, profile: String, taste: Taste = Taste(), seen: SeenTitles = SeenTitles(), picture: FeaturedPool = FeaturedPool()) -> RowsLoader {
         if viewer.isKid { return kids() }
-        let rows = tmdb.hasKey ? DailyRows.today(clock: clock, options: options, taste: taste, store: store, profile: profile) : []
+        let rows = daily(store: store, profile: profile, taste: taste)
         let picks = Chance.pick(["Drama", "Comedy", "Action", "Crime", "Sci-Fi", "Thriller", "Horror", "Romance"], 5, seed: clock.dailySeed)
         return RowsLoader(
             rows.map { r in RowSpec(r.key, r.title, kicker: r.kicker) { [self] in try await daily(r, page: $0, taste, seen) } },
@@ -169,11 +187,18 @@ extension Browsing {
                 repeats: .topUp(least: 16, first: ["critically_loved", "award_winning"]), least: 1, most: .max, fullPage: 1, mostPages: 10, leastPage: 4),
             fallback: [cinemetaRow("cinemeta_movies", "Top Movies", "movie"), cinemetaRow("cinemeta_series", "Top Series", "series")]
                 + picks.map { cinemetaRow("cinemeta_\($0)", "Top \($0)", "movie", genre: $0) },
-            hero: { [self] in tmdb.hasKey ? await featured(taste, seen) : [] },
+            hero: { [self] in tmdb.hasKey ? await featured(taste, seen, picture) : [] },
             fallbackHero: { [self] in
                 Array(shown(try await cinemeta.top("movie")).filter { $0.background != nil && !seen.has($0) && !seen.refused.contains($0.id) }.prefix(10))
             })
     }
+
+    private func daily(store: Store, profile: String, taste: Taste) -> [DailyRow] {
+        tmdb.hasKey && !viewer.isKid ? DailyRows.today(clock: clock, options: options, taste: taste, store: store, profile: profile) : []
+    }
+
+    /// The rows Discover would have now, by name: others than it has, and what was learnt since changed them.
+    public func dailyKeys(store: Store, profile: String, taste: Taste) -> [String] { daily(store: store, profile: profile, taste: taste).map(\.key) }
 
     /// daily-rows-select.ts `fetchRowWithFallback`: watched titles last, and a short page asked again less strictly.
     private func daily(_ r: DailyRow, page: Int, _ taste: Taste, _ seen: SeenTitles) async throws -> [Meta] {
@@ -214,7 +239,7 @@ extension Browsing {
     /// Discover's big picture (feed/featured): what is on the profile's services, trending,
     /// best rated and acclaimed, by quality and place in its list with a little of the day's
     /// chance, and never four of one genre in a row.
-    private func featured(_ taste: Taste, _ seen: SeenTitles) async -> [Meta] {
+    private func featured(_ taste: Taste, _ seen: SeenTitles, _ pool: FeaturedPool) async -> [Meta] {
         let mine = StreamingService.all.filter { options.services.contains($0.key) }.prefix(6)
         struct Lane: Sendable {
             let base: Double, trust: Double, strict: Bool
@@ -238,6 +263,28 @@ extension Browsing {
                 try await tmdb.discover("movie", ["vote_average.gte": "8.0", "vote_count.gte": "3000", "sort_by": "vote_count.desc"])
             },
         ]
+        // `acclaimedLane`: the prize winners, asked by their ids as a poster row has no wide picture of them.
+        let winners = AwardWinners.films.page(1).prefix(8).map(\.id)
+        lanes.append(Lane(0.85, 12, strict: false) { [self] in
+            try await withThrowingTaskGroup(of: (Int, BrowseTitle?).self) { group in
+                for (i, id) in winners.enumerated() { group.addTask { (i, try? await title(imdb: id, type: "movie")) } }
+                return try await group.reduce(into: []) { $0.append($1) }.sorted { $0.0 < $1.0 }.compactMap(\.1)
+            }
+        })
+        // `seedGenreLane`
+        let liked = taste.genres.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.prefix(6).filter { $0.value > 0 }
+            .compactMap { Genres.movieId($0.key) ?? ["Action & Adventure": 28, "Sci-Fi & Fantasy": 878][$0.key] }
+        var picked: [Int] = []
+        for id in liked where picked.count < 3 && !picked.contains(id) { picked.append(id) }
+        if !picked.isEmpty {
+            lanes.append(Lane(0.7, 5) { [tmdb, picked] in
+                var out: [BrowseTitle] = []
+                for id in picked {
+                    out += try await tmdb.discover("movie", ["with_genres": String(id), "vote_average.gte": "6.8", "vote_count.gte": "600", "sort_by": "popularity.desc"])
+                }
+                return out
+            })
+        }
         let lists = await withTaskGroup(of: (Int, [BrowseTitle]).self) { group in
             for (i, lane) in lanes.enumerated() { group.addTask { (i, (try? await lane.ask()) ?? []) } }
             var out = [[BrowseTitle]](repeating: [], count: lanes.count)
@@ -245,23 +292,41 @@ extension Browsing {
             return out
         }
         let day = UInt32(truncatingIfNeeded: clock.dayIndex)
-        let genreMost = max(taste.genres.values.map(abs).max() ?? 0, 1)
         var best: [String: (Meta, Double)] = [:]
         var order: [String] = []
+        // What was watched is left out as the choice is made, which it can be again.
         for (lane, list) in zip(lanes, lists) {
-            for (i, t) in list.enumerated() where t.meta.background != nil && t.meta.poster != nil && !t.adult && !seen.has(t.meta) && !seen.refused.contains(t.meta.id) {
+            for (i, t) in list.enumerated() where t.meta.background != nil && t.meta.poster != nil && !t.adult {
                 if lane.strict && t.score > 0 && t.score < 6.8 { continue }
                 let quality = t.score > 0 ? (t.score / 10 * lane.trust + 0.62 * 8) / (lane.trust + 8) : 0.5
                 var chance = Chance.Numbers(Chance.mixSeed(Chance.hash(t.meta.id), day))
-                let liked = min(1, t.meta.genres.reduce(0) { $0 + (taste.genres[$1] ?? 0) / genreMost } / 4)
-                let score = 6 * liked + 2 * quality + 1.2 * lane.base / Double(1 + i) + chance.next() * 0.2
+                let score = 2 * quality + 1.2 * lane.base / Double(1 + i) + chance.next() * 0.2
                 if let had = best[t.meta.id] { if had.1 >= score { continue } } else { order.append(t.meta.id) }
                 best[t.meta.id] = (t.meta, score)
             }
         }
-        var left = order.compactMap { best[$0] }.stableSorted { $0.1 > $1.1 }.map(\.0)
+        pool.fill(order.compactMap { best[$0] })
+        return pool.choose(taste, seen)
+    }
+}
+
+/// What Discover's big picture is chosen from, so that a film just watched can leave it and its
+/// place be taken without asking for anything again (feed/featured/index.ts `rescoreFeatured`).
+public final class FeaturedPool: Sendable {
+    private let items = Mutex<[(meta: Meta, worth: Double)]>([])
+
+    public init() {}
+
+    func fill(_ list: [(Meta, Double)]) { items.withLock { $0 = list.map { ($0.0, $0.1) } } }
+
+    public var isEmpty: Bool { items.withLock(\.isEmpty) }
+
+    /// The best by what they are worth and how much the profile likes their kind.
+    public func choose(_ taste: Taste, _ seen: SeenTitles, _ count: Int = 10) -> [Meta] {
+        var left = items.withLock { $0 }.filter { !seen.has($0.meta) && !seen.refused.contains($0.meta.id) }
+            .map { ($0.meta, $0.worth + 6 * min(1, taste.score($0.meta) / 4)) }.stableSorted { $0.1 > $1.1 }.map(\.0)
         var out: [Meta] = []
-        while out.count < 10, !left.isEmpty {
+        while out.count < count, !left.isEmpty {
             let run = out.suffix(3).map { $0.genres.first }
             let same = run.count == 3 && Set(run).count == 1
             out.append(left.remove(at: same ? left.firstIndex { $0.genres.first != run[0] } ?? 0 : 0))

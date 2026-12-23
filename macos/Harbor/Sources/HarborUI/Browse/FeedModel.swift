@@ -82,6 +82,24 @@ final class FeedModel {
         if state == .ready { withAnimation(Motion.screen) { rows = leading + rows.filter { r in !leading.contains { $0.key == r.key } } } }
     }
 
+    /// The big picture's titles chosen anew, the best first, from what was found for it.
+    @ObservationIgnored var again: (() -> [Meta])?
+
+    /// What was watched leaves the big picture and the next best come after the rest. Not `keeping`,
+    /// as the page is come to, all of it is chosen anew.
+    func rechoose(keeping: Bool) {
+        guard !hero.isEmpty, let list = again?(), !list.isEmpty else { return }
+        let known = Dictionary(hero.map { ($0.id, $0) }) { a, _ in a }, may = Set(list.map(\.id))
+        let kept = keeping ? hero.filter { may.contains($0.id) } : [], had = Set(kept.map(\.id))
+        if keeping, kept.count == hero.count { return }
+        let next = kept + list.lazy.filter { !had.contains($0.id) }.prefix(Self.pictures - kept.count).map { known[$0.id] ?? TitleRef($0) }
+        guard next != hero else { return }
+        withAnimation(.easeInOut(duration: 0.8)) { hero = next }
+        logos()
+    }
+
+    private static let pictures = 8
+
     private func logos() {
         Task { [weak self, resolve, hero] in
             for (i, t) in hero.enumerated() where t.logoArt == nil {
@@ -109,7 +127,7 @@ final class FeedModel {
             next = leading + next
         }
         if next != rows { rows = next }
-        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(8).map(TitleRef.init); logos() }
+        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(Self.pictures).map(TitleRef.init); logos() }
         let to: State = switch page.state {
         case .loading: next.isEmpty ? .loading : .ready
         case .ready: .ready

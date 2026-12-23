@@ -38,6 +38,9 @@ public enum Genres {
     ]
 
     struct Language: Sendable { let code: String, label: String, adjective: String, country: String? }
+    /// "French" is France's.
+    public static func country(of adjective: String) -> String? { languages.first { $0.adjective == adjective }?.country }
+
     static let languages = [
         Language(code: "fr", label: "French Cinema", adjective: "French", country: "FR"),
         Language(code: "ja", label: "Japanese Cinema", adjective: "Japanese", country: "JP"),

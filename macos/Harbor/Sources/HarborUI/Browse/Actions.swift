@@ -55,7 +55,9 @@ extension AppModel {
         guard let b = browse else { return }
         Task {
             switch await b.save(t, on) {
-            case .done: say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
+            case .done:
+                if on { extras.taste.note(t, .watchlist) }
+                say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
             case .locked: say(tr("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more."), "lock")
             case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
             }

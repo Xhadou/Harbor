@@ -47,6 +47,14 @@ final class QueueModel {
 
     func step(_ by: Int) { if items.indices.contains(index + by) { show(items[index + by].id) } }
 
+    /// What was watched since leaves, but not from under someone who is looking at it.
+    func drop(_ gone: (Meta) -> Bool, but looked: Bool) {
+        let left = items.filter { (looked && $0.id == item?.id) || !gone($0.meta) }
+        guard left.count < items.count else { return }
+        if let c = current, !left.contains(where: { $0.id == c }) { current = nil }
+        withAnimation(Motion.quick) { items = left }
+    }
+
     enum Leave { case skip, refuse }
     func leave(_ how: Leave) {
         guard let item else { return }

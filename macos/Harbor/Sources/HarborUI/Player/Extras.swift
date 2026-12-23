@@ -15,6 +15,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var autoDownloads = AutoDownloadDesk(app: app)
     @ObservationIgnored private(set) lazy var lineup = QueueDesk(app: app)
     @ObservationIgnored private(set) lazy var continued = ContinueFacts(app: app)
+    @ObservationIgnored private(set) lazy var taste = TasteDesk(app: app)
     @ObservationIgnored private(set) lazy var ahead = NextAheadDesk(app: app)
     @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
     @ObservationIgnored private(set) lazy var advisories = AdvisoryDesk(app: app)

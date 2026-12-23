@@ -276,6 +276,8 @@ public struct TitleExtras: Hashable, Sendable {
     public var facts: TitleFacts?
     public var tagline: String?
     public var dates: ReleaseDates?
+    /// What a profile's taste learns from it.
+    public var makeup: TitleMakeup?
 
     public init(cast: [CastMember], related: [Meta], clips: [Clip] = [], rating: String? = nil) {
         self.cast = cast; self.related = related; self.clips = clips; self.rating = rating

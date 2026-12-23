@@ -358,6 +358,7 @@ public final class AppModel {
             return
         }
         leaveSettings()
+        extras.taste.flush()
         extras.party.stepOut()
         homeTask?.cancel()
         settingUp = false
@@ -764,7 +765,7 @@ public final class AppModel {
         var origin = origin
         // The page grows out of the picture the card shows, which may be the poster in another language.
         if origin?.art == title.poster, let own = browse?.localArt?.known[title.id] ?? nil { origin?.art = own }
-        fits(title) { [self, origin] in open(.title(title), from: origin) }
+        fits(title) { [self, origin] in extras.taste.note(title, .open); open(.title(title), from: origin) }
     }
 
     /// The sheet over the film takes what is opened from it.
@@ -832,6 +833,7 @@ public final class AppModel {
     public func backToPlace(_ p: Place) {
         guard places.contains(p) else { return }
         searching = false
+        if p != place { browse?.turns(to: p) }
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {
             pages = []
             place = p
@@ -1013,6 +1015,7 @@ public final class AppModel {
         let asked = req
         noteSource(req)
         extras.continued.played(req)
+        if playback == nil { extras.taste.began() }
         // Something else plays in its own window: this takes its place.
         let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = asked } }
         guard playback != nil else { return open() }
@@ -1083,6 +1086,7 @@ public final class AppModel {
         await extras.liveDesk.quit()
         if let active, !home.isEmpty { home.write(active.syncId) }
         dock.finish()
+        extras.taste.flush()
         async let engineGone: Void = extras.stop()
         defer { log.info("settled") }
         let progress = saving, told = Array(telling.values)
@@ -1115,6 +1119,7 @@ public final class AppModel {
         let point = point(req.title.id)
         // A sources list still open under the player starts from here the next time.
         let left = positionFinished(timeOffset: offsetMs, duration: durationMs, point: point) ? nil : offsetMs
+        extras.taste.played(req, done: left == nil)
         for i in pages.indices {
             if case .sources(var r) = pages[i].page, r.title.id == req.title.id, r.videoId == req.videoId {
                 r.startMs = left
@@ -1184,6 +1189,7 @@ public final class AppModel {
             guard playback == nil, active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
             home.keep(p.syncId)
+            browse?.sawMore()
         }
     }
 

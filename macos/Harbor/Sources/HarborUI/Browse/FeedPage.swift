@@ -160,6 +160,7 @@ private struct FeedRows: View {
                 VStack(alignment: .leading, spacing: 44) {
                     if viewport.width > 0 {
                         head(height, look)
+                        if surprises { SurpriseRow(model: model, session: session, feed: feed, nav: nav, width: viewport.width, hide: arranging ? { hides(Self.surprise) } : nil).transition(.opacity) }
                         if place == .anime { NewsBand(desk: model.extras.greetings) }
                         if place == .anime, !session.picks.items.isEmpty {
                             TitleRow(model: model, session: session, nav: nav, row: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items, sizes: sizes, first: true).equatable().transition(.opacity)
@@ -211,6 +212,7 @@ private struct FeedRows: View {
         { [self] in
             var out: [CardNav.Line] = []
             if !feed.hero.isEmpty, !look.hidden.contains(Self.featured) { out.append(.init(row: HeroView.row, items: HeroView.buttons)) }
+            if surprises { out.append(SurpriseRow.line) }
             if place == .anime { out.append(.init(row: AnimePicksModel.row, items: session.picks.items.map(\.id))) }
             if place == .kids { out.append(ContinueRow.line(model)) }
             for s in sections {
@@ -249,24 +251,23 @@ private struct FeedRows: View {
     }
 
     /// Takes one of Discover's own parts off the page.
-    private func hides(_ key: String, _ name: String) -> some View {
-        Button(name, systemImage: "eye.slash") { model.arrangePage(place, among: made.map(\.key)) { $0.showing(key, false) } }.buttonStyle(OnArtButton()).help(tr("Hide row"))
-    }
+    private func hides(_ key: String) { model.arrangePage(place, among: made.map(\.key)) { $0.showing(key, false) } }
+
+    /// "Can't decide?" stands under the big picture once there is something to pick from.
+    private var surprises: Bool { place == .discover && feed.state == .ready && !look.hidden.contains(Self.surprise) && !feed.rows.isEmpty }
 
     @ViewBuilder private func head(_ height: CGFloat, _ look: PageRows) -> some View {
-        let random = place == .discover && !look.hidden.contains(Self.surprise)
         if feed.state == .loading {
             Color.clear.frame(height: height)
         } else if feed.hero.isEmpty || look.hidden.contains(Self.featured) {
-            PageHeading(title: place.title) { if random, !feed.rows.isEmpty { SurpriseButton(model: model, feed: feed) } }.id("top").transition(.opacity)
+            PageHeading(title: place.title).id("top").transition(.opacity)
         } else {
             HeroView(model: model, items: feed.hero, height: height, nav: nav)
                 .overlay(alignment: .topTrailing) {
                     HStack(spacing: 10) {
                         if place == .discover, arranging {
-                            hides(Self.featured, tr("Featured & Recommended"))
-                            if random { hides(Self.surprise, tr("Can't decide?")) }
-                        } else if random { SurpriseButton(model: model, feed: feed) } else if place == .anime { TuneButton(model: model) }
+                            Button(tr("Featured & Recommended"), systemImage: "eye.slash") { hides(Self.featured) }.buttonStyle(OnArtButton()).help(tr("Hide row"))
+                        } else if place == .anime { TuneButton(model: model) }
                     }
                     .padding(.top, 60).padding(.trailing, Theme.pageInset)
                 }
@@ -533,19 +534,5 @@ struct FailureNote: View {
         default:
             PageNote(symbol: "wifi.exclamationmark", title: tr("Couldn't load this page"), text: tr("Check your connection and try again."), action: (tr("Try again"), retry))
         }
-    }
-}
-
-/// Opens a title picked at random from what the page shows (surprise-me.tsx).
-private struct SurpriseButton: View {
-    let model: AppModel
-    let feed: FeedModel
-
-    var body: some View {
-        Button {
-            guard let t = feed.rows.flatMap(\.items).randomElement() else { return }
-            model.open(t)
-        } label: { Label(tr("Surprise me"), systemImage: "dice") }
-            .buttonStyle(OnArtButton())
     }
 }

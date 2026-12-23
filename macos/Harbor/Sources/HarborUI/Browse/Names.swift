@@ -1,3 +1,4 @@
+import Foundation
 import HarborKit
 
 /// The names HarborKit gives rows and lists, in the person's language. They come as English text,
@@ -8,7 +9,13 @@ enum RowNames {
         if whole != name || Words.current.language == "en" { return whole }
         for (head, tail, key) in patterns where name.hasPrefix(head) && name.hasSuffix(tail) && name.count > head.count + tail.count {
             let inner = String(name.dropFirst(head.count).dropLast(tail.count))
-            return Words.current.text(key, ["name": GenreNames.shown(inner), "genre": GenreNames.shown(inner), "decade": GenreNames.shown(inner)])
+            let word = GenreNames.shown(inner)
+            return Words.current.text(key, ["name": word, "genre": word, "decade": word, "service": word])
+        }
+        let two = name.components(separatedBy: " + ")
+        if two.count == 2 { return tr("{genreA} + {genreB}", ["genreA": GenreNames.shown(two[0]), "genreB": GenreNames.shown(two[1])]) }
+        if name.hasSuffix(" Films"), let code = Genres.country(of: String(name.dropLast(6))), let land = Locale(identifier: Words.current.language).localizedString(forRegionCode: code) {
+            return tr("{country} Films", ["country": land])
         }
         return name
     }
@@ -26,6 +33,8 @@ enum RowNames {
         ("Popular ", " Movies", trKey("Popular Movies: {name}")), ("Popular ", " Series", trKey("Popular Series: {name}")),
         ("New in ", "", trKey("New in {genre}")), ("New ", " Series", trKey("New {genre} Series")), ("New ", " Movies", trKey("New Movies: {name}")),
         ("Hidden Gems from the ", "", trKey("Hidden Gems from the {decade}")), ("Hidden ", " Gems", trKey("Hidden Gems: {name}")), ("Best of the ", "", trKey("Best of the {decade}")),
+        ("More from ", "", trKey("More from {name}")), ("Starring ", "", trKey("Starring {name}")), ("Quietly great, ", "", trKey("Quietly great, {decade}")),
+        ("A Short Tonight: ", " Under 90", trKey("A Short Tonight: {genre} Under 90")), ("On ", ", picked for you", trKey("On {service}, picked for you")),
         ("Trending in ", "", trKey("Trending in {name}")), ("Top ", "", trKey("Top {name}")),
     ]
 
@@ -44,6 +53,9 @@ enum RowNames {
         trKey("Horror & Supernatural"), trKey("Slice of Life"), trKey("Mecha"), trKey("Psychological"), trKey("What people are watching"), trKey("Critically acclaimed TV"),
         trKey("Fresh on TV"), trKey("Best Picture winners"), trKey("Critically acclaimed, all time"), trKey("High score, low fanfare"), trKey("Beloved, slightly forgotten"),
         trKey("Beyond the kids' shelf"), trKey("Top rated abroad"), trKey("From the region"), trKey("Animated Movies"), trKey("Family Movies"),
+        trKey("More from a Favorite Director"), trKey("Starring a Favorite"), trKey("A name you keep watching"), trKey("An actor you keep watching"),
+        trKey("More stories like these"), trKey("Themes you keep returning to"), trKey("Recently Released"), trKey("Last 90 days"),
+        trKey("Documentaries Worth Your Night"), trKey("Highly rated, real life"),
         trKey("Spotlight"), trKey("Hidden gems"), trKey("Most popular"), trKey("Highest rated"), trKey("Recent releases"), trKey("Currently airing"),
     ]
 }

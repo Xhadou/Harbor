@@ -21,6 +21,8 @@ final class DiscoverModel {
     let history: Awards
     @ObservationIgnored private unowned let session: BrowseSession
     @ObservationIgnored private var began = false
+    /// The critics' films, the one shown first.
+    @ObservationIgnored private var picks: [Meta] = []
 
     init(_ session: BrowseSession) {
         self.session = session
@@ -47,13 +49,28 @@ final class DiscoverModel {
         queue.load()
         Task { [session] in
             let browsing = session.browsing
-            let found = await browsing.criticsPick(seen: SeenTitles(ids: session.watchedIds), not: Set(hero.map(\.id)))
-            withAnimation(Motion.quick) { pick = .some(found.map(TitleRef.init)) }
-            guard let found else { return }
-            let f = await browsing.criticFacts(found)
-            withAnimation(Motion.quick) { facts = f }
-            if let known = pick.flatMap({ $0 }), known.logoArt == nil, let logo = await session.resolved(known).logoArt { withAnimation(Motion.quick) { pick = .some(known.with(logo: logo)) } }
+            picks = await browsing.criticsPicks(seen: session.seen, not: Set(hero.map(\.id)))
+            await showPick()
         }
+    }
+
+    private func showPick() async {
+        let found = picks.first
+        withAnimation(Motion.quick) { facts = nil; pick = .some(found.map(TitleRef.init)) }
+        guard let found else { return }
+        let f = await session.browsing.criticFacts(found)
+        guard picks.first?.id == found.id else { return }
+        withAnimation(Motion.quick) { facts = f }
+        if let known = pick.flatMap({ $0 }), known.logoArt == nil, let logo = await session.resolved(known).logoArt, picks.first?.id == found.id { withAnimation(Motion.quick) { pick = .some(known.with(logo: logo)) } }
+    }
+
+    /// What was watched since leaves the queue, and the critics' next film takes the place of one that was.
+    func drop(_ gone: (Meta) -> Bool, queueOpen: Bool) {
+        guard began else { return }
+        queue.drop(gone, but: queueOpen)
+        guard let first = picks.first else { return }
+        picks.removeAll(where: gone)
+        if picks.first?.id != first.id { Task { await showPick() } }
     }
 
     func kept(_ id: String) -> CuratedList? { rows.first { $0.id == id } ?? shelf.first { $0.id == id } }
@@ -160,6 +177,7 @@ struct CriticsPickRow: View {
             }
             .frame(height: Self.height)
             .padding(.horizontal, Theme.pageInset)
+            .onChange(of: pick?.id) { at = 0 }
         }
     }
 

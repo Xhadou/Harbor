@@ -105,8 +105,11 @@ extension Browsing {
 
     /// Today's film for Discover (sections.ts `fetchCriticsPickList`, discover.tsx `criticsPick`):
     /// another each day, not one that was seen or is in the big picture.
-    public func criticsPick(seen: SeenTitles = SeenTitles(), not shown: Set<String> = []) async -> Meta? {
-        guard tmdb.hasKey, !viewer.isKid else { return nil }
+    public func criticsPick(seen: SeenTitles = SeenTitles(), not shown: Set<String> = []) async -> Meta? { await criticsPicks(seen: seen, not: shown).first }
+
+    /// The day's, and those that take its place once it was watched.
+    public func criticsPicks(seen: SeenTitles = SeenTitles(), not shown: Set<String> = []) async -> [Meta] {
+        guard tmdb.hasKey, !viewer.isKid else { return [] }
         let day = clock.dayOfYear
         let asks: [[String: String]] = [
             ["vote_average.gte": "8.0", "vote_count.gte": "5000", "sort_by": "vote_average.desc"],
@@ -125,7 +128,7 @@ extension Browsing {
             for l in lists where i < l.count && had.insert(l[i].id).inserted && !seen.has(l[i]) && !shown.contains(l[i].id) { all.append(l[i]) }
         }
         let whole = all.filter { $0.background != nil && $0.description?.nilIfBlank != nil }
-        return whole.isEmpty ? all.first : whole[day % whole.count]
+        return whole.isEmpty ? all : Array(whole[(day % whole.count)...] + whole[..<(day % whole.count)])
     }
 }
 

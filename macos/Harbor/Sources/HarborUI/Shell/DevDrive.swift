@@ -6,7 +6,7 @@ import UserNotifications
 /// Presses and clicks for test builds, read from the file named in `HARBOR_DEV_DRIVE`, so a copy can
 /// be driven without being in front. Only compiled with `HARBOR_DRIVE=1 build-app.sh`.
 /// Lines: `click x y [count]`, `right x y`, `move x y`, `drag x y x2 y2`, `press x y x2 y2` and `release x y`, `scroll x y dy`, `key code[:shift,cmd,ctrl,alt]`,
-/// `point row n` (the pointer over that row's card, `point` alone off them all; `point` with one number says the rows into <file>.menu), `clear` and `press-card` (Delete and Return on that card), `text words`, `open address or path`, `wait ms`; points from the window's top left.
+/// `point row n` (the pointer over that row's card, `point` alone off them all; `point` with one number says the rows into <file>.menu), `step dx dy` (an arrow key), `clear` and `press-card` (Delete and Return on that card), `text words`, `open address or path`, `wait ms`; points from the window's top left.
 @MainActor
 enum DevDrive {
     static let moved = Notification.Name("harbor.drive.moved")
@@ -58,6 +58,7 @@ enum DevDrive {
             cards.point(row.flatMap { $0.items.indices.contains(i) ? CardID(row: $0.row, item: $0.items[i]) : nil })
         case "clear": _ = cards?.clear()
         case "press-card": _ = cards?.press()
+        case "step" where n.count >= 2: cards?.move(dx: Int(n[0]), dy: Int(n[1]))
         case "drag" where n.count >= 4:
             mouse(.leftMouseDown, n[0], n[1])
             for i in 1...12 { await pause(); let t = Double(i) / 12; mouse(.leftMouseDragged, n[0] + (n[2] - n[0]) * t, n[1] + (n[3] - n[1]) * t) }

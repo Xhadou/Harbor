@@ -74,6 +74,7 @@ extension AppModel {
         }
         guard ok else { return false }
         for share in shares { share.keep(store: store, secrets: secrets) }
+        extras.taste.reread()
         return true
     }
 

@@ -12,21 +12,30 @@ public struct SeenTitles: Hashable, Sendable {
         self.ids = ids; self.refused = refused; self.names = Set(names.map(\.watchKey).filter { !$0.isEmpty })
     }
 
-    func has(_ m: Meta) -> Bool { ids.contains(m.id) || (m.imdbId.map(ids.contains) ?? false) || names.contains(m.name.watchKey) }
+    public func has(_ m: Meta) -> Bool { ids.contains(m.id) || (m.imdbId.map(ids.contains) ?? false) || names.contains(m.name.watchKey) }
 }
 
 /// What a profile likes, as the Mac learns it (discover/types.ts `Affinity`): a weight per genre,
-/// decade ("1990s") and language ("fr"). Empty, rows are chosen by the day alone.
+/// decade ("1990s"), language ("fr"), person and theme. Empty, rows are chosen by the day alone.
 public struct Taste: Hashable, Sendable {
     public var genres: [String: Double]
     public var decades: [String: Double]
     public var languages: [String: Double]
+    /// By TMDB's numbers.
+    public var cast: [Int: Double] = [:]
+    public var directors: [Int: Double] = [:]
+    public var creators: [Int: Double] = [:]
+    public var keywords: [Int: Double] = [:]
+    /// The names of the best liked of them.
+    public var names: [Int: String] = [:]
+    /// How many things it was learnt from.
+    public var events = 0
 
     public init(genres: [String: Double] = [:], decades: [String: Double] = [:], languages: [String: Double] = [:]) {
         self.genres = genres; self.decades = decades; self.languages = languages
     }
 
-    public var isEmpty: Bool { genres.isEmpty && decades.isEmpty && languages.isEmpty }
+    public var isEmpty: Bool { events == 0 && genres.isEmpty && decades.isEmpty && languages.isEmpty }
 
     /// daily-rows-select.ts `normalizedAffinity`: 0...1 against the strongest.
     static func share(_ map: [String: Double], _ key: String) -> Double {

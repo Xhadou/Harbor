@@ -62,6 +62,7 @@ public actor Tmdb {
         // Unasked for a language, TMDB lists the artwork in every one.
         if options.art.differs { more += ",images" }
         if kidsOn == nil { more += ",watch/providers" }
+        more += ",keywords"
         guard let raw = await json(key, "\(kind)/\(id)", "&append_to_response=\(credits),recommendations,similar,videos,\(ratings)\(more)") else { return nil }
         let cast: [CastMember] = (raw[credits]?["cast"]?.array ?? []).compactMap { e in
             guard let c = e.object, let name = c["name"]?.text else { return nil }
@@ -80,6 +81,7 @@ public actor Tmdb {
         let related = (metas("recommendations") + metas("similar")).filter { seen.insert($0.id).inserted }.filter { $0.poster != nil }
         var out = TitleExtras(cast: cast, related: related, clips: Self.clips(raw["videos"]?.object), rating: Self.rating(raw[ratings]?.object, kind, region))
         if kidsOn == nil { out.facts = TitleFacts(raw, kind: kind, region: region) }
+        out.makeup = TitleMakeup(raw, kind: kind, cast: cast.compactMap(\.id))
         out.name = raw.content(kind == "movie" ? "title" : "name")
         out.overview = raw.content("overview")
         out.tagline = raw.content("tagline")?.trimmed.nilIfBlank
