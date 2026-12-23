@@ -217,13 +217,3 @@ extension AddonStream {
     /// An entry that only opens a web page has no file behind it, whatever its text says of one.
     public var opensPage: Bool { !JS.truthy(url) && !JS.truthy(infoHash) && JS.truthy(externalUrl) }
 }
-
-extension AddonStream {
-    /// What can be given to another program: the link, the page, or a magnet with the file's name and trackers.
-    public var copyLink: String? {
-        if let link = [url, externalUrl].compactMap(\.self).first(where: { !$0.isEmpty }) { return link }
-        guard let hash = infoHash?.trimmed.lowercased(), hash.count == 40, hash.allSatisfy(\.isHexDigit) else { return nil }
-        let t = TorrentSource(infoHash: hash, trackers: TorrentSource.trackers(sources))
-        return "magnet:?" + (["xt=urn%3Abtih%3A\(hash)"] + (behaviorHints?.filename.map { ["dn=\($0.queryEncoded)"] } ?? []) + t.trackers.map { "tr=\($0.queryEncoded)" }).joined(separator: "&")
-    }
-}

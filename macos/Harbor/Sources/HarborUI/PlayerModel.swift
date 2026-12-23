@@ -23,6 +23,8 @@ final class PlayerModel {
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
+    @ObservationIgnored private(set) lazy var capture = CaptureDesk(model: self)
+    @ObservationIgnored private(set) lazy var rate = RateDesk(model: self)
     @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?
@@ -67,7 +69,7 @@ final class PlayerModel {
     @ObservationIgnored private var skipLookup: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
-    @ObservationIgnored private var closed = false
+    @ObservationIgnored private(set) var closed = false
     /// The watch party this film is watched in.
     var room: RoomPlayback?
     /// What a channel of a playlist needs besides.
@@ -104,7 +106,7 @@ final class PlayerModel {
         picture = PictureModel(player: player, app: app)
         subtitles = SubtitleFinder(app: app)
         sourceList = SourceList(app: app)
-        layout = Self.keptLayout(app)
+        layout = app.playerLayout
         queued = app.queue?.items ?? []
     }
 
@@ -187,7 +189,9 @@ final class PlayerModel {
 
     /// What mpv was given last; nil while that is still being found out.
     private(set) var opened: OpenedSource?
-    private(set) var failure: SourceError?
+    var failure: SourceError?
+    /// How often this source was asked for again because of its services' own trouble.
+    @ObservationIgnored var refusals = 0
     /// How the torrent is doing, while one plays.
     private(set) var swarm: Swarm?
     /// mpv's count of files when this one was asked for: until it goes up, what mpv says is about
@@ -206,7 +210,7 @@ final class PlayerModel {
     /// Nothing of this file has been seen yet.
     var awaitingFrame: Bool { !(current && state.started) }
 
-    private func open(attempt: SourceAttempt, startMs: Int?) {
+    func open(attempt: SourceAttempt, startMs: Int?) {
         self.attempt = attempt
         failure = nil
         opening?.cancel()
@@ -219,28 +223,19 @@ final class PlayerModel {
             if let before { opener.release(before) }
             return
         }
-        if request.source?.playsFromPeers == true {
-            swarm = Swarm()
-            // Its files are not even known until a peer says them.
-            watchingSwarm?.cancel()
-            watchingSwarm = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(75))
-                guard !Task.isCancelled, let self, self.opened == nil else { return }
-                self.swarm?.phase = .none
-            }
-        }
         // The film before must not play on under the loader.
         player.stop()
         let request = request
         opening = Task { [weak self] in
             do {
-                let source = try await opener.open(request, attempt: attempt)
+                let source = try await opener.open(request, attempt: attempt) { [weak self] in self?.awaitPeers($0) }
                 guard let self, !Task.isCancelled else { opener.release(source); return }
                 self.hand(source, startMs: startMs)
             } catch is CancellationError {
             } catch {
                 guard let self, !Task.isCancelled else { return }
                 log.warning("source not opened: \(error.localizedDescription, privacy: .public)")
+                if let r = error as? DebridDesk.Refused { self.refused(r, startMs: startMs); return }
                 // Nobody had it: the loader says so, with a way to try again.
                 if self.swarm != nil, error as? OpenFailure == nil { self.swarm?.phase = .none; return }
                 self.failed(status: nil)
@@ -249,8 +244,28 @@ final class PlayerModel {
         }
     }
 
+    private func awaitPeers(_ on: Bool) {
+        watchingSwarm?.cancel()
+        swarm = on ? Swarm() : nil
+        guard on else { return }
+        // Its files are not even known until a peer says them.
+        watchingSwarm = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(75))
+            guard !Task.isCancelled, let self, self.opened == nil else { return }
+            self.swarm?.phase = .none
+        }
+    }
+
+    func waitForService(_ time: Duration, then: @escaping () -> Void) {
+        opening = Task {
+            try? await Task.sleep(for: time)
+            if !Task.isCancelled { then() }
+        }
+    }
+
     private func hand(_ source: OpenedSource, startMs: Int?) {
         opened = source
+        refusals = 0
         for (k, v) in StreamSetup.options(source.opening) { player.set(k, v) }
         for (k, v) in extras.toneMapping { player.set(k, v) }
         showColors(again: true)
@@ -309,7 +324,7 @@ final class PlayerModel {
     }
 
     /// A source the app picked itself, and that doesn't come up, gives way to the next best one.
-    private func tryAnother() -> Bool {
+    func tryAnother() -> Bool {
         guard !request.others.isEmpty else { return false }
         var next = request
         next.take(next.others.removeFirst().parsed)
@@ -902,6 +917,7 @@ final class PlayerModel {
         keys.stop()
         nowPlaying?.stop()
         pip.end()
+        capture.dropGif()
         seekPictures.close()
         subtitles.stop()
         sync.close()

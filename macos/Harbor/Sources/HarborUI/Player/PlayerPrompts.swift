@@ -11,10 +11,16 @@ struct PlayerTitle: View {
     var body: some View {
         let lines = lines, scale = app.scale("playerTitleScale")
         HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lines.0).font(.system(size: 18 * scale, weight: .semibold)).lineLimit(1)
-                if let under = lines.1 { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+            Button { model.openAbout() } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lines.0).font(.system(size: 18 * scale, weight: .semibold)).lineLimit(1)
+                    if let under = lines.1 { Text(under).font(.system(size: 13 * scale)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .allowsHitTesting(model.hasAbout && !model.tools.editing)
+            .help(model.hasAbout ? tr("About this title") : "")
             .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
             QualityBadges(labels: model.badges, bar: app.setting("qualityBadgeStyle") != "chips")
         }

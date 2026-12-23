@@ -43,8 +43,11 @@ struct MoodTests {
     }
 }
 
+/// The streaming services with only these on.
+private func only(_ on: String...) -> JSON { .object(StreamingServices.all.reduce(into: JSON.Object()) { $0[$1.key] = .bool(on.contains($1.key)) }) }
+
 struct DailyRowsTests {
-    let options = BrowseOptions(settings: ["streaming": ["netflix": true, "hulu": true, "mubi": true, "max": false]])
+    let options = BrowseOptions(settings: ["streaming": only("netflix", "hulu", "mubi")])
 
     func keys(_ iso: String, taste: Taste = Taste(), store: Store = MemoryStore()) -> [String] {
         DailyRows.today(clock: clock(iso), options: options, taste: taste, store: store, profile: "p").map(\.key)
@@ -142,10 +145,13 @@ struct TmdbBrowseTests {
     }
 
     @Test func theSettingsAreTheMacs() {
-        let o = BrowseOptions(settings: ["region": "in", "preferredLanguages": ["Hindi", "Klingon", "fr"], "streaming": ["max": true, "hulu": false]])
+        let o = BrowseOptions(settings: ["region": "in", "preferredLanguages": ["Hindi", "Klingon", "fr"], "streaming": only("max")])
         #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services == ["max"] && o.translateTitles && !o.hideAnime)
         #expect(BrowseOptions(settings: ["region": "JP"]).languages == ["ja"])
         #expect(BrowseOptions(settings: nil) == BrowseOptions())
+        // What isn't written is as it is out of the box (load.ts).
+        #expect(BrowseOptions(settings: ["streaming": ["netflix": false, "mubi": true]]).services.sorted()
+            == ["amcplus", "apple", "crunchyroll", "disney", "hulu", "max", "mubi", "paramount", "peacock", "prime", "shudder", "starz"])
     }
 }
 

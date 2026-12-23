@@ -354,6 +354,7 @@ public final class AppModel {
         settings = nil
         active = p
         extras.reminders.turn(to: p)
+        extras.autoDownloads.begin()
         servers.use(p.syncId)
         local.use(p.syncId)
         place = p.kid ? .kids : .home
@@ -684,7 +685,11 @@ public final class AppModel {
         fits(title) { [self, origin] in open(.title(title), from: origin) }
     }
 
+    /// The sheet over the film takes what is opened from it.
+    @ObservationIgnored var aside: ((Page) -> Bool)?
+
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
+        if aside?(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: page, origin: origin)) }
@@ -717,6 +722,7 @@ public final class AppModel {
     }
 
     private func layOverSources(_ request: SourcesRequest) {
+        _ = aside?(.sources(request))
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }

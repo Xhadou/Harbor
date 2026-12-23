@@ -45,6 +45,8 @@ enum SettingsPart {
     case note(String)
     case shaderPacks([String]), anime4k, torrentEngine, relay
     case backup, repair, caches([KeptCache]), licences, credits, plugins, pluginRepos
+    case debridKeys([KeyRow]), usenet, streamingCatalogs
+    case player(PlayerPart)
 }
 
 struct SettingsChoice {
@@ -59,6 +61,8 @@ struct KeyRow {
     let label: String
     let desc: String
     let placeholder: String
+    /// Where one is made, and the words for it.
+    var page: (words: String, address: String)?
 }
 
 struct SettingsOption: Hashable {
@@ -81,7 +85,7 @@ enum SettingsControl {
     case button(String, danger: Bool = false, @MainActor (AppModel) -> Void)
 }
 
-enum SettingsUnit { case plain, percent, times }
+enum SettingsUnit { case plain, percent, times, pixels }
 
 struct SettingsRow: Identifiable {
     /// The settings field, or a name of the row's own.
@@ -332,6 +336,11 @@ enum SettingsCatalog {
         SettingsSection(title: title, subtitle: subtitle, rows: keys.map { toggle($0.field, $0.label) }, view: .keys(keys))
     }
 
+    private static func debridSection(_ keys: [KeyRow]) -> SettingsSection {
+        SettingsSection(title: trKey("Debrid services"), subtitle: trKey("Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Cached streams play direct. Keys stay local."),
+                        rows: keys.map { toggle($0.field, $0.label) }, view: .debridKeys(keys))
+    }
+
     // MARK: Languages
 
     private static let languages = SettingsPage(id: "languages", label: trKey("Languages"), symbol: "globe", tabs: [
@@ -465,13 +474,17 @@ enum SettingsCatalog {
 
     private static let sources = SettingsPage(id: "sources", label: trKey("Sources"), symbol: "server.rack", tabs: [
         SettingsTab(id: "services", label: trKey("Services"), sections: [
-            keySection(trKey("Debrid services"), [
+            debridSection([
                 KeyRow(field: "rdKey", label: trKey("Real-Debrid API token"), desc: "real-debrid.com/apitoken", placeholder: trKey("API token")),
                 KeyRow(field: "tbKey", label: trKey("TorBox API key"), desc: "torbox.app/settings", placeholder: trKey("API key")),
                 KeyRow(field: "adKey", label: trKey("AllDebrid API key"), desc: "alldebrid.com/apikeys", placeholder: trKey("API key")),
                 KeyRow(field: "pmKey", label: trKey("Premiumize API key"), desc: "premiumize.me/account", placeholder: trKey("API key")),
                 KeyRow(field: "dlKey", label: trKey("Debrid-Link API key"), desc: "debrid-link.com/webapp/apikey", placeholder: trKey("API key")),
             ]),
+            SettingsSection(title: trKey("Usenet"), subtitle: trKey("Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns."),
+                            rows: [toggle("usenet.easynews", "Easynews+")], view: .usenet),
+            SettingsSection(title: trKey("Streaming catalogs"), subtitle: trKey("Top titles per service. Toggle off the ones you don't pay for."),
+                            rows: [toggle("streaming", trKey("Streaming catalogs"))], view: .streamingCatalogs),
         ]),
         homeServers,
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [

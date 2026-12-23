@@ -13,6 +13,12 @@ public struct SubCue: Hashable, Sendable {
 public enum SubtitleFile {
     public enum Format: String, Sendable { case srt, vtt, ass, ssa, sub }
 
+    /// What a saved one is called: its release or language, without what a file name can't hold.
+    public static func saveName(_ title: String, ext: String) -> String {
+        let base = String(String(title.isEmpty ? "subtitle" : title).map { "\\/:*?\"<>|".contains($0) ? "_" : $0 }.prefix(80))
+        return base + "." + (ext.isEmpty ? "srt" : ext.lowercased())
+    }
+
     public static func cues(_ raw: String, format: Format? = nil) -> [SubCue] {
         var text = raw.replacingOccurrences(of: "\r\n", with: "\n", options: .literal).replacingOccurrences(of: "\r", with: "\n", options: .literal)
         if text.unicodeScalars.first == "\u{FEFF}" { text.unicodeScalars.removeFirst() }

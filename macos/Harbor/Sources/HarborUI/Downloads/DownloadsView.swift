@@ -76,6 +76,7 @@ struct DownloadsView: View {
                 Text(summary).font(.system(size: 13.5).monospacedDigit()).foregroundStyle(Theme.inkSubtle).contentTransition(.numericText())
             }
             Spacer(minLength: 16)
+            AutoDownloadButton(model: model)
             Button { place.toggle() } label: {
                 HStack(spacing: 7) {
                     Image(systemName: "folder").font(.system(size: 13, weight: .medium))

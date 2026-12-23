@@ -13,6 +13,8 @@ public struct StreamChoices: Sendable {
     /// The addons put in order, by key.
     public var priority: [String] = []
     public var filter: CustomStreamFilter?
+    /// Megabits a second the line can carry; sources that need more rank lower.
+    public var bandwidth: Double?
 
     public init() {}
 
@@ -25,6 +27,7 @@ public struct StreamChoices: Sendable {
         addonTimeout = min(max(s["addonTimeoutSec"]?.looseDouble ?? 30, 8), 120)
         priority = StreamPriorityList.read(s).map(\.key)
         filter = CustomStreamFilters.active(s)
+        bandwidth = s["bandwidthMbps"]?.looseDouble.flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// What was asked for, for the checks: the title, its year, and the episode of a show.
@@ -74,18 +77,13 @@ public struct StreamChoices: Sendable {
 }
 
 extension RankedSources {
-    /// `streams` as the profile's settings rank and narrow them, best first.
+    /// `streams` as the profile's settings rank and narrow them, best first. With a debrid service
+    /// every torrent is kept, as the service can fetch it. `pages`: with what opens in a browser only.
     public static func rank(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices,
-                            torrents: TorrentRules = TorrentRules(enabled: false), clock: StreamClock) -> [ScoredStream] {
-        let playable = streams.filter { playable($0, torrents: torrents.enabled) }
-        if playable.isEmpty { return [] }
-        let input = PipelineInput(
-            trust: choices.trust(asked),
-            score: ScoreOptions(activeDebrids: [], preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
-                                mediaKind: asked.type == "movie" ? .movie : .series, respectAddonOrder: choices.addonOrder),
-            priorityActive: !choices.priority.isEmpty)
-        let all = StreamPipeline.run(addons: playable, input: input, clock: clock).picker.all
-        return choices.narrowed(all.filter { TorrentSource($0.parsed.stream) == nil || torrents.allows($0.parsed) })
+                            torrents: TorrentRules = TorrentRules(enabled: false), services: SourceServices = SourceServices(), pages: Bool = false,
+                            clock: StreamClock) -> [ScoredStream] {
+        let all = found(streams, for: asked, choices: choices, torrents: torrents, services: services, clock: clock)
+        return pages ? all.all : all.playable
     }
 }
 

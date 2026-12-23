@@ -41,7 +41,7 @@ public struct BrowseOptions: Hashable, Sendable {
         hideAnime = s.object("hideContent")?.bool("anime") ?? false
         hideAdult = s.object("hideContent")?.bool("adult") ?? true
         hiddenOrigins = Set(s.strings("animeExcludeOrigins") ?? [])
-        services = (s.object("streaming") ?? JSON.Object()).compactMap { $1.looseBool == true ? $0 : nil }
+        services = StreamingServices.all.map(\.key).filter { StreamingServices.isOn($0, s) }
         localeBias = s.bool("feedLocaleBias") ?? true
         translateOverviews = s.bool("translateDescriptions") ?? true
         animeNaming = s.string("animeTitleLanguage").flatMap(AnimeNaming.init) ?? .english

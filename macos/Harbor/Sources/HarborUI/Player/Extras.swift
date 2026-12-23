@@ -12,6 +12,10 @@ final class Extras {
     @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
     /// The list of downloads is read when something first asks about it.
     @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
+    @ObservationIgnored private(set) lazy var autoDownloads = AutoDownloadDesk(app: app)
+    @ObservationIgnored private(set) lazy var ahead = NextAheadDesk(app: app)
+    @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
+    @ObservationIgnored private(set) lazy var advisories = AdvisoryDesk(app: app)
     @ObservationIgnored private(set) lazy var trailers = TrailerDesk(app: app)
     @ObservationIgnored private(set) lazy var reminders = ReminderDesk(app: app)
     @ObservationIgnored private(set) lazy var discord = DiscordDesk(app: app)

@@ -97,6 +97,7 @@ struct MainView: View {
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
         switch entry.page {
         case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
+        case .sources(let request) where !request.season.isEmpty: SeasonDownloadView(model: model, request: request, active: top && !model.center.isOpen)
         case .sources(let request) where model.showsTable(request): PickerPage(model: model, request: request, active: top && !model.center.isOpen)
         case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
         default: if let b = model.browse { BrowsePageView(model: model, session: b, page: entry.page, active: top && !model.center.isOpen) }

@@ -1,5 +1,6 @@
 import AppKit
 import HarborEngine
+import HarborKit
 import Observation
 
 /// Pictures of the film for the seek bar (use-trickplay.ts), from a second mpv that starts once the
@@ -21,10 +22,46 @@ final class SeekPictures {
     @ObservationIgnored private var hereOnly = false
     @ObservationIgnored weak var model: PlayerModel?
 
+    // Seekr's sheets come first, where the viewer has a key for them (use-seekr.ts).
+    private var track: SeekrTrack?
+    private var sheets: [String: CGImage] = [:]
+    @ObservationIgnored private var fetching: Set<String> = []
+    @ObservationIgnored private var seekr: Task<Void, Never>?
+    @ObservationIgnored private var asked: (query: String, key: String, http: HTTPClient, at: Date)?
+
+    /// There is a picture for the card, or one may come.
+    var shows: Bool { on || track != nil }
+
+    func ask(seekr query: String?, key: String?, http: HTTPClient) {
+        seekr?.cancel()
+        track = nil; sheets = [:]; fetching = []; asked = nil
+        guard let query, let key, !key.isEmpty else { return }
+        asked = (query, key, http, .now)
+        seekr = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, let found = await SeekrTrack.load(query, key: key, http: http), !Task.isCancelled else { return }
+            self?.track = found
+        }
+    }
+
+    private func sheet(_ url: String) {
+        guard sheets[url] == nil, let asked, fetching.insert(url).inserted else { return }
+        Task { [weak self] in
+            let answer = try? await asked.http.send(HTTPRequest("GET", url))
+            guard let self, self.track != nil else { return }
+            if let answer, answer.ok, let source = CGImageSourceCreateWithData(answer.body as CFData, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+                self.sheets[url] = image
+            } else if Date().timeIntervalSince(asked.at) > 20 {
+                // Its addresses are signed for a while only.
+                self.ask(seekr: asked.query, key: asked.key, http: asked.http)
+            }
+        }
+    }
+
     private static func bucket(_ s: Double) -> Int { Int((s / 2).rounded()) }
 
     func open(_ source: OpenedSource, engine: Engine) {
-        close()
+        stop()
         on = true
         hereOnly = source.torrent != nil
         hearing = Task { [weak self] in
@@ -67,6 +104,7 @@ final class SeekPictures {
 
     /// The pointer is here: asked for once it settles, so a sweep over the bar asks for little.
     func look(_ seconds: Double) {
+        if let tile = track?.tile(at: seconds) { return sheet(tile.url) }
         guard on else { return }
         looking = true
         let b = Self.bucket(seconds)
@@ -84,6 +122,7 @@ final class SeekPictures {
 
     /// The picture for a time, or the nearest there is while that one is on its way.
     func picture(near seconds: Double) -> CGImage? {
+        if let t = track?.tile(at: seconds), let s = sheets[t.url] { return s.cropping(to: CGRect(x: t.x, y: t.y, width: t.w, height: t.h)) }
         let b = Self.bucket(seconds)
         if let exact = pictures[b] { return exact }
         for d in 1...15 { if let near = pictures[b - d] ?? pictures[b + d] { return near } }
@@ -91,6 +130,11 @@ final class SeekPictures {
     }
 
     func close() {
+        ask(seekr: nil, key: nil, http: URLSessionHTTP())
+        stop()
+    }
+
+    private func stop() {
         guard on || session != nil else { return }
         hearing?.cancel(); asking?.cancel(); warming?.cancel()
         session = nil

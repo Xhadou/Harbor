@@ -70,24 +70,25 @@ private func inTime<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable 
 }
 
 extension RankedSources {
-    /// `streams` as the settings rank them, with everything a page to pick from asks. `debrids`: the services the
+    /// `streams` as the settings rank them, with everything a page to pick from asks. `services`: those the
     /// profile has a key for, with what they hold; a torrent one of them holds or could fetch is shown as well.
     public static func found(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices, torrents: TorrentRules = TorrentRules(enabled: false),
-                             debrids: [DebridHoldings] = [], mode: String? = nil, unchecked: Bool = false, clock: StreamClock) -> FoundSources {
+                             services: SourceServices = SourceServices(), mode: String? = nil, unchecked: Bool = false, clock: StreamClock) -> FoundSources {
         var out = FoundSources()
-        out.raw = streams.count
-        let shown = streams.filter { $0.opensPage || playable($0, torrents: torrents.enabled || !debrids.isEmpty) }
-        if shown.isEmpty { return out }
+        let fetched = !services.slugs.isEmpty
+        out.raw = streams.count + services.library.count
+        let shown = streams.filter { $0.opensPage || playable($0, torrents: torrents.enabled || fetched) }
+        if shown.isEmpty && services.library.isEmpty { return out }
         var choices = choices
         if unchecked { choices.safety = .off }
         let input = PipelineInput(
             trust: choices.trust(asked),
-            score: ScoreOptions(activeDebrids: debrids.map(\.slug), preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
+            score: ScoreOptions(activeDebrids: services.slugs, preferredLanguages: choices.languages.isEmpty ? nil : choices.languages, bandwidthMbps: choices.bandwidth,
                                 mediaKind: asked.type == "movie" ? .movie : .series, respectAddonOrder: choices.addonOrder),
-            debrids: debrids, priorityActive: !choices.priority.isEmpty)
-        let result = StreamPipeline.run(addons: shown, input: input, clock: clock)
+            debrids: services.holdings, priorityActive: !choices.priority.isEmpty)
+        let result = StreamPipeline.run(library: services.library, addons: shown, input: input, clock: clock)
         out.dropped = result.rejected.map(\.reason)
-        let usable = result.picker.all.filter { !$0.parsed.playsFromPeers || !debrids.isEmpty || torrents.allows($0.parsed) }
+        let usable = result.picker.all.filter { !$0.parsed.playsFromPeers || fetched || torrents.allows($0.parsed) }
         let listed = StreamModes.filter(usable, mode: mode)
         out.all = choices.narrowed(listed)
         out.fellBack = choices.filter.map { f in !listed.isEmpty && !listed.contains { CustomStreamFilters.matches($0.parsed, f) } } ?? false

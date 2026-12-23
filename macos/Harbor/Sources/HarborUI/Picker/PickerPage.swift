@@ -111,7 +111,7 @@ struct PickerPage: View {
         if !again { let m = await details; withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { meta = m } } else { _ = await details }
         await run
         guard !Task.isCancelled else { return }
-        let ready = model.starters(desk.found.playable)
+        let ready = desk.found.playable
         if !again, let auto = request.auto, active, let pick = model.pick(auto, from: ready, title: request.title, host: host) {
             model.play(pick, for: filled, meta: meta, others: ready.filter { $0 != pick && model.mayStart($0.parsed) })
             model.dropSources()
@@ -130,27 +130,14 @@ struct PickerPage: View {
     }
 
     private func press(_ s: TableSource) {
-        switch PickAction.of(s, state, model) {
+        switch PickAction.of(s, model) {
         case .page: if let url = s.source.parsed.stream.externalUrl.flatMap(URL.init), ["http", "https"].contains(url.scheme?.lowercased() ?? "") { NSWorkspace.shared.open(url) }
         case .play:
             model.failedSources.remove(s.source.parsed.stream)
             model.asking(s.source.parsed) { model.play(s.source, for: filled, meta: meta) }
-        case .cache: fetch(s)
+        case .cache: model.extras.debrids.queue(s.source.parsed)
         case .queued: break
         case .none: model.say(tr("Not cached"), "bolt.slash")
-        }
-    }
-
-    /// Tells TorBox to fetch a torrent it does not have yet.
-    private func fetch(_ s: TableSource) {
-        guard let torrent = TorrentSource(s.source.parsed.stream), let torbox = model.torbox, state.sending == nil else { return }
-        withAnimation(Motion.quick) { state.sending = torrent.infoHash }
-        Task {
-            do {
-                try await torbox.queue(torrent)
-                withAnimation(Motion.quick) { _ = state.queued.insert(torrent.infoHash) }
-            } catch let e as TorBoxDebrid.Failure { model.say(PickerWords.debrid(e), "exclamationmark.triangle") } catch {}
-            withAnimation(Motion.quick) { state.sending = nil }
         }
     }
 }

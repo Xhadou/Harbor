@@ -269,6 +269,8 @@ struct SourceError: Equatable {
     var host: String?
     var title: String
     var detail: String
+    /// Its debrid services are down, not the source.
+    var down = false
 
     init(status: Int?, host: String?, exhausted: Bool = false) {
         self.status = status; self.host = host

@@ -36,9 +36,6 @@ final class PickerState {
     /// A party's order stands until a heading is used.
     var sorted = false
     private(set) var order = Order.harbor
-    /// The hashes TorBox was told to fetch, and the one it is being told of.
-    var queued: Set<String> = []
-    var sending: String?
 
     /// The addons' logos, by id.
     @ObservationIgnored private(set) var logos: [String: String] = [:]
@@ -95,18 +92,17 @@ final class PickerState {
 /// What a press on a source does (pick-action-button.tsx).
 enum PickAction: Equatable {
     case play, page
-    /// TorBox has to fetch it first.
+    /// A service has to fetch it first.
     case cache(String)
     case queued(String)
     /// Nothing here can play it.
     case none
 
-    @MainActor static func of(_ s: TableSource, _ state: PickerState, _ model: AppModel) -> PickAction {
+    @MainActor static func of(_ s: TableSource, _ model: AppModel) -> PickAction {
         let p = s.source.parsed
         if s.opensPage { return .page }
         guard p.playsFromPeers else { return .play }
-        if let hash = p.stream.infoHash?.lowercased(), state.queued.contains(hash) { return .queued("TorBox") }
-        if let service = model.pickDebrids.first(where: \.queues) { return .cache(service.name) }
+        if let service = model.pickDebrids.first(where: \.queues) { return model.extras.debrids.isQueued(p) ? .queued(service.name) : .cache(service.name) }
         return TorrentRules(settings: model.settings).allows(p) ? .play : .none
     }
 }
@@ -217,16 +213,6 @@ enum PickAction: Equatable {
         case .timedOut: tr("timed out")
         case .refused: tr("returned an error")
         case .unreachable: tr("couldn't be reached")
-        }
-    }
-
-    static func debrid(_ f: TorBoxDebrid.Failure) -> String {
-        switch f {
-        case .unauthorized: tr("{name} rejected your API key.", ["name": "TorBox"])
-        case .notPremium: tr("Your {name} subscription looks expired.", ["name": "TorBox"])
-        case .rateLimited: tr("{name} is rate-limiting Harbor right now.", ["name": "TorBox"])
-        case .other(let code): tr("{name} returned an error ({code}).", ["name": "TorBox", "code": code])
-        default: tr("{name} is temporarily unavailable (server error).", ["name": "TorBox"])
         }
     }
 

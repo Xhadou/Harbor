@@ -50,7 +50,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Live TV, guide, recording, multiview, playlist films and series                            | partly | No live preview in the featured channel, no channels in the global search, no webhook reminder before a programme                |
 | Sports                                                                                     | no     |                                                                                                                                  |
 | Social profile, friends, status, shared lists                                              | no     |                                                                                                                                  |
-| Downloads                                                                                  | partly | No series that download by themselves                                                                                            |
+| Downloads                                                                                  | yes    |                                                                                                                                  |
 | Queue page                                                                                 | partly | The queue is in the player only                                                                                                  |
 
 ## Title page
@@ -60,7 +60,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Play and Resume at the right episode, Sources, trailer, library, watched                              | yes    |                      |
 | Seasons, episodes, mark an episode                                                                    | yes    |                      |
 | Cast, more like this, ratings                                                                         | yes    |                      |
-| Downloads from the page                                                                               | yes    | A season at once: no |
+| Downloads from the page                                                                               | yes    | A season at once is built (SeasonDownloadButton), its button on the page is not placed yet |
 | Backdrop trailer                                                                                      | yes    |                      |
 | Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | no     |                      |
 | Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | no     |                      |
@@ -79,7 +79,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there      |
 | Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                                   |
 | Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards                |
-| Cache on the service, copy link, open in browser                         | yes    | TorBox only; the other debrid services aren't there            |
+| Cache on the service, copy link, open in browser                         | yes    |                                                                 |
 
 ## Player
 
@@ -87,23 +87,23 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | ------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------ |
 | Play, seek, volume and boost, speed, chapters, full screen                     | yes    |                                                                    |
 | Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                                    |
-| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    | No subtitle frame rate, no saving one to disk                      |
+| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    |                                                                    |
 | Skip intro, recap and credits, undo; next episode; still watching              | yes    |                                                                    |
 | Sources and episodes in the player, queue                                      | yes    |                                                                    |
 | Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                    |
 | Anime4K, more shaders, Smart picture                                           | yes    |                                                                    |
 | SVP motion smoothing                                                           | no     |                                                                    |
-| Picture in picture                                                             | yes    | Subtitles in a window of their own: no                             |
+| Picture in picture                                                             | yes    |                                                                    |
 | Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                                    |
 | Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes    | Drawing on the picture: no                                         |
-| Player layout editor                                                           | partly | No own icons, layout profiles, import and export, or Stremio order |
+| Player layout editor                                                           | yes    | Panel corners and button sizes are kept, not drawn                 |
 | Stats, console, screenshots, A-B loop, sleep timer, lock                       | yes    |                                                                    |
-| Clip and GIF recording                                                         | no     |                                                                    |
-| X-Ray, cast and queue sheet over the film                                      | no     |                                                                    |
-| Content advisory at the start, clock in full screen with the end time          | partly | The clock is a layout control; no advisory                         |
+| Clip and GIF recording                                                         | yes    |                                                                    |
+| X-Ray, cast and queue sheet over the film                                      | yes    | No X-Ray: the current Mac app has no way to turn it on             |
+| Content advisory at the start, clock in full screen with the end time          | yes    | The clock is a layout control                                      |
 | Reporting an inserted ad                                                       | no     |                                                                    |
-| Playing in an external mpv                                                     | no     |                                                                    |
-| Next episode downloaded ahead                                                  | no     |                                                                    |
+| Playing in an external mpv                                                     | no     | Nor in the current Mac app, whose settings hide it there           |
+| Next episode downloaded ahead                                                  | yes    |                                                                    |
 | Media keys, Now Playing                                                        | yes    |                                                                    |
 
 ## Settings
@@ -115,12 +115,11 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | General          | Prepare ahead while choosing; asking which profile and default profile at start in full                                                                                                                                   |
 | Account          | Nuvio as provider; own picture upload; account name sync; addon mode for profiles                                                                                                                 |
 | Trackers         | PublicMetaDB, Letterboxd, Last.fm                                                                                                                                                                                         |
-| Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
+| Playback         | Engine choice                                                                                                                                                                                                             |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
-| Sources          | Services: Usenet and streaming catalogues, subscription health                                                                                                                                               |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
-| Shortcuts        | Search, Settings, interface scale; clip and GIF; restart server. Keyboard and TV-style navigation switches                                                                                                                |
+| Shortcuts        | Search, Settings, interface scale; restart server. Keyboard and TV-style navigation switches                                                                                                                |
 | Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                                           |
 | Advanced         | Metadata: episode order, custom poster service, hide adult content                                                                                                                                           |
 | More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Badges, Award icons, Webhooks                           |

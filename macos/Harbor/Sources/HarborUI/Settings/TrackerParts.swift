@@ -228,6 +228,7 @@ private struct KeyDialog: View {
             }
             HStack(spacing: 10) {
                 if !now.isEmpty { Button(tr("common.remove")) { save("") }.buttonStyle(.settingDanger) }
+                else if let page = row.page, let url = URL(string: page.address) { Button(tr(page.words)) { NSWorkspace.shared.open(url) }.buttonStyle(.setting) }
                 Spacer()
                 Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
                 Button(tr("common.save")) { save(draft) }.buttonStyle(.settingMain).disabled(busy || draft == now)

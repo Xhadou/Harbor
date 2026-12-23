@@ -23,6 +23,13 @@ public enum Genres {
     public static func movieId(_ name: String) -> Int? { movie.first { $0.name == name }?.id ?? (name == "Science Fiction" ? 878 : nil) }
     public static func tvId(_ name: String) -> Int? { tv.first { $0.name == name }?.id ?? movieId(name).flatMap { movieToTv[$0] } }
 
+    /// The same genre as films or shows call it, else Drama (genre-filter-model.tsx `remapGenre`).
+    public static func name(_ name: String, as kind: String) -> String {
+        let there = kind == "movie" ? movieNames : tvNames
+        let id = kind == "movie" ? movieId(name) ?? tvId(name).map { [10759: 28, 10765: 878, 10768: 10752][$0] ?? $0 } : tvId(name)
+        return id.flatMap { there[$0] } ?? "Drama"
+    }
+
     struct Decade: Sendable { let label: String, from: String, to: String }
     static let decades = [
         Decade(label: "70s", from: "1970-01-01", to: "1979-12-31"), Decade(label: "80s", from: "1980-01-01", to: "1989-12-31"),

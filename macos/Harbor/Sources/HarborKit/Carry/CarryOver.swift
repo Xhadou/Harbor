@@ -40,6 +40,7 @@ public struct CarryOver {
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
+        "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
         "harbor.addonOrderBackups",
     ]
@@ -66,6 +67,7 @@ public struct CarryOver {
         addons()
         playback()
         savedFiles()
+        savedByThemselves()
         servers()
         localLibrary()
         rest()
@@ -209,7 +211,7 @@ public struct CarryOver {
             if let queue = Self.object(old.local["harbor.queue.v2.profile.\(local)"]).array("items")?.compactMap(Self.queued), !queue.isEmpty {
                 put("queue.\(sync)", JSON.array(queue).serialized, as: "queue")
             }
-            if let bar = playerBar() { put("player.layout.\(sync)", bar, as: "player layout") }
+            if let bars = playerBars() { put(LayoutProfiles.key(sync), bars, as: "player layouts") }
         }
         finished()
     }
@@ -269,13 +271,10 @@ public struct CarryOver {
         return .object(out)
     }
 
-    /// The layout that was on for Harbor's own player.
-    private func playerBar() -> String? {
-        let all = Self.object(old.local["harbor.player.chrome.profiles.v1"])
-        guard let on = all.object("active")?.string("default"),
-              let layout = all.array("profiles")?.first(where: { $0.object?.string("id") == on })?.object?.object("config"),
-              let controls = layout["controls"] else { return nil }
-        return JSON.object(["controls": controls, "options": layout["options"] ?? .object(JSON.Object())]).serialized
+    /// The player's layouts, which were one list for the whole Mac.
+    private func playerBars() -> String? {
+        let all = LayoutProfiles(json: .object(Self.object(old.local["harbor.player.chrome.profiles.v1"])))
+        return all.list.isEmpty ? nil : all.json.serialized
     }
 
     /// The finales already counted, so that playing one again doesn't start a rewatch on the lists.
@@ -303,6 +302,15 @@ public struct CarryOver {
             try Data(JSON.array(list).serialized.utf8).write(to: downloads, options: [.atomic, .completeFileProtectionUnlessOpen])
             taken["downloads"] = list.count
         } catch { taken["downloads"] = 0 }
+    }
+
+    /// The shows whose new episodes save themselves, beside the list of downloads.
+    private mutating func savedByThemselves() {
+        guard let file = downloads?.deletingLastPathComponent().appending(path: AutoSeries.file), !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
+              let list = Self.array(old.local["harbor.auto-download.v1"])?.filter({ $0.object?.string("id") != nil }), !list.isEmpty else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let wrote: Void? = try? Data(JSON.array(list).serialized.utf8).write(to: file, options: .atomic)
+        taken["automatic downloads"] = wrote == nil ? 0 : list.count
     }
 
     private static func download(_ item: JSON) -> JSON? {
@@ -373,6 +381,11 @@ public struct CarryOver {
             if let date = day.string("date") { put("curfew.\(sync)", "\(date)|\(day.int("seconds") ?? 0)|\(day["unlocked"]?.bool ?? false)", as: "today's screen time") }
         }
         for key in [SavedLooks.key, SubtitleMemory.key, SyncSaved.key] { same(key, as: "subtitle looks and choices") }
+        same("harbor.player.skipExitConfirm", as: "questions already asked")
+        same("harbor.advisory.ignored.v1", as: "titles without an advisory")
+        // Only a new install is asked about it.
+        let told = Self.object(old.local["harbor.onboarding"])
+        if !told.isEmpty, told.object("nudges")?["content-advisory"]?.bool != false { put("advisory.asked", "1", as: "questions already asked") }
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")

@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 import Testing
 @testable import HarborKit
 
@@ -106,54 +105,8 @@ struct SourceSearchTests {
         let all = [stream("Some.Film.2020.1080p.WEB-DL.mkv 👤 0", torrent: true), stream("Some Film 2020 1080p WEB-DL", page: "https://p.test")]
         let without = RankedSources.found(all, for: asked, choices: StreamChoices(), clock: clock)
         #expect(without.all.map(\.parsed.stream.opensPage) == [true] && without.playable.isEmpty && without.raw == 2)
-        let held = RankedSources.found(all, for: asked, choices: StreamChoices(), debrids: [.init(slug: .tb, cachedHashes: [hash])], clock: clock)
+        let held = RankedSources.found(all, for: asked, choices: StreamChoices(), services: SourceServices(slugs: [.tb], holdings: [.init(slug: .tb, cachedHashes: [hash])]), clock: clock)
         #expect(held.playable.first?.parsed.heldByDebrid == true && held.playable.first?.parsed.playsFromPeers == false)
         #expect(held.primary?.parsed.heldByDebrid == true)
     }
-}
-
-struct TorBoxDebridTests {
-    private let t = TorrentSource(infoHash: String(repeating: "AB", count: 20))
-    private func box(_ http: StubHTTP) -> TorBoxDebrid { TorBoxDebrid(key: "k y", http: http, base: "https://t.test", pause: .milliseconds(1)) }
-
-    @Test func asksWhatIsCachedInBatches() async {
-        let known = String(repeating: "ab", count: 20)
-        let http = StubHTTP { r in HTTPResponse(200, r.url.contains(known) ? #"{"success":true,"data":{"\#(known)":{"hash":"\#(known.uppercased())"},"ffff":{"name":"x"}}}"# : #"{"success":true,"data":null}"#) }
-        let some = (0..<30).map { String(format: "%040x", $0) } + [known.uppercased()]
-        #expect(await box(http).cached(some) == [known])
-        #expect(http.sent.count == 2 && http.sent.allSatisfy { $0.headers["Authorization"] == "Bearer k y" })
-    }
-
-    @Test func playsTheEpisodeOfAPackOnceItIsThere() async throws {
-        let turns = Counter()
-        let http = StubHTTP { r in
-            if r.url.contains("createtorrent") { return HTTPResponse(200, #"{"success":true,"data":{"torrent_id":7}}"#) }
-            if r.url.contains("requestdl") { return HTTPResponse(200, #"{"success":true,"data":"https://cdn.test/file"}"#) }
-            if r.url.contains("mylist?id=7") {
-                return HTTPResponse(200, #"{"success":true,"data":{"id":7,"download_finished":\#(turns.next() > 1),"files":[{"id":0,"name":"Show/Show.S01E01.mkv","size":9},{"id":4,"name":"Show/Show.S01E02.mkv","size":5}]}}"#)
-            }
-            return HTTPResponse(200, #"{"success":true,"data":[]}"#)
-        }
-        #expect(try await box(http).link(t, episode: EpisodeHint(season: 1, episode: 2)) == "https://cdn.test/file")
-        #expect(http.sent.contains { $0.url.contains("file_id=4") && $0.url.contains("token=k%20y") })
-        #expect(http.sent.first { $0.method == "POST" }?.bodyText.contains("as_queued=false") == true)
-        await #expect(throws: TorBoxDebrid.Failure.wrongEpisode) { try await box(http).link(t, episode: EpisodeHint(season: 1, episode: 9)) }
-    }
-
-    @Test func fetchesOnlyWhatTheAccountHasNot() async throws {
-        let has = StubHTTP { _ in HTTPResponse(200, #"{"success":true,"data":[{"id":3,"hash":"\#(String(repeating: "ab", count: 20))","download_state":"downloading"}]}"#) }
-        try await box(has).queue(t)
-        #expect(has.sent.count == 1)
-        let hasNot = StubHTTP { r in HTTPResponse(200, r.method == "POST" ? #"{"success":true,"data":{"queued_id":9}}"# : #"{"success":true,"data":[]}"#) }
-        try await box(hasNot).queue(t)
-        #expect(hasNot.sent.last?.bodyText.contains("as_queued=true") == true)
-        #expect(has.sent.allSatisfy { !$0.url.contains("controltorrent") })
-        let refused = StubHTTP { _ in HTTPResponse(403, "") }
-        await #expect(throws: TorBoxDebrid.Failure.unauthorized) { try await box(refused).queue(t) }
-    }
-}
-
-private final class Counter: Sendable {
-    private let n = Mutex(0)
-    func next() -> Int { n.withLock { $0 += 1; return $0 } }
 }

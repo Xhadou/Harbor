@@ -291,6 +291,10 @@ private struct SettingsPartView: View {
         case .credits: CreditsPart()
         case .plugins: InstalledPluginsPart(model: model)
         case .pluginRepos: PluginReposPart(model: model)
+        case .player(let p): PlayerPartView(model: model, part: p)
+        case .debridKeys(let rows): DebridKeysPart(model: model, rows: rows)
+        case .usenet: UsenetPart(model: model)
+        case .streamingCatalogs: StreamingCatalogsPart(model: model)
         }
     }
 }
