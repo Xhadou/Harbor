@@ -128,7 +128,7 @@ public struct HomeContent: Hashable, Sendable, Codable {
 
 /// The sidebar's places (Browse/Places.swift has their names and order).
 public enum Place: String, CaseIterable, Identifiable, Sendable {
-    case home, discover, movies, shows, kids, anime, live, vod, library, collections, downloads, calendar, catalogs, addons
+    case home, discover, movies, shows, kids, anime, live, sports, vod, library, collections, downloads, calendar, catalogs, addons
     public var id: String { rawValue }
 }
 
@@ -180,6 +180,7 @@ public enum Page: Hashable, Sendable {
     case stats
     case addon(DirectoryAddon)
     case addonOrder
+    case sports(SportsScreen)
     /// One of the profile's groups, and a list in one with the name it has there.
     case group(String)
     case groupList(GroupAddress, String)

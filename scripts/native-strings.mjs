@@ -45,10 +45,11 @@ for (const file of swiftFiles(path.join(root, "macos/Harbor/Sources"))) {
   }
 }
 
-// Names and texts of the bundled lists (native-lists.mjs), as far as the current app translates them.
-const listed = JSON.parse(
-  readFileSync(path.join(root, "macos/Harbor/Lists/lists.json"), "utf8"),
-).words;
+// Names and texts of the bundled lists (native-lists.mjs, native-sports.mjs), as far as the current app translates them.
+const listed = ["lists", "sports"].flatMap(
+  (name) =>
+    JSON.parse(readFileSync(path.join(root, `macos/Harbor/Lists/${name}.json`), "utf8")).words,
+);
 
 const ownFile = path.join(out, "own.json");
 const own = existsSync(ownFile) ? JSON.parse(readFileSync(ownFile, "utf8")) : {};

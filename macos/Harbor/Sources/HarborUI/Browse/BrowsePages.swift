@@ -32,6 +32,7 @@ struct BrowsePageView: View {
         case .folderList(let source, let id, let list): FolderListScreen(model: model, session: session, source: source, folder: id, list: list, active: active)
         case .addon(let a): AddonPage(model: model, addon: a, active: active)
         case .addonOrder: AddonOrderPage(model: model, active: active)
+        case .sports(let s): SportsScreenView(model: model, screen: s, active: active)
         case .episode(let e): EpisodeScreen(model: model, session: session, ref: e, active: active).id(e)
         case .title, .sources: EmptyView()
         }

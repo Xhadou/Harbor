@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class SearchModel {
-    enum Kind: Hashable { case all, movies, shows, people, anime, addon(String) }
+    enum Kind: Hashable { case all, movies, shows, people, anime, sports, addon(String) }
 
     struct Group: Identifiable, Equatable {
         var kind: Kind
@@ -26,6 +26,8 @@ final class SearchModel {
     private(set) var top: TitleRef?
     private(set) var groups: [Group] = []
     private(set) var people: [PersonRef] = []
+    /// Fixtures by that name, for who has Sports.
+    private(set) var events: [SportsHit] = []
     private(set) var channels: [ChannelHit] = []
     /// Set by the page, where the profile has Live TV.
     @ObservationIgnored var live: LiveModel?
@@ -44,6 +46,8 @@ final class SearchModel {
     @ObservationIgnored private var last: TitleSearch.Shown?
     @ObservationIgnored private var letGo: Task<Void, Never>?
     @ObservationIgnored private var sent: Task<Void, Never>?
+    @ObservationIgnored private var fixtures: Task<Void, Never>?
+    @ObservationIgnored var findEvents: ((String) async -> [SportsHit])?
 
     init(_ session: BrowseSession) {
         self.session = session
@@ -70,10 +74,18 @@ final class SearchModel {
             let found = isEmpty ? [] : await live?.search(text) ?? []
             if !Task.isCancelled, found != channels { withAnimation(Motion.quick) { channels = found } }
         }
+        fixtures?.cancel()
+        guard !isEmpty, let findEvents else { return }
+        fixtures = Task { [weak self] in
+            guard (try? await Task.sleep(for: .milliseconds(450))) != nil else { return }
+            let found = await findEvents(text)
+            guard !Task.isCancelled, let self, self.text == text else { return }
+            withAnimation(Motion.quick) { self.events = found; if self.kind == .sports, found.isEmpty { self.kind = .all } }
+        }
     }
 
     private func clear() {
-        asking = false; top = nil; groups = []; people = []; intent = nil; waiting = false; nothing = false; tmdbDown = false; channels = []; query = ""; kind = .all; pendingAddons = 0
+        asking = false; top = nil; groups = []; people = []; intent = nil; waiting = false; nothing = false; tmdbDown = false; channels = []; events = []; query = ""; kind = .all; pendingAddons = 0
     }
 
     /// Answers come from several places in any order. They are shown together once all are in, or
@@ -117,8 +129,9 @@ final class SearchModel {
 
     func count(_ k: Kind) -> Int {
         switch k {
-        case .all: groups.reduce(people.count) { $0 + $1.items.count }
+        case .all: groups.reduce(people.count + events.count) { $0 + $1.items.count }
         case .people: people.count
+        case .sports: events.count
         default: groups.first { $0.kind == k }?.items.count ?? 0
         }
     }
@@ -153,6 +166,13 @@ struct SearchScreen: View {
         search = session.search
     }
 
+    private static func events(of model: AppModel) -> (String) async -> [SportsHit] {
+        { [weak model] q in
+            guard let model, model.places.contains(.sports), let sports = model.extras.sports.model else { return [] }
+            return await sports.feed.search(q)
+        }
+    }
+
     var body: some View {
         let asking = search.asking
         UnderPage(model: model, nav: nav, active: active && !model.searching, focused: $focused, lines: lines) { sizes in
@@ -170,6 +190,7 @@ struct SearchScreen: View {
         .background(FieldKeys(active: active && model.searching) { nav.move(dx: 0, dy: 1); model.searching = false })
         .task { await session.ai.load() }
         .onAppear {
+            search.findEvents = Self.events(of: model)
             search.live = model.places.contains(.live) ? model.extras.liveDesk.model : nil
             nav.onDwell = { id in
                 if let t = search.groups.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) { session.rested(on: t) } else if id.row == "top", let t = search.top { session.rested(on: t) }
@@ -186,8 +207,11 @@ struct SearchScreen: View {
             out.append(.init(row: "people", items: search.people.map(\.id)))
             out += search.groups.map { .init(row: $0.id, items: $0.items.map(\.id)) }
             if model.extras.liveDesk.model != nil { out.append(.init(row: FoundChannels.row, items: search.channels.map(\.id), columns: channelColumns)) }
+            out.append(.init(row: "sports", items: search.events.map(\.id), columns: 1))
         } else if search.kind == .people {
             out.append(.init(row: "people", items: search.people.map(\.id), columns: personColumns))
+        } else if search.kind == .sports {
+            out.append(.init(row: "sports", items: search.events.map(\.id), columns: 1))
         } else if let g = search.groups.first(where: { $0.kind == search.kind }) {
             out.append(.init(row: g.id, items: g.items.map(\.id), columns: shape.columns))
         }
@@ -261,12 +285,13 @@ struct SearchScreen: View {
             head.padding(.top, 108)
             if search.waiting, search.groups.isEmpty, search.channels.isEmpty {
                 VStack(alignment: .leading, spacing: 44) { ForEach(0..<2, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }.transition(.opacity)
-            } else if search.nothing, search.channels.isEmpty {
+            } else if search.nothing, search.channels.isEmpty, search.events.isEmpty {
                 PageNote(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": search.query]), text: tr("Check the spelling, or try fewer words.")).transition(.opacity)
             } else {
                 switch search.kind {
                 case .all: all(sizes)
                 case .people: everyone(sizes)
+                case .sports: EventHits(model: model, nav: nav, hits: search.events).transition(.opacity)
                 default:
                     if let g = search.groups.first(where: { $0.kind == search.kind }) {
                         TitleGridView(model: model, session: session, nav: nav, row: g.id, items: g.items, sizes: sizes).transition(.opacity)
@@ -290,7 +315,7 @@ struct SearchScreen: View {
         ScrollView(.horizontal) {
             HStack(spacing: 10) {
                 AiButton(ai: session.ai)
-                if search.groups.isEmpty && search.people.isEmpty {
+                if search.groups.isEmpty && search.people.isEmpty && search.events.isEmpty {
                     Bar(width: 210, height: 34).opacity(search.waiting ? 1 : 0)
                 } else {
                     PillPicker(counted: kinds, value: $search.kind)
@@ -323,6 +348,7 @@ struct SearchScreen: View {
         var out: [(SearchModel.Kind, String, Int?)] = [(.all, tr("All"), nil)]
         for g in search.groups { out.append((g.kind, g.title, g.items.count)) }
         if !search.people.isEmpty { out.insert((.people, tr("People"), search.people.count), at: min(out.count, 3)) }
+        if !search.events.isEmpty { out.append((.sports, tr("Sports"), search.events.count)) }
         return out
     }
 
@@ -346,6 +372,7 @@ struct SearchScreen: View {
         if !search.channels.isEmpty, let live = model.extras.liveDesk.model {
             FoundChannels(live: live, nav: nav, hits: search.channels, columns: channelColumns) { search.remember() }.transition(.opacity)
         }
+        if !search.events.isEmpty { EventHits(model: model, nav: nav, hits: search.events).transition(.opacity) }
     }
 
     private func everyone(_ sizes: CardSizes) -> some View {

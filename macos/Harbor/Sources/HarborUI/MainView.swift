@@ -113,7 +113,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .group, .groupList, .folder, .folderList, .episode, .profile, .editProfile:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .folder, .folderList, .episode, .profile, .editProfile:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -324,6 +324,7 @@ struct PlaceView: View {
             case .discover, .movies, .shows, .anime, .kids: FeedPage(model: model, place: model.place)
             case .vod: if let l = model.extras.live { PlaylistFilmsPage(model: model, live: l, shelf: l.films).id(l.profile.syncId) }
             case .live: if let l = model.extras.live { LivePage(model: model, live: l, browse: l.page).id(l.profile.syncId) }
+            case .sports: if let m = model.extras.sports.model { SportsPage(model: model, desk: model.extras.sports).id(m.profile.syncId) }
             case .library: if let b = model.browse { LibraryPage(model: model, session: b) }
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
             case .downloads: DownloadsView(model: model, center: model.extras.downloads)

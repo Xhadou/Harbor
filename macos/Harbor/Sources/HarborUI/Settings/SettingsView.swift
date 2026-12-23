@@ -234,7 +234,7 @@ private struct TabPage: View {
                 if section.shown(model) {
                     VStack(alignment: .leading, spacing: 12) {
                         if section.title != nil || section.group != nil || section.subtitle != nil {
-                            SettingHeading(title: section.title.map { tr($0) }, subtitle: section.subtitle.map { tr($0) }, group: section.group.map { tr($0) })
+                            SettingHeading(title: section.title.map { tr($0) }, subtitle: section.subtitle.map { tr($0, section.filled.mapValues { tr($0) }) }, group: section.group.map { tr($0) })
                         }
                         if let part = section.view {
                             SettingsPartView(model: model, part: part)

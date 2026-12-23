@@ -43,12 +43,14 @@ public struct CarryOver {
         "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
         "harbor.addonOrderBackups", StreamBadges.key, AwardIconPacks.key, "harbor.hiddenepisodes.v1", Tips.key, Announcement.seenKey, UpdateChannel.key,
+        SportsConsent.key, SportsStores.favouritesKey, SportsStores.remindersKey, SportsSources.key,
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
         "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
+        SportsStores.favouritesKey + ".", SportsStores.remindersKey + ".",
     ]
 
     static func wants(_ key: String) -> Bool { keys.contains(key) || prefixes.contains { key.hasPrefix($0) } }
@@ -70,6 +72,7 @@ public struct CarryOver {
         savedByThemselves()
         servers()
         localLibrary()
+        sports()
         pictures()
         rest()
         return .done
@@ -384,6 +387,19 @@ public struct CarryOver {
             try LocalLibraryStore.write(all, to: library)
             taken["local files"] = all.files.count
         } catch { taken["local files"] = 0 }
+    }
+
+    // MARK: Sports
+
+    /// Both lists were once one for the whole Mac. A pasted stream's address can hold a token.
+    private mutating func sports() {
+        same(SportsConsent.key, as: "sports")
+        secret(SportsSources.key, old.local[SportsSources.key], as: "sports")
+        for (local, sync) in ids {
+            for key in [SportsStores.favouritesKey, SportsStores.remindersKey] {
+                put("\(key).\(sync)", old.local["\(key).\(local)"] ?? old.local[key], as: "sports")
+            }
+        }
     }
 
     // MARK: Badges and award icons

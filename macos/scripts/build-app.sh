@@ -51,9 +51,12 @@ cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos
 # The lists, awards, studios and networks Discover shows: the released app's own files.
 lists="$app/Contents/Resources/Lists"
 mkdir -p "$lists/logos" "$lists/awards"
-cp "$pkg"/Lists/lists.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
+cp "$pkg"/Lists/{lists,sports}.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
   "$repo"/src/lib/providers/tmdb/brand-index.json "$repo"/src/lib/providers/tmdb/brand-index-top.json "$lists/"
 cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-anime-awards,animation-kobe-awards,anime-award-ids}.json "$lists/"
+# Sports: Harbor's own neutral pictures. League and team marks are loaded, never packed.
+mkdir -p "$lists/sports"
+cp "$repo"/public/sports/hero-photos/*.webp "$lists/sports/"
 # The marks of the streaming services, and of the ones Kitsu links to (AnimeDetails.mark).
 mkdir -p "$lists/services"
 cp "$repo"/public/services/*.{svg,png} "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"

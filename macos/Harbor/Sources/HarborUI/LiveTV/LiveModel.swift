@@ -390,6 +390,7 @@ final class LiveModel {
     // MARK: Changing the list
 
     static let localKey = "harbor.iptv.local"
+    var localPlaylists: [PlaylistSource] { localSources }
     private var localSources: [PlaylistSource] { Self.local(files, profile.syncId) }
 
     /// Playlists from files stay on this Mac: there is no address another device could fetch.

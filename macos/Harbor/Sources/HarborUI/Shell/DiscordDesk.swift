@@ -52,10 +52,11 @@ final class DiscordDesk {
         case .profile, .editProfile: return .init("Browsing their library")
         case .stats, .group, .groupList: return .init("Browsing their library")
         case .addon, .addonOrder: return .init("Browsing the addon store", state: "Stremio addons")
+        case .sports: return .home
         case nil: break
         }
         return switch app.place {
-        case .home, .kids, .catalogs: .home
+        case .home, .kids, .catalogs, .sports: .home
         case .discover: .init("Browsing Discover")
         case .movies: .init("Browsing movies")
         case .shows: .init("Browsing shows")
