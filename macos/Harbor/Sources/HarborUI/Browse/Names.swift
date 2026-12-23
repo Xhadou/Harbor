@@ -13,6 +13,13 @@ enum RowNames {
         return name
     }
 
+    /// "Clint Eastwood's Westerns", of a genre's page.
+    static func person(_ r: BrowseRow) -> String? {
+        guard r.key.hasPrefix(GenrePerson.row) else { return nil }
+        let name = String(r.key.dropFirst(GenrePerson.row.count))
+        return tr("{name}'s {sub}", ["name": name, "sub": tr2(String(r.title.dropFirst(name.count + 3)))])
+    }
+
     /// The longest first: "Top Rated Comedy Series" is not "Top" something.
     private static let patterns: [(String, String, String)] = [
         ("Top Rated ", " Series", trKey("Top Rated {genre} Series")), ("Top Rated ", " Movies", trKey("Top Rated Movies: {name}")), ("Top Rated ", "", trKey("Top Rated {genre}")),
@@ -37,7 +44,7 @@ enum RowNames {
         trKey("Horror & Supernatural"), trKey("Slice of Life"), trKey("Mecha"), trKey("Psychological"), trKey("What people are watching"), trKey("Critically acclaimed TV"),
         trKey("Fresh on TV"), trKey("Best Picture winners"), trKey("Critically acclaimed, all time"), trKey("High score, low fanfare"), trKey("Beloved, slightly forgotten"),
         trKey("Beyond the kids' shelf"), trKey("Top rated abroad"), trKey("From the region"), trKey("Animated Movies"), trKey("Family Movies"),
-        trKey("Hidden gems"), trKey("Most popular"), trKey("Highest rated"), trKey("Recent releases"), trKey("Currently airing"),
+        trKey("Spotlight"), trKey("Hidden gems"), trKey("Most popular"), trKey("Highest rated"), trKey("Recent releases"), trKey("Currently airing"),
     ]
 }
 

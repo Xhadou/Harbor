@@ -268,7 +268,8 @@ struct BrowsePageTests {
         let b = browsing(http)
         let page = await b.titles(by: .genre(id: 27, name: "Horror"), kind: "movie").load()
         #expect(page.rows.map(\.title).prefix(4) == ["Trending in Horror", "Top Rated Horror", "Recent Horror", "Horror Documentaries"], "TMDB has no horror genre for shows")
-        #expect(page.rows.last?.title == "Korean Horror" && page.rows.count == 16)
+        let around = page.rows.map(\.key).filter { $0.hasPrefix("topic-") || $0.hasPrefix(GenrePerson.row) }
+        #expect(page.rows.last?.title == "Korean Horror" && page.rows.count - around.count == 16)
         #expect(http.sent.contains { WebAsk($0.url).query["with_genres"] == "27,99" })
         let grid = b.grid(by: .year(1999), kind: "movie", sort: .oldest, genre: 35)
         #expect(await grid.more().items.count == 20)

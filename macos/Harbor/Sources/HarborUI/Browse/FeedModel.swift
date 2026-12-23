@@ -21,7 +21,7 @@ final class FeedModel {
         init(_ r: BrowseRow) {
             key = r.key
             // A collection's and an addon's row keep the name their owner gave them.
-            title = r.key.hasPrefix("collection-") || r.key.hasPrefix("addon:") ? r.title : RowNames.shown(r.title)
+            title = r.key.hasPrefix("collection-") || r.key.hasPrefix("addon:") ? r.title : RowNames.person(r) ?? RowNames.shown(r.title)
             kicker = r.kicker.map(RowNames.shown)
             addon = r.addon
             items = r.items.map(TitleRef.init)

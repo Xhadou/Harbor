@@ -5817,5 +5817,22 @@
     "es": "1 lista",
     "tr": "1 liste",
     "vi": "1 danh sách"
+  },
+  "Series Director": {
+    "ar": "مخرج المسلسل",
+    "zh": "剧集导演",
+    "fr": "Réalisateur de la série",
+    "de": "Serienregisseur",
+    "hi": "सीरीज़ निर्देशक",
+    "id": "Sutradara serial",
+    "it": "Regista della serie",
+    "ja": "シリーズ監督",
+    "ko": "시리즈 감독",
+    "pl": "Reżyser serialu",
+    "pt": "Diretor da série",
+    "ru": "Режиссёр сериала",
+    "es": "Director de la serie",
+    "tr": "Dizi yönetmeni",
+    "vi": "Đạo diễn loạt phim"
   }
 }

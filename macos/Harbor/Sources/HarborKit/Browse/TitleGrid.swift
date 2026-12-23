@@ -199,8 +199,7 @@ extension Browsing {
             let lately = clock.utcDate(-5 * 365)
             var rows = [
                 add("trending", "Trending in \(name)", "What's hot right now", votes(50)), add("top", "Top Rated \(name)", "All-time bests", votes(400), by: best),
-                add("recent", "Recent \(name)", "Last 5 years", votes(150), [dates(kind) + ".gte": lately]),
-            ]
+            ] + peopleRows(name, id: id) + [add("recent", "Recent \(name)", "Last 5 years", votes(150), [dates(kind) + ".gte": lately])]
             let tvToMovie = [10759: 28, 10765: 878, 10768: 10752]
             let other = kind == "movie" ? "tv" : "movie"
             if let twin = kind == "movie" ? Genres.movieToTv[id] : tvToMovie[id] ?? (Genres.movieToTv[id] == id ? id : nil) {
@@ -212,6 +211,7 @@ extension Browsing {
                 ]
             }
             if kind == "movie", id != 99 { rows.append(add("documentaries", "\(name) Documentaries", "True stories", 10, by: best, ["with_genres": "\(id),99"])) }
+            rows += topicRows(name, kind: kind)
             let decades: [(String, String, String, String?, String, Int)] = [
                 ("decade-2010s", "The 2010s in \(name)", "Defining moments", "2010-01-01", "2019-12-31", 300), ("decade-2000s", "2000s \(name)", "Millennium picks", "2000-01-01", "2009-12-31", 250),
                 ("decade-90s", "90s \(name)", "VHS-era classics", "1990-01-01", "1999-12-31", 200), ("decade-80s", "80s \(name)", "Golden-era cuts", "1980-01-01", "1989-12-31", 150),
