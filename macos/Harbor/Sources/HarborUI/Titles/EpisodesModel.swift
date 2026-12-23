@@ -39,8 +39,17 @@ final class EpisodesModel {
     var byArc = false
     private(set) var arc: String?
     private(set) var ordered: Int?
-    var searching = false { didSet { if !searching { query = "" } } }
-    var query = ""
+    var searching = false { didSet { if !searching { query = ""; asksAi = false } } }
+    var query = "" { didSet { if asksAi, query != oldValue { forgetAnswer() } } }
+
+    /// What came of asking a model which episode is meant.
+    enum Answer: Equatable { case none, asking, found([SeasonEpisode]), missed }
+    /// The search asks the profile's model instead of matching words.
+    var asksAi = false { didSet { if asksAi != oldValue { forgetAnswer() } } }
+    private(set) var answer = Answer.none
+    @ObservationIgnored private var asking: Task<Void, Never>?
+    /// A list of matches takes the place of the season's.
+    var finds: Bool { searching && !query.trimmingCharacters(in: .whitespaces).isEmpty && (!asksAi || answer != .none) }
     private(set) var gathering = false
     private var notes: [Int: [Int: EpisodeNote]] = [:]
     private var scores: [String: Double] = [:]
@@ -176,8 +185,35 @@ final class EpisodesModel {
         return list.filter { seen.insert($0.id).inserted && (!hides || showsHidden || !hidden.contains($0.video.key)) }
     }
 
+    private func forgetAnswer() {
+        asking?.cancel(); asking = nil
+        if answer != .none { withAnimation(Motion.quick) { answer = .none } }
+    }
+
+    func ask(_ title: TitleModel) {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard asksAi, !q.isEmpty, let ai = session?.ai, answer != .asking else { return }
+        asking?.cancel()
+        withAnimation(Motion.quick) { answer = .asking }
+        asking = Task {
+            // The model goes by what the episodes are about, so every season's words come first.
+            await gather(title)
+            let all = (title.meta?.videos ?? []).map { item($0).video }
+            let got = (try? await ai.episodes(q, of: title.meta?.name ?? title.ref.name, among: all)) ?? []
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.quick) { answer = got.isEmpty ? .missed : .found(got) }
+        }
+    }
+
     func found(_ title: TitleModel) -> [EpisodeItem] {
-        EpisodeRules.matching((title.meta?.videos ?? []).map { item($0).video }, query).map { v in EpisodeItem(video: v) }
+        if asksAi {
+            switch answer {
+            case .none, .asking: return []
+            case .found(let l): return l.map { item(video($0.season, $0.episode, title)) }
+            case .missed: break
+            }
+        }
+        return EpisodeRules.matching((title.meta?.videos ?? []).map { item($0).video }, query).map { v in EpisodeItem(video: v) }
     }
 
     /// The words of every season, for the search to look through.

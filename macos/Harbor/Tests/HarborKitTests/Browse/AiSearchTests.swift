@@ -52,6 +52,29 @@ private final class Answers: HTTPClient {
         #expect(r[2].headers["HTTP-Referer"] == nil)
     }
 
+    @Test func findsAnEpisodeAmongThoseThereAre() async throws {
+        let http = Answers { _ in said("Probably [{\"season\":2,\"episode\":1},{\"season\":9,\"episode\":9},{\"season\":2,\"episode\":1},{\"season\":1,\"episode\":1}].") }
+        let search = AiSearch(http: http, catalogue: http), choice = AiChoice(settings: nil)
+        func video(_ s: Int, _ e: Int, _ name: String, _ plot: String?) -> Video { var v = Video(id: "x:\(s):\(e)", season: s, episode: e); v.name = name; v.overview = plot; return v }
+        let all = [video(0, 1, "Special", nil), video(1, 1, "Pilot", "A teacher learns bad news."), video(2, 1, "Seven Thirty-Seven", nil)]
+        #expect(try await search.episodes("the desert one", of: "Breaking Bad", among: all, choice: choice, key: "k") == [SeasonEpisode(season: 2, episode: 1), SeasonEpisode(season: 1, episode: 1)])
+        let asked = try JSON(parsing: http.asked.withLock { $0[0].bodyText })["messages"]?.array?.last?["content"]?.string ?? ""
+        #expect(asked.contains("s1e1: Pilot - A teacher learns bad news.\ns2e1: Seven Thirty-Seven\n") && !asked.contains("Special") && asked.hasSuffix("the desert one"))
+        // Too much to say of each: the titles alone.
+        let long = (1...200).map { video(1, $0, "E\($0)", String(repeating: "word ", count: 40)) }
+        _ = try await search.episodes("q", of: "Long", among: long, choice: choice, key: "k")
+        #expect(http.asked.withLock { !$0[1].bodyText.contains("word word") && $0[1].bodyText.contains("s1e200: E200") })
+        #expect(try await search.episodes("q", of: "None", among: [], choice: choice, key: "k").isEmpty)
+        #expect(http.asked.withLock { $0.count } == 2)
+    }
+
+    @Test func rewritesTextsBetweenTheirTags() async {
+        let http = Answers { r in r.bodyText.contains("groq-model") ? HTTPResponse(500, "") : said("<r1>Eins\n\nzwei</r1> and <r3>Drei</r3>") }
+        let search = AiSearch(http: http, catalogue: http)
+        #expect(await search.rewrite(["One\n\ntwo", "Lost", "Three"], "Into German.", choice: AiChoice(settings: nil), key: "k") == ["Eins\n\nzwei", nil, "Drei"])
+        #expect(await search.rewrite(["One"], "x", choice: AiChoice(settings: ["aiSearchModel": "groq-model"]), key: "k") == [nil])
+    }
+
     @Test func saysWhatWentWrong() async {
         func why(_ status: Int, _ body: String) async -> AiFailure? {
             let http = Answers { _ in HTTPResponse(status, body) }

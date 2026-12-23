@@ -93,9 +93,10 @@ struct CreditsPart: View {
             (tmdb, "https://www.themoviedb.org"), ("TheTVDB", "https://thetvdb.com"), ("Fanart.tv", "https://fanart.tv"), ("Kitsu", "https://kitsu.io"), ("Jikan", "https://jikan.moe"),
             ("AniZip", "https://ani.zip"), ("OMDb", "https://www.omdbapi.com"), ("RPDB", "https://ratingposterdb.com"), ("MDBList", "https://mdblist.com"),
             ("TVmaze", "https://www.tvmaze.com"), ("IMDb", "https://www.imdb.com"), ("Rotten Tomatoes", "https://www.rottentomatoes.com"), ("Metacritic", "https://www.metacritic.com"),
-            ("Wikidata", "https://www.wikidata.org"), ("ShotOnWhat", "https://shotonwhat.com"), ("Apple Podcasts", "https://podcasts.apple.com"),
+            ("Wikidata", "https://www.wikidata.org"), ("Common Sense Media", "https://www.commonsensemedia.org"), ("ShotOnWhat", "https://shotonwhat.com"), ("Apple Podcasts", "https://podcasts.apple.com"),
         ]),
-        .init(title: trKey("Trackers"), all: [("Trakt", "https://trakt.tv"), ("Simkl", "https://simkl.com"), ("AniList", "https://anilist.co"), ("MyAnimeList", "https://myanimelist.net")]),
+        .init(title: trKey("Trackers"), all: [("Trakt", "https://trakt.tv"), ("Simkl", "https://simkl.com"), ("AniList", "https://anilist.co"), ("MyAnimeList", "https://myanimelist.net"),
+                                              ("Letterboxd", "https://letterboxd.com"), ("Stremboxd", "https://stremboxd.com"), ("PublicMetaDB", "https://publicmetadb.com")]),
         .init(title: trKey("Subtitles"), all: [("OpenSubtitles", "https://www.opensubtitles.com"), ("SUBDL", "https://subdl.com"), ("Subsource", "https://subsource.net"), ("Gestdown", "https://www.gestdown.info"),
                                                  ("Podnapisi", "https://www.podnapisi.net"), ("Wyzie", "https://wyzie.ru")]),
         .init(title: trKey("Intro and credits skipping"), all: [("AniSkip", "https://aniskip.com"), ("TheIntroDB", "https://theintrodb.org"), ("IntroDB", "https://introdb.app"), ("SkipDB", "https://skipdb.tv")]),
@@ -104,6 +105,8 @@ struct CreditsPart: View {
         .init(title: trKey("Media Servers"), all: [("Plex", "https://www.plex.tv"), ("Jellyfin", "https://jellyfin.org"), ("Emby", "https://emby.media")]),
         .init(title: trKey("Casting"), all: [("Google Cast", "https://www.google.com/chromecast"), ("Roku", "https://www.roku.com"), ("AirPlay", "https://www.apple.com/airplay"), ("DLNA", "https://www.dlna.org")]),
         .init(title: trKey("Addons"), all: [("Stremio", "https://www.stremio.com"), ("Easynews", "https://www.easynews.com"), ("AIOStreams", "https://github.com/Viren070/AIOStreams")]),
+        .init(title: trKey("AI search"), all: [("OpenRouter", "https://openrouter.ai"), ("Groq", "https://groq.com"), ("Jina", "https://jina.ai"), ("Keenable", "https://keenable.ai")]),
+        .init(title: trKey("Services"), all: [("Discord", "https://discord.com"), ("Telegram", "https://telegram.org"), ("Cloudflare", "https://www.cloudflare.com"), ("Google Translate", "https://translate.google.com")]),
         .init(title: trKey("Built on"), all: [("mpv", "https://mpv.io"), ("FFmpeg", "https://ffmpeg.org"), ("librqbit", "https://github.com/ikatson/rqbit"), ("yt-dlp", "https://github.com/yt-dlp/yt-dlp")]),
     ]
 

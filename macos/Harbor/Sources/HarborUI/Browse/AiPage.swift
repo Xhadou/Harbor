@@ -73,6 +73,20 @@ final class AiDesk {
             withAnimation(Motion.quick) { phase = end }
         }
     }
+
+    // MARK: Elsewhere than on the search page
+
+    /// The episodes of a show the words describe.
+    func episodes(_ q: String, of show: String, among all: [Video]) async throws -> [SeasonEpisode] {
+        guard let app, case let choice = choice, let key = await app.sealedKey(choice.service.keyField) else { return [] }
+        return try await search.episodes(q, of: show, among: all, choice: choice, key: key)
+    }
+
+    /// Reads better than the open translator, and is what the profile pays for; nil without a key.
+    func translator() async -> ReviewTranslation.Model? {
+        guard let app, case let choice = choice, let key = await app.sealedKey(choice.service.keyField) else { return nil }
+        return { [search] in await search.rewrite($0, $1, choice: choice, key: key) }
+    }
 }
 
 extension AppModel {

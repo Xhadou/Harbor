@@ -20,6 +20,18 @@ extension AppModel {
 
     // MARK: Dropping a show
 
+    /// Finds out whether a tracker has the show, for its card's menu; nothing is asked while none is connected.
+    func askDroppable(_ t: TitleRef) {
+        guard let b = browse, !b.isKid, !t.isMovie, b.dropAsked.insert(t.id).inserted else { return }
+        Task {
+            defer { b.dropAsked.remove(t.id) }
+            await b.lists.connect()
+            guard !b.lists.connected.isEmpty, let m = try? await meta(t) else { return }
+            let s = await b.lists.lists.standing(await b.browsing.trackedIds(of: m, facts: nil)), now = s.canDrop ? s : nil
+            if b.droppable[t.id] != now { b.droppable[t.id] = now }
+        }
+    }
+
     /// Asks first (drop-show-confirm-modal.tsx), and says what each tracker made of it.
     func askToDrop(_ t: TitleRef, _ standing: TitleStanding, done: @escaping () -> Void = {}) {
         desk.ask { close in DropDialog(model: self, title: t, standing: standing, done: done, close: close) }

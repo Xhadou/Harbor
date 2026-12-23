@@ -28,7 +28,7 @@ struct EpisodesSection: View {
     private static func hasMenu(_ title: TitleModel, _ desk: EpisodesModel) -> Bool { !desk.arcs.isEmpty || !desk.kinds.isEmpty || desk.groups(title).count > 1 }
 
     var body: some View {
-        let group = desk.group(title), finding = desk.searching && !desk.query.trimmingCharacters(in: .whitespaces).isEmpty
+        let group = desk.group(title), finding = desk.finds
         let _ = (desk.columns = finding || layout == .list ? 1 : layout == .grid ? columns : nil)
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
@@ -37,7 +37,7 @@ struct EpisodesSection: View {
             }
             .padding(.horizontal, Theme.pageInset)
             if desk.searching {
-                EpisodeSearch(desk: desk, writing: writing) { nav.set(desk.found(title).first.map { CardID(row: "episodes", item: $0.id) }) }
+                EpisodeSearch(desk: desk, ai: model.browse?.ai, ask: { desk.ask(title) }, writing: writing) { nav.set(desk.found(title).first.map { CardID(row: "episodes", item: $0.id) }) }
                     .padding(.horizontal, Theme.pageInset).padding(.top, 8)
                     .task { await desk.gather(title) }
                     .transition(.opacity.combined(with: .offset(y: -8)))
@@ -205,10 +205,17 @@ struct EpisodesSection: View {
 
     @ViewBuilder private var results: some View {
         let all = desk.found(title)
-        if all.isEmpty {
+        if desk.asksAi, desk.answer == .asking {
+            HStack(spacing: 12) {
+                ProgressView().controlSize(.small)
+                Turning(words: [tr("Recalling the season"), tr("Matching moments"), tr("Almost there")], every: 1.4).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 40)
+        } else if all.isEmpty {
             Text(desk.gathering ? tr("Loading episodes...") : tr("No episodes match \"{q}\"", ["q": desk.query])).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
                 .frame(maxWidth: .infinity).padding(.vertical, 40)
         } else {
+            if desk.asksAi, desk.answer == .missed { Text(tr("Showing keyword matches instead")).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset).padding(.top, 8) }
             LazyVStack(alignment: .leading, spacing: 0) { ForEach(all) { row($0, next: false, found: true) } }.padding(.horizontal, Theme.pageInset - 16).padding(.top, 8)
         }
     }
@@ -285,16 +292,25 @@ struct RoundButton: View {
 
 private struct EpisodeSearch: View {
     @Bindable var desk: EpisodesModel
+    let ai: AiDesk?
+    let ask: () -> Void
     let writing: (Bool) -> Void
     let down: () -> Void
     @FocusState private var on: Bool
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.inkSubtle)
-            TextField("", text: $desk.query, prompt: Text(tr("Search episodes across all seasons")).foregroundStyle(Theme.inkSubtle))
+            let words = desk.asksAi ? tr("Ask AI to find an episode by vibe") : tr("Search episodes across all seasons")
+            ZStack {
+                if desk.asksAi, let ai { MakerMark(maker: AiModel.of(ai.choice.model).maker, size: 18).transition(.opacity) } else {
+                    Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.inkSubtle).transition(.opacity)
+                }
+            }
+            .frame(width: 18)
+            TextField("", text: $desk.query, prompt: Text(words).foregroundStyle(Theme.inkSubtle))
                 .textFieldStyle(.plain).fieldSide().tint(Theme.ink).font(Typeface.lead).focused($on)
-                .accessibilityLabel(tr("Search episodes across all seasons"))
+                .accessibilityLabel(words)
+                .onSubmit { if desk.asksAi { ask(); on = true } }
                 .onKeyPress(.downArrow) { leave(); down(); return .handled }
                 .onKeyPress(.escape) {
                     if desk.query.isEmpty { withAnimation(Motion.open) { desk.searching = false }; leave() } else { desk.query = "" }
@@ -304,11 +320,16 @@ private struct EpisodeSearch: View {
                 Button { desk.query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.inkSubtle) }
                     .buttonStyle(.plain).help(tr("Clear search")).accessibilityLabel(tr("Clear search")).transition(.opacity)
             }
+            if let ai, ai.hasKey {
+                Button(tr("Ask AI")) { withAnimation(Motion.quick) { desk.asksAi.toggle() }; if desk.asksAi { ask() }; on = true }
+                    .buttonStyle(PillButton(on: desk.asksAi)).fixedSize().accessibilityAddTraits(desk.asksAi ? .isSelected : []).transition(.opacity)
+            }
         }
         .padding(.horizontal, 14).frame(height: 46).background(Theme.fillWell, in: .rect(cornerRadius: Theme.cardRadius))
         .animation(Motion.quick, value: desk.query.isEmpty)
         .onChange(of: on) { _, now in writing(now) }
         .task { try? await Task.sleep(for: .milliseconds(80)); on = true }
+        .task { await ai?.load() }
         .onDisappear { writing(false) }
     }
 

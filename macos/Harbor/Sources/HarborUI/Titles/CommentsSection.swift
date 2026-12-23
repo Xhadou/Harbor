@@ -117,7 +117,7 @@ final class CommentReader {
         func at(_ t: String) -> String { "\(to)\u{0}\(t)" }
         if !wanted.isEmpty {
             withAnimation(Motion.quick) { busy.formUnion(wanted.map(at)) }
-            let got = await work.translate(wanted, to: to)
+            let got = await work.translate(wanted, to: to, model: await model.browse?.ai.translator())
             withAnimation(Motion.quick) {
                 for (t, g) in zip(wanted, got) { busy.remove(at(t)); if let g { texts[at(t)] = g; missed.remove(at(t)) } else { missed.insert(at(t)) } }
             }

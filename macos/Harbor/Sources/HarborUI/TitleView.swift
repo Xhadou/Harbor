@@ -323,7 +323,7 @@ struct TitleView: View {
     }
 
     private func listed(_ t: TitleModel) -> [EpisodeItem] {
-        desk.searching && !desk.query.trimmingCharacters(in: .whitespaces).isEmpty ? desk.found(t) : desk.items(t, newest: !desk.isReordered && !kid && model.setting("episodeSort")?.string == "newest")
+        desk.finds ? desk.found(t) : desk.items(t, newest: !desk.isReordered && !kid && model.setting("episodeSort")?.string == "newest")
     }
 
     private func stops(_ t: TitleModel) -> [String] {

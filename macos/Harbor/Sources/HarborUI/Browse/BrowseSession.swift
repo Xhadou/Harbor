@@ -223,6 +223,9 @@ final class BrowseSession {
     /// Shows found watched as far as they are out, and those being asked about.
     var showsSeen: [String: Bool] = [:]
     @ObservationIgnored var showsAsked: Set<String> = []
+    /// Shows a tracker has, which can be dropped there.
+    var droppable: [String: TitleStanding] = [:]
+    @ObservationIgnored var dropAsked: Set<String> = []
 
     enum SaveAnswer { case done, locked, failed }
 
