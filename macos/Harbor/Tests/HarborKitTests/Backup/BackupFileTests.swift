@@ -172,6 +172,24 @@ struct BackupFileTests {
         return BackupMaker.entries(parts, profile: "sync-a", store: store, secrets: secrets, now: 1_760_000_000_000)
     }
 
+    /// A playlist whose address holds a password is treated like a sign-in, whatever kind it says it is.
+    @Test(arguments: [
+        #"{"id":"p","kind":"m3u","url":"https://x.example.org/get.php?username=nat&PASSWORD=hidden-1&type=m3u"}"#,
+        #"{"id":"p","kind":"m3u","url":"https://nat:hidden-1@x.example.org/list.m3u"}"#,
+        #"{"id":"p","kind":"m3u","url":"https://x.example.org/a.m3u","epgUrl":"https://x.example.org/xmltv.php?password=hidden-1"}"#,
+    ])
+    func passwordInAnAddress(_ playlist: String) throws {
+        let open = #"{"id":"o","kind":"m3u","url":"https://o.example.org/a.m3u?password=&x=a:b@c"}"#
+        let key = BackupFile.playlists + ".someone", entries = [key: "[\(open),\(playlist)]"]
+        #expect(BackupFile.parts(entries) == [.iptv, .iptvCredentials])
+        let plain = try BackupFile.make(entries, wanted: [.iptv], passphrase: nil, app: "2.0.0")
+        #expect(!plain.text.contains("hidden-1") && plain.data[key]?.contains("o.example.org") == true)
+        #expect(throws: BackupFile.PassphraseNeeded.self) { try BackupFile.make(entries, wanted: [.iptv, .iptvCredentials], passphrase: nil, app: "2.0.0") }
+        let sealed = try BackupFile.make(entries, wanted: [.iptv, .iptvCredentials], passphrase: pass, app: "2.0.0")
+        #expect(!sealed.text.contains("hidden-1"))
+        #expect(try sealed.opened(pass).data == entries)
+    }
+
     /// The file the script restores with the current app is still the one this app makes.
     @Test func theCurrentAppRestoresThis() async throws {
         let entries = try await entries()

@@ -84,7 +84,7 @@ public enum BackupSection: String, CaseIterable, Sendable {
             "harbor.nuvio.state", "harbor.theme-session", "harbor.lastfm.v1", "harbor.media-server.token.v1", "harbor.plex-auth.device.v1",
             "harbor.publicmetadb.session.v1", "harbor.sports.api-sports.v1", "harbor.tvdb.token.v1"
         ]
-        case .apiKeys: ["harbor.settings-secrets.v1"]
+        case .apiKeys: ["harbor.settings-secrets.v1", "harbor.profile-keys.v1", "harbor.plugin.secret.v1"]
         case .watchlist: [
             "harbor.watchlist.", "harbor.localwatchlist.", "harbor.libowner.v1.", "harbor.localcw.", "harbor.favorites.", "harbor.charfavorites.",
             "harbor.library.local.v1", "harbor.library.local.removed.v1", "harbor.customlists", "harbor.collections"

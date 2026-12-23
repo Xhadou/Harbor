@@ -42,15 +42,15 @@ public struct BackupFile: Sendable {
     /// A file of `entries` with only the parts in `wanted`. Without the passphrase nothing secret can be in it.
     public static func make(_ entries: [String: String], wanted: [BackupSection], passphrase: String?, app: String, now: Date = .now) throws -> BackupFile {
         let wanted = BackupSection.allCases.filter(wanted.contains)
-        var data = entries.filter { portable($0.key) && !$0.key.hasPrefix("harbor.vault-key.") && wanted.contains(part(of: $0.key)) }
+        var data = entries.filter { portable($0.key) && !$0.key.hasPrefix("harbor.vault-key.") && wanted.contains(BackupSection.of($0.key)) }
         var secret: [String: String] = [:]
-        // Xtream playlists carry a password: without its own part they stay out altogether, whoever's they are.
+        // Some playlists carry a password: without its own part they stay out altogether, whoever's they are.
         for (k, full) in data where k == playlists || k.hasPrefix(playlists + ".") {
             let plain = withoutXtream(full)
             data[k] = plain
             if wanted.contains(.iptvCredentials), plain != full { secret[k] = full }
         }
-        for (k, v) in data where part(of: k).secret { secret[k] = v; data[k] = nil }
+        for (k, v) in data where BackupSection.of(k).secret { secret[k] = v; data[k] = nil }
         var out = BackupFile(app: app, exportedAt: now.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)), data: data, sections: wanted)
         guard !secret.isEmpty else { return out }
         guard let passphrase, !passphrase.isEmpty else { throw PassphraseNeeded() }
@@ -60,23 +60,26 @@ public struct BackupFile: Sendable {
 
     public struct PassphraseNeeded: Error {}
 
-    /// Keys the current app files under "Cached lookups & misc": here they are keys, never written unsealed.
-    static func part(of key: String) -> BackupSection {
-        ["harbor.profile-keys.v1", "harbor.plugin.secret."].contains(where: key.hasPrefix) ? .apiKeys : .of(key)
-    }
-
     /// The parts `entries` has something for.
     public static func parts(_ entries: [String: String]) -> [BackupSection] {
-        var held = Set(entries.keys.filter(portable).map(part))
+        var held = Set(entries.keys.filter(portable).map(BackupSection.of))
         if entries.contains(where: { ($0.key == playlists || $0.key.hasPrefix(playlists + ".")) && withoutXtream($0.value) != $0.value }) { held.insert(.iptvCredentials) }
         return BackupSection.allCases.filter(held.contains)
     }
 
-    /// The playlists without the Xtream ones; nil when none are left. What can't be read stays as it is.
+    /// The playlists without those that hold a password; nil when none are left. What can't be read stays as it is.
     static func withoutXtream(_ raw: String) -> String? {
         guard let all = (try? JSON(parsing: raw))?.array else { return raw }
-        let left = all.filter { $0["kind"]?.string != "xtream" }
+        let left = all.filter { p in
+            p["kind"]?.string != "xtream" && p["xtream"]?.object == nil
+                && ![p["url"], p["epgUrl"]].contains { $0?.string.map(addressHasPassword) ?? false }
+        }
         return left.isEmpty ? nil : left.count == all.count ? raw : JSON.array(left).serialized
+    }
+
+    /// Many plain playlist links are a provider's sign-in written out: `?username=…&password=…`, or `user:password@` before the host.
+    static func addressHasPassword(_ at: String) -> Bool {
+        at.contains(/[?&]password=[^&]/.ignoresCase()) || at.contains(/^\w+:\/\/[^\/@]*:[^\/@]*@/)
     }
 
     public var text: String {
