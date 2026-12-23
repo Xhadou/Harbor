@@ -91,7 +91,7 @@ struct LoaderView: View {
     private var progress: some View {
         VStack(spacing: 14) {
             LoadingBar(share: swarm.map(\.readiness)).frame(width: 300, height: 5)
-            Text(swarm != nil ? (buffering ? tr("Buffering") : tr("Preparing stream")) : request.source == nil ? tr("Loading") : tr("Connecting"))
+            Text(swarm != nil ? (buffering ? tr("Buffering") : tr("Preparing stream")) : !request.isRemote ? tr("Loading") : tr("Connecting"))
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.7))
             if let swarm {
                 Text(swarm.peers > 0 ? "\(swarm.peersText) · \(swarm.speedText)" : tr("Looking for peers…"))

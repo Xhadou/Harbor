@@ -59,7 +59,7 @@ final class ListsModel {
         if phase[tab] == .failed { phase[tab] = .loading }
         do {
             switch tab {
-            case .saved, .history: return
+            case .saved, .history, .local, .servers: return
             case .trakt:
                 let found = try await lists.trakt()
                 show(tab) { watchlist = found.watchlist.map(\.saved); history = found.history.map(\.saved) }
@@ -150,7 +150,7 @@ final class ListsModel {
 }
 
 extension LibraryTab {
-    static let order: [LibraryTab] = [.saved, .history, .torbox, .trakt, .aniList, .mal, .simkl]
+    static let order: [LibraryTab] = [.saved, .history, .local, .servers, .torbox, .trakt, .aniList, .mal, .simkl]
 
     var tracker: Tracker? {
         switch self {
@@ -158,7 +158,7 @@ extension LibraryTab {
         case .simkl: .simkl
         case .mal: .mal
         case .aniList: .aniList
-        case .saved, .history, .torbox: nil
+        case .saved, .history, .local, .servers, .torbox: nil
         }
     }
 
@@ -166,6 +166,8 @@ extension LibraryTab {
         switch self {
         case .saved: tr("Library")
         case .history: tr("History")
+        case .local: tr("Local")
+        case .servers: tr("Media Servers")
         case .torbox: "TorBox"
         case .mal: "MAL"
         default: tracker!.label
@@ -177,6 +179,8 @@ extension LibraryTab {
         switch self {
         case .saved: "library"
         case .history: "history"
+        case .local: "local"
+        case .servers: "media-servers"
         case .torbox: "torbox"
         default: tracker!.name
         }

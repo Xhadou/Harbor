@@ -281,4 +281,5 @@ let deviceDefaults: JSON.Object = [
     "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
     "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
     "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),
+    "localAutoScan": true, "localMinFileSizeMb": 50,
 ]

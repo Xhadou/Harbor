@@ -280,6 +280,7 @@ extension AppModel {
     func find(_ title: TitleRef, _ video: Video?, meta: Meta?, like now: PlaybackRequest) async -> PlaybackRequest? {
         let details: Meta? = if let meta { meta } else { try? await self.meta(title) }
         let id = video?.id ?? title.id
+        if title.id == now.title.id, let video, let home = await nextAtHome(after: now, video) { return home }
         if let saved = extras.downloads.saved(title: title.id, video: id) { return await extras.downloads.request(saved, meta: details) }
         var ranked = await sources(SourcesRequest(title: title, videoId: id, episode: video))
         // Peers were agreed to for what plays now, or not at all.

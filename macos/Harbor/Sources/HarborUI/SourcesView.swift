@@ -8,6 +8,8 @@ struct SourcesView: View {
     let request: SourcesRequest
     let active: Bool
     @State private var ranked: [ScoredStream]?
+    /// What is at home already: over the addons' sources, not ranked among them.
+    @State private var held: [HeldCopy] = []
     @State private var meta: Meta?
     @State private var focus = 0
     @State private var hovered: Int?
@@ -25,6 +27,9 @@ struct SourcesView: View {
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 12) {
                         header.padding(.bottom, 16)
+                        if !held.isEmpty {
+                            HeldRows(model: model, title: request.title, copies: held, lit: active ? focus : nil, play: play).padding(.bottom, 14).transition(.opacity)
+                        }
                         content
                     }
                     .frame(maxWidth: 900, alignment: .leading)
@@ -41,9 +46,10 @@ struct SourcesView: View {
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { focus = max(focus - 1, saved == nil ? 0 : -1); return .handled }
-        .onKeyPress(.downArrow) { focus = min(focus + 1, max((ranked?.count ?? 1) - 1, 0)); return .handled }
+        .onKeyPress(.downArrow) { focus = min(focus + 1, max(held.count + (ranked?.count ?? 0) - 1, 0)); return .handled }
         .onKeyPress(.return) {
-            if focus == -1, let saved { model.extras.downloads.play(saved) } else if let list = arranged, list.indices.contains(focus) { play(list[focus]) }
+            if focus == -1, let saved { model.extras.downloads.play(saved) } else if held.indices.contains(focus) { play(held[focus]) }
+            else if let list = arranged, list.indices.contains(focus - held.count) { play(list[focus - held.count]) }
             return .handled
         }
         .task {
@@ -59,6 +65,7 @@ struct SourcesView: View {
             }
             withAnimation(Motion.quick) { ranked = list; if saved != nil { focus = -1 } }
         }
+        .task { if request.download || model.extras.party.joined { return }; let found = await model.held(request); withAnimation(Motion.quick) { held = found } }
     }
 
     /// What the party's host has on, when this is what the party watches.
@@ -106,7 +113,7 @@ struct SourcesView: View {
                 let carry = model.carryOn(ranked, last: last)
                 if let saved { savedRow(saved).id(-1) }
                 ForEach(Array(ranked.enumerated()), id: \.offset) { i, s in
-                    row(s, index: i, playedLast: carry != nil && carry == s).id(i)
+                    row(s, index: held.count + i, playedLast: carry != nil && carry == s).id(held.count + i)
                 }
             }
         } else {
@@ -195,6 +202,8 @@ struct SourcesView: View {
         guard model.flag("pickerShowFilename"), let file, own?.contains(file) != true else { return own ?? file }
         return [own, file].compactMap { $0 }.joined(separator: "\n")
     }
+
+    private func play(_ c: HeldCopy) { Task { await model.play(c, for: filled, meta: meta) } }
 
     private func play(_ s: ScoredStream) {
         if request.download { model.download(s, for: filled) } else { model.asking(s.parsed) { model.play(s, for: filled, meta: meta) } }

@@ -40,6 +40,7 @@ final class SourceOpener {
 
     /// The answer where nothing has to be asked first, so an ordinary link starts at once.
     func immediate(_ r: PlaybackRequest, attempt: SourceAttempt) -> OpenedSource? {
+        if let home = r.home { return OpenedSource(url: home.playback.url, headers: home.playback.headers) }
         guard attempt == .first || attempt == .again else { return nil }
         guard let source = r.source else { return OpenedSource(url: r.url) }
         guard let url = source.stream.url, !url.isEmpty else { return nil }

@@ -11,13 +11,18 @@ extension AppModel {
     }
 
     /// Play on a title, an episode or a Continue Watching card: the source the settings pick, or the list.
-    func launch(_ request: SourcesRequest) {
-        var r = request
-        // In a party the source is the host's, so a copy on this Mac isn't it.
-        let saved = r.download || extras.party.joined ? nil : extras.downloads.saved(title: r.title.id, video: r.videoId)
+    func launch(_ request: SourcesRequest, carriesOn: Bool = false) {
+        // In a party the source is the host's, so a copy at home isn't it.
+        let here = !request.download && !extras.party.joined
+        let saved = here ? extras.downloads.saved(title: request.title.id, video: request.videoId) : nil
         if let saved, playsFirst == .local { return extras.downloads.play(saved) }
-        r.auto = saved != nil && playsFirst == .ask ? nil : autoPick(r)
-        showSources(r)
+        let online: @MainActor () -> Void = { [self] in
+            if let saved, playbackPlace == .homeServer { return extras.downloads.play(saved) }
+            var r = request
+            r.auto = saved != nil && playsFirst == .ask ? nil : autoPick(r)
+            showSources(r)
+        }
+        if here { atHome(request, carriesOn: carriesOn, else: online) } else { online() }
     }
 
     private func autoPick(_ r: SourcesRequest) -> AutoPick? {

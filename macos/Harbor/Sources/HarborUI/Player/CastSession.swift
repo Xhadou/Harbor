@@ -174,7 +174,7 @@ final class CastSession {
         let r = model.request, live = r.isLive
         guard let casting, var source = model.opened else { throw EngineError.notBuilt }
         let caps = CastCaps.of(kind: d.kind.rawValue, name: d.name, model: d.model)
-        let name = r.source.map(CastFit.name) ?? URL(fileURLWithPath: r.url).lastPathComponent
+        let name = r.source.map(CastFit.name) ?? r.fileName
         let reasons = CastFit.reasons(name, height: model.state.sourceHeight, on: caps)
         canBurnIn = await Self.drawsSubtitles()
         let subtitle = burnsIn && canBurnIn ? subtitle : nil
@@ -200,7 +200,7 @@ final class CastSession {
         media.poster = r.title.poster
         media.start = start
         media.transcode = convert
-        media.contentType = convert ? "application/x-mpegURL" : CastFit.contentType(source.url, name: r.source?.stream.behaviorHints?.filename ?? "")
+        media.contentType = convert ? "application/x-mpegURL" : CastFit.contentType(source.url, name: r.fileName)
         if convert {
             var profile = TranscodeProfile()
             profile.maxVideoKbps = 5000
@@ -348,7 +348,7 @@ final class CastSession {
         model.player.pause()
         var media = Casting.Media(source.url, title: title)
         media.headers = source.headers
-        media.contentType = CastFit.contentType(source.url, name: model.request.source?.stream.behaviorHints?.filename ?? "")
+        media.contentType = CastFit.contentType(source.url, name: model.request.fileName)
         media.start = s.position
         media.soundOnly = true
         media.audioTrack = track

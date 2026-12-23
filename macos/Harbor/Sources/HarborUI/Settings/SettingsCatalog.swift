@@ -34,7 +34,7 @@ struct SettingsSection {
 enum SettingsPart {
     case you, profiles, harborAccount, stremio, addons, trackers
     case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview
-    case dials, mpvOptions, shortcuts
+    case dials, mpvOptions, shortcuts, homeServers
     case keys([KeyRow])
     case languages(String, original: Bool)
     case homeLanguages, metaSources
@@ -157,8 +157,7 @@ enum SettingsCatalog {
     private static let general = SettingsPage(id: "general", label: trKey("General"), symbol: "gearshape", tabs: [
         SettingsTab(id: "playing", label: trKey("Playing"), sections: [
             SettingsSection(group: trKey("Picture in picture"), rows: [pipStyle]),
-            SettingsSection(group: trKey("Playback"), rows: [
-                whereFirst,
+            SettingsSection(group: trKey("Playback"), rows: playFrom + [
                 segments("instantPlay", trKey("When you press Play"),
                          trKey("Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself."),
                          [(true, trKey("Instant")), (false, trKey("Pick a source"))]),
@@ -444,6 +443,7 @@ enum SettingsCatalog {
                 KeyRow(field: "dlKey", label: trKey("Debrid-Link API key"), desc: "debrid-link.com/webapp/apikey", placeholder: trKey("API key")),
             ]),
         ]),
+        homeServers,
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [
             SettingsSection(rows: [
                 SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"), desc: trKey("Choose which addon results appear when you pick a stream."),
@@ -563,7 +563,7 @@ enum SettingsCatalog {
             searchSection,
             strictSection,
             sourceOrderSection,
-        ]),
+        ] + localLibrary),
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),

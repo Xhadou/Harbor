@@ -292,7 +292,7 @@ struct DialogText: View {
     }
 }
 
-private struct ConfirmDialog: View {
+struct ConfirmDialog: View {
     let title: String
     let text: String
     let action: String

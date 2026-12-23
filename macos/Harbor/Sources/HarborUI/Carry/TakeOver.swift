@@ -10,7 +10,8 @@ public enum TakeOver {
         let id = AppPaths.bundleId
         guard let source = FirstRun.source(bundleId: id, environment: environment) else { return }
         let folder = URL.applicationSupportDirectory.appending(path: id, directoryHint: .isDirectory)
-        FirstRun.carry(store: DefaultsStore(), secrets: KeychainStore(service: id), downloads: folder.appending(path: "downloads.json")) {
+        FirstRun.carry(store: DefaultsStore(), secrets: KeychainStore(service: id), downloads: folder.appending(path: "downloads.json"),
+                       library: folder.appending(path: "local-library.json")) {
             try OldApp.read(bundleId: source)
         }
     }

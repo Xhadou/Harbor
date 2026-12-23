@@ -216,6 +216,9 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
         sourceLabel = d.label
     }
 
+    /// A copy at home, a server's or a file on the disk, which then `take`s its place here.
+    init(atHome t: TitleRef, meta: Meta?, videoId: String, startMs: Int? = nil) { title = t; self.meta = meta; self.videoId = videoId; url = ""; self.startMs = startMs }
+
     /// A file kept on a debrid service: the link is all there is to it.
     init(cloud t: TitleRef, url: String, addon: String, file: String, startMs: Int?) {
         var s = AddonStream(addonId: "", addonName: addon)
@@ -228,10 +231,16 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
 
     var isCloudFile: Bool { AppModel.isCloudFile(title.id) }
     /// Whether another source could be picked in its place.
-    var hasOthers: Bool { source != nil && !isCloudFile }
+    var hasOthers: Bool { (source != nil || home != nil || file != nil) && !isCloudFile && !LocalFile.isOwnId(title.id) }
+    /// The file's own name. Not taken from a link, which may carry a sign-in.
+    var fileName: String {
+        source?.stream.behaviorHints?.filename ?? home?.copy.version.filename ?? (isRemote ? "" : URL(fileURLWithPath: url).lastPathComponent)
+    }
+    /// It comes over a network, so it may need another try.
+    var isRemote: Bool { source != nil || home != nil }
 
     mutating func take(_ s: ParsedStream) {
-        source = s
+        source = s; home = nil; file = nil
         url = s.stream.sourceKey ?? ""
         addon = s.stream.addonName
         bingeGroup = s.stream.behaviorHints?.bingeGroup
@@ -248,4 +257,8 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
         if let e = episode { return (e.season, e.episode) }
         return seasonEpisode(title.id, title.isMovie ? nil : videoId).map { ($0.season, $0.episode) }
     }
+    /// It is a home server's copy, which `url` alone doesn't open.
+    public var home: HomePlay?
+    /// It is a file on this Mac's disk.
+    public var file: LocalFile?
 }

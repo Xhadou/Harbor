@@ -74,6 +74,9 @@ final class PlayerModel {
     /// What the viewer, or the room, set. mpv's own may be a little off it while a gap closes.
     var speed = 1.0
     @ObservationIgnored var nudge = 1.0
+    @ObservationIgnored private var home: HomeReporter?
+    /// mpv's count of files when this one was given its own subtitles.
+    @ObservationIgnored private var sidecarsFor = -1
     @ObservationIgnored private static let skipCache = SkipCache()
 
     var state: PlayerState { player.state }
@@ -129,7 +132,8 @@ final class PlayerModel {
     var peak = 0
     var settling: Task<Void, Never>?
 
-    func load(_ req: PlaybackRequest) {
+    /// `paused`: the film stays as it stood, where only its quality changes.
+    func load(_ req: PlaybackRequest, paused: Bool = false) {
         let another = req.videoId != request.videoId
         if another {
             for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
@@ -141,6 +145,8 @@ final class PlayerModel {
         request = req
         cameUp = false
         scrobblers = app?.scrobblers(for: req) ?? []
+        home = app?.homeReporter(for: req)
+        staysPaused = paused
         seatInRoom()
         // The room must not take the last film's place and length for this one's.
         filesBefore = state.files
@@ -186,6 +192,7 @@ final class PlayerModel {
     /// A broken connection has been picked up again once.
     @ObservationIgnored private var mended = false
     @ObservationIgnored private var askedAt = Date()
+    @ObservationIgnored private var staysPaused = false
 
     /// This file is the one mpv talks about.
     var current: Bool { opened != nil && state.files > filesBefore }
@@ -240,6 +247,8 @@ final class PlayerModel {
         for (k, v) in StreamSetup.options(source.opening) { player.set(k, v) }
         for (k, v) in extras.toneMapping { player.set(k, v) }
         showColors(again: true)
+        // mpv would take every subtitle of the folder, other films' too: a file on the disk is given its own.
+        player.set("sub-auto", request.file == nil ? "all" : "no")
         player.set("audio-device", extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
         player.command(["af", "set", extras.audioFilters])
         let tuning = MpvTuning(settings: app?.settings)
@@ -249,7 +258,8 @@ final class PlayerModel {
         } else {
             player.set("cache-on-disk", "no")
         }
-        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil)
+        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
+        staysPaused = false
         watch(source.torrent)
     }
 
@@ -274,7 +284,7 @@ final class PlayerModel {
     /// The same again some other way, or the card that says what happened.
     private func failed(status: Int?) {
         let place = state.position > 5 && current ? state.positionMs : request.startMs
-        let next = attempt.next(local: request.source == nil, torrent: opened?.torrent != nil || swarm != nil,
+        let next = attempt.next(local: !request.isRemote, torrent: opened?.torrent != nil || swarm != nil,
                                 live: request.isLive, hasEngine: Engine.isBuilt, refused: status)
         if let next {
             log.notice("source failed (\(status ?? -1)), trying once more: \(next.rawValue)")
@@ -306,7 +316,7 @@ final class PlayerModel {
 
     /// 45 seconds without a word from the source: said, though mpv may go on trying under the card.
     private func giveUpIfSilent() {
-        guard awaitingFrame, failure == nil, let opened, opened.torrent == nil, !request.isLive, request.source != nil, state.duration == nil,
+        guard awaitingFrame, failure == nil, let opened, opened.torrent == nil, !request.isLive, request.isRemote, state.duration == nil,
               !StreamSetup.isLocalNetwork(request.url), Date().timeIntervalSince(askedAt) > 45 else {
             // It came after all.
             if failure != nil, current, state.started { failure = nil }
@@ -344,6 +354,10 @@ final class PlayerModel {
         let pos = atMs
         let dur = state.durationMs ?? 0
         if !cameUp, state.started { cameUp = true }
+        if state.started, sidecarsFor != state.files {
+            sidecarsFor = state.files
+            if home?.addSubtitles(to: player) == true { Task { try? await Task.sleep(for: .milliseconds(900)); if !chosenByHand { tracksApplied = false } } }
+        }
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
         picture.draw()
         nowPlaying?.tick()
@@ -396,12 +410,13 @@ final class PlayerModel {
         }
         if !resting, Date().timeIntervalSince(lastSave) >= 60 { save() }
         if cameUp, dur > 0, !state.loading {
+            home?.tick(pos, dur, paused: resting, ended: state.ended && !cast.active)
             for i in scrobblers.indices { if resting { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
         }
 
         if state.ended, !cast.active, !startingNext, !sleptAtEnd, prompt == nil {
             // Well before the end the connection broke: picked up again where it stopped, once.
-            if request.source != nil, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
+            if request.isRemote, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
                 mended = true
                 open(attempt: .again, startMs: pos)
                 return
@@ -700,6 +715,8 @@ final class PlayerModel {
         let dur = state.durationMs ?? 0, pos = state.ended && !cast.active ? dur : atMs
         if dur > 0 { for i in scrobblers.indices { scrobblers[i].finished(pos, dur) } }
         scrobblers = []
+        home?.left(pos, dur)
+        home = nil
     }
 
     /// "4K", "HDR", "Dolby Digital+ 5.1", when the profile wants them under the title.

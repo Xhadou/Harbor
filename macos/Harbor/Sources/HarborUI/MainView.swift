@@ -53,19 +53,22 @@ struct MainView: View {
                 }
                 .id(model.language)
             }
+            // What asks over the page has the keys to itself.
+            .disabled(model.desk.dialog != nil)
             .background(Theme.canvas)
             .clipped()
             .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-            .overlay(alignment: .bottom) { if let s = model.saying { SayingView(saying: s).id(s.id) } }
+            .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
             .modifier(CollectionSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
+        .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
         .environment(\.cardLook, model.cardLook)
         .environment(\.localArt, model.browse?.localArt)
     }
@@ -173,7 +176,7 @@ private struct HoldsKeys: ViewModifier {
     let model: AppModel
 
     func body(content: Content) -> some View {
-        let playing = model.playerCovers || model.peerQuestion != nil
+        let playing = model.playerCovers || model.peerQuestion != nil || model.desk.dialog != nil
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -181,7 +184,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { model.playerCovers || model.peerQuestion != nil })
+                await claimKeys(focused, unless: { model.playerCovers || model.peerQuestion != nil || model.desk.dialog != nil })
             }
     }
 }

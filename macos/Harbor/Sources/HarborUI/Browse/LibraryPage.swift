@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history, torbox, trakt, aniList, mal, simkl }
+enum LibraryTab: Hashable { case saved, history, local, servers, torbox, trakt, aniList, mal, simkl }
 
 /// My Library: what the profile saved, what it watched, and its lists elsewhere (library.tsx).
 struct LibraryPage: View {
@@ -11,6 +11,7 @@ struct LibraryPage: View {
     @State private var viewport: CGSize = .zero
     @State private var shape = GridShape()
     @State private var clearing: TitleRef?
+    @State private var home = HomeShelves()
     /// The years found for the sort by year.
     @State private var years: [String: Int] = [:]
     @FocusState private var focused: Bool
@@ -23,7 +24,7 @@ struct LibraryPage: View {
 
     /// The tabs there are for this profile, and those it shows. The open one always does.
     private var offered: [LibraryTab] {
-        LibraryTab.order.filter { t in t.tracker.map(lists.connected.contains) ?? (t != .torbox || !session.isKid) }
+        LibraryTab.order.filter { t in t.tracker.map(lists.connected.contains) ?? (![.torbox, .local, .servers].contains(t) || !session.isKid) }
     }
     private var hidden: Set<String> { Set((model.settings?["libraryHiddenTabs"]?.array ?? []).compactMap(\.text)) }
 
@@ -34,12 +35,12 @@ struct LibraryPage: View {
         case .history: session.library.history
         case .trakt: lists.traktHistory ? lists.history : lists.watchlist
         case .simkl: lists.simklEntries.filter { $0.statuses.contains(lists.simklStatus) }.map(\.saved)
-        case .mal, .aniList, .torbox: []
+        case .mal, .aniList, .torbox, .local, .servers: []
         }
     }
 
     private var phase: ListsModel.Phase {
-        if tab != .saved, tab != .history { return lists.phase(tab) }
+        if tab != .saved, tab != .history, tab != .local, tab != .servers { return lists.phase(tab) }
         switch session.libraryState { case .loading: return .loading; case .ready: return .ready; case .failed: return .failed }
     }
 
@@ -78,8 +79,13 @@ struct LibraryPage: View {
                         }
                         .scrollIndicators(.never)
                         .padding(.top, 20)
-                        if phase == .ready { controls.padding(.top, 18).transition(.opacity) }
-                        content(groups, sizes).padding(.top, 26).id(tab)
+                        switch tab {
+                        case .servers: ServersTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
+                        case .local: LocalTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
+                        default:
+                            if phase == .ready { controls.padding(.top, 18).transition(.opacity) }
+                            content(groups, sizes).padding(.top, 26).id(tab)
+                        }
                     }
                 }
                 .padding(.bottom, 72)
@@ -89,9 +95,10 @@ struct LibraryPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching, model: model, escape: tab == .torbox && lists.folder != nil ? { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { lists.folder = nil } } : nil)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching && !home.typing, model: model, escape: tab == .torbox && lists.folder != nil ? { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { lists.folder = nil } } : nil)
         .onAppear {
             nav.lines = {
+                if let own = home.lines[tab]?() { return own }
                 if tab == .torbox { return [.init(row: CloudFiles.row, items: CloudFiles.shown(lists, session.libraryView.text), columns: 1)] }
                 if let t = tab.tracker, t.anime { return anime.map { .init(row: AnimeLists.row(t, $0), items: $0.items.map(\.id), columns: shape.columns) } }
                 return self.groups.map { .init(row: "\(tab)-\($0.id)", items: $0.items.map(\.id), columns: shape.columns) }
@@ -237,7 +244,7 @@ struct LibraryPage: View {
         case .aniList: tr("Couldn't reach AniList.")
         case .mal: tr("Couldn't reach MyAnimeList.")
         case .torbox: tr("Couldn't reach TorBox.")
-        case .saved, .history: tr("Couldn't load your library")
+        case .saved, .history, .local, .servers: tr("Couldn't load your library")
         }
     }
 

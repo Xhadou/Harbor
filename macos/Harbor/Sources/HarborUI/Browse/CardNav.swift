@@ -215,10 +215,11 @@ extension View {
     /// The arrow keys, Return and Escape for a page of cards.
     func cardKeys(_ nav: CardNav, focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel, escape: (() -> Void)? = nil) -> some View {
         holdsKeys(focused, when: active && !model.center.isOpen, model: model)
-            .onSideKeys { nav.move(dx: $0, dy: 0); return .handled }
-            .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
-            .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }
-            .onKeyPress(.return) { nav.press() ? .handled : .ignored }
+            // Under a question the page still has the focus, where nothing in the question takes it.
+            .onSideKeys { if model.desk.dialog != nil { return .ignored }; nav.move(dx: $0, dy: 0); return .handled }
+            .onKeyPress(.upArrow) { if model.desk.dialog != nil { return .ignored }; nav.move(dx: 0, dy: -1); return .handled }
+            .onKeyPress(.downArrow) { if model.desk.dialog != nil { return .ignored }; nav.move(dx: 0, dy: 1); return .handled }
+            .onKeyPress(.return) { model.desk.dialog == nil && nav.press() ? .handled : .ignored }
             .onKeyPress(.escape) {
                 guard let escape else { return .ignored }
                 escape()

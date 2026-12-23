@@ -7,20 +7,6 @@ import SwiftUI
 extension SettingsCatalog {
     // MARK: General
 
-    /// Two of the released app's settings say it between them: `playbackSourcePreference`, and
-    /// `localPlaybackMode`, which is what keeps a download from being played.
-    static let whereFirst = SettingsRow(
-        id: "playbackSourcePreference", label: trKey("Where Play looks first"),
-        desc: trKey("Choose whether Play asks you first, plays the copy on this Mac when there is one, or always streams."),
-        control: .menu { _ in
-            [("ask", trKey("Ask every time")), ("stream", trKey("Prefer online streams")), ("local", trKey("Prefer this device"))].map { SettingsOption(value: $0.0, label: $0.1) }
-        },
-        get: { .string($0.playsFirst.rawValue) },
-        set: { model, v in
-            guard let v = v.string.flatMap(PlaysFirst.init(rawValue:)) else { return }
-            model.change(["localPlaybackMode": .string(v.rawValue), "playbackSourcePreference": .string(v == .stream ? "online" : v.rawValue)])
-        })
-
     static let pipStyle = segments(
         "pipBehavior", trKey("Picture in picture style"),
         trKey("Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays."),
@@ -301,13 +287,17 @@ extension SettingsCatalog {
     ]
 }
 
-/// What Play looks at before it streams.
+/// Whether a download is played before anything is asked or streamed. Two of the released app's
+/// settings say it between them: where Play looks first, and `localPlaybackMode`.
 enum PlaysFirst: String { case ask, stream, local }
 
 extension AppModel {
     var playsFirst: PlaysFirst {
-        if setting("playbackSourcePreference") == "ask" { return .ask }
-        return setting("localPlaybackMode") == "stream" ? .stream : .local
+        switch playbackPlace {
+        case .ask: .ask
+        case .homeServer: .stream
+        case .online, .local: setting("localPlaybackMode") == "stream" ? .stream : .local
+        }
     }
 
     var playerLayout: PlayerLayout {

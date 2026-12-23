@@ -50,6 +50,8 @@ public final class ImageCache: @unchecked Sendable {
     private let making = Locked<[String: Task<Surface?, Never>]>([:])
     private let folder: URL
     private let session: URLSession
+    /// Hosts whose pictures are fetched another way: a home server wants a sign-in with it.
+    let doors = Locked<[String: @Sendable (String) async -> Data?]>([:])
 
     init(folder: URL = AppPaths.caches.appendingPathComponent("images", isDirectory: true)) {
         self.folder = folder
@@ -129,14 +131,20 @@ public final class ImageCache: @unchecked Sendable {
         let own = url.hasPrefix("data:") ? url.range(of: ";base64,").flatMap { Data(base64Encoded: String(url[$0.upperBound...])) } : nil
         if own == nil, url.hasPrefix("data:") { return nil }
         let path = file(url)
-        var data = own ?? (try? Data(contentsOf: path))
+        // One on this Mac is read where it is, and isn't kept twice.
+        var data = own ?? (url.hasPrefix("file:") ? URL(string: url).flatMap { try? Data(contentsOf: $0) } : try? Data(contentsOf: path))
+        if data == nil, url.hasPrefix("file:") { return nil }
         if data == nil, let remote = URL(string: DevTmdb.address(url)) {
-            guard let (body, response) = try? await session.data(from: remote),
-                  (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
+            var fetched: Data?
+            if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
+            else if let (body, response) = try? await session.data(from: remote), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }
+            guard let body = fetched, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
             data = body
         }
         guard let data, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        // What isn't a picture (a server's error page) isn't kept as one.
+        guard CGImageSourceGetCount(source) > 0 else { if !url.hasPrefix("file:") { try? FileManager.default.removeItem(at: path) }; return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,

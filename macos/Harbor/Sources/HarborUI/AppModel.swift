@@ -93,6 +93,11 @@ public final class AppModel {
     @ObservationIgnored public private(set) lazy var dock = DockDesk(app: self)
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
+    /// The profile's Plex, Jellyfin and Emby.
+    let servers: HomeServers
+    let local: LocalFiles
+    /// Questions over the whole window: which copy to play, what a title is.
+    let desk = HomeDesk()
 
     /// The profile's history is kept in a Stremio account.
     var hasStremioLogin: Bool { !privateWatching }
@@ -100,7 +105,7 @@ public final class AppModel {
     @ObservationIgnored private var activeKey: String?
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
     @ObservationIgnored private(set) var privateWatching = true
-    @ObservationIgnored private var library: [LibItem] = []
+    @ObservationIgnored private(set) var library: [LibItem] = []
     public private(set) var language: String
     /// The language last asked for: the screens follow it after the turn, when the direction changes.
     @ObservationIgnored private var spoken: String
@@ -146,6 +151,8 @@ public final class AppModel {
         pins = PinStore(store: store)
         pinGuard = PinGuard(store: store)
         sourceMemory = SourceMemory(store)
+        servers = HomeServers(store: store, secrets: secrets)
+        local = LocalFiles(store: store, file: AppPaths.support.appending(path: "local-library.json"))
         if harbor.signedIn && !harbor.ended {
             profiles = harbor.cachedRoster()
             phase = .who
@@ -258,6 +265,8 @@ public final class AppModel {
         extras.party.stepOut()
         active = nil
         extras.reminders.turn(to: nil)
+        servers.use(nil)
+        local.use(nil)
         profiles = []
         pages = []
         home = HomeContent()
@@ -342,6 +351,8 @@ public final class AppModel {
         settings = nil
         active = p
         extras.reminders.turn(to: p)
+        servers.use(p.syncId)
+        local.use(p.syncId)
         place = p.kid ? .kids : .home
         pages = []
         browse = nil
@@ -665,7 +676,7 @@ public final class AppModel {
     }
 
     /// Whatever way a title was come by, a child gets only what suits its age.
-    private func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
+    func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
         guard active?.kid == true else { return go() }
         guard let b = browse else { return }
         if b.offered(title) { return go() }
@@ -727,6 +738,8 @@ public final class AppModel {
     // MARK: Titles
 
     public func meta(_ ref: TitleRef) async throws -> Meta {
+        // A file nobody knows the title of: there is no one to ask.
+        if LocalFile.isOwnId(ref.id) { throw CancellationError() }
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
@@ -860,9 +873,9 @@ public final class AppModel {
     /// The source a title was last played from, so the next time carries on from it.
     func noteSource(_ req: PlaybackRequest) {
         // A saved file is not a source: the one it came from is still the title's last.
-        guard let p = active, req.source != nil, !req.isCloudFile else { return }
+        guard let p = active, req.source != nil || req.home != nil || req.file != nil, !req.isCloudFile else { return }
         sourceMemory.put(profile: p.syncId, title: req.title.id,
-                         source: LastSource(videoId: req.videoId, url: req.url, addon: req.addon, bingeGroup: req.bingeGroup))
+                         source: LastSource(videoId: req.videoId, url: req.kept, addon: req.addon, bingeGroup: req.bingeGroup))
     }
 
     func start(_ req: PlaybackRequest) {
@@ -885,7 +898,7 @@ public final class AppModel {
 
     /// Continue Watching: straight back in with the source last played, else as Play does.
     public func resume(_ item: ContinueItem) {
-        launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil))
+        launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil), carriesOn: true)
     }
 
     /// Where to start a video: the saved place when it is this video and not finished.
@@ -911,7 +924,7 @@ public final class AppModel {
         guard let videos = req.meta?.videos, !videos.isEmpty else { return nil }
         let ordered = videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
         guard let i = ordered.firstIndex(where: { $0.id == req.videoId }), i + 1 < ordered.count else { return nil }
-        return ordered[i + 1]
+        return ordered[(i + 1)...].first { !req.holds($0) }
     }
 
     // MARK: Progress
@@ -940,6 +953,8 @@ public final class AppModel {
             await flushSettings()
             await progress?.value
             for t in told { await t.value }
+            await servers.leaving?.value
+            await local.saving?.value
         }
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             var waiting: CheckedContinuation<Void, Never>? = done
@@ -955,6 +970,8 @@ public final class AppModel {
     func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
         guard offsetMs >= 5_000, durationMs > 0, let profile = active else { return }
         if Self.isCloudFile(req.title.id) { return keepCloudPlace(req.title.id, offsetMs: offsetMs, durationMs: durationMs) }
+        if let f = req.file { local.place(f.id, offsetMs: offsetMs, durationMs: durationMs) }
+        if LocalFile.isOwnId(req.title.id) { return }
         saveSeq += 1
         let seq = saveSeq
         let point = point(req.title.id)

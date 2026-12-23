@@ -82,7 +82,11 @@ struct ControlsOverlay: View {
             HStack(spacing: 12) {
                 slot(.bottomLeft).frame(maxWidth: .infinity, alignment: .leading)
                 slot(.bottomCenter, spacing: 6)
-                slot(.bottomRight).frame(maxWidth: .infinity, alignment: .trailing)
+                HStack(spacing: 6) {
+                    if let home = model.request.home, !model.casting, !model.tools.editing { HomeQualityMenu(model: model, home: home) }
+                    slot(.bottomRight)
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { bottomHeight = $0; measure() }

@@ -219,7 +219,7 @@ final class DownloadCenter {
                 let info = try await engine.downloads.info(file)
                 guard info.exists else { continue }
                 guard info.isFile else { throw Trouble.folder }
-                let playing = extras.app.playback.flatMap { $0.source == nil ? URL(filePath: $0.url) : nil }
+                let playing = extras.app.playback.flatMap { $0.isRemote ? nil : URL(filePath: $0.url) }
                 guard playing?.path != file.path, !others.contains(where: { $0.path == file.path }) else { throw Trouble.shared }
                 try await engine.downloads.delete(file, playing: playing, inUse: others, expected: info)
             }

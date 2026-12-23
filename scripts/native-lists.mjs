@@ -24,7 +24,9 @@ const constant = (file, name) => {
 const answers = (file, name) => {
   const body = read(file).match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))?.[0];
   if (!body) throw new Error(`${name} is gone from ${file}`);
-  return Object.fromEntries([...body.matchAll(/case "(\w+)":\s*return "([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  return Object.fromEntries(
+    [...body.matchAll(/case "(\w+)":\s*return "([^"]*)"/g)].map((m) => [m[1], m[2]]),
+  );
 };
 
 const { LIST_SEEDS } = await load("src/lib/curated/catalog.ts");
@@ -32,12 +34,22 @@ const { AWARD_CATALOG } = await load("src/lib/awards-catalog.ts");
 const SOURCES = { trakt: "Trakt", wikidata: "Wikidata" };
 
 const logoFile = read("src/components/curated-list-logos.ts");
-const assets = Object.fromEntries([...logoFile.matchAll(/import (\w+) from "@\/assets\/curated\/([^"]+)"/g)].map((m) => [m[1], m[2]]));
-const logos = Object.fromEntries([...logoFile.matchAll(/"([\w-]+)": (\w+),/g)].map((m) => [m[1], assets[m[2]]]));
+const assets = Object.fromEntries(
+  [...logoFile.matchAll(/import (\w+) from "@\/assets\/curated\/([^"]+)"/g)].map((m) => [
+    m[1],
+    m[2],
+  ]),
+);
+const logos = Object.fromEntries(
+  [...logoFile.matchAll(/"([\w-]+)": (\w+),/g)].map((m) => [m[1], assets[m[2]]]),
+);
 
 const lists = LIST_SEEDS.map(({ source, expectedCount: _e, rowCount: _r, ...seed }) => ({
   ...seed,
-  source: SOURCES[source.kind] && source.url ? { name: SOURCES[source.kind], url: source.url } : undefined,
+  source:
+    SOURCES[source.kind] && source.url
+      ? { name: SOURCES[source.kind], url: source.url }
+      : undefined,
   logo: logos[seed.id],
 }));
 
@@ -49,7 +61,13 @@ const labels = answers("src/views/person/award-laurel-strip.tsx", "labelFor");
 const awards = tiles.map(({ type, name, sub }) => {
   const { title, shorthand, founded, categories } = AWARD_CATALOG[type];
   return {
-    type, name, sub, title, shorthand, founded, categories,
+    type,
+    name,
+    sub,
+    title,
+    shorthand,
+    founded,
+    categories,
     label: labels[type] ?? name,
     filmKeys: filmKeys[type] ?? [],
     tint: tints[type] ?? "#D4AF37",
@@ -58,8 +76,15 @@ const awards = tiles.map(({ type, name, sub }) => {
 });
 
 const roles = new Set();
-for (const e of Object.values(JSON.parse(read("src/data/film-registry/entries.json")).entries)) for (const [role] of e.crew ?? []) roles.add(role);
-const words = [...new Set([...lists.flatMap((l) => [l.title, l.curator, l.blurb]), ...awards.flatMap((a) => [a.name, a.sub]), ...roles])].sort();
+for (const e of Object.values(JSON.parse(read("src/data/film-registry/entries.json")).entries))
+  for (const [role] of e.crew ?? []) roles.add(role);
+const words = [
+  ...new Set([
+    ...lists.flatMap((l) => [l.title, l.curator, l.blurb]),
+    ...awards.flatMap((a) => [a.name, a.sub]),
+    ...roles,
+  ]),
+].sort();
 
 const file = path.join(root, "macos/Harbor/Lists/lists.json");
 const text = `${JSON.stringify({ lists, awards, words }, null, 1)}\n`;
