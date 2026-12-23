@@ -238,6 +238,22 @@ struct BackupFileTests {
         #expect(h.season(title: "tt1", 1)?.bingeGroup == "old" && h.season(title: "tt2", 1)?.bingeGroup == "other" && h.last(profile: "sync-a", title: "tt2") != nil)
     }
 
+    @Test func whatDiscoverLearntComesBack() async throws {
+        let (parts, from, secrets) = try await ours()
+        let taste = #"{"events":[{"id":"tt1","kind":"open","ts":5}]}"#, voyage = #"{"streak":2}"#
+        from.set(taste, for: TasteBook.key("sync-a"))
+        from.set(voyage, for: VoyageBook.key("sync-a"))
+        from.set("1", for: SurprisePick.hidesKey)
+        from.set(#"[{"id":"tt9","addedAt":4}]"#, for: MyList.key("sync-a"))
+        let entries = BackupMaker.entries(parts, profile: "sync-a", store: from, secrets: secrets, now: 1_760_000_000_000)
+        #expect(entries["harbor.discover.v1.\(BackupMaker.me)"] == taste && entries["harbor.voyage.v1"] == voyage)
+        let made = try BackupFile.make(entries, wanted: BackupSection.allCases, passphrase: pass, app: "2.0.0"), to = MemoryStore()
+        BackupShare.of(try BackupFile(parsing: made.text).opened(pass), active: ada, profiles: [ada, ben])[0].keep(store: to, secrets: MemoryStore())
+        #expect(try to.string(TasteBook.key("sync-a")).map(normal) == normal(taste))
+        #expect(try to.string(VoyageBook.key("sync-a")).map(normal) == normal(voyage))
+        #expect(to.string(SurprisePick.hidesKey) == "1" && MyList(to.string(MyList.key("sync-a"))).has("tt9"))
+    }
+
     private func normal(_ s: String) throws -> JSON { (try? JSON(parsing: s)) ?? .string(s) }
 
     @Test func noSecretIsEverWrittenInTheOpen() async throws {

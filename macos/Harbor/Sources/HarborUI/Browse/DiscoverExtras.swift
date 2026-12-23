@@ -15,12 +15,17 @@ final class DiscoverModel {
     private(set) var networks: [Brand] = []
     /// Nil until it is known whether there is one.
     private(set) var pick: TitleRef??
-    private(set) var facts: CriticFacts?
+    private(set) var facts: CriticFacts? { didSet { review = 0; read() } }
+    /// Which of its reviews is shown, and its words.
+    private(set) var review = 0
+    private(set) var words: CriticWords?
     let queue: QueueModel
     let lists = BundledLists()
     let history: Awards
     @ObservationIgnored private unowned let session: BrowseSession
     @ObservationIgnored private var began = false
+    /// The critics' films, the one shown first.
+    @ObservationIgnored private var picks: [Meta] = []
 
     init(_ session: BrowseSession) {
         self.session = session
@@ -47,13 +52,39 @@ final class DiscoverModel {
         queue.load()
         Task { [session] in
             let browsing = session.browsing
-            let found = await browsing.criticsPick(seen: SeenTitles(ids: session.watchedIds), not: Set(hero.map(\.id)))
-            withAnimation(Motion.quick) { pick = .some(found.map(TitleRef.init)) }
-            guard let found else { return }
-            let f = await browsing.criticFacts(found)
-            withAnimation(Motion.quick) { facts = f }
-            if let known = pick.flatMap({ $0 }), known.logoArt == nil, let logo = await session.resolved(known).logoArt { withAnimation(Motion.quick) { pick = .some(known.with(logo: logo)) } }
+            picks = await browsing.criticsPicks(seen: session.seen, not: Set(hero.map(\.id)))
+            await showPick()
         }
+    }
+
+    func turn(_ by: Int) {
+        guard let n = facts?.reviews.count, n > 0 else { return }
+        review = (review + by + n) % n
+        read()
+    }
+
+    private func read() {
+        let text = facts.flatMap { f in f.reviews.indices.contains(review) ? f.reviews[review].excerpt : f.tagline ?? f.overview }
+        words = text.map { CriticWords($0, people: facts?.people ?? []) }
+    }
+
+    private func showPick() async {
+        let found = picks.first
+        withAnimation(Motion.quick) { facts = nil; pick = .some(found.map(TitleRef.init)) }
+        guard let found else { return }
+        let f = await session.browsing.criticFacts(found)
+        guard picks.first?.id == found.id else { return }
+        withAnimation(Motion.quick) { facts = f }
+        if let known = pick.flatMap({ $0 }), known.logoArt == nil, let logo = await session.resolved(known).logoArt, picks.first?.id == found.id { withAnimation(Motion.quick) { pick = .some(known.with(logo: logo)) } }
+    }
+
+    /// What was watched since leaves the queue, and the critics' next film takes the place of one that was.
+    func drop(_ gone: (Meta) -> Bool, queueOpen: Bool) {
+        guard began else { return }
+        queue.drop(gone, but: queueOpen)
+        guard let first = picks.first else { return }
+        picks.removeAll(where: gone)
+        if picks.first?.id != first.id { Task { await showPick() } }
     }
 
     func kept(_ id: String) -> CuratedList? { rows.first { $0.id == id } ?? shelf.first { $0.id == id } }
@@ -137,13 +168,15 @@ struct CriticsPickRow: View {
     let nav: CardNav
     let extras: DiscoverModel
     let width: CGFloat
-    @State private var at = 0
+    @State private var pointer = NamePointer()
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.layoutDirection) private var direction
 
     static let row = "extra-critics"
     static let height: CGFloat = 420
     private var pick: TitleRef? { extras.pick.flatMap { $0 } }
 
-    @MainActor static func items(_ extras: DiscoverModel) -> [String] { ["open"] + (extras.facts?.cast.prefix(12).map { "p\($0.id)" } ?? []) + ["play"] }
+    @MainActor static func items(_ extras: DiscoverModel) -> [String] { ["open"] + (extras.words?.named.indices.map(CriticReview.item) ?? []) + (extras.facts?.cast.prefix(12).map { "p\($0.id)" } ?? []) + ["play"] }
 
     var body: some View {
         let wide = width - Theme.pageInset * 2, side = min(max(wide * 0.34, 260), 400), art = wide - side - 16
@@ -159,6 +192,16 @@ struct CriticsPickRow: View {
                 }
             }
             .frame(height: Self.height)
+            .overlay(alignment: .topLeading) {
+                if let s = pointer.shown, let p = extras.facts?.people.first(where: { $0.id == s.person }) {
+                    PersonPeek(session: session, person: p)
+                        .onHover { if $0 { pointer.stay() } else { pointer.point(nil) } }
+                        .offset(x: min(max((direction == .rightToLeft ? wide - s.rect.maxX : s.rect.minX) - 8, 0), max(wide - PersonPeek.width, 0)), y: s.rect.maxY + 10)
+                        .transition(still ? .opacity : .opacity.combined(with: .offset(y: -8)))
+                        .id("\(s.at)|\(s.person)")
+                }
+            }
+            .coordinateSpace(.named(CriticReview.space))
             .padding(.horizontal, Theme.pageInset)
         }
     }
@@ -186,13 +229,10 @@ struct CriticsPickRow: View {
     }
 
     private func words(_ t: TitleRef, _ width: CGFloat) -> some View {
-        let f = extras.facts, reviews = f?.reviews ?? [], review = reviews.indices.contains(at) ? reviews[at] : nil
+        let f = extras.facts, reviews = f?.reviews ?? [], at = extras.review, review = reviews.indices.contains(at) ? reviews[at] : nil
         return VStack(alignment: .leading, spacing: 0) {
             Group {
-                Text(review?.excerpt ?? f?.tagline ?? f?.overview ?? t.description ?? tr("A standout this week."))
-                    .font(.system(size: 15)).lineSpacing(3).foregroundStyle(Theme.ink.opacity(0.9))
-                    .lineLimit(7)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                CriticReview(model: model, nav: nav, words: extras.words ?? CriticWords(t.description ?? tr("A standout this week."), people: []), people: f?.people ?? [], pointer: pointer)
                 if let r = review {
                     HStack(spacing: 6) {
                         Text(verbatim: r.author).foregroundStyle(Theme.inkMuted).lineLimit(1)
@@ -219,8 +259,8 @@ struct CriticsPickRow: View {
             }
             HStack(spacing: 8) {
                 if reviews.count > 1 {
-                    Button { turn(-1, reviews.count) } label: { Image(systemName: "chevron.backward") }.accessibilityLabel(tr("Previous review"))
-                    Button { turn(1, reviews.count) } label: { Image(systemName: "chevron.forward") }.accessibilityLabel(tr("Next review"))
+                    Button { turn(-1) } label: { Image(systemName: "chevron.backward") }.accessibilityLabel(tr("Previous review"))
+                    Button { turn(1) } label: { Image(systemName: "chevron.forward") }.accessibilityLabel(tr("Next review"))
                     Text(verbatim: "\(at + 1)/\(reviews.count)").font(Typeface.small).monospacedDigit().foregroundStyle(Theme.inkSubtle)
                 }
                 Spacer(minLength: 0)
@@ -251,5 +291,5 @@ struct CriticsPickRow: View {
         }
     }
 
-    private func turn(_ by: Int, _ n: Int) { withAnimation(Motion.quick) { at = (at + by + n) % n } }
+    private func turn(_ by: Int) { withAnimation(Motion.quick) { extras.turn(by) } }
 }

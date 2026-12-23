@@ -33,7 +33,12 @@ final class CardNav {
     /// The button in a row's heading ("See all"): one more to the right after the row's last card.
     static let end = "#end"
 
+    #if HARBOR_DRIVE
+    @ObservationIgnored var lines: () -> [Line] = { [] } { didSet { DevDrive.cards = self } }
+    func point(_ id: CardID?) { under = id; set(id) }
+    #else
     @ObservationIgnored var lines: () -> [Line] = { [] }
+    #endif
     @ObservationIgnored private(set) var focus: CardID?
     /// Where the keys start from while no card is lifted.
     @ObservationIgnored var home: CardID?
@@ -162,6 +167,9 @@ final class CardNav {
     private func place(_ f: CardID, in line: Line) -> Int? {
         line.items.firstIndex(of: f.item) ?? (f.item == Self.end && end(of: line) != nil ? line.items.count : nil)
     }
+
+    /// Whether what is happening was asked for with the keys.
+    var justKeyed: Bool { Date().timeIntervalSince(lastKey) < 0.8 }
 
     private func keyed() {
         lastKey = Date()

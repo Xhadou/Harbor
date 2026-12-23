@@ -16,7 +16,18 @@ final class FeedModel {
         var items: [TitleRef]
         var ranked: Bool
         var hasMore: Bool
+        /// It couldn't be had, and says so in its place.
+        var failed = false
+        var retrying = false
         var id: String { key }
+
+        /// Numbered one to ten, the see-all page having the rest (anime.tsx). Movies' and Shows' own is made of ten.
+        var isTen: Bool { ranked && items.count >= 10 }
+        var shown: [TitleRef] { isTen ? Array(items.prefix(10)) : items }
+        /// "Top Series on MAL" with its numbers is "Top 10 Series on MAL".
+        func called(_ name: String) -> String {
+            isTen && key != "top10" ? tr("Top 10 {name}", ["name": name.replacing(/(?i)^Top[\s-]*/, with: "")]) : name
+        }
 
         init(_ r: BrowseRow) {
             key = r.key
@@ -35,7 +46,7 @@ final class FeedModel {
     private(set) var state = State.loading
     private(set) var hero: [TitleRef] = []
     private(set) var rows: [Row] = []
-    /// Rows that couldn't be had, though the page has others.
+    /// Rows that couldn't be had, though the page has others, where they don't say so themselves.
     private(set) var missing = 0
     @ObservationIgnored private let loader: RowsLoader
     @ObservationIgnored private var running: Task<Void, Never>?
@@ -48,7 +59,40 @@ final class FeedModel {
     /// The title under the id addons know it by: its logo is kept under that one.
     @ObservationIgnored private let resolve: (TitleRef) async -> TitleRef
 
-    init(_ loader: RowsLoader, resolve: @escaping (TitleRef) async -> TitleRef = { $0 }) { self.loader = loader; self.resolve = resolve }
+    /// Whether a row that failed keeps its place and says so.
+    @ObservationIgnored private let tells: Bool
+
+    init(_ loader: RowsLoader, tells: Bool = false, resolve: @escaping (TitleRef) async -> TitleRef = { $0 }) { self.loader = loader; self.tells = tells; self.resolve = resolve }
+
+    /// A row made of what the page's others hold.
+    struct Made {
+        let row: BrowseRow
+        /// The rows it stands after, by the beginning of their names.
+        let after: String
+        let from: (RowsLoader) async -> [Meta]
+    }
+    @ObservationIgnored var made: Made?
+    @ObservationIgnored private var madeOf = 0
+    @ObservationIgnored private var madeWhole = false
+
+    /// Until the page is whole the row is made anew as others come; then new titles go to its end.
+    private func make(_ page: BrowsePage) async {
+        let count = page.rows.reduce(0) { $0 + $1.items.count }
+        guard let made, state == .ready, count != madeOf || page.state == .ready && !madeWhole else { return }
+        madeOf = count
+        let found = await made.from(loader).map(TitleRef.init)
+        guard !found.isEmpty else { return }
+        if let i = rows.firstIndex(where: { $0.key == made.row.key }) {
+            let had = Set(rows[i].items.map(\.id))
+            let next = madeWhole ? rows[i].items + found.filter { !had.contains($0.id) } : found
+            if next != rows[i].items { withAnimation(Motion.quick) { rows[i].items = next } }
+        } else {
+            var row = Row(made.row)
+            row.items = found
+            withAnimation(Motion.screen) { rows.insert(row, at: rows.lastIndex { $0.key.hasPrefix(made.after) }.map { $0 + 1 } ?? min(leading.count, rows.count)) }
+        }
+        if page.state == .ready { madeWhole = true }
+    }
 
     func start() {
         guard running == nil else { return }
@@ -61,6 +105,7 @@ final class FeedModel {
                 if self?.state == .ready { await CardNav.rest(within: .seconds(1)) }
                 guard let self else { work.cancel(); return }
                 self.take(page)
+                await self.make(page)
             }
         }
     }
@@ -69,6 +114,17 @@ final class FeedModel {
         state = rows.isEmpty ? .loading : state
         began = Date()
         Task { [loader] in _ = await loader.retry() }
+    }
+
+    /// One row alone, from its own place.
+    func retry(_ key: String) {
+        guard let i = rows.firstIndex(where: { $0.key == key }), rows[i].failed, !rows[i].retrying else { return }
+        withAnimation(Motion.quick) { rows[i].retrying = true }
+        Task { [weak self, loader] in
+            let came = await loader.retry(key)
+            guard !came, let self, let i = self.rows.firstIndex(where: { $0.key == key }) else { return }
+            withAnimation(Motion.quick) { self.rows[i].retrying = false }
+        }
     }
 
     func more(_ key: String) {
@@ -82,6 +138,24 @@ final class FeedModel {
         if state == .ready { withAnimation(Motion.screen) { rows = leading + rows.filter { r in !leading.contains { $0.key == r.key } } } }
     }
 
+    /// The big picture's titles chosen anew, the best first, from what was found for it.
+    @ObservationIgnored var again: (() -> [Meta])?
+
+    /// What was watched leaves the big picture and the next best come after the rest. Not `keeping`,
+    /// as the page is come to, all of it is chosen anew.
+    func rechoose(keeping: Bool) {
+        guard !hero.isEmpty, let list = again?(), !list.isEmpty else { return }
+        let known = Dictionary(hero.map { ($0.id, $0) }) { a, _ in a }, may = Set(list.map(\.id))
+        let kept = keeping ? hero.filter { may.contains($0.id) } : [], had = Set(kept.map(\.id))
+        if keeping, kept.count == hero.count { return }
+        let next = kept + list.lazy.filter { !had.contains($0.id) }.prefix(Self.pictures - kept.count).map { known[$0.id] ?? TitleRef($0) }
+        guard next != hero else { return }
+        withAnimation(.easeInOut(duration: 0.8)) { hero = next }
+        logos()
+    }
+
+    private static let pictures = 8
+
     private func logos() {
         Task { [weak self, resolve, hero] in
             for (i, t) in hero.enumerated() where t.logoArt == nil {
@@ -94,13 +168,16 @@ final class FeedModel {
 
     private func take(_ page: BrowsePage) {
         if page.state == .loading, state == .loading, Date().timeIntervalSince(began) < Self.patience || page.rows.count < 3 { return }
-        missing = page.missing.count
-        var next = page.rows.map(Row.init)
+        // With nothing else to show, the page says it once.
+        let said = tells && !page.rows.isEmpty, failed = Set(said ? page.missing : [])
+        missing = said ? 0 : page.missing.count
+        var next = (said ? page.whole : page.rows).map { r in var row = Row(r); row.failed = failed.contains(r.key) && r.items.isEmpty; return row }
         if state == .ready {
             let shown = Dictionary(rows.map { ($0.key, $0) }) { a, _ in a }
             let here = Dictionary(next.map { ($0.key, $0) }) { a, _ in a }
-            next = rows.map { old in
-                guard var now = here[old.key] else { return old }
+            next = rows.compactMap { old in
+                guard var now = here[old.key] else { return old.failed ? nil : old }
+                if now.failed { return old }
                 let had = Set(old.items.map(\.id))
                 now.items = old.items + now.items.filter { !had.contains($0.id) }
                 return now
@@ -109,7 +186,7 @@ final class FeedModel {
             next = leading + next
         }
         if next != rows { rows = next }
-        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(8).map(TitleRef.init); logos() }
+        if hero.isEmpty, !page.hero.isEmpty { hero = page.hero.prefix(Self.pictures).map(TitleRef.init); logos() }
         let to: State = switch page.state {
         case .loading: next.isEmpty ? .loading : .ready
         case .ready: .ready

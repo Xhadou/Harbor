@@ -99,6 +99,8 @@ public actor Awards {
     private var data: [String: [String: Bucket]]?
     /// An anime's prizes by the name of its franchise.
     private var anime: [String: [(prize: Award, entry: TitleAward.Entry)]]?
+    /// The best win of each franchise.
+    private var bests: [String: (grand: Bool, year: Int, prestige: Int)] = [:]
     private var letGo: Task<Void, Never>?
 
     public init(_ lists: BundledLists) { self.lists = lists }
@@ -142,20 +144,7 @@ public actor Awards {
     /// What an anime won, by any of its names; nothing where it came out after all of those prizes
     /// (anime-awards.ts).
     public func ofAnime(_ names: [String], year: Int?) async -> [TitleAward] {
-        let prizes = await lists.animeAwards()
-        if anime == nil {
-            var by: [String: [(Award, TitleAward.Entry)]] = [:]
-            for p in prizes {
-                let buckets = buckets(p)
-                for c in p.categories {
-                    for e in buckets[c.key]?.entries ?? [] {
-                        guard let t = e.title else { continue }
-                        by[Self.franchise(t), default: []].append((p, .init(category: c.name, year: e.year, won: true, people: [t])))
-                    }
-                }
-            }
-            anime = by
-        }
+        let prizes = await readAnime()
         // Each ceremony has its own spelling, Japanese or English, so every name is looked up.
         var keys = Set<String>()
         let won = names.map(Self.franchise).filter { !$0.isEmpty && keys.insert($0).inserted }.flatMap { k in
@@ -166,6 +155,45 @@ public actor Awards {
             let mine = won.filter { $0.prize.type == p.type }.map(\.entry)
             return mine.isEmpty ? nil : TitleAward(prize: p, entries: mine)
         }
+    }
+
+    /// Every ceremony's winners by franchise, read once.
+    private func readAnime() async -> [Award] {
+        let prizes = await lists.animeAwards()
+        guard anime == nil else { return prizes }
+        var by: [String: [(Award, TitleAward.Entry)]] = [:]
+        for (i, p) in prizes.enumerated() {
+            let buckets = buckets(p), grand = Self.grandest[p.type] ?? []
+            for c in p.categories {
+                for e in buckets[c.key]?.entries ?? [] {
+                    guard let t = e.title else { continue }
+                    let f = Self.franchise(t), win = (grand: grand.contains(c.key), year: e.year, prestige: -i)
+                    by[f, default: []].append((p, .init(category: c.name, year: e.year, won: true, people: [t])))
+                    if let had = bests[f], (had.grand ? 1 : 0, had.year, had.prestige) >= (win.grand ? 1 : 0, win.year, win.prestige) { continue }
+                    bests[f] = win
+                }
+            }
+        }
+        anime = by
+        return prizes
+    }
+
+    /// Each ceremony's prize for the anime of the year (anime-awards.ts `AOTY_KEYS`). The ceremonies come in the order of their weight.
+    private static let grandest: [String: Set<String>] = [
+        "crunchyroll": ["anime_of_the_year"], "taaf": ["anime_of_the_year"], "jmaf": ["grand_prize"], "r_anime": ["anime_of_the_year"], "animation_kobe": ["best_film", "best_tv"],
+    ]
+
+    /// Those of a list that won something, each show once, by the year of its best win (anime.tsx "Award Winning Anime").
+    public func winners(among list: [Meta]) async -> [Meta] {
+        _ = await readAnime()
+        var had = Set<String>()
+        return list.compactMap { m -> (Meta, Int)? in
+            let f = Self.franchise(m.name)
+            guard let win = bests[f], had.insert(f).inserted else { return nil }
+            var m = m
+            m.name = Self.withoutNumber(Anime.franchiseName(m.name))
+            return (m, win.year)
+        }.stableSorted { $0.1 > $1.1 }.map(\.0)
     }
 
     /// The letters and digits alone: one list writes "Journey's" and another "Journey’s".

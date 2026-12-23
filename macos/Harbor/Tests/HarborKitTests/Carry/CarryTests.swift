@@ -146,6 +146,19 @@ private final class OldLibrary {
         #expect(memory.get(profile: "sync-1", title: "tt2") == LastSource(videoId: "tt2:1:2", url: "", addon: "A", bingeGroup: "g"))
     }
 
+    @Test func whatWasLearntStaysWithWhoTaughtIt() throws {
+        func taught(_ id: String) -> String { #"{"events":[{"id":"\#(id)","kind":"open","ts":5}]}"# }
+        // Before each profile had its own there was one for the Mac: the primary's, as the current app takes it.
+        _ = carry(["harbor.discover.v1": taught("old"), "harbor.discover.v1.p2": taught("bens"), "harbor.voyage.v1": #"{"streak":3}"#,
+                   "harbor.discover.surprise.hide-watched-movies.v1": "1", "harbor.localwatchlist.v1.p2": #"["tt5"]"#])
+        #expect(TasteBook(store.string(TasteBook.key("sync-1"))).events.map(\.id) == ["old"])
+        #expect(TasteBook(store.string(TasteBook.key("sync-2"))).events.map(\.id) == ["bens"])
+        #expect(store.string(TasteBook.key("sync-3")) == nil)
+        #expect(try json(VoyageBook.key("sync-1"))["streak"]?.looseInt == 3 && store.string(VoyageBook.key("sync-2")) == nil)
+        #expect(store.string(SurprisePick.hidesKey) == "1")
+        #expect(MyList(store.string(MyList.key("sync-2"))).has("tt5") && store.string(MyList.key("sync-1")) == nil)
+    }
+
     @Test func anotherAccountsThingsStayBehind() {
         store.set("someone", for: "harborUserId")
         #expect(carry(["harbor.collections.v1": "[1]"], secrets: ["harbor.theme-session.shared": .string(Self.session)]).0 == .otherAccount)

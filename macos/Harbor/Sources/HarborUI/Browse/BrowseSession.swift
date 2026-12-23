@@ -95,8 +95,52 @@ final class BrowseSession {
         return a
     }
 
+    @ObservationIgnored private unowned let app: AppModel
+    /// How much was learnt when Discover was last drawn, its rows by name, and what its big picture is chosen from.
+    @ObservationIgnored private var drawn: (turn: Int, keys: [String]) = (0, [])
+    @ObservationIgnored private var picture = FeaturedPool()
+
+    /// Every title watched or begun, by id and by name.
+    var seen: SeenTitles {
+        let going = app.home.continueWatching.map(\.title), history = library.history.map(\.item)
+        let played = going.map(\.id) + history.map(\.id)
+        return SeenTitles(ids: watchedIds.union(played).union(played.compactMap(ids.tmdb)), names: going.map(\.name) + history.map(\.name))
+    }
+
+    private func drawDiscover() -> RowsLoader {
+        let taste = app.extras.taste, liked = taste.taste
+        picture = FeaturedPool()
+        drawn = (taste.turn, browsing.dailyKeys(store: store, profile: profile.syncId, taste: liked))
+        return browsing.discover(store: store, profile: profile.syncId, taste: liked, seen: seen, picture: picture)
+    }
+
+    /// Another place is gone to. Discover, unseen or about to be shown, is drawn again where what was
+    /// learnt since gives it other rows, and else at least has its big picture chosen anew.
+    func turns(to place: Place) {
+        guard let f = feeds[.discover], hasKey, !isKid else { return }
+        let taste = app.extras.taste
+        if taste.turn != drawn.turn {
+            drawn.turn = taste.turn
+            if browsing.dailyKeys(store: store, profile: profile.syncId, taste: taste.taste) != drawn.keys {
+                feeds[.discover] = nil
+                feed(.discover).start()
+                return
+            }
+        }
+        if place == .discover { f.rechoose(keeping: false); sawMore() }
+    }
+
+    /// Something was watched: it leaves Discover's big picture, its queue and the critics' pick.
+    func sawMore() {
+        guard let f = feeds[.discover] else { return }
+        f.rechoose(keeping: true)
+        let seen = seen
+        extras.drop(seen.has, queueOpen: app.pages.contains { $0.page == .queue })
+    }
+
     init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
          model: AppModel, service: String) {
+        app = model
         self.profile = profile
         self.settings = settings
         reads = Self.reads(settings)
@@ -136,18 +180,24 @@ final class BrowseSession {
 
     func feed(_ place: Place) -> FeedModel {
         if let f = feeds[place] { return f }
-        let seen = SeenTitles(ids: watched)
+        let seen = seen
         let pinned = PinnedCatalogues(store)
         let loader: RowsLoader = switch place {
         case .movies: browsing.movies(lead: pinned.rows(.movies, browsing) + browsing.rows(.movies, collectionRows, collections), seen: seen)
         case .shows: browsing.shows(lead: pinned.rows(.shows, browsing) + browsing.rows(.shows, collectionRows, collections))
         case .anime: browsing.anime(addons: AddonCatalogue.of(descriptors), own: pinned.rows(.anime, browsing) + browsing.rows(.anime, collectionRows, collections), seen: seen)
         case .kids: browsing.kids()
-        default: browsing.discover(store: store, profile: profile.syncId, seen: seen)
+        default: drawDiscover()
         }
-        let f = FeedModel(loader) { [weak self] t in await self?.resolved(t) ?? t }
+        let f = FeedModel(loader, tells: true) { [weak self] t in await self?.resolved(t) ?? t }
         feeds[place] = f
-        if place == .anime { shelves(into: f) }
+        if place == .discover { f.again = { [weak self, picture] in self.map { picture.choose($0.app.extras.taste.taste, $0.seen, .max) } ?? [] } }
+        if place == .anime {
+            shelves(into: f)
+            f.made = .init(row: BrowseRow(key: "awards", title: trKey("Award Winning Anime"), items: []), after: "anilistT") { [awards = extras.history] loader in
+                await awards.winners(among: loader.held { !$0.hasPrefix("anilist") && !$0.hasPrefix("addon:") })
+            }
+        }
         if place == .movies || place == .discover {
             Task { [sites] in
                 let rows = await sites.rows()
@@ -202,7 +252,7 @@ final class BrowseSession {
         for t in lists.elsewhere { saved.formUnion(t.ids); if let i = t.imdb, let n = ids.tmdb(i) { saved.insert(n) } }
         for id in watched { if let t = ids.tmdb(id) { seen.insert(t) } }
         if saved != savedIds { savedIds = saved }
-        if seen != watchedIds { watchedIds = seen }
+        if seen != watchedIds { watchedIds = seen; sawMore() }
     }
 
     /// What is saved on Trakt or planned on Simkl counts as saved here too (watchlist-sync.tsx).

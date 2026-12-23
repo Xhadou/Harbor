@@ -91,6 +91,8 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     var more: (() -> Void)?
     /// A poster's width while its preview is open; nil where none opens.
     var opens: CGFloat?
+    /// How a card goes when its item does.
+    var leaves = AnyTransition.opacity
     let press: (Item, CGRect?) -> Void
     @ViewBuilder let card: (Item, Int, Bool) -> Card
     /// How many cards are there yet. A row built during a scroll is still out of sight: its cards
@@ -120,6 +122,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
                     CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
                         .frame(width: open?.row == row && open?.item == item.id ? opens : cell, height: height, alignment: .top)
                         .effects(CardID(row: row, item: item.id), nav, look, dock: dock)
+                        .transition(leaves)
                         .onAppear { if i >= items.count - 5 { more?() } }
                 }
             }

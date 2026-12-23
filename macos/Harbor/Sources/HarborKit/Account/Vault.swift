@@ -64,7 +64,7 @@ public actor Vault {
     static let keys = "account:vaultkeys"
     private static let link = "account:vaultlink"
     private static let linkTtlMs = 15 * 60_000
-    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home", "anime"]
+    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "sealed.watchedby", "settings", "home", "anime"]
     /// How long a shown code stays good; a new one is asked for a little before.
     public static let codeLifetimeMs = linkTtlMs - 60_000
 

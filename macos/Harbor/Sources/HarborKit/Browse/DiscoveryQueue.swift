@@ -105,8 +105,11 @@ extension Browsing {
 
     /// Today's film for Discover (sections.ts `fetchCriticsPickList`, discover.tsx `criticsPick`):
     /// another each day, not one that was seen or is in the big picture.
-    public func criticsPick(seen: SeenTitles = SeenTitles(), not shown: Set<String> = []) async -> Meta? {
-        guard tmdb.hasKey, !viewer.isKid else { return nil }
+    public func criticsPick(seen: SeenTitles = SeenTitles(), not shown: Set<String> = []) async -> Meta? { await criticsPicks(seen: seen, not: shown).first }
+
+    /// The day's, and those that take its place once it was watched.
+    public func criticsPicks(seen: SeenTitles = SeenTitles(), not shown: Set<String> = []) async -> [Meta] {
+        guard tmdb.hasKey, !viewer.isKid else { return [] }
         let day = clock.dayOfYear
         let asks: [[String: String]] = [
             ["vote_average.gte": "8.0", "vote_count.gte": "5000", "sort_by": "vote_average.desc"],
@@ -125,7 +128,7 @@ extension Browsing {
             for l in lists where i < l.count && had.insert(l[i].id).inserted && !seen.has(l[i]) && !shown.contains(l[i].id) { all.append(l[i]) }
         }
         let whole = all.filter { $0.background != nil && $0.description?.nilIfBlank != nil }
-        return whole.isEmpty ? all.first : whole[day % whole.count]
+        return whole.isEmpty ? all : Array(whole[(day % whole.count)...] + whole[..<(day % whole.count)])
     }
 }
 
@@ -153,6 +156,8 @@ public struct CriticFacts: Hashable, Sendable {
     public var reviews: [Review]
     public var cast: [Person]
     public var director: Person?
+    /// Everyone a review may name: the cast, and those behind the film whose work reviews speak of.
+    public var people: [Person] = []
     public var stills: [String]
 
     init(_ o: JSON.Object) {
@@ -171,6 +176,9 @@ public struct CriticFacts: Hashable, Sendable {
         }.prefix(6)).stableSorted { ($0.rating ?? 0) > ($1.rating ?? 0) }
         cast = (o["credits"]?["cast"]?.array ?? []).prefix(20).compactMap { $0.object.flatMap { person($0, "character") } }
         director = (o["credits"]?["crew"]?.array ?? []).lazy.compactMap(\.object).first { $0.content("job") == "Director" }.flatMap { person($0, "job") }
+        let known: Set = ["Director", "Producer", "Executive Producer", "Screenplay", "Writer", "Story", "Original Music Composer", "Director of Photography"]
+        var had = Set<Int>()
+        people = (cast + (o["credits"]?["crew"]?.array ?? []).compactMap(\.object).filter { known.contains($0.content("job") ?? "") }.compactMap { person($0, "job") }).filter { had.insert($0.id).inserted }
         stills = (o["images"]?["backdrops"]?.array ?? []).compactMap { $0["file_path"]?.content.map { tmdbImage($0, "w780") } }
     }
 }

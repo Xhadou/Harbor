@@ -13,6 +13,8 @@ public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
     public var releaseInfo: String?
     public var imdbRating: String?
     public var genres: [String] = []
+    /// "148 min", where that was said.
+    public var runtime: String?
     /// The day it came out, or will, where that was said.
     public var released: String?
     /// The addon whose own list it is from (`Addon.origin`).
@@ -29,6 +31,7 @@ public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
                   description: m.description, releaseInfo: m.releaseInfo, imdbRating: m.imdbRating, genres: m.genres)
         released = m.released
         origin = m.origin
+        runtime = m.runtime
     }
 
     public init(_ item: LibItem) {

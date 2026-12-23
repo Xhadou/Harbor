@@ -17,7 +17,7 @@ public struct RowSpec: Sendable {
     let pages: Bool
     /// The rows it shares its titles with, where `RowRules.Repeats.franchise` keeps them apart.
     var pool = ""
-    let fetch: @Sendable (Int) async throws -> [Meta]
+    public let fetch: @Sendable (Int) async throws -> [Meta]
 
     public init(
         _ key: String, _ title: String, kicker: String? = nil, addon: String? = nil, ranked: Bool = false, own: Bool = false, repeats: Bool = false, pages: Bool = true,
@@ -59,9 +59,19 @@ public struct BrowsePage: Hashable, Sendable {
     public var state: State = .loading
     /// Rows that couldn't be loaded: `RowsLoader.retry()` asks for them again.
     public var missing: [String] = []
+    /// The same, empty, each with how many of `rows` stand before its place.
+    public struct Gap: Hashable, Sendable { public var row: BrowseRow; public var at: Int }
+    public var gaps: [Gap] = []
 
-    public init(hero: [Meta] = [], rows: [BrowseRow] = [], state: State = .loading, missing: [String] = []) {
-        self.hero = hero; self.rows = rows; self.state = state; self.missing = missing
+    public init(hero: [Meta] = [], rows: [BrowseRow] = [], state: State = .loading, missing: [String] = [], gaps: [Gap] = []) {
+        self.hero = hero; self.rows = rows; self.state = state; self.missing = missing; self.gaps = gaps
+    }
+
+    /// `rows` with the gaps in their places.
+    public var whole: [BrowseRow] {
+        var out = rows
+        for g in gaps.reversed() { out.insert(g.row, at: min(g.at, out.count)) }
+        return out
     }
 }
 
@@ -130,10 +140,17 @@ public actor RowsLoader {
     }
 
     public var page: BrowsePage {
-        BrowsePage(
-            hero: shownHero, rows: arrange(specs.compactMap { s in rows[s.key].map { (s, $0.items, $0.hasMore) } }, hero: shownHero, rules: rules),
-            state: state, missing: specs.map(\.key).filter { failures[$0] != nil })
+        let shown = arrange(specs.compactMap { s in rows[s.key].map { (s, $0.items, $0.hasMore) } }, hero: shownHero, rules: rules)
+        let failed = specs.enumerated().filter { failures[$0.element.key] != nil }
+        // A row under another name ("top10") stands before them all.
+        let places = failed.isEmpty ? [:] : Dictionary(specs.enumerated().map { ($0.element.key, $0.offset) }) { a, _ in a }
+        return BrowsePage(hero: shownHero, rows: shown, state: state, missing: failed.map(\.element.key), gaps: failed.map { i, s in
+            .init(row: BrowseRow(key: s.key, title: s.title, kicker: s.kicker, addon: s.addon, items: [], ranked: s.ranked), at: shown.prefix { (places[$0.key] ?? -1) < i }.count)
+        })
     }
+
+    /// What the page's own rows have, as it came, before they took titles from each other.
+    public func held(_ of: @Sendable (String) -> Bool) -> [Meta] { specs.filter { !$0.own && of($0.key) }.flatMap { rows[$0.key]?.items ?? [] } }
 
     public func updates() -> AsyncStream<BrowsePage> {
         let (stream, out) = AsyncStream.makeStream(of: BrowsePage.self, bufferingPolicy: .bufferingNewest(1))
@@ -192,6 +209,15 @@ public actor RowsLoader {
         await ask(missing)
         if !Task.isCancelled { settle() }
         return page
+    }
+
+    /// Asks again for one of them. False when it didn't come this time either.
+    public func retry(_ key: String) async -> Bool {
+        guard let spec = specs.first(where: { $0.key == key }), failures[key] != nil, busy.insert(key).inserted else { return true }
+        defer { busy.remove(key) }
+        await ask([spec])
+        if !Task.isCancelled, state != .loading { settle() }
+        return failures[key] == nil
     }
 
     private func settle() {

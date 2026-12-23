@@ -80,7 +80,7 @@ struct PosterCard: View {
             PosterPicture(title: title, width: shut, height: height)
                 .frame(width: width, height: height)
                 .overlay {
-                    if let preview { PreviewPicture(title: title, previews: preview.previews, width: width, height: height).transition(.opacity) }
+                    if let preview { PreviewPicture(art: title.backdrop, previews: preview.previews, width: width, height: height).transition(.opacity) }
                 }
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: look.radius))
@@ -122,8 +122,9 @@ struct PosterCard: View {
     }
 
     @ViewBuilder private func words(_ score: CardScore?) -> some View {
-        let genres = preview == nil ? nil : title.genres.prefix(2).map { tr($0) }.joined(separator: ", ")
-        let parts = [caption ?? title.releaseInfo, caption == nil ? score?.caption : nil, genres].compactMap { $0 }.filter { !$0.isEmpty }
+        // An open one says what it is in the hero's words: when, how long, what kind.
+        let parts = (preview == nil ? [caption ?? title.releaseInfo, caption == nil ? score?.caption : nil]
+            : [title.releaseInfo, title.runtime, title.genres.prefix(2).map { tr($0) }.joined(separator: ", ")]).compactMap { $0 }.filter { !$0.isEmpty }
         let watched = watched && look.tick
         if watched || !parts.isEmpty {
             Group {
@@ -142,79 +143,6 @@ struct PosterCard: View {
             Text(tr("Watched"))
             if !parts.isEmpty { Text("·"); Text(parts.joined(separator: " · ")) }
         }
-    }
-}
-
-/// A Continue Watching card: the title's backdrop, a thin progress line, and where it was left (continue-card.tsx).
-struct ContinueCard: View {
-    let item: ContinueItem
-    /// The frame it was left at, or the episode's still; the title's own picture without one.
-    var picture: String?
-    let width: CGFloat
-    let lit: Bool
-    /// Takes it off the row.
-    var remove: (() -> Void)?
-    @Environment(\.cardLook) private var look
-
-    var body: some View {
-        let height = width * 9 / 16
-        VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .bottom) {
-                CardPicture(picture ?? item.title.backdrop, width: width, height: height)
-                    .frame(width: width, height: height)
-                    .background(Theme.elevated)
-                LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
-                HStack(alignment: .bottom) {
-                    Capsule().fill(.white.opacity(item.upNext == true || item.airs != nil ? 0 : 0.28))
-                        .overlay(alignment: .leading) {
-                            GeometryReader { g in Capsule().fill(.white).frame(width: g.size.width * item.progress) }
-                        }
-                        .frame(height: 3)
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(lit ? .black : .white)
-                        .frame(width: 28, height: 28)
-                        .background(lit ? AnyShapeStyle(.white) : AnyShapeStyle(.black.opacity(0.55)), in: .circle)
-                }
-                .padding(10)
-            }
-            .overlay(alignment: .topTrailing) {
-                if let remove, lit {
-                    CardCross(label: tr("Remove from Continue Watching"), action: remove)
-                    .padding(8)
-                    .transition(.opacity)
-                }
-            }
-            .overlay(alignment: .topLeading) { if let from = item.from { TrackerCorner(from: from) } }
-            .animation(Motion.quick, value: lit)
-            .frame(width: width, height: height)
-            .clipShape(.rect(cornerRadius: Theme.cardRadius))
-            .lift(lit, width: width)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title.name).font(.system(size: 15 * look.titleScale, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                TimelineView(.everyMinute) { t in
-                    Text(caption(t.date)).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1)
-                }
-            }
-            .frame(width: width, alignment: .leading)
-            .belowLift(lit, width: width, height: height)
-        }
-    }
-
-    /// "S1 E2 · 12m left".
-    private func caption(_ now: Date) -> String {
-        let leftMs = max(0, item.durationMs - item.offsetMs)
-        let minutes = Int((Double(leftMs) / 60_000).rounded(.up))
-        // The next episode, not begun yet.
-        let episode = item.season.flatMap { s in item.episode.map { tr("S{s} E{e}", ["s": s, "e": $0]) } }
-        if let count = item.countdown(now: now) { return [episode, count].compactMap { $0 }.joined(separator: " · ") }
-        if item.upNext == true, let episode { return "\(episode) · \(tr("Up Next"))" }
-        if item.durationMs == 0, let episode { return episode }
-        let left = minutes >= 60
-            ? tr("{h}h {m}m left", ["h": minutes / 60, "m": minutes % 60])
-            : tr("{m}m left", ["m": minutes])
-        if let s = item.season, let e = item.episode { return tr("S{s} E{e}", ["s": s, "e": e]) + " · \(left)" }
-        return left
     }
 }
 

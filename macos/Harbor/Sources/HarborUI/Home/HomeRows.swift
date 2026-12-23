@@ -24,7 +24,7 @@ extension AppModel {
     func curatedRowsFinished(_ rows: [ShelfRow], _ look: HomeArrangement) -> [ShelfRow] {
         guard curatesHome, let b = browse, !b.isKid else { return rows }
         var rows = rows
-        func own(_ r: ShelfRow) -> Bool { !r.isTitles || r.isOwnList || r.addon == tr("Pinned") }
+        func own(_ r: ShelfRow) -> Bool { !r.isTitles || r.isOwnList || r.addon == tr("Pinned") || LaterHome.isLater(r.id) }
         if !look.hidden.contains("top10"), let i = rows.firstIndex(where: { !own($0) }), rows[i].items.count >= 10, rows[i].ranked != true {
             let r = rows[i]
             let name = r.title.localizedCaseInsensitiveContains("top") ? r.title : tr("Top 10 {name}", ["name": r.title])
@@ -74,40 +74,50 @@ extension AppModel {
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { newEpisodes.removeAll { keys.contains($0.key) } }
     }
 
+    fileprivate func play(_ e: NewEpisode) { launch(SourcesRequest(title: e.show, videoId: e.videoId, startMs: nil)) }
+
     fileprivate func openEpisode(_ e: NewEpisode, from rect: CGRect?) {
         asked = (e.seriesId, e.videoId)
-        open(TitleRef(id: e.seriesId, type: "series", name: e.seriesName, poster: e.poster), from: rect.map { PageOrigin(rect: $0, art: e.still ?? e.poster, aspect: 9 / 16) })
+        open(e.show, from: rect.map { PageOrigin(rect: $0, art: e.still ?? e.poster, aspect: 9 / 16) })
     }
 }
 
-extension NewEpisode: Identifiable { public var id: String { key } }
+extension NewEpisode: Identifiable {
+    public var id: String { key }
+    fileprivate var show: TitleRef { TitleRef(id: seriesId, type: "series", name: seriesName, poster: poster) }
+}
 
 struct NewEpisodesRow: View {
     let model: AppModel
     let nav: CardNav
     let sizes: CardSizes
     static let row = "new-episodes"
+    @Environment(\.cardLook) private var look
 
     @MainActor static func line(_ model: AppModel) -> CardNav.Line { .init(row: row, items: model.newEpisodes.map(\.key)) }
 
     var body: some View {
-        let items = model.newEpisodes, picture = sizes.wide * 9 / 16, clear = { model.dismissEpisodes(items.map(\.key)) }
+        let items = model.newEpisodes, picture = sizes.wide * 9 / 16, opens = look.previews ? sizes.wide : nil, clear = { model.dismissEpisodes(items.map(\.key)) }
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("New Episodes"), kicker: "\(items.count)")
                     .environment(\.rowTools, AnyView(QuietButton(title: tr("Dismiss all"), action: clear).ends(Self.row, nav, clear)))
-                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { e, rect in model.openEpisode(e, from: rect) } card: { e, _, lit in
+                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words, opens: opens) { e, rect in nav.previews.stop(); model.openEpisode(e, from: rect) } card: { e, _, lit in
                     let _ = nav.clearing(CardID(row: Self.row, item: e.key)) { model.dismissEpisodes([e.key]) }
-                    NewEpisodeCard(episode: e, width: sizes.wide, lit: lit) { model.dismissEpisodes([e.key]) }
+                    NewEpisodeCard(episode: e, width: sizes.wide, lit: lit, previews: opens != nil && nav.previews.open == CardID(row: Self.row, item: e.key) ? nav.previews : nil,
+                                   play: { model.play(e) }, more: { model.openEpisode(e, from: nil) }) { model.dismissEpisodes([e.key]) }
                         .panelMenu {
-                            Button(tr("Play"), systemImage: "play") {
-                                model.launch(SourcesRequest(title: TitleRef(id: e.seriesId, type: "series", name: e.seriesName, poster: e.poster), videoId: e.videoId, startMs: nil))
-                            }
+                            Button(tr("Play"), systemImage: "play") { model.play(e) }
                             Button(tr("More info"), systemImage: "info.circle") { model.openEpisode(e, from: nil) }
                             PanelRule()
                             Button(tr("Dismiss"), systemImage: "xmark") { model.dismissEpisodes([e.key]) }
                         }
                 }
+                .onChange(of: opens == nil ? [] : items, initial: true) { _, list in
+                    nav.previews.model = model
+                    nav.previews.kinds[Self.row] = .init(title: { id in list.first { $0.key == id }?.show })
+                }
+                .onDisappear { if nav.previews.open?.row == Self.row { nav.previews.stop() } }
             }
             .id(Self.row)
             .transition(.opacity)
@@ -119,6 +129,10 @@ private struct NewEpisodeCard: View {
     let episode: NewEpisode
     let width: CGFloat
     let lit: Bool
+    /// The show's trailer plays where the picture is.
+    var previews: CardPreviews?
+    let play: () -> Void
+    let more: () -> Void
     let dismiss: () -> Void
     @Environment(\.cardLook) private var look
 
@@ -127,7 +141,9 @@ private struct NewEpisodeCard: View {
         VStack(alignment: .leading, spacing: 8) {
             CardPicture(episodeStill(episode.still, sharp: true) ?? episode.poster, width: width, height: height)
                 .frame(width: width, height: height).background(Theme.elevated)
-                .overlay(alignment: .topTrailing) { if lit { CardCross(label: tr("Dismiss"), action: dismiss).padding(8).transition(.opacity) } }
+                .overlay { if let previews { PreviewPicture(art: nil, previews: previews, width: width, height: height).transition(.opacity) } }
+                // Clear of the trailer's own sign, which stands at the end.
+                .overlay(alignment: previews == nil ? .topTrailing : .topLeading) { if lit { CardCross(label: tr("Dismiss"), action: dismiss).padding(8).transition(.opacity) } }
                 .animation(Motion.quick, value: lit)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
                 .lift(lit, width: width)
@@ -137,6 +153,9 @@ private struct NewEpisodeCard: View {
                     .font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1)
             }
             .frame(width: width, alignment: .leading)
+            .overlay(alignment: .trailing) {
+                if let previews { UnderButtons(play: (tr("Play"), { previews.stop(); play() }), more: (tr("More info"), { previews.stop(); more() })) }
+            }
             .belowLift(lit, width: width, height: height)
         }
     }
@@ -282,17 +301,7 @@ struct SeriesRow: View {
 
     var body: some View {
         if let b = Self.session(model) {
-            let picture = (sizes.wide * 9 / 16).rounded(), sagas = b.sagas
-            RowSlot(id: Self.row, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words) {
-                VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                    RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) }, over: (nav, Self.row))
-                    Strip(row: Self.row, items: sagas.front, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { s, rect in
-                        model.open(.saga(s.saga), from: rect.map { PageOrigin(rect: $0, art: sagas.art(s.saga), aspect: 9 / 16) })
-                    } card: { s, _, lit in
-                        SagaCard(saga: s, sagas: sagas, width: sizes.wide, lit: lit)
-                    }
-                }
-            }
+            SagaRow(model: model, session: b, nav: nav, row: Self.row, sizes: sizes)
             .modifier(ArrangedPart(model: model, nav: nav, part: .collections))
             .transition(.opacity)
         }

@@ -6,11 +6,13 @@ import UserNotifications
 /// Presses and clicks for test builds, read from the file named in `HARBOR_DEV_DRIVE`, so a copy can
 /// be driven without being in front. Only compiled with `HARBOR_DRIVE=1 build-app.sh`.
 /// Lines: `click x y [count]`, `right x y`, `move x y`, `drag x y x2 y2`, `press x y x2 y2` and `release x y`, `scroll x y dy`, `key code[:shift,cmd,ctrl,alt]`,
-/// `text words`, `open address or path`, `wait ms`; points from the window's top left.
+/// `point row n` (the pointer over that row's card, `point` alone off them all; `point` with one number says the rows into <file>.menu), `step dx dy` (an arrow key), `clear` and `press-card` (Delete and Return on that card), `text words`, `open address or path`, `wait ms`; points from the window's top left.
 @MainActor
 enum DevDrive {
     static let moved = Notification.Name("harbor.drive.moved")
     private static var read = 0
+    /// The page of cards last shown: a window behind others isn't told where the pointer is.
+    static weak var cards: CardNav?
 
     static func start() {
         guard let path = HarborEnvironment.current["HARBOR_DEV_DRIVE"] else { return }
@@ -48,6 +50,15 @@ enum DevDrive {
         case "release" where n.count >= 2: mouse(.leftMouseUp, n[0], n[1])
         case "right" where n.count >= 2: mouse(.rightMouseDown, n[0], n[1]); await pause(); mouse(.rightMouseUp, n[0], n[1])
         case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
+        case "point":
+            guard let cards else { return }
+            let all = cards.lines()
+            if w.count == 2 { try? all.map { "\($0.row) \($0.items.count)" }.joined(separator: "\n").write(toFile: (HarborEnvironment.current["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8); return }
+            let row = w.count > 2 ? all.first { $0.row == w[1] } : nil, i = Int(n.last ?? 0)
+            cards.point(row.flatMap { $0.items.indices.contains(i) ? CardID(row: $0.row, item: $0.items[i]) : nil })
+        case "clear": _ = cards?.clear()
+        case "press-card": _ = cards?.press()
+        case "step" where n.count >= 2: cards?.move(dx: Int(n[0]), dy: Int(n[1]))
         case "drag" where n.count >= 4:
             mouse(.leftMouseDown, n[0], n[1])
             for i in 1...12 { await pause(); let t = Double(i) / 12; mouse(.leftMouseDragged, n[0] + (n[2] - n[0]) * t, n[1] + (n[3] - n[1]) * t) }
@@ -118,6 +129,8 @@ enum DevDrive {
             try? (["status \(s.authorizationStatus.rawValue) list \(s.notificationCenterSetting.rawValue) banner \(s.alertSetting.rawValue)"] + all).joined(separator: "\n").write(toFile: (HarborEnvironment.current["HARBOR_DEV_DRIVE"] ?? "") + ".menu", atomically: true, encoding: .utf8)
             center.removeAllDeliveredNotifications()
         case "close": window?.performClose(nil)
+        case "size" where n.count >= 2:
+            if let w = window { w.setFrame(NSRect(x: w.frame.minX, y: w.frame.maxY - n[1], width: n[0], height: n[1]), display: true) }
         case "text":
             ((window?.attachedSheet ?? popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
         case "edit":

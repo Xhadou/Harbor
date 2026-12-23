@@ -34,4 +34,30 @@ struct AnimePicksTests {
         #expect(got.map(\.name) == ["Liked After", "Love One", "On Air"])
         #expect(await browsing(http, profile: child(7)).animePicks(t, watching: [], hero: [], seen: SeenTitles()).isEmpty)
     }
+
+    @Test func nothingShownInTheLastThreeDaysComesBack() async {
+        let http = StubHTTP { r in
+            let a = WebAsk(r.url)
+            if a.path.hasSuffix("/top/anime"), a.query["filter"] == "bypopularity" { return HTTPResponse(200, data((50..<90).map { entry($0, "Show Number \($0)") }).serialized) }
+            if a.path.hasSuffix("/top/anime"), a.query["filter"] == "airing" { return HTTPResponse(200, data([entry(40, "On Air")]).serialized) }
+            return HTTPResponse(200, data([]).serialized)
+        }
+        let b = browsing(http), now = b.clock.now()
+        var shown = ShownPicks()
+        let first = await b.animePicks(AnimeTuning(nil), watching: [], hero: [], seen: SeenTitles(), shown: shown)
+        #expect(first.count == 24)
+        shown.show(first.map(\.name), at: now - 2 * dayLength)
+        let second = await b.animePicks(AnimeTuning(nil), watching: [], hero: [], seen: SeenTitles(), shown: shown)
+        // Seventeen others; what is on air now fills up, as there is nothing else.
+        #expect(Set(second.map(\.id)).intersection(first.map(\.id)).subtracting(["mal:40"]).isEmpty && second.count >= 16)
+        // Three days on they may come again, in another order than the last visit's.
+        var old = ShownPicks()
+        old.show(first.map(\.name), at: now - 3 * dayLength)
+        #expect(old.recent(now).isEmpty)
+        let later = await b.animePicks(AnimeTuning(nil), watching: [], hero: [], seen: SeenTitles(), shown: old)
+        #expect(later.count == 24 && later.map(\.id) != first.map(\.id))
+        // Twelve visits are remembered.
+        for i in 0..<20 { old.show(["Title \(i)"], at: now) }
+        #expect(old.visits == 21 && old.turns.count == 12)
+    }
 }

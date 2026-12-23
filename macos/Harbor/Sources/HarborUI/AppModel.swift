@@ -409,6 +409,7 @@ public final class AppModel {
             return
         }
         leaveSettings()
+        extras.taste.flush()
         extras.party.stepOut()
         homeTask?.cancel()
         settingUp = false
@@ -551,6 +552,7 @@ public final class AppModel {
         await languagesLearnt(p)
         await animeNamed(p)
         await findNewEpisodes(p)
+        await extras.later.loadAnime()
     }
 
     /// The profile's `BrowseSession`, made again only where what it is made from has changed.
@@ -599,7 +601,7 @@ public final class AppModel {
     private func catalogueRows(_ addons: [Addon]) async -> [ShelfRow] {
         var wanted: [(Addon, Catalog)] = []
         for a in addons {
-            for c in a.catalogs where c.browsable && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
+            for c in a.catalogs where c.browsable && !CuratedHome.leftOut.contains(c.id) && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
         }
         if wanted.isEmpty {
             let cinemeta = Addon(base: Stremio.cinemeta, name: "Cinemeta", resources: [], catalogs: [
@@ -614,15 +616,16 @@ public final class AppModel {
         async let readPins = pinnedShelves()
         async let readFilms = letterboxdShelves()
         let tracked = await extras.trackerRows.shelves()
+        async let readTop = extras.later.top()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let curated = await curatedRows(), pins = await readPins, films = await readFilms
+        let curated = await curatedRows(), pins = await readPins, films = await readFilms, top = await readTop, anime = extras.later.anime
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
             named.removeAll { !fresh.contains($0.0) }
         }
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
-        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(films, "Letterboxd") + offered(curated, nil)
-            + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(top, nil) + offered(films, "Letterboxd") + offered(curated, nil)
+            + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) } + offered(anime, nil) + extras.later.hiddenChoices
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -636,13 +639,13 @@ public final class AppModel {
             return out
         }
         trackedAt = groups.count + sources.count + own.count + pins.count
-        return groups + sources + own + pins + tracked + films + curated + wanted.enumerated().compactMap { i, pair in
+        return groups + sources + own + pins + tracked + top + films + curated + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
             guard !items.isEmpty else { return nil }
             return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
-        }
+        } + anime
     }
 
     /// The catalogues pinned to Home on the Catalogs page.
@@ -665,6 +668,20 @@ public final class AppModel {
         guard own != before else { return }
         allRows = own + allRows.filter { !$0.id.hasPrefix("collection-") }
         center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + center.homeChoices.filter { !$0.key.hasPrefix("collection-") }
+        arrangeRows()
+    }
+
+    /// Rows of Home's own that came or changed since it was loaded, in place of those `named` alike:
+    /// after all others, or over the ones Home is made of.
+    func homeTakes(_ rows: [ShelfRow], in named: (String) -> Bool, last: Bool) {
+        allRows.removeAll { named($0.id) }
+        let at = last ? allRows.count : allRows.prefix(while: LaterHome.isOver).count
+        let before = at > 0 ? allRows[at - 1].key ?? allRows[at - 1].id : nil
+        allRows.insert(contentsOf: rows, at: at)
+        let choices = rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: nil) }, keys = Set(choices.map(\.key)), hidden = homeArrangement.hidden
+        // One that is hidden isn't loaded, and is still offered.
+        center.homeChoices.removeAll { named($0.key) && (keys.contains($0.key) || !hidden.contains($0.key)) }
+        center.homeChoices.insert(contentsOf: choices, at: last ? center.homeChoices.count : center.homeChoices.firstIndex { $0.key == before }.map { $0 + 1 } ?? 0)
         arrangeRows()
     }
 
@@ -819,7 +836,7 @@ public final class AppModel {
         var origin = origin
         // The page grows out of the picture the card shows, which may be the poster in another language.
         if origin?.art == title.poster, let own = browse?.localArt?.known[title.id] ?? nil { origin?.art = own }
-        fits(title) { [self, origin] in open(.title(title), from: origin) }
+        fits(title) { [self, origin] in extras.taste.note(title, .open); open(.title(title), from: origin) }
     }
 
     /// The sheet over the film takes what is opened from it.
@@ -887,6 +904,7 @@ public final class AppModel {
     public func backToPlace(_ p: Place) {
         guard places.contains(p) else { return }
         searching = false
+        if p != place { browse?.turns(to: p) }
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {
             pages = []
             place = p
@@ -976,6 +994,8 @@ public final class AppModel {
         req.queueId = extras.lineup.claim(req)
         let asked = req
         noteSource(req)
+        extras.continued.played(req)
+        if playback == nil { extras.taste.began() }
         // Something else plays in its own window: this takes its place.
         let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = asked } }
         guard playback != nil else { return open() }
@@ -1065,6 +1085,7 @@ public final class AppModel {
         await extras.liveDesk.quit()
         if let active, !home.isEmpty { home.write(active.syncId) }
         dock.finish()
+        extras.taste.flush()
         async let engineGone: Void = extras.stop()
         defer { log.info("settled") }
         let progress = saving, told = Array(telling.values)
@@ -1095,6 +1116,7 @@ public final class AppModel {
         let point = point(req.title.id)
         // A sources list still open under the player starts from here the next time.
         let left = positionFinished(timeOffset: offsetMs, duration: durationMs, point: point) ? nil : offsetMs
+        extras.taste.played(req, done: left == nil)
         for i in pages.indices {
             if case .sources(var r) = pages[i].page, r.title.id == req.title.id, r.videoId == req.videoId {
                 r.startMs = left
@@ -1117,6 +1139,7 @@ public final class AppModel {
             guard playback == nil, active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
             home.keep(p.syncId)
+            browse?.sawMore()
         }
     }
 

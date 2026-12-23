@@ -165,11 +165,14 @@ struct LocalTab: View {
             t.background = c.file.localArt?.backdrop.map { $0.hasPrefix("/") ? URL(filePath: $0).absoluteString : $0 } ?? c.file.ref.backdrop ?? c.file.art
             return ContinueItem(title: t, videoId: c.file.videoId, offsetMs: c.offsetMs, durationMs: c.durationMs, season: c.file.season, episode: c.file.episode)
         }
+        let opens = look.previews && model.browse?.isKid == false ? ContinueCard.opens(sizes.wide) : nil
         return VStack(alignment: .leading, spacing: CardSizes.headGap) {
             RowHeading(title: tr("Continue Watching"))
-            Strip(row: Self.carryRow, items: items, nav: nav, cell: sizes.wide, height: sizes.wide * 9 / 16 + 8 + CardSizes.words) { item, _ in go(on: item) } card: { item, _, lit in
-                ContinueCard(item: item, width: sizes.wide, lit: lit)
-                    .overlay(alignment: .top) { if item.title.background == nil { NoPicture(lit: lit).frame(width: sizes.wide, height: sizes.wide * 9 / 16) } }
+            Strip(row: Self.carryRow, items: items, nav: nav, cell: sizes.wide, height: sizes.wide * 9 / 16 + 8 + CardSizes.words, opens: opens) { item, _ in nav.previews.stop(); go(on: item) } card: { item, _, lit in
+                let known = local.library.files.first { $0.id == item.id && $0.isKnown }
+                ContinueCard(item: item, width: sizes.wide, lit: lit, open: opens.flatMap { nav.previews.open == CardID(row: Self.carryRow, item: item.id) ? .init(previews: nav.previews, width: $0) : nil },
+                             play: { go(on: item) }, more: known.map { f in { model.open(f.ref) } })
+                    .overlay(alignment: .topLeading) { if item.title.background == nil { NoPicture(lit: lit).frame(width: sizes.wide, height: sizes.wide * 9 / 16) } }
                     .panelMenu {
                         Button(tr("Resume"), systemImage: "play") { go(on: item) }
                         if let f = local.library.files.first(where: { $0.id == item.id }) {
@@ -178,6 +181,11 @@ struct LocalTab: View {
                         }
                     }
             }
+            .onChange(of: opens == nil ? [] : items, initial: true) { _, list in
+                nav.previews.model = model
+                nav.previews.kinds[Self.carryRow] = .init(title: { id in list.first { $0.id == id }?.title }, plays: false)
+            }
+            .onDisappear { if nav.previews.open?.row == Self.carryRow { nav.previews.stop() } }
         }
         .id(Self.carryRow)
     }

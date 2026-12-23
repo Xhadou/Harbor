@@ -50,7 +50,10 @@ final class TitleModel {
     /// Settings: partly watched videos pick up where they were left.
     var resumes = true
 
-    init(ref: TitleRef) { self.ref = ref }
+    /// What the card that opened it calls it.
+    @ObservationIgnored let asked: String
+
+    init(ref: TitleRef) { self.ref = ref; asked = ref.id }
 
     var seasons: [Int] {
         let all = Set((meta?.videos ?? []).map(\.season))
@@ -361,6 +364,7 @@ struct TitleView: View {
             Task { await pictures.load(title.ref, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
+        .task(id: title.extras?.makeup) { if let m = title.extras?.makeup { await model.extras.taste.reads(title.ref, as: title.asked, m) } }
         .onChange(of: title.isAnime) { _, anime in if anime { Task { await desk.turnedOutAnime(title, model) } } }
         .task(id: active && title.meta != nil ? main?.videoId : nil) {
             // A page merely passed through asks for nothing.

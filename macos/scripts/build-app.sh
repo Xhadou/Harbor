@@ -47,7 +47,7 @@ cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
 
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
-cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
+cp "$repo"/src/assets/{opensubtitles,wyzie,stremio-wordmark}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
 # The lists, awards, studios and networks Discover shows: the released app's own files.
 lists="$app/Contents/Resources/Lists"
 mkdir -p "$lists/logos" "$lists/awards"
@@ -75,6 +75,10 @@ done
   grep -o ' d="[^"]*"' "$repo/src/components/icons/laurel.tsx" | sed 's|.*|<path&/>|'
   echo '</g></svg>'
 } > "$lists/laurel.svg"
+
+# A voyage's boat, and the course it draws.
+mkdir "$lists/voyage"
+cp "$repo/src/assets/lottie/voyage-boat.json" "$repo/src/assets/voyage/course.svg" "$lists/voyage/"
 
 # Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
 mkdir "$app/Contents/Resources/Fonts"
