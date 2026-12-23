@@ -15,6 +15,9 @@ struct LiveHomeView: View {
     @Environment(\.windowWidth) private var windowWidth
     @Environment(\.layoutDirection) private var direction
 
+    /// Sports, once its notice was agreed to: nothing is asked of its sources before.
+    private var matches: SportsModel? { model.extras.sports.isOffered && model.extras.sports.consent == .accepted ? model.extras.sports.model : nil }
+
     var body: some View {
         let front = live.front
         let cell = RowFit.fit(available: max(width - Theme.pageInset, 300), min: 200, windowWidth: windowWidth).cell
@@ -25,6 +28,7 @@ struct LiveHomeView: View {
                     if !front.spotlight.isEmpty {
                         LiveHero(live: live, channels: front.spotlight, width: width - Theme.pageInset * 2, still: !active).padding(.horizontal, Theme.pageInset)
                     }
+                    if let matches { LiveSportsRow(model: model, sports: matches, nav: nav, cell: CardSizes(width: width, windowWidth: windowWidth).wide).transition(.opacity) }
                     if !front.onNow.isEmpty { row("onnow", tr("On now"), front.onNow, cell, height, slot, first: true, programmeFirst: true) }
                     let own = front.rails.prefix { ["recent", "fav"].contains($0.id) || live.prefs.pinned.contains($0.group ?? "") }
                     ForEach(own) { rail($0, cell, height, slot, first: true) }
@@ -47,7 +51,8 @@ struct LiveHomeView: View {
         .onAppear {
             nav.set(nil)
             nav.lines = {
-                (live.front.onNow.isEmpty ? [] : [CardNav.Line(row: "onnow", items: live.front.onNow.map(\.id))]) + live.front.rails.map { .init(row: $0.id, items: $0.channels.map(\.id)) }
+                (matches?.ahead).map { [CardNav.Line(row: LiveSportsRow.row, items: $0.map(\.id))] } ?? []
+                    + (live.front.onNow.isEmpty ? [] : [CardNav.Line(row: "onnow", items: live.front.onNow.map(\.id))]) + live.front.rails.map { .init(row: $0.id, items: $0.channels.map(\.id)) }
             }
         }
     }

@@ -134,7 +134,8 @@ struct EnvironmentTests {
     }
 
     @Test func defaultsStoreKeepsItsOwnKeys() {
-        let suite = "app.harbor.tests.\(UUID().uuidString)"
+        // One name, always the same: the system keeps an empty file for each.
+        let suite = "app.harbor.tests"
         let d = UserDefaults(suiteName: suite)!
         defer { d.removePersistentDomain(forName: suite) }
         let s = DefaultsStore(d)

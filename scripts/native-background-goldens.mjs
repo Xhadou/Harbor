@@ -49,7 +49,9 @@ const searches = [
       ep("Kino Kast", "Folge 12 – Alien", { trackTimeMillis: 900_000 }),
       ep("Kino Kast", "Alien", { trackTimeMillis: 300_000 }),
       ep("Kino Kast", "Alien | Ridley Scott", { episodeContentType: "video" }),
-      ep("Blank Check with Griffin & David", "Alien with a guest", { description: "Ridley Scott, 1979" }),
+      ep("Blank Check with Griffin & David", "Alien with a guest", {
+        description: "Ridley Scott, 1979",
+      }),
     ],
   },
   {
@@ -122,9 +124,17 @@ const pages = [
   { html: "short", expect: { imdbId: null, titles: ["Bare"], year: "2001" } },
 ];
 const out = {
-  risky: ["Her", "Up", "Dune", "Blade Runner", "The Big One", "Big Night", "Sátántangó", "", "…"].map(
-    (title) => ({ title, risky: riskyTitle(title) }),
-  ),
+  risky: [
+    "Her",
+    "Up",
+    "Dune",
+    "Blade Runner",
+    "The Big One",
+    "Big Night",
+    "Sátántangó",
+    "",
+    "…",
+  ].map((title) => ({ title, risky: riskyTitle(title) })),
   searches: searches.map((s) => ({
     ...s,
     kept: rankEpisodes(s.raw, s.titles, s.year, s.directors).map((e) => e.id),
@@ -134,7 +144,12 @@ const out = {
     ["Amélie", "Le Fabuleux Destin d'Amélie Poulain", "2001"],
     ["Mission: Impossible - Fallout", "Mission: Impossible - Fallout", "2018"],
     ["…", "", "2018"],
-  ].map((a) => ({ title: a[0], original: a[1] ?? null, year: Number(a[2]), slugs: productionSlugs(...a) })),
+  ].map((a) => ({
+    title: a[0],
+    original: a[1] ?? null,
+    year: Number(a[2]),
+    slugs: productionSlugs(...a),
+  })),
   pages: pages.map((p) => ({ ...p, facts: parseProductionFacts(p.html, "https://s/x", p.expect) })),
 };
 writeFileSync(

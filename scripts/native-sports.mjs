@@ -24,7 +24,7 @@ const constant = (file, name, given = {}) => {
 const pattern = (re) => [re.source, re.flags];
 
 const hub = await load("hub-data.ts");
-const { LEAGUES, DEFAULT_SPORTS_LEAGUES } = await load("espn-leagues.ts");
+const { LEAGUES } = await load("espn-leagues.ts");
 const { REGIONAL_SOCCER_ALIASES } = await load("regional-sports-catalog.ts");
 const { HOT_EVENT_LEAGUES } = await load("hot-events.ts");
 const { SPORTSDB_LEAGUES } = await load("providers/sportsdb.ts");
@@ -73,7 +73,6 @@ const data = {
   espn: LEAGUES.length,
   groups,
   defaults: hub.HUB_DEFAULTS,
-  firstLeagues: DEFAULT_SPORTS_LEAGUES,
   hotLeagues: HOT_EVENT_LEAGUES,
   sportsDb: SPORTSDB_LEAGUES.map(league),
   apiSports: API_SPORTS_LEAGUES.map(league),

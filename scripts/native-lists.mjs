@@ -83,9 +83,8 @@ const ANIME_FILES = {
   r_anime: "r-anime-awards.json",
   animation_kobe: "animation-kobe-awards.json",
 };
-const { allAwardSources, awardSourceMeta, readAnimeAwardSource } = await load(
-  "src/lib/anime-awards.ts",
-);
+const { allAwardSources, awardSourceMeta, readAnimeAwardSource } =
+  await load("src/lib/anime-awards.ts");
 const animeTints = constant("src/views/anime-award.tsx", "SOURCE_TINTS");
 const animeAwards = allAwardSources()
   .map(awardSourceMeta)

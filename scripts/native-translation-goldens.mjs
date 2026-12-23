@@ -12,7 +12,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = (p) => import(pathToFileURL(path.join(root, "src", p)).href);
 const { translationChunks } = await src("lib/review-translation.ts");
 
-const long = "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! ";
+const long =
+  "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! ";
 const cases = [
   ["", 60],
   ["Short.", 60],

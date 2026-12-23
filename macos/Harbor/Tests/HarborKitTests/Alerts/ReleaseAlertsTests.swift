@@ -51,6 +51,7 @@ import Testing
         let to = AlertSettings.telegramAddress(token: "12:ab", chat: "@my chat")
         #expect(AlertSettings.telegramParts(to) == ("12:ab", "@my chat"))
         let m = AlertMessage(text: "Hello", items: [AlertItem(film("a", today))])
+        #expect(m.items[0].link.flatMap { OpenedLink($0.address) } == .title(SharedTitle(type: "movie", id: "a"), video: nil))
         #expect(m.body(.telegram, to: to)["chat_id"]?.string == "@my chat")
         #expect(m.body(.telegram, to: to)["text"]?.string == "Hello\n\n🎬 *Ta* · 2026-12-23")
         #expect(m.body(.discord, to: "")["embeds"]?[0]?["title"]?.string == "Ta")

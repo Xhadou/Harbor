@@ -6,6 +6,8 @@ public enum OpenedLink: Hashable, Sendable {
     case party(String)
     /// A title, and the video of it that was meant.
     case title(SharedTitle, video: String?)
+    /// A match, by its reminder.
+    case match(String)
     /// Someone, by TMDB's number.
     case person(Int)
     /// An addon's address, to be asked about before anything is installed.
@@ -45,6 +47,7 @@ public enum OpenedLink: Hashable, Sendable {
         guard parts.count >= 3, parts[0] == "detail", !parts[1].isEmpty, !parts[2].isEmpty else { return nil }
         switch parts[1] {
         case "person": return Int(parts[2]).flatMap { $0 > 0 ? .person($0) : nil }
+        case "sports": return .match(parts[2])
         case "manga", "ebook": return nil
         default: return .title(SharedTitle(type: parts[1], id: parts[2]), video: parts.count > 3 ? parts[3] : nil)
         }

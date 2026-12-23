@@ -9,6 +9,7 @@ import Testing
         #expect(OpenedLink("stremio:///detail/series/tt0903747/tt0903747%3A1%3A2") == .title(SharedTitle(type: "series", id: "tt0903747"), video: "tt0903747:1:2"))
         #expect(OpenedLink("harbor://detail/series/kitsu%3A12") == .title(SharedTitle(type: "series", id: "kitsu:12"), video: nil))
         #expect(OpenedLink("harbor://detail/person/287") == .person(287))
+        #expect(OpenedLink(SharedTitle(type: "sports", id: "espn:EPL:4017").address) == .match("espn:EPL:4017"))
         for gone in ["harbor://detail/person/x", "harbor://detail/manga/1", "harbor://detail/movie", "stremio://detail/ebook/2"] {
             if case .title? = OpenedLink(gone) { Issue.record("\(gone) opens nothing") }
         }

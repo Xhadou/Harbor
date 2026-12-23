@@ -45,7 +45,6 @@ public struct SportsData: Decodable, Sendable {
     var espn = 0
     public var groups: [SportsGroup] = []
     public var defaults: [String] = []
-    var firstLeagues: [String] = []
     public var hotLeagues: [String] = []
     var sportsDb: [SportsLeague] = []
     var apiSports: [SportsLeague] = []

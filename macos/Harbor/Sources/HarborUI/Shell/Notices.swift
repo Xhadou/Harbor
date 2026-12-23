@@ -40,8 +40,8 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let link = (response.notification.request.content.userInfo["link"] as? String).flatMap(URL.init) else { return }
-        await MainActor.run { app.showWindow(); app.open(link: link) }
+        let link = (response.notification.request.content.userInfo["link"] as? String).flatMap(URL.init)
+        await MainActor.run { app.showWindow(); if let link { app.open(link: link) } }
     }
 }
 
