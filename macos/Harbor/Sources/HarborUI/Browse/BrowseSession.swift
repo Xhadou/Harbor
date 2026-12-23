@@ -32,6 +32,7 @@ final class BrowseSession {
     @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
+    @ObservationIgnored let ai: AiDesk
     @ObservationIgnored private(set) lazy var search = SearchModel(self)
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
@@ -85,6 +86,7 @@ final class BrowseSession {
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
         outside = model.outside
+        ai = AiDesk(app: model, catalogue: http)
         ids = IdBook()
         wikidata = WikidataAwards(http: http, kept: FileStore("awards"))
         tiles = TileArt(browsing)

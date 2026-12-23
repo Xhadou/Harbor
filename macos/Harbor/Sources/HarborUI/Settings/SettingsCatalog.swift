@@ -591,6 +591,7 @@ enum SettingsCatalog {
             strictSection,
             sourceOrderSection,
         ] + localLibrary),
+        SettingsTab(id: "ai", label: trKey("AI search"), sections: aiSearch),
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),

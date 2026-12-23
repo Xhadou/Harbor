@@ -105,7 +105,9 @@ private struct BarBox: View {
 
     /// Return opens the best match, or the person whose name was typed.
     private func submit() {
-        guard !search.isEmpty else { return }
+        guard !search.isEmpty, let ai = model.browse?.ai else { return }
+        // With Shift, or while it is on already, the words are for the model.
+        if ai.on || NSEvent.modifierFlags.union(NSApp.currentEvent?.modifierFlags ?? []).contains(.shift) { withAnimation(Motion.quick) { ai.on = true }; ai.ask(); return }
         search.remember()
         let q = search.text.trimmingCharacters(in: .whitespaces)
         if let p = search.people.first(where: { $0.name.caseInsensitiveCompare(q) == .orderedSame }), search.top?.name.caseInsensitiveCompare(q) != .orderedSame { model.open(.person(p), from: nil) } else if let t = search.top ?? search.groups.first?.items.first { model.open(t) }
