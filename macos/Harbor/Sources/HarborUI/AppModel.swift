@@ -383,6 +383,7 @@ public final class AppModel {
         keptPlaces = [:]
         newEpisodes = []
         arranging = false
+        center.arranging = nil
         extras.reminders.turn(to: p)
         extras.lineup.turn(to: p)
         extras.autoDownloads.begin()

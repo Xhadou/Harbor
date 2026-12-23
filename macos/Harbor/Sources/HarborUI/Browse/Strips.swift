@@ -49,10 +49,11 @@ struct RowHeading: View {
     @State private var over = false
     @Environment(\.cardLook) private var look
     @Environment(\.rowTools) private var tools
+    @Environment(\.rowName) private var own
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(own ?? title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
             if let kicker, !kicker.isEmpty {
                 Text(kicker).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             } else if let label = addonLabel(title: title, addon: addon) {
@@ -101,6 +102,17 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     @State private var dock = DockPointer()
     @Environment(\.cardLook) private var look
     @Environment(\.rowAtOnce) private var atOnce
+    @Environment(\.layoutDirection) private var direction
+    @State private var position = ScrollPosition()
+    @State private var span = ScrolledSpan()
+
+    /// An opened card stands clear of the window's edges, as the row's first one does.
+    private func makeRoom(for id: CardID) {
+        guard direction == .leftToRight, span.width > 0, let opens, let i = items.firstIndex(where: { $0.id == id.item }) else { return nav.reveal(id) }
+        let start = CGFloat(i) * (cell + spacing), end = start + opens + Theme.pageInset * 2
+        let x = min(start, max(span.x, end - span.width))
+        if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x) } }
+    }
 
     var body: some View {
         let shown = atOnce || begun > 8 ? items[...] : items.prefix(begun)
@@ -118,7 +130,11 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             .padding(.horizontal, Theme.pageInset)
             .padding(.vertical, 18)
         }
-        .onChange(of: open) { _, o in if let o, o.row == row { nav.reveal(o) } }
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: CGPoint.self) { g in
+            CGPoint(x: g.contentOffset.x + g.contentInsets.leading, y: g.containerSize.width)
+        } action: { _, now in span.x = now.x; span.width = now.y }
+        .onChange(of: open) { _, o in if let o, o.row == row { makeRoom(for: o) } }
         .task {
             while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(16))) != nil { begun += 1 }
         }
@@ -132,6 +148,9 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
         .padding(.vertical, -18)
     }
 }
+
+/// Where a row stands; read, never watched.
+private final class ScrolledSpan { var x: CGFloat = 0; var width: CGFloat = 0 }
 
 private enum Reach { case near, between, far }
 

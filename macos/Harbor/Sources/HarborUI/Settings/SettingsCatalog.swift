@@ -34,7 +34,7 @@ struct SettingsSection {
 /// The parts that aren't plain rows.
 enum SettingsPart {
     case you, profiles, harborAccount, stremio, addons, trackers, letterboxd
-    case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
+    case appLanguage, homeRows, pageLayouts, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
     case dials, mpvOptions, shortcuts, homeServers
     case subtitleSources, subtitleOrder, subtitleSync, communitySync
     case keys([KeyRow])
@@ -569,6 +569,8 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("Title pages"), subtitle: trKey("How a show or movie detail page behaves when you open it."), rows: [
                 toggle("showWatchedButton", trKey("Mark watched button"),
                        trKey("Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.")),
+                toggle("heroBackdropCarousel", trKey("Cycle the backdrop"), trKey("Fade between available backdrops. A pinned backdrop or reduced-motion preference keeps the image still.")),
+                toggle("streamBackdropBlur", trKey("Blur stream backdrop"), trKey("Soften the artwork behind the stream picker.")),
             ]),
             SettingsSection(title: trKey("Spoilers"), rows: [
                 toggle("hideSpoilers", trKey("Blur spoilers"), trKey("Hides spoiler-prone episode details in episode lists until you have watched them.")),
@@ -581,6 +583,8 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "interface", label: trKey("Interface"), sections: [
             cardPreviews, cardStyle, cardBehaviour,
+            SettingsSection(title: trKey("Customize pages"), subtitle: trKey("Reorder, hide and rename the rows on a page. The page opens ready to edit; choose Done editing when you have finished."),
+                            rows: [toggle("pageRows", trKey("Customize pages"))], view: .pageLayouts),
             SettingsSection(title: trKey("Title text"),
                             subtitle: trKey("Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode."), rows: [
                 slider("rowTitleScale", trKey("Row titles"), trKey("Headings above every row on Home."), 0.8...1.6, step: 0.05, unit: .percent),
@@ -588,6 +592,8 @@ enum SettingsCatalog {
                 slider("playerTitleScale", trKey("Player title"), trKey("The title shown at the top of the player."), 0.8...1.6, step: 0.05, unit: .percent),
                 toggle("playerTitleSeriesFirst", trKey("Show series name first in the player"),
                        trKey("Lead with the show name instead of the episode title at the top of the player.")),
+                toggle("playerTitleLogo", trKey("Use title artwork in the player"),
+                       trKey("Show the movie or show logo instead of its name at the top of the player when artwork is available.")),
             ]),
         ]),
         iconTab,

@@ -30,12 +30,13 @@ extension AppModel {
             keys[field] = KeyState(own: own, value: own ? await vault.sealedSetting(p.syncId, field) : main, primaryHas: main != nil)
         }
         let user = await vault.stremioLogin(holder(p))?.user
-        let home = await vault.home(p.syncId)
+        let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
         guard active?.syncId == p.syncId else { return }
         if center.connections != connections { center.connections = connections }
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }
+        if center.animeDoc != anime { center.animeDoc = anime }
         await extras.sites.read(p)
     }
 

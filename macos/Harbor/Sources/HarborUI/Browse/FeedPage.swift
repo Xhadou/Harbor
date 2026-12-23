@@ -67,16 +67,63 @@ private struct FeedRows: View {
     @Environment(\.windowWidth) private var windowWidth
 
     /// Discover's tiles, each after so many rows of titles (discover.tsx).
-    private enum Extra: String { case genres, queue, nyt, languages, collections, critics, studios, awards, canon, networks, countries, registry, people }
+    private enum Extra: String {
+        case again, genres, queue, nyt, languages, collections, critics, studios, awards, canon, networks, countries, registry, people
+
+        /// What an arrangement calls it (discover.tsx, anime.tsx).
+        var key: String { switch self { case .again: "continueWatching"; case .nyt: "special:nyt-tv"; case .registry: "special:film-registry"; default: "special:\(rawValue)" } }
+
+        @MainActor var name: String {
+            switch self {
+            case .again: tr("Continue Watching")
+            case .genres: tr("Browse by Genre")
+            case .queue: tr("Your Discovery Queue")
+            case .languages: tr("Browse by Language")
+            case .collections: tr("Collections")
+            case .critics: tr("Critics' Pick")
+            case .studios: tr("Top studios")
+            case .awards: tr("Browse by Award")
+            case .canon: tr("The canon")
+            case .networks: tr("Top networks")
+            case .countries: tr("Browse by Country")
+            case .nyt, .registry: ""
+            case .people: tr("Top People")
+            }
+        }
+    }
 
     private enum Section: Identifiable {
         case row(FeedModel.Row)
         case extra(Extra)
         var id: String { switch self { case .row(let r): r.key; case .extra(let e): "extra-\(e.rawValue)" } }
+        var key: String { switch self { case .row(let r): r.key; case .extra(let e): e.key } }
     }
 
+    private func name(_ s: Section) -> String {
+        switch s {
+        case .row(let r): r.title
+        case .extra(.nyt): extras.rows.first?.shownTitle ?? ""
+        case .extra(.registry): extras.rows.last?.shownTitle ?? ""
+        case .extra(let e): e.name
+        }
+    }
+
+    private static let featured = "section-featured", surprise = "section-surprise"
+    private var arranging: Bool { model.center.arranging == place }
+    private var look: PageRows { place == .kids || session.isKid ? PageRows() : model.pageRows(place) }
+
     private var sections: [Section] {
+        let look = look, all = made
+        guard look.changed else { return all }
+        let keys = all.map(\.key), mine = look.splitting(among: keys), hidden = Set(mine.hidden)
+        let by = Dictionary(all.map { ($0.key, $0) }) { a, _ in a }
+        return mine.ordered(keys).compactMap { hidden.contains($0) ? nil : by[$0] }
+    }
+
+    /// The page as made, before the profile's own order.
+    private var made: [Section] {
         var out = feed.rows.map(Section.row)
+        if place == .anime, !ContinueRow.line(model, .anime).items.isEmpty { out.insert(.extra(.again), at: 0) }
         guard place == .discover, !out.isEmpty else { return out }
         let places: [(Int, Extra)] = [
             (1, .genres), (2, .queue), (3, .nyt), (3, .languages), (3, .collections), (4, .critics), (4, .studios), (5, .awards), (5, .canon), (5, .networks), (6, .countries), (6, .registry), (9, .people),
@@ -90,6 +137,7 @@ private struct FeedRows: View {
 
     private func has(_ e: Extra) -> Bool {
         switch e {
+        case .again: false
         case .genres: true
         case .queue: extras.queue.loading || !extras.queue.items.isEmpty
         case .nyt: extras.rows.first != nil
@@ -106,26 +154,31 @@ private struct FeedRows: View {
     var body: some View {
         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
         let height = heroHeight(viewport.height)
-        let sections = sections
+        let sections = sections, all = made, keys = all.map(\.key), look = look.splitting(among: keys)
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 44) {
                     if viewport.width > 0 {
-                        head(height)
+                        head(height, look)
                         if place == .anime { NewsBand(desk: model.extras.greetings) }
                         if place == .anime, !session.picks.items.isEmpty {
                             TitleRow(model: model, session: session, nav: nav, row: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items, sizes: sizes, first: true).equatable().transition(.opacity)
                         }
-                        if place == .kids || place == .anime { ContinueRow(model: model, nav: nav, sizes: sizes, kind: place == .kids ? .all : .anime) }
+                        if place == .kids { ContinueRow(model: model, nav: nav, sizes: sizes) }
                         if !session.hasKey, !session.isKid, place != .anime, feed.state == .ready { KeyNote() }
                         ForEach(Array(sections.enumerated()), id: \.element.id) { i, s in
-                            switch s {
-                            case .row(let row): titles(row, sizes, first: i < 2)
-                            case .extra(let e): extra(e, sizes)
+                            Group {
+                                switch s {
+                                case .row(let row): titles(row, sizes, first: i < 2)
+                                case .extra(let e): extra(e, sizes)
+                                }
                             }
+                            .environment(\.rowName, look.renamed[s.key])
+                            .environment(\.rowTools, arranging ? AnyView(PageRowTools(model: model, place: place, key: s.key, name: name(s), shown: sections.map(\.key), all: keys)) : nil)
                         }
                         if place == .kids, feed.state == .ready { FactsTile(model: model, nav: nav, width: viewport.width) }
                         foot
+                        if feed.state == .ready, !session.isKid, place != .kids { arrange(all, keys, look) }
                     }
                 }
                 .padding(.bottom, 56)
@@ -157,12 +210,13 @@ private struct FeedRows: View {
     private var lines: () -> [CardNav.Line] {
         { [self] in
             var out: [CardNav.Line] = []
-            if !feed.hero.isEmpty { out.append(.init(row: HeroView.row, items: HeroView.buttons)) }
+            if !feed.hero.isEmpty, !look.hidden.contains(Self.featured) { out.append(.init(row: HeroView.row, items: HeroView.buttons)) }
             if place == .anime { out.append(.init(row: AnimePicksModel.row, items: session.picks.items.map(\.id))) }
-            if place == .kids || place == .anime { out.append(ContinueRow.line(model, place == .kids ? .all : .anime)) }
+            if place == .kids { out.append(ContinueRow.line(model)) }
             for s in sections {
                 switch s {
                 case .row(let r): out.append(.init(row: r.key, items: r.items.map(\.id)))
+                case .extra(.again): out.append(ContinueRow.line(model, .anime))
                 case .extra(let e): out.append(.init(row: (e == .nyt ? extras.rows.first : e == .registry ? extras.rows.last : nil).map(CuratedRow.id) ?? s.id, items: extraIds(e)))
                 }
             }
@@ -173,15 +227,39 @@ private struct FeedRows: View {
 
     // MARK: Parts
 
-    @ViewBuilder private func head(_ height: CGFloat) -> some View {
+    private func arrange(_ all: [Section], _ keys: [String], _ look: PageRows) -> some View {
+        let parts = place == .discover ? [(key: Self.featured, name: tr("Featured & Recommended")), (key: Self.surprise, name: tr("Can't decide?"))] : []
+        return ArrangeFoot(on: arranging, begin: place == .anime ? tr("Customize anime") : tr("Customize page"),
+                           hidden: (parts + all.map { ($0.key, look.renamed[$0.key] ?? name($0)) }).filter { look.hidden.contains($0.key) }, changed: look.changed) {
+            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { model.center.arranging = arranging ? nil : place }
+        } reset: {
+            model.arrangePage(place, among: keys) { _ in PageRows() }
+        } show: { key in
+            model.arrangePage(place, among: keys) { $0.showing(key, true) }
+        }
+    }
+
+    /// Takes one of Discover's own parts off the page.
+    private func hides(_ key: String, _ name: String) -> some View {
+        Button(name, systemImage: "eye.slash") { model.arrangePage(place, among: made.map(\.key)) { $0.showing(key, false) } }.buttonStyle(OnArtButton()).help(tr("Hide row"))
+    }
+
+    @ViewBuilder private func head(_ height: CGFloat, _ look: PageRows) -> some View {
+        let random = place == .discover && !look.hidden.contains(Self.surprise)
         if feed.state == .loading {
             Color.clear.frame(height: height)
-        } else if feed.hero.isEmpty {
-            PageHeading(title: place.title).id("top")
+        } else if feed.hero.isEmpty || look.hidden.contains(Self.featured) {
+            PageHeading(title: place.title) { if random, !feed.rows.isEmpty { SurpriseButton(model: model, feed: feed) } }.id("top").transition(.opacity)
         } else {
             HeroView(model: model, items: feed.hero, height: height, nav: nav)
                 .overlay(alignment: .topTrailing) {
-                    Group { if place == .discover { SurpriseButton(model: model, feed: feed) } else if place == .anime { TuneButton(model: model) } }.padding(.top, 60).padding(.trailing, Theme.pageInset)
+                    HStack(spacing: 10) {
+                        if place == .discover, arranging {
+                            hides(Self.featured, tr("Featured & Recommended"))
+                            if random { hides(Self.surprise, tr("Can't decide?")) }
+                        } else if random { SurpriseButton(model: model, feed: feed) } else if place == .anime { TuneButton(model: model) }
+                    }
+                    .padding(.top, 60).padding(.trailing, Theme.pageInset)
                 }
                 .padding(.bottom, -8)
                 .id(HeroView.row)
@@ -214,6 +292,7 @@ private struct FeedRows: View {
 
     private func extraIds(_ e: Extra) -> [String] {
         switch e {
+        case .again: ContinueRow.line(model, .anime).items
         case .genres: Genres.movie.map(\.name)
         case .languages: TileList.languages.map(\.id)
         case .countries: TileList.countries.map(\.id)
@@ -231,6 +310,7 @@ private struct FeedRows: View {
 
     @ViewBuilder private func extra(_ e: Extra, _ sizes: CardSizes) -> some View {
         switch e {
+        case .again: ContinueRow(model: model, nav: nav, sizes: sizes, kind: .anime)
         case .genres: tiles(e, tr("Browse by Genre"), TileList.genres, sizes)
         case .languages: tiles(e, tr("Browse by Language"), TileList.languages, sizes)
         case .countries: tiles(e, tr("Browse by Country"), TileList.countries, sizes)
