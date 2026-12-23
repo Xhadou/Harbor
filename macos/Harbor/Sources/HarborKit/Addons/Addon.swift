@@ -46,6 +46,7 @@ public struct Addon: Hashable, Sendable {
         self.id = id
     }
 
+    public func has(_ resource: String) -> Bool { resources.contains { $0.name.sameUnits(resource) } }
     var resourceNames: Set<String> { Set(resources.map(\.name)) }
 
     public func serves(_ resource: String, type: String, id: String) -> Bool {

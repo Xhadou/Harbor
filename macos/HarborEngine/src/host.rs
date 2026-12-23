@@ -16,8 +16,7 @@ pub(crate) use harbor_engine_command::command;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
-    /// For what outlives the cache. None of the helpers here keeps such a file yet.
-    #[allow(dead_code)]
+    /// For what outlives the cache: the speech models subtitle sync was told to download.
     pub data_dir: PathBuf,
     pub cache_dir: PathBuf,
     pub download_dir: PathBuf,
@@ -109,6 +108,10 @@ impl<T: Send + Sync + 'static> Deref for State<'_, T> {
 pub struct Paths<'a>(&'a Config);
 
 impl Paths<'_> {
+    pub fn app_data_dir(&self) -> Result<PathBuf, String> {
+        Ok(self.0.data_dir.clone())
+    }
+
     pub fn app_cache_dir(&self) -> Result<PathBuf, String> {
         Ok(self.0.cache_dir.clone())
     }

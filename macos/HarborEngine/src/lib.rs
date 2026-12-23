@@ -39,6 +39,7 @@ mod shared {
     pub mod download_file_policy;
     pub mod download_files;
     pub mod http_redirect;
+    pub mod indexed_mkv_subtitles;
     pub mod log_privacy;
     pub mod mpv_http;
     pub mod playback_redirect;
@@ -46,6 +47,8 @@ mod shared {
     pub mod process_output;
     pub mod roku;
     pub mod stream_proxy;
+    pub mod sub_extract;
+    pub mod subsync;
     pub mod thumbs;
     pub mod torrent_engine;
     pub mod trailer;

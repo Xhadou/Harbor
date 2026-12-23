@@ -15,7 +15,11 @@ private struct SubtitleLine: Identifiable {
     var hearingImpaired: Bool
     var forced: Bool
     var track: Track?
-    var found: FoundSubtitle?
+    var found: OnlineSubtitle?
+    /// It is surely made for this very release.
+    var sure = false
+    /// An add-on would translate it on request; `lang` is then its offer.
+    var offer = false
 }
 
 /// Everything about subtitles (subtitle-menu/): languages on the left, the tracks of one on the
@@ -49,13 +53,13 @@ struct SubtitlePanel: View {
             PanelLine()
             footer
         }
-        .onAppear { if let t = model.state.subtitleTracks.first(where: \.selected) { lang = langKey(t.lang) } }
+        .onAppear { if let t = model.state.subtitleTracks.first(where: \.selected) { lang = lines.first { $0.track?.number == t.number }?.lang ?? langKey(t.lang) } }
     }
 
     private func header(_ count: Int) -> some View {
         PanelHeader(title: tr("Subtitles"), count: count) {
             if finder.searching { ProgressView().controlSize(.small).help(tr("Searching every source for more subtitles…")) }
-            IconChip(icon: "clock.arrow.2.circlepath", label: tr("Subtitle sync"), on: model.state.subtitleDelay != 0) { model.open(bar: .sync) }
+            SyncMenu(model: model) { withAnimation(Motion.quick) { lang = nil; place = .external } }
             IconChip(icon: "textformat.size", label: tr("Subtitle appearance")) { model.open(bar: .look) }
         }
     }
@@ -64,7 +68,8 @@ struct SubtitlePanel: View {
 
     private func languages(_ lines: [SubtitleLine]) -> some View {
         let on = model.state.subtitleTracks.contains(where: \.selected)
-        let counts = Dictionary(grouping: lines, by: \.lang).mapValues(\.count)
+        let files = lines.filter { !$0.offer }, offers = Dictionary(grouping: lines.filter(\.offer), by: \.lang).mapValues(\.count)
+        let counts = Dictionary(grouping: files, by: \.lang).mapValues(\.count)
         let mine = model.textLanguages
         let order = counts.keys.sorted { a, b in
             let x = mine.firstIndex(of: a) ?? .max, y = mine.firstIndex(of: b) ?? .max
@@ -73,14 +78,23 @@ struct SubtitlePanel: View {
         return ScrollView(.vertical) {
             VStack(spacing: 2) {
                 PanelRow(title: tr("Off"), chosen: !on, ticks: false) { model.pickSubtitle(nil) }
-                PanelRow(title: tr("All languages"), chosen: on && lang == nil, ticks: false) { withAnimation(Motion.quick) { lang = nil } } trailing: { number(lines.count) }
+                PanelRow(title: tr("All languages"), chosen: on && lang == nil, ticks: false) { withAnimation(Motion.quick) { lang = nil } } trailing: { number(files.count) }
                 ForEach(order, id: \.self) { l in
                     PanelRow(title: spokenLanguage(l), chosen: on && lang == l, ticks: false) { withAnimation(Motion.quick) { lang = l; shown = 60 } } trailing: { number(counts[l] ?? 0) }
+                }
+                if !offers.isEmpty {
+                    Text(tr("Translations")).font(Typeface.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.5))
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.top, 12).padding(.bottom, 2)
+                    ForEach(offers.keys.sorted(), id: \.self) { l in
+                        PanelRow(title: Self.offerName(l), chosen: on && lang == l, ticks: false) { withAnimation(Motion.quick) { lang = l; shown = 60 } } trailing: { number(offers[l] ?? 0) }
+                    }
                 }
             }
             .padding(.horizontal, 8).padding(.bottom, 8)
         }
     }
+
+    private static func offerName(_ l: String) -> String { l.split(separator: " ").map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ") }
 
     private func number(_ n: Int) -> some View { Text("\(n)").font(Typeface.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.5)) }
 
@@ -88,8 +102,20 @@ struct SubtitlePanel: View {
 
     private var filtered: [SubtitleLine] {
         lines.filter { l in
-            (lang == nil || l.lang == lang) && (place == .all || l.external == (place == .external))
+            (lang == nil ? !l.offer : l.lang == lang) && (place == .all || l.external == (place == .external))
                 && (!onlyHI || l.hearingImpaired) && (!forcedOnly || l.forced)
+        }
+    }
+
+    /// Without its counts where the words of a language are long.
+    private func filters(own: Int?, external: Int?) -> some View {
+        HStack(spacing: 6) {
+            Chip(title: tr("All"), on: place == .all) { place = .all }
+            Chip(title: tr("Embedded"), on: place == .embedded, count: own) { place = .embedded }
+            Chip(title: tr("External"), on: place == .external, count: external) { place = .external }
+            Spacer(minLength: 0)
+            Chip(title: "HI", on: onlyHI) { onlyHI.toggle() }
+            Chip(title: tr("Forced"), on: forcedOnly) { forcedOnly.toggle() }
         }
     }
 
@@ -97,13 +123,9 @@ struct SubtitlePanel: View {
         let here = filtered
         let better = betterMatch(all)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Chip(title: tr("All"), on: place == .all) { place = .all }
-                Chip(title: tr("Embedded"), on: place == .embedded, count: all.count { !$0.external }) { place = .embedded }
-                Chip(title: tr("External"), on: place == .external, count: all.count(where: \.external)) { place = .external }
-                Spacer(minLength: 0)
-                Chip(title: "HI", on: onlyHI) { onlyHI.toggle() }
-                Chip(title: tr("Forced"), on: forcedOnly) { forcedOnly.toggle() }
+            ViewThatFits(in: .horizontal) {
+                filters(own: all.count { !$0.external }, external: all.count(where: \.external))
+                filters(own: nil, external: nil)
             }
             .padding(.horizontal, 10).padding(.bottom, 8)
             if let better {
@@ -138,9 +160,9 @@ struct SubtitlePanel: View {
 
     private func row(_ l: SubtitleLine) -> some View {
         let second = l.track?.second ?? false
-        return PanelRow(title: l.title, detail: l.detail, chosen: l.track?.selected ?? false) { pick(l) } trailing: {
+        return PanelRow(title: l.title, detail: state(of: l) ?? l.detail, chosen: l.track?.selected ?? false) { pick(l) } trailing: {
             HStack(spacing: 5) {
-                if finder.fetching != nil, finder.fetching == l.found?.url { ProgressView().controlSize(.mini) }
+                if l.found != nil, finder.fetching == l.found?.url || l.found.map({ finder.translating.contains($0.url) }) == true { ProgressView().controlSize(.mini) }
                 ForEach(l.tags, id: \.self) { t in
                     Text(t).font(.system(size: 10, weight: .medium)).padding(.horizontal, 5).padding(.vertical, 1.5)
                         .background(RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.12))).foregroundStyle(.white.opacity(0.75))
@@ -159,6 +181,12 @@ struct SubtitlePanel: View {
         }
     }
 
+    private func state(of l: SubtitleLine) -> String? {
+        guard let url = l.found?.url, l.track == nil else { return nil }
+        if finder.translating.contains(url) { return tr("Translating… we'll add it when it's ready") }
+        return finder.refused[url].map { $0 == .limited ? tr("Limit reached") : tr("Couldn't add, try again") }
+    }
+
     private func pick(_ l: SubtitleLine) {
         if let t = l.track { model.pickSubtitle(t) } else if let f = l.found { model.use(f) }
     }
@@ -166,7 +194,7 @@ struct SubtitlePanel: View {
     /// A subtitle that surely fits, where the one showing surely doesn't fit as well.
     private func betterMatch(_ all: [SubtitleLine]) -> SubtitleLine? {
         guard let now = all.first(where: { $0.track?.selected == true }), now.external, let p = now.percent else { return nil }
-        return all.first { $0.lang == now.lang && $0.id != now.id && ($0.percent ?? 0) >= max(75, p + 15) && !$0.forced && $0.hearingImpaired == now.hearingImpaired }
+        return all.first { $0.sure && $0.lang == now.lang && $0.id != now.id && ($0.percent ?? 0) >= p + 15 && !$0.forced && $0.hearingImpaired == now.hearingImpaired }
     }
 
     private var lines: [SubtitleLine] {
@@ -174,20 +202,21 @@ struct SubtitlePanel: View {
         let byFile = Dictionary(tracks.compactMap { t in t.externalFilename.map { ($0, t) } }, uniquingKeysWith: { a, _ in a })
         var used = Set<Int>()
         let online = finder.found.map { r -> SubtitleLine in
-            let s = r.subtitle
+            let s = r.subtitle, offer = SubLang.isOffer(s.lang), hi = s.hearingImpaired == true, forced = s.forced == true || s.foreignOnly == true
             let track = finder.files[s.url].flatMap { byFile[$0] }
             if let track { used.insert(track.number) }
-            return SubtitleLine(id: "f" + s.url, title: s.release ?? spokenLanguage(s.lang), lang: s.lang,
-                                detail: [s.release == nil ? nil : spokenLanguage(s.lang), s.from, s.format?.uppercased()].compactMap { $0 }.joined(separator: " · "),
-                                tags: tags(hi: s.hearingImpaired, forced: s.forced), percent: r.fit.percent, external: true,
-                                hearingImpaired: s.hearingImpaired, forced: s.forced, track: track, found: s)
+            let name = spokenLanguage(SubLang.offered(s.lang) ?? s.lang)
+            return SubtitleLine(id: "f" + s.url, title: s.releaseName ?? name, lang: offer ? s.lang : langKey(s.lang),
+                                detail: [s.releaseName == nil ? nil : name, s.from, s.format?.uppercased()].compactMap { $0 }.joined(separator: " · "),
+                                tags: tags(hi: hi, forced: forced) + (s.machineTranslated == true ? ["MT"] : []), percent: r.percent, external: true,
+                                hearingImpaired: hi, forced: forced, track: track, found: s, sure: r.sure, offer: offer)
         }
         let own = tracks.filter { !used.contains($0.number) }.map { t -> SubtitleLine in
             let lang = langKey(t.lang)
             let title = t.title.flatMap { $0.isEmpty ? nil : $0 } ?? TrackWords.language(t)
             return SubtitleLine(id: "t\(t.number)", title: title, lang: lang,
                                 detail: [title == spokenLanguage(lang) ? nil : spokenLanguage(lang), t.external ? tr("External") : tr("Embedded"), t.codec.map(codec)].compactMap { $0 }.joined(separator: " · "),
-                                tags: tags(hi: t.hearingImpaired, forced: t.forced) + (t.isDefault ? [tr("Default")] : []), percent: nil,
+                                tags: tags(hi: t.hearingImpaired, forced: t.forced) + (t.isDefault ? [tr("Default")] : []), percent: SyncSession.isMade(t) ? 100 : nil,
                                 external: t.external, hearingImpaired: t.hearingImpaired, forced: t.forced, track: t, found: nil)
         }
         return own + online
@@ -205,7 +234,7 @@ struct SubtitlePanel: View {
         HStack(spacing: 8) {
             Chip(title: searching ? tr("Hide search") : tr("Find more subtitles"), on: searching) { withAnimation(Motion.quick) { searching.toggle() } }
             if !searching {
-                Chip(title: tr("Search all sources again")) { finder.again(model.request) }.disabled(finder.searching).opacity(finder.searching ? 0.5 : 1)
+                Chip(title: tr("Search all sources again")) { finder.again() }.disabled(finder.searching).opacity(finder.searching ? 0.5 : 1)
             }
             Spacer(minLength: 0)
             if let note = finder.note { Text(note).font(Typeface.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(2).transition(.opacity) }
@@ -224,7 +253,7 @@ private struct TitleSubtitleSearch: View {
     @State private var query = ""
     @State private var titles: [TitleRef] = []
     @State private var title: TitleRef?
-    @State private var found: [SubtitleFinder.Ranked] = []
+    @State private var found: [RankedSubtitle] = []
     @State private var busy = false
     @State private var asked = false
 
@@ -238,8 +267,8 @@ private struct TitleSubtitleSearch: View {
                 LazyVStack(spacing: 2) {
                     if let title {
                         PanelRow(icon: "chevron.backward", title: title.name, detail: title.releaseInfo, ticks: false) { withAnimation(Motion.quick) { self.title = nil; found = [] } }
-                        ForEach(found, id: \.subtitle.id) { r in
-                            PanelRow(title: r.subtitle.release ?? spokenLanguage(r.subtitle.lang), detail: "\(spokenLanguage(r.subtitle.lang)) · \(r.subtitle.from)") {
+                        ForEach(found) { r in
+                            PanelRow(title: r.subtitle.releaseName ?? spokenLanguage(r.subtitle.lang), detail: "\(spokenLanguage(r.subtitle.lang)) · \(r.subtitle.from)") {
                                 model.use(r.subtitle)
                                 done()
                             }
@@ -277,53 +306,30 @@ private struct TitleSubtitleSearch: View {
     }
 }
 
-// MARK: The bars over the film
-
-/// How the subtitles look, changed while they show (sub-style-bar.tsx).
-struct SubtitleLookBar: View {
+/// The ways to time the subtitle that shows.
+private struct SyncMenu: View {
     let model: PlayerModel
-    private static let colours = ["#FFFFFF", "#FFE45E", "#9AE6B4", "#93C5FD", "#FCA5A5", "#C4B5FD"]
-    private static let styles = [("shadow", trKey("Shadow")), ("outline", trKey("Outline")), ("box", trKey("Box"))]
+    let find: () -> Void
+    @State private var over = false
 
     var body: some View {
-        let look = model.subtitleLook
-        HStack(spacing: 14) {
-            Menu {
-                ForEach(SubtitleLook.fonts, id: \.id) { f in Toggle(tr(f.label), isOn: Binding(get: { look.font == f.id }, set: { _ in model.changeLook { $0.font = f.id } })) }
-                ForEach(model.ownFonts, id: \.id) { f in Toggle(f.name, isOn: Binding(get: { look.font == "custom:\(f.id)" }, set: { _ in model.changeLook { $0.font = "custom:\(f.id)" } })) }
-            } label: {
-                Text(tr(SubtitleLook.fonts.first { $0.id == look.font }?.label ?? "Inter")).font(.system(size: 13, weight: .medium)).padding(.horizontal, 6)
-            }
-            .menuStyle(.button).buttonStyle(.plain).fixedSize()
-            divider
-            IconChip(icon: "textformat.size.smaller", label: tr("Smaller")) { model.changeLook { $0.size = max(16, $0.size - 2) } }
-            Text("\(Int(look.size))").font(.system(size: 13, weight: .semibold).monospacedDigit()).frame(width: 28)
-            IconChip(icon: "textformat.size.larger", label: tr("Larger")) { model.changeLook { $0.size = min(120, $0.size + 2) } }
-            IconChip(icon: "bold", label: tr("Bold"), on: look.bold) { model.changeLook { $0.bold.toggle() } }
-            divider
-            ForEach(Self.colours, id: \.self) { c in
-                let on = look.color.uppercased() == c
-                Button { model.changeLook { $0.color = c } } label: {
-                    Circle().fill(Color(css: c)).frame(width: 20, height: 20)
-                        .overlay { if on { Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black) } }
-                        .scaleEffect(on ? 1.2 : 1)
-                }
-                .buttonStyle(.plain)
-                .animation(Motion.quick, value: on)
-            }
-            divider
-            ForEach(Self.styles, id: \.0) { s in Chip(title: tr(s.1), on: look.style == s.0) { model.changeLook { $0.style = s.0 } } }
-            divider
-            Chip(title: tr("Done"), on: true) { model.tools.set { model.tools.bar = nil } }
+        let on = model.state.subtitleDelay != 0 || model.sync.isApplied
+        Menu {
+            SyncMenuItems(sync: model.sync, delay: model.state.subtitleDelay, find: find, manual: { model.open(bar: .sync) }) { model.tools.closePanel() }
+        } label: {
+            Image(systemName: "clock.arrow.2.circlepath").font(.system(size: 13, weight: .semibold)).frame(width: 28, height: 28)
+                .foregroundStyle(on ? .black : .white)
+                .background(Circle().fill(.white.opacity(on ? 0.95 : over ? 0.2 : 0.11)))
+                .contentShape(Circle())
         }
-        .padding(.horizontal, 18).frame(height: 56)
-        .foregroundStyle(.white)
-        .darkGlass(in: .capsule)
-        .modifier(IdleAway(seconds: 7) { model.tools.set { model.tools.bar = nil } })
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .help(tr("Subtitle sync")).accessibilityLabel(tr("Subtitle sync"))
+        .onHover { over = $0 }
+        .animation(.easeOut(duration: 0.14), value: over)
     }
-
-    private var divider: some View { Rectangle().fill(.white.opacity(0.14)).frame(width: 1, height: 22) }
 }
+
+// MARK: The bars over the film
 
 /// Moves the subtitles in time while the film runs (sub-sync-bar.tsx).
 struct SubtitleSyncBar: View {
@@ -354,8 +360,10 @@ struct SubtitleSyncBar: View {
 }
 
 /// Goes away once nobody has touched the mouse or a key for a while.
-private struct IdleAway: ViewModifier {
+struct IdleAway: ViewModifier {
     let seconds: Double
+    /// Something of it is still open.
+    var unless = false
     let action: () -> Void
     @State private var monitor: Any?
     @State private var last = Date()
@@ -369,10 +377,10 @@ private struct IdleAway: ViewModifier {
                 }
             }
             .onDisappear { if let monitor { NSEvent.removeMonitor(monitor) } }
-            .task {
+            .task(id: unless) {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(500))
-                    if Date().timeIntervalSince(last) > seconds { action(); return }
+                    if unless { last = Date() } else if Date().timeIntervalSince(last) > seconds { action(); return }
                 }
             }
     }

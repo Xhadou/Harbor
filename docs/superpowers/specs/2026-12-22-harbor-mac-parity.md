@@ -87,7 +87,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | ------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------ |
 | Play, seek, volume and boost, speed, chapters, full screen                     | yes    |                                                                    |
 | Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                                    |
-| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | no     |                                                                    |
+| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    | No subtitle frame rate, no saving one to disk                      |
 | Skip intro, recap and credits, undo; next episode; still watching              | yes    |                                                                    |
 | Sources and episodes in the player, queue                                      | yes    |                                                                    |
 | Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                    |
@@ -117,7 +117,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Trackers         | PublicMetaDB, Letterboxd, Last.fm                                                                                                                                                                                         |
 | Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
-| Subtitles        | Sources page (SubDL, Subsource, OpenSubtitles keys, order), Sync page                                                                                                                                                     |
+| Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
 | Sources          | Services: Usenet and streaming catalogues, subscription health; Picker page                                                                                                                                               |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
@@ -135,7 +135,7 @@ first day:
 
 1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins, Catalogues, Addons.
 2. `stremio:` links and opening video files.
-3. The Table picker and the subtitle sources and sync pages.
+3. The Table picker.
 4. Back up and restore, and the licences page.
 5. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).

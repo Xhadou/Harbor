@@ -137,7 +137,7 @@ async fn http_hash(
     })
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn compute_moviehash(
     url: String,
     headers: Option<HashMap<String, String>>,

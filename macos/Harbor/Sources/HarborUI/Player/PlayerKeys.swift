@@ -70,6 +70,7 @@ extension PlayerModel {
         if pip.on { return pip.hasKeys && inPicture(e, stroke) }
         guard let window = NSApp.keyWindow, window === Self.window else { return false }
         // A question's own view reads its keys.
+        if !kid, sync.wants(e) { return false }
         if prompt != nil || app?.peerQuestion != nil || party?.leaving != nil { return false }
         if tools.askLeave {
             guard e.type == .keyDown else { return true }
@@ -195,7 +196,7 @@ extension PlayerModel {
         case .subtitles, .subtitlesAlt: cycleSaid(.sub)
         case .subtitlesBack: cycleSaid(.sub, back: true)
         case .audio: cycleSaid(.audio)
-        case .subtitlesSmaller, .subtitlesLarger: changeLook { $0.size = min(max($0.size + (a == .subtitlesLarger ? 2 : -2), 16), 120) }
+        case .subtitlesSmaller, .subtitlesLarger: changeLook(["subFontSize": .tidy(min(max(subtitleLook.size + (a == .subtitlesLarger ? 2 : -2), 16), 120))])
         case .subtitlesEarlier: moveSubtitles(by: shift ? -0.05 : -0.1)
         case .subtitlesLater: moveSubtitles(by: shift ? 0.05 : 0.1)
         case .nextEpisode: if hasNext { playNext() }

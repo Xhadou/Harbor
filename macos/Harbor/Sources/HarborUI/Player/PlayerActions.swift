@@ -1,7 +1,6 @@
 import AppKit
 import HarborKit
 import HarborPlayer
-import UniformTypeIdentifiers
 
 /// What the bars, panels and keys ask of the player.
 extension PlayerModel {
@@ -17,77 +16,13 @@ extension PlayerModel {
         noteChoice { $0.audio = langKey(t.lang) }
     }
 
-    func pickSubtitle(_ t: Track?) {
-        chosenByHand = true
-        if t?.second == true { player.set("secondary-sid", "no") }
-        player.select(.sub, number: t?.number)
-        noteChoice { $0.text = t.map { langKey($0.lang) } ?? offKey }
-    }
-
-    func pickSecond(_ t: Track?) { player.set("secondary-sid", t.map { String($0.number) } ?? "no") }
-
     /// Next time this show starts in the same languages.
-    private func noteChoice(_ change: (inout ShowTracks) -> Void) {
+    func noteChoice(_ change: (inout ShowTracks) -> Void) {
         guard let app, let id = app.active?.syncId, !request.title.isMovie else { return }
         TrackMemory(app.store).put(profile: id, show: request.title.id) { var t = $0; change(&t); return t }
     }
 
-    func use(_ s: FoundSubtitle, byHand: Bool = true) {
-        if byHand { chosenByHand = true }
-        let film = request.id
-        Task {
-            let file = await subtitles.fetch(s)
-            guard request.id == film else { return }
-            guard let file else {
-                if byHand { tools.tell(tr("Couldn't load that subtitle file. Try another."), for: 3) }
-                return
-            }
-            if let t = state.subtitleTracks.first(where: { $0.externalFilename == file }) {
-                player.select(.sub, number: t.number)
-            } else {
-                player.addSubtitle(file, select: true, title: s.release ?? s.from, lang: s.lang)
-            }
-            if byHand { noteChoice { $0.text = s.lang } }
-        }
-    }
-
-    func chooseSubtitleFile() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = ["srt", "ass", "ssa", "vtt", "sub"].compactMap { UTType(filenameExtension: $0) }
-        panel.allowsMultipleSelection = false
-        guard let window = Self.window else { return }
-        panel.beginSheetModal(for: window) { [weak self] answer in
-            guard answer == .OK, let url = panel.url else { return }
-            MainActor.assumeIsolated { self?.load(subtitle: url) }
-        }
-    }
-
-    func load(subtitle url: URL) {
-        chosenByHand = true
-        Task {
-            if await player.run(["sub-add", url.path, "select", url.deletingPathExtension().lastPathComponent]) == nil {
-                tools.tell(tr("Imported and now playing"), for: 3)
-            } else {
-                tools.tell(tr("Couldn't load that subtitle file. Try another."), for: 3)
-            }
-        }
-    }
-
-    func moveSubtitles(by: Double) { moveSubtitles(to: state.subtitleDelay + by) }
-
-    func moveSubtitles(to: Double) {
-        player.set("sub-delay", String(format: "%.3f", min(max(to, -600), 600)))
-        if tools.bar != .sync { tools.sayDelay() }
-    }
-
     func moveAudio(to: Double) { player.set("audio-delay", String(format: "%.3f", min(max(to, -60), 60))) }
-
-    var ownFonts: [(id: String, name: String)] {
-        (app?.settings?["customFonts"]?.array ?? []).compactMap { f in
-            guard let id = f["id"]?.string, let name = f["name"]?.string ?? f["family"]?.string else { return nil }
-            return (id, name)
-        }
-    }
 
     // MARK: Picture
 

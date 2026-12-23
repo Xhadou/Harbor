@@ -28,7 +28,7 @@ fn prepared_path(input: &str) -> Result<std::path::PathBuf, String> {
     Ok(path)
 }
 
-#[tauri::command]
+#[crate::host::command]
 pub async fn subsync_playback_speech(
     path: String,
     session_id: Option<String>,

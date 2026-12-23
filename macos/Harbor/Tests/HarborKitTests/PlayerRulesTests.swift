@@ -198,20 +198,19 @@ import Testing
     }
 
     @Test func theProfilesLanguagesComeFirst() {
-        func sub(_ url: String, _ lang: String, _ release: String?) -> FoundSubtitle {
-            FoundSubtitle(["url": .string(url), "lang": .string(lang), "m": JSON(release)], from: "X", openSubtitles: false)!
+        func sub(_ url: String, _ lang: String, _ release: String?, exact: Bool? = nil) -> OnlineSubtitle {
+            var s = OnlineSubtitle(id: url, url: url, lang: lang, source: .addon)
+            s.release = release; s.exactFile = exact
+            return s
         }
         let list = [sub("1", "ger", "A.S01E02.WEB-DL"), sub("2", "eng", "A.S01E02.BluRay"), sub("3", "eng", "A.S01E02.WEB-DL"), sub("3", "eng", nil), sub("4", "hin", nil)]
-        let ranked = SubtitleSearch.ranked(list, langs: ["en", "de"], film: ReleaseTags("A.S01E02.WEB-DL.mkv"))
+        let ranked = SubtitleChoice.ranked(list, langs: ["en", "de"], film: ReleaseTags("A.S01E02.WEB-DL.mkv"))
         #expect(ranked.map(\.subtitle.url) == ["3", "2", "1", "4"])
-    }
-
-    @Test func whatIsAskedFor() {
-        typealias Ask = SubtitleSearch.Ask
-        #expect(Ask(type: "series", id: "tt1:1:2", season: 1, episode: 2).imdb?.id == "tt1:1:2")
-        #expect(Ask(type: "movie", id: "tt1").imdb?.type == "movie")
-        #expect(Ask(type: "series", id: "kitsu:1:2").imdb == nil)
-        #expect(Ask(type: "movie", id: "tt1", file: "A b.mkv").extra == "/filename=A%20b.mkv")
+        #expect(ranked[3].percent == nil && !ranked[3].sure)
+        // The very file is certain; another resolution never is.
+        let film = ReleaseTags("A.2019.1080p.BluRay.x264-SPARKS.mkv")
+        let fits = SubtitleChoice.ranked([sub("5", "en", nil, exact: true), sub("6", "en", "A.2019.720p.BluRay.x264-SPARKS")], langs: ["en"], film: film)
+        #expect(fits.map(\.percent)[0] == 100 && fits[0].sure && (fits[1].percent ?? 100) <= 74)
     }
 
     private func found(_ paths: [String], _ film: SubtitleFolder.Film, langs: [String] = ["en"]) -> [String] {

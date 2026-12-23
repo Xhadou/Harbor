@@ -33,8 +33,9 @@ struct SettingsSection {
 /// The parts that aren't plain rows.
 enum SettingsPart {
     case you, profiles, harborAccount, stremio, addons, trackers
-    case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview
+    case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
     case dials, mpvOptions, shortcuts, homeServers
+    case subtitleSources, subtitleOrder, subtitleSync, communitySync
     case keys([KeyRow])
     case languages(String, original: Bool)
     case homeLanguages, metaSources
@@ -385,8 +386,24 @@ enum SettingsCatalog {
                          [("top", trKey("Top of the screen")), ("bottom", trKey("Above the main line"))], shown: { !($0.setting("secondarySubLang")?.string ?? "").isEmpty }),
             ]),
         ]),
+        SettingsTab(id: "sources", label: trKey("Sources"), sections: [
+            SettingsSection(title: trKey("Subtitle sources"),
+                            subtitle: trKey("Choose where Harbor searches for subtitles. Results from enabled sources appear together, with duplicates removed."),
+                            rows: SubtitleSourcesPart.rows, view: .subtitleSources),
+            SettingsSection(title: trKey("Preferred languages"), subtitle: trKey("All subtitle sources use the same preferred language order."),
+                            rows: [toggle("subtitles.order", trKey("Subtitle language order"))], view: .subtitleOrder),
+        ]),
+        SettingsTab(id: "sync", label: trKey("Sync"), sections: [
+            SettingsSection(title: trKey("Subtitle auto-sync"),
+                            subtitle: trKey("Match downloaded subtitles to the audio in the mpv player. Embedded subtitle tracks keep their existing timing."),
+                            rows: SubtitleSyncPart.rows, view: .subtitleSync),
+            SettingsSection(title: trKey("Community sync"),
+                            subtitle: trKey("Find and share verified timing corrections for matching video and subtitle files. Turn on Private mode to stop community lookups and contributions."),
+                            rows: CommunitySyncPart.rows, view: .communitySync),
+        ]),
         SettingsTab(id: "look", label: trKey("Look"), sections: [
             SettingsSection(title: trKey("Subtitle style"), view: .subtitlePreview),
+            SettingsSection(rows: [SettingsRow(id: "subtitles.looks", label: trKey("Saved looks")), SettingsRow(id: "subtitles.reset", label: trKey("Reset subtitle style to defaults"))], view: .savedLooks),
             SettingsSection(rows: [
                 segments("subStyle", trKey("Background"), nil, [("shadow", trKey("Drop shadow")), ("outline", trKey("Outline")), ("box", trKey("Black bar"))]),
                 slider("subBoxOpacity", trKey("Background opacity"), trKey("How solid the panel behind the text looks over the video."), 0.2...1, step: 0.05, unit: .percent, shown: style("box")),
@@ -402,14 +419,13 @@ enum SettingsCatalog {
                          [("left", trKey("Left")), ("center", trKey("Center")), ("right", trKey("Right"))]),
                 color("subFontColor", trKey("Text color"), trKey("The fill color of the subtitle letters themselves.")),
                 color("subBorderColor", trKey("Outline color"), trKey("The stroke or halo drawn behind the letters.")),
-                menu("subFontFamily", trKey("Font"), nil, [
-                    ("inter", "Inter"), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
-                ]),
             ]),
+            SettingsSection(rows: [SettingsRow(id: "subFontFamily", label: trKey("Font")), SettingsRow(id: "subtitles.font.add", label: trKey("Upload font"))], view: .subtitleFonts),
             SettingsSection(rows: [
                 SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"),
                             control: .menu { _ in assHow.map { SettingsOption(value: $0.0, label: $0.1) } },
-                            get: { $0.setting("subAssOverride") == "strip" ? "force" : $0.setting("subAssOverride") }),
+                            get: { m in m.setting("subAssOverride") == "strip" ? "force" : .string(SubtitleLook(settings: m.settings).own) },
+                            set: { m, v in m.change(["subAssOverride": v, "subAssNormalizeSize": false]) }),
                 SettingsRow(id: "subAssOverride.strip", label: trKey("Also remove hardcoded styling"),
                             desc: trKey("Removes tags the subtitle hardcodes per line, such as its own font or colors. Needed when Use my style does not change the text. Breaks signs and karaoke."),
                             shown: { ["force", "strip"].contains($0.setting("subAssOverride")?.string) },
@@ -428,7 +444,6 @@ enum SettingsCatalog {
             ]),
             syncIndicator,
         ]),
-        subtitleSources,
     ])
 
     // MARK: Sources
