@@ -146,7 +146,10 @@ struct AnimePageTests {
         let rows = try await browsing(http).animeShelves(mal: TrackerSession(access: "mal-token"), aniList: TrackerSession(access: "ani-token", userId: 5))
         #expect(rows.map(\.title) == ["Your MAL: Watching", "Your MAL: Plan to Watch", "Your AniList: Watching", "Your AniList: Completed", "Your AniList: Best"])
         #expect(rows[0].items.map(\.id) == ["mal:3", "mal:1"] && rows[2].items.map(\.id) == ["mal:33"] && rows[3].items.map(\.name) == ["Done", "Film"])
-        #expect(http.sent.allSatisfy { $0.headers["Authorization"] == ($0.url.contains("myanimelist") ? "Bearer mal-token" : "Bearer ani-token") })
+        // What AniList's viewers recommend is asked without the sign-in.
+        let open = http.sent.filter { $0.headers["Authorization"] == nil }
+        #expect(open.count == 1 && open.allSatisfy { String(decoding: $0.body ?? Data(), as: UTF8.self).contains("mediaRecommendation") })
+        #expect(http.sent.filter { $0.headers["Authorization"] != nil }.allSatisfy { $0.headers["Authorization"] == ($0.url.contains("myanimelist") ? "Bearer mal-token" : "Bearer ani-token") })
     }
 
     @Test func theSignInOnlyGoesToMyAnimeList() async throws {

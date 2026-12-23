@@ -278,3 +278,15 @@ extension Browsing {
         return out
     }
 }
+
+/// The services a profile ticks in Settings (`streaming`).
+public enum StreamingServices {
+    public static let all: [(key: String, name: String)] = DailyRows.services.map { ($0.key, $0.name) }
+    public static func on(_ key: String, _ stored: JSON?) -> Bool { stored?.object?[key]?.looseBool ?? false }
+    /// The others stay as they are, ones this app doesn't know too.
+    public static func flipped(_ key: String, _ stored: JSON?) -> JSON.Object {
+        var o = stored?.object ?? [:]
+        o[key] = .bool(!on(key, stored))
+        return o
+    }
+}
