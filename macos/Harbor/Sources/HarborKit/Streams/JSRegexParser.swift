@@ -306,6 +306,9 @@ struct JSRegexParser {
         case "Lu", "Uppercase_Letter": return .upper
         case "P", "Punctuation": return .punctuation
         case "S", "Symbol": return .symbol
+        case "So", "Other_Symbol": return .otherSymbol
+        case "Cf", "Format": return .format
+        case "DI", "Default_Ignorable_Code_Point": return .ignorable
         case "Script=Arabic", "sc=Arabic", "Script=Arab", "sc=Arab": return .arabic
         default: throw JSRegexSyntaxError(message: "unsupported property \(name)")
         }

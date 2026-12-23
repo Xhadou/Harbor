@@ -47,10 +47,11 @@ final class DiscordDesk {
         case .sources: return .init("Picking a stream")
         case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
         case .search, .list, .people, .saga, .collection, .queue, .curated, .award, .brands: return .init("Browsing Discover")
+        case .addon, .addonOrder: return .init("Browsing the addon store", state: "Stremio addons")
         case nil: break
         }
         return switch app.place {
-        case .home, .kids: .home
+        case .home, .kids, .catalogs: .home
         case .discover: .init("Browsing Discover")
         case .movies: .init("Browsing movies")
         case .shows: .init("Browsing shows")
@@ -58,6 +59,7 @@ final class DiscordDesk {
         case .live: live
         case .library, .collections, .downloads, .vod: .init("Browsing their library")
         case .calendar: .init("Checking the calendar")
+        case .addons: .init("Browsing the addon store", state: "Stremio addons")
         }
     }
 
@@ -76,7 +78,9 @@ final class DiscordDesk {
 
     /// What an addon marked as adult plays is never shown.
     private func adult(_ r: PlaybackRequest) -> Bool {
-        guard let name = r.addon, let all = app.browse?.descriptors else { return false }
+        guard let name = r.addon else { return false }
+        if PluginDesk.shared.isAdult(name) { return true }
+        guard let all = app.browse?.descriptors else { return false }
         return all.contains { d in
             let m = d["manifest"]?.object
             return m?["name"]?.string == name && m?["behaviorHints"]?.object?["adult"]?.bool == true

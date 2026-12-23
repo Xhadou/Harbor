@@ -279,20 +279,33 @@ extension AppModel {
         }
     }
 
-    /// Shows the list `change` makes of the addons at once and sends it; it goes back when that fails.
+    /// Shows the list `change` makes of the addons at once and sends it; it goes back when that fails. What is
+    /// written is made of the list as it is now, which another device may have changed: one that can't be read
+    /// is never written over. One change waits for the one before.
     @discardableResult
-    func changeAddons(_ change: ([JSON.Object]) -> [JSON.Object]?) async -> Bool {
-        guard let before = center.shelf, let next = change(before), next != before, let shelf = await addonShelf() else { return false }
-        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = next }
-        do {
-            try await shelf.write(before: before, next: next)
-            refreshHome()
-            return true
-        } catch {
-            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = before }
-            center.say(tr("Couldn't save the change. Try again."), bad: true)
-            return false
+    func changeAddons(_ change: @escaping ([JSON.Object]) -> [JSON.Object]?) async -> Bool {
+        let earlier = center.shelfTurn
+        let me = Task {
+            _ = await earlier?.value
+            guard let shelf = await addonShelf() else { return false }
+            let shown = center.shelf
+            @MainActor func show(_ l: [JSON.Object]?) { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = l } }
+            if let next = shown.flatMap(change) { show(next) }
+            do {
+                let before = try await shelf.read()
+                guard let next = change(before), next != before else { show(before); return false }
+                show(next)
+                try await shelf.write(before: before, next: next)
+                refreshHome()
+                return true
+            } catch {
+                show(shown)
+                center.say(tr("Couldn't save the change. Try again."), bad: true)
+                return false
+            }
         }
+        center.shelfTurn = me
+        return await me.value
     }
 
     /// Installs the addon at a pasted address; the words when it can't be.

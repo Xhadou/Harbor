@@ -68,6 +68,10 @@ final class SourceOpener {
             let session = try await engine.proxy.open(ask)
             return OpenedSource(url: session.url, live: r.isLive, highBitrate: high, proxy: session)
         }
+        if let torrent = TorrentSource(stream), source.heldByDebrid, let torbox = extras.app.torbox {
+            let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
+            return OpenedSource(url: try await torbox.link(torrent, episode: hint), highBitrate: high)
+        }
         if let torrent = TorrentSource(stream) { return try await open(torrent, for: r, highBitrate: high) }
         if let id = stream.ytId, let engine = extras.engine() {
             let live = try await engine.trailers.resolve(id, quality: .p1080)

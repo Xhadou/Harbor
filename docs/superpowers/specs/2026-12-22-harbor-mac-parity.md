@@ -19,10 +19,10 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Menu bar                                                           | yes    |                                                                                                                                                                                                            |
 | Dock menu while running and while quit                             | yes    |                                                                                                                                                                                                            |
 | `harbor:` links                                                    | partly | Watch Together rooms and title pages                                                                                                                                                                       |
-| `stremio:` links, opening a video file from Finder                 | no     | Left out of the package's Info.plist, so macOS doesn't offer Harbor for them                                                                                                                               |
+| `stremio:` links, opening a video file from Finder                 | yes    | An addon is asked about first; a child's profile opens nothing from outside                                                                                                                                |
 | Updates: check, download, verify, replace, relaunch, what's new    | yes    |                                                                                                                                                                                                            |
 | Beta channel, going back to an earlier version                     | no     |                                                                                                                                                                                                            |
-| Back up to a file and restore, with a passphrase                   | no     |                                                                                                                                                                                                            |
+| Back up to a file and restore, with a passphrase                   | yes    | One profile's setup to a file; files go both ways between this app and the released one                                                                                                                    |
 | Notification centre, announcements, first-run walkthrough and tips | no     |                                                                                                                                                                                                            |
 | Discord presence                                                   | yes    |                                                                                                                                                                                                            |
 | Interface scale, interface sounds, changing the app icon           | no     |                                                                                                                                                                                                            |
@@ -43,10 +43,10 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Studio, network, country, genre and year lists                                             | partly | The list, without the facts, people and franchises around it                                                                     |
 | Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                  |
 | Wrapped                                                                                    | no     |                                                                                                                                  |
-| Catalogues                                                                                 | no     | Hiding, renaming and pinning catalogues on a page of their own                                                                   |
-| Addons: installed, order, on and off, remove, add by address                               | partly | In Settings, no page                                                                                                             |
-| Addons: community directory, details, ratings, categories, order back-ups                  | no     |                                                                                                                                  |
-| Plugins                                                                                    | no     |                                                                                                                                  |
+| Catalogues                                                                                 | yes    | Hiding, pinning, rows on other pages; renaming a row stays with Home in Settings                                                 |
+| Addons: installed, order, on and off, remove, add by address                               | yes    | On a page of its own, and in Settings                                                                                            |
+| Addons: community directory, details, ratings, categories, order back-ups                  | yes    |                                                                                                                                  |
+| Plugins                                                                                    | yes    | The released sandbox, on a page that may connect nowhere; each request goes through a client that checks the address. No Android extensions or challenge solver. |
 | Live TV, guide, recording, multiview, playlist films and series                            | partly | No live preview in the featured channel, no channels in the global search, no webhook reminder before a programme                |
 | Sports                                                                                     | no     |                                                                                                                                  |
 | Social profile, friends, status, shared lists                                              | no     |                                                                                                                                  |
@@ -76,10 +76,10 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | ------------------------------------------------------------------------ | ------ | --------------------------------------------------------------- |
 | Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists                 |
 | Source first or instant, last source, one source per season              | yes    |                                                                 |
-| Table to sort and filter                                                 | no     | One list; the Condensed and Stremio pickers aren't there either |
-| Harbor's pick and its reasons, why nothing was found, addons that failed | partly |                                                                 |
+| Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there      |
+| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                                   |
 | Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards                |
-| Cache on the service, copy link, open in browser                         | no     |                                                                 |
+| Cache on the service, copy link, open in browser                         | yes    | TorBox only; the other debrid services aren't there            |
 
 ## Player
 
@@ -113,29 +113,27 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Page             | Missing in the native app                                                                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | General          | Prepare ahead while choosing; asking which profile and default profile at start in full                                                                                                                                   |
-| Account          | Nuvio as provider; own picture upload; account name sync; `stremio:` link switch; addon mode for profiles                                                                                                                 |
+| Account          | Nuvio as provider; own picture upload; account name sync; addon mode for profiles                                                                                                                 |
 | Trackers         | PublicMetaDB, Letterboxd, Last.fm                                                                                                                                                                                         |
 | Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
-| Sources          | Services: Usenet and streaming catalogues, subscription health; Picker page                                                                                                                                               |
+| Sources          | Services: Usenet and streaming catalogues, subscription health                                                                                                                                               |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; restart server. Keyboard and TV-style navigation switches                                                                                                                |
-| Updates & backup | Beta channel, earlier versions, back-up. The update row sits in Advanced, About                                                                                                                                           |
-| Advanced         | Metadata: episode order, custom poster service, hide adult content; Repair page                                                                                                                                           |
-| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Plugins, Badges, Award icons, Webhooks, Licences                           |
+| Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                                           |
+| Advanced         | Metadata: episode order, custom poster service, hide adult content                                                                                                                                           |
+| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Badges, Award icons, Webhooks                           |
 
-The licences and notices are in the package (`Contents/Resources/licenses`); the page that shows
-them is missing.
+The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
+More settings, Licences.
 
 ## Before the switch
 
 Not needed for the package or the updater to work, but a person who updates would miss them on the
 first day:
 
-1. The pages people open from the sidebar that aren't there: Sports, Plugins, Catalogues, Addons.
-2. `stremio:` links and opening video files.
-3. The Table picker.
-4. Back up and restore, and the licences page.
-5. Favourites and badges, whose data the import can't place yet
+1. Sports, the one page people open from the sidebar that isn't there.
+2. Debrid services other than TorBox.
+3. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).

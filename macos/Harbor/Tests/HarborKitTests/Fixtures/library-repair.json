@@ -1,0 +1,2579 @@
+{
+ "now": 1770091506000,
+ "items": [
+  {
+   "_id": "tt1",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt2",
+   "name": "One field too many",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "isAnime": true
+  },
+  {
+   "_id": "tt3",
+   "name": "Clean",
+   "type": "series",
+   "posterShape": "round",
+   "removed": "yes",
+   "temp": null,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt4",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": "20",
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": null,
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false,
+    "videoId": "tt4:1:1",
+    "season": 1
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt5",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt6",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt6:x:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt7",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": " 12abc:eJyT:",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt8",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "a: 12abc:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt9",
+   "name": 7,
+   "type": null,
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": null,
+   "behaviorHints": "none"
+  },
+  {
+   "_id": "tt10"
+  },
+  {
+   "_id": "kitsu:1",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "extra": 1
+  },
+  {
+   "_id": "kitsu:2",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": true,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "extra": 1
+  },
+  {
+   "_id": "mal:3",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": true,
+   "temp": true,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "extra": 1
+  },
+  {
+   "name": "No id"
+  },
+  "not an item",
+  null,
+  {
+   "_id": "tt11",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "kitsu:5:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt12",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": true,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "mal:5",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt13",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": true,
+   "temp": true,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "anilist:5:1",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt14:1",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "anidb:5",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   }
+  },
+  {
+   "_id": "tt1100",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 0
+  },
+  {
+   "_id": "tt1101",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 1
+  },
+  {
+   "_id": "tt1102",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 2
+  },
+  {
+   "_id": "tt1103",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 3
+  },
+  {
+   "_id": "tt1104",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 4
+  },
+  {
+   "_id": "tt1105",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 5
+  },
+  {
+   "_id": "tt1106",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 6
+  },
+  {
+   "_id": "tt1107",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 7
+  },
+  {
+   "_id": "tt1108",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 8
+  },
+  {
+   "_id": "tt1109",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 9
+  },
+  {
+   "_id": "tt1110",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 10
+  },
+  {
+   "_id": "tt1111",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 11
+  },
+  {
+   "_id": "tt1112",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 12
+  },
+  {
+   "_id": "tt1113",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 13
+  },
+  {
+   "_id": "tt1114",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 14
+  },
+  {
+   "_id": "tt1115",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 15
+  },
+  {
+   "_id": "tt1116",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 16
+  },
+  {
+   "_id": "tt1117",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 17
+  },
+  {
+   "_id": "tt1118",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 18
+  },
+  {
+   "_id": "tt1119",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 19
+  },
+  {
+   "_id": "tt1120",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 20
+  },
+  {
+   "_id": "tt1121",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 21
+  },
+  {
+   "_id": "tt1122",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 22
+  },
+  {
+   "_id": "tt1123",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 23
+  },
+  {
+   "_id": "tt1124",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 24
+  },
+  {
+   "_id": "tt1125",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 25
+  },
+  {
+   "_id": "tt1126",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 26
+  },
+  {
+   "_id": "tt1127",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 27
+  },
+  {
+   "_id": "tt1128",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 28
+  },
+  {
+   "_id": "tt1129",
+   "name": "Clean",
+   "type": "series",
+   "poster": "https://p.example/1.jpg",
+   "posterShape": "poster",
+   "removed": false,
+   "temp": false,
+   "_ctime": "2026-01-01T00:00:00.000Z",
+   "_mtime": "2026-01-01T00:00:00.000Z",
+   "state": {
+    "lastWatched": "2026-01-02T03:04:05.000Z",
+    "timeWatched": 10,
+    "timeOffset": 20,
+    "overallTimeWatched": 30,
+    "timesWatched": 1,
+    "flaggedWatched": 0,
+    "duration": 40,
+    "video_id": "tt1:1:2",
+    "watched": "tt1:1:2:5:eJyT",
+    "lastVidReleased": null,
+    "noNotif": false
+   },
+   "behaviorHints": {
+    "defaultVideoId": null,
+    "featuredVideoId": null,
+    "hasScheduledVideos": false
+   },
+   "junk": 29
+  }
+ ],
+ "puts": [
+  [
+   {
+    "_id": "tt2",
+    "name": "One field too many",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt3",
+    "name": "Clean",
+    "type": "series",
+    "poster": null,
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt4",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 0,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 0,
+     "video_id": "tt4:1:1",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt5",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": null,
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt6",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": null,
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt7",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": null,
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt9",
+    "name": "",
+    "type": "movie",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": null,
+     "timeWatched": 0,
+     "timeOffset": 0,
+     "overallTimeWatched": 0,
+     "timesWatched": 0,
+     "flaggedWatched": 0,
+     "duration": 0,
+     "video_id": null,
+     "watched": null,
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt10",
+    "name": "",
+    "type": "movie",
+    "poster": null,
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": null,
+    "_mtime": "2026-02-03T04:05:06.000Z",
+    "state": {
+     "lastWatched": null,
+     "timeWatched": 0,
+     "timeOffset": 0,
+     "overallTimeWatched": 0,
+     "timesWatched": 0,
+     "flaggedWatched": 0,
+     "duration": 0,
+     "video_id": null,
+     "watched": null,
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "kitsu:2",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": true,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "mal:3",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": true,
+    "temp": true,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1100",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1101",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1102",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1103",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1104",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1105",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1106",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1107",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1108",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1109",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1110",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1111",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1112",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1113",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1114",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   }
+  ],
+  [
+   {
+    "_id": "tt1115",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1116",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1117",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1118",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1119",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1120",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1121",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1122",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1123",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1124",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1125",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1126",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1127",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1128",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   },
+   {
+    "_id": "tt1129",
+    "name": "Clean",
+    "type": "series",
+    "poster": "https://p.example/1.jpg",
+    "posterShape": "poster",
+    "removed": false,
+    "temp": false,
+    "_ctime": "2026-01-01T00:00:00.000Z",
+    "_mtime": "2026-01-01T00:00:00.000Z",
+    "state": {
+     "lastWatched": "2026-01-02T03:04:05.000Z",
+     "timeWatched": 10,
+     "timeOffset": 20,
+     "overallTimeWatched": 30,
+     "timesWatched": 1,
+     "flaggedWatched": 0,
+     "duration": 40,
+     "video_id": "tt1:1:2",
+     "watched": "tt1:1:2:5:eJyT",
+     "lastVidReleased": null,
+     "noNotif": false
+    },
+    "behaviorHints": {
+     "defaultVideoId": null,
+     "featuredVideoId": null,
+     "hasScheduledVideos": false
+    }
+   }
+  ]
+ ],
+ "result": {
+  "total": 50,
+  "alreadyClean": 7,
+  "repaired": 40,
+  "unrepairable": 3
+ },
+ "steps": [
+  {
+   "phase": "fetching"
+  },
+  {
+   "phase": "fetching",
+   "total": 50
+  },
+  {
+   "phase": "normalizing",
+   "total": 50,
+   "fetched": 50
+  },
+  {
+   "phase": "normalizing",
+   "total": 50,
+   "needsRepair": 40
+  },
+  {
+   "phase": "pushing",
+   "total": 50,
+   "needsRepair": 40,
+   "pushed": 25
+  },
+  {
+   "phase": "pushing",
+   "total": 50,
+   "needsRepair": 40,
+   "pushed": 40
+  },
+  {
+   "phase": "done",
+   "total": 50,
+   "alreadyClean": 7,
+   "repaired": 40,
+   "unrepairable": 3
+  }
+ ],
+ "corrupt": [
+  "tt11",
+  "tt13"
+ ]
+}

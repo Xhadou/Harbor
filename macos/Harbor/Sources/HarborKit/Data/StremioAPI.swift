@@ -20,14 +20,14 @@ public struct StremioAPI: Sendable {
 
     private let http: HTTPClient
     private let api: String
-    private let now: @Sendable () -> Int
+    let now: @Sendable () -> Int
 
     public init(http: HTTPClient = URLSessionHTTP(), api: String = StremioAPI.api, now: @escaping @Sendable () -> Int = nowMs) {
         self.http = http; self.api = api; self.now = now
     }
 
     /// The `result` of a call; Stremio's `error` throws. Any status is read, as the TV app's Net.post does.
-    private func call(_ path: String, _ body: JSON.Object) async throws -> JSON {
+    func call(_ path: String, _ body: JSON.Object) async throws -> JSON {
         let r = try await http.send(.json("POST", "\(api)/\(path)", .object(body)))
         guard let o = r.json?.object else { throw unexpectedAnswer() }
         if let error = o["error"], error != .null {
@@ -61,13 +61,13 @@ public struct StremioAPI: Sendable {
     }
 
     /// The stored library item for `id`, whole.
-    private func stored(_ authKey: String, _ id: String) async throws -> JSON.Object? {
+    func stored(_ authKey: String, _ id: String) async throws -> JSON.Object? {
         let r = try await call("datastoreGet", ["authKey": .string(authKey), "collection": "libraryItem", "ids": [.string(id)], "all": false])
         guard let list = r.array else { throw unexpectedAnswer() }
         return list.first?.object
     }
 
-    private func put(_ authKey: String, _ item: JSON.Object) async throws {
+    func put(_ authKey: String, _ item: JSON.Object) async throws {
         _ = try await call("datastorePut", ["authKey": .string(authKey), "collection": "libraryItem", "changes": [.object(item)]])
     }
 

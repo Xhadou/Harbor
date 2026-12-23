@@ -73,7 +73,7 @@ struct MainView: View {
             .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
             .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
-            .modifier(CollectionSheets(model: model))
+            .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: model.wide) { _, on in withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = on ? .detailOnly : .all } }
@@ -87,6 +87,7 @@ struct MainView: View {
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
         switch entry.page {
         case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
+        case .sources(let request) where model.showsTable(request): PickerPage(model: model, request: request, active: top && !model.center.isOpen)
         case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
         default: if let b = model.browse { BrowsePageView(model: model, session: b, page: entry.page, active: top && !model.center.isOpen) }
         }
@@ -96,7 +97,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .addon, .addonOrder:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -328,6 +329,8 @@ struct PlaceView: View {
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
             case .downloads: DownloadsView(model: model, center: model.extras.downloads)
             case .calendar: if let b = model.browse { CalendarPage(model: model, session: b) }
+            case .catalogs: CataloguesPage(model: model)
+            case .addons: AddonsPage(model: model)
             }
         }
         .id(model.place)

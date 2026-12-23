@@ -138,7 +138,7 @@ public actor Vault {
     }
 
     /// The plain contents of a profile's sealed section, or nil when absent or not openable here.
-    private func open(_ syncId: String, _ section: String) -> JSON? {
+    func open(_ syncId: String, _ section: String) -> JSON? {
         guard let raw = usableKey(), let account = harbor.accountId, let sealed = docs["\(syncId):\(section)"]?.object else { return nil }
         return Self.openSealed(raw, context(account, syncId, section), sealed)
     }
@@ -429,7 +429,7 @@ public actor Vault {
         try await writePlain("\(syncId):home", { homeRows }, change)
     }
 
-    private func writePlain(_ key: String, _ seed: () -> JSON.Object, _ change: (JSON.Object) -> JSON.Object) async throws -> Bool {
+    func writePlain(_ key: String, _ seed: () -> JSON.Object, _ change: (JSON.Object) -> JSON.Object) async throws -> Bool {
         if harbor.accountId == nil { return false }
         var current = try await sync.state().first { Self.keyOf($0) == key }?.object
         for _ in 0..<4 {

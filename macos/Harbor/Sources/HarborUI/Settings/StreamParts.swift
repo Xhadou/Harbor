@@ -238,14 +238,15 @@ struct Flow: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for (view, spot) in zip(subviews, place(subviews, bounds.width)) {
-            view.place(at: CGPoint(x: bounds.minX + spot.minX, y: bounds.minY + spot.minY), proposal: .unspecified)
+            view.place(at: CGPoint(x: bounds.minX + spot.minX, y: bounds.minY + spot.minY), proposal: ProposedViewSize(spot.size))
         }
     }
 
     private func place(_ subviews: Subviews, _ width: CGFloat) -> [CGRect] {
         var out: [CGRect] = [], x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0
         for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
+            var s = v.sizeThatFits(.unspecified)
+            if s.width > width { s = v.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
             if x > 0, x + s.width > width { x = 0; y += line + spacing; line = 0 }
             out.append(CGRect(origin: CGPoint(x: x, y: y), size: s))
             x += s.width + spacing

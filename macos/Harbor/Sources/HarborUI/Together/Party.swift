@@ -467,7 +467,7 @@ final class Party {
         case .sources(let r)?:
             let e = r.episode.map { RoomEpisode(season: $0.season, episode: $0.episode, name: $0.label) }
             return RoomPlace(kind: "picker", film: RoomFilm(id: r.roomId ?? r.title.id, title: r.title.name, episode: e, poster: r.title.poster), movie: r.title.isMovie)
-        case .search?, .list?, .person?, .people?, .saga?, .collection?, .queue?, .curated?, .award?, .brands?: return RoomPlace(kind: "discover")
+        case .search?, .list?, .person?, .people?, .saga?, .collection?, .queue?, .curated?, .award?, .brands?, .addon?, .addonOrder?: return RoomPlace(kind: "discover")
         case nil: return RoomPlace(kind: app.place == .library ? "queue" : app.place == .home ? "home" : "discover")
         }
     }
@@ -477,24 +477,6 @@ final class Party {
 }
 
 extension AppModel {
-    /// Opened from outside: a title someone shared, or an invitation to a watch party.
-    public func open(link: URL) {
-        if let t = SharedTitle(link.absoluteString) { return open(shared: t) }
-        guard phase == .main, RoomLink(link.absoluteString) != nil else { return }
-        if extras.party.join(link.absoluteString), !playerCovers { extras.party.panelOpen = true }
-    }
-
-    /// At the picker it waits for whoever goes in; a film that is playing is left alone.
-    private func open(shared t: SharedTitle) {
-        guard phase == .main, !settingUp, browse != nil else { linked = t; return }
-        linked = nil
-        guard !covered else { return }
-        if center.isOpen { closeSettings() }
-        nextFrame { self.open(TitleRef(id: t.id, type: t.type, name: "")) }
-    }
-
-    func openLinked() { if let linked { open(shared: linked) } }
-
     public var canWatchTogether: Bool { extras.party.available }
 
     /// View ▸ Watch Together…: the panel, over the film when one covers the window.

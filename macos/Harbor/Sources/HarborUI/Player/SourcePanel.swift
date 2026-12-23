@@ -115,7 +115,7 @@ struct SourceRows: View {
     private func row(_ s: ScoredStream) -> some View {
         let facts = SourceDescription.facts(s.parsed)
         let now = s.parsed.stream.sourceKey == playing
-        let swarm = TorrentSource(s.parsed.stream) == nil ? [] : ["P2P", s.parsed.seeders.map { tr("{n} seeders", ["n": Int($0)]) } ?? ""]
+        let swarm = !s.parsed.playsFromPeers ? [] : ["P2P", s.parsed.seeders.map { tr("{n} seeders", ["n": Int($0)]) } ?? ""]
         let name = s.parsed.stream.behaviorHints?.filename ?? s.parsed.stream.title?.split(separator: "\n").first.map(String.init)
         return PanelRow(title: ([facts.quality] + facts.facts).joined(separator: " · "),
                         detail: ([s.parsed.stream.addonName] + swarm + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · "), chosen: now) {

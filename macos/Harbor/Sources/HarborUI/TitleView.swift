@@ -146,7 +146,7 @@ final class TitleModel {
         if !ref.isMovie {
             let ordered = m.videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
             let inProgress = place.flatMap { $0.inProgress(point: model.point(m.id)) ? $0 : nil }
-            opening = openingEpisode(ordered, watched: watched, asked: nil, place: inProgress, last: place, now: nowMs())
+            opening = openingEpisode(ordered, watched: watched, asked: model.asked.flatMap { $0.title == ref.id ? $0.video : nil }, place: inProgress, last: place, now: nowMs())
             season = opening?.episode.season ?? seasons.first ?? 1
         }
     }
