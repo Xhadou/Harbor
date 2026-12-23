@@ -175,6 +175,8 @@ struct QuietButton: View {
 extension EnvironmentValues {
     /// What stands at the end of a row's heading.
     @Entry var rowTools: AnyView?
+    /// The name the profile gave the row.
+    @Entry var rowName: String?
 }
 
 /// A row of Home, with its buttons beside its name while Home is arranged.
@@ -225,38 +227,18 @@ private struct RowTools: View {
     }
 }
 
-/// The end of Home: begins arranging it, and while it is arranged lists what is hidden.
+/// The end of Home, where arranging it begins.
 struct ArrangeHome: View {
     let model: AppModel
 
     var body: some View {
         let look = model.homeArrangement, hidden = model.center.homeChoices.filter { look.hidden.contains($0.key) }
-        VStack(alignment: .leading, spacing: 14) {
-            if model.arranging, !hidden.isEmpty {
-                Text(tr("Hidden")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { ForEach(hidden, content: chip) }
-                    ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(hidden, content: chip) } }.scrollIndicators(.never)
-                }
-            }
-            HStack(spacing: 10) {
-                Button(model.arranging ? tr("Done editing") : tr("Customize home"), systemImage: model.arranging ? "checkmark" : "slider.horizontal.3") {
-                    withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { model.arranging.toggle() }
-                }
-                .buttonStyle(.setting)
-                if model.arranging {
-                    Button(tr("Reset")) { model.arrangeHome { $0 = HomeArrangement.reset($0) } }.buttonStyle(.setting).transition(.opacity)
-                }
-            }
+        ArrangeFoot(on: model.arranging, begin: tr("Customize home"), hidden: hidden.map { ($0.key, look.renamed[$0.key] ?? $0.name) }, changed: true) {
+            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { model.arranging.toggle() }
+        } reset: {
+            model.arrangeHome { $0 = HomeArrangement.reset($0) }
+        } show: { key in
+            model.arrangeHome { $0 = HomeArrangement.hide($0, key, false) }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .transition(.opacity)
     }
-
-    private func chip(_ c: HomeChoice) -> some View {
-        Button(look(c), systemImage: "eye") { model.arrangeHome { $0 = HomeArrangement.hide($0, c.key, false) } }
-            .buttonStyle(.setting).help(tr("Show row"))
-    }
-
-    private func look(_ c: HomeChoice) -> String { model.homeArrangement.renamed[c.key] ?? c.name }
 }

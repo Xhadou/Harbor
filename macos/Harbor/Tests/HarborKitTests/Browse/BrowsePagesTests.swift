@@ -512,3 +512,28 @@ struct KidsBrowseTests {
         #expect(own.rows.map(\.key).prefix(2) == ["top10", "collection-1"] && own.rows[1].items.count == 2)
     }
 }
+
+extension PageRowsTests {
+    @Test func aRowTakesThePlaceOfAnother() {
+        let start = PageRows(hidden: ["fresh"])
+        let down = start.placing("recents", at: "artists", among: natural)
+        #expect(down.ordered(natural) == ["recent-contexts", "fresh", "artists", "recents", "charts"] && down.hidden == ["fresh"])
+        #expect(down.placing("recents", at: "recent-contexts", among: natural).ordered(natural) == natural)
+        #expect(start.placing("recents", at: "gone", among: natural) == start)
+        #expect(start.showing("fresh", true).hidden.isEmpty && start.showing("fresh", false) == start && start.showing("charts", false).hidden == ["fresh", "charts"])
+    }
+
+    @Test func aSitesOneRowStandsForAllItsLists() {
+        let keys = ["mal:watching", "mal:planned", "anilist:watching", "anilistTrending", "season"]
+        let saved = PageRows(order: ["season", "yourMalLists", "anilistTrending"], hidden: ["yourAnilistLists"]).splitting(among: keys)
+        #expect(saved.ordered(keys) == ["season", "mal:watching", "mal:planned", "anilist:watching", "anilistTrending"])
+        #expect(saved.hidden == ["anilist:watching"])
+        // Signed out there is nothing to stand for: it waits.
+        #expect(PageRows(hidden: ["yourMalLists"]).splitting(among: ["season"]).hidden == ["yourMalLists"])
+    }
+
+    @Test func aDocumentKeepsWhatItDoesntKnow() {
+        let doc = PageRows.changing(["later": 1, "hidden": ["a"]]) { $0.showing("b", false) }
+        #expect(doc["later"] == 1 && doc["hidden"] == ["a", "b"])
+    }
+}

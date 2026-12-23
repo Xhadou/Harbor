@@ -118,7 +118,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Playback         | Engine choice                                                                                                                                                                |
 | Languages        | Nothing                                                                                                                                                                      |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                  |
-| Appearance       | Nothing that can be reached. Left out on purpose: poster shine and glass drawn by the app; the player clock belongs to the player layout                                     |
+| Appearance       | Remember your place on show pages. Left out on purpose: poster shine and glass drawn by the app; the player clock belongs to the player layout                               |
 | Shortcuts        | Restart server. Keyboard and TV-style navigation switches                                                                                                                    |
 | Updates & backup | Nothing. The update row sits in Advanced, About; the back-up has a tab there                                                                                                 |
 | Advanced         | Metadata: episode order. Sports access                                                                                                                                       |

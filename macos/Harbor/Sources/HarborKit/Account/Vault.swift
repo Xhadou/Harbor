@@ -50,7 +50,7 @@ public actor Vault {
     static let keys = "account:vaultkeys"
     private static let link = "account:vaultlink"
     private static let linkTtlMs = 15 * 60_000
-    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home"]
+    private static let sections = ["vault", "sealed.library", "sealed.watching", "sealed.watched", "settings", "home", "anime"]
     /// How long a shown code stays good; a new one is asked for a little before.
     public static let codeLifetimeMs = linkTtlMs - 60_000
 
@@ -370,6 +370,9 @@ public actor Vault {
     /// How the profile's Home is arranged (the `home` section, its homeRows).
     public func home(_ syncId: String) -> JSON.Object? { docs["\(syncId):home"]?.object }
 
+    /// How its Anime page is arranged (the `anime` section, its animeRows).
+    public func anime(_ syncId: String) -> JSON.Object? { docs["\(syncId):anime"]?.object }
+
     /// A sealed setting of the profile, such as its TMDB key (vault-section.ts).
     public func sealedSetting(_ syncId: String, _ field: String) -> String? {
         open(syncId, "vault")?["settings"]?.object?[field]?.content
@@ -436,6 +439,10 @@ public actor Vault {
     /// The same for the profile's `home` document.
     public func writeHome(_ syncId: String, change: @Sendable (JSON.Object) -> JSON.Object) async throws -> Bool {
         try await writePlain("\(syncId):home", { homeRows }, change)
+    }
+
+    public func writeAnime(_ syncId: String, change: @Sendable (JSON.Object) -> JSON.Object) async throws -> Bool {
+        try await writePlain("\(syncId):anime", { JSON.Object() }, change)
     }
 
     func writePlain(_ key: String, _ seed: () -> JSON.Object, _ change: (JSON.Object) -> JSON.Object) async throws -> Bool {

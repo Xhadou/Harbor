@@ -262,6 +262,7 @@ private struct SettingsPartView: View {
         case .letterboxd: LetterboxdPart(model: model)
         case .appLanguage: AppLanguagePart(model: model)
         case .homeRows: HomeRowsPart(model: model)
+        case .pageLayouts: PageLayoutsPart(model: model)
         case .streamPriority: StreamPriorityPart(model: model)
         case .streamFilters: StreamFiltersPart(model: model)
         case .subtitlePreview: SubtitlePreviewPart(model: model)

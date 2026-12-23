@@ -49,10 +49,11 @@ struct RowHeading: View {
     @State private var over = false
     @Environment(\.cardLook) private var look
     @Environment(\.rowTools) private var tools
+    @Environment(\.rowName) private var own
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(own ?? title).font(.system(size: 17 * look.rowScale, weight: .semibold)).foregroundStyle(Theme.ink)
             if let kicker, !kicker.isEmpty {
                 Text(kicker).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             } else if let label = addonLabel(title: title, addon: addon) {

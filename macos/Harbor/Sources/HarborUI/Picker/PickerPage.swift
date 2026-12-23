@@ -68,6 +68,7 @@ struct PickerPage: View {
     private var backdrop: some View {
         RemoteImage(filled.title.background ?? request.title.backdrop, width: 1600, height: 900)
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+            .blur(radius: model.flag("streamBackdropBlur") ? 40 : 0)
             .clipped()
             .overlay(LinearGradient(colors: [Theme.canvas.opacity(0.72), Theme.canvas.opacity(0.94)], startPoint: .top, endPoint: .bottom))
     }

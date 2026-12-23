@@ -35,6 +35,10 @@ final class SettingsCenter {
     var keys: [String: KeyState] = [:]
     /// Its Home's arrangement, as synced.
     var homeDoc: JSON.Object?
+    /// Its Anime page's, the other pages' as changed since the start, and the page being arranged.
+    var animeDoc: JSON.Object?
+    var pageLooks: [String: PageRows] = [:]
+    var arranging: Place?
     /// Every row Home could show, hidden ones too, by its key and its own name.
     var homeChoices: [HomeChoice] = []
     /// Its Stremio account, as signed in to.
