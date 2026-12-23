@@ -46,6 +46,9 @@ extension View {
     /// The menu under a right click. Nothing of it is made before that.
     func panelMenu<C: View>(@ViewBuilder _ content: @escaping () -> C) -> some View { modifier(PanelRightClick(content: content)) }
 
+    /// The right button on this view, for one that shows something other than a menu.
+    func secondClick(_ clicked: @escaping (CGPoint) -> Void) -> some View { gesture(SecondClick(clicked: clicked)) }
+
     /// A panel of this view's own, under it or beside it. `quiet`: shown unasked, so the page keeps its keys.
     func panelPopover<C: View>(isPresented: Binding<Bool>, beside: Bool = false, quiet: Bool = false, @ViewBuilder content: @escaping () -> C) -> some View {
         background { if isPresented.wrappedValue { PanelSeat(open: isPresented, kind: .popover, beside: beside, quiet: quiet, content: content) } }

@@ -68,6 +68,17 @@ enum DevDrive {
             var v = window.contentView?.superview?.hitTest(CGPoint(x: n[0], y: window.frame.height - n[1]))
             while v != nil, !(v is NSScrollView) { v = v?.superview }
             v?.scrollWheel(with: e)
+        case "drop" where w.count >= 4:
+            // A file from Finder, let go at a place in the window.
+            guard let window, let top = window.contentView?.superview else { return }
+            let info = DroppedFile(w.dropFirst(3).joined(separator: " "), CGPoint(x: n[0], y: window.frame.height - n[1]), window)
+            var all: [NSView] = [], next = [top]
+            while let v = next.popLast() { all.append(v); next += v.subviews }
+            for v in all.reversed() where !v.registeredDraggedTypes.isEmpty && v.convert(v.bounds, to: nil).contains(info.draggingLocation) {
+                guard !v.draggingEntered(info).isEmpty else { continue }
+                _ = v.draggingUpdated(info)
+                if v.prepareForDragOperation(info), v.performDragOperation(info) { v.concludeDragOperation(info); break }
+            }
         case "key":
             let parts = (w.dropFirst().first ?? "").split(separator: ":"), mods = parts.dropFirst().first ?? ""
             guard let code = parts.first.flatMap({ UInt16($0) }) else { return }
@@ -144,5 +155,33 @@ enum DevDrive {
         // Behind other windows nothing tells a view that the pointer moved.
         if type == .mouseMoved { NotificationCenter.default.post(name: moved, object: nil) } else { NSApp.sendEvent(e) }
     }
+}
+
+/// What a view hears of a file that is dragged over it.
+@MainActor private final class DroppedFile: NSObject, @MainActor NSDraggingInfo {
+    let draggingDestinationWindow: NSWindow?
+    let draggingLocation: NSPoint
+    let draggingPasteboard = NSPasteboard(name: .init("app.harbor.drive"))
+    let draggingSourceOperationMask: NSDragOperation = [.copy, .generic, .link, .move]
+    var draggedImageLocation: NSPoint { draggingLocation }
+    var draggedImage: NSImage? { nil }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    var draggingFormation = NSDraggingFormation.default
+    var animatesToDestination = false
+    var numberOfValidItemsForDrop = 1
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+
+    init(_ path: String, _ at: NSPoint, _ window: NSWindow) {
+        draggingLocation = at
+        draggingDestinationWindow = window
+        super.init()
+        draggingPasteboard.clearContents()
+        draggingPasteboard.writeObjects([URL(filePath: path) as NSURL])
+    }
+
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func resetSpringLoading() {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes: [AnyClass], searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
 }
 #endif

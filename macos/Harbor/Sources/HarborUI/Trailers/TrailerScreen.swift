@@ -170,7 +170,7 @@ struct TrailerScreen: View {
                         Image(systemName: reel.ended ? "arrow.counterclockwise" : state.paused ? "play.fill" : "pause.fill")
                             .font(.system(size: 21, weight: .semibold)).contentTransition(.symbolEffect(.replace))
                     }
-                    .buttonStyle(BarButton()).help(reel.ended ? tr("Replay") : state.paused ? tr("Play") : tr("Pause"))
+                    .buttonStyle(BarButton()).help(reel.ended ? tr("Replay") : state.paused ? tr("Play · Space") : tr("Pause · Space"))
                     Button { remaining.toggle() } label: {
                         let d = state.duration ?? 0
                         Text("\(remaining ? "−" + clock(max(d - state.position, 0)) : clock(state.position)) / \(clock(d))")

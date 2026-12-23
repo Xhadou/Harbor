@@ -152,6 +152,7 @@ public enum BackupMaker {
             var p: JSON.Object = ["updatedAt": o["at"] ?? 0]
             if let a = o.string("a") { p["audioLang"] = .string(a) }
             if let t = o.string("t") { if t == offKey { p["subsOff"] = true } else { p["subLang"] = .string(t) } }
+            if let r = o["r"] { p["rate"] = r }
             return (show, .object(p))
         }))
     }

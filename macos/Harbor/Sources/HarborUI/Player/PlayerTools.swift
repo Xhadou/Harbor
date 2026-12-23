@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class PlayerTools {
-    enum Panel: Hashable { case audio, subtitles, speed, chapters, picture, shaders, sources, more, cast, party }
+    enum Panel: Hashable { case audio, subtitles, speed, seekBack, seekForward, chapters, picture, shaders, sources, more, cast, party }
     enum Bar: Hashable { case look, sync }
 
     private(set) var panel: Panel?
@@ -46,6 +46,8 @@ final class PlayerTools {
         var title: String
         var value: String
     }
+    /// The speed a held button or Space plays at; said for as long as it is held.
+    var held: Double?
     private(set) var flash: Flash?
     private(set) var volumeShown = false
     private(set) var delayShown = false

@@ -117,7 +117,7 @@ private struct SlotRow: View {
         let list = model.layout[slot].filter { model.tools.editing || shows($0) }
         HStack(spacing: spacing) {
             ForEach(list, id: \.self) { c in
-                if model.tools.editing { EditableControl(model: model, control: c, slot: slot) } else { ControlView(model: model, control: c) }
+                if model.tools.editing { EditableControl(model: model, control: c, slot: slot) } else { ControlView(model: model, control: c, width: width) }
             }
             if model.tools.editing, list.isEmpty {
                 Text(tr("Drop here")).font(Typeface.small).foregroundStyle(.white.opacity(0.6)).padding(.horizontal, 14).frame(height: 44)
@@ -186,6 +186,8 @@ struct EditableControl: View {
 struct ControlView: View {
     let model: PlayerModel
     let control: PlayerLayout.Control
+    /// Of the bars: a wide one has room for words.
+    var width: CGFloat = 0
     private var state: PlayerState { model.state }
     private var tools: PlayerTools { model.tools }
 
@@ -205,11 +207,11 @@ struct ControlView: View {
             }
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
-        case .volume: VolumeControl(model: model)
+        case .volume: VolumeControl(model: model, track: width > 0 && width < 800 ? 76 : 128)
         case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.canStep(-1), word: tr("Previous")) { model.step(-1) }
         case .next: button("forward.end.fill", model.nextWord, size: 17, on: model.canStep(1), word: tr("Next")) { model.step(1) }
-        case .seekBack: button(seekIcon("gobackward", model.seekBack), tr("Back {n}s", ["n": Int(model.seekBack)]), size: 21) { model.seek(by: -model.seekBack) }
-        case .seekForward: button(seekIcon("goforward", model.seekForward), tr("Forward {n}s", ["n": Int(model.seekForward)]), size: 21) { model.seek(by: model.seekForward) }
+        case .seekBack: SeekStepControl(model: model, back: true)
+        case .seekForward: SeekStepControl(model: model, back: false)
         case .play:
             Button { model.togglePause() } label: {
                 BarIcon(model: model, control: .play, state: model.resting ? "paused" : "playing", symbol: model.resting ? "play.fill" : "pause.fill", size: 30, weight: .regular)
@@ -223,25 +225,26 @@ struct ControlView: View {
         case .chapters: panel(.chapters, "list.bullet.indent", tr("Chapters"))
         case .picture: panel(.picture, "slider.horizontal.3", tr("Picture"))
         case .shaders: panel(.shaders, "sparkles", tr("Shaders"))
-        case .hdr: button(model.extras.hdrToSdr ? "sun.min" : "sun.max.fill", tr("HDR tone-mapping"), size: 19) { model.toggleHDR() }
+        case .hdr: button(model.extras.hdrToSdr ? "sun.min" : "sun.max.fill", model.extras.hdrToSdr ? tr("HDR to SDR: On") : tr("HDR to SDR: Off"), size: 19) { model.toggleHDR() }
         case .screenshot: button("camera", tr("Screenshot"), size: 18) { model.screenshot() }
         case .download: DownloadControl(model: model)
         case .cast: panel(.cast, "airplayvideo", tr("Cast"), lit: model.casting)
         case .pip: button("pip.enter", tr("Picture-in-picture"), size: 18, state: model.pip.on ? "active" : "inactive") { model.togglePictureInPicture() }
-        case .more: panel(.more, "ellipsis", tr("More"))
+        case .more: panel(.more, "ellipsis", tr("More")).overlay { MoreSign(model: model) }
         case .fullScreen:
-            button(PlayerModel.isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", tr("Fullscreen"), size: 17, state: PlayerModel.isFullScreen ? "fullscreen" : "windowed") {
+            button(PlayerModel.isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", PlayerModel.isFullScreen ? tr("Exit fullscreen") : tr("Fullscreen"), size: 17, state: PlayerModel.isFullScreen ? "fullscreen" : "windowed") {
                 PlayerModel.window?.toggleFullScreen(nil)
             }
         }
     }
 
-    private func button(_ icon: String, _ label: String, size: CGFloat, on: Bool = true, state: String? = nil, word: String? = nil, action: @escaping () -> Void) -> some View {
-        let said = model.layout.sizes[control] == .full && model.live == nil ? word : nil
+    private func button(_ icon: String, _ label: String, size points: CGFloat, on: Bool = true, state: String? = nil, word: String? = nil, action: @escaping () -> Void) -> some View {
+        let size = model.layout.sizes[control] ?? .auto
+        let said = model.live == nil && (size == .full || (size == .auto && width >= 1300)) ? word : nil
         return Button(action: action) {
             HStack(spacing: 7) {
                 if control == .next, let said { Text(said) }
-                BarIcon(model: model, control: control, state: state, symbol: icon, size: size)
+                BarIcon(model: model, control: control, state: state, symbol: icon, size: points)
                 if control != .next, let said { Text(said) }
             }
             .font(.system(size: 14, weight: .semibold)).fixedSize()
@@ -262,18 +265,21 @@ struct ControlView: View {
 
     private var speed: some View {
         Button { tools.toggle(.speed, from: .speed) } label: {
-            HStack(spacing: 4) {
-                if model.sleep != .off { Image(systemName: "moon.fill").font(.system(size: 11)) }
-                Text(speedText(model.speed)).font(.system(size: 14, weight: .semibold).monospacedDigit())
+            HStack(spacing: 5) {
+                if model.sleep == .off || model.speed != 1 { Text(speedText(model.speed)).font(.system(size: 14, weight: .semibold).monospacedDigit()) }
+                if model.sleep != .off {
+                    TimelineView(.periodic(from: .now, by: 1)) { t in
+                        HStack(spacing: 3) {
+                            Image(systemName: "moon.fill").font(.system(size: 11))
+                            Text(model.sleep.short(t.date) ?? "").font(.system(size: 12, weight: .bold).monospacedDigit())
+                        }
+                    }
+                }
             }
+            .fixedSize().padding(.horizontal, model.sleep == .off ? 0 : 11)
         }
         .buttonStyle(BarButton(lit: tools.panel == .speed))
-        .help(tr("Playback speed"))
-    }
-
-    /// The symbol with the step in it, where there is one for that many seconds.
-    private func seekIcon(_ base: String, _ seconds: Double) -> String {
-        [5, 10, 15, 30, 45, 60, 75, 90].contains(seconds) ? "\(base).\(Int(seconds))" : base
+        .help(tr("Speed & sleep"))
     }
 }
 
@@ -293,92 +299,12 @@ private struct TimeText: View {
             .frame(minWidth: 46, alignment: model.layout.isBeside(end ? .remaining : .elapsed) ? (end ? .trailing : .leading) : .center)
             .contentShape(Rectangle())
             .onTapGesture { if end, !model.tools.editing { model.layout.timeFormat = model.layout.timeFormat == .remaining ? .startEnd : .remaining } }
-    }
-}
-
-/// The volume: a slider to 100 %, which grows its boosted part only once the volume is past that.
-struct VolumeControl: View {
-    let model: PlayerModel
-    @State private var dragging = false
-    @State private var near = false
-    @State private var risen = false
-    /// Fixed for the length of a drag, so the point under the pointer keeps its value.
-    @State private var boosted = false
-    private var state: PlayerState { model.state }
-    private static let track: CGFloat = 104, normal: CGFloat = 0.64
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Button { model.setMuted(!state.muted); model.sayVolume() } label: {
-                Image(systemName: Self.icon(state)).font(.system(size: 19, weight: .medium)).contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(BarButton()).help(state.muted ? tr("Unmute") : tr("Mute"))
-            .overlay(alignment: .bottom) {
-                if model.layout.volumeStyle == .vertical, near || risen || dragging, !model.tools.editing {
-                    slider(upright: true)
-                        .padding(.vertical, 14).padding(.horizontal, 6)
-                        .darkGlass(in: .capsule)
-                        // The gap below it counts as being on it.
-                        .padding(.bottom, 6).contentShape(Rectangle())
-                        .onContinuousHover { phase in
-                            // The player around it hears nothing of moves in here.
-                            if case .active = phase { risen = true; model.activity() } else { risen = false }
-                        }
-                        .offset(y: -44)
-                        .transition(.opacity.combined(with: .offset(y: 6)))
+            .help(!end ? "" : model.layout.timeFormat == .remaining ? tr("Show total length") : tr("Show time left"))
+            .overlay(alignment: .trailing) {
+                if end, model.hereAlready >= 0.999, !text.isEmpty {
+                    Circle().fill(Color(hex: 0x22C55E)).frame(width: 7, height: 7).offset(x: 13).help(tr("Cached")).accessibilityLabel(tr("Cached")).transition(.opacity)
                 }
             }
-            .onHover { near = $0 }
-            switch model.layout.volumeStyle {
-            case .slider: slider(upright: false)
-            case .stepper:
-                Button { model.volume(by: -5) } label: { Image(systemName: "minus").font(.system(size: 13, weight: .semibold)) }.buttonStyle(BarButton(size: 32))
-                Text("\(Int(shown.rounded()))%").font(Typeface.small.monospacedDigit()).frame(width: 40)
-                Button { model.volume(by: 5) } label: { Image(systemName: "plus").font(.system(size: 13, weight: .semibold)) }.buttonStyle(BarButton(size: 32))
-            case .iconOnly, .vertical: EmptyView()
-            }
-        }
-        .animation(Motion.quick, value: near || risen || dragging)
-        .animation(Motion.quick, value: model.layout.volumeStyle)
-    }
-
-    static func icon(_ s: PlayerState) -> String {
-        s.muted || s.volume == 0 ? "speaker.slash.fill" : s.volume < 34 ? "speaker.wave.1.fill" : s.volume < 67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill"
-    }
-
-    private var shown: Double { state.muted ? 0 : state.volume }
-
-    private func slider(upright: Bool) -> some View {
-        let most = model.extras.volumeMax
-        let wide = dragging ? boosted : shown > 100.1
-        let share = !wide ? min(shown / 100, 1) : shown <= 100 ? shown / 100 * Self.normal : Self.normal + (shown - 100) / (most - 100) * (1 - Self.normal)
-        return ZStack(alignment: .leading) {
-            Capsule().fill(.white.opacity(0.2))
-            HStack(spacing: 0) {
-                Rectangle().fill(.white).frame(width: Self.track * min(share, wide ? Self.normal : 1))
-                if wide, share > Self.normal { Rectangle().fill(Color(hex: 0xF97316)).frame(width: Self.track * (share - Self.normal)) }
-            }
-            .clipShape(Capsule())
-            Circle().fill(.white).frame(width: 12, height: 12).shadow(color: .black.opacity(0.4), radius: 2).offset(x: Self.track * share - 6)
-        }
-        .frame(width: Self.track, height: 5)
-        .rotationEffect(.degrees(upright ? -90 : 0))
-        .frame(width: upright ? 32 : Self.track, height: upright ? Self.track : 32)
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 0)
-            .onChanged { v in
-                if !dragging { dragging = true; boosted = shown > 100.1 }
-                let f = min(max(upright ? 1 - v.location.y / Self.track : v.location.x / Self.track, 0), 1)
-                var to = !boosted ? f * 100 : f <= Self.normal ? f / Self.normal * 100 : 100 + (f - Self.normal) / (1 - Self.normal) * (most - 100)
-                if abs(to - 100) < 5 { to = 100 } else if to < 3 { to = 0 }
-                model.setVolume(to)
-                model.activity()
-            }
-            .onEnded { _ in dragging = false })
-        .accessibilityElement()
-        .accessibilityLabel(tr("Volume"))
-        .accessibilityValue("\(Int(shown.rounded()))%")
-        .accessibilityAdjustableAction { model.volume(by: $0 == .increment ? 5 : -5) }
     }
 }
 
@@ -395,7 +321,9 @@ struct SeekBar: View {
         GeometryReader { g in
             let w = g.size.width
             let played = duration > 0 ? CGFloat((model.scrubbing ?? model.at) / duration) : 0
-            let ahead = duration > 0 ? CGFloat(min(1, (model.at + (model.cast.onScreen ? 0 : state.bufferedAhead)) / duration)) : 0
+            // A torrent's grey is what is here of the file; once that is all of it, there is nothing to say.
+            let read = duration > 0 ? min(1, (model.at + (model.cast.onScreen ? 0 : state.bufferedAhead)) / duration) : 0
+            let ahead = model.hereAlready >= 0.999 ? 0 : CGFloat(max(read, model.hereAlready))
             let look = model.extras.seekLook, h = look.height(hovered: hover != nil, dragged: scrub != nil)
             SeekTrack(look: look, played: played, ahead: ahead, hovered: hover != nil, dragged: scrub != nil) { w, _ in ZStack(alignment: .leading) { marks(w: w, duration: duration, played: played) } }
             .frame(height: h)
@@ -426,19 +354,35 @@ struct SeekBar: View {
                     model.activity()
                 }
                 .onEnded { v in
-                    if duration > 0 { model.go(to: Double(min(max(v.location.x / w, 0), 1)) * duration) }
                     scrub = nil
-                    // Until mpv says where it is, the bar stays where it was let go.
-                    Task { try? await Task.sleep(for: .milliseconds(250)); if scrub == nil { model.scrubbing = nil } }
+                    letGo(Double(min(max(v.location.x / w, 0), 1)) * duration, duration)
                 })
             .animation(Motion.quick, value: hover == nil)
         }
         .frame(height: 24)
     }
 
+    /// The bar stays where it was let go until the picture has come after it.
+    private func letGo(_ seconds: Double, _ duration: Double) {
+        guard duration > 0, model.go(to: seconds) else { return model.scrubbing = nil }
+        let hold = SeekHold(target: seconds, since: Date())
+        model.scrubbing = seconds
+        Task {
+            // What mpv says in the first moment is still about the place before.
+            repeat { try? await Task.sleep(for: .milliseconds(60)) } while scrub == nil && model.scrubbing == seconds && !hold.over(at: model.at, now: Date())
+            if scrub == nil, model.scrubbing == seconds { model.scrubbing = nil }
+        }
+    }
+
     private func preview(_ at: CGFloat?, _ duration: Double) { if let at, duration > 0 { model.seekPictures.look(Double(at) * duration) } }
 
     @ViewBuilder private func marks(w: CGFloat, duration: Double, played: CGFloat) -> some View {
+        if duration > 0 {
+            ForEach(model.segments.filter { $0.endMs > $0.startMs }, id: \.key) { s in
+                let from = min(max(CGFloat(Double(s.startMs) / 1000 / duration), 0), 1), to = min(CGFloat(Double(s.endMs) / 1000 / duration), 1)
+                Capsule().fill(.white.opacity(0.45)).padding(.vertical, 1).frame(width: w * max(0.004, to - from)).offset(x: w * from).transition(.opacity)
+            }
+        }
         if model.extras.chapterMarks, duration > 0 {
             ForEach(state.chapters.filter { $0.startMs > 0 }, id: \.startMs) { c in
                 let x = CGFloat(Double(c.startMs) / 1000 / duration)
@@ -456,8 +400,15 @@ private struct SeekCard: View {
     let model: PlayerModel
     let seconds: Double
 
+    /// A chapter without a name goes by its number; a film in one piece has none worth naming.
+    private var chapterName: String {
+        let list = model.state.chapters
+        guard list.contains(where: { $0.startMs > 0 }), let i = list.lastIndex(where: { Double($0.startMs) / 1000 <= seconds }) else { return "" }
+        return list[i].title.isEmpty ? tr("Chapter {n}", ["n": i + 1]) : list[i].title
+    }
+
     var body: some View {
-        let chapter = model.state.chapters.last { Double($0.startMs) / 1000 <= seconds }?.title ?? ""
+        let chapter = chapterName
         VStack(spacing: 5) {
             if let picture = model.seekPictures.picture(near: seconds) {
                 Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fill)
@@ -475,5 +426,21 @@ private struct SeekCard: View {
             .darkGlass(in: .rect(cornerRadius: 9))
         }
         .fixedSize()
+    }
+}
+
+/// How the download is doing, on More while its own button is in there.
+private struct MoreSign: View {
+    let model: PlayerModel
+    var body: some View {
+        if let d = model.download, model.layout.moreRows.contains(.download) {
+            ZStack {
+                if d.active { DownloadRing(ratio: d.ratio).padding(4) } else {
+                    Circle().fill(d.status == .done ? Color(hex: 0x6EE7B7) : Color(hex: 0xFCA5A5)).frame(width: 7, height: 7)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(8)
+                }
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
+        }
     }
 }

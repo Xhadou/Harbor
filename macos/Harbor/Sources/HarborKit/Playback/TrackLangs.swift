@@ -106,12 +106,13 @@ public let originalLanguage = "Original"
 
 private func macLangKey(_ name: String) -> String { name == originalLanguage ? originalLanguage : langKey(name) }
 
-/// What was last chosen for one show: language keys, or `offKey` for subtitles off.
+/// What was last chosen for one show: language keys, or `offKey` for subtitles off, and the speed.
 public struct ShowTracks: Hashable, Sendable {
     public var text: String?
     public var audio: String?
+    public var speed: Double?
 
-    public init(text: String? = nil, audio: String? = nil) { self.text = text; self.audio = audio }
+    public init(text: String? = nil, audio: String? = nil, speed: Double? = nil) { self.text = text; self.audio = audio; self.speed = speed }
 }
 
 public let offKey = "off"
@@ -169,7 +170,7 @@ public struct TrackMemory: Sendable {
 
     public func get(profile: String, show: String) -> ShowTracks? {
         guard let o = read(profile)[show]?.object else { return nil }
-        return ShowTracks(text: o["t"]?.text, audio: o["a"]?.text)
+        return ShowTracks(text: o["t"]?.text, audio: o["a"]?.text, speed: o["r"]?.double.flatMap { (0.1...4).contains($0) ? $0 : nil })
     }
 
     public func put(profile: String, show: String, change: (ShowTracks) -> ShowTracks) {
@@ -178,6 +179,7 @@ public struct TrackMemory: Sendable {
         var entry = JSON.Object()
         if let t = next.text { entry["t"] = .string(t) }
         if let a = next.audio { entry["a"] = .string(a) }
+        if let r = next.speed { entry["r"] = JSON(r) }
         entry["at"] = JSON(now())
         // The most recent 200 shows, as the Mac keeps.
         let newest = all.setting([(show, .object(entry))]).enumerated().sorted { a, b in

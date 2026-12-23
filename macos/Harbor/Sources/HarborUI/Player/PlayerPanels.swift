@@ -15,7 +15,8 @@ struct PanelHost: View {
                 let high = button.midY < g.size.height / 2
                 let start = button.midX < g.size.width / 2
                 let width = Self.width(panel)
-                let left = start ? min(button.minX, g.size.width - width - 16) : max(16, button.maxX - width)
+                // Its own button is in the middle of the bar, and so is what it opens.
+                let left = panel == .seekBack || panel == .seekForward ? min(button.midX - width / 2, g.size.width - width - 16) : start ? min(button.minX, g.size.width - width - 16) : max(16, button.maxX - width)
                 let room = high ? g.size.height - button.maxY - 26 : button.minY - 60
                 PanelBody(model: model, panel: panel)
                     .frame(width: width)
@@ -40,7 +41,7 @@ struct PanelHost: View {
         case .subtitles: 560
         case .sources: 520
         case .speed: 420
-        case .more: 260
+        case .more, .seekBack, .seekForward: 260
         case .party: 340
         default: 340
         }
@@ -56,6 +57,8 @@ private struct PanelBody: View {
             case .audio: AudioPanel(model: model)
             case .subtitles: SubtitlePanel(model: model, finder: model.subtitles)
             case .speed: SpeedPanel(model: model)
+            case .seekBack: SeekStepPanel(model: model, back: true)
+            case .seekForward: SeekStepPanel(model: model, back: false)
             case .chapters: ChapterPanel(model: model)
             case .picture: PicturePanel(model: model)
             case .shaders: ShaderPanel(model: model)
@@ -290,43 +293,6 @@ struct SearchField: View {
         }
         .padding(.horizontal, 10).frame(height: 32)
         .background(RoundedRectangle(cornerRadius: 9).fill(.white.opacity(0.1)))
-    }
-}
-
-// MARK: Speed and sleep
-
-private struct SpeedPanel: View {
-    let model: PlayerModel
-    var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                PanelHeader(title: tr("Playback speed"))
-                PanelList {
-                    ForEach(model.extras.allSpeeds, id: \.self) { s in
-                        PanelRow(title: s == 1 ? tr("Normal") : speedText(s), chosen: abs(model.speed - s) < 0.01) { model.setSpeed(s) }
-                    }
-                }
-            }
-            .frame(width: 170)
-            Rectangle().fill(.white.opacity(0.1)).frame(width: 1)
-            VStack(alignment: .leading, spacing: 0) {
-                TimelineView(.periodic(from: .now, by: 1)) { t in
-                    PanelHeader(title: tr("Sleep timer")) {
-                        if let left = model.sleep.left(t.date) { Text(clockText(Double(left))).font(Typeface.small.monospacedDigit()).foregroundStyle(.white.opacity(0.7)) }
-                    }
-                }
-                PanelList {
-                    ForEach(SleepTimer.minutes, id: \.self) { m in
-                        PanelRow(title: SleepTimer.label(minutes: m), chosen: { if case .at(_, m) = model.sleep { true } else { false } }()) {
-                            model.sleep = .at(Date().addingTimeInterval(Double(m) * 60), minutes: m)
-                        }
-                    }
-                    PanelRow(title: model.request.title.isMovie ? tr("End of film") : tr("End of episode"), chosen: model.sleep == .episodes(1)) { model.sleep = .episodes(1) }
-                    if !model.request.title.isMovie { PanelRow(title: tr("End of next episode"), chosen: model.sleep == .episodes(2)) { model.sleep = .episodes(2) } }
-                    if model.sleep != .off { PanelRow(title: tr("Cancel timer")) { model.sleep = .off } }
-                }
-            }
-        }
     }
 }
 

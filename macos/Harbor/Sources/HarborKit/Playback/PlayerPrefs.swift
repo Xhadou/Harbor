@@ -28,7 +28,7 @@ public struct PlayerPrefs: Hashable, Sendable {
         seekShortForwardSec = number("seekForwardStepShortSec", in: 0.5...120) ?? seekShortForwardSec
         autoPlayNext = s["autoPlayNextEpisode"]?.looseBool ?? autoPlayNext
         nextEpisodeLeadSec = number("nextEpisodeLeadSec", in: -1...600).map { Int($0) } ?? nextEpisodeLeadSec
-        defaultSpeed = number("defaultPlaybackSpeed", in: 0.25...3) ?? defaultSpeed
+        defaultSpeed = number("defaultPlaybackSpeed", in: 0.1...4) ?? defaultSpeed
         volumeBoostMax = number("volumeBoostMax", in: 1...6) ?? volumeBoostMax
     }
 }
@@ -45,6 +45,7 @@ public struct PlayerExtras: Hashable, Sendable {
     public var volumeCard = true
     public var cardPlace = CardPlace.top
     public var speeds: [Double] = []
+    public var sleepMinutes: [Int] = []
     public var lockButton = false
     public var delayCard = true
     public var delayPlace = DelayPlace()
@@ -85,6 +86,7 @@ public struct PlayerExtras: Hashable, Sendable {
     /// The speeds the menu always has; the viewer's own come between them.
     public static let usualSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
     public var allSpeeds: [Double] { Set(Self.usualSpeeds + speeds).sorted() }
+    public var allSleepMinutes: [Int] { Set(SleepTimer.minutes + sleepMinutes).sorted() }
 
     /// HDR shown on an ordinary picture, as the current app asks mpv to do it; nothing touches a
     /// film that is not HDR.
@@ -120,7 +122,8 @@ public struct PlayerExtras: Hashable, Sendable {
     public init(settings s: JSON.Object?) {
         volumeCard = s?.bool("playerVolumeHud") ?? true
         cardPlace = s?.string("playerVolumeHudPosition").flatMap(CardPlace.init(rawValue:)) ?? .top
-        speeds = (s?.array("customPlaybackSpeeds") ?? []).compactMap(\.double).filter { (0.25...3).contains($0) }
+        speeds = (s?.array("customPlaybackSpeeds") ?? []).compactMap(\.double).filter { (0.1...4).contains($0) }
+        sleepMinutes = (s?.array("customSleepMinutes") ?? []).compactMap(\.looseInt).filter { (1...1440).contains($0) }
         lockButton = s?.bool("playerScreenLockEnabled") ?? false
         delayCard = s?.bool("subOffsetIndicatorEnabled") ?? true
         delayPlace = DelayPlace(s?.string("subOffsetIndicatorPosition") ?? "bottom", size: s?.string("subOffsetIndicatorSize") ?? "medium")

@@ -230,7 +230,7 @@ private final class OldLibrary {
         let memory = TrackMemory(store)
         #expect(memory.get(profile: "sync-1", show: "tt1") == ShowTracks(text: "en", audio: "ja"))
         #expect(memory.get(profile: "sync-2", show: "tt2") == ShowTracks(text: offKey))
-        #expect(memory.get(profile: "sync-1", show: "tt3") == nil)
+        #expect(memory.get(profile: "sync-1", show: "tt3") == ShowTracks(speed: 1.5))
     }
 
     @Test func subtitleLooksAndChoicesComeAlong() {

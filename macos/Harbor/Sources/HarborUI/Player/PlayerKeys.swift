@@ -290,6 +290,12 @@ extension PlayerModel {
         tools.say(by < 0 ? "backward.fill" : "forward.fill", tr("Seek"), "\(by < 0 ? "-" : "+")\(abs(by).formatted())s")
     }
 
+    /// Off the picture until it moves, where it is on the picture: the arrow is every app's.
+    static func hidePointer() {
+        guard NSApp.isActive, let window, window.frame.contains(NSEvent.mouseLocation) else { return }
+        NSCursor.setHiddenUntilMouseMoves(true)
+    }
+
     private func goTo(_ seconds: Double) {
         activity()
         guard go(to: seconds) else { return }

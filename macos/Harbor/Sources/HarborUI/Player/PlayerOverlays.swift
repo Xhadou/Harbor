@@ -88,7 +88,13 @@ struct PlayerOverlays: View {
     private var cards: some View {
         let place = model.extras.cardPlace
         return VStack(spacing: 8) {
-            if tools.volumeShown, model.extras.volumeCard { VolumeCard(model: model).transition(rise(.center)) }
+            if let held = tools.held {
+                HStack(spacing: 6) {
+                    Text(speedText(held)).font(.system(size: 14, weight: .semibold).monospacedDigit())
+                    Text(tr("speed")).font(.system(size: 14)).foregroundStyle(.white.opacity(0.7))
+                }
+                .foregroundStyle(.white).padding(.horizontal, 16).frame(height: 36).darkGlass(in: .capsule).transition(rise(.center))
+            } else if tools.volumeShown, model.extras.volumeCard { VolumeCard(model: model).transition(rise(.center)) }
             else if let f = tools.flash {
                 HStack(spacing: 14) {
                     Image(systemName: f.icon).font(.system(size: 17, weight: .semibold)).frame(width: 24)
@@ -119,7 +125,7 @@ private struct VolumeCard: View {
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.white.opacity(0.2))
-                    Capsule().fill(boosted ? Color(hex: 0xF97316) : .white).frame(width: g.size.width * min(v / (boosted ? most : 100), 1))
+                    Capsule().fill(boosted ? VolumeControl.boost(v, most: most) : .white).frame(width: g.size.width * min(v / (boosted ? most : 100), 1))
                     if boosted { Rectangle().fill(.black.opacity(0.45)).frame(width: 1).offset(x: g.size.width * 100 / most) }
                 }
             }

@@ -7041,5 +7041,39 @@
     "es": "Ilustraciones hechas por otras personas y usadas en Harbor.",
     "tr": "Başkaları tarafından çizilen ve Harbor'da kullanılan görseller.",
     "vi": "Hình vẽ của người khác được dùng trong Harbor."
+  },
+  "Show time left": {
+    "ar": "إظهار الوقت المتبقي",
+    "zh": "显示剩余时间",
+    "fr": "Afficher le temps restant",
+    "de": "Verbleibende Zeit anzeigen",
+    "hi": "बाकी समय दिखाएँ",
+    "id": "Tampilkan waktu tersisa",
+    "it": "Mostra il tempo rimanente",
+    "ja": "残り時間を表示",
+    "ko": "남은 시간 표시",
+    "pl": "Pokaż pozostały czas",
+    "pt": "Mostrar tempo restante",
+    "ru": "Показать оставшееся время",
+    "es": "Mostrar tiempo restante",
+    "tr": "Kalan süreyi göster",
+    "vi": "Hiện thời gian còn lại"
+  },
+  "Show total length": {
+    "ar": "عرض المدة الكاملة",
+    "zh": "显示总时长",
+    "fr": "Afficher la durée totale",
+    "de": "Gesamtlänge anzeigen",
+    "hi": "कुल अवधि दिखाएँ",
+    "id": "Tampilkan durasi total",
+    "it": "Mostra durata totale",
+    "ja": "全体の長さを表示",
+    "ko": "전체 길이 표시",
+    "pl": "Pokaż całkowitą długość",
+    "pt": "Mostrar duração total",
+    "ru": "Показать общую длительность",
+    "es": "Mostrar duración total",
+    "tr": "Toplam süreyi göster",
+    "vi": "Hiện tổng thời lượng"
   }
 }

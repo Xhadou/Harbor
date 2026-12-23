@@ -36,7 +36,7 @@ public struct CarryOver {
     static let keys: Set<String> = [
         "harbor.sync.idmap", "harbor.profiles.v1", "harbor.account.owner", "harbor.sync.account", "harbor.account.ended", "harbor.settings.shared", "harbor.settings",
         "harbor.pintries.v1", "harbor.collections.v1", "harbor.pagecollrows.v1", "harbor.pinnedcatalogs.v1", "harbor.search.recent",
-        "harbor.player.prefs.v1", "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
+        "harbor.player.prefs.v1", PlayerVolume.key, "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
@@ -251,6 +251,7 @@ public struct CarryOver {
             var o = JSON.Object()
             if p["subsOff"]?.bool == true { o["t"] = .string(offKey) } else if let l = p.string("subLang").map(langKey), l != "und" { o["t"] = .string(l) }
             if let l = p.string("audioLang").map(langKey), l != "und" { o["a"] = .string(l) }
+            if let r = p["rate"]?.double, (0.1...4).contains(r) { o["r"] = JSON(r) }
             guard !o.isEmpty else { continue }
             o["at"] = JSON(p.int("updatedAt") ?? 0)
             out[show] = .object(o)
@@ -420,6 +421,7 @@ public struct CarryOver {
     private mutating func rest() {
         put("hero.muted", old.local["harbor.hero-muted.v1"], as: "trailer sound")
         put("hero.known-audio", old.local["harbor.hero-known-audio.v1"], as: "trailer sound")
+        same(PlayerVolume.key, as: "the volume")
         same("harbor.together.clientId", as: "watch together")
         same("harbor.together.followHostExit", as: "watch together")
         for (local, sync) in ids {

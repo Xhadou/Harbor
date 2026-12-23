@@ -67,7 +67,10 @@ final class PlayerModel {
     @ObservationIgnored private var tracksApplied = false
     @ObservationIgnored private var skipLookup: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
-    @ObservationIgnored private var holdSpeed: (base: Double, task: Task<Void, Never>?)?
+    @ObservationIgnored private var pointerIn = false
+    @ObservationIgnored private var heldFrom: Double?
+    @ObservationIgnored private var spaceHeld: Task<Void, Never>?
+    @ObservationIgnored private var spaceFast = false
     @ObservationIgnored private(set) var closed = false
     /// The watch party this film is watched in.
     var room: RoomPlayback?
@@ -77,6 +80,8 @@ final class PlayerModel {
     /// What the viewer, or the room, set. mpv's own may be a little off it while a gap closes.
     var speed = 1.0
     @ObservationIgnored var nudge = 1.0
+    /// The title whose own speed was last looked up: its next episode goes on as it is.
+    @ObservationIgnored private var speedFor: String?
     @ObservationIgnored private var home: HomeReporter?
     /// mpv's count of files when this one was given its own subtitles.
     @ObservationIgnored private var sidecarsFor = -1
@@ -95,7 +100,9 @@ final class PlayerModel {
 
     init(request: PlaybackRequest, app: AppModel) {
         let tuning = MpvTuning(settings: app.settings)
-        var start = tuning.atStart
+        let kept = PlayerVolume(app.store, most: app.active?.kid == true ? 100 : PlayerExtras(settings: app.settings).volumeMax)
+        // What mpv.conf says about them comes after, and stands.
+        var start = [("volume", String(Int(kept.percent.rounded()))), ("mute", kept.muted ? "yes" : "no")] + tuning.atStart
         start.append(("volume-max", String(Int(PlayerExtras(settings: app.settings).volumeMax))))
         if let fonts = Bundle.main.resourceURL?.appending(path: "Fonts").path { start.append(("sub-fonts-dir", fonts)) }
         player = Player(PlayerConfiguration(extra: start))
@@ -180,7 +187,11 @@ final class PlayerModel {
         mended = false
         askedAt = Date()
         open(attempt: .first, startMs: req.startMs)
-        if let own = app?.defaultSpeed, own != 1 { speed = own; applySpeed() }
+        if speedFor != req.title.id {
+            speedFor = req.title.id
+            let wanted = req.isLive ? 1 : keptSpeed ?? app?.defaultSpeed ?? 1
+            if wanted != speed { speed = wanted; applySpeed() }
+        }
         lastSave = Date()
         log.info("playing \(req.videoId, privacy: .public) from \(req.startMs ?? 0)")
     }
@@ -305,6 +316,9 @@ final class PlayerModel {
 
     /// A channel again, as it was.
     func reopen() { open(attempt: .again, startMs: nil) }
+
+    /// How much of a torrent is on this Mac, 0 to 1.
+    var hereAlready: Double { swarm.map { $0.length > 0 ? min(1, Double($0.downloaded) / Double($0.length)) : 0 } ?? 0 }
 
     /// The same again some other way, or the card that says what happened.
     private func failed(status: Int?) {
@@ -461,13 +475,10 @@ final class PlayerModel {
 
         // The controls go away by themselves only while the film runs, and here: a television's stay.
         if cast.onScreen, !controlsShown { controlsShown = true }
+        pointerLeft()
         // An open menu hangs from them.
         if PanelDesk.hasKeys { lastActivity = Date() }
-        if controlsShown, !inLobby, scrubbing == nil, !tools.holdsControls, !cast.onScreen, !tools.askLeave, upNextLeftMs == nil,
-           Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) {
-            controlsShown = false
-            NSCursor.setHiddenUntilMouseMoves(true)
-        }
+        if controlsShown, controlsMayGo, Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) { controlsShown = false }
     }
 
     /// A film ended with the sleep timer on; it stays on its last picture.
@@ -527,6 +538,26 @@ final class PlayerModel {
         lastActivity = Date()
         unattended = 0
         if !controlsShown { controlsShown = true }
+    }
+
+    private var controlsMayGo: Bool {
+        !inLobby && scrubbing == nil && !tools.holdsControls && !cast.onScreen && !tools.askLeave && upNextLeftMs == nil && !PanelDesk.hasKeys
+    }
+
+    /// The film goes on after a click: the controls are only a second longer up.
+    func controlsGoSoon() { lastActivity = Date().addingTimeInterval(-0.8) }
+
+    /// Moved over the player. Whether the arrow itself is there is remembered, so its leaving is noticed.
+    func pointerMoved() {
+        pointerIn = Self.window?.frame.contains(NSEvent.mouseLocation) == true
+        activity()
+    }
+
+    /// The pointer is off the window: nobody is reaching for a control.
+    func pointerLeft() {
+        guard pointerIn, Self.window?.frame.contains(NSEvent.mouseLocation) == false else { return }
+        pointerIn = false
+        if controlsShown, !state.paused, controlsMayGo, !tools.drawing { controlsShown = false }
     }
 
     // MARK: Subtitles
@@ -717,7 +748,12 @@ final class PlayerModel {
         on(NSWindow.didChangeScreenNotification) { $0.showColors(); $0.settlePeak() }
         on(NSApplication.didChangeScreenParametersNotification) { $0.showColors(); $0.settlePeak() }
         on(NSWindow.didMiniaturizeNotification) { $0.away("pauseMinimized") }
-        on(NSApplication.didResignActiveNotification) { $0.away("pauseUnfocused") }
+        on(NSApplication.didResignActiveNotification) { m in
+            m.away("pauseUnfocused")
+            // Behind another app the film stands alone, and still does on the way back.
+            if !m.awaitingFrame, m.controlsMayGo { m.controlsShown = false }
+        }
+        on(NSApplication.didBecomeActiveNotification) { m in if !m.controlsShown, !m.state.paused { Self.hidePointer() } }
         on(NSWindow.didDeminiaturizeNotification) { $0.back() }
         on(NSApplication.didBecomeActiveNotification) { if NSApp.windows.allSatisfy({ !$0.isMiniaturized }) { $0.back() } }
     }
@@ -765,6 +801,12 @@ final class PlayerModel {
     private var showTracks: ShowTracks? {
         guard let app, let id = app.active?.syncId, !request.title.isMovie else { return nil }
         return TrackMemory(app.store).get(profile: id, show: request.title.id)
+    }
+
+    /// The speed last picked for this title.
+    private var keptSpeed: Double? {
+        guard let app, let id = app.active?.syncId else { return nil }
+        return TrackMemory(app.store).get(profile: id, show: request.title.id)?.speed
     }
 
     /// The languages subtitles are wanted in, best first.
@@ -836,36 +878,49 @@ final class PlayerModel {
     func setSpeed(_ s: Double) {
         if cast.holdsSound(trKey("video.cast.settings")) { return }
         if follows { room?.refuse(); return }
-        speed = min(max(s, 0.25), 3)
+        speed = min(max(s, 0.1), 4)
         applySpeed()
+        guard let app, let id = app.active?.syncId, !request.isLive else { return }
+        TrackMemory(app.store).put(profile: id, show: request.title.id) { [speed] in var t = $0; t.speed = speed; return t }
     }
 
-    /// Space held past 350 ms plays at double speed until let go (hold-speed.ts).
+    /// Whether a button held on the picture is about the film.
+    var takesHold: Bool { tools.clear && !tools.drawing && !tools.locked && !pip.on && live?.covers != true && prompt == nil && failure == nil }
+
+    /// Double speed for as long as something is held (hold-speed.ts). False when it isn't to be had.
+    @discardableResult func hold(_ on: Bool) -> Bool {
+        if !on {
+            guard let base = tools.held.flatMap({ _ in heldFrom }) else { return false }
+            heldFrom = nil
+            tools.set { tools.held = nil }
+            speed = base
+            applySpeed()
+            return true
+        }
+        // In a watch party the speed is the room's.
+        guard heldFrom == nil, !state.paused, !awaitingFrame, !cast.active, !follows, room?.inLobby != true else { return false }
+        heldFrom = speed
+        speed = max(2, speed)
+        applySpeed()
+        tools.set { tools.held = speed }
+        return true
+    }
+
+    /// Space held past 350 ms plays at double speed until let go.
     func spaceDown() {
-        guard holdSpeed == nil else { return }
-        // Its speed is the room's: Space only plays and pauses.
+        guard spaceHeld == nil else { return }
         if follows || room?.inLobby == true { pauseByKey(); return }
-        let base = speed
-        holdSpeed = (base, Task { [weak self] in
+        spaceHeld = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled, let self, !self.state.paused, !self.cast.active else { return }
-            self.speed = max(2, base)
-            self.applySpeed()
-            self.tools.say("forward.fill", tr("Speed"), speedText(max(2, base)))
-            self.holdSpeed?.task = nil
-        })
+            if !Task.isCancelled, let self, self.hold(true) { self.spaceFast = true }
+        }
     }
 
     func spaceUp() {
-        guard let hold = holdSpeed else { return }
-        holdSpeed = nil
-        if let task = hold.task {
-            task.cancel()
-            pauseByKey()
-        } else {
-            speed = hold.base
-            applySpeed()
-        }
+        guard let held = spaceHeld else { return }
+        spaceHeld = nil
+        held.cancel()
+        if spaceFast { spaceFast = false; hold(false) } else { pauseByKey() }
     }
 
     private func pauseByKey() {
@@ -873,15 +928,20 @@ final class PlayerModel {
         if app?.flag("keyboardPauseShowsControls") ?? true { activity() } else { controlsShown = false }
     }
 
+    private var store: any Store { app?.store ?? MemoryStore() }
+
     func setMuted(_ on: Bool) {
         if cast.holdsSound(trKey("video.cast.volume")) { return }
         player.setMuted(on)
+        PlayerVolume(percent: state.volume, muted: on).keep(in: store)
     }
 
     func setVolume(_ v: Double) {
         if cast.holdsSound(trKey("video.cast.volume")) { return }
-        player.setVolume(min(max(v, 0), extras.volumeMax))
+        let to = min(max(v, 0), extras.volumeMax)
+        player.setVolume(to)
         if state.muted, v > 0 { player.setMuted(false) }
+        PlayerVolume(percent: to, muted: state.muted && v <= 0).keep(in: store)
     }
 
     func volume(by delta: Double) {

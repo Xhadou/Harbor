@@ -11,7 +11,16 @@ public enum SleepTimer: Hashable, Sendable {
     public static let minutes = [15, 30, 45, 60, 120, 180, 240, 360]
 
     public static func label(minutes m: Int) -> String {
-        m < 60 ? tr("{n} min", ["n": m]) : m == 60 ? tr("1 hour") : tr("{n} hours", ["n": m / 60])
+        m == 60 ? tr("1 hour") : m > 60 && m % 60 == 0 ? tr("{n} hours", ["n": m / 60]) : tr("{n} min", ["n": m])
+    }
+
+    /// Said on the speed button: the time left, or the episodes.
+    public func short(_ now: Date) -> String? {
+        switch self {
+        case .off: nil
+        case .at: left(now).map { "\($0 / 60):" + String(format: "%02d", $0 % 60) }
+        case .episodes(let n): n > 1 ? tr("+{n} ep", ["n": n]) : tr("End ep")
+        }
     }
 
     /// Seconds left of a timer in minutes.

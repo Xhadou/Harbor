@@ -15,6 +15,12 @@ extension PlayerModel {
     @discardableResult func go(to seconds: Double) -> Bool { mine(.seek, to: seconds) { move(to: seconds) } }
 
     @discardableResult func go(by seconds: Double) -> Bool {
+        // A bar still waiting for an earlier jump would stand in this one's way.
+        scrubbing = nil
+        return jump(by: seconds)
+    }
+
+    private func jump(by seconds: Double) -> Bool {
         mine(.seek, to: max(0, at + seconds)) { if castHasIt { move(to: at + seconds) } else { player.seek(by: seconds) } }
     }
 

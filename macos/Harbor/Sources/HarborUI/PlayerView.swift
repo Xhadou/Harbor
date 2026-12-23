@@ -46,12 +46,11 @@ struct PlayerScreen: View {
         .environment(\.blackMenus, model.extras.blackMenus)
         .ignoresSafeArea()
         .contentShape(Rectangle())
-        .onContinuousHover { phase in if case .active = phase { model.activity() } }
+        .onContinuousHover { phase in if case .active = phase { model.pointerMoved() } else { model.pointerLeft() } }
         #if HARBOR_DRIVE
         .onReceive(NotificationCenter.default.publisher(for: DevDrive.moved)) { _ in model.activity() }
         #endif
-        .onTapGesture(count: 2) { if model.tools.clear { PlayerModel.window?.toggleFullScreen(nil) } }
-        .onTapGesture { click() }
+        .stageMouse(model)
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -63,12 +62,6 @@ struct PlayerScreen: View {
         // A panel opened without the pointer (VoiceOver) brings the controls it stands on with it.
         .onChange(of: model.tools.panel) { _, open in if open != nil { model.activity() } }
         .onDisappear { WindowButtons.show(true) }
-    }
-
-    /// A click on the film: puts away what is open, else pauses.
-    private func click() {
-        model.activity()
-        if model.tools.clear { model.togglePause() } else if !model.tools.editing { _ = model.tools.closeTop() }
     }
 
     private var controls: some View {
@@ -178,7 +171,7 @@ enum WindowButtons {
                 window.standardWindowButton(kind)?.animator().alphaValue = on ? 1 : 0
             }
         }
-        if !on { NSCursor.setHiddenUntilMouseMoves(true) }
+        if !on { PlayerModel.hidePointer() }
     }
 }
 

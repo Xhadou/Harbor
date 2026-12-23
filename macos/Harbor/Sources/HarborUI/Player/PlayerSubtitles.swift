@@ -119,17 +119,17 @@ extension PlayerModel: SyncPlayer {
         }
     }
 
-    func load(subtitle url: URL) {
+    func load(subtitle url: URL, dropped: Bool = false) {
         chosenByHand = true
         picks += 1
         subtitles.dropTranslations()
         Task {
             let path = url.path(percentEncoded: false)
             guard await player.run(["sub-add", path, "select", url.deletingPathExtension().lastPathComponent]) == nil else {
-                tools.tell(tr("Couldn't load that subtitle file. Try another."), for: 3)
+                tools.tell(dropped ? tr("Couldn't load {name}", ["name": url.lastPathComponent]) : tr("Couldn't load that subtitle file. Try another."), for: 3)
                 return
             }
-            tools.tell(tr("Imported and now playing"), for: 3)
+            tools.tell(dropped ? tr("Loaded {name}", ["name": url.lastPathComponent]) : tr("Imported and now playing"), for: 3)
             for _ in 0..<20 {
                 if let t = state.subtitleTracks.first(where: \.selected), t.externalFilename == path { sync.picked(t); return }
                 try? await Task.sleep(for: .milliseconds(100))
