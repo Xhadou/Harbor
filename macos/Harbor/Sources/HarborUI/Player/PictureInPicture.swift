@@ -11,6 +11,7 @@ import SwiftUI
 final class PictureInPicture {
     private(set) var on = false
     private(set) var controls = false
+    let captions = SubtitleWindow()
     @ObservationIgnored private weak var model: PlayerModel?
     @ObservationIgnored private var panel: PipPanel?
     @ObservationIgnored private var resting: Task<Void, Never>?
@@ -73,6 +74,7 @@ final class PictureInPicture {
     func leave() {
         guard on, let model, let panel else { return }
         on = false
+        captions.close()
         resting?.cancel()
         controls = false
         Self.kept = panel.frame
@@ -106,12 +108,15 @@ final class PictureInPicture {
         resting?.cancel()
         guard let panel else { return }
         on = false
+        captions.close()
         Self.kept = panel.frame
         self.panel = nil
         model?.appModel?.playingAside = false
         fade(panel, to: 0) { panel.orderOut(nil) }
         if let window = PlayerModel.window, !window.isVisible { window.alphaValue = 0; window.makeKeyAndOrderFront(nil); fade(window, to: 1) {} }
     }
+
+    func toggleCaptions() { if let model { captions.toggle(model, beside: panel) } }
 
     // MARK: The controls over it
 
@@ -219,6 +224,7 @@ private struct PipControls: View {
                 }
                 .lineLimit(1)
                 Spacer(minLength: 8)
+                button(pip.captions.on ? "captions.bubble.fill" : "captions.bubble", 13, pip.captions.on ? tr("Hide subtitles window") : tr("Pop out subtitles")) { pip.toggleCaptions() }
                 Button { pip.leave() } label: {
                     Label(tr("Exit PiP"), systemImage: "pip.exit").font(.system(size: 11, weight: .semibold)).padding(.horizontal, 10).frame(height: 26)
                         .background(Capsule().fill(.white.opacity(0.18))).contentShape(Capsule())

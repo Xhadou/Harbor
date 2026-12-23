@@ -24,6 +24,7 @@ final class PlayerModel {
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
     @ObservationIgnored private(set) lazy var capture = CaptureDesk(model: self)
+    @ObservationIgnored private(set) lazy var rate = RateDesk(model: self)
     @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?

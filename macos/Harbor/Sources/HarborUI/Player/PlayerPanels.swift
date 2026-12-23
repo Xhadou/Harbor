@@ -374,6 +374,9 @@ private struct MorePanel: View {
                 PanelRow(icon: "person.2", title: tr("Watch Together"), ticks: false) { model.tools.swap(.party) } trailing: { arrow }
             }
             LinkRows(model: model)
+            if let save = model.saving(model.state.subtitleTracks.first(where: \.selected)) {
+                PanelRow(icon: "captions.bubble", title: tr("Download subtitle"), ticks: false) { model.tools.closePanel(); save() }
+            }
             PanelLine().padding(.vertical, 4)
             PanelRow(icon: "keyboard", title: tr("Keyboard shortcuts"), ticks: false) { model.tools.closePanel(); model.perform(.shortcuts) }
             PanelRow(icon: "chart.xyaxis.line", title: tr("Stats overlay"), ticks: false) { model.tools.closePanel(); model.perform(.stats) }

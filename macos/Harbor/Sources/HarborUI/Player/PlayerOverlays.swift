@@ -44,6 +44,7 @@ struct PlayerOverlays: View {
             AboutLayer(model: model)
             if tools.askLeave { LeaveView(model: model).transition(.opacity) }
         }
+        .modifier(RateKeeper(model: model))
     }
 
     private func rise(_ edge: UnitPoint) -> AnyTransition { reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: edge)) }

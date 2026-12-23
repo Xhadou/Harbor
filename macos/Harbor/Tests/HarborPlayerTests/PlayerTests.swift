@@ -130,6 +130,27 @@ private func loaded(paused: Bool = true, start: Double? = nil) async throws -> P
         try await until("subtitles off") { !state.subtitleTracks.contains(where: \.selected) }
     }
 
+    /// Lines written for a film at half the rate come in half the time.
+    @Test func aSubtitleReadAtAnotherRateMoves() async throws {
+        let player = try await loaded()
+        defer { Task { await player.shutdown() } }
+        let film = try #require(await player.property("container-fps").flatMap(Double.init))
+        func text(at s: Double) async throws -> String {
+            player.seek(to: s)
+            try await until("the seek") { abs(player.state.position - s) < 0.3 }
+            try await Task.sleep(for: .milliseconds(200))
+            return await player.property("sub-text") ?? ""
+        }
+        player.select(.sub, number: player.state.subtitleTracks[0].number)
+        // The only line runs from 1 s to 290 s; read at half the film's rate it is over by 145 s.
+        #expect(try await text(at: 200) != "")
+        #expect(await player.write("sub-fps", String(film / 2)) == nil)
+        #expect(try await text(at: 200) == "")
+        #expect(try await text(at: 100) != "")
+        #expect(await player.write("sub-fps", "0") == nil)
+        #expect(try await text(at: 200) != "")
+    }
+
     @Test func reportsTheEnd() async throws {
         let player = try await loaded(paused: false, start: 299.2)
         defer { Task { await player.shutdown() } }
