@@ -4,19 +4,24 @@ import Foundation
 public struct UpdateSource: Sendable {
     public var feed: URL
     public var key: String
+    /// Every release there is, as GitHub lists them; each has its own feed beside its archive.
+    public var list: URL?
+    public var downloads: URL?
 
     /// The released app's (tauri.macos.conf.json): the same file, checked against the same key.
     public static let released = UpdateSource(
         feed: URL(string: "https://github.com/Xhadou/Harbor/releases/latest/download/latest.json")!,
-        key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGQjkzOTBBMjYxNUQ2OTUKUldTVjFoVW1Dam01ajJHVWZsMEVTdEQwbDZRY25MTzBtYXFnM056MHhCZi9KdVFXd3FOVS8vQkkK")
+        key: "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGQjkzOTBBMjYxNUQ2OTUKUldTVjFoVW1Dam01ajJHVWZsMEVTdEQwbDZRY25MTzBtYXFnM056MHhCZi9KdVFXd3FOVS8vQkkK",
+        list: URL(string: "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=30")!, downloads: URL(string: "https://github.com/Xhadou/Harbor/releases/download")!)
 
-    public init(feed: URL, key: String) { self.feed = feed; self.key = key }
+    public init(feed: URL, key: String, list: URL? = nil, downloads: URL? = nil) { self.feed = feed; self.key = key; self.list = list; self.downloads = downloads }
 
     /// Nil for a build that is not the released one: an update would put the release in its place.
     /// A build packaged with a feed and key of its own (package-app.sh) follows those.
     public init?(bundleId: String?, info: [String: Any]) {
-        if let feed = (info["HarborUpdateFeed"] as? String).flatMap(URL.init(string:)), let key = info["HarborUpdateKey"] as? String {
-            self.init(feed: feed, key: key)
+        func url(_ k: String) -> URL? { (info[k] as? String).flatMap(URL.init(string:)) }
+        if let feed = url("HarborUpdateFeed"), let key = info["HarborUpdateKey"] as? String {
+            self.init(feed: feed, key: key, list: url("HarborUpdateList"), downloads: url("HarborUpdateDownloads"))
         } else if bundleId == "app.harbor.mac" {
             self = .released
         } else { return nil }
@@ -60,6 +65,39 @@ public struct UpdateRelease: Hashable, Sendable {
     }
 }
 
+/// A release in GitHub's list. The TV app's are in it too: they are told by their tag and left out.
+public struct UpdateListed: Hashable, Sendable, Identifiable {
+    public var version: String
+    public var tag: String
+    public var beta: Bool
+    /// "2026-12-22"
+    public var date: String?
+    public var notes: String?
+    public var id: String { version }
+
+    public init?(_ j: JSON) {
+        guard let o = j.object, o["draft"]?.bool != true, let tag = o["tag_name"]?.string, let m = tag.wholeMatch(of: /v?(\d+\.\d+\.\d+)(?:-(beta|stable))?/.ignoresCase()) else { return nil }
+        self.tag = tag
+        version = String(m.1)
+        beta = o["prerelease"]?.bool == true || m.2?.lowercased() == "beta"
+        date = o["published_at"]?.string.flatMap { $0.firstMatch(of: /^\d{4}-\d{2}-\d{2}/).map { String($0.0) } }
+        notes = o["body"]?.string?.nilIfBlank
+    }
+}
+
+/// Which releases a Mac is offered (channel.ts), kept as the released app keeps it.
+public enum UpdateChannel {
+    public static let key = "harbor.update.channel.v1"
+    public static func beta(_ store: any Store) -> Bool? {
+        let normal = store.string(key).flatMap { try? JSON(parsing: $0) }?["normal"]?.string
+        return normal == "beta" ? true : normal == "stable" ? false : nil
+    }
+    public static func set(_ beta: Bool, in store: any Store) {
+        let c: JSON = beta ? "beta" : "stable"
+        store.set(JSON.object(["channel": c, "normal": c]).serialized, for: key)
+    }
+}
+
 /// "1.0.53", compared by its numbers. What follows a dash or plus is not looked at.
 public struct UpdateVersion: Comparable, Sendable {
     let parts: [Int]
@@ -92,13 +130,46 @@ public struct UpdateFeed: Sendable {
 
     public init(_ source: UpdateSource, http: any HTTPClient = URLSessionHTTP()) { self.source = source; self.http = http }
 
-    /// The feed's release when it is newer than `current`.
-    public func newer(than current: String) async throws -> UpdateRelease? {
-        let answer: HTTPResponse
-        do { answer = try await http.send(HTTPRequest("GET", source.feed.absoluteString, headers: ["Accept": "application/json", "Cache-Control": "no-cache"])) } catch { throw UpdateFailure.offline }
-        guard answer.status == 200, let json = answer.json, let release = UpdateRelease(json: json, secure: source.feed.scheme == "https"),
-              let theirs = UpdateVersion(release.version) else { throw UpdateFailure.offline }
-        guard let mine = UpdateVersion(current), mine < theirs else { return nil }
+    /// The feed's release when it is newer than `current`; with `beta`, the newest of all there are.
+    public func newer(than current: String, beta: Bool = false) async throws -> UpdateRelease? {
+        guard let mine = UpdateVersion(current) else { return nil }
+        if beta, source.list != nil {
+            guard let top = try await listed().first, let theirs = UpdateVersion(top.version), mine < theirs else { return nil }
+            return try await release(top)
+        }
+        let release = try await read(source.feed)
+        guard let theirs = UpdateVersion(release.version), mine < theirs else { return nil }
         return release
+    }
+
+    private func read(_ feed: URL) async throws -> UpdateRelease {
+        let json = try await ask(feed)
+        guard let release = UpdateRelease(json: json, secure: source.feed.scheme == "https") else { throw UpdateFailure.offline }
+        return release
+    }
+
+    private func ask(_ url: URL) async throws -> JSON {
+        let answer: HTTPResponse
+        do { answer = try await http.send(HTTPRequest("GET", url.absoluteString, headers: ["Accept": "application/json", "Cache-Control": "no-cache"])) } catch { throw UpdateFailure.offline }
+        guard answer.status == 200, let json = answer.json else { throw UpdateFailure.offline }
+        return json
+    }
+
+    /// Every version there is, the newest first (github-releases.ts).
+    public func listed() async throws -> [UpdateListed] {
+        guard let list = source.list else { return [] }
+        guard let all = try await ask(list).array else { throw UpdateFailure.offline }
+        var seen = Set<String>()
+        return all.compactMap(UpdateListed.init).filter { seen.insert($0.version).inserted }.stableSorted { UpdateVersion($0.version)! > UpdateVersion($1.version)! }
+    }
+
+    /// One of them, with what it has to install. Without an archive where it came before those.
+    public func release(_ l: UpdateListed) async throws -> UpdateRelease {
+        guard let downloads = source.downloads else { throw UpdateFailure.offline }
+        do {
+            let r = try await read(downloads.appending(path: l.tag).appending(path: "latest.json"))
+            guard r.version == l.version else { throw UpdateFailure.notGenuine }
+            return r
+        } catch UpdateFailure.offline { return UpdateRelease(version: l.version, notes: l.notes, archive: nil) }
     }
 }

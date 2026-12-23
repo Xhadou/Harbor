@@ -288,6 +288,7 @@ private struct SettingsPartView: View {
         case .relay: RelayPart(model: model)
         case .backup: BackupPart(model: model)
         case .repair: RepairPart(model: model)
+        case .made(let part): part(model)
         case .caches(let which): CachesPart(model: model, which: which)
         case .licences: LicencesPart(model: model)
         case .credits: CreditsPart()

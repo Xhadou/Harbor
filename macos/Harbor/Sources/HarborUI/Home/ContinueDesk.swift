@@ -1,0 +1,180 @@
+import HarborKit
+import HarborPlayer
+import SwiftUI
+
+/// Which of Continue Watching a page shows: anime can be kept to its own page.
+enum ContinueKind { case all, titles, anime }
+
+extension AppModel {
+    var continueRules: ContinueRules { ContinueRules(settings: settings, apart: flag("cwPerProfile")) }
+
+    func continueWatching(_ kind: ContinueKind) -> [ContinueItem] {
+        guard continueRules.animeApart, kind != .all else { return kind == .anime ? [] : home.continueWatching }
+        return home.continueWatching.filter { ($0.anime == true) == (kind == .anime) }
+    }
+
+    /// Everything left part-way, from where Settings say, with finished episodes moved on to the next.
+    func gatherContinue(_ p: Profile) async -> [ContinueItem] {
+        let rules = continueRules, points = WatchedPoints(settings: settings)
+        var own: [LibItem]
+        if privateWatching {
+            own = await vault.privateContinue(p.syncId, finished: true) { points.of(anime: animeId($0)) }
+        } else {
+            own = library.filter { !$0.removed || $0.temp }.filter { i in
+                i.inProgress(point: point(i.id)) || i.type != "movie" && (i.state?.timeOffset ?? 0) > 0
+            }.sorted { $0.mtimeMs > $1.mtimeMs }
+        }
+        if !rules.library { own = rules.downloads ? own.filter { i in extras.downloads.items.contains { $0.titleId == i.id } } : [] }
+        if let b = browse, b.isKid {
+            let going = own.filter { $0.inProgress(point: point($0.id)) }
+            return await b.browsing.gate.allowed(Array(going.prefix(20))).map { ContinueItem($0) }
+        }
+        var places: [TrackerPlace] = []
+        for t in [Tracker.trakt, .simkl] where rules.trackers.contains(t) {
+            if let found = await trackers.places(p.syncId, t) { places += found; keptPlaces[t] = found } else { places += keptPlaces[t] ?? [] }
+        }
+        let gone = places.isEmpty ? [:] : TrackerDismissals(store, profile: p.syncId).all
+        let all = TrackerPlaces.merged(own, places, gone: gone) { !$0.inProgress(point: point($0.id)) }
+        return await movedOn(all, rules, p)
+    }
+
+    /// The first 20 that still have something to go on with. Shows are asked about a few at a time.
+    private func movedOn(_ all: [(item: LibItem, from: TrackerPlace?)], _ rules: ContinueRules, _ p: Profile) async -> [ContinueItem] {
+        var out: [ContinueItem] = []
+        let hides = flag("episodeHiding") ? HiddenEpisodes(store, profile: p.syncId) : nil
+        var rest = Array(all.prefix(80))[...]
+        while out.count < 20, !rest.isEmpty {
+            let batch = rest.prefix(8)
+            rest = rest.dropFirst(8)
+            let shows = batch.filter { !$0.item.inProgress(point: point($0.item.id)) }.map(\.item)
+            let metas = rules.advances || rules.hidesCaughtUp || rules.counts ? await showPages(shows) : [:]
+            for (item, from) in batch {
+                var c = ContinueItem(item)
+                c.anime = isAnime(id: item.id, genres: []) || from?.anime == true ? true : nil
+                c.from = from?.tracker.rawValue
+                guard shows.contains(where: { $0.id == item.id }) else { out.append(c); continue }
+                guard let meta = metas[item.id] else { continue }
+                if isAnime(id: meta.id, genres: meta.genres) { c.anime = true }
+                let seen = await watched(meta, place: item).episodes
+                switch rules.after(item, episodes: meta.videos, watched: seen, hidden: hides?.of(meta.id) ?? [], now: nowMs(), anime: c.anime == true) {
+                case .leaves: continue
+                case .stays: break
+                case .moves(let v): if rules.advances { c.move(to: v) }
+                case .waits(let v):
+                    if let v { c.move(to: v) }
+                    c.airs = v?.released ?? ""
+                }
+                out.append(c)
+            }
+        }
+        return Array(out.prefix(20))
+    }
+
+    /// The shows' pages, each asked for once in six hours.
+    func showPages(_ items: [LibItem]) async -> [String: Meta] {
+        let now = nowMs()
+        var out: [String: Meta] = [:], missing: [LibItem] = []
+        for i in items { if let k = keptShows[i.id], now - k.at < 21_600_000 { out[i.id] = k.meta } else { missing.append(i) } }
+        guard !missing.isEmpty else { return out }
+        let client = client, addons = addons, strict = browse?.sources(addons).strict == true
+        await withTaskGroup(of: (String, Meta?).self) { group in
+            for i in missing { group.addTask { (i.id, try? await client.meta(addons, type: "series", id: i.id, name: i.name, strict: strict)) } }
+            for await (id, meta) in group {
+                guard let meta, !meta.videos.isEmpty else { continue }
+                out[id] = meta
+                keptShows[id] = (now, meta)
+            }
+        }
+        return out
+    }
+
+    /// The card's own picture: the frame it was left at, or the episode's still where Settings prefer it.
+    func continuePicture(_ item: ContinueItem) -> String? {
+        _ = framesTurn
+        let still = item.still.flatMap { episodeStill($0, sharp: true) }
+        if item.upNext == true { return still }
+        if flag("cwPreferEpisodeStill"), let still { return still }
+        guard let p = active, KeptFrames.days(settings) > 0 else { return still }
+        return frames.kept.file(KeptFrames.key(profile: p.syncId, title: item.title.id))?.absoluteString ?? still
+    }
+
+    /// Not out yet, and Settings say to wait for it.
+    func mayPlay(_ item: ContinueItem) -> Bool {
+        guard let airs = item.airs, !continueRules.playsUnreleased else { return true }
+        let at = isoMs(airs)
+        return at > 0 && at <= nowMs()
+    }
+
+    /// The trackers' part of taking a title off the row.
+    func forgetAtTrackers(_ item: ContinueItem) {
+        guard let p = active else { return }
+        frames.kept.forget([KeptFrames.key(profile: p.syncId, title: item.title.id)])
+        let rules = continueRules
+        guard !rules.trackers.isEmpty else { return }
+        let held = keptPlaces.values.flatMap { $0 }.filter { $0.item.id == item.title.id || $0.alternates.contains(item.title.id) }
+        TrackerDismissals(store, profile: p.syncId).add([item.title.id] + held.flatMap { [$0.item.id] + $0.alternates }, now: nowMs())
+        guard rules.clearsTrackers else { return }
+        let trackers = trackers
+        Task { for h in held { await trackers.forget(p.syncId, h) } }
+    }
+}
+
+extension ContinueItem {
+    mutating func move(to v: Video) {
+        videoId = v.id
+        season = v.season
+        episode = v.episode
+        still = v.thumbnail
+        offsetMs = 0
+        durationMs = 0
+        upNext = true
+    }
+
+    /// "in 2d 4h" until the episode is out.
+    func countdown(now: Date) -> String? {
+        guard let airs else { return nil }
+        let at = isoMs(airs)
+        guard at > 0 else { return tr("Airing soon") }
+        let minutes = Int((Double(at) - now.timeIntervalSince1970 * 1000) / 60_000)
+        if minutes <= 0 { return tr("Airing now") }
+        let days = minutes / 1440, hours = minutes / 60 % 24
+        if days > 0 { return tr("in {days}d {hours}h", ["days": days, "hours": hours]) }
+        return hours > 0 ? tr("in {hours}h {minutes}m", ["hours": hours, "minutes": minutes % 60]) : tr("in {minutes}m", ["minutes": max(1, minutes)])
+    }
+}
+
+/// Takes the frames while something plays.
+@MainActor
+final class FrameDesk {
+    let kept = KeptFrames(folder: AppPaths.support.appending(path: "Frames", directoryHint: .isDirectory))
+
+    /// `closing`: the last chance, so a frame of a minute ago is taken again.
+    func take(_ req: PlaybackRequest, atMs: Int, of durationMs: Int, model: AppModel, player: Player, closing: Bool) async {
+        guard let p = model.active, KeptFrames.days(model.settings) > 0, !req.isChannel, !req.isPlaylistFilm, KeptFrames.worthTaking(atMs: atMs, of: durationMs) else { return }
+        let key = KeptFrames.key(profile: p.syncId, title: req.title.id), now = nowMs()
+        guard closing || kept.isDue(key, now: now) else { return }
+        let file = FileManager.default.temporaryDirectory.appending(path: "frame-\(UUID().uuidString).jpg")
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard await player.run(["screenshot-to-file", file.path, "video"]) == nil else { return }
+        let side = model.flag("cwSnapshotFullQuality") ? 1280 : 640, kept = kept
+        await Task.detached(priority: .utility) {
+            guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+                  let small = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: side] as CFDictionary) else { return }
+            let data = NSMutableData()
+            guard let out = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil) else { return }
+            CGImageDestinationAddImage(out, small, [kCGImageDestinationLossyCompressionQuality: 0.82] as CFDictionary)
+            if CGImageDestinationFinalize(out) { kept.keep(key, data as Data, now: now) }
+        }.value
+    }
+}
+
+/// The tracker a title was left part-way at, on its card.
+struct TrackerCorner: View {
+    let tracker: Tracker
+
+    var body: some View {
+        Text(tracker.label).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white)
+            .padding(.horizontal, 7).padding(.vertical, 3).background(.black.opacity(0.6), in: .capsule).padding(8)
+            .help(tracker == .trakt ? tr("Paused on Trakt") : tr("Paused on Simkl"))
+    }
+}

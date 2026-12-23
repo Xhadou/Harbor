@@ -35,7 +35,7 @@ private struct RunsTrailer: ViewModifier {
 
     func body(content: Content) -> some View {
         // Home asks for the title's details itself; a page waits for its own.
-        let on = wanted && seen && visible > 0.12 && (place == .home || meta != nil)
+        let on = wanted && seen && !CardPreviews.busy.on && visible > 0.12 && (place == .home || meta != nil)
         content
             .task(id: Ask(title: title.id, on: on, known: meta != nil)) { await run(on) }
             .onChange(of: trailer.held) { _, held in if held { trailer.reel.player?.pause() } else if !trailer.done { trailer.reel.player?.play() } }

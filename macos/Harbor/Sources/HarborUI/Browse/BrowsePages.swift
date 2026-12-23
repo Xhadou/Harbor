@@ -17,6 +17,7 @@ struct BrowsePageView: View {
         case .people: PeopleScreen(model: model, session: session, active: active)
         case .saga(let s): SagaScreen(model: model, session: session, saga: s, active: active)
         case .collection(let id): MyCollectionScreen(model: model, session: session, id: id, active: active)
+        case .facts: FactsScreen(model: model, active: active)
         case .queue: QueueScreen(model: model, session: session, active: active)
         case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
         case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)

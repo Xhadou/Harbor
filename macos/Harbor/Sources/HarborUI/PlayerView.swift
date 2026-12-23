@@ -23,7 +23,7 @@ struct PlayerScreen: View {
             PlayerVideoView(player: model.player)
             CastCover(model: model)
             if !model.awaitingFrame, state.buffering || state.seeking {
-                ProgressView().controlSize(.large).tint(.white)
+                WaitingMark()
                     .transition(.opacity)
                     .allowsHitTesting(false)
             }

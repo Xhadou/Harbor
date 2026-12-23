@@ -84,8 +84,6 @@ extension Browsing {
             guard let (kind, n) = Tmdb.tmdbId(m.id), let found = try? await tmdb.get("\(kind)/\(n)/external_ids").content("imdb_id"), found.startsWith("tt") else { return nil }
             imdb = found
         }
-        if omdbKey?.trimmed.nilIfBlank != nil, let v = await Ratings.fetch(http, imdb: imdb, movie: movie, omdbKey: omdbKey, mdblistKey: nil)?.imdb.flatMap(Double.init) { return v }
-        let r = try? await http.send(HTTPRequest("GET", "\(Stremio.cinemeta)/meta/\(movie ? "movie" : "series")/\(imdb).json"))
-        return r?.json?.object?.object("meta")?.content("imdbRating").flatMap(Double.init).flatMap { $0 > 0 ? $0 : nil }
+        return await imdbScore(imdb, movie: movie, omdbKey: omdbKey).first { $0.source == .imdb }?.value
     }
 }

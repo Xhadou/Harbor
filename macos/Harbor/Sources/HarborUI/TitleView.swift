@@ -14,6 +14,8 @@ final class TitleModel {
     var filmWatched = false
     var season = 1
     var opening: Opening?
+    /// The page has its episodes and what was watched of them.
+    var arrived = false
     var extras: TitleExtras?
     var ratings: TitleRatings?
     /// The film series it is part of.
@@ -76,6 +78,7 @@ final class TitleModel {
             failed = meta == nil
         }
         await refresh(model)
+        arrived = !ref.isMovie && meta != nil
         await more(model)
         await track(model)
     }
@@ -211,6 +214,7 @@ struct TitleView: View {
     @State private var nav = CardNav()
     @State private var trailer = BackdropTrailer()
     @State private var desk = EpisodesModel()
+    @State private var pictures = TitlePictures()
     @State private var trailers: [String] = []
     @State private var trailerPlace = CGRect.zero
     @State private var visible = 1.0
@@ -241,6 +245,12 @@ struct TitleView: View {
                 // Cells measured for the width before don't hold the page open.
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
+                .task(id: title.arrived) {
+                    // Someone who has been here before finds the page at the episode they are on; whoever scrolls first keeps the page.
+                    guard title.arrived, model.flag("episodeAutoScroll"), let e = title.opening?.episode, title.place != nil || !title.watched.isEmpty,
+                          (try? await Task.sleep(for: .milliseconds(650))) != nil, !pastHero, nav.focus == Self.play || nav.focus == nil else { return }
+                    withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { proxy.scrollTo(CardID(row: "episodes", item: e.id).key, anchor: .center) }
+                }
             }
             .scrollIndicators(.automatic)
             .quiets(nav)
@@ -274,7 +284,7 @@ struct TitleView: View {
         }
         .task {
             await title.load(model)
-            Task { await desk.load(title, model) }
+            Task { await pictures.load(title.ref, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
         .task(id: active && title.meta != nil ? main?.videoId : nil) {
@@ -344,8 +354,10 @@ struct TitleView: View {
                 RemoteImage(t.poster, width: 200, height: 300)
                     .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
                     .blur(radius: 48).opacity(0.6).clipped()
-                RemoteImage(t.backdrop, width: Self.backdropWidth, height: height)
+                RemoteImage(heroArt(pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: height)
                     .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
+                    .id(pictures.now ?? "").transition(.opacity)
+                    .task(id: active && !trailer.showing && !reduceMotion ? pictures.all : []) { if active, !trailer.showing, !reduceMotion { await pictures.turn() } }
                 BackdropReel(trailer: trailer).frame(height: height)
                 LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
                                        .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)],
@@ -454,7 +466,7 @@ struct TitleView: View {
                 .help(tr("Not officially released yet. Click to search anyway in case of an early release."))
                 .transition(.opacity)
         } else {
-            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }
+            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }.modifier(PlayModeTip(model: model))
                 .disabled(title.meta == nil && !title.ref.isMovie)
                 .transition(.opacity)
         }

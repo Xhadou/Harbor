@@ -90,7 +90,7 @@ public actor EpisodeBook {
     private func omdb(_ imdb: String, _ season: Int, _ key: String?) async -> [String: Double] {
         guard let key, season >= 1 else { return [:] }
         if let had = own["\(imdb):\(season)"] { return had }
-        guard let r = try? await http.send(HTTPRequest("GET", "https://www.omdbapi.com/?i=\(imdb)&Season=\(season)&apikey=\(formEncoded([("k", key)]).dropFirst(2))")), r.ok, let o = r.json?.object, o.string("Response") != "False" else { return [:] }
+        guard let o = await Ratings.omdbObject(http, "i=\(imdb)&Season=\(season)", key: key), o.string("Response") != "False" else { return [:] }
         var out: [String: Double] = [:]
         for e in o.array("Episodes") ?? [] { if let n = e["Episode"]?.looseInt, let v = Self.usable(e["imdbRating"]?.looseDouble) { out["\(season):\(n)"] = v } }
         own["\(imdb):\(season)"] = out

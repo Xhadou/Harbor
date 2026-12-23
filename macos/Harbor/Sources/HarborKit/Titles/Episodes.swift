@@ -142,7 +142,8 @@ public struct HiddenEpisodes: Sendable {
     private let store: Store
     private let key: String
 
-    public init(_ store: Store, profile: String) { self.store = store; key = "harbor.hiddenepisodes.v1.\(profile)" }
+    public init(_ store: Store, profile: String) { self.store = store; key = Self.key(profile) }
+    static func key(_ profile: String) -> String { "harbor.hiddenepisodes.v1.\(profile)" }
 
     private var all: [String] { store.string(key).flatMap { try? JSON(parsing: Data($0.utf8)) }?.array?.compactMap(\.string) ?? [] }
 

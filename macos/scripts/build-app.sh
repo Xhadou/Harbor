@@ -41,6 +41,9 @@ mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
 cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/"
 
+# The icons the Dock can wear.
+cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
+
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
 cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"

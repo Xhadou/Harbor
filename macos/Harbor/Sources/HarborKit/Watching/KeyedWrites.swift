@@ -243,7 +243,8 @@ private func newestFirst(_ places: [(t: Int, item: LibItem)]) -> [LibItem] {
 /// dismissed ones. `watched` is the profile's sealed watched marks; it is asked for only when a
 /// film's mark has to be looked up, so a list of episodes opens nothing more. `point` is the
 /// watched point the profile chose for a title, if it did.
-public func privateContinueOf(_ watching: JSON?, point: (String) -> Double? = { _ in nil }, watched: () -> JSON?) -> [LibItem] {
+/// `finished`: a show's finished episode stays, for the row to move on from.
+public func privateContinueOf(_ watching: JSON?, point: (String) -> Double? = { _ in nil }, finished: Bool = false, watched: () -> JSON?) -> [LibItem] {
     var dismissed: [String: Int] = [:]
     for (k, e) in storeItems(watching, "dismissed") { dismissed[k] = e["t"]?.millis ?? 0 }
     // A film marked watched hides its saved place unless it was played again after the mark.
@@ -266,7 +267,7 @@ public func privateContinueOf(_ watching: JSON?, point: (String) -> Double? = { 
         // Films follow the film rule (done at 90%, or marked watched); an episode keeps its card until 92%.
         let done = item.type == "movie"
             ? movieDoneWith(timeOffset: place.timeOffset, duration: place.duration, flaggedWatched: filmMark(id, key) >= t, point: point(id))
-            : episodeDoneWith(timeOffset: place.timeOffset, duration: place.duration, point: point(id))
+            : !finished && episodeDoneWith(timeOffset: place.timeOffset, duration: place.duration, point: point(id))
         if !done { kept.append((t, item)) }
     }
     return newestFirst(kept)

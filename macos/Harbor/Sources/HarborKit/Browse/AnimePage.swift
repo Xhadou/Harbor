@@ -64,7 +64,7 @@ actor AnimeCatalogs {
 actor AniListBrowse {
     private let http: HTTPClient
     private let clock: BrowseClock
-    private let naming: AnimeNaming
+    let naming: AnimeNaming
     private var quietUntil = 0
 
     init(http: HTTPClient, naming: AnimeNaming = .english, clock: BrowseClock) { self.http = http; self.naming = naming; self.clock = clock }
@@ -178,7 +178,7 @@ extension Browsing {
     /// The Anime page. `addons` are the installed addons' catalogues (only the anime ones show),
     /// `own` the catalogues and collections the profile pinned here. Its lists on MyAnimeList and
     /// AniList come from `animeShelves`, over these rows.
-    public func anime(addons: [AddonCatalogue] = [], own: [RowSpec] = []) -> RowsLoader {
+    public func anime(addons: [AddonCatalogue] = [], own: [RowSpec] = [], seen: SeenTitles = SeenTitles()) -> RowsLoader {
         if viewer.isKid { return kids() }
         func mal(_ key: String, _ title: String, _ path: String, pool: String = "general", ranked: Bool = false, whole: Bool = false) -> RowSpec {
             var r = RowSpec(key, title, ranked: ranked, repeats: whole) { [animeCatalogs] in try await animeCatalogs.list(path, page: $0) }
@@ -221,7 +221,9 @@ extension Browsing {
         return RowsLoader(
             rows + extra + held(own), rules: RowRules(repeats: .franchise, least: 1, most: 80, fullPage: 12, mostPages: 5, leastPage: 12, fill: 12),
             hero: { [aniList, options] in
-                Array(Self.franchises(try await aniList.chart("TRENDING_DESC").filter { !options.hiddenOrigins.contains($0.country ?? "") }).filter { $0.background != nil }.prefix(12))
+                let all = Self.franchises(try await aniList.chart("TRENDING_DESC").filter { !options.hiddenOrigins.contains($0.country ?? "") }).filter { $0.background != nil }
+                let new = options.hideWatchedAnime ? all.filter { !seen.has($0) } : all
+                return Array((new.isEmpty ? all : new).prefix(12))
             })
     }
 
@@ -256,9 +258,16 @@ extension Browsing {
 
     private func aniListShelves(_ s: TrackerSession) async throws -> [BrowseRow] {
         guard let user = s.userId else { return [] }
-        return AnimeShelves.ofAniList(try await aniList.ask(
+        let data = try await aniList.ask(
             "query ($user: Int) { MediaListCollection(userId: $user, type: ANIME) { lists { status name isCustomList entries { media { \(AniListBrowse.fields) } } } } }",
-            ["user": JSON(user)], token: s.access), naming: options.animeNaming)
+            ["user": JSON(user)], token: s.access)
+        let own = AnimeShelves.ofAniList(data, naming: options.animeNaming)
+        // What others liked after them comes first; without it the lists stand alone.
+        let lists = (data["MediaListCollection"]?["lists"]?.array ?? []).compactMap(\.object)
+        func ids(_ l: JSON.Object) -> [Int] { (l.array("entries") ?? []).compactMap { $0["media"]?["id"]?.looseInt } }
+        let seeds = ["COMPLETED", "CURRENT", "REPEATING"].flatMap { s in lists.filter { $0.content("status") == s && $0.bool("isCustomList") != true }.flatMap(ids) }
+        let liked = Self.franchises((try? await aniList.recommended(after: seeds, not: Set(lists.flatMap(ids)))) ?? []).filter { !options.hideAdult || !AdultText.matches($0.name) }
+        return (liked.count >= 4 ? [BrowseRow(key: "anilist:recommended", title: "Recommended for you", items: Array(liked.prefix(40)))] : []) + own
     }
 
     /// Each show once, by the name without its season.

@@ -179,7 +179,7 @@ struct ShortcutsPart: View {
 
     var body: some View {
         let picked = Hotkeys.picked(model.settings)
-        let own = Hotkeys.all.filter { picked[$0.id] != nil && picked[$0.id] != $0.standard }.count
+        let own = Hotkeys.everything.filter { picked[$0.id] != nil && picked[$0.id] != $0.standard }.count
         VStack(alignment: .leading, spacing: 30) {
             HStack(alignment: .top) {
                 Text(tr("Click any binding to rebind it. Press Esc while capturing to cancel. Shift counts, so K and Shift+K can do different things."))
@@ -190,7 +190,7 @@ struct ShortcutsPart: View {
             ForEach(groups, id: \.self) { g in
                 VStack(alignment: .leading, spacing: 10) {
                     SettingHeading(group: tr(g))
-                    SettingLines { ForEach(Hotkeys.all.filter { $0.group == g }) { line($0, picked) } }
+                    SettingLines { ForEach(Hotkeys.everything.filter { $0.group == g }) { line($0, picked) } }
                 }
             }
         }
@@ -199,7 +199,7 @@ struct ShortcutsPart: View {
 
     private var groups: [String] {
         var seen = Set<String>()
-        return Hotkeys.all.map(\.group).filter { seen.insert($0).inserted }
+        return Hotkeys.everything.map(\.group).filter { seen.insert($0).inserted }
     }
 
     private func line(_ k: Hotkey, _ picked: [String: String]) -> some View {
@@ -227,7 +227,7 @@ struct ShortcutsPart: View {
         capture.start(k.id) { press in
             if press == "Escape", k.standard != "Escape" { return nil }
             let picked = Hotkeys.picked(model.settings)
-            if let other = Hotkeys.all.first(where: { $0.id != k.id && Hotkeys.binding($0, picked) == press }) {
+            if let other = Hotkeys.everything.first(where: { $0.id != k.id && Hotkeys.binding($0, picked) == press }) {
                 return tr("{key} is used for {action}. Press another key or cancel.", ["key": Keymap.display(press), "action": tr(other.label)])
             }
             model.change(Hotkeys.field, .object(Hotkeys.setting(model.settings, k.id, to: press)))
@@ -239,7 +239,7 @@ struct ShortcutsPart: View {
         let model = model
         model.center.confirm(tr("Reset keyboard shortcuts?"), tr("Your {n} custom shortcuts will return to their defaults.", ["n": n]), tr("Reset shortcuts")) {
             var map = model.settings?[Hotkeys.field]?.object ?? JSON.Object()
-            for k in Hotkeys.all { map[k.id] = nil }
+            for k in Hotkeys.everything { map[k.id] = nil }
             model.change(Hotkeys.field, .object(map))
         }
     }
@@ -253,11 +253,14 @@ final class KeyCapture {
     /// Why the last key can't be had.
     private(set) var taken: String?
     @ObservationIgnored private var monitor: Any?
+    /// A key is being picked, somewhere.
+    static private(set) var busy = false
 
     /// `take` answers with why it can't use the key, or nil when it is done.
     func start(_ id: String, take: @escaping (String) -> String?) {
         stop()
         self.id = id
+        Self.busy = true
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             MainActor.assumeIsolated {
                 guard let self, self.id != nil else { return }
@@ -273,6 +276,7 @@ final class KeyCapture {
         monitor = nil
         id = nil
         taken = nil
+        Self.busy = false
     }
 }
 

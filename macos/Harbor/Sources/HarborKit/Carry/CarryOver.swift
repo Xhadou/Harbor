@@ -42,13 +42,13 @@ public struct CarryOver {
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
         "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
-        "harbor.addonOrderBackups",
+        "harbor.addonOrderBackups", StreamBadges.key, AwardIconPacks.key, "harbor.hiddenepisodes.v1", Tips.key, Announcement.seenKey, UpdateChannel.key,
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
-        "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.",
+        "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
     ]
 
     static func wants(_ key: String) -> Bool { keys.contains(key) || prefixes.contains { key.hasPrefix($0) } }
@@ -70,6 +70,7 @@ public struct CarryOver {
         savedByThemselves()
         servers()
         localLibrary()
+        pictures()
         rest()
         return .done
     }
@@ -385,6 +386,19 @@ public struct CarryOver {
         } catch { taken["local files"] = 0 }
     }
 
+    // MARK: Badges and award icons
+
+    /// Files beside the list of the local ones: their pictures may be large.
+    private mutating func pictures() {
+        guard let folder = library?.deletingLastPathComponent() else { return }
+        for (key, name) in [(StreamBadges.key, "stream-badges.json"), (AwardIconPacks.key, "award-icons.json")] {
+            let file = folder.appending(path: name)
+            guard let text = old.local[key], !Self.object(text).isEmpty, !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { continue }
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            if (try? Data(text.utf8).write(to: file, options: .atomic)) != nil { taken["badges and award icons", default: 0] += 1 }
+        }
+    }
+
     // MARK: The rest
 
     private mutating func rest() {
@@ -394,6 +408,7 @@ public struct CarryOver {
         same("harbor.together.followHostExit", as: "watch together")
         for (local, sync) in ids {
             put("harbor.together.name.\(sync)", old.local["harbor.together.name"], as: "watch together")
+            put(HiddenEpisodes.key(sync), list(old.local["harbor.hiddenepisodes.v1.\(local)"] ?? old.local["harbor.hiddenepisodes.v1"]), as: "hidden episodes")
             let day = Self.object(old.local["harbor.curfew.\(local)"])
             if let date = day.string("date") { put("curfew.\(sync)", "\(date)|\(day.int("seconds") ?? 0)|\(day["unlocked"]?.bool ?? false)", as: "today's screen time") }
         }
@@ -403,8 +418,12 @@ public struct CarryOver {
         // Only a new install is asked about it.
         let told = Self.object(old.local["harbor.onboarding"])
         if !told.isEmpty, told.object("nudges")?["content-advisory"]?.bool != false { put("advisory.asked", "1", as: "questions already asked") }
+        // Set up there already: no second round here.
+        same(Tips.key, as: "tips")
+        same(Announcement.seenKey, as: "tips")
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
+        same(UpdateChannel.key, as: "update")
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")
     }
 

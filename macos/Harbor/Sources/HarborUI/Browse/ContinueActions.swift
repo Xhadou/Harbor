@@ -7,6 +7,7 @@ extension AppModel {
         guard let p = active, let at = home.continueWatching.firstIndex(where: { $0.id == item.id }) else { return }
         withAnimation(reads) { _ = home.continueWatching.remove(at: at) }
         home.keep(p.syncId)
+        forgetAtTrackers(item)
         Task {
             guard await !forgetPlace([item.title.id], videoId: item.videoId), active?.syncId == p.syncId else { return }
             if !home.continueWatching.contains(where: { $0.id == item.id }) {

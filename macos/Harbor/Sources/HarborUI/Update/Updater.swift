@@ -26,6 +26,13 @@ final class Updater {
     /// The last look was asked for by hand, so its answer is shown.
     private(set) var asked = false
     private(set) var dismissed: String?
+    /// Early builds too (channel.ts).
+    private(set) var beta: Bool
+    /// The versions there are, once Settings asked; nil while they come.
+    private(set) var versions: [UpdateListed]?
+    private(set) var versionsFailed = false
+    /// `release` is an earlier one someone chose.
+    private(set) var goingBack = false
 
     @ObservationIgnored private let source: UpdateSource?
     @ObservationIgnored private let store: any Store
@@ -46,6 +53,7 @@ final class Updater {
         self.store = store
         installer = UpdateInstaller(app: bundle.bundleURL, current: AppModel.version, bundleId: bundle.bundleIdentifier ?? "")
         dismissed = store.string(Self.dismissedKey)
+        beta = UpdateChannel.beta(store) ?? DeviceSettings(store: store).document()["betaUpdates"]?.bool ?? false
     }
 
     var offered: Bool {
@@ -80,7 +88,7 @@ final class Updater {
     private func settlePending() {
         guard let o = store.string(Self.pending).flatMap({ try? JSON(parsing: $0) }), let wanted = o["version"]?.string, let goal = UpdateVersion(wanted) else { return }
         store.remove(Self.pending)
-        if let now = UpdateVersion(version), now >= goal {
+        if let now = UpdateVersion(version), o["back"]?.bool == true ? now == goal : now >= goal {
             finished = Finished(version: version, from: o["from"]?.string, notes: o["notes"]?.string)
         } else {
             release = UpdateRelease(version: wanted, notes: nil, archive: nil)
@@ -105,7 +113,8 @@ final class Updater {
         self.asked = asked
         phase = .checking
         do {
-            guard let new = try await UpdateFeed(source).newer(than: version) else {
+            goingBack = false
+            guard let new = try await UpdateFeed(source).newer(than: version, beta: beta) else {
                 release = nil
                 phase = .upToDate
                 return
@@ -131,6 +140,41 @@ final class Updater {
         dismissed = release?.version
         if let dismissed { store.set(dismissed, for: Self.dismissedKey) }
         open = false
+    }
+
+    // MARK: Early builds and earlier ones
+
+    /// Nothing is under way that a change of channel would pull from under.
+    var settled: Bool {
+        switch phase { case .checking, .downloading, .checkingDownload, .ready, .installing: false; default: true }
+    }
+
+    func take(beta on: Bool) {
+        guard settled, on != beta else { return }
+        beta = on
+        UpdateChannel.set(on, in: store)
+        Task { await check(asked: false) }
+    }
+
+    func readVersions() async {
+        guard let source else { return }
+        versionsFailed = false
+        do { versions = try await UpdateFeed(source).listed() } catch { versionsFailed = true }
+    }
+
+    /// Fetches an earlier version. The newest is put off, or the next look would offer it at once.
+    func goBack(to l: UpdateListed) async {
+        guard settled, let source, let mine = UpdateVersion(version), let theirs = UpdateVersion(l.version), theirs < mine else { return }
+        phase = .checking
+        do {
+            release = try await UpdateFeed(source).release(l)
+            size = nil
+            goingBack = true
+            if let newest = versions?.first?.version, newest != version { dismissed = newest; store.set(newest, for: Self.dismissedKey) } else { dismissed = version; store.set(version, for: Self.dismissedKey) }
+            phase = .available
+            open = true
+            fetch()
+        } catch { phase = .failed(error as? UpdateFailure ?? .offline, whileFetching: false); open = true }
     }
 
     // MARK: Fetching
@@ -162,7 +206,7 @@ final class Updater {
                     (try? Minisign(publicKey: key).check(file, signature: archive.signature)) != nil
                 }.value
                 guard genuine else { throw UpdateFailure.notGenuine }
-                prepared = try await installer.prepare(file, version: release.version)
+                prepared = try await installer.prepare(file, version: release.version, older: goingBack)
                 phase = .ready
                 open = true
             } catch is CancellationError {
@@ -178,6 +222,7 @@ final class Updater {
     /// Looks again, and goes on to the download if that is what had failed.
     func retry() async {
         guard case .failed(_, let fetching) = phase else { return }
+        if goingBack, fetching { phase = .available; return fetch() }
         await check(asked: true)
         if fetching { fetch() }
     }
@@ -187,7 +232,7 @@ final class Updater {
     func install() {
         guard phase == .ready, let prepared, let release else { return }
         phase = .installing
-        let note: JSON.Object = ["version": .string(release.version), "from": .string(version), "notes": JSON(release.notes), "at": JSON(nowMs())]
+        let note: JSON.Object = ["version": .string(release.version), "from": .string(version), "notes": JSON(release.notes), "at": JSON(nowMs()), "back": JSON(goingBack)]
         store.set(JSON.object(note).serialized, for: Self.pending)
         do {
             try installer.install(prepared)
