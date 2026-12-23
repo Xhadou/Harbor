@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Whether one card is the lifted one. Each card reads only its own, so moving from one card to
@@ -44,6 +45,8 @@ final class CardNav {
     @ObservationIgnored private var presses: [CardID: () -> Void] = [:]
     @ObservationIgnored private var clears: [CardID: () -> Void] = [:]
     @ObservationIgnored private var lastKey = Date.distantPast
+    /// Where the pointer rested at the last key: until it moves, what slides under it isn't pointed at.
+    @ObservationIgnored private var rested: CGPoint?
     /// The card the pointer is over, lifted or not.
     @ObservationIgnored private var under: CardID?
     @ObservationIgnored private var rolling = false
@@ -83,7 +86,7 @@ final class CardNav {
     func hover(_ id: CardID, _ inside: Bool) {
         // Cards sliding under a still pointer while the keys scroll the page aren't a hover.
         if inside { under = id } else if under == id { under = nil }
-        if Date().timeIntervalSince(lastKey) < 0.8 || rolling { return }
+        if Date().timeIntervalSince(lastKey) < 0.8 || rolling || rested == NSEvent.mouseLocation { return }
         if inside { set(id) } else if focus == id { set(nil) }
     }
 
@@ -113,7 +116,7 @@ final class CardNav {
     func move(dx: Int, dy: Int) -> Bool {
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
-        lastKey = Date()
+        keyed()
         guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
             // What it stood on has gone: on from the same row, where that is still there.
             let near = focus.flatMap { f in all.first { $0.row == f.row } } ?? top
@@ -147,6 +150,11 @@ final class CardNav {
         return true
     }
 
+    private func keyed() {
+        lastKey = Date()
+        rested = NSEvent.mouseLocation
+    }
+
     private func go(_ id: CardID, row: Bool) {
         set(id)
         target = Target(id: id, row: row, grid: lines().first { $0.row == id.row }?.columns != nil, turn: (target?.turn ?? 0) + 1)
@@ -167,6 +175,7 @@ final class CardNav {
     /// Return on the focused card.
     func press() -> Bool {
         guard let f = focus, let action = presses[f] else { return false }
+        keyed()
         action()
         return true
     }

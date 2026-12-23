@@ -29,14 +29,14 @@ struct HomeView: View {
                                     TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, ranked: row.ranked == true, sizes: sizes, first: i < 2)
                                 }
                             }
-                            .modifier(ArrangedRow(model: model, row: row))
+                            .modifier(ArrangedRow(model: model, nav: nav, row: row))
                         }
                         if rows.isEmpty, !model.homeLoading, model.home.continueWatching.isEmpty {
                             PageNote(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."))
                         } else if rows.isEmpty {
                             ForEach(0..<3, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) }
                         }
-                        if !model.homeLoading { ArrangeHome(model: model) }
+                        if !model.homeLoading { ArrangeHome(model: model, nav: nav) }
                     }
                 }
                 .padding(.bottom, 56)
@@ -51,7 +51,7 @@ struct HomeView: View {
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
             nav.lines = { [model] in
-                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model, .titles), NewEpisodesRow.line(model), ServicesRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
+                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model, .titles), NewEpisodesRow.line(model), ServicesRow.line(model)] + ArrangeHome.lines(model)
             }
             nav.onDwell = { [model] id in
                 if id.row == ContinueRow.row, let c = model.home.continueWatching.first(where: { $0.id == id.item }) { return model.lookAhead(SourcesRequest(title: c.title, videoId: c.videoId)) }

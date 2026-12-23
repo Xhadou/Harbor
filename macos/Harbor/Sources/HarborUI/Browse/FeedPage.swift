@@ -174,7 +174,7 @@ private struct FeedRows: View {
                                 }
                             }
                             .environment(\.rowName, look.renamed[s.key])
-                            .environment(\.rowTools, arranging ? AnyView(PageRowTools(model: model, place: place, key: s.key, name: name(s), shown: sections.map(\.key), all: keys)) : nil)
+                            .environment(\.rowTools, arranging ? AnyView(PageRowTools(model: model, nav: nav, place: place, key: s.key, name: name(s), shown: sections.map(\.key), all: keys)) : nil)
                         }
                         if place == .kids, feed.state == .ready { FactsTile(model: model, nav: nav, width: viewport.width) }
                         foot
@@ -214,6 +214,7 @@ private struct FeedRows: View {
             if place == .anime { out.append(.init(row: AnimePicksModel.row, items: session.picks.items.map(\.id))) }
             if place == .kids { out.append(ContinueRow.line(model)) }
             for s in sections {
+                if arranging { out.append(ArrangeTools.line(s.key)) }
                 switch s {
                 case .row(let r): out.append(.init(row: r.key, items: r.items.map(\.id)))
                 case .extra(.again): out.append(ContinueRow.line(model, .anime))
@@ -221,15 +222,23 @@ private struct FeedRows: View {
                 }
             }
             if place == .kids, feed.state == .ready { out.append(.init(row: FactsTile.row, items: ["open"])) }
+            if feed.state == .ready, !session.isKid, place != .kids {
+                let look = look, keys = parts.map(\.key) + made.map(\.key)
+                out += ArrangeFoot.lines(on: arranging, hidden: keys.filter(look.splitting(among: keys).hidden.contains), changed: look.changed)
+            }
             return out
         }
     }
 
     // MARK: Parts
 
+    /// What of Discover's top can be taken off the page.
+    private var parts: [(key: String, name: String)] {
+        place == .discover ? [(key: Self.featured, name: tr("Featured & Recommended")), (key: Self.surprise, name: tr("Can't decide?"))] : []
+    }
+
     private func arrange(_ all: [Section], _ keys: [String], _ look: PageRows) -> some View {
-        let parts = place == .discover ? [(key: Self.featured, name: tr("Featured & Recommended")), (key: Self.surprise, name: tr("Can't decide?"))] : []
-        return ArrangeFoot(on: arranging, begin: place == .anime ? tr("Customize anime") : tr("Customize page"),
+        ArrangeFoot(nav: nav, on: arranging, begin: place == .anime ? tr("Customize anime") : tr("Customize page"),
                            hidden: (parts + all.map { ($0.key, look.renamed[$0.key] ?? name($0)) }).filter { look.hidden.contains($0.key) }, changed: look.changed) {
             withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { model.center.arranging = arranging ? nil : place }
         } reset: {

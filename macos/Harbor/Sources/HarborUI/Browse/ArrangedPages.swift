@@ -44,6 +44,7 @@ extension AppModel {
 /// The buttons beside a row's name while its page is arranged.
 struct PageRowTools: View {
     let model: AppModel
+    let nav: CardNav
     let place: Place
     let key: String
     let name: String
@@ -53,13 +54,12 @@ struct PageRowTools: View {
 
     var body: some View {
         let at = shown.firstIndex(of: key) ?? 0
-        HStack(spacing: 2) {
-            SettingIcon(symbol: "chevron.up", label: tr("Move up")) { move(to: shown[at - 1]) }.disabled(at == 0)
-            SettingIcon(symbol: "chevron.down", label: tr("Move down")) { move(to: shown[at + 1]) }.disabled(at >= shown.count - 1)
-            SettingIcon(symbol: "pencil", label: tr("Rename row"), action: rename)
-            SettingIcon(symbol: "eye.slash", label: tr("Hide row")) { [key] in model.arrangePage(place, among: all) { $0.showing(key, false) } }
-        }
-        .fixedSize()
+        ArrangeTools(nav: nav, row: key, items: [
+            .init(tool: .up, symbol: "chevron.up", label: tr("Move up"), off: at == 0) { move(to: shown[at - 1]) },
+            .init(tool: .down, symbol: "chevron.down", label: tr("Move down"), off: at >= shown.count - 1) { move(to: shown[at + 1]) },
+            .init(tool: .rename, symbol: "pencil", label: tr("Rename row"), action: rename),
+            .init(tool: .hide, symbol: "eye.slash", label: tr("Hide row")) { [key] in model.arrangePage(place, among: all) { $0.showing(key, false) } },
+        ])
     }
 
     private func move(to other: String) { model.arrangePage(place, among: all) { [key, all] in $0.placing(key, at: other, among: all) } }
@@ -77,6 +77,7 @@ struct PageRowTools: View {
 
 /// The end of a page that can be arranged: begins it, and while it goes on lists what is hidden.
 struct ArrangeFoot: View {
+    let nav: CardNav
     let on: Bool
     let begin: String
     let hidden: [(key: String, name: String)]
@@ -84,6 +85,11 @@ struct ArrangeFoot: View {
     let turn: () -> Void
     let reset: () -> Void
     let show: (String) -> Void
+
+    private static let row = "arrange", put = "arrange-hidden"
+    static func lines(on: Bool, hidden: [String], changed: Bool) -> [CardNav.Line] {
+        (on ? [.init(row: put, items: hidden)] : []) + [.init(row: row, items: ["turn"] + (on && changed ? ["reset"] : []))]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -95,8 +101,8 @@ struct ArrangeFoot: View {
                 }
             }
             HStack(spacing: 10) {
-                Button(on ? tr("Done editing") : begin, systemImage: on ? "checkmark" : "slider.horizontal.3", action: turn).buttonStyle(.setting)
-                if on, changed { Button(tr("Reset"), action: reset).buttonStyle(.setting).transition(.opacity) }
+                Button(on ? tr("Done editing") : begin, systemImage: on ? "checkmark" : "slider.horizontal.3", action: turn).buttonStyle(.setting).reached(nav, CardID(row: Self.row, item: "turn"), turn)
+                if on, changed { Button(tr("Reset"), action: reset).buttonStyle(.setting).reached(nav, CardID(row: Self.row, item: "reset"), reset).transition(.opacity) }
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -104,7 +110,7 @@ struct ArrangeFoot: View {
     }
 
     private var chips: some View {
-        ForEach(hidden, id: \.key) { h in Button(h.name, systemImage: "eye") { show(h.key) }.buttonStyle(.setting).help(tr("Show row")) }
+        ForEach(hidden, id: \.key) { h in Button(h.name, systemImage: "eye") { show(h.key) }.buttonStyle(.setting).help(tr("Show row")).reached(nav, CardID(row: Self.put, item: h.key)) { show(h.key) } }
     }
 }
 

@@ -270,9 +270,11 @@ struct SettingButtonStyle: ButtonStyle {
     var main = false
     var danger = false
     @Environment(\.isEnabled) private var enabled
-    @State private var hovered = false
+    @Environment(\.keyLit) private var lit
+    @State private var over = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let hovered = over || lit
         configuration.label
             .font(.system(size: 13, weight: .semibold))
             .lineLimit(1)
@@ -282,7 +284,7 @@ struct SettingButtonStyle: ButtonStyle {
             .opacity(enabled ? configuration.isPressed ? 0.75 : 1 : 0.45)
             .fixedSize()
             .contentShape(Rectangle())
-            .onHover { hovered = $0 }
+            .onHover { over = $0 }
             .animation(.easeOut(duration: 0.15), value: hovered)
     }
 }
@@ -300,9 +302,11 @@ struct SettingIcon: View {
     var danger = false
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
-    @State private var hovered = false
+    @Environment(\.keyLit) private var lit
+    @State private var over = false
 
     var body: some View {
+        let hovered = over || lit
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 13, weight: .medium))
                 .foregroundStyle(danger && hovered ? Theme.danger : hovered ? Theme.ink : Theme.inkMuted)
@@ -312,7 +316,7 @@ struct SettingIcon: View {
         }
         .buttonStyle(.plain)
         .opacity(enabled ? 1 : 0.3)
-        .onHover { hovered = $0 }
+        .onHover { over = $0 }
         .help(label)
         .accessibilityLabel(label)
     }

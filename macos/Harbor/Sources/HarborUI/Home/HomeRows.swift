@@ -182,36 +182,34 @@ extension EnvironmentValues {
 /// A row of Home, with its buttons beside its name while Home is arranged.
 struct ArrangedRow: ViewModifier {
     let model: AppModel
+    let nav: CardNav
     let row: ShelfRow
 
     func body(content: Content) -> some View {
-        content.environment(\.rowTools, model.arranging ? AnyView(RowTools(model: model, row: row)) : nil)
+        content.environment(\.rowTools, model.arranging ? AnyView(RowTools(model: model, nav: nav, row: row)) : nil)
     }
 }
 
 private struct RowTools: View {
     let model: AppModel
+    let nav: CardNav
     let row: ShelfRow
 
     var body: some View {
         let key = row.key ?? row.id, look = model.homeArrangement
         let keys = look.ordered(model.center.homeChoices.map(\.key)), shown = model.home.rows.map { $0.key ?? $0.id }
         let at = shown.firstIndex(of: key) ?? 0, numbered = look.numerals.contains(key), leads = look.heroSource == key
-        HStack(spacing: 2) {
-            SettingIcon(symbol: "chevron.up", label: tr("Move up")) { place(key, at: shown[at - 1], keys) }.disabled(at == 0)
-            SettingIcon(symbol: "chevron.down", label: tr("Move down")) { place(key, at: shown[at + 1], keys) }.disabled(at >= shown.count - 1)
-            SettingIcon(symbol: numbered ? "list.number" : "textformat.123", label: numbered ? tr("Show as a normal row") : row.items.count >= 10 ? tr("Show as a Top 10 with big numerals") : tr("Needs at least 10 titles for the Top 10 look")) {
-                model.arrangeHome { $0 = HomeArrangement.number($0, key, !numbered) }
-            }
-            .disabled(!numbered && row.items.count < 10)
-            SettingIcon(symbol: leads ? "star.fill" : "star", label: leads ? tr("Stop feeding the hero carousel (back to automatic)") : tr("Feature this catalog in the hero carousel")) {
-                model.arrangeHome { $0 = HomeArrangement.feature($0, leads ? nil : key) }
-            }
-            .disabled(!leads && !row.items.contains { $0.backdrop != nil })
-            SettingIcon(symbol: "pencil", label: tr("Rename row")) { rename(key) }
-            SettingIcon(symbol: "eye.slash", label: tr("Hide row")) { model.arrangeHome { $0 = HomeArrangement.hide($0, key, true) } }
-        }
-        .fixedSize()
+        ArrangeTools(nav: nav, row: row.id, items: [
+            .init(tool: .up, symbol: "chevron.up", label: tr("Move up"), off: at == 0) { place(key, at: shown[at - 1], keys) },
+            .init(tool: .down, symbol: "chevron.down", label: tr("Move down"), off: at >= shown.count - 1) { place(key, at: shown[at + 1], keys) },
+            .init(tool: .numbers, symbol: numbered ? "list.number" : "textformat.123",
+                  label: numbered ? tr("Show as a normal row") : row.items.count >= 10 ? tr("Show as a Top 10 with big numerals") : tr("Needs at least 10 titles for the Top 10 look"),
+                  off: !numbered && row.items.count < 10) { model.arrangeHome { $0 = HomeArrangement.number($0, key, !numbered) } },
+            .init(tool: .lead, symbol: leads ? "star.fill" : "star", label: leads ? tr("Stop feeding the hero carousel (back to automatic)") : tr("Feature this catalog in the hero carousel"),
+                  off: !leads && !row.items.contains { $0.backdrop != nil }) { model.arrangeHome { $0 = HomeArrangement.feature($0, leads ? nil : key) } },
+            .init(tool: .rename, symbol: "pencil", label: tr("Rename row")) { rename(key) },
+            .init(tool: .hide, symbol: "eye.slash", label: tr("Hide row")) { model.arrangeHome { $0 = HomeArrangement.hide($0, key, true) } },
+        ])
     }
 
     private func place(_ key: String, at other: String, _ keys: [String]) { model.arrangeHome { $0 = HomeArrangement.place($0, key, at: other, among: keys) } }
@@ -227,18 +225,30 @@ private struct RowTools: View {
     }
 }
 
+extension RowTools {
+    static let all: [ArrangeTools.Tool] = [.up, .down, .numbers, .lead, .rename, .hide]
+}
+
 /// The end of Home, where arranging it begins.
 struct ArrangeHome: View {
     let model: AppModel
+    let nav: CardNav
 
     var body: some View {
         let look = model.homeArrangement, hidden = model.center.homeChoices.filter { look.hidden.contains($0.key) }
-        ArrangeFoot(on: model.arranging, begin: tr("Customize home"), hidden: hidden.map { ($0.key, look.renamed[$0.key] ?? $0.name) }, changed: true) {
+        ArrangeFoot(nav: nav, on: model.arranging, begin: tr("Customize home"), hidden: hidden.map { ($0.key, look.renamed[$0.key] ?? $0.name) }, changed: true) {
             withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { model.arranging.toggle() }
         } reset: {
             model.arrangeHome { $0 = HomeArrangement.reset($0) }
         } show: { key in
             model.arrangeHome { $0 = HomeArrangement.hide($0, key, false) }
         }
+    }
+
+    /// Home's rows for the arrow keys, with their buttons while it is arranged.
+    static func lines(_ model: AppModel) -> [CardNav.Line] {
+        let rows = model.home.rows.flatMap { r in (model.arranging ? [ArrangeTools.line(r.id, RowTools.all)] : []) + [.init(row: r.id, items: r.items.map(\.id))] }
+        let hidden = model.homeArrangement.hidden
+        return model.homeLoading ? rows : rows + ArrangeFoot.lines(on: model.arranging, hidden: model.center.homeChoices.map(\.key).filter(hidden.contains), changed: true)
     }
 }
