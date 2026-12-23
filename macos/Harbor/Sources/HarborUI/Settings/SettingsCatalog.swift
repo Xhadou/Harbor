@@ -256,6 +256,17 @@ enum SettingsCatalog {
     private static let trackers = SettingsPage(id: "trackers", label: trKey("Trackers"), symbol: "arrow.triangle.2.circlepath", tabs: [
         SettingsTab(id: "trackers", label: trKey("Trackers"), sections: [
             SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) }, view: .trackers),
+            SettingsSection(title: trKey("Trakt Comments"), rows: [
+                toggle("showTraktComments", trKey("Show comments on detail pages"),
+                       trKey("Adds a comments section to movie, show, and episode pages. No Trakt account needed to read them.")),
+                toggle("blurComments", trKey("Blur comments and reviews by default"),
+                       trKey("Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.")),
+            ]),
+            SettingsSection(title: trKey("AniList Comments"), rows: [
+                toggle("showAnilistComments", trKey("Show AniList comments"), trKey("Show forum threads and comments from AniList on anime detail pages.")),
+                toggle("anilistBlurComments", trKey("Blur comments by default"),
+                       trKey("Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers."), shown: { $0.flag("showAnilistComments") }),
+            ]),
         ]),
     ])
 

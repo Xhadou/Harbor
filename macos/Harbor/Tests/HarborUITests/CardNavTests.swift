@@ -29,6 +29,17 @@ struct CardNavTests {
         #expect(n.focus?.row == "a")
     }
 
+    /// What was pressed may be gone after: the keys go on from its row, not from the top of the page.
+    @Test func aCardThatWentLeavesTheKeysInItsRow() {
+        let n = nav()
+        n.set(CardID(row: "grid", item: "gone"))
+        n.move(dx: 0, dy: 1)
+        #expect(n.focus == CardID(row: "grid", item: "1"))
+        n.set(CardID(row: "left", item: "1"))
+        n.move(dx: 0, dy: 1)
+        #expect(n.focus == CardID(row: "a", item: "1"))
+    }
+
     @Test func aGridIsWalkedByItsColumns() {
         let n = nav()
         n.set(CardID(row: "grid", item: "2"))

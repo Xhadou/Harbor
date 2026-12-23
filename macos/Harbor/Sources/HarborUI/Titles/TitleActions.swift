@@ -7,8 +7,16 @@ extension TitleModel {
     func track(_ model: AppModel) async {
         guard let m = meta, let b = model.browse, !b.isKid else { return }
         await b.lists.connect()
-        guard !b.lists.connected.isEmpty else { return withAnimation(Motion.quick) { standing = nil } }
+        let talks = model.flag(isAnime ? "showAnilistComments" : "showTraktComments")
+        if !talks { withAnimation(Motion.quick) { talk = nil; threads = nil } }
+        guard talks || !b.lists.connected.isEmpty else { return withAnimation(Motion.quick) { standing = nil } }
         if trackedIds == nil { trackedIds = await b.browsing.trackedIds(of: m, facts: extras?.facts) }
+        if talks, talk == nil, threads == nil {
+            withAnimation(Motion.quick) {
+                if isAnime { threads = b.lists.lists.aniListThreads(trackedIds!).map(ThreadsModel.init) } else { talk = b.lists.lists.traktComments(trackedIds!).map(CommentsModel.init) }
+            }
+        }
+        guard !b.lists.connected.isEmpty else { return withAnimation(Motion.quick) { standing = nil } }
         let found = await b.lists.lists.standing(trackedIds!)
         if changing.isEmpty { withAnimation(Motion.quick) { standing = found } }
     }

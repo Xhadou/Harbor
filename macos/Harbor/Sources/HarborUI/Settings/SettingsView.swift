@@ -139,13 +139,23 @@ private struct SettingsTabs: View {
     @Namespace private var space
 
     var body: some View {
-        HStack(spacing: 26) {
+        ViewThatFits(in: .horizontal) {
+            row(26)
+            row(16)
+            ScrollView(.horizontal) { row(16) }.scrollIndicators(.never)
+        }
+        .background(alignment: .bottom) { Rectangle().fill(Theme.ink.opacity(0.07)).frame(height: 1) }
+    }
+
+    private func row(_ gap: CGFloat) -> some View {
+        HStack(spacing: gap) {
             ForEach(tabs) { t in
                 let on = t.id == picked
                 Button { pick(t.id) } label: {
                     Text(tr(t.label))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(on ? Theme.ink : Theme.inkSubtle)
+                        .lineLimit(1).fixedSize()
                         .padding(.vertical, 10)
                         .overlay(alignment: .bottom) {
                             if on { Capsule().fill(Theme.ink).frame(height: 2).matchedGeometryEffect(id: "line", in: space) }
@@ -157,7 +167,6 @@ private struct SettingsTabs: View {
             }
             Spacer(minLength: 0)
         }
-        .background(alignment: .bottom) { Rectangle().fill(Theme.ink.opacity(0.07)).frame(height: 1) }
     }
 }
 

@@ -23,6 +23,11 @@ public struct TitleFacts: Hashable, Sendable {
             case seasons(Int, episodes: Int)
             case votes(String, count: Int)
             case links([Link])
+            /// The work it is based on.
+            case source(Adaptation)
+            /// What it was made with; the first of these lines names the page it is from.
+            case made([String], page: String?)
+            case talks([PodcastTalk])
         }
         public struct Link: Hashable, Sendable { public var name: String; public var opens: TitleFilter }
         public var label: String

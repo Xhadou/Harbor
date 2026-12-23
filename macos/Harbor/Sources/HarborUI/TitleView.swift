@@ -31,6 +31,12 @@ final class TitleModel {
     @ObservationIgnored var trackedIds: TrackedIds?
     @ObservationIgnored var changing: Set<Tracker> = []
     var accolades: [Accolade] = []
+    /// What Information has from elsewhere than TMDB.
+    var background = TitleBackground()
+    var facts: [TitleFacts.Line] { extras?.facts?.lines(with: background) ?? [] }
+    /// What people say about it, where Settings asks for that: on Trakt, or on AniList for an anime.
+    var talk: CommentsModel?
+    var threads: ThreadsModel?
     /// The addon's own trailers stand before TMDB's.
     var trailersFirst = false
     /// Settings: partly watched videos pick up where they were left.
@@ -106,9 +112,24 @@ final class TitleModel {
             related = like
         }
         async let rest: Void = kid ? () : honours(m, b)
+        if !kid { Task { await backgrounds(m, b) } }
         let s = await part
         if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
         await rest
+    }
+
+    /// The work it is based on; for a film also what it was shot on, and who talked about it. An anime has none of these.
+    private func backgrounds(_ m: Meta, _ b: BrowseSession) async {
+        guard let f = extras?.facts, !isAnime else { return }
+        let imdb = (m.imdbId ?? m.id).hasPrefix("tt") ? String((m.imdbId ?? m.id).prefix { $0 != ":" }) : nil
+        let year = (m.releaseInfo ?? ref.releaseInfo).flatMap { Int($0.prefix(4)) }, film = ref.isMovie, from = b.backgrounds
+        let original = f.lines.first { $0.label == "Original title" }.flatMap { if case .text(let t) = $0.value { t } else { nil } }
+        let directors = f.credits.first { ["Director", "Directors"].contains($0.label) }?.people.map(\.name) ?? []
+        async let work = from.adaptation(of: imdb ?? "")
+        async let made = film ? from.production(title: m.name, original: original, year: year, imdb: imdb) : nil
+        async let talks = film ? from.talks(title: m.name, original: original, year: year, directors: directors) : []
+        let all = await (work, made, talks)
+        withAnimation(Motion.quick) { background.adaptation = all.0; background.production = all.1; background.talks = all.2 }
     }
 
     /// Its prizes and, for an anime, what AniList and Kitsu add.
@@ -194,6 +215,8 @@ struct TitleView: View {
     @State private var visible = 1.0
     @FocusState private var focused: Bool
 
+    /// A comment is being written, which has the keyboard then.
+    @State private var writing = false
     @State private var pastHero = false
     @Environment(\.windowWidth) private var windowWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -236,11 +259,11 @@ struct TitleView: View {
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model); await title.track(model) } } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
-        .onKeyPress(.escape) { model.back(); return .handled }
-        .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
-        .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }
-        .onSideKeys(side)
-        .onKeyPress(.return) { if !nav.press() { playMain() }; return .handled }
+        .onKeyPress(.escape) { if writing { return .ignored }; model.back(); return .handled }
+        .onKeyPress(.upArrow) { if writing { return .ignored }; nav.move(dx: 0, dy: -1); return .handled }
+        .onKeyPress(.downArrow) { if writing { return .ignored }; nav.move(dx: 0, dy: 1); return .handled }
+        .onSideKeys { writing ? .ignored : side($0) }
+        .onKeyPress(.return) { if writing { return .ignored }; if !nav.press() { playMain() }; return .handled }
         .onAppear {
             nav.lines = { [title] in lines(title) }
             nav.onDwell = { [title] id in if id.row == "related", let t = title.related.first(where: { $0.id == id.item }) { model.browse?.rested(on: t) } }
@@ -263,15 +286,25 @@ struct TitleView: View {
         if t.standing?.on[.mal] != nil { top.append("mal") }
         if hasMore { top.append("more") }
         if !corner.isEmpty { top.append("awards") }
-        let facts = t.extras?.facts
         return [.init(row: "accolades", items: t.accolades.map(\.id)), .init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
                 .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
-                .init(row: "crew", items: CrewSection.items(facts?.credits ?? [])),
+                .init(row: "crew", items: CrewSection.items(t.extras?.facts?.credits ?? [])),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)),
                 .init(row: "characters", items: (t.anime?.characters ?? []).map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
                 .init(row: "related", items: t.related.map(\.id)), .init(row: "relatedAnime", items: relatedAnime.map(\.id))]
             + AwardsSection.lines(t.animeAwards, [], anime: true) + AwardsSection.lines(t.awards, t.places)
-            + [.init(row: "facts", items: InformationSection.items(facts?.lines ?? []))]
+            + [.init(row: "facts", items: InformationSection.items(t.facts)), .init(row: "comments", items: stops(t), columns: 1)]
+    }
+
+    private func stops(_ t: TitleModel) -> [String] {
+        t.talk?.stops(veiled: model.flag("blurComments")) ?? t.threads?.stops(veiled: model.flag("anilistBlurComments")) ?? []
+    }
+
+    /// The page takes the keyboard back once nothing is being written.
+    private func write(_ on: Bool) {
+        writing = on
+        guard !on else { return }
+        Task { try? await Task.sleep(for: .milliseconds(60)); if !writing, active { focused = true } }
     }
 
     /// Left and right step along a row; among the episodes, to the season before or after.
@@ -508,8 +541,10 @@ struct TitleView: View {
                 AwardsSection(model: model, title: tr("Awards & Recognition"), awards: title.awards, places: title.places, wide: viewport.width >= 1040, nav: nav).transition(.opacity)
             }
             if let names = title.anime?.names(besides: title.ref.name), !names.isEmpty { NamesSection(names: names).transition(.opacity) }
-            if let f = title.extras?.facts, !f.lines.isEmpty { InformationSection(model: model, facts: f, nav: nav).transition(.opacity) }
+            if let f = title.extras?.facts, !title.facts.isEmpty { InformationSection(model: model, title: title.ref.name, kind: f.kind, lines: title.facts, nav: nav).transition(.opacity) }
             if let w = title.anime?.watching, !w.isEmpty { WatchingSection(shares: w).transition(.opacity) }
+            if let t = title.talk { TraktSection(model: model, talk: t, reader: CommentReader(model), nav: nav, writing: write).transition(.opacity) }
+            if let t = title.threads { AniListSection(model: model, talk: t, reader: CommentReader(model), nav: nav, writing: write).transition(.opacity) }
             if !kid, let session, !session.hasKey, title.meta != nil {
                 Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."))
                     .font(Typeface.body).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset)
