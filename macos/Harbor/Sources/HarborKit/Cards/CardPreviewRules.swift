@@ -16,6 +16,13 @@ public enum CardPreviewRules {
 
     /// As wide as a film's picture at the poster's height.
     public static func width(posterHeight: Double) -> Double { (posterHeight * 16 / 9).rounded() }
+
+    /// How long a trailer takes to give the picture, and its sound, back to the artwork.
+    public static let out: Duration = .milliseconds(280)
+
+    /// The words beside a card that opens sideways, whose own picture stays `base` wide (.mac-pv-side):
+    /// where they begin, and how wide they are.
+    public static func side(_ base: Double) -> (at: Double, width: Double) { (base - 20, min(max(base * 0.8, 216), 288).rounded()) }
 }
 
 /// How posters near the pointer grow (poster-dock.ts).

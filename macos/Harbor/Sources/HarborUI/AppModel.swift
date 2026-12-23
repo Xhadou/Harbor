@@ -546,7 +546,7 @@ public final class AppModel {
     private func catalogueRows(_ addons: [Addon]) async -> [ShelfRow] {
         var wanted: [(Addon, Catalog)] = []
         for a in addons {
-            for c in a.catalogs where c.browsable && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
+            for c in a.catalogs where c.browsable && !CuratedHome.leftOut.contains(c.id) && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
         }
         if wanted.isEmpty {
             let cinemeta = Addon(base: Stremio.cinemeta, name: "Cinemeta", resources: [], catalogs: [
@@ -1012,6 +1012,7 @@ public final class AppModel {
         req.queueId = extras.lineup.claim(req)
         let asked = req
         noteSource(req)
+        extras.continued.played(req)
         // Something else plays in its own window: this takes its place.
         let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = asked } }
         guard playback != nil else { return open() }

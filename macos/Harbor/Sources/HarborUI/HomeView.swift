@@ -86,6 +86,7 @@ struct ContinueRow: View {
     let sizes: CardSizes
     var kind = ContinueKind.all
     static let row = "continue"
+    @Environment(\.cardLook) private var look
 
     private enum Entry: Identifiable, Equatable {
         case queue, left(ContinueItem)
@@ -99,17 +100,30 @@ struct ContinueRow: View {
 
     var body: some View {
         let items = Self.entries(model, kind), picture = sizes.wide * 9 / 16
+        // Home's own row opens its cards; those of Kids and Anime stay as they are.
+        let opens = kind == .titles && look.previews && model.browse?.isKid == false ? ContinueCard.opens(sizes.wide) : nil
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Continue Watching"))
-                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { entry, _ in
+                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words, opens: opens, leaves: Self.leaves) { entry, _ in
+                    nav.previews.stop()
                     if case .left(let item) = entry { model.resume(item) } else { model.extras.lineup.start() }
                 } card: { entry, _, lit in
-                    if case .left(let item) = entry { card(item, lit) } else { queue(lit) }
+                    if case .left(let item) = entry { card(item, lit, opens) } else { queue(lit) }
                 }
+                .onChange(of: opens == nil ? [] : items, initial: true) { _, list in
+                    nav.previews.model = model
+                    nav.previews.kinds[Self.row] = .init(title: { id in list.lazy.compactMap { if case .left(let i) = $0, i.id == id { i.title } else { nil } }.first }, plays: false)
+                }
+                .onDisappear { if nav.previews.open?.row == Self.row { nav.previews.stop() } }
+            }
+            .task(id: items.map { if case .left(let i) = $0 { "\(i.id)|\(i.videoId)|\(i.offsetMs)" } else { "" } }) {
+                await model.extras.continued.learn(items.compactMap { if case .left(let i) = $0 { i } else { nil } })
             }
             .id(Self.row)
             .transition(.opacity)
+        } else if kind == .titles, model.browse?.isKid == false, !model.homeLoading {
+            ContinueNothing(model: model, nav: nav).id(Self.row).transition(.opacity)
         }
     }
 
@@ -125,11 +139,19 @@ struct ContinueRow: View {
             }
     }
 
-    private func card(_ item: ContinueItem, _ lit: Bool) -> some View {
+    /// Fades and shrinks where it stands; then the row closes up (`AppModel.closesUp`).
+    private static let leaves = AnyTransition.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 0.9)).animation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.42)))
+
+    private func card(_ item: ContinueItem, _ lit: Bool, _ opens: CGFloat?) -> some View {
+        let id = CardID(row: Self.row, item: item.id), facts = model.extras.continued, picture = model.continuePicture(item)
+        let open = opens.flatMap { nav.previews.open == id ? ContinueCard.Open(previews: nav.previews, width: $0) : nil }
         let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
-        return ContinueCard(item: item, picture: model.continuePicture(item), width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
+        return ContinueCard(item: item, picture: picture, width: sizes.wide, lit: lit, fact: facts.fact(item), watcher: facts.watcher(item), open: open,
+                            remove: { model.removeFromContinue(item) }, play: { model.resume(item) }, mayPlay: model.mayPlay(item),
+                            more: { model.openContinued(item, from: nav.frames[id.key].map { PageOrigin(rect: $0, art: picture ?? item.title.backdrop, aspect: 9 / 16) }) })
             .panelMenu {
                 Button(item.upNext == true ? tr("Play") : tr("Resume"), systemImage: "play") { model.resume(item) }.disabled(!model.mayPlay(item))
+                Button(tr("Choose another source"), systemImage: "list.bullet.rectangle") { model.chooseSource(item) }.disabled(!model.mayPlay(item))
                 if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
                 PanelRule()
                 Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }

@@ -2,10 +2,29 @@ import HarborKit
 import SwiftUI
 
 extension AppModel {
+    /// A card has faded out where it stood by the time the ones after it move.
+    private var closesUp: Animation { Motion.pick(.timingCurve(0.4, 0, 0.2, 1, duration: 0.52).delay(0.42), reduce: reduceMotion) }
+
+    /// The page of what was left part-way, at its episode.
+    func openContinued(_ item: ContinueItem, from: PageOrigin? = nil) {
+        if !item.title.isMovie { asked = (item.title.id, item.videoId) }
+        open(item.title, from: from)
+    }
+
+    /// The list of sources, nothing starting by itself; what is at home already is offered first.
+    func chooseSource(_ item: ContinueItem) {
+        guard mayPlay(item) else { return }
+        let r = SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil)
+        Task {
+            let held = extras.party.joined ? [] : await held(r), online: @MainActor () -> Void = { [self] in showSources(r) }
+            if held.isEmpty { online() } else { chooseCopy(of: r, held, online: online) }
+        }
+    }
+
     /// Off Continue Watching at once; back again where it couldn't be saved.
     func removeFromContinue(_ item: ContinueItem) {
         guard let p = active, let at = home.continueWatching.firstIndex(where: { $0.id == item.id }) else { return }
-        withAnimation(reads) { _ = home.continueWatching.remove(at: at) }
+        withAnimation(closesUp) { _ = home.continueWatching.remove(at: at) }
         home.keep(p.syncId)
         forgetAtTrackers(item)
         Task {
@@ -42,7 +61,7 @@ extension AppModel {
         var ids = [t.id]
         for id in [standing.ids.imdb, standing.ids.kitsu.map { "kitsu:\($0)" }, standing.ids.mal.map { "mal:\($0)" }, standing.ids.aniList.map { "anilist:\($0)" }] { if let id, !ids.contains(id) { ids.append(id) } }
         guard await forgetPlace(ids, dropped: true) else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
-        withAnimation(reads) { home.continueWatching.removeAll { ids.contains($0.title.id) } }
+        withAnimation(closesUp) { home.continueWatching.removeAll { ids.contains($0.title.id) } }
         home.keep(p.syncId)
         let outcomes = await lists.drop(standing)
         let wrong = outcomes.filter { $0.result != .dropped }

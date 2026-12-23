@@ -39,6 +39,9 @@ extension Browsing {
 public enum CuratedHome {
     /// These stand whole whatever other rows show.
     public static let repeating: Set<String> = ["tmdb-now-playing", "tmdb-on-the-air"]
+    /// Given a TorBox key, Torrentio adds the user's own TorBox torrents as a catalogue: a list of
+    /// downloads, not something to browse.
+    public static let leftOut: Set<String> = ["torrentio-torbox-torrents"]
     /// The words that belong to every catalogue's name and tell none apart (addons.ts `normalizeName`).
     private static let common: Set<String> = ["movies", "movie", "series", "shows", "show", "tv"]
 

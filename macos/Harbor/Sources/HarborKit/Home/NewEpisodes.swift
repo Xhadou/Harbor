@@ -132,6 +132,12 @@ public enum NewEpisodes {
     }
 
     /// When the show was last played: Stremio's lastWatched, else when its item last changed.
+    /// How many of a show's episodes came out since it was last watched, of the last 45 days (`useHasNewEpisode`).
+    public static func fresh(_ item: LibItem, _ videos: [Video], now: Int) -> Int {
+        guard item.type == "series", item.id.startsWith("tt"), let since = lastWatchedMs(item) else { return 0 }
+        return videos.count { v in v.released.map(isoMs).map { $0 > 0 && $0 <= now && $0 > since && now - $0 < recentMs } ?? false }
+    }
+
     public static func lastWatchedMs(_ item: LibItem) -> Int? {
         let text = item.state?.lastWatched ?? (item.mtime.isEmpty ? nil : item.mtime)
         return text.map(isoMs).flatMap { $0 > 0 ? $0 : nil }

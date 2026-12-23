@@ -47,7 +47,7 @@ cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
 
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
-cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
+cp "$repo"/src/assets/{opensubtitles,wyzie,stremio-wordmark}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
 # The lists, awards, studios and networks Discover shows: the released app's own files.
 lists="$app/Contents/Resources/Lists"
 mkdir -p "$lists/logos" "$lists/awards"

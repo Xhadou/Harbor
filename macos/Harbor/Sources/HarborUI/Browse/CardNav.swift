@@ -33,7 +33,12 @@ final class CardNav {
     /// The button in a row's heading ("See all"): one more to the right after the row's last card.
     static let end = "#end"
 
+    #if HARBOR_DRIVE
+    @ObservationIgnored var lines: () -> [Line] = { [] } { didSet { DevDrive.cards = self } }
+    func point(_ id: CardID?) { under = id; set(id) }
+    #else
     @ObservationIgnored var lines: () -> [Line] = { [] }
+    #endif
     @ObservationIgnored private(set) var focus: CardID?
     /// Where the keys start from while no card is lifted.
     @ObservationIgnored var home: CardID?

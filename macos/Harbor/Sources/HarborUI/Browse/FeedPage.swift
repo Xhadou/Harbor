@@ -336,17 +336,7 @@ private struct FeedRows: View {
         case .canon:
             plain(e, tr("The canon"), extras.shelf, sizes) { l, rect in model.open(.curated(l.id), from: rect) } card: { l, lit in CanonTile(list: l, width: sizes.tile, lit: lit) }
         case .collections:
-            let id = "extra-\(e.rawValue)", picture = (sizes.wide * 9 / 16).rounded(), sagas = session.sagas
-            RowSlot(id: id, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words) {
-                VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                    RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) }, over: (nav, id))
-                    Strip(row: id, items: sagas.front, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { s, rect in
-                        model.open(.saga(s.saga), from: rect.map { PageOrigin(rect: $0, art: sagas.art(s.saga), aspect: 9 / 16) })
-                    } card: { s, _, lit in
-                        SagaCard(saga: s, sagas: sagas, width: sizes.wide, lit: lit)
-                    }
-                }
-            }
+            SagaRow(model: model, session: session, nav: nav, row: "extra-\(e.rawValue)", sizes: sizes)
         case .people:
             let id = "extra-\(e.rawValue)", ranks = session.ranks
             RowSlot(id: id, height: 22 + CardSizes.headGap + sizes.person + 10 + CardSizes.words) {

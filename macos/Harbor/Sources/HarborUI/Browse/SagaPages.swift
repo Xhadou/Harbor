@@ -13,16 +13,20 @@ struct SagaItem: Identifiable, Equatable {
 @MainActor
 @Observable
 final class SagasModel {
-    struct Facts: Equatable { var backdrop: String?; var count: Int }
+    struct Facts: Equatable { var backdrop: String?; var count: Int; var poster: String? }
+    /// What one of them plays, and the years it spans, once its card is rested on.
+    struct Next: Equatable { var film: TitleRef?; var years: String? }
 
     let front: [SagaItem]
-    private var facts: [Int: Facts] = [:]
-    @ObservationIgnored private var asked: Set<Int> = []
+    /// Each card holds its own answer: several arriving in one turn, all drawn from here, left some cards as they were.
+    @ObservationIgnored private var facts: [Int: Facts] = [:]
+    @ObservationIgnored private var next: [Int: Next] = [:]
+    @ObservationIgnored private var asked: [Int: Task<Facts?, Never>] = [:]
     @ObservationIgnored private let browsing: Browsing
 
     init(_ session: BrowseSession) {
         browsing = session.browsing
-        front = Self.items(session.browsing.viewer.isKid ? [] : Array(collectionsCatalog.prefix(24).map { Saga(id: $0.id, name: $0.name) }))
+        front = Self.items(session.browsing.viewer.isKid ? [] : Array(collectionsCatalog.prefix(30).map { Saga(id: $0.id, name: $0.name) }))
     }
 
     static func items(_ s: [Saga]) -> [SagaItem] { s.map { SagaItem(saga: $0, backdrop: $0.backdrop) } }
@@ -30,10 +34,29 @@ final class SagasModel {
     func art(_ s: Saga) -> String? { facts[s.id]?.backdrop ?? s.backdrop }
     func count(_ s: Saga) -> Int? { facts[s.id]?.count ?? s.count }
 
-    func ask(_ s: Saga) async {
-        guard s.backdrop == nil || s.count == nil, asked.insert(s.id).inserted else { return }
-        guard let c = try? await browsing.saga(s.id, name: s.name) else { asked.remove(s.id); return }
-        withAnimation(Motion.quick) { facts[s.id] = Facts(backdrop: c.backdrop ?? c.parts.lazy.compactMap(\.background).first, count: c.parts.count) }
+    func poster(_ s: Saga) -> String? { facts[s.id]?.poster }
+    func next(_ s: Saga) -> Next? { next[s.id] }
+
+    /// The next of its films to watch (collection-film.ts).
+    func film(_ s: Saga, watched: (TitleRef) -> Bool) async -> Next? {
+        guard let c = try? await browsing.saga(s.id, name: s.name) else { return nil }
+        let found = Next(film: CollectionPick.film(c.parts, today: browsing.clock.today) { watched(TitleRef($0)) }.map { TitleRef($0) }, years: CollectionPick.years(c.parts))
+        next[s.id] = found
+        return found
+    }
+
+    /// What isn't known of it yet; nil where all of it is.
+    func ask(_ s: Saga, poster: Bool = false) async -> Facts? {
+        guard facts[s.id] == nil, s.backdrop == nil || s.count == nil || poster else { return facts[s.id] }
+        let task = asked[s.id] ?? Task { [browsing] in
+            guard let c = try? await browsing.saga(s.id, name: s.name) else { return nil }
+            return Facts(backdrop: c.backdrop ?? c.parts.lazy.compactMap(\.background).first, count: c.parts.count, poster: c.poster)
+        }
+        asked[s.id] = task
+        let found = await task.value
+        asked[s.id] = nil
+        if let found { facts[s.id] = found }
+        return found
     }
 }
 
@@ -42,10 +65,11 @@ struct SagaCard: View {
     let sagas: SagasModel
     let width: CGFloat
     let lit: Bool
+    @State private var found: SagasModel.Facts?
 
     var body: some View {
-        WideCard(name: saga.saga.name, caption: sagas.count(saga.saga).map { tr("{count} films", ["count": $0]) } ?? " ", art: sagas.art(saga.saga), width: width, lit: lit)
-            .task { await sagas.ask(saga.saga) }
+        WideCard(name: saga.saga.name, caption: (found?.count ?? sagas.count(saga.saga)).map { tr("{count} films", ["count": $0]) } ?? " ", art: found?.backdrop ?? sagas.art(saga.saga), width: width, lit: lit)
+            .task { let f = await sagas.ask(saga.saga); withAnimation(Motion.quick) { found = f } }
     }
 }
 
