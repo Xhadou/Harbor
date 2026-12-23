@@ -79,8 +79,8 @@ struct RateMenu: View {
 
     var body: some View {
         let on = desk.value != nil
-        Menu {
-            if let why = desk.refusal { Text(tr(why)) } else {
+        PanelMenu {
+            if let why = desk.refusal { PanelWords(tr(why)) } else {
                 Section(tr("Choose the frame rate the subtitle was authored for.")) {
                     option(tr("No correction (default)"), !on) { desk.apply(nil) }
                     option(tr("Auto (match video)") + " · " + SubtitleRate.text(desk.film), desk.matches) { desk.apply(desk.film, matching: true) }
@@ -96,7 +96,7 @@ struct RateMenu: View {
                 .background(Circle().fill(.white.opacity(on ? 0.95 : over ? 0.2 : 0.11)))
                 .contentShape(Circle())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
         .help(tr("Subtitle FPS")).accessibilityLabel(tr("Subtitle FPS"))
         .onHover { over = $0 }
         .animation(.easeOut(duration: 0.14), value: over)

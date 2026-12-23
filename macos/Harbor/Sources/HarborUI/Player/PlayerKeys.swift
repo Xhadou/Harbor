@@ -11,7 +11,7 @@ final class KeyWatch {
     func start(_ handle: @escaping @MainActor (NSEvent) -> Bool) {
         guard monitor == nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
-            let taken = MainActor.assumeIsolated { handle(event) }
+            let taken = MainActor.assumeIsolated { !PanelDesk.hasKeys && handle(event) }
             return taken ? nil : event
         }
     }

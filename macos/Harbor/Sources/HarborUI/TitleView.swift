@@ -516,7 +516,7 @@ struct TitleView: View {
             ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In Watchlist") : tr("Add to Watchlist"), symbol: saved ? "checkmark" : "plus") { model.save(title.ref, !saved) }
                 .contentTransition(.opacity)
                 .animation(Motion.quick, value: saved)
-                .contextMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
+                .panelMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
                 .transition(.opacity)
         }
         if !trailers.isEmpty {

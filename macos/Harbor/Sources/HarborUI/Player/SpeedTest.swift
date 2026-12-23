@@ -95,7 +95,7 @@ struct SpeedTestPart: View {
                         case .over(.speed(let mbps)):
                             Text(SpeedMeter.text(mbps)).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.ink)
                             SettingIcon(symbol: "info.circle", label: tr("Help")) { about = true }
-                                .popover(isPresented: $about, arrowEdge: .bottom) {
+                                .panelPopover(isPresented: $about) {
                                     VStack(alignment: .leading, spacing: 8) {
                                         Text(tr("Harbor opens 4 parallel requests to speed.cloudflare.com, discards the first 1.2 seconds so TCP slow-start does not tank the result, then measures until it has 150 MB or 8 seconds of steady transfer."))
                                         Text(tr("Cloudflare is a single origin, so on a very fast line this can read lower than a multi-server test. Uses up to 150 MB, with a 90 second cooldown.")).foregroundStyle(Theme.inkMuted)

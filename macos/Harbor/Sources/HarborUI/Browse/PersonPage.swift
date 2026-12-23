@@ -190,7 +190,7 @@ struct PersonScreen: View {
             HStack(spacing: 10) {
                 ForEach(person.awards) { a in
                     CardButton(id: CardID(row: "awards", item: a.id), nav: nav, press: { _ in opened = a.id }) { lit in HonourChip(award: a, lit: lit) }
-                        .popover(isPresented: Binding(get: { opened == a.id }, set: { if !$0 { opened = nil } }), arrowEdge: .bottom) {
+                        .panelPopover(isPresented: Binding(get: { opened == a.id }, set: { if !$0 { opened = nil } })) {
                             HonourList(award: a, person: person.ref.name, open: { t in opened = nil; model.open(t) }, whole: { opened = nil; model.open(.award(a.award)) })
                                 .presentationBackground(Theme.elevated)
                         }

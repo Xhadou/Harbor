@@ -84,7 +84,7 @@ struct SquadLine: View {
         let go = { sports.open(match.game) }
         Button(action: go) { EsportsLine(sports: sports, match: match, narrow: narrow, lit: over).padding(.horizontal, 12) }
             .buttonStyle(.plain).frame(height: EsportsArena.line).onHover { over = $0 }
-            .contextMenu { GameMenu(sports: sports, game: match.game) }
+            .panelMenu { GameMenu(sports: sports, game: match.game) }
             .spot("match:\(match.id)", radius: 14, press: go)
     }
 }

@@ -426,7 +426,7 @@ struct SearchScreen: View {
                 .clipShape(.rect(cornerRadius: Theme.panelRadius))
                 .contentShape(Rectangle())
             }
-            .contextMenu { TitleMenu(model: model, session: session, title: t) }
+            .panelMenu { TitleMenu(model: model, session: session, title: t) }
         }
         .padding(.horizontal, Theme.pageInset)
         .id("top")
@@ -446,7 +446,7 @@ private struct FieldKeys: NSViewRepresentable {
         func set(_ on: Bool) {
             if on, monitor == nil {
                 monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
-                    guard e.keyCode == 125, let self, e.window === view?.window, e.window?.firstResponder is NSTextView else { return e }
+                    guard e.keyCode == 125, !PanelDesk.hasKeys, let self, e.window === view?.window, e.window?.firstResponder is NSTextView else { return e }
                     down()
                     return nil
                 }

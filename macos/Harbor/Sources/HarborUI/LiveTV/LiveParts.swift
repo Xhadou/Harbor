@@ -146,7 +146,7 @@ struct ChannelMenu: View {
     var body: some View {
         Button(tr("Play"), systemImage: "play") { live.play(channel) }
         if let details { Button(tr("View details"), systemImage: "info.circle", action: details) }
-        Divider()
+        PanelRule()
         let kept = live.isFavorite(channel), pinned = live.isPinned(channel)
         Button(kept ? tr("Remove from favorites") : tr("Add to favorites"), systemImage: kept ? "star.slash" : "star") { live.toggleFavorite(channel) }
         Button(pinned ? tr("Unpin channel") : tr("Pin to top"), systemImage: pinned ? "pin.slash" : "pin") { live.togglePin(channel) }

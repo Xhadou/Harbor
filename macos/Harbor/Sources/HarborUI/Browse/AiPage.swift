@@ -122,11 +122,11 @@ struct AiButton: View {
             HStack(spacing: 6) {
                 Button { withAnimation(Motion.quick) { ai.on.toggle() } } label: { HStack(spacing: 7) { MakerMark(maker: now.maker, size: 18); Text(tr("AI search")) } }
                     .buttonStyle(PillButton(on: ai.on, large: true))
-                    .contextMenu { models(now) }
+                    .panelMenu { models(now) }
                     .accessibilityAddTraits(ai.on ? .isSelected : [])
                 if ai.on {
-                    Menu { models(now) } label: { MenuPill(text: now.label) }
-                        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(tr("AI model"))
+                    PanelMenu { models(now) } label: { MenuPill(text: now.label) }
+                        .buttonStyle(.plain).fixedSize().accessibilityLabel(tr("AI model"))
                         .transition(.opacity)
                 }
             }
@@ -138,10 +138,8 @@ struct AiButton: View {
         ForEach(ai.models, id: \.service) { s in
             Section(s.service.name) {
                 ForEach(s.list) { m in
-                    Button { ai.pick(m, at: s.service) } label: {
-                        let words = [m.label, m.recommended ? tr("Recommended") : nil, m.free ? (s.service == .groq ? tr("Free tier") : tr("Free")) : nil].compactMap { $0 }.joined(separator: " · ")
-                        if m.id == now.id { Label(words, systemImage: "checkmark") } else { Text(words) }
-                    }
+                    let words = [m.label, m.recommended ? tr("Recommended") : nil, m.free ? (s.service == .groq ? tr("Free tier") : tr("Free")) : nil].compactMap { $0 }.joined(separator: " · ")
+                    PanelChoice(words, on: m.id == now.id) { ai.pick(m, at: s.service) }
                 }
             }
         }
@@ -239,7 +237,7 @@ struct AiResults: View {
             .background(lit ? Theme.fill : .clear, in: .rect(cornerRadius: 14))
             .animation(Motion.quick, value: lit)
         }
-        .contextMenu { TitleMenu(model: model, session: session, title: t) }
+        .panelMenu { TitleMenu(model: model, session: session, title: t) }
     }
 
     private func facts(_ p: AiPick) -> String {

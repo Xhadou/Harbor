@@ -21,7 +21,7 @@ struct SubtitleLookBar: View {
                 colours
                 line
                 IconChip(icon: "slider.horizontal.3", label: tr("More subtitle options"), on: model.tools.lookOptions) { model.tools.lookOptions.toggle() }
-                    .popover(isPresented: Binding(get: { model.tools.lookOptions }, set: { model.tools.lookOptions = $0 }), arrowEdge: .bottom) { LookOptions(model: model).environment(\.layoutDirection, direction) }
+                    .panelPopover(isPresented: Binding(get: { model.tools.lookOptions }, set: { model.tools.lookOptions = $0 })) { LookOptions(model: model).environment(\.layoutDirection, direction) }
                 Chip(title: tr("Done"), on: true) { model.tools.set { model.tools.bar = nil } }
             }
             .padding(.horizontal, 18).frame(height: 54)
@@ -41,9 +41,9 @@ struct SubtitleLookBar: View {
     private var fonts: some View {
         let look = model.subtitleLook, own = SubtitleFonts.listed(model.appModel?.settings)
         let name = own.first { $0.value == look.font }?.name ?? tr(SubtitleLook.fonts.first { $0.id == look.font }?.label ?? "Inter")
-        return Menu {
+        return PanelMenu {
             ForEach(SubtitleLook.fonts, id: \.id) { f in option(tr(f.label), f.id) }
-            if !own.isEmpty { Divider() }
+            if !own.isEmpty { PanelRule() }
             ForEach(own) { f in option(f.name, f.value) }
         } label: {
             HStack(spacing: 5) {
@@ -52,7 +52,7 @@ struct SubtitleLookBar: View {
             }
             .padding(.horizontal, 4).frame(height: 28).contentShape(Rectangle())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
         .help(tr("Font"))
     }
 
@@ -206,7 +206,7 @@ struct SavedLooksRow: View {
             Chip(title: on && changed ? "\(l.name) •" : l.name, on: on && !changed) { picked = l.id; apply(l.values) }
                 .help(tr("Click to apply · Right-click to delete"))
                 .accessibilityHint(on && changed ? tr("unsaved changes") : "")
-                .contextMenu { Button(tr("Remove {name}", ["name": l.name]), role: .destructive) { looks.remove(l.id); if on { picked = nil }; read() } }
+                .panelMenu { Button(tr("Remove {name}", ["name": l.name]), role: .destructive) { looks.remove(l.id); if on { picked = nil }; read() } }
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
         }
     }

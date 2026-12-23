@@ -73,7 +73,7 @@ struct MainView: View {
             .background(Theme.canvas)
             .clipped()
             .contentShape(Rectangle())
-            .contextMenu { PageMenu(model: model) }
+            .panelMenu { PageMenu(model: model) }
             .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
@@ -210,7 +210,7 @@ private struct HoldsKeys: ViewModifier {
     @Environment(\.overPlayer) private var over
 
     func body(content: Content) -> some View {
-        let playing = (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil
+        let playing = (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || PanelKeys.shared.taken
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -218,7 +218,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil })
+                await claimKeys(focused, unless: { (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || PanelKeys.shared.taken })
             }
     }
 }

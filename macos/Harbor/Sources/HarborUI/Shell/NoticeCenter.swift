@@ -115,7 +115,7 @@ struct NoticeBell: View {
         .animation(Motion.quick, value: n)
         .help(tr("Notifications"))
         .accessibilityLabel(n > 0 ? "\(tr("Notifications")), \(n)" : tr("Notifications"))
-        .popover(isPresented: $desk.open, arrowEdge: .top) { NoticeList(desk: desk).environment(\.layoutDirection, desk.direction).environment(\.locale, desk.locale) }
+        .panelPopover(isPresented: $desk.open) { NoticeList(desk: desk).environment(\.layoutDirection, desk.direction).environment(\.locale, desk.locale) }
         .onChange(of: desk.open) { _, open in if open { Task { await desk.refresh() } } else { desk.read() } }
     }
 }
@@ -128,7 +128,7 @@ private struct NoticeList: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 if opened != nil {
-                    Button { show(nil) } label: { Label(tr("Back"), systemImage: "chevron.backward") }.buttonStyle(.plain).foregroundStyle(Theme.inkMuted).keyboardShortcut(.cancelAction)
+                    Button { show(nil) } label: { Label(tr("Back"), systemImage: "chevron.backward") }.buttonStyle(.plain).foregroundStyle(Theme.inkMuted)
                 } else {
                     Text(tr("Notifications")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink).fixedSize()
                 }
@@ -137,8 +137,8 @@ private struct NoticeList: View {
                     // Side by side they don't fit beside the heading in every language.
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 10) { actions }.buttonStyle(.plain).lineLimit(1).fixedSize()
-                        Menu { actions } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .semibold)).frame(width: 28, height: 20).contentShape(Rectangle()) }
-                            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(tr("More"))
+                        PanelMenu { actions } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .semibold)).frame(width: 28, height: 20).contentShape(Rectangle()) }
+                            .buttonStyle(.plain).fixedSize().accessibilityLabel(tr("More"))
                     }
                     .foregroundStyle(Theme.inkMuted)
                 }
@@ -151,6 +151,7 @@ private struct NoticeList: View {
             .clipped()
         }
         .frame(width: 360)
+        .panelEscape(opened != nil) { show(nil) }
     }
 
     @ViewBuilder private var actions: some View {

@@ -95,7 +95,7 @@ struct LiveGuideView: View {
         .onDisappear { if let id = live.activeId, playing == nil { live.guidePlaces[id] = .init(time: from + sight.halves.lowerBound * Self.half, row: sight.rows.lowerBound) } }
         .onChange(of: channels.first?.id) { cursor.key(nil); if placed { scroll(x: nil, y: 0) } }
         .onChange(of: cursor.turn) { follow() }
-        .sheet(item: $matching) { ch in GuideMatchSheet(live: live, channel: ch) { matching = nil } }
+        .sheet(item: $matching) { ch in GuideMatchSheet(live: live, channel: ch) { matching = nil }.panelHost() }
         // Time runs from the left in every language here, and the arrow keys with it.
         .environment(\.layoutDirection, .leftToRight)
         .overlay(alignment: .bottomTrailing) { if playing == nil { GuideCorner(live: live, glance: glance).padding(24) } }
@@ -138,7 +138,7 @@ struct LiveGuideView: View {
                     ground.frame(width: Self.column, height: CGFloat(rows.count) * Self.row)
                     ForEach(rows, id: \.self) { r in
                         GuideChannelCell(live: live, cursor: cursor, row: r, channel: channels[r], playing: channels[r].id == playing) { press(channels[r], nil) }
-                            .contextMenu {
+                            .panelMenu {
                                 ChannelMenu(live: live, browse: browse, channel: channels[r]) { details(channels[r], nil) }
                                 if live.guide != nil { Button(tr("Match EPG"), systemImage: "link") { matching = channels[r] } }
                             }

@@ -147,7 +147,7 @@ struct LiveHero: View {
             }
         }
         .onHover { over = $0 }
-        .contextMenu { ChannelMenu(live: live, channel: ch) }
+        .panelMenu { ChannelMenu(live: live, channel: ch) }
         .onChange(of: running ? ch.id : nil, initial: true) { _, id in preview.show(id == nil ? nil : ch) }
         .onDisappear { preview.close() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { n in

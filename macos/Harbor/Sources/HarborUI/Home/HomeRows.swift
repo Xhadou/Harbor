@@ -99,12 +99,12 @@ struct NewEpisodesRow: View {
                 Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { e, rect in model.openEpisode(e, from: rect) } card: { e, _, lit in
                     let _ = nav.clearing(CardID(row: Self.row, item: e.key)) { model.dismissEpisodes([e.key]) }
                     NewEpisodeCard(episode: e, width: sizes.wide, lit: lit) { model.dismissEpisodes([e.key]) }
-                        .contextMenu {
+                        .panelMenu {
                             Button(tr("Play"), systemImage: "play") {
                                 model.launch(SourcesRequest(title: TitleRef(id: e.seriesId, type: "series", name: e.seriesName, poster: e.poster), videoId: e.videoId, startMs: nil))
                             }
                             Button(tr("More info"), systemImage: "info.circle") { model.openEpisode(e, from: nil) }
-                            Divider()
+                            PanelRule()
                             Button(tr("Dismiss"), systemImage: "xmark") { model.dismissEpisodes([e.key]) }
                         }
                 }

@@ -25,6 +25,17 @@ final class HomeDesk {
     func drop() { dialog = nil }
 }
 
+extension View {
+    /// A yes or no over the window about what `item` names.
+    func asks<T>(_ item: Binding<T?>, on desk: HomeDesk, title: @escaping (T) -> String, text: @escaping (T) -> String, action: @escaping (T) -> String, go: @escaping (T) -> Void) -> some View {
+        onChange(of: item.wrappedValue != nil) { _, on in
+            guard on, let t = item.wrappedValue else { return }
+            item.wrappedValue = nil
+            desk.ask { close in ConfirmDialog(title: title(t), text: text(t), action: action(t), danger: true, go: { go(t) }, close: close) }
+        }
+    }
+}
+
 struct DeskLayer: View {
     let desk: HomeDesk
     let saying: Saying?
@@ -163,7 +174,7 @@ struct Chooser<Above: View>: View {
         .opacity(c.enabled ? 1 : 0.45)
         .animation(Motion.quick, value: on)
         .onHover { inside in if inside, c.enabled { over = c.id; lit = c.id } else if over == c.id { over = nil } }
-        .contextMenu { ForEach(Array(c.menu.enumerated()), id: \.offset) { _, m in Button(m.title, action: m.action) } }
+        .panelMenu { ForEach(Array(c.menu.enumerated()), id: \.offset) { _, m in Button(m.title, action: m.action) } }
         .id(c.id)
     }
 }

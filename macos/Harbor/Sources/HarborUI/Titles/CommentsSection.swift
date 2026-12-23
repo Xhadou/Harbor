@@ -683,13 +683,13 @@ struct TranslateBar: View {
     var body: some View {
         HStack(spacing: 8) {
             if missed > 0, !reader.allBusy { Text(tr("{n} reviews couldn't be translated. Try again.", ["n": missed])).font(Typeface.small).foregroundStyle(Theme.danger).transition(.opacity) }
-            Menu {
-                ForEach(Words.languages, id: \.code) { l in Toggle(isOn: Binding(get: { reader.target == l.code }, set: { _ in reader.target = l.code })) { Text(verbatim: l.nativeLabel) } }
+            PanelMenu {
+                ForEach(Words.languages, id: \.code) { l in Toggle(l.nativeLabel, isOn: Binding(get: { reader.target == l.code }, set: { _ in reader.target = l.code })) }
             } label: {
                 HStack(spacing: 6) { Text(verbatim: Words.languages.first { $0.code == reader.target }?.nativeLabel ?? ""); Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.inkSubtle) }
                     .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkMuted).padding(.horizontal, 12).frame(height: 28).background(Theme.fillWell, in: .capsule).contentShape(Capsule())
             }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(tr("Translate reviews to"))
+            .buttonStyle(.plain).fixedSize().accessibilityLabel(tr("Translate reviews to"))
             Button { Task { missed = await reader.translate(texts) } } label: {
                 HStack(spacing: 6) { if reader.allBusy { ProgressView().controlSize(.mini) } else { Image(systemName: "translate").imageScale(.small) }; Text(tr("Translate all")) }
                     .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.ink).padding(.horizontal, 12).frame(height: 28).background(Theme.fill, in: .capsule).contentShape(Capsule())

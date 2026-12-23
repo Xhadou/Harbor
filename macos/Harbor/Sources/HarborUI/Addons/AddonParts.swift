@@ -91,7 +91,7 @@ struct AddonRow: View {
                 .animation(Motion.quick, value: lit).animation(Motion.quick, value: over)
         }
         .accessibilityElement(children: .contain)
-        .contextMenu { AddonMenu(addon: addon) }
+        .panelMenu { AddonMenu(addon: addon) }
     }
 
     private func open() { model.open(.addon(addon)) }
@@ -150,7 +150,7 @@ struct AddonCard: View {
         .onHover { over = $0 }
         .spot(place, press: open) { v, lit in v.lift(lit || over, width: width) }
         .accessibilityElement(children: .contain)
-        .contextMenu { AddonMenu(addon: addon) }
+        .panelMenu { AddonMenu(addon: addon) }
     }
 
     private func open() { model.open(.addon(addon)) }

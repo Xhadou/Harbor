@@ -111,7 +111,7 @@ struct CuratedScreen: View {
             CardButton(id: CardID(row: row, item: i.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
                 PosterPicture(title: t, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: 10)).lift(lit, width: w)
             }
-            .contextMenu { TitleMenu(model: model, session: session, title: t) }
+            .panelMenu { TitleMenu(model: model, session: session, title: t) }
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(verbatim: i.title).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)

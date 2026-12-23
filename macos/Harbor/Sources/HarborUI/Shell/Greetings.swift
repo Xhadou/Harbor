@@ -337,7 +337,7 @@ struct PlayModeTip: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .popover(isPresented: $shown, arrowEdge: .bottom) {
+            .panelPopover(isPresented: $shown, quiet: true) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(tr("Auto-loading the best stream")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text(tr("Switch to Manual in settings if you'd rather pick the source yourself.")).font(.system(size: 12)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)

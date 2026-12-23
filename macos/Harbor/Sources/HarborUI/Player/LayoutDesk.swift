@@ -48,10 +48,10 @@ struct LayoutPicker: View {
         let all = model.playerLayouts, style = model.layoutStyle, now = all.current(style)
         HStack(spacing: 8) {
             if let asks { question(asks, now) } else {
-                Menu {
+                PanelMenu {
                     Section(tr("Profiles")) {
                         ForEach(all.of(style)) { p in Toggle(p.name, isOn: Binding(get: { p.id == now?.id }, set: { _ in put { $0.pick(p.id) } })) }
-                        if all.of(style).isEmpty { Text(tr("No saved profiles yet.")) }
+                        if all.of(style).isEmpty { PanelWords(tr("No saved profiles yet.")) }
                     }
                     Section {
                         Button(tr("Save as new profile..."), systemImage: "plus") { ask(.new, "") }
@@ -72,7 +72,7 @@ struct LayoutPicker: View {
                     .padding(.horizontal, inSettings ? 14 : 13).frame(height: inSettings ? 34 : 30)
                     .background(.white.opacity(inSettings ? 0.08 : 0.13), in: .rect(cornerRadius: inSettings ? 10 : 15)).contentShape(Rectangle())
                 }
-                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                .buttonStyle(.plain).fixedSize()
                 .accessibilityLabel(tr("Profiles")).accessibilityValue(now?.name ?? tr("No profile"))
             }
         }

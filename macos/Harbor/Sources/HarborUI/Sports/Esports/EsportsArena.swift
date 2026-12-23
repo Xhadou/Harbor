@@ -174,7 +174,7 @@ struct EsportsArena: View {
             ForEach(g.matches) { m in
                 CardButton(id: CardID(row: "e:\(g.id)", item: m.id), nav: nav, press: { rect in sports.open(m.game, from: rect) }) { lit in EsportsLine(sports: sports, match: m, narrow: width < 720, lit: lit) }
                     .frame(height: Self.line)
-                    .contextMenu {
+                    .panelMenu {
                         GameMenu(sports: sports, game: m.game)
                         if m.state != .post { ForEach(m.streams.prefix(4)) { s in Button(tr("Watch broadcast") + " · " + s.title, systemImage: "play.tv") { EsportsLinks.open(s.url) } } }
                     }
@@ -219,7 +219,7 @@ private struct DayPill: View {
                 HStack(spacing: 7) { Image(systemName: "calendar"); if let day { Text(verbatim: sports.days.format(sports.days.start(of: day) + 12 * 3_600_000, "EEE d MMM", SportsWords.locale)).lineLimit(1) } }
             }
             .buttonStyle(PillButton(on: day != nil)).help(tr("Choose date")).accessibilityLabel(tr("Choose date"))
-            .popover(isPresented: $sports.choosesDay, arrowEdge: .bottom) {
+            .panelPopover(isPresented: $sports.choosesDay) {
                 DatePicker("", selection: Binding(get: { Days.date(isoDay(day ?? sports.today)) ?? Date() }, set: { d in sports.choosesDay = false; day = sports.days.stamp(Int(d.timeIntervalSince1970 * 1000)) }), displayedComponents: .date)
                     .datePickerStyle(.graphical).labelsHidden().tint(Theme.ink).environment(\.locale, SportsWords.locale).padding(14)
             }

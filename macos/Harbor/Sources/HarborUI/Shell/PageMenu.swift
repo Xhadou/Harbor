@@ -8,13 +8,13 @@ struct PageMenu: View {
     var body: some View {
         Button(tr("common.back"), systemImage: "arrow.left") { model.goBack() }.disabled(!model.canGoBack)
         Button(tr("Refresh"), systemImage: "arrow.clockwise") { model.refreshHome() }
-        Divider()
+        PanelRule()
         let last = model.home.continueWatching.first
         Button(tr("Resume last watched"), systemImage: "play") { if let last { model.resume(last) } }.disabled(last == nil)
-        Divider()
-        Menu(tr("Go to"), systemImage: "location") {
+        PanelRule()
+        PanelMenu(tr("Go to"), systemImage: "location") {
             ForEach(model.places) { p in
-                Button(p.title, systemImage: p.symbol) { model.goTo(p) }
+                Button { model.goTo(p) } label: { SpokenLabel(title: p.title, shown: Label { Text(p.title) } icon: { PlaceIcon(place: p) }) }
             }
         }
         if model.extras.social.hasPage, let mine = model.extras.social.handle {

@@ -339,7 +339,7 @@ private struct ServerEditor: View {
             HStack(spacing: 8) {
                 SettingField(placeholder: tr("Paste your Plex token"), text: $token, secure: true, width: Self.width - 38, focus: $onToken, submit: save)
                 SettingIcon(symbol: "questionmark.circle", label: tr("How to find a Plex access token")) { help.toggle() }
-                    .popover(isPresented: $help, arrowEdge: .top) { TokenHelp() }
+                    .panelPopover(isPresented: $help) { TokenHelp() }
             }
         }
     }

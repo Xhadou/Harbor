@@ -60,7 +60,7 @@ struct HotEventsView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(g.cell), spacing: GridFit.gap), count: g.columns), alignment: .leading, spacing: 22) {
                         ForEach(items.dropFirst()) { h in
                             CardButton(id: CardID(row: "more", item: h.id), nav: nav, press: { sports.open(h.game, from: $0) }) { lit in GameCard(sports: sports, game: h.game, width: g.cell, lit: lit) }
-                                .contextMenu { GameMenu(sports: sports, game: h.game) }
+                                .panelMenu { GameMenu(sports: sports, game: h.game) }
                         }
                     }
                     .id("more")
@@ -84,7 +84,7 @@ struct HotEventsView: View {
 
     private func poster(_ h: SportsPicks.Hot, _ w: CGFloat, _ height: CGFloat) -> some View {
         CardButton(id: CardID(row: "lead", item: h.id), nav: nav, press: { sports.open(h.game, from: $0) }) { lit in LeadPoster(sports: sports, hot: h, width: w, height: height, lit: lit) }
-            .id("lead").contextMenu { GameMenu(sports: sports, game: h.game) }
+            .id("lead").panelMenu { GameMenu(sports: sports, game: h.game) }
     }
 
     private func list(_ games: [SportsGame], height: CGFloat?) -> some View {
@@ -95,7 +95,7 @@ struct HotEventsView: View {
                 VStack(spacing: 6) {
                     ForEach(games) { g in
                         CardButton(id: CardID(row: "week", item: g.id), nav: nav, press: { sports.open(g, from: $0) }) { lit in WeekRow(sports: sports, game: g, lit: lit) }
-                            .contextMenu { GameMenu(sports: sports, game: g) }
+                            .panelMenu { GameMenu(sports: sports, game: g) }
                     }
                 }
                 .padding(.bottom, height == nil ? 0 : 28)

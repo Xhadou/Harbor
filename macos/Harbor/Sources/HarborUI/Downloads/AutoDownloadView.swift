@@ -166,13 +166,13 @@ private struct AutoSeriesRow: View {
     private func say(_ s: String) -> some View { Text(s).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).frame(height: 24) }
 
     private func choice(_ now: String, _ all: [(name: String, on: Bool, pick: (inout AutoSeries) -> Void)]) -> some View {
-        Menu {
+        PanelMenu {
             ForEach(Array(all.enumerated()), id: \.offset) { _, c in Toggle(c.name, isOn: Binding(get: { c.on }, set: { _ in desk.change(series.id, c.pick) })) }
         } label: {
             HStack(spacing: 4) { Text(now); Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.inkMuted) }
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).padding(.horizontal, 8).frame(height: 24)
                 .background(Theme.raised, in: .capsule).contentShape(Capsule())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
     }
 }

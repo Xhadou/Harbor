@@ -61,10 +61,7 @@ struct DownloadsView: View {
             endSelecting()
             return .handled
         }
-        .confirmationDialog(asking.map(question) ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { a in
-            Button(a.what == .cancel ? tr("Confirm cancellation") : deleteTitle(a.items.count), role: .destructive) { perform(a) }
-            Button(tr("common.cancel"), role: .cancel) {}
-        } message: { a in Text(message(a)) }
+        .asks($asking, on: model.desk, title: question, text: message, action: { $0.what == .cancel ? tr("Confirm cancellation") : deleteTitle($0.items.count) }, go: perform)
     }
 
     // MARK: The top
@@ -87,7 +84,7 @@ struct DownloadsView: View {
             }
             .buttonStyle(.plain).foregroundStyle(Theme.ink)
             .glassEffect(.regular.interactive(), in: .capsule)
-            .popover(isPresented: $place, arrowEdge: .bottom) { SaveLocation(model: model, center: center) }
+            .panelPopover(isPresented: $place) { SaveLocation(model: model, center: center) }
         }
     }
 
@@ -133,7 +130,7 @@ struct DownloadsView: View {
                     Spacer()
                     Button(tr("Select all")) { withAnimation(Motion.quick) { selected = Set(shown.map(\.id)) } }
                     Button(tr("Clear")) { withAnimation(Motion.quick) { selected = [] } }.disabled(chosen.isEmpty)
-                    Menu(tr("Actions")) { batch(chosen) }.menuStyle(.button).buttonStyle(.glass).tint(Theme.ink).fixedSize().disabled(chosen.isEmpty)
+                    PanelMenu(tr("Actions")) { batch(chosen) }.buttonStyle(.glass).tint(Theme.ink).fixedSize().disabled(chosen.isEmpty)
                 }
                 .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                 .padding(.horizontal, 16).frame(height: 48)
@@ -187,7 +184,7 @@ struct DownloadsView: View {
             .padding(.horizontal, 12).padding(.vertical, 10)
             .contentShape(Rectangle())
             .onTapGesture { if selecting { withAnimation(Motion.quick) { all ? selected.subtract(g.items.map(\.id)) : selected.formUnion(g.items.map(\.id)) } } }
-            .contextMenu { batch(g.items) }
+            .panelMenu { batch(g.items) }
             VStack(spacing: 2) { ForEach(g.items) { d in row(d, inShow: true).id(d.id) } }
                 .padding([.horizontal, .bottom], 6)
         }
@@ -198,7 +195,7 @@ struct DownloadsView: View {
         DownloadLine(center: center, item: d, inShow: inShow, focused: focus == d.id, selecting: selecting, selected: selected.contains(d.id),
                      ask: { asking = .init(what: $0, items: [d]) }, menu: { AnyView(actions(d)) })
             .onTapGesture { if selecting { withAnimation(Motion.quick) { selected.formSymmetricDifference([d.id]) } } else { focus = d.id } }
-            .contextMenu { if !selecting { actions(d) } }
+            .panelMenu { if !selecting { actions(d) } }
     }
 
     private func tick(_ on: Bool) -> some View { SelectionTick(on: on) }
@@ -209,14 +206,14 @@ struct DownloadsView: View {
             let resumes = model.resumeMs(TitleRef(d), videoId: d.videoId) != nil
             if resumes { Button(tr("Resume playback"), systemImage: "play.fill") { center.play(d) } }
             Button(resumes ? tr("Play from beginning") : tr("Play"), systemImage: resumes ? "arrow.counterclockwise" : "play.fill") { center.play(d, fromStart: true) }
-            Divider()
+            PanelRule()
             Button(tr("Show in folder"), systemImage: "folder") { center.reveal(d) }
         }
         if can.pause { Button(tr("Pause download"), systemImage: "pause") { center.pause(d.id) } }
         if can.resume { Button(tr("Resume download"), systemImage: "play") { center.resume(d.id) } }
         if can.retry { Button(tr("Retry download"), systemImage: "arrow.clockwise") { center.retry(d.id) } }
         if can.cancel { Button(tr("Cancel download"), systemImage: "xmark") { asking = .init(what: .cancel, items: [d]) } }
-        Divider()
+        PanelRule()
         Button(tr("Delete file"), systemImage: "trash", role: .destructive) { asking = .init(what: .delete, items: [d]) }.disabled(!can.delete)
     }
 
@@ -227,7 +224,7 @@ struct DownloadsView: View {
         if !resuming.isEmpty { Button(tr("Resume {count} downloads", ["count": resuming.count]), systemImage: "play") { resuming.forEach { center.resume($0.id) } } }
         if !retrying.isEmpty { Button(tr("Retry {count} downloads", ["count": retrying.count]), systemImage: "arrow.clockwise") { retrying.forEach { center.retry($0.id) } } }
         if !cancelling.isEmpty { Button(tr("Cancel {count} downloads", ["count": cancelling.count]), systemImage: "xmark") { asking = .init(what: .cancel, items: cancelling) } }
-        Divider()
+        PanelRule()
         Button(tr("Delete {count} downloads", ["count": all.count]), systemImage: "trash", role: .destructive) { asking = .init(what: .delete, items: all) }
     }
 
@@ -381,8 +378,8 @@ private struct DownloadLine: View {
                 if can.retry { button("arrow.clockwise", tr("Retry download")) { center.retry(item.id) } }
                 button("trash", tr("Delete file")) { ask(.delete) }
             }
-            Menu { menu() } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .semibold)).frame(width: 34, height: 34).contentShape(Circle()) }
-                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).foregroundStyle(Theme.inkMuted).fixedSize().help(tr("More actions"))
+            PanelMenu { menu() } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .semibold)).frame(width: 34, height: 34).contentShape(Circle()) }
+                .buttonStyle(.plain).foregroundStyle(Theme.inkMuted).fixedSize().help(tr("More actions"))
         }
         .disabled(center.removing.contains(item.id))
     }

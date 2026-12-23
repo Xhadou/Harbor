@@ -35,7 +35,7 @@ struct LivePage: View {
         .animation(Motion.quick, value: live.phase)
         .animation(Motion.quick, value: live.guideError)
         .modifier(PlaylistSheets(live: live))
-        .sheet(item: $details) { ch in ChannelDetails(live: live, channel: ch.channel, slot: ch.slot) { details = nil } }
+        .sheet(item: $details) { ch in ChannelDetails(live: live, channel: ch.channel, slot: ch.slot) { details = nil }.panelHost() }
         .onAppear { live.appear() }
         .onDisappear { live.disappear() }
     }

@@ -168,7 +168,7 @@ struct SourcesView: View {
         .overlay(alignment: .trailing) {
             if actions { HStack(spacing: 8) { SourceActions(model: model, source: s.parsed, shown: lit); pill(s, lit: lit).hidden() }.padding(.trailing, 18) }
         }
-        .contextMenu {
+        .panelMenu {
             if !request.download {
                 if !page { Button(tr("Play"), systemImage: "play.fill") { play(s) } }
                 if model.canDownload, !page { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { model.download(s, for: request) } }

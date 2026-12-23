@@ -435,7 +435,7 @@ struct TitleRow: View {
                                        preview: opened.flatMap { nav.previews.open == CardID(row: row, item: t.id) ? .init(nav.previews, width: $0) : nil })
                         }
                     }
-                    .contextMenu { if let session { TitleMenu(model: model, session: session, title: t) } }
+                    .panelMenu { if let session { TitleMenu(model: model, session: session, title: t) } }
                 }
                 .onChange(of: opened == nil ? [] : items, initial: true) { _, list in nav.previews.model = model; nav.previews.rows[row] = list }
                 .onDisappear { if nav.previews.open?.row == row { nav.previews.stop() } }
@@ -485,7 +485,7 @@ struct TitleGridView: View {
                 CardButton(id: CardID(row: row, item: t.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
                     PosterCard(title: t, width: w, lit: lit, watched: session.isWatched(t), caption: captions[t.id], badge: badges[t.id])
                         .frame(height: tall, alignment: .top)
-                        .contextMenu { TitleMenu(model: model, session: session, title: t) }
+                        .panelMenu { TitleMenu(model: model, session: session, title: t) }
                 }
                 .onAppear { if i >= items.count - sizes.columns * 2 { more?() } }
             }

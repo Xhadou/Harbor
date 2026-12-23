@@ -209,14 +209,14 @@ struct ServersTab: View {
                 .overlay(alignment: .top) { if ref.poster == nil { NoPicture(lit: lit).frame(width: w, height: w * 1.5) } }
                 .frame(height: look.height(poster: w * 1.5), alignment: .top)
         }
-        .contextMenu {
+        .panelMenu {
             if t.isKnown {
                 Button(t.kind == .series ? tr("Choose episode") : tr("Choose version"), systemImage: "play") { model.openAtHome(t, as: ref) }
                 Button(tr("View details"), systemImage: "info.circle") { model.openDetails(t, as: ref) }
                 if model.canDownload { Button(tr("Choose version to download"), systemImage: "arrow.down.to.line") { model.openAtHome(t, as: ref, saving: true) } }
             }
             Button(tr("Fix match"), systemImage: "wand.and.sparkles") { model.identify(t) }
-            Divider()
+            PanelRule()
             Button(tr("Manage home servers"), systemImage: "server.rack", action: model.manageServers)
         }
     }
@@ -279,13 +279,14 @@ struct GenrePicker: View {
     @Binding var picked: Set<String>
 
     var body: some View {
-        Menu {
+        PanelMenu {
             ForEach(all, id: \.name) { g in
                 Toggle("\(GenreNames.shown(g.name)) (\(g.count))", isOn: Binding(get: { picked.contains(g.name) }, set: { on in if on { picked.insert(g.name) } else { picked.remove(g.name) } }))
             }
-            if !picked.isEmpty { Divider(); Button(tr("Clear genres")) { picked = [] } }
+            .environment(\.panelStays, true)
+            if !picked.isEmpty { PanelRule(); Button(tr("Clear genres")) { picked = [] } }
         } label: { MenuPill(text: picked.isEmpty ? tr("Genre") : picked.count == 1 ? GenreNames.shown(picked.first!) : tr("{n} genres", ["n": picked.count]), on: !picked.isEmpty) }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .buttonStyle(.plain).fixedSize()
     }
 }
 
@@ -293,11 +294,12 @@ struct ShelfSort: View {
     @Binding var shelf: ServerShelf
 
     var body: some View {
-        Menu {
-            Picker("", selection: $shelf.sort.animation(Motion.quick)) { ForEach(ServerShelf.Sort.allCases, id: \.self) { Text(tr($0.label)).tag($0) } }.pickerStyle(.inline).labelsHidden()
-            Picker("", selection: $shelf.descending.animation(Motion.quick)) { Text(tr("Ascending")).tag(false); Text(tr("Descending")).tag(true) }.pickerStyle(.inline).labelsHidden()
+        PanelMenu {
+            ForEach(ServerShelf.Sort.allCases, id: \.self) { s in PanelChoice(tr(s.label), on: shelf.sort == s) { withAnimation(Motion.quick) { shelf.sort = s } } }
+            PanelRule()
+            ForEach([false, true], id: \.self) { d in PanelChoice(d ? tr("Descending") : tr("Ascending"), on: shelf.descending == d) { withAnimation(Motion.quick) { shelf.descending = d } } }
         } label: { MenuPill(text: tr(shelf.sort.label), symbol: shelf.descending ? "arrow.down" : "arrow.up") }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .buttonStyle(.plain).fixedSize()
             .accessibilityLabel(tr("Sort"))
     }
 }

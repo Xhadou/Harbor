@@ -162,7 +162,7 @@ struct PickerRow: View {
         Color.clear.spot("row:\(source.id)", press: { press(source) }) { _, lit in row(lit: lit || over, failed: failed, picked: picked) }
         .onTapGesture { press(source) }
         .onHover { over = $0 }
-        .contextMenu {
+        .panelMenu {
             Button(source.opensPage ? tr("Open in browser") : tr("Play"), systemImage: source.opensPage ? "arrow.up.forward.square" : "play.fill") { press(source) }
             if let link { Button(link.hasPrefix("magnet:") ? tr("Copy magnet link") : tr("Copy link"), systemImage: "doc.on.doc", action: copy) }
         }

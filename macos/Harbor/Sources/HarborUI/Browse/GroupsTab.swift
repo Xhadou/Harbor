@@ -142,7 +142,7 @@ struct GroupsRow: View {
             Strip(row: row.id, items: items, nav: nav, cell: sizes.wide, height: sizes.wide * 9 / 16 + 8 + CardSizes.words) { g, rect in
                 model.open(.group(g.id), from: rect.map { PageOrigin(rect: $0, art: g.image, aspect: 9 / 16) })
             } card: { g, _, lit in
-                GroupCard(group: g, width: sizes.wide, lit: lit).contextMenu {
+                GroupCard(group: g, width: sizes.wide, lit: lit).panelMenu {
                     Button(tr("Open"), systemImage: "rectangle.stack") { model.open(.group(g.id), from: nil) }
                     Button(tr("Remove from Home"), systemImage: "minus.circle") { var g = g; g.onHome = false; model.extras.groups.keep(g) }
                 }
@@ -185,7 +185,7 @@ struct GroupsTab: View {
         .onAppear { shelves.lines[.groups] = { [desk, sizes] in [.init(row: Self.row, items: desk.all.map(\.id), columns: sizes.wideColumns)] } }
         .onChange(of: draft != nil) { _, on in shelves.typing = on }
         .onDisappear { shelves.typing = false }
-        .sheet(item: $draft) { d in GroupEditor(model: model, draft: d) { id in model.open(.group(id), from: nil) } }
+        .sheet(item: $draft) { d in GroupEditor(model: model, draft: d) { id in model.open(.group(id), from: nil) }.panelHost() }
     }
 
     private func grid(_ groups: [ListGroup]) -> some View {
@@ -194,14 +194,14 @@ struct GroupsTab: View {
             ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
                 CardButton(id: CardID(row: Self.row, item: g.id), nav: nav, press: { rect in model.open(.group(g.id), from: rect.map { PageOrigin(rect: $0, art: g.image, aspect: 9 / 16) }) }) { lit in
                     GroupCard(group: g, width: w, lit: lit, note: g.count)
-                        .contextMenu {
+                        .panelMenu {
                             Button(tr("Open"), systemImage: "rectangle.stack") { model.open(.group(g.id), from: nil) }
                             Button(tr("Edit group"), systemImage: "pencil") { draft = GroupDraft(g) }
                             Button(g.onHome ? tr("Remove from Home") : tr("Add to Home"), systemImage: g.onHome ? "minus.circle" : "house") { var g = g; g.onHome.toggle(); desk.keep(g) }
-                            Divider()
+                            PanelRule()
                             Button(tr("Move earlier"), systemImage: "arrow.backward") { desk.move(g.id, to: i - 1) }.disabled(i == 0)
                             Button(tr("Move later"), systemImage: "arrow.forward") { desk.move(g.id, to: i + 1) }.disabled(i == groups.count - 1)
-                            Divider()
+                            PanelRule()
                             Button(tr("Delete group"), systemImage: "trash", role: .destructive) { model.remove(g) }
                         }
                 }
@@ -262,7 +262,7 @@ private struct GroupSectionsPart: View {
         .sheet(item: $naming) { s in SheetForm(title: s.name.isEmpty ? tr("New Home section") : tr("Rename"), button: tr("Save"), fields: [.init(label: tr("Section name"), value: s.name, needed: true)]) { v in
             desk.keep(GroupSection(id: s.id, name: v[0]))
             return nil
-        } }
+        }.panelHost() }
     }
 }
 
@@ -298,8 +298,8 @@ struct GroupScreen: View {
         }
         .onAppear { nav.onDwell = { c in if let t = shown[c.row]?.items.first(where: { $0.id == c.item }) { session.rested(on: t) } } }
         .task(id: group?.lists.map(\.address)) { read(again: false) }
-        .sheet(item: $draft) { d in GroupEditor(model: model, draft: d) { _ in } }
-        .sheet(item: $list) { l in listForm(l) }
+        .sheet(item: $draft) { d in GroupEditor(model: model, draft: d) { _ in }.panelHost() }
+        .sheet(item: $list) { l in listForm(l).panelHost() }
     }
 
     private func head(_ g: ListGroup) -> some View {
@@ -533,11 +533,11 @@ private struct GroupEditor: View {
                 Divider().overlay(Theme.fillWell)
                 line(tr("Home section")) {
                     let picked = desk.sections.first { $0.id == draft.section }
-                    Menu {
+                    PanelMenu {
                         Toggle(tr("My Groups"), isOn: Binding(get: { picked == nil }, set: { if $0 { draft.section = nil } }))
                         ForEach(desk.sections) { s in Toggle(desk.name(s), isOn: Binding(get: { picked == s }, set: { if $0 { draft.section = s.id } })) }
                     } label: { MenuPill(text: picked.map(desk.name) ?? tr("My Groups"), on: false) }
-                        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(tr("Home section"))
+                        .buttonStyle(.plain).fixedSize().accessibilityLabel(tr("Home section"))
                 }
             }
             .background(Theme.fillWell, in: .rect(cornerRadius: Theme.cardRadius))

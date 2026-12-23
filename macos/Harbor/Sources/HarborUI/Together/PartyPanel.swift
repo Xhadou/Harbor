@@ -354,7 +354,7 @@ struct PartyButton: View {
         .glassEffect(.regular.interactive(), in: .capsule)
         .help(tr("Watch Together"))
         .accessibilityLabel(tr("Watch Together"))
-        .popover(isPresented: Binding(get: { party.panelOpen }, set: { party.panelOpen = $0 }), arrowEdge: .bottom) {
+        .panelPopover(isPresented: Binding(get: { party.panelOpen }, set: { party.panelOpen = $0 })) {
             PartyPanel(party: party).frame(width: 340).preferredColorScheme(.dark)
         }
     }

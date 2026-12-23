@@ -37,7 +37,7 @@ struct PickPill<Value: Hashable>: View {
         .buttonStyle(.plain).fixedSize()
         .onHover { over = $0 }
         .animation(Motion.quick, value: over).animation(Motion.quick, value: open).animation(Motion.quick, value: picked)
-        .popover(isPresented: $open, arrowEdge: .bottom) { PickList(options: options, picked: picked, logos: logos) { v in open = false; pick(v) } }
+        .panelPopover(isPresented: $open) { PickList(options: options, picked: picked, logos: logos) { v in open = false; pick(v) } }
         .spot(id, radius: 22) { open = true }
         .accessibilityLabel([label, now?.label].compactMap { $0 }.joined(separator: ": "))
     }

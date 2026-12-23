@@ -61,7 +61,7 @@ struct RoundMenu: View {
     @State private var opener = MenuOpener()
 
     var body: some View {
-        let press = { opener.open(items(), under: true) }
+        let press = { opener.open(items()) }
         let _ = nav.pressing(id, press)
         Button(action: press) {
             Image(systemName: symbol).font(.system(size: 14.5, weight: .semibold)).frame(width: CGFloat(38).fitted, height: CGFloat(38).fitted).contentShape(Circle())
@@ -107,7 +107,7 @@ struct MalButton: View {
 
     var body: some View {
         let id = CardID(row: "top", item: "mal"), status = title.standing?.on[.mal]?.status
-        let press = { status == nil ? title.put(.planned, on: .mal, model) : opener.open(statuses(title, .mal, model), under: true) }
+        let press = { status == nil ? title.put(.planned, on: .mal, model) : opener.open(statuses(title, .mal, model)) }
         let _ = nav.pressing(id, press)
         Button(action: press) {
             HStack(spacing: compact ? 5 : 8) {
@@ -137,7 +137,7 @@ struct MoreButton: View {
 
     var body: some View {
         RoundMenu(id: CardID(row: "top", item: "more"), nav: nav, symbol: "ellipsis", label: tr("More actions")) { items }
-            .popover(isPresented: $reminding, arrowEdge: .bottom) { ReminderForm(desk: model.extras.reminders, title: title.ref) { reminding = false } }
+            .panelPopover(isPresented: $reminding) { ReminderForm(desk: model.extras.reminders, title: title.ref) { reminding = false } }
     }
 
     private var items: [MenuButton.MenuItem] {

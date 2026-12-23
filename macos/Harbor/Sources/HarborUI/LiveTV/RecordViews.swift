@@ -195,7 +195,7 @@ struct RecordingPill: View {
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)
                 .accessibilityLabel(tr("Recordings"))
-                .popover(isPresented: $open, arrowEdge: .top) { list }
+                .panelPopover(isPresented: $open) { list }
                 .transition(.opacity.combined(with: .offset(y: 12)))
             }
         }

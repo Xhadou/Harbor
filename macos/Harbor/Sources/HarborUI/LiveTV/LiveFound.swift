@@ -46,7 +46,7 @@ struct FoundChannels: View {
                         .animation(Motion.quick, value: lit)
                     }
                     .accessibilityLabel(tr("Play {name}", ["name": h.channel.name]))
-                    .contextMenu { Button(tr("Play channel"), systemImage: "play") { chosen(); live.play(h.channel) } }
+                    .panelMenu { Button(tr("Play channel"), systemImage: "play") { chosen(); live.play(h.channel) } }
                 }
             }
             .padding(.horizontal, Theme.pageInset)

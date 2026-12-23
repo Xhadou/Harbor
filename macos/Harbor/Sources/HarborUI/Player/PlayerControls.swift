@@ -175,7 +175,7 @@ struct EditableControl: View {
                 withAnimation(Motion.quick) { model.layout.move(c, to: slot, before: control) }
                 return true
             } isTargeted: { aimed = $0 }
-            .contextMenu {
+            .panelMenu {
                 if control.canHide { Button(tr("Hide")) { withAnimation(Motion.quick) { model.layout.move(control, to: nil) } } }
             }
             .help(tr(control.label))

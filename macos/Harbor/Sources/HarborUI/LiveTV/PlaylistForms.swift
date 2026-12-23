@@ -181,15 +181,15 @@ struct PlaylistMenu: View {
     @State private var over = false
 
     var body: some View {
-        Menu {
+        PanelMenu {
             ForEach(live.sources) { s in
-                Toggle(isOn: Binding(get: { s.id == live.activeId }, set: { _ in live.select(s.id) })) { Text(verbatim: s.name) }
+                Toggle(s.name, isOn: Binding(get: { s.id == live.activeId }, set: { _ in live.select(s.id) }))
             }
-            if let s = live.active, !live.borrowed || s.isLocal { Divider(); edits(s) }
+            if let s = live.active, !live.borrowed || s.isLocal { PanelRule(); edits(s) }
             let others = live.sources.filter { $0.id != live.activeId && (!live.borrowed || $0.isLocal) }
-            if !others.isEmpty { Menu(tr("Manage")) { ForEach(others) { s in Menu(s.name) { edits(s) } } } }
+            if !others.isEmpty { PanelMenu(tr("Manage")) { ForEach(others) { s in PanelMenu(s.name) { edits(s) } } } }
             if !live.borrowed {
-                Divider()
+                PanelRule()
                 Button(tr("Add another playlist"), systemImage: "plus") { live.form = PlaylistDraft() }
             }
         } label: {
@@ -204,7 +204,7 @@ struct PlaylistMenu: View {
             .background(over ? Theme.fillHover : Theme.fill, in: .capsule)
             .contentShape(Capsule())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
         .onHover { over = $0 }
         .animation(Motion.quick, value: over)
         .accessibilityLabel(tr("Playlist"))
@@ -239,11 +239,8 @@ struct PlaylistSheets: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(item: $live.form) { d in
-                PlaylistFormView(live: live, draft: d) { live.form = nil }.padding(28).frame(width: 560).background(Theme.surface)
+                PlaylistFormView(live: live, draft: d) { live.form = nil }.padding(28).frame(width: 560).background(Theme.surface).panelHost()
             }
-            .confirmationDialog(tr("Remove playlist \"{name}\"?", ["name": live.removing?.name ?? ""]), isPresented: Binding(get: { live.removing != nil }, set: { if !$0 { live.removing = nil } })) {
-                Button(tr("Delete"), role: .destructive) { if let s = live.removing { live.remove(s) } }
-                Button(tr("Cancel"), role: .cancel) {}
-            } message: { Text(tr("Its favorites and what you watched from it are removed too.")) }
+            .asks($live.removing, on: live.app.desk, title: { tr("Remove playlist \"{name}\"?", ["name": $0.name]) }, text: { _ in tr("Its favorites and what you watched from it are removed too.") }, action: { _ in tr("Delete") }, go: { live.remove($0) })
     }
 }

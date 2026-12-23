@@ -67,7 +67,7 @@ struct FactLink<Panel: View>: View {
                     Button(action: show) { Text(verbatim: text).foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.86)).underline(lit, color: Theme.ink.opacity(0.5)).contentShape(Rectangle()) }
                         .buttonStyle(.plain)
                         .onHover { nav.hover(id, $0) }
-                        .popover(isPresented: $open, arrowEdge: .bottom) { panel { open = false } }
+                        .panelPopover(isPresented: $open) { panel { open = false } }
                         .id(id.key)
                     if !notes.isEmpty { dot }
                 }

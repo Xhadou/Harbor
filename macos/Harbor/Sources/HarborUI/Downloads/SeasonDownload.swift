@@ -232,7 +232,7 @@ struct SeasonDownloadView: View {
             .lift(lit, width: 900)
         }
         .buttonStyle(.plain)
-        .contextMenu { SourceMenuItems(model: model, source: s) }
+        .panelMenu { SourceMenuItems(model: model, source: s) }
         .points($light, at: i)
     }
 

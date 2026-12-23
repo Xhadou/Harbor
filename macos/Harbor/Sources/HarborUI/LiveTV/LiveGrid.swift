@@ -189,7 +189,7 @@ struct LiveCell: View {
             ChannelCard(channel: channel, on: on, now: live.now, width: width, lit: lit, favorite: live.favoriteIds.contains(channel.id), pinned: live.isPinned(channel), programmeFirst: programmeFirst)
         }
         .overlay(alignment: .topTrailing) { CellStar(live: live, nav: nav, id: id, channel: channel) }
-        .contextMenu { ChannelMenu(live: live, browse: browse, channel: channel) { details(channel) } }
+        .panelMenu { ChannelMenu(live: live, browse: browse, channel: channel) { details(channel) } }
     }
 }
 
@@ -245,7 +245,7 @@ private struct NetworkRows: View {
                                             .belowLift(lit, width: Self.cell, height: Self.tall)
                                     }
                                 }
-                                .contextMenu { ChannelMenu(live: live, browse: browse, channel: n.channel) { details(n.channel) } }
+                                .panelMenu { ChannelMenu(live: live, browse: browse, channel: n.channel) { details(n.channel) } }
                                 .accessibilityLabel(tr("Play {name}", ["name": n.channel.name]))
                             }
                         }
@@ -354,18 +354,18 @@ private struct GroupsMenu: View {
         case .all: live.lineup?.channels.count
         case .group(let g): live.lineup?.counts[g]
         }
-        Menu {
+        PanelMenu {
             pick(.favorites, tr("Favorites"))
             pick(.all, tr("All channels"))
-            Divider()
+            PanelRule()
             ForEach(live.lineup?.groups ?? [], id: \.self) { g in pick(.group(g), g) }
             if case .group(let g) = browse.pick {
-                Divider()
+                PanelRule()
                 Button(live.prefs.pinned.contains(g) ? tr("Unpin from top") : tr("Pin category to top"), systemImage: "pin") { live.change { $0.togglePin(g) } }
                 Button(tr("Hide category"), systemImage: "eye.slash") { live.change { $0.toggleHidden(g) } }
             }
             if !live.prefs.hidden.isEmpty {
-                Menu(tr("{n} hidden", ["n": "\(live.prefs.hidden.count)"])) {
+                PanelMenu(tr("{n} hidden", ["n": "\(live.prefs.hidden.count)"])) {
                     ForEach(live.prefs.hidden, id: \.self) { g in Button(tr("Unhide {name}", ["name": g])) { live.change { $0.toggleHidden(g) } } }
                 }
             }
@@ -380,7 +380,7 @@ private struct GroupsMenu: View {
             .background(over ? Theme.fillHover : Theme.fill, in: .capsule)
             .contentShape(Capsule())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
         .onHover { over = $0 }
         .animation(Motion.quick, value: over)
         .accessibilityLabel(tr("Channel categories"))
@@ -395,7 +395,7 @@ private struct GroupsMenu: View {
     }
 
     private func pick(_ p: LiveBrowse.Pick, _ title: String) -> some View {
-        Toggle(isOn: Binding(get: { browse.pick == p }, set: { _ in withAnimation(Motion.quick) { browse.pick = p } })) { Text(verbatim: title) }
+        Toggle(title, isOn: Binding(get: { browse.pick == p }, set: { _ in withAnimation(Motion.quick) { browse.pick = p } }))
     }
 }
 
@@ -433,7 +433,7 @@ private struct GroupRow: View {
         .onHover { over = $0 }
         .animation(Motion.quick, value: over)
         .animation(Motion.quick, value: keys)
-        .contextMenu {
+        .panelMenu {
             if case .group(let g) = pick {
                 Button(pinned ? tr("Unpin from top") : tr("Pin category to top"), systemImage: pinned ? "pin.slash" : "pin") { live.change { $0.togglePin(g) } }
                 Button(tr("Hide category"), systemImage: "eye.slash") { live.change { $0.toggleHidden(g) } }

@@ -170,7 +170,7 @@ struct LocalTab: View {
             Strip(row: Self.carryRow, items: items, nav: nav, cell: sizes.wide, height: sizes.wide * 9 / 16 + 8 + CardSizes.words) { item, _ in go(on: item) } card: { item, _, lit in
                 ContinueCard(item: item, width: sizes.wide, lit: lit)
                     .overlay(alignment: .top) { if item.title.background == nil { NoPicture(lit: lit).frame(width: sizes.wide, height: sizes.wide * 9 / 16) } }
-                    .contextMenu {
+                    .panelMenu {
                         Button(tr("Resume"), systemImage: "play") { go(on: item) }
                         if let f = local.library.files.first(where: { $0.id == item.id }) {
                             if f.isKnown { Button(tr("View details"), systemImage: "info.circle") { model.open(f.ref) } }
@@ -227,7 +227,7 @@ struct LocalTab: View {
                 .animation(Motion.quick, value: on)
         }
         .accessibilityAddTraits(on ? .isSelected : [])
-        .contextMenu { if !page.selecting { menu(g) } }
+        .panelMenu { if !page.selecting { menu(g) } }
     }
 
     @ViewBuilder private func menu(_ g: LocalGroup) -> some View {
@@ -236,7 +236,7 @@ struct LocalTab: View {
         if g.head.isKnown { Button(tr("View details"), systemImage: "info.circle") { model.open(g.ref) } }
         Button(tr("Fix match"), systemImage: "wand.and.sparkles") { model.identify(g) }
         if g.head.tmdbId != nil { Button(tr("Export .nfo and artwork"), systemImage: "square.and.arrow.down") { model.exportLocal([g]) } }
-        Divider()
+        PanelRule()
         Button(g.files.count == 1 ? tr("Remove from library; keep file") : tr("Remove {count} entries from library; keep files", ["count": g.files.count]), systemImage: "trash", role: .destructive) { model.removeLocal([g]) }
     }
 
