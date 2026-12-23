@@ -112,7 +112,11 @@ private struct FeedRows: View {
                 VStack(alignment: .leading, spacing: 44) {
                     if viewport.width > 0 {
                         head(height)
-                        if place == .kids { ContinueRow(model: model, nav: nav, sizes: sizes) }
+                        if place == .anime { NewsBand(desk: model.extras.greetings) }
+                        if place == .anime, !session.picks.items.isEmpty {
+                            TitleRow(model: model, session: session, nav: nav, row: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items, sizes: sizes, first: true).equatable().transition(.opacity)
+                        }
+                        if place == .kids || place == .anime { ContinueRow(model: model, nav: nav, sizes: sizes, kind: place == .kids ? .all : .anime) }
                         if !session.hasKey, !session.isKid, place != .anime, feed.state == .ready { KeyNote() }
                         ForEach(Array(sections.enumerated()), id: \.element.id) { i, s in
                             switch s {
@@ -120,6 +124,7 @@ private struct FeedRows: View {
                             case .extra(let e): extra(e, sizes)
                             }
                         }
+                        if place == .kids, feed.state == .ready { FactsTile(model: model, nav: nav, width: viewport.width) }
                         foot
                     }
                 }
@@ -143,23 +148,25 @@ private struct FeedRows: View {
             nav.lines = lines
             nav.onDwell = { id in if let t = title(id) { session.rested(on: t) } }
         }
-        .onChange(of: feed.rows.count, initial: true) { nav.lines = lines }
-        .onChange(of: feed.state == .ready, initial: true) { _, ready in if ready, place == .discover { extras.start(hero: feed.hero) } }
+        .onChange(of: feed.rows.count, initial: true) { nav.lines = lines; session.cards.take(feed.rows) }
+        .onChange(of: feed.state == .ready, initial: true) { _, ready in if ready, place == .discover { extras.start(hero: feed.hero) } else if ready, place == .anime { session.picks.load(model, hero: feed.hero) } }
     }
 
-    private func title(_ id: CardID) -> TitleRef? { feed.rows.first { $0.key == id.row }?.items.first { $0.id == id.item } }
+    private func title(_ id: CardID) -> TitleRef? { (id.row == AnimePicksModel.row ? session.picks.items : feed.rows.first { $0.key == id.row }?.items ?? []).first { $0.id == id.item } }
 
     private var lines: () -> [CardNav.Line] {
         { [self] in
             var out: [CardNav.Line] = []
             if !feed.hero.isEmpty { out.append(.init(row: HeroView.row, items: HeroView.buttons)) }
-            if place == .kids { out.append(ContinueRow.line(model)) }
+            if place == .anime { out.append(.init(row: AnimePicksModel.row, items: session.picks.items.map(\.id))) }
+            if place == .kids || place == .anime { out.append(ContinueRow.line(model, place == .kids ? .all : .anime)) }
             for s in sections {
                 switch s {
                 case .row(let r): out.append(.init(row: r.key, items: r.items.map(\.id)))
                 case .extra(let e): out.append(.init(row: (e == .nyt ? extras.rows.first : e == .registry ? extras.rows.last : nil).map(CuratedRow.id) ?? s.id, items: extraIds(e)))
                 }
             }
+            if place == .kids, feed.state == .ready { out.append(.init(row: FactsTile.row, items: ["open"])) }
             return out
         }
     }
@@ -174,7 +181,7 @@ private struct FeedRows: View {
         } else {
             HeroView(model: model, items: feed.hero, height: height, nav: nav)
                 .overlay(alignment: .topTrailing) {
-                    if place == .discover { SurpriseButton(model: model, feed: feed).padding(.top, 60).padding(.trailing, Theme.pageInset) }
+                    Group { if place == .discover { SurpriseButton(model: model, feed: feed) } else if place == .anime { TuneButton(model: model) } }.padding(.top, 60).padding(.trailing, Theme.pageInset)
                 }
                 .padding(.bottom, -8)
                 .id(HeroView.row)
@@ -320,22 +327,29 @@ struct TitleRow: View {
     @Environment(\.cardLook) private var look
 
     var body: some View {
-        let tall = look.height(poster: sizes.poster * 1.5)
+        let wide = look.wide && !ranked, cell = wide ? sizes.wide : ranked ? RankCard.cell(sizes.poster) : sizes.poster
+        let tall = look.height(poster: wide ? (sizes.wide * 9 / 16).rounded() : sizes.poster * 1.5)
+        let opened = look.previews && !wide && !ranked && session?.isKid == false ? CGFloat(CardPreviewRules.width(posterHeight: Double(sizes.poster * 1.5))) : nil
         RowSlot(id: row, height: 22 + CardSizes.headGap + tall, first: first) {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: title, kicker: kicker, addon: addon, all: all)
-                Strip(row: row, items: items, nav: nav, cell: ranked ? RankCard.cell(sizes.poster) : sizes.poster, height: tall, more: more) { t, rect in
+                Strip(row: row, items: items, nav: nav, cell: cell, height: tall, more: more, opens: opened) { t, rect in
                     model.open(t, from: rect.map { posterOrigin(t, $0) })
                 } card: { t, i, lit in
                     Group {
                         if ranked {
                             RankCard(title: t, rank: i + 1, width: sizes.poster, lit: lit, watched: seen(t))
+                        } else if wide {
+                            WideTitleCard(title: t, width: sizes.wide, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id])
                         } else {
-                            PosterCard(title: t, width: sizes.poster, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id])
+                            PosterCard(title: t, width: sizes.poster, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id],
+                                       preview: opened.flatMap { nav.previews.open == CardID(row: row, item: t.id) ? .init(nav.previews, width: $0) : nil })
                         }
                     }
                     .contextMenu { if let session { TitleMenu(model: model, session: session, title: t) } }
                 }
+                .onChange(of: opened == nil ? [] : items, initial: true) { _, list in nav.previews.model = model; nav.previews.rows[row] = list }
+                .onDisappear { if nav.previews.open?.row == row { nav.previews.stop() } }
             }
         }
     }
@@ -343,6 +357,8 @@ struct TitleRow: View {
     private func seen(_ t: TitleRef) -> Bool { session?.isWatched(t) ?? model.watchedFilms.contains(t.id) }
 
     private func posterOrigin(_ t: TitleRef, _ rect: CGRect) -> PageOrigin {
+        if look.wide, !ranked { return PageOrigin(rect: rect, art: t.backdrop, aspect: 9 / 16) }
+        if nav.previews.open == CardID(row: row, item: t.id) { nav.previews.stop(); return PageOrigin(rect: rect, art: t.backdrop, aspect: 9 / 16) }
         // A Top 10 card's poster is its right part.
         let r = ranked ? CGRect(x: rect.maxX - sizes.poster, y: rect.minY, width: sizes.poster, height: rect.height) : rect
         return PageOrigin(rect: r, art: t.poster)

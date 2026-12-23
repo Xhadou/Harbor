@@ -6,6 +6,10 @@ struct StreamingServicesTests {
     @Test func theProfilesOwnTicksLieOverTheUsualOnes() {
         #expect(StreamingService.ticked(nil).map(\.key) == ["netflix", "disney", "hulu", "prime", "apple", "max", "paramount", "peacock", "crunchyroll", "amcplus", "starz", "shudder"])
         #expect(StreamingService.ticked(["netflix": false, "mubi": true, "unknown": true]).map(\.key).suffix(2) == ["shudder", "mubi"])
+        let mubi = StreamingService.numbered(11)!, one = mubi.turned(nil)
+        #expect(one["mubi"] == true && one["netflix"] == true && one["tubi"] == false)
+        let kept = StreamingService.numbered(8)!.turned(["netflix": true, "own": true])
+        #expect(kept["netflix"] == false && kept["own"] == true)
         #expect(StreamingService.numbered(119)?.key == "prime" && StreamingService.numbered(5) == nil)
         #expect(Set(StreamingService.all.map(\.key)).count == 27)
     }

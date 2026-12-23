@@ -185,6 +185,11 @@ public struct AiSearch: Sendable {
         if AiModel.takesTemperature(choice.model) { body["temperature"] = 0.4 }
         if schema { body["response_format"] = Self.shape }
         body["messages"] = .array([["role": "system", "content": .string(system)], ["role": "user", "content": .string(q)]])
+        return Self.read(try await answer(body, choice, key))
+    }
+
+    /// What the model says to a request, or why it says nothing.
+    private func answer(_ body: JSON.Object, _ choice: AiChoice, _ key: String) async throws -> String {
         var headers = ["Authorization": "Bearer \(key)"]
         if choice.service == .openRouter { headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor"; headers["X-Title"] = "Harbor" }
         let url = choice.service == .groq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions"
@@ -193,7 +198,47 @@ public struct AiSearch: Sendable {
         guard r.ok else { throw AiFailure.of(r.status, r.text) }
         if let e = r.json?["error"]?.object { throw AiFailure.of(e.int("code") ?? 0, e.content("message") ?? "") }
         guard let said = r.json?["choices"]?.array?.first?["message"]?["content"]?.string, !said.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw AiFailure(.unusable) }
-        return Self.read(said)
+        return said
+    }
+
+    // MARK: One episode of a show
+
+    /// The episodes of a show that `q` describes, likeliest first; only ones among `all` (lib/ai-episode-search.ts).
+    public func episodes(_ q: String, of show: String, among all: [Video], choice: AiChoice, key: String) async throws -> [SeasonEpisode] {
+        let q = q.trimmingCharacters(in: .whitespacesAndNewlines), key = key.trimmingCharacters(in: .whitespaces), all = all.filter { $0.season >= 1 }
+        guard !q.isEmpty, !key.isEmpty, !all.isEmpty else { return [] }
+        func line(_ v: Video, _ words: Bool) -> String { "s\(v.season)e\(v.episode): \(v.name ?? "")" + (words ? v.overview.map { " - " + $0 } ?? "" : "") }
+        let whole = all.map { line($0, true) }.joined(separator: "\n")
+        // A long show's plots don't fit: its titles alone then.
+        let list = whole.utf16.count <= 24_000 ? whole : String(all.map { line($0, false) }.joined(separator: "\n").prefix(48_000))
+        var body: JSON.Object = ["model": .string(choice.model), "max_tokens": 400]
+        if AiModel.takesTemperature(choice.model) { body["temperature"] = 0.3 }
+        body["messages"] = .array([["role": "system", "content": .string(Self.episodePrompt)],
+                                   ["role": "user", "content": .string("Show: \(show)\nAvailable episodes (use these exact season and episode numbers):\n\(list)\n\nWhich episode does this describe: \(q)")]])
+        let said = try await answer(body, choice, key), there = Set(all.map { SeasonEpisode(season: $0.season, episode: $0.episode) })
+        var seen = Set<SeasonEpisode>()
+        return (Self.array(in: said).flatMap { try? JSON(parsing: $0) }?.array ?? []).compactMap(\.object).compactMap { o in
+            guard let s = o.int("season"), let e = o.int("episode") else { return nil }
+            let at = SeasonEpisode(season: s, episode: e)
+            return there.contains(at) && seen.insert(at).inserted ? at : nil
+        }
+    }
+
+    static let episodePrompt = "You are an expert on television and anime. A viewer describes an episode from vague memory: a plot point, a scene, a quote, a character moment, or a meme. Identify which episode they mean. Lean on your own knowledge of the show first, then ground the answer in the provided list, which holds the exact seasons, episode numbers, and titles that are available (a short synopsis may follow the title, but it is often brief and omits subplots, so trust your own knowledge of the show when the synopsis does not mention the detail). Reply with ONLY a JSON array (no prose, no markdown) of up to 5 episodes, most likely first, each {\"season\": number, \"episode\": number}. Only return season/episode pairs that appear in the list. If nothing plausibly matches, reply with []."
+
+    // MARK: What others wrote, in the viewer's language
+
+    /// Texts as `instructions` ask, each between its own tags; nil for one the model left out.
+    public func rewrite(_ texts: [String], _ instructions: String, choice: AiChoice, key: String) async -> [String?] {
+        var body: JSON.Object = ["model": .string(choice.model), "max_tokens": 6000]
+        if AiModel.takesTemperature(choice.model) { body["temperature"] = 0.2 }
+        body["messages"] = .array([["role": "system", "content": .string(instructions)],
+                                   ["role": "user", "content": .string(texts.enumerated().map { "<r\($0 + 1)>\($1)</r\($0 + 1)>" }.joined(separator: "\n"))]])
+        guard let said = try? await answer(body, choice, key.trimmingCharacters(in: .whitespaces)) else { return texts.map { _ in nil } }
+        return texts.indices.map { i in
+            guard let from = said.range(of: "<r\(i + 1)>"), let to = said.range(of: "</r\(i + 1)>", range: from.upperBound..<said.endIndex) else { return nil }
+            return String(said[from.upperBound..<to.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+        }
     }
 
     /// The titles in an answer, however the model wrapped them.

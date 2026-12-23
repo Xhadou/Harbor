@@ -19,9 +19,17 @@ final class BrowseSession {
     @ObservationIgnored let store: Store
     /// The profile's keys for the rating services.
     @ObservationIgnored var omdbKey: String?
+    @ObservationIgnored private var listedScores: [String: Double] = [:]
     @ObservationIgnored var mdblistKey: String?
     @ObservationIgnored var tbKey: String?
-    @ObservationIgnored private let http: HTTPClient
+    @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, kept: FileStore("tvdb")) } } }
+    /// With the profile's own key only.
+    @ObservationIgnored private(set) var tvdb: Tvdb?
+    @ObservationIgnored let episodes: EpisodeBook
+    @ObservationIgnored let http: HTTPClient
+    /// What the cards say of their titles.
+    @ObservationIgnored private(set) lazy var cards = CardDesk(self, settings: settings, local: local)
+    @ObservationIgnored private let local: LocalFiles
     @ObservationIgnored let tmdb: Tmdb
     @ObservationIgnored let people: People
     @ObservationIgnored let titles: TitleLibrary
@@ -31,6 +39,7 @@ final class BrowseSession {
     @ObservationIgnored let sites: SiteDesk
     @ObservationIgnored let ids: IdBook
     @ObservationIgnored let wikidata: WikidataAwards
+    @ObservationIgnored let backgrounds: TitleBackgrounds
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
@@ -39,12 +48,13 @@ final class BrowseSession {
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
+    @ObservationIgnored private(set) lazy var picks = AnimePicksModel(self)
     @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, sites: sites, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
     @ObservationIgnored private var arounds: [String: AroundModel] = [:]
     @ObservationIgnored let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
     /// Posters in the artwork's language, where another than the usual is wanted.
-    @ObservationIgnored let localArt: LocalArt?
+    private(set) var localArt: LocalArt?
     /// What My Library is showing, kept while the profile is in use.
     var libraryView: LibraryView
     var libraryTab = LibraryTab.saved
@@ -59,12 +69,20 @@ final class BrowseSession {
     /// The profile's own collections, newest change first.
     private(set) var mine: [TitleCollection] = []
 
-    static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "streaming", "feedLocaleBias", "preferredLanguages",
-                         "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
-                         "translateDescriptions", "animeTitleLanguage", "tmdbImageLangs", "homeLanguages", "addonOnlyMetadata"]
+    static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "animeHideWatchedPicks", "streaming", "feedLocaleBias", "preferredLanguages",
+                         "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
+                         "translateDescriptions", "animeTitleLanguage", "tmdbImageLangs", "homeLanguages", "addonOnlyMetadata", "posterBaseUrl"]
     static func reads(_ settings: JSON.Object?) -> JSON.Object { fields.reduce(into: JSON.Object()) { $0[$1] = settings?[$1] } }
 
     var hasKey: Bool { browsing.tmdb.hasKey }
+
+    /// The profile's RPDB key, or its own poster service, draws the posters.
+    func usePosters(rpdbKey: String?, settings: JSON.Object?) {
+        let art = browsing.options.art, wanted = art.wanted.compactMap { $0 }.first
+        let language = wanted ?? settings?["tmdbLanguage"]?.string?.split(separator: "-").first.map { $0.lowercased() } ?? settings?["uiLanguage"]?.string ?? ""
+        guard let service = PosterService(key: rpdbKey, base: settings?["posterBaseUrl"]?.string, language: language) else { return }
+        localArt = LocalArt(browsing, local: browsing.tmdb.hasKey && art.differs, service: service) { [weak self] t in await self?.resolved(t).id }
+    }
     var isKid: Bool { browsing.viewer.isKid }
 
     /// What stands around a list's rows, kept so that coming back finds it there.
@@ -85,6 +103,7 @@ final class BrowseSession {
         self.tmdbKey = tmdbKey
         self.watched = watched
         store = model.store
+        local = model.local
         let http = DevTmdb.http
         self.http = http
         browsing = Browsing(profile: profile, settings: settings, tmdbKey: tmdbKey, http: http)
@@ -98,9 +117,11 @@ final class BrowseSession {
         trackers = model.trackers
         sites = model.extras.sites
         outside = model.outside
-        ai = AiDesk(app: model, catalogue: http)
+        episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
         wikidata = WikidataAwards(http: outside, kept: FileStore("awards"))
+        backgrounds = TitleBackgrounds(http: outside, kept: FileStore("adaptations"), version: AppModel.version)
+        ai = AiDesk(app: model, catalogue: http)
         tiles = TileArt(browsing)
         localArt = browsing.tmdb.hasKey && browsing.options.art.differs ? LocalArt(browsing) : nil
         libraryView = LibraryView(settings: settings)
@@ -117,7 +138,7 @@ final class BrowseSession {
         let loader: RowsLoader = switch place {
         case .movies: browsing.movies(lead: pinned.rows(.movies, browsing) + browsing.rows(.movies, collectionRows, collections), seen: seen)
         case .shows: browsing.shows(lead: pinned.rows(.shows, browsing) + browsing.rows(.shows, collectionRows, collections))
-        case .anime: browsing.anime(addons: AddonCatalogue.of(descriptors), own: pinned.rows(.anime, browsing) + browsing.rows(.anime, collectionRows, collections))
+        case .anime: browsing.anime(addons: AddonCatalogue.of(descriptors), own: pinned.rows(.anime, browsing) + browsing.rows(.anime, collectionRows, collections), seen: seen)
         case .kids: browsing.kids()
         default: browsing.discover(store: store, profile: profile.syncId, seen: seen)
         }
@@ -202,6 +223,9 @@ final class BrowseSession {
     /// Shows found watched as far as they are out, and those being asked about.
     var showsSeen: [String: Bool] = [:]
     @ObservationIgnored var showsAsked: Set<String> = []
+    /// Shows a tracker has, which can be dropped there.
+    var droppable: [String: TitleStanding] = [:]
+    @ObservationIgnored var dropAsked: Set<String> = []
 
     enum SaveAnswer { case done, locked, failed }
 
@@ -259,6 +283,14 @@ final class BrowseSession {
 
     func ratings(_ m: Meta) async -> TitleRatings? {
         await Ratings.fetch(http, imdb: m.imdbId ?? m.id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
+    }
+
+    /// Asked once for each title, for the lists that are narrowed by it.
+    func listedScore(_ m: Meta) async -> Double? {
+        if let had = listedScores[m.id] { return had }
+        let found = await browsing.listedScore(m, omdbKey: omdbKey)
+        if let found { listedScores[m.id] = found }
+        return found
     }
 
     /// Who says what on a title's page.

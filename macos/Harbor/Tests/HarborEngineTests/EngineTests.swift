@@ -7,8 +7,9 @@ import Testing
 /// are fakes on loopback, the torrent is made and seeded here.
 @Suite(.serialized, .enabled(if: Engine.isBuilt, "macos/scripts/build-engine.sh has not been run"))
 struct EngineTests {
-    static let home = URL(filePath: "/private/tmp/harbor-engine-swift")
     static let macos = URL(filePath: #filePath).appending(path: "../../../..").standardizedFileURL
+    /// Each checkout its own: two that test at once would empty the other's.
+    static let home = URL(filePath: "/private/tmp/harbor-engine-swift-\(String(macos.path.utf8.reduce(UInt32(5381)) { $0 &* 33 &+ UInt32($1) }, radix: 16))")
     static let seeder = macos.appending(path: "HarborEngine/lib/loopback_seed")
 
     static let configuration: Engine.Configuration = {

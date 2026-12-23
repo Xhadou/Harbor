@@ -44,6 +44,17 @@ final class PersonModel {
 
     init(_ ref: PersonRef) { self.ref = ref }
 
+    /// "3 March 1970 (56) · Berlin"
+    var facts: String {
+        guard let p = page else { return " " }
+        func day(_ s: String?) -> String? { s.flatMap { Days.long($0) } }
+        var out: [String] = []
+        if let b = day(p.born) { out.append(p.died == nil ? (p.age().map { "\(b) (\($0))" } ?? b) : b) }
+        if let d = day(p.died) { out.append(tr("Died {date}", ["date": d]) + (p.age().map { " (\($0))" } ?? "")) }
+        if let place = p.place { out.append(place) }
+        return out.isEmpty ? " " : out.joined(separator: " · ")
+    }
+
     func load(_ session: BrowseSession) async {
         guard page == nil else { return }
         if state != .loading { withAnimation(Motion.quick) { state = .loading } }
@@ -142,7 +153,7 @@ struct PersonScreen: View {
                 }
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 Text(person.ref.name).font(.system(size: narrow ? 38 : 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 6)
-                Text(facts).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
+                Text(person.facts).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
                 if !person.awards.isEmpty { honours.padding(.top, 14).transition(.opacity) }
                 if !person.bio.isEmpty { story.padding(.top, 14) }
                 if person.state == .loading {
@@ -190,16 +201,6 @@ struct PersonScreen: View {
         .scrollIndicators(.never)
         .scrollClipDisabled()
         .id("awards")
-    }
-
-    private var facts: String {
-        guard let p = person.page else { return " " }
-        func day(_ s: String?) -> String? { s.flatMap { Days.long($0) } }
-        var out: [String] = []
-        if let b = day(p.born) { out.append(p.died == nil ? (p.age().map { "\(b) (\($0))" } ?? b) : b) }
-        if let d = day(p.died) { out.append(tr("Died {date}", ["date": d]) + (p.age().map { " (\($0))" } ?? "")) }
-        if let place = p.place { out.append(place) }
-        return out.isEmpty ? " " : out.joined(separator: " · ")
     }
 
     /// Titles named in it that are theirs open from it.

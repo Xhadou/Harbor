@@ -69,7 +69,7 @@ public actor HarborAccount: SyncDocs {
     private let store: Store
     private let secrets: Store
     private let http: HTTPClient
-    private let api: String
+    public let api: String
     /// The fork's own sync service (service/): the sections upstream's server won't store, the same
     /// protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
     private let ownSync: String
@@ -263,9 +263,10 @@ public actor HarborAccount: SyncDocs {
         }
     }
 
-    private func authed(_ url: String, _ json: JSON? = nil) async throws -> String {
+    func authed(_ url: String, _ json: JSON? = nil, method: String = "POST", form: (type: String, body: Data)? = nil) async throws -> String {
         let r = try await signed { bearer in
-            json.map { .json("POST", url, $0, headers: ["Authorization": bearer]) } ?? HTTPRequest("GET", url, headers: ["Authorization": bearer])
+            if let form { return HTTPRequest("POST", url, headers: ["Authorization": bearer, "Content-Type": form.type], body: form.body) }
+            return json.map { .json(method, url, $0, headers: ["Authorization": bearer]) } ?? HTTPRequest("GET", url, headers: ["Authorization": bearer])
         }
         guard r.ok else { throw apiFailure(r.status, r.text) }
         return r.text

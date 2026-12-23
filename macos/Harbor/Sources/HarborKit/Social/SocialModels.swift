@@ -213,17 +213,6 @@ public struct Friend: Hashable, Sendable, Identifiable {
     }
 }
 
-public struct FriendRequest: Hashable, Sendable, Identifiable {
-    public let id: String
-    public var from: Friend
-    public var slogan: String?
-
-    init?(_ j: JSON) {
-        guard let id = j["edgeId"]?.text, let from = j["from"].flatMap(Friend.init) else { return nil }
-        self.id = id; self.from = from; slogan = j["slogan"]?.content
-    }
-}
-
 public struct SocialActivity: Hashable, Sendable, Identifiable {
     public let id: String
     public var finished: Bool
@@ -240,63 +229,5 @@ public struct SocialActivity: Hashable, Sendable, Identifiable {
         finished = o.content("kind") == "finished"
         poster = o.content("posterUrl"); subtitle = o.content("subtitle"); metaId = o.content("metaId")
         at = o.int("at") ?? o.content("at").flatMap(ISODate.instantMs)
-    }
-}
-
-/// Something the viewer is told.
-public struct SocialNote: Hashable, Sendable, Identifiable {
-    public let id: String
-    public var kind: String
-    public var title: String?
-    public var body: String?
-    /// What it is about: a collection a friend sent.
-    public var target: String?
-    public var at: Int
-    public var read: Bool
-
-    init?(_ j: JSON) {
-        guard let o = j.object, let id = o["id"]?.text else { return nil }
-        self.id = "s:\(id)"
-        kind = o.content("type") ?? "system"
-        // The service's sentence about a collection names who sent it and which one.
-        let share = kind == "collection-share"
-        title = share ? nil : o.content("title")
-        body = share ? o.content("title") : o.content("body")
-        target = o["entityId"]?.text
-        at = o.int("createdAt") ?? o.content("createdAt").flatMap(ISODate.instantMs) ?? 0
-        read = o.bool("read") ?? false
-    }
-
-    /// In the viewer's words where the kind is known.
-    public var words: String {
-        switch kind {
-        case "friend-request": trKey("Friend request")
-        case "collection-share": trKey("A friend sent you a collection")
-        case "system": trKey("Message from Harbor")
-        default: title ?? trKey("Notification")
-        }
-    }
-}
-
-public struct SocialNews: Hashable, Sendable {
-    public var notes: [SocialNote]
-    public var requests: [FriendRequest]
-
-    init(_ j: JSON) {
-        // Requests are shown on their own, from the list of those still open.
-        notes = (j["notifications"].array ?? []).compactMap(SocialNote.init).filter { $0.kind != "friend-request" }.sorted { $0.at > $1.at }
-        requests = (j["pending"].array ?? []).compactMap(FriendRequest.init)
-    }
-}
-
-/// A copy of a friend's collection, held for the viewer for thirty days.
-public struct SentCollection: Hashable, Sendable {
-    public let id: String
-    public var handle: String
-    public var collection: TitleCollection
-
-    init?(_ j: JSON) {
-        guard let id = j["id"].text, let handle = j["from"]?["handle"].content, let c = j["collection"].flatMap(TitleCollection.init(json:)), !c.name.isBlank else { return nil }
-        self.id = id; self.handle = handle; collection = c
     }
 }

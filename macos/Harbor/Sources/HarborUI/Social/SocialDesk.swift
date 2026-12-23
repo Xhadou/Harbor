@@ -3,17 +3,14 @@ import HarborKit
 import Observation
 import SwiftUI
 
-/// The account's place among other people: how it can be reached, what it is told, and what its page
-/// says of it (use-notification-center.ts, idle-away.ts, watch-presence.ts, use-activity-sync.ts).
-/// Every profile but a child's is told things; only the primary's viewing is.
+/// The account's place among other people: how it can be reached, and what its page says of it
+/// (idle-away.ts, watch-presence.ts, use-activity-sync.ts, avatar-sync.ts). What it is told is the
+/// notice desk's. Only the primary's viewing is told.
 @MainActor
 @Observable
 final class SocialDesk {
-    @ObservationIgnored private unowned let app: AppModel
+    @ObservationIgnored unowned let app: AppModel
     @ObservationIgnored let service: Social
-    private(set) var notes: [SocialNote] = []
-    private(set) var requests: [FriendRequest] = []
-    private(set) var loaded = false
     /// How the viewer said they can be reached; away by itself after a while doesn't change it.
     private(set) var picked: Presence
     private(set) var resting = false
@@ -21,13 +18,8 @@ final class SocialDesk {
     var standing: [String: FriendStatus] = [:]
     /// Grows when the account's page or friends were changed: a page that shows them reads them again.
     var edited = 0
-    /// A collection somebody sent, being looked at.
-    var received: SentCollection?
 
-    @ObservationIgnored private var dismissed: [String]
-    @ObservationIgnored private var asking: Task<Void, Never>?
-    @ObservationIgnored private var askedAt = 0
-    @ObservationIgnored private var quietUntil = 0
+    @ObservationIgnored private var minutes: Task<Void, Never>?
     @ObservationIgnored private var telling: Task<Void, Never>?
     @ObservationIgnored private var presenceTask: Task<Void, Never>?
     @ObservationIgnored private var watching: NowWatching?
@@ -37,16 +29,15 @@ final class SocialDesk {
     @ObservationIgnored private var lastTold: [ActivityTold]?
     @ObservationIgnored private var watchedTask: Task<Void, Never>?
 
-    private static let presenceKey = "harbor.presence.status", dismissedKey = "harbor.nc.dismissed.v1"
+    private static let presenceKey = "harbor.presence.status"
     private static let restAfter = 15.0 * 60
 
     init(app: AppModel) {
         self.app = app
         service = Social(app.harbor)
         picked = app.store.string(Self.presenceKey).flatMap(Presence.init(rawValue:)) ?? .online
-        dismissed = app.store.string(Self.dismissedKey).flatMap { try? JSON(parsing: $0) }?.array?.compactMap(\.text) ?? []
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.back() }
+            MainActor.assumeIsolated { self?.rest() }
         }
     }
 
@@ -56,22 +47,15 @@ final class SocialDesk {
     /// The page is the account's, and so the primary profile's.
     var hasPage: Bool { on && app.isMain && handle != nil }
     var presence: Presence { resting && picked == .online ? .away : picked }
-    var unseen: Int { notes.count { !$0.read } + requests.count }
 
     func turn(to p: Profile?) {
-        asking?.cancel(); telling?.cancel(); watchTask?.cancel(); watchedTask?.cancel()
-        withAnimation(Motion.quick) { notes = []; requests = []; loaded = false }
-        standing = [:]; received = nil; askedAt = 0; quietUntil = 0; lastTold = nil; watching = nil; gate = WatchingGate()
+        minutes?.cancel(); telling?.cancel(); watchTask?.cancel(); watchedTask?.cancel()
+        standing = [:]; lastTold = nil; watching = nil; gate = WatchingGate()
         guard let p, !p.kid else { return }
-        asking = Task { [weak self] in
-            // Home first.
-            try? await Task.sleep(for: .seconds(4))
-            while !Task.isCancelled {
-                await self?.turnOver()
-                try? await Task.sleep(for: .seconds(60))
-            }
-        }
         if p.isPrimary {
+            minutes = Task { [weak self] in
+                while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)); if !Task.isCancelled { self?.rest() } }
+            }
             telling = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(8))
                 guard !Task.isCancelled else { return }
@@ -79,73 +63,6 @@ final class SocialDesk {
                 await self?.tellPicture()
                 await self?.tellWatched()
             }
-        }
-    }
-
-    // MARK: What the viewer is told
-
-    private var interval: Int { NSApp.isActive ? 2 * 60_000 : 10 * 60_000 }
-
-    private func turnOver() async {
-        rest()
-        // A little early counts: the minute's beat never lands exactly.
-        if nowMs() - askedAt >= interval - 5_000 { await ask() }
-    }
-
-    private func back() {
-        rest()
-        if on, askedAt > 0, nowMs() - askedAt >= interval { Task { await ask() } }
-    }
-
-    func ask() async {
-        guard on, nowMs() >= quietUntil, let id = app.active?.syncId else { return }
-        askedAt = nowMs()
-        do {
-            let n = try await service.news(active: NSApp.isActive)
-            guard app.active?.syncId == id else { return }
-            withAnimation(Motion.quick) {
-                notes = n.notes.filter { !dismissed.contains($0.id) }
-                requests = n.requests
-                loaded = true
-            }
-        } catch SocialFailure.tooMany(let ms) { quietUntil = nowMs() + ms } catch {}
-    }
-
-    func markRead() {
-        guard notes.contains(where: { !$0.read }) else { return }
-        withAnimation(Motion.quick) { for i in notes.indices { notes[i].read = true } }
-        Task { try? await service.markRead() }
-    }
-
-    func dismiss(_ gone: [SocialNote]) {
-        let ids = Set(gone.map(\.id))
-        dismissed = (dismissed + gone.map(\.id)).suffix(500)
-        app.store.set(JSON.array(dismissed.map(JSON.string)).serialized, for: Self.dismissedKey)
-        withAnimation(Motion.quick) { notes.removeAll { ids.contains($0.id) } }
-    }
-
-    /// Answers a request; it stands again when that didn't reach the service.
-    func answer(_ r: FriendRequest, yes: Bool) {
-        let before = requests
-        withAnimation(Motion.quick) { requests.removeAll { $0.id == r.id } }
-        Task {
-            do {
-                if yes { try await service.accept(r.id) } else { try await service.decline(r.id) }
-                standing[r.from.handle.lowercased()] = yes ? .friends : FriendStatus.none
-            } catch {
-                withAnimation(Motion.quick) { requests = before }
-                app.say(tr("Something went wrong. Try again."), "exclamationmark.triangle")
-            }
-        }
-    }
-
-    func open(_ n: SocialNote) {
-        guard n.kind == "collection-share", let id = n.target else { return }
-        Task {
-            do { let c = try await service.sent(id); withAnimation(Motion.quick) { received = c } } catch SocialFailure.missing {
-                app.say(tr("This collection is no longer available."), "exclamationmark.triangle")
-                dismiss([n])
-            } catch { app.say(tr("Something went wrong. Try again."), "exclamationmark.triangle") }
         }
     }
 
@@ -260,20 +177,25 @@ final class SocialDesk {
         if all != page.counts { try? await service.tell(all) }
     }
 
-    /// The primary profile's picture is the account's as well.
+    /// The primary profile's picture is the account's as well. One of its own is sent when it is chosen.
     private func tellPicture() async {
-        guard let p = app.active, p.isPrimary, let id = app.harbor.accountId else { return }
-        let key = "harbor.avatar-synced." + id, mark = p.avatar.map(Self.mark) ?? "none", before = app.store.string(key)
+        guard app.harbor.signedIn, let p = app.profiles.first(where: \.isPrimary), OwnPictures.shared.image(p.syncId) == nil, let id = app.harbor.accountId else { return }
+        let key = Self.pictureKey + id, mark = p.avatar.map(Self.mark) ?? "none", before = app.store.string(key)
         guard before != mark else { return }
         guard let address = p.avatar else {
-            if before != nil, (try? await service.removePicture()) != nil { app.store.set("none", for: key) }
+            if before != nil, (try? await app.harbor.setPicture(nil)) != nil { app.store.set("none", for: key) }
             return
         }
-        guard let data = await Self.picture(address), (try? await service.setPicture(data, type: "image/jpeg")) != nil else { return }
+        guard let data = await Self.picture(address), (try? await app.harbor.setPicture(data)) != nil else { return }
         app.store.set(mark, for: key)
     }
 
-    func pictureChanged() { if hasPage { Task { await tellPicture() } } }
+    /// `own`: the page now shows one of the viewer's own, so whatever is chosen next is sent again.
+    func pictureChanged(own: Bool = false) {
+        if own, let id = app.harbor.accountId { app.store.set("own", for: Self.pictureKey + id) }
+        Task { await tellPicture(); edited += 1 }
+    }
+    private static let pictureKey = "harbor.avatar-synced."
 
     /// As the released app marks a picture it has sent (avatar-sync.ts).
     static func mark(_ s: String) -> String {

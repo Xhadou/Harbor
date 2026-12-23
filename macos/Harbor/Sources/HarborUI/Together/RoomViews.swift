@@ -8,15 +8,18 @@ struct RoomLayer: View {
     let model: PlayerModel
     let party: Party
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         if let room = model.room {
             let on = room.inRoom && !model.tools.editing && !model.tools.askLeave
+            let draws = on && model.tools.drawing && !room.inLobby
             ZStack {
+                if on, !model.cast.onScreen { RoomStrokes(model: model, party: party) }
+                if draws { DrawSurface(model: model, party: party) }
                 if on {
-                    PersonDock(model: model, party: party).transition(.opacity)
-                    ChatOverFilm(model: model, party: party).transition(.opacity)
-                    ReactionsRising(party: party).transition(.opacity)
+                    corners.transition(.opacity)
+                    ReactionsRising(party: party, left: !model.layout[.chat].isLeft).transition(.opacity)
                 }
                 if on, room.inLobby, model.failure == nil { Lobby(model: model, party: party, room: room).transition(lobby) }
                 notices(room, on: on && !room.inLobby)
@@ -24,10 +27,42 @@ struct RoomLayer: View {
                 // The invitation to it says the same, and offers to go along.
                 if let other = room.elsewhere, on, party.call == nil { elsewhere(other.title, room).transition(rise(.bottom)) }
             }
+            // Drawing is for others to see.
+            .onChange(of: party.shared && !model.cast.onScreen) { _, can in if !can { model.tools.draw(false) } }
             .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: on)
             .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: room.inLobby)
             .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: room.elsewhere?.title)
             .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: party.call == nil)
+        }
+    }
+
+    /// The people and the chat, each in the corner the viewer gave it; one above the other in the same one.
+    @ViewBuilder private var corners: some View {
+        let faces = model.layout[.avatars], chat = model.layout[.chat]
+        let people = PersonDock(model: model, party: party, left: faces.isLeft).environment(\.layoutDirection, direction)
+        let talk = ChatOverFilm(model: model, party: party, left: chat.isLeft).environment(\.layoutDirection, direction)
+        ZStack {
+            if !faces.hidden, faces.corner == chat.corner {
+                VStack(alignment: faces.isLeft ? .leading : .trailing, spacing: 12) { people; talk }.modifier(InCorner(model: model, place: chat))
+            } else {
+                if !faces.hidden { people.modifier(InCorner(model: model, place: faces)) }
+                talk.modifier(InCorner(model: model, place: chat))
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private struct InCorner: ViewModifier {
+        let model: PlayerModel
+        let place: PlayerLayout.Placement
+        func body(content: Content) -> some View {
+            // Above the bar while it is up.
+            let low = model.controlsShown && !model.inLobby && !model.tools.drawing
+            content
+                .padding(.horizontal, 28)
+                .padding(place.isTop ? .top : .bottom, place.isTop ? (PlayerModel.isFullScreen ? 78 : 62) + (place.isLeft ? 34 : 0) : low ? 176 : 56)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place.alignment)
+                .animation(Motion.quick, value: low)
         }
     }
 
@@ -278,9 +313,10 @@ struct PersonFace: View {
         .accessibilityLabel(person.name)
     }
 
-    static func tint(_ p: RoomPerson) -> Color {
-        if let c = p.color, c.hasPrefix("#") { return Color(css: c) }
-        return Color(lightness: 0.78, chroma: 0.13, hue: Double(RoomLook.hue(p.name)))
+    static func tint(_ p: RoomPerson) -> Color { tint(p.color, name: p.name) }
+    static func tint(_ color: String?, name: String) -> Color {
+        if let c = color, c.hasPrefix("#") { return Color(css: c) }
+        return Color(lightness: 0.78, chroma: 0.13, hue: Double(RoomLook.hue(name)))
     }
 }
 
@@ -299,6 +335,7 @@ extension Color {
 private struct PersonDock: View {
     let model: PlayerModel
     let party: Party
+    let left: Bool
     @State private var over: String?
 
     var body: some View {
@@ -306,7 +343,7 @@ private struct PersonDock: View {
         let shown = !model.tools.locked && (model.controlsShown || people.contains { p in
             p.id != party.id && (party.isAway(p) || party.leftFilm(p) || p.id == pauser || !p.ready || health(p).needsAttention)
         })
-        VStack(alignment: .trailing, spacing: 8) {
+        VStack(alignment: left ? .leading : .trailing, spacing: 8) {
             HStack(spacing: 10) { ForEach(people) { p in face(p, pauser: pauser) } }
             if let p = people.first(where: { $0.id == over }) {
                 Text(words(p, pauser: pauser)).font(Typeface.small.weight(.medium)).foregroundStyle(.white)
@@ -314,8 +351,6 @@ private struct PersonDock: View {
                     .transition(.opacity)
             }
         }
-        .padding(.top, PlayerModel.isFullScreen ? 78 : 62).padding(.trailing, 28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         .opacity(shown && !(model.room?.inLobby ?? false) ? 1 : 0)
         .animation(.easeOut(duration: 0.3), value: shown)
         .animation(Motion.quick, value: people)
@@ -379,27 +414,27 @@ private struct PersonDock: View {
 private struct ChatOverFilm: View {
     let model: PlayerModel
     let party: Party
+    let left: Bool
     @State private var draft = ""
     @State private var reactedAt = Date()
     @FocusState private var writing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var tools: PlayerTools { model.tools }
+    /// The chat is put away; what else stands in its line stays.
+    private var silent: Bool { model.layout[.chat].hidden }
 
     var body: some View {
         let history = tools.history || party.settings.historyOpen
         let list = RoomMessage.overFilm(party.chat, now: party.now, history: history)
-        let low = model.controlsShown && !model.inLobby
-        let bar = (low || tools.writing || tools.reacting) && !tools.locked
-        VStack(alignment: .leading, spacing: 10) {
-            messages(list, history: history)
+        let low = model.controlsShown && !model.inLobby && !tools.drawing
+        let bar = (low || tools.writing || tools.reacting || tools.drawing && !model.inLobby) && !tools.locked
+        VStack(alignment: left ? .leading : .trailing, spacing: 10) {
+            if !silent { messages(list, history: history) }
             if bar { foot.transition(.opacity) }
         }
-        .frame(width: 330, alignment: .bottomLeading)
-        .padding(.leading, 28).padding(.bottom, low ? 176 : 56)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        .frame(width: 330, alignment: left ? .bottomLeading : .bottomTrailing)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: list)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: bar)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: low)
         .onChange(of: tools.writing) { _, on in if on { draft = ""; writing = true } }
         .onChange(of: writing) { _, on in if !on, tools.writing { tools.set { tools.writing = false } } }
         // An empty line puts itself away.
@@ -415,13 +450,13 @@ private struct ChatOverFilm: View {
     }
 
     @ViewBuilder private func messages(_ list: [RoomMessage], history: Bool) -> some View {
-        let stack = VStack(alignment: .leading, spacing: 5) {
+        let stack = VStack(alignment: left ? .leading : .trailing, spacing: 5) {
             ForEach(Array(list.enumerated()), id: \.element.id) { i, m in
                 Bubble(party: party, message: m, follows: RoomMessage.follows(m, i > 0 ? list[i - 1] : nil))
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 10)))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: left ? .leading : .trailing)
         if history {
             ScrollView(.vertical) { stack }
                 .defaultScrollAnchor(.bottom)
@@ -446,16 +481,33 @@ private struct ChatOverFilm: View {
             .onTapGesture {}
         } else {
             HStack(spacing: 6) {
-                Button { tools.set { tools.writing = true } } label: {
-                    Label(tr("Press T"), systemImage: "bubble.left.fill").font(.system(size: 12, weight: .medium)).padding(.horizontal, 11).frame(height: 28)
-                        .background(Capsule().fill(.white.opacity(0.14))).contentShape(Capsule())
+                if !silent {
+                    Button { tools.set { tools.writing = true } } label: {
+                        Label(tr("Press T"), systemImage: "bubble.left.fill").font(.system(size: 12, weight: .medium)).padding(.horizontal, 11).frame(height: 28)
+                            .background(Capsule().fill(.white.opacity(0.14))).contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 if party.room.social {
                     IconChip(icon: "face.smiling", label: tr("React"), on: tools.reacting) { reactedAt = Date(); tools.set { tools.reacting.toggle() } }
                 }
-                if !party.chat.isEmpty, !party.settings.historyOpen {
+                if !silent, !party.chat.isEmpty, !party.settings.historyOpen {
                     IconChip(icon: "clock.arrow.circlepath", label: tr("Chat history"), on: tools.history) { tools.set { tools.history.toggle() } }
+                }
+                if party.shared, !model.cast.onScreen {
+                    IconChip(icon: tools.drawing ? "pencil.slash" : "pencil", label: tools.drawing ? tr("Stop drawing") : tr("Draw on screen"), on: tools.drawing) {
+                        tools.draw(!tools.drawing)
+                        model.activity()
+                    }
+                }
+                if tools.drawing {
+                    HStack(spacing: 6) {
+                        IconChip(icon: "eraser", label: tr("Clear drawings")) { party.clearDrawing() }
+                        IconChip(icon: party.hidesOthers ? "eye.slash" : "eye", label: party.hidesOthers ? tr("Show others' drawings") : tr("Hide others' drawings"), on: party.hidesOthers) {
+                            tools.set { party.hidesOthers.toggle() }
+                        }
+                    }
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.7, anchor: .leading)))
                 }
                 if tools.reacting {
                     HStack(spacing: 0) {
@@ -501,15 +553,17 @@ private struct Bubble: View {
     }
 }
 
-/// Reactions rise at the right, away from the chat.
+/// Reactions rise at the side the chat isn't at.
 private struct ReactionsRising: View {
     let party: Party
+    let left: Bool
     var body: some View {
         GeometryReader { g in
             ForEach(party.reactions) { r in
-                Rising(reaction: r).position(x: g.size.width - 70 - CGFloat(r.lane) * 46, y: g.size.height - 210)
+                Rising(reaction: r).position(x: left ? 70 + CGFloat(r.lane) * 46 : g.size.width - 70 - CGFloat(r.lane) * 46, y: g.size.height - 210)
             }
         }
+        .environment(\.layoutDirection, .leftToRight)
         .allowsHitTesting(false)
     }
 

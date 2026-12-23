@@ -14,7 +14,14 @@ public struct Hotkey: Sendable, Identifiable {
 public enum Hotkeys {
     public static let field = "hotkeys"
 
-    /// The ones this app has something to do for.
+    /// Outside the player.
+    public static let app: [Hotkey] = [
+        .init(id: "globalSearchFocus", group: trKey("Global"), label: trKey("Focus search"), desc: trKey("Jump to the top-bar search from anywhere."), standard: "/"),
+        .init(id: "globalSettingsOpen", group: trKey("Global"), label: trKey("Open settings"), desc: trKey("Open Harbor's settings outside playback."), standard: "ctrl+s"),
+    ]
+    public static let everything = app + all
+
+    /// The player's, those this app has something to do for.
     public static let all: [Hotkey] = [
         .init(id: "playerClose", group: trKey("Playback"), label: trKey("Close player"), desc: trKey("Exit playback and return to the previous view."), standard: "Escape"),
         .init(id: "playerPlayPause", group: trKey("Playback"), label: trKey("Play / pause"), desc: trKey("Toggle playback."), standard: "Space"),
@@ -29,6 +36,8 @@ public enum Hotkeys {
         .init(id: "playerPanscanDown", group: trKey("Playback"), label: trKey("Zoom out"), desc: trKey("Step zoom out to restore baked-in black bars (Zoom mode)."), standard: "-"),
         .init(id: "playerPanscanUp", group: trKey("Playback"), label: trKey("Zoom in"), desc: trKey("Step zoom in to crop baked-in black bars (Zoom mode)."), standard: "="),
         .init(id: "playerScreenshot", group: trKey("Playback"), label: trKey("Screenshot"), desc: trKey("Save the current frame (video only, no subtitles) as a PNG to Pictures/Harbor."), standard: "p"),
+        .init(id: "playerGifRecord", group: trKey("Playback"), label: trKey("Record GIF"), desc: trKey("Start or stop recording a GIF of the video (no subtitles). Saves to Pictures/Harbor."), standard: "o"),
+        .init(id: "playerClipRecord", group: trKey("Playback"), label: trKey("Save video clip"), desc: trKey("Save the last 30 seconds as a video clip with audio, choosing subtitles on or off. Saves to Pictures/Harbor."), standard: "c"),
         .init(id: "playerEditLayout", group: trKey("Panels"), label: trKey("Edit player layout"), desc: trKey("Open the layout editor over the video, without leaving playback."), standard: "ctrl+e"),
         .init(id: "playerAnime4kToggle", group: trKey("Playback"), label: trKey("Toggle Anime4K"), desc: trKey("Turn Anime4K upscaling on (auto) or off. Only active when shaders are available."), standard: "a"),
         .init(id: "playerAnime4kOn", group: trKey("Playback"), label: trKey("Anime4K on"), desc: trKey("Turn Anime4K upscaling on. Only active when shaders are available."), standard: "ctrl+1"),
@@ -87,7 +96,7 @@ public enum Hotkeys {
     /// other entry stays, those of actions this app doesn't have included.
     public static func setting(_ settings: JSON.Object?, _ id: String, to key: String?) -> JSON.Object {
         var map = settings?[field]?.object ?? JSON.Object()
-        map[id] = key == nil || key == all.first(where: { $0.id == id })?.standard ? nil : key.map(JSON.string)
+        map[id] = key == nil || key == everything.first(where: { $0.id == id })?.standard ? nil : key.map(JSON.string)
         return map
     }
 

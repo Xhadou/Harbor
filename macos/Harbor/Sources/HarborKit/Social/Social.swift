@@ -82,15 +82,6 @@ public struct Social: Sendable {
     @discardableResult
     public func edit(_ e: Edit) async throws -> SocialProfile? { SocialProfile(try await call("PATCH", "/me/profile", .object(e.o))) }
 
-    /// The picture's new address.
-    public func setPicture(_ data: Data, type: String) async throws -> String? {
-        let mark = "harbor-\(UUID().uuidString)"
-        var body = Data("--\(mark)\r\nContent-Disposition: form-data; name=\"avatar\"; filename=\"avatar\"\r\nContent-Type: \(type)\r\n\r\n".utf8)
-        body.append(data)
-        body.append(Data("\r\n--\(mark)--\r\n".utf8))
-        return try Self.read(await account.social("POST", "/profile/avatar", body: body, type: "multipart/form-data; boundary=\(mark)"))["avatarUrl"].content
-    }
-    public func removePicture() async throws { try await call("POST", "/profile/avatar/remove", [:]) }
 
     public func report(_ handle: String, _ reason: Reason, _ details: String) async throws {
         try await call("POST", "/report", ["handle": .string(handle.trimmed.lowercased()), "reason": .string(reason.rawValue), "details": .string(String(details.trimmed.prefix(500)))])
@@ -126,17 +117,9 @@ public struct Social: Sendable {
         if let d = c.description { o["description"] = .string(d) }
         try await call("POST", "/collections/send", ["handle": .string(handle.trimmed.lowercased()), "collection": .object(o)])
     }
-    public func sent(_ id: String) async throws -> SentCollection {
-        guard let s = SentCollection(try await call("GET", "/collections/share/\(id.queryEncoded)")) else { throw SocialFailure.missing }
-        return s
-    }
-    public func discard(_ id: String) async throws { try await call("POST", "/collections/share/\(id.queryEncoded)/discard", [:]) }
 
-    // MARK: Told and asked by the app itself
+    // MARK: Told by the app itself
 
-    /// `active` says the viewer is here; a hidden window asks without it.
-    public func news(active: Bool) async throws -> SocialNews { SocialNews(try await call("GET", active ? "/me/poll?active=1" : "/me/poll")) }
-    public func markRead() async throws { try await call("POST", "/me/notifications/read", [:]) }
     public func tell(_ list: [ActivityTold]) async throws { try await call("POST", "/activity", ["items": .array(list.map(\.sent))]) }
     public func tell(_ c: WatchedCounts) async throws {
         try await call("POST", "/u/me/stats", ["watched": JSON(c.watched), "moviesWatched": JSON(c.movies), "episodesWatched": JSON(c.episodes), "minutesWatched": JSON(c.minutes), "authoritative": true])

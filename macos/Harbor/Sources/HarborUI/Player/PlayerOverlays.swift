@@ -7,11 +7,16 @@ import SwiftUI
 struct PlayerOverlays: View {
     let model: PlayerModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
     private var tools: PlayerTools { model.tools }
 
     var body: some View {
         ZStack {
             cards
+            if model.canPrepareNext { NextAheadWatch(model: model) }
+            AdvisoryLayer(model: model)
+            ClipChooser(model: model)
+            GifPill(model: model).padding(.top, 96).frame(maxHeight: .infinity, alignment: .top)
             ZStack { if tools.delayShown, model.extras.delayCard { delay } }
                 .padding(.horizontal, 32).padding(.top, delayUnderCard ? 110 : 96).padding(.bottom, model.controlsShown ? 200 : 128)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: delayAlignment)
@@ -23,7 +28,8 @@ struct PlayerOverlays: View {
                 Spacer()
             }
             .padding(.top, 96)
-            if tools.episodes { EpisodePanel(model: model).padding(.trailing, 20).padding(.vertical, 20).padding(.top, 24).frame(maxWidth: .infinity, alignment: .trailing).transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity)) }
+            if model.showsEpisodeTab { UpNextTab(model: model).transition(.opacity) }
+            episodes
             VStack {
                 Spacer()
                 if let toast = tools.toast {
@@ -37,8 +43,24 @@ struct PlayerOverlays: View {
             if tools.locked { LockedView(model: model).transition(.opacity) }
             if tools.shortcuts { ShortcutsView(model: model).transition(.opacity) }
             if let help = model.cast.help { CastHelpView(help: help) { model.closeCastHelp() }.transition(.opacity) }
+            AboutLayer(model: model)
             if tools.askLeave { LeaveView(model: model).transition(.opacity) }
         }
+        .modifier(RateKeeper(model: model))
+    }
+
+    /// At the side the viewer chose for it; the left is the left in every language.
+    @ViewBuilder private var episodes: some View {
+        let left = model.layout[.episodes].isLeft
+        ZStack {
+            if tools.episodes {
+                EpisodePanel(model: model).environment(\.layoutDirection, direction)
+                    .padding(.horizontal, 20).padding(.vertical, 20).padding(.top, 24)
+                    .frame(maxWidth: .infinity, alignment: left ? .leading : .trailing)
+                    .transition(reduceMotion ? .opacity : .move(edge: left ? .leading : .trailing).combined(with: .opacity))
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func rise(_ edge: UnitPoint) -> AnyTransition { reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: edge)) }
@@ -135,18 +157,30 @@ private struct LockedView: View {
 
 private struct LeaveView: View {
     let model: PlayerModel
+    var body: some View {
+        LeaveQuestion(title: tr("Leave the show?"), text: tr("We'll save your spot so you can pick up right where you left off."), leave: tr("Leave"), stay: { _ = model.tools.closeTop() }) { model.leave(remember: $0) }
+    }
+}
+
+/// Stay, or go; and whether to be asked again.
+struct LeaveQuestion: View {
+    let title: String
+    let text: String
+    let leave: String
+    let stay: () -> Void
+    let go: (_ never: Bool) -> Void
     @State private var never = false
     var body: some View {
         ZStack {
-            Color.black.opacity(0.6).contentShape(Rectangle()).onTapGesture { _ = model.tools.closeTop() }
+            Color.black.opacity(0.6).contentShape(Rectangle()).onTapGesture(perform: stay)
             VStack(spacing: 0) {
-                Text(tr("Leave the show?")).font(.system(size: 22, weight: .bold))
-                Text(tr("We'll save your spot so you can pick up right where you left off."))
+                Text(title).font(.system(size: 22, weight: .bold))
+                Text(text)
                     .font(.system(size: 14)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                 Toggle(tr("Don't ask me again"), isOn: $never).toggleStyle(.checkbox).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 18)
                 HStack(spacing: 12) {
-                    Button { _ = model.tools.closeTop() } label: { Text(tr("Keep watching")).frame(maxWidth: .infinity).frame(height: 44).background(RoundedRectangle(cornerRadius: 11).fill(Theme.raised)).contentShape(Rectangle()) }
-                    Button { model.leave(remember: never) } label: { Text(tr("Leave")).frame(maxWidth: .infinity).frame(height: 44).foregroundStyle(.black).background(RoundedRectangle(cornerRadius: 11).fill(Theme.ink)).contentShape(Rectangle()) }
+                    Button(action: stay) { Text(tr("Keep watching")).frame(maxWidth: .infinity).frame(height: 44).background(RoundedRectangle(cornerRadius: 11).fill(Theme.raised)).contentShape(Rectangle()) }
+                    Button { go(never) } label: { Text(leave).frame(maxWidth: .infinity).frame(height: 44).foregroundStyle(.black).background(RoundedRectangle(cornerRadius: 11).fill(Theme.ink)).contentShape(Rectangle()) }
                 }
                 .buttonStyle(.plain).font(.system(size: 15, weight: .semibold)).padding(.top, 22)
             }

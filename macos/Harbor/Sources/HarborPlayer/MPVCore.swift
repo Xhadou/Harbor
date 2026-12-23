@@ -207,7 +207,7 @@ public final class MPVCore: @unchecked Sendable {
         }
     }
 
-    private static func withCStrings<R>(_ args: [String], _ body: (UnsafeMutablePointer<UnsafePointer<CChar>?>) -> R) -> R {
+    static func withCStrings<R>(_ args: [String], _ body: (UnsafeMutablePointer<UnsafePointer<CChar>?>) -> R) -> R {
         let owned = args.map { strdup($0) }
         defer { owned.forEach { free($0) } }
         var pointers: [UnsafePointer<CChar>?] = owned.map { UnsafePointer($0) } + [nil]

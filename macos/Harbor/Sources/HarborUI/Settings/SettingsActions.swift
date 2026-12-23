@@ -212,6 +212,7 @@ extension AppModel {
             return false
         }
         if !p.isPrimary, !typed.isEmpty { await trackers.setSource(p.syncId, field, "own") }
+        if field == "omdbKey" { OmdbBudget.shared.newKey() }
         await readConnections()
         browseAgain()
         return true

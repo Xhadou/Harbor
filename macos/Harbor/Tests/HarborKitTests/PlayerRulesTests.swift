@@ -180,6 +180,31 @@ import Testing
         #expect(l?[.bottomLeft] == [.play, .volume] && l?.slot(of: .more) == .bottomRight)
     }
 
+    @Test func panelsStandWhereTheReleasedAppPutThem() {
+        let kept: JSON = [
+            "controls": [["id": "play-pause", "slot": "bottom-center", "order": 0], ["id": "next-episode", "slot": "bottom-center", "order": 10, "variant": "full"]],
+            "panels": ["chat": ["corner": "top-right", "hidden": true], "episodes": ["corner": "bottom-left"], "avatars": ["corner": "middle"], "dock": ["corner": "top-left"]],
+        ]
+        var l = PlayerLayout(json: kept)!
+        #expect(l[.chat] == .init(corner: .topRight, hidden: true) && !l[.chat].isLeft && l[.chat].isTop)
+        #expect(l[.episodes].isLeft && l[.avatars] == .init(corner: .topRight))
+        #expect(l.sizes == [.next: .full])
+        #expect(PlayerLayout(json: l.json) == l)
+        l[.chat] = .init(corner: .bottomLeft)
+        l.setSize(.next, .auto)
+        l.setSize(.play, .full)
+        #expect(l.sizes.isEmpty)
+        // Said again, not left out: the kept layout named another corner.
+        let out = l.json(over: kept.object)
+        #expect(out["panels"]?["chat"]?["corner"]?.string == "bottom-left" && out["panels"]?["chat"]?["hidden"] == nil)
+        #expect(out["panels"]?["dock"]?["corner"]?.string == "top-left")
+        #expect(out["controls"]?.array?.contains { $0["variant"] != nil } == false)
+        #expect(PlayerLayout(json: out) == l)
+        #expect(PlayerLayout.standard.json["panels"] == nil)
+        // A layout nobody arranged can still have its panels moved.
+        #expect(PlayerLayout(json: ["panels": ["avatars": ["corner": "bottom-right"]]])?[.avatars].corner == .bottomRight)
+    }
+
     @Test func aPicturesName() {
         let at = Date(timeIntervalSince1970: 1_700_000_000.123)
         #expect(captureName(title: "A: B/C", season: 1, episode: 2, at: 725.2, date: at, timeZone: .gmt) == "A_ B_C S01E02 - 20231114_221320_123 - 12m05s.png")
@@ -252,6 +277,80 @@ import Testing
         #expect(mine.items.map(\.id) == ["tt1:1:2", "tt1:1:3", "tt1:1:1"])
         mine.remove("tt1:1:3")
         #expect(mine.items.count == 2 && theirs.items.isEmpty)
+    }
+
+    @Test func aQueueRemembersWhereItWasAndWhatWasFinished() {
+        let store = MemoryStore(), q = WatchQueue(store: store, profile: "a")
+        func item(_ n: Int) -> WatchQueue.Item { .init(type: "series", titleId: "tt1", name: "Show", poster: nil, background: nil, video: Video(id: "tt1:1:\(n)", season: 1, episode: n)) }
+        for n in 1...4 { q.add(item(n)) }
+        #expect(q.state.resumeItem == nil && q.state.upNext?.id == "tt1:1:1")
+        q.began("tt1:1:2")
+        #expect(q.state.resumeItem?.id == "tt1:1:2" && q.state.after("tt1:1:2")?.id == "tt1:1:3" && q.state.before("tt1:1:2")?.id == "tt1:1:1" && q.state.after("tt1:1:4") == nil)
+        q.add(item(9), next: true)
+        #expect(q.items.map(\.video?.episode) == [1, 2, 9, 3, 4])
+        q.remove("tt1:1:9")
+        #expect(q.finish("tt1:1:2", now: 50) && !q.finish("tt1:1:2", now: 51))
+        #expect(q.state.resumeId == "tt1:1:3" && q.state.history.map(\.item.id) == ["tt1:1:2"] && q.state.history[0].at == 50)
+        q.began("tt1:1:4"); q.remove("tt1:1:4")
+        // The last of them gone, it goes on from the first that is left.
+        #expect(q.state.resumeId == "tt1:1:1")
+        q.step("tt1:1:1", 1); q.step("tt1:1:1", 1)
+        #expect(q.items.map(\.video?.episode) == [3, 1])
+        q.clear()
+        #expect(q.items.isEmpty && q.state.resumeId == nil && q.state.history.count == 1)
+        for n in 1...30 { q.add(item(n)); q.finish("tt1:1:\(n)", now: n) }
+        #expect(q.state.history.count == 20 && q.state.history[0].at == 30)
+        q.clearHistory()
+        #expect(store.string("queue.a") == nil)
+        // As it was kept before: the list alone.
+        store.set(#"[{"type":"movie","id":"tt5","name":"Film"}]"#, for: "queue.a")
+        #expect(q.items.map(\.id) == ["tt5"])
+    }
+
+    @Test func aFollowedShowBringsEachEpisodeOnce() {
+        let q = WatchQueue(store: MemoryStore(), profile: "a"), day = 86_400_000
+        let show = WatchQueue.Item(type: "series", titleId: "tmdb:tv:7", name: "Show", poster: nil, background: nil, video: Video(id: "x", season: 1, episode: 1))
+        q.toggleShow(show, imdbId: "tt7", now: 10 * day + 500)
+        #expect(q.state.follows(["tt7"]) && q.state.follows(["tmdb:tv:7"]) && !q.state.follows(["tt8"]) && q.state.shows[0].item.video == nil && q.state.shows[0].due(10 * day))
+        func video(_ e: Int, _ released: String?) -> Video { Video(id: "tt7:1:\(e)", season: 1, episode: e, released: released) }
+        // The day it was chosen counts where only a day is known; an hour before it doesn't.
+        let all = [video(4, "1970-02-01"), video(3, "1970-01-11"), video(1, "1970-01-10"), video(2, "1970-01-11T00:00:00.000Z"), video(5, nil), Video(id: "s", season: 0, episode: 1, released: "1970-01-12"), video(3, "1970-01-11")]
+        let new = WatchQueue.new(all, since: 10 * day + 500, now: 20 * day)
+        #expect(new.map(\.episode) == [3])
+        q.bring([(video(3, nil), false), (video(6, nil), true)], of: "tmdb:tv:7", now: 20 * day)
+        #expect(q.items.map(\.id) == ["tt7:1:3"] && q.items[0].name == "Show" && !q.state.shows[0].due(20 * day + 60_000))
+        q.remove("tt7:1:3")
+        q.bring([(video(3, nil), false), (video(6, nil), false)], of: "tmdb:tv:7", now: 21 * day)
+        #expect(q.items.isEmpty)
+        q.toggleShow(show, imdbId: nil, now: 0)
+        #expect(q.state.shows.isEmpty)
+    }
+
+    @Test func aShowStandsForTheEpisodeItIsAt() {
+        let all = [Video(id: "0", season: 0, episode: 1), Video(id: "2", season: 1, episode: 2), Video(id: "1", season: 1, episode: 1), Video(id: "3", season: 1, episode: 3, released: "2999-01-01")]
+        #expect(WatchQueue.pick(all, at: nil, watched: { _ in false }, now: 1)?.id == "1")
+        #expect(WatchQueue.pick(all, at: (1, 1), watched: { $0.id == "1" }, now: 1)?.id == "2")
+        #expect(WatchQueue.pick(all, at: (1, 2), watched: { $0.id == "2" }, now: 1) == nil)
+        #expect(WatchQueue.pick(all, at: (4, 1), watched: { _ in false }, now: 1) == nil)
+    }
+
+    @Test func theSheetsQueueKnowsHowLongItIsAndWhatFollows() {
+        let store = MemoryStore(), queue = WatchQueue(store: store, profile: "a")
+        func film(_ id: String, _ runtime: String?) -> WatchQueue.Item { .init(type: "movie", titleId: id, name: id, poster: nil, background: nil, runtime: runtime, video: nil) }
+        queue.toggle(film("tt1", "148 min")); queue.toggle(film("tt2", "52")); queue.toggle(film("tt3", nil))
+        #expect(queue.items.map(\.minutes) == [148, 52, 0] && WatchQueue.length(queue.items) == "3h 20m")
+        queue.toggle(film("tt1", nil))
+        #expect(queue.items.map(\.id) == ["tt2", "tt3"] && WatchQueue.length(queue.items) == "52m")
+        #expect(WatchQueue.length([film("a", "120")]) == "2h" && WatchQueue.length([]) == "")
+        let show = [(0, 1), (2, 1), (1, 2), (1, 1), (2, 2)].map { Video(id: "\($0.0):\($0.1)", season: $0.0, episode: $0.1) }
+        #expect(WatchQueue.following("1:1", in: show, limit: 2).map(\.id) == ["1:2", "2:1"])
+        #expect(WatchQueue.following("2:2", in: show, limit: 8).isEmpty)
+    }
+
+    @Test func aGenreHasANameForFilmsAndForShows() {
+        #expect(Genres.name("Action", as: "tv") == "Action & Adventure" && Genres.name("Action & Adventure", as: "movie") == "Action")
+        #expect(Genres.name("Sci-Fi & Fantasy", as: "movie") == "Sci-Fi" && Genres.name("Comedy", as: "tv") == "Comedy")
+        #expect(Genres.name("Music", as: "tv") == "Drama" && Genres.name("War", as: "movie") == "War")
     }
 
     @Test func sleepStopsAfterTheEpisodesAsked() {

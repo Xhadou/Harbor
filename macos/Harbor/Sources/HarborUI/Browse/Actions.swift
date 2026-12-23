@@ -105,14 +105,6 @@ extension AppModel {
     /// Sends a friend a copy of it.
     func send(_ c: TitleCollection) { desk.ask { close in SendCollectionDialog(model: self, collection: c, close: close) } }
 
-    /// Whether it was new here.
-    func keepSent(_ s: SentCollection) throws(MyCollections.Failure) -> Bool {
-        guard let b = browse else { throw .unreadable }
-        let new = try b.collections.keep(s.collection, from: s.handle) == .added
-        withAnimation(reads) { b.reloadCollections() }
-        return new
-    }
-
     func edit(_ c: TitleCollection) { editing = CollectionDraft(c, pages: browse?.collectionRows.pages(with: c.id) ?? []) }
 
     func delete(_ c: TitleCollection) {

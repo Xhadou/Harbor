@@ -88,7 +88,7 @@ struct AddonsPage: View {
                 .spot("filters", radius: 22) { desk.filters.toggle() }
             }
             Spacer(minLength: 0)
-            AddonField(prompt: tr("Search addons"), text: $desk.query, symbol: "magnifyingglass", focus: $searching).frame(width: 240)
+            AddonField(prompt: tr("Search addons"), text: $desk.query, symbol: "magnifyingglass", focus: $searching).frame(minWidth: 130, maxWidth: 240)
                 .onExitCommand { if desk.query.isEmpty { searching = false } else { desk.query = "" } }
                 .spot("search", radius: 14) { searching = true }
         }
@@ -129,7 +129,7 @@ private struct AddonDiscover: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 44) {
-            AddonSpotlight(model: model, desk: desk).padding(.horizontal, Theme.pageInset)
+            if !desk.noSpotlight { AddonSpotlight(model: model, desk: desk).padding(.horizontal, Theme.pageInset).transition(.opacity) }
             VStack(alignment: .leading, spacing: 18) {
                 AddonHeading(title: "\(tr("From")) stremio-addons.net", note: tr("Ranked by the {site} community from their public index.", ["site": "stremio-addons.net"])) {
                     HStack(spacing: 10) {
@@ -225,7 +225,7 @@ private struct AddonSpotlight: View {
             Theme.elevated.opacity(desk.spotlight == nil ? 0.55 : 1)
             if let s = desk.spotlight { card(s.addon, rising: s.rising).transition(.opacity) }
         }
-        .frame(height: 320)
+        .frame(height: max(290, CGFloat(320).fitted))
         .clipShape(.rect(cornerRadius: Theme.panelRadius))
     }
 

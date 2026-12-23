@@ -373,6 +373,10 @@ private struct MorePanel: View {
             if model.party?.available == true {
                 PanelRow(icon: "person.2", title: tr("Watch Together"), ticks: false) { model.tools.swap(.party) } trailing: { arrow }
             }
+            LinkRows(model: model)
+            if let save = model.saving(model.state.subtitleTracks.first(where: \.selected)) {
+                PanelRow(icon: "captions.bubble", title: tr("Download subtitle"), ticks: false) { model.tools.closePanel(); save() }
+            }
             PanelLine().padding(.vertical, 4)
             PanelRow(icon: "keyboard", title: tr("Keyboard shortcuts"), ticks: false) { model.tools.closePanel(); model.perform(.shortcuts) }
             PanelRow(icon: "chart.xyaxis.line", title: tr("Stats overlay"), ticks: false) { model.tools.closePanel(); model.perform(.stats) }
@@ -409,7 +413,18 @@ private struct MorePanel: View {
 extension View {
     /// Glass dark enough to read over a white scene. Its own shade rather than the glass's tint,
     /// which goes away while another window is in front.
-    func darkGlass(in shape: some InsettableShape) -> some View {
-        background(shape.fill(.black.opacity(0.45))).glassEffect(.regular, in: shape)
+    func darkGlass(in shape: some InsettableShape) -> some View { modifier(DarkGlass(shape: shape)) }
+}
+
+private struct DarkGlass<S: InsettableShape>: ViewModifier {
+    let shape: S
+    @Environment(\.blackMenus) private var black
+    func body(content: Content) -> some View {
+        content.background(shape.fill(.black.opacity(black ? 1 : 0.45))).glassEffect(black ? .identity : .regular, in: shape)
     }
+}
+
+extension EnvironmentValues {
+    /// Menus and panels over the film are plain black, not glass.
+    @Entry var blackMenus = false
 }

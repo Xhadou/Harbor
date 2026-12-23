@@ -128,24 +128,40 @@ struct CrewSection: View {
 /// Information: when it ran, who made it and where, what it cost and took (info-block.tsx).
 struct InformationSection: View {
     let model: AppModel
-    let facts: TitleFacts
+    let title: String
+    let kind: String
+    let lines: [TitleFacts.Line]
     let nav: CardNav
 
     static func key(_ l: TitleFacts.Line, _ i: Int) -> String { "\(l.label):\(i)" }
-    static func items(_ all: [TitleFacts.Line]) -> [String] { all.flatMap { l in if case .links(let n) = l.value { n.indices.map { key(l, $0) } } else { [String]() } } }
+    static func items(_ all: [TitleFacts.Line]) -> [String] {
+        all.flatMap { l -> [String] in
+            switch l.value {
+            case .links(let n): n.indices.map { key(l, $0) }
+            case .source(let a): a.versions.isEmpty ? [] : [key(l, 0)]
+            case .made(_, let page): page == nil ? [] : [key(l, 0)]
+            case .talks: [key(l, 0)]
+            default: []
+            }
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             RowHeading(title: tr("Information"))
             FactGrid {
-                ForEach(facts.lines) { l in
+                ForEach(lines) { l in
+                    let id = CardID(row: "facts", item: Self.key(l, 0))
                     VStack(alignment: .leading, spacing: 5) {
                         FactLabel(text: Words.current.text(l.label))
                         switch l.value {
                         case .links(let names):
                             LinkedNames(row: "facts", names: names.enumerated().map { i, n in
-                                .init(id: Self.key(l, i), text: Self.shown(n), open: { model.open(.list(.filter(n.opens, kind: facts.kind)), from: nil) })
+                                .init(id: Self.key(l, i), text: Self.shown(n), open: { model.open(.list(.filter(n.opens, kind: kind)), from: nil) })
                             }, nav: nav, separator: "·")
+                        case .source(let a): AdaptationFact(model: model, work: a, id: id, nav: nav)
+                        case .talks(let t): TalksFact(title: title, talks: t, id: id, nav: nav)
+                        case .made(let words, let page): MadeFact(words: words, page: page, id: id, nav: nav)
                         default:
                             Text(words(l.value)).font(.system(size: 14.5)).foregroundStyle(Theme.ink.opacity(0.86)).textSelection(.enabled)
                         }
@@ -162,7 +178,7 @@ struct InformationSection: View {
         case .text(let t): Self.day(t, locale) ?? t
         case .seasons(let n, let episodes): "\(n) · \(tr("{n} episodes", ["n": episodes]))"
         case .votes(let score, let count): "\(score) · \(tr("{n} votes", ["n": count.formatted(.number.locale(locale))]))"
-        case .links: ""
+        default: ""
         }
     }
 

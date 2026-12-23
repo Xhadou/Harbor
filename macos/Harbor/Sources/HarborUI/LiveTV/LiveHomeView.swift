@@ -1,4 +1,5 @@
 import HarborKit
+import HarborPlayer
 import SwiftUI
 
 /// Live TV's first page: what is put forward, what is on now, the viewer's own channels, then the
@@ -89,9 +90,13 @@ struct LiveHero: View {
     let still: Bool
     @State private var at = 0
     @State private var over = false
+    @State private var preview = ChannelPreview()
+    @State private var front = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var height: CGFloat { min(max(width * 0.3, 260), 400) }
+    /// The channel plays only while it is looked at, and never beside the player or four others.
+    private var running: Bool { !still && front && !reduceMotion && live.app.playback == nil }
 
     var body: some View {
         let i = min(at, channels.count - 1), ch = channels[i], on = live.guide?.now(ch, live.now).current
@@ -99,6 +104,7 @@ struct LiveHero: View {
             ZStack(alignment: .bottomLeading) {
                 Theme.surface
                 LiveHeroArt(channel: ch, on: on, width: width, height: height).id(ch.id).transition(.opacity)
+                if let p = preview.player { PlayerVideoView(player: p).frame(width: width, height: height).opacity(preview.playing ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true) }
                 LinearGradient(colors: [.black.opacity(0.75), .black.opacity(0.1), .clear], startPoint: .bottom, endPoint: .top)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
@@ -134,8 +140,14 @@ struct LiveHero: View {
         }
         .onHover { over = $0 }
         .contextMenu { ChannelMenu(live: live, channel: ch) }
-        .task(id: "\(over)\(still)\(channels.count)") {
-            while !over, !still, channels.count > 1, (try? await Task.sleep(for: .seconds(9))) != nil { go((min(at, channels.count - 1) + 1) % channels.count) }
+        .onChange(of: running ? ch.id : nil, initial: true) { _, id in preview.show(id == nil ? nil : ch) }
+        .onDisappear { preview.close() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { n in
+            if let w = n.object as? NSWindow, w === PlayerModel.window { front = w.occlusionState.contains(.visible) }
+        }
+        .task(id: "\(over)\(still)\(channels.count)\(preview.playing)") {
+            // One that runs is left running.
+            while !over, !still, !preview.playing, channels.count > 1, (try? await Task.sleep(for: .seconds(9))) != nil { go((min(at, channels.count - 1) + 1) % channels.count) }
         }
         .onChange(of: channels.first?.id) { at = 0 }
     }

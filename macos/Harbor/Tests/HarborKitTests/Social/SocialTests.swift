@@ -51,27 +51,6 @@ private func signedIn(_ answer: @escaping @Sendable (HTTPRequest) async throws -
         #expect(failure(200, "{}") == nil)
     }
 
-    @Test func noticesLeaveRequestsToTheirOwnList() throws {
-        let n = SocialNews(try JSON(parsing: """
-        {"notifications":[{"id":1,"type":"friend-request","title":"x","createdAt":5},{"id":2,"type":"collection-share","title":"Bo sent you Noir","entityId":"s9","createdAt":7,"read":true},{"id":3,"type":"other","title":"Hello","createdAt":9}],
-         "pending":[{"edgeId":"e","from":{"handle":"bo","alias":"Bo"},"slogan":"hey"}]}
-        """))
-        #expect(n.notes.map(\.id) == ["s:3", "s:2"] && n.requests.map(\.id) == ["e"])
-        #expect(n.notes[1].target == "s9" && n.notes[1].body == "Bo sent you Noir" && n.notes[1].read)
-        #expect(n.notes[0].words == "Hello")
-    }
-
-    @Test func aSentCollectionIsKeptOnce() throws {
-        let sent = try #require(SentCollection(JSON(parsing: #"{"id":"s9","from":{"handle":"bo"},"collection":{"id":"c1","name":"Noir","numbered":true,"items":[{"id":"tt1","type":"movie","name":"A"}]}}"#)))
-        let store = MemoryStore(), mine = MyCollections(store, now: { 5 }, newId: { "n1" })
-        #expect(try mine.keep(sent.collection, from: sent.handle) == .added)
-        #expect(try mine.keep(sent.collection, from: sent.handle) == .alreadyThere)
-        #expect(mine.all.count == 1 && mine.all[0].id == "n1" && mine.all[0].numbered && mine.all[0].items.map(\.id) == ["tt1"])
-        let o = try JSON(parsing: try #require(store.string("harbor.collections.v1"))).array?.first
-        #expect(o?["sourceHandle"].text == "bo" && o?["sourceId"].text == "c1")
-        #expect(SentCollection(["id": "x", "from": ["handle": "bo"], "collection": ["id": "c", "name": " "]]) == nil)
-    }
-
     @Test func countsNeverFallBelowWhatWasTold() {
         #expect(WatchedCounts(watched: 3, movies: 1, episodes: 9, minutes: 10).atLeast(WatchedCounts(watched: 5, movies: 0, episodes: 2, minutes: 90)) == WatchedCounts(watched: 5, movies: 1, episodes: 9, minutes: 90))
         var film = LibItem(id: "tt1"), show = LibItem(id: "tt2")

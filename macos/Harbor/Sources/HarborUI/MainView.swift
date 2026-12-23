@@ -77,6 +77,9 @@ struct MainView: View {
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
             .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
+            .overlay(alignment: .bottomTrailing) {
+                QueuePill(model: model).padding(.trailing, 24).padding(.bottom, model.extras.liveDesk.recorder.all.isEmpty ? 24 : 72)
+            }
             .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
             .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
@@ -90,13 +93,14 @@ struct MainView: View {
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
-        .environment(\.cardLook, model.cardLook)
         .environment(\.localArt, model.browse?.localArt)
+        .modifier(CardsInEffect(model: model))
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
         switch entry.page {
         case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
+        case .sources(let request) where !request.season.isEmpty: SeasonDownloadView(model: model, request: request, active: top && !model.center.isOpen)
         case .sources(let request) where model.showsTable(request): PickerPage(model: model, request: request, active: top && !model.center.isOpen)
         case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
         default: if let b = model.browse { BrowsePageView(model: model, session: b, page: entry.page, active: top && !model.center.isOpen) }
@@ -107,7 +111,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .group, .groupList, .profile, .editProfile:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .group, .groupList, .episode, .profile, .editProfile:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -288,8 +292,8 @@ struct Sidebar: View {
                 FootProfile(model: model, profile: p)
             }
             Spacer(minLength: 0)
-            NewsButton(model: model)
             if model.active?.kid != true {
+                NoticeBell(desk: model.extras.notices)
                 Button(action: model.toggleSettings) {
                     Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
                         .frame(width: 28, height: 28).contentShape(Rectangle())

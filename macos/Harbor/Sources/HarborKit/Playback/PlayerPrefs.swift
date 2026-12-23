@@ -49,6 +49,11 @@ public struct PlayerExtras: Hashable, Sendable {
     public var delayCard = true
     public var delayPlace = DelayPlace()
     public var chapterMarks = false
+    public var seekLook = SeekLook(settings: nil)
+    public var clock = ClockLook(settings: nil)
+    /// Panels over the film are plain black.
+    public var blackMenus = false
+    public var layoutStyle = PlayerLayout.Style.standard
     public var queueLeads = true
     public var subtitleFolder = ""
     public var embeddedFirst = false
@@ -120,6 +125,10 @@ public struct PlayerExtras: Hashable, Sendable {
         delayCard = s?.bool("subOffsetIndicatorEnabled") ?? true
         delayPlace = DelayPlace(s?.string("subOffsetIndicatorPosition") ?? "bottom", size: s?.string("subOffsetIndicatorSize") ?? "medium")
         chapterMarks = s?.bool("seekBarChapters") ?? false
+        seekLook = SeekLook(settings: s)
+        clock = ClockLook(settings: s)
+        blackMenus = s?.bool("playerMenuBlack") ?? false
+        layoutStyle = s?.string("playerChromeTheme") == "stremio" ? .stremio : .standard
         queueLeads = s?.bool("queueDrivesNav") ?? true
         subtitleFolder = s?.string("localSubtitleFolder") ?? ""
         embeddedFirst = s?.bool("preferEmbeddedSubs") ?? false

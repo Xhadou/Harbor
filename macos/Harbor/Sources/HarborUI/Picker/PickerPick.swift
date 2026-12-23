@@ -33,7 +33,7 @@ struct PickerPick: View {
     }
 
     private func button(_ p: TableSource) -> some View {
-        let action = PickAction.of(p, state, model), busy = state.sending != nil && state.sending == p.source.parsed.stream.infoHash?.lowercased()
+        let action = PickAction.of(p, model), busy = model.extras.debrids.sending != nil && model.extras.debrids.sending == p.source.parsed.stream.infoHash?.lowercased()
         let together = model.extras.party.joined
         let (label, symbol): (String, String) = switch action {
         case .play: together ? (tr("Play Together"), "person.2.fill") : (tr("Play"), "play.fill")
@@ -75,7 +75,7 @@ struct PickerPick: View {
     }
 }
 
-/// Addons that failed, TorBox out of reach, and why a list is empty (picker-empty-ladder.tsx).
+/// Addons that failed, a service out of reach, and why a list is empty (picker-empty-ladder.tsx).
 struct PickerNotes: View {
     let model: AppModel
     let desk: SourceDesk
@@ -86,8 +86,8 @@ struct PickerNotes: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let fault = desk.debridFault {
-                note(PickerWords.debrid(fault), tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."))
+            if let fault = model.extras.debrids.troubles.first {
+                note(DebridTroubleNote.title(fault), tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."))
             }
             if desk.done, !desk.failures.isEmpty {
                 note(desk.failures.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": desk.failures.count]),

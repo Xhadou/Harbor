@@ -128,6 +128,9 @@ extension Browsing {
         return TitleGrid { [tmdb] page, _ in try await tmdb.discover(kind, params, page: page).cards }
     }
 
+    /// What people watch this week, as far as the profile may see it.
+    public func trending(_ kind: String) async throws -> [Meta] { await gate.allowed(shown(try await tmdb.trending(kind).cards)) }
+
     /// A row's titles as a grid of its own ("See all").
     public func grid(of row: RowSpec) -> TitleGrid { TitleGrid { page, _ in page == 1 || row.pages ? try await row.fetch(page) : [] } }
 

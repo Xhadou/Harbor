@@ -41,6 +41,9 @@ mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
 cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/"
 
+# The icons the Dock can wear.
+cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
+
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
 cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
@@ -53,6 +56,7 @@ cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-an
 # The marks of the streaming services, and of the ones Kitsu links to (AnimeDetails.mark).
 mkdir -p "$lists/services"
 cp "$repo"/public/services/*.{svg,png} "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"
+cp "$repo"/src/assets/publicmetadb.svg "$lists/services/"
 mkdir -p "$lists/ai"
 cp "$repo"/src/assets/ai-logos/* "$lists/ai/"
 cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"

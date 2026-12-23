@@ -212,6 +212,12 @@ public struct ServerPlayback: Hashable, Sendable {
     public var sessionId: String?
 }
 
+/// The way to a file on a server. Holds its token: never to be kept or logged.
+public struct ServerFile: Hashable, Sendable {
+    public var url: String
+    public var headers: [String: String]
+}
+
 public struct ServerPage: Sendable {
     public var items: [ServerItem]
     public var cursor: String?

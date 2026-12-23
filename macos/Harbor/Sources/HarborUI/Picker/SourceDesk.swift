@@ -2,10 +2,8 @@ import HarborKit
 import SwiftUI
 
 extension AppModel {
-    var torbox: TorBoxDebrid? { browse?.tbKey.flatMap { $0.isEmpty ? nil : TorBoxDebrid(key: $0, http: outside) } }
-
-    /// The services the profile has a key for and this app plays from.
-    var pickDebrids: [PickDebrid] { torbox == nil ? [] : [PickDebrid(slug: .tb, name: "TorBox", queues: true)] }
+    /// The services the profile has a key for.
+    var pickDebrids: [PickDebrid] { extras.debrids.desk.services.map { PickDebrid(slug: $0.slug, name: $0.name, queues: $0.queues) } }
 
     /// What has failed to play since the app was opened, by source: marked in the list, and not picked again.
     var failedSources: FailedSources { .shared }
@@ -20,35 +18,37 @@ final class FailedSources {
     func has(_ s: AddonStream) -> Bool { !keys.isEmpty && s.sourceKey.map(keys.contains) == true }
 }
 
-/// One search for a video's sources: the addons as they answer, what TorBox holds of them, and the list they make.
+/// One search for a video's sources: the addons as they answer, what the profile's services add, and the list they make.
 @MainActor @Observable
 final class SourceDesk {
     private(set) var found = FoundSources()
     private(set) var failures: [AddonAnswer] = []
     private(set) var asked = 0
     private(set) var done = false
-    /// Why TorBox could not be asked.
-    private(set) var debridFault: TorBoxDebrid.Failure?
     /// Set by "Search wider" and "Show everything anyway"; the settings' own otherwise.
     private(set) var safety: StreamChoices.Safety?
 
     @ObservationIgnored private var streams: [Int: [AddonStream]] = [:]
-    @ObservationIgnored private var held = DebridHoldings(slug: .tb)
-    @ObservationIgnored private var checked: Set<String> = []
+    @ObservationIgnored private var services = SourceServices()
     @ObservationIgnored private var request: SourcesRequest?
     @ObservationIgnored private weak var model: AppModel?
+    @ObservationIgnored private var usesMode = true
 
     /// Runs until every addon has answered. `partial`: whether the list is drawn on the way there.
-    func run(_ request: SourcesRequest, model: AppModel, partial: Bool) async {
+    /// `balanced`: whatever the profile's safety filter is.
+    func run(_ request: SourcesRequest, model: AppModel, partial: Bool, balanced: Bool = false) async {
         self.request = request; self.model = model
-        streams = [:]; failures = []; checked = []; debridFault = nil; done = false
-        held = DebridHoldings(slug: .tb)
-        // Saving to this Mac goes by link or from peers only.
-        let first = request.download ? nil : model.torbox
-        async let library: Void = readLibrary(first)
-        let choices = StreamChoices(settings: model.settings)
-        let plugins = model.pluginAddons
-        let search = model.client.answers(model.addons + plugins, type: request.title.type, id: request.videoId, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request))
+        streams = [:]; failures = []; done = false
+        // Whoever saves a file picks it by eye, or wants a whole season's: nothing is held back.
+        let saving = request.download || !request.season.isEmpty
+        if balanced { safety = .balanced } else if saving { safety = .off }
+        usesMode = !balanced && !saving
+        let center = model.extras.debrids, desk = await center.current()
+        services = SourceServices(slugs: desk.slugs)
+        let wanted = DebridLibrary.Query(model.asked(request))
+        async let libraries = desk.libraries()
+        let choices = StreamChoices(settings: model.settings), plugins = model.pluginAddons
+        let search = model.client.answers(model.addons + plugins, type: request.title.type, id: request.videoId, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request), ahead: model.ahead)
         asked = search.asked
         var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?
         for await answer in search.answers {
@@ -63,11 +63,10 @@ final class SourceDesk {
         }
         late?.cancel()
         guard !Task.isCancelled else { return }
-        await library
-        // The first search after the start can be ahead of the profile's keys.
-        let torbox = request.download ? nil : model.torbox
-        if first == nil { await readLibrary(torbox) }
-        await check(torbox)
+        let held = await libraries
+        services.library = desk.slugs.flatMap { DebridLibrary.streams(held.entries[$0] ?? [], for: wanted) }
+        services.holdings = await desk.holdings(of: services.library + all, held)
+        center.note(held.troubles, of: desk)
         guard !Task.isCancelled else { return }
         await rank()
         done = true
@@ -79,46 +78,39 @@ final class SourceDesk {
     /// The settings that narrow the list changed.
     func rankAgain() async { await rank() }
 
-    private func readLibrary(_ torbox: TorBoxDebrid?) async {
-        guard let torbox else { return }
-        do { held.libraryHashes = try await torbox.library() } catch let e as TorBoxDebrid.Failure { debridFault = e } catch {}
-    }
-
-    private func check(_ torbox: TorBoxDebrid?) async {
-        guard let torbox else { return }
-        let new = Set(streams.values.joined().compactMap { TorrentSource($0)?.infoHash }).subtracting(checked)
-        if new.isEmpty { return }
-        checked.formUnion(new)
-        held.cachedHashes.formUnion(await torbox.cached(Array(new)))
-    }
+    private var all: [AddonStream] { streams.keys.sorted().flatMap { streams[$0]! } }
 
     private func rank() async {
         guard let model, let request else { return }
         var choices = StreamChoices(settings: model.settings)
         if let safety { choices.safety = safety }
-        let all = streams.keys.sorted().flatMap { streams[$0]! }, asked = model.asked(request)
-        let torrents = TorrentRules(settings: model.settings), debrids = request.download || model.torbox == nil ? [] : [held]
-        let mode = model.setting("streamMode")?.string
+        let all = all, asked = model.asked(request), services = services, torrents = TorrentRules(settings: model.settings)
+        let mode = usesMode ? model.setting("streamMode")?.string : nil
         let now = Date(), clock = StreamClock(now: now, year: Calendar.current.component(.year, from: now), timeZone: .current)
         let choice = choices
         let next = await Task.detached(priority: .userInitiated) {
-            RankedSources.found(all, for: asked, choices: choice, torrents: torrents, debrids: debrids, mode: mode, clock: clock)
+            RankedSources.found(all, for: asked, choices: choice, torrents: torrents, services: services, mode: mode, clock: clock)
         }.value
         if !Task.isCancelled { found = next }
     }
 }
 
 extension AppModel {
-    /// A video's sources that start by themselves, best first, once every addon has answered.
-    public func sources(_ request: SourcesRequest) async -> [ScoredStream] {
-        let desk = SourceDesk()
-        await desk.run(request, model: self, partial: false)
-        return starters(desk.found.playable)
+    /// Asks the addons for what Play would start while it is still being looked at, where the profile wants Play
+    /// to be quick (stream-prefetch.tsx).
+    func lookAhead(_ r: SourcesRequest) {
+        guard flag("instantPlay") || flag("instantPlaybackPreparation"), playback == nil, !extras.party.joined,
+              playsFirst != .local || extras.downloads.saved(title: r.title.id, video: r.videoId) == nil else { return }
+        let plugins = flag("pluginsBackground") ? pluginAddons : [], all = addons + plugins, choices = StreamChoices(settings: settings)
+        let theirs = plugins.isEmpty ? nil : pluginAnswers(r)
+        Task { [client, ahead] in await client.askAhead(all, type: r.title.type, id: r.videoId, choices: choices, plugins: theirs, ahead) }
     }
 
-    /// Those that need nothing fetched first: a torrent TorBox lacks plays only where peers are allowed.
-    func starters(_ list: [ScoredStream]) -> [ScoredStream] {
-        let torrents = TorrentRules(settings: settings)
-        return list.filter { !$0.parsed.playsFromPeers || torrents.allows($0.parsed) }
+    /// A video's sources, best first, once every addon has answered. `pages`: with those that only open in a
+    /// browser. `balanced`: whatever the profile's safety filter is.
+    public func sources(_ request: SourcesRequest, pages: Bool = false, balanced: Bool = false) async -> [ScoredStream] {
+        let desk = SourceDesk()
+        await desk.run(request, model: self, partial: false, balanced: balanced)
+        return pages ? desk.found.all : desk.found.playable
     }
 }

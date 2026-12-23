@@ -567,6 +567,19 @@ public actor Trackers {
     /// What a tracker answers to a call as the profile, its token renewed when due or refused. AniList
     /// has one address, so its path is empty. An answer without a body is nil.
     func ask(_ profile: String, _ t: Tracker, _ method: String, _ path: String, json: JSON? = nil, form: [(String, String)]? = nil) async throws -> JSON? {
+        let r = try await reply(profile, t, method, path, json: json, form: form)
+        guard r.ok else { throw BrowseFailure.refused(r.status) }
+        return r.json
+    }
+
+    /// Trakt's answer to a question that takes no sign-in, asked with the profile's where there is one.
+    func traktReading(_ profile: String, _ path: String) async throws -> HTTPResponse {
+        if session(profile, .trakt) != nil { return try await reply(profile, .trakt, "GET", path) }
+        return try await http.send(HTTPRequest("GET", Self.traktApi + path, headers: ["Accept": "application/json", "trakt-api-version": "2", "trakt-api-key": traktClientId]))
+    }
+
+    /// As `ask`, with a refusal handed over as it came, for whoever shows the reason in it.
+    func reply(_ profile: String, _ t: Tracker, _ method: String, _ path: String, json: JSON? = nil, form: [(String, String)]? = nil) async throws -> HTTPResponse {
         guard var s = session(profile, t) else { throw BrowseFailure.refused(401) }
         let owner = serving(profile, t)
         func send(_ s: TrackerSession) async throws -> HTTPResponse {
@@ -585,14 +598,12 @@ public actor Trackers {
             }
             return try await http.send(json.map { .json(method, url, $0, headers: headers) } ?? HTTPRequest(method, url, headers: headers))
         }
-        let r: HTTPResponse
         do {
             if due(t, s) { s = try await renew(owner, t, s) ?? s }
             let first = try await send(s)
-            if first.status == 401, let next = try await renew(owner, t, s) { r = try await send(next) } else { r = first }
+            if first.status == 401, let next = try await renew(owner, t, s) { return try await send(next) }
+            return first
         } catch is CancellationError { throw CancellationError() } catch { throw BrowseFailure.unreachable }
-        guard r.ok else { throw BrowseFailure.refused(r.status) }
-        return r.json
     }
 
     /// MyAnimeList's may last only an hour, so it is renewed when it is as good as over.

@@ -18,15 +18,17 @@ extension SocialDesk {
     /// Changes how the viewer stands with someone, everywhere it shows.
     @discardableResult
     func turn(_ handle: String, to next: FriendStatus, edge: String? = nil) async -> Bool {
+        let asked = app.extras.notices.inbox.requests.first { $0.handle.lowercased() == handle.lowercased() }
         do {
             switch next {
             case .outgoing: try await service.ask(handle)
-            case .friends: guard let edge = edge ?? requests.first(where: { $0.from.handle.lowercased() == handle.lowercased() })?.id else { return false }; try await service.accept(edge)
+            case .friends: guard let edge = edge ?? asked?.id else { return false }; try await service.accept(edge)
             case .none: try await service.remove(handle)
             case .incoming: return false
             }
             withAnimation(Motion.quick) { standing[handle.lowercased()] = next }
             if next != .outgoing { edited += 1 }
+            if asked != nil { Task { await app.extras.notices.refresh() } }
             return true
         } catch { return false }
     }
@@ -333,62 +335,4 @@ struct SendCollectionDialog: View {
             busy = false
         }
     }
-}
-
-/// What a friend sent: its titles, and whether to keep it (collection-share-detail.tsx).
-struct ReceivedCollection: View {
-    let model: AppModel
-    let sent: SentCollection
-    let note: SocialNote?
-    let close: () -> Void
-    @State private var said: String?
-    @State private var bad = false
-
-    var body: some View {
-        let c = sent.collection
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(tr("From @{handle}", ["handle": sent.handle])).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
-                DialogText(title: c.name, text: c.description)
-                Text(c.items.count == 1 ? tr("{n} title", ["n": 1]) : tr("{n} titles", ["n": c.items.count])).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
-            }
-            ScrollView(.horizontal) {
-                HStack(spacing: 10) {
-                    ForEach(c.items) { i in
-                        CardPicture(i.poster, width: 84, height: 126).frame(width: 84, height: 126).background(Theme.elevated).clipShape(.rect(cornerRadius: 8)).help(i.name).accessibilityLabel(i.name)
-                    }
-                }
-            }
-            .scrollIndicators(.never)
-            .frame(height: 126)
-            if let said { Text(said).font(.system(size: 13)).foregroundStyle(bad ? Theme.danger : Theme.inkMuted).transition(.opacity) }
-            HStack(spacing: 10) {
-                Spacer()
-                if said == nil || bad {
-                    Button(tr("Decline"), action: decline).buttonStyle(.setting)
-                    Button(tr("Save to my collections"), action: keep).buttonStyle(.settingMain).keyboardShortcut(.defaultAction)
-                } else { Button(tr("Close"), action: close).buttonStyle(.settingMain).keyboardShortcut(.defaultAction) }
-            }
-        }
-        .frame(width: 440)
-        .animation(Motion.quick, value: said)
-        .background { Button("", action: close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
-    }
-
-    private func gone() {
-        if let note { model.extras.social.dismiss([note]) }
-        let id = sent.id, service = model.extras.social.service
-        Task { try? await service.discard(id) }
-    }
-
-    private func keep() {
-        do {
-            let new = try model.keepSent(sent)
-            bad = false
-            said = new ? tr("Saved to your collections.") : tr("You already have this collection.")
-            gone()
-        } catch { bad = true; said = tr("Could not save the collection.") }
-    }
-
-    private func decline() { gone(); close() }
 }

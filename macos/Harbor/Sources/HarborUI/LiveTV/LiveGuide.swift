@@ -66,7 +66,7 @@ struct LiveGuideView: View {
     var body: some View {
         let _ = hands.take = { take($0) }
         VStack(spacing: 0) {
-            GuideStrip(live: live, channels: channels, cursor: cursor, playing: playing)
+            GuideStrip(live: live, channels: channels, cursor: cursor, playing: playing, roomy: size.width > 620)
             if !live.hasGuide || (live.guide == nil && !live.guideLoading) {
                 Text(live.hasGuide ? tr("Guide unavailable. Check the EPG source or refresh the playlist.") : tr("No guide source for this playlist. Add an EPG URL to see program listings."))
                     .font(Typeface.small).foregroundStyle(Theme.inkSubtle).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.bottom, 10).transition(.opacity)
@@ -212,7 +212,11 @@ struct LiveGuideView: View {
     }
 
     /// The half hour that has now in it, or the one before when it has only begun: its time stands whole at the edge.
-    private var nowEdge: CGFloat { max(0, Self.x((live.now - 10 * 60_000) / Self.half * Self.half, from) - 8) }
+    /// With little room, what is on now comes first instead.
+    private var nowEdge: CGFloat {
+        let edge = size.width - Self.column < 460 ? live.now - 8 * 60_000 : (live.now - 10 * 60_000) / Self.half * Self.half
+        return max(0, Self.x(edge, from) - 8)
+    }
 
     private func toNow() { scroll(x: nowEdge, y: nil) }
 
@@ -377,6 +381,8 @@ private struct GuideStrip: View {
     let channels: [LiveChannel]
     let cursor: GuideCursor
     let playing: String?
+    /// Wide enough for what the programme is about beside its name.
+    let roomy: Bool
 
     var body: some View {
         let r = cursor.spot?.row ?? playing.flatMap { id in channels.firstIndex { $0.id == id } } ?? 0
@@ -389,8 +395,8 @@ private struct GuideStrip: View {
                 Text(verbatim: [p == nil ? ch?.group : ch?.name, slot.map { "\(LiveWords.clock($0.startMs)) – \(LiveWords.clock($0.endMs))" }, p?.category].compactMap { $0 }.joined(separator: " · "))
                     .font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
             }
-            .frame(width: 330, alignment: .leading)
-            Text(verbatim: p?.description ?? "").font(Typeface.body).foregroundStyle(Theme.inkMuted).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: roomy ? 330 : .infinity, alignment: .leading)
+            if roomy { Text(verbatim: p?.description ?? "").font(Typeface.body).foregroundStyle(Theme.inkMuted).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading) }
         }
         .frame(height: 54, alignment: .top)
         .padding(.horizontal, 14).padding(.bottom, 12)

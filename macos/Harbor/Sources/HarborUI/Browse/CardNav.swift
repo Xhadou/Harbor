@@ -34,6 +34,10 @@ final class CardNav {
     /// Where the keys start from while no card is lifted.
     @ObservationIgnored var home: CardID?
     @ObservationIgnored let frames = FrameBook()
+    /// Whether any card is lifted.
+    @ObservationIgnored let someLit = Lit()
+    /// The poster that opens into its trailer when it is stayed on.
+    @ObservationIgnored let previews = CardPreviews()
     /// The first card in view of each row, so going down keeps to the same place on screen.
     @ObservationIgnored var first: [String: Int] = [:]
     @ObservationIgnored private var lits: [CardID: Lit] = [:]
@@ -66,6 +70,8 @@ final class CardNav {
         if let old = focus { lits[old]?.on = false }
         focus = id
         if let id { lit(id).on = true }
+        if someLit.on != (id != nil) { someLit.on = id != nil }
+        previews.focus(id, keys: Date().timeIntervalSince(lastKey) < 0.8)
         dwelling?.cancel()
         guard let id, onDwell != nil else { return }
         dwelling = Task { [weak self] in
@@ -109,7 +115,9 @@ final class CardNav {
         guard let top = all.first else { return false }
         lastKey = Date()
         guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
-            go(CardID(row: top.row, item: top.items[min(first[top.row] ?? 0, top.items.count - 1)]), row: true)
+            // What it stood on has gone: on from the same row, where that is still there.
+            let near = focus.flatMap { f in all.first { $0.row == f.row } } ?? top
+            go(CardID(row: near.row, item: near.items[min(first[near.row] ?? 0, near.items.count - 1)]), row: true)
             return true
         }
         let line = all[r]
@@ -143,6 +151,9 @@ final class CardNav {
         set(id)
         target = Target(id: id, row: row, grid: lines().first { $0.row == id.row }?.columns != nil, turn: (target?.turn ?? 0) + 1)
     }
+
+    /// Brings a card that has grown wholly into view.
+    func reveal(_ id: CardID) { target = Target(id: id, row: false, turn: (target?.turn ?? 0) + 1) }
 
     /// Delete on the focused card: it goes, and the one beside it is lifted.
     func clear() -> Bool {

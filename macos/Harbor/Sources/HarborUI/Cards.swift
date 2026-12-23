@@ -58,47 +58,72 @@ struct PosterCard: View {
     var caption: String?
     /// Its place in a list, on the picture.
     var badge: String?
+    /// Open into its wide picture and trailer.
+    var preview: Opened?
     @Environment(\.cardLook) private var look
+    @Environment(\.cardDesk) private var desk
+    @State private var found: CardDesk.Found?
+
+    /// Its badges; none on what isn't a title, or for a child.
+    private var marks: CardDesk? { desk.flatMap { !$0.silent && (title.type == "movie" || title.type == "series") ? $0 : nil } }
+
+    struct Opened {
+        let previews: CardPreviews
+        let width: CGFloat
+        init(_ previews: CardPreviews, width: CGFloat) { self.previews = previews; self.width = width }
+    }
 
     var body: some View {
+        let height = width * 1.5, shut = width, width = preview?.width ?? width
+        let marks = marks, score = marks?.score(title, found ?? marks?.found(title), rules: look.rules)
         VStack(alignment: .leading, spacing: 8) {
-            PosterPicture(title: title, width: width, height: width * 1.5)
-                .frame(width: width, height: width * 1.5)
+            PosterPicture(title: title, width: shut, height: height)
+                .frame(width: width, height: height)
+                .overlay {
+                    if let preview { PreviewPicture(title: title, previews: preview.previews, width: width, height: height).transition(.opacity) }
+                }
                 .background(Theme.elevated)
-                .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
+                .clipShape(.rect(cornerRadius: look.radius))
+                .overlay(RoundedRectangle(cornerRadius: look.radius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .overlay(alignment: .topLeading) {
                     if let badge {
                         Text(verbatim: badge).font(.system(size: 12, weight: .bold)).monospacedDigit().foregroundStyle(.white)
                             .padding(.horizontal, 8).frame(minWidth: 26).frame(height: 24).background(.black.opacity(0.66), in: .capsule).padding(8)
                     }
                 }
-                .overlay(alignment: .topTrailing) {
-                    // A card without words says it with the tick alone.
-                    if watched, look.tick, !look.words {
-                        Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
-                            .frame(width: 24, height: 24).background(.black.opacity(0.6), in: .circle).padding(8)
+                .overlay {
+                    // A card without words says what stands under others on its picture.
+                    if let marks, preview == nil {
+                        CardMarks(title: title, desk: marks, rules: look.rules, found: found ?? marks.found(title), numbered: badge != nil,
+                                  tick: watched && look.tick && !look.words, score: look.words ? nil : score)
                     }
                 }
                 .lift(lit, width: width)
             if look.words {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title.name)
-                        .font(.system(size: 15 * look.titleScale, weight: .medium))
-                        .foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
-                        .lineLimit(1)
-                    words
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title.name)
+                            .font(.system(size: 15 * look.titleScale, weight: .medium))
+                            .foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
+                            .lineLimit(1)
+                        words(score)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let preview { PreviewButtons(title: title, previews: preview.previews).padding(.top, 2).transition(.opacity) }
                 }
                 .frame(width: width, height: look.wordsHeight, alignment: .topLeading)
-                .belowLift(lit, width: width, height: width * 1.5)
+                .belowLift(lit, width: width, height: height)
             }
         }
+        .overlay(alignment: .bottomLeading) {
+            if let preview, !look.words { PreviewButtons(title: title, previews: preview.previews).padding(12).transition(.opacity) }
+        }
+        .learns(title, from: marks) { found = $0 }
     }
 
-    @ViewBuilder private var words: some View {
-        // Only an IMDb title's score is IMDb's.
-        let score = title.imdbRating.flatMap { $0.isEmpty || $0 == "0.0" ? nil : title.id.hasPrefix("tt") ? "IMDb \($0)" : "★ \($0)" }
-        let parts = (caption.map { [$0] } ?? [title.releaseInfo, score].compactMap { $0 }).filter { !$0.isEmpty }
+    @ViewBuilder private func words(_ score: CardScore?) -> some View {
+        let genres = preview == nil ? nil : title.genres.prefix(2).map { tr($0) }.joined(separator: ", ")
+        let parts = [caption ?? title.releaseInfo, caption == nil ? score?.caption : nil, genres].compactMap { $0 }.filter { !$0.isEmpty }
         let watched = watched && look.tick
         if watched || !parts.isEmpty {
             HStack(spacing: 4) {
@@ -119,6 +144,8 @@ struct PosterCard: View {
 /// A Continue Watching card: the title's backdrop, a thin progress line, and where it was left (continue-card.tsx).
 struct ContinueCard: View {
     let item: ContinueItem
+    /// The frame it was left at, or the episode's still; the title's own picture without one.
+    var picture: String?
     let width: CGFloat
     let lit: Bool
     /// Takes it off the row.
@@ -129,12 +156,12 @@ struct ContinueCard: View {
         let height = width * 9 / 16
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .bottom) {
-                CardPicture(item.title.backdrop, width: width, height: height)
+                CardPicture(picture ?? item.title.backdrop, width: width, height: height)
                     .frame(width: width, height: height)
                     .background(Theme.elevated)
                 LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
                 HStack(alignment: .bottom) {
-                    Capsule().fill(.white.opacity(0.28))
+                    Capsule().fill(.white.opacity(item.upNext == true || item.airs != nil ? 0 : 0.28))
                         .overlay(alignment: .leading) {
                             GeometryReader { g in Capsule().fill(.white).frame(width: g.size.width * item.progress) }
                         }
@@ -149,23 +176,21 @@ struct ContinueCard: View {
             }
             .overlay(alignment: .topTrailing) {
                 if let remove, lit {
-                    Button(action: remove) {
-                        Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
-                            .frame(width: 26, height: 26).background(.black.opacity(0.6), in: .circle).contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(tr("Remove from Continue Watching")).accessibilityLabel(tr("Remove from Continue Watching"))
+                    CardCross(label: tr("Remove from Continue Watching"), action: remove)
                     .padding(8)
                     .transition(.opacity)
                 }
             }
+            .overlay(alignment: .topLeading) { if let from = item.from.flatMap(Tracker.init(rawValue:)) { TrackerCorner(tracker: from) } }
             .animation(Motion.quick, value: lit)
             .frame(width: width, height: height)
             .clipShape(.rect(cornerRadius: Theme.cardRadius))
             .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title.name).font(.system(size: 15 * look.titleScale, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                Text(caption).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1)
+                TimelineView(.everyMinute) { t in
+                    Text(caption(t.date)).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1)
+                }
             }
             .frame(width: width, alignment: .leading)
             .belowLift(lit, width: width, height: height)
@@ -173,11 +198,14 @@ struct ContinueCard: View {
     }
 
     /// "S1 E2 · 12m left".
-    private var caption: String {
+    private func caption(_ now: Date) -> String {
         let leftMs = max(0, item.durationMs - item.offsetMs)
         let minutes = Int((Double(leftMs) / 60_000).rounded(.up))
         // The next episode, not begun yet.
-        if item.durationMs == 0, let s = item.season, let e = item.episode { return tr("S{s} E{e}", ["s": s, "e": e]) }
+        let episode = item.season.flatMap { s in item.episode.map { tr("S{s} E{e}", ["s": s, "e": $0]) } }
+        if let count = item.countdown(now: now) { return [episode, count].compactMap { $0 }.joined(separator: " · ") }
+        if item.upNext == true, let episode { return "\(episode) · \(tr("Up Next"))" }
+        if item.durationMs == 0, let episode { return episode }
         let left = minutes >= 60
             ? tr("{h}h {m}m left", ["h": minutes / 60, "m": minutes % 60])
             : tr("{m}m left", ["m": minutes])

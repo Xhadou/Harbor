@@ -6,10 +6,12 @@ import SwiftUI
 struct HarborMark: View {
     var size: CGFloat = 56
     var body: some View {
-        Image(nsImage: NSApp.applicationIconImage ?? NSImage())
-            .resizable()
-            .interpolation(.high)
-            .frame(width: size, height: size)
+        if let own = StartupArt.shared.image(.launch) { MovingPicture(image: own).frame(width: size, height: size) } else {
+            Image(nsImage: NSApp.applicationIconImage ?? NSImage())
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size, height: size)
+        }
     }
 }
 
@@ -214,7 +216,9 @@ struct Avatar: View {
     var body: some View {
         ZStack {
             Circle().fill(Color(css: profile.color).gradient)
-            if let url = profile.avatar, url.hasPrefix("http") {
+            if let own = OwnPictures.shared.image(profile.syncId) {
+                Image(nsImage: own).resizable().interpolation(.high).scaledToFill().frame(width: size, height: size).clipShape(Circle())
+            } else if let url = profile.avatar, url.hasPrefix("http") {
                 RemoteImage(url, width: size, height: size).clipShape(Circle())
             } else if let picture = profile.avatar.flatMap(BundledAvatars.image) {
                 Image(nsImage: picture).resizable().interpolation(.high).scaledToFill().frame(width: size, height: size).clipShape(Circle())
@@ -267,7 +271,7 @@ struct WhoView: View {
                     .foregroundStyle(Theme.inkMuted)
             }
             if model.profiles.isEmpty {
-                ProgressView().controlSize(.regular)
+                WaitingMark(size: 72, spinner: .regular)
             } else {
                 HStack(alignment: .top, spacing: 40) {
                     ForEach(Array(model.profiles.enumerated()), id: \.element.syncId) { i, p in

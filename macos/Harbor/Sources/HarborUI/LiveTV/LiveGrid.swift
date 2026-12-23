@@ -20,23 +20,31 @@ struct LiveGridView: View {
     @State private var position = ScrollPosition(edge: .top)
     @State private var hands = GuideHands()
 
+    /// Too little room for the groups beside the channels: they are in a menu above them.
+    private var narrow: Bool { width < 820 }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            GroupsColumn(live: live, browse: browse, keys: inGroups)
-                .frame(width: GroupsColumn.width)
+        let layout = narrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        layout {
+            if narrow { GroupsMenu(live: live, browse: browse).padding(.horizontal, Theme.pageInset).padding(.bottom, browse.mode == .guide ? 16 : 6).transition(.opacity) } else {
+                GroupsColumn(live: live, browse: browse, keys: inGroups)
+                    .frame(width: GroupsColumn.width).transition(.opacity)
+            }
             if browse.mode == .guide, !browse.shown.isEmpty {
-                LiveGuideView(model: model, live: live, browse: browse, channels: browse.shown, hands: hands, playing: playing, leave: { inGroups = true }, play: live.play, details: details)
-                    .padding(.leading, 6)
+                LiveGuideView(model: model, live: live, browse: browse, channels: browse.shown, hands: hands, playing: playing, leave: narrow ? nil : { inGroups = true }, play: live.play, details: details)
+                    .padding(.leading, narrow ? Theme.pageInset - 14 : 6)
             } else { channels }
         }
-        .modifier(GridKeys(guide: browse.mode == .guide && !inGroups && !browse.shown.isEmpty ? hands : nil, focused: focused, active: active, model: model, live: live, browse: browse, nav: nav, inGroups: $inGroups, escape: escape ?? browse.goBack, details: { details($0, nil) }))
+        .modifier(GridKeys(guide: browse.mode == .guide && !inGroups && !browse.shown.isEmpty ? hands : nil, focused: focused, active: active, model: model, live: live, browse: browse, nav: nav, groups: !narrow, inGroups: $inGroups, escape: escape ?? browse.goBack, details: { details($0, nil) }))
+        .animation(Motion.quick, value: narrow)
+        .onChange(of: narrow) { inGroups = false }
         .onChange(of: browse.pick) { nav.set(nil); position.scrollTo(edge: .top) }
         .onChange(of: browse.query) { nav.set(nil); position.scrollTo(edge: .top) }
         .onChange(of: live.activeId) { inGroups = false; position.scrollTo(edge: .top) }
     }
 
     @ViewBuilder private var channels: some View {
-        let fit = GridFit(width: width - GroupsColumn.width - Theme.pageInset - 24)
+        let fit = GridFit(width: narrow ? width - Theme.pageInset * 2 : width - GroupsColumn.width - Theme.pageInset - 24)
         if browse.shown.isEmpty {
             ScrollView {
                 if live.active?.kind == .epg {
@@ -59,7 +67,7 @@ struct LiveGridView: View {
                         LiveCell(live: live, browse: browse, nav: nav, row: Self.row, channel: all[i], on: guide?.now(all[i], now).current, width: fit.cell) { details($0, nil) }
                     }
                 }
-                .padding(.leading, 12).padding(.trailing, Theme.pageInset).padding(.top, 14).padding(.bottom, 60)
+                .padding(.leading, narrow ? Theme.pageInset : 12).padding(.trailing, Theme.pageInset).padding(.top, 14).padding(.bottom, 60)
             }
             .scrollPosition($position)
             .quiets(nav)
@@ -88,6 +96,8 @@ private struct GridKeys: ViewModifier {
     let live: LiveModel
     let browse: LiveBrowse
     let nav: CardNav
+    /// There is a column of groups to go to.
+    let groups: Bool
     @Binding var inGroups: Bool
     let escape: () -> Void
     let details: (LiveChannel) -> Void
@@ -100,7 +110,7 @@ private struct GridKeys: ViewModifier {
             // Time runs from the left in every language.
             if let guide { _ = guide.take(.side(direction == .rightToLeft ? -step : step)); return .handled }
             if inGroups { if step > 0, !browse.shown.isEmpty { inGroups = false; if browse.mode != .guide, nav.focus == nil { nav.move(dx: 0, dy: 1) } }; return .handled }
-            if !nav.move(dx: step, dy: 0) || nav.focus == nil, step < 0 { inGroups = true; nav.set(nil) }
+            if !nav.move(dx: step, dy: 0) || nav.focus == nil, step < 0, groups { inGroups = true; nav.set(nil) }
             return .handled
         }
         .onKeyPress(.upArrow) { if let guide { _ = guide.take(.down(-1)) } else if inGroups { GroupsColumn.step(live, browse, -1) } else { nav.move(dx: 0, dy: -1) }; return .handled }
@@ -329,6 +339,63 @@ struct GroupsColumn: View {
         .padding(.leading, Theme.pageInset - 12)
         .padding(.top, 6)
         .accessibilityLabel(tr("Channel categories"))
+    }
+}
+
+/// The same groups in a menu, for a narrow window.
+private struct GroupsMenu: View {
+    let live: LiveModel
+    let browse: LiveBrowse
+    @State private var over = false
+
+    var body: some View {
+        let count: Int? = switch browse.pick {
+        case .favorites: live.favorites.count
+        case .all: live.lineup?.channels.count
+        case .group(let g): live.lineup?.counts[g]
+        }
+        Menu {
+            pick(.favorites, tr("Favorites"))
+            pick(.all, tr("All channels"))
+            Divider()
+            ForEach(live.lineup?.groups ?? [], id: \.self) { g in pick(.group(g), g) }
+            if case .group(let g) = browse.pick {
+                Divider()
+                Button(live.prefs.pinned.contains(g) ? tr("Unpin from top") : tr("Pin category to top"), systemImage: "pin") { live.change { $0.togglePin(g) } }
+                Button(tr("Hide category"), systemImage: "eye.slash") { live.change { $0.toggleHidden(g) } }
+            }
+            if !live.prefs.hidden.isEmpty {
+                Menu(tr("{n} hidden", ["n": "\(live.prefs.hidden.count)"])) {
+                    ForEach(live.prefs.hidden, id: \.self) { g in Button(tr("Unhide {name}", ["name": g])) { live.change { $0.toggleHidden(g) } } }
+                }
+            }
+        } label: {
+            HStack(spacing: 7) {
+                Text(verbatim: name).lineLimit(1).frame(maxWidth: 260)
+                if let count { Text(verbatim: count.formatted()).monospacedDigit().foregroundStyle(Theme.inkSubtle) }
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.inkSubtle)
+            }
+            .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
+            .padding(.horizontal, 14).frame(height: 34)
+            .background(over ? Theme.fillHover : Theme.fill, in: .capsule)
+            .contentShape(Capsule())
+        }
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .onHover { over = $0 }
+        .animation(Motion.quick, value: over)
+        .accessibilityLabel(tr("Channel categories"))
+    }
+
+    private var name: String {
+        switch browse.pick {
+        case .favorites: tr("Favorites")
+        case .all: tr("All channels")
+        case .group(let g): g
+        }
+    }
+
+    private func pick(_ p: LiveBrowse.Pick, _ title: String) -> some View {
+        Toggle(isOn: Binding(get: { browse.pick == p }, set: { _ in withAnimation(Motion.quick) { browse.pick = p } })) { Text(verbatim: title) }
     }
 }
 

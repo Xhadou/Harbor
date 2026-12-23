@@ -345,6 +345,35 @@ public actor Letterboxd {
         return f
     }
 
+    public enum Mark: Hashable, Sendable { case watched, liked, watchlist }
+
+    /// Sets one of the marks through the address the bridge gave for it; whether it took it.
+    public func set(_ m: Mark, _ on: Bool, of f: LetterboxdFilm) async -> Bool {
+        let to = switch m { case .watched: f.watch; case .liked: f.like; case .watchlist: f.save }
+        guard let to, var u = Self.action(to) else { return false }
+        u.percentEncodedQueryItems = (u.percentEncodedQueryItems ?? []).filter { $0.name != "set" } + [.init(name: "set", value: String(on))]
+        return await press(u)
+    }
+
+    /// Half a star to five; nil takes the rating back.
+    public func rate(_ stars: Double?, _ f: LetterboxdFilm) async -> Bool {
+        guard let to = f.rate, var u = Self.action(to) else { return false }
+        // /action/<user>/rate/<film> is a page to rate on; what that page sends goes one further.
+        let parts = u.path.split(separator: "/")
+        guard parts.count == 4, parts[2] == "rate" else { return false }
+        u.path += "/submit"
+        u.percentEncodedQueryItems = (u.percentEncodedQueryItems ?? []).filter { ["imdb", "tok"].contains($0.name) } + [.init(name: "rating", value: stars.map { String(format: "%.1f", min(5, max(0.5, $0))) } ?? "remove")]
+        return await press(u)
+    }
+
+    /// Only the bridge's own actions: the addresses come from outside.
+    private static func action(_ url: String) -> URLComponents? { url.hasPrefix(bridge + "/action/") ? URLComponents(string: url) : nil }
+
+    private func press(_ u: URLComponents) async -> Bool {
+        guard let url = u.string, let r = try? await http.send(HTTPRequest("GET", url)) else { return false }
+        return r.ok
+    }
+
     // MARK: Reviews
 
     /// A page of letterboxd.com; nil when it is refused or asks whether this is a person.

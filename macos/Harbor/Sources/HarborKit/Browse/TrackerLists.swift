@@ -100,8 +100,8 @@ public struct SimklLists: Hashable, Sendable {
 }
 
 public struct TrackerLists: Sendable {
-    private let trackers: Trackers
-    private let profile: String
+    let trackers: Trackers
+    let profile: String
     /// Where Simkl's list is kept between visits: it asks to be told what changed, not for everything.
     private let kept: Store
     private let naming: AnimeNaming

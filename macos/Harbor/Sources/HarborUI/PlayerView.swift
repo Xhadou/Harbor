@@ -23,13 +23,14 @@ struct PlayerScreen: View {
             PlayerVideoView(player: model.player)
             CastCover(model: model)
             if !model.awaitingFrame, state.buffering || state.seeking {
-                ProgressView().controlSize(.large).tint(.white)
+                WaitingMark()
                     .transition(.opacity)
                     .allowsHitTesting(false)
             }
             controls
             CastBar(model: model)
             pills
+            if model.tools.editing { PanelGhosts(model: model).transition(.opacity) }
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
             PlayerOverlays(model: model)
@@ -42,6 +43,7 @@ struct PlayerScreen: View {
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
+        .environment(\.blackMenus, model.extras.blackMenus)
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onContinuousHover { phase in if case .active = phase { model.activity() } }
@@ -70,7 +72,7 @@ struct PlayerScreen: View {
     }
 
     private var controls: some View {
-        let shown = model.controlsShown && !model.tools.locked && !model.inLobby && model.live?.covers != true
+        let shown = model.controlsShown && !model.tools.locked && !model.inLobby && model.live?.covers != true && !model.tools.drawing
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
         }
@@ -97,7 +99,9 @@ struct PlayerScreen: View {
         if let failure = model.failure {
             ZStack {
                 FilmBackdrop(request: model.request).contentShape(Rectangle()).onTapGesture {}
+                if failure.down { DebridDownCard(retry: { model.retry() }, back: { model.chooseSource() }) } else {
                 SourceErrorCard(error: failure, retry: { model.retry() }, choose: !model.request.hasOthers ? nil : { model.chooseSource() })
+                }
             }
             .overlay(alignment: .topLeading) { BackButton(action: { model.close() }) }
             .transition(.opacity)

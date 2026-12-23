@@ -256,10 +256,11 @@ extension AppModel {
         // After the write, so what is read again has it.
         if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        homeFollows(keys)
         extras.settingsChanged(keys)
     }
 
-    private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed"]
+    private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed", "homeMode", "homeShowAllAddonRows"]
 
     func applyWindowLevel() {
         for w in NSApp.windows where w.identifier?.rawValue == "main" { w.level = flag("trayAlwaysOnTop") ? .floating : .normal }
@@ -283,5 +284,5 @@ let deviceDefaults: JSON.Object = [
     "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
     "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
     "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),
-    "localAutoScan": true, "localMinFileSizeMb": 50,
+    "localAutoScan": true, "localMinFileSizeMb": 50, "episodeAutoScroll": true, "customAppIcon": "", "betaUpdates": false,
 ]

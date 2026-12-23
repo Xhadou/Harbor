@@ -138,6 +138,18 @@ public final class MyCollections: Sendable {
         return list
     }
 
+    // MARK: From a friend
+
+    func has(from handle: String, id: String) -> Bool { ((try? stored()) ?? []).contains { $0.object?.string("sourceHandle") == handle && $0.object?.string("sourceId") == id } }
+
+    func note(_ id: String, from handle: String, source: String, numbered: Bool) throws(Failure) {
+        try edit(id) { o in
+            o["sourceHandle"] = .string(handle); o["sourceId"] = .string(source)
+            if numbered { o["numbered"] = true }
+            return .updated
+        }
+    }
+
     // MARK: Editing
 
     private func edit<T>(_ change: (inout [JSON]) throws(Failure) -> (T, Bool)) throws(Failure) -> T {
@@ -182,26 +194,6 @@ public final class MyCollections: Sendable {
         let id = newId()
         try save(TitleCollection(id: id, name: name, description: description, items: items), isNew: true)
         return id
-    }
-
-    /// Keeps a copy of what somebody sent, saying whose it was (`saveCommunityCollectionWithResult`).
-    /// The same one twice finds the first.
-    @discardableResult
-    public func keep(_ c: TitleCollection, from handle: String) throws(Failure) -> Change {
-        let name = Self.cut(c.name, Self.longestName)
-        guard !name.isEmpty, !c.id.isBlank, !handle.isBlank, c.items.allSatisfy({ !$0.id.isBlank }) else { throw .invalid }
-        if c.items.count > Self.mostItems { throw .full }
-        return try edit { list throws(Failure) in
-            if list.contains(where: { $0.object?.string("sourceHandle") == handle && $0.object?.string("sourceId") == c.id }) { return (.alreadyThere, false) }
-            if list.count >= Self.most { throw .full }
-            let t = now()
-            var o: JSON.Object = ["id": .string(newId()), "name": .string(name), "sourceHandle": .string(handle), "sourceId": .string(c.id),
-                                  "items": .array(c.items.map(item)), "createdAt": JSON(t), "updatedAt": JSON(t)]
-            Self.put(&o, "description", c.description.map { Self.cut($0, Self.longestDescription) })
-            if c.numbered { o["numbered"] = true }
-            list.append(.object(o))
-            return (.added, true)
-        }
     }
 
     /// What the editor saves, in one step: the collection of this id is made, or its fields

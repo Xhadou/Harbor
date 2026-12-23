@@ -84,7 +84,7 @@ struct PickerPage: View {
         return r
     }
 
-    private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, change: change) }
+    private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, flat: !beside, change: change) }
 
     private var refreshButton: some View {
         Button { turn += 1 } label: {
@@ -111,7 +111,7 @@ struct PickerPage: View {
         if !again { let m = await details; withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { meta = m } } else { _ = await details }
         await run
         guard !Task.isCancelled else { return }
-        let ready = model.starters(desk.found.playable)
+        let ready = desk.found.playable
         if !again, let auto = request.auto, active, let pick = model.pick(auto, from: ready, title: request.title, host: host) {
             model.play(pick, for: filled, meta: meta, others: ready.filter { $0 != pick && model.mayStart($0.parsed) })
             model.dropSources()
@@ -130,27 +130,14 @@ struct PickerPage: View {
     }
 
     private func press(_ s: TableSource) {
-        switch PickAction.of(s, state, model) {
+        switch PickAction.of(s, model) {
         case .page: if let url = s.source.parsed.stream.externalUrl.flatMap(URL.init), ["http", "https"].contains(url.scheme?.lowercased() ?? "") { NSWorkspace.shared.open(url) }
         case .play:
             model.failedSources.remove(s.source.parsed.stream)
             model.asking(s.source.parsed) { model.play(s.source, for: filled, meta: meta) }
-        case .cache: fetch(s)
+        case .cache: model.extras.debrids.queue(s.source.parsed)
         case .queued: break
         case .none: model.say(tr("Not cached"), "bolt.slash")
-        }
-    }
-
-    /// Tells TorBox to fetch a torrent it does not have yet.
-    private func fetch(_ s: TableSource) {
-        guard let torrent = TorrentSource(s.source.parsed.stream), let torbox = model.torbox, state.sending == nil else { return }
-        withAnimation(Motion.quick) { state.sending = torrent.infoHash }
-        Task {
-            do {
-                try await torbox.queue(torrent)
-                withAnimation(Motion.quick) { _ = state.queued.insert(torrent.infoHash) }
-            } catch let e as TorBoxDebrid.Failure { model.say(PickerWords.debrid(e), "exclamationmark.triangle") } catch {}
-            withAnimation(Motion.quick) { state.sending = nil }
         }
     }
 }
@@ -162,34 +149,39 @@ struct PickerSide: View {
     let meta: Meta?
     let desk: SourceDesk
     let state: PickerState
+    /// Over the list instead of beside it: low, so the list is in sight.
+    let flat: Bool
     let change: (Bool) -> Void
     @State private var open = false
 
     var body: some View {
         let still = model.mask(watched: false, next: true).still ? nil : request.episode?.thumbnail
         let wide = still ?? request.title.background ?? request.title.backdrop
+        let layout = flat ? AnyLayout(HStackLayout(alignment: .center, spacing: 20)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
         VStack(alignment: .leading, spacing: 20) {
-            if let wide {
-                Color.clear.aspectRatio(16 / 9, contentMode: .fit)
-                    .overlay { RemoteImage(wide, width: 340, height: 192) }
-                    .overlay { if request.title.logo != nil { LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom) } }
-                    .overlay(alignment: .bottomLeading) {
-                        if let logo = request.title.logo { RemoteImage(logo, width: 180, height: 60, contentMode: .fit).frame(maxWidth: 170, maxHeight: 54, alignment: .bottomLeading).padding(14).opacity(0.85) }
+            layout {
+                if let wide {
+                    Color.clear.aspectRatio(16 / 9, contentMode: .fit)
+                        .overlay { RemoteImage(wide, width: 340, height: 192) }
+                        .overlay { if request.title.logo != nil { LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom) } }
+                        .overlay(alignment: .bottomLeading) {
+                            if let logo = request.title.logo { RemoteImage(logo, width: 180, height: 60, contentMode: .fit).frame(maxWidth: flat ? 110 : 170, maxHeight: flat ? 34 : 54, alignment: .bottomLeading).padding(flat ? 10 : 14).opacity(0.85) }
+                        }
+                        .clipShape(.rect(cornerRadius: Theme.cardRadius))
+                        .frame(maxWidth: flat ? CGFloat(240).fitted : 420)
+                        .transition(.opacity)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    if !eyebrow.isEmpty { Text(eyebrow).font(Typeface.caption.weight(.semibold)).foregroundStyle(Theme.inkMuted) }
+                    Text(name).font(.system(size: flat ? 26 : 30, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(flat ? 2 : 3).fixedSize(horizontal: false, vertical: true)
+                    Text(tally).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).monospacedDigit().fixedSize(horizontal: false, vertical: true).contentTransition(.numericText())
+                    if let words = request.episode?.overview, !words.isEmpty, !model.mask(watched: false, next: true).words {
+                        Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(3).lineLimit(open ? nil : flat ? 2 : 3).contentShape(Rectangle())
+                            .onTapGesture { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { open.toggle() } }
                     }
-                    .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                    .frame(maxWidth: 420)
-                    .transition(.opacity)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                if !eyebrow.isEmpty { Text(eyebrow).font(Typeface.caption.weight(.semibold)).foregroundStyle(Theme.inkMuted) }
-                Text(name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                Text(tally).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).monospacedDigit().fixedSize(horizontal: false, vertical: true).contentTransition(.numericText())
-                if let words = request.episode?.overview, !words.isEmpty, !model.mask(watched: false, next: true).words {
-                    Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(3).lineLimit(open ? nil : 3).contentShape(Rectangle())
-                        .onTapGesture { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { open.toggle() } }
                 }
             }
-            PickerFilters(model: model, state: state, change: change)
+            PickerFilters(model: model, state: state, flat: flat, change: change)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

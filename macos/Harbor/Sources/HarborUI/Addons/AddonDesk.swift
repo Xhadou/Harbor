@@ -38,6 +38,8 @@ final class AddonDesk {
 
     private(set) var categories = AddonDirectory.known
     private(set) var spotlight: (addon: DirectoryAddon, rising: Bool)?
+    /// Asked, and the directory had nothing (or didn't answer).
+    private(set) var noSpotlight = false
     /// Discover's row, by what it is sorted by; nil while it is read.
     private(set) var rail: [DirectoryAddon]?
     private(set) var rows: [DirectoryAddon] = []
@@ -107,7 +109,10 @@ final class AddonDesk {
             let top = await directory.list(.top, limit: 14, adult: adult).addons.filter { $0.manifestId != nil }
             best = (top.first { $0.background != nil } ?? top.first).map { ($0, false) }
         }
-        withAnimation(Motion.pick(Motion.open, reduce: app.reduceMotion)) { spotlight = best.map { (addon: $0.0, rising: $0.1) } }
+        withAnimation(Motion.pick(Motion.open, reduce: app.reduceMotion)) {
+            spotlight = best.map { (addon: $0.0, rising: $0.1) }
+            noSpotlight = best == nil && !Task.isCancelled
+        }
     }
 
     func fillRail(_ by: Mode) async {

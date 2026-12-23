@@ -40,7 +40,7 @@ struct SourcePanel: View {
                     IconChip(icon: "arrow.clockwise", label: tr("Refresh sources")) { list.load(model.sourcesRequest, again: true) }
                 }
             }
-            SourceRows(list: list, playing: model.request.url, host: model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId)) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
+            SourceRows(list: list, playing: model.request.url, host: model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId), notes: model.notes) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
             PanelNote(text: tr("Click any source to swap in place"))
         }
         .onAppear { list.load(model.sourcesRequest) }
@@ -53,6 +53,7 @@ struct SourceRows: View {
     var playing: String?
     /// What the party's host has on.
     var host: RoomSource?
+    var notes: (ParsedStream) -> [String] = { _ in [] }
     let pick: (ScoredStream) -> Void
     @State private var quality: String?
     @State private var addon: String?
@@ -115,10 +116,9 @@ struct SourceRows: View {
     private func row(_ s: ScoredStream) -> some View {
         let facts = SourceDescription.facts(s.parsed)
         let now = s.parsed.stream.sourceKey == playing
-        let swarm = !s.parsed.playsFromPeers ? [] : ["P2P", s.parsed.seeders.map { tr("{n} seeders", ["n": Int($0)]) } ?? ""]
         let name = s.parsed.stream.behaviorHints?.filename ?? s.parsed.stream.title?.split(separator: "\n").first.map(String.init)
         return PanelRow(title: ([facts.quality] + facts.facts).joined(separator: " · "),
-                        detail: ([s.parsed.stream.addonName] + swarm + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · "), chosen: now) {
+                        detail: ([s.parsed.stream.addonName] + notes(s.parsed) + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · "), chosen: now) {
             if !now { pick(s) }
         } trailing: {
             HostMatch(match: host?.closeness(s.parsed))

@@ -26,7 +26,16 @@ struct TitleMenu: View {
             }
             CollectionsMenu(model: model, session: session, title: title)
             Divider()
+            QueueMenuItems(model: model, title: title)
+            Divider()
             Button(tr("Share as link"), systemImage: "link") { model.copyLink(title) }
+            if !title.isMovie {
+                let _ = model.askDroppable(title)
+                if let s = session.droppable[title.id] {
+                    Divider()
+                    Button(tr("Drop show"), systemImage: "nosign", role: .destructive) { model.askToDrop(title, s) { session.droppable[title.id] = nil } }
+                }
+            }
         }
     }
 }

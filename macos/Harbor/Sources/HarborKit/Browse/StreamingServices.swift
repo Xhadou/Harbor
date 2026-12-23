@@ -41,7 +41,16 @@ public struct StreamingService: Hashable, Sendable, Identifiable {
     ]
 
     /// The ones ticked in Settings, in the app's order: `streaming` over what is ticked from the start.
-    public static func ticked(_ stored: JSON.Object?) -> [StreamingService] { all.filter { stored?[$0.key]?.looseBool ?? $0.usual } }
+    public static func ticked(_ stored: JSON.Object?) -> [StreamingService] { all.filter { $0.isOn(stored) } }
+
+    public func isOn(_ stored: JSON.Object?) -> Bool { stored?[key]?.looseBool ?? usual }
+
+    /// `streaming` as it is written with this one turned over: each service is in it.
+    public func turned(_ stored: JSON.Object?) -> JSON {
+        var o = stored ?? JSON.Object()
+        for s in Self.all { o[s.key] = .bool(s.isOn(stored) != (s == self)) }
+        return .object(o)
+    }
 
     /// The service TMDB has under this number, as where a title streams is given.
     public static func numbered(_ n: Int) -> StreamingService? { all.first { $0.numbers.contains(n) } }

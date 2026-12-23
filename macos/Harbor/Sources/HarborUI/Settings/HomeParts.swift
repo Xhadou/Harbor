@@ -9,7 +9,7 @@ struct AppLanguagePart: View {
         SettingLines {
             ForEach(Words.languages) { l in
                 let on = model.language == l.code
-                SettingLine(id: "language.\(l.code)", title: l.nativeLabel, press: { model.change("uiLanguage", .string(l.code)) }) {
+                SettingLine(id: "language.\(l.code)", title: l.nativeLabel, desc: l.code == "ar" ? "\(tr("Arabic")) · \(tr("Right to left"))" : nil, press: { model.change("uiLanguage", .string(l.code)) }) {
                     Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink).opacity(on ? 1 : 0)
                 }
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -150,6 +150,7 @@ struct AboutPart: View {
             line("version", tr("Version"), AppModel.version)
             line("build", tr("Build"), Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–")
             UpdateLine()
+            UpdateChannelLines(model: model)
         }
     }
 

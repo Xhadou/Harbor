@@ -73,6 +73,7 @@ struct SettingLine<Lead: View, Control: View>: View {
     @Environment(\.settingsKeys) private var keys
     @State private var hovered = false
     @State private var frame: CGRect = .zero
+    @State private var hasField = false
 
     var body: some View {
         let lit = keys?.lit == id
@@ -106,10 +107,26 @@ struct SettingLine<Lead: View, Control: View>: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("settings")) } action: { frame = $0; tell() }
         .onAppear { tell() }
         .onDisappear { keys?.drop(id) }
-        .accessibilityElement(children: .combine)
+        .onPreferenceChange(FieldInRow.self) { hasField = $0 }
+        // A field has to stay an element of its own, or nothing but the pointer reaches it.
+        .accessibilityElement(children: hasField ? .contain : .combine)
+        .modifier(RowPress(press: hasField ? nil : press))
     }
 
     private func tell() { keys?.place(id, .init(frame: frame, press: press, step: step)) }
+}
+
+private struct FieldInRow: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// The row's press for VoiceOver, also where the control is only a chevron.
+private struct RowPress: ViewModifier {
+    let press: (() -> Void)?
+    func body(content: Content) -> some View {
+        if let press { content.accessibilityAddTraits(.isButton).accessibilityAction { press() } } else { content }
+    }
 }
 
 extension SettingLine where Lead == EmptyView {
@@ -281,6 +298,8 @@ struct MenuButton: View {
         var on = false
         var image: NSImage?
         var danger = false
+        /// Smaller, under the title.
+        var note: String?
         /// A menu inside this one.
         var children: [MenuItem] = []
         var action: () -> Void = {}
@@ -335,6 +354,7 @@ final class MenuOpener: NSObject {
             actions.append(item.action)
             m.state = item.on ? .on : .off
             m.image = item.image
+            m.subtitle = item.note
             if item.danger { m.attributedTitle = NSAttributedString(string: item.title, attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuFont(ofSize: 0)]) }
             if !item.children.isEmpty { m.submenu = self.menu(item.children) }
             menu.addItem(m)
@@ -391,6 +411,7 @@ struct SettingField: View {
         .onExitCommand { focus.wrappedValue = false; leave() }
         .padding(.horizontal, 12)
         .frame(width: width, height: 34)
+        .preference(key: FieldInRow.self, value: true)
         .background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
         .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.5))
     }
@@ -513,6 +534,9 @@ extension SettingsUnit {
         switch self {
         case .plain: v.formatted(.number.precision(.fractionLength(0...2)))
         case .percent: "\(Int((v * 100).rounded()))%"
+        case .wholePercent: "\(Int(v.rounded()))%"
+        case .points: "\(Int(v.rounded())) px"
+        case .milliseconds: tr("{ms} ms", ["ms": Int(v.rounded())])
         case .times: "\(v.formatted(.number.precision(.fractionLength(0...2))))×"
         }
     }

@@ -17,6 +17,7 @@ struct BrowsePageView: View {
         case .people: PeopleScreen(model: model, session: session, active: active)
         case .saga(let s): SagaScreen(model: model, session: session, saga: s, active: active)
         case .collection(let id): MyCollectionScreen(model: model, session: session, id: id, active: active)
+        case .facts: FactsScreen(model: model, active: active)
         case .queue: QueueScreen(model: model, session: session, active: active)
         case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
         case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)
@@ -29,6 +30,7 @@ struct BrowsePageView: View {
         case .groupList(let a, let name): GroupListScreen(model: model, session: session, address: a, name: name, active: active)
         case .addon(let a): AddonPage(model: model, addon: a, active: active)
         case .addonOrder: AddonOrderPage(model: model, active: active)
+        case .episode(let e): EpisodeScreen(model: model, session: session, ref: e, active: active).id(e)
         case .title, .sources: EmptyView()
         }
     }
@@ -95,7 +97,11 @@ private struct BarBox: View {
         .opacity(there ? 1 : 0)
         .disabled(!there)
         .animation(Motion.quick, value: there)
-        .onChange(of: focused) { _, on in if on, !model.searching { model.openSearch() } }
+        .onChange(of: focused) { _, on in
+            guard on, !model.searching else { return }
+            // Come to by Tab, or handed on by the window when a page let go of the keyboard: that one is not for searching.
+            if let e = NSApp.currentEvent, e.type == .keyDown, e.keyCode == 48 { model.openSearch() } else { focused = false }
+        }
         .task(id: model.searching) {
             guard model.searching else { focused = false; return }
             // The page beneath loses the keyboard as this one's opens, and the box's with it: asked
