@@ -35,6 +35,8 @@ final class PlayerTools {
     var lookOptions = false
     var reacting = false
     var history = false
+    /// The hand draws on the picture; the bars make room for it.
+    private(set) var drawing = false
 
     /// "PLAYBACK · Paused": what a key just did.
     struct Flash: Equatable {
@@ -63,6 +65,13 @@ final class PlayerTools {
         }
     }
 
+    func draw(_ on: Bool) {
+        withAnimation(Motion.quick) {
+            drawing = on
+            if on { panel = nil; episodes = false; bar = nil; reacting = false; writing = false }
+        }
+    }
+
     /// One panel in place of another, from where the first one stood.
     func swap(_ p: Panel) { withAnimation(Motion.quick) { panel = p } }
 
@@ -80,6 +89,7 @@ final class PlayerTools {
             else if clip { clip = false }
             else if writing { writing = false }
             else if reacting { reacting = false }
+            else if drawing, panel == nil { drawing = false }
             else if panel != nil { panel = nil }
             else if episodes { episodes = false }
             else if shortcuts { shortcuts = false }

@@ -79,6 +79,7 @@ public enum RoomEvent: Sendable {
     case summons(from: String, name: String, RoomSummons)
     case left(RoomPerson)
     case presence(from: String, at: Double, RoomPlace?)
+    case pen(from: String, name: String, RoomPen)
 }
 
 /// One place in a room on the relay (client.ts): joins, keeps the connection alive, comes back
@@ -271,6 +272,12 @@ public final class RoomClient {
     public func react(_ emoji: String) {
         guard room != nil, isOpen else { return }
         sendNow(message("react", [("emoji", .string(emoji))]))
+    }
+
+    /// A step of drawing. One that can't go now isn't worth sending later.
+    public func draw(_ p: RoomPen) {
+        guard room != nil, isOpen else { return }
+        sendNow(message("draw", p.parts))
     }
 
     public func chat(_ text: String) {
@@ -507,6 +514,9 @@ public final class RoomClient {
         case "reaction":
             guard from != id, let e = m["emoji"]?.string, RoomProtocol.reactions.contains(e) else { return }
             heard?(.reaction(from: from, name: name, e))
+        case "draw":
+            guard from != id, let p = RoomPen(m) else { return }
+            heard?(.pen(from: from, name: name, p))
         case "invite":
             // Hosts invite again on every reconnect and arrival: who watches that already stays in it.
             guard from != id, let i = RoomInvite(m["invite"]), playing != i.film.key else { return }

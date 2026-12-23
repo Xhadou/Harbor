@@ -14,6 +14,9 @@ final class Party {
 
     private(set) var chat: [RoomMessage] = []
     private(set) var reactions: [Reaction] = []
+    /// Drawn on the picture, and whether only one's own lines show.
+    private(set) var drawing = RoomDrawing()
+    var hidesOthers = false
     /// When each person was last heard of, and where they are.
     private(set) var seen: [String: Double] = [:]
     private(set) var places: [String: RoomPlace] = [:]
@@ -157,6 +160,7 @@ final class Party {
         following?.cancel()
         withAnimation(Motion.quick) {
             chat = []; reactions = []; seen = [:]; places = [:]; call = nil; leaving = nil; gone = nil; bubbles = []; summons = nil
+            drawing.clear()
         }
         openKey = nil
         followed = nil
@@ -232,6 +236,7 @@ final class Party {
         let film = Self.film(r)
         guard film.key != openKey else { return }
         openKey = film.key
+        drawing.clear()
         dismissCall()
         withAnimation(Motion.quick) { leaving = nil }
         if room.host != nil, room.host != client.id, followed == film.key || room.state?.film?.key == film.key { return }
@@ -242,7 +247,7 @@ final class Party {
     }
 
     /// The player is gone.
-    func closed() { openKey = nil; player = nil }
+    func closed() { openKey = nil; player = nil; drawing.clear() }
 
     /// `work` closes the player only for another film to take its place.
     func movingOn(_ work: () -> Void) {
@@ -387,6 +392,9 @@ final class Party {
         Task { try? await Task.sleep(for: .seconds(2.8)); reactions.removeAll { $0.id == r.id } }
     }
 
+    func take(_ p: RoomPen, from: String, name: String) { drawing.take(p, from: from, name: name, now: Date().timeIntervalSince1970 * 1000) }
+    func fadeDrawing() { drawing.prune(Date().timeIntervalSince1970 * 1000) }
+
     func answerSummons(_ yes: Bool) {
         guard let s = summons?.1 else { return }
         withAnimation(Motion.quick) { summons = nil }
@@ -407,6 +415,7 @@ final class Party {
             withAnimation(Motion.quick) { bubbles = bubbles.suffix(2) + [m] }
             after("bubble-\(m.id)", 5.5) { p in p.bubbles.removeAll { $0.id == m.id } }
         case .reaction(_, let name, let emoji): if player != nil { float(emoji, name) }
+        case .pen(let from, let name, let p): hear(p, from: from, name: name)
         case .invite(_, let name, let i):
             guard call?.invite != i, followed != i.film.key || player == nil else { return }
             following?.cancel()

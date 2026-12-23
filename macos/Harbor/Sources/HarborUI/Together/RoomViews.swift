@@ -12,7 +12,10 @@ struct RoomLayer: View {
     var body: some View {
         if let room = model.room {
             let on = room.inRoom && !model.tools.editing && !model.tools.askLeave
+            let draws = on && model.tools.drawing && !room.inLobby
             ZStack {
+                if on, !model.cast.onScreen { RoomStrokes(model: model, party: party) }
+                if draws { DrawSurface(model: model, party: party) }
                 if on {
                     PersonDock(model: model, party: party).transition(.opacity)
                     ChatOverFilm(model: model, party: party).transition(.opacity)
@@ -24,6 +27,8 @@ struct RoomLayer: View {
                 // The invitation to it says the same, and offers to go along.
                 if let other = room.elsewhere, on, party.call == nil { elsewhere(other.title, room).transition(rise(.bottom)) }
             }
+            // Drawing is for others to see.
+            .onChange(of: party.shared && !model.cast.onScreen) { _, can in if !can { model.tools.draw(false) } }
             .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: on)
             .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: room.inLobby)
             .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: room.elsewhere?.title)
@@ -278,9 +283,10 @@ struct PersonFace: View {
         .accessibilityLabel(person.name)
     }
 
-    static func tint(_ p: RoomPerson) -> Color {
-        if let c = p.color, c.hasPrefix("#") { return Color(css: c) }
-        return Color(lightness: 0.78, chroma: 0.13, hue: Double(RoomLook.hue(p.name)))
+    static func tint(_ p: RoomPerson) -> Color { tint(p.color, name: p.name) }
+    static func tint(_ color: String?, name: String) -> Color {
+        if let c = color, c.hasPrefix("#") { return Color(css: c) }
+        return Color(lightness: 0.78, chroma: 0.13, hue: Double(RoomLook.hue(name)))
     }
 }
 
@@ -388,8 +394,8 @@ private struct ChatOverFilm: View {
     var body: some View {
         let history = tools.history || party.settings.historyOpen
         let list = RoomMessage.overFilm(party.chat, now: party.now, history: history)
-        let low = model.controlsShown && !model.inLobby
-        let bar = (low || tools.writing || tools.reacting) && !tools.locked
+        let low = model.controlsShown && !model.inLobby && !tools.drawing
+        let bar = (low || tools.writing || tools.reacting || tools.drawing && !model.inLobby) && !tools.locked
         VStack(alignment: .leading, spacing: 10) {
             messages(list, history: history)
             if bar { foot.transition(.opacity) }
@@ -456,6 +462,21 @@ private struct ChatOverFilm: View {
                 }
                 if !party.chat.isEmpty, !party.settings.historyOpen {
                     IconChip(icon: "clock.arrow.circlepath", label: tr("Chat history"), on: tools.history) { tools.set { tools.history.toggle() } }
+                }
+                if party.shared, !model.cast.onScreen {
+                    IconChip(icon: tools.drawing ? "pencil.slash" : "pencil", label: tools.drawing ? tr("Stop drawing") : tr("Draw on screen"), on: tools.drawing) {
+                        tools.draw(!tools.drawing)
+                        model.activity()
+                    }
+                }
+                if tools.drawing {
+                    HStack(spacing: 6) {
+                        IconChip(icon: "eraser", label: tr("Clear drawings")) { party.clearDrawing() }
+                        IconChip(icon: party.hidesOthers ? "eye.slash" : "eye", label: party.hidesOthers ? tr("Show others' drawings") : tr("Hide others' drawings"), on: party.hidesOthers) {
+                            tools.set { party.hidesOthers.toggle() }
+                        }
+                    }
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.7, anchor: .leading)))
                 }
                 if tools.reacting {
                     HStack(spacing: 0) {
