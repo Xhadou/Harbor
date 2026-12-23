@@ -7,6 +7,9 @@ extension AppModel {
 
     /// What has failed to play since the app was opened, by source: marked in the list, and not picked again.
     var failedSources: FailedSources { .shared }
+
+    /// What started by itself and turned out dead or a placeholder, for hours after and across launches.
+    var deadSources: DeadSources { DeadSources(store) }
 }
 
 @MainActor @Observable

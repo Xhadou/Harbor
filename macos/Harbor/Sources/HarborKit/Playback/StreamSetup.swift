@@ -52,7 +52,7 @@ public enum StreamSetup {
     }
 
     /// Set before every file, so nothing of the last one's stays.
-    public static func options(_ s: StreamOpening) -> [(String, String)] {
+    public static func options(_ s: StreamOpening, memory: UInt64 = ProcessInfo.processInfo.physicalMemory) -> [(String, String)] {
         let (agent, fields) = http(s.headers)
         let kinds = s.networkOnly ? "protocol_whitelist=[http,https,httpproxy,tls,tcp,crypto,data,udp,rtp,rtsp,rtmp,rtmps,rtmpt,srt,mmsh,mmst]" : ""
         var o = [("user-agent", agent), ("http-header-fields", fields.joined(separator: ","))]
@@ -69,10 +69,10 @@ public enum StreamSetup {
             ]
             return o
         }
-        let high = s.highBitrate
+        let high = s.highBitrate, whole = steadyBytes(memory: memory)
         o += [
             ("cache-secs", high ? "45" : "30"), ("cache-pause-wait", high ? "2" : "1"),
-            ("demuxer-max-bytes", high ? "256MiB" : "128MiB"), ("demuxer-max-back-bytes", high ? "64MiB" : "32MiB"),
+            ("demuxer-max-bytes", mib(min((high ? 256 : 128) << 20, whole.ahead))), ("demuxer-max-back-bytes", mib(min((high ? 64 : 32) << 20, whole.back))),
             ("demuxer-readahead-secs", high ? "45" : "30"),
             // How long a silent connection is waited on before reconnecting.
             ("network-timeout", isLocalNetwork(s.url) ? "600" : "20"),
@@ -81,6 +81,23 @@ public enum StreamSetup {
             ("demuxer-lavf-o", kinds), ("stream-buffer-size", high ? "32MiB" : "16MiB"),
         ]
         return o
+    }
+
+    /// A sixteenth of the memory, 256 MB to 1 GB: three quarters ahead, a quarter behind (buffer-profile.ts).
+    private static func steadyBytes(memory: UInt64) -> (ahead: Int, back: Int) {
+        let total = memory == 0 ? 256 << 20 : Int(min(1 << 30, max(256 << 20, memory / 16)))
+        return (total * 3 / 4, total - total * 3 / 4)
+    }
+    private static func mib(_ bytes: Int) -> String { bytes % (1 << 30) == 0 ? "\(bytes >> 30)GiB" : "\(Int((Double(bytes) / 1_048_576).rounded()))MiB" }
+
+    /// Once the picture is there, five minutes are read ahead, so a weak or uneven connection is bridged.
+    public static func steady(highBitrate high: Bool, memory: UInt64 = ProcessInfo.processInfo.physicalMemory) -> [(String, String)] {
+        let whole = steadyBytes(memory: memory)
+        return [
+            ("cache-secs", "300"), ("cache-pause-wait", high ? "2" : "1"),
+            ("demuxer-max-bytes", mib(whole.ahead)), ("demuxer-max-back-bytes", mib(whole.back)),
+            ("demuxer-readahead-secs", "300"), ("stream-buffer-size", high ? "64MiB" : "32MiB"),
+        ]
     }
 
     private static let highWords = JSRegex(#"(?:^|[^a-z0-9])(?:2160p?|4320p?|4k|8k|uhd|remux)(?:[^a-z0-9]|$)"#, "i")

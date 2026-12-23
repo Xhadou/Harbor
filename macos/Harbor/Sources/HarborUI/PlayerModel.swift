@@ -98,7 +98,7 @@ final class PlayerModel {
         var start = tuning.atStart
         start.append(("volume-max", String(Int(PlayerExtras(settings: app.settings).volumeMax))))
         if let fonts = Bundle.main.resourceURL?.appending(path: "Fonts").path { start.append(("sub-fonts-dir", fonts)) }
-        player = Player(PlayerConfiguration(extra: start))
+        player = Player(PlayerConfiguration(extra: start, asksForTracks: true))
         ownOptions = tuning.ownKeys
         self.request = request
         self.app = app
@@ -117,6 +117,7 @@ final class PlayerModel {
         applyLook()
         player.state.heard = { [console] level, from, text in console.add(level, from, text) }
         player.state.colorsChanged = { [weak self] in self?.showColors() }
+        player.state.startsWith = { [weak self] in self?.startTracks($0) }
         seekPictures.model = self
         party?.player = self
         keys.start { [weak self] in self?.key($0) ?? false }
@@ -141,7 +142,10 @@ final class PlayerModel {
 
     /// `paused`: the film stays as it stood, where only its quality changes.
     func load(_ req: PlaybackRequest, paused: Bool = false) {
-        let another = req.videoId != request.videoId
+        let another = req.videoId != request.videoId || req.title.id != request.title.id
+        if another { watch.another(); gaveWay = 0 } else { watch.anotherSource() }
+        clipChecked = false
+        kept = nil
         if another {
             for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
             player.set("ab-loop-a", "no")
@@ -205,6 +209,15 @@ final class PlayerModel {
     @ObservationIgnored private var askedAt = Date()
     @ObservationIgnored private var staysPaused = false
 
+    @ObservationIgnored private var watch = SteadyWatch()
+    /// How many sources that started by themselves were given up for this video.
+    @ObservationIgnored private var gaveWay = 0
+    @ObservationIgnored private var clipChecked = false
+    /// mpv's count of files when this one was given the larger read-ahead.
+    @ObservationIgnored private var steadyFor = -1
+    /// What was on when the same file is opened again.
+    @ObservationIgnored private var kept: (tracks: StartTracks, text: Track?)?
+
     /// This file is the one mpv talks about.
     var current: Bool { opened != nil && state.files > filesBefore }
     /// Nothing of this file has been seen yet.
@@ -214,6 +227,10 @@ final class PlayerModel {
         self.attempt = attempt
         failure = nil
         opening?.cancel()
+        if tracksApplied, current {
+            let text = state.subtitleTracks.first(where: \.selected)
+            kept = (StartTracks(audio: state.audioTracks.first(where: \.selected)?.number, text: text?.external == true ? nil : text?.number), text?.external == true ? text : nil)
+        }
         let before = opened
         opened = nil
         filesBefore = state.files
@@ -271,7 +288,7 @@ final class PlayerModel {
         showColors(again: true)
         // mpv would take every subtitle of the folder, other films' too: a file on the disk is given its own.
         player.set("sub-auto", request.file == nil ? "all" : "no")
-        player.set("audio-device", extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
+        player.setAudioDevice(extras.audioDevice.isEmpty ? "auto" : extras.audioDevice)
         player.command(["af", "set", extras.audioFilters])
         let tuning = MpvTuning(settings: app?.settings)
         for (k, v) in tuning.perFile { player.set(k, v) }
@@ -315,9 +332,9 @@ final class PlayerModel {
         if let next {
             log.notice("source failed (\(status ?? -1)), trying once more: \(next.rawValue)")
             open(attempt: next, startMs: place)
-        } else if request.auto, !cameUp, tryAnother() {
+        } else if request.auto, !cameUp, giveUp("load-failed") {
         } else {
-            failure = SourceError(status: status, host: nil)
+            failure = SourceError(status: status, host: nil, exhausted: request.auto && !cameUp && gaveWay > 0)
             FailedSources.shared.add(request.source?.stream)
             player.stop()
         }
@@ -334,11 +351,80 @@ final class PlayerModel {
         return true
     }
 
+    /// The source is passed over for a while, and the next one tried: five at most, as each may take its time.
+    private func giveUp(_ why: String) -> Bool {
+        if let s = request.source?.stream { app?.deadSources.mark(s, reason: why) }
+        guard gaveWay < 5 else { return false }
+        gaveWay += 1
+        return tryAnother()
+    }
+
     /// The same for one that only takes long, when the profile asks for it.
     private func giveWayIfSlow() {
-        guard request.auto, !cameUp, app?.flag("autoNextStreamOnStall") == true else { return }
+        guard request.auto, !cameUp, !request.others.isEmpty, gaveWay < 5, app?.flag("autoNextStreamOnStall") == true else { return }
         let limit = min(max(app?.setting("autoNextStreamOnStallSec")?.looseDouble ?? 10, 5), 120)
-        if Date().timeIntervalSince(askedAt) > limit { _ = tryAnother() }
+        if Date().timeIntervalSince(askedAt) > limit { _ = giveUp("load-failed") }
+    }
+
+    /// A clip that stands in for the film, where the app picked the source itself: the next one.
+    private func passOverPlaceholder() {
+        guard !clipChecked, request.auto, !request.fromPlaylist, !request.isLive, state.started, !state.paused, let dur = state.duration, dur > 0 else { return }
+        clipChecked = true
+        guard URL(string: request.url)?.pathExtension.lowercased() != "m3u8",
+              PlaceholderClip.standsIn(durationSec: dur, runtimeMinutes: request.meta?.runtimeMinutes, anime: request.title.id.hasPrefix("kitsu:") || request.title.id.hasPrefix("mal:"),
+                                       bytes: request.source?.size) else { return }
+        log.notice("a clip of \(Int(dur)) s in place of the film")
+        let next = giveUp("stub_\(Int(dur.rounded()))s")
+        if next { return tools.tell(tr("Last source wasn't actually cached on your debrid yet. Trying another.")) }
+        failure = SourceError(placeholder: true)
+        player.stop()
+    }
+
+    /// Sound and no picture, where the app picked the source itself: the next one.
+    private func passOverDark() {
+        guard request.auto, !request.isLive, request.isRemote, !cast.active, state.started else { return }
+        let dark = watch.isDark(picture: (state.videoWidth ?? 0) > 0 && (state.videoHeight ?? 0) > 0, playing: !state.paused && !state.ended && !state.buffering, peers: opened?.torrent != nil, now: Self.clock)
+        if dark, gaveWay < 5, tryAnother() { log.notice("sound without a picture"); gaveWay += 1 }
+    }
+
+    /// Goes on while the Mac sleeps.
+    private static let begun = ContinuousClock.now
+    private static var clock: Double { let d = begun.duration(to: .now).components; return Double(d.seconds) + Double(d.attoseconds) / 1e18 }
+
+    /// The connections of before the Mac slept are gone: the same source once more, where it was.
+    private func reconnect() {
+        guard current, request.isRemote, failure == nil, !state.ended, !cast.active, (state.duration ?? 0) > 0 || state.position > 0 else { return }
+        log.notice("the Mac slept; connecting again")
+        staysPaused = state.paused
+        askedAt = Date()
+        let place = !request.isLive && state.position > 1 ? state.positionMs : nil, attempt = attempt == .first ? .again : attempt
+        opening?.cancel()
+        opening = Task { [weak self] in
+            await Online.wait(.seconds(15))
+            guard !Task.isCancelled else { return }
+            self?.open(attempt: attempt, startMs: place)
+        }
+    }
+
+    /// Before the file's first sound and picture: in the viewer's languages, or as it stood where the same file is opened again.
+    private func startTracks(_ tracks: [Track]) -> StartTracks {
+        if let kept {
+            func there(_ kind: Track.Kind, _ n: Int?) -> Int? { n.flatMap { n in tracks.contains { $0.kind == kind && $0.number == n } ? n : nil } }
+            return StartTracks(audio: there(.audio, kept.tracks.audio), text: there(.sub, kept.tracks.text))
+        }
+        let pick = TrackChoice(tracks, plan: trackPlan, rules: rules)
+        return StartTracks(audio: pick.audio?.number, text: pick.text?.number)
+    }
+
+    /// The picture is there: more is read ahead from now on, and a subtitle from outside that was on is put back.
+    private func settleIn() {
+        guard state.started, steadyFor != state.files, let opened else { return }
+        steadyFor = state.files
+        if !opened.live, !MpvTuning(settings: app?.settings).ownsBuffer {
+            for (k, v) in StreamSetup.steady(highBitrate: opened.highBitrate) { player.set(k, v) }
+        }
+        if let text = kept?.text, let file = text.externalFilename, request.isRemote, home == nil, !state.subtitleTracks.contains(where: { $0.externalFilename == file }) { player.addSubtitle(file, title: text.title, lang: text.lang) }
+        kept = nil
     }
 
     /// 45 seconds without a word from the source: said, though mpv may go on trying under the card.
@@ -365,6 +451,7 @@ final class PlayerModel {
 
     private func tick() {
         guard !closed else { return }
+        if watch.slept(now: Self.clock) { reconnect() }
         seatInRoom()
         room?.look()
         giveWayIfSlow()
@@ -383,6 +470,12 @@ final class PlayerModel {
         let pos = atMs
         let dur = state.durationMs ?? 0
         if !cameUp, state.started { cameUp = true }
+        settleIn()
+        passOverPlaceholder()
+        guard self.current else { return }
+        passOverDark()
+        guard self.current else { return }
+        if state.started, !state.paused { watch.began(at: Double(pos) / 1000, of: state.duration, watched: app?.point(request.title.id)) }
         if state.started, sidecarsFor != state.files {
             sidecarsFor = state.files
             if home?.addSubtitles(to: player) == true { Task { try? await Task.sleep(for: .milliseconds(900)); if !chosenByHand, sync.choice == nil { tracksApplied = false } } }
@@ -453,10 +546,11 @@ final class PlayerModel {
                 open(attempt: .again, startMs: pos)
                 return
             }
-            if sleep.episodeEnded() { sleptAtEnd = true; controlsShown = true; return }
+            let then = FilmEnd.of(durationSec: state.duration, hasNext: hasNext, autoPlay: app?.autoPlayNext ?? true, queued: request.queueId != nil, nearEnd: watch.nearEnd ?? false)
+            if then == .stay || sleep.episodeEnded() { sleptAtEnd = true; controlsShown = true; return }
             // The host goes on to something, or out; till then the last picture stays.
             if follows { controlsShown = true; return }
-            if hasNext, app?.autoPlayNext ?? true { goOn() } else { close() }
+            if then == .next { goOn() } else { close() }
         }
 
         // The controls go away by themselves only while the film runs, and here: a television's stay.
@@ -470,7 +564,7 @@ final class PlayerModel {
         }
     }
 
-    /// A film ended with the sleep timer on; it stays on its last picture.
+    /// A film ended with the sleep timer on, or nothing follows it by itself; it stays on its last picture.
     @ObservationIgnored private var sleptAtEnd = false
     @ObservationIgnored private var picturesAsked = false
     @ObservationIgnored private var folderAsked = false
@@ -775,21 +869,12 @@ final class PlayerModel {
     private func applyTracks() {
         tracksApplied = true
         let plan = trackPlan
-        let audio = state.audioTracks
-        var heard = audio.first(where: \.selected)
-        if audio.count > 1, let pick = first(plan.audio, in: rules.allowed(audio, name: \.title)) {
-            if !pick.selected { player.select(.audio, number: pick.number) }
-            heard = pick
-        }
-        let subs = state.subtitleTracks
-        let native = rules.forcedWithNativeAudio && heard.map { plan.text.contains(langKey($0.lang)) } ?? false
-        var shown: Track?
-        if plan.textOff {
-            if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
-        } else {
-            shown = first(plan.text, in: native ? subs.filter(\.forced) : rules.allowed(subs.filter { !$0.forced }, name: \.title))
-            if let shown { player.select(.sub, number: shown.number) } else if !native { wantsOnline = true } else if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
-        }
+        let subs = state.subtitleTracks, pick = TrackChoice(state.tracks, plan: plan, rules: rules)
+        if let audio = pick.audio, !audio.selected { player.select(.audio, number: audio.number) }
+        let native = pick.native, shown = pick.text
+        if let shown { if !shown.selected { player.select(.sub, number: shown.number) } }
+        else if plan.textOff || native { if subs.contains(where: \.selected) { player.select(.sub, number: nil) } }
+        else { wantsOnline = true }
         onlyForced = native
         if let second = rules.secondLanguage,
            let t = subs.first(where: { $0 != shown && langKey($0.lang) == second && !$0.forced && !TrackRules.isPicture(codec: $0.codec) }) { pickSecond(t) }
@@ -800,10 +885,6 @@ final class PlayerModel {
     /// Something online is to be picked, once the film is known well enough.
     @ObservationIgnored private var wantsOnline = false
     @ObservationIgnored var pickingOnline = false
-
-    private func first(_ langs: [String], in tracks: [Track]) -> Track? {
-        langs.lazy.compactMap { lang in tracks.first { langKey($0.lang) == lang } }.first
-    }
 
     /// The viewer picked a subtitle, or none, for this film.
     @ObservationIgnored var chosenByHand = false
@@ -900,7 +981,8 @@ final class PlayerModel {
     }
 
     func save(closing: Bool = false) {
-        guard let app, let dur = state.durationMs, dur > 0 else { return }
+        // A placeholder clip is not the film: nothing is kept of it.
+        guard let app, let dur = state.durationMs, dur > 0, !PlaceholderClip.tooShort(state.duration) else { return }
         lastSave = Date()
         let ended = state.ended
         app.saveProgress(request, offsetMs: ended && !cast.active ? dur : atMs, durationMs: dur)
@@ -911,7 +993,7 @@ final class PlayerModel {
         guard !closed else { return }
         finishQueued()
         save(closing: true)
-        let left = state.ended || cast.active ? nil : state.durationMs.map { (atMs, $0) }
+        let left = state.ended || cast.active || PlaceholderClip.tooShort(state.duration) ? nil : state.durationMs.map { (atMs, $0) }
         endScrobbles()
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
         live?.end()

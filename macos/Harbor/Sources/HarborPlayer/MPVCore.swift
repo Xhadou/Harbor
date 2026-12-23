@@ -13,6 +13,8 @@ public enum MPVEvent: Sendable, Equatable {
     case fileLoaded
     case playbackRestart
     case seek
+    /// The file is read and no track picked yet; mpv waits for `begin`.
+    case preloaded(hook: UInt64, tracks: MPVValue)
     case endFile(entry: Int64, reason: EndReason, error: String?)
     case log(level: String, prefix: String, text: String)
     case shutdown
@@ -36,6 +38,7 @@ public final class MPVCore: @unchecked Sendable {
     private var handle: OpaquePointer?
     private var renderer: VideoRenderer?
     private var wakeup: Unmanaged<WakeupBox>?
+    private var held: UInt64?
     private let sink: @Sendable ([MPVEvent]) -> Void
     private let drainPending = OSAllocatedUnfairLock(initialState: false)
     private let rejected = OSAllocatedUnfairLock(initialState: [String]())
@@ -43,8 +46,8 @@ public final class MPVCore: @unchecked Sendable {
     /// Sets mpv up on its queue. `sink` is called on that queue with every batch of events.
     public init(_ configuration: PlayerConfiguration, sink: @escaping @Sendable ([MPVEvent]) -> Void) {
         self.sink = sink
-        let options = configuration.options
-        queue.async { self.start(options) }
+        let options = configuration.options, asks = configuration.asksForTracks
+        queue.async { self.start(options, asks: asks) }
     }
 
     deinit {
@@ -60,7 +63,7 @@ public final class MPVCore: @unchecked Sendable {
     /// Options mpv refused at start; empty when every one was taken.
     public var rejectedOptions: [String] { rejected.withLock { $0 } }
 
-    private func start(_ options: [(String, String)]) {
+    private func start(_ options: [(String, String)], asks: Bool) {
         guard let h = mpv_create() else {
             Self.log.error("mpv_create failed")
             sink([.endFile(entry: 0, reason: .error, error: "mpv could not start")])
@@ -82,6 +85,7 @@ public final class MPVCore: @unchecked Sendable {
         for (i, name) in Self.observed.enumerated() {
             mpv_observe_property(h, UInt64(i + 1), name, MPV_FORMAT_NODE)
         }
+        if asks { mpv_hook_add(h, 0, "on_preloaded", 0) }
         let box = Unmanaged.passRetained(WakeupBox(self))
         wakeup = box
         mpv_set_wakeup_callback(h, { ctx in
@@ -106,9 +110,51 @@ public final class MPVCore: @unchecked Sendable {
         guard let h = handle else { return }
         var batch: [MPVEvent] = []
         while let raw = mpv_wait_event(h, 0)?.pointee, raw.event_id != MPV_EVENT_NONE {
-            if let event = Self.translate(raw) { batch.append(event) }
+            if raw.event_id == MPV_EVENT_HOOK, let hook = raw.data?.assumingMemoryBound(to: mpv_event_hook.self).pointee.id {
+                held = hook
+                batch.append(.preloaded(hook: hook, tracks: node("track-list")))
+                // Never a film that doesn't start because the choice is late.
+                queue.asyncAfter(deadline: .now() + 2) { self.letGo(hook) }
+            } else if let event = Self.translate(raw) { batch.append(event) }
         }
         if !batch.isEmpty { sink(batch) }
+    }
+
+    private func node(_ name: String) -> MPVValue {
+        var node = mpv_node()
+        guard let h = handle, mpv_get_property(h, name, MPV_FORMAT_NODE, &node) >= 0 else { return .none }
+        defer { mpv_free_node_contents(&node) }
+        return MPVValue(node)
+    }
+
+    private func letGo(_ hook: UInt64) {
+        guard let h = handle, held == hook else { return }
+        held = nil
+        mpv_hook_continue(h, hook)
+    }
+
+    /// Goes on with a file that waits since `preloaded`, in these tracks ("auto", "no" or a number).
+    func begin(_ hook: UInt64, audio: String, text: String) {
+        queue.async {
+            guard let h = self.handle, self.held == hook else { return }
+            mpv_set_property_string(h, "aid", audio)
+            mpv_set_property_string(h, "sid", text)
+            self.letGo(hook)
+        }
+    }
+
+    /// The device sound goes to, or the system's when it is no longer there. Written only when it is another:
+    /// writing it opens the output anew.
+    func setAudioDevice(_ name: String) {
+        queue.async {
+            guard let h = self.handle else { return }
+            var name = name
+            if name != "auto", let there = self.node("audio-device-list").array, !there.isEmpty, !there.contains(where: { $0["name"].string == name }) {
+                Self.log.notice("the chosen audio device is gone; using the system's")
+                name = "auto"
+            }
+            if self.node("audio-device").string != name { mpv_set_property_string(h, "audio-device", name) }
+        }
     }
 
     private static func translate(_ e: mpv_event) -> MPVEvent? {

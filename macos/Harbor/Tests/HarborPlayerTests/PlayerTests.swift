@@ -70,6 +70,42 @@ private func loaded(paused: Bool = true, start: Double? = nil) async throws -> P
         #expect(skips.contains(SkipSegment(.intro, 30_000, 70_000)))
     }
 
+    /// Asked before anything of it is heard: at the moment the file is loaded its tracks are the ones chosen.
+    @Test func aFileStartsInTheTracksChosenForIt() async throws {
+        var headless = PlayerConfiguration.headless
+        headless.asksForTracks = true
+        let player = Player(headless)
+        defer { Task { await player.shutdown() } }
+        let film = Bundle.module.url(forResource: "TwoLanguages", withExtension: "mkv", subdirectory: "Fixtures")!.path
+        var asked: [[String?]] = []
+        func on(_ kind: Track.Kind) -> [String?] { player.state.tracks.filter { $0.kind == kind && $0.selected }.map(\.lang) }
+        player.state.startsWith = { tracks in
+            asked.append(tracks.filter { $0.kind != .video && !$0.external }.map(\.lang))
+            return StartTracks(audio: 2, text: 2)
+        }
+        player.load(film, start: nil, paused: true)
+        try await until("the file to load") { player.state.started }
+        #expect(asked == [["eng", "jpn", "eng", "spa"]])
+        #expect(on(.audio) == ["jpn"] && on(.sub) == ["spa"])
+
+        // The next file is asked about anew, and one nobody chooses for starts as it is, without subtitles.
+        player.state.startsWith = { _ in nil }
+        let files = player.state.files
+        player.load(film, start: nil, paused: true)
+        try await until("the file to load again") { player.state.files > files && player.state.started && on(.audio) == ["eng"] }
+        #expect(on(.sub) == [])
+    }
+
+    @Test func aSoundDeviceThatIsGoneIsNotUsed() async throws {
+        let player = try await loaded()
+        defer { Task { await player.shutdown() } }
+        player.setAudioDevice("coreaudio/gone")
+        #expect(await player.core.string("audio-device") == "auto")
+        player.set("audio-device", "coreaudio/gone")
+        player.setAudioDevice("auto")
+        #expect(await player.core.string("audio-device") == "auto")
+    }
+
     @Test func startsWhereAsked() async throws {
         let player = try await loaded(start: 42)
         defer { Task { await player.shutdown() } }

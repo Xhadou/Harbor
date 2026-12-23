@@ -179,6 +179,11 @@ public struct Meta: Hashable, Sendable {
         self.videos = videos; self.trailerStreams = trailerStreams; self.cast = cast; self.released = released
     }
 
+    /// "120 min" as a number.
+    public var runtimeMinutes: Int? {
+        runtime.flatMap { $0.firstMatch(of: /[0-9]+/) }.flatMap { Int($0.output) }.flatMap { $0 > 0 ? $0 : nil }
+    }
+
     public init?(json: JSON) {
         guard let o = json.object else { return nil }
         self.init(
