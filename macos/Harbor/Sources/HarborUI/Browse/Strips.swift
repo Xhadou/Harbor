@@ -446,9 +446,11 @@ struct PillButton: ButtonStyle {
     var large = false
     /// The keyboard is on it.
     var lit = false
+    @Environment(\.keyLit) private var keyed
     @State private var over = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let lit = lit || keyed
         configuration.label
             .font(.system(size: 13, weight: .medium))
             .lineLimit(1)

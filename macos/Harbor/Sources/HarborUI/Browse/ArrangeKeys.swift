@@ -26,7 +26,7 @@ extension View {
 
 /// What can be done with one row while its page is arranged, beside its name.
 struct ArrangeTools: View {
-    enum Tool: String { case up, down, numbers, lead, rename, hide }
+    enum Tool: String { case up, down, numbers, lead, rename, hide, delete }
     struct Item {
         let tool: Tool
         let symbol: String
@@ -48,7 +48,7 @@ struct ArrangeTools: View {
                 SettingIcon(symbol: i.symbol, label: i.label, action: i.action)
                     .reached(nav, id) {
                         // The row goes, and its buttons with it: on to the next row's.
-                        if i.tool == .hide, !(nav.move(dx: 0, dy: 1) && nav.move(dx: 0, dy: 1)) { nav.set(nil) }
+                        if i.tool == .hide || i.tool == .delete, !(nav.move(dx: 0, dy: 1) && nav.move(dx: 0, dy: 1)) { nav.set(nil) }
                         i.action()
                         // The page goes along with a row that moves, once it stands in its new place.
                         if i.tool == .up || i.tool == .down { Task { nav.reveal(id) } }

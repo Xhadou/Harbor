@@ -28,6 +28,8 @@ struct BrowsePageView: View {
         case .stats: StatsScreen(model: model, session: session, active: active)
         case .group(let id): GroupScreen(model: model, session: session, id: id, active: active)
         case .groupList(let a, let name): GroupListScreen(model: model, session: session, address: a, name: name, active: active)
+        case .folder(let source, let id): FolderScreen(model: model, session: session, source: source, id: id, active: active)
+        case .folderList(let source, let id, let list): FolderListScreen(model: model, session: session, source: source, folder: id, list: list, active: active)
         case .addon(let a): AddonPage(model: model, addon: a, active: active)
         case .addonOrder: AddonOrderPage(model: model, active: active)
         case .episode(let e): EpisodeScreen(model: model, session: session, ref: e, active: active).id(e)

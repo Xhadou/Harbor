@@ -5,32 +5,37 @@ import SwiftUI
 /// Return opens one.
 struct HomeView: View {
     let model: AppModel
-    @State private var nav = CardNav()
+    @State fileprivate var nav = CardNav()
     @State private var viewport: CGSize = .zero
     @FocusState private var focused: Bool
     @Environment(\.windowWidth) private var windowWidth
 
     var body: some View {
-        let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth), rows = model.home.rows
+        let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth), rows = model.home.rows, hero = model.shownHero, first = model.continueLeads, series = model.seriesPlace
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 44) {
                     if viewport.width > 0 {
-                        if model.home.hero.isEmpty { PageHeading(title: Place.home.title) } else {
-                            HeroView(model: model, items: model.home.hero, height: heroHeight(viewport.height), nav: nav).padding(.bottom, -8).id(HeroView.row)
+                        if first { again(sizes).padding(.top, 72) }
+                        if hero.isEmpty { PageHeading(title: Place.home.title) } else {
+                            HeroView(model: model, items: hero, height: heroHeight(viewport.height), nav: nav)
+                                .overlay(alignment: .top) { if first { LinearGradient(colors: [Theme.canvas, Theme.canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 90).allowsHitTesting(false) } }
+                                .overlay(alignment: .topTrailing) { if model.arranging { hidesHero.padding(.top, first ? 24 : 60).padding(.trailing, Theme.pageInset).transition(.opacity) } }
+                                .padding(.bottom, -8).id(HeroView.row)
                         }
                         TmdbTip(model: model)
-                        ContinueRow(model: model, nav: nav, sizes: sizes, kind: .titles)
-                        NewEpisodesRow(model: model, nav: nav, sizes: sizes)
+                        if !first { again(sizes) }
                         ServicesRow(model: model, nav: nav, sizes: sizes)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
+                            if i == series { SeriesRow(model: model, nav: nav, sizes: sizes) }
                             Group {
-                                if row.isGroups { GroupsRow(model: model, nav: nav, row: row, sizes: sizes) } else {
+                                if row.isGroups { GroupsRow(model: model, nav: nav, row: row, sizes: sizes) } else if row.isFolders { FoldersRow(model: model, nav: nav, row: row, sizes: sizes) } else {
                                     TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, ranked: row.ranked == true, sizes: sizes, first: i < 2)
                                 }
                             }
                             .modifier(ArrangedRow(model: model, nav: nav, row: row))
                         }
+                        if rows.count <= series { SeriesRow(model: model, nav: nav, sizes: sizes) }
                         if rows.isEmpty, !model.homeLoading, model.home.continueWatching.isEmpty {
                             PageNote(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."))
                         } else if rows.isEmpty {
@@ -39,7 +44,7 @@ struct HomeView: View {
                         if !model.homeLoading { ArrangeHome(model: model, nav: nav) }
                     }
                 }
-                .padding(.bottom, 56)
+                .padding(.bottom, model.arranging ? 104 : 56)
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
@@ -50,15 +55,25 @@ struct HomeView: View {
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty, model: model)
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
-            nav.lines = { [model] in
-                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model, .titles), NewEpisodesRow.line(model), ServicesRow.line(model)] + ArrangeHome.lines(model)
-            }
+            nav.lines = { [model] in ArrangeHome.lines(model) }
             nav.onDwell = { [model] id in
                 if id.row == ContinueRow.row, let c = model.home.continueWatching.first(where: { $0.id == id.item }) { return model.lookAhead(SourcesRequest(title: c.title, videoId: c.videoId)) }
-                guard let t = model.home.rows.first(where: { $0.id == id.row && !$0.isGroups })?.items.first(where: { $0.id == id.item }) else { return }
+                guard let t = model.home.rows.first(where: { $0.id == id.row && $0.isTitles })?.items.first(where: { $0.id == id.item }) else { return }
                 model.browse?.rested(on: t)
             }
         }
+    }
+}
+
+extension HomeView {
+    @ViewBuilder fileprivate func again(_ sizes: CardSizes) -> some View {
+        if model.homeArrangement.shows(.again) { ContinueRow(model: model, nav: nav, sizes: sizes, kind: .titles).modifier(ArrangedPart(model: model, nav: nav, part: .again)) }
+        NewEpisodesRow(model: model, nav: nav, sizes: sizes)
+    }
+
+    fileprivate var hidesHero: some View {
+        let hide = { [model] in model.arrangeHome { $0 = HomeArrangement.hide($0, HomeArrangement.Part.hero.rawValue, true) } }
+        return Button(tr("Featured hero"), systemImage: "eye.slash", action: hide).buttonStyle(OnArtButton()).help(tr("Hide row")).reached(nav, CardID(row: HeroView.row, item: "hide"), hide)
     }
 }
 

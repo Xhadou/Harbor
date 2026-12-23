@@ -183,6 +183,9 @@ public enum Page: Hashable, Sendable {
     /// One of the profile's groups, and a list in one with the name it has there.
     case group(String)
     case groupList(GroupAddress, String)
+    /// A folder of a row the profile brought to Home, and one of its lists.
+    case folder(String, String)
+    case folderList(String, String, String)
     /// Someone's page, by their name; and the account's own, being changed.
     case profile(String)
     case editProfile
