@@ -5171,5 +5171,22 @@
     "es": "Elegir versión para descargar",
     "tr": "İndirilecek sürümü seç",
     "vi": "Chọn phiên bản để tải xuống"
+  },
+  "To": {
+    "ar": "إلى",
+    "zh": "至",
+    "fr": "À",
+    "de": "Bis",
+    "hi": "तक",
+    "id": "Hingga",
+    "it": "A",
+    "ja": "まで",
+    "ko": "까지",
+    "pl": "Do",
+    "pt": "Até",
+    "ru": "До",
+    "es": "Hasta",
+    "tr": "Bitiş",
+    "vi": "Đến"
   }
 }

@@ -20,6 +20,8 @@ final class AboutPage: Identifiable {
     @ObservationIgnored let search: SearchModel?
     /// A genre's name and "movie" or "tv".
     @ObservationIgnored let genre: (name: String, kind: String)?
+    /// A genre's pictures, one after another behind the top of the sheet.
+    var art: String?
     /// As tall as what is in it.
     var height: CGFloat = 320
 
@@ -201,9 +203,9 @@ private struct AboutSheet: View {
         }
     }
 
-    /// The picture of the title last looked at, behind the top of the sheet.
+    /// The picture of the genre, or of the title last looked at, behind the top of the sheet.
     private func backdrop(_ width: CGFloat) -> some View {
-        let art = pages.last { $0.kind == .title }?.title?.ref.backdrop
+        let art = pages.last?.art ?? pages.last { $0.kind == .title }?.title?.ref.backdrop
         return ZStack {
             RemoteImage(art, width: width, height: 300).frame(width: width, height: 300).clipped().opacity(0.4)
                 .id(art).transition(.opacity)
@@ -804,6 +806,7 @@ private struct AboutLibrary: View {
     }
 }
 
+/// A genre's films or shows, and what they can be narrowed to (genre-panel.tsx, genre-toolbar.tsx).
 private struct AboutGenre: View {
     let app: AppModel
     let session: BrowseSession
@@ -811,26 +814,44 @@ private struct AboutGenre: View {
     let sizes: CardSizes
     @State private var name: String
     @State private var kind: String
-    @State private var sort = TitleSort.popular
-    @State private var decade: Int?
+    @State private var filters = GenreFilters()
     @State private var grid: GridModel?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(app: AppModel, session: BrowseSession, page: AboutPage, sizes: CardSizes) {
         self.app = app; self.session = session; self.page = page; self.sizes = sizes
-        _name = State(initialValue: page.genre?.name ?? "Drama")
-        _kind = State(initialValue: page.genre?.kind ?? "movie")
+        let kind = page.genre?.kind ?? "movie"
+        _kind = State(initialValue: kind)
+        // The title's own word for it may be the other kind's, or TMDB's.
+        _name = State(initialValue: Genres.name(page.genre?.name ?? "Drama", as: kind))
     }
 
+    private struct Asked: Hashable { var name: String, kind: String, filters: GenreFilters }
+
     private var genres: [String] { (kind == "movie" ? Genres.movie : Genres.tv).map(\.name) }
+    private var id: Int { (kind == "movie" ? Genres.movieId(name) : Genres.tvId(name)) ?? 18 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 26) {
-            HStack(spacing: 10) {
-                PillPicker([("movie", tr("Movies")), ("tv", tr("Shows"))], value: Binding(get: { kind }, set: { k in withAnimation(Motion.quick) { name = Genres.name(name, as: k); kind = k } }))
-                Spacer(minLength: 0)
-                SortMenu(options: genres.map { ($0, GenreNames.shown($0)) }, value: $name, symbol: nil)
-                ChoiceMenu(title: tr("Decade"), none: tr("Any year"), options: decades, value: $decade)
-                SortMenu(options: TitleSort.allCases.map { ($0, SortNames.shown($0.label)) }, value: $sort)
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 14) {
+                    Text(GenreNames.shown(name)).font(Typeface.title).foregroundStyle(Theme.ink).lineLimit(1).contentTransition(.opacity)
+                    Spacer(minLength: 0)
+                    PillPicker([("movie", tr("Movies")), ("tv", tr("Shows"))], value: Binding(get: { kind }, set: { k in withAnimation(Motion.quick) { name = Genres.name(name, as: k); kind = k } }))
+                }
+                FlowLine(spacing: 8) {
+                    ForEach(genres, id: \.self) { g in
+                        let card = CardID(row: "genres", item: g)
+                        Button(GenreNames.shown(g)) { pick(g) }
+                            .buttonStyle(PillButton(on: g == name, lit: page.nav.lit(card).on))
+                            .accessibilityAddTraits(g == name ? .isSelected : [])
+                            .onHover { page.nav.hover(card, $0) }
+                            .id(card.key)
+                            .transition(.opacity)
+                    }
+                }
+                .id("genres")
+                if session.hasKey { narrowing.padding(.top, 2) }
             }
             .padding(.horizontal, Theme.pageInset)
             if let grid {
@@ -845,16 +866,79 @@ private struct AboutGenre: View {
                 .transition(.opacity)
             }
         }
-        .onAppear { page.nav.lines = { [self] in [.init(row: "grid", items: grid?.items.map(\.id) ?? [], columns: page.shape.columns)] } }
-        .onChange(of: "\(name)|\(kind)|\(sort)|\(decade ?? 0)", initial: true) {
-            guard let id = kind == "movie" ? Genres.movieId(name) : Genres.tvId(name) else { return }
-            let next = GridModel(session.browsing.grid(by: .genre(id: id, name: name), kind: kind, sort: sort, decade: decade))
+        .onAppear {
+            page.nav.lines = { [self] in [.init(row: "genres", items: genres), .init(row: "grid", items: grid?.items.map(\.id) ?? [], columns: page.shape.columns)] }
+            for g in Genres.movie + Genres.tv { page.nav.pressing(CardID(row: "genres", item: g.name)) { pick(g.name) } }
+        }
+        .onChange(of: Asked(name: name, kind: kind, filters: filters), initial: true) {
+            let next = GridModel(session.browsing.grid(genre: id, name: name, kind: kind, filters: filters) { [weak session] in await session?.listedScore($0) })
             next.more()
             withAnimation(Motion.quick) { grid = next }
         }
+        .task(id: "\(kind)\(id)") { await pictures() }
     }
 
-    private var decades: [(Int, String)] {
-        stride(from: session.browsing.clock.wall().year / 10 * 10, through: 1950, by: -10).map { ($0, "\($0)–\($0 + 9)") }
+    private func pick(_ g: String) { withAnimation(Motion.quick) { name = g } }
+
+    private var narrowing: some View {
+        FlowLine(spacing: 8) {
+            Label(tr("Refine"), systemImage: "slider.horizontal.3").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted).frame(height: 34).padding(.trailing, 4)
+            FilterMenu(title: tr("From"), none: tr("Any year"), options: years, value: $filters.from)
+            FilterMenu(title: tr("To"), none: tr("Any year"), options: years, value: $filters.to)
+            FilterMenu(title: tr("Rating"), none: tr("Any"), options: GenreFilters.ratings.map { ($0, "\($0.formatted(Self.number))+") }, value: $filters.rating)
+            FilterMenu(title: tr("Votes"), none: tr("Any"), options: GenreFilters.votes.map { ($0, "\($0.formatted(.number.locale(Self.locale)))+") }, value: $filters.votes)
+            FilterMenu(title: tr("Language"), none: tr("Any language"), options: languages, value: $filters.language)
+            FilterMenu(title: tr("Country"), none: tr("Any country"), options: CalendarChoices.countries.map { ($0.id, TileList.countryName($0.id, $0.name)) }, value: $filters.country)
+            FilterMenu(title: tr("Sort"), none: tr("Recommended"), options: GenreFilters.Order.allCases.map { ($0, Words.current.text($0.label)) }, value: $filters.order)
+            if filters.active {
+                Button { withAnimation(Motion.quick) { filters = GenreFilters() } } label: { Label(tr("Clear"), systemImage: "xmark").frame(height: 34) }
+                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted).padding(.horizontal, 6).transition(.opacity)
+            }
+        }
+        .animation(Motion.quick, value: filters)
+    }
+
+    private static var locale: Locale { Locale(identifier: Words.current.language) }
+    private static var number: FloatingPointFormatStyle<Double> { .number.locale(locale) }
+
+    private var years: [(Int, String)] { stride(from: session.browsing.clock.wall().year, through: 1950, by: -1).map { ($0, String($0)) } }
+
+    private var languages: [(String, String)] {
+        GenreFilters.languages.map { c in (c, Self.locale.localizedString(forLanguageCode: c).map { $0.prefix(1).uppercased(with: Self.locale) + $0.dropFirst() } ?? c) }
+    }
+
+    /// Six of its best known titles' pictures, each for seven seconds.
+    private func pictures() async {
+        let known = try? await session.browsing.tmdb.discover(kind, ["with_genres": String(id), "sort_by": "popularity.desc", "vote_count.gte": "150"])
+        let art = (known ?? []).compactMap(\.meta.background).prefix(6)
+        guard !art.isEmpty, !Task.isCancelled else { return }
+        var at = 0
+        while !Task.isCancelled {
+            withAnimation(.easeOut(duration: 1.3)) { page.art = art[at % art.count] }
+            guard art.count > 1, !reduceMotion else { return }
+            at += 1
+            try? await Task.sleep(for: .seconds(7))
+        }
+    }
+}
+
+/// One thing to narrow a list by: what it is about, and what is chosen.
+private struct FilterMenu<Value: Hashable>: View {
+    let title: String
+    let none: String
+    let options: [(Value, String)]
+    @Binding var value: Value?
+
+    var body: some View {
+        let chosen = options.first { $0.0 == value }?.1
+        Menu {
+            Picker(title, selection: $value) {
+                Text(none).tag(Value?.none)
+                ForEach(options, id: \.0) { Text($0.1).tag(Value?.some($0.0)) }
+            }
+            .pickerStyle(.inline).labelsHidden()
+        } label: { MenuPill(text: chosen.map { "\(title) \($0)" } ?? title, on: chosen != nil) }
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .accessibilityLabel(title).accessibilityValue(chosen ?? none)
     }
 }

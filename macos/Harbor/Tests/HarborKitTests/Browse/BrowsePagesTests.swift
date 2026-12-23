@@ -325,6 +325,45 @@ struct BrowsePageTests {
     }
 }
 
+struct GenreFiltersTests {
+    @Test func whatIsChosenIsAskedOfTmdb() {
+        var f = GenreFilters()
+        #expect(!f.active && f.params(genre: 18, kind: "movie", today: "2026-12-23") == ["with_genres": "18", "sort_by": "popularity.desc", "vote_count.gte": "40"])
+        f.from = 1990; f.to = 1999; f.rating = 7.5; f.votes = 100; f.language = "fr"; f.country = "FR"; f.order = .rating
+        #expect(f.active && f.params(genre: 18, kind: "tv", today: "2026-12-23") == [
+            "with_genres": "18", "sort_by": "vote_average.desc", "vote_count.gte": "300", "vote_average.gte": "6.4", "first_air_date.gte": "1990-01-01",
+            "first_air_date.lte": "1999-12-31", "with_original_language": "fr", "with_origin_country": "FR",
+        ])
+        // The newest are those already out.
+        f = GenreFilters(); f.order = .newest
+        #expect(f.params(genre: 18, kind: "movie", today: "2026-12-23")["primary_release_date.lte"] == "2026-12-23")
+        f.to = 2020
+        #expect(f.params(genre: 18, kind: "movie", today: "2026-12-23")["primary_release_date.lte"] == "2020-12-31")
+    }
+
+    @Test func aPageOfOnlyLowScoresIsPassedOver() async {
+        let http = web { q in
+            let page = Int(q.query["page"] ?? "1")!
+            return results(page > 3 ? [] : (0..<4).map { film(page * 10 + $0) })
+        }
+        var f = GenreFilters(); f.rating = 7
+        let grid = browsing(http).grid(genre: 18, name: "Drama", kind: "movie", filters: f) { m in
+            let n = Int(m.id.split(separator: ":").last!)!
+            return n < 20 ? 5 : n == 20 ? nil : n < 30 ? 8 : 6.9
+        }
+        #expect(await grid.more().items.count == 4)
+        let end = await grid.more()
+        #expect(end.items.count == 4 && end.done)
+    }
+
+    @Test func unfilteredItStartsFurtherIn() async {
+        let http = web { q in results([film(Int(q.query["page"]!)!)]) }
+        let grid = browsing(http).grid(genre: 18, name: "Drama", kind: "movie", filters: GenreFilters(), first: 3) { _ in nil }
+        #expect(await grid.more().items.map(\.id) == ["tmdb:movie:3"])
+        #expect(await grid.more().items.count == 2)
+    }
+}
+
 struct PageRowsTests {
     let natural = ["recents", "recent-contexts", "fresh", "artists", "charts"]
     func rows(_ keys: [String]) -> [BrowseRow] { keys.map { BrowseRow(key: $0, title: $0.uppercased(), items: []) } }

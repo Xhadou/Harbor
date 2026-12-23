@@ -19,6 +19,7 @@ final class BrowseSession {
     @ObservationIgnored let store: Store
     /// The profile's keys for the rating services.
     @ObservationIgnored var omdbKey: String?
+    @ObservationIgnored private var listedScores: [String: Double] = [:]
     @ObservationIgnored var mdblistKey: String?
     @ObservationIgnored var tbKey: String?
     @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, kept: FileStore("tvdb")) } } }
@@ -246,6 +247,14 @@ final class BrowseSession {
 
     func ratings(_ m: Meta) async -> TitleRatings? {
         await Ratings.fetch(http, imdb: m.imdbId ?? m.id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
+    }
+
+    /// Asked once for each title, for the lists that are narrowed by it.
+    func listedScore(_ m: Meta) async -> Double? {
+        if let had = listedScores[m.id] { return had }
+        let found = await browsing.listedScore(m, omdbKey: omdbKey)
+        if let found { listedScores[m.id] = found }
+        return found
     }
 
     /// Who says what on a title's page.
