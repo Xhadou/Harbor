@@ -45,6 +45,7 @@ struct HomeView: View {
                 (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
             }
             nav.onDwell = { [model] id in
+                if id.row == ContinueRow.row, let c = model.home.continueWatching.first(where: { $0.id == id.item }) { return model.lookAhead(SourcesRequest(title: c.title, videoId: c.videoId)) }
                 guard let t = model.home.rows.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) else { return }
                 model.browse?.rested(on: t)
             }

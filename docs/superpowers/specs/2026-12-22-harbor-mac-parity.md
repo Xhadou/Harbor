@@ -10,101 +10,102 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 ## The app itself
 
-| Current app                                                        | Native |                                                                                                                                                                                                            |
-| ------------------------------------------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign in, make an account, recovery key, sign out, delete account   | yes    |                                                                                                                                                                                                            |
-| Who's watching, profile PINs, kids PIN, forgotten PIN              | yes    |                                                                                                                                                                                                            |
-| 15 display languages                                               | yes    |                                                                                                                                                                                                            |
-| Sidebar, Home, title page grown from the card, Reduce Motion       | yes    |                                                                                                                                                                                                            |
-| Menu bar                                                           | yes    |                                                                                                                                                                                                            |
-| Dock menu while running and while quit                             | yes    |                                                                                                                                                                                                            |
-| `harbor:` links                                                    | partly | Watch Together rooms and title pages                                                                                                                                                                       |
-| `stremio:` links, opening a video file from Finder                 | yes    | An addon is asked about first; a child's profile opens nothing from outside                                                                                                                                |
-| Updates: check, download, verify, replace, relaunch, what's new    | yes    |                                                                                                                                                                                                            |
-| Beta channel, going back to an earlier version                     | no     |                                                                                                                                                                                                            |
-| Back up to a file and restore, with a passphrase                   | yes    | One profile's setup to a file; files go both ways between this app and the released one                                                                                                                    |
-| Notification centre, announcements, first-run walkthrough and tips | no     |                                                                                                                                                                                                            |
-| Discord presence                                                   | yes    |                                                                                                                                                                                                            |
-| Interface scale, interface sounds, changing the app icon           | no     |                                                                                                                                                                                                            |
+| Current app                                                        | Native |                                                                                         |
+| ------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------- |
+| Sign in, make an account, recovery key, sign out, delete account   | yes    |                                                                                         |
+| Who's watching, profile PINs, kids PIN, forgotten PIN              | yes    |                                                                                         |
+| 15 display languages                                               | yes    |                                                                                         |
+| Sidebar, Home, title page grown from the card, Reduce Motion       | yes    |                                                                                         |
+| Menu bar                                                           | yes    |                                                                                         |
+| Dock menu while running and while quit                             | yes    |                                                                                         |
+| `harbor:` links                                                    | partly | Watch Together rooms and title pages                                                    |
+| `stremio:` links, opening a video file from Finder                 | yes    | An addon is asked about first; a child's profile opens nothing from outside             |
+| Updates: check, download, verify, replace, relaunch, what's new    | yes    |                                                                                         |
+| Beta channel, going back to an earlier version                     | no     |                                                                                         |
+| Back up to a file and restore, with a passphrase                   | yes    | One profile's setup to a file; files go both ways between this app and the released one |
+| Notification centre, announcements, first-run walkthrough and tips | no     |                                                                                         |
+| Discord presence                                                   | yes    |                                                                                         |
+| Interface scale, interface sounds, changing the app icon           | no     |                                                                                         |
 
 ## Pages
 
-| Current app                                                                                | Native |                                                                                                                                  |
-| ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Home: hero, Continue Watching, New Episodes, catalogue rows, collections                   | yes    |                                                                                                                                  |
-| Home: arranging in place, Top 10 numerals per row, hero source, Continue Watching pictures | no     | Rows are arranged in Settings                                                                                                    |
-| Search                                                                                     | partly | No AI search                                                                                                                     |
-| Discover, Movies, Shows, Anime                                                             | partly | No picks queue (Discovery Queue), Tune anime, MyAnimeList and AniList list rows, daily hero themes                               |
-| Kids                                                                                       | partly | No games and facts page                                                                                                          |
-| Library: saved, history                                                                    | partly | No PublicMetaDB, My Groups                                                                                                       |
-| Calendar                                                                                   | partly | No side filters by provider, country and people; no release webhooks                                                             |
-| Collections: own, film series                                                              | partly | No community collections, sending to a friend, tags as filters across collections                                                |
-| People, person page                                                                        | partly | No explanation of the rank, no medals, no "born today"                                                                           |
-| Studio, network, country, genre and year lists                                             | partly | The list, without the facts, people and franchises around it                                                                     |
-| Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                  |
-| Wrapped                                                                                    | no     |                                                                                                                                  |
-| Catalogues                                                                                 | yes    | Hiding, pinning, rows on other pages; renaming a row stays with Home in Settings                                                 |
-| Addons: installed, order, on and off, remove, add by address                               | yes    | On a page of its own, and in Settings                                                                                            |
-| Addons: community directory, details, ratings, categories, order back-ups                  | yes    |                                                                                                                                  |
+| Current app                                                                                | Native |                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home: hero, Continue Watching, New Episodes, catalogue rows, collections                   | yes    |                                                                                                                                                                  |
+| Home: arranging in place, Top 10 numerals per row, hero source, Continue Watching pictures | no     | Rows are arranged in Settings                                                                                                                                    |
+| Search                                                                                     | partly | No AI search                                                                                                                                                     |
+| Discover, Movies, Shows, Anime                                                             | partly | No picks queue (Discovery Queue), Tune anime, MyAnimeList and AniList list rows, daily hero themes                                                               |
+| Kids                                                                                       | partly | No games and facts page                                                                                                                                          |
+| Library: saved, history                                                                    | partly | No PublicMetaDB, My Groups                                                                                                                                       |
+| Calendar                                                                                   | partly | No side filters by provider, country and people; no release webhooks                                                                                             |
+| Collections: own, film series                                                              | partly | No community collections, sending to a friend, tags as filters across collections                                                                                |
+| People, person page                                                                        | partly | No explanation of the rank, no medals, no "born today"                                                                                                           |
+| Studio, network, country, genre and year lists                                             | partly | The list, without the facts, people and franchises around it                                                                                                     |
+| Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                                                  |
+| Wrapped                                                                                    | no     |                                                                                                                                                                  |
+| Catalogues                                                                                 | yes    | Hiding, pinning, rows on other pages; renaming a row stays with Home in Settings                                                                                 |
+| Addons: installed, order, on and off, remove, add by address                               | yes    | On a page of its own, and in Settings                                                                                                                            |
+| Addons: community directory, details, ratings, categories, order back-ups                  | yes    |                                                                                                                                                                  |
 | Plugins                                                                                    | yes    | The released sandbox, on a page that may connect nowhere; each request goes through a client that checks the address. No Android extensions or challenge solver. |
-| Live TV, guide, recording, multiview, playlist films and series                            | partly | No live preview in the featured channel, no channels in the global search, no webhook reminder before a programme                |
-| Sports                                                                                     | no     |                                                                                                                                  |
-| Social profile, friends, status, shared lists                                              | no     |                                                                                                                                  |
-| Downloads                                                                                  | yes    |                                                                                                                                  |
-| Queue page                                                                                 | partly | The queue is in the player only                                                                                                  |
+| Live TV, guide, recording, multiview, playlist films and series                            | partly | No live preview in the featured channel, no channels in the global search, no webhook reminder before a programme                                                |
+| Sports                                                                                     | no     |                                                                                                                                                                  |
+| Social profile, friends, status, shared lists                                              | no     |                                                                                                                                                                  |
+| Downloads                                                                                  | yes    |                                                                                                                                                                  |
+| Queue page                                                                                 | partly | The queue is in the player only                                                                                                                                  |
 
 ## Title page
 
-| Current app                                                                                           | Native |                      |
-| ----------------------------------------------------------------------------------------------------- | ------ | -------------------- |
-| Play and Resume at the right episode, Sources, trailer, library, watched                              | yes    |                      |
-| Seasons, episodes, mark an episode                                                                    | yes    |                      |
-| Cast, more like this, ratings                                                                         | yes    |                      |
-| Downloads from the page                                                                               | yes    | A season at once is built (SeasonDownloadButton), its button on the page is not placed yet |
-| Backdrop trailer                                                                                      | yes    |                      |
-| Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | yes    |                      |
-| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | partly | No Letterboxd        |
-| Awards, podcasts, streaming services, production details, collections it is in                        | yes    |                      |
-| Pictures gallery; choosing another poster, backdrop or logo                                           | no     |                      |
-| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    |                      |
-| Reminders, drop a show                                                                                | yes    |                      |
-| Arranging the page's sections                                                                         | no     |                      |
+| Current app                                                                                           | Native |                                                                               |
+| ----------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| Play and Resume at the right episode, Sources, trailer, library, watched                              | yes    |                                                                               |
+| Seasons, episodes, mark an episode                                                                    | yes    |                                                                               |
+| Cast, more like this, ratings                                                                         | yes    |                                                                               |
+| Downloads from the page                                                                               | yes    | One episode, or a season at once                                              |
+| Backdrop trailer                                                                                      | yes    |                                                                               |
+| Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | yes    |                                                                               |
+| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | partly | No Letterboxd                                                                 |
+| Awards, podcasts, streaming services, production details, collections it is in                        | yes    |                                                                               |
+| Pictures gallery; choosing another poster, backdrop or logo                                           | -      | The released Mac app has none: its title page leaves the gallery out on macOS |
+| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    |                                                                               |
+| Reminders, drop a show                                                                                | yes    |                                                                               |
+| Arranging the page's sections                                                                         | -      | Not offered by the released Mac app either                                    |
 
 ## Choosing a source
 
-| Current app                                                              | Native |                                                                 |
-| ------------------------------------------------------------------------ | ------ | --------------------------------------------------------------- |
-| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists                 |
-| Source first or instant, last source, one source per season              | yes    |                                                                 |
-| Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there      |
-| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                                   |
-| Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards                |
-| Cache on the service, copy link, open in browser                         | yes    |                                                                 |
+| Current app                                                              | Native |                                                           |
+| ------------------------------------------------------------------------ | ------ | --------------------------------------------------------- |
+| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists           |
+| Source first or instant, last source, one source per season              | yes    |                                                           |
+| Sources looked up before Play is pressed                                 | yes    | From a title's page and a Continue Watching card          |
+| Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there |
+| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                              |
+| Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards          |
+| Cache on the service, copy link, open in browser                         | yes    |                                                           |
 
 ## Player
 
-| Current app                                                                    | Native |                                                                    |
-| ------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------ |
-| Play, seek, volume and boost, speed, chapters, full screen                     | yes    |                                                                    |
-| Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                                    |
-| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    |                                                                    |
-| Skip intro, recap and credits, undo; next episode; still watching              | yes    |                                                                    |
-| Sources and episodes in the player, queue                                      | yes    |                                                                    |
-| Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                    |
-| Anime4K, more shaders, Smart picture                                           | yes    |                                                                    |
-| SVP motion smoothing                                                           | no     |                                                                    |
-| Picture in picture                                                             | yes    |                                                                    |
-| Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                                    |
-| Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes    | Drawing on the picture: no                                         |
-| Player layout editor                                                           | yes    | Panel corners and button sizes are kept, not drawn                 |
-| Stats, console, screenshots, A-B loop, sleep timer, lock                       | yes    |                                                                    |
-| Clip and GIF recording                                                         | yes    |                                                                    |
-| X-Ray, cast and queue sheet over the film                                      | yes    | No X-Ray: the current Mac app has no way to turn it on             |
-| Content advisory at the start, clock in full screen with the end time          | yes    | The clock is a layout control                                      |
-| Reporting an inserted ad                                                       | no     |                                                                    |
-| Playing in an external mpv                                                     | no     | Nor in the current Mac app, whose settings hide it there           |
-| Next episode downloaded ahead                                                  | yes    |                                                                    |
-| Media keys, Now Playing                                                        | yes    |                                                                    |
+| Current app                                                                    | Native |                                                          |
+| ------------------------------------------------------------------------------ | ------ | -------------------------------------------------------- |
+| Play, seek, volume and boost, speed, chapters, full screen                     | yes    |                                                          |
+| Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                          |
+| Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    |                                                          |
+| Skip intro, recap and credits, undo; next episode; still watching              | yes    |                                                          |
+| Sources and episodes in the player, queue                                      | yes    |                                                          |
+| Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                          |
+| Anime4K, more shaders, Smart picture                                           | yes    |                                                          |
+| SVP motion smoothing                                                           | no     |                                                          |
+| Picture in picture                                                             | yes    |                                                          |
+| Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                          |
+| Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes    | Drawing on the picture: no                               |
+| Player layout editor                                                           | yes    | Panel corners and button sizes are kept, not drawn       |
+| Stats, console, screenshots, A-B loop, sleep timer, lock                       | yes    |                                                          |
+| Clip and GIF recording                                                         | yes    |                                                          |
+| X-Ray, cast and queue sheet over the film                                      | yes    | No X-Ray: the current Mac app has no way to turn it on   |
+| Content advisory at the start, clock in full screen with the end time          | yes    | The clock is a layout control                            |
+| Reporting an inserted ad                                                       | no     |                                                          |
+| Playing in an external mpv                                                     | no     | Nor in the current Mac app, whose settings hide it there |
+| Next episode downloaded ahead                                                  | yes    |                                                          |
+| Media keys, Now Playing                                                        | yes    |                                                          |
 
 ## Settings
 
@@ -113,16 +114,16 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Page             | Missing in the native app                                                                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | General          | Prepare ahead while choosing; asking which profile and default profile at start in full                                                                                                                                   |
-| Account          | Nuvio as provider; own picture upload; account name sync; addon mode for profiles                                                                                                                 |
+| Account          | Nuvio as provider; own picture upload; account name sync; addon mode for profiles                                                                                                                                         |
 | Trackers         | PublicMetaDB, Letterboxd, Last.fm                                                                                                                                                                                         |
 | Playback         | Engine choice                                                                                                                                                                                                             |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
-| Shortcuts        | Search, Settings, interface scale; restart server. Keyboard and TV-style navigation switches                                                                                                                |
-| Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                                           |
-| Advanced         | Metadata: episode order, custom poster service, hide adult content                                                                                                                                           |
-| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Badges, Award icons, Webhooks                           |
+| Shortcuts        | Search, Settings, interface scale; restart server. Keyboard and TV-style navigation switches                                                                                                                              |
+| Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                       |
+| Advanced         | Metadata: episode order, custom poster service, hide adult content                                                                                                                                                        |
+| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Badges, Award icons, Webhooks                                              |
 
 The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
 More settings, Licences.

@@ -1,3 +1,4 @@
+import Synchronization
 import Foundation
 import Testing
 @testable import HarborKit
@@ -93,6 +94,37 @@ struct SourceSearchTests {
         #expect(got[0]?.streams.count == 1 && got[0]?.failure == nil)
         #expect(got[1]?.failure == .refused && got[2]?.failure == .unreachable && got[3]?.failure == .timedOut)
         #expect(got.values.allSatisfy { !$0.name.contains("secret") })
+    }
+
+    @Test func anAddonAskedAheadIsNotAskedAgain() async throws {
+        let calls = Mutex<[String: Int]>([:])
+        let http = StubHTTP { r in
+            let who = r.url.contains("a1.") ? "found" : r.url.contains("a2.") ? "nothing" : "fails"
+            calls.withLock { $0[who, default: 0] += 1 }
+            try await Task.sleep(for: .milliseconds(40))
+            if who == "found" { return HTTPResponse(200, #"{"streams":[{"name":"x","url":"https://x.test/f.mkv"}]}"#) }
+            return who == "nothing" ? HTTPResponse(200, #"{"streams":[]}"#) : HTTPResponse(500, "")
+        }
+        let client = AddonClient(http: http), ahead = AnswersAhead(), three = (1...3).map(addon)
+        func search() async -> [Int: AddonAnswer] {
+            var got: [Int: AddonAnswer] = [:]
+            for await a in client.answers(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead: ahead).answers { got[a.place] = a }
+            return got
+        }
+        await client.askAhead(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead)
+        await client.askAhead(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead)
+        // Still on their way: the search waits for those, and asks the one that failed itself.
+        let got = await search()
+        #expect(got[0]?.streams.count == 1 && got[1]?.failure == nil && got[2]?.failure == .refused)
+        #expect(calls.withLock { $0 } == ["found": 1, "nothing": 1, "fails": 2])
+        // An answer is given out once.
+        _ = await search()
+        #expect(calls.withLock { $0["found"] } == 2)
+        // What found nothing isn't kept.
+        await client.askAhead(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead)
+        try await Task.sleep(for: .milliseconds(200))
+        _ = await search()
+        #expect(calls.withLock { $0 } == ["found": 3, "nothing": 4, "fails": 5])
     }
 
     private func stream(_ name: String, url: String? = nil, page: String? = nil, torrent: Bool = false) -> AddonStream {

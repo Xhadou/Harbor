@@ -48,7 +48,7 @@ final class SourceDesk {
         let wanted = DebridLibrary.Query(model.asked(request))
         async let libraries = desk.libraries()
         let choices = StreamChoices(settings: model.settings), plugins = model.pluginAddons
-        let search = model.client.answers(model.addons + plugins, type: request.title.type, id: request.videoId, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request))
+        let search = model.client.answers(model.addons + plugins, type: request.title.type, id: request.videoId, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request), ahead: model.ahead)
         asked = search.asked
         var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?
         for await answer in search.answers {
@@ -96,6 +96,16 @@ final class SourceDesk {
 }
 
 extension AppModel {
+    /// Asks the addons for what Play would start while it is still being looked at, where the profile wants Play
+    /// to be quick (stream-prefetch.tsx).
+    func lookAhead(_ r: SourcesRequest) {
+        guard flag("instantPlay") || flag("instantPlaybackPreparation"), playback == nil, !extras.party.joined,
+              playsFirst != .local || extras.downloads.saved(title: r.title.id, video: r.videoId) == nil else { return }
+        let plugins = flag("pluginsBackground") ? pluginAddons : [], all = addons + plugins, choices = StreamChoices(settings: settings)
+        let theirs = plugins.isEmpty ? nil : pluginAnswers(r)
+        Task { [client, ahead] in await client.askAhead(all, type: r.title.type, id: r.videoId, choices: choices, plugins: theirs, ahead) }
+    }
+
     /// A video's sources, best first, once every addon has answered. `pages`: with those that only open in a
     /// browser. `balanced`: whatever the profile's safety filter is.
     public func sources(_ request: SourcesRequest, pages: Bool = false, balanced: Bool = false) async -> [ScoredStream] {

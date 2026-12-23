@@ -81,6 +81,8 @@ public final class AppModel {
     @ObservationIgnored let pins: PinStore
     @ObservationIgnored let pinGuard: PinGuard
     @ObservationIgnored let client = AddonClient()
+    /// Addons asked before Play was pressed.
+    @ObservationIgnored let ahead = AnswersAhead()
     @ObservationIgnored let stremio: StremioAPI
     @ObservationIgnored let trackers: Trackers
     @ObservationIgnored let device: DeviceSettings
