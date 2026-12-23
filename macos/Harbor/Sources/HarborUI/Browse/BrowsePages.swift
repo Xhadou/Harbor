@@ -23,6 +23,8 @@ struct BrowsePageView: View {
         case .brands(let kind): BrandsScreen(model: model, session: session, kind: kind, active: active)
         case .service(let s): ServiceScreen(model: model, session: session, service: s, active: active)
         case .stats: StatsScreen(model: model, session: session, active: active)
+        case .group(let id): GroupScreen(model: model, session: session, id: id, active: active)
+        case .groupList(let a, let name): GroupListScreen(model: model, session: session, address: a, name: name, active: active)
         case .addon(let a): AddonPage(model: model, addon: a, active: active)
         case .addonOrder: AddonOrderPage(model: model, active: active)
         case .title, .sources: EmptyView()

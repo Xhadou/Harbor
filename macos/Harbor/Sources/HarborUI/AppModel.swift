@@ -505,12 +505,12 @@ public final class AppModel {
         }
         // Every row is offered in Settings; only the ones that show are asked for.
         let look = homeArrangement
-        let own = collectionShelves()
+        let own = collectionShelves(), groups = extras.groups.shelves
         async let readPins = pinnedShelves()
         async let readFilms = letterboxdShelves()
         let named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
         let pins = await readPins, films = await readFilms
-        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + films.map { HomeChoice(key: $0.id, name: $0.title, addon: "Letterboxd") } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        center.homeChoices = groups.map(Self.groupChoice) + own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + films.map { HomeChoice(key: $0.id, name: $0.title, addon: "Letterboxd") } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -523,7 +523,7 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return own + pins + films + wanted.enumerated().compactMap { i, pair in
+        return groups + own + pins + films + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -552,6 +552,18 @@ public final class AppModel {
         guard own != before else { return }
         allRows = own + allRows.filter { !$0.id.hasPrefix("collection-") }
         center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + center.homeChoices.filter { !$0.key.hasPrefix("collection-") }
+        arrangeRows()
+    }
+
+    private static func groupChoice(_ r: ShelfRow) -> HomeChoice { HomeChoice(key: r.key ?? r.id, name: r.title, addon: tr("My Groups")) }
+
+    /// A group was changed, or put on Home or taken off it.
+    func groupsOnHome() {
+        let own = extras.groups.shelves
+        guard own != allRows.filter(\.isGroups) else { return }
+        let old = Set(allRows.filter(\.isGroups).map(\.id))
+        allRows = own + allRows.filter { !$0.isGroups }
+        center.homeChoices = own.map(Self.groupChoice) + center.homeChoices.filter { !old.contains($0.key) }
         arrangeRows()
     }
 
@@ -619,7 +631,7 @@ public final class AppModel {
             Array(list.filter { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }.prefix(6))
         }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick(rows.first { !$0.id.hasPrefix("collection-") }?.items ?? rows.first?.items ?? [])
+        return pool.count >= 4 ? pool : pick(rows.first { !$0.isGroups && !$0.id.hasPrefix("collection-") }?.items ?? rows.first { !$0.isGroups }?.items ?? [])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.

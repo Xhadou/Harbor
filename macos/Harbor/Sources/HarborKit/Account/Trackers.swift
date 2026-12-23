@@ -556,6 +556,14 @@ public actor Trackers {
         }
     }
 
+    /// A public list, or one the profile may see.
+    func traktList(_ profile: String, _ path: String) async throws -> [JSON] {
+        if session(profile, .trakt) != nil { return try await ask(profile, .trakt, "GET", path)?.array ?? [] }
+        let r = try await http.send(HTTPRequest("GET", Self.traktApi + path, headers: ["trakt-api-version": "2", "trakt-api-key": traktClientId]))
+        guard r.ok, let a = r.json?.array else { throw HTTPStatus(status: r.status) }
+        return a
+    }
+
     /// What a tracker answers to a call as the profile, its token renewed when due or refused. AniList
     /// has one address, so its path is empty. An answer without a body is nil.
     func ask(_ profile: String, _ t: Tracker, _ method: String, _ path: String, json: JSON? = nil, form: [(String, String)]? = nil) async throws -> JSON? {

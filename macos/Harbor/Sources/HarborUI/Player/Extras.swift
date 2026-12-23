@@ -22,6 +22,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var liveDesk = LiveDesk(app: app)
     @ObservationIgnored private(set) lazy var addons = AddonDesk(app: app)
     @ObservationIgnored private(set) lazy var catalogues = CatalogueDesk(app: app)
+    @ObservationIgnored private(set) lazy var groups = GroupDesk(app: app)
     /// PublicMetaDB and Letterboxd.
     @ObservationIgnored private(set) lazy var sites = SiteDesk(app: app)
     /// Bumped when the player's layout was changed outside the player.

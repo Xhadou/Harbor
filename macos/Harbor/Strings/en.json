@@ -145,6 +145,8 @@
  "Minimum seeders": "Minimum seeders",
  "Most popular": "Most popular",
  "Move earlier": "Move earlier",
+ "Move {name} down": "Move {name} down",
+ "Move {name} up": "Move {name} up",
  "Music": "Music",
  "New to the chart": "New to the chart",
  "Newest": "Newest",

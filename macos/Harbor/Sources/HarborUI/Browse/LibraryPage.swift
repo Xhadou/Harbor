@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history, local, servers, torbox, trakt, aniList, mal, simkl, publicMeta, letterboxd }
+enum LibraryTab: Hashable { case saved, history, local, servers, torbox, groups, trakt, aniList, mal, simkl, publicMeta, letterboxd }
 
 /// My Library: what the profile saved, what it watched, and its lists elsewhere (library.tsx).
 struct LibraryPage: View {
@@ -37,12 +37,12 @@ struct LibraryPage: View {
         case .simkl: lists.simklEntries.filter { $0.statuses.contains(lists.simklStatus) }.map(\.saved)
         case .publicMeta: lists.sites.items.map(\.saved)
         case .letterboxd: lists.sites.films
-        case .mal, .aniList, .torbox, .local, .servers: []
+        case .mal, .aniList, .torbox, .local, .servers, .groups: []
         }
     }
 
     private var phase: ListsModel.Phase {
-        if tab != .saved, tab != .history, tab != .local, tab != .servers { return lists.phase(tab) }
+        if tab != .saved, tab != .history, tab != .local, tab != .servers, tab != .groups { return lists.phase(tab) }
         switch session.libraryState { case .loading: return .loading; case .ready: return .ready; case .failed: return .failed }
     }
 
@@ -91,6 +91,7 @@ struct LibraryPage: View {
                         switch tab {
                         case .servers: ServersTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
                         case .local: LocalTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
+                        case .groups: GroupsTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)
                         default:
                             if phase == .ready { controls.padding(.top, 18).transition(.opacity) }
                             content(groups, sizes).padding(.top, 26).id(tab)
@@ -263,7 +264,7 @@ struct LibraryPage: View {
         case .torbox: tr("Couldn't reach TorBox.")
         case .publicMeta: tr(PmdbFailure.read.words)
         case .letterboxd: tr("Couldn't reach Letterboxd. Try refreshing.")
-        case .saved, .history, .local, .servers: tr("Couldn't load your library")
+        case .saved, .history, .local, .servers, .groups: tr("Couldn't load your library")
         }
     }
 

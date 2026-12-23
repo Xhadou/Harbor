@@ -163,6 +163,9 @@ public enum Page: Hashable, Sendable {
     case stats
     case addon(DirectoryAddon)
     case addonOrder
+    /// One of the profile's groups, and a list in one with the name it has there.
+    case group(String)
+    case groupList(GroupAddress, String)
 }
 
 /// What a page grew out of: where that was in the window, and the picture it showed.

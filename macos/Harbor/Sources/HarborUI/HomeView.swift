@@ -22,7 +22,9 @@ struct HomeView: View {
                         ContinueRow(model: model, nav: nav, sizes: sizes)
                         ServicesRow(model: model, nav: nav, sizes: sizes)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                            TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, sizes: sizes, first: i < 2)
+                            if row.isGroups { GroupsRow(model: model, nav: nav, row: row, sizes: sizes) } else {
+                                TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, sizes: sizes, first: i < 2)
+                            }
                         }
                         if rows.isEmpty, !model.homeLoading, model.home.continueWatching.isEmpty {
                             PageNote(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."))
@@ -46,7 +48,7 @@ struct HomeView: View {
                 (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model), ServicesRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
             }
             nav.onDwell = { [model] id in
-                guard let t = model.home.rows.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) else { return }
+                guard let t = model.home.rows.first(where: { $0.id == id.row && !$0.isGroups })?.items.first(where: { $0.id == id.item }) else { return }
                 model.browse?.rested(on: t)
             }
         }

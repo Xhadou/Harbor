@@ -82,7 +82,7 @@ extension LibraryTab {
         switch self {
         case .publicMeta: !s.isKid && s.lists.sites.desk.publicMetaState.connected
         case .letterboxd: s.lists.sites.desk.letterboxdOn
-        case .torbox, .local, .servers: !s.isKid
+        case .torbox, .local, .servers, .groups: !s.isKid
         default: true
         }
     }

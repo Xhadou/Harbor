@@ -61,7 +61,7 @@ final class ListsModel {
         if phase[tab] == .failed { phase[tab] = .loading }
         do {
             switch tab {
-            case .saved, .history, .local, .servers: return
+            case .saved, .history, .local, .servers, .groups: return
             case .trakt:
                 let found = try await lists.trakt()
                 show(tab) { watchlist = found.watchlist.map(\.saved); history = found.history.map(\.saved) }
@@ -154,7 +154,7 @@ final class ListsModel {
 }
 
 extension LibraryTab {
-    static let order: [LibraryTab] = [.saved, .history, .local, .servers, .torbox, .trakt, .aniList, .mal, .simkl, .publicMeta, .letterboxd]
+    static let order: [LibraryTab] = [.saved, .history, .local, .servers, .torbox, .groups, .trakt, .aniList, .mal, .simkl, .publicMeta, .letterboxd]
 
     var tracker: Tracker? {
         switch self {
@@ -162,7 +162,7 @@ extension LibraryTab {
         case .simkl: .simkl
         case .mal: .mal
         case .aniList: .aniList
-        case .saved, .history, .local, .servers, .torbox, .publicMeta, .letterboxd: nil
+        case .saved, .history, .local, .servers, .torbox, .groups, .publicMeta, .letterboxd: nil
         }
     }
 
@@ -173,6 +173,7 @@ extension LibraryTab {
         case .local: tr("Local")
         case .servers: tr("Media Servers")
         case .torbox: "TorBox"
+        case .groups: tr("My Groups")
         case .mal: "MAL"
         case .publicMeta: "PublicMetaDB"
         case .letterboxd: "Letterboxd"
@@ -188,6 +189,7 @@ extension LibraryTab {
         case .local: "local"
         case .servers: "media-servers"
         case .torbox: "torbox"
+        case .groups: "groups"
         case .publicMeta: "publicmetadb"
         case .letterboxd: "letterboxd"
         default: tracker!.name
