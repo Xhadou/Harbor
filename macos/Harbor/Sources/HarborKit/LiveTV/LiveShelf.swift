@@ -50,8 +50,8 @@ public struct LiveShelf: Sendable {
     private static let favoritesKey = "harbor.iptv.favorites.v2", pinsKey = "harbor.iptv.pins.v1", groupsKey = "harbor.iptv.groupPrefs.v1"
     private static let statsKey = "harbor.iptv.stats.v1", guideKey = "harbor.iptv.epgmap.v1", countriesKey = "harbor.iptv.countryPrefs.v1"
 
-    private func json(_ k: String) -> JSON? { store.string("\(k).\(profile)").flatMap { try? JSON(parsing: $0) } }
-    private func put(_ k: String, _ j: JSON) { store.set(j.serialized, for: "\(k).\(profile)") }
+    func json(_ k: String) -> JSON? { store.string("\(k).\(profile)").flatMap { try? JSON(parsing: $0) } }
+    func put(_ k: String, _ j: JSON) { store.set(j.serialized, for: "\(k).\(profile)") }
 
     /// A small choice of the page: the playlist shown, the way it is shown.
     public func choice(_ name: String) -> String? { store.string("harbor.iptv.\(name).\(profile)") }

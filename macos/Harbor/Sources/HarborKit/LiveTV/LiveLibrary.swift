@@ -236,6 +236,15 @@ public actor LiveLibrary {
 
     // MARK: Leaving
 
+    /// Every kept playlist and guide, but for the text of those that came from files.
+    public func clear() {
+        for l in loading.values { l.task.cancel() }
+        for l in guideLoading.values { l.task.cancel() }
+        loading = [:]; guideLoading = [:]; playlists = [:]; guide = [:]; vod = [:]
+        for k in files.keys where k.hasPrefix("playlist:") { files.remove(k) }
+        for f in (try? FileManager.default.contentsOfDirectory(at: guides, includingPropertiesForKeys: nil)) ?? [] { try? FileManager.default.removeItem(at: f) }
+    }
+
     /// What was loaded for a playlist that was removed, or whose address changed (`keepText` for one from a file).
     public func forget(_ id: String, keepText: Bool = false) {
         loading.removeValue(forKey: id)?.task.cancel()
