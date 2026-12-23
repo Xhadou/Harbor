@@ -83,7 +83,7 @@ final class PlayerModel {
     @ObservationIgnored var nudge = 1.0
     /// The title whose own speed was last looked up: its next episode goes on as it is.
     @ObservationIgnored private var speedFor: String?
-    @ObservationIgnored private var home: HomeReporter?
+    @ObservationIgnored private(set) var home: HomeReporter?
     /// mpv's count of files when this one was given its own subtitles.
     @ObservationIgnored private var sidecarsFor = -1
     @ObservationIgnored private static let skipCache = SkipCache()
@@ -153,6 +153,7 @@ final class PlayerModel {
         let another = req.videoId != request.videoId || req.title.id != request.title.id
         if another { watch.another(); gaveWay = 0 } else { watch.anotherSource() }
         clipChecked = false
+        pillGone = false; brokeDown = false; slowPeers = false
         kept = nil
         if another {
             for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
@@ -231,7 +232,13 @@ final class PlayerModel {
 
     @ObservationIgnored private var watch = SteadyWatch()
     /// How many sources that started by themselves were given up for this video.
-    @ObservationIgnored private var gaveWay = 0
+    private(set) var gaveWay = 0
+    var pill: StreamPill?
+    /// The peers have given nothing for a while.
+    var slowPeers = false
+    @ObservationIgnored var pillGone = false
+    /// It failed, and is being tried some other way.
+    @ObservationIgnored private(set) var brokeDown = false
     @ObservationIgnored private var clipChecked = false
     /// mpv's count of files when this one was given the larger read-ahead.
     @ObservationIgnored private var steadyFor = -1
@@ -275,7 +282,7 @@ final class PlayerModel {
                 if let r = error as? DebridDesk.Refused { self.refused(r, startMs: startMs); return }
                 // Nobody had it: the loader says so, with a way to try again.
                 if self.swarm != nil, error as? OpenFailure == nil { self.swarm?.phase = .none; return }
-                self.failed(status: nil)
+                self.failed(status: nil, code: (error as? OpenFailure)?.code)
             }
             if let before { opener.release(before) }
         }
@@ -347,17 +354,19 @@ final class PlayerModel {
     var hereAlready: Double { swarm.map { $0.length > 0 ? min(1, Double($0.downloaded) / Double($0.length)) : 0 } ?? 0 }
 
     /// The same again some other way, or the card that says what happened.
-    private func failed(status: Int?) {
+    private func failed(status: Int?, code: String? = nil) {
         if live?.failed(status) == true { return }
         let place = state.position > 5 && current ? state.positionMs : request.startMs
         let next = attempt.next(local: !request.isRemote, torrent: opened?.torrent != nil || swarm != nil,
                                 live: request.isLive, hasEngine: Engine.isBuilt, refused: status)
         if let next {
             log.notice("source failed (\(status ?? -1)), trying once more: \(next.rawValue)")
+            brokeDown = true
             open(attempt: next, startMs: place)
         } else if request.auto, !cameUp, giveUp("load-failed") {
         } else {
             failure = SourceError(status: status, host: nil, exhausted: request.auto && !cameUp && gaveWay > 0)
+            if let code, failure?.exhausted == false { failure?.detail = tr(PickTrouble.key(code)) }
             FailedSources.shared.add(request.source?.stream)
             player.stop()
         }
@@ -464,6 +473,7 @@ final class PlayerModel {
 
     func retry() {
         askedAt = Date()
+        pillGone = false; brokeDown = false
         swarm = nil
         open(attempt: .first, startMs: state.position > 5 ? state.positionMs : request.startMs)
     }
@@ -479,6 +489,7 @@ final class PlayerModel {
         seatInRoom()
         room?.look()
         giveWayIfSlow()
+        lookAtPill(waited: Date().timeIntervalSince(askedAt))
         guard current else {
             giveUpIfSilent()
             return

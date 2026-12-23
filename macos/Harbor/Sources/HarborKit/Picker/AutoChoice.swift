@@ -185,7 +185,7 @@ public struct AutoChoice: Sendable {
     // MARK: What was played last
 
     /// What it is waited for: the video's own source, unless the season keeps to one.
-    var last: PlayedSource? { locked ? series : played ?? series }
+    public var last: PlayedSource? { locked ? series : played ?? series }
 
     func isLast(_ s: ScoredStream?) -> Bool {
         guard let last, let p = s?.parsed else { return false }

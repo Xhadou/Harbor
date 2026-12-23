@@ -808,7 +808,7 @@ public final class AppModel {
 
     private func layOverSources(_ request: SourcesRequest) {
         _ = aside?(.sources(request))
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
+        withAnimation(Motion.pick(Motion.sources, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }
     }
@@ -824,8 +824,8 @@ public final class AppModel {
     }
 
     public func back() {
-        guard !pages.isEmpty else { return }
-        withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
+        guard let top = pages.last else { return }
+        withAnimation(Motion.pick(top.isSources ? Motion.sources : Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
     }
 
     /// The places the sidebar has for this profile.
@@ -1049,9 +1049,15 @@ public final class AppModel {
     }
 
     /// The sources of what is playing, under the player: there already when it was picked from them.
-    func chooseSource(for req: PlaybackRequest) {
-        if case .sources(let r)? = pages.last?.page, r.title.id == req.title.id, r.videoId == req.videoId { return }
-        showSources(SourcesRequest(title: req.title, videoId: req.videoId, episode: req.episode, startMs: req.startMs))
+    func chooseSource(for req: PlaybackRequest) { putList(for: req) }
+
+    /// The list of what plays, under the player, so that leaving it leaves the list. A page that looked by itself
+    /// becomes the list; one to pick from stays as it is.
+    func putList(for req: PlaybackRequest) {
+        let next = SourcesRequest(title: req.title, videoId: req.videoId, episode: req.episode, startMs: req.startMs)
+        if case .sources(let r)? = pages.last?.page, r.title.id == req.title.id, r.videoId == req.videoId {
+            if r.auto != nil { pages[pages.count - 1] = PageEntry(page: .sources(next)) }
+        } else { pages.append(PageEntry(page: .sources(next))) }
     }
 
     /// The next episode, from the request's own episode list.

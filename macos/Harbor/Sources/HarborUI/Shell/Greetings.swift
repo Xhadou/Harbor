@@ -215,18 +215,12 @@ private struct SetupCard: View {
 
     private func add() {
         guard !busy, !link.isEmpty else { return }
-        guard let url = AddonManager.normalise(link) else { withAnimation(Motion.quick) { error = tr("Paste a stremio:// link or an https://…/manifest.json URL.") }; return }
         busy = true; error = nil
         Task {
             defer { busy = false }
-            let addons = model.extras.addons
-            guard let a = await addons.read(url) else { withAnimation(Motion.quick) { error = tr("Couldn't read that addon URL.") }; return }
-            if model.center.shelf == nil { await model.readShelf() }
-            guard await addons.apply(a, managed: nil) else { withAnimation(Motion.quick) { error = tr("Install failed.") }; return }
-            link = ""
-            if !(Stremio.addonOf(a)?.has("stream") ?? false) {
-                withAnimation(Motion.quick) { error = tr("{name} was added, but it does not find streams. Add one that does.", ["name": AddonManager.nameOf(a)]) }
-            }
+            let (added, words) = await model.addSource(link)
+            if added { link = "" }
+            withAnimation(Motion.quick) { error = words }
         }
     }
 }

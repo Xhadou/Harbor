@@ -36,6 +36,7 @@ struct PlayerScreen: View {
             if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
             PlayerOverlays(model: model)
             cover
+            StreamPillView(model: model)
             PlayerToast(model: model)
             if let live = model.live { LiveLayer(app: app, model: model, seat: live) }
             if let prompt = model.prompt { PlayerPromptView(model: model, prompt: prompt).transition(.opacity) }
@@ -88,10 +89,15 @@ struct PlayerScreen: View {
                 .transition(.opacity)
         }
         if model.awaitingFrame, model.failure == nil, model.live?.dead != true {
-            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, cancel: { model.close() }, retry: { model.retry() })
+            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, cancel: { model.cancelToList() }, retry: { model.retry() })
                 .transition(.opacity)
         }
-        if let failure = model.failure {
+        if let failure = model.failure, failure.exhausted, model.request.hasOthers {
+            ExhaustedPage(title: model.request.title, art: model.request.episode?.thumbnail ?? model.request.title.backdrop,
+                          episode: model.request.numbers.map { " " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? "",
+                          tried: model.gaveWay + 1, browse: { model.chooseSource() }, back: { model.close() })
+                .transition(.opacity)
+        } else if let failure = model.failure {
             ZStack {
                 FilmBackdrop(request: model.request).contentShape(Rectangle()).onTapGesture {}
                 if failure.down { DebridDownCard(retry: { model.retry() }, back: { model.chooseSource() }) } else {

@@ -552,6 +552,7 @@ enum SettingsCatalog {
                 segments("streamMode", trKey("Prefer these sources"), nil, [("both", trKey("Both")), ("addons", trKey("Direct/debrid")), ("p2p", trKey("P2P"))]),
             ]),
             SettingsSection(title: trKey("Picker details"), rows: [
+                toggle("pickerRefreshNextToBack", trKey("Move Refresh next to Back"), trKey("Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.")),
                 toggle("pickerShowFilename", trKey("Show release name")),
                 toggle("fullStreamDescription", trKey("Show full descriptions")),
                 toggle("pickerModernBackdrop", trKey("Artwork behind the picker"), trKey("Shows the title's artwork behind the whole picker. Table only.")),

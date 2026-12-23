@@ -71,7 +71,7 @@ public struct PlayedSource: Hashable, Sendable {
         return SHA256.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    static func identity(_ id: String) -> String {
+    public static func identity(_ id: String) -> String {
         id.contains("//") && !id.hasPrefix("harbor-plugin://") ? "playback-private:" + (digest(id) ?? "") : id
     }
 

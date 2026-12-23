@@ -49,38 +49,18 @@ struct LoaderView: View {
     let request: PlaybackRequest
     let swarm: Swarm?
     let buffering: Bool
+    /// How many sources gave way to this one.
+    let gaveWay: Int
+    /// Its peers take long: another source is offered.
+    let slow: Bool
     let cancel: () -> Void
     let retry: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            FilmBackdrop(request: request)
-            VStack(spacing: 28) {
-                TitleArt(title: request.title, height: 150, font: .system(size: 56, weight: .bold))
-                    .frame(maxWidth: 640, maxHeight: 176)
-                    .modifier(Pulse(on: !reduceMotion && swarm?.phase != Swarm.Phase.none))
-                if let line = episodeLine {
-                    Text(line).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
-                }
-                if let swarm, swarm.phase == .none { nobody } else { progress }
-            }
-            .padding(.horizontal, 40)
-            if swarm?.phase != Swarm.Phase.none {
-                Button(action: cancel) {
-                    Label(tr("Cancel"), systemImage: "xmark").font(.system(size: 13, weight: .medium))
-                        .padding(.horizontal, 22).frame(height: 40)
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, 40)
-            }
+        let stuck = swarm?.phase == Swarm.Phase.none
+        FilmStage(title: request.title, art: request.episode?.thumbnail ?? request.title.backdrop, line: episodeLine, alive: !stuck, cancel: stuck ? nil : (slow && request.hasOthers ? tr("Choose another source") : tr("Cancel"), cancel)) {
+            if stuck { nobody } else { progress }
         }
-        .foregroundStyle(.white)
-        .contentShape(Rectangle())
-        .onTapGesture {}
-        .accessibilityElement(children: .contain)
     }
 
     private var episodeLine: String? {
@@ -91,11 +71,14 @@ struct LoaderView: View {
     private var progress: some View {
         VStack(spacing: 14) {
             LoadingBar(share: swarm.map(\.readiness)).frame(width: 300, height: 5)
-            Text(swarm != nil ? (buffering ? tr("Buffering") : tr("Preparing stream")) : !request.isRemote ? tr("Loading") : tr("Connecting"))
+            Text(swarm != nil ? (buffering ? tr("Buffering") : tr("Preparing stream")) : !request.isRemote ? tr("Loading") : gaveWay > 0 ? tr("Trying source {n}", ["n": gaveWay + 1]) : tr("Connecting"))
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.7))
             if let swarm {
                 Text(swarm.peers > 0 ? "\(swarm.peersText) · \(swarm.speedText)" : tr("Looking for peers…"))
                     .font(Typeface.body.monospacedDigit()).foregroundStyle(.white.opacity(0.55))
+                if slow, swarm.phase != .slow {
+                    Text(tr("This source is slow. Try another.")).font(Typeface.small).foregroundStyle(.white.opacity(0.55)).transition(.opacity)
+                }
                 if swarm.phase == .slow {
                     Text(tr("Found peers but no data yet. The torrent may be slow."))
                         .font(Typeface.small).foregroundStyle(.white.opacity(0.55))
@@ -118,14 +101,58 @@ struct LoaderView: View {
     }
 }
 
+/// What stands on screen while a film is on its way, from the press of Play to its first frame: its picture out
+/// of focus, its logo breathing, the episode, and under them what is going on.
+struct FilmStage<Words: View>: View {
+    let title: TitleRef
+    let art: String?
+    let line: String?
+    let alive: Bool
+    let cancel: (label: String, press: () -> Void)?
+    @ViewBuilder let words: Words
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            FilmBackdrop(art: art)
+            VStack(spacing: 28) {
+                TitleArt(title: title, height: 150, font: .system(size: 56, weight: .bold))
+                    .frame(maxWidth: 640, maxHeight: 176)
+                    .modifier(Pulse(on: !reduceMotion && alive))
+                if let line { Text(line).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center) }
+                words
+            }
+            .padding(.horizontal, 40)
+            if let cancel {
+                Button(action: cancel.press) {
+                    Label(cancel.label, systemImage: "xmark").font(.system(size: 13, weight: .medium)).contentTransition(.opacity)
+                        .padding(.horizontal, 22).frame(height: 40)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, 40)
+                .transition(.opacity)
+            }
+        }
+        .foregroundStyle(.white)
+        .contentShape(Rectangle())
+        .onTapGesture {}
+        .accessibilityElement(children: .contain)
+    }
+}
+
 /// The title's picture out of focus, behind the loader and the error card.
 struct FilmBackdrop: View {
-    let request: PlaybackRequest
+    let art: String?
+
+    init(art: String?) { self.art = art }
+    init(request: PlaybackRequest) { art = request.episode?.thumbnail ?? request.title.backdrop }
 
     var body: some View {
         ZStack {
             Color.black
-            RemoteImage(request.episode?.thumbnail ?? request.title.backdrop, width: 960, height: 540)
+            RemoteImage(art, width: 960, height: 540)
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .saturation(1.4)
                 .blur(radius: 28)
@@ -269,6 +296,8 @@ struct SourceError: Equatable {
     var host: String?
     var title: String
     var detail: String
+    /// Harbor went through all it had.
+    var exhausted = false
     /// Its debrid services are down, not the source.
     var down = false
 
@@ -279,7 +308,7 @@ struct SourceError: Equatable {
     }
 
     init(status: Int?, host: String?, exhausted: Bool = false) {
-        self.status = status; self.host = host
+        self.status = status; self.host = host; self.exhausted = exhausted
         if exhausted {
             title = tr("Harbor couldn't start any source")
             detail = tr("Every source Harbor tried failed to start. Pick a different one, or try again in a moment.")

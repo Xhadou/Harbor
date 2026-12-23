@@ -1,7 +1,7 @@
 import Foundation
 
 /// What one addon said to the search for sources.
-public struct AddonAnswer: Sendable {
+public struct AddonAnswer: Sendable, Equatable {
     public enum Failure: Sendable, Hashable { case timedOut, refused, unreachable }
     public var place: Int
     /// The addon's own id, and its name.
@@ -24,10 +24,12 @@ public struct FoundSources: Sendable {
     /// Before the filters of the settings narrowed it: where the source of last time is looked for.
     public var unfiltered: [ScoredStream] = []
 
+    public var tally = SourceTally()
+
     public init() {}
 
     /// The ones that start by themselves: a page elsewhere never does.
-    public var playable: [ScoredStream] { all.filter { !$0.parsed.stream.opensPage } }
+    public var playable: [ScoredStream] { all.filter { !$0.parsed.stream.opensPage && !PickTrouble.isNzb($0.parsed.stream) } }
 }
 
 extension AddonClient {
@@ -125,7 +127,7 @@ extension RankedSources {
         var out = FoundSources()
         let fetched = !services.slugs.isEmpty
         out.raw = streams.count + services.library.count
-        let shown = streams.filter { $0.opensPage || playable($0, torrents: torrents.enabled || fetched) }
+        let shown = streams.filter { $0.opensPage || PickTrouble.isNzb($0) || playable($0, torrents: torrents.enabled || fetched) }
         if shown.isEmpty && services.library.isEmpty { return out }
         var choices = choices
         if unchecked { choices.safety = .off }
@@ -142,6 +144,7 @@ extension RankedSources {
         let usable = result.picker.all.filter { !$0.parsed.playsFromPeers || fetched || torrents.allows($0.parsed) }
         let listed = StreamModes.filter(usable, mode: mode)
         out.unfiltered = listed
+        out.tally = SourceTally(raw: services.library + streams, kept: result.picker.all)
         out.all = choices.narrowed(listed)
         out.fellBack = choices.filter.map { f in !listed.isEmpty && !listed.contains { CustomStreamFilters.matches($0.parsed, f) } } ?? false
         out.primary = result.picker.primary.flatMap { out.all.contains($0) ? $0 : nil } ?? out.all.first { SourceTable.isCachedAnywhere($0.parsed) } ?? out.all.first

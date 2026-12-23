@@ -177,23 +177,23 @@ public actor DebridDesk {
 public enum DebridWords {
     public static func key(_ code: String) -> String {
         switch code {
-        case "not-cached": "This stream isn't cached on your debrid yet. Try a different one from the list."
-        case "still-downloading": "Your debrid is still adding this torrent. Give it 30-60s and hit Play again, or pick a cached source from the list."
-        case "timeout": "Your debrid took too long to respond. Hit Play again, or try another stream."
-        case "stalled": "Your debrid couldn't fetch this torrent (no seeders). Pick a different source."
-        case "error": "Your debrid hit an error on this torrent. Pick a different source."
-        case "stub-or-error-video": "Your debrid served a placeholder/error video instead of the real file. Pick another stream."
-        case "all-debrids-failed": "None of your debrid services could deliver a working file. Pick another stream."
-        case "no-debrid-could-play": "None of your debrid services could resolve this stream. Try a different one."
-        case "unauthorized": "Your debrid key was rejected. Check it in Settings."
-        case "not-premium": "Your debrid subscription has expired."
-        case "rate-limited": "The debrid service is rate-limiting us. Try again in a moment."
-        case "traffic-limit": "Real-Debrid is refusing this download right now, which usually means its traffic or fair-use limit has been hit. Try again later, pick a different source, or use another debrid."
-        case "upstream-unavailable": "The debrid service returned a server error and is temporarily unavailable. Try again in a moment or pick another source."
-        case "episode-unconfirmed": "Harbor couldn't find this episode's file in this source. Pick another source."
-        case "exact-file-unavailable": "Your debrid couldn't serve the selected file from this source. Pick another source."
-        case "debrid-queue-unsupported": "Your debrid service doesn't support queueing torrents from Harbor yet."
-        case "aborted": "Cancelled."
+        case "not-cached": trKey("This stream isn't cached on your debrid yet. Try a different one from the list.")
+        case "still-downloading": trKey("Your debrid is still adding this torrent. Give it 30-60s and hit Play again, or pick a cached source from the list.")
+        case "timeout": trKey("Your debrid took too long to respond. Hit Play again, or try another stream.")
+        case "stalled": trKey("Your debrid couldn't fetch this torrent (no seeders). Pick a different source.")
+        case "error": trKey("Your debrid hit an error on this torrent. Pick a different source.")
+        case "stub-or-error-video": trKey("Your debrid served a placeholder/error video instead of the real file. Pick another stream.")
+        case "all-debrids-failed": trKey("None of your debrid services could deliver a working file. Pick another stream.")
+        case "no-debrid-could-play": trKey("None of your debrid services could resolve this stream. Try a different one.")
+        case "unauthorized": trKey("Your debrid key was rejected. Check it in Settings.")
+        case "not-premium": trKey("Your debrid subscription has expired.")
+        case "rate-limited": trKey("The debrid service is rate-limiting us. Try again in a moment.")
+        case "traffic-limit": trKey("Real-Debrid is refusing this download right now, which usually means its traffic or fair-use limit has been hit. Try again later, pick a different source, or use another debrid.")
+        case "upstream-unavailable": trKey("The debrid service returned a server error and is temporarily unavailable. Try again in a moment or pick another source.")
+        case "episode-unconfirmed": trKey("Harbor couldn't find this episode's file in this source. Pick another source.")
+        case "exact-file-unavailable": trKey("Your debrid couldn't serve the selected file from this source. Pick another source.")
+        case "debrid-queue-unsupported": trKey("Your debrid service doesn't support queueing torrents from Harbor yet.")
+        case "aborted": trKey("Cancelled.")
         case let c where c.hasPrefix("http-5"): key("upstream-unavailable")
         // The service's own word for it.
         default: code
