@@ -8,6 +8,7 @@ struct SourcesView: View {
     let request: SourcesRequest
     let active: Bool
     @State private var ranked: [ScoredStream]?
+    @State private var desk = SourceDesk()
     /// What is at home already: over the addons' sources, not ranked among them.
     @State private var held: [HeldCopy] = []
     @State private var meta: Meta?
@@ -51,19 +52,24 @@ struct SourcesView: View {
             return .handled
         }
         .task {
-            async let found = model.sources(request, pages: listsPages)
+            async let run: Void = desk.run(request, model: model, partial: false, auto: request.auto, host: { host })
             async let details = try? model.meta(request.title)
-            let list = await found
+            await run
             meta = await details
             guard !Task.isCancelled else { return }
-            if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title, host: host) {
-                model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick && model.mayStart($0.parsed) })
+            if active, let start = model.starting(desk.order, host: host) {
+                model.play(start.pick, for: filled, meta: meta, others: start.others)
                 model.dropSources()
                 return
             }
+            // It was to start, and the viewer has gone elsewhere: the list then, whole.
+            if !desk.done { await desk.run(request, model: model, partial: false) }
+            guard !Task.isCancelled else { return }
+            let list = listsPages ? desk.found.all : desk.found.playable
             withAnimation(Motion.quick) { ranked = list; if saved != nil { light.at = -1 } }
             if !request.download { model.extras.debrids.prepare(list, for: filled) }
         }
+        .onChange(of: desk.found.raw) { if desk.gaveUp, !desk.done { withAnimation(Motion.quick) { ranked = desk.found.playable } } }
         .task { if request.download || model.extras.party.joined { return }; let found = await model.held(request); withAnimation(Motion.quick) { held = found } }
     }
 
@@ -113,8 +119,7 @@ struct SourcesView: View {
                 }
                 .padding(.top, 24)
             } else {
-                let last = model.lastSource(request.title)
-                let carry = model.carryOn(ranked, last: last)
+                let carry = model.playedLast(ranked, filled)
                 if let saved { savedRow(saved).id(-1) }
                 ForEach(Array(ranked.enumerated()), id: \.offset) { i, s in
                     row(s, index: held.count + i, playedLast: carry != nil && carry == s).id(held.count + i)
@@ -212,7 +217,7 @@ struct SourcesView: View {
 
     private func recheck() {
         Task {
-            let list = await model.sources(request, pages: listsPages)
+            let list = await model.sources(request, pages: listsPages, again: true)
             withAnimation(Motion.quick) { ranked = list }
         }
     }

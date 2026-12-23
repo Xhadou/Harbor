@@ -94,8 +94,7 @@ final class NextAheadDesk {
     private func mark(_ r: PlaybackRequest) -> ReleaseMark? {
         if let s = r.source { let m = ReleaseMark(s); if m.names { return m } }
         if r.source == nil, let m = app.extras.downloads.items.first(where: { $0.path == r.url })?.release, m.names { return m }
-        guard let last = app.lastSource(r.title), last.bingeGroup != nil else { return nil }
-        return ReleaseMark(bingeGroup: last.bingeGroup)
+        return app.shownSource(r.title).map(ReleaseMark.init)
     }
 
     static func name(_ v: Video) -> String { "S\(v.season) · E\(v.episode < 10 ? "0" : "")\(v.episode)" }

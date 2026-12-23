@@ -39,6 +39,8 @@ public struct StreamChoices: Sendable {
         public var genres: [String]
         public var season: Int?
         public var episode: Int?
+        /// What its details and its numbers elsewhere add to the checks.
+        public var facts: AskedFacts?
 
         public init(type: String, id: String, name: String, year: Int? = nil, genres: [String] = [], season: Int? = nil, episode: Int? = nil) {
             self.type = type; self.id = id; self.name = name; self.year = year; self.genres = genres; self.season = season; self.episode = episode
@@ -47,12 +49,13 @@ public struct StreamChoices: Sendable {
 
     func trust(_ asked: Asked) -> TrustOptions {
         // An anime listing numbers its episodes its own way, so a file's season and episode can't be held against it.
-        let own = !asked.id.hasPrefix("tt") && !asked.id.hasPrefix("tmdb:")
+        let own = !asked.id.hasPrefix("tt") && !asked.id.hasPrefix("tmdb:"), f = asked.facts
         return TrustOptions(
             kind: asked.type == "movie" ? .movie : .series, expectedTitle: asked.name, expectedYear: asked.year,
-            expectedSeason: own ? nil : asked.season, expectedEpisode: own ? nil : asked.episode,
-            allowSeasonPacks: safety != .strict, strict: safety == .strict, disabled: safety == .off,
-            isAnime: isAnime(id: asked.id, genres: asked.genres))
+            expectedSeason: f.map(\.season) ?? (own ? nil : asked.season), expectedEpisode: f.map(\.episode) ?? (own ? nil : asked.episode),
+            releaseDate: f?.released, allowSeasonPacks: safety != .strict, strict: safety == .strict,
+            disabled: safety == .off || f?.native == true || f?.embedded.isEmpty == false,
+            isAnime: f?.isAnime ?? isAnime(id: asked.id, genres: asked.genres), expectedTitles: f?.titles)
     }
 
     /// The part of the list the settings let through; all of it when nothing would be left.
@@ -91,31 +94,8 @@ extension AddonClient {
     /// The addons' sources for `id`, each carrying its addon's place in the profile's order. An
     /// addon that hasn't answered in time gives none.
     public func addonStreams(_ addons: [Addon], type: String, id: String, choices: StreamChoices) async -> [AddonStream] {
-        let ranker = AddonRanking.resolveRanks(addons.map(\.ranked), prefs: choices.priority)
-        let asked = addons.enumerated().filter { $0.element.serves("stream", type: type, id: id) }
-        let limit = Duration.milliseconds(Int(choices.addonTimeout * 1000))
-        return await withTaskGroup(of: (Int, [AddonStream]).self) { group in
-            for (i, addon) in asked {
-                let place = ranker.map { Double($0.rank(index: i, addon: addon.ranked)) } ?? (choices.addonOrder ? Double(i) : nil)
-                group.addTask {
-                    let body = await within(limit) { try? await http.getObject("\(addon.base)/stream/\(type)/\(id).json") }
-                    return (i, body.map { RankedSources.read(.object($0), addon: addon, priority: place) } ?? [])
-                }
-            }
-            var answers: [Int: [AddonStream]] = [:]
-            for await (i, list) in group { answers[i] = list }
-            return asked.flatMap { answers[$0.offset] ?? [] }
-        }
-    }
-}
-
-/// `work`'s result, or nil when it takes longer than `limit`; the work is then cancelled.
-private func within<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async -> T?) async -> T? {
-    await withTaskGroup(of: T?.self) { group in
-        group.addTask { await work() }
-        group.addTask { try? await Task.sleep(for: limit); return nil }
-        let first = await group.next() ?? nil
-        group.cancelAll()
-        return first
+        var answers: [Int: [AddonStream]] = [:]
+        for await a in self.answers(addons, SourceQuestion(type: type, ids: [id]), choices: choices).answers { answers[a.place] = a.streams }
+        return answers.sorted { $0.key < $1.key }.flatMap(\.value)
     }
 }

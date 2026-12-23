@@ -300,14 +300,14 @@ final class Party {
             app.showSources(request)
             return
         }
-        async let found = app.sources(request)
+        // The addons are asked while the host says what it plays; what they said waits for the choice.
+        async let warm: Void = app.askNow(request)
         let host = await hostSource(film, promised: (i.proto ?? 0) >= RoomProtocol.version)
-        let ranked = await found
         guard !Task.isCancelled, joined else { return }
-        let last = app.lastSource(title)
-        let same = host.flatMap { h in ranked.map { ($0, h.match($0.parsed)) }.filter { $0.1 >= 300 }.max { $0.1 < $1.1 }?.0.parsed }
-        let theirs = TorrentRules(settings: app.settings).enabled ? host?.stream.map { StreamParser.parse($0) } : nil
-        guard let pick = same ?? theirs ?? app.carryOn(ranked, last: last)?.parsed ?? ranked.first?.parsed else {
+        let ranked = await app.automatic(request, host: host)
+        await warm
+        guard !Task.isCancelled, joined else { return }
+        guard let pick = ranked.first?.parsed else {
             if let saved = app.extras.downloads.saved(title: title.id, video: videoId) {
                 var r = await app.extras.downloads.request(saved, meta: meta)
                 r.roomId = film.id

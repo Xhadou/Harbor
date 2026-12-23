@@ -25,24 +25,6 @@ extension AppModel {
         if here { atHome(request, carriesOn: carriesOn, else: online) } else { online() }
     }
 
-    private func autoPick(_ r: SourcesRequest) -> AutoPick? {
-        let last = lastSource(r.title)
-        var pick = AutoPick(best: flag("instantPlay"))
-        if let last {
-            pick.last = flag("rememberLastStream") && last.videoId == r.videoId
-            if flag("seasonSourceLock"), !r.title.isMovie, let was = seasonEpisode(r.title.id, last.videoId), let now = asked(r).season { pick.season = was.season == now }
-        }
-        return pick.last || pick.season || pick.best ? pick : nil
-    }
-
-    /// The source to start by itself; nil shows the list.
-    /// In a party the nearest to the host's goes before what was played last.
-    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef, host: RoomSource? = nil) -> ScoredStream? {
-        if let near = host?.nearest(ranked).first, host?.closeness(near.parsed) != nil { return mayStart(near.parsed) ? near : nil }
-        let pick = (auto.last || auto.season ? carryOn(ranked, last: lastSource(title)) : nil) ?? (auto.best ? ranked.first : nil)
-        return pick.flatMap { mayStart($0.parsed) ? $0 : nil }
-    }
-
     /// Tells the trackers the profile is signed in to what plays, one after another in order.
     func scrobblers(for r: PlaybackRequest) -> [Scrobbler] {
         guard let p = active, let target = ScrobbleTarget.of(type: r.title.type, id: r.title.id, videoId: r.videoId) else { return [] }

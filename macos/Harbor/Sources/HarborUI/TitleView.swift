@@ -199,6 +199,7 @@ private extension TitleRef {
         t.poster = card.poster ?? t.poster
         t.background = card.background ?? t.background
         t.logo = t.logo ?? card.logo
+        t.origin = card.origin ?? t.origin
         return t
     }
 }

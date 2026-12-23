@@ -87,10 +87,10 @@ struct SourceSearchTests {
         }
         var choices = StreamChoices()
         choices.addonTimeout = 0.3
-        let search = AddonClient(http: http).answers((1...4).map(addon), type: "movie", id: "tt1", choices: choices)
+        let search = AddonClient(http: http).answers((1...4).map(addon), SourceQuestion(type: "movie", ids: ["tt1"]), choices: choices)
         var got: [Int: AddonAnswer] = [:]
         for await a in search.answers { got[a.place] = a }
-        #expect(search.asked == 4)
+        #expect(search.asked.count == 4)
         #expect(got[0]?.streams.count == 1 && got[0]?.failure == nil)
         #expect(got[1]?.failure == .refused && got[2]?.failure == .unreachable && got[3]?.failure == .timedOut)
         #expect(got.values.allSatisfy { !$0.name.contains("secret") })
@@ -108,11 +108,11 @@ struct SourceSearchTests {
         let client = AddonClient(http: http), ahead = AnswersAhead(), three = (1...3).map(addon)
         func search() async -> [Int: AddonAnswer] {
             var got: [Int: AddonAnswer] = [:]
-            for await a in client.answers(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead: ahead).answers { got[a.place] = a }
+            for await a in client.answers(three, SourceQuestion(type: "movie", ids: ["tt1"]), choices: StreamChoices(), ahead: ahead).answers { got[a.place] = a }
             return got
         }
-        await client.askAhead(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead)
-        await client.askAhead(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead)
+        await client.askAhead(three, SourceQuestion(type: "movie", ids: ["tt1"]), choices: StreamChoices(), ahead)
+        await client.askAhead(three, SourceQuestion(type: "movie", ids: ["tt1"]), choices: StreamChoices(), ahead)
         // Still on their way: the search waits for those, and asks the one that failed itself.
         let got = await search()
         #expect(got[0]?.streams.count == 1 && got[1]?.failure == nil && got[2]?.failure == .refused)
@@ -121,7 +121,7 @@ struct SourceSearchTests {
         _ = await search()
         #expect(calls.withLock { $0["found"] } == 2)
         // What found nothing isn't kept.
-        await client.askAhead(three, type: "movie", id: "tt1", choices: StreamChoices(), ahead)
+        await client.askAhead(three, SourceQuestion(type: "movie", ids: ["tt1"]), choices: StreamChoices(), ahead)
         try await Task.sleep(for: .milliseconds(200))
         _ = await search()
         #expect(calls.withLock { $0 } == ["found": 3, "nothing": 4, "fails": 5])

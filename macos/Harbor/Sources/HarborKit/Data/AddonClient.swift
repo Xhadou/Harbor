@@ -11,7 +11,7 @@ public struct AddonClient: Sendable {
 
     public func catalog(_ base: String, type: String, id: String) async throws -> [Meta] {
         let o = try await http.getObject("\(base)/catalog/\(type)/\(id).json")
-        return (o["metas"]?.array ?? []).compactMap(Meta.init(json:))
+        return (o["metas"]?.array ?? []).compactMap(Meta.init(json:)).from(base)
     }
 
     /// Meta from the addons that serve this id (TMDB-style library ids), anime-kitsu for a Kitsu
@@ -39,7 +39,9 @@ public struct AddonClient: Sendable {
 
     /// What one addon says of a title.
     func meta(at base: String, type: String, id: String) async throws -> Meta? {
-        try await http.getObject("\(base)/meta/\(type)/\(id).json")["meta"].flatMap(Meta.init(json:))
+        guard var m = try await http.getObject("\(base)/meta/\(type)/\(id).json")["meta"].flatMap(Meta.init(json:)) else { return nil }
+        m.origin = Addon.origin(base)
+        return m
     }
 
     /// Streams from every installed addon that serves this title, all asked at once, listed in the
@@ -75,5 +77,13 @@ public struct AddonClient: Sendable {
             for await (i, list) in group { answers[i] = list }
             return answers.flatMap { $0 }
         }
+    }
+}
+
+extension [Meta] {
+    /// Listed by the addon at `base`.
+    func from(_ base: String) -> [Meta] {
+        guard let origin = Addon.origin(base) else { return self }
+        return map { m in var m = m; m.origin = origin; return m }
     }
 }

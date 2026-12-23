@@ -115,6 +115,7 @@ extension AppModel {
             pinGuard.forget(id)
             device.forget(id)
             sourceMemory.forget(id)
+            SourceHistory(store).forget(id)
             LocalPlaces.forget(store, profile: id)
             SportsStores(store, profile: id).forget()
             store.remove("sharedPin.\(id)")

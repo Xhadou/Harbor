@@ -19,6 +19,10 @@ public struct ReleaseMark: Codable, Hashable, Sendable {
                   audioLanguages: s.audioLanguages, bingeGroup: s.stream.behaviorHints?.bingeGroup)
     }
 
+    public init(_ s: PlayedSource) {
+        self.init(infoHash: s.infoHash, addonId: s.addonId, resolution: s.resolution, releaseGroup: s.releaseGroup, audioLanguages: s.languages, bingeGroup: s.bingeGroup)
+    }
+
     /// It names a release, not just an addon.
     public var names: Bool { [infoHash, bingeGroup, releaseGroup].contains { $0?.isEmpty == false } }
 

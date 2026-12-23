@@ -374,6 +374,7 @@ final class PlayerModel {
               PlaceholderClip.standsIn(durationSec: dur, runtimeMinutes: request.meta?.runtimeMinutes, anime: request.title.id.hasPrefix("kitsu:") || request.title.id.hasPrefix("mal:"),
                                        bytes: request.source?.size) else { return }
         log.notice("a clip of \(Int(dur)) s in place of the film")
+        app?.dropHistory(request)
         let next = giveUp("stub_\(Int(dur.rounded()))s")
         if next { return tools.tell(tr("Last source wasn't actually cached on your debrid yet. Trying another.")) }
         failure = SourceError(placeholder: true)

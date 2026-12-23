@@ -142,18 +142,20 @@ struct PickerPage: View {
 
     private func search() async {
         let again = turn > 0
-        async let run: Void = desk.run(request, model: model, partial: request.auto == nil)
+        async let run: Void = desk.run(request, model: model, partial: again || request.auto == nil, again: again, auto: again ? nil : request.auto, host: { host })
         async let details = try? model.meta(request.title)
         if !again { let m = await details; withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { meta = m } } else { _ = await details }
         await run
         guard !Task.isCancelled else { return }
-        let ready = desk.found.playable
-        if !again, let auto = request.auto, active, let pick = model.pick(auto, from: ready, title: request.title, host: host) {
-            model.play(pick, for: filled, meta: meta, others: ready.filter { $0 != pick && model.mayStart($0.parsed) })
+        if !again, active, let start = model.starting(desk.order, host: host) {
+            model.play(start.pick, for: filled, meta: meta, others: start.others)
             model.dropSources()
             return
         }
-        if !again { model.extras.debrids.prepare(ready, for: filled) }
+        // It was to start, and the viewer has gone elsewhere: the list then, whole.
+        if !desk.done { await desk.run(request, model: model, partial: true) }
+        guard !Task.isCancelled else { return }
+        if !again { model.extras.debrids.prepare(desk.found.playable, for: filled) }
         change(asked: false)
     }
 

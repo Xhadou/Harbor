@@ -83,6 +83,7 @@ public final class AppModel {
     @ObservationIgnored let client = AddonClient()
     /// Addons asked before Play was pressed.
     @ObservationIgnored let ahead = AnswersAhead()
+    @ObservationIgnored private(set) lazy var mind = SourceMind(http: outside)
     @ObservationIgnored let stremio: StremioAPI
     @ObservationIgnored let carry: StremioCarry
     @ObservationIgnored let trackers: Trackers
@@ -847,7 +848,7 @@ public final class AppModel {
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
         do {
-            return try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name, strict: strict)
+            return mind.keep(try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name, strict: strict), for: ref.id)
         } catch where strict && ref.isMovie {
             // No installed addon knows the film: what the card said still plays it.
             return Meta(id: ref.id, type: ref.type, name: ref.name, poster: ref.poster, background: ref.background, logo: ref.logo,
@@ -982,15 +983,6 @@ public final class AppModel {
         return sourceMemory.get(profile: p.syncId, title: title.id)
     }
 
-    /// The source that carries on from the last one: the same link, else the same release.
-    func carryOn(_ ranked: [ScoredStream], last: LastSource?) -> ScoredStream? {
-        guard let last else { return nil }
-        if let same = ranked.first(where: { $0.parsed.stream.sourceKey == last.url }) { return same }
-        return ranked.first { s in
-            last.bingeGroup != nil && s.parsed.stream.behaviorHints?.bingeGroup == last.bingeGroup && s.parsed.stream.addonName == last.addon
-        }
-    }
-
     /// `others`: what to try when `s` was started by itself and doesn't come up.
     public func play(_ s: ScoredStream, for request: SourcesRequest, meta: Meta?, others: [ScoredStream]? = nil) {
         let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
@@ -1002,6 +994,7 @@ public final class AppModel {
     /// The source a title was last played from, so the next time carries on from it.
     func noteSource(_ req: PlaybackRequest) {
         // A saved file is not a source: the one it came from is still the title's last.
+        noteHistory(req)
         guard let p = active, req.source != nil || req.home != nil || req.file != nil, !req.isCloudFile, !req.fromPlaylist else { return }
         sourceMemory.put(profile: p.syncId, title: req.title.id,
                          source: LastSource(videoId: req.videoId, url: req.kept, addon: req.addon, bingeGroup: req.bingeGroup))
