@@ -270,9 +270,10 @@ extension Browsing {
     func searchAnime(_ query: String, limit: Int = 8) async throws -> [AnimeHit] {
         if query.count < 2 || viewer.isKid { return [] }
         async let one = within(1500) { [aniList] in try await aniList.search(query, count: limit).map { AnimeHit(meta: $0.meta, format: $0.format, mal: $0.meta.id.startsWith("mal:") ? Int($0.meta.id.dropFirst(4)) : nil) } }
+        let naming = options.animeNaming
         async let two = within(1200) { [animeCatalogs] in
             try await animeCatalogs.raw("/anime?q=\(query.queryEncoded)&order_by=popularity&sort=asc", limit: limit).compactMap { o -> AnimeHit? in
-                Anime.parse(["data": [.object(o)]]).first.map { AnimeHit(meta: $0, format: o.content("type"), mal: o.int("mal_id")) }
+                Anime.parse(["data": [.object(o)]], naming: naming).first.map { AnimeHit(meta: $0, format: o.content("type"), mal: o.int("mal_id")) }
             }
         }
         async let three = within(3000) { [http] in

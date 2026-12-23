@@ -400,7 +400,7 @@ const coverage: Record<string, string> = {
   "Setup copied to clipboard as JSON": "设置已以 JSON 形式复制到剪贴板",
   "More actions": "更多操作",
   "chrome.scrollForMore": "滚动查看更多",
-  Cast: "投屏",
+  Cast: "演员",
   "Movie's too new": "电影太新了",
   "After the current show's episodes, Next flows into your queue. Off keeps Next/Previous within the current show only.":
     "当前剧集的各集播放完后，“下一项”会接着播放队列中的内容。关闭后，“上一项/下一项”仅在当前剧集中切换。",

@@ -3,6 +3,8 @@
 //
 //   node --import ./scripts/node-test-environment.mjs --experimental-loader ./scripts/node-test-loader.mjs scripts/native-strings.mjs [--check] [--golden]
 //
+// Words the bundled lists bring along come from native-lists.mjs.
+//
 // Words the current app doesn't have go in macos/Harbor/Strings/own.json as { key: { de: "…", … } }.
 // --check writes nothing, and fails when a table is out of date or a translation is missing.
 // --golden also writes what the TypeScript answers, for WordsTests.
@@ -33,14 +35,27 @@ for (const file of swiftFiles(path.join(root, "macos/Harbor/Sources"))) {
   const code = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
   for (const m of code.matchAll(/\btr(?:Key)?\(\s*"((?:[^"\\]|\\.)*)"/g)) {
     if (m[1].includes("\\(")) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);
-    else used.add(m[1].replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(["\\])/g, "$1"));
+    else
+      used.add(
+        m[1]
+          .replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+          .replace(/\\n/g, "\n")
+          .replace(/\\(["\\])/g, "$1"),
+      );
   }
 }
+
+// Names and texts of the bundled lists (native-lists.mjs), as far as the current app translates them.
+const listed = JSON.parse(
+  readFileSync(path.join(root, "macos/Harbor/Lists/lists.json"), "utf8"),
+).words;
 
 const ownFile = path.join(out, "own.json");
 const own = existsSync(ownFile) ? JSON.parse(readFileSync(ownFile, "utf8")) : {};
 const tables = {};
 for (const code of codes) tables[code] = (await load(`src/lib/i18n/locales/${code}.ts`)).default;
+
+for (const word of listed) if (tables.de[word] !== undefined || own[word]) used.add(word);
 
 const keys = [...used].sort();
 const missing = [];
@@ -50,7 +65,9 @@ for (const code of codes) {
   for (const key of keys) {
     let found = false;
     for (const k of [key, ...FORMS.map((f) => `${key}#${f}`)]) {
-      const value = tables[code][k] ?? own[k]?.[code];
+      // A table that repeats the English words has no translation yet.
+      const theirs = tables[code][k] === key ? undefined : tables[code][k];
+      const value = theirs ?? own[k]?.[code] ?? tables[code][k];
       if (value === undefined) continue;
       if (k === key || code !== "en") found = true;
       table[k] = value;
@@ -66,8 +83,12 @@ for (const code of codes) {
 
 if (process.argv.includes("--golden")) {
   // A spread of real keys: plain, with words filled in, and every kind of count.
-  const plural = Object.keys(tables.ru).filter((k) => /#one$/.test(k)).map((k) => k.slice(0, -4));
-  const plain = Object.keys(tables.de).filter((k) => !k.includes("{") && !k.includes("#")).sort();
+  const plural = Object.keys(tables.ru)
+    .filter((k) => k.endsWith("#one"))
+    .map((k) => k.slice(0, -4));
+  const plain = Object.keys(tables.de)
+    .filter((k) => !k.includes("{") && !k.includes("#"))
+    .sort();
   const picked = [
     ...plural.sort().filter((_, i) => i % Math.ceil(plural.length / 12) === 0),
     ...plain.filter((_, i) => i % Math.ceil(plain.length / 12) === 0),
@@ -77,7 +98,10 @@ if (process.argv.includes("--golden")) {
   for (const code of codes) {
     if (code !== "en") translate.registerUiCatalog(code, tables[code]);
     golden.tables[code] = Object.fromEntries(
-      picked.flatMap((k) => [k, ...FORMS.map((f) => `${k}#${f}`)]).filter((k) => tables[code][k] !== undefined).map((k) => [k, tables[code][k]]),
+      picked
+        .flatMap((k) => [k, ...FORMS.map((f) => `${k}#${f}`)])
+        .filter((k) => tables[code][k] !== undefined)
+        .map((k) => [k, tables[code][k]]),
     );
     store.setUiLanguage(code);
     if (store.getUiLanguage() !== code) throw new Error(`the language did not change to ${code}`);
@@ -90,7 +114,10 @@ if (process.argv.includes("--golden")) {
       }
     }
   }
-  writeFileSync(path.join(root, "macos/Harbor/Tests/HarborKitTests/Fixtures/words.json"), JSON.stringify(golden));
+  writeFileSync(
+    path.join(root, "macos/Harbor/Tests/HarborKitTests/Fixtures/words.json"),
+    JSON.stringify(golden),
+  );
   console.log(`golden: ${golden.cases.length} cases`);
 }
 
@@ -98,6 +125,9 @@ const byKey = new Map();
 for (const [key, code] of missing) byKey.set(key, [...(byKey.get(key) ?? []), code]);
 console.log(`${keys.length} keys, ${codes.length} languages`);
 for (const line of interpolated) console.log(`not a literal key, use {name}: ${line}`);
-for (const [key, list] of byKey) console.log(`no translation (${list.length === codes.length - 1 ? "all" : list.join(" ")}): ${key}`);
+for (const [key, list] of byKey)
+  console.log(
+    `no translation (${list.length === codes.length - 1 ? "all" : list.join(" ")}): ${key}`,
+  );
 if (stale.length) console.log(`out of date: ${stale.join(" ")}`);
 if (check && (stale.length || missing.length || interpolated.length)) process.exit(1);

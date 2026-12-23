@@ -346,7 +346,7 @@ struct SearchScreen: View {
                 model.open(t, from: rect.map { PageOrigin(rect: CGRect(x: Words.current.language == "ar" ? $0.maxX - poster - 20 : $0.minX + 20, y: $0.minY + 20, width: poster, height: tall), art: t.poster) })
             }) { lit in
                 HStack(spacing: 28) {
-                    RemoteImage(t.poster, width: poster, height: tall).frame(width: poster, height: tall).background(Theme.elevated)
+                    PosterPicture(title: t, width: poster, height: tall).frame(width: poster, height: tall).background(Theme.elevated)
                         .clipShape(.rect(cornerRadius: Theme.cardRadius))
                         .lift(lit, width: poster)
                     VStack(alignment: .leading, spacing: 8) {

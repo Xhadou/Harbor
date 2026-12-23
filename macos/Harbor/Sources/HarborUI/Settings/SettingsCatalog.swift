@@ -33,12 +33,24 @@ struct SettingsSection {
 /// The parts that aren't plain rows.
 enum SettingsPart {
     case you, profiles, harborAccount, stremio, addons, trackers
-    case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview
-    case dials, mpvOptions, shortcuts
+    case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
+    case dials, mpvOptions, shortcuts, homeServers
     case subtitleSources, subtitleOrder, subtitleSync, communitySync
     case keys([KeyRow])
     case languages(String, original: Bool)
+    case homeLanguages, metaSources
     case about
+    /// One of a few, each with what it means.
+    case choices(String, [SettingsChoice])
+    case note(String)
+    case shaderPacks([String]), anime4k, torrentEngine, relay
+}
+
+struct SettingsChoice {
+    let value: String
+    let label: String
+    var desc: String?
+    var recommended = false
 }
 
 struct KeyRow {
@@ -63,6 +75,9 @@ enum SettingsControl {
     case slider(ClosedRange<Double>, step: Double, unit: SettingsUnit)
     case color
     case text(String)
+    /// A folder, by the setting that names it; `usual` is where things go while none is named.
+    case folder(usual: (@MainActor () -> String)?)
+    case button(String, danger: Bool = false, @MainActor (AppModel) -> Void)
 }
 
 enum SettingsUnit { case plain, percent, times }
@@ -76,6 +91,10 @@ struct SettingsRow: Identifiable {
     var shown: @MainActor (AppModel) -> Bool = { _ in true }
     var get: (@MainActor (AppModel) -> JSON?)?
     var set: (@MainActor (AppModel, JSON) -> Void)?
+    /// Said in `desc`'s place: what the row stands at. Shown as it is.
+    var says: (@MainActor (AppModel) -> String?)?
+    /// Seen but not to be changed: another setting has to go first.
+    var rests: @MainActor (AppModel) -> Bool = { _ in false }
 }
 
 @MainActor
@@ -83,50 +102,51 @@ enum SettingsCatalog {
     static func page(_ id: String) -> SettingsPage? { pages.first { $0.id == id } }
 
     static let pages: [SettingsPage] = [
-        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced, tuning, streamFilters,
+        general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
+        tuning, shaders, torrents, streamFilters, storage, playerLayout, relay,
     ]
 
     // MARK: Pieces
 
-    private static func toggle(
+    static func toggle(
         _ id: String, _ label: String, _ desc: String? = nil, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, shown: shown)
     }
 
-    private static func segments(
+    static func segments(
         _ id: String, _ label: String, _ desc: String? = nil, _ options: [(JSON, String)], shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .segments(options.map { SettingsOption(value: $0.0, label: $0.1) }), shown: shown)
     }
 
-    private static func menu(
+    static func menu(
         _ id: String, _ label: String, _ desc: String? = nil, _ options: [(JSON, String)], shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         let list = options.map { SettingsOption(value: $0.0, label: $0.1) }
         return SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in list }, shown: shown)
     }
 
-    private static func slider(
+    static func slider(
         _ id: String, _ label: String, _ desc: String? = nil, _ range: ClosedRange<Double>, step: Double, unit: SettingsUnit = .plain,
         shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
     ) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .slider(range, step: step, unit: unit), shown: shown)
     }
 
-    private static func color(_ id: String, _ label: String, _ desc: String, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }) -> SettingsRow {
+    static func color(_ id: String, _ label: String, _ desc: String, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .color, shown: shown)
     }
 
-    private static func seconds(_ n: Int) -> SettingsOption {
+    static func seconds(_ n: Int) -> SettingsOption {
         SettingsOption(value: JSON(n), label: n == 1 ? tr("1 second") : tr("{n} seconds", ["n": n]), plain: true)
     }
 
-    private static func step(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
+    static func step(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in [1, 3, 5, 10, 15, 30, 60, 90].map(seconds) })
     }
 
-    private static func point(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
+    static func point(_ id: String, _ label: String, _ desc: String) -> SettingsRow {
         SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in
             [SettingsOption(value: .null, label: trKey("Automatic"))]
                 + [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100].map { SettingsOption(value: JSON($0), label: "\($0)%", plain: true) }
@@ -137,7 +157,8 @@ enum SettingsCatalog {
 
     private static let general = SettingsPage(id: "general", label: trKey("General"), symbol: "gearshape", tabs: [
         SettingsTab(id: "playing", label: trKey("Playing"), sections: [
-            SettingsSection(group: trKey("Playback"), rows: [
+            SettingsSection(group: trKey("Picture in picture"), rows: [pipStyle]),
+            SettingsSection(group: trKey("Playback"), rows: playFrom + [
                 segments("instantPlay", trKey("When you press Play"),
                          trKey("Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself."),
                          [(true, trKey("Instant")), (false, trKey("Pick a source"))]),
@@ -183,9 +204,12 @@ enum SettingsCatalog {
                     menu("stillWatchingAfter", trKey("Still watching check-in"), trKey("How many episodes auto-play back to back before Harbor pauses to ask."),
                          [(2, trKey("After 2")), (3, trKey("After 3")), (4, trKey("After 4")), (5, trKey("After 5"))],
                          shown: { $0.flag("autoPlayNextEpisode") && $0.flag("stillWatching") }),
+                    toggle("queueDrivesNav", trKey("Queue drives Next/Previous"),
+                           trKey("After the current show's episodes, Next flows into your queue. Off keeps Next/Previous within the current show only.")),
                 ]),
         ]),
         SettingsTab(id: "window", label: trKey("Window"), sections: [
+            downloads,
             SettingsSection(title: trKey("Window behavior"), subtitle: trKey("Choose what happens when you close, minimize, or switch away from Harbor."), rows: [
                 toggle("trayAlwaysOnTop", trKey("Always on top"), trKey("Keep the Harbor window above other windows.")),
                 toggle("pauseMinimized", trKey("Pause when minimized"), trKey("Stop playback when you minimize Harbor to the Dock.")),
@@ -234,6 +258,7 @@ enum SettingsCatalog {
     // MARK: Playback
 
     private static let playback = SettingsPage(id: "playback", label: trKey("Playback"), symbol: "play.rectangle", tabs: [
+        engine,
         SettingsTab(id: "sound", label: trKey("Sound"), sections: [
             SettingsSection(title: trKey("Audio"), rows: [
                 toggle("audioNormalize", trKey("Normalize loudness"), trKey("Evens out quiet dialogue and loud action scenes with a dynamic normalizer.")),
@@ -260,6 +285,7 @@ enum SettingsCatalog {
                 toggle("showQualityInfo", trKey("Show stream quality under the title"), trKey("See the resolution, HDR format and audio while you watch.")),
                 segments("qualityBadgeStyle", trKey("Quality badge style"), nil, [("bar", trKey("Bar")), ("chips", trKey("Chips"))], shown: { $0.flag("showQualityInfo") }),
             ]),
+            volumePopUp,
             SettingsSection(title: trKey("Playback controls"), rows: [
                 toggle("keyboardPauseShowsControls", trKey("Show controls when pausing with keyboard"),
                        trKey("Turn off to keep the controls hidden when you pause or resume with the keyboard.")),
@@ -284,9 +310,10 @@ enum SettingsCatalog {
                 KeyRow(field: "theIntroDbKey", label: trKey("TheIntroDB · intro and credits timing"), desc: "", placeholder: trKey("Paste your TheIntroDB API key")),
             ]),
         ]),
+        trailerTab,
     ])
 
-    private static func keySection(_ title: String?, _ keys: [KeyRow], subtitle: String? = nil) -> SettingsSection {
+    static func keySection(_ title: String?, _ keys: [KeyRow], subtitle: String? = nil) -> SettingsSection {
         SettingsSection(title: title, subtitle: subtitle, rows: keys.map { toggle($0.field, $0.label) }, view: .keys(keys))
     }
 
@@ -299,6 +326,8 @@ enum SettingsCatalog {
                             subtitle: trKey("The language of Harbor's menus, buttons, and labels. Audio, subtitles, and title information have their own language settings."),
                             rows: [toggle("uiLanguage", trKey("Display language"))], view: .appLanguage),
             titleLanguageSection,
+            animeNamesSection,
+            artworkSection,
         ]),
         SettingsTab(id: "audio", label: trKey("Audio"), sections: [
             SettingsSection(title: trKey("Audio languages"), subtitle: trKey("When a release ships multiple audio tracks, Harbor selects the first match from this list."),
@@ -316,6 +345,7 @@ enum SettingsCatalog {
             ]),
         ]),
         SettingsTab(id: "discovery", label: trKey("What you see"), sections: [
+            homeLanguagesSection,
             discoverySection,
             SettingsSection(title: trKey("Stream ranking"), subtitle: trKey("Sources in these languages sort to the top of the picker."),
                             rows: [toggle("preferredLanguages", trKey("Stream ranking"))], view: .languages("preferredLanguages", original: false)),
@@ -328,7 +358,7 @@ enum SettingsCatalog {
 
     // MARK: Subtitles
 
-    private static func style(_ s: String) -> @MainActor (AppModel) -> Bool { { ($0.setting("subStyle")?.string ?? "shadow") == s } }
+    static func style(_ s: String) -> @MainActor (AppModel) -> Bool { { ($0.setting("subStyle")?.string ?? "shadow") == s } }
     private static let assHow: [(JSON, String)] = [
         ("no", trKey("Keep the file's look")), ("scale", trKey("Match my size")), ("font", trKey("Change font only")), ("force", trKey("Use my style")),
     ]
@@ -337,7 +367,10 @@ enum SettingsCatalog {
         SettingsTab(id: "languages", label: trKey("Languages"), sections: [
             SettingsSection(title: trKey("Subtitle languages"), subtitle: trKey("Harbor looks for subtitles in this order. Put your preferred language first."),
                             rows: [toggle("preferredSubLangs", trKey("Subtitle languages"))], view: .languages("preferredSubLangs", original: false)),
+            localSubtitles,
             SettingsSection(title: trKey("Choosing a track"), subtitle: trKey("Which subtitle Harbor lands on when more than one is available."), rows: [
+                toggle("preferEmbeddedSubs", trKey("Prefer embedded subtitles"),
+                       trKey("Keep the subtitle track included in the video file instead of switching to a downloaded one.")),
                 toggle("forcedSubsWhenNativeAudio", trKey("Forced subs with native audio"),
                        trKey("When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.")),
             ]),
@@ -355,6 +388,7 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "look", label: trKey("Look"), sections: [
             SettingsSection(title: trKey("Subtitle style"), view: .subtitlePreview),
+            SettingsSection(rows: [SettingsRow(id: "subtitles.looks", label: trKey("Saved looks")), SettingsRow(id: "subtitles.reset", label: trKey("Reset subtitle style to defaults"))], view: .savedLooks),
             SettingsSection(rows: [
                 segments("subStyle", trKey("Background"), nil, [("shadow", trKey("Drop shadow")), ("outline", trKey("Outline")), ("box", trKey("Black bar"))]),
                 slider("subBoxOpacity", trKey("Background opacity"), trKey("How solid the panel behind the text looks over the video."), 0.2...1, step: 0.05, unit: .percent, shown: style("box")),
@@ -370,14 +404,14 @@ enum SettingsCatalog {
                          [("left", trKey("Left")), ("center", trKey("Center")), ("right", trKey("Right"))]),
                 color("subFontColor", trKey("Text color"), trKey("The fill color of the subtitle letters themselves.")),
                 color("subBorderColor", trKey("Outline color"), trKey("The stroke or halo drawn behind the letters.")),
-                menu("subFontFamily", trKey("Font"), nil, [
-                    ("inter", "Inter"), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
-                ]),
             ]),
+            SettingsSection(group: trKey("Font"), rows: [SettingsRow(id: "subFontFamily", label: trKey("Font"), control: .menu { $0.fontChoices })]),
+            SettingsSection(rows: [SettingsRow(id: "subtitles.font.add", label: trKey("Upload font"))], view: .subtitleFonts),
             SettingsSection(rows: [
                 SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"),
                             control: .menu { _ in assHow.map { SettingsOption(value: $0.0, label: $0.1) } },
-                            get: { $0.setting("subAssOverride") == "strip" ? "force" : $0.setting("subAssOverride") }),
+                            get: { m in m.setting("subAssOverride") == "strip" ? "force" : .string(SubtitleLook(settings: m.settings).own) },
+                            set: { m, v in m.change(["subAssOverride": v, "subAssNormalizeSize": false]) }),
                 SettingsRow(id: "subAssOverride.strip", label: trKey("Also remove hardcoded styling"),
                             desc: trKey("Removes tags the subtitle hardcodes per line, such as its own font or colors. Needed when Use my style does not change the text. Breaks signs and karaoke."),
                             shown: { ["force", "strip"].contains($0.setting("subAssOverride")?.string) },
@@ -389,9 +423,12 @@ enum SettingsCatalog {
                        trKey("Removes bracketed descriptions like [door creaks] and shouted speaker labels like JOHN: while subtitles play, so a release that only ships an SDH track still reads as plain dialogue. Song lyrics, ordinary parentheses and non-Latin scripts are left alone. Skipped on forced and picture-based tracks.")),
             ]),
             SettingsSection(group: trKey("Elsewhere"), rows: [
+                toggle("subShowInPip", trKey("Show subtitles in Picture-in-Picture"),
+                       trKey("Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.")),
                 toggle("subLiftAboveControls", trKey("Move subtitles above player controls"),
                        trKey("Lifts subtitles while the player controls are showing so the controls never cover them. Subtitles you have already placed higher stay where they are.")),
             ]),
+            syncIndicator,
         ]),
         SettingsTab(id: "sources", label: trKey("Sources"), sections: [
             SettingsSection(title: trKey("Subtitle sources"),
@@ -422,6 +459,7 @@ enum SettingsCatalog {
                 KeyRow(field: "dlKey", label: trKey("Debrid-Link API key"), desc: "debrid-link.com/webapp/apikey", placeholder: trKey("API key")),
             ]),
         ]),
+        homeServers,
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [
             SettingsSection(rows: [
                 SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"), desc: trKey("Choose which addon results appear when you pick a stream."),
@@ -454,6 +492,8 @@ enum SettingsCatalog {
 
     private static let appearance = SettingsPage(id: "appearance", label: trKey("Appearance"), symbol: "paintpalette", tabs: [
         SettingsTab(id: "home", label: trKey("Home"), sections: [
+            heroSection,
+            heroTrailers,
             SettingsSection(title: trKey("Rows"), rows: [toggle("homeRows", trKey("Rows"))], view: .homeRows),
             SettingsSection(rows: [
                 SettingsRow(id: addonNamesKey, label: trKey("Show addon names"), get: { .bool($0.homeArrangement.addonNames) }, set: { model, v in
@@ -461,6 +501,8 @@ enum SettingsCatalog {
                 }),
                 toggle("hideWatchedInCatalogs", trKey("Hide watched titles in catalogs"),
                        trKey("Movies you've watched and shows you've made progress on stop appearing in the built-in catalog rows, using your local watch history (and Trakt if connected). Continue Watching is never touched.")),
+                toggle("hideUnreleased", trKey("Hide unreleased titles"),
+                       trKey("Movies and shows with a future release date stop appearing in the built-in home catalog rows, so Home only shows what you can watch right now.")),
                 savedOnly,
             ]),
         ]),
@@ -535,7 +577,10 @@ enum SettingsCatalog {
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
             ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
             searchSection,
-        ]),
+            strictSection,
+            sourceOrderSection,
+        ] + localLibrary),
+        SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),
@@ -571,6 +616,7 @@ enum SettingsCatalog {
                     ("auto", trKey("Auto")), ("small", trKey("Small")), ("medium", trKey("Medium")), ("large", trKey("Large")), ("max", trKey("Maximum")),
                 ]),
             ]),
+            diskCache,
         ]),
         SettingsTab(id: "advanced", label: trKey("mpv.conf"), sections: [
             SettingsSection(title: trKey("Advanced (mpv.conf)"),

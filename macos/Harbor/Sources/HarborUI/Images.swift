@@ -1,6 +1,7 @@
 import CryptoKit
 import HarborKit
 import ImageIO
+import IOSurface
 import SwiftUI
 
 /// Artwork: fetched once to a disk cache, decoded off the main thread at the size it is shown,
@@ -14,14 +15,43 @@ public final class ImageCache: @unchecked Sendable {
         init(_ image: CGImage) { self.image = image }
     }
 
+    /// A picture as the window server takes it. Given a `CGImage` it makes a copy of its own, on the
+    /// main thread and for as long as the picture is shown.
+    final class Surface: @unchecked Sendable {
+        let contents: IOSurface
+        let width: Int
+        let height: Int
+
+        init?(_ image: CGImage) {
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let s = IOSurface(properties: [.width: image.width, .height: image.height, .bytesPerElement: 4, .pixelFormat: kCVPixelFormatType_32BGRA]) else { return nil }
+            s.lock(options: [], seed: nil)
+            defer { s.unlock(options: [], seed: nil) }
+            guard let c = CGContext(data: s.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: s.bytesPerRow, space: space,
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) else { return nil }
+            c.setBlendMode(.copy)
+            c.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            if let plist = space.copyPropertyList() { IOSurfaceSetValue(s, kIOSurfaceColorSpace, plist) }
+            (contents, width, height) = (s, image.width, image.height)
+        }
+    }
+
     private let memory: NSCache<NSString, Box> = {
         let c = NSCache<NSString, Box>()
-        c.totalCostLimit = 96 * 1024 * 1024
+        c.totalCostLimit = 48 * 1024 * 1024
+        return c
+    }()
+    private let surfaces: NSCache<NSString, Surface> = {
+        let c = NSCache<NSString, Surface>()
+        c.totalCostLimit = 40 * 1024 * 1024
         return c
     }()
     private let inflight = Locked<[String: Task<CGImage?, Never>]>([:])
+    private let making = Locked<[String: Task<Surface?, Never>]>([:])
     private let folder: URL
     private let session: URLSession
+    /// Hosts whose pictures are fetched another way: a home server wants a sign-in with it.
+    let doors = Locked<[String: @Sendable (String) async -> Data?]>([:])
 
     init(folder: URL = AppPaths.caches.appendingPathComponent("images", isDirectory: true)) {
         self.folder = folder
@@ -43,13 +73,11 @@ public final class ImageCache: @unchecked Sendable {
 
     /// Decoded at this size or, failing that, at the nearest one there is.
     func nearest(_ url: String, pixels: Int) -> CGImage? {
-        for step in 0...12 {
-            for size in Set([pixels + step * 64, pixels - step * 64]) where size > 0 {
-                if let hit = cached(url, pixels: size) { return hit }
-            }
-        }
-        return nil
+        Self.sizes(pixels).lazy.compactMap { self.cached(url, pixels: $0) }.first
     }
+
+    /// This size, then the ones next to it, nearest first.
+    private static func sizes(_ pixels: Int) -> [Int] { (0...12).flatMap { Array(Set([pixels + $0 * 64, pixels - $0 * 64])) }.filter { $0 > 0 } }
 
     public func image(_ url: String, pixels: Int) async -> CGImage? {
         let key = Self.key(url, pixels)
@@ -66,6 +94,26 @@ public final class ImageCache: @unchecked Sendable {
         return image
     }
 
+    /// The same for a card's picture.
+    func cachedSurface(_ url: String, pixels: Int) -> Surface? { surfaces.object(forKey: Self.key(url, pixels) as NSString) }
+
+    func nearestSurface(_ url: String, pixels: Int) -> Surface? { Self.sizes(pixels).lazy.compactMap { self.cachedSurface(url, pixels: $0) }.first }
+
+    func surface(_ url: String, pixels: Int) async -> Surface? {
+        let key = Self.key(url, pixels)
+        if let hit = surfaces.object(forKey: key as NSString) { return hit }
+        let task: Task<Surface?, Never> = making.withLock { all in
+            if let t = all[key] { return t }
+            let t = Task.detached(priority: .userInitiated) { [self] in await load(url, pixels: pixels).flatMap(Surface.init) }
+            all[key] = t
+            return t
+        }
+        let made = await task.value
+        making.withLock { $0[key] = nil }
+        if let made { surfaces.setObject(made, forKey: key as NSString, cost: made.width * made.height * 4) }
+        return made
+    }
+
     /// Fetches and decodes ahead of time, at low priority: the next row before it scrolls in.
     public func prefetch(_ urls: [String], pixels: Int) {
         for url in urls where cached(url, pixels: pixels) == nil {
@@ -79,15 +127,24 @@ public final class ImageCache: @unchecked Sendable {
     }
 
     private func load(_ url: String, pixels: Int) async -> CGImage? {
+        // A picture its owner chose from a file is its own address: nothing to fetch, nothing to keep twice.
+        let own = url.hasPrefix("data:") ? url.range(of: ";base64,").flatMap { Data(base64Encoded: String(url[$0.upperBound...])) } : nil
+        if own == nil, url.hasPrefix("data:") { return nil }
         let path = file(url)
-        var data = try? Data(contentsOf: path)
+        // One on this Mac is read where it is, and isn't kept twice.
+        var data = own ?? (url.hasPrefix("file:") ? URL(string: url).flatMap { try? Data(contentsOf: $0) } : try? Data(contentsOf: path))
+        if data == nil, url.hasPrefix("file:") { return nil }
         if data == nil, let remote = URL(string: DevTmdb.address(url)) {
-            guard let (body, response) = try? await session.data(from: remote),
-                  (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
+            var fetched: Data?
+            if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
+            else if let (body, response) = try? await session.data(from: remote), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }
+            guard let body = fetched, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
             data = body
         }
         guard let data, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        // What isn't a picture (a server's error page) isn't kept as one.
+        guard CGImageSourceGetCount(source) > 0 else { if !url.hasPrefix("file:") { try? FileManager.default.removeItem(at: path) }; return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,

@@ -8,6 +8,8 @@ struct SourcesView: View {
     let request: SourcesRequest
     let active: Bool
     @State private var ranked: [ScoredStream]?
+    /// What is at home already: over the addons' sources, not ranked among them.
+    @State private var held: [HeldCopy] = []
     @State private var meta: Meta?
     @State private var focus = 0
     @State private var hovered: Int?
@@ -25,6 +27,9 @@ struct SourcesView: View {
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 12) {
                         header.padding(.bottom, 16)
+                        if !held.isEmpty {
+                            HeldRows(model: model, title: request.title, copies: held, lit: active ? focus : nil, play: play).padding(.bottom, 14).transition(.opacity)
+                        }
                         content
                     }
                     .frame(maxWidth: 900, alignment: .leading)
@@ -40,10 +45,11 @@ struct SourcesView: View {
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
-        .onKeyPress(.upArrow) { focus = max(focus - 1, 0); return .handled }
-        .onKeyPress(.downArrow) { focus = min(focus + 1, max((ranked?.count ?? 1) - 1, 0)); return .handled }
+        .onKeyPress(.upArrow) { focus = max(focus - 1, saved == nil ? 0 : -1); return .handled }
+        .onKeyPress(.downArrow) { focus = min(focus + 1, max(held.count + (ranked?.count ?? 0) - 1, 0)); return .handled }
         .onKeyPress(.return) {
-            if let list = ranked, list.indices.contains(focus) { play(list[focus]) }
+            if focus == -1, let saved { model.extras.downloads.play(saved) } else if held.indices.contains(focus) { play(held[focus]) }
+            else if let list = arranged, list.indices.contains(focus - held.count) { play(list[focus - held.count]) }
             return .handled
         }
         .task {
@@ -52,14 +58,24 @@ struct SourcesView: View {
             let list = await found
             meta = await details
             guard !Task.isCancelled else { return }
-            if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title) {
-                model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick })
+            if let auto = request.auto, active, let pick = model.pick(auto, from: list, title: request.title, host: host) {
+                model.play(pick, for: filled, meta: meta, others: list.filter { $0 != pick && model.mayStart($0.parsed) })
                 model.dropSources()
                 return
             }
-            withAnimation(Motion.quick) { ranked = list }
+            withAnimation(Motion.quick) { ranked = list; if saved != nil { focus = -1 } }
         }
+        .task { if request.download || model.extras.party.joined { return }; let found = await model.held(request); withAnimation(Motion.quick) { held = found } }
     }
+
+    /// What the party's host has on, when this is what the party watches.
+    private var host: RoomSource? { request.download ? nil : model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId) }
+
+    /// The nearest to the host's first; else as ranked.
+    private var arranged: [ScoredStream]? { ranked.map { list in host?.nearest(list) ?? list } }
+
+    /// The one on this Mac already, before all others.
+    private var saved: DownloadItem? { request.download ? nil : model.extras.downloads.saved(title: request.title.id, video: request.videoId) }
 
     /// The request with what its details added: a card knows little more than a name.
     private var filled: SourcesRequest {
@@ -75,7 +91,7 @@ struct SourcesView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(tr("Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
+            Text(request.download ? tr("Download") : tr("Sources")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
             Text(request.title.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink)
             if let v = filled.episode {
                 Text(tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
@@ -84,7 +100,8 @@ struct SourcesView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if let ranked {
+        if let host { HostSource(source: host).padding(.bottom, 8).transition(.opacity) }
+        if let ranked = arranged {
             if ranked.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tr("No sources found")).font(Typeface.heading).foregroundStyle(Theme.ink)
@@ -94,8 +111,9 @@ struct SourcesView: View {
             } else {
                 let last = model.lastSource(request.title)
                 let carry = model.carryOn(ranked, last: last)
+                if let saved { savedRow(saved).id(-1) }
                 ForEach(Array(ranked.enumerated()), id: \.offset) { i, s in
-                    row(s, index: i, playedLast: carry != nil && carry == s).id(i)
+                    row(s, index: held.count + i, playedLast: carry != nil && carry == s).id(held.count + i)
                 }
             }
         } else {
@@ -110,7 +128,8 @@ struct SourcesView: View {
     private func row(_ s: ScoredStream, index: Int, playedLast: Bool) -> some View {
         let facts = SourceDescription.facts(s.parsed)
         let lit = (index == focus && active) || hovered == index
-        let line = (facts.facts + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
+        let swarm = TorrentSource(s.parsed.stream) == nil ? [] : ["P2P", s.parsed.seeders.map { tr("{n} seeders", ["n": Int($0)]) } ?? ""]
+        let line = (facts.facts + swarm + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { play(s) } label: {
             HStack(spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -121,6 +140,7 @@ struct SourcesView: View {
                                 .font(Typeface.caption.weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                         }
+                        HostMatch(match: host?.closeness(s.parsed), long: true)
                     }
                     Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
                     if let words = description(s), !words.isEmpty {
@@ -129,7 +149,7 @@ struct SourcesView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Label(tr("Play"), systemImage: "play.fill")
+                Group { if request.download { SourceDownloadLabel(model: model, request: request, source: s) } else { Label(tr("Play"), systemImage: "play.fill") } }
                     .font(.system(size: 13, weight: .semibold))
                     .padding(.horizontal, 14).frame(height: 32)
                     .foregroundStyle(lit ? .black : Theme.ink)
@@ -142,7 +162,36 @@ struct SourcesView: View {
             .lift(lit, width: 900)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if !request.download {
+                Button(tr("Play"), systemImage: "play.fill") { play(s) }
+                if model.canDownload { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { model.download(s, for: request) } }
+            }
+        }
         .onHover { hovered = $0 ? index : (hovered == index ? nil : hovered) }
+    }
+
+    private func savedRow(_ d: DownloadItem) -> some View {
+        let lit = (focus == -1 && active) || hovered == -1
+        return Button { model.extras.downloads.play(d) } label: {
+            HStack(spacing: 20) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(tr("Saved offline"), systemImage: "arrow.down.circle.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text([d.label ?? "", DownloadText.size(d.bytes)].filter { !$0.isEmpty }.joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkMuted)
+                    Text(d.file.lastPathComponent).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).lineLimit(1).truncationMode(.middle)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Label(tr("Play"), systemImage: "play.fill").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 14).frame(height: 32)
+                    .foregroundStyle(lit ? .black : Theme.ink).background(Capsule().fill(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill)))
+            }
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Theme.raised.opacity(lit ? 1 : 0.7)))
+            .contentShape(Rectangle())
+            .compositingGroup()
+            .lift(lit, width: 900)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 ? -1 : (hovered == -1 ? nil : hovered) }
     }
 
     /// The addon's own words about it, and the release's name when that is asked for.
@@ -154,7 +203,9 @@ struct SourcesView: View {
         return [own, file].compactMap { $0 }.joined(separator: "\n")
     }
 
+    private func play(_ c: HeldCopy) { Task { await model.play(c, for: filled, meta: meta) } }
+
     private func play(_ s: ScoredStream) {
-        model.play(s, for: filled, meta: meta)
+        if request.download { model.download(s, for: filled) } else { model.asking(s.parsed) { model.play(s, for: filled, meta: meta) } }
     }
 }

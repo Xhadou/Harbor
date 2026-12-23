@@ -1,0 +1,121 @@
+import Foundation
+import HarborEngine
+import HarborKit
+import Observation
+
+/// What goes on around playback and outlives one film. Everything here starts when it is first
+/// needed: a launch that plays nothing pays for none of it.
+@MainActor
+@Observable
+final class Extras {
+    @ObservationIgnored unowned let app: AppModel
+    @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
+    /// The list of downloads is read when something first asks about it.
+    @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
+    @ObservationIgnored private(set) lazy var trailers = TrailerDesk(app: app)
+    @ObservationIgnored private(set) lazy var reminders = ReminderDesk(app: app)
+    @ObservationIgnored private(set) lazy var discord = DiscordDesk(app: app)
+    @ObservationIgnored private(set) lazy var party = Party(app: app)
+    @ObservationIgnored private(set) lazy var shaders = ShaderDesk(app: app)
+    /// Bumped when the player's layout was changed outside the player.
+    var layoutChanged = 0
+    @ObservationIgnored private var torrentsOn: Bool?
+
+    init(app: AppModel) { self.app = app }
+
+    /// The Rust helpers, started on first use; nil in a build without them.
+    func engine() -> Engine? {
+        let engine = Engine.shared
+        if engine.isRunning { return engine }
+        guard Engine.isBuilt else { return nil }
+        let rules = TorrentRules(settings: app.settings)
+        var c = Engine.Configuration(
+            dataDirectory: AppPaths.support.appending(path: "engine"),
+            cacheDirectory: AppPaths.caches.appending(path: "engine"),
+            downloadDirectory: AppPaths.downloads)
+        c.torrentsEnabled = rules.enabled
+        c.deferTorrents = true
+        // Test runs stay on this Mac: no tracker, DHT, port mapping or fetch of the engine's own.
+        c.isolated = app.environment["HARBOR_DEV_ISOLATED"] != nil
+        do {
+            try engine.start(c)
+            torrentsOn = rules.enabled
+            log.info("engine started")
+            Self.clearLeftovers()
+            return engine
+        } catch {
+            log.error("engine did not start: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Preview players whose Harbor crashed or was ended by force wait for it for ever. Their parent
+    /// is launchd by then: one that belongs to a running Harbor is left alone.
+    private nonisolated static func clearLeftovers() {
+        DispatchQueue.global(qos: .utility).async {
+            let sweep = Process()
+            sweep.executableURL = URL(filePath: "/usr/bin/pkill")
+            sweep.arguments = ["-P", "1", "-U", String(getuid()), "-f", "input-ipc-server=.*/harbor-thumbs-"]
+            sweep.standardOutput = nil
+            sweep.standardError = nil
+            try? sweep.run()
+        }
+    }
+
+    /// The torrent engine set as the profile's settings have it now.
+    func torrents(evenIfOff: Bool = false) async throws -> TorrentEngine {
+        guard let engine = engine() else { throw EngineError.notBuilt }
+        if evenIfOff, torrentsOn != true { return engine.torrents }
+        if torrentsOn != true {
+            _ = try await engine.torrents.setEnabled(true)
+            torrentsOn = true
+        }
+        let options = TorrentStore(settings: app.settings)
+        _ = try? await engine.torrents.setOptions(.init(directory: options.folder, retentionHours: options.hours, maxGigabytes: options.gigabytes))
+        return engine.torrents
+    }
+
+    /// What a changed setting means for an engine that is already up; one that isn't reads it when it starts.
+    func settingsChanged(_ keys: Set<String>) {
+        guard Engine.shared.isRunning, torrentsOn != nil else { return }
+        let on = TorrentRules(settings: app.settings).enabled
+        if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream"]), on != torrentsOn {
+            torrentsOn = on
+            Task { _ = try? await Engine.shared.torrents.setEnabled(on) }
+        }
+        guard on, !keys.isDisjoint(with: ["streamCacheDir", "streamCacheRetentionHours", "streamCacheMaxGb"]) else { return }
+        let s = TorrentStore(settings: app.settings), moved = keys.contains("streamCacheDir")
+        Task {
+            // The sweep and the folder follow a moment later, so a slip of the hand costs nothing.
+            try? await Task.sleep(for: .milliseconds(600))
+            guard s == TorrentStore(settings: app.settings) else { return }
+            _ = try? await Engine.shared.torrents.setOptions(.init(directory: s.folder, retentionHours: s.hours, maxGigabytes: s.gigabytes, restart: moved))
+        }
+    }
+
+    /// A download still fetches from this torrent.
+    func keepsTorrent(_ infoHash: String) -> Bool { downloads.keeps(infoHash) }
+
+    /// Before the app quits: nothing the engine started may outlive it.
+    func stop() async {
+        guard Engine.shared.isRunning else { return }
+        await downloads.stopAll()
+        try? await Engine.shared.casting.stop()
+        await opener.releaseAll()
+        await Engine.shared.stop()
+    }
+}
+
+extension AppPaths {
+    /// What can't be fetched again.
+    static var support: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleId, isDirectory: true)
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        return base
+    }
+
+    /// Where downloads go unless the profile's settings name a folder.
+    static var downloads: URL {
+        FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].appendingPathComponent("Harbor", isDirectory: true)
+    }
+}

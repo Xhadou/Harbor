@@ -252,5 +252,24 @@ for (let n = 0; n < 40; n++) {
   orders.push({ langs, film, list, out: search.deduplicateAndRankSubtitleResults(list, langs, film == null ? undefined : { release: film }).map((r) => [r.source, r.id]) });
 }
 write("subtitles-sources.json", { bodies, providers: providers.map((p) => ({ ...p, query: clean([p.query])[0] })), orders });
+
+// What the player may start with by itself, and what an add-on's offer to translate would make.
+const ranking = await load("candidate-ranking.ts");
+const choices = [];
+for (let n = 0; n < 60; n++) {
+  const list = Array.from({ length: 2 + Math.floor(rnd() * 20) }, (_, i) => clean([{
+    id: `i${i}`, url: `https://s.example/${i}.srt`, lang: pick(["en", "eng", "de", "pt-br", "pt", "fr", "Make Hindi (AI)"]), source: pick(["addon", "opensubtitles", "wyzie", "subdl"]),
+    title: pick(["A", "B", undefined]), release: pick(RELEASES), hearingImpaired: pick([true, false, undefined]), forced: rnd() < 0.08 || undefined, foreignOnly: rnd() < 0.05 || undefined,
+    downloads: pick([undefined, 5, 80]), hash: rnd() < 0.05 ? "moviehash" : undefined, season: pick([undefined, undefined, 1, 2]), episode: pick([undefined, undefined, 2, 3]),
+    episodeConfirmed: pick([undefined, true]), machineTranslated: pick([undefined, true]), fromTrusted: pick([undefined, true]), rating: pick([undefined, { score: 4, total: 9 }]),
+    providerMatch: rnd() < 0.4 ? { score: pick([0.6, 0.9, 80]), confidence: pick(["unknown", "low", "medium", "high", "exact"]) } : undefined,
+  }])[0]);
+  const langs = pick([["en"], ["pt-br", "en"], [], ["it"], ["de", "en"]]);
+  const film = pick([RELEASES[0], RELEASES[1], "Film.S01E02.1080p.WEB-DL"]);
+  const [season, episode] = pick([[undefined, undefined], [1, 2]]);
+  choices.push({ langs, film, season: season ?? null, episode: episode ?? null, list, out: ranking.rankSubtitleCandidates(list, langs, { release: film, season, episode }).map((r) => r.id) });
+}
+const offers = ["Make Hindi", "make Spanish (Latin America) (SPN)", "Make Hindi (AI)", "Make Klingon", "Make German [AI]", "English", "make", "", "Make Portuguese (Brazil)"].map((l) => [l, lang.generatedOfferLanguageCode(l)]);
+write("subtitles-choice.json", { choices, offers });
 void contract;
 console.log("recorded", words.files.length, words.encoding.length, providers.length, orders.length);

@@ -299,6 +299,7 @@ private struct SaveAllButton: View {
                 do throws(MyCollections.Failure) {
                     _ = try session.collections.create(name, items: films.map(TitleCollection.Item.init(ref:)))
                     withAnimation(Motion.quick) { session.reloadCollections() }
+                    model.collectionsOnHome()
                     model.say(tr("Saved to your collections."), "rectangle.stack")
                 } catch { model.say(CollectionWords.why(error), "exclamationmark.triangle") }
             } label: { Label(tr("Add to my collections"), systemImage: "plus") }

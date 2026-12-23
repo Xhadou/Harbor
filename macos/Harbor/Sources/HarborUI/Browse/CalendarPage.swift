@@ -58,8 +58,8 @@ final class CalendarModel {
         if again { withAnimation(Motion.quick) { state = .loading } }
         do {
             if calendar == nil {
-                async let trakt = session.trackers.session(session.profile.syncId, .trakt)
-                async let simkl = session.trackers.session(session.profile.syncId, .simkl)
+                async let trakt = session.trackers.live(session.profile.syncId, .trakt)
+                async let simkl = session.trackers.live(session.profile.syncId, .simkl)
                 calendar = ReleaseCalendar(browsing: session.browsing, settings: session.settings, trakt: await trakt, simkl: await simkl, appVersion: AppModel.version)
             }
             if source == .library, session.libraryState == .loading { await session.loadLibrary() }
@@ -131,7 +131,7 @@ struct CalendarPage: View {
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && day == nil, model: model)
-        .onAppear { nav.lines = lines }
+        .onAppear { nav.lines = lines; model.extras.reminders.clearUnseen() }
         .task(id: calendar.key) { await calendar.load() }
     }
 
@@ -146,6 +146,7 @@ struct CalendarPage: View {
         PageHeading(title: Days.month(calendar.year, calendar.month)) {
             HStack(spacing: 8) {
                 if !calendar.isNow { Button(tr("Today"), action: calendar.today).buttonStyle(PillButton(large: true)).transition(.opacity) }
+                RemindersMenu(model: model)
                 arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
                 arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
             }
@@ -301,10 +302,10 @@ private struct DayCell: View {
             }
             .padding(.leading, day.isToday ? -2 : 0)
             if narrow {
-                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, 40); RemoteImage(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
+                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, 40); CardPicture(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
             } else { ForEach(shown) { r in
                 HStack(spacing: 7) {
-                    RemoteImage(r.title.poster, width: 22, height: 33).frame(width: 22, height: 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
+                    CardPicture(r.title.poster, width: 22, height: 33).frame(width: 22, height: 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.title.name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.ink)
                         if let n = ReleaseRow.short(r) { Text(n).font(.system(size: 10.5)).foregroundStyle(Theme.inkMuted) }
@@ -378,7 +379,7 @@ private struct ReleaseRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            RemoteImage(release.title.poster, width: 56, height: 84).frame(width: 56, height: 84).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
+            CardPicture(release.title.poster, width: 56, height: 84).frame(width: 56, height: 84).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
                 .lift(lit, width: 130)
             VStack(alignment: .leading, spacing: 4) {
                 Text(release.title.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
@@ -387,7 +388,7 @@ private struct ReleaseRow: View {
             }
             .lineLimit(1)
             Spacer(minLength: 0)
-            if saved { Image(systemName: "bookmark.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle).accessibilityLabel(tr("In your library")) }
+            if saved { Image(systemName: "bookmark.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle).accessibilityLabel(tr("In Watchlist")) }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.raised.opacity(lit ? 0.6 : 0)))

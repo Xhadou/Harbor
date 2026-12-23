@@ -145,17 +145,19 @@ public struct Meta: Hashable, Sendable {
     public var trailerStreams: [TrailerStream] = []
     /// The cast by name, as Cinemeta lists it: what the page shows when TMDB can't be asked.
     public var cast: [String] = []
+    /// The day it came out, or will.
+    public var released: String?
 
     public init(
         id: String = "", type: String = "", name: String = "", poster: String? = nil, background: String? = nil,
         logo: String? = nil, description: String? = nil, releaseInfo: String? = nil, imdbRating: String? = nil,
         runtime: String? = nil, imdbId: String? = nil, genres: [String] = [], videos: [Video] = [],
-        trailerStreams: [TrailerStream] = [], cast: [String] = []
+        trailerStreams: [TrailerStream] = [], cast: [String] = [], released: String? = nil
     ) {
         self.id = id; self.type = type; self.name = name; self.poster = poster; self.background = background
         self.logo = logo; self.description = description; self.releaseInfo = releaseInfo
         self.imdbRating = imdbRating; self.runtime = runtime; self.imdbId = imdbId; self.genres = genres
-        self.videos = videos; self.trailerStreams = trailerStreams; self.cast = cast
+        self.videos = videos; self.trailerStreams = trailerStreams; self.cast = cast; self.released = released
     }
 
     public init?(json: JSON) {
@@ -168,7 +170,7 @@ public struct Meta: Hashable, Sendable {
             genres: o.strings("genres") ?? [],
             videos: o.array("videos")?.compactMap { $0.object.map(Video.init(json:)) } ?? [],
             trailerStreams: o.array("trailerStreams")?.compactMap { $0.object.map(TrailerStream.init(json:)) } ?? [],
-            cast: o.strings("cast") ?? []
+            cast: o.strings("cast") ?? [], released: o.content("released") ?? o.content("releaseDate")
         )
     }
 }
@@ -243,6 +245,14 @@ public struct TitleExtras: Hashable, Sendable {
     public var related: [Meta]
     public var clips: [Clip]
     public var rating: String?
+    /// The title in TMDB's words, in the profile's language where that was asked for.
+    public var name: String?
+    public var overview: String?
+    public var logo: String?
+    public var backdrop: String?
+    /// Whether the name and the story are a translation, to be shown in place of the addons' English.
+    public var translatesName = false
+    public var translatesOverview = false
 
     public init(cast: [CastMember], related: [Meta], clips: [Clip] = [], rating: String? = nil) {
         self.cast = cast; self.related = related; self.clips = clips; self.rating = rating

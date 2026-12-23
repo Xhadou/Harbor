@@ -91,8 +91,8 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     let press: (Item, CGRect?) -> Void
     @ViewBuilder let card: (Item, Int, Bool) -> Card
     /// How many cards are there yet. A row built during a scroll is still out of sight: its cards
-    /// come a few to a frame, as all of them take longer than one.
-    @State private var begun = 2
+    /// come one to a frame, as all of them take longer than that.
+    @State private var begun = 0
     @Environment(\.rowAtOnce) private var atOnce
 
     var body: some View {
@@ -101,6 +101,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             LazyHStack(alignment: .top, spacing: spacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
                     CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
+                        .frame(width: cell, height: height, alignment: .top)
                         .onAppear { if i >= items.count - 5 { more?() } }
                 }
             }
@@ -108,7 +109,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             .padding(.vertical, 18)
         }
         .task {
-            while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(25))) != nil { begun += 2 }
+            while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(16))) != nil { begun += 1 }
         }
         .scrollIndicators(.never)
         .scrollClipDisabled()
@@ -144,11 +145,12 @@ struct RowSlot<Content: View>: View {
     }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear
-            if built { content().environment(\.artLive, live && reach != .far).environment(\.rowAtOnce, atOnce) }
-        }
-        .frame(height: height, alignment: .top)
+        // Over a fixed size rather than inside one: the page never measures what is in a row.
+        Color.clear
+            .frame(height: height)
+            .overlay(alignment: .topLeading) {
+                if built { content().environment(\.artLive, live && reach != .far).environment(\.rowAtOnce, atOnce) }
+            }
         .id(id)
         .onGeometryChange(for: Reach.self) { g in
             let f = g.frame(in: .scrollView(axis: .vertical)), page = g.bounds(of: .scrollView(axis: .vertical))?.height ?? 900
@@ -212,7 +214,7 @@ struct WideCard: View {
     var body: some View {
         let height = (width * 9 / 16).rounded()
         VStack(alignment: .leading, spacing: 8) {
-            RemoteImage(art, width: width, height: height)
+            CardPicture(art, width: width, height: height)
                 .frame(width: width, height: height)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
@@ -264,7 +266,7 @@ struct PersonPicture: View {
         ZStack {
             Theme.elevated
             if let photo {
-                RemoteImage(photo, width: width, height: height * (width >= height ? 1.5 : 1))
+                CardPicture(photo, width: width, height: height * (width >= height ? 1.5 : 1), anchor: .top)
                     .frame(width: width, height: height, alignment: .top)
             } else {
                 Text(initials).font(.system(size: width * 0.3, weight: .medium)).foregroundStyle(Theme.inkSubtle)
@@ -290,7 +292,7 @@ struct TileCard: View {
         let tone = Color(hue: hue, saturation: 0.55, brightness: 0.34)
         ZStack(alignment: .bottomLeading) {
             tone
-            RemoteImage(art, width: width, height: height)
+            CardPicture(art, width: width, height: height)
                 .frame(width: width, height: height)
                 .opacity(0.8)
             LinearGradient(stops: [.init(color: tone.opacity(0.95), location: 0), .init(color: tone.opacity(0.45), location: 0.55), .init(color: tone.opacity(0.05), location: 1)],
@@ -397,7 +399,7 @@ struct PageNote: View {
         VStack(spacing: 14) {
             Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(Theme.inkSubtle).padding(.bottom, 4)
             Text(title).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
-            Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).frame(maxWidth: 440)
+            if !text.isEmpty { Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).frame(maxWidth: 440) }
             if let action { Button(action.title, action: action.run).buttonStyle(PillButton()).padding(.top, 6) }
         }
         .multilineTextAlignment(.center)

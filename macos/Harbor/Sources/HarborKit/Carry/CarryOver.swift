@@ -16,15 +16,16 @@ public struct CarryOver {
     private let store: any Store
     private let secrets: any Store
     private let downloads: URL?
+    private let library: URL?
     private let now: Int
     /// Its own ids for the profiles, by the ones the account knows them under.
     private let ids: [(local: String, sync: String)]
     private let profiles: [JSON.Object]
     public private(set) var taken: [String: Int] = [:]
 
-    /// `downloads`: the file this app lists its downloads in.
-    public init(_ old: OldApp, store: any Store, secrets: any Store, downloads: URL?, now: Int = nowMs()) {
-        self.old = old; self.store = store; self.secrets = secrets; self.downloads = downloads; self.now = now
+    /// `downloads`: the file this app lists its downloads in; `library`: the one of the files on this Mac.
+    public init(_ old: OldApp, store: any Store, secrets: any Store, downloads: URL?, library: URL? = nil, now: Int = nowMs()) {
+        self.old = old; self.store = store; self.secrets = secrets; self.downloads = downloads; self.library = library; self.now = now
         let known = Self.object(old.local["harbor.sync.idmap"])
         profiles = Self.object(old.local["harbor.profiles.v1"]).array("profiles")?.compactMap(\.object) ?? []
         ids = profiles.compactMap { p in p.string("id").flatMap { local in known.string(local).map { (local, $0) } } }
@@ -38,11 +39,13 @@ public struct CarryOver {
         "harbor.player.prefs.v1", "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
+        "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
+        SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
-        "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
+        "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
     ]
 
     static func wants(_ key: String) -> Bool { keys.contains(key) || prefixes.contains { key.hasPrefix($0) } }
@@ -60,6 +63,8 @@ public struct CarryOver {
         browsing()
         playback()
         savedFiles()
+        servers()
+        localLibrary()
         rest()
         return .done
     }
@@ -161,6 +166,11 @@ public struct CarryOver {
                 if rows.changed { put("pageRows.\(sync).\(key.dropFirst("harbor.pageRows.".count))", rows.json.serialized, as: "page rows") }
             }
             put("harbor.search.recent.\(sync)", list(old.local["harbor.search.recent.\(local)"]), as: "recent searches")
+            let reminders = Self.object(old.local["harbor.reminders.v1.\(local)"])
+            if !reminders.isEmpty { put(ReminderStore.key(sync), JSON.object(reminders).serialized, as: "reminders") }
+            if let unseen = Self.array(old.local["harbor.reminders.unseen.v1.\(local)"]), !unseen.isEmpty {
+                put(ReminderStore.unseenKey(sync), unseen.compactMap(\.string).joined(separator: "\n"), as: "reminders")
+            }
             if let seen = Self.array(old.local["harbor.newEpisodes.dismissed.\(local)"] ?? old.local["harbor.newEpisodes.dismissed.v1"]) {
                 put("newEpisodesDismissed.\(sync)", seen.compactMap(\.string).joined(separator: "\n"), as: "dismissed new episodes")
             }
@@ -297,6 +307,40 @@ public struct CarryOver {
         return .object(out)
     }
 
+    // MARK: Home servers and the files on this Mac
+
+    /// Each profile's servers, still signed in. What they hold isn't taken: it is read from them anew.
+    private mutating func servers() {
+        guard store.string(ServerConnections.key) == nil else { return }
+        let sync = Dictionary(ids.map { ($0.local, $0.sync) }) { a, _ in a }
+        let list = (Self.array(old.local["harbor.media-server.connections.v1"]) ?? []).compactMap { c -> JSON? in
+            guard var o = c.object, let id = o.string("id"), let local = o.string("profileId"), let mine = sync[local] else { return nil }
+            o["profileId"] = .string(mine)
+            o["lastSyncAt"] = nil; o["lastSyncResult"] = nil
+            secret(ServerConnections.tokenKey(profile: mine, id: id), old.secrets.string("harbor.media-server.token.v1.\(local).\(id)"), as: "home server sign-ins")
+            return .object(o)
+        }
+        if !list.isEmpty {
+            store.set(JSON.array(list).serialized, for: ServerConnections.key)
+            taken["home servers"] = list.count
+        }
+        for (local, mine) in ids { secret(PlexSignIn.deviceKey(mine), old.secrets.string("harbor.plex-auth.device.v1.\(local)"), as: "home server sign-ins") }
+    }
+
+    /// The old app moved its list to a database only a web view reads; what is still in its local
+    /// storage is taken, and what was removed from the list stays off it when a folder is added again.
+    private mutating func localLibrary() {
+        guard let library, !FileManager.default.fileExists(atPath: library.path(percentEncoded: false)) else { return }
+        let files = (Self.array(old.local["harbor.library.local.v1"]) ?? []).compactMap { $0.object.flatMap(LocalFile.init) }
+        let removed = Set((Self.array(old.local["harbor.library.local.removed.v1"]) ?? []).compactMap(\.string))
+        guard !files.isEmpty || !removed.isEmpty else { return }
+        let all = LocalLibrary(files: files, removed: removed)
+        do {
+            try LocalLibraryStore.write(all, to: library)
+            taken["local files"] = all.files.count
+        } catch { taken["local files"] = 0 }
+    }
+
     // MARK: The rest
 
     private mutating func rest() {
@@ -309,6 +353,7 @@ public struct CarryOver {
             let day = Self.object(old.local["harbor.curfew.\(local)"])
             if let date = day.string("date") { put("curfew.\(sync)", "\(date)|\(day.int("seconds") ?? 0)|\(day["unlocked"]?.bool ?? false)", as: "today's screen time") }
         }
+        for key in [SavedLooks.key, SubtitleMemory.key, SyncSaved.key] { same(key, as: "subtitle looks and choices") }
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")

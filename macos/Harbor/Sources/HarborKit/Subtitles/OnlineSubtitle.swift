@@ -102,15 +102,6 @@ public struct OnlineSubtitle: Hashable, Sendable, Identifiable {
         return meaningful(release) ?? (source == .addon ? nil : meaningful(title))
     }
 
-    /// As the player's list holds it.
-    public var found: FoundSubtitle {
-        var o: [(String, JSON)] = [("url", .string(url)), ("lang", .string(lang)), ("id", .string(id)),
-                                   ("hearing_impaired", .bool(hearingImpaired ?? false)), ("forced", .bool((forced ?? false) || (foreignOnly ?? false)))]
-        if let r = releaseName { o.append(("m", .string(r))) }
-        if let format { o.append(("SubFormat", .string(format))) }
-        return FoundSubtitle(JSON.Object(o), from: from, openSubtitles: source == .opensubtitles)!
-    }
-
     // MARK: Order
 
     var text: String { "\(release ?? "") \(title ?? "") \(url)" }

@@ -49,7 +49,7 @@ private struct SubtitleSample: View {
 
     private func words(_ color: Color) -> some View {
         Text(tr("This is how your subtitles will look."))
-            .font(.custom(look.font, fixedSize: min(4, max(0.4, look.size / 32)) * 32 * one).weight(look.bold ? .bold : .regular))
+            .font(.custom(look.family, fixedSize: min(4, max(0.4, look.size / 32)) * 32 * one).weight(look.bold ? .bold : .regular))
             .kerning(look.spacing * one)
             .foregroundStyle(color)
             .multilineTextAlignment(.center)
@@ -135,7 +135,7 @@ struct MpvOptionsPart: View {
     @Environment(\.settingsLeaveField) private var leave
 
     var body: some View {
-        let count = VideoTuning.lines(draft).count
+        let count = MpvTuning.lines(draft).count
         let typed = draft.split(whereSeparator: \.isNewline).count { l in
             let t = l.trimmingCharacters(in: .whitespaces)
             return !t.isEmpty && !t.hasPrefix("#")
@@ -202,7 +202,7 @@ struct ShortcutsPart: View {
                     SettingIcon(symbol: "arrow.counterclockwise", label: tr("Reset")) { model.change(Hotkeys.field, .object(Hotkeys.setting(model.settings, k.id, to: nil))) }
                 }
                 Button { on ? capture.stop() : start(k) } label: {
-                    Text(on ? tr("Press a key…") : binding.isEmpty ? "–" : Hotkeys.label(binding))
+                    Text(on ? tr("Press a key…") : binding.isEmpty ? "–" : Keymap.display(binding))
                         .font(.system(size: 13, weight: .semibold)).foregroundStyle(on ? Theme.canvas : Theme.ink)
                         .padding(.horizontal, 12).frame(minWidth: 44).frame(height: 30)
                         .background(on ? Theme.ink : Theme.elevated, in: .rect(cornerRadius: 8))
@@ -220,7 +220,7 @@ struct ShortcutsPart: View {
             if press == "Escape", k.standard != "Escape" { return nil }
             let picked = Hotkeys.picked(model.settings)
             if let other = Hotkeys.all.first(where: { $0.id != k.id && Hotkeys.binding($0, picked) == press }) {
-                return tr("{key} is used for {action}. Press another key or cancel.", ["key": Hotkeys.label(press), "action": tr(other.label)])
+                return tr("{key} is used for {action}. Press another key or cancel.", ["key": Keymap.display(press), "action": tr(other.label)])
             }
             model.change(Hotkeys.field, .object(Hotkeys.setting(model.settings, k.id, to: press)))
             return nil

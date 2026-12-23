@@ -114,6 +114,10 @@ struct StremioAPITests {
         let show = try #require(stremio.item("tt2")?["state"]?.object)
         #expect(show["timeOffset"] == 0, "the episode the place belongs to forgets it")
         #expect(WatchedBits.decode(show["watched"]?.text, videos) == ["1:2"])
+        try await stremio.api.setEpisodesWatched("key-1", id: "tt2", name: "Show", poster: nil, videos: videos, [.init(season: 1, episode: 1), .init(season: 1, episode: 2)], on: true)
+        #expect(WatchedBits.decode(stremio.item("tt2")?["state"]?["watched"]?.text, videos) == ["1:1", "1:2"])
+        try await stremio.api.setEpisodesWatched("key-1", id: "tt2", name: "Show", poster: nil, videos: videos, [.init(season: 1, episode: 1), .init(season: 1, episode: 2)], on: false)
+        #expect(WatchedBits.decode(stremio.item("tt2")?["state"]?["watched"]?.text, videos) == [])
         try await stremio.api.clearProgress("key-1", id: "tt2")
     }
 

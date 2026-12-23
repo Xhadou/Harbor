@@ -22,6 +22,12 @@ struct SyncFilm: Equatable {
     var size: Int?
     /// OpenSubtitles' hash of the file, where the add-on gave it.
     var hash: String?
+    /// A home server's copy, by the name that may be kept: its link holds the way in.
+    var home: String?
+
+    /// Its number as subtitles count; an anime's own numbering is another.
+    var counted: (season: Int?, episode: Int?) { videoId.contains(/^(kitsu|mal|anilist|anidb):/) ? (nil, nil) : (season, episode) }
+    var tags: ReleaseTags { ReleaseTags(release, season: counted.season, episode: counted.episode) }
 
     /// This film or episode from this source.
     var key: String { "\(title.id)|\(season ?? -1)|\(episode ?? -1)|\(url)" }
@@ -51,29 +57,18 @@ extension Player {
 }
 
 extension AppModel {
-    /// The Rust helpers, started when something first needs them; nil in a build without them.
-    func subtitleEngine() -> Engine? {
-        let engine = Engine.shared
-        if engine.isRunning { return engine }
-        guard Engine.isBuilt else { return nil }
-        var c = Engine.Configuration(dataDirectory: URL.applicationSupportDirectory.appending(path: "\(AppPaths.bundleId)/engine"),
-                                     cacheDirectory: AppPaths.caches.appending(path: "engine"), downloadDirectory: URL.downloadsDirectory.appending(path: "Harbor"))
-        c.deferTorrents = true
-        c.isolated = environment["HARBOR_DEV_ISOLATED"] != nil
-        do { try engine.start(c) } catch {
-            log.error("engine did not start: \(error.localizedDescription, privacy: .public)")
-            return nil
-        }
-        return engine
-    }
+    func subtitleEngine() -> Engine? { extras.engine() }
 
-    var subtitleFolder: URL { URL.applicationSupportDirectory.appending(path: "\(AppPaths.bundleId)/harbor-subs/saved") }
+    /// Where a timing the viewer saved stays.
+    var savedSubtitles: URL { AppPaths.support.appending(path: "harbor-subs/saved") }
 
     /// What the online sources are asked about a film.
     func subtitleQuery(_ f: SyncFilm, langs: [String]) -> SubtitleQuery {
-        func of(_ p: String) -> String? { f.title.id.hasPrefix(p) ? String(f.title.id.dropFirst(p == "tt" ? 0 : p.count)) : nil }
-        let imdb = of("tt") ?? (f.videoId.hasPrefix("tt") ? f.videoId.split(separator: ":").first.map(String.init) : nil)
-        return SubtitleQuery(type: f.title.isMovie ? "movie" : "series", imdb: imdb, tmdb: of("tmdb:"), id: f.videoId, title: f.title.name,
+        // A file or a cloud entry nobody has recognised only goes by its name.
+        let own = LocalFile.isOwnId(f.title.id) || Self.isCloudFile(f.title.id)
+        let all = own ? [] : ids(f.title), tmdb = all.first { $0.hasPrefix("tmdb:") }.flatMap { $0.split(separator: ":").last.map(String.init) }
+        let imdb = all.first { $0.hasPrefix("tt") } ?? (f.videoId.hasPrefix("tt") ? f.videoId.split(separator: ":").first.map(String.init) : nil)
+        return SubtitleQuery(type: f.title.isMovie ? "movie" : "series", imdb: imdb, tmdb: tmdb, id: own ? nil : f.videoId, title: f.title.name,
                              year: f.title.releaseInfo.flatMap { Int($0.prefix(4)) }, season: f.season, episode: f.episode, langs: langs,
                              hash: f.hash, size: f.size.map(Int64.init), file: f.release)
     }
@@ -88,6 +83,6 @@ extension AppModel {
     func syncOutside(_ f: SyncFilm) -> SyncOutside {
         SyncOutside(prefs: SubtitleSourcePrefs(settings: settings, keys: subtitleKeys), online: onlineSubtitles, addons: subtitleAddons, download: subtitleDownload,
                     hash: subtitleKeys.openSubtitles.map { SyncHash(key: $0, http: subtitleHTTP, memory: Self.hashes) }, crowd: syncCrowd,
-                    query: subtitleQuery(f, langs: subtitleLangs), film: ReleaseTags(f.release))
+                    query: subtitleQuery(f, langs: subtitleLangs), film: f.tags)
     }
 }

@@ -82,8 +82,8 @@ private final class OldLibrary {
     ]
     private static let session = #"{"token":"T","refresh":"R","user":{"id":"acct","username":"ann"}}"#
 
-    private func carry(_ more: [String: String], secrets old: JSON.Object = JSON.Object(), file: JSON.Object? = nil, downloads: URL? = nil) -> (CarryOver.Outcome, [String: Int]) {
-        var c = CarryOver(OldApp(local: Self.local.merging(more) { $1 }, secrets: old, settingsFile: file), store: store, secrets: secrets, downloads: downloads)
+    private func carry(_ more: [String: String], secrets old: JSON.Object = JSON.Object(), file: JSON.Object? = nil, downloads: URL? = nil, library: URL? = nil) -> (CarryOver.Outcome, [String: Int]) {
+        var c = CarryOver(OldApp(local: Self.local.merging(more) { $1 }, secrets: old, settingsFile: file), store: store, secrets: secrets, downloads: downloads, library: library)
         return (c.run(), c.taken)
     }
 
@@ -209,6 +209,14 @@ private final class OldLibrary {
         #expect(memory.get(profile: "sync-1", show: "tt3") == nil)
     }
 
+    @Test func subtitleLooksAndChoicesComeAlong() {
+        store.set("[]", for: SavedLooks.key)
+        _ = carry([SavedLooks.key: #"[{"id":"a","name":"A","values":{}}]"#, SubtitleMemory.key: #"{"tt1||":{"source":"https://s.example/1.srt","updatedAt":5}}"#])
+        #expect(SavedLooks(store).all.isEmpty)
+        #expect(SubtitleMemory(store).get(SubtitleMemory.media("tt1", season: nil, episode: nil))?.string("source") == "https://s.example/1.srt")
+        #expect(CarryOver.wants(SyncSaved.key))
+    }
+
     @Test func theNewestSourceOfATitleWins() {
         _ = carry(["harbor.playback-history.v1.p1": """
             {"kitsu:7|s1e3":{"savedAt":9,"bingeGroup":"new","actualByProfile":{"p1":{"actual":{"src":{"streamRef":{"addonName":"A"}}}}}},
@@ -246,6 +254,71 @@ private final class OldLibrary {
         #expect(store.string("curfew.sync-3") == "2026-12-22|120|false")
         #expect(FinishedEpisodes(store).finishedAt(FinishedEpisodes.key(profile: "sync-1", tracker: "Mal", kitsu: 7)) == 12)
         #expect(taken["downloads"] == 2)
+    }
+
+    private static let servers = """
+        [{"id":"c1","profileId":"p1","provider":"plex","name":"Den","origin":"https://den.example:32400","userId":"u","enabled":true,"priority":0,
+          "refreshInterval":"weekly","remoteBitrateKbps":8000,"enabledLibraryIds":["2"],"lastSyncAt":5,"lastSyncResult":{"ok":true,"message":"","at":5},"later":{"x":1}},
+         {"id":"c2","profileId":"p2","provider":"jellyfin","name":"Attic","origin":"http://192.168.1.4:8096","userId":"v"},
+         {"id":"c3","profileId":"nobody","provider":"emby","name":"Old","origin":"http://192.168.1.5:8096","userId":"w"}]
+        """
+
+    @Test func homeServersStaySignedIn() throws {
+        let tokens: JSON.Object = [
+            "harbor.media-server.token.v1.p1.c1": "TOKEN-1", "harbor.media-server.token.v1.nobody.c3": "TOKEN-3", "harbor.plex-auth.device.v1.p1": "device-1",
+        ]
+        let taken = carry(["harbor.media-server.connections.v1": Self.servers], secrets: tokens).1
+        let mine = ServerConnections(store: store, secrets: secrets)
+        let den = try #require(mine.of("sync-1").first), attic = try #require(mine.of("sync-2").first)
+        #expect(den.name == "Den" && den.provider == .plex && den.libraries == ["2"] && den.quality == .from(legacyKbps: 8000) && den.every == (7, .days))
+        #expect(mine.token(den) == "TOKEN-1")
+        // Its list wasn't carried, so it is read again at once.
+        #expect(den.syncDue(now: 6) && den.lastSync == nil)
+        // A field from a later version stays; one without a token is there to be signed in to again.
+        #expect(den.document["later"]?["x"]?.int == 1)
+        #expect(attic.origin == "http://192.168.1.4:8096" && mine.token(attic) == nil)
+        #expect(taken["home servers"] == 2 && taken["home server sign-ins"] == 2)
+        #expect(secrets.string("plex-auth.device.v1.sync-1") == "device-1" && secrets.keys.count == 2)
+        #expect(!store.keys.contains { store.string($0)?.contains("TOKEN") == true })
+    }
+
+    @Test func serversConnectedHereAreNotMixedWithTheOldOnes() {
+        let mine = ServerConnections(store: store, secrets: secrets)
+        mine.save(ServerConnection(id: "n", profile: "sync-1", provider: .emby, name: "New", origin: "https://new.example", userId: "u", priority: 0), token: "NEW")
+        _ = carry(["harbor.media-server.connections.v1": Self.servers], secrets: ["harbor.media-server.token.v1.p1.c1": "TOKEN-1"])
+        #expect(mine.of("sync-1").map(\.name) == ["New"] && mine.of("sync-2").isEmpty)
+        #expect(!secrets.keys.contains { secrets.string($0) == "TOKEN-1" })
+    }
+
+    @Test func theLocalLibraryAsFarAsItCanBeRead() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "carry-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "local-library.json")
+        let old = [
+            "harbor.library.local.v1": """
+                [{"id":"local-1","path":"/m/Heat.1995.mkv","filename":"Heat.1995.mkv","title":"Heat","year":1995,"type":"movie","tmdbId":949,"imdbId":"tt0113277","addedAt":5,"folder":"/m"},
+                 {"id":"local-2","path":"/m/Gone.mkv","filename":"Gone.mkv","title":"Gone","year":null,"type":"movie","addedAt":6,"folder":"/m"},
+                 {"id":"local-3","title":"no path"}]
+                """,
+            "harbor.library.local.removed.v1": #"["/m/Gone.mkv"]"#,
+        ]
+        #expect(carry(old, library: file).1["local files"] == 1)
+        let l = try #require(await LocalLibraryStore(file: file).load())
+        #expect(l.files.map(\.title) == ["Heat"] && l.files[0].id == "local-1" && l.files[0].imdbId == "tt0113277" && l.folders.map(\.path) == ["/m"])
+        #expect(l.removed == ["/m/Gone.mkv"])
+        // A library made here is left alone.
+        #expect(carry(["harbor.library.local.removed.v1": #"["/m/Heat.1995.mkv"]"#], library: file).1["local files"] == nil)
+        #expect(await LocalLibraryStore(file: file).load() == l)
+    }
+
+    /// Usually all that is left of it there: its list is in a database only a web view reads.
+    @Test func whatWasTakenOffTheLocalLibraryStaysOff() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "carry-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "local-library.json")
+        _ = carry(["harbor.library.local.removed.v1": #"["/m/Gone.mkv"]"#], library: file)
+        var l = try #require(await LocalLibraryStore(file: file).load())
+        #expect(l.files.isEmpty && l.add([LocalFile(path: "/m/Gone.mkv", filename: "Gone.mkv", title: "Gone", type: .movie, addedAt: 1)]) == 0)
     }
 }
 

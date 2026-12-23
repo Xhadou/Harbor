@@ -196,22 +196,28 @@ public struct StremioAPI: Sendable {
         }
     }
 
-    /// One episode ticked or unticked in the series' watched field (setEpisodesWatchedStremio).
-    /// The tick is not written when the stored field can't be lined up with `videos`. Ticked, an
-    /// episode the saved place belongs to forgets it, so its card leaves Continue Watching.
     public func setEpisodeWatched(
         _ authKey: String, id: String, name: String, poster: String?, videos: [Video], season: Int, episode: Int, on: Bool
+    ) async throws {
+        try await setEpisodesWatched(authKey, id: id, name: name, poster: poster, videos: videos, [SeasonEpisode(season: season, episode: episode)], on: on)
+    }
+
+    /// Episodes ticked or unticked in the series' watched field (setEpisodesWatchedStremio).
+    /// The tick is not written when the stored field can't be lined up with `videos`. Ticked, an
+    /// episode the saved place belongs to forgets it, so its card leaves Continue Watching.
+    public func setEpisodesWatched(
+        _ authKey: String, id: String, name: String, poster: String?, videos: [Video], _ episodes: [SeasonEpisode], on: Bool
     ) async throws {
         try await editState(authKey, id: id, type: "series", name: name, poster: poster, create: on) { old in
             var set = JSON.Object()
             let field = old["watched"]?.text.flatMap { $0.isEmpty ? nil : $0 }
             if var keys = WatchedBits.decode(field, videos, strict: true) {
-                let k = "\(season):\(episode)"
-                let changed = on ? keys.insert(k).inserted : keys.remove(k) != nil
-                if changed, let encoded = WatchedBits.encode(keys, videos) { set["watched"] = .string(encoded) }
+                let had = keys, these = episodes.map { "\($0.season):\($0.episode)" }
+                if on { keys.formUnion(these) } else { keys.subtract(these) }
+                if keys != had, let encoded = WatchedBits.encode(keys, videos) { set["watched"] = .string(encoded) }
             }
             let saved = seasonEpisode(id, old["video_id"]?.text)
-            if on, saved == SeasonEpisode(season: season, episode: episode), (old["timeOffset"]?.text.flatMap(Double.init) ?? 0) > 0 {
+            if on, let saved, episodes.contains(saved), (old["timeOffset"]?.text.flatMap(Double.init) ?? 0) > 0 {
                 set["timeOffset"] = 0
             }
             return set.isEmpty ? nil : set

@@ -242,6 +242,8 @@ struct SigninsTests {
         let simkl = try JSON(parsing: all[1].bodyText)["shows"]?.array?.first?["seasons"]?.array?.first?["episodes"]?.array?.first
         #expect(simkl?["number"] == 5 && simkl?["watched_at"]?.string?.hasSuffix("Z") == true)
         #expect(try JSON(parsing: all[2].bodyText) == ["movies": [["ids": ["imdb": "tt0080684"]]]])
+        await tr.addWatched("me", ScrobbleTarget(imdb: "tt1", tmdb: nil, movie: false), episodes: [.init(season: 2, episode: 1), .init(season: 1, episode: 1), .init(season: 1, episode: 2)])
+        #expect(try JSON(parsing: sent.withLock { $0[4].bodyText }) == ["shows": [["ids": ["imdb": "tt1"], "seasons": [["number": 1, "episodes": [["number": 1], ["number": 2]]], ["number": 2, "episodes": [["number": 1]]]]]]])
     }
 }
 
@@ -266,6 +268,20 @@ struct ScrobbleTests {
         #expect(run { s in
             s.playing(360_000, dur); s.paused(720_000, dur); s.playing(720_000, dur); s.finished(1_800_000, dur); s.finished(1_800_000, dur)
         } == ["start 10", "pause 20", "start 20", "pause 50"])
+    }
+
+    @Test func aJumpIsToldOnceInHalfAMinute() {
+        let dur = 3_600_000
+        func jumps(_ resyncs: Bool) -> [String] {
+            var sent: [String] = []
+            var s = Scrobbler(resyncs: resyncs) { a, p in sent.append("\(a) \(Int(p))") }
+            for (pos, at) in [(0, 0), (250, 250), (720_000, 500), (720_250, 750), (1_440_000, 1000), (1_469_000, 30_000), (2_160_000, 30_600)] {
+                s.playing(pos, dur, now: 100_000 + at)
+            }
+            return sent
+        }
+        #expect(jumps(true) == ["start 0", "start 20", "start 60"])
+        #expect(jumps(false) == ["start 0"])
     }
 
     @Test func watchedAtNinety() {

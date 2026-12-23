@@ -67,7 +67,7 @@ final class SyncSession {
     @ObservationIgnored private(set) lazy var folder = FileManager.default.temporaryDirectory.appending(path: "harbor-subs-\(UUID().uuidString.prefix(8))")
 
     /// Timing by the lines themselves.
-    @ObservationIgnored private(set) lazy var byLines = LinesSync(self, owner: owner, store: app?.store, saved: app?.subtitleFolder)
+    @ObservationIgnored private(set) lazy var byLines = LinesSync(self, owner: owner, store: app?.store, saved: app?.savedSubtitles)
 
     init(_ owner: any SyncPlayer, app: AppModel?) { self.owner = owner; self.app = app }
 
@@ -99,7 +99,7 @@ final class SyncSession {
         guard !byLines.isOpen else { return }
         if let scope, !isCurrent(scope) { leave(scope) }
         guard long, let state, !state.loading, !state.tracks.isEmpty, let film = owner?.syncFilm else { return }
-        if restored != film.key { restored = film.key; remembered = nil; bringBack(film); return }
+        if restored != film.key { restored = film.key; kept = bringBack(film); return }
         guard let t = selected, t.external, !Self.isMade(t), scope == nil, let now, let audio = audioKey else { return }
         let on = app?.flag("subtitleAutoSync") == true, media = savedMedia(film), known = saved?.has(media: media, audio: audio) == true
         guard on || known, byHand != film.key else { return }
@@ -108,26 +108,41 @@ final class SyncSession {
         if known { restore(now, t, film, media: media, audio: audio, orAnalyze: on) } else { begin(byViewer: false) }
     }
 
-    /// A timing the viewer saved by hand is a subtitle of its own, chosen for this film.
-    private func bringBack(_ film: SyncFilm) {
-        guard let app, let player, let choice = SubtitleMemory(app.store).get(film.memoryKey), SubtitleMemory.applies(choice, to: film.streamKey) else { return }
-        if choice["off"]?.bool == true { player.select(.sub, number: nil); return }
-        remembered = choice["source"]?.string.flatMap { $0.hasPrefix("http") ? $0 : nil }
-        if let n = choice["trackId"]?.string.flatMap(Int.init), let t = state?.subtitleTracks.first(where: { !$0.external && $0.number == n }), !t.selected,
-           SubLang.normalize(t.lang) == SubLang.normalize(choice["lang"]?.string) { player.select(.sub, number: n) }
-        guard let file = SubtitleMemory.file(choice), FileManager.default.fileExists(atPath: file), state?.subtitleTracks.contains(where: { $0.externalFilename == file }) != true else { return }
-        player.addSubtitle(file, title: choice["title"]?.string, lang: choice["lang"]?.string)
-    }
+    /// What the viewer chose for this film before, where it still stands.
+    enum Choice: Equatable { case off, track, file, link(String) }
+    @ObservationIgnored private var kept: Choice?
+    var choice: Choice? { restored != nil && restored == owner?.syncFilm?.key ? kept : nil }
+    /// It has looked for one; a player waits for that before it picks by itself.
+    var hasLooked: Bool { restored != nil && restored == owner?.syncFilm?.key }
 
-    /// The online subtitle last chosen for this film, to be fetched again once it is found.
-    @ObservationIgnored private(set) var remembered: String?
+    /// A timing the viewer saved by hand is a subtitle of its own, chosen for this film.
+    private func bringBack(_ film: SyncFilm) -> Choice? {
+        guard let app, let player, let choice = SubtitleMemory(app.store).get(film.memoryKey), SubtitleMemory.applies(choice, to: film.streamKey) else { return nil }
+        if choice["off"]?.bool == true { player.select(.sub, number: nil); return .off }
+        if let n = choice["trackId"]?.string.flatMap(Int.init), let t = state?.subtitleTracks.first(where: { !$0.external && $0.number == n }),
+           SubLang.normalize(t.lang) == SubLang.normalize(choice["lang"]?.string) {
+            if !t.selected { player.select(.sub, number: n) }
+            return .track
+        }
+        if let file = SubtitleMemory.file(choice) {
+            guard FileManager.default.fileExists(atPath: file) else { return nil }
+            if let t = state?.subtitleTracks.first(where: { $0.externalFilename == file }) { player.select(.sub, number: t.number) }
+            else { player.addSubtitle(file, title: choice["title"]?.string, lang: choice["lang"]?.string) }
+            return .file
+        }
+        // Fetched again once a search has found it.
+        return choice["source"]?.string.flatMap { $0.hasPrefix("http") ? .link($0) : nil }
+    }
 
     /// The viewer picked a subtitle, or none, by hand; `link` is where a fetched one came from.
     func picked(_ t: Track?, link: String? = nil) {
         guard let app, let film = owner?.syncFilm else { return }
-        let m = SubtitleMemory(app.store), file = t?.externalFilename, local = link == nil && file?.hasPrefix("/") == true
+        let m = SubtitleMemory(app.store)
         guard let t else { m.set(film.memoryKey, [("off", true)]); return }
-        m.set(film.memoryKey, [("lang", JSON(t.lang)), ("title", JSON(t.title)), ("source", JSON(t.external ? link ?? file : nil)), ("imported", local ? true : .null),
+        let file = t.externalFilename.flatMap { $0.hasPrefix("/") ? $0 : nil }
+        // A home server's own comes with the copy, and its address holds the way in.
+        if t.external, link == nil, file == nil { m.forget(film.memoryKey); return }
+        m.set(film.memoryKey, [("lang", JSON(t.lang)), ("title", JSON(t.title)), ("source", JSON(t.external ? link ?? file : nil)), ("imported", t.external && link == nil ? true : .null),
                                ("trackId", JSON(t.external ? nil : String(t.number))), ("streamKey", JSON(t.external ? film.streamKey : nil))])
     }
 
@@ -137,7 +152,7 @@ final class SyncSession {
     }
 
     private func savedMedia(_ f: SyncFilm) -> String {
-        SyncSaved.media(f.title.id, season: f.season, episode: f.episode, infoHash: f.infoHash, file: f.file, release: f.release.map { (f.addon, $0, f.size) }, url: f.url)
+        SyncSaved.media(f.title.id, season: f.season, episode: f.episode, infoHash: f.infoHash, file: f.file, release: f.release.map { (f.addon, $0, f.size) }, url: f.home ?? f.url)
     }
 
     private func restore(_ s: Scope, _ t: Track, _ film: SyncFilm, media: String, audio: String, orAnalyze on: Bool) {
@@ -393,6 +408,8 @@ final class SyncSession {
         focus = nil; report = nil
         start(s) { [self] w in
             show(.analyzing)
+            // The viewer connected that server themselves; any other address of their network stays closed.
+            if film.home != nil { await sync.trust(film.url) }
             within(budget, w) { self.show(.error, trKey("The selected subtitle could not be read.")) }
             let read = await read(t)
             guard goesOn(w) else { return }

@@ -13,7 +13,7 @@ public struct Track: Hashable, Sendable, Identifiable {
     public var codec: String?
     /// Showing (or heard) as the main track of its kind.
     public var selected: Bool
-    /// Showing as the second subtitle.
+    /// Shown as the second subtitle, over the first.
     public var second: Bool
     public var isDefault: Bool
     public var forced: Bool
@@ -55,6 +55,10 @@ public struct Track: Hashable, Sendable, Identifiable {
 
 public struct PlayerError: Hashable, Sendable {
     public var message: String
+    /// What the server answered, when it refused: 403, 404…
+    public var httpStatus: Int?
+
+    public init(message: String, httpStatus: Int? = nil) { self.message = message; self.httpStatus = httpStatus }
 }
 
 /// What the player is doing, as mpv last said. Changed only by mpv's events, on the main actor;
@@ -84,15 +88,40 @@ public final class PlayerState {
     public private(set) var ended = false
     public private(set) var error: PlayerError?
     public private(set) var idle = true
+    /// How many files mpv has opened, so a caller can tell the one it asked for from the one before.
+    public private(set) var files = 0
+    /// The file now open has shown its first frame.
+    public private(set) var started = false
     public private(set) var path: String?
     /// The picture's display size (after aspect correction), once video is decoding.
     public private(set) var videoWidth: Int?
     public private(set) var videoHeight: Int?
+    /// Its size as filmed, before aspect and scaling.
+    public private(set) var sourceWidth: Int?
+    public private(set) var sourceHeight: Int?
+    /// The transfer curve ("pq", "hlg", "bt.1886"), which says whether the film is HDR.
+    public private(set) var gamma: String?
+    public private(set) var primaries: String?
     public private(set) var hwdec: String?
+    /// Seconds the subtitles and the sound are moved by.
+    public private(set) var subtitleDelay: Double = 0
+    public private(set) var audioDelay: Double = 0
+    /// The marks of an A-B loop.
+    public private(set) var loopStart: Double?
+    public private(set) var loopEnd: Double?
     /// Set once mpv is gone; nothing will change after it.
     public private(set) var closed = false
 
+    public var isHDR: Bool { gamma == "pq" || gamma == "hlg" }
+
+    /// mpv's own messages, for the playback console. Off the observed state: nothing redraws for them.
+    @ObservationIgnored public var heard: ((_ level: String, _ from: String, _ text: String) -> Void)?
+
+    /// The film's curve or colours became known: what it is shown on may have to change.
+    @ObservationIgnored public var colorsChanged: (() -> Void)?
+
     private var entry: Int64?
+    private var refused: Int?
 
     public init() {}
 
@@ -106,7 +135,9 @@ public final class PlayerState {
     public var durationMs: Int? { duration.map { Int(($0 * 1000).rounded()) } }
 
     func apply(_ events: [MPVEvent]) {
+        let before = (gamma, primaries)
         for event in events { apply(event) }
+        if before != (gamma, primaries) { colorsChanged?() }
     }
 
     private func apply(_ event: MPVEvent) {
@@ -120,9 +151,14 @@ public final class PlayerState {
             chapters = []
             ended = false
             error = nil
+            refused = nil
+            files += 1
+            started = false
             loading = true
         case .fileLoaded: break
-        case .playbackRestart: loading = false
+        case .playbackRestart:
+            loading = false
+            started = true
         case .seek: break
         case .endFile(let id, let reason, let message):
             // A stop or a replacement is ours; only the file now playing can end or fail.
@@ -130,10 +166,12 @@ public final class PlayerState {
             loading = false
             switch reason {
             case .eof: ended = true
-            case .error: error = PlayerError(message: message ?? "playback failed")
+            case .error: error = PlayerError(message: message ?? "playback failed", httpStatus: refused)
             default: break
             }
-        case .log: break
+        case .log(let level, let from, let text):
+            heard?(level, from, text)
+            if let m = text.firstMatch(of: /HTTP error (\d{3})/) { refused = Int(m.1) }
         case .shutdown: closed = true
         }
     }
@@ -157,7 +195,15 @@ public final class PlayerState {
         case "dwidth": videoWidth = value.int
         case "dheight": videoHeight = value.int
         case "path": path = value.string
+        case "width": sourceWidth = value.int
+        case "height": sourceHeight = value.int
+        case "video-params/gamma": gamma = value.string
+        case "video-params/primaries": primaries = value.string
         case "hwdec-current": hwdec = value.string
+        case "sub-delay": subtitleDelay = value.double ?? 0
+        case "audio-delay": audioDelay = value.double ?? 0
+        case "ab-loop-a": loopStart = value.double
+        case "ab-loop-b": loopEnd = value.double
         default: break
         }
     }

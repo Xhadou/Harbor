@@ -6,6 +6,8 @@ public enum SubtitleProblem: Error, Equatable, Sendable {
     case unreachable, tooLarge, badArchive, noSubtitle, unreadable, noLines
     /// An add-on that translates on demand is still at it.
     case translating
+    /// Its service gives no more for now.
+    case limited
 }
 
 /// What is known of a subtitle before it is fetched: which file of a season's archive it means and
@@ -52,6 +54,7 @@ public struct SubtitleDownload: Sendable {
         do {
             answer = try await http.get(keys.signed(url, headers: ["User-Agent": "Harbor"]), timeout: 15, limit: Self.networkLimit, local: trusted)
         } catch let p as SubtitleProblem { throw p } catch { throw .unreachable }
+        guard answer.status != 429 else { throw .limited }
         guard answer.ok else { throw .unreachable }
         if let d = answer.header("content-disposition"), d.contains(/(?i)filename\s*=\s*"?(?:translating|click_to_translate)_/) { throw .translating }
         return try Self.read(answer.body, url: url, hints)

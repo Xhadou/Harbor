@@ -13,6 +13,9 @@
 #   HARBOR_VERSION      package.json's version
 #   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY
 #                       another update feed and public key, for testing updates
+#   HARBOR_TEST_PACKAGE=1
+#                       keeps the development switches (HARBOR_DEV_…, HARBOR_SERVICE_URL, HARBOR_DRIVE),
+#                       to try the package itself out. Never for a release.
 #   APPLE_SIGNING_IDENTITY   the first valid identity in the keychain; ad hoc without one
 #
 # Needs: Xcode, the Rust toolchain, python3 and node; scripts/fetch-binaries.mjs and
@@ -47,7 +50,9 @@ libraries="$(python3 "$macos/scripts/libraries.py" fetch)"
 export PKG_CONFIG_PATH="$libraries/link" SWIFTPM_BUILD_DIR="$pkg/.build/shipping"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-HARBOR_BUNDLE_ID="$id" "$macos/scripts/build-app.sh" "$work"
+shipping=1
+[ -n "${HARBOR_TEST_PACKAGE:-}" ] && shipping=
+HARBOR_SHIPPING="$shipping" HARBOR_BUNDLE_ID="$id" "$macos/scripts/build-app.sh" "$work"
 rm -rf "$app"
 mv "$work/Harbor Native.app" "$app"
 rm -rf "$contents/_CodeSignature"
@@ -132,7 +137,7 @@ sign --entitlements "$entitlements" "$app"
 
 # ---------------------------------------------------------------- check
 
-python3 "$macos/scripts/check-package.py" "$app" --sdk-minimum "$minimum"
+python3 "$macos/scripts/check-package.py" "$app" --sdk-minimum "$minimum" ${HARBOR_TEST_PACKAGE:+--test-package}
 if [ "$identity" = - ]; then
   echo "[package] signed ad hoc: no identity in the keychain. Every build asks for keychain access anew."
 fi

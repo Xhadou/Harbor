@@ -16,6 +16,14 @@ public struct ReleaseTags: Hashable, Sendable {
     var proper = false
     var repack = false
 
+    /// What is known of the episode goes before what its release is called (stream-hints.ts).
+    public init(_ text: String?, season: Int?, episode: Int?) {
+        self.init(text)
+        self.season = season ?? self.season
+        self.episode = episode ?? self.episode
+        episodeEnd = episode ?? episodeEnd
+    }
+
     public init(_ text: String?) {
         let s = text ?? ""
         group = Self.group(s)

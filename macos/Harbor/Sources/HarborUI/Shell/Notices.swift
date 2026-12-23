@@ -1,0 +1,52 @@
+import AppKit
+import HarborKit
+import UserNotifications
+
+/// What Harbor says through Notification Center. Pressing one opens the title it is about.
+@MainActor
+final class Notices: NSObject, UNUserNotificationCenterDelegate {
+    private unowned let app: AppModel
+    /// Only a real app has a place in Notification Center.
+    private let center = Bundle.main.bundlePath.hasSuffix(".app") ? UNUserNotificationCenter.current() : nil
+    /// Test runs go to Notification Center without a banner, and without asking.
+    private var quiet: Bool { app.environment["HARBOR_DEV_ISOLATED"] != nil }
+
+    init(app: AppModel) {
+        self.app = app
+        super.init()
+        // Set before the launch is over, or the press that started Harbor is never told.
+        center?.delegate = self
+    }
+
+    func ask() async {
+        do { _ = try await center?.requestAuthorization(options: quiet ? [.alert, .provisional] : [.alert]) }
+        catch { log.warning("notifications not allowed: \(error.localizedDescription, privacy: .public)") }
+    }
+
+    /// The sound, if any, is the reminder's own.
+    func tell(_ title: String, _ body: String, about link: SharedTitle) {
+        let c = UNMutableNotificationContent()
+        c.title = title
+        c.body = body
+        c.threadIdentifier = link.id
+        c.userInfo = ["link": link.address]
+        center?.add(UNNotificationRequest(identifier: "\(link.id)-\(nowMs())", content: c, trigger: nil)) { error in
+            if let error { log.warning("notification refused: \(error.localizedDescription, privacy: .public)") }
+        }
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        // In front, Harbor has said it itself.
+        await MainActor.run { app.inView ? [.list] : [.banner, .list] }
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let link = (response.notification.request.content.userInfo["link"] as? String).flatMap(URL.init) else { return }
+        await MainActor.run { app.showWindow(); app.open(link: link) }
+    }
+}
+
+extension AppModel {
+    /// The window is in front with nothing over it, so what `say` shows is seen.
+    var inView: Bool { NSApp.isActive && !covered && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
+}

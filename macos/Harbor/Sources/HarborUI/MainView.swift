@@ -24,7 +24,7 @@ struct MainView: View {
             SidebarColumn(model: model)
                 .id(model.language)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
-                .toolbar(removing: model.playback == nil ? nil : .sidebarToggle)
+                .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
@@ -53,20 +53,24 @@ struct MainView: View {
                 }
                 .id(model.language)
             }
+            // What asks over the page has the keys to itself.
+            .disabled(model.desk.dialog != nil)
             .background(Theme.canvas)
             .clipped()
             .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-            .overlay(alignment: .bottom) { if let s = model.saying { SayingView(saying: s).id(s.id) } }
+            .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
             .modifier(CollectionSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
+        .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
         .environment(\.cardLook, model.cardLook)
+        .environment(\.localArt, model.browse?.localArt)
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
@@ -81,7 +85,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -125,7 +129,7 @@ struct ZoomFromCard: ViewModifier, Animatable {
             .background(Theme.canvas)
             .overlay {
                 if p < 1 {
-                    RemoteImage(origin.art, width: start.width, height: start.height, atOnce: true)
+                    CardPicture(origin.art, width: start.width, height: start.height, anchor: origin.round ? .top : .center, atOnce: true)
                         .frame(width: start.width, height: start.height)
                         .scaleEffect(max(width / max(start.width, 1), height / max(start.height, 1)))
                         .frame(width: width, height: height)
@@ -172,7 +176,7 @@ private struct HoldsKeys: ViewModifier {
     let model: AppModel
 
     func body(content: Content) -> some View {
-        let playing = model.playback != nil
+        let playing = model.playerCovers || model.peerQuestion != nil || model.desk.dialog != nil
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -180,7 +184,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { model.playback != nil })
+                await claimKeys(focused, unless: { model.playerCovers || model.peerQuestion != nil || model.desk.dialog != nil })
             }
     }
 }
@@ -235,6 +239,7 @@ struct Sidebar: View {
                         } icon: {
                             PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
                         }
+                        .badge(e.place == .downloads ? model.extras.downloads.activeCount : e.place == .calendar ? model.extras.reminders.unseen.count : 0)
                         .quietSelection()
                         .tag(e.place)
                     }
@@ -298,6 +303,7 @@ struct PlaceView: View {
             case .discover, .movies, .shows, .anime, .kids: FeedPage(model: model, place: model.place)
             case .library: if let b = model.browse { LibraryPage(model: model, session: b) }
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
+            case .downloads: DownloadsView(model: model, center: model.extras.downloads)
             case .calendar: if let b = model.browse { CalendarPage(model: model, session: b) }
             }
         }

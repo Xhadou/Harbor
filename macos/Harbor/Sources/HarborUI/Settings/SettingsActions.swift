@@ -105,10 +105,12 @@ extension AppModel {
     /// Profiles that are gone leave nothing on this Mac: PINs, tries, sign-ins, choices, last sources, Home.
     func forget(_ ids: Set<String>) async {
         await trackers.forget(ids)
+        await servers.forget(ids)
         for id in ids {
             pinGuard.forget(id)
             device.forget(id)
             sourceMemory.forget(id)
+            LocalPlaces.forget(store, profile: id)
             store.remove("sharedPin.\(id)")
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)

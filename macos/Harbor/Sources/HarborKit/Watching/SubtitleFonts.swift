@@ -2,7 +2,7 @@ import CoreText
 import Foundation
 
 /// The viewer's own subtitle fonts (settings `customFonts`; fonts.rs). They lie in one folder for all
-/// profiles, by the released app's names, and are made known to this process: that is where both the
+/// profiles, by the released app's names (so its own are there after the switch), and are made known to this process: that is where both the
 /// preview and mpv, which asks the system for a font, find them. WOFF files work here as well.
 public struct SubtitleFonts: Sendable {
     public static let field = "customFonts"
@@ -82,17 +82,6 @@ public struct SubtitleFonts: Sendable {
         for f in files where f.id == id {
             CTFontManagerUnregisterFontsForURL(f.url as CFURL, .process, nil)
             try? FileManager.default.removeItem(at: f.url)
-        }
-    }
-
-    /// Copies what another app of ours kept, leaving what is here; how many were taken.
-    func take(from old: URL) -> Int {
-        guard old.standardizedFileURL != folder.standardizedFileURL else { return 0 }
-        let have = Set(files.map(\.id))
-        return SubtitleFonts(folder: old).files.count { f in
-            guard !have.contains(f.id), (try? f.url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map({ $0 <= 32 * 1_048_576 }) == true else { return false }
-            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            return (try? FileManager.default.copyItem(at: f.url, to: folder.appending(path: f.url.lastPathComponent))) != nil
         }
     }
 }

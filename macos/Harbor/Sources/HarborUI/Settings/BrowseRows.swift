@@ -24,7 +24,47 @@ extension SettingsCatalog {
             }),
             SettingsRow(id: "translateTitles", label: trKey("Translate titles"),
                         desc: trKey("Show translated names in the language selected above. Turn off to keep original titles.")),
+            SettingsRow(id: "translateDescriptions", label: trKey("Translate overviews"),
+                        desc: trKey("Translate plot descriptions and taglines into the language above. Turn off to keep English overviews."),
+                        shown: { !($0.setting("tmdbLanguage")?.text ?? "").isEmpty }),
         ], shown: hasTmdb)
+
+    static let animeNamesSection = SettingsSection(rows: [
+        SettingsRow(id: "animeTitleLanguage", label: trKey("Anime Title Language"),
+                    desc: trKey("Preferred language for anime titles shown on cards, in the picker, and in your Discord presence."),
+                    control: .menu { _ in [("english", trKey("English")), ("romaji", trKey("Romaji")), ("native", trKey("Native/Japanese"))].map { SettingsOption(value: .string($0.0), label: $0.1) } }),
+    ])
+
+    static let artworkSection = SettingsSection(
+        title: trKey("Artwork"), subtitle: trKey("Posters, logos, and title art load in the first available language from this list. \"Original\" uses the title's own language. Needs a TMDB key."),
+        rows: [SettingsRow(id: "tmdbImageLangs", label: trKey("Artwork"))], view: .languages("tmdbImageLangs", original: true), shown: hasTmdb)
+
+    static let homeLanguagesSection = SettingsSection(
+        title: trKey("Home catalogs"), subtitle: trKey("Only show titles in these original languages on the Home rows. Leave all off to show everything."),
+        rows: [SettingsRow(id: "homeLanguages", label: trKey("Home catalogs"))], view: .homeLanguages, shown: hasTmdb)
+
+    static let heroSection = SettingsSection(title: trKey("Home hero"), rows: [
+        SettingsRow(id: "heroFeed", label: trKey("Featured source"),
+                    desc: trKey("What fills the hero. Trending is a fresh top list from Harbor, refreshed through the day. Classic uses your own Home rows."),
+                    control: .menu { model in
+                        // Trakt answers only someone signed in there.
+                        let now = model.setting("heroFeed")?.string
+                        return [("trending", trKey("Trending")), ("trakt", "Trakt"), ("simkl", "Simkl"), ("classic", trKey("Classic"))]
+                            .filter { $0.0 != "trakt" || now == "trakt" || model.browse?.lists.connected.contains(.trakt) == true }
+                            .map { SettingsOption(value: .string($0.0), label: $0.1) }
+                    }),
+        SettingsRow(id: "hideWatchedInHero", label: trKey("Hide watched titles in the featured hero"),
+                    desc: trKey("Watched movies and shows you've made progress on are skipped in the featured hero and replaced with the next unwatched pick from the same row. Uses your local watch history, Trakt, and Simkl.")),
+    ])
+
+    static let strictSection = SettingsSection(rows: [
+        SettingsRow(id: "addonOnlyMetadata", label: trKey("Disable built-in metadata"),
+                    desc: trKey("Use installed addons and providers you configured. Disable Harbor's keyless built-in metadata and fallbacks.")),
+    ])
+
+    static let sourceOrderSection = SettingsSection(
+        title: trKey("Metadata source priority"), subtitle: trKey("Choose which addons and configured providers supply each section. The first source with a value wins."),
+        rows: [SettingsRow(id: "metadataSources", label: trKey("Metadata source priority"))], view: .metaSources, shown: { $0.flag("addonOnlyMetadata") })
 
     static let discoverySection = SettingsSection(title: trKey("Discover"), rows: [
         SettingsRow(id: "feedLocaleBias", label: trKey("Favour titles from where you are"), desc: trKey("Films and shows from your region and in your languages come first on Discover.")),

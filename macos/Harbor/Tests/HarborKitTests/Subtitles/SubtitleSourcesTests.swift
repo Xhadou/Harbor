@@ -96,6 +96,16 @@ struct SubtitleSourcesTests {
         }
     }
 
+    @Test func whatThePlayerStartsWithByItself() throws {
+        let c = try #require(try fixture("subtitles-choice").object)
+        for (i, o) in c.array("choices")!.compactMap(\.object).enumerated() {
+            let got = SubtitleChoice.automatic(o.array("list")!.map { subtitle($0.object!) }, langs: o["langs"]!.strings, film: ReleaseTags(o.string("film"), season: o.int("season"), episode: o.int("episode")),
+                                                 season: o.int("season"), episode: o.int("episode"))
+            #expect(got.map(\.id) == o["out"]!.strings, "case \(i)")
+        }
+        for o in c.array("offers")! { #expect(SubLang.offered(o.at(0).string) ?? "" == o.at(1).string, "\(o.at(0).string ?? "")") }
+    }
+
     @Test func wordsAddressesAndLabels() throws {
         let w = try #require(try fixture("subtitles-words").object)
         for r in w.array("normalize")! {
@@ -210,7 +220,7 @@ struct SubtitleSourcesTests {
         // The add-on at home may point at itself, a stranger may not point into the home.
         #expect(last.filter { $0.url.contains("localhost") }.map(\.from) == ["My Subs"])
         #expect(!last.contains { $0.url.contains("192.168") || $0.url.contains("/3.srt") })
-        #expect(last.first { $0.title == "Sub DL proxy" }.map { $0.found.from } == "Sub DL proxy")
+        #expect(last.first { $0.title == "Sub DL proxy" }.map(\.from) == "Sub DL proxy")
     }
 
     @Test func animeEpisodesUseImdbsNumbers() {

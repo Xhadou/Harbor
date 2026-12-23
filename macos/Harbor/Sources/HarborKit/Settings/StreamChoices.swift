@@ -75,15 +75,17 @@ public struct StreamChoices: Sendable {
 
 extension RankedSources {
     /// `streams` as the profile's settings rank and narrow them, best first.
-    public static func rank(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices, clock: StreamClock) -> [ScoredStream] {
-        let playable = streams.filter(playable)
+    public static func rank(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices,
+                            torrents: TorrentRules = TorrentRules(enabled: false), clock: StreamClock) -> [ScoredStream] {
+        let playable = streams.filter { playable($0, torrents: torrents.enabled) }
         if playable.isEmpty { return [] }
         let input = PipelineInput(
             trust: choices.trust(asked),
             score: ScoreOptions(activeDebrids: [], preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
                                 mediaKind: asked.type == "movie" ? .movie : .series, respectAddonOrder: choices.addonOrder),
             priorityActive: !choices.priority.isEmpty)
-        return choices.narrowed(StreamPipeline.run(addons: playable, input: input, clock: clock).picker.all)
+        let all = StreamPipeline.run(addons: playable, input: input, clock: clock).picker.all
+        return choices.narrowed(all.filter { TorrentSource($0.parsed.stream) == nil || torrents.allows($0.parsed) })
     }
 }
 

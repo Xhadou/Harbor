@@ -41,6 +41,11 @@ pub async fn run(app: &AppHandle, method: &str, args: &str) -> Result<Value, Str
             take!(args => session_id: String);
             ok(analysis_control::subsync_cancel_session(session_id))
         }
+        "subsync_trust_server" => {
+            take!(args => url: String);
+            url_guard::trust_server(&url);
+            ok(())
+        }
         "subsync_score_transform" => {
             take!(args => url: String, headers: Headers, cues: Vec<[f32; 2]>, duration_sec: f32,
                 transform: ScoreTransform, validation: Option<bool>,

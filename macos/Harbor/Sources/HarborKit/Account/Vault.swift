@@ -181,6 +181,16 @@ public actor Vault {
         return try await editSealed(syncId, "sealed.watched") { editUnwatched(&$0, id: id, season: season, episode: episode, t: t) }
     }
 
+    /// A show's episodes, all at once.
+    public func recordEpisodes(_ syncId: String, id: String, _ episodes: [SeasonEpisode], on: Bool) async throws -> Bool {
+        let t = now()
+        return try await editSealed(syncId, "sealed.watched") { doc in
+            for e in episodes {
+                if on { editWatched(&doc, id: id, season: e.season, episode: e.episode, t: t) } else { editUnwatched(&doc, id: id, season: e.season, episode: e.episode, t: t) }
+            }
+        }
+    }
+
     /// Takes titles off the profile's own Continue Watching (cw-dismiss.ts): a dismissal at `t`
     /// hides every entry not newer than it, so watching again brings the title back.
     public func recordDismissed(_ syncId: String, ids: [String], videoId: String?) async throws -> Bool {

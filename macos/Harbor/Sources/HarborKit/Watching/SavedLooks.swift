@@ -33,7 +33,7 @@ public struct SavedLook: Identifiable, Hashable, Sendable {
 public struct SavedLooks: Sendable {
     public static let key = "harbor.sub.presets.v1"
     public static let most = 12
-    static let fields = [
+    public static let fields = [
         "subStyle", "subFontFamily", "subFontSize", "subFontColor", "subBorderColor", "subBorderSize", "subMarginY", "subAlignX",
         "subAssOverride", "subBoxOpacity", "subBoxColor", "subOpacity", "subLineSpacing",
     ]

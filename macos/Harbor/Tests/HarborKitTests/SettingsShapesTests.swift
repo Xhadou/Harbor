@@ -15,20 +15,21 @@ struct SettingsShapesTests {
         s["hotkeys"] = .object(Hotkeys.setting(s, "playerFullscreen", to: "shift+g"))
         s = try #require(try round(s))
         #expect(s["hotkeys"]?["openSearch"] == "ctrl+k" && s["hotkeys"]?["playerFullscreen"] == "shift+g" && s["later"] == 1)
-        let picked = Hotkeys.picked(s)
-        #expect(Hotkeys.action("u", picked) == "playerMute" && Hotkeys.action("m", picked) == nil)
-        #expect(Hotkeys.action("shift+g", picked) == "playerFullscreen" && Hotkeys.action("f", picked) == nil)
+        #expect(means("u", s) == .mute && means("m", s) == nil)
+        #expect(means("G", s, shift: true) == .fullScreen && means("f", s) == nil)
         #expect(Hotkeys.setting(s, "playerFullscreen", to: "f")["playerFullscreen"] == nil, "the default isn't stored")
         #expect(Hotkeys.setting(s, "playerMute", to: nil)["playerMute"] == nil)
     }
 
+    private func means(_ key: String, _ s: JSON.Object, shift: Bool = false) -> PlayerAction? { Keymap(settings: s).action(for: KeyStroke(key: key, shift: shift)) }
+
     @Test func aKeyTakenByAnotherActionLeavesItsOwn() {
         let picked = ["playerMute": "f"]
-        #expect(Hotkeys.action("f", picked) == "playerMute")
+        #expect(means("f", ["hotkeys": ["playerMute": "f"]]) == .mute)
         #expect(Hotkeys.binding(Hotkeys.all.first { $0.id == "playerFullscreen" }!, picked) == "")
-        #expect(Hotkeys.action("shift+ArrowUp", [:]) == "playerVolumeUp")
-        #expect(Hotkeys.action("shift+ArrowLeft", [:]) == "playerSeekBackShort")
-        #expect(Hotkeys.action("Space", [:]) == "playerPlayPause")
+        #expect(means("ArrowUp", [:], shift: true) == .volumeUp)
+        #expect(means("ArrowLeft", [:], shift: true) == .seekBackShort)
+        #expect(means(" ", [:]) == .playPause)
         #expect(Hotkeys.name(" ", control: false, shift: false, option: false, command: false) == "Space")
         #expect(Hotkeys.name("K", control: true, shift: true, option: false, command: false) == "ctrl+shift+k")
     }
@@ -79,28 +80,18 @@ struct SettingsShapesTests {
     // MARK: Picture and sound
 
     @Test func tuningBecomesMpvOptions() {
-        let t = VideoTuning(settings: ["mpvHwdec": "off", "mpvQuality": "performance", "mpvTweaks": ["gamma": "12", "unknown": "x", "tone-mapping": "hable"],
-                                       "mpvBufferSize": "small", "mpvExtraOptions": "# note\n--gamma=3\nscale = \"spline36\"\ncache-on-disk=yes\nscript=x.lua\nfs"], memory: 16 << 30)
-        #expect(t.hwdec == "no")
-        let o = Dictionary(t.options, uniquingKeysWith: { _, b in b })
-        #expect(o["gamma"] == "3" && o["scale"] == "spline36" && o["fs"] == "yes" && o["tone-mapping"] == "hable" && o["cache-secs"] == "60")
-        #expect(o["unknown"] == nil && o["cache-on-disk"] == nil && o["script"] == nil)
-        #expect(t.options.filter { $0.0 == "gamma" }.count == 1, "the typed line stands alone")
-        #expect(VideoTuning(settings: nil).options.isEmpty && VideoTuning(settings: nil).hwdec == "videotoolbox")
-    }
-
-    @Test func soundBecomesMpvProperties() {
-        let p = Dictionary(SoundLook(settings: ["audioNormalize": true, "audioProfile": "night", "mpvDownmixStereo": true, "audioDevice": "coreaudio/x"]).properties, uniquingKeysWith: { a, _ in a })
-        #expect(p["af"]?.hasPrefix("lavfi=[acompressor") == true && p["af"]?.contains("dynaudnorm") == true)
-        #expect(p["audio-channels"] == "stereo" && p["audio-device"] == "coreaudio/x")
-        #expect(SoundLook(settings: nil).properties.map(\.1) == ["", "auto-safe", "auto"])
+        let t = MpvTuning(settings: ["mpvHwdec": "off", "mpvQuality": "performance", "mpvForceYuv420p": true, "mpvTweaks": ["gamma": "12", "tone-mapping": "hable"],
+                                     "mpvBufferSize": "small", "mpvExtraOptions": "# note\n--gamma=3\nscale = \"spline36\"\ncache-on-disk=yes\ninclude=/x\nfs"], memory: 16 << 30)
+        let o = Dictionary(t.perFile, uniquingKeysWith: { _, b in b })
+        #expect(o["gamma"] == "3" && o["scale"] == "spline36" && o["fs"] == "yes" && o["tone-mapping"] == "hable" && o["cache-secs"] == "60" && o["vf"] == "format=yuv420p")
+        #expect(o["include"] == nil && o["cache-on-disk"] == nil && t.ownKeys == ["gamma", "scale", "fs"])
     }
 
     @Test func subtitleFontAndOverride() {
         let look = SubtitleLook(settings: ["subFontFamily": "rounded", "subAssOverride": "font"])
         let p = Dictionary(look.properties, uniquingKeysWith: { a, _ in a })
         #expect(p["sub-font"] == "Fredoka" && p["sub-ass-override"] == "yes" && p["sub-ass-style-overrides"] == "FontName=Fredoka")
-        #expect(SubtitleLook(settings: ["subFontFamily": "custom:1", "customFonts": [["id": "1", "family": "Mine"]]]).font == "Mine")
+        #expect(SubtitleLook(settings: ["subFontFamily": "custom:1", "customFonts": [["id": "1", "family": "Mine"]]]).family == "Mine")
         #expect(SubtitleLook(settings: ["subAssOverride": "nonsense"]).own == "no")
     }
 

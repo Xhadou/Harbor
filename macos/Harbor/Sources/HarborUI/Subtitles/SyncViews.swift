@@ -67,25 +67,27 @@ struct SyncMenuItems: View {
     var delay = 0.0
     var find: (() -> Void)?
     var manual: (() -> Void)?
+    /// What the menu came out of goes away: the rest happens over the film.
+    var begun: () -> Void = {}
 
     static func label(_ s: SyncSession) -> String {
         s.status == .matchedEmbedded ? tr("Matched embedded subtitles") : s.isApplied ? tr("Synced: on") : tr("Auto sync")
     }
 
     var body: some View {
-        Button { sync.byLines.open() } label: { Label(tr("Live sync"), systemImage: "text.line.first.and.arrowtriangle.forward"); Text(tr("Guided")) }
+        Button { begun(); sync.byLines.open() } label: { Label(tr("Live sync"), systemImage: "text.line.first.and.arrowtriangle.forward"); Text(tr("Guided")) }
             .disabled(!sync.hasSubtitle)
         if sync.isBusy || sync.isApplied {
             Button { sync.stop() } label: { Label(tr("Turn off auto-sync"), systemImage: "xmark.circle") }
         } else if sync.hasExternal {
-            Button { sync.run() } label: { Label(tr("Auto sync"), systemImage: "wand.and.sparkles") }
+            Button { begun(); sync.run() } label: { Label(tr("Auto sync"), systemImage: "wand.and.sparkles") }
         } else {
             Button { find?() } label: {
                 Label(sync.anyExternal ? tr("Choose external subtitle for Auto sync") : tr("Find external subtitles for Auto sync"), systemImage: "wand.and.sparkles")
             }
             .disabled(find == nil)
         }
-        Button { sync.listen() } label: { Label(tr("Sync from playback"), systemImage: "waveform") }.disabled(!sync.canListen || sync.isBusy)
+        Button { begun(); sync.listen() } label: { Label(tr("Sync from playback"), systemImage: "waveform") }.disabled(!sync.canListen || sync.isBusy)
         if let manual {
             Button(action: manual) {
                 Label(tr("Manual offset"), systemImage: "slider.horizontal.below.rectangle")

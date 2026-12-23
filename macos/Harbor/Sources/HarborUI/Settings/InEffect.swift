@@ -11,10 +11,18 @@ extension AppModel {
     }
 
     /// Play on a title, an episode or a Continue Watching card: the source the settings pick, or the list.
-    func launch(_ request: SourcesRequest) {
-        var r = request
-        r.auto = autoPick(r)
-        showSources(r)
+    func launch(_ request: SourcesRequest, carriesOn: Bool = false) {
+        // In a party the source is the host's, so a copy at home isn't it.
+        let here = !request.download && !extras.party.joined
+        let saved = here ? extras.downloads.saved(title: request.title.id, video: request.videoId) : nil
+        if let saved, playsFirst == .local { return extras.downloads.play(saved) }
+        let online: @MainActor () -> Void = { [self] in
+            if let saved, playbackPlace == .homeServer { return extras.downloads.play(saved) }
+            var r = request
+            r.auto = saved != nil && playsFirst == .ask ? nil : autoPick(r)
+            showSources(r)
+        }
+        if here { atHome(request, carriesOn: carriesOn, else: online) } else { online() }
     }
 
     private func autoPick(_ r: SourcesRequest) -> AutoPick? {
@@ -28,9 +36,11 @@ extension AppModel {
     }
 
     /// The source to start by itself; nil shows the list.
-    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef) -> ScoredStream? {
-        if auto.last || auto.season, let same = carryOn(ranked, last: lastSource(title)) { return same }
-        return auto.best ? ranked.first : nil
+    /// In a party the nearest to the host's goes before what was played last.
+    func pick(_ auto: AutoPick, from ranked: [ScoredStream], title: TitleRef, host: RoomSource? = nil) -> ScoredStream? {
+        if let near = host?.nearest(ranked).first, host?.closeness(near.parsed) != nil { return mayStart(near.parsed) ? near : nil }
+        let pick = (auto.last || auto.season ? carryOn(ranked, last: lastSource(title)) : nil) ?? (auto.best ? ranked.first : nil)
+        return pick.flatMap { mayStart($0.parsed) ? $0 : nil }
     }
 
     /// Tells the trackers the profile is signed in to what plays, one after another in order.
@@ -39,9 +49,9 @@ extension AppModel {
         let trackers = trackers
         return [Tracker.trakt, .simkl].compactMap { t in
             guard center.connections[t]?.connected == true, t != .simkl || flag("simklScrobbleEnabled") else { return nil }
-            var before: Task<Void, Never>?
-            return Scrobbler(point: point(r.title.id)) { action, progress in
-                before = Task { [before] in
+            return Scrobbler(point: point(r.title.id), resyncs: t == .trakt) { [weak self] action, progress in
+                let before = self?.telling[t]
+                self?.telling[t] = Task {
                     await before?.value
                     await trackers.scrobble(p.syncId, t, action: action, target: target, progress: progress)
                 }

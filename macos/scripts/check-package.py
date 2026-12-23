@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Whether a packaged Harbor.app stands on its own. package-app.sh ends with this.
 
-  check-package.py APP [--sdk-minimum 26.0]
+  check-package.py APP [--sdk-minimum 26.0] [--test-package]
 
 Every program and library in it may load only macOS's own files and the ones it carries, must be
-built for the macOS the app says it needs, and must be signed. Then the app is started with
+built for the macOS the app says it needs, and must be signed. The app may not read the development
+switches (HarborEnvironment.current), except in a package made to try them. Then the app is started with
 Homebrew out of reach and asked for its engine and its player.
 """
 
@@ -27,11 +28,15 @@ SEALED = """(version 1)
 (deny file-read* (subpath "/opt/homebrew") (subpath "/usr/local") (subpath "/opt/local") (subpath "{cache}"))
 """
 
+# Names only a build with the development switches, or with scripted input, has in it.
+DEVELOPMENT = (b"HARBOR_DEVELOPMENT_BUILD", b"HARBOR_DEV_DRIVE")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("app", type=Path)
     parser.add_argument("--sdk-minimum", default="26.0")
+    parser.add_argument("--test-package", action="store_true")
     args = parser.parse_args()
     app = args.app.resolve()
     contents = app / "Contents"
@@ -49,6 +54,9 @@ def main() -> None:
         newest = max(newest, needs)
         if needs > advertised:
             sys.exit(f"[check] {file.name} is built for macOS {version_text(needs)}, the app says {version_text(advertised)}")
+    program = (contents / "MacOS" / info["CFBundleExecutable"]).read_bytes()
+    if any(name in program for name in DEVELOPMENT) != args.test_package:
+        sys.exit("[check] this is not a test package" if args.test_package else "[check] this build reads the development switches: not for release")
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
 
     with tempfile.TemporaryDirectory() as home:

@@ -57,6 +57,8 @@ final class FeedModel {
             let updates = await loader.updates()
             let work = Task { _ = await loader.load() }
             for await page in updates {
+                // More titles for a page that is being scrolled wait for it to rest, though not for long.
+                if self?.state == .ready { await CardNav.rest(within: .seconds(1)) }
                 guard let self else { work.cancel(); return }
                 self.take(page)
             }

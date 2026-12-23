@@ -8,9 +8,12 @@ import Synchronization
 /// (`https://host/path` becomes `<stand-in>/host/path`), so a test never reaches a real account.
 struct OutsideHTTP: HTTPClient {
     private let standIn: String?
-    private let real = URLSessionHTTP()
+    private let real: HTTPClient
 
-    init(_ environment: [String: String]) { standIn = environment["HARBOR_DEV_OUTSIDE"].flatMap { $0.isEmpty ? nil : $0 } }
+    init(_ environment: [String: String], over real: HTTPClient = URLSessionHTTP()) {
+        standIn = environment["HARBOR_DEV_OUTSIDE"].flatMap { $0.isEmpty ? nil : $0 }
+        self.real = real
+    }
 
     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
         guard let standIn else { return try await real.send(request) }

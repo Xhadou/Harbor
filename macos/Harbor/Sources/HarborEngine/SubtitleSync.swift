@@ -155,6 +155,9 @@ public struct SubtitleSync: Sendable {
         return try await engine.call("compute_moviehash", A(url: s.url, headers: s.headers.isEmpty ? nil : s.headers, size: size))
     }
 
+    /// Lets films of this server be read though it stands in the viewer's own network, until the app quits.
+    public func trust(_ url: String) async { try? await engine.run("subsync_trust_server", ["url": url]) }
+
     public func cancel(session: String) async { try? await engine.run("subsync_cancel_session", ["sessionId": session]) }
 
     // MARK: The film's own subtitles, and what the player has loaded

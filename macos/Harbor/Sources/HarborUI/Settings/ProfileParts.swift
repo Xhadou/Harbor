@@ -171,8 +171,8 @@ struct ProfileFields: View {
                         }
                         SettingLine(id: "limit", title: tr("Daily watch time"),
                                     desc: tr("Stops playback when the daily limit is reached. A parent PIN lets you allow more time."), step: stepLimit) {
-                            MenuButton(label: tr(Self.limits.first { $0.minutes == profile.curfewMinutes }?.label ?? "No limit"), items: Self.limits.map { l in
-                                .init(title: tr(l.label), on: l.minutes == profile.curfewMinutes) { setLimit(l.minutes) }
+                            MenuButton(label: limits.first { $0.minutes == profile.curfewMinutes }?.label ?? tr("No limit"), items: limits.map { l in
+                                .init(title: l.label, on: l.minutes == profile.curfewMinutes) { setLimit(l.minutes) }
                             }, opener: limitOpener)
                         }
                     }
@@ -366,6 +366,15 @@ struct ProfileFields: View {
         (trKey("No limit"), nil), (trKey("30 min"), 30), (trKey("1 hour"), 60), (trKey("1½ hr"), 90), (trKey("2 hr"), 120), (trKey("3 hr"), 180),
     ]
 
+    /// With the one that is set, which another device may have let be any number of minutes.
+    private var limits: [(label: String, minutes: Int?)] {
+        var all = Self.limits.map { (label: tr($0.label), minutes: $0.minutes) }
+        if let now = profile.curfewMinutes, !all.contains(where: { $0.minutes == now }) {
+            all.insert((tr("{n} min", ["n": now]), now), at: all.firstIndex { ($0.minutes ?? 0) > now } ?? all.count)
+        }
+        return all
+    }
+
     private func setLimit(_ minutes: Int?) {
         guard minutes != profile.curfewMinutes else { return }
         let id = id
@@ -373,8 +382,8 @@ struct ProfileFields: View {
     }
 
     private func stepLimit(_ by: Int) {
-        let i = Self.limits.firstIndex { $0.minutes == profile.curfewMinutes } ?? 0
-        if Self.limits.indices.contains(i + by) { setLimit(Self.limits[i + by].minutes) }
+        let all = limits, i = all.firstIndex { $0.minutes == profile.curfewMinutes } ?? 0
+        if all.indices.contains(i + by) { setLimit(all[i + by].minutes) }
     }
 
     private func stepAge(_ by: Int) {

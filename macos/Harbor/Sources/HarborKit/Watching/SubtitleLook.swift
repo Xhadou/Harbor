@@ -25,7 +25,8 @@ public struct SubtitleLook: Hashable, Sendable {
     public var spacing = 0.0
     public var hideSdh = false
     public var liftsAboveControls = true
-    public var font = "Inter"
+    /// By its stored name: "inter", "serif", "custom:…".
+    public var font = "inter"
     /// What happens to a subtitle's own look: "no" keeps it, "font" changes only its typeface,
     /// "scale" its size too, "force" and "strip" put this look in its place.
     public var own = "no"
@@ -51,21 +52,37 @@ public struct SubtitleLook: Hashable, Sendable {
         spacing = between("subLineSpacing", -10, 50, spacing)
         hideSdh = s.bool("subHideSdh") ?? hideSdh
         liftsAboveControls = s.bool("subLiftAboveControls") ?? liftsAboveControls
-        font = Self.fontName(s.string("subFontFamily"), custom: s["customFonts"]?.array ?? [])
+        font = s.string("subFontFamily") ?? font
+        if font.hasPrefix("custom:") {
+            let id = font.dropFirst(7)
+            let mine = (s.array("customFonts") ?? []).first { $0["id"]?.string == String(id) }
+            customFont = mine?["family"]?.string ?? mine?["name"]?.string
+        }
         if let o = s.string("subAssOverride"), ["no", "scale", "font", "force", "strip"].contains(o) { own = o }
+        // The released app's "Match my size" beside the file's look.
+        if own == "no", s.bool("subAssNormalizeSize") == true { own = "scale" }
     }
 
-    /// The families by their stored names (sub-style.ts `mpvFontFor`).
-    static func fontName(_ family: String?, custom: [JSON]) -> String {
-        switch family {
-        case "arabic": return "Vazirmatn"
-        case "serif": return "Times New Roman"
-        case "rounded": return "Fredoka"
-        case "system": return "Helvetica Neue"
-        case let f? where f.hasPrefix("custom:"):
-            let one = custom.first { $0["id"]?.string == String(f.dropFirst("custom:".count)) }
-            return one?["family"]?.string ?? one?["name"]?.string ?? "Inter"
-        default: return "Inter"
+    var customFont: String?
+
+    /// The faces to choose from; the viewer's own fonts come after them.
+    public static let fonts: [(id: String, label: String)] = [
+        ("inter", trKey("Inter")), ("system", trKey("System")), ("rounded", trKey("Rounded")), ("serif", trKey("Serif")), ("arabic", trKey("Arabic")),
+    ]
+
+    /// The family a stored font name stands for.
+    public static func family(of font: String, _ settings: JSON.Object?) -> String {
+        SubtitleLook(settings: ["subFontFamily": .string(font), "customFonts": settings?["customFonts"] ?? .array([])]).family
+    }
+
+    /// The font mpv is asked for (sub-style.ts `mpvFontFor`); the app brings the ones a Mac hasn't.
+    public var family: String {
+        switch font {
+        case "arabic": "Vazirmatn"
+        case "serif": "Times New Roman"
+        case "rounded": "Fredoka"
+        case "system": "Helvetica Neue"
+        default: customFont ?? "Inter"
         }
     }
 
@@ -74,10 +91,10 @@ public struct SubtitleLook: Hashable, Sendable {
         let box = style == "box"
         return [
             ("sub-font-size", "32"),
-            ("sub-font", font),
+            ("sub-font", family),
             // mpv's "yes" lets the one style line below swap the typeface and nothing else.
             ("sub-ass-override", own == "font" ? "yes" : own),
-            ("sub-ass-style-overrides", own == "font" ? "FontName=\(font)" : ""),
+            ("sub-ass-style-overrides", own == "font" ? "FontName=\(family)" : ""),
             ("sub-scale", number(min(4, max(0.4, size / 32)))),
             ("sub-color", Self.color(color, opacity)),
             ("sub-border-color", Self.color(borderColor, opacity)),
@@ -86,7 +103,7 @@ public struct SubtitleLook: Hashable, Sendable {
             // One property for both in mpv: the box behind the words, or their shadow.
             ("sub-shadow-color", box ? Self.color(boxColor, boxOpacity * opacity) : Self.color("#000000", opacity)),
             ("sub-shadow-offset", style == "shadow" ? "1.4" : "0"),
-            ("sub-margin-y", number(marginY)),
+            ("sub-margin-y", String(Int(marginY.rounded()))),
             ("sub-align-x", alignX),
             ("sub-spacing", number(spacing)),
             ("sub-bold", bold ? "yes" : "no"),

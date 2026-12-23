@@ -67,7 +67,7 @@ private struct FeedRows: View {
     @Environment(\.windowWidth) private var windowWidth
 
     /// Discover's tiles, each after so many rows of titles (discover.tsx).
-    private enum Extra: String, CaseIterable { case genres, languages, collections, studios, networks, countries, people }
+    private enum Extra: String { case genres, queue, nyt, languages, collections, critics, studios, awards, canon, networks, countries, registry, people }
 
     private enum Section: Identifiable {
         case row(FeedModel.Row)
@@ -78,12 +78,29 @@ private struct FeedRows: View {
     private var sections: [Section] {
         var out = feed.rows.map(Section.row)
         guard place == .discover, !out.isEmpty else { return out }
+        let places: [(Int, Extra)] = [
+            (1, .genres), (2, .queue), (3, .nyt), (3, .languages), (3, .collections), (4, .critics), (4, .studios), (5, .awards), (5, .canon), (5, .networks), (6, .countries), (6, .registry), (9, .people),
+        ]
         // From the last one up, so each place still counts rows of titles.
-        let places: [(Int, Extra)] = session.hasKey
-            ? [(1, .genres), (3, .languages), (4, .collections), (5, .studios), (6, .networks), (7, .countries), (9, .people)]
-            : [(1, .genres)]
-        for (at, e) in places.reversed() { out.insert(.extra(e), at: min(at, out.count)) }
+        for (at, e) in places.reversed() where has(e) { out.insert(.extra(e), at: min(at, out.count)) }
         return out
+    }
+
+    private var extras: DiscoverModel { session.extras }
+
+    private func has(_ e: Extra) -> Bool {
+        switch e {
+        case .genres: true
+        case .queue: extras.queue.loading || !extras.queue.items.isEmpty
+        case .nyt: extras.rows.first != nil
+        case .registry: extras.rows.count > 1
+        case .awards: !extras.awards.isEmpty
+        case .canon: !extras.shelf.isEmpty
+        case .critics: session.hasKey && extras.pick != .some(nil)
+        case .studios: session.hasKey && !extras.studios.isEmpty
+        case .networks: session.hasKey && !extras.networks.isEmpty
+        case .languages, .collections, .countries, .people: session.hasKey
+        }
     }
 
     var body: some View {
@@ -127,6 +144,7 @@ private struct FeedRows: View {
             nav.onDwell = { id in if let t = title(id) { session.rested(on: t) } }
         }
         .onChange(of: feed.rows.count, initial: true) { nav.lines = lines }
+        .onChange(of: feed.state == .ready, initial: true) { _, ready in if ready, place == .discover { extras.start(hero: feed.hero) } }
     }
 
     private func title(_ id: CardID) -> TitleRef? { feed.rows.first { $0.key == id.row }?.items.first { $0.id == id.item } }
@@ -139,7 +157,7 @@ private struct FeedRows: View {
             for s in sections {
                 switch s {
                 case .row(let r): out.append(.init(row: r.key, items: r.items.map(\.id)))
-                case .extra(let e): out.append(.init(row: s.id, items: extraIds(e)))
+                case .extra(let e): out.append(.init(row: (e == .nyt ? extras.rows.first : e == .registry ? extras.rows.last : nil).map(CuratedRow.id) ?? s.id, items: extraIds(e)))
                 }
             }
             return out
@@ -192,8 +210,13 @@ private struct FeedRows: View {
         case .genres: Genres.movie.map(\.name)
         case .languages: TileList.languages.map(\.id)
         case .countries: TileList.countries.map(\.id)
-        case .studios: TileList.studios.map(\.id)
-        case .networks: TileList.networks.map(\.id)
+        case .studios: extras.studios.map(\.id)
+        case .networks: extras.networks.map(\.id)
+        case .queue: ["open"]
+        case .critics: CriticsPickRow.items(extras)
+        case .awards: extras.awards.map(\.id)
+        case .canon: extras.shelf.map(\.id)
+        case .nyt, .registry: (e == .nyt ? extras.rows.first : extras.rows.last)?.head.map(\.id) ?? []
         case .collections: session.sagas.front.map(\.id)
         case .people: session.ranks.front.map(\.id)
         }
@@ -204,8 +227,18 @@ private struct FeedRows: View {
         case .genres: tiles(e, tr("Browse by Genre"), TileList.genres, sizes)
         case .languages: tiles(e, tr("Browse by Language"), TileList.languages, sizes)
         case .countries: tiles(e, tr("Browse by Country"), TileList.countries, sizes)
-        case .studios: tiles(e, tr("Top studios"), TileList.studios, sizes)
-        case .networks: tiles(e, tr("Top networks"), TileList.networks, sizes)
+        case .studios: brands(e, tr("Top studios"), extras.studios, .studio, sizes)
+        case .networks: brands(e, tr("Top networks"), extras.networks, .network, sizes)
+        case .nyt: if let l = extras.rows.first { CuratedRow(model: model, session: session, nav: nav, list: l, sizes: sizes) }
+        case .registry: if let l = extras.rows.last { CuratedRow(model: model, session: session, nav: nav, list: l, sizes: sizes) }
+        case .queue:
+            RowSlot(id: QueueBanner.row, height: 22 + CardSizes.headGap + QueueBanner.height(viewport.width)) { QueueBanner(model: model, nav: nav, queue: extras.queue, width: viewport.width) }
+        case .critics:
+            RowSlot(id: CriticsPickRow.row, height: 22 + CardSizes.headGap + CriticsPickRow.height) { CriticsPickRow(model: model, session: session, nav: nav, extras: extras, width: viewport.width) }
+        case .awards:
+            plain(e, tr("Browse by Award"), extras.awards, sizes) { a, rect in model.open(.award(a), from: rect) } card: { a, lit in AwardTile(award: a, width: sizes.tile, lit: lit) }
+        case .canon:
+            plain(e, tr("The canon"), extras.shelf, sizes) { l, rect in model.open(.curated(l.id), from: rect) } card: { l, lit in CanonTile(list: l, width: sizes.tile, lit: lit) }
         case .collections:
             let id = "extra-\(e.rawValue)", picture = (sizes.wide * 9 / 16).rounded(), sagas = session.sagas
             RowSlot(id: id, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words) {
@@ -230,6 +263,22 @@ private struct FeedRows: View {
                     }
                 }
                 .task { await ranks.loadFront() }
+            }
+        }
+    }
+
+    private func brands(_ e: Extra, _ title: String, _ list: [Brand], _ kind: Brand.Kind, _ sizes: CardSizes) -> some View {
+        plain(e, title, list, sizes, all: { model.open(.brands(kind)) }) { b, rect in model.open(.list(.brand(b)), from: rect) } card: { b, lit in BrandTile(brand: b, width: sizes.tile, lit: lit) }
+    }
+
+    /// A row of tiles that grow into a page.
+    private func plain<Item: Identifiable & Equatable>(_ e: Extra, _ title: String, _ list: [Item], _ sizes: CardSizes, all: (() -> Void)? = nil,
+                                                       press: @escaping (Item, PageOrigin?) -> Void, @ViewBuilder card: @escaping (Item, Bool) -> some View) -> some View where Item.ID == String {
+        let id = "extra-\(e.rawValue)", height = TriptychTile<EmptyView>.height(sizes.tile)
+        return RowSlot(id: id, height: 22 + CardSizes.headGap + height) {
+            VStack(alignment: .leading, spacing: CardSizes.headGap) {
+                RowHeading(title: title, all: all)
+                Strip(row: id, items: list, nav: nav, cell: sizes.tile, height: height) { i, rect in press(i, rect.map { PageOrigin(rect: $0, art: nil, aspect: 0.8) }) } card: { i, _, lit in card(i, lit) }
             }
         }
     }
@@ -264,6 +313,8 @@ struct TitleRow: View {
     var first = false
     /// Said under a card in place of its year: the part someone played.
     var captions: [String: String] = [:]
+    /// Said on a card's picture: its place in a list.
+    var badges: [String: String] = [:]
     var all: (() -> Void)?
     var more: (() -> Void)?
     @Environment(\.cardLook) private var look
@@ -280,7 +331,7 @@ struct TitleRow: View {
                         if ranked {
                             RankCard(title: t, rank: i + 1, width: sizes.poster, lit: lit, watched: seen(t))
                         } else {
-                            PosterCard(title: t, width: sizes.poster, lit: lit, watched: seen(t), caption: captions[t.id])
+                            PosterCard(title: t, width: sizes.poster, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id])
                         }
                     }
                     .contextMenu { if let session { TitleMenu(model: model, session: session, title: t) } }
@@ -303,7 +354,7 @@ struct TitleRow: View {
 extension TitleRow: @MainActor Equatable {
     static func == (a: TitleRow, b: TitleRow) -> Bool {
         a.row == b.row && a.items == b.items && a.title == b.title && a.kicker == b.kicker && a.addon == b.addon && a.ranked == b.ranked
-            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
+            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && a.badges == b.badges && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
             && a.nav === b.nav && a.session === b.session
     }
 }
@@ -318,6 +369,7 @@ struct TitleGridView: View {
     let sizes: CardSizes
     var loading = false
     var captions: [String: String] = [:]
+    var badges: [String: String] = [:]
     var more: (() -> Void)?
     @Environment(\.cardLook) private var look
 
@@ -326,7 +378,7 @@ struct TitleGridView: View {
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(w), spacing: CardSizes.gridGap, alignment: .top), count: sizes.columns), alignment: .leading, spacing: 24) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, t in
                 CardButton(id: CardID(row: row, item: t.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
-                    PosterCard(title: t, width: w, lit: lit, watched: session.isWatched(t), caption: captions[t.id])
+                    PosterCard(title: t, width: w, lit: lit, watched: session.isWatched(t), caption: captions[t.id], badge: badges[t.id])
                         .frame(height: tall, alignment: .top)
                         .contextMenu { TitleMenu(model: model, session: session, title: t) }
                 }

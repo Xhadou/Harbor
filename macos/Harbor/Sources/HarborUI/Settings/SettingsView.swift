@@ -254,6 +254,8 @@ private struct SettingsPartView: View {
         case .streamPriority: StreamPriorityPart(model: model)
         case .streamFilters: StreamFiltersPart(model: model)
         case .subtitlePreview: SubtitlePreviewPart(model: model)
+        case .savedLooks: SavedLooksPart(model: model)
+        case .subtitleFonts: SubtitleFontsPart(model: model)
         case .dials: DialsPart(model: model)
         case .mpvOptions: MpvOptionsPart(model: model)
         case .shortcuts: ShortcutsPart(model: model)
@@ -261,9 +263,18 @@ private struct SettingsPartView: View {
         case .subtitleSync: SubtitleSyncPart(model: model)
         case .communitySync: CommunitySyncPart(model: model)
         case .subtitleOrder: SubtitleOrderPart(model: model)
+        case .homeServers: HomeServersPart(model: model)
         case .keys(let rows): KeysPart(model: model, rows: rows)
         case .languages(let field, let original): LanguageListPart(model: model, field: field, original: original)
+        case .homeLanguages: HomeLanguagesPart(model: model)
+        case .metaSources: MetaSourcesPart(model: model)
         case .about: AboutPart(model: model)
+        case .choices(let field, let list): ChoicesPart(model: model, field: field, list: list)
+        case .note(let text): NotePart(text: text)
+        case .shaderPacks(let ids): ShaderPacksPart(model: model, ids: ids)
+        case .anime4k: Anime4KPart(model: model)
+        case .torrentEngine: TorrentEnginePart(model: model)
+        case .relay: RelayPart(model: model)
         }
     }
 }

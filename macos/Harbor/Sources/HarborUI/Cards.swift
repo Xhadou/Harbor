@@ -56,15 +56,23 @@ struct PosterCard: View {
     var watched = false
     /// Said under the name in place of the year and rating.
     var caption: String?
+    /// Its place in a list, on the picture.
+    var badge: String?
     @Environment(\.cardLook) private var look
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            RemoteImage(title.poster, width: width, height: width * 1.5)
+            PosterPicture(title: title, width: width, height: width * 1.5)
                 .frame(width: width, height: width * 1.5)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
                 .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
+                .overlay(alignment: .topLeading) {
+                    if let badge {
+                        Text(verbatim: badge).font(.system(size: 12, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                            .padding(.horizontal, 8).frame(minWidth: 26).frame(height: 24).background(.black.opacity(0.66), in: .capsule).padding(8)
+                    }
+                }
                 .overlay(alignment: .topTrailing) {
                     // A card without words says it with the tick alone.
                     if watched, look.tick, !look.words {
@@ -119,7 +127,7 @@ struct ContinueCard: View {
         let height = width * 9 / 16
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .bottom) {
-                RemoteImage(item.title.backdrop, width: width, height: height)
+                CardPicture(item.title.backdrop, width: width, height: height)
                     .frame(width: width, height: height)
                     .background(Theme.elevated)
                 LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
@@ -153,6 +161,8 @@ struct ContinueCard: View {
     private var caption: String {
         let leftMs = max(0, item.durationMs - item.offsetMs)
         let minutes = Int((Double(leftMs) / 60_000).rounded(.up))
+        // The next episode, not begun yet.
+        if item.durationMs == 0, let s = item.season, let e = item.episode { return tr("S{s} E{e}", ["s": s, "e": e]) }
         let left = minutes >= 60
             ? tr("{h}h {m}m left", ["h": minutes / 60, "m": minutes % 60])
             : tr("{m}m left", ["m": minutes])

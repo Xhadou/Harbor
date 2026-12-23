@@ -31,6 +31,8 @@ final class CardNav {
 
     @ObservationIgnored var lines: () -> [Line] = { [] }
     @ObservationIgnored private(set) var focus: CardID?
+    /// Where the keys start from while no card is lifted.
+    @ObservationIgnored var home: CardID?
     @ObservationIgnored let frames = FrameBook()
     /// The first card in view of each row, so going down keeps to the same place on screen.
     @ObservationIgnored var first: [String: Int] = [:]
@@ -91,13 +93,19 @@ final class CardNav {
         }
     }
 
+    /// Returns once no page of cards has moved for a moment, or after `limit`.
+    static func rest(within limit: Duration) async {
+        let end = ContinuousClock.now + limit
+        while Date().timeIntervalSince(lastMove) < 0.15, ContinuousClock.now < end, (try? await Task.sleep(for: .milliseconds(50))) != nil {}
+    }
+
     /// Moves by keys. False when there is nowhere to go that way, so the page can do something else.
     @discardableResult
     func move(dx: Int, dy: Int) -> Bool {
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
         lastKey = Date()
-        guard let f = focus, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
+        guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
             go(CardID(row: top.row, item: top.items[min(first[top.row] ?? 0, top.items.count - 1)]), row: true)
             return true
         }
@@ -207,10 +215,11 @@ extension View {
     /// The arrow keys, Return and Escape for a page of cards.
     func cardKeys(_ nav: CardNav, focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel, escape: (() -> Void)? = nil) -> some View {
         holdsKeys(focused, when: active && !model.center.isOpen, model: model)
-            .onSideKeys { nav.move(dx: $0, dy: 0); return .handled }
-            .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
-            .onKeyPress(.downArrow) { nav.move(dx: 0, dy: 1); return .handled }
-            .onKeyPress(.return) { nav.press() ? .handled : .ignored }
+            // Under a question the page still has the focus, where nothing in the question takes it.
+            .onSideKeys { if model.desk.dialog != nil { return .ignored }; nav.move(dx: $0, dy: 0); return .handled }
+            .onKeyPress(.upArrow) { if model.desk.dialog != nil { return .ignored }; nav.move(dx: 0, dy: -1); return .handled }
+            .onKeyPress(.downArrow) { if model.desk.dialog != nil { return .ignored }; nav.move(dx: 0, dy: 1); return .handled }
+            .onKeyPress(.return) { model.desk.dialog == nil && nav.press() ? .handled : .ignored }
             .onKeyPress(.escape) {
                 guard let escape else { return .ignored }
                 escape()

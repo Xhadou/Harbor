@@ -17,8 +17,13 @@ version="$(git -C "$repo" describe --tags --match 'v*' --abbrev=0 2>/dev/null | 
 version="${version:-0.1.0}"
 build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
 
-swift build -c release --package-path "$pkg" --product HarborApp
-bin="$(swift build -c release --package-path "$pkg" --show-bin-path)/HarborApp"
+# Test builds read the HARBOR_… switches (HarborEnvironment.current); package-app.sh asks for one
+# that doesn't. HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
+flags=(-c release --package-path "$pkg")
+[ -n "${HARBOR_SHIPPING:-}" ] || flags+=(-Xswiftc -DHARBOR_DEV)
+[ -z "${HARBOR_SHIPPING:-}" ] && [ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
+swift build "${flags[@]}" --product HarborApp
+bin="$(swift build "${flags[@]}" --show-bin-path)/HarborApp"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -28,6 +33,9 @@ cp "$bin" "$app/Contents/MacOS/Harbor Native"
 mkdir "$app/Contents/Resources/Strings"
 for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; done
 
+# The pictures of televisions and speakers in the cast menu.
+cp -R "$repo/src/assets/cast-icons" "$app/Contents/Resources/CastIcons"
+
 # The profile pictures the other apps offer, by the paths the roster stores.
 mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars"
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"
@@ -36,6 +44,21 @@ cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
 cp "$repo"/src/assets/{opensubtitles,wyzie}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
+# The lists, awards, studios and networks Discover shows: the released app's own files.
+lists="$app/Contents/Resources/Lists"
+mkdir -p "$lists/logos" "$lists/awards"
+cp "$pkg"/Lists/lists.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
+  "$repo"/src/lib/providers/tmdb/brand-index.json "$repo"/src/lib/providers/tmdb/brand-index-top.json "$lists/"
+cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"
+for f in $(grep -o '"logo": "[^"]*"' "$pkg/Lists/lists.json" | cut -d'"' -f4 | sort -u); do
+  [ -f "$repo/public/awards/$f" ] && cp "$repo/public/awards/$f" "$lists/awards/"
+done
+# The wreath around an award's mark is drawn in the page there; here it is a picture in one colour.
+{
+  echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1682"><g transform="translate(0 -159.2)">'
+  grep -o ' d="[^"]*"' "$repo/src/components/icons/laurel.tsx" | sed 's|.*|<path&/>|'
+  echo '</g></svg>'
+} > "$lists/laurel.svg"
 
 # Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
 mkdir "$app/Contents/Resources/Fonts"
@@ -52,7 +75,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>${HARBOR_BUNDLE_ID:-app.harbor.mac.native}</string>
+  <key>CFBundleIdentifier</key><string>$bundle</string>
   <key>CFBundleName</key><string>Harbor Native</string>
   <key>CFBundleDisplayName</key><string>Harbor Native</string>
   <key>CFBundleExecutable</key><string>Harbor Native</string>

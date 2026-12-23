@@ -31,11 +31,28 @@ public struct RootView: View {
             }
             if let request = model.playback {
                 PlayerScreen(app: model, request: request)
+                    .opacity(model.playingAside ? 0 : 1)
+                    .allowsHitTesting(!model.playingAside)
+                    .accessibilityHidden(model.playingAside)
                     .id(request.id)
                     .zIndex(10)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
             }
+            if let trailer = model.trailer {
+                TrailerScreen(model: model, request: trailer)
+                    .zIndex(11)
+                    .transition(reduceMotion ? .opacity : .grows(from: trailer.origin))
+            }
         }
+        .overlay { if model.phase == .main { PartyNotes(app: model, party: model.extras.party) } }
+        .overlay {
+            ZStack {
+                if let q = model.peerQuestion {
+                    PeerQuestionView(model: model, question: q).transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.03)))
+                }
+            }
+        }
+        .onOpenURL { model.open(link: $0) }
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }

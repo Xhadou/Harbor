@@ -191,7 +191,7 @@ private struct PersonRow: View {
             HStack(spacing: 8) {
                 ForEach(Array(person.knownFor.prefix(windowWidth < 1100 ? 3 : 5).enumerated()), id: \.offset) { _, m in
                     let w: CGFloat = first ? 74 : 46
-                    RemoteImage(m.poster, width: w, height: w * 1.5)
+                    CardPicture(m.poster, width: w, height: w * 1.5)
                         .frame(width: w, height: w * 1.5)
                         .background(Theme.elevated)
                         .clipShape(.rect(cornerRadius: 6))

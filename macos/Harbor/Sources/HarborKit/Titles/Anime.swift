@@ -30,7 +30,7 @@ public enum Anime {
         return (mirror ? fallback : base) + path + query
     }
 
-    public static func parse(_ page: JSON.Object) -> [Meta] {
+    public static func parse(_ page: JSON.Object, naming: AnimeNaming = .english) -> [Meta] {
         let items = (page["data"]?.array ?? []).compactMap(\.object).filter { !adult($0) }
         // A franchise shows once, as its first entry (the Mac's franchise anchor): "Season 2"
         // and "Part 2" fold into the show they continue.
@@ -45,13 +45,13 @@ public enum Anime {
             for candidate in groups[key]!.dropFirst() where (age(candidate), num(candidate, "mal_id") ?? 0) < (age(anchor), num(anchor, "mal_id") ?? 0) {
                 anchor = candidate
             }
-            if let m = meta(anchor) { out.append(m) }
+            if let m = meta(anchor, naming) { out.append(m) }
         }
         var names = Set<String>()
         return out.filter { names.insert($0.name.trimmed.lowercased()).inserted }
     }
 
-    private static func meta(_ a: JSON.Object) -> Meta? {
+    private static func meta(_ a: JSON.Object, _ naming: AnimeNaming) -> Meta? {
         guard let id = num(a, "mal_id") else { return nil }
         let images = a["images"]?.object
         func img(_ kind: String, _ k: String) -> String? { images?[kind]?.object.flatMap { str($0, k) } }
@@ -61,7 +61,7 @@ public enum Anime {
         return Meta(
             id: "mal:\(id)",
             type: type == nil || seriesTypes.contains(type!) ? "series" : "movie",
-            name: title(a),
+            name: naming.pick(english: str(a, "title_english"), romaji: str(a, "title"), native: str(a, "title_japanese")) ?? "Unknown",
             poster: poster,
             description: str(a, "synopsis"),
             releaseInfo: a["year"]?.looseInt32.map(String.init) ?? a["aired"]?.object.flatMap { str($0, "from") }?.take(4),

@@ -16,7 +16,7 @@ public enum FirstRun {
 
     /// What was taken, by kind; nil when there was nothing to do.
     @discardableResult
-    public static func carry(store: any Store, secrets: any Store, downloads: URL?, now: Int = nowMs(), read: () throws -> OldApp) -> [String: Int]? {
+    public static func carry(store: any Store, secrets: any Store, downloads: URL?, library: URL? = nil, now: Int = nowMs(), read: () throws -> OldApp) -> [String: Int]? {
         let before = store.string(key).flatMap { try? JSON(parsing: $0) }?.object
         guard before?["done"]?.bool != true else { return nil }
         let turn = (before?.int("tries") ?? 0) + 1
@@ -24,7 +24,7 @@ public enum FirstRun {
             store.set(JSON.object(["done": JSON(done), "tries": JSON(turn), "at": JSON(now), "result": .string(why)]).serialized, for: key)
         }
         do {
-            var work = CarryOver(try read(), store: store, secrets: secrets, downloads: downloads, now: now)
+            var work = CarryOver(try read(), store: store, secrets: secrets, downloads: downloads, library: library, now: now)
             let outcome = work.run()
             note(true, outcome == .done ? "taken" : "another account")
             for (kind, count) in work.taken.sorted(by: { $0.key < $1.key }) { Log.carry.notice("carried over: \(kind, privacy: .public) \(count)") }

@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// One playback: mpv, its picture and its state. Commands go to mpv and return at once; the
 /// outcome shows up in `state` when mpv reports it.
@@ -6,8 +6,11 @@ import Foundation
 public final class Player {
     public let state: PlayerState
     /// The picture, for `PlayerVideoView`; nil when playing without video.
-    public let videoLayer: MPVLayer?
+    public internal(set) var videoLayer: MPVLayer?
     let renderer: VideoRenderer?
+    /// The view that shows the layer, and the place it has in the player's own screen.
+    var videoView: VideoHostView?
+    weak var home: NSView?
     let core: MPVCore
 
     public init(_ configuration: PlayerConfiguration = PlayerConfiguration()) {
@@ -80,6 +83,11 @@ public final class Player {
     /// For anything not covered above (filters, shaders, delays).
     public func set(_ property: String, _ value: String) { core.set(property, value) }
     public func command(_ args: [String]) { core.command(args) }
+
+    /// The same, with mpv's answer: nil when it did it, else why not.
+    public func run(_ args: [String]) async -> String? { await core.run(args) }
+    public func write(_ property: String, _ value: String) async -> String? { await core.write(property, value) }
+    public func listen(_ level: String) { core.listen(level) }
 
     /// A property as mpv formats it, for diagnostics; the UI reads `state`.
     public func property(_ name: String) async -> String? { await core.string(name) }
