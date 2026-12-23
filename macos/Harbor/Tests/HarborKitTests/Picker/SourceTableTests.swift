@@ -70,6 +70,17 @@ struct SourceTableGoldenTests {
         }
     }
 
+    @Test func everyQualityHasItsBestSource() throws {
+        let list = rows(golden["groups"]!.array![0]), steps = SourceTable.steps(list)
+        #expect(!steps.isEmpty && steps.map(\.tier) == Tier.allCases.filter { t in list.contains { !$0.opensPage && $0.source.tier == t } })
+        for step in steps {
+            let here = list.filter { !$0.opensPage && $0.source.tier == step.tier }
+            #expect(step.source == here.first(where: \.startsAtOnce) ?? here.first)
+        }
+        let addons = SourceTable.addons(list)
+        #expect(addons.reduce(0) { $0 + $1.count } == list.count && Set(addons.map(\.key)).count == addons.count && addons.first?.key == list.first?.addonKey)
+    }
+
     @Test func aHeadingGoesItsWayThenTheOtherThenBack() {
         let down = TableSort.next(nil, .seeders)
         #expect(down == TableSort(.seeders, .desc))

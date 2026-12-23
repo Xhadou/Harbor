@@ -153,6 +153,11 @@ extension PlayerModel {
     }
 
     /// The next or last episode; of a channel, the one after or before it in its list.
+    /// What the button for the next one says: from the queue a film can follow too.
+    var nextWord: String {
+        if live != nil { return tr("Channel down") }
+        return hasNext && upcoming?.video == nil ? tr("Next") : tr("Next episode")
+    }
     func canStep(_ by: Int) -> Bool { live?.canStep ?? (by > 0 ? hasNext : hasPrevious) }
     func step(_ by: Int) {
         if let live { live.step(by) } else if by < 0 { playPrevious() } else if hasNext { playNext() }

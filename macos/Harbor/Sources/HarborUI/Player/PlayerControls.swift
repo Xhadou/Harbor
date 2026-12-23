@@ -207,7 +207,7 @@ struct ControlView: View {
         case .remaining: TimeText(model: model, end: true)
         case .volume: VolumeControl(model: model)
         case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.canStep(-1), word: tr("Previous")) { model.step(-1) }
-        case .next: button("forward.end.fill", model.live == nil ? tr("Next episode") : tr("Channel down"), size: 17, on: model.canStep(1), word: tr("Next")) { model.step(1) }
+        case .next: button("forward.end.fill", model.nextWord, size: 17, on: model.canStep(1), word: tr("Next")) { model.step(1) }
         case .seekBack: button(seekIcon("gobackward", model.seekBack), tr("Back {n}s", ["n": Int(model.seekBack)]), size: 21) { model.seek(by: -model.seekBack) }
         case .seekForward: button(seekIcon("goforward", model.seekForward), tr("Forward {n}s", ["n": Int(model.seekForward)]), size: 21) { model.seek(by: model.seekForward) }
         case .play:

@@ -74,14 +74,15 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 ## Choosing a source
 
-| Current app                                                              | Native |                                                           |
-| ------------------------------------------------------------------------ | ------ | --------------------------------------------------------- |
-| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists           |
-| Source first or instant, last source, one source per season              | yes    |                                                           |
-| Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there |
-| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                              |
-| Local copy or stream, home servers                                       | yes    |                                                           |
-| Cache on the service, copy link, open in browser                         | yes    |                                                           |
+| Current app                                                              | Native |                                                 |
+| ------------------------------------------------------------------------ | ------ | ----------------------------------------------- |
+| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists |
+| Source first or instant, last source, one source per season              | yes    |                                                 |
+| Table to sort and filter                                                 | yes    | Beside the Stremio list                         |
+| Condensed: a pick, the other qualities, the rest folded                  | yes    |                                                 |
+| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                    |
+| Local copy or stream, home servers                                       | yes    |                                                 |
+| Cache on the service, copy link, open in browser                         | yes    |                                                 |
 
 ## Player
 
@@ -131,10 +132,5 @@ More settings, Licences.
 
 ## Before the switch
 
-Not needed for the package or the updater to work, but a person who updates would miss them on the
-first day:
-
-1. Sports, the one page people open from the sidebar that isn't there.
-2. Debrid services other than TorBox.
-3. Favourites and badges, whose data the import can't place yet
-   (`2026-12-22-harbor-mac-carry.md`).
+Sports, the one page people open from the sidebar that isn't there: someone who updates would miss it
+on the first day.

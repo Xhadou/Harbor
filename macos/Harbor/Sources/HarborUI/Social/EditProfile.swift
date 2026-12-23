@@ -103,7 +103,7 @@ struct EditProfileScreen: View {
 
     private func line(_ title: String, _ hint: String, _ placeholder: String, _ text: Binding<String>, _ id: Field, _ most: Int) -> some View {
         titled(title, hint) {
-            TextField(placeholder, text: text).textFieldStyle(.plain).fieldSide().tint(Theme.ink).font(.system(size: 14)).focused($field, equals: id)
+            TextField(placeholder, text: text).textFieldStyle(.plain).fieldSide().tint(Theme.ink).font(.system(size: 14)).focused($field, equals: id).accessibilityLabel(title)
                 .onSubmit { if changed { save() } }
                 .onExitCommand { field = nil; focused = true }
                 .padding(.horizontal, 12).frame(height: 36).background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))

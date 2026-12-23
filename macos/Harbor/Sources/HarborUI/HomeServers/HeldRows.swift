@@ -19,7 +19,7 @@ struct HeldRows: View {
                 if i == 0 || isLocal(copies[i - 1]) != isLocal(c) {
                     Text(isLocal(c) ? tr("On your disk") : tr("Home servers")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted).padding(.top, i == 0 ? 0 : 12)
                 }
-                let on = active && i == light.at, state = state(c)
+                let on = active && i == light.at, state = model.servers.health(of: c)
                 Button { play(c) } label: {
                     HeldLine(copy: c, state: state, lit: on, playedLast: c.id == last)
                         .padding(18)
@@ -44,13 +44,6 @@ struct HeldRows: View {
             }
         }
         .task { await model.servers.watchHealth() }
-    }
-
-    private func state(_ c: HeldCopy) -> HomeServers.Health {
-        switch c {
-        case .server(let s): model.servers.connections.first { $0.id == s.connection.id }.map(model.servers.state) ?? .inactive
-        case .local: .active
-        }
     }
 
     private func isLocal(_ c: HeldCopy) -> Bool { if case .local = c { true } else { false } }
@@ -100,5 +93,15 @@ struct HeldNote: View {
         }
         .animation(Motion.quick, value: held?.connections)
         .animation(Motion.quick, value: onDisk?.id)
+    }
+}
+
+extension HomeServers {
+    /// Whether a copy can be reached: one on this Mac always.
+    func health(of c: HeldCopy) -> Health {
+        switch c {
+        case .server(let s): connections.first { $0.id == s.connection.id }.map(state) ?? .inactive
+        case .local: .active
+        }
     }
 }

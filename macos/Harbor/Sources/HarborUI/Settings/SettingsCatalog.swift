@@ -523,8 +523,9 @@ enum SettingsCatalog {
                             rows: [toggle("streamPriority", trKey("Stream priority"))], view: .streamPriority),
         ]),
         SettingsTab(id: "picker", label: trKey("Picker"), sections: [
-            SettingsSection(title: trKey("Picker layout"), rows: [
-                segments("pickerLayout", trKey("Picker layout"), nil, [("stremio", trKey("Stremio")), ("modern", trKey("Table"))]),
+            SettingsSection(title: trKey("Picker layout"),
+                            subtitle: trKey("Condensed shows a top pick, quality tiles, and a drawer. Stremio is a flat list grouped by addon, no scoring."), rows: [
+                segments("pickerLayout", trKey("Picker layout"), trKey("Table puts the picture and the filters at the side and every source in one list you sort by its headings."), [("condensed", trKey("Condensed")), ("stremio", trKey("Stremio")), ("modern", trKey("Table"))]),
             ]),
             SettingsSection(title: trKey("Source mode"), rows: [
                 segments("streamMode", trKey("Prefer these sources"), nil, [("both", trKey("Both")), ("addons", trKey("Direct/debrid")), ("p2p", trKey("P2P"))]),
