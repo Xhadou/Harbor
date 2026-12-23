@@ -72,6 +72,7 @@ final class IdentityDesk {
 extension AppModel {
     /// Keeps on this Mac what the household chose; another profile's own preference isn't it.
     func noteWho() {
+        if let p = active, let on = setting("profileEntrySound")?.bool { store.set(on ? "on" : "off", for: Self.entrySound(p.syncId)) }
         guard let p = active, p.isPrimary || p.settingsLinked || allows(.profilePrompt), let i = setting("profilePromptInterval")?.string else { return }
         WhoPrompt(store).keep(interval: i)
     }
@@ -89,5 +90,7 @@ extension SettingsCatalog {
                     control: .menu { _ in
                         [("launch", trKey("Every launch")), ("15m", trKey("Every 15 min")), ("30m", trKey("Every 30 min")), ("never", trKey("Never"))].map { SettingsOption(value: .string($0.0), label: $0.1) }
                     }, set: { m, v in m.change("profilePromptInterval", v); m.noteWho() }),
+        SettingsRow(id: "profileEntrySound", label: trKey("Sound when a profile opens"), desc: trKey("Plays as the app opens from Who's watching, and when you switch profile."),
+                    control: .toggle, set: { m, v in m.change("profileEntrySound", v); m.noteWho() }),
     ], shown: { $0.profiles.count > 1 && $0.allows(.profilePrompt) })
 }

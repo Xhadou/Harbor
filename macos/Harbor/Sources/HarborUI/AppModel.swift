@@ -136,7 +136,9 @@ public final class AppModel {
     /// The language last asked for: the screens follow it after the turn, when the direction changes.
     @ObservationIgnored private var spoken: String
     /// The window is covered while it is built the other way round.
-    private(set) var turning = false
+    var turning = false
+    /// The profile the light is bringing in.
+    var entering: String?
     /// The active profile's settings, with this Mac's own beside them.
     var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
@@ -199,6 +201,7 @@ public final class AppModel {
             if phase == .signIn, harbor.signedIn, !harbor.ended, !profiles.isEmpty { arrive() }
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
+        Task.detached(priority: .utility) { EntryLight.prepare() }
         Timing.mark("model ready")
         if phase == .signIn { gate = GateDesk(app: self) }
         _ = notices
@@ -395,8 +398,9 @@ public final class AppModel {
 
     public func hasPin(_ p: Profile) -> Bool { pins.has(p.syncId) }
 
-    public func choose(_ p: Profile) {
-        if pins.has(p.syncId) { go(.pin(p)) } else { enter(p) }
+    /// `from`: where its picture is on screen.
+    func choose(_ p: Profile, from: CGRect? = nil) {
+        if pins.has(p.syncId) { go(.pin(p)) } else { comeIn(p, from: from) }
     }
 
     public func switchProfile() { leaveProfile(for: nil) }
@@ -408,23 +412,10 @@ public final class AppModel {
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.asksParent = true }
             return
         }
-        leaveSettings()
-        extras.party.stepOut()
-        homeTask?.cancel()
-        settingUp = false
-        pages = []
-        if let next {
-            guard phase == .main, !pins.has(next.syncId) else { return choose(next) }
-            // Unseen, as for a language read the other way: one window has to be gone before the next stands.
-            Task {
-                withAnimation(.easeOut(duration: 0.18)) { turning = true }
-                try? await Task.sleep(for: .milliseconds(220))
-                enter(next)
-                try? await Task.sleep(for: .milliseconds(160))
-                withAnimation(.easeOut(duration: 0.35)) { turning = false }
-            }
-            return
-        }
+        // Straight to another: what is on screen stays until the light has covered it.
+        if let next, phase == .main, !pins.has(next.syncId) { return comeIn(next, .change) }
+        stepOut()
+        if let next { return choose(next) }
         guard playback != nil else { return go(.who) }
         leavePlayer?()
         playback = nil; choosingSubtitles = nil
@@ -432,12 +423,28 @@ public final class AppModel {
         nextFrame { self.go(.who) }
     }
 
+    /// What is playing, on screen or aside, goes with the profile it was for.
+    func dropFilm() {
+        guard playback != nil else { return }
+        leavePlayer?()
+        playback = nil; choosingSubtitles = nil
+    }
+
+    /// Leaves what the profile that is on was doing.
+    func stepOut() {
+        leaveSettings()
+        extras.party.stepOut()
+        homeTask?.cancel()
+        settingUp = false
+        pages = []
+    }
+
     public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
 
     /// Checks a typed PIN against the wait the wrong tries have earned.
-    public func tryPin(_ p: Profile, _ pin: String) -> PinAnswer {
+    func tryPin(_ p: Profile, _ pin: String, from: CGRect? = nil) -> PinAnswer {
         let answer = provePin(p, pin)
-        if answer == .right { enter(p) }
+        if answer == .right { comeIn(p, from: from) }
         return answer
     }
 
@@ -445,7 +452,8 @@ public final class AppModel {
 
     public func cancelPin() { go(.who) }
 
-    public func enter(_ p: Profile) {
+    /// `under`: the light that covers the window meanwhile; the app stands there at once behind it.
+    func enter(_ p: Profile, under entry: ProfileEntry? = nil) {
         homeTask?.cancel()
         settings = nil
         active = p
@@ -469,19 +477,27 @@ public final class AppModel {
         browse = nil
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
-        settingUp = true
+        settingUp = entry == nil
+        if entry != nil { forward = true; phase = .main }
         homeTask = Task { [weak self] in
             guard let self else { return }
-            // One turn for the main window to be built, out of sight, before anything moves.
-            try? await Task.sleep(for: .milliseconds(20))
-            guard !Task.isCancelled, active?.syncId == p.syncId else { return }
-            Timing.mark("home moves in")
-            go(.main)
-            settingUp = false
+            if entry == nil {
+                // One turn for the main window to be built, out of sight, before anything moves.
+                try? await Task.sleep(for: .milliseconds(20))
+                guard !Task.isCancelled, active?.syncId == p.syncId else { return }
+                Timing.mark("home moves in")
+                go(.main)
+                settingUp = false
+            }
             // What the network brings waits for the movement to finish.
-            let settled = ContinuousClock.now + .milliseconds(600)
+            let settled = ContinuousClock.now + .milliseconds(entry.map { Int($0.endAt - $0.commitAt) } ?? 600)
             if harbor.signedIn { try? await pullAccount() }
-            extras.greetings.greet(p)
+            if entry == nil { extras.greetings.greet(p) } else {
+                Task {
+                    try? await Task.sleep(until: settled)
+                    if active?.syncId == p.syncId, phase == .main { extras.greetings.greet(p) }
+                }
+            }
             await loadHome(notBefore: settled)
         }
     }

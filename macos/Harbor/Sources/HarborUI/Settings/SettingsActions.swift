@@ -121,6 +121,7 @@ extension AppModel {
             extras.trackerRows.forget(profile: id)
             SportsStores(store, profile: id).forget()
             store.remove("sharedPin.\(id)")
+            store.remove(Self.entrySound(id))
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
             try? FileManager.default.removeItem(at: HomeContent.file(id))
