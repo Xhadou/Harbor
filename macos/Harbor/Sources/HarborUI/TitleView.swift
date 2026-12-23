@@ -275,6 +275,8 @@ struct TitleView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model); await title.track(model) } } }
+        // A page opened from a link can be here before it is known which services the profile has.
+        .onChange(of: [model.extras.sites.letterboxdOn, model.extras.sites.publicMetaState.connected]) { Task { await title.trackSites(model) } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
         .onKeyPress(.escape) { if writing { return .ignored }; model.back(); return .handled }
         .onKeyPress(.upArrow) { if writing { return .ignored }; nav.move(dx: 0, dy: -1); return .handled }
@@ -288,6 +290,7 @@ struct TitleView: View {
         }
         .task {
             await title.load(model)
+            Task { await desk.load(title, model) }
             Task { await pictures.load(title.ref, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }

@@ -871,7 +871,7 @@ private struct AboutGenre: View {
             for g in Genres.movie + Genres.tv { page.nav.pressing(CardID(row: "genres", item: g.name)) { pick(g.name) } }
         }
         .onChange(of: Asked(name: name, kind: kind, filters: filters), initial: true) {
-            let next = GridModel(session.browsing.grid(genre: id, name: name, kind: kind, filters: filters) { [weak session] in await session?.listedScore($0) })
+            let next = GridModel(session.browsing.grid(genre: id, name: name, kind: kind, filters: filters) { await session.listedScore($0) })
             next.more()
             withAnimation(Motion.quick) { grid = next }
         }

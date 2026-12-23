@@ -19,7 +19,8 @@ build="$(git -C "$repo" rev-list --count HEAD 2>/dev/null || echo 1)"
 
 # Test builds read the HARBOR_… switches (HarborEnvironment.current); package-app.sh asks for one
 # that doesn't. HARBOR_DRIVE=1 lets a test build be driven from a file (Shell/DevDrive.swift).
-flags=(-c release --package-path "$pkg")
+# HARBOR_BUILD=debug builds in seconds after a small change; only for looking at it here.
+flags=(-c "${HARBOR_BUILD:-release}" --package-path "$pkg")
 [ -n "${HARBOR_SHIPPING:-}" ] || flags+=(-Xswiftc -DHARBOR_DEV)
 [ -z "${HARBOR_SHIPPING:-}" ] && [ -n "${HARBOR_DRIVE:-}" ] && flags+=(-Xswiftc -DHARBOR_DRIVE)
 swift build "${flags[@]}" --product HarborApp

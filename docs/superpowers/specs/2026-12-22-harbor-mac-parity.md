@@ -14,6 +14,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | ------------------------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Sign in, make an account, recovery key, sign out, delete account   | yes    |                                                                                                                                      |
 | Who's watching, profile PINs, kids PIN, forgotten PIN              | yes    |                                                                                                                                      |
+| Using it without Stremio, and signing in to Stremio later          | yes    | The titles, addons and places kept until then go into the Stremio account                                                            |
 | 15 display languages                                               | yes    |                                                                                                                                      |
 | Sidebar, Home, title page grown from the card, Reduce Motion       | yes    |                                                                                                                                      |
 | Menu bar                                                           | yes    |                                                                                                                                      |
@@ -115,13 +116,13 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | General          | Nothing                                                                                                                                                                      |
 | Account          | Nothing that can be reached: Nuvio and the addon mode have no page in the current Mac edition. An uploaded picture stays on the Mac it was chosen on                         |
 | Trackers         | Last.fm only exists as a stored key in the current app; no page offers it                                                                                                    |
-| Playback         | Engine choice                                                                                                                                                                |
+| Playback         | Nothing: mpv is its only engine                                                                                                                                              |
 | Languages        | Nothing                                                                                                                                                                      |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                  |
 | Appearance       | Nothing that can be reached. Left out on purpose: poster shine and glass drawn by the app; the player clock belongs to the player layout                                     |
 | Shortcuts        | Restart server. Keyboard and TV-style navigation switches                                                                                                                    |
 | Updates & backup | Nothing. The update row sits in Advanced, About; the back-up has a tab there                                                                                                 |
-| Advanced         | Metadata: episode order. Sports access                                                                                                                                       |
+| Advanced         | Sports access                                                                                                                                                                |
 | More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Badges, Award icons, Webhooks, Relay (partly: no deploying of an own relay). Missing: Anime (SVP) |
 
 The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,

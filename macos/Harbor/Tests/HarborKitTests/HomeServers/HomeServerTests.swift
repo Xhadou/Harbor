@@ -101,7 +101,7 @@ private func episode(_ s: Int, _ e: Int, _ end: Int? = nil, tmdb: Int? = 8) -> S
 
     @Test func playNeverCrossesOverUnasked() {
         func copy(_ c: String, _ v: String = "v1") -> ServerCopy {
-            ServerCopy(connection: ServerConnection(id: c, profile: "p", provider: .plex, name: c, origin: "http://\(c)", userId: "u", priority: 0), item: item(on: c), version: version(v))
+            ServerCopy(connection: ServerConnection(id: c, profile: "p", provider: .plex, name: c, origin: "http://\(c)", userId: "u", priority: 0, now: 1), item: item(on: c), version: version(v))
         }
         #expect(PlaybackPlace.local.decide(local: 0, copies: [copy("a")], preferred: nil) == .choose)
         #expect(PlaybackPlace.online.decide(local: 1, copies: [copy("a")], preferred: nil) == .online)
