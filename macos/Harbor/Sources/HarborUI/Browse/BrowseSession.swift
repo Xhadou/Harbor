@@ -224,6 +224,8 @@ final class BrowseSession {
     var showsSeen: [String: Bool] = [:]
     /// Shows a tracker has, which can be dropped there.
     var droppable: [String: TitleStanding] = [:]
+    /// How far down each title's page was, for as long as Harbor runs.
+    @ObservationIgnored var leftOff: [String: CGFloat] = [:]
     @ObservationIgnored private var menuAsked: [String: ContinuousClock.Instant] = [:]
 
     /// Whether an open menu may ask about this now. It asks as it is drawn, and is drawn again with

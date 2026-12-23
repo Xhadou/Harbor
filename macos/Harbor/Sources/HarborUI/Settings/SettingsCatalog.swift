@@ -569,6 +569,7 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("Title pages"), subtitle: trKey("How a show or movie detail page behaves when you open it."), rows: [
                 toggle("showWatchedButton", trKey("Mark watched button"),
                        trKey("Show a button on the detail page to mark a title or episode as watched. Syncs to Trakt and Simkl if connected.")),
+                toggle("resumeDetailScroll", trKey("Remember your place on show pages"), trKey("Reopen a show at the position where you left it, including its episode list.")),
                 toggle("heroBackdropCarousel", trKey("Cycle the backdrop"), trKey("Fade between available backdrops. A pinned backdrop or reduced-motion preference keeps the image still.")),
                 toggle("streamBackdropBlur", trKey("Blur stream backdrop"), trKey("Soften the artwork behind the stream picker.")),
             ]),

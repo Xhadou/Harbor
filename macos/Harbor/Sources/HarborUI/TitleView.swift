@@ -205,6 +205,36 @@ private extension TitleRef {
 
 /// A title's page (detail.tsx): the backdrop with its logo, facts and Play, then the story and,
 /// for a show, its seasons and episodes with what was watched said in words under each picture.
+/// Opens a page where it was left (use-scroll-memory), as soon as it is long enough for that. Whoever
+/// scrolls first keeps the page.
+private struct KeepsPlace: ViewModifier {
+    let page: String
+    /// Without one, a page opens at its top.
+    let session: BrowseSession?
+    let ready: Bool
+    @State private var position = ScrollPosition(edge: .top)
+    @State private var length: CGFloat = 0
+    @State private var settled = false
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($position)
+            .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y.rounded()) } action: { _, y in if settled { session?.leftOff[page] = y > 8 ? y : nil } }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height - $0.containerSize.height } action: { _, l in length = l }
+            .onScrollPhaseChange { _, phase in if phase == .interacting || phase == .tracking { settled = true } }
+            .task(id: ready) {
+                guard ready else { return }
+                guard let at = session?.leftOff[page] else { settled = true; return }
+                for _ in 0..<40 where !settled {
+                    position.scrollTo(y: min(at, max(0, length)))
+                    if length >= at { break }
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                settled = true
+            }
+    }
+}
+
 struct TitleView: View {
     let model: AppModel
     let active: Bool
@@ -246,12 +276,13 @@ struct TitleView: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
                 .task(id: title.arrived) {
                     // Someone who has been here before finds the page at the episode they are on; whoever scrolls first keeps the page.
-                    guard title.arrived, model.flag("episodeAutoScroll"), let e = title.opening?.episode, title.place != nil || !title.watched.isEmpty,
+                    guard title.arrived, model.flag("episodeAutoScroll"), !model.flag("resumeDetailScroll") || session?.leftOff[title.ref.id] == nil, let e = title.opening?.episode, title.place != nil || !title.watched.isEmpty,
                           (try? await Task.sleep(for: .milliseconds(650))) != nil, !pastHero, nav.focus == Self.play || nav.focus == nil else { return }
                     withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { proxy.scrollTo(CardID(row: "episodes", item: e.id).key, anchor: .center) }
                 }
             }
             .scrollIndicators(.automatic)
+            .modifier(KeepsPlace(page: title.ref.id, session: model.flag("resumeDetailScroll") ? session : nil, ready: title.arrived))
             .quiets(nav)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.55 } action: { _, past in
                 withAnimation(Motion.quick) { pastHero = past }

@@ -202,7 +202,11 @@ extension AppModel {
     // MARK: Values
 
     /// A setting as the profile (or this Mac) has it, else the current app's default.
-    func setting(_ key: String) -> JSON? { settings?[key] ?? macDefaultSettings[key] ?? deviceDefaults[key] }
+    func setting(_ key: String) -> JSON? {
+        // On, it only counts when it was switched on on a Mac: a title page opens at its top (mac-chrome.ts).
+        if key == "resumeDetailScroll", settings?["_macDetailTopV1"]?.looseBool != true { return false }
+        return settings?[key] ?? macDefaultSettings[key] ?? deviceDefaults[key]
+    }
 
     func flag(_ key: String) -> Bool { setting(key)?.looseBool ?? false }
 
@@ -211,6 +215,8 @@ extension AppModel {
     /// Shows a change at once and saves it a moment later, so a slider isn't a hundred writes.
     func change(_ changes: [String: JSON?]) {
         guard let p = active, !changes.isEmpty else { return }
+        var changes = changes
+        if changes["resumeDetailScroll"] != nil { changes["_macDetailTopV1"] = true }
         if center.waitingFor != p.syncId, center.waitingFor != nil { Task { await flushSettings() } }
         settings = applied(settings ?? macDefaultSettings, changes)
         center.waiting.merge(changes) { $1 }
