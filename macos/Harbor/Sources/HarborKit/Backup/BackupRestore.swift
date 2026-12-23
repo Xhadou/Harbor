@@ -22,7 +22,7 @@ public struct BackupShare: Sendable {
     static let paths = ["downloadDir", "localSubtitleFolder", "streamCacheDir", "playbackCacheDir", "playerExternalMpvPath", "playerAnime4kFolder", "svpVpyPath"]
     static let taken = ["harbor.pageRows.", "harbor.pagecollrows.v1", "harbor.pinnedcatalogs.v1", "harbor.collections.", "harbor.search.recent", "harbor.reminders.",
                         "harbor.newEpisodes.dismissed.", "harbor.anime.detected.v2", "harbor.queue.v2.profile.", "harbor.player.prefs.v1", "harbor.player.chrome.profiles.v1",
-                        "harbor.playback-history.v1.", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1", "harbor.together.name", "harbor.together.followHostExit",
+                        "harbor.playback-history.v1.", "harbor.playback-online-source.v1.", "harbor.season-lock.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1", "harbor.together.name", "harbor.together.followHostExit",
                         "harbor.addons.disabled.", "harbor.addonOrderBackups"]
 
     // MARK: Whose is what
@@ -150,7 +150,7 @@ public struct BackupShare: Sendable {
         for k in made.keys where k != "roster" {
             guard let new = made.string(k) else { continue }
             // Lists by title: another title's entry stays.
-            let byTitle = k == "sources.\(profile)" || k == "tracks.\(profile)"
+            let byTitle = ["sources.\(profile)", "tracks.\(profile)", SourceHistory.played(profile), SourceHistory.series(profile), SourceHistory.seasons].contains(k)
             store.set(byTitle ? Self.object(store.string(k)).merging(Self.object(new)).text : new, for: k)
         }
         for k in sealed.keys { if let v = sealed.string(k) { secrets.set(v, for: k) } }

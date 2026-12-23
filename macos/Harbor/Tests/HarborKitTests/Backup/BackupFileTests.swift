@@ -224,6 +224,20 @@ struct BackupFileTests {
         #expect(queue == WatchQueue(store: from, profile: "sync-a").state && queue.resumeItem != nil && queue.history.count == 1 && queue.shows.count == 1)
     }
 
+    @Test func whatWasWatchedFromComesBackBesideNewer() async throws {
+        let (parts, store, secrets) = try await ours()
+        var s = PlayedSource(); s.addonId = "a"; s.bingeGroup = "old"
+        SourceHistory(store).note(s, profile: "sync-a", title: "tt1", season: 1, episode: 2, locks: true)
+        let made = try BackupFile.make(BackupMaker.entries(parts, profile: "sync-a", store: store, secrets: secrets), wanted: BackupSection.allCases, passphrase: pass, app: "2.0.0")
+        let share = try #require(BackupShare.of(try BackupFile(parsing: made.text).opened(pass), active: ada, profiles: [ada, ben]).first)
+        let there = MemoryStore(), h = SourceHistory(there)
+        s.bingeGroup = "other"
+        h.note(s, profile: "sync-a", title: "tt2", season: 1, episode: 1, locks: true)
+        share.keep(store: there, secrets: MemoryStore())
+        #expect(h.played(profile: "sync-a", title: "tt1", season: 1, episode: 2)?.bingeGroup == "old" && h.last(profile: "sync-a", title: "tt1")?.bingeGroup == "old")
+        #expect(h.season(title: "tt1", 1)?.bingeGroup == "old" && h.season(title: "tt2", 1)?.bingeGroup == "other" && h.last(profile: "sync-a", title: "tt2") != nil)
+    }
+
     private func normal(_ s: String) throws -> JSON { (try? JSON(parsing: s)) ?? .string(s) }
 
     @Test func noSecretIsEverWrittenInTheOpen() async throws {

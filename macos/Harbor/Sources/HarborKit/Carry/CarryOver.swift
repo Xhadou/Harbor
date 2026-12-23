@@ -36,7 +36,7 @@ public struct CarryOver {
     static let keys: Set<String> = [
         "harbor.sync.idmap", "harbor.profiles.v1", "harbor.account.owner", "harbor.sync.account", "harbor.account.ended", "harbor.settings.shared", "harbor.settings",
         "harbor.pintries.v1", "harbor.collections.v1", "harbor.pagecollrows.v1", "harbor.pinnedcatalogs.v1", "harbor.search.recent",
-        "harbor.player.prefs.v1", "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
+        "harbor.player.prefs.v1", "harbor.season-lock.v1", "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
@@ -47,7 +47,7 @@ public struct CarryOver {
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
-        "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
+        "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.playback-online-source.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
         "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
         SportsStores.favouritesKey + ".", SportsStores.remindersKey + ".",
@@ -211,11 +211,22 @@ public struct CarryOver {
         for (local, sync) in ids {
             let sources = lastSources(Self.object(old.local["harbor.playback-history.v1.\(local)"]))
             merge(sources, into: "sources.\(sync)", most: 120, as: "last sources")
+            merge(sourceEntries("harbor.playback-history.v1.\(local)"), into: SourceHistory.played(sync), most: 200, as: "last sources")
+            merge(sourceEntries("harbor.playback-online-source.v1.\(local)"), into: SourceHistory.series(sync), most: 200, as: "last sources")
             merge(tracks(), into: "tracks.\(sync)", most: 200, as: "languages picked for a show")
             if let queue = Self.queue(Self.object(old.local["harbor.queue.v2.profile.\(local)"])) { put("queue.\(sync)", queue.serialized, as: "queue") }
             if let bars = playerBars() { put(LayoutProfiles.key(sync), bars, as: "player layouts") }
         }
+        merge(sourceEntries("harbor.season-lock.v1"), into: SourceHistory.seasons, most: 300, as: "last sources")
         finished()
+    }
+
+    /// The sources videos, titles and seasons were watched from, with a digest where a link was.
+    private func sourceEntries(_ key: String) -> JSON.Object {
+        JSON.Object(Self.object(old.local[key]).compactMap { e in
+            guard !["local:", "iptv:", "playback-private:"].contains(where: e.key.hasPrefix), let s = PlayedSource(e.value), s.isOnline || s.link != nil else { return nil }
+            return (e.key, s.json)
+        })
     }
 
     /// Links were never kept, being private: only the release a title was played from, by its addon
@@ -467,12 +478,14 @@ public struct CarryOver {
         guard !fresh.isEmpty else { return }
         for (k, v) in fresh { all[k] = v }
         var kept = JSON.Object()
-        for e in all.sorted(by: { ($0.value.object?.int("at") ?? 0, $1.key) > ($1.value.object?.int("at") ?? 0, $0.key) }).prefix(most) { kept[e.key] = e.value }
+        for e in all.sorted(by: { (Self.moment($0.value), $1.key) > (Self.moment($1.value), $0.key) }).prefix(most) { kept[e.key] = e.value }
         store.set(JSON.object(kept).serialized, for: key)
         taken[kind, default: 0] += fresh.count
     }
 
     // MARK: Reading
+
+    private static func moment(_ e: JSON) -> Int { e["at"]?.looseInt ?? e["savedAt"]?.looseInt ?? 0 }
 
     private static func object(_ text: String?) -> JSON.Object { text.flatMap { try? JSON(parsing: $0) }?.object ?? JSON.Object() }
     private static func array(_ text: String?) -> [JSON]? { text.flatMap { try? JSON(parsing: $0) }?.array }

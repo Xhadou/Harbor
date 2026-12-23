@@ -109,6 +109,8 @@ public enum BackupMaker {
         put("harbor.anime.detected.v2", lines("animeTitles"))
         put("harbor.queue.v2.profile.\(me)", queue(store.string("queue.\(profile)"), now))
         put("harbor.player.prefs.v1", tracks(store.string("tracks.\(profile)")))
+        for (to, from) in [("harbor.playback-history.v1.\(me)", SourceHistory.played(profile)), ("harbor.playback-online-source.v1.\(me)", SourceHistory.series(profile)),
+                           ("harbor.season-lock.v1", SourceHistory.seasons)] { out[to] = store.string(from) }
         if let bar = store.string("player.layout.\(profile)").flatMap({ try? JSON(parsing: $0) }) {
             put("harbor.player.chrome.profiles.v1", [
                 "profiles": [["id": "p_harbor_mac", "name": "Harbor", "themeId": "default", "config": bar, "createdAt": JSON(now), "modifiedAt": JSON(now)]],
