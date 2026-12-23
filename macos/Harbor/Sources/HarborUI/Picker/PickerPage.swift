@@ -84,7 +84,7 @@ struct PickerPage: View {
         return r
     }
 
-    private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, change: change) }
+    private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, flat: !beside, change: change) }
 
     private var refreshButton: some View {
         Button { turn += 1 } label: {
@@ -162,34 +162,39 @@ struct PickerSide: View {
     let meta: Meta?
     let desk: SourceDesk
     let state: PickerState
+    /// Over the list instead of beside it: low, so the list is in sight.
+    let flat: Bool
     let change: (Bool) -> Void
     @State private var open = false
 
     var body: some View {
         let still = model.mask(watched: false, next: true).still ? nil : request.episode?.thumbnail
         let wide = still ?? request.title.background ?? request.title.backdrop
+        let layout = flat ? AnyLayout(HStackLayout(alignment: .center, spacing: 20)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
         VStack(alignment: .leading, spacing: 20) {
-            if let wide {
-                Color.clear.aspectRatio(16 / 9, contentMode: .fit)
-                    .overlay { RemoteImage(wide, width: 340, height: 192) }
-                    .overlay { if request.title.logo != nil { LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom) } }
-                    .overlay(alignment: .bottomLeading) {
-                        if let logo = request.title.logo { RemoteImage(logo, width: 180, height: 60, contentMode: .fit).frame(maxWidth: 170, maxHeight: 54, alignment: .bottomLeading).padding(14).opacity(0.85) }
+            layout {
+                if let wide {
+                    Color.clear.aspectRatio(16 / 9, contentMode: .fit)
+                        .overlay { RemoteImage(wide, width: 340, height: 192) }
+                        .overlay { if request.title.logo != nil { LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom) } }
+                        .overlay(alignment: .bottomLeading) {
+                            if let logo = request.title.logo { RemoteImage(logo, width: 180, height: 60, contentMode: .fit).frame(maxWidth: flat ? 110 : 170, maxHeight: flat ? 34 : 54, alignment: .bottomLeading).padding(flat ? 10 : 14).opacity(0.85) }
+                        }
+                        .clipShape(.rect(cornerRadius: Theme.cardRadius))
+                        .frame(maxWidth: flat ? CGFloat(240).fitted : 420)
+                        .transition(.opacity)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    if !eyebrow.isEmpty { Text(eyebrow).font(Typeface.caption.weight(.semibold)).foregroundStyle(Theme.inkMuted) }
+                    Text(name).font(.system(size: flat ? 26 : 30, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(flat ? 2 : 3).fixedSize(horizontal: false, vertical: true)
+                    Text(tally).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).monospacedDigit().fixedSize(horizontal: false, vertical: true).contentTransition(.numericText())
+                    if let words = request.episode?.overview, !words.isEmpty, !model.mask(watched: false, next: true).words {
+                        Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(3).lineLimit(open ? nil : flat ? 2 : 3).contentShape(Rectangle())
+                            .onTapGesture { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { open.toggle() } }
                     }
-                    .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                    .frame(maxWidth: 420)
-                    .transition(.opacity)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                if !eyebrow.isEmpty { Text(eyebrow).font(Typeface.caption.weight(.semibold)).foregroundStyle(Theme.inkMuted) }
-                Text(name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                Text(tally).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).monospacedDigit().fixedSize(horizontal: false, vertical: true).contentTransition(.numericText())
-                if let words = request.episode?.overview, !words.isEmpty, !model.mask(watched: false, next: true).words {
-                    Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(3).lineLimit(open ? nil : 3).contentShape(Rectangle())
-                        .onTapGesture { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { open.toggle() } }
                 }
             }
-            PickerFilters(model: model, state: state, change: change)
+            PickerFilters(model: model, state: state, flat: flat, change: change)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

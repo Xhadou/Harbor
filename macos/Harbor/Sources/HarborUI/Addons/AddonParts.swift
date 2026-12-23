@@ -191,13 +191,16 @@ struct AddonHeading<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
-                if let note { Text(note).font(Typeface.body).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true) }
-            }
-            Spacer(minLength: 0)
-            trailing()
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom, spacing: 16) { words; Spacer(minLength: 0); trailing().fixedSize() }
+            VStack(alignment: .leading, spacing: 14) { words; trailing() }
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
+            if let note { Text(note).font(Typeface.body).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true) }
         }
     }
 }

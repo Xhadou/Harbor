@@ -89,7 +89,11 @@ private struct BarBox: View {
         .opacity(there ? 1 : 0)
         .disabled(!there)
         .animation(Motion.quick, value: there)
-        .onChange(of: focused) { _, on in if on, !model.searching { model.openSearch() } }
+        .onChange(of: focused) { _, on in
+            guard on, !model.searching else { return }
+            // Come to by Tab, or handed on by the window when a page let go of the keyboard: that one is not for searching.
+            if let e = NSApp.currentEvent, e.type == .keyDown, e.keyCode == 48 { model.openSearch() } else { focused = false }
+        }
         .task(id: model.searching) {
             guard model.searching else { focused = false; return }
             // The page beneath loses the keyboard as this one's opens, and the box's with it: asked

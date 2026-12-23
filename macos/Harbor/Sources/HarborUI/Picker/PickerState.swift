@@ -27,6 +27,8 @@ final class PickerState {
     private(set) var shownSort: TableSort?
     private(set) var last: String?
     var filters: SourceTable.Filters = [:]
+    /// Unfolded, where they lie over the list.
+    var filtersOpen = false
     var cachedOnly = false
     var moreOpen = false
     var everyRow = false

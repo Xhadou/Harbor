@@ -166,7 +166,8 @@ struct PlaylistWelcome: View {
                     .padding(26)
                     .background(Theme.surface, in: .rect(cornerRadius: Theme.panelRadius))
             }
-            .frame(width: 600, alignment: .leading)
+            .frame(maxWidth: 600, alignment: .leading)
+            .padding(.horizontal, Theme.pageInset)
             .frame(maxWidth: .infinity)
             .padding(.top, 96).padding(.bottom, 72)
         }
