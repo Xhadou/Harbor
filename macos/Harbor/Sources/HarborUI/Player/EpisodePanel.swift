@@ -118,7 +118,7 @@ struct EpisodePanel: View {
                         .draggable(item.id)
                         .dropDestination(for: String.self) { ids, _ in
                             guard let id = ids.first else { return false }
-                            withAnimation(Motion.quick) { model.changeQueue { $0.move(id, before: item.id) } }
+                            withAnimation(Motion.quick) { model.changeQueue { $0.move(id, onto: item.id) } }
                             return true
                         }
                 }

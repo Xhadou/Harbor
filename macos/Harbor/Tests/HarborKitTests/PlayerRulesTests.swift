@@ -272,7 +272,7 @@ import Testing
         mine.add(item(1)); mine.add(item(2)); mine.add(item(3), next: true)
         #expect(mine.items.map(\.id) == ["tt1:1:3", "tt1:1:1", "tt1:1:2"])
         #expect(mine.items[0].video?.episode == 3 && mine.items[0].genres == ["Drama"])
-        mine.move("tt1:1:3", before: nil)
+        mine.move("tt1:1:3", onto: "tt1:1:2")
         mine.add(item(1))
         #expect(mine.items.map(\.id) == ["tt1:1:2", "tt1:1:3", "tt1:1:1"])
         mine.remove("tt1:1:3")

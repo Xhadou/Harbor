@@ -147,11 +147,11 @@ public struct WatchQueue: Sendable {
     public func clear() { change { s in s.takeOut { _ in true } } }
     public func clearHistory() { change { $0.history = [] } }
 
-    public func move(_ id: String, before other: String?) {
+    /// Gives it the place `other` has.
+    public func move(_ id: String, onto other: String) {
         change { s in
-            guard id != other, let from = s.items.firstIndex(where: { $0.id == id }) else { return }
-            let item = s.items.remove(at: from)
-            s.items.insert(item, at: other.flatMap { o in s.items.firstIndex { $0.id == o } } ?? s.items.count)
+            guard id != other, let from = s.items.firstIndex(where: { $0.id == id }), let to = s.items.firstIndex(where: { $0.id == other }) else { return }
+            s.items.insert(s.items.remove(at: from), at: to)
         }
     }
 
