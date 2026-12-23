@@ -37,12 +37,11 @@ extension AppModel {
     }
 
     private func whatPlays(_ t: TitleRef) async -> SourcesRequest? {
-        func left(_ place: LibItem?, _ id: String) -> Int? { flag("resumePlayback") ? place?.leftAt(id, film: t.isMovie, point: point(t.id)) : nil }
-        if t.isMovie { return SourcesRequest(title: t, videoId: t.id, startMs: left(await place(of: t, imdb: browse?.ids.imdb(t.id)), t.id)) }
+        if t.isMovie { return SourcesRequest(title: t, videoId: t.id, startMs: resumeMs(t, videoId: t.id)) }
         guard let m = try? await meta(t) else { return nil }
         let place = await place(of: t, imdb: m.imdbId)
         guard let v = opening(m, t, place: place, watched: await watched(m, place: place).episodes)?.episode else { return nil }
-        return SourcesRequest(title: t, videoId: v.id, episode: v, startMs: left(place, v.id))
+        return SourcesRequest(title: t, videoId: v.id, episode: v, startMs: resumeMs(t, videoId: v.id))
     }
 
     /// Play's word on a card: whether it carries on from a place.

@@ -39,8 +39,8 @@ public struct StremioEdit: Hashable, Sendable {
                 return set
             }
         case .episodes(let episodes, let on, let videos):
-            // Not written when the stored field can't be lined up with `videos`. Ticked, an episode the saved place
-            // belongs to forgets it, so its card leaves Continue Watching.
+            // Not written when the stored field can't be lined up with `videos`. The episode the saved place belongs
+            // to forgets it: ticked, its card leaves Continue Watching; unticked, it starts from the beginning.
             edited(existing, create: on) { old in
                 var set = JSON.Object()
                 let field = old["watched"]?.text.flatMap { $0.isEmpty ? nil : $0 }
@@ -50,7 +50,7 @@ public struct StremioEdit: Hashable, Sendable {
                     if keys != had, let encoded = WatchedBits.encode(keys, videos) { set["watched"] = .string(encoded) }
                 }
                 let saved = seasonEpisode(id, old["video_id"]?.text)
-                if on, let saved, episodes.contains(saved), (old["timeOffset"]?.text.flatMap(Double.init) ?? 0) > 0 { set["timeOffset"] = 0 }
+                if let saved, episodes.contains(saved), (old["timeOffset"]?.text.flatMap(Double.init) ?? 0) > 0 { set["timeOffset"] = 0 }
                 return set.isEmpty ? nil : set
             }
         case .cleared: edited(existing, create: false) { _ in ["timeOffset": 0] }
@@ -108,6 +108,15 @@ public struct StremioEdit: Hashable, Sendable {
         return existing.map {
             $0.merging(["removed": .bool(removed), "temp": .bool(temp), "_mtime": .string(at), "state": .object(state)])
         } ?? StremioAPI.newItem(id: id, name: name, type: series ? "series" : "movie", poster: poster, removed: removed, temp: temp, at: at, state: state)
+    }
+
+    /// The library with the change in it, unless its item has changed since.
+    public func over(_ library: [LibItem]) -> [LibItem] {
+        let i = library.firstIndex { $0.id == id }, there = i.map { library[$0].stored }
+        guard !StremioWaiting.isOld(self, beside: there), let item = applied(to: there).flatMap({ LibItem(json: .object($0)) }) else { return library }
+        var out = library
+        if let i { out[i] = item } else { out.append(item) }
+        return out
     }
 
     // MARK: Kept as text
@@ -215,6 +224,9 @@ public final class StremioWaiting: Sendable {
         }
     }
 
+    /// It got there.
+    public func settle(_ holder: String, _ edit: StremioEdit) { change { $0.removeAll { $0.holder == holder && $0.edit == edit } } }
+
     public func forget(_ holders: Set<String>) { change { $0.removeAll { holders.contains($0.holder) } } }
 
     private func change(_ edit: (inout [Item]) -> Void) {
@@ -230,10 +242,11 @@ public final class StremioWaiting: Sendable {
         (existing?["_mtime"]?.text.map(isoMs) ?? 0) / 1000 >= edit.t / 1000
     }
 
-    /// Sends the changes of one login in the order they were made. True when none is left.
+    /// Sends the changes of one login in the order they were made. False when Stremio couldn't be reached and it is
+    /// worth trying again soon; what it refused stays for the next launch, or the next sign-in.
     @discardableResult
     public func send(_ holder: String, _ key: String, _ api: StremioAPI) async -> Bool {
-        var written: [String: Int] = [:], refused = false
+        var written: [String: Int] = [:]
         for next in all.filter({ $0.holder == holder }).sorted(by: { $0.edit.t < $1.edit.t }) {
             let e = next.edit
             do {
@@ -245,23 +258,14 @@ public final class StremioWaiting: Sendable {
                     written[e.id] = item["_mtime"]?.text.map(isoMs)
                 }
                 change { $0.removeAll { $0 == next } }
-            } catch is StremioRefused { refused = true } catch { return false }
+            } catch is StremioRefused { continue } catch { return false }
         }
-        return !refused
+        return true
     }
 
     /// The library as it will be once everything here is sent.
     public func over(_ library: [LibItem], of holder: String) -> [LibItem] {
-        let mine = of(holder)
-        guard !mine.isEmpty else { return library }
-        var out = library
-        for e in mine.sorted(by: { $0.t < $1.t }) {
-            let i = out.firstIndex { $0.id == e.id }, there = i.map { out[$0].stored }
-            if Self.isOld(e, beside: there) { continue }
-            guard let item = e.applied(to: there).flatMap({ LibItem(json: .object($0)) }) else { continue }
-            if let i { out[i] = item } else { out.append(item) }
-        }
-        return out
+        of(holder).sorted { $0.t < $1.t }.reduce(library) { $1.over($0) }
     }
 }
 

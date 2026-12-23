@@ -14,7 +14,11 @@ public struct WatchedMarks: Hashable, Sendable {
     public var unwatched: Set<String>
     public var movies: Set<String>
     /// When each "unwatched" was said: what Stremio was told later wins.
-    public var unwatchedAt: [String: Int] = [:]
+    public var unwatchedAt: [String: Int]
+
+    public init(episodes: Set<String> = [], unwatched: Set<String> = [], movies: Set<String> = [], unwatchedAt: [String: Int] = [:]) {
+        self.episodes = episodes; self.unwatched = unwatched; self.movies = movies; self.unwatchedAt = unwatchedAt
+    }
 }
 
 /// A title's library record for one profile (profile-library.ts): the later record decides.

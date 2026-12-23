@@ -174,6 +174,7 @@ final class TitleModel {
 
     func refresh(_ model: AppModel) async {
         guard let m = meta else { return }
+        app = model
         resumes = model.flag("resumePlayback")
         place = await model.place(of: ref, imdb: m.imdbId)
         let w = await model.watched(m, place: place)
@@ -187,8 +188,15 @@ final class TitleModel {
 
     /// Where a film or episode was left, when it is the one asked about and not finished.
     func resumeMs(_ videoId: String) -> Int? {
-        resumes ? place?.leftAt(videoId, film: ref.isMovie) : nil
+        resumes ? app?.leftMs(ref, videoId: ref.isMovie ? ref.id : videoId, imdb: meta?.imdbId) : nil
     }
+
+    /// How much of an episode was seen; nil where it wasn't begun.
+    func part(_ e: EpisodeItem) -> Double? {
+        guard let m = meta, !watched.contains(e.video.key), let share = app?.watching.share(m, e.video, runtime: e.runtime), share > 0 else { return nil }
+        return share
+    }
+    @ObservationIgnored private weak var app: AppModel?
 }
 
 private extension TitleRef {
@@ -540,7 +548,7 @@ struct TitleView: View {
         }
         guard let o = title.opening else { return tr("Play") }
         let s = o.episode.season, e = o.episode.episode
-        return o.resume && title.resumes ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
+        return title.resumeMs(o.episode.id) != nil ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
     }
 
     /// The list has a button of its own where Play doesn't open it.

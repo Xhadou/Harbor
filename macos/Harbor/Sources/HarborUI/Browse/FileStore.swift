@@ -2,12 +2,12 @@ import Foundation
 import HarborKit
 
 /// What is worth keeping between launches but can be fetched again: a file for each key, in the
-/// caches folder.
+/// caches folder. `kept`: it can't be, and macOS may not throw it away.
 final class FileStore: Store {
     private let folder: URL
 
-    init(_ name: String) {
-        folder = AppPaths.caches.appendingPathComponent(name, isDirectory: true)
+    init(_ name: String, kept: Bool = false) {
+        folder = (kept ? AppPaths.support : AppPaths.caches).appendingPathComponent(name, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     }
 

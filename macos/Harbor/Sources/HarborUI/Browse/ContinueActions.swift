@@ -9,7 +9,10 @@ extension AppModel {
         home.keep(p.syncId)
         forgetAtTrackers(item)
         Task {
-            guard await !forgetPlace([item.title.id], videoId: item.videoId), active?.syncId == p.syncId else { return }
+            let done = await forgetPlace([item.title.id], videoId: item.videoId)
+            guard active?.syncId == p.syncId else { return }
+            if done == false { say(tr("Removed on this device. Stremio synchronization is pending."), "clock.arrow.circlepath") }
+            guard done == nil else { return }
             if !home.continueWatching.contains(where: { $0.id == item.id }) {
                 withAnimation(reads) { home.continueWatching.insert(item, at: min(at, home.continueWatching.count)) }
                 home.keep(p.syncId)
@@ -41,7 +44,7 @@ extension AppModel {
         guard let p = active, let lists = browse?.lists.lists else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
         var ids = [t.id]
         for id in [standing.ids.imdb, standing.ids.kitsu.map { "kitsu:\($0)" }, standing.ids.mal.map { "mal:\($0)" }, standing.ids.aniList.map { "anilist:\($0)" }] { if let id, !ids.contains(id) { ids.append(id) } }
-        guard await forgetPlace(ids, dropped: true) else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
+        guard await forgetPlace(ids, dropped: true) != nil else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
         withAnimation(reads) { home.continueWatching.removeAll { ids.contains($0.title.id) } }
         home.keep(p.syncId)
         let outcomes = await lists.drop(standing)

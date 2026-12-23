@@ -40,8 +40,7 @@ final class EpisodeModel {
     }
 
     func resumeMs(_ model: AppModel) -> Int? {
-        guard model.flag("resumePlayback"), let s = place?.state, s.videoId == ref.video.id, s.timeOffset > 5_000, !positionFinished(timeOffset: s.timeOffset, duration: s.duration) else { return nil }
-        return s.timeOffset
+        model.flag("resumePlayback") ? model.leftMs(ref.title, videoId: ref.video.id, imdb: ref.meta.imdbId) : nil
     }
 }
 

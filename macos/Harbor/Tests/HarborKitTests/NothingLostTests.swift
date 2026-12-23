@@ -199,7 +199,7 @@ struct StremioEditTests {
         #expect(stremio.item("tt2")?["state"]?["timeOffset"] == 200_000)
         #expect(stremio.item("tt9")?["state"]?["flaggedWatched"] == 0)
         #expect(again.of("me").isEmpty && StremioWaiting(store).of("kid").count == 1)
-        #expect(await again.send("kid", "other-key", stremio.api) == false)
+        #expect(await again.send("kid", "other-key", stremio.api))
         #expect(again.of("kid").count == 1)
     }
 

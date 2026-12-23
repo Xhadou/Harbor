@@ -62,7 +62,7 @@ public final class AppModel {
     public var searching = false
 
     /// Films the profile has seen, for the "Watched" words under their posters.
-    public private(set) var watchedFilms: Set<String> = []
+    public internal(set) var watchedFilms: Set<String> = []
 
     /// The active profile's addons, as its shelf holds them.
     public private(set) var addons: [Addon] = []
@@ -104,6 +104,11 @@ public final class AppModel {
     let awardIcons: AwardIcons
     let streamBadges: StreamBadgeDesk
     @ObservationIgnored let frames = FrameDesk()
+    @ObservationIgnored private(set) lazy var watching = WatchingDesk(app: self)
+    /// When the account's documents were last read.
+    @ObservationIgnored var accountRead = 0
+    /// Whose library `library` is.
+    @ObservationIgnored var libraryOf: String?
     /// Out since a show was last watched, and whether Home's rows are being arranged (Home/).
     var newEpisodes: [NewEpisode] = []
     var arranging = false
@@ -121,7 +126,7 @@ public final class AppModel {
     @ObservationIgnored private(set) var activeKey: String?
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
     @ObservationIgnored private(set) var privateWatching = true
-    @ObservationIgnored private(set) var library: [LibItem] = [] { didSet { extras.social.watchedChanged() } }
+    @ObservationIgnored var library: [LibItem] = [] { didSet { extras.social.watchedChanged() } }
     public private(set) var language: String
     /// The language last asked for: the screens follow it after the turn, when the direction changes.
     @ObservationIgnored private var spoken: String
@@ -130,7 +135,6 @@ public final class AppModel {
     /// The active profile's settings, with this Mac's own beside them.
     var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?
-    @ObservationIgnored private var saveSeq = 0
 
     public init(environment: [String: String] = HarborEnvironment.current) {
         self.environment = environment
@@ -191,6 +195,7 @@ public final class AppModel {
         Timing.mark("model ready")
         _ = notices
         dock.start()
+        watching.start()
         extras.discord.start()
         DevRun.begin(self)
         if let p = straightIn, environment["HARBOR_DEV_OPEN"] == nil { enter(p) }
@@ -207,6 +212,7 @@ public final class AppModel {
         let account = harbor.accountId
         let docs = try await harbor.state()
         if harbor.accountId != account { return }
+        accountRead = nowMs()
         profiles = harbor.roster(docs)
         if let a = active { active = profiles.first { $0.syncId == a.syncId } ?? a }
         await vault.ingest(docs)
@@ -299,6 +305,7 @@ public final class AppModel {
         extras.identity.stop()
         servers.use(nil)
         local.use(nil)
+        watching.turn(to: nil)
         profiles = []
         pages = []
         home = HomeContent()
@@ -412,6 +419,7 @@ public final class AppModel {
         WhoPrompt(store).chose(p.syncId)
         servers.use(p.syncId)
         local.use(p.syncId)
+        watching.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
         browse = nil
@@ -460,16 +468,15 @@ public final class AppModel {
         if let key { await carryIntoStremio(source, key) }
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
         async let readAddons = ((try? await shelf.read()) ?? []).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
-        async let readLibrary: [LibItem] = key != nil ? ((try? await stremio.library(key!)) ?? []) : await vault.titles(p.syncId).map(\.item)
+        async let readLibrary: [LibItem]? = key != nil ? try? await stremio.library(key!) : await vault.titles(p.syncId).map(\.item)
         let descriptors = await readAddons
         let found = descriptors.compactMap(Stremio.addonOf)
         guard active?.syncId == p.syncId else { return }
         addons = found
-        library = await readLibrary
+        takeLibrary(await readLibrary, p)
         if let key { repairNamesOnce(key, library) }
-        watchedFilms = privateWatching
-            ? await vault.watchedMarks(p.syncId).movies
-            : Set(library.filter { ($0.state?.flaggedWatched ?? 0) > 0 || ($0.state?.timesWatched ?? 0) > 0 }.map(\.id))
+        await readMarks(p)
+        await watching.read()
         await startBrowsing(p, descriptors: descriptors)
         if p.kid {
             // A child has the Kids page alone; of its own things only what it left part-way.
@@ -484,8 +491,7 @@ public final class AppModel {
         }
         var next = HomeContent()
         next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
-        var seenSaved = Set<String>()
-        next.saved = library.filter { seenSaved.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
+        next.saved = savedTitles()
         async let picked = heroPicks(p)
         let rows = await catalogueRows(found)
         allRows = rows
@@ -877,102 +883,14 @@ public final class AppModel {
     func watched(_ meta: Meta, place: LibItem?) async -> Watched {
         guard let p = active else { return Watched(episodes: [], film: false) }
         let ids = idForms([meta.id] + (meta.imdbId.map { [$0] } ?? []))
-        let marks = await vault.watchedMarks(p.syncId)
-        let cloud = privateWatching ? nil : findItem(library, type: meta.type, ids: ids)
+        let marks = marksInVault ? await vault.watchedMarks(p.syncId) : WatchedMarks()
+        let cloud = marksInStremio ? findItem(library, type: meta.type, ids: ids) : nil
         if meta.type == "movie" {
             let film = ownFilmWatched(ids: ids, marks: marks, place: place, point: point(meta.id))
                 || (cloud?.state.map { $0.flaggedWatched > 0 || $0.timesWatched > 0 } ?? false)
             return Watched(episodes: [], film: film)
         }
         return Watched(episodes: episodesWatched(ids: ids, cloud: cloud, videos: meta.videos, marks: marks, place: place, point: point(meta.id)), film: false)
-    }
-
-    /// Ticks or unticks a film, or one episode; a tick also goes to the profile's Trakt and Simkl.
-    public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
-        guard await keepWatched(meta, video: video, on: on) else { return false }
-        extras.social.watchedChanged()
-        extras.sites.ticked(meta, video.map { [seasonEpisode(meta.id, $0.id) ?? SeasonEpisode(season: $0.season, episode: $0.episode)] } ?? [], on)
-        if on, let p = active, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: video?.id ?? meta.id) {
-            Task { await trackers.addWatched(p.syncId, target) }
-        }
-        return true
-    }
-
-    /// Every episode of a show that is out, or takes those marks back.
-    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool { await setWatched(meta, episodes: releasedEpisodes(meta.videos, now: nowMs()), on: on) }
-
-    func setWatched(_ meta: Meta, episodes: [SeasonEpisode], on: Bool) async -> Bool {
-        guard let p = active, !episodes.isEmpty else { return false }
-        do {
-            if privateWatching {
-                guard try await vault.recordEpisodes(p.syncId, id: meta.id, episodes, on: on) else { return false }
-            } else {
-                guard let key = activeKey else { return false }
-                try await stremio.setEpisodesWatched(key, id: meta.id, name: meta.name, poster: meta.poster, videos: meta.videos, episodes, on: on)
-                library = (try? await stremio.library(key)) ?? library
-            }
-        } catch {
-            log.warning("watched marks not saved: \(String(describing: error), privacy: .public)")
-            return false
-        }
-        extras.social.watchedChanged()
-        extras.sites.ticked(meta, episodes, on)
-        if on, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: "\(meta.id):\(episodes[0].season):\(episodes[0].episode)") {
-            Task { await trackers.addWatched(p.syncId, target, episodes: episodes) }
-        }
-        return true
-    }
-
-    /// The mark itself, where the profile keeps them.
-    private func keepWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
-        guard let p = active else { return false }
-        do {
-            if privateWatching {
-                let id = meta.id, s = video?.season, e = video?.episode
-                let done = on ? try await vault.recordWatched(p.syncId, id: id, season: s, episode: e)
-                              : try await vault.recordUnwatched(p.syncId, id: id, season: s, episode: e)
-                if done && video == nil { if on { watchedFilms.insert(id) } else { watchedFilms.remove(id) }; browse?.markedWatched(id, on) }
-                return done
-            }
-            guard let key = activeKey else { return false }
-            if let video {
-                try await stremio.setEpisodeWatched(key, id: meta.id, name: meta.name, poster: meta.poster, videos: meta.videos,
-                                                    season: video.season, episode: video.episode, on: on)
-            } else {
-                try await stremio.setMovieWatched(key, id: meta.id, name: meta.name, poster: meta.poster, on: on)
-                if on { watchedFilms.insert(meta.id) } else { watchedFilms.remove(meta.id) }
-                browse?.markedWatched(meta.id, on)
-            }
-            library = (try? await stremio.library(key)) ?? library
-            return true
-        } catch {
-            log.warning("watched mark not saved: \(String(describing: error), privacy: .public)")
-            return false
-        }
-    }
-
-    /// Takes titles off Continue Watching (cw-dismiss.ts, the TV's dropFromContinue): a profile that
-    /// keeps its places to itself notes it there, as every one does for what never reaches the cloud;
-    /// Stremio's item forgets its place and keeps its history. `dropped`: the show is given up.
-    func forgetPlace(_ ids: [String], videoId: String? = nil, dropped: Bool = false) async -> Bool {
-        guard let p = active else { return false }
-        let key = activeKey, apart = privateWatching, own = apart ? ids : ids.filter { !$0.hasPrefix("tt") && !$0.hasPrefix("tmdb:") }
-        await progressSaved()
-        do {
-            if !own.isEmpty {
-                let noted = dropped ? try await vault.recordDropped(p.syncId, ids: own) : try await vault.recordDismissed(p.syncId, ids: own, videoId: videoId)
-                if !noted, apart { return false }
-            }
-            if !apart, let key {
-                let there = library.filter { ids.contains($0.id) && ($0.state?.timeOffset ?? 0) > 0 }
-                for item in there { try await stremio.clearProgress(key, id: item.id) }
-                if !there.isEmpty, let fresh = try? await stremio.library(key), activeKey == key { library = fresh }
-            }
-            return true
-        } catch {
-            log.warning("continue watching not changed: \(String(describing: error), privacy: .public)")
-            return false
-        }
     }
 
     // MARK: Sources
@@ -1034,11 +952,10 @@ public final class AppModel {
         launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil), carriesOn: true)
     }
 
-    /// Where to start a video: the saved place when it is this video and not finished.
+    /// Where to start a video: the saved place of this very film or episode, when it is not finished.
     func resumeMs(_ title: TitleRef, videoId: String) -> Int? {
-        let item = home.continueWatching.first { $0.title.id == title.id && $0.videoId == videoId }
-        guard flag("resumePlayback"), let item, item.offsetMs > 5_000, !positionFinished(timeOffset: item.offsetMs, duration: item.durationMs, point: point(title.id)) else { return nil }
-        return item.offsetMs
+        guard flag("resumePlayback") else { return nil }
+        return leftMs(title, videoId: videoId)
     }
 
     public func closePlayer() {
@@ -1066,12 +983,22 @@ public final class AppModel {
 
     /// Closes what is playing, saving its place. The player sets it while it is up.
     @ObservationIgnored var leavePlayer: (() -> Void)?
-    @ObservationIgnored private var saving: Task<Void, Never>?
+    @ObservationIgnored var saving: Task<Void, Never>?
     /// What the trackers are still being told, each in order.
     @ObservationIgnored var telling: [Tracker: Task<Void, Never>] = [:]
 
+    /// Pauses what plays; the player sets it while it is up.
+    @ObservationIgnored var restPlayer: (() -> Void)?
+
     /// The window was closed: nothing plays on unseen.
     public func windowClosed() { leavePlayer?() }
+
+    /// It is only put out of sight while something plays: the film waits in it (window-closed-bridge.tsx).
+    public func windowPutAway() -> Bool {
+        guard playback != nil, let restPlayer else { return false }
+        restPlayer()
+        return true
+    }
 
     /// Before quitting: saves the place and gives the write a moment to go out. A slow network
     /// doesn't hold the app open past `limit`.
@@ -1101,16 +1028,14 @@ public final class AppModel {
         await engineGone
     }
 
-    /// On pause, on close, and every minute while playing; never stalls playback, and a save the
-    /// network drops is tried again unless a newer one has come since.
-    func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
-        guard offsetMs >= 5_000, durationMs > 0, !req.isChannel, let profile = active else { return }
+    /// On pause, on close, and every half minute while playing (a minute where the vault keeps it); never
+    /// stalls playback. `resting`: paused or closing.
+    func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int, resting: Bool = true) {
+        guard offsetMs >= 5_000, durationMs > 0, !req.isChannel, active != nil else { return }
         if req.isPlaylistFilm { extras.live?.films.keep(req.videoId, ms: offsetMs, of: durationMs); return }
         if Self.isCloudFile(req.title.id) { return keepCloudPlace(req.title.id, offsetMs: offsetMs, durationMs: durationMs) }
         if let f = req.file { local.place(f.id, offsetMs: offsetMs, durationMs: durationMs) }
         if LocalFile.isOwnId(req.title.id) { return }
-        saveSeq += 1
-        let seq = saveSeq
         let point = point(req.title.id)
         // A sources list still open under the player starts from here the next time.
         let left = positionFinished(timeOffset: offsetMs, duration: durationMs, point: point) ? nil : offsetMs
@@ -1120,54 +1045,7 @@ public final class AppModel {
                 pages[i].page = .sources(r)
             }
         }
-        if privateWatching {
-            let now = nowMs()
-            let progress = OwnProgress.make(id: req.title.id, type: req.title.type, name: req.title.name, poster: req.title.poster,
-                                            videoId: req.videoId, offsetMs: offsetMs, durationMs: durationMs, point: point, now: now)
-            // Shown here at once; the vault write follows.
-            var cw = home.continueWatching.filter { $0.title.id != req.title.id }
-            if !progress.done {
-                var item = ContinueItem(progress.item(now: now))
-                item.title = req.title
-                cw.insert(item, at: 0)
-            }
-            home.continueWatching = cw
-            home.keep(profile.syncId)
-            if progress.watched && req.title.isMovie { watchedFilms.insert(req.title.id); browse?.markedWatched(req.title.id, true) }
-            let vault = vault
-            saving = Task.detached { [weak self] in
-                _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { @Sendable in true }) {
-                    let current = await MainActor.run { self?.saveSeq ?? seq }
-                    if current != seq { return true }
-                    do {
-                        let ok = try await vault.recordWatching(profile.syncId, cw: progress.cw, resumeKey: progress.resumeKey,
-                                                                resume: progress.resume, finishedMovie: progress.finishedMovie)
-                        log.info("vault watching write \(ok ? "sent" : "not sent", privacy: .public)")
-                        if progress.watched, !alreadyMarked(await vault.watchedMarks(profile.syncId), id: req.title.id,
-                                                             season: progress.season, episode: progress.episode) {
-                            let sent = try await vault.recordWatched(profile.syncId, id: req.title.id, season: progress.season, episode: progress.episode)
-                            log.info("vault watched write \(sent ? "sent" : "not sent", privacy: .public)")
-                        }
-                        return true
-                    } catch {
-                        log.warning("vault write failed: \(String(describing: error), privacy: .public)")
-                        return !((error as? HarborError)?.retryable ?? true)
-                    }
-                }
-            }
-        } else if let key = activeKey {
-            let stremio = stremio
-            let videos = req.meta?.videos
-            saving = Task.detached {
-                _ = await retrySave(waitsMs: [0, 2_000, 8_000, 30_000], stillWanted: { true }) {
-                    do {
-                        try await stremio.saveProgress(key, type: req.title.type, id: req.title.id, name: req.title.name, poster: req.title.poster,
-                                                       videoId: req.videoId, offsetMs: offsetMs, durationMs: durationMs, videos: videos, point: point)
-                        return true
-                    } catch { return false }
-                }
-            }
-        }
+        keepPlace(PlaceNow(req, offsetMs, durationMs, t: nowMs()), title: req.title, videos: req.meta?.videos, resting: resting)
     }
 
     /// Once the place just left is in the vault, so a page reads it and not the one before.
