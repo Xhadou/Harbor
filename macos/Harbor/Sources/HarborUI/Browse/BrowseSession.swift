@@ -62,7 +62,7 @@ final class BrowseSession {
     private(set) var mine: [TitleCollection] = []
 
     static let fields = ["region", "tmdbLanguage", "translateTitles", "hideContent", "animeExcludeOrigins", "streaming", "feedLocaleBias", "preferredLanguages",
-                         "customCalendar", "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
+                         "searchTmdbTopMatch", "cwPerProfile", "libraryPerProfile", "_libraryPerProfileV1", "libraryBookmarkedOnly", "uiLanguage",
                          "translateDescriptions", "animeTitleLanguage", "tmdbImageLangs", "homeLanguages", "addonOnlyMetadata"]
     static func reads(_ settings: JSON.Object?) -> JSON.Object { fields.reduce(into: JSON.Object()) { $0[$1] = settings?[$1] } }
 

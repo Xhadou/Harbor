@@ -277,6 +277,11 @@ struct TitleView: View {
             Task { await desk.load(title, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
+        .task(id: active && title.meta != nil ? main?.videoId : nil) {
+            // A page merely passed through asks for nothing.
+            guard active, title.meta != nil, let main, (try? await Task.sleep(for: .milliseconds(700))) != nil else { return }
+            model.lookAhead(main)
+        }
     }
 
     private static let play = CardID(row: "top", item: "play")
@@ -498,19 +503,20 @@ struct TitleView: View {
     private var picksSources: Bool { model.flag("instantPlay") }
     private var marksFilm: Bool { !kid && title.ref.isMovie && title.meta != nil && model.flag("showWatchedButton") }
 
-    private func playMain(list: Bool = false) {
-        if title.ref.isMovie {
-            start(SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)), list: list)
-        } else if let o = title.opening {
-            play(o.episode, list: list)
-        } else if let m = title.meta {
-            // Not out yet, and no episode listed: its first one, should it be early.
-            if let first = m.videos.first { play(first, list: list) } else { start(SourcesRequest(title: title.ref, videoId: "\(m.id):1:1"), list: list) }
-        }
+    private func playMain(list: Bool = false) { if let main { start(main, list: list) } }
+
+    /// What Play starts.
+    private var main: SourcesRequest? {
+        if title.ref.isMovie { return SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)) }
+        if let o = title.opening { return request(o.episode) }
+        // Not out yet, and no episode listed: its first one, should it be early.
+        return title.meta.map { m in m.videos.first.map(request) ?? SourcesRequest(title: title.ref, videoId: "\(m.id):1:1") }
     }
 
+    private func request(_ v: Video) -> SourcesRequest { SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)) }
+
     private func play(_ v: Video, list: Bool = false) {
-        start(SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)), list: list)
+        start(request(v), list: list)
     }
 
     private func start(_ r: SourcesRequest, list: Bool) {

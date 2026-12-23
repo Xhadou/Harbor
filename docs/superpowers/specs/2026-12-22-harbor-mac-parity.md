@@ -37,8 +37,8 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Discover, Movies, Shows, Anime                                                             | partly | Tune anime, MyAnimeList and AniList list rows, daily hero themes                                                                                                 |
 | Kids                                                                                       | partly | No games and facts page                                                                                                                                          |
 | Library: saved, history                                                                    | partly | No PublicMetaDB, My Groups                                                                                                                                       |
-| Calendar                                                                                   | partly | No side filters by provider, country and people; no release webhooks                                                                                             |
-| Collections: own, film series                                                              | partly | No community collections, sending to a friend, tags as filters across collections                                                                                |
+| Calendar                                                                                   | partly | No release webhooks                                                                                                                                              |
+| Collections: own, film series                                                              | partly | No community collections, sending to a friend                                                                                                                    |
 | People, person page                                                                        | partly | No explanation of the rank, no medals, no "born today"                                                                                                           |
 | Studio, network, country, genre and year lists                                             | partly | The list, without the facts, people and franchises around it                                                                                                     |
 | Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                                                  |
@@ -55,20 +55,20 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 ## Title page
 
-| Current app                                                                                           | Native |                                                                                            |
-| ----------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
-| Play and Resume at the right episode, Sources, trailer, library, watched                              | yes    |                                                                                            |
-| Seasons, episodes, mark an episode                                                                    | yes    |                                                                                            |
-| Cast, more like this, ratings                                                                         | yes    |                                                                                            |
-| Downloads from the page                                                                               | yes    | A season at once is built (SeasonDownloadButton), its button on the page is not placed yet |
-| Backdrop trailer                                                                                      | yes    |                                                                                            |
-| Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | yes    |                                                                                            |
-| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | partly | No Letterboxd                                                                              |
-| Awards, podcasts, streaming services, production details, collections it is in                        | yes    |                                                                                            |
-| Pictures gallery; choosing another poster, backdrop or logo                                           | no     |                                                                                            |
-| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    |                                                                                            |
-| Reminders, drop a show                                                                                | yes    |                                                                                            |
-| Arranging the page's sections                                                                         | no     |                                                                                            |
+| Current app                                                                                           | Native |                                                                               |
+| ----------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| Play and Resume at the right episode, Sources, trailer, library, watched                              | yes    |                                                                               |
+| Seasons, episodes, mark an episode                                                                    | yes    |                                                                               |
+| Cast, more like this, ratings                                                                         | yes    |                                                                               |
+| Downloads from the page                                                                               | yes    | One episode, or a season at once                                              |
+| Backdrop trailer                                                                                      | yes    |                                                                               |
+| Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | yes    |                                                                               |
+| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | partly | No Letterboxd                                                                 |
+| Awards, podcasts, streaming services, production details, collections it is in                        | yes    |                                                                               |
+| Pictures gallery; choosing another poster, backdrop or logo                                           | -      | The released Mac app has none: its title page leaves the gallery out on macOS |
+| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    |                                                                               |
+| Reminders, drop a show                                                                                | yes    |                                                                               |
+| Arranging the page's sections                                                                         | -      | Not offered by the released Mac app either                                    |
 
 ## Choosing a source
 
@@ -78,7 +78,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Source first or instant, last source, one source per season              | yes    |                                                           |
 | Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there |
 | Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                              |
-| Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards          |
+| Local copy or stream, home servers                                       | yes    |                                                           |
 | Cache on the service, copy link, open in browser                         | yes    |                                                           |
 
 ## Player
