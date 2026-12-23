@@ -138,6 +138,29 @@ struct BackupFileTests {
         #expect(!service.writes.contains { $0.contains("sealed.watch") || $0.contains("sealed.library") })
     }
 
+    @Test func aRestoreSaysWhetherItHadBegun() async throws {
+        let share = BackupShare.of(try file("everything").opened(pass), active: ada, profiles: [ada, ben])[0]
+        for (saves, begun) in [(0, false), (1, true), (3, true)] {
+            let store = MemoryStore(), secrets = MemoryStore()
+            store.set("acct", for: "harborUserId")
+            secrets.set(testVaultKey.base64EncodedString(), for: "vaultKey.acct")
+            let harbor = HarborAccount(store: store, secrets: secrets, http: StubHTTP { _ in throw Unreachable() }, api: "https://harbor.test")
+            let vault = Vault(store: store, secrets: secrets, harbor: harbor, sync: Leaving(after: saves))
+            do { _ = try await vault.restore(share, titles: true, alike: ["sync-a"]); Issue.record("it went through") } catch { #expect((error is BackupInterrupted) == begun, "\(saves)") }
+        }
+    }
+
+    /// A service that is gone after so many saves.
+    private final class Leaving: SyncDocs {
+        let inner = FakeService(), left: Locked<Int>
+        init(after n: Int) { left = Locked(n) }
+        func state() async throws -> [JSON] { try await inner.state() }
+        func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object? {
+            guard left.withLock({ $0 -= 1; return $0 >= 0 }) else { throw Unreachable() }
+            return try await inner.push(key, baseRev: baseRev, value: value)
+        }
+    }
+
     // MARK: Ours
 
     private static let playlists = """

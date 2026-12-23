@@ -147,7 +147,7 @@ private struct LineLayout: Layout {
     }
 }
 
-private struct FieldInRow: PreferenceKey {
+struct FieldInRow: PreferenceKey {
     static let defaultValue = false
     static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }

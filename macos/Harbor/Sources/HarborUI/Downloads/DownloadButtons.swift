@@ -165,6 +165,17 @@ extension PlayerModel {
         default: tr("Download video")
         }
     }
+
+    /// Under the pointer it says more (download-button.tsx).
+    var downloadTip: String {
+        guard let d = download else { return tr("Download") }
+        return switch d.status {
+        case .downloading, .paused: DownloadText.tip(d, speed: app?.extras.downloads.speeds[d.id] ?? 0)
+        case .done: tr("Saved to {folder} · open folder", ["folder": d.file.deletingLastPathComponent().lastPathComponent])
+        case .error: tr("Failed: {message}", ["message": d.error ?? tr("download error")])
+        default: downloadLabel
+        }
+    }
 }
 
 struct DownloadControl: View {
@@ -183,7 +194,7 @@ struct DownloadControl: View {
                 }
             }
         }
-        .buttonStyle(BarButton()).help(model.downloadLabel).accessibilityLabel(model.downloadLabel)
+        .buttonStyle(BarButton()).help(model.downloadTip).accessibilityLabel(model.downloadLabel)
     }
 }
 

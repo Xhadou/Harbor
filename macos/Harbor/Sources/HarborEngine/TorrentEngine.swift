@@ -86,10 +86,14 @@ public struct TorrentEngine: Sendable {
             public let ok: Bool
             public let warn: Bool
             public let detail: String
+
+            public init(label: String, ok: Bool, warn: Bool, detail: String) { (self.label, self.ok, self.warn, self.detail) = (label, ok, warn, detail) }
         }
 
         public let pass: Bool
         public let steps: [Step]
+
+        public init(pass: Bool, steps: [Step]) { (self.pass, self.steps) = (pass, steps) }
     }
 
     private struct One: Encodable {

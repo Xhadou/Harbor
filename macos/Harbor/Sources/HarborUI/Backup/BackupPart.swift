@@ -7,8 +7,18 @@ struct BackupPart: View {
     @State private var saved = false
     @State private var busy = false
 
+    @State private var earlier = false
+    @State private var bringing = false
+
     var body: some View {
         SettingLines {
+            if earlier {
+                SettingLine(id: "backup.recover", title: tr("Restore previous settings"),
+                            desc: tr("Updating separated settings per profile, which may have reset your theme and keys. Harbor still has your old setup saved. Bring it back on this profile, then reload."), press: recover) {
+                    Button(bringing ? tr("Restoring...") : tr("Restore"), action: recover).buttonStyle(.settingMain).disabled(bringing)
+                }
+                .transition(.opacity)
+            }
             SettingLine(id: "backup.export", title: tr("Export your setup"),
                         desc: tr("Choose which parts of your setup to save in one backup file. Your Stremio sign-in is excluded."), press: export) {
                 Button(action: export) {
@@ -22,6 +32,19 @@ struct BackupPart: View {
             }
         }
         .animation(Motion.quick, value: saved)
+        .task(id: model.active?.syncId) {
+            let offered = await model.canRecoverSettings()
+            withAnimation(Motion.quick) { earlier = offered }
+        }
+    }
+
+    private func recover() {
+        guard !bringing else { return }
+        bringing = true
+        Task {
+            if await model.recoverSettings() { model.startAgain() } else { model.center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true) }
+            bringing = false
+        }
     }
 
     private func export() {
@@ -260,12 +283,11 @@ private struct RestoreDialog: View {
                 }
                 open = with
             }
-            guard await model.restore(open) else {
-                error = tr("Couldn't reach Harbor. Check your connection and try again.")
-                return
+            switch await model.restore(open) {
+            case .done: close(); model.startAgain()
+            case .nothing: error = tr("Couldn't reach Harbor. Check your connection and try again.")
+            case .partly: error = tr("Restore did not finish. Some settings may already have changed. Free some storage, then try again.")
             }
-            close()
-            model.startAgain()
         }
     }
 }

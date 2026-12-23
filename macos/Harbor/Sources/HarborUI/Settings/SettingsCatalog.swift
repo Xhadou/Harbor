@@ -120,7 +120,7 @@ enum SettingsCatalog {
 
     static let pages: [SettingsPage] = [
         general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
-        tuning, shaders, torrents, streamFilters, plugins, storage, playerLayout, badges, awardIconPage, webhooks, relay, licences,
+        tuning, shaders, torrents, streamFilters, plugins, storage, playerLayout, badges, awardIconPage, webhooks, relay, bugReport, licences,
     ]
 
     // MARK: Pieces
@@ -206,6 +206,8 @@ enum SettingsCatalog {
                             control: .menu { _ in [10, 20, 30, 45, 60].map(seconds) }, shown: { $0.flag("autoNextStreamOnStall") }),
                 toggle("keepSourceNextEpisode", trKey("Keep same source on next episode"),
                        trKey("When auto-playing the next episode, keep the same release/source you were just watching instead of Harbor's top-ranked stream. Falls back to the best stream if that source isn't available.")),
+                toggle("torrentFullDownload", trKey("Download the whole file while streaming"),
+                       trKey("Downloads the whole torrent into Harbor's stream cache in the background as you watch, even while paused, so big remuxes pre-load. P2P only: debrid and other HTTPS streams stay in memory and are never written to disk. Uses more disk and bandwidth; cleared when you switch or close.")),
             ]),
         ]),
         SettingsTab(id: "upnext", label: trKey("Up next"), sections: [
@@ -671,6 +673,15 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build")), toggle("about", trKey("Get beta updates")), toggle("about", trKey("Roll back to an earlier build"))], view: .about),
             onboardingSection,
+        ]),
+    ])
+
+    // MARK: Report a bug
+
+    private static let bugReport = SettingsPage(id: "bug", label: trKey("Report a bug"), symbol: "ladybug", more: true, tabs: [
+        SettingsTab(id: "report", label: trKey("Report a bug"), sections: [
+            SettingsSection(rows: [toggle("bug.summary", trKey("What broke?")), toggle("bug.playerLog", trKey("Export player log")), toggle("bug.requestLog", trKey("Request timing log")), toggle("bug.sent", trKey("What gets sent"))],
+                            view: .made { AnyView(BugReportPart(model: $0)) }),
         ]),
     ])
 

@@ -178,6 +178,9 @@ struct TorrentEnginePart: View {
                     Text(bad ? tr("Error") : up ? tr("Running") : tr("Stopped")).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 }
             }
+            if bad {
+                NotePart(text: trKey("If streams stop loading, hit Clear & restart below to wipe the engine and start it fresh on a new port.")).transition(.opacity)
+            }
             if Engine.shared.isRunning, !model.flag("torrentsDisabled") {
                 SettingLine(id: "p2p.restart", title: tr("Restart engine"), desc: tr("Stops and starts the engine. Cached stream files are kept.")) {
                     Button(busy == "restart" ? tr("Restarting") : tr("Restart engine")) { go("restart") { try await $0.restart() } }.buttonStyle(.setting).disabled(busy != nil)
@@ -191,8 +194,10 @@ struct TorrentEnginePart: View {
                     .buttonStyle(.settingDanger).disabled(busy != nil)
                 }
             }
+            EngineTestLines(model: model, busy: $busy)
         }
         .animation(Motion.quick, value: up)
+        .animation(Motion.quick, value: bad)
         .task {
             while !Task.isCancelled {
                 // Asked only while it is up: looking at Settings starts nothing.

@@ -48,6 +48,10 @@ public struct DeadSources: Sendable {
         store.set(JSON.object(all).serialized, for: Self.key)
     }
 
+    /// Every one gets another chance.
+    public func clearAll() { store.remove(Self.key) }
+    public var count: Int { read().count }
+
     /// Those of now, read once for a whole list.
     public var list: List { List(names: Set(read().map(\.key))) }
 

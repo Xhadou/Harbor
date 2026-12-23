@@ -170,6 +170,7 @@ extension SettingsCatalog {
         SettingsTab(id: "engine", label: trKey("Engine"), sections: [
             SettingsSection(title: trKey("Local engine"), subtitle: trKey("Built-in peer-to-peer streaming, served from your own machine."), rows: [
                 toggle("p2p.status", trKey("Engine status")), toggle("p2p.restart", trKey("Restart engine")), toggle("p2p.clear", trKey("Clear & restart")),
+                toggle("p2p.test", trKey("Run self-test")), toggle("p2p.copy", trKey("Copy diagnostics")), toggle("p2p.folder", trKey("Reveal engine folder")),
             ], view: .torrentEngine),
             SettingsSection(group: trKey("P2P streaming"), rows: [
                 toggle("torrentsDisabled", trKey("Disable P2P entirely"),
@@ -188,6 +189,11 @@ extension SettingsCatalog {
     // MARK: Storage
 
     static let storage = SettingsPage(id: "storage", label: trKey("Storage"), symbol: "internaldrive", more: true, tabs: [
+        SettingsTab(id: "overview", label: trKey("Overview"), sections: [
+            SettingsSection(title: trKey("Storage overview"),
+                            subtitle: trKey("Review local app data and caches. Cached pages rebuild as you browse; temporary video files are managed separately."),
+                            rows: [toggle("storage.used", trKey("Space in use"))], view: .made { AnyView(StorageOverviewPart(model: $0)) }),
+        ]),
         SettingsTab(id: "video", label: trKey("Video files"), sections: [
             SettingsSection(
                 title: trKey("Stream cache"),
@@ -201,6 +207,8 @@ extension SettingsCatalog {
                 SettingsRow(id: "streamCacheMaxGb", label: trKey("Keep at most"), desc: trKey("Over the cap, the oldest files are deleted first."), control: .menu { _ in
                     [SettingsOption(value: 0, label: trKey("Unlimited"))] + [10, 20, 25, 50, 100].map(gigabytes)
                 }),
+                toggle("deleteWatchedDownloads", trKey("Delete after I finish watching"),
+                       trKey("When you finish an episode or movie, remove its downloaded file right away. Something you stop partway through is kept so you can resume.")),
             ]),
             SettingsSection(group: trKey("Where files live"), rows: [
                 SettingsRow(id: "streamCacheDir", label: trKey("Cache location"), desc: trKey("Pick a drive with room to spare. Files already cached stay where they are."),
@@ -213,7 +221,10 @@ extension SettingsCatalog {
         SettingsTab(id: "caches", label: trKey("Caches"), sections: [
             SettingsSection(title: trKey("Caches"), subtitle: trKey("Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins."),
                             rows: [toggle("cache.pages", trKey("App data cache")), toggle("cache.pictures", trKey("Poster thumbnails"))], view: .caches([.pages, .pictures])),
+            SettingsSection(rows: [toggle("cache.sources", trKey("Stream picker cache")), toggle("cache.dead", trKey("Dead stream marks")), toggle("cache.continue", trKey("Continue Watching suggestions cache"))],
+                            view: .made { AnyView(RememberedPart(model: $0)) }),
             SettingsSection(title: trKey("Temporary files"), rows: [toggle("cache.temporary", trKey("Clear temporary files"))], view: .caches([.temporary])),
+            SettingsSection(view: .note(trKey("Video downloads are managed on the Downloads page."))),
         ]),
     ])
 

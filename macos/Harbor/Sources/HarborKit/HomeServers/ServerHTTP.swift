@@ -78,8 +78,9 @@ public final class ServerNetwork: NSObject, HTTPClient, URLSessionTaskDelegate, 
         r.httpMethod = request.method
         r.httpBody = request.body
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
+        let ready = r
         do {
-            let (data, response) = try await session.data(for: r, delegate: self)
+            let (data, response) = try await RequestLog.shared.timing(request.url, kind: request.method) { try await session.data(for: ready, delegate: self) }
             return HTTPResponse(status: (response as? HTTPURLResponse)?.statusCode ?? 0, body: data)
         } catch let e as URLError {
             switch e.code {

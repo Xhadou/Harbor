@@ -295,7 +295,7 @@ let deviceDefaults: JSON.Object = [
     "localPlaybackMode": "ask", "pipBehavior": "resize", "downloadDir": "", "downloadCreateFolders": false, "localSubtitleFolder": "",
     "playerDiskCache": false, "playerDiskCacheDir": "", "playerDiskCacheMaxGb": 5,
     "torrentsDisabled": true, "directTorrentStream": true, "p2pAutoConsent": false,
-    "streamCacheDir": "", "streamCacheRetentionHours": 12, "streamCacheMaxGb": 20,
+    "streamCacheDir": "", "streamCacheRetentionHours": 12, "streamCacheMaxGb": 20, "deleteWatchedDownloads": false, "torrentFullDownload": false,
     "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
     "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
     "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),

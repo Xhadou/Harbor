@@ -32,6 +32,7 @@ struct MainView: View {
             HStack(spacing: 0) {
                 ChromeButtons(model: model, offers: offers)
                 Spacer(minLength: 0)
+                DownloadsCorner(model: model)
                 PartyCorner(model: model)
             }
             .disabled(model.desk.dialog != nil || model.center.dialog != nil)

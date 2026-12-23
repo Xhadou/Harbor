@@ -39,7 +39,7 @@ public final class AppModel {
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
     /// The player or a trailer covers the window: nothing under it goes elsewhere.
-    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil }
+    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil || TroubleDesk.shared.crash != nil }
     /// A source was picked, and its subtitles are being chosen before it starts.
     var choosingSubtitles: PlaybackRequest?
     /// Brings the window forward, or back when it was closed.

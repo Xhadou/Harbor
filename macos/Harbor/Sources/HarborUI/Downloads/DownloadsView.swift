@@ -73,6 +73,7 @@ struct DownloadsView: View {
                 Text(summary).font(.system(size: 13.5).monospacedDigit()).foregroundStyle(Theme.inkSubtle).contentTransition(.numericText())
             }
             Spacer(minLength: 16)
+            StreamingNowButton(model: model)
             AutoDownloadButton(model: model)
             Button { place.toggle() } label: {
                 HStack(spacing: 7) {
@@ -161,6 +162,10 @@ struct DownloadsView: View {
             Text(tr("No downloads yet")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
             Text(tr("Download a movie or episode and it will appear here with its progress and offline status."))
                 .font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(3).frame(maxWidth: 340)
+            if model.canDownload {
+                Button(tr("Or set a series to auto-download")) { model.desk.ask { close in AutoDownloadDialog(model: model, close: close) } }
+                    .buttonStyle(.plain).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.accent)
+            }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 90)
     }
@@ -170,12 +175,14 @@ struct DownloadsView: View {
     private func show(_ g: DownloadGroup) -> some View {
         let first = g.items[0], saved = g.items.filter { $0.status == .done }.reduce(0) { $0 + $1.bytes }
         let all = g.items.allSatisfy { selected.contains($0.id) }
+        let whole = DownloadGroup.whole(g.id, of: center.items, under: effective), n = g.items.count
+        let count = whole.count == n ? tr("{count} downloads", ["count": n]) : tr("{visible} visible of {all} downloads", ["visible": n, "all": whole.count])
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 12) {
                 RemoteImage(first.poster, width: 36, height: 54).frame(width: 36, height: 54).background(Theme.elevated).clipShape(.rect(cornerRadius: 6))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(first.name).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
-                    Text(tr("{count} downloads", ["count": g.items.count]) + (saved > 0 ? "  ·  " + DownloadText.size(saved) : ""))
+                    Text(count + (saved > 0 ? "  ·  " + DownloadText.size(saved) : ""))
                         .font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.inkSubtle)
                 }
                 Spacer(minLength: 0)
@@ -184,7 +191,12 @@ struct DownloadsView: View {
             .padding(.horizontal, 12).padding(.vertical, 10)
             .contentShape(Rectangle())
             .onTapGesture { if selecting { withAnimation(Motion.quick) { all ? selected.subtract(g.items.map(\.id)) : selected.formUnion(g.items.map(\.id)) } } }
-            .panelMenu { batch(g.items) }
+            .panelMenu {
+                if whole.count == n { batch(g.items) } else {
+                    PanelMenu(tr("Visible downloads ({visible} of {all})", ["visible": n, "all": whole.count]), systemImage: "line.3.horizontal.decrease") { batch(g.items) }
+                    PanelMenu(tr("All {count} downloads for this series", ["count": whole.count]), systemImage: "list.and.film") { batch(whole) }
+                }
+            }
             VStack(spacing: 2) { ForEach(g.items) { d in row(d, inShow: true).id(d.id) } }
                 .padding([.horizontal, .bottom], 6)
         }
@@ -193,37 +205,20 @@ struct DownloadsView: View {
 
     private func row(_ d: DownloadItem, inShow: Bool = false) -> some View {
         DownloadLine(center: center, item: d, inShow: inShow, focused: focus == d.id, selecting: selecting, selected: selected.contains(d.id),
-                     ask: { asking = .init(what: $0, items: [d]) }, menu: { AnyView(actions(d)) })
+                     menu: { AnyView(DownloadActions(model: model, center: center, item: d)) })
             .onTapGesture { if selecting { withAnimation(Motion.quick) { selected.formSymmetricDifference([d.id]) } } else { focus = d.id } }
-            .panelMenu { if !selecting { actions(d) } }
+            .panelMenu { if !selecting { DownloadActions(model: model, center: center, item: d) } }
     }
 
     private func tick(_ on: Bool) -> some View { SelectionTick(on: on) }
 
-    @ViewBuilder private func actions(_ d: DownloadItem) -> some View {
-        let can = center.can(d)
-        if can.play {
-            let resumes = model.resumeMs(TitleRef(d), videoId: d.videoId) != nil
-            if resumes { Button(tr("Resume playback"), systemImage: "play.fill") { center.play(d) } }
-            Button(resumes ? tr("Play from beginning") : tr("Play"), systemImage: resumes ? "arrow.counterclockwise" : "play.fill") { center.play(d, fromStart: true) }
-            PanelRule()
-            Button(tr("Show in folder"), systemImage: "folder") { center.reveal(d) }
-        }
-        if can.pause { Button(tr("Pause download"), systemImage: "pause") { center.pause(d.id) } }
-        if can.resume { Button(tr("Resume download"), systemImage: "play") { center.resume(d.id) } }
-        if can.retry { Button(tr("Retry download"), systemImage: "arrow.clockwise") { center.retry(d.id) } }
-        if can.cancel { Button(tr("Cancel download"), systemImage: "xmark") { asking = .init(what: .cancel, items: [d]) } }
-        PanelRule()
-        Button(tr("Delete file"), systemImage: "trash", role: .destructive) { asking = .init(what: .delete, items: [d]) }.disabled(!can.delete)
-    }
-
     @ViewBuilder private func batch(_ all: [DownloadItem]) -> some View {
         let pausing = all.filter { center.can($0).pause }, resuming = all.filter { center.can($0).resume }
         let retrying = all.filter { center.can($0).retry }, cancelling = all.filter { center.can($0).cancel }
-        if !pausing.isEmpty { Button(tr("Pause {count} downloads", ["count": pausing.count]), systemImage: "pause") { pausing.forEach { center.pause($0.id) } } }
-        if !resuming.isEmpty { Button(tr("Resume {count} downloads", ["count": resuming.count]), systemImage: "play") { resuming.forEach { center.resume($0.id) } } }
-        if !retrying.isEmpty { Button(tr("Retry {count} downloads", ["count": retrying.count]), systemImage: "arrow.clockwise") { retrying.forEach { center.retry($0.id) } } }
-        if !cancelling.isEmpty { Button(tr("Cancel {count} downloads", ["count": cancelling.count]), systemImage: "xmark") { asking = .init(what: .cancel, items: cancelling) } }
+        if !pausing.isEmpty { Button(tr("Pause {count} downloads", ["count": pausing.count]), systemImage: "pause") { center.run(.pause, on: pausing) } }
+        if !resuming.isEmpty { Button(tr("Resume {count} downloads", ["count": resuming.count]), systemImage: "play") { center.run(.resume, on: resuming) } }
+        if !retrying.isEmpty { Button(tr("Retry {count} downloads", ["count": retrying.count]), systemImage: "arrow.clockwise") { center.run(.retry, on: retrying) } }
+        if !cancelling.isEmpty { Button(tr("Cancel {count} downloads", ["count": cancelling.count]), systemImage: "xmark") { cancelling.count == 1 ? center.run(.cancel, on: cancelling) : (asking = .init(what: .cancel, items: cancelling)) } }
         PanelRule()
         Button(tr("Delete {count} downloads", ["count": all.count]), systemImage: "trash", role: .destructive) { asking = .init(what: .delete, items: all) }
     }
@@ -243,13 +238,7 @@ struct DownloadsView: View {
     }
 
     private func perform(_ a: Asking) {
-        if a.what == .cancel { a.items.forEach { center.cancel($0.id) }; return }
-        Task {
-            var trouble: (any Error)?
-            for d in a.items { do { try await center.delete(d.id) } catch { trouble = error } }
-            if let trouble { center.complain(trouble) }
-            selected = selected.filter { center[$0] != nil }
-        }
+        center.run(a.what == .cancel ? .cancel : .delete, on: a.items)
     }
 
     // MARK: Keys
@@ -278,6 +267,39 @@ private extension View {
     }
 }
 
+/// What can be done with one download, under its three dots or the right button (download-actions.tsx).
+struct DownloadActions: View {
+    let model: AppModel
+    let center: DownloadCenter
+    let item: DownloadItem
+
+    var body: some View {
+        let d = item, can = center.can(d)
+        if can.play {
+            let resumes = model.resumeMs(TitleRef(d), videoId: d.videoId) != nil
+            if resumes { Button(tr("Resume playback"), systemImage: "play.fill") { center.play(d) } }
+            Button(resumes ? tr("Play from beginning") : tr("Play"), systemImage: resumes ? "arrow.counterclockwise" : "play.fill") { center.play(d, fromStart: true) }
+            PanelRule()
+            Button(tr("Show in folder"), systemImage: "folder") { center.reveal(d) }
+        }
+        if can.pause { Button(tr("Pause download"), systemImage: "pause") { center.pause(d.id) } }
+        if can.resume { Button(tr("Resume download"), systemImage: "play") { center.resume(d.id) } }
+        if can.retry { Button(tr("Retry download"), systemImage: "arrow.clockwise") { center.retry(d.id) } }
+        if can.cancel { Button(tr("Cancel download"), systemImage: "xmark") { center.cancel(d.id) } }
+        PanelRule()
+        Button(tr("Delete file"), systemImage: "trash", role: .destructive) { center.askDelete(d) }.disabled(!can.delete)
+    }
+}
+
+extension DownloadCenter {
+    /// Asks first, over whatever page is open. Its name says what goes.
+    func askDelete(_ d: DownloadItem) {
+        desk.ask { [self] close in
+            ConfirmDialog(title: tr("Delete file"), text: d.file.lastPathComponent, action: tr("Delete file"), danger: true, go: { self.run(.delete, on: [d]) }, close: close)
+        }
+    }
+}
+
 private struct SelectionTick: View {
     let on: Bool
     var body: some View {
@@ -294,7 +316,6 @@ private struct DownloadLine: View {
     let focused: Bool
     let selecting: Bool
     let selected: Bool
-    let ask: (DownloadsView.Asking.What) -> Void
     let menu: () -> AnyView
     @State private var over = false
 
@@ -369,14 +390,14 @@ private struct DownloadLine: View {
         return HStack(spacing: 2) {
             if item.active {
                 button(can.resume ? "play.fill" : "pause.fill", can.resume ? tr("Resume download") : tr("Pause download")) { can.resume ? center.resume(item.id) : center.pause(item.id) }
-                button("xmark", tr("Cancel download")) { ask(.cancel) }
+                button("xmark", tr("Cancel download")) { center.cancel(item.id) }
             } else {
                 if can.play {
                     button("play.fill", tr("Play")) { center.play(item) }
                     button("folder", tr("Show in folder")) { center.reveal(item) }
                 }
                 if can.retry { button("arrow.clockwise", tr("Retry download")) { center.retry(item.id) } }
-                button("trash", tr("Delete file")) { ask(.delete) }
+                button("trash", tr("Delete file")) { center.askDelete(item) }
             }
             PanelMenu { menu() } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .semibold)).frame(width: 34, height: 34).contentShape(Circle()) }
                 .buttonStyle(.plain).foregroundStyle(Theme.inkMuted).fixedSize().help(tr("More actions"))

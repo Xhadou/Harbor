@@ -36,6 +36,13 @@ final class SourceOpener {
     private var held: Set<String> = []
     /// The file the player reads, by torrent.
     private var playing: [String: Int] = [:]
+    /// Watched to the end while "Delete after I finish watching" is on: their pieces go with them.
+    private var seen: Set<String> = []
+    /// Their pieces go once nothing plays from them: an episode that was finished takes its torrent
+    /// along even where the next one still came from it (preservePendingDelete in local-engine.ts).
+    private var going: Set<String> = []
+    /// Read whole while they play, as the settings ask.
+    private var whole: [String: WholeFile] = [:]
 
     init(extras: Extras) { self.extras = extras }
 
@@ -82,6 +89,21 @@ final class SourceOpener {
     }
 
     // MARK: Torrents
+
+    /// The rest of the film too, on to its end and while it is paused (torrentFullDownload).
+    func readWhole(_ s: OpenedSource) {
+        guard let t = s.torrent, whole[t.infoHash] == nil, extras.app.flag("torrentFullDownload"), let url = URL(string: s.url) else { return }
+        whole[t.infoHash] = WholeFile(url)
+    }
+
+    func stopReadingWhole() { whole.values.forEach { $0.stop() }; whole = [:] }
+
+    /// How far the film is. One gone back in after its end counts as unfinished again.
+    func reached(_ t: OpenTorrent, end: Bool) { if end { seen.insert(t.infoHash) } else { seen.remove(t.infoHash) } }
+
+    private func purges(_ hash: String) -> Bool {
+        TorrentStore(settings: extras.app.settings).hours == 0 || seen.contains(hash) && extras.app.flag("deleteWatchedDownloads")
+    }
 
     func open(_ t: TorrentSource, for r: PlaybackRequest, highBitrate: Bool) async throws -> OpenedSource {
         leaving.removeValue(forKey: t.infoHash)?.cancel()
@@ -143,13 +165,16 @@ final class SourceOpener {
 
     func release(_ t: OpenTorrent) {
         leaving[t.infoHash]?.cancel()
-        let purge = TorrentStore(settings: extras.app.settings).hours == 0
+        whole.removeValue(forKey: t.infoHash)?.stop()
+        if purges(t.infoHash) { going.insert(t.infoHash) }
         leaving[t.infoHash] = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(1200))
             guard !Task.isCancelled, let self else { return }
             leaving[t.infoHash] = nil
             held.remove(t.infoHash)
             playing[t.infoHash] = nil
+            seen.remove(t.infoHash)
+            let purge = going.remove(t.infoHash) != nil
             guard Engine.shared.isRunning else { return }
             // A download goes on with its own files only.
             if extras.keepsTorrent(t.infoHash) { return await chooseFiles(of: t.infoHash) }
@@ -160,8 +185,8 @@ final class SourceOpener {
     func releaseAll() async {
         for task in leaving.values { task.cancel() }
         leaving = [:]
-        let purge = TorrentStore(settings: extras.app.settings).hours == 0
-        for hash in held where !extras.keepsTorrent(hash) { try? await Engine.shared.torrents.remove(hash, deleteFiles: purge) }
+        stopReadingWhole()
+        for hash in held where !extras.keepsTorrent(hash) { try? await Engine.shared.torrents.remove(hash, deleteFiles: purges(hash) || going.contains(hash)) }
         held = []
     }
 }

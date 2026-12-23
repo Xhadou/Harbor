@@ -4,6 +4,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Saving the active profile's setup to a file, and taking one back.
+/// How far a restore came: `nothing` before the account was reached.
+enum BackupOutcome { case done, nothing, partly }
+
 extension AppModel {
     /// What the active profile has, under the current app's names. Throws when its addons can't be read:
     /// a file without them would look whole.
@@ -47,23 +50,23 @@ extension AppModel {
     }
 
     /// Puts a file's setup back: the account first, so that nothing changes here when it can't be reached.
-    /// False when not all of it was saved.
-    func restore(_ file: BackupFile) async -> Bool {
-        guard let me = active else { return false }
+    func restore(_ file: BackupFile) async -> BackupOutcome {
+        guard let me = active else { return .nothing }
         await flushSettings()
         await center.homeSaving?.value
         let shares = BackupShare.of(file, active: me, profiles: profiles)
-        var ok = true
+        var ok = true, begun = false
         for share in shares {
             guard let p = profiles.first(where: { $0.syncId == share.profile }) else { continue }
             let login = holder(p)
             let ownWatchlist = login == p.syncId ? await vault.stremioKey(login) == nil : false
             do {
                 ok = try await vault.restore(share, titles: ownWatchlist, alike: settingsSharers(profiles, of: p.syncId)) && ok
+                begun = true
                 if !share.addons.isEmpty, login == p.syncId, p != me || allows(.stremioAccount) { try await bring(share.addons, to: login) }
             } catch {
                 log.error("a back-up was not restored whole")
-                return false
+                return begun || error is BackupInterrupted ? .partly : .nothing
             }
             let now = await readSettings(p.syncId)
             var changes: [String: JSON?] = [:]
@@ -72,9 +75,9 @@ extension AppModel {
             guard !p.isPrimary else { continue }
             for item in Array(share.sealed.map(\.key)).filter(keyFields.contains) + share.signins.keys { await trackers.setSource(p.syncId, item, "own") }
         }
-        guard ok else { return false }
+        guard ok else { return .partly }
         for share in shares { share.keep(store: store, secrets: secrets) }
-        return true
+        return .done
     }
 
     /// Those of the file it doesn't have, after its own.
@@ -83,6 +86,19 @@ extension AppModel {
         let before = try await shelf.read(), has = Set(before.compactMap(AddonManager.urlOf))
         let missing = list.filter { a in AddonManager.urlOf(a).map { !has.contains($0) } ?? false }
         if !missing.isEmpty { try await shelf.write(before: before, next: before + missing) }
+    }
+
+    // MARK: The settings from before the profile had its own
+
+    func canRecoverSettings() async -> Bool {
+        guard let p = active else { return false }
+        return await SettingsRecovery(settingsWriter).isOffered(to: p.syncId, among: profiles) { [self] in await keyInUse($0) }
+    }
+
+    func recoverSettings() async -> Bool {
+        guard let p = active else { return false }
+        await flushSettings()
+        return await SettingsRecovery(settingsWriter).recover(p.syncId, among: profiles)
     }
 
     /// Everything is read again, as at the profile's first moment.

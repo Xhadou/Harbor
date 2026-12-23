@@ -48,4 +48,6 @@ public struct SourceShelf: Sendable {
     }
 
     public mutating func drop(_ video: String) { all[video] = nil }
+    public mutating func clear() { all = [:] }
+    public var count: Int { let now = now(); return all.count { now - $0.value.at <= Self.keeps } }
 }

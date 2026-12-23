@@ -65,6 +65,7 @@ public struct URLSessionSubtitleHTTP: SubtitleHTTP {
         r.httpMethod = request.method
         r.httpBody = request.body
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
+        let since = ContinuousClock.now
         do {
             let (bytes, response) = try await Self.session.bytes(for: r, delegate: Redirects(local: local || standIn != nil))
             guard let response = response as? HTTPURLResponse else { throw Unreachable() }
@@ -75,11 +76,13 @@ public struct URLSessionSubtitleHTTP: SubtitleHTTP {
                 body.append(b)
                 if body.count > limit { bytes.task.cancel(); throw SubtitleProblem.tooLarge }
             }
+            RequestLog.shared.note(request.url, kind: request.method, since: since, status: response.statusCode, bytes: body.count)
             let headers = Dictionary(uniqueKeysWithValues: response.allHeaderFields.compactMap { k, v in (k as? String).map { ($0, "\(v)") } })
             return SubtitleAnswer(status: response.statusCode, headers: headers, body: body)
         } catch let p as SubtitleProblem {
             throw p
         } catch {
+            RequestLog.shared.note(request.url, kind: request.method, since: since, status: nil, error: error)
             if Task.isCancelled { throw CancellationError() }
             // The error names the address, and SubDL's holds the viewer's key.
             throw Unreachable()
