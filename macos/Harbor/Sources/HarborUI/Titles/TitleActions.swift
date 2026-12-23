@@ -5,6 +5,12 @@ import SwiftUI
 extension TitleModel {
     /// How it stands on the trackers the profile has connected; asked again each time the page is come back to.
     func track(_ model: AppModel) async {
+        async let lists: Void = trackLists(model)
+        async let sites: Void = trackSites(model)
+        _ = await (lists, sites)
+    }
+
+    private func trackLists(_ model: AppModel) async {
         guard let m = meta, let b = model.browse, !b.isKid else { return }
         await b.lists.connect()
         let talks = model.flag(isAnime ? "showAnilistComments" : "showTraktComments")
@@ -75,8 +81,11 @@ struct RoundMenu: View {
     static let files: [Tracker: String] = [.mal: "mal", .aniList: "anilist", .simkl: "simkl", .trakt: "trakt"]
 
     /// The service's own mark, the size a menu wants.
-    static func small(_ t: Tracker) -> NSImage? {
-        guard let art = files[t].flatMap({ BundledArt.image("services/\($0).png") }), let i = art.copy() as? NSImage else { return nil }
+    static func small(_ t: Tracker) -> NSImage? { files[t].flatMap { small("\($0).png") } }
+    static var publicMeta: NSImage? { small("publicmetadb.svg") }
+
+    private static func small(_ file: String) -> NSImage? {
+        guard let art = BundledArt.image("services/\(file)"), let i = art.copy() as? NSImage else { return nil }
         i.size = NSSize(width: 15, height: 15)
         return i
     }
@@ -156,8 +165,12 @@ struct MoreButton: View {
             out.append(.init(title: words, image: symbol(mark), action: button.press))
         }
         out.append(.init(title: tr("Share as link"), image: symbol("link")) { model.copyLink(t) })
-        guard let s = title.standing else { return out }
         var theirs: [MenuButton.MenuItem] = []
+        if let p = title.pmdb {
+            let list = ["list": p.list ?? tr("Watchlist")]
+            theirs.append(.init(title: p.on ? tr("Remove from {list} on PMDB", list) : tr("Add to {list} on PMDB", list), image: TrackerArt.publicMeta) { title.togglePublicMeta(model) })
+        }
+        guard let s = title.standing else { return out + (theirs.isEmpty ? [] : [.line] + theirs) }
         for (tracker, add) in [(Tracker.simkl, tr("Add to Simkl")), (.aniList, tr("Add to AniList"))] {
             guard let x = s.on[tracker] else { continue }
             if let status = x.status {

@@ -72,6 +72,27 @@ struct LetterboxdTests {
         #expect(f.page == "https://letterboxd.com/film/heat/" && f.rate != nil && f.save != nil && f.like == nil)
     }
 
+    @Test func marksAndRatingsGoToTheBridgeAlone() async {
+        let http = StubHTTP { r in HTTPResponse(r.url.contains("/liked/") ? 500 : 200, "<p>ok</p>") }
+        let (l, _) = made(http)
+        var f = LetterboxdFilm()
+        f.watch = "https://api.stremboxd.com/action/u1/watched/9?tok=a%2Bb&imdb=tt1&set=true"
+        f.like = "https://api.stremboxd.com/action/u1/liked/9?tok=a"
+        f.save = "https://elsewhere.test/action/u1/watchlist/9?tok=a"
+        f.rate = "https://api.stremboxd.com/action/u1/rate/9?tok=a&imdb=tt1&more=1"
+        #expect(await l.set(.watched, false, of: f))
+        #expect(http.sent.last?.url == "https://api.stremboxd.com/action/u1/watched/9?tok=a%2Bb&imdb=tt1&set=false")
+        #expect(await !l.set(.liked, true, of: f))
+        #expect(await !l.set(.watchlist, true, of: f))
+        #expect(http.sent.count == 2)
+        #expect(await l.rate(3.5, f))
+        #expect(http.sent.last?.url == "https://api.stremboxd.com/action/u1/rate/9/submit?tok=a&imdb=tt1&rating=3.5")
+        #expect(await l.rate(nil, f))
+        #expect(http.sent.last?.url.hasSuffix("&rating=remove") == true)
+        f.rate = "https://api.stremboxd.com/action/rate/x"
+        #expect(await !l.rate(1, f))
+    }
+
     private static let review = """
     <article class="production-viewing -viewing"><a class="avatar -a40" href="/ann/"><img src="https://a.test/ann.jpg" alt="Ann"></a>
     <strong class="displayname">Ann &amp; Co</strong><span class="rating inline-rating"><svg class="glyph" aria-label="★★★½"></svg></span><time datetime="2026-01-02">2 Jan</time>

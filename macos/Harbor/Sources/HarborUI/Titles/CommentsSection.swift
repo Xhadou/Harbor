@@ -428,11 +428,11 @@ private struct ThreadForm: View {
 
 // MARK: Parts of both
 
-private extension View {
+extension View {
     /// A place in the section the arrow keys and the pointer come by. The box around it is what the page
     /// scrolls to: it doesn't find the root of what a list repeats.
-    func stop(_ item: String, _ nav: CardNav, press: @escaping () -> Void) -> some View {
-        let id = CardID(row: "comments", item: item)
+    func stop(_ item: String, row: String = "comments", _ nav: CardNav, press: @escaping () -> Void) -> some View {
+        let id = CardID(row: row, item: item)
         nav.pressing(id, press)
         return VStack(spacing: 0) { onHover { nav.hover(id, $0) }.id(id.key) }
     }
@@ -472,8 +472,13 @@ private struct FoldHeading: View {
 }
 
 /// Settings: comments stay out of sight until asked for.
-private struct CommentVeil<Content: View>: View {
+struct CommentVeil<Content: View>: View {
     let on: Bool
+    var row = "comments"
+    var button = tr("Reveal comments")
+    var note = tr("Comments are hidden")
+    /// Where the keyboard goes once they are shown.
+    var after: String? = "head"
     let nav: CardNav
     let reveal: () -> Void
     @ViewBuilder let content: Content
@@ -485,10 +490,10 @@ private struct CommentVeil<Content: View>: View {
             .mask { if on { LinearGradient(colors: [.black, .black.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom) } else { Rectangle().padding(-40) } }
             .overlay(alignment: .top) {
                 if on {
-                    let show = { nav.set(CardID(row: "comments", item: "head")); withAnimation(Motion.open) { reveal() } }
+                    let show = { nav.set(after.map { CardID(row: row, item: $0) }); withAnimation(Motion.open) { reveal() } }
                     VStack(spacing: 12) {
-                        Button(tr("Reveal comments"), action: show).buttonStyle(PillButton(on: true, large: true, lit: nav.lit(CardID(row: "comments", item: "reveal")).on)).stop("reveal", nav, press: show)
-                        Text(tr("Comments are hidden")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+                        Button(button, action: show).buttonStyle(PillButton(on: true, large: true, lit: nav.lit(CardID(row: row, item: "reveal")).on)).stop("reveal", row: row, nav, press: show)
+                        Text(note).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                     }
                     .padding(.top, 64).transition(.opacity)
                 }
@@ -514,8 +519,9 @@ private struct ConnectLine: View {
     }
 }
 
-private struct MoreLine: View {
+struct MoreLine: View {
     let title: String
+    var row = "comments"
     let busy: Bool
     let nav: CardNav
     let go: () -> Void
@@ -524,11 +530,11 @@ private struct MoreLine: View {
         Button(action: go) {
             HStack(spacing: 8) { if busy { ProgressView().controlSize(.small) }; Text(busy ? tr("Loading more") : title) }.frame(maxWidth: .infinity)
         }
-        .buttonStyle(PillButton(large: true, lit: nav.lit(CardID(row: "comments", item: "more")).on)).disabled(busy).stop("more", nav, press: go)
+        .buttonStyle(PillButton(large: true, lit: nav.lit(CardID(row: row, item: "more")).on)).disabled(busy).stop("more", row: row, nav, press: go)
     }
 }
 
-private struct CommentGhosts: View {
+struct CommentGhosts: View {
     var body: some View {
         VStack(spacing: 12) {
             ForEach(0..<3, id: \.self) { _ in

@@ -163,6 +163,7 @@
  "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.": "Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.",
  "Licenses & attribution": "Licenses & attribution",
  "Lightens or darkens the whole picture.": "Lightens or darkens the whole picture.",
+ "Like": "Like",
  "Likes": "Likes",
  "Listed": "Listed",
  "Load more threads": "Load more threads",

@@ -39,6 +39,10 @@ final class TitleModel {
     /// What people say about it, where Settings asks for that: on Trakt, or on AniList for an anime.
     var talk: CommentsModel?
     var threads: ThreadsModel?
+    /// What Letterboxd has of the film, and PublicMetaDB's list, where the profile uses them.
+    var letterboxd: LetterboxdModel?
+    var pmdb: PmdbStanding?
+    @ObservationIgnored var pmdbChanging = false
     /// The addon's own trailers stand before TMDB's.
     var trailersFirst = false
     /// Settings: partly watched videos pick up where they were left.
@@ -313,7 +317,9 @@ struct TitleView: View {
                 .init(row: "characters", items: (t.anime?.characters ?? []).map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
                 .init(row: "related", items: t.related.map(\.id)), .init(row: "relatedAnime", items: relatedAnime.map(\.id))]
             + AwardsSection.lines(t.animeAwards, [], anime: true) + AwardsSection.lines(t.awards, t.places)
-            + [.init(row: "facts", items: InformationSection.items(t.facts)), .init(row: "comments", items: stops(t), columns: 1)]
+            + [.init(row: "facts", items: InformationSection.items(t.facts)), .init(row: "comments", items: stops(t), columns: 1),
+               .init(row: LetterboxdModel.panel, items: t.letterboxd?.marks ?? []),
+               .init(row: LetterboxdModel.row, items: t.letterboxd?.stops(veiled: model.flag("blurComments"), language: model.language) ?? [], columns: 1)]
     }
 
     private func listed(_ t: TitleModel) -> [EpisodeItem] {
@@ -570,6 +576,7 @@ struct TitleView: View {
             if let w = title.anime?.watching, !w.isEmpty { WatchingSection(shares: w).transition(.opacity) }
             if let t = title.talk { TraktSection(model: model, talk: t, reader: CommentReader(model), nav: nav, writing: write).transition(.opacity) }
             if let t = title.threads { AniListSection(model: model, talk: t, reader: CommentReader(model), nav: nav, writing: write).transition(.opacity) }
+            if let l = title.letterboxd { LetterboxdSection(model: model, film: l, reader: CommentReader(model), nav: nav).transition(.opacity) }
             if !kid, let session, !session.hasKey, title.meta != nil {
                 Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."))
                     .font(Typeface.body).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset)
