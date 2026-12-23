@@ -70,6 +70,8 @@ public final class AppModel {
     // MARK: Services
 
     @ObservationIgnored let store: Store
+    /// A page asked for the whole window.
+    var wide = false
     @ObservationIgnored let secrets: Store
     @ObservationIgnored let harbor: HarborAccount
     @ObservationIgnored let vault: Vault
@@ -195,6 +197,7 @@ public final class AppModel {
         center.pinsChanged += 1
         await signins.merge(profiles)
         await readConnections()
+        extras.liveDesk.accountRead()
         if (try? await sessions.settle(docs)) == true { await signOut(announce: false) }
     }
 
@@ -873,7 +876,7 @@ public final class AppModel {
     /// The source a title was last played from, so the next time carries on from it.
     func noteSource(_ req: PlaybackRequest) {
         // A saved file is not a source: the one it came from is still the title's last.
-        guard let p = active, req.source != nil || req.home != nil || req.file != nil, !req.isCloudFile else { return }
+        guard let p = active, req.source != nil || req.home != nil || req.file != nil, !req.isCloudFile, !req.fromPlaylist else { return }
         sourceMemory.put(profile: p.syncId, title: req.title.id,
                          source: LastSource(videoId: req.videoId, url: req.kept, addon: req.addon, bingeGroup: req.bingeGroup))
     }
@@ -944,6 +947,7 @@ public final class AppModel {
         // The party first: closing the film would tell it that its host walked out for good.
         await extras.party.quit()
         leavePlayer?()
+        await extras.liveDesk.quit()
         if let active, !home.isEmpty { home.write(active.syncId) }
         dock.finish()
         async let engineGone: Void = extras.stop()
@@ -968,7 +972,8 @@ public final class AppModel {
     /// On pause, on close, and every minute while playing; never stalls playback, and a save the
     /// network drops is tried again unless a newer one has come since.
     func saveProgress(_ req: PlaybackRequest, offsetMs: Int, durationMs: Int) {
-        guard offsetMs >= 5_000, durationMs > 0, let profile = active else { return }
+        guard offsetMs >= 5_000, durationMs > 0, !req.isChannel, let profile = active else { return }
+        if req.isPlaylistFilm { extras.live?.films.keep(req.videoId, ms: offsetMs, of: durationMs); return }
         if Self.isCloudFile(req.title.id) { return keepCloudPlace(req.title.id, offsetMs: offsetMs, durationMs: durationMs) }
         if let f = req.file { local.place(f.id, offsetMs: offsetMs, durationMs: durationMs) }
         if LocalFile.isOwnId(req.title.id) { return }

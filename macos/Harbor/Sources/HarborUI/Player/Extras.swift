@@ -17,6 +17,9 @@ final class Extras {
     @ObservationIgnored private(set) lazy var discord = DiscordDesk(app: app)
     @ObservationIgnored private(set) lazy var party = Party(app: app)
     @ObservationIgnored private(set) lazy var shaders = ShaderDesk(app: app)
+    /// Live TV of the profile that is in, read when something first asks about it.
+    var live: LiveModel? { liveDesk.model }
+    @ObservationIgnored private(set) lazy var liveDesk = LiveDesk(app: app)
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
     @ObservationIgnored private var torrentsOn: Bool?
@@ -77,6 +80,7 @@ final class Extras {
 
     /// What a changed setting means for an engine that is already up; one that isn't reads it when it starts.
     func settingsChanged(_ keys: Set<String>) {
+        liveDesk.settingsChanged(keys)
         guard Engine.shared.isRunning, torrentsOn != nil else { return }
         let on = TorrentRules(settings: app.settings).enabled
         if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream"]), on != torrentsOn {

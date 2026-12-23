@@ -11,9 +11,12 @@ public struct StreamOpening: Hashable, Sendable {
     public var live: Bool
     /// 4K, a remux or a very large file (startup-profile.ts).
     public var highBitrate: Bool
+    /// From a playlist anyone may have written: what it leads to must be on the network too, and
+    /// never a file of this Mac.
+    public var networkOnly: Bool
 
-    public init(url: String, headers: [String: String] = [:], live: Bool = false, highBitrate: Bool = false) {
-        self.url = url; self.headers = headers; self.live = live; self.highBitrate = highBitrate
+    public init(url: String, headers: [String: String] = [:], live: Bool = false, highBitrate: Bool = false, networkOnly: Bool = false) {
+        self.url = url; self.headers = headers; self.live = live; self.highBitrate = highBitrate; self.networkOnly = networkOnly
     }
 }
 
@@ -51,13 +54,14 @@ public enum StreamSetup {
     /// Set before every file, so nothing of the last one's stays.
     public static func options(_ s: StreamOpening) -> [(String, String)] {
         let (agent, fields) = http(s.headers)
+        let kinds = s.networkOnly ? "protocol_whitelist=[http,https,httpproxy,tls,tcp,crypto,data,udp,rtp,rtsp,rtmp,rtmps,rtmpt,srt,mmsh,mmst]" : ""
         var o = [("user-agent", agent), ("http-header-fields", fields.joined(separator: ","))]
         if s.live {
             o += [
                 ("cache-secs", "30"), ("cache-pause-wait", "1"), ("demuxer-max-bytes", "64MiB"), ("demuxer-max-back-bytes", "16MiB"),
                 ("demuxer-readahead-secs", "20"), ("network-timeout", "60"),
                 ("stream-lavf-o", "reconnect=1,reconnect_delay_max=5,reconnect_on_network_error=1"),
-                ("demuxer-lavf-o", "http_seekable=0,http_persistent=0"), ("stream-buffer-size", "16MiB"),
+                ("demuxer-lavf-o", "http_seekable=0,http_persistent=0" + (kinds.isEmpty ? "" : ",\(kinds)")), ("stream-buffer-size", "16MiB"),
                 // A channel plays all day: the cheap scalers.
                 ("scale", "bilinear"), ("dscale", "bilinear"), ("cscale", "bilinear"), ("deband", "no"),
                 ("correct-downscaling", "no"), ("linear-downscaling", "no"), ("sigmoid-upscaling", "no"),
@@ -74,7 +78,7 @@ public enum StreamSetup {
             ("network-timeout", isLocalNetwork(s.url) ? "600" : "20"),
             // No reconnect_streamed: on encrypted HLS every segment's normal end would be retried.
             ("stream-lavf-o", "reconnect=1,reconnect_on_network_error=1,reconnect_on_http_error=429,reconnect_delay_max=10,reconnect_delay_total_max=60"),
-            ("demuxer-lavf-o", ""), ("stream-buffer-size", high ? "32MiB" : "16MiB"),
+            ("demuxer-lavf-o", kinds), ("stream-buffer-size", high ? "32MiB" : "16MiB"),
         ]
         return o
     }

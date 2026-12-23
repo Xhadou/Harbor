@@ -104,6 +104,7 @@ extension AppModel {
 
     /// Profiles that are gone leave nothing on this Mac: PINs, tries, sign-ins, choices, last sources, Home.
     func forget(_ ids: Set<String>) async {
+        await extras.liveDesk.forget(ids)
         await trackers.forget(ids)
         await servers.forget(ids)
         for id in ids {

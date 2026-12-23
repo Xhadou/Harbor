@@ -208,6 +208,7 @@ extension SettingsCatalog {
                 SettingsRow(id: "streamCache.clear", label: trKey("Clear cache now"), desc: trKey("Deletes every cached stream file and restarts the engine."),
                             control: .button(trKey("Clear cache now"), danger: true) { $0.clearStreamCache() }),
             ]),
+            liveCaches,
         ]),
     ])
 

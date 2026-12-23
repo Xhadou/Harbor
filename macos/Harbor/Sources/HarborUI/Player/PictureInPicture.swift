@@ -232,12 +232,12 @@ private struct PipControls: View {
                 if !model.request.isLive { PipSeekBar(model: model) }
                 HStack(spacing: 6) {
                     HStack(spacing: 0) { button(VolumeControl.icon(state), 13, state.muted ? tr("Unmute") : tr("Mute")) { model.setMuted(!state.muted) } }.frame(maxWidth: .infinity, alignment: .leading)
-                    if model.hasPrevious || model.hasNext { button("backward.end.fill", 13, tr("Previous episode"), on: model.hasPrevious) { model.playPrevious() } }
-                    button("gobackward", 16, tr("Back {n}s", ["n": Int(model.seekBack)])) { model.seek(by: -model.seekBack) }
+                    if model.canStep(-1) || model.canStep(1) { button("backward.end.fill", 13, model.live == nil ? tr("Previous episode") : tr("Channel up"), on: model.canStep(-1)) { model.step(-1) } }
+                    if !model.request.isLive { button("gobackward", 16, tr("Back {n}s", ["n": Int(model.seekBack)])) { model.seek(by: -model.seekBack) } }
                     button(state.paused ? "play.fill" : "pause.fill", 22, state.paused ? tr("Play") : tr("Pause")) { model.togglePause(); pip.activity() }
-                    button("goforward", 16, tr("Forward {n}s", ["n": Int(model.seekForward)])) { model.seek(by: model.seekForward) }
-                    if model.hasPrevious || model.hasNext { button("forward.end.fill", 13, tr("Next episode"), on: model.hasNext) { model.playNext() } }
-                    Text(clockText(state.position)).font(.system(size: 11, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .trailing)
+                    if !model.request.isLive { button("goforward", 16, tr("Forward {n}s", ["n": Int(model.seekForward)])) { model.seek(by: model.seekForward) } }
+                    if model.canStep(-1) || model.canStep(1) { button("forward.end.fill", 13, model.live == nil ? tr("Next episode") : tr("Channel down"), on: model.canStep(1)) { model.step(1) } }
+                    Text(model.request.isLive ? "" : clockText(state.position)).font(.system(size: 11, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
             .padding(.horizontal, 12).padding(.bottom, 8)

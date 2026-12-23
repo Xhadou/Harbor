@@ -76,7 +76,8 @@ struct ControlsOverlay: View {
         VStack(spacing: 8) {
             HStack(spacing: 12) {
                 slot(.seekLeading, spacing: 8)
-                if model.request.isLive { Spacer() } else { SeekBar(model: model) }
+                if let live = model.live, model.request.isLive { LiveBar(model: model, seat: live) } else if model.request.isLive { Spacer() } else { SeekBar(model: model) }
+                if let live = model.live { LiveButtons(model: model, seat: live) }
                 slot(.seekTrailing, spacing: 8)
             }
             HStack(spacing: 12) {
@@ -128,7 +129,8 @@ private struct SlotRow: View {
     private func shows(_ c: PlayerLayout.Control) -> Bool {
         let live = model.request.isLive
         return switch c {
-        case .previous, .next: model.hasPrevious || model.hasNext
+        case .previous, .next: model.canStep(-1) || model.canStep(1)
+        case .elapsed, .remaining: !live
         case .seekBack, .seekForward: !live
         case .sources: model.request.hasOthers
         case .subtitles: !live || !model.state.subtitleTracks.isEmpty
@@ -190,8 +192,8 @@ struct ControlView: View {
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
         case .volume: VolumeControl(model: model)
-        case .previous: button("backward.end.fill", tr("Previous episode"), size: 17, on: model.hasPrevious) { model.playPrevious() }
-        case .next: button("forward.end.fill", tr("Next episode"), size: 17, on: model.hasNext) { model.playNext() }
+        case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.canStep(-1)) { model.step(-1) }
+        case .next: button("forward.end.fill", model.live == nil ? tr("Next episode") : tr("Channel down"), size: 17, on: model.canStep(1)) { model.step(1) }
         case .seekBack: button(seekIcon("gobackward", model.seekBack), tr("Back {n}s", ["n": Int(model.seekBack)]), size: 21) { model.seek(by: -model.seekBack) }
         case .seekForward: button(seekIcon("goforward", model.seekForward), tr("Forward {n}s", ["n": Int(model.seekForward)]), size: 21) { model.seek(by: model.seekForward) }
         case .play:

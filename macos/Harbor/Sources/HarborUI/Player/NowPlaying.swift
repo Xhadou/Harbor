@@ -19,8 +19,8 @@ final class NowPlaying {
         on(c.playCommand) { $0.run() }
         on(c.pauseCommand) { $0.rest() }
         on(c.togglePlayPauseCommand) { $0.togglePause() }
-        on(c.nextTrackCommand) { if $0.hasNext { $0.playNext() } }
-        on(c.previousTrackCommand) { $0.playPrevious() }
+        on(c.nextTrackCommand) { $0.step(1) }
+        on(c.previousTrackCommand) { $0.step(-1) }
         c.skipForwardCommand.preferredIntervals = [NSNumber(value: model?.seekForward ?? 10)]
         c.skipBackwardCommand.preferredIntervals = [NSNumber(value: model?.seekBack ?? 10)]
         on(c.skipForwardCommand) { $0.seek(by: $0.seekForward) }
@@ -52,8 +52,8 @@ final class NowPlaying {
         keepAwake(!paused && !(s.ended && !model.cast.active) && model.current, display: !model.cast.onScreen)
         let r = model.request
         let center = MPNowPlayingInfoCenter.default()
-        MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = model.hasNext
-        MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = model.hasPrevious
+        MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = model.canStep(1)
+        MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = model.canStep(-1)
         let key = "\(r.id)|\(paused)|\(s.speed)|\(s.duration ?? 0)|\(artwork?.url ?? "")"
         let expected = saidAt
         if key == said, abs(position - expected) < 2 { if !paused { saidAt += 0.25 * s.speed }; return }

@@ -47,7 +47,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Addons: installed, order, on and off, remove, add by address                               | partly | In Settings, no page                                                                                                             |
 | Addons: community directory, details, ratings, categories, order back-ups                  | no     |                                                                                                                                  |
 | Plugins                                                                                    | no     |                                                                                                                                  |
-| Live TV, guide, recording, multiview, playlist films and series                            | no     |                                                                                                                                  |
+| Live TV, guide, recording, multiview, playlist films and series                            | partly | No live preview in the featured channel, no channels in the global search, no webhook reminder before a programme                |
 | Sports                                                                                     | no     |                                                                                                                                  |
 | Social profile, friends, status, shared lists                                              | no     |                                                                                                                                  |
 | Downloads                                                                                  | partly | No series that download by themselves                                                                                            |
@@ -120,7 +120,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
 | Sources          | Services: Usenet and streaming catalogues, subscription health; Picker page                                                                                                                                               |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
-| Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
+| Shortcuts        | Search, Settings, interface scale; clip and GIF; restart server. Keyboard and TV-style navigation switches                                                                                                                |
 | Updates & backup | Beta channel, earlier versions, back-up. The update row sits in Advanced, About                                                                                                                                           |
 | Advanced         | Metadata: episode order, custom poster service, hide adult content; Repair page                                                                                                                                           |
 | More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Plugins, Badges, Award icons, Webhooks, Licences                           |
@@ -133,7 +133,7 @@ them is missing.
 Not needed for the package or the updater to work, but a person who updates would miss them on the
 first day:
 
-1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins, Catalogues, Addons.
+1. The pages people open from the sidebar that aren't there: Sports, Plugins, Catalogues, Addons.
 2. `stremio:` links and opening video files.
 3. The Table picker.
 4. Back up and restore, and the licences page.

@@ -70,6 +70,8 @@ final class PlayerModel {
     @ObservationIgnored private var closed = false
     /// The watch party this film is watched in.
     var room: RoomPlayback?
+    /// What a channel of a playlist needs besides.
+    private(set) var live: LiveSeat?
     @ObservationIgnored var roomClient: RoomClient?
     /// What the viewer, or the room, set. mpv's own may be a little off it while a gap closes.
     var speed = 1.0
@@ -122,6 +124,7 @@ final class PlayerModel {
         nowPlaying?.start()
         watchWindow()
         if let at = request.startMs, at > 30_000, app?.flag("resumePrompt") == true, party?.joined != true { prompt = .resume(at) }
+        live = LiveSeat(self, request)
         load(request)
         ticking = Task { [weak self] in
             while !Task.isCancelled {
@@ -158,7 +161,7 @@ final class PlayerModel {
         folderAsked = false
         seekPictures.close()
         picture.begin(anime: isAnime(id: req.title.id, genres: req.title.genres))
-        subtitles.begin(req.isLive ? nil : req.subtitleFilm, langs: askedLanguages) { [weak self] in self?.wantsOnline = true }
+        subtitles.begin(req.isLive || req.fromPlaylist ? nil : req.subtitleFilm, langs: askedLanguages) { [weak self] in self?.wantsOnline = true }
         wantsOnline = false
         segments = []
         skipped = SkippedSegments()
@@ -285,8 +288,12 @@ final class PlayerModel {
         }
     }
 
+    /// A channel again, as it was.
+    func reopen() { open(attempt: .again, startMs: nil) }
+
     /// The same again some other way, or the card that says what happened.
     private func failed(status: Int?) {
+        if live?.failed(status) == true { return }
         let place = state.position > 5 && current ? state.positionMs : request.startMs
         let next = attempt.next(local: !request.isRemote, torrent: opened?.torrent != nil || swarm != nil,
                                 live: request.isLive, hasEngine: Engine.isBuilt, refused: status)
@@ -355,6 +362,8 @@ final class PlayerModel {
             return
         }
         cast.tick()
+        live?.tick()
+        if state.ended, live?.ended() == true { return }
         let pos = atMs
         let dur = state.durationMs ?? 0
         if !cameUp, state.started { cameUp = true }
@@ -881,6 +890,7 @@ final class PlayerModel {
         save()
         endScrobbles()
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
+        live?.end()
         room?.end(movingOn: party?.isMovingOn ?? false)
         party?.closed()
         closed = true

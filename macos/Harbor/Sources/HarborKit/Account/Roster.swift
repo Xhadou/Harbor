@@ -23,14 +23,16 @@ public struct Profile: Hashable, Sendable {
     public var lockedTabs: Set<String>
     /// On the settings the household shares; false keeps settings of its own.
     public var settingsLinked: Bool
+    /// When it was made, in milliseconds, where that is known.
+    public var createdAt: Int?
 
     public init(
         syncId: String, name: String, avatar: String? = nil, color: String, isPrimary: Bool, shareWith: String? = nil,
-        kid: Bool = false, curfewMinutes: Int? = nil, age: Int? = nil, lockedTabs: Set<String> = [], settingsLinked: Bool = true
+        kid: Bool = false, curfewMinutes: Int? = nil, age: Int? = nil, lockedTabs: Set<String> = [], settingsLinked: Bool = true, createdAt: Int? = nil
     ) {
         self.syncId = syncId; self.name = name; self.avatar = avatar; self.color = color; self.isPrimary = isPrimary
         self.shareWith = shareWith; self.kid = kid; self.curfewMinutes = curfewMinutes; self.age = age
-        self.lockedTabs = lockedTabs; self.settingsLinked = settingsLinked
+        self.lockedTabs = lockedTabs; self.settingsLinked = settingsLinked; self.createdAt = createdAt
     }
 }
 
@@ -82,7 +84,8 @@ public func parseRoster(_ v: JSON?) -> [Profile] {
             curfewMinutes: kid?["curfewMinutes"]?.text?.toInt,
             age: kid?["age"]?.text?.toInt,
             lockedTabs: Set((o["lockedTabs"]?.object ?? JSON.Object()).compactMap { k, v in v.text == "true" ? k : nil }),
-            settingsLinked: o["settingsLinked"]?.text != "false"
+            settingsLinked: o["settingsLinked"]?.text != "false",
+            createdAt: o["createdAt"]?.int
         ))
     }
     return out
@@ -124,6 +127,7 @@ public func encodeRoster(_ list: [Profile]) -> String {
             o["lockedTabs"] = .object(tabs)
         }
         if !p.settingsLinked { o["settingsLinked"] = .bool(false) }
+        if let made = p.createdAt { o["createdAt"] = JSON(made) }
         return .object(o)
     }).serialized
 }

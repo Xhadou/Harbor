@@ -60,8 +60,8 @@ private struct BarBox: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        // Settings has a search of its own.
-        let there = !model.center.isOpen && model.playback == nil
+        // Settings has a search of its own, and tiles that fill the window have no room for one.
+        let there = !model.center.isOpen && model.playback == nil && !(model.wide && model.pages.isEmpty)
         return HStack(spacing: 7) {
             Image(systemName: "magnifyingglass").foregroundStyle(Theme.inkMuted)
             TextField(tr("Search"), text: $search.text)

@@ -15,7 +15,7 @@ extension Place {
 
         var places: [Place] {
             switch self {
-            case .browse: [.home, .discover, .movies, .shows, .kids, .anime]
+            case .browse: [.home, .discover, .movies, .shows, .kids, .anime, .live, .vod]
             case .library: [.library, .collections, .downloads, .calendar]
             }
         }
@@ -29,6 +29,8 @@ extension Place {
         case .shows: tr("nav.shows")
         case .kids: tr("nav.kids")
         case .anime: tr("nav.anime")
+        case .live: tr("nav.live")
+        case .vod: tr("nav.playlists")
         case .library: tr("nav.library")
         case .collections: tr("Collections")
         case .downloads: tr("nav.downloads")
@@ -44,6 +46,8 @@ extension Place {
         case .shows: "tv"
         case .kids: "popcorn"
         case .anime: ""
+        case .live: "antenna.radiowaves.left.and.right"
+        case .vod: "play.rectangle.on.rectangle"
         case .library: "books.vertical"
         case .collections: "rectangle.stack"
         case .downloads: "arrow.down.circle"
@@ -55,7 +59,8 @@ extension Place {
     var lock: String? {
         switch self {
         case .discover, .movies, .shows, .anime, .library, .calendar: rawValue
-        case .home, .kids, .collections, .downloads: nil
+        case .live: "liveTv"
+        case .home, .kids, .vod, .collections, .downloads: nil
         }
     }
 }
@@ -80,11 +85,12 @@ struct SidebarPlaces: Equatable {
         let nav = settings?["navCustomization"]?.object
         func names(_ k: String) -> [String] { (nav?[k]?.array ?? []).compactMap(\.text) }
         let order = names("order"), hidden = Set(names("hidden")), renamed = nav?["renamed"]?.object
-        let noAnime = settings?["hideContent"]?.object?["anime"]?.text == "true"
+        let noAnime = settings?["hideContent"]?.object?["anime"]?.text == "true", noLive = settings?["hideContent"]?.object?["liveTv"]?.text == "true"
+        let films = settings?["showPlaylistsTab"]?.text == "true"
         groups = Place.Group.allCases.map { group in
             let places = group.places.filter { p in
                 if profile?.kid == true { return p == .kids }
-                if p == .kids || hidden.contains(p.rawValue) || (p == .anime && noAnime) { return false }
+                if p == .kids || hidden.contains(p.rawValue) || (p == .anime && noAnime) || (p == .live && noLive) || (p == .vod && !films) { return false }
                 return !(locked && (p.lock.map { profile?.lockedTabs.contains($0) ?? false } ?? false))
             }
             let rank = Dictionary(order.enumerated().map { ($1, $0) }) { a, _ in a }

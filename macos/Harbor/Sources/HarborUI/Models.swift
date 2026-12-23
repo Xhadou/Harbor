@@ -115,7 +115,7 @@ public struct HomeContent: Hashable, Sendable, Codable {
 
 /// The sidebar's places (Browse/Places.swift has their names and order).
 public enum Place: String, CaseIterable, Identifiable, Sendable {
-    case home, discover, movies, shows, kids, anime, library, collections, downloads, calendar
+    case home, discover, movies, shows, kids, anime, live, vod, library, collections, downloads, calendar
     public var id: String { rawValue }
 }
 
@@ -231,7 +231,7 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
 
     var isCloudFile: Bool { AppModel.isCloudFile(title.id) }
     /// Whether another source could be picked in its place.
-    var hasOthers: Bool { (source != nil || home != nil || file != nil) && !isCloudFile && !LocalFile.isOwnId(title.id) }
+    var hasOthers: Bool { (source != nil || home != nil || file != nil) && !isCloudFile && !fromPlaylist && !LocalFile.isOwnId(title.id) }
     /// The file's own name. Not taken from a link, which may carry a sign-in.
     var fileName: String {
         source?.stream.behaviorHints?.filename ?? home?.copy.version.filename ?? (isRemote ? "" : URL(fileURLWithPath: url).lastPathComponent)
@@ -248,7 +248,14 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
         hdr = s.hdrFormat?.rawValue
     }
 
-    public var isLive: Bool { ["tv", "channel"].contains(title.type) }
+    /// A channel of a playlist: its address holds a sign-in, and it has no place to come back to.
+    public var isChannel: Bool { title.id.hasPrefix("iptv:") }
+    /// A film or an episode a playlist names. Nobody else knows its id.
+    var isPlaylistFilm: Bool { title.id.hasPrefix("vod:") }
+    var fromPlaylist: Bool { isChannel || isPlaylistFilm }
+    /// A channel's programme that is over, from its provider's archive: it has a beginning and an end.
+    var replay = false
+    public var isLive: Bool { ["tv", "channel"].contains(title.type) && !replay }
 
     public var episode: Video? { title.isMovie ? nil : meta?.videos.first { $0.id == videoId } }
 

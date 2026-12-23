@@ -22,6 +22,7 @@ struct PlayerTitle: View {
 
     private var lines: (String, String?) {
         let r = model.request
+        if let live = model.live { return live.words }
         // The release's own words stand in where the picture has no badge.
         let quality = r.home?.line ?? (app.flag("showQualityInfo") && model.badges.isEmpty ? r.sourceLabel : nil)
         guard let se = seasonEpisode(r.title.id, r.title.isMovie ? nil : r.videoId) else { return (r.title.name, quality) }

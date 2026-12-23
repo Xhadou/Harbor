@@ -228,7 +228,7 @@ final class Party {
     /// The player opens something. Unless that is what the host has on, the room is this viewer's
     /// to lead now, and everyone in it is asked along.
     func opens(_ r: PlaybackRequest) {
-        guard joined, available, !r.isLive, let client else { return }
+        guard joined, available, !r.isLive, !r.fromPlaylist, let client else { return }
         let film = Self.film(r)
         guard film.key != openKey else { return }
         openKey = film.key

@@ -101,6 +101,7 @@ extension PlayerModel {
     var missingActions: Set<PlayerAction> {
         var out: Set<PlayerAction> = extras.lockButton ? [] : [.lock]
         if kid { out.formUnion([.editLayout, .episodes, .console]) }
+        if live == nil { out.formUnion([.previousChannel, .guide, .record]) }
         return out
     }
 
@@ -133,6 +134,12 @@ extension PlayerModel {
     var hasPrevious: Bool { !follows && previousVideo != nil }
 
     func playPrevious() { if !follows, let v = previousVideo { play(episode: v) } }
+
+    /// The next or last episode; of a channel, the one after or before it in its list.
+    func canStep(_ by: Int) -> Bool { live?.canStep ?? (by > 0 ? hasNext : hasPrevious) }
+    func step(_ by: Int) {
+        if let live { live.step(by) } else if by < 0 { playPrevious() } else if hasNext { playNext() }
+    }
 
     func play(episode v: Video) {
         if v.id == request.videoId { go(to: 0); run(); return }
@@ -213,6 +220,7 @@ extension AppModel {
 
     /// A video ready to play: from the release that plays now when its addon has it, else the best source.
     func find(_ title: TitleRef, _ video: Video?, meta: Meta?, like now: PlaybackRequest) async -> PlaybackRequest? {
+        if let v = video, title.id.hasPrefix("vod:") { return extras.live?.films.episode(title.id, v.id) }
         let details: Meta? = if let meta { meta } else { try? await self.meta(title) }
         let id = video?.id ?? title.id
         if title.id == now.title.id, let video, let home = await nextAtHome(after: now, video) { return home }

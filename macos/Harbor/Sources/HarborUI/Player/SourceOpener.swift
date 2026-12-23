@@ -8,10 +8,11 @@ struct OpenedSource: Sendable {
     var headers: [String: String] = [:]
     var live = false
     var highBitrate = false
+    var networkOnly = false
     var torrent: OpenTorrent?
     var proxy: StreamProxy.Session?
 
-    var opening: StreamOpening { StreamOpening(url: url, headers: headers, live: live, highBitrate: highBitrate) }
+    var opening: StreamOpening { StreamOpening(url: url, headers: headers, live: live, highBitrate: highBitrate, networkOnly: networkOnly) }
 }
 
 struct OpenTorrent: Hashable, Sendable {
@@ -46,7 +47,7 @@ final class SourceOpener {
         guard let url = source.stream.url, !url.isEmpty else { return nil }
         let headers = StreamSetup.headers(of: source.stream)
         if attempt == .first, StreamSetup.isRedirectCandidate(url, headers: headers) { return nil }
-        return OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: StreamSetup.isHighBitrate(source))
+        return OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: StreamSetup.isHighBitrate(source), networkOnly: r.fromPlaylist)
     }
 
     func open(_ r: PlaybackRequest, attempt: SourceAttempt) async throws -> OpenedSource {
@@ -56,7 +57,7 @@ final class SourceOpener {
         let high = StreamSetup.isHighBitrate(source)
         if let url = stream.url, !url.isEmpty {
             let headers = StreamSetup.headers(of: stream)
-            var out = OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: high)
+            var out = OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: high, networkOnly: r.fromPlaylist)
             guard let engine = extras.engine() else { return out }
             if attempt == .first {
                 if let direct = try? await engine.proxy.resolveRedirect(url) { out.url = direct }
