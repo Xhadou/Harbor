@@ -16,6 +16,7 @@ extension AppModel {
     /// The library as it was just read, with what Stremio hasn't been told yet; nil: it couldn't be read.
     func takeLibrary(_ read: [LibItem]?, _ p: Profile) {
         let owner = "\(p.syncId)|\(activeKey ?? "")"
+        libraryUnread = read == nil && activeKey != nil
         guard let read else {
             if libraryOf != owner { library = activeKey == nil ? [] : watching.waiting.over([], of: holder(p)); libraryOf = owner }
             return

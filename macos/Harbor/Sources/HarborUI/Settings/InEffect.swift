@@ -45,7 +45,7 @@ extension AppModel {
 
     /// Tells the trackers the profile is signed in to what plays, one after another in order.
     func scrobblers(for r: PlaybackRequest) -> [Scrobbler] {
-        guard let p = active, let target = ScrobbleTarget.of(type: r.title.type, id: r.title.id, videoId: r.videoId) else { return [] }
+        guard let p = active, let target = ScrobbleTarget.of(type: r.title.type, id: r.title.id, videoId: r.videoId, imdb: r.meta?.imdbId, aired: r.episode?.aired) else { return [] }
         let trackers = trackers
         return (extras.sites.keeper(r).map { [Scrobbler(places: $0)] } ?? []) + [Tracker.trakt, .simkl].compactMap { t in
             guard center.connections[t]?.connected == true, t != .simkl || flag("simklScrobbleEnabled") else { return nil }

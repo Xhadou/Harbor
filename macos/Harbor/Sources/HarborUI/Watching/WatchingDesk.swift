@@ -32,7 +32,12 @@ final class WatchingDesk {
     }
 
     func start() {
-        guard app.environment["HARBOR_DEV_OFFLINE"] == nil else { online = false; return }
+        // For testing: no connection for that many seconds.
+        if let away = app.environment["HARBOR_DEV_OFFLINE"].flatMap(Double.init) {
+            online = false
+            Task { try? await Task.sleep(for: .seconds(away)); connection(true) }
+            return
+        }
         monitor.pathUpdateHandler = { [weak self] path in
             let on = path.status != .unsatisfied
             Task { @MainActor in self?.connection(on) }

@@ -14,7 +14,14 @@ extension AppModel {
     }
 
     /// Everything left part-way, from where Settings say, with finished episodes moved on to the next.
+    /// While Stremio's library can't be read, what was last seen stays under what was watched since.
     func gatherContinue(_ p: Profile) async -> [ContinueItem] {
+        let now = await continueNow(p)
+        guard libraryUnread, !privateWatching else { return now }
+        return now + home.continueWatching.filter { kept in !now.contains { $0.title.id == kept.title.id } }
+    }
+
+    private func continueNow(_ p: Profile) async -> [ContinueItem] {
         let rules = continueRules, points = WatchedPoints(settings: settings)
         var own: [LibItem]
         if privateWatching {

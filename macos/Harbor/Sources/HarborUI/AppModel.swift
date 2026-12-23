@@ -109,6 +109,7 @@ public final class AppModel {
     @ObservationIgnored var accountRead = 0
     /// Whose library `library` is.
     @ObservationIgnored var libraryOf: String?
+    @ObservationIgnored var libraryUnread = false
     /// Out since a show was last watched, and whether Home's rows are being arranged (Home/).
     var newEpisodes: [NewEpisode] = []
     var arranging = false
@@ -491,7 +492,7 @@ public final class AppModel {
         }
         var next = HomeContent()
         next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
-        next.saved = savedTitles()
+        next.saved = libraryUnread ? home.saved : savedTitles()
         async let picked = heroPicks(p)
         let rows = await catalogueRows(found)
         allRows = rows
