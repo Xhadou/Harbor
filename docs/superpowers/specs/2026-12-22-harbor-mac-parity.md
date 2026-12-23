@@ -36,7 +36,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Search                                                                                     | partly | No AI search                                                                                                                     |
 | Discover, Movies, Shows, Anime                                                             | partly | No picks queue (Discovery Queue), Tune anime, MyAnimeList and AniList list rows, daily hero themes                               |
 | Kids                                                                                       | partly | No games and facts page                                                                                                          |
-| Library: saved, history                                                                    | partly | No tabs for MyAnimeList, AniList, Trakt and Simkl lists, PublicMetaDB, cloud files, My Groups                                    |
+| Library: saved, history                                                                    | partly | No PublicMetaDB, My Groups                                                                                                       |
 | Calendar                                                                                   | partly | No side filters by provider, country and people; no release webhooks                                                             |
 | Collections: own, film series                                                              | partly | No community collections, sending to a friend, tags as filters across collections                                                |
 | People, person page                                                                        | partly | No explanation of the rank, no medals, no "born today"                                                                           |
@@ -62,12 +62,12 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Cast, more like this, ratings                                                                         | yes    |                      |
 | Downloads from the page                                                                               | yes    | A season at once is built (SeasonDownloadButton), its button on the page is not placed yet |
 | Backdrop trailer                                                                                      | yes    |                      |
-| Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | no     |                      |
-| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | no     |                      |
-| Awards, podcasts, streaming services, production details, collections it is in                        | no     |                      |
+| Rate and set a status on Trakt, Simkl, MyAnimeList, AniList, PublicMetaDB                             | yes    |                      |
+| Reviews and comments (Trakt, AniList, Letterboxd, IMDb), translation                                  | partly | No Letterboxd        |
+| Awards, podcasts, streaming services, production details, collections it is in                        | yes    |                      |
 | Pictures gallery; choosing another poster, backdrop or logo                                           | no     |                      |
-| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | no     |                      |
-| Reminders, drop a show                                                                                | partly | No dropping a show   |
+| Episode page, episode ratings and reviews, order by story arc or TVDB, episode search, random episode | yes    |                      |
+| Reminders, drop a show                                                                                | yes    |                      |
 | Arranging the page's sections                                                                         | no     |                      |
 
 ## Choosing a source

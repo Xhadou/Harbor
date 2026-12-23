@@ -438,12 +438,12 @@ private extension View {
     }
 }
 
-@MainActor private func ago(_ ms: Int) -> String {
+@MainActor func ago(_ ms: Int) -> String {
     let mins = max(0, (nowMs() - ms) / 60_000), hours = mins / 60, days = hours / 24
     return mins < 1 ? tr("just now") : mins < 60 ? tr("{n}m ago", ["n": mins]) : hours < 24 ? tr("{n}h ago", ["n": hours]) : days < 30 ? tr("{n}d ago", ["n": days]) : tr("{n}mo ago", ["n": days / 30])
 }
 
-private struct Quiet: View {
+struct Quiet: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View { Text(text).font(Typeface.lead).foregroundStyle(Theme.inkMuted).transition(.opacity) }
@@ -549,7 +549,7 @@ private struct CommentGhosts: View {
 }
 
 /// Someone's picture over the first letter of their name.
-private struct CommentFace: View {
+struct CommentFace: View {
     let name: String
     let picture: String?
     var size: CGFloat = 36
@@ -597,7 +597,7 @@ struct Stars: View {
     }
 }
 
-private struct WritingField: View {
+struct WritingField: View {
     let prompt: String
     @Binding var text: String
     let tall: Bool
@@ -669,7 +669,7 @@ private struct CommentForm: View {
 }
 
 /// Target language, and all of them at once.
-private struct TranslateBar: View {
+struct TranslateBar: View {
     @Bindable var reader: CommentReader
     let texts: [String]
     @State private var missed = 0

@@ -210,6 +210,7 @@ struct TitleView: View {
     @State private var viewport: CGSize = .zero
     @State private var nav = CardNav()
     @State private var trailer = BackdropTrailer()
+    @State private var desk = EpisodesModel()
     @State private var trailers: [String] = []
     @State private var trailerPlace = CGRect.zero
     @State private var visible = 1.0
@@ -235,8 +236,10 @@ struct TitleView: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 0) {
                     hero(proxy)
-                    bodyContent
+                    bodyContent(proxy)
                 }
+                // Cells measured for the width before don't hold the page open.
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
@@ -271,6 +274,7 @@ struct TitleView: View {
         }
         .task {
             await title.load(model)
+            Task { await desk.load(title, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
     }
@@ -287,13 +291,18 @@ struct TitleView: View {
         if hasMore { top.append("more") }
         if !corner.isEmpty { top.append("awards") }
         return [.init(row: "accolades", items: t.accolades.map(\.id)), .init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
-                .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
+                .init(row: "episodeTools", items: t.ref.isMovie || t.meta == nil || t.seasons.isEmpty ? [] : EpisodesSection.tools(t, desk, model)),
+                .init(row: "episodes", items: t.ref.isMovie ? [] : listed(t).map(\.id), columns: desk.columns),
                 .init(row: "crew", items: CrewSection.items(t.extras?.facts?.credits ?? [])),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)),
                 .init(row: "characters", items: (t.anime?.characters ?? []).map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
                 .init(row: "related", items: t.related.map(\.id)), .init(row: "relatedAnime", items: relatedAnime.map(\.id))]
             + AwardsSection.lines(t.animeAwards, [], anime: true) + AwardsSection.lines(t.awards, t.places)
             + [.init(row: "facts", items: InformationSection.items(t.facts)), .init(row: "comments", items: stops(t), columns: 1)]
+    }
+
+    private func listed(_ t: TitleModel) -> [EpisodeItem] {
+        desk.searching && !desk.query.trimmingCharacters(in: .whitespaces).isEmpty ? desk.found(t) : desk.items(t, newest: !desk.isReordered && !kid && model.setting("episodeSort")?.string == "newest")
     }
 
     private func stops(_ t: TitleModel) -> [String] {
@@ -307,17 +316,15 @@ struct TitleView: View {
         Task { try? await Task.sleep(for: .milliseconds(60)); if !writing, active { focused = true } }
     }
 
-    /// Left and right step along a row; among the episodes, to the season before or after.
+    /// Left and right step along a row; among episodes under each other, to the season before or after.
     private func side(_ by: Int) -> KeyPress.Result {
-        if nav.focus?.row == "episodes" {
-            if let i = title.seasons.firstIndex(of: title.season), title.seasons.indices.contains(i + by) { pick(title.seasons[i + by], first: true) }
-        } else { nav.move(dx: by, dy: 0) }
+        guard nav.focus?.row == "episodes", desk.columns == 1, !desk.searching else { nav.move(dx: by, dy: 0); return .handled }
+        let all = desk.groups(title)
+        if let i = all.firstIndex(where: { $0.id == desk.group(title) }), all.indices.contains(i + by) {
+            desk.pick(all[i + by].id, title)
+            nav.set(listed(title).first.map { CardID(row: "episodes", item: $0.id) })
+        }
         return .handled
-    }
-
-    private func pick(_ season: Int, first: Bool = false) {
-        withAnimation(Motion.quick) { title.season = season }
-        if first, let e = title.episodes.first { nav.set(CardID(row: "episodes", item: e.id)) }
     }
 
     // MARK: Hero
@@ -512,12 +519,12 @@ struct TitleView: View {
 
     // MARK: Body
 
-    private var bodyContent: some View {
+    private func bodyContent(_ proxy: ScrollViewProxy) -> some View {
         let sizes = CardSizes(width: max(viewport.width, 400), windowWidth: windowWidth)
         return VStack(alignment: .leading, spacing: 44) {
             story
             if !title.ref.isMovie, title.meta != nil, !title.seasons.isEmpty {
-                episodesSection.padding(.horizontal, Theme.pageInset)
+                EpisodesSection(model: model, title: title, desk: desk, nav: nav, sizes: sizes, width: viewport.width, proxy: proxy, play: { play($0, list: $1) }, writing: write)
             }
             if let next = title.anime?.next { AiringBanner(next: next).transition(.opacity) }
             if let c = title.extras?.facts?.credits, !c.isEmpty { CrewSection(model: model, credits: c, nav: nav).transition(.opacity) }
@@ -596,115 +603,6 @@ struct TitleView: View {
             .id("cast")
             .transition(.opacity)
         }
-    }
-
-    private var episodesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                Text(tr("Episodes")).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.ink)
-                Menu {
-                    ForEach(title.seasons, id: \.self) { s in
-                        Button(seasonName(s)) { pick(s) }
-                    }
-                } label: {
-                    Text(seasonName(title.season))
-                }
-                .menuStyle(.button)
-                .buttonStyle(.glass)
-                .tint(Theme.ink)
-                .fixedSize()
-            }
-            Text(tr("{n} episodes", ["n": title.episodes.count]))
-                .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                .padding(.bottom, 8)
-            LazyVStack(alignment: .leading, spacing: 0) {
-                let next = title.episodes.first { !title.watched.contains($0.key) }?.id
-                ForEach(title.episodes, id: \.id) { v in episodeRow(v, next: v.id == next) }
-            }
-            .id(title.season)
-            .transition(.opacity)
-            .padding(.horizontal, -16) // the rows' own inset, so the stills line up with the heading
-        }
-    }
-
-    private func seasonName(_ s: Int) -> String { s == 0 ? tr("Specials") : tr("Season {n}", ["n": s]) }
-
-    private func episodeRow(_ v: Video, next: Bool) -> some View {
-        let id = CardID(row: "episodes", item: v.id), lit = nav.lit(id).on
-        let seen = title.watched.contains(v.key)
-        // Shown while the pointer or the keyboard is on it.
-        let mask = lit ? AppModel.Mask() : model.mask(watched: seen, next: next)
-        let partWay = title.place?.state?.videoId == v.id ? title.place?.progress : nil
-        let _ = nav.pressing(id) { play(v) }
-        return Button { play(v) } label: {
-            HStack(alignment: .top, spacing: 20) {
-                VStack(alignment: .leading, spacing: 6) {
-                    ZStack(alignment: .bottomLeading) {
-                        RemoteImage(v.thumbnail ?? title.ref.backdrop, width: 200, height: 112)
-                            .frame(width: 200, height: 112)
-                            .hidden(mask.still, radius: 14)
-                            .background(Theme.elevated)
-                        if let p = partWay, p > 0, !seen {
-                            Rectangle().fill(Theme.accent).frame(width: 200 * CGFloat(p), height: 3)
-                        }
-                        Text("\(v.episode)")
-                            .font(.system(size: 11, weight: .semibold))
-                            .padding(.horizontal, 6).frame(height: 20)
-                            .background(.black.opacity(0.5), in: .rect(cornerRadius: 6))
-                            .padding(8)
-                            .frame(maxHeight: .infinity, alignment: .top)
-                    }
-                    .frame(width: 200, height: 112)
-                    .clipShape(.rect(cornerRadius: 10))
-                    .lift(lit, width: 200)
-                    if seen {
-                        Label(tr("Watched"), systemImage: "checkmark")
-                            .font(Typeface.small)
-                            .foregroundStyle(Theme.inkMuted)
-                            .labelStyle(.titleAndIcon)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(v.label).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
-                        .hidden(mask.title, radius: 5)
-                    Text(meta(v)).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                    if let o = v.overview, !o.isEmpty, model.flag("showEpisodeDescription") {
-                        Text(o).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).lineLimit(2).padding(.top, 2)
-                            .hidden(mask.words, radius: 5)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                DownloadButton(model: model, title: title.ref, videoId: v.id, video: v, shown: lit)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 18)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.raised.opacity(lit ? 0.6 : 0)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { nav.hover(id, $0) }
-        .id(id.key)
-        .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
-        .contextMenu {
-            if picksSources { Button(tr("Sources")) { play(v, list: true) } }
-            if let m = title.meta, !kid {
-                Button(seen ? tr("Mark as unwatched") : tr("Mark watched")) {
-                    Task {
-                        if await model.setWatched(m, video: v, on: !seen) {
-                            withAnimation(Motion.quick) { if seen { title.watched.remove(v.key) } else { title.watched.insert(v.key) } }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func meta(_ v: Video) -> String {
-        var parts = [tr("S{s} E{e}", ["s": v.season, "e": v.episode])]
-        if let r = v.released, let ms = Optional(isoMs(r)), ms > 0 {
-            parts.append(Date(timeIntervalSince1970: Double(ms) / 1000).formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Locale(identifier: Words.current.language))))
-        }
-        return parts.joined(separator: " · ")
     }
 
     private func toggleFilm(_ m: Meta) {

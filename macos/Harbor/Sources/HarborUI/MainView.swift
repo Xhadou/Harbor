@@ -108,7 +108,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .addon, .addonOrder:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .addon, .addonOrder, .episode:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }

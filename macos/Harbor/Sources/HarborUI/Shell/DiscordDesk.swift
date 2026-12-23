@@ -44,6 +44,7 @@ final class DiscordDesk {
         case .title(let t):
             guard !t.name.isEmpty else { return .home }
             return .init(title: t.name, year: t.releaseInfo, movie: t.isMovie, poster: t.poster)
+        case .episode(let e): return .init(title: e.title.name, year: e.title.releaseInfo, movie: false, poster: e.title.poster)
         case .sources: return .init("Picking a stream")
         case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
         case .search, .list, .people, .saga, .collection, .queue, .curated, .award, .brands: return .init("Browsing Discover")

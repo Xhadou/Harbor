@@ -55,6 +55,8 @@ private func episodeNumbers(_ videoId: String) -> SeasonEpisode? {
 public struct SeasonEpisode: Hashable, Sendable {
     public var season: Int
     public var episode: Int
+
+    public init(season: Int, episode: Int) { self.season = season; self.episode = episode }
 }
 
 /// "S2 · E8" from a video id ("tt…:2:8"; "kitsu:42:8" is season 1).

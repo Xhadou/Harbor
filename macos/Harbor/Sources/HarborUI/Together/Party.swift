@@ -464,6 +464,7 @@ final class Party {
         if let r = player?.request { return RoomPlace(kind: "player", film: Self.film(r), movie: r.title.isMovie) }
         switch app.pages.last?.page {
         case .title(let t)?: return RoomPlace(kind: "meta", film: RoomFilm(id: t.id, title: t.name, poster: t.poster), movie: t.isMovie)
+        case .episode(let e)?: return RoomPlace(kind: "meta", film: RoomFilm(id: e.title.id, title: e.title.name, poster: e.title.poster), movie: false)
         case .sources(let r)?:
             let e = r.episode.map { RoomEpisode(season: $0.season, episode: $0.episode, name: $0.label) }
             return RoomPlace(kind: "picker", film: RoomFilm(id: r.roomId ?? r.title.id, title: r.title.name, episode: e, poster: r.title.poster), movie: r.title.isMovie)
