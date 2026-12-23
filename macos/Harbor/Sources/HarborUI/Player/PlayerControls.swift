@@ -25,8 +25,8 @@ struct BarButton: ButtonStyle {
         var body: some View {
             configuration.label
                 .frame(minWidth: size, minHeight: size)
-                .background(Circle().fill(.white.opacity(lit ? 0.18 : over ? 0.1 : 0)))
-                .contentShape(Circle())
+                .background(Capsule().fill(.white.opacity(lit ? 0.18 : over ? 0.1 : 0)))
+                .contentShape(Capsule())
                 .scaleEffect(configuration.isPressed && !reduceMotion ? 0.9 : 1)
                 .onHover { over = $0 }
                 .animation(.easeOut(duration: 0.15), value: over)
@@ -198,8 +198,8 @@ struct ControlView: View {
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
         case .volume: VolumeControl(model: model)
-        case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.canStep(-1)) { model.step(-1) }
-        case .next: button("forward.end.fill", model.live == nil ? tr("Next episode") : tr("Channel down"), size: 17, on: model.canStep(1)) { model.step(1) }
+        case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.canStep(-1), word: tr("Previous")) { model.step(-1) }
+        case .next: button("forward.end.fill", model.live == nil ? tr("Next episode") : tr("Channel down"), size: 17, on: model.canStep(1), word: tr("Next")) { model.step(1) }
         case .seekBack: button(seekIcon("gobackward", model.seekBack), tr("Back {n}s", ["n": Int(model.seekBack)]), size: 21) { model.seek(by: -model.seekBack) }
         case .seekForward: button(seekIcon("goforward", model.seekForward), tr("Forward {n}s", ["n": Int(model.seekForward)]), size: 21) { model.seek(by: model.seekForward) }
         case .play:
@@ -228,8 +228,17 @@ struct ControlView: View {
         }
     }
 
-    private func button(_ icon: String, _ label: String, size: CGFloat, on: Bool = true, state: String? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) { BarIcon(model: model, control: control, state: state, symbol: icon, size: size) }
+    private func button(_ icon: String, _ label: String, size: CGFloat, on: Bool = true, state: String? = nil, word: String? = nil, action: @escaping () -> Void) -> some View {
+        let said = model.layout.sizes[control] == .full && model.live == nil ? word : nil
+        return Button(action: action) {
+            HStack(spacing: 7) {
+                if control == .next, let said { Text(said) }
+                BarIcon(model: model, control: control, state: state, symbol: icon, size: size)
+                if control != .next, let said { Text(said) }
+            }
+            .font(.system(size: 14, weight: .semibold)).fixedSize()
+            .padding(.horizontal, said == nil ? 0 : 13)
+        }
             .buttonStyle(BarButton())
             .disabled(!on).opacity(on ? 1 : 0.35)
             .help(label).accessibilityLabel(label)

@@ -7,6 +7,7 @@ import SwiftUI
 struct PlayerOverlays: View {
     let model: PlayerModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
     private var tools: PlayerTools { model.tools }
 
     var body: some View {
@@ -27,7 +28,8 @@ struct PlayerOverlays: View {
                 Spacer()
             }
             .padding(.top, 96)
-            if tools.episodes { EpisodePanel(model: model).padding(.trailing, 20).padding(.vertical, 20).padding(.top, 24).frame(maxWidth: .infinity, alignment: .trailing).transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity)) }
+            if model.showsEpisodeTab { UpNextTab(model: model).transition(.opacity) }
+            episodes
             VStack {
                 Spacer()
                 if let toast = tools.toast {
@@ -45,6 +47,20 @@ struct PlayerOverlays: View {
             if tools.askLeave { LeaveView(model: model).transition(.opacity) }
         }
         .modifier(RateKeeper(model: model))
+    }
+
+    /// At the side the viewer chose for it; the left is the left in every language.
+    @ViewBuilder private var episodes: some View {
+        let left = model.layout[.episodes].isLeft
+        ZStack {
+            if tools.episodes {
+                EpisodePanel(model: model).environment(\.layoutDirection, direction)
+                    .padding(.horizontal, 20).padding(.vertical, 20).padding(.top, 24)
+                    .frame(maxWidth: .infinity, alignment: left ? .leading : .trailing)
+                    .transition(reduceMotion ? .opacity : .move(edge: left ? .leading : .trailing).combined(with: .opacity))
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func rise(_ edge: UnitPoint) -> AnyTransition { reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: edge)) }

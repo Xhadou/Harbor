@@ -180,6 +180,31 @@ import Testing
         #expect(l?[.bottomLeft] == [.play, .volume] && l?.slot(of: .more) == .bottomRight)
     }
 
+    @Test func panelsStandWhereTheReleasedAppPutThem() {
+        let kept: JSON = [
+            "controls": [["id": "play-pause", "slot": "bottom-center", "order": 0], ["id": "next-episode", "slot": "bottom-center", "order": 10, "variant": "full"]],
+            "panels": ["chat": ["corner": "top-right", "hidden": true], "episodes": ["corner": "bottom-left"], "avatars": ["corner": "middle"], "dock": ["corner": "top-left"]],
+        ]
+        var l = PlayerLayout(json: kept)!
+        #expect(l[.chat] == .init(corner: .topRight, hidden: true) && !l[.chat].isLeft && l[.chat].isTop)
+        #expect(l[.episodes].isLeft && l[.avatars] == .init(corner: .topRight))
+        #expect(l.sizes == [.next: .full])
+        #expect(PlayerLayout(json: l.json) == l)
+        l[.chat] = .init(corner: .bottomLeft)
+        l.setSize(.next, .auto)
+        l.setSize(.play, .full)
+        #expect(l.sizes.isEmpty)
+        // Said again, not left out: the kept layout named another corner.
+        let out = l.json(over: kept.object)
+        #expect(out["panels"]?["chat"]?["corner"]?.string == "bottom-left" && out["panels"]?["chat"]?["hidden"] == nil)
+        #expect(out["panels"]?["dock"]?["corner"]?.string == "top-left")
+        #expect(out["controls"]?.array?.contains { $0["variant"] != nil } == false)
+        #expect(PlayerLayout(json: out) == l)
+        #expect(PlayerLayout.standard.json["panels"] == nil)
+        // A layout nobody arranged can still have its panels moved.
+        #expect(PlayerLayout(json: ["panels": ["avatars": ["corner": "bottom-right"]]])?[.avatars].corner == .bottomRight)
+    }
+
     @Test func aPicturesName() {
         let at = Date(timeIntervalSince1970: 1_700_000_000.123)
         #expect(captureName(title: "A: B/C", season: 1, episode: 2, at: 725.2, date: at, timeZone: .gmt) == "A_ B_C S01E02 - 20231114_221320_123 - 12m05s.png")

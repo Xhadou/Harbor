@@ -142,6 +142,7 @@ extension PlayerModel {
         guard let room, room.inRoom, e.type == .keyDown, !e.isARepeat, !tools.locked else { return false }
         if stroke.key == "Enter", room.inLobby, room.isHost, tools.clear { room.start(); return true }
         guard stroke.key.lowercased() == "t" || stroke.us?.0 == "t", !stroke.ctrl, !stroke.alt, tools.panel == nil else { return false }
+        guard !layout[.chat].hidden else { return false }
         tools.set { tools.writing = true }
         return true
     }

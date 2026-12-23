@@ -88,6 +88,7 @@ extension PlayerModel {
     func editLayout() {
         tools.closePanel()
         tools.editedControl = nil
+        tools.editedPanel = nil
         tools.set { tools.editing = true; tools.episodes = false }
         activity()
     }
@@ -109,6 +110,11 @@ extension PlayerModel {
     var seasons: [Int] { Set(videos.map(\.season)).sorted { ($0 == 0 ? .max : $0) < ($1 == 0 ? .max : $1) } }
     var hasShow: Bool { videos.count > 1 }
     var hasEpisodes: Bool { !kid && !follows && !request.isLive && (hasShow || !queued.isEmpty) }
+
+    var showsEpisodeTab: Bool {
+        hasEpisodes && controlsShown && tools.clear && !tools.locked && !tools.drawing && !layout[.episodes].hidden && !awaitingFrame && failure == nil && !inLobby
+            && upNextLeftMs == nil && !cast.onScreen && !pip.on
+    }
 
     var lineup: QueueDesk? { app?.extras.lineup }
     /// What was lined up by hand, for the list.

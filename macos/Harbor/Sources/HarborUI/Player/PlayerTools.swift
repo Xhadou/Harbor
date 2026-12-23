@@ -20,7 +20,9 @@ final class PlayerTools {
     var console = false
     var editing = false
     /// The control picked in the layout editor.
-    var editedControl: PlayerLayout.Control?
+    var editedControl: PlayerLayout.Control? { didSet { if editedControl != nil { editedPanel = nil } } }
+    /// Or what floats over the film.
+    var editedPanel: PlayerLayout.Panel? { didSet { if editedPanel != nil { editedControl = nil } } }
     var locked = false
     var askLeave = false
     /// Whether to save the last half minute with its subtitles.
