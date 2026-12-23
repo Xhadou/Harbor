@@ -29,8 +29,11 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
         c.title = title
         c.body = body
         if let link { c.threadIdentifier = link.id; c.userInfo = ["link": link.address] }
-        center?.add(UNNotificationRequest(identifier: "\(link?.id ?? "alert")-\(UUID().uuidString)", content: c, trigger: nil)) { error in
-            if let error { log.warning("notification refused: \(error.localizedDescription, privacy: .public)") }
+        let request = UNNotificationRequest(identifier: "\(link?.id ?? "alert")-\(UUID().uuidString)", content: c, trigger: nil)
+        Task {
+            // The first one may come while macOS is still asking whether Harbor may.
+            await ask()
+            do { try await center?.add(request) } catch { log.warning("notification refused: \(error.localizedDescription, privacy: .public)") }
         }
     }
 
