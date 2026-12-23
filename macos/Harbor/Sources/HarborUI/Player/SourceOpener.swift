@@ -31,7 +31,7 @@ enum OpenFailure: Error, Equatable {
 /// proxy or ffmpeg where the plain link did not start.
 @MainActor
 final class SourceOpener {
-    private unowned let extras: Extras
+    unowned let extras: Extras
     private var leaving: [String: Task<Void, Never>] = [:]
     private var held: Set<String> = []
     /// The file the player reads, by torrent.
@@ -50,7 +50,8 @@ final class SourceOpener {
         return OpenedSource(url: url, headers: headers, live: r.isLive, highBitrate: StreamSetup.isHighBitrate(source), networkOnly: r.fromPlaylist)
     }
 
-    func open(_ r: PlaybackRequest, attempt: SourceAttempt) async throws -> OpenedSource {
+    /// `peers` is told when a torrent is fetched from other viewers, and when it no longer is.
+    func open(_ r: PlaybackRequest, attempt: SourceAttempt, peers: @MainActor (Bool) -> Void = { _ in }) async throws -> OpenedSource {
         if let now = immediate(r, attempt: attempt) { return now }
         guard let source = r.source else { return OpenedSource(url: r.url) }
         let stream = source.stream
@@ -68,12 +69,7 @@ final class SourceOpener {
             let session = try await engine.proxy.open(ask)
             return OpenedSource(url: session.url, live: r.isLive, highBitrate: high, proxy: session)
         }
-        if let torrent = TorrentSource(stream), source.heldByDebrid, let torbox = extras.app.torbox {
-            let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
-            if attempt == .first, let account = extras.app.browse?.tbKey, let ready = await PreparedLinks.shared.take(.init(torrent, episode: hint), account: account) { return OpenedSource(url: ready, highBitrate: high) }
-            return OpenedSource(url: try await torbox.link(torrent, episode: hint), highBitrate: high)
-        }
-        if let torrent = TorrentSource(stream) { return try await open(torrent, for: r, highBitrate: high) }
+        if let torrent = TorrentSource(stream) { return try await open(torrent, source, for: r, attempt: attempt, highBitrate: high, peers: peers) }
         if let id = stream.ytId, let engine = extras.engine() {
             let live = try await engine.trailers.resolve(id, quality: .p1080)
             if live.audioURL == nil && !live.transcode { return OpenedSource(url: live.url, headers: live.headers) }
@@ -87,7 +83,7 @@ final class SourceOpener {
 
     // MARK: Torrents
 
-    private func open(_ t: TorrentSource, for r: PlaybackRequest, highBitrate: Bool) async throws -> OpenedSource {
+    func open(_ t: TorrentSource, for r: PlaybackRequest, highBitrate: Bool) async throws -> OpenedSource {
         leaving.removeValue(forKey: t.infoHash)?.cancel()
         let engine = try await extras.torrents()
         let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)

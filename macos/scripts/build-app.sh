@@ -53,9 +53,11 @@ mkdir -p "$lists/logos" "$lists/awards"
 cp "$pkg"/Lists/lists.json "$repo"/src/data/curated/*.json "$repo"/src/data/film-registry/*.json "$repo"/src/data/awards.json "$repo"/src/data/criterion-spine.json \
   "$repo"/src/lib/providers/tmdb/brand-index.json "$repo"/src/lib/providers/tmdb/brand-index-top.json "$lists/"
 cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-anime-awards,animation-kobe-awards,anime-award-ids}.json "$lists/"
-# The marks of the services Kitsu links to (AnimeDetails.mark).
+# The marks of the streaming services, and of the ones Kitsu links to (AnimeDetails.mark).
 mkdir -p "$lists/services"
-cp "$repo"/public/services/{crunchyroll,netflix,hulu,prime,disney,apple,max}.svg "$repo"/public/services/{hidive,youtube}.png "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"
+cp "$repo"/public/services/*.{svg,png} "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"
+mkdir -p "$lists/ai"
+cp "$repo"/src/assets/ai-logos/* "$lists/ai/"
 cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"
 for f in $(grep -o '"logo": "[^"]*"' "$pkg/Lists/lists.json" | cut -d'"' -f4 | sort -u); do
   [ -f "$repo/public/awards/$f" ] && cp "$repo/public/awards/$f" "$lists/awards/"

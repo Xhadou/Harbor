@@ -28,11 +28,10 @@ public struct FoundSources: Sendable {
 
 extension AddonClient {
     /// The addons one after another as they answer; it ends when all have, or have had their time.
-    /// `plugins` answers for those of `addons` that are plugins on this Mac.
-    public func answers(_ addons: [Addon], type: String, id: String, choices: StreamChoices, plugins: (@Sendable (Addon) async throws -> JSON)? = nil) -> (asked: Int, answers: AsyncStream<AddonAnswer>) {
+    /// `plugins` answers for those of `addons` that are plugins on this Mac; `ahead` may have asked some already.
+    public func answers(_ addons: [Addon], type: String, id: String, choices: StreamChoices, plugins: (@Sendable (Addon) async throws -> JSON)? = nil, ahead: AnswersAhead? = nil) -> (asked: Int, answers: AsyncStream<AddonAnswer>) {
         let ranker = AddonRanking.resolveRanks(addons.map(\.ranked), prefs: choices.priority)
         let asked = addons.enumerated().filter { $0.element.serves("stream", type: type, id: id) }
-        let limit = Duration.milliseconds(Int(choices.addonTimeout * 1000))
         let stream = AsyncStream<AddonAnswer> { out in
             let work = Task {
                 await withTaskGroup(of: Void.self) { group in
@@ -41,9 +40,8 @@ extension AddonClient {
                         group.addTask {
                             var a = AddonAnswer(place: i, name: addon.name, streams: [])
                             do {
-                                let body: JSON = if addon.isPlugin, let plugins { try await inTime(limit + .seconds(1)) { try await plugins(addon) } } else {
-                                    .object(try await inTime(limit) { try await http.getObject("\(addon.base)/stream/\(type)/\(id).json") })
-                                }
+                                let body: JSON = if let early = await ahead?.take(address(addon, type, id)) { early } else { try await body(addon, type, id, choices, plugins) }
+                                try Task.checkCancellation()
                                 a.streams = RankedSources.read(body, addon: addon, priority: place)
                             } catch is CancellationError { return } catch let e as AddonAnswer.Failure { a.failure = e } catch is HTTPStatus { a.failure = .refused } catch is Unreachable { a.failure = .unreachable } catch { a.failure = .refused }
                             out.yield(a)
@@ -55,6 +53,21 @@ extension AddonClient {
             out.onTermination = { _ in work.cancel() }
         }
         return (asked.count, stream)
+    }
+
+    /// Asks the addons for a video that may be played next, and leaves what they say with `ahead`.
+    public func askAhead(_ addons: [Addon], type: String, id: String, choices: StreamChoices, plugins: (@Sendable (Addon) async throws -> JSON)? = nil, _ ahead: AnswersAhead) async {
+        for addon in addons where addon.serves("stream", type: type, id: id) {
+            await ahead.begin(address(addon, type, id)) { try await body(addon, type, id, choices, plugins) }
+        }
+    }
+
+    private func address(_ addon: Addon, _ type: String, _ id: String) -> String { "\(addon.base)/stream/\(type)/\(id).json" }
+
+    private func body(_ addon: Addon, _ type: String, _ id: String, _ choices: StreamChoices, _ plugins: (@Sendable (Addon) async throws -> JSON)?) async throws -> JSON {
+        let limit = Duration.milliseconds(Int(choices.addonTimeout * 1000))
+        if addon.isPlugin, let plugins { return try await inTime(limit + .seconds(1)) { try await plugins(addon) } }
+        return .object(try await inTime(limit) { try await http.getObject(address(addon, type, id)) })
     }
 }
 
@@ -70,24 +83,25 @@ private func inTime<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable 
 }
 
 extension RankedSources {
-    /// `streams` as the settings rank them, with everything a page to pick from asks. `debrids`: the services the
+    /// `streams` as the settings rank them, with everything a page to pick from asks. `services`: those the
     /// profile has a key for, with what they hold; a torrent one of them holds or could fetch is shown as well.
     public static func found(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices, torrents: TorrentRules = TorrentRules(enabled: false),
-                             debrids: [DebridHoldings] = [], mode: String? = nil, unchecked: Bool = false, clock: StreamClock) -> FoundSources {
+                             services: SourceServices = SourceServices(), mode: String? = nil, unchecked: Bool = false, clock: StreamClock) -> FoundSources {
         var out = FoundSources()
-        out.raw = streams.count
-        let shown = streams.filter { $0.opensPage || playable($0, torrents: torrents.enabled || !debrids.isEmpty) }
-        if shown.isEmpty { return out }
+        let fetched = !services.slugs.isEmpty
+        out.raw = streams.count + services.library.count
+        let shown = streams.filter { $0.opensPage || playable($0, torrents: torrents.enabled || fetched) }
+        if shown.isEmpty && services.library.isEmpty { return out }
         var choices = choices
         if unchecked { choices.safety = .off }
         let input = PipelineInput(
             trust: choices.trust(asked),
-            score: ScoreOptions(activeDebrids: debrids.map(\.slug), preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
+            score: ScoreOptions(activeDebrids: services.slugs, preferredLanguages: choices.languages.isEmpty ? nil : choices.languages, bandwidthMbps: choices.bandwidth,
                                 mediaKind: asked.type == "movie" ? .movie : .series, respectAddonOrder: choices.addonOrder),
-            debrids: debrids, priorityActive: !choices.priority.isEmpty)
-        let result = StreamPipeline.run(addons: shown, input: input, clock: clock)
+            debrids: services.holdings, priorityActive: !choices.priority.isEmpty)
+        let result = StreamPipeline.run(library: services.library, addons: shown, input: input, clock: clock)
         out.dropped = result.rejected.map(\.reason)
-        let usable = result.picker.all.filter { !$0.parsed.playsFromPeers || !debrids.isEmpty || torrents.allows($0.parsed) }
+        let usable = result.picker.all.filter { !$0.parsed.playsFromPeers || fetched || torrents.allows($0.parsed) }
         let listed = StreamModes.filter(usable, mode: mode)
         out.all = choices.narrowed(listed)
         out.fellBack = choices.filter.map { f in !listed.isEmpty && !listed.contains { CustomStreamFilters.matches($0.parsed, f) } } ?? false

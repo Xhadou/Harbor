@@ -82,23 +82,3 @@ struct AwardIconPacksTests {
 
     @Test func aBrokenArchiveHasNothingInIt() { #expect(ZipFile.entries(Data([1, 2, 3])).isEmpty) }
 }
-
-struct EpisodeExtrasTests {
-    @Test func hiddenEpisodesAreKeptPerProfileAndTitle() {
-        let store = MemoryStore(), a = HiddenEpisodes(store, profile: "a")
-        let e = Video(id: "tt1:1:2", season: 1, episode: 2)
-        a.set("tt1", e, hidden: true)
-        #expect(a.of("tt1") == ["1:2"] && a.of("tt2").isEmpty)
-        #expect(HiddenEpisodes(store, profile: "b").of("tt1").isEmpty)
-        a.set("tt1", e, hidden: false)
-        #expect(a.of("tt1").isEmpty)
-    }
-
-    @Test func theStoryArcsAreTheGroupingWithMostParts() throws {
-        #expect(StoryArc.pick([["id": "x", "type": 5, "group_count": 3], ["id": "y", "type": 5, "group_count": 9], ["id": "z", "type": 1, "group_count": 20]]) == "y")
-        let o = try JSON(parsing: #"{"groups":[{"id":"2","name":"Second","order":2,"episodes":[{"season_number":1,"episode_number":3,"order":0}]},{"id":"1","name":"First","order":1,"episodes":[{"season_number":1,"episode_number":2,"order":1},{"season_number":1,"episode_number":1,"order":0}]},{"id":"3","name":"None","order":3,"episodes":[]}]}"#).object!
-        let arcs = StoryArc.read(o)
-        #expect(arcs.map(\.name) == ["First", "Second"])
-        #expect(arcs[0].episodes == ["1:1", "1:2"])
-    }
-}

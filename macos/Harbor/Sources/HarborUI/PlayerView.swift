@@ -42,6 +42,7 @@ struct PlayerScreen: View {
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
+        .environment(\.blackMenus, model.extras.blackMenus)
         .ignoresSafeArea()
         .contentShape(Rectangle())
         .onContinuousHover { phase in if case .active = phase { model.activity() } }
@@ -97,7 +98,9 @@ struct PlayerScreen: View {
         if let failure = model.failure {
             ZStack {
                 FilmBackdrop(request: model.request).contentShape(Rectangle()).onTapGesture {}
+                if failure.down { DebridDownCard(retry: { model.retry() }, back: { model.chooseSource() }) } else {
                 SourceErrorCard(error: failure, retry: { model.retry() }, choose: !model.request.hasOthers ? nil : { model.chooseSource() })
+                }
             }
             .overlay(alignment: .topLeading) { BackButton(action: { model.close() }) }
             .transition(.opacity)

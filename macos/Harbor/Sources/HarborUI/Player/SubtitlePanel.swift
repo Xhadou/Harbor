@@ -40,6 +40,7 @@ struct SubtitlePanel: View {
         let lines = self.lines
         VStack(spacing: 0) {
             header(lines.count)
+            RateField(model: model)
             if searching {
                 TitleSubtitleSearch(model: model, finder: finder) { withAnimation(Motion.quick) { searching = false } }
             } else {
@@ -60,6 +61,7 @@ struct SubtitlePanel: View {
         PanelHeader(title: tr("Subtitles"), count: count) {
             if finder.searching { ProgressView().controlSize(.small).help(tr("Searching every source for more subtitles…")) }
             SyncMenu(model: model) { withAnimation(Motion.quick) { lang = nil; place = .external } }
+            RateMenu(model: model)
             IconChip(icon: "textformat.size", label: tr("Subtitle appearance")) { model.open(bar: .look) }
         }
     }
@@ -168,6 +170,10 @@ struct SubtitlePanel: View {
                         .background(RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.12))).foregroundStyle(.white.opacity(0.75))
                 }
                 if let p = l.percent { Text("\(p)%").font(Typeface.caption.monospacedDigit()).foregroundStyle(.white.opacity(p >= 75 ? 0.9 : 0.5)) }
+                if let save = model.saving(l.track) ?? l.found.flatMap({ f in l.offer ? nil : { model.save(f) } }) {
+                    Button(action: save) { Image(systemName: "arrow.down.to.line").font(.system(size: 11, weight: .semibold)).frame(width: 22, height: 22).contentShape(Rectangle()) }
+                        .buttonStyle(.plain).foregroundStyle(.white.opacity(0.6)).help(tr("Download this subtitle")).accessibilityLabel(tr("Download this subtitle"))
+                }
                 if let t = l.track, !t.selected || second {
                     Button { model.pickSecond(second ? nil : t) } label: {
                         Text(tr("2nd")).font(.system(size: 10, weight: .semibold)).padding(.horizontal, 6).frame(height: 20)
@@ -271,6 +277,8 @@ private struct TitleSubtitleSearch: View {
                             PanelRow(title: r.subtitle.releaseName ?? spokenLanguage(r.subtitle.lang), detail: "\(spokenLanguage(r.subtitle.lang)) · \(r.subtitle.from)") {
                                 model.use(r.subtitle)
                                 done()
+                            } trailing: {
+                                IconChip(icon: "arrow.down.to.line", label: tr("Download this subtitle")) { model.save(r.subtitle) }
                             }
                         }
                         if !busy, found.isEmpty { PanelNote(text: tr("No subtitles")) }

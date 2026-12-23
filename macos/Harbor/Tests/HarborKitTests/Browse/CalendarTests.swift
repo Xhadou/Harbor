@@ -243,6 +243,29 @@ struct CalendarSourcesTests {
         #expect(try await ask(http, .all, profile: child(7)).isEmpty)
     }
 
+    @Test func theFiltersKeepWhatTheyDontKnow() throws {
+        let settings = try JSON(parsing: #"{"customCalendar":{"trackedPeople":[{"id":7,"name":"Ana","profile":"/a.jpg","role":"cast"}],"genres":[{"id":18,"name":"Drama","mediaType":"tv"}],"originCountries":["SE"],"later":1}}"#).object
+        var c = CalendarChoices(settings: settings)
+        #expect(c.active == 3 && c.shows(.movie) && c.names(.countries) == ["SE"] && c.people.first?.photo == "/a.jpg")
+        let drama = try #require(CalendarChoices.genres.first { $0.number == 18 })
+        #expect(!c.has(drama))
+        c.toggle(drama)
+        #expect(c.has(drama) && c.count(.genres) == 2)
+        c.toggle(.anime); c.toggle(country: "FR"); c.toggle(service: CalendarChoices.services[0]); c.toggle(.anticipated)
+        let person = try #require(PersonHit(JSON(parsing: #"{"id":9,"name":"Bo","profile_path":"/b.jpg"}"#)))
+        c.follow(person); c.follow(person)
+        #expect(c.people.map(\.number) == [7, 9] && c.people.last?.photo == "/b.jpg")
+        // What the calendar itself reads out of it.
+        let read = CustomCalendar(settings: ["customCalendar": .object(c.json)])
+        #expect(read.people == [7, 9] && read.movieGenres == [18] && read.showGenres == [18] && read.services == [8] && read.countries == ["SE", "FR"])
+        #expect(read.movies && read.shows && !read.anime && read.traktAnticipated && !read.traktWatchlist)
+        c.unfollow(7)
+        #expect(c.people.map(\.number) == [9])
+        c.clear()
+        #expect(c.active == 0 && !c.shows(.anime) && c.json.int("later") == 1)
+        #expect(CalendarChoices.genres.filter { $0.kind == .tv }.map(\.name) == ["Action & Adventure", "Sci-Fi & Fantasy"])
+    }
+
     @Test func theCustomCalendar() async throws {
         let http = web { a in
             switch a.path {

@@ -26,6 +26,8 @@ struct TitleMenu: View {
             }
             CollectionsMenu(model: model, session: session, title: title)
             Divider()
+            QueueMenuItems(model: model, title: title)
+            Divider()
             Button(tr("Share as link"), systemImage: "link") { model.copyLink(title) }
         }
     }

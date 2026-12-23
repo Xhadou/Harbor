@@ -81,6 +81,8 @@ public final class AppModel {
     @ObservationIgnored let pins: PinStore
     @ObservationIgnored let pinGuard: PinGuard
     @ObservationIgnored let client = AddonClient()
+    /// Addons asked before Play was pressed.
+    @ObservationIgnored let ahead = AnswersAhead()
     @ObservationIgnored let stremio: StremioAPI
     @ObservationIgnored let trackers: Trackers
     @ObservationIgnored let device: DeviceSettings
@@ -286,6 +288,7 @@ public final class AppModel {
         extras.party.stepOut()
         active = nil
         extras.reminders.turn(to: nil)
+        extras.lineup.turn(to: nil)
         extras.alerts.turn(to: nil)
         extras.notices.turn(on: false)
         extras.greetings.leave()
@@ -379,6 +382,8 @@ public final class AppModel {
         newEpisodes = []
         arranging = false
         extras.reminders.turn(to: p)
+        extras.lineup.turn(to: p)
+        extras.autoDownloads.begin()
         extras.alerts.turn(to: p)
         extras.notices.turn(on: !p.kid)
         extras.identity.turn(to: p)
@@ -485,7 +490,7 @@ public final class AppModel {
         browseStale = false
         browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
                                model: self, service: HarborEnvironment.serviceURL(environment))
-        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey)] {
+        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey)] {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
             browse?[keyPath: path] = await vault.sealedSetting(from, field)
         }
@@ -528,15 +533,18 @@ public final class AppModel {
         }
         // Every row is offered in Settings; only the ones that show are asked for.
         let look = homeArrangement
-        let own = collectionShelves()
+        let own = collectionShelves(), groups = extras.groups.shelves
         async let readPins = pinnedShelves()
+        async let readFilms = letterboxdShelves()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let curated = await curatedRows(), pins = await readPins
+        let curated = await curatedRows(), pins = await readPins, films = await readFilms
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
             named.removeAll { !fresh.contains($0.0) }
         }
-        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + curated.map { HomeChoice(key: $0.id, name: $0.title, addon: nil) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
+        center.homeChoices = groups.map(Self.groupChoice) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + offered(films, "Letterboxd") + offered(curated, nil)
+            + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -549,7 +557,7 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return own + pins + curated + wanted.enumerated().compactMap { i, pair in
+        return groups + own + pins + films + curated + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -578,6 +586,18 @@ public final class AppModel {
         guard own != before else { return }
         allRows = own + allRows.filter { !$0.id.hasPrefix("collection-") }
         center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + center.homeChoices.filter { !$0.key.hasPrefix("collection-") }
+        arrangeRows()
+    }
+
+    private static func groupChoice(_ r: ShelfRow) -> HomeChoice { HomeChoice(key: r.key ?? r.id, name: r.title, addon: tr("My Groups")) }
+
+    /// A group was changed, or put on Home or taken off it.
+    func groupsOnHome() {
+        let own = extras.groups.shelves
+        guard own != allRows.filter(\.isGroups) else { return }
+        let old = Set(allRows.filter(\.isGroups).map(\.id))
+        allRows = own + allRows.filter { !$0.isGroups }
+        center.homeChoices = own.map(Self.groupChoice) + center.homeChoices.filter { !old.contains($0.key) }
         arrangeRows()
     }
 
@@ -649,7 +669,7 @@ public final class AppModel {
         // A row picked on Home itself, before what Settings say.
         if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick(row.items), !own.isEmpty { return own }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick(rows.first { !$0.id.hasPrefix("collection-") }?.items ?? rows.first?.items ?? [])
+        return pool.count >= 4 ? pool : pick(rows.first { !$0.isGroups && !$0.id.hasPrefix("collection-") }?.items ?? rows.first { !$0.isGroups }?.items ?? [])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.
@@ -715,7 +735,11 @@ public final class AppModel {
         fits(title) { [self, origin] in open(.title(title), from: origin) }
     }
 
+    /// The sheet over the film takes what is opened from it.
+    @ObservationIgnored var aside: ((Page) -> Bool)?
+
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
+        if aside?(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: page, origin: origin)) }
@@ -748,6 +772,7 @@ public final class AppModel {
     }
 
     private func layOverSources(_ request: SourcesRequest) {
+        _ = aside?(.sources(request))
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }
@@ -826,6 +851,7 @@ public final class AppModel {
     /// Ticks or unticks a film, or one episode; a tick also goes to the profile's Trakt and Simkl.
     public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
         guard await keepWatched(meta, video: video, on: on) else { return false }
+        extras.sites.ticked(meta, video.map { [seasonEpisode(meta.id, $0.id) ?? SeasonEpisode(season: $0.season, episode: $0.episode)] } ?? [], on)
         if on, let p = active, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: video?.id ?? meta.id) {
             Task { await trackers.addWatched(p.syncId, target) }
         }
@@ -833,8 +859,9 @@ public final class AppModel {
     }
 
     /// Every episode of a show that is out, or takes those marks back.
-    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool {
-        let episodes = releasedEpisodes(meta.videos, now: nowMs())
+    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool { await setWatched(meta, episodes: releasedEpisodes(meta.videos, now: nowMs()), on: on) }
+
+    func setWatched(_ meta: Meta, episodes: [SeasonEpisode], on: Bool) async -> Bool {
         guard let p = active, !episodes.isEmpty else { return false }
         do {
             if privateWatching {
@@ -848,6 +875,7 @@ public final class AppModel {
             log.warning("watched marks not saved: \(String(describing: error), privacy: .public)")
             return false
         }
+        extras.sites.ticked(meta, episodes, on)
         if on, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: "\(meta.id):\(episodes[0].season):\(episodes[0].episode)") {
             Task { await trackers.addWatched(p.syncId, target, episodes: episodes) }
         }
@@ -939,9 +967,12 @@ public final class AppModel {
     }
 
     func start(_ req: PlaybackRequest) {
+        var req = req
+        req.queueId = extras.lineup.claim(req)
+        let asked = req
         noteSource(req)
         // Something else plays in its own window: this takes its place.
-        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = req } }
+        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = asked } }
         guard playback != nil else { return open() }
         extras.party.movingOn { leavePlayer?() }
         nextFrame(open)

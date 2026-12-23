@@ -22,8 +22,13 @@ struct BrowsePageView: View {
         case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
         case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)
         case .brands(let kind): BrandsScreen(model: model, session: session, kind: kind, active: active)
+        case .service(let s): ServiceScreen(model: model, session: session, service: s, active: active)
+        case .stats: StatsScreen(model: model, session: session, active: active)
+        case .group(let id): GroupScreen(model: model, session: session, id: id, active: active)
+        case .groupList(let a, let name): GroupListScreen(model: model, session: session, address: a, name: name, active: active)
         case .addon(let a): AddonPage(model: model, addon: a, active: active)
         case .addonOrder: AddonOrderPage(model: model, active: active)
+        case .episode(let e): EpisodeScreen(model: model, session: session, ref: e, active: active).id(e)
         case .title, .sources: EmptyView()
         }
     }
@@ -90,7 +95,11 @@ private struct BarBox: View {
         .opacity(there ? 1 : 0)
         .disabled(!there)
         .animation(Motion.quick, value: there)
-        .onChange(of: focused) { _, on in if on, !model.searching { model.openSearch() } }
+        .onChange(of: focused) { _, on in
+            guard on, !model.searching else { return }
+            // Come to by Tab, or handed on by the window when a page let go of the keyboard: that one is not for searching.
+            if let e = NSApp.currentEvent, e.type == .keyDown, e.keyCode == 48 { model.openSearch() } else { focused = false }
+        }
         .task(id: model.searching) {
             guard model.searching else { focused = false; return }
             // The page beneath loses the keyboard as this one's opens, and the box's with it: asked
@@ -104,7 +113,9 @@ private struct BarBox: View {
 
     /// Return opens the best match, or the person whose name was typed.
     private func submit() {
-        guard !search.isEmpty else { return }
+        guard !search.isEmpty, let ai = model.browse?.ai else { return }
+        // With Shift, or while it is on already, the words are for the model.
+        if ai.on || NSEvent.modifierFlags.union(NSApp.currentEvent?.modifierFlags ?? []).contains(.shift) { withAnimation(Motion.quick) { ai.on = true }; ai.ask(); return }
         search.remember()
         let q = search.text.trimmingCharacters(in: .whitespaces)
         if let p = search.people.first(where: { $0.name.caseInsensitiveCompare(q) == .orderedSame }), search.top?.name.caseInsensitiveCompare(q) != .orderedSame { model.open(.person(p), from: nil) } else if let t = search.top ?? search.groups.first?.items.first { model.open(t) }

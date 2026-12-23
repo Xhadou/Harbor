@@ -60,6 +60,7 @@ final class SearchModel {
     private func typed() {
         if isEmpty { withAnimation(Motion.quick) { clear() } } else if !waiting { withAnimation(Motion.quick) { asking = true; waiting = true } }
         began = Date()
+        session.ai.typed(text)
         let before = sent, text = text
         // In the order they were typed.
         sent = Task { [search] in await before?.value; await search.type(text) }
@@ -157,10 +158,17 @@ struct SearchScreen: View {
         UnderPage(model: model, nav: nav, active: active && !model.searching, focused: $focused, lines: lines) { sizes in
             let _ = (shape.columns = sizes.columns)
             ZStack(alignment: .topLeading) {
-                if asking { VStack(alignment: .leading, spacing: 0) { found(sizes) }.transition(.opacity) } else { VStack(alignment: .leading, spacing: 0) { start(sizes) }.transition(.opacity) }
+                if asking, session.ai.on {
+                    VStack(alignment: .leading, spacing: 30) {
+                        AiButton(ai: session.ai).padding(.horizontal, Theme.pageInset).padding(.top, 108)
+                        AiResults(model: model, session: session, search: search, nav: nav)
+                    }
+                    .transition(.opacity)
+                } else if asking { VStack(alignment: .leading, spacing: 0) { found(sizes) }.transition(.opacity) } else { VStack(alignment: .leading, spacing: 0) { start(sizes) }.transition(.opacity) }
             }
         }
         .background(FieldKeys(active: active && model.searching) { nav.move(dx: 0, dy: 1); model.searching = false })
+        .task { await session.ai.load() }
         .onAppear {
             search.live = model.places.contains(.live) ? model.extras.liveDesk.model : nil
             nav.onDwell = { id in
@@ -171,6 +179,7 @@ struct SearchScreen: View {
 
     private func lines() -> [CardNav.Line] {
         if !search.asking { return [.init(row: "recent", items: search.recent, columns: 1), .init(row: "genres", items: TileList.genres.map(\.id), columns: tileColumns)] }
+        if session.ai.on { return [AiResults.line(session.ai)] }
         var out: [CardNav.Line] = []
         if search.kind == .all {
             if search.top != nil { out.append(.init(row: "top", items: ["top"])) }
@@ -192,7 +201,8 @@ struct SearchScreen: View {
     private var channelColumns: Int { max(1, shape.columns / 3) }
 
     @ViewBuilder private func start(_ sizes: CardSizes) -> some View {
-        PageHeading(title: tr("Search"), under: true)
+        PageHeading(title: tr("Search"), under: true) { AiButton(ai: session.ai) }
+        if session.ai.on { AiExamples().padding(.top, 22).transition(.opacity) }
         VStack(alignment: .leading, spacing: 40) {
             if !search.recent.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -279,6 +289,7 @@ struct SearchScreen: View {
     private var head: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 10) {
+                AiButton(ai: session.ai)
                 if search.groups.isEmpty && search.people.isEmpty {
                     Bar(width: 210, height: 34).opacity(search.waiting ? 1 : 0)
                 } else {

@@ -115,7 +115,9 @@ final class CardNav {
         guard let top = all.first else { return false }
         lastKey = Date()
         guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
-            go(CardID(row: top.row, item: top.items[min(first[top.row] ?? 0, top.items.count - 1)]), row: true)
+            // What it stood on has gone: on from the same row, where that is still there.
+            let near = focus.flatMap { f in all.first { $0.row == f.row } } ?? top
+            go(CardID(row: near.row, item: near.items[min(first[near.row] ?? 0, near.items.count - 1)]), row: true)
             return true
         }
         let line = all[r]

@@ -1,0 +1,210 @@
+[
+ {
+  "text": "",
+  "budget": 60,
+  "chunks": [
+   {
+    "text": "",
+    "glue": ""
+   }
+  ]
+ },
+ {
+  "text": "Short.",
+  "budget": 60,
+  "chunks": [
+   {
+    "text": "Short.",
+    "glue": ""
+   }
+  ]
+ },
+ {
+  "text": "One.\n\nTwo.\n\n\nThree, which is somewhat longer than the others.",
+  "budget": 60,
+  "chunks": [
+   {
+    "text": "One.\n\nTwo.",
+    "glue": ""
+   },
+   {
+    "text": "Three, which is somewhat longer than the",
+    "glue": "\n\n\n"
+   },
+   {
+    "text": "others.",
+    "glue": " "
+   }
+  ]
+ },
+ {
+  "text": "\n\nBegins with a gap.\n\n",
+  "budget": 60,
+  "chunks": [
+   {
+    "text": "\n\nBegins with a gap.\n\n",
+    "glue": ""
+   }
+  ]
+ },
+ {
+  "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! ",
+  "budget": 90,
+  "chunks": [
+   {
+    "text": "A sentence that says a little. Another, with “quotes.”",
+    "glue": ""
+   },
+   {
+    "text": "And a third?  Then two spaces! A sentence that says a little.",
+    "glue": " "
+   },
+   {
+    "text": "Another, with “quotes.” And a third?",
+    "glue": " "
+   },
+   {
+    "text": "Then two spaces! A sentence that says a little.",
+    "glue": "  "
+   },
+   {
+    "text": "Another, with “quotes.” And a third?",
+    "glue": " "
+   },
+   {
+    "text": "Then two spaces! ",
+    "glue": "  "
+   }
+  ]
+ },
+ {
+  "text": "wordwithoutanyspaceatallwordwithoutanyspaceatallwordwithoutanyspaceatallwordwithoutanyspaceatallwordwithoutanyspaceatallwordwithoutanyspaceatall",
+  "budget": 50,
+  "chunks": [
+   {
+    "text": "wordwithoutanyspaceatallwordwithoutanyspaceatallwo",
+    "glue": ""
+   },
+   {
+    "text": "rdwithoutanyspaceatallwordwithoutanyspaceatallword",
+    "glue": ""
+   },
+   {
+    "text": "withoutanyspaceatallwordwithoutanyspaceatall",
+    "glue": ""
+   }
+  ]
+ },
+ {
+  "text": "これは長い文です。とても良い映画でした！もう一度見たい。これは長い文です。とても良い映画でした！もう一度見たい。これは長い文です。とても良い映画でした！もう一度見たい。",
+  "budget": 200,
+  "chunks": [
+   {
+    "text": "これは長い文です。とても良い映画でした！",
+    "glue": ""
+   },
+   {
+    "text": "もう一度見たい。これは長い文です。",
+    "glue": ""
+   },
+   {
+    "text": "とても良い映画でした！もう一度見たい。",
+    "glue": ""
+   },
+   {
+    "text": "これは長い文です。とても良い映画でした！",
+    "glue": ""
+   },
+   {
+    "text": "もう一度見たい。",
+    "glue": ""
+   }
+  ]
+ },
+ {
+  "text": "Families 👨‍👩‍👧‍👦 and flags 🇯🇵 stay whole 👍🏽. Families 👨‍👩‍👧‍👦 and flags 🇯🇵 stay whole 👍🏽. Families 👨‍👩‍👧‍👦 and flags 🇯🇵 stay whole 👍🏽. Families 👨‍👩‍👧‍👦 and flags 🇯🇵 stay whole 👍🏽. ",
+  "budget": 120,
+  "chunks": [
+   {
+    "text": "Families 👨‍👩‍👧‍👦 and flags",
+    "glue": ""
+   },
+   {
+    "text": "🇯🇵 stay whole 👍🏽.",
+    "glue": " "
+   },
+   {
+    "text": "Families 👨‍👩‍👧‍👦 and flags",
+    "glue": " "
+   },
+   {
+    "text": "🇯🇵 stay whole 👍🏽.",
+    "glue": " "
+   },
+   {
+    "text": "Families 👨‍👩‍👧‍👦 and flags",
+    "glue": " "
+   },
+   {
+    "text": "🇯🇵 stay whole 👍🏽.",
+    "glue": " "
+   },
+   {
+    "text": "Families 👨‍👩‍👧‍👦 and flags",
+    "glue": " "
+   },
+   {
+    "text": "🇯🇵 stay whole 👍🏽. ",
+    "glue": " "
+   }
+  ]
+ },
+ {
+  "text": "Line one\nline two of the same paragraph, and on it goes until it must be cut somewhere",
+  "budget": 40,
+  "chunks": [
+   {
+    "text": "Line one\nline two of the",
+    "glue": ""
+   },
+   {
+    "text": "same paragraph, and on it",
+    "glue": " "
+   },
+   {
+    "text": "goes until it must be cut",
+    "glue": " "
+   },
+   {
+    "text": "somewhere",
+    "glue": " "
+   }
+  ]
+ },
+ {
+  "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! ",
+  "budget": 1800,
+  "chunks": [
+   {
+    "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces!",
+    "glue": ""
+   },
+   {
+    "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces!",
+    "glue": " "
+   },
+   {
+    "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces!",
+    "glue": " "
+   },
+   {
+    "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces!",
+    "glue": " "
+   },
+   {
+    "text": "A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! A sentence that says a little. Another, with “quotes.” And a third?  Then two spaces! ",
+    "glue": " "
+   }
+  ]
+ }
+]

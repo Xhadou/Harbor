@@ -53,7 +53,7 @@ struct SourcesView: View {
             return .handled
         }
         .task {
-            async let found = model.sources(request)
+            async let found = model.sources(request, pages: listsPages)
             async let details = try? model.meta(request.title)
             let list = await found
             meta = await details
@@ -64,9 +64,12 @@ struct SourcesView: View {
                 return
             }
             withAnimation(Motion.quick) { ranked = list; if saved != nil { focus = -1 } }
+            if !request.download { model.extras.debrids.prepare(list, for: filled) }
         }
         .task { if request.download || model.extras.party.joined { return }; let found = await model.held(request); withAnimation(Motion.quick) { held = found } }
     }
+
+    private var listsPages: Bool { request.auto == nil && !request.download && model.active?.kid != true }
 
     /// What the party's host has on, when this is what the party watches.
     private var host: RoomSource? { request.download ? nil : model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId) }
@@ -101,6 +104,7 @@ struct SourcesView: View {
 
     @ViewBuilder private var content: some View {
         if let host { HostSource(source: host).padding(.bottom, 8).transition(.opacity) }
+        if ranked != nil { DebridTroubleNote(model: model) { recheck() } }
         if let ranked = arranged {
             if ranked.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -128,8 +132,8 @@ struct SourcesView: View {
     private func row(_ s: ScoredStream, index: Int, playedLast: Bool) -> some View {
         let facts = SourceDescription.facts(s.parsed)
         let lit = (index == focus && active) || hovered == index
-        let swarm = !s.parsed.playsFromPeers ? [] : ["P2P", s.parsed.seeders.map { tr("{n} seeders", ["n": Int($0)]) } ?? ""]
-        let line = (facts.facts + swarm + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
+        let actions = SourceActions.has(s.parsed, model), page = s.parsed.stream.opensPage
+        let line = (facts.facts + sourceNotes(s.parsed, model.extras.debrids) + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { play(s) } label: {
             HStack(spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -150,11 +154,8 @@ struct SourcesView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Group { if request.download { SourceDownloadLabel(model: model, request: request, source: s) } else { Label(tr("Play"), systemImage: "play.fill") } }
-                    .font(.system(size: 13, weight: .semibold))
-                    .padding(.horizontal, 14).frame(height: 32)
-                    .foregroundStyle(lit ? .black : Theme.ink)
-                    .background(Capsule().fill(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill)))
+                .padding(.trailing, actions ? 72 : 0)
+                pill(s, lit: lit)
             }
             .padding(18)
             .background(RoundedRectangle(cornerRadius: 16).fill(Theme.raised.opacity(lit ? 1 : 0.7)))
@@ -163,11 +164,15 @@ struct SourcesView: View {
             .lift(lit, width: 900)
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .trailing) {
+            if actions { HStack(spacing: 8) { SourceActions(model: model, source: s.parsed, shown: lit); pill(s, lit: lit).hidden() }.padding(.trailing, 18) }
+        }
         .contextMenu {
             if !request.download {
-                Button(tr("Play"), systemImage: "play.fill") { play(s) }
-                if model.canDownload { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { model.download(s, for: request) } }
+                if !page { Button(tr("Play"), systemImage: "play.fill") { play(s) } }
+                if model.canDownload, !page { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { model.download(s, for: request) } }
             }
+            SourceMenuItems(model: model, source: s.parsed)
         }
         .onHover { hovered = $0 ? index : (hovered == index ? nil : hovered) }
     }
@@ -204,9 +209,27 @@ struct SourcesView: View {
         return [own, file].compactMap { $0 }.joined(separator: "\n")
     }
 
+    /// What pressing the row does. Drawn once more, unseen, to keep the buttons beside it in line.
+    private func pill(_ s: ScoredStream, lit: Bool) -> some View {
+        let page = s.parsed.stream.opensPage
+        return Group { if request.download { SourceDownloadLabel(model: model, request: request, source: s) } else { Label(page ? tr("Open in browser") : tr("Play"), systemImage: page ? "safari" : "play.fill") } }
+            .font(.system(size: 13, weight: .semibold))
+            .padding(.horizontal, 14).frame(height: 32)
+            .foregroundStyle(lit ? .black : Theme.ink)
+            .background(Capsule().fill(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill)))
+    }
+
+    private func recheck() {
+        Task {
+            let list = await model.sources(request, pages: listsPages)
+            withAnimation(Motion.quick) { ranked = list }
+        }
+    }
+
     private func play(_ c: HeldCopy) { Task { await model.play(c, for: filled, meta: meta) } }
 
     private func play(_ s: ScoredStream) {
+        if s.parsed.stream.opensPage { if let page = s.parsed.stream.webAddress { NSWorkspace.shared.open(page) }; return }
         if request.download { model.download(s, for: filled) } else { model.asking(s.parsed) { model.play(s, for: filled, meta: meta) } }
     }
 }

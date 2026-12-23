@@ -20,6 +20,12 @@ private func connection(_ id: String = "a") -> ServerConnection {
         let copy = ServerCopy(connection: connection(), item: item(), version: version("/library/parts/1?x=y&z"))
         #expect(ServerCopy.isAddress(copy.address) && !copy.address.contains("http") && copy.address != ServerCopy(connection: connection(), item: item(), version: version("2")).address)
         #expect(!ServerCopy.isAddress("https://a/b.mkv") && !ServerCopy.isAddress(nil))
+        let parts = ServerCopy.parts(of: copy.address)
+        #expect(parts?.connection == connection().id && parts?.item == item().id && parts?.version == "/library/parts/1?x=y&z")
+        #expect(ServerCopy.parts(of: "https://a/b?c=1&i=2&v=3") == nil)
+        // What the list of downloads keeps of it.
+        let kept = DownloadSource(copy.stream)
+        #expect(kept.url == copy.address && !kept.needsHeaders)
     }
 
     @Test func thePlayerGetsTheTokenAsAHeader() {

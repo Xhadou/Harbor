@@ -29,6 +29,9 @@ public actor Tmdb {
         return nil
     }
 
+    /// A show's number at TMDB; nil for an anime counted another way.
+    public func showId(_ key: String, _ meta: Meta) async -> String? { await find(key, meta).flatMap { $0.kind == "tv" ? $0.id : nil } }
+
     /// "movie:550" or "tv:1399" for a title, or nil when TMDB doesn't know it.
     func find(_ key: String, _ meta: Meta) async -> (kind: String, id: String)? {
         if let t = Self.tmdbId(meta.id) { return t }

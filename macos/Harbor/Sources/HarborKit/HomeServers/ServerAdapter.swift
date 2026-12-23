@@ -8,6 +8,8 @@ public protocol ServerAdapter: Sendable {
     /// The ids of what is in one.
     func members(_ c: ServerConnection, of collection: String) async throws -> [String]
     func playback(_ c: ServerConnection, _ item: ServerItem, version: String?, quality: ServerQuality, startMs: Int, session: String?) async throws -> ServerPlayback
+    /// The file itself, never converted: what a download saves.
+    func file(_ c: ServerConnection, _ item: ServerItem, version: String) throws -> ServerFile
     func report(_ c: ServerConnection, _ item: ServerItem, positionMs: Int) async throws
     func setWatched(_ c: ServerConnection, _ item: ServerItem, _ on: Bool) async throws
     func stop(_ c: ServerConnection, _ item: ServerItem, session: String, positionMs: Int) async throws

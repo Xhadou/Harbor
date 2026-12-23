@@ -298,6 +298,8 @@ struct MenuButton: View {
         var on = false
         var image: NSImage?
         var danger = false
+        /// Smaller, under the title.
+        var note: String?
         /// A menu inside this one.
         var children: [MenuItem] = []
         var action: () -> Void = {}
@@ -352,6 +354,7 @@ final class MenuOpener: NSObject {
             actions.append(item.action)
             m.state = item.on ? .on : .off
             m.image = item.image
+            m.subtitle = item.note
             if item.danger { m.attributedTitle = NSAttributedString(string: item.title, attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuFont(ofSize: 0)]) }
             if !item.children.isEmpty { m.submenu = self.menu(item.children) }
             menu.addItem(m)

@@ -32,6 +32,8 @@ struct Menus: Commands {
             }
             .disabled(!inside)
             Divider()
+            Button(tr("Open your queue")) { model.showWindow(); model.openQueue() }.disabled(!inside || !model.hasQueue)
+            Divider()
             item(tr("Next section"), "]", [.command, .shift]) { model.cyclePlace(1) }.disabled(!inside)
             item(tr("Previous section"), "[", [.command, .shift]) { model.cyclePlace(-1) }.disabled(!inside)
         }

@@ -16,13 +16,16 @@ struct TrackersPart: View {
         VStack(alignment: .leading, spacing: 34) {
             SettingLines {
                 ForEach(offered, id: \.self) { t in TrackerLine(model: model, tracker: t) }
+                PublicMetaLine(model: model)
             }
             if model.center.connections[.simkl]?.connected == true {
                 SettingLines {
                     CatalogRow(model: model, row: SettingsRow(id: "simklScrobbleEnabled", label: trKey("Scrobble to Simkl")))
                 }
             }
+            if model.extras.sites.publicMetaState.connected { PublicMetaLines(model: model).transition(.opacity) }
         }
+        .animation(Motion.quick, value: model.extras.sites.publicMetaState.connected)
         .task(id: model.active?.syncId) { await model.readConnections() }
     }
 }
@@ -228,6 +231,7 @@ private struct KeyDialog: View {
             }
             HStack(spacing: 10) {
                 if !now.isEmpty { Button(tr("common.remove")) { save("") }.buttonStyle(.settingDanger) }
+                else if let page = row.page, let url = URL(string: page.address) { Button(tr(page.words)) { NSWorkspace.shared.open(url) }.buttonStyle(.setting) }
                 Spacer()
                 Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
                 Button(tr("common.save")) { save(draft) }.buttonStyle(.settingMain).disabled(busy || draft == now)

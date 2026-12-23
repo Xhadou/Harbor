@@ -8,15 +8,18 @@ import SwiftUI
 @Observable
 final class HomeDesk {
     private(set) var dialog: SettingsDialog?
+    /// It grows out of the window's lower corner, where it was asked for.
+    private(set) var corner = false
 
-    func ask<V: View>(@ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
+    func ask<V: View>(corner: Bool = false, @ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
         let view = AnyView(content { [weak self] in self?.close() })
         // A page keeps the keys even while it is disabled, and Return would press what is behind the question.
         NSApp.keyWindow?.makeFirstResponder(nil)
-        withAnimation(Motion.quick) { dialog = SettingsDialog(content: view) }
+        self.corner = corner
+        withAnimation(corner ? Motion.open : Motion.quick) { dialog = SettingsDialog(content: view) }
     }
 
-    func close() { withAnimation(Motion.quick) { dialog = nil } }
+    func close() { withAnimation(corner ? Motion.close : Motion.quick) { dialog = nil } }
 
     /// Gone at once, where the player opens over it: what fades out under that is left standing.
     func drop() { dialog = nil }
@@ -36,9 +39,10 @@ struct DeskLayer: View {
                     .background(Theme.surface, in: .rect(cornerRadius: 22))
                     .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
                     .id(d.id)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: desk.corner ? .scale(scale: 0.3, anchor: .bottomTrailing) : .scale(scale: 0.95)))
                     .background { Button("", action: desk.close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(desk.corner ? 24 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: desk.corner ? .bottomTrailing : .center)
                     .overlay(alignment: .bottom) { if let saying { SayingView(saying: saying).id(saying.id) } }
             }
         }
@@ -179,8 +183,16 @@ struct PlayMark: View {
 extension AppModel {
     /// The files there are of a film or an episode. `online`: the addons' sources, where they were
     /// what Play was pressed for.
-    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, online: (@MainActor () -> Void)? = nil) {
-        desk.ask { close in CopyChooser(model: self, request: r, copies: copies, poster: poster ?? r.title.poster, online: online, close: close) }
+    /// `saving`: picked to be downloaded, not to play.
+    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, saving: Bool = false, online: (@MainActor () -> Void)? = nil) {
+        desk.ask { close in CopyChooser(model: self, request: r, copies: copies, poster: poster ?? r.title.poster, saving: saving, online: online, close: close) }
+    }
+
+    /// Saves a server's copy. The list keeps only which copy it is; the way to it is asked for when it begins.
+    @discardableResult
+    func save(_ c: ServerCopy, for r: SourcesRequest) -> Bool {
+        guard canDownload else { return false }
+        return extras.downloads.add(r.title, video: r.episode, videoId: r.videoId, source: HeldCopy.server(c).parsed) != nil
     }
 
     /// Settings, at the home servers.
@@ -195,6 +207,7 @@ private struct CopyChooser: View {
     let request: SourcesRequest
     let copies: [HeldCopy]
     let poster: String?
+    let saving: Bool
     let online: (@MainActor () -> Void)?
     let close: () -> Void
     @State private var starting: String?
@@ -213,6 +226,7 @@ private struct CopyChooser: View {
     }
 
     private var note: String {
+        if saving { return tr("Choose version to download") }
         if online != nil || !files.isEmpty && !servers.isEmpty { return tr("Choose where to watch") }
         // One copy: whose it is, not how many.
         if copies.count == 1 { return servers.first?.connection.name ?? tr("This device") }
@@ -245,10 +259,21 @@ private struct CopyChooser: View {
     private func line(_ c: ServerCopy) -> Choice {
         let here = model.servers.connections.first { $0.id == c.connection.id }
         let state = here.map(model.servers.state) ?? .inactive
-        return Choice(id: c.id, enabled: state == .active, menu: [.init(title: tr("Play this version")) { play(.server(c)) }, .init(title: tr("Manage home servers"), action: model.manageServers)],
-                      press: { play(.server(c)) }) { lit in
-            HeldLine(copy: .server(c), state: state, lit: lit, busy: starting == c.address)
+        return Choice(id: c.id, enabled: state == .active, menu: menu(c), press: { saving ? save(c) : play(.server(c)) }) { lit in
+            HeldLine(copy: .server(c), state: state, lit: lit, busy: starting == c.address, symbol: saving ? "arrow.down.to.line" : "play.fill")
         }
+    }
+
+    private func menu(_ c: ServerCopy) -> [MenuButton.MenuItem] {
+        var out: [MenuButton.MenuItem] = [.init(title: tr("Play this version")) { play(.server(c)) }]
+        if model.canDownload { out.append(.init(title: tr("Download this version")) { save(c) }) }
+        return out + [.init(title: tr("Manage home servers"), action: model.manageServers)]
+    }
+
+    private func save(_ c: ServerCopy) {
+        guard model.save(c, for: request) else { return }
+        close()
+        model.say(tr("Added to downloads"), "arrow.down.to.line")
     }
 
     private func play(_ c: HeldCopy) {
@@ -268,6 +293,7 @@ struct HeldLine: View {
     let lit: Bool
     var busy = false
     var playedLast = false
+    var symbol = "play.fill"
 
     var body: some View {
         let facts = SourceDescription.facts(copy.parsed)
@@ -290,7 +316,7 @@ struct HeldLine: View {
                 Text(state == .checking ? tr("Checking…") : tr("Offline")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
             } else if busy {
                 ProgressView().controlSize(.small).frame(width: 30, height: 30)
-            } else { PlayMark(lit: lit) }
+            } else { PlayMark(lit: lit, symbol: symbol) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(state == .inactive ? "\(name). \(tr("Server unavailable"))" : name)

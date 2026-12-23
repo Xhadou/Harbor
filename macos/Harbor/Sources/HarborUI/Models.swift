@@ -143,6 +143,8 @@ public struct SourcesRequest: Hashable, Sendable {
     public var auto: AutoPick?
     /// Picked to be saved, not played.
     public var download = false
+    /// Saved together, from one source that holds them all.
+    public var season: [Video] = []
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
 }
@@ -174,8 +176,23 @@ public enum Page: Hashable, Sendable {
     case curated(String)
     case award(Award)
     case brands(Brand.Kind)
+    case service(StreamingService)
+    case stats
     case addon(DirectoryAddon)
     case addonOrder
+    /// One of the profile's groups, and a list in one with the name it has there.
+    case group(String)
+    case groupList(GroupAddress, String)
+    case episode(EpisodeRef)
+}
+
+/// One episode of a show, for its own page (episode-detail.tsx).
+public struct EpisodeRef: Hashable, Sendable {
+    public var title: TitleRef
+    public var video: Video
+    public var meta: Meta
+    /// The show's number at TMDB.
+    public var show: String?
 }
 
 /// What a page grew out of: where that was in the window, and the picture it showed.
@@ -218,6 +235,8 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var others: [ScoredStream] = []
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
+    /// Played from the queue: what it is there.
+    var queueId: String?
 
     init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?, others: [ScoredStream]? = nil) {
         self.title = title; self.meta = meta; self.videoId = videoId; self.startMs = startMs

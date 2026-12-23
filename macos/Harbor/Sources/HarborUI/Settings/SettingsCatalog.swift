@@ -33,7 +33,7 @@ struct SettingsSection {
 
 /// The parts that aren't plain rows.
 enum SettingsPart {
-    case you, profiles, harborAccount, stremio, addons, trackers
+    case you, profiles, harborAccount, stremio, addons, trackers, letterboxd
     case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
     case dials, mpvOptions, shortcuts, homeServers
     case subtitleSources, subtitleOrder, subtitleSync, communitySync
@@ -48,6 +48,8 @@ enum SettingsPart {
     /// A part drawn beside its rows' own file.
     case made(@MainActor (AppModel) -> AnyView)
     case backup, repair, caches([KeptCache]), licences, credits, plugins, pluginRepos
+    case debridKeys([KeyRow]), usenet, streamingCatalogs
+    case player(PlayerPart)
 }
 
 struct SettingsChoice {
@@ -62,6 +64,8 @@ struct KeyRow {
     let label: String
     let desc: String
     let placeholder: String
+    /// Where one is made, and the words for it.
+    var page: (words: String, address: String)?
 }
 
 struct SettingsOption: Hashable {
@@ -261,7 +265,22 @@ enum SettingsCatalog {
 
     private static let trackers = SettingsPage(id: "trackers", label: trKey("Trackers"), symbol: "arrow.triangle.2.circlepath", tabs: [
         SettingsTab(id: "trackers", label: trKey("Trackers"), sections: [
-            SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) }, view: .trackers),
+            SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) } + [toggle("tracker.publicmetadb", "PublicMetaDB")], view: .trackers),
+            SettingsSection(title: trKey("Trakt Comments"), rows: [
+                toggle("showTraktComments", trKey("Show comments on detail pages"),
+                       trKey("Adds a comments section to movie, show, and episode pages. No Trakt account needed to read them.")),
+                toggle("blurComments", trKey("Blur comments and reviews by default"),
+                       trKey("Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.")),
+            ]),
+            SettingsSection(title: trKey("AniList Comments"), rows: [
+                toggle("showAnilistComments", trKey("Show AniList comments"), trKey("Show forum threads and comments from AniList on anime detail pages.")),
+                toggle("anilistBlurComments", trKey("Blur comments by default"),
+                       trKey("Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers."), shown: { $0.flag("showAnilistComments") }),
+            ]),
+        ]),
+        SettingsTab(id: "letterboxd", label: "Letterboxd", sections: [
+            SettingsSection(rows: [toggle("letterboxd.on", trKey("Enable Letterboxd integration")), toggle("letterboxd.name", trKey("Letterboxd username")), toggle("letterboxd.add", trKey("Custom lists")),
+                                   toggle("letterboxd.ratings", trKey("Show my rating on movie posters")), toggle("blurComments", trKey("Blur comments and reviews by default"))], view: .letterboxd),
         ]),
     ])
 
@@ -325,6 +344,11 @@ enum SettingsCatalog {
 
     static func keySection(_ title: String?, _ keys: [KeyRow], subtitle: String? = nil) -> SettingsSection {
         SettingsSection(title: title, subtitle: subtitle, rows: keys.map { toggle($0.field, $0.label) }, view: .keys(keys))
+    }
+
+    private static func debridSection(_ keys: [KeyRow]) -> SettingsSection {
+        SettingsSection(title: trKey("Debrid services"), subtitle: trKey("Real-Debrid, TorBox, AllDebrid, Premiumize, Debrid-Link. Cached streams play direct. Keys stay local."),
+                        rows: keys.map { toggle($0.field, $0.label) }, view: .debridKeys(keys))
     }
 
     // MARK: Languages
@@ -465,14 +489,18 @@ enum SettingsCatalog {
 
     private static let sources = SettingsPage(id: "sources", label: trKey("Sources"), symbol: "server.rack", tabs: [
         SettingsTab(id: "services", label: trKey("Services"), sections: [
-            keySection(trKey("Debrid services"), [
+            debridSection([
                 KeyRow(field: "rdKey", label: trKey("Real-Debrid API token"), desc: "real-debrid.com/apitoken", placeholder: trKey("API token")),
                 KeyRow(field: "tbKey", label: trKey("TorBox API key"), desc: "torbox.app/settings", placeholder: trKey("API key")),
                 KeyRow(field: "adKey", label: trKey("AllDebrid API key"), desc: "alldebrid.com/apikeys", placeholder: trKey("API key")),
                 KeyRow(field: "pmKey", label: trKey("Premiumize API key"), desc: "premiumize.me/account", placeholder: trKey("API key")),
                 KeyRow(field: "dlKey", label: trKey("Debrid-Link API key"), desc: "debrid-link.com/webapp/apikey", placeholder: trKey("API key")),
             ]),
-        ] + serviceSections),
+            SettingsSection(title: trKey("Usenet"), subtitle: trKey("Faster and quieter than P2P if you already pay for Usenet. Configure on the addon page, paste the manifest URL it returns."),
+                            rows: [toggle("usenet.easynews", "Easynews+")], view: .usenet),
+            SettingsSection(title: trKey("Streaming catalogs"), subtitle: trKey("Top titles per service. Toggle off the ones you don't pay for."),
+                            rows: [toggle("streaming", trKey("Streaming catalogs"))], view: .streamingCatalogs),
+        ]),
         homeServers,
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [
             SettingsSection(rows: [
@@ -609,6 +637,7 @@ enum SettingsCatalog {
             sourceOrderSection,
             SettingsSection(title: trKey("API budget"), rows: [toggle("omdb.budget", trKey("OMDB daily budget"))], view: .made { AnyView(OmdbBudgetPart(model: $0)) }),
         ] + localLibrary),
+        SettingsTab(id: "ai", label: trKey("AI search"), sections: aiSearch),
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),

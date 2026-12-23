@@ -19,8 +19,15 @@ final class PlayerTools {
     var shortcuts = false
     var console = false
     var editing = false
+    /// The control picked in the layout editor.
+    var editedControl: PlayerLayout.Control?
     var locked = false
     var askLeave = false
+    /// Whether to save the last half minute with its subtitles.
+    var clip = false
+    /// The sheet about the title, the view on top last; what leaving the player for a page waits on.
+    var about: [AboutPage] = []
+    var aboutLeave: (() -> Void)?
     /// Over the film in a watch party: a message being written, the row of reactions, the chat kept open.
     var writing = false
     /// A subtitle look is being given a name.
@@ -43,9 +50,9 @@ final class PlayerTools {
     @ObservationIgnored private var hiding: [String: Task<Void, Never>] = [:]
 
     /// The bars stay while someone is using what belongs to them.
-    var holdsControls: Bool { panel != nil || editing || writing || reacting }
+    var holdsControls: Bool { panel != nil || editing || writing || reacting || !about.isEmpty }
     /// Nothing over the film: a click pauses it.
-    var clear: Bool { panel == nil && !episodes && !editing && !askLeave && bar == nil }
+    var clear: Bool { panel == nil && !episodes && !editing && !askLeave && !clip && about.isEmpty && bar == nil }
 
     func toggle(_ p: Panel, from: PlayerLayout.Control) {
         withAnimation(Motion.quick) {
@@ -67,7 +74,10 @@ final class PlayerTools {
     func closeTop() -> Bool {
         var closed = true
         withAnimation(Motion.quick) {
-            if askLeave { askLeave = false }
+            if aboutLeave != nil { aboutLeave = nil }
+            else if askLeave { askLeave = false }
+            else if !about.isEmpty { about.removeLast() }
+            else if clip { clip = false }
             else if writing { writing = false }
             else if reacting { reacting = false }
             else if panel != nil { panel = nil }

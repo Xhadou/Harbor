@@ -31,8 +31,10 @@ public struct HTTPRequest: Sendable {
 public struct HTTPResponse: Sendable {
     public var status: Int
     public var body: Data
+    /// The seconds the server asks to be left alone for.
+    public var retryAfter: Int?
 
-    public init(status: Int, body: Data) { self.status = status; self.body = body }
+    public init(status: Int, body: Data, retryAfter: Int? = nil) { self.status = status; self.body = body; self.retryAfter = retryAfter }
     public init(_ status: Int, _ text: String) { self.init(status: status, body: Data(text.utf8)) }
 
     public var ok: Bool { (200...299).contains(status) }
@@ -76,7 +78,8 @@ public struct URLSessionHTTP: HTTPClient {
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
         do {
             let (data, response) = try await session.data(for: r)
-            return HTTPResponse(status: (response as? HTTPURLResponse)?.statusCode ?? 0, body: data)
+            let r = response as? HTTPURLResponse
+            return HTTPResponse(status: r?.statusCode ?? 0, body: data, retryAfter: r?.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) })
         } catch is CancellationError {
             throw CancellationError()
         } catch let e as URLError where e.code == .cancelled {

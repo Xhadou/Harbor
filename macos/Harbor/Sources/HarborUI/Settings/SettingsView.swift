@@ -139,13 +139,23 @@ private struct SettingsTabs: View {
     @Namespace private var space
 
     var body: some View {
-        HStack(spacing: 26) {
+        ViewThatFits(in: .horizontal) {
+            row(26)
+            row(16)
+            ScrollView(.horizontal) { row(16) }.scrollIndicators(.never)
+        }
+        .background(alignment: .bottom) { Rectangle().fill(Theme.ink.opacity(0.07)).frame(height: 1) }
+    }
+
+    private func row(_ gap: CGFloat) -> some View {
+        HStack(spacing: gap) {
             ForEach(tabs) { t in
                 let on = t.id == picked
                 Button { pick(t.id) } label: {
                     Text(tr(t.label))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(on ? Theme.ink : Theme.inkSubtle)
+                        .lineLimit(1).fixedSize()
                         .padding(.vertical, 10)
                         .overlay(alignment: .bottom) {
                             if on { Capsule().fill(Theme.ink).frame(height: 2).matchedGeometryEffect(id: "line", in: space) }
@@ -154,10 +164,10 @@ private struct SettingsTabs: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .fixedSize()
             }
             Spacer(minLength: 0)
         }
-        .background(alignment: .bottom) { Rectangle().fill(Theme.ink.opacity(0.07)).frame(height: 1) }
     }
 }
 
@@ -249,6 +259,7 @@ private struct SettingsPartView: View {
         case .stremio: StremioPart(model: model)
         case .addons: AddonsPart(model: model)
         case .trackers: TrackersPart(model: model)
+        case .letterboxd: LetterboxdPart(model: model)
         case .appLanguage: AppLanguagePart(model: model)
         case .homeRows: HomeRowsPart(model: model)
         case .streamPriority: StreamPriorityPart(model: model)
@@ -283,6 +294,10 @@ private struct SettingsPartView: View {
         case .credits: CreditsPart()
         case .plugins: InstalledPluginsPart(model: model)
         case .pluginRepos: PluginReposPart(model: model)
+        case .player(let p): PlayerPartView(model: model, part: p)
+        case .debridKeys(let rows): DebridKeysPart(model: model, rows: rows)
+        case .usenet: UsenetPart(model: model)
+        case .streamingCatalogs: StreamingCatalogsPart(model: model)
         }
     }
 }

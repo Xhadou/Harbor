@@ -63,11 +63,12 @@ final class DownloadCenter {
 
     /// `to` is a place the viewer named; else the downloads folder, under a name nothing has yet.
     @discardableResult
-    func add(_ title: TitleRef, video: Video?, videoId: String, source: ParsedStream, to place: URL? = nil) -> String? {
-        let from = DownloadSource(source.stream)
+    func add(_ title: TitleRef, video: Video?, videoId: String, source: ParsedStream, label said: String? = nil, to place: URL? = nil) -> String? {
+        var from = DownloadSource(source.stream)
+        if source.cached.values.contains(true) || source.inLibrary.values.contains(true) { from.held = true }
         guard from.url != nil || from.infoHash != nil else { return nil }
         if let same = items.first(where: { $0.active && $0.videoId == videoId && $0.source.key == from.key }) { return same.id }
-        let label = SourceDescription.facts(source).quality
+        let label = said ?? SourceDescription.facts(source).quality
         let numbers = video.map { ($0.season, $0.episode) } ?? (title.isMovie ? nil : seasonEpisode(title.id, videoId).map { ($0.season, $0.episode) })
         var dir = folder
         if settings.folderPerTitle { dir.append(path: DownloadName.clean(title.name).isEmpty ? "download" : DownloadName.clean(title.name), directoryHint: .isDirectory) }
@@ -80,6 +81,7 @@ final class DownloadCenter {
         d.season = numbers?.0; d.episode = numbers?.1
         d.episodeName = video?.label; d.thumbnail = video?.thumbnail
         d.label = label
+        d.release = ReleaseMark(source)
         if from.needsHeaders { headers[d.id] = StreamSetup.headers(of: source.stream) }
         items.insert(d, at: 0)
         begin(d.id)
@@ -103,7 +105,13 @@ final class DownloadCenter {
         do {
             try? FileManager.default.createDirectory(at: d.file.deletingLastPathComponent(), withIntermediateDirectories: true)
             let link: String
-            if TorrentSource(d.source.stream) != nil {
+            var asked = headers[id] ?? [:]
+            if let address = d.source.url, ServerCopy.isAddress(address) {
+                let file = try await extras.app.servers.file(at: address)
+                (link, asked) = (file.url, file.headers)
+            } else if TorrentSource(d.source.stream) != nil, let held = try await extras.debrids.link(d) {
+                link = held
+            } else if TorrentSource(d.source.stream) != nil {
                 let numbers = d.season.flatMap { s in d.episode.map { EpisodeHint(season: s, episode: $0) } }
                 let (torrent, url) = try await extras.opener.download(d.source.stream, episode: numbers)
                 torrents[id] = torrent
@@ -116,7 +124,7 @@ final class DownloadCenter {
             guard self[id]?.status == .downloading else { return }
             var mark = (bytes: d.received, at: ContinuousClock.now)
             var shown = ContinuousClock.now - .seconds(1)
-            for try await step in engine.downloads.start(.init(id: id, url: link, destination: d.file, headers: headers[id] ?? [:])) {
+            for try await step in engine.downloads.start(.init(id: id, url: link, destination: d.file, headers: asked)) {
                 switch step {
                 case .started(let resumed, let total):
                     mark = (resumed, .now)
@@ -141,7 +149,7 @@ final class DownloadCenter {
             }
         } catch {
             guard self[id]?.status == .downloading else { return }
-            let why = (error as? OpenFailure).map { _ in tr("No sources found") } ?? error.localizedDescription
+            let why = (error as? OpenFailure).map { _ in tr("No sources found") } ?? (error as? ServerError)?.text ?? error.localizedDescription
             log.warning("download failed: \(why, privacy: .public)")
             change(id) { $0.status = .error; $0.error = tr(why) }
         }
@@ -195,7 +203,7 @@ final class DownloadCenter {
     func cancel(_ id: String) {
         guard let d = self[id], can(d).cancel else { return }
         let paused = d.status == .paused
-        change(id) { $0.status = .canceled }
+        change(id) { $0.status = .canceled; $0.canceledAt = nowMs() }
         stop(id)
         if paused { Task { await letGo(id) } }
     }

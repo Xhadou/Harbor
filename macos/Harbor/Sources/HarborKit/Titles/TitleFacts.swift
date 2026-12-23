@@ -23,6 +23,11 @@ public struct TitleFacts: Hashable, Sendable {
             case seasons(Int, episodes: Int)
             case votes(String, count: Int)
             case links([Link])
+            /// The work it is based on.
+            case source(Adaptation)
+            /// What it was made with; the first of these lines names the page it is from.
+            case made([String], page: String?)
+            case talks([PodcastTalk])
         }
         public struct Link: Hashable, Sendable { public var name: String; public var opens: TitleFilter }
         public var label: String
@@ -46,6 +51,11 @@ public struct TitleFacts: Hashable, Sendable {
     public var credits: [Credit]
     public var lines: [Line]
     public var services: [Service]
+    /// Who directed, created and wrote it, without the rest of the crew.
+    public static func makers(_ all: [Credit]) -> [Credit] {
+        all.filter { ["Director", "Directors", "Creator", "Creators", "Writer", "Writers"].contains($0.label) }
+    }
+
     /// Animation from Japan.
     public var isAnime: Bool
 

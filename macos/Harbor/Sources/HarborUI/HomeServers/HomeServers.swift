@@ -222,6 +222,13 @@ final class HomeServers {
         return HomePlay(copy: here, playback: playback)
     }
 
+    /// The way to the file a kept address names, asked for again each time a download begins.
+    func file(at address: String) async throws -> ServerFile {
+        guard let p = ServerCopy.parts(of: address), let c = store.find(p.connection), c.enabled,
+              let item = await index.items([c.id]).first(where: { $0.id == p.item }) else { throw ServerError.changed }
+        return try way.adapter(c).file(c, item, version: p.version)
+    }
+
     /// An item is another title than its server says.
     func match(_ t: ServerTitle, _ identity: ServerIdentity) async {
         await index.match(t.itemKeys, identity)

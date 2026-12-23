@@ -153,6 +153,11 @@ struct PlexServer: ServerAdapter {
         return out
     }
 
+    func file(_ c: ServerConnection, _ item: ServerItem, version: String) throws -> ServerFile {
+        guard item.versions.contains(where: { $0.id == version }) else { throw ServerError.noVersion }
+        return ServerFile(url: try door(c).url(version), headers: headers(for: c))
+    }
+
     // MARK: Its own record of what was watched
 
     func report(_ c: ServerConnection, _ item: ServerItem, positionMs: Int) async throws {

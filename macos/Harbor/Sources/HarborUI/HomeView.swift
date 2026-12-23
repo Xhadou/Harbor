@@ -22,9 +22,14 @@ struct HomeView: View {
                         TmdbTip(model: model)
                         ContinueRow(model: model, nav: nav, sizes: sizes, kind: .titles)
                         NewEpisodesRow(model: model, nav: nav, sizes: sizes)
+                        ServicesRow(model: model, nav: nav, sizes: sizes)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                            TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, ranked: row.ranked == true, sizes: sizes, first: i < 2)
-                                .modifier(ArrangedRow(model: model, row: row))
+                            Group {
+                                if row.isGroups { GroupsRow(model: model, nav: nav, row: row, sizes: sizes) } else {
+                                    TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, ranked: row.ranked == true, sizes: sizes, first: i < 2)
+                                }
+                            }
+                            .modifier(ArrangedRow(model: model, row: row))
                         }
                         if rows.isEmpty, !model.homeLoading, model.home.continueWatching.isEmpty {
                             PageNote(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."))
@@ -46,10 +51,11 @@ struct HomeView: View {
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
             nav.lines = { [model] in
-                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model, .titles), NewEpisodesRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
+                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model, .titles), NewEpisodesRow.line(model), ServicesRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
             }
             nav.onDwell = { [model] id in
-                guard let t = model.home.rows.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) else { return }
+                if id.row == ContinueRow.row, let c = model.home.continueWatching.first(where: { $0.id == id.item }) { return model.lookAhead(SourcesRequest(title: c.title, videoId: c.videoId)) }
+                guard let t = model.home.rows.first(where: { $0.id == id.row && !$0.isGroups })?.items.first(where: { $0.id == id.item }) else { return }
                 model.browse?.rested(on: t)
             }
         }
@@ -64,27 +70,53 @@ struct ContinueRow: View {
     var kind = ContinueKind.all
     static let row = "continue"
 
-    @MainActor static func line(_ model: AppModel, _ kind: ContinueKind = .all) -> CardNav.Line { .init(row: row, items: model.continueWatching(kind).map(\.id)) }
+    private enum Entry: Identifiable, Equatable {
+        case queue, left(ContinueItem)
+        var id: String { if case .left(let i) = self { i.id } else { "your-queue" } }
+    }
+
+    @MainActor private static func entries(_ model: AppModel, _ kind: ContinueKind) -> [Entry] {
+        (kind == .anime || model.extras.lineup.state.resumeItem == nil ? [] : [.queue]) + model.continueWatching(kind).map(Entry.left)
+    }
+    @MainActor static func line(_ model: AppModel, _ kind: ContinueKind = .all) -> CardNav.Line { .init(row: row, items: entries(model, kind).map(\.id)) }
 
     var body: some View {
-        let items = model.continueWatching(kind), picture = sizes.wide * 9 / 16
+        let items = Self.entries(model, kind), picture = sizes.wide * 9 / 16
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Continue Watching"))
-                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { item, _ in model.resume(item) } card: { item, _, lit in
-                    let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
-                    ContinueCard(item: item, picture: model.continuePicture(item), width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
-                        .contextMenu {
-                            Button(item.upNext == true ? tr("Play") : tr("Resume"), systemImage: "play") { model.resume(item) }.disabled(!model.mayPlay(item))
-                            if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
-                            Divider()
-                            Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
-                        }
+                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { entry, _ in
+                    if case .left(let item) = entry { model.resume(item) } else { model.extras.lineup.start() }
+                } card: { entry, _, lit in
+                    if case .left(let item) = entry { card(item, lit) } else { queue(lit) }
                 }
             }
             .id(Self.row)
             .transition(.opacity)
         }
+    }
+
+    private func queue(_ lit: Bool) -> some View {
+        let desk = model.extras.lineup
+        let _ = nav.clearing(CardID(row: Self.row, item: Entry.queue.id)) { desk.askClear() }
+        return QueueCard(state: desk.state, width: sizes.wide, lit: lit, clear: desk.askClear)
+            .contextMenu {
+                Button(tr("Continue your queue"), systemImage: "play") { desk.start() }
+                Button(tr("Open your queue"), systemImage: "list.bullet") { desk.open() }
+                Divider()
+                Button(tr("Clear your queue"), systemImage: "xmark") { desk.askClear() }
+            }
+    }
+
+    private func card(_ item: ContinueItem, _ lit: Bool) -> some View {
+        let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
+        return ContinueCard(item: item, picture: model.continuePicture(item), width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
+            .contextMenu {
+                Button(item.upNext == true ? tr("Play") : tr("Resume"), systemImage: "play") { model.resume(item) }.disabled(!model.mayPlay(item))
+                if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
+                Divider()
+                Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
+            }
     }
 }
 

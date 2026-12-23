@@ -40,6 +40,7 @@ public struct CarryOver {
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
         "harbor.media-server.connections.v1", "harbor.library.local.v1", "harbor.library.local.removed.v1",
+        "harbor.auto-download.v1", "harbor.advisory.ignored.v1", "harbor.onboarding", "harbor.player.skipExitConfirm",
         SavedLooks.key, SubtitleMemory.key, SyncSaved.key,
         "harbor.addonOrderBackups", StreamBadges.key, AwardIconPacks.key, "harbor.hiddenepisodes.v1", Tips.key, Announcement.seenKey, UpdateChannel.key,
     ]
@@ -66,6 +67,7 @@ public struct CarryOver {
         addons()
         playback()
         savedFiles()
+        savedByThemselves()
         servers()
         localLibrary()
         pictures()
@@ -207,10 +209,8 @@ public struct CarryOver {
             let sources = lastSources(Self.object(old.local["harbor.playback-history.v1.\(local)"]))
             merge(sources, into: "sources.\(sync)", most: 120, as: "last sources")
             merge(tracks(), into: "tracks.\(sync)", most: 200, as: "languages picked for a show")
-            if let queue = Self.object(old.local["harbor.queue.v2.profile.\(local)"]).array("items")?.compactMap(Self.queued), !queue.isEmpty {
-                put("queue.\(sync)", JSON.array(queue).serialized, as: "queue")
-            }
-            if let bar = playerBar() { put("player.layout.\(sync)", bar, as: "player layout") }
+            if let queue = Self.queue(Self.object(old.local["harbor.queue.v2.profile.\(local)"])) { put("queue.\(sync)", queue.serialized, as: "queue") }
+            if let bars = playerBars() { put(LayoutProfiles.key(sync), bars, as: "player layouts") }
         }
         finished()
     }
@@ -255,6 +255,25 @@ public struct CarryOver {
         return out
     }
 
+    private static func queue(_ o: JSON.Object) -> JSON? {
+        func all(_ key: String, _ more: (JSON.Object) -> [(String, JSON)]?) -> [JSON] {
+            (o.array(key) ?? []).compactMap { e in
+                guard let own = e.object, var out = queued(e)?.object, let extra = more(own) else { return nil }
+                for (k, v) in extra { out[k] = v }
+                return .object(out)
+            }
+        }
+        let items = all("items") { _ in [] }
+        let history = all("history") { h in h.int("finishedAt").map { [("at", JSON($0))] } }
+        let shows = all("shows") { s in
+            s.int("enabledAt").map { [("imdbId", JSON(s.string("imdbId"))), ("since", JSON($0)), ("checkedAt", JSON(s.int("checkedAt") ?? 0)), ("handled", .array((s.strings("handled") ?? []).map(JSON.string)))] }
+        }
+        guard !items.isEmpty || !history.isEmpty || !shows.isEmpty else { return nil }
+        // Known there by a number of its own, here by what it plays.
+        let at = o.string("resumeItemId").flatMap { id in o.array("items")?.first { $0["id"]?.string == id } }.flatMap(queued)
+        return ["items": .array(items), "history": .array(history), "shows": .array(shows), "resume": at?["video"]?["id"] ?? at?["id"] ?? .null]
+    }
+
     private static func queued(_ item: JSON) -> JSON? {
         guard let o = item.object, let meta = o.object("meta"), let id = meta.string("id"), let type = meta.string("type") else { return nil }
         var out: JSON.Object = [
@@ -270,13 +289,10 @@ public struct CarryOver {
         return .object(out)
     }
 
-    /// The layout that was on for Harbor's own player.
-    private func playerBar() -> String? {
-        let all = Self.object(old.local["harbor.player.chrome.profiles.v1"])
-        guard let on = all.object("active")?.string("default"),
-              let layout = all.array("profiles")?.first(where: { $0.object?.string("id") == on })?.object?.object("config"),
-              let controls = layout["controls"] else { return nil }
-        return JSON.object(["controls": controls, "options": layout["options"] ?? .object(JSON.Object())]).serialized
+    /// The player's layouts, which were one list for the whole Mac.
+    private func playerBars() -> String? {
+        let all = LayoutProfiles(json: .object(Self.object(old.local["harbor.player.chrome.profiles.v1"])))
+        return all.list.isEmpty ? nil : all.json.serialized
     }
 
     /// The finales already counted, so that playing one again doesn't start a rewatch on the lists.
@@ -304,6 +320,15 @@ public struct CarryOver {
             try Data(JSON.array(list).serialized.utf8).write(to: downloads, options: [.atomic, .completeFileProtectionUnlessOpen])
             taken["downloads"] = list.count
         } catch { taken["downloads"] = 0 }
+    }
+
+    /// The shows whose new episodes save themselves, beside the list of downloads.
+    private mutating func savedByThemselves() {
+        guard let file = downloads?.deletingLastPathComponent().appending(path: AutoSeries.file), !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
+              let list = Self.array(old.local["harbor.auto-download.v1"])?.filter({ $0.object?.string("id") != nil }), !list.isEmpty else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let wrote: Void? = try? Data(JSON.array(list).serialized.utf8).write(to: file, options: .atomic)
+        taken["automatic downloads"] = wrote == nil ? 0 : list.count
     }
 
     private static func download(_ item: JSON) -> JSON? {
@@ -388,6 +413,11 @@ public struct CarryOver {
             if let date = day.string("date") { put("curfew.\(sync)", "\(date)|\(day.int("seconds") ?? 0)|\(day["unlocked"]?.bool ?? false)", as: "today's screen time") }
         }
         for key in [SavedLooks.key, SubtitleMemory.key, SyncSaved.key] { same(key, as: "subtitle looks and choices") }
+        same("harbor.player.skipExitConfirm", as: "questions already asked")
+        same("harbor.advisory.ignored.v1", as: "titles without an advisory")
+        // Only a new install is asked about it.
+        let told = Self.object(old.local["harbor.onboarding"])
+        if !told.isEmpty, told.object("nudges")?["content-advisory"]?.bool != false { put("advisory.asked", "1", as: "questions already asked") }
         // Set up there already: no second round here.
         same(Tips.key, as: "tips")
         same(Announcement.seenKey, as: "tips")

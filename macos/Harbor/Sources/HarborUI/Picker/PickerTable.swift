@@ -209,7 +209,7 @@ struct PickerRow: View {
     private func cell(_ width: CGFloat, @ViewBuilder _ content: () -> some View) -> some View { ZStack(alignment: .leading) { Color.clear.frame(height: 1); content() }.frame(width: width) }
 
     private var symbol: String {
-        switch PickAction.of(source, state, model) {
+        switch PickAction.of(source, model) {
         case .play: "play.fill"
         case .page: "arrow.up.forward.square"
         case .cache: "arrow.down.to.line"
@@ -330,11 +330,11 @@ struct PickerRow: View {
         if !cached.isEmpty { return (tr("Cached on {providers}", ["providers": cached.joined(separator: " + ")]), "bolt.fill", Theme.inkMuted) }
         if SourceTable.isCachedAnywhere(p) { return (tr("Cached"), "bolt.fill", Theme.inkMuted) }
         guard p.playsFromPeers else { return nil }
-        if let h = p.stream.infoHash?.lowercased(), state.queued.contains(h) { return (tr("Queued on {provider}", ["provider": "TorBox"]), "checkmark", Theme.success) }
+        if model.extras.debrids.isQueued(p) { return (tr("Queued on {provider}", ["provider": names.first(where: \.queues)?.name ?? tr("debrid")]), "checkmark", Theme.success) }
         return names.isEmpty ? ("P2P", "point.3.connected.trianglepath.dotted", Theme.inkMuted) : (tr("Not cached yet"), "arrow.down.to.line", Theme.inkSubtle)
     }
 
-    private var link: String? { p.stream.copyLink }
+    private var link: String? { p.stream.link }
 
     private func copy() {
         guard let link else { return }

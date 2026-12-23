@@ -12,6 +12,11 @@ final class Extras {
     @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
     /// The list of downloads is read when something first asks about it.
     @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
+    @ObservationIgnored private(set) lazy var autoDownloads = AutoDownloadDesk(app: app)
+    @ObservationIgnored private(set) lazy var lineup = QueueDesk(app: app)
+    @ObservationIgnored private(set) lazy var ahead = NextAheadDesk(app: app)
+    @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
+    @ObservationIgnored private(set) lazy var advisories = AdvisoryDesk(app: app)
     @ObservationIgnored private(set) lazy var trailers = TrailerDesk(app: app)
     @ObservationIgnored private(set) lazy var reminders = ReminderDesk(app: app)
     @ObservationIgnored private(set) lazy var alerts = AlertDesk(app: app)
@@ -26,6 +31,9 @@ final class Extras {
     @ObservationIgnored private(set) lazy var liveDesk = LiveDesk(app: app)
     @ObservationIgnored private(set) lazy var addons = AddonDesk(app: app)
     @ObservationIgnored private(set) lazy var catalogues = CatalogueDesk(app: app)
+    @ObservationIgnored private(set) lazy var groups = GroupDesk(app: app)
+    /// PublicMetaDB and Letterboxd.
+    @ObservationIgnored private(set) lazy var sites = SiteDesk(app: app)
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
     @ObservationIgnored private var torrentsOn: Bool?

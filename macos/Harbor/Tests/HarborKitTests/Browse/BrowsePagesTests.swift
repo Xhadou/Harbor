@@ -43,8 +43,11 @@ struct MoodTests {
     }
 }
 
+/// The streaming services with only these on.
+private func only(_ on: String...) -> JSON { .object(StreamingService.all.reduce(into: JSON.Object()) { $0[$1.key] = .bool(on.contains($1.key)) }) }
+
 struct DailyRowsTests {
-    let options = BrowseOptions(settings: ["streaming": ["netflix": true, "hulu": true, "mubi": true, "max": false]])
+    let options = BrowseOptions(settings: ["streaming": only("netflix", "hulu", "mubi")])
 
     func keys(_ iso: String, taste: Taste = Taste(), store: Store = MemoryStore()) -> [String] {
         DailyRows.today(clock: clock(iso), options: options, taste: taste, store: store, profile: "p").map(\.key)
@@ -143,9 +146,12 @@ struct TmdbBrowseTests {
 
     @Test func theSettingsAreTheMacs() {
         let o = BrowseOptions(settings: ["region": "in", "preferredLanguages": ["Hindi", "Klingon", "fr"], "streaming": ["max": true, "hulu": false]])
-        #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services == ["max"] && o.translateTitles && !o.hideAnime)
+        #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services.contains("max") && !o.services.contains("hulu") && o.services.count == 11 && o.translateTitles && !o.hideAnime)
         #expect(BrowseOptions(settings: ["region": "JP"]).languages == ["ja"])
         #expect(BrowseOptions(settings: nil) == BrowseOptions())
+        // What isn't written is as it is out of the box (load.ts).
+        #expect(BrowseOptions(settings: ["streaming": ["netflix": false, "mubi": true]]).services.sorted()
+            == ["amcplus", "apple", "crunchyroll", "disney", "hulu", "max", "mubi", "paramount", "peacock", "prime", "shudder", "starz"])
     }
 }
 
@@ -268,7 +274,8 @@ struct BrowsePageTests {
         let b = browsing(http)
         let page = await b.titles(by: .genre(id: 27, name: "Horror"), kind: "movie").load()
         #expect(page.rows.map(\.title).prefix(4) == ["Trending in Horror", "Top Rated Horror", "Recent Horror", "Horror Documentaries"], "TMDB has no horror genre for shows")
-        #expect(page.rows.last?.title == "Korean Horror" && page.rows.count == 16)
+        let around = page.rows.map(\.key).filter { $0.hasPrefix("topic-") || $0.hasPrefix(GenrePerson.row) }
+        #expect(page.rows.last?.title == "Korean Horror" && page.rows.count - around.count == 16)
         #expect(http.sent.contains { WebAsk($0.url).query["with_genres"] == "27,99" })
         let grid = b.grid(by: .year(1999), kind: "movie", sort: .oldest, genre: 35)
         #expect(await grid.more().items.count == 20)
@@ -316,6 +323,45 @@ struct BrowsePageTests {
         let same = TitleGrid { _, _ in [meta("x")] }
         for _ in 0..<5 { await same.more() }
         #expect(await same.shown.done)
+    }
+}
+
+struct GenreFiltersTests {
+    @Test func whatIsChosenIsAskedOfTmdb() {
+        var f = GenreFilters()
+        #expect(!f.active && f.params(genre: 18, kind: "movie", today: "2026-12-23") == ["with_genres": "18", "sort_by": "popularity.desc", "vote_count.gte": "40"])
+        f.from = 1990; f.to = 1999; f.rating = 7.5; f.votes = 100; f.language = "fr"; f.country = "FR"; f.order = .rating
+        #expect(f.active && f.params(genre: 18, kind: "tv", today: "2026-12-23") == [
+            "with_genres": "18", "sort_by": "vote_average.desc", "vote_count.gte": "300", "vote_average.gte": "6.4", "first_air_date.gte": "1990-01-01",
+            "first_air_date.lte": "1999-12-31", "with_original_language": "fr", "with_origin_country": "FR",
+        ])
+        // The newest are those already out.
+        f = GenreFilters(); f.order = .newest
+        #expect(f.params(genre: 18, kind: "movie", today: "2026-12-23")["primary_release_date.lte"] == "2026-12-23")
+        f.to = 2020
+        #expect(f.params(genre: 18, kind: "movie", today: "2026-12-23")["primary_release_date.lte"] == "2020-12-31")
+    }
+
+    @Test func aPageOfOnlyLowScoresIsPassedOver() async {
+        let http = web { q in
+            let page = Int(q.query["page"] ?? "1")!
+            return results(page > 3 ? [] : (0..<4).map { film(page * 10 + $0) })
+        }
+        var f = GenreFilters(); f.rating = 7
+        let grid = browsing(http).grid(genre: 18, name: "Drama", kind: "movie", filters: f) { m in
+            let n = Int(m.id.split(separator: ":").last!)!
+            return n < 20 ? 5 : n == 20 ? nil : n < 30 ? 8 : 6.9
+        }
+        #expect(await grid.more().items.count == 4)
+        let end = await grid.more()
+        #expect(end.items.count == 4 && end.done)
+    }
+
+    @Test func unfilteredItStartsFurtherIn() async {
+        let http = web { q in results([film(Int(q.query["page"]!)!)]) }
+        let grid = browsing(http).grid(genre: 18, name: "Drama", kind: "movie", filters: GenreFilters(), first: 3) { _ in nil }
+        #expect(await grid.more().items.map(\.id) == ["tmdb:movie:3"])
+        #expect(await grid.more().items.count == 2)
     }
 }
 
