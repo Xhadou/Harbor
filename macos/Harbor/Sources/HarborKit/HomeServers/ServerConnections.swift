@@ -159,6 +159,8 @@ public final class ServerConnections: Sendable {
     }
 
     public func find(_ id: String, profile: String) -> ServerConnection? { all.first { $0.id == id && $0.profile == profile } }
+    /// Whoever it belongs to: the downloads are one list for all profiles.
+    public func find(_ id: String) -> ServerConnection? { all.first { $0.id == id } }
 
     public func save(_ c: ServerConnection, token: String? = nil) {
         if let token { secrets.set(token, for: Self.tokenKey(profile: c.profile, id: c.id)) }

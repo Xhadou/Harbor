@@ -5154,5 +5154,22 @@
     "es": "Orden regional",
     "tr": "Bölgesel Sıra",
     "vi": "Thứ tự theo khu vực"
+  },
+  "Choose version to download": {
+    "ar": "اختر النسخة المراد تنزيلها",
+    "zh": "选择要下载的版本",
+    "fr": "Choisir la version à télécharger",
+    "de": "Version zum Herunterladen wählen",
+    "hi": "डाउनलोड के लिए संस्करण चुनें",
+    "id": "Pilih versi untuk diunduh",
+    "it": "Scegli la versione da scaricare",
+    "ja": "ダウンロードするバージョンを選択",
+    "ko": "다운로드할 버전 선택",
+    "pl": "Wybierz wersję do pobrania",
+    "pt": "Escolher versão para baixar",
+    "ru": "Выберите версию для загрузки",
+    "es": "Elegir versión para descargar",
+    "tr": "İndirilecek sürümü seç",
+    "vi": "Chọn phiên bản để tải xuống"
   }
 }

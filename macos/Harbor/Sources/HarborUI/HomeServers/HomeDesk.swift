@@ -179,8 +179,16 @@ struct PlayMark: View {
 extension AppModel {
     /// The files there are of a film or an episode. `online`: the addons' sources, where they were
     /// what Play was pressed for.
-    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, online: (@MainActor () -> Void)? = nil) {
-        desk.ask { close in CopyChooser(model: self, request: r, copies: copies, poster: poster ?? r.title.poster, online: online, close: close) }
+    /// `saving`: picked to be downloaded, not to play.
+    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, saving: Bool = false, online: (@MainActor () -> Void)? = nil) {
+        desk.ask { close in CopyChooser(model: self, request: r, copies: copies, poster: poster ?? r.title.poster, saving: saving, online: online, close: close) }
+    }
+
+    /// Saves a server's copy. The list keeps only which copy it is; the way to it is asked for when it begins.
+    @discardableResult
+    func save(_ c: ServerCopy, for r: SourcesRequest) -> Bool {
+        guard canDownload else { return false }
+        return extras.downloads.add(r.title, video: r.episode, videoId: r.videoId, source: HeldCopy.server(c).parsed) != nil
     }
 
     /// Settings, at the home servers.
@@ -195,6 +203,7 @@ private struct CopyChooser: View {
     let request: SourcesRequest
     let copies: [HeldCopy]
     let poster: String?
+    let saving: Bool
     let online: (@MainActor () -> Void)?
     let close: () -> Void
     @State private var starting: String?
@@ -213,6 +222,7 @@ private struct CopyChooser: View {
     }
 
     private var note: String {
+        if saving { return tr("Choose version to download") }
         if online != nil || !files.isEmpty && !servers.isEmpty { return tr("Choose where to watch") }
         // One copy: whose it is, not how many.
         if copies.count == 1 { return servers.first?.connection.name ?? tr("This device") }
@@ -245,10 +255,21 @@ private struct CopyChooser: View {
     private func line(_ c: ServerCopy) -> Choice {
         let here = model.servers.connections.first { $0.id == c.connection.id }
         let state = here.map(model.servers.state) ?? .inactive
-        return Choice(id: c.id, enabled: state == .active, menu: [.init(title: tr("Play this version")) { play(.server(c)) }, .init(title: tr("Manage home servers"), action: model.manageServers)],
-                      press: { play(.server(c)) }) { lit in
-            HeldLine(copy: .server(c), state: state, lit: lit, busy: starting == c.address)
+        return Choice(id: c.id, enabled: state == .active, menu: menu(c), press: { saving ? save(c) : play(.server(c)) }) { lit in
+            HeldLine(copy: .server(c), state: state, lit: lit, busy: starting == c.address, symbol: saving ? "arrow.down.to.line" : "play.fill")
         }
+    }
+
+    private func menu(_ c: ServerCopy) -> [MenuButton.MenuItem] {
+        var out: [MenuButton.MenuItem] = [.init(title: tr("Play this version")) { play(.server(c)) }]
+        if model.canDownload { out.append(.init(title: tr("Download this version")) { save(c) }) }
+        return out + [.init(title: tr("Manage home servers"), action: model.manageServers)]
+    }
+
+    private func save(_ c: ServerCopy) {
+        guard model.save(c, for: request) else { return }
+        close()
+        model.say(tr("Added to downloads"), "arrow.down.to.line")
     }
 
     private func play(_ c: HeldCopy) {
@@ -268,6 +289,7 @@ struct HeldLine: View {
     let lit: Bool
     var busy = false
     var playedLast = false
+    var symbol = "play.fill"
 
     var body: some View {
         let facts = SourceDescription.facts(copy.parsed)
@@ -290,7 +312,7 @@ struct HeldLine: View {
                 Text(state == .checking ? tr("Checking…") : tr("Offline")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
             } else if busy {
                 ProgressView().controlSize(.small).frame(width: 30, height: 30)
-            } else { PlayMark(lit: lit) }
+            } else { PlayMark(lit: lit, symbol: symbol) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(state == .inactive ? "\(name). \(tr("Server unavailable"))" : name)

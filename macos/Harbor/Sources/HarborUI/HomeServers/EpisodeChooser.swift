@@ -25,6 +25,9 @@ struct EpisodeChooser: View {
     let place: String
     let episodes: [HeldEpisode]
     let pick: (HeldEpisode) -> Void
+    /// Saves all of these, where they can be saved.
+    var save: (([HeldEpisode]) -> Void)?
+    var symbol = "play.fill"
     let close: () -> Void
     @State private var season: Int?
     @State private var videos: [Video] = []
@@ -50,6 +53,9 @@ struct EpisodeChooser: View {
                         .scrollIndicators(.never)
                     }
                     Spacer(minLength: 0)
+                    if let save, !list.isEmpty {
+                        Button { save(list) } label: { Label(tr("Download this season"), systemImage: "arrow.down.to.line") }.buttonStyle(PillButton())
+                    }
                     Button { model.change("localEpisodeSortDesc", .bool(!descending)) } label: {
                         Label(order(list), systemImage: descending ? "arrow.down" : "arrow.up").monospacedDigit()
                     }
@@ -104,7 +110,7 @@ struct EpisodeChooser: View {
                 .lineLimit(1)
                 Spacer(minLength: 0)
                 if let q = e.quality { Text(q).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted).fixedSize() }
-                PlayMark(lit: lit)
+                PlayMark(lit: lit, symbol: symbol)
             }
         }
     }

@@ -214,6 +214,7 @@ struct ServersTab: View {
             if t.isKnown {
                 Button(t.kind == .series ? tr("Choose episode") : tr("Choose version"), systemImage: "play") { model.openAtHome(t, as: ref) }
                 Button(tr("View details"), systemImage: "info.circle") { model.openDetails(t, as: ref) }
+                if model.canDownload { Button(tr("Choose version to download"), systemImage: "arrow.down.to.line") { model.openAtHome(t, as: ref, saving: true) } }
             }
             Button(tr("Fix match"), systemImage: "wand.and.sparkles") { model.identify(t) }
             Divider()
@@ -315,20 +316,20 @@ extension AppModel {
     func openDetails(_ t: ServerTitle, as ref: TitleRef) { if t.identity.id(t.kind) != nil { open(ref) } else { identify(t) } }
 
     /// A film's versions, a show's episodes; what it is, where that isn't known.
-    func openAtHome(_ t: ServerTitle, as ref: TitleRef) {
+    func openAtHome(_ t: ServerTitle, as ref: TitleRef, saving: Bool = false) {
         guard t.isKnown else { return identify(t) }
         fits(ref) { [self] in
             Task {
                 let known = await browse?.resolved(ref) ?? ref
                 let keys = Set(t.itemKeys), items = servers.items.filter { keys.contains($0.key) }
                 if t.isMovie {
-                    chooseCopy(of: SourcesRequest(title: known, videoId: known.id), items.filter { $0.kind == .movie }.copies(servers.enabled).map(HeldCopy.server), poster: ref.poster)
-                } else { chooseEpisode(items, of: known, poster: ref.poster, identity: t.identity) }
+                    chooseCopy(of: SourcesRequest(title: known, videoId: known.id), items.filter { $0.kind == .movie }.copies(servers.enabled).map(HeldCopy.server), poster: ref.poster, saving: saving)
+                } else { chooseEpisode(items, of: known, poster: ref.poster, identity: t.identity, saving: saving) }
             }
         }
     }
 
-    private func chooseEpisode(_ items: [ServerItem], of title: TitleRef, poster: String?, identity: ServerIdentity) {
+    private func chooseEpisode(_ items: [ServerItem], of title: TitleRef, poster: String?, identity: ServerIdentity, saving: Bool) {
         let on = Dictionary(servers.enabled.map { ($0.id, $0) }) { a, _ in a }
         let list = items.episodes(of: identity).filter { on[$0.connectionId] != nil }
         let manage = MenuButton.MenuItem(title: tr("Manage home servers"), action: manageServers)
@@ -341,18 +342,47 @@ extension AppModel {
         }
         desk.ask { close in
             EpisodeChooser(model: self, title: title, poster: poster, note: tr("{n} episodes on home servers", ["n": held.count]), place: tr("Home servers"),
-                           episodes: held.map { e in var e = e; e.menu = [.init(title: tr("Choose source for this episode")) { self.pickEpisode(e, items, of: title, poster: poster, always: true) }, manage]; return e },
-                           pick: { self.pickEpisode($0, items, of: title, poster: poster) }, close: close)
+                           episodes: held.map { e in
+                               var e = e
+                               e.menu = [.init(title: tr("Choose source for this episode")) { self.pickEpisode(e, items, of: title, poster: poster, always: true) }]
+                               if self.canDownload { e.menu.append(.init(title: tr("Choose version to download")) { self.pickEpisode(e, items, of: title, poster: poster, always: true, saving: true) }) }
+                               e.menu.append(manage)
+                               return e
+                           },
+                           pick: { self.pickEpisode($0, items, of: title, poster: poster, always: saving, saving: saving) },
+                           save: self.canDownload ? { list in close(); self.saveEpisodes(list, items, of: title) } : nil,
+                           symbol: saving ? "arrow.down.to.line" : "play.fill", close: close)
         }
     }
 
     /// One episode of those: its only copy at once, else a choice of them.
-    private func pickEpisode(_ e: HeldEpisode, _ items: [ServerItem], of title: TitleRef, poster: String?, always: Bool = false) {
+    private func pickEpisode(_ e: HeldEpisode, _ items: [ServerItem], of title: TitleRef, poster: String?, always: Bool = false, saving: Bool = false) {
         Task {
-            let there = await soon(title)?.videos.first { $0.season == e.span.season && $0.episode == e.span.episode }
-            let r = SourcesRequest(title: title, videoId: there?.id ?? "\(title.id):\(e.span.season):\(e.span.episode)", episode: there)
-            let copies = items.filter { $0.kind == .episode && $0.identity.season == e.span.season && $0.identity.episode == e.span.episode }.copies(servers.enabled).map(HeldCopy.server)
-            if copies.count == 1, !always { await play(copies[0], for: r) } else { chooseCopy(of: r, copies, poster: poster) }
+            let r = request(e, of: title, await soon(title)), copies = copies(e, items).map(HeldCopy.server)
+            if copies.count == 1, !always { await play(copies[0], for: r) } else { chooseCopy(of: r, copies, poster: poster, saving: saving) }
+        }
+    }
+
+    private func copies(_ e: HeldEpisode, _ items: [ServerItem]) -> [ServerCopy] {
+        items.filter { $0.kind == .episode && $0.identity.season == e.span.season && $0.identity.episode == e.span.episode }.copies(servers.enabled)
+    }
+
+    private func request(_ e: HeldEpisode, of title: TitleRef, _ meta: Meta?) -> SourcesRequest {
+        let there = meta?.videos.first { $0.season == e.span.season && $0.episode == e.span.episode }
+        return SourcesRequest(title: title, videoId: there?.id ?? "\(title.id):\(e.span.season):\(e.span.episode)", episode: there)
+    }
+
+    /// The first copy of each, as the servers were connected; what is saved or under way stays as it is.
+    private func saveEpisodes(_ list: [HeldEpisode], _ items: [ServerItem], of title: TitleRef) {
+        Task {
+            let meta = await soon(title)
+            var added = 0
+            for e in list {
+                let r = request(e, of: title, meta)
+                if let d = extras.downloads.item(title: title.id, video: r.videoId), d.active || d.status == .done { continue }
+                if let c = copies(e, items).first, save(c, for: r) { added += 1 }
+            }
+            say(added == 0 ? tr("Saved offline") : tr("Added to downloads"), "arrow.down.to.line")
         }
     }
 

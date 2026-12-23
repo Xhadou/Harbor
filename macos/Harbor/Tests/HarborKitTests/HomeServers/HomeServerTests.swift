@@ -220,6 +220,10 @@ private func episode(_ s: Int, _ e: Int, _ end: Int? = nil, tmdb: Int? = 8) -> S
         refuses.withLock { $0 = true }
         let old = try await adapter.playback(c, f, version: "m1", quality: .hd4, startMs: 5000, session: "mine")
         #expect(old.sessionId == "mine" && old.url.contains("/Videos/f1/master.m3u8?MediaSourceId=m1") && old.url.contains("MaxHeight=720") && old.url.contains("StartTimeTicks=50000000"))
+        // Saved, it is the file as it is, whatever quality it plays in.
+        let file = try adapter.file(c, f, version: "m1")
+        #expect(file == ServerFile(url: "http://nas:1/base/Videos/f1/stream?Static=true&MediaSourceId=m1", headers: ["X-Emby-Token": "TOK"]))
+        #expect(throws: ServerError.noVersion) { try adapter.file(c, f, version: "gone") }
         var never = c
         never = ServerConnection(document: never.document.merging(["transcodeFallback": false]))
         await #expect(throws: ServerError.conversionOff) { try await adapter.playback(never, f, version: "m1", quality: .hd4, startMs: 0, session: nil) }
