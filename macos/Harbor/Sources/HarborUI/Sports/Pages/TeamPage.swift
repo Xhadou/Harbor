@@ -11,6 +11,9 @@ struct TeamPage: View {
     @State private var profile: TeamProfile?
     @State private var games: [SportsGame] = []
     @State private var asking = true
+    /// What the esports schedules and CS2's ranking have of it.
+    @State private var matches: [Esports.Match] = []
+    @State private var rankings: Esports.Rankings?
     @State private var part = Part.overview
     @State private var query = ""
     @State private var searching = false
@@ -22,11 +25,11 @@ struct TeamPage: View {
 
     var body: some View {
         let p = profile, on = sports.favourites.has(team)
-        SubjectPage(model: model, active: active, kicker: league.map(SportsWords.name) ?? "", title: p?.name ?? team.name, lines: [], group: team.group, league: league?.tag, banner: nil, searching: $searching) {
+        SubjectPage(model: model, active: active, kicker: league.map(SportsWords.name) ?? team.title?.info(sports.data)?.name ?? "", title: p?.name ?? team.name, lines: [], group: team.group, league: league?.tag, banner: nil, searching: $searching) {
             TeamMark(team: SportsTeam(teamId: team.teamId, leagueKey: team.leagueKey, group: team.group, name: team.name, abbr: team.abbr, logo: p?.logo ?? team.logo), size: 116)
         } actions: {
             let follow = { withAnimation(Motion.quick) { sports.change { $0.toggle(team) } } }
-            if team.group != "esports" { Button(action: follow) { Label(on ? tr("Following") : tr("Follow"), systemImage: on ? "star.fill" : "star").contentTransition(.symbolEffect(.replace)) }.buttonStyle(PillButton(on: !on, large: true)).spot("main", radius: 22, press: follow) }
+            if team.group != "esports" || team.title != nil { Button(action: follow) { Label(on ? tr("Following") : tr("Follow"), systemImage: on ? "star.fill" : "star").contentTransition(.symbolEffect(.replace)) }.buttonStyle(PillButton(on: !on, large: true)).spot("main", radius: 22, press: follow) }
             if let l = league { let go = { sports.open(l) }; Button(action: go) { Label { Text(verbatim: SportsWords.name(l)) } icon: { Image(systemName: "trophy") } }.buttonStyle(PillButton(large: true)).spot("league", radius: 22, press: go) }
         } content: { w in
             if let links = p?.links, !links.isEmpty { Flow(spacing: 8) { ForEach(links, id: \.url) { l in OutLink(label: Words.current.text(l.label), address: l.url) } } }
@@ -38,13 +41,18 @@ struct TeamPage: View {
                     Button(tr("Retry"), action: again).buttonStyle(PillButton()).spot("retry", radius: 19, press: again)
                 }
             }
+            if profile == nil, team.title != nil, !asking || !matches.isEmpty { squad(w) }
             if let p {
                 PartPicker(model: model, parts: parts(p), part: $part)
                 Group {
                     switch parts(p).contains(where: { $0.0 == part }) ? part : .overview {
                     case .overview: overview(p, w)
                     case .roster: roster(p)
-                    case .stats: FigureGrid(figures: p.statistics.map { ($0.label, $0.value) })
+                    case .stats:
+                        VStack(alignment: .leading, spacing: 32) {
+                            if let r = p.record { CareerTable(part: r, soccer: true); Text(tr("Statistics from matches tracked by Bo3.gg.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
+                            if !p.statistics.isEmpty { FigureGrid(figures: p.statistics.map { (Words.current.text($0.label), $0.value) }) }
+                        }
                     case .results: results(p)
                     case .honors: honors(p)
                     }
@@ -56,6 +64,7 @@ struct TeamPage: View {
         .onChange(of: typing) { searching = typing }
         .task { await load() }
         .task {
+            guard team.title == nil else { return }
             let g = await sports.teams.schedule(team)
             guard !Task.isCancelled else { return }
             withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { games = g }
@@ -63,9 +72,17 @@ struct TeamPage: View {
     }
 
     private func load(force: Bool = false) async {
-        guard let league else { asking = false; return }
         asking = true
-        let p = await sports.clubs.profile(team, league, force: force)
+        var league = league, source: String?
+        if let title = team.title {
+            let esports = sports.own.esports, mine = Esports.matches(of: team, await esports.feed(title), now: nowMs()), ranked = title == .cs2 ? await esports.rankings() : nil
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { matches = mine; rankings = ranked }
+            // Its own records have the rest; for the others the league its matches are in says which squad is meant.
+            if title != .dota2, title != .cs2 { league = Esports.league(of: title, mine).flatMap(sports.data.anyLeague); source = "esports" }
+        }
+        guard let league else { return withAnimation(Motion.quick) { asking = false } }
+        let p = await sports.clubs.profile(team, league, source: source, force: force)
         guard !Task.isCancelled else { return }
         withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { profile = p; asking = false }
     }
@@ -73,7 +90,7 @@ struct TeamPage: View {
     private func parts(_ p: TeamProfile) -> [(Part, String)] {
         var out = [(Part.overview, tr("Overview"))]
         if !p.roster.isEmpty { out.append((.roster, tr("Roster"))) }
-        if !p.statistics.isEmpty { out.append((.stats, tr("Statistics"))) }
+        if !p.statistics.isEmpty || p.record != nil { out.append((.stats, tr("Statistics"))) }
         if !p.events.isEmpty { out.append((.results, tr("Results"))) }
         if !p.honors.isEmpty { out.append((.honors, tr("Honors"))) }
         return out
@@ -81,7 +98,7 @@ struct TeamPage: View {
 
     @ViewBuilder private func overview(_ p: TeamProfile, _ w: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 32) {
-            let form = team.form(games), next = games.filter { $0.state != .post }.sorted { $0.startMs < $1.startMs }.prefix(4)
+            let form = team.title == nil ? team.form(games) : Array(matches.compactMap { Esports.outcome($0, for: team) }.prefix(5).reversed()), next = games.filter { $0.state != .post }.sorted { $0.startMs < $1.startMs }.prefix(4)
             if !form.isEmpty {
                 HStack(spacing: 6) {
                     ForEach(Array(form.enumerated()), id: \.offset) { _, o in
@@ -91,9 +108,12 @@ struct TeamPage: View {
             }
             if !next.isEmpty { EventPart(title: tr("Schedule")) { VStack(spacing: 2) { ForEach(Array(next)) { g in EventLine(sports: sports, game: g) { sports.open(g) } } } } }
             if !p.facts.isEmpty { FactFlow(facts: p.facts.map { (Words.current.text($0.label), $0.value) }).slab() }
-            if let d = p.description, !d.isEmpty { LongText(title: tr("About the team"), text: d) } else if p.facts.isEmpty { EventNote(text: tr("Team history has not been published by this source.")) }
+            if let d = p.description, !d.isEmpty { LongText(title: tr("About the team"), text: d) } else if p.facts.isEmpty, team.title == nil { EventNote(text: tr("Team history has not been published by this source.")) }
+            if team.title != nil { squad(w) }
         }
     }
+
+    private func squad(_ w: CGFloat) -> some View { SquadPart(sports: sports, team: team, matches: matches, rankings: rankings, width: w) }
 
     private func roster(_ p: TeamProfile) -> some View {
         let q = SportsText.search(query), rows = q.isEmpty ? p.roster : p.roster.filter { SportsText.search("\($0.name) \($0.position ?? "") \($0.jersey ?? "")").contains(q) }

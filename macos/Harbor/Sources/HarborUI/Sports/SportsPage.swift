@@ -30,7 +30,7 @@ private struct SportsHub: View {
     @Environment(\.windowWidth) private var windowWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var active: Bool { model.pages.isEmpty && !searching && !model.center.isOpen }
+    private var active: Bool { model.pages.isEmpty && !searching && !model.center.isOpen && !sports.choosesDay && !sports.personalizing }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -69,7 +69,7 @@ private struct SportsHub: View {
     private func lines() -> [CardNav.Line] {
         let s = sports.shown
         func row(_ id: String, _ g: [SportsGame]) -> CardNav.Line { .init(row: id, items: g.prefix(36).map(\.id)) }
-        if isArena { return EsportsArena.lines(sports, arena) }
+        if isArena { return EsportsArena.lines(sports, arena, width: size.width) }
         switch sports.tab {
         case .home:
             let board = SportsBoardView.lines(sports, filter)
@@ -129,7 +129,7 @@ private struct SportsHub: View {
     // MARK: Content
 
     @ViewBuilder private func content(_ sizes: CardSizes) -> some View {
-        if isArena { EsportsArena(sports: sports, nav: nav, filter: $arena, searching: $searching, width: size.width).transition(.opacity) } else { tabs(sizes) }
+        if isArena { EsportsArena(sports: sports, nav: nav, filter: $arena, searching: $searching, width: size.width, sizes: sizes).transition(.opacity) } else { tabs(sizes) }
     }
 
     @ViewBuilder private func tabs(_ sizes: CardSizes) -> some View {
@@ -228,8 +228,7 @@ func isoDay(_ stamp: String) -> String { "\(stamp.prefix(4))-\(stamp.dropFirst(4
 
 /// Two weeks around the picked day, today among them, and any other day from a calendar; the leagues beside it (date-bar.tsx).
 private struct DayStrip: View {
-    let sports: SportsModel
-    @State private var calendar = false
+    @Bindable var sports: SportsModel
 
     var body: some View {
         HStack(spacing: 10) {
@@ -242,9 +241,9 @@ private struct DayStrip: View {
                 .onChange(of: sports.day, initial: true) { proxy.scrollTo(sports.day, anchor: .center) }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in proxy.scrollTo(sports.day, anchor: .center) }
             }
-            Button { calendar = true } label: { Image(systemName: "calendar") }.buttonStyle(PillButton(large: true)).help(tr("Choose date")).accessibilityLabel(tr("Choose date"))
-                .popover(isPresented: $calendar, arrowEdge: .bottom) {
-                    DatePicker("", selection: Binding(get: { Days.date(isoDay(sports.day)) ?? Date() }, set: { d in calendar = false; sports.pick(day: SportsDays().stamp(Int(d.timeIntervalSince1970 * 1000))) }), displayedComponents: .date)
+            Button { sports.choosesDay = true } label: { Image(systemName: "calendar") }.buttonStyle(PillButton(large: true)).help(tr("Choose date")).accessibilityLabel(tr("Choose date"))
+                .popover(isPresented: $sports.choosesDay, arrowEdge: .bottom) {
+                    DatePicker("", selection: Binding(get: { Days.date(isoDay(sports.day)) ?? Date() }, set: { d in sports.choosesDay = false; sports.pick(day: SportsDays().stamp(Int(d.timeIntervalSince1970 * 1000))) }), displayedComponents: .date)
                         .datePickerStyle(.graphical).labelsHidden().tint(Theme.ink).environment(\.locale, SportsWords.locale).padding(14)
                 }
             let options = sports.scope.options

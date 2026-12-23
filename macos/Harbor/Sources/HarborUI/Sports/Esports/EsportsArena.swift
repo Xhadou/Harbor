@@ -4,18 +4,38 @@ import SwiftUI
 
 /// What of the esports schedules is shown.
 struct ArenaFilter: Equatable {
-    enum Part: Hashable { case matches, results, channels }
+    enum Part: Hashable { case matches, results, teams, channels }
     var title: Esports.Title?
     var part = Part.matches
     var text = ""
+    /// One tournament, by title and number.
+    var cup: String?
+    /// One day, "20261223".
+    var day: String?
+    /// How many teams of one game.
+    var limit = 48
+
+    var teams: Int { title == nil && text.isEmpty ? 12 : limit }
+    var isSet: Bool { !text.isEmpty || cup != nil || day != nil }
+    mutating func clear() { text = ""; cup = nil; day = nil; limit = 48 }
+    @MainActor func titles(_ s: SportsModel) -> [Esports.Title] { s.data.esports.compactMap { Esports.Title(rawValue: $0.id) }.filter { title == nil ? s.esportsTitles.contains($0) : $0 == title } }
 
     /// The matches of the picked part, tournament by tournament, in the order they are played.
-    func groups(_ feeds: [Esports.Feed], now: Int) -> [Group] {
-        let q = text.trimmingCharacters(in: .whitespaces).lowercased(), done = part == .results
-        let all = Esports.current(feeds.filter { title == nil || $0.title == title }.flatMap { f in f.matches.filter { $0.state != .live || !f.failed } }, now: now)
+    @MainActor func groups(_ s: SportsModel) -> [Group] {
+        let q = text.trimmingCharacters(in: .whitespaces).lowercased()
+        return all(s).compactMap { g in
+            guard cup == nil || g.id == cup else { return nil }
+            let found = g.matches.filter { m in
+                (day == nil || s.days.stamp(m.startMs) == day) && (q.isEmpty || "\(m.teams.map(\.name).joined(separator: " ")) \(m.event.name) \(m.title.info()?.name ?? "")".lowercased().contains(q))
+            }
+            return found.isEmpty ? nil : Group(id: g.id, matches: found)
+        }
+    }
+    /// Before anything is looked for.
+    @MainActor func all(_ s: SportsModel) -> [Group] {
+        let titles = Set(titles(s)), done = part == .results
         var order: [String] = [], by: [String: [Esports.Match]] = [:]
-        for m in all where (m.state == .post) == done {
-            guard q.isEmpty || "\(m.teams.map(\.name).joined(separator: " ")) \(m.event.name) \(m.title.info()?.name ?? "")".lowercased().contains(q) else { continue }
+        for m in Esports.current(s.esports.filter { titles.contains($0.title) }.flatMap({ f in f.matches.filter { $0.state != .live || !f.failed } }), now: s.now) where (m.state == .post) == done {
             let key = "\(m.title.rawValue):\(m.event.id)"
             if by[key] == nil { order.append(key) }
             by[key, default: []].append(m)
@@ -25,18 +45,27 @@ struct ArenaFilter: Equatable {
     struct Group: Identifiable, Equatable { var id: String; var matches: [Esports.Match] }
 }
 
-/// Esports (esports-hub.tsx): the titles, their matches and results by tournament, and the official channels.
+/// Esports (esports-hub.tsx): the titles, their tournaments, matches and results, their teams, and the official channels.
 struct EsportsArena: View {
     let sports: SportsModel
     let nav: CardNav
     @Binding var filter: ArenaFilter
     var searching: FocusState<Bool>.Binding
     let width: CGFloat
+    let sizes: CardSizes
 
     static let line: CGFloat = 62, head: CGFloat = 46
-    static func lines(_ s: SportsModel, _ f: ArenaFilter) -> [CardNav.Line] {
-        f.part == .channels ? [] : f.groups(s.esports, now: s.now).map { g in .init(row: "e:\(g.id)", items: g.matches.map(\.id), columns: 1) }
+    @MainActor static func lines(_ s: SportsModel, _ f: ArenaFilter, width: CGFloat) -> [CardNav.Line] {
+        switch f.part {
+        case .channels: return []
+        case .teams: return EsportsTeams.lines(s, f, width: width)
+        case .matches, .results:
+            let games = f.groups(s).map { g in CardNav.Line(row: "e:\(g.id)", items: g.matches.map(\.id), columns: 1) }
+            guard f.part == .matches else { return games }
+            return [.init(row: CupRow.row, items: f.isSet ? [] : CupRow.items(s, f.titles(s)).map(\.id))] + games + [.init(row: KnownTeams.row, items: known(s, f) ? KnownTeams.squads(s).map(\.id) : [])]
+        }
     }
+    @MainActor private static func known(_ s: SportsModel, _ f: ArenaFilter) -> Bool { f.part == .matches && !f.isSet && f.titles(s).contains(.dota2) }
 
     var body: some View {
         let titles = sports.data.esports.filter { t in sports.esportsTitles.contains { $0.rawValue == t.id } }
@@ -52,27 +81,60 @@ struct EsportsArena: View {
                 }
             }
             .accessibilityElement(children: .contain).accessibilityLabel(tr("Filter by game"))
-            HStack(spacing: 10) {
-                PillPicker([(ArenaFilter.Part.matches, tr("Matches")), (.results, tr("Results")), (.channels, tr("Official channels"))], value: Binding(get: { filter.part }, set: { p in pick { $0.part = p } }))
-                if filter.part != .channels {
-                    PageSearchField(prompt: tr("Find a team or tournament"), text: $filter.text, focus: searching).frame(maxWidth: 260)
-                        .onSubmit { searching.wrappedValue = false }
-                        .onExitCommand { if filter.text.isEmpty { searching.wrappedValue = false } else { filter.text = "" } }
-                        .transition(.opacity)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, Theme.pageInset)
-            if filter.part == .channels { channels(titles).transition(.opacity) } else { matches.transition(.opacity) }
+            controls.padding(.horizontal, Theme.pageInset)
+            if filter.part == .matches, !filter.isSet { CupRow(sports: sports, nav: nav, items: CupRow.items(sports, filter.titles(sports)), sizes: sizes).padding(.vertical, 10) }
+            if filter.part == .channels { channels(titles).transition(.opacity) } else if filter.part == .teams { EsportsTeams(sports: sports, nav: nav, filter: $filter, width: width).transition(.opacity) } else { matches.transition(.opacity) }
+            if Self.known(sports, filter) { KnownTeams(sports: sports, nav: nav) { pick { $0.title = .dota2; $0.part = .teams } }.padding(.top, 18) }
             Text(tr("Logos belong to their owners. Coverage and regional viewing availability vary.")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset)
         }
         .animation(Motion.quick, value: filter)
+        .task(id: Asked(titles: filter.titles(sports), teams: filter.part == .teams)) {
+            // The ranking is only of use among the teams.
+            if filter.part == .teams || filter.part == .matches { await sports.askTeams(filter.titles(sports).filter { $0 == .dota2 || filter.part == .teams }) }
+        }
+    }
+    private struct Asked: Equatable { var titles: [Esports.Title], teams: Bool }
+
+    /// Another game or part starts without what was looked for in the last one.
+    private func pick(_ change: (inout ArenaFilter) -> Void) { var f = filter; change(&f); if f != filter { f.clear() }; filter = f }
+
+    private var controls: some View {
+        let wide = width > 900, games = filter.part == .matches || filter.part == .results
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                ScrollView(.horizontal) {
+                    PillPicker([(ArenaFilter.Part.matches, tr("Matches")), (.results, tr("Results")), (.teams, tr("Teams")), (.channels, tr("Official channels"))], value: Binding(get: { filter.part }, set: { p in pick { $0.part = p } }))
+                }
+                .scrollIndicators(.never)
+                if wide, filter.part != .channels { search.frame(width: 260) }
+            }
+            if games || (!wide && filter.part != .channels) {
+                HStack(spacing: 8) {
+                    if !wide { search.frame(maxWidth: 260) }
+                    if games {
+                        let cups = filter.all(sports)
+                        if cups.count > 1 {
+                            ChoiceMenu(title: tr("All tournaments"), none: tr("All tournaments"), options: cups.map { ($0.id, Self.short($0.matches[0].event.name)) }, value: $filter.cup).accessibilityLabel(tr("Filter by tournament"))
+                        }
+                        DayPill(sports: sports, day: $filter.day)
+                        if filter.isSet { Button(tr("Clear filters")) { filter.clear() }.buttonStyle(PillButton()).lineLimit(1).transition(.opacity) }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .transition(.opacity)
+            }
+        }
+    }
+    private static func short(_ s: String) -> String { s.count > 32 ? s.prefix(31) + "…" : s }
+
+    private var search: some View {
+        PageSearchField(prompt: filter.part == .teams ? tr("Find a team") : tr("Find a team or tournament"), text: $filter.text, focus: searching)
+            .onSubmit { searching.wrappedValue = false }
+            .onExitCommand { if filter.text.isEmpty { searching.wrappedValue = false } else { filter.text = "" } }
     }
 
-    private func pick(_ change: (inout ArenaFilter) -> Void) { var f = filter; change(&f); filter = f }
-
     @ViewBuilder private var matches: some View {
-        let groups = filter.groups(sports.esports, now: sports.now), asked = sports.esports.filter { filter.title == nil || $0.title == filter.title }
+        let groups = filter.groups(sports), titles = filter.titles(sports), asked = sports.esports.filter { titles.contains($0.title) }
         if asked.contains(where: { $0.failed || $0.partial }), !sports.askingEsports, !groups.isEmpty {
             HStack(spacing: 12) {
                 Text(tr("Some schedules are unavailable")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
@@ -81,7 +143,9 @@ struct EsportsArena: View {
             .padding(.horizontal, Theme.pageInset)
         }
         if groups.isEmpty {
-            if sports.askingEsports {
+            if filter.isSet {
+                PageNote(symbol: "calendar", title: tr("No matches for these filters"), text: tr("Try another team, tournament or date."), action: (tr("Clear filters"), { filter.clear() }))
+            } else if sports.askingEsports {
                 VStack(spacing: 8) { ForEach(0..<5, id: \.self) { _ in RoundedRectangle(cornerRadius: 10).fill(Theme.elevated.opacity(0.5)).frame(height: Self.line - 8) } }.padding(.horizontal, Theme.pageInset).accessibilityHidden(true)
             } else { nothing(failed: asked.contains { $0.failed }) }
         }
@@ -141,6 +205,26 @@ struct EsportsArena: View {
             }
         }
         .padding(.horizontal, Theme.pageInset)
+    }
+}
+
+/// A day out of a calendar, or none.
+private struct DayPill: View {
+    @Bindable var sports: SportsModel
+    @Binding var day: String?
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Button { sports.choosesDay = true } label: {
+                HStack(spacing: 7) { Image(systemName: "calendar"); if let day { Text(verbatim: sports.days.format(sports.days.start(of: day) + 12 * 3_600_000, "EEE d MMM", SportsWords.locale)).lineLimit(1) } }
+            }
+            .buttonStyle(PillButton(on: day != nil)).help(tr("Choose date")).accessibilityLabel(tr("Choose date"))
+            .popover(isPresented: $sports.choosesDay, arrowEdge: .bottom) {
+                DatePicker("", selection: Binding(get: { Days.date(isoDay(day ?? sports.today)) ?? Date() }, set: { d in sports.choosesDay = false; day = sports.days.stamp(Int(d.timeIntervalSince1970 * 1000)) }), displayedComponents: .date)
+                    .datePickerStyle(.graphical).labelsHidden().tint(Theme.ink).environment(\.locale, SportsWords.locale).padding(14)
+            }
+            if day != nil { Button { day = nil } label: { Image(systemName: "xmark") }.buttonStyle(PillButton()).help(tr("Clear date filter")).accessibilityLabel(tr("Clear date filter")).transition(.opacity) }
+        }
     }
 }
 

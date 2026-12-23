@@ -28,7 +28,11 @@ public struct SportsTeam: Codable, Hashable, Sendable, Identifiable {
         if !abbr.isEmpty, !s.abbr.isEmpty, JS.uppercased(abbr) == JS.uppercased(s.abbr) { return true }
         return !name.isEmpty && JS.lowercased(name) == JS.lowercased(s.name)
     }
-    public func isIn(_ g: SportsGame) -> Bool { isSide(g.home) || isSide(g.away) }
+    /// An organisation's squads share its name: one of esports is only in games of its own title.
+    public func isIn(_ g: SportsGame) -> Bool {
+        if let title { return Esports.Title(league: g.league) == title && [g.home, g.away].contains { $0.id == teamId || (!name.isEmpty && JS.lowercased($0.name) == JS.lowercased(name)) } }
+        return isSide(g.home) || isSide(g.away)
+    }
 
     public enum Outcome: String, Sendable { case win, draw, loss }
     public func outcome(_ g: SportsGame) -> Outcome? {

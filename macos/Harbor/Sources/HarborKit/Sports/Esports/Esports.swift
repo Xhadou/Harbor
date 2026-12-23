@@ -86,10 +86,12 @@ public enum Esports {
         /// Didn't answer: what is shown is from before, if anything.
         public var failed = false
         public var partial = false
+        var cups: [CupFacts] = []
     }
 
     static let digits = JSRegex(#"^\d+$"#)
-    private static let slug = JSRegex(#"^[a-z0-9-]+$"#), minute = 60_000, day = 86_400_000
+    static let slug = JSRegex(#"^[a-z0-9-]+$"#)
+    private static let minute = 60_000, day = 86_400_000
 
     // MARK: Values
 

@@ -26,7 +26,8 @@ public actor EsportsSource {
     private let now: @Sendable () -> Int
     private var feeds: [Esports.Title: Esports.Feed] = [:], running: [Esports.Title: Task<Esports.Feed, Never>] = [:]
     private var kept: [String: (at: Int, value: JSON)] = [:]
-    private static let api = "https://api.opendota.com/api", bo3 = "https://api.bo3.gg/api"
+    private var ranked: (at: Int, value: Esports.Rankings)?
+    private static let api = "https://api.opendota.com/api", bo3 = "https://api.bo3.gg/api", teams = "\(api)/teams"
 
     init(_ http: SportsHTTP, now: @escaping @Sendable () -> Int) { self.http = http; self.now = now }
 
@@ -65,7 +66,8 @@ public actor EsportsSource {
             feeds[t] = old
             return old
         }
-        let f = Esports.Feed(title: t, matches: Esports.allowed(found), fetchedAt: at, partial: partial)
+        var f = Esports.Feed(title: t, matches: Esports.allowed(found), fetchedAt: at, partial: partial)
+        if t == .cs2, let j = await json(Esports.bo3Address(t, ["current", "upcoming"]), keep: 60_000) { f.cups = Esports.facts(j) }
         feeds[t] = f
         return f
     }
@@ -85,9 +87,12 @@ public actor EsportsSource {
         guard live != nil || done != nil else { return nil }
         partial = live == nil || done == nil
         let next = await matches(.dota2, ["upcoming"], keep: 300_000) ?? []
+        let marks = await json(Self.teams, keep: 600_000)?.array ?? []
         var all = Esports.current(Esports.openDota(done ?? [], live: false, now: now()) + Esports.openDota(live ?? [], live: true, now: now()) + next, now: now())
+        // Bo3 numbers teams its own way: OpenDota's number goes with the name, or none does.
+        let numbers = Dictionary(marks.prefix(1000).compactMap { t in t["name"]?.string?.nilIfEmpty.map { (JS.lowercased($0), Esports.text(t["team_id"])) } }) { a, _ in a }
+        for i in all.indices where all[i].page.hasPrefix("https://bo3.gg/") { for s in all[i].teams.indices { all[i].teams[s].id = numbers[JS.lowercased(all[i].teams[s].name)] ?? "" } }
         // Marks, and who shows it: once for each league, for the first few.
-        let marks = await json("\(Self.api)/teams", keep: 600_000)?.array ?? []
         let logos = Dictionary(marks.prefix(1000).compactMap { t in Esports.image(t["logo_url"]).map { (Esports.text(t["team_id"]), $0) } }) { a, _ in a }
         for i in all.indices { for s in all[i].teams.indices where all[i].teams[s].logo == nil { all[i].teams[s].logo = logos[all[i].teams[s].id] } }
         var asked = Set<String>()
@@ -156,13 +161,38 @@ public actor EsportsSource {
             p.partial = one == nil || roster == nil || matches == nil || people == nil
             return p
         case .cs2:
-            guard let j = await json("\(Self.bo3)/v2/team_rankings?with=team,players&filter%5Bdiscipline_id%5D%5Beq%5D=1&per_page=100&page=1", keep: 900_000) else { return nil }
-            guard let row = EsportsRecords.ranked(j, t.teamId, now: now()) else { return nil }
+            guard let all = await rankings(force: force) else { return nil }
+            guard let row = all.teams.first(where: { $0.id == t.teamId }) else { return await unranked(t) }
             var stats: JSON?
             if let slug = row.slug { stats = await json("\(Self.bo3)/v1/teams/\(slug)/general_stats", keep: 900_000) }
             return EsportsRecords.team(t, row, stats)
         default: return nil
         }
+    }
+
+    /// The people of a match it plays, for a team the ranking doesn't have.
+    private func unranked(_ t: SportsTeam) async -> TeamProfile {
+        var p = TeamProfile(name: t.name, logo: t.logo.nilIfEmpty)
+        guard let m = await feed(.cs2).matches.first(where: { m in m.teams.contains { $0.id == t.teamId } }) else { return p }
+        p.sourceUrls = [m.page]
+        guard let d = await detail(m) else { p.partial = true; return p }
+        let home = m.teams[0].id == t.teamId
+        p.roster = d.players.filter { $0.home == home }.map { .init(id: $0.id, name: $0.name, image: $0.image, profileUrl: $0.page, source: "bo3") }
+        return p
+    }
+
+    /// The world ranking of CS2; an earlier one when it can't be had.
+    public func rankings(force: Bool = false) async -> Esports.Rankings? {
+        if force { kept[Esports.rankingsAddress] = nil }
+        if let r = await json(Esports.rankingsAddress, keep: 900_000).flatMap({ Esports.rankings($0, now: now()) }) { ranked = (now(), r); return r }
+        guard var old = ranked, now() - old.at < 86_400_000 else { return nil }
+        old.value.stale = true
+        return old.value
+    }
+    /// Dota 2's teams; nil when OpenDota doesn't answer.
+    public func rated(force: Bool = false) async -> [Esports.RatedTeam]? {
+        if force { kept[Self.teams] = nil }
+        return await json(Self.teams, keep: 600_000)?.array.map { Esports.rated($0, now: now()) }
     }
 
     func player(_ a: SportsAthlete) async -> AthleteProfile? {
@@ -274,35 +304,23 @@ enum EsportsRecords {
         return p
     }
 
-    struct Ranked { var rank: Int, points: Double?, change: Int?, date: String, slug: String?, logo: String?, name: String, players: [TeamProfile.Player] }
-    private static let date = JSRegex(#"^\d{4}-\d{2}-\d{2}$"#), slug = JSRegex(#"^[a-z0-9][a-z0-9-]{0,180}$"#)
-
-    /// The world ranking, by the rank its source gives, never by the order of the rows.
-    static func ranked(_ j: JSON, _ id: String, now: Int) -> Ranked? {
-        let meta = j["meta"], on = E.text(meta?["ranking_date"])
-        guard E.whole(meta?["discipline_id"]) == 1, meta?["region"]?.string == "worldwide", date.test(on), let at = JS.parseDate(on, timeZone: .gmt), Int(at) <= now + 86_400_000 else { return nil }
-        let rows = (j["data"]?.array ?? []).prefix(100).compactMap { r -> Ranked? in
-            guard E.text(r["team"]?["id"]) == id, let rank = E.whole(r["rank"]), (1...100).contains(rank), E.text(r["ranking_date"]) == on else { return nil }
-            let own = E.text(r["team"]?["slug"])
-            return Ranked(rank: rank, points: E.number(r["score"]), change: E.whole(r["rank_diff"]), date: on, slug: slug.test(own) ? own : nil, logo: EsportsDetail.own(r["team"]?["image_url"]), name: E.text(r["team"]?["name"]), players: (r["roster_players"]?.array ?? []).prefix(10).compactMap { p in
-                let who = E.text(p["id"]), name = E.text(p["nickname"]), page = E.text(p["slug"])
-                return who.isEmpty || name.isEmpty ? nil : .init(id: who, name: name, image: EsportsDetail.own(p["image_url"]), profileUrl: slug.test(page) ? "https://bo3.gg/players/\(page)" : nil, source: "bo3")
-            })
-        }
-        return rows.min { $0.rank < $1.rank }
-    }
-    static func team(_ t: SportsTeam, _ r: Ranked, _ stats: JSON?) -> TeamProfile {
+    static func team(_ t: SportsTeam, _ r: Esports.RankedTeam, _ stats: JSON?) -> TeamProfile {
         var p = TeamProfile(name: r.name.nilIfEmpty ?? t.name, logo: r.logo ?? t.logo.nilIfEmpty)
-        p.fact(trKey("World ranking"), .string("#\(r.rank)")); p.fact(trKey("Points"), shown(r.points))
+        p.fact(trKey("World ranking"), .string("#\(r.rank)")); p.fact(trKey("Ranking points"), shown(r.points))
+        if let c = r.change { p.fact(trKey("Rank movement"), .string(c > 0 ? "+\(c)" : "\(c)")) }
         if let s = stats, E.text(s["team_id"]) == t.teamId {
             func n(_ k: String) -> Double? { E.number(s[k]).flatMap { $0 >= 0 ? $0 : nil } }
-            for (label, v) in [(trKey("Matches"), shown(n("matches_count"))), (trKey("Wins"), shown(n("matches_won_count"))), (trKey("Losses"), shown(n("matches_lost_count"))), (trKey("Win rate"), rate(n("matches_won_count"), n("matches_count"))), (trKey("Maps"), shown(n("games_count"))), (trKey("Rounds"), shown(n("rounds_count"))),
-                               (trKey("Kills"), shown(n("kills_sum"))), (trKey("Deaths"), shown(n("deaths_sum"))), (trKey("Assists"), shown(n("assists_sum")))] {
+            let rows = [(trKey("Matches"), "matches"), (trKey("Maps"), "games"), (trKey("Rounds"), "rounds")].compactMap { label, k in
+                shown(n("\(k)_count"))?.string.map { all in CareerPart.Row(season: label, team: "", teamLogo: nil, values: [all, shown(n("\(k)_won_count"))?.string ?? "—", k == "rounds" ? "—" : shown(n("\(k)_lost_count"))?.string ?? "—"]) }
+            }
+            let labels = [trKey("Total"), trKey("Wins"), trKey("Losses")]
+            if !rows.isEmpty { p.record = CareerPart(name: trKey("Tracked history"), rowLabel: "", labels: labels, descriptions: labels, rows: rows) }
+            for (label, v) in [(trKey("Win rate"), rate(n("matches_won_count"), n("matches_count"))), (trKey("Kills"), shown(n("kills_sum"))), (trKey("Deaths"), shown(n("deaths_sum"))), (trKey("Assists"), shown(n("assists_sum")))] {
                 if let text = v?.string { p.statistics.append(.init(label: label, value: text)) }
             }
         } else { p.partial = r.slug != nil }
         p.roster = r.players
-        p.sourceUrls = [r.slug.map { "https://bo3.gg/teams/\($0)" } ?? "https://bo3.gg/teams/valve-rankings/world"]
+        p.sourceUrls = [r.page ?? Esports.Rankings.page]
         return p
     }
 

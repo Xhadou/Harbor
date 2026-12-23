@@ -125,7 +125,7 @@ struct GameMenu: View {
             let set = sports.reminder(game) != nil
             Button(tr(set ? "Reminder set" : "Remind me"), systemImage: set ? "bell.fill" : "bell") { sports.askReminder(game) }
         }
-        ForEach([game.away, game.home].compactMap { sports.team(game, $0) }) { t in
+        ForEach([game.away, game.home].compactMap { sports.team(game, $0) ?? sports.squad(game, $0) }) { t in
             Divider()
             Button { sports.open(t) } label: { Text(verbatim: t.name) }
             Button(sports.favourites.has(t) ? tr("Unfollow") : tr("Follow"), systemImage: sports.favourites.has(t) ? "star.slash" : "star") { sports.change { $0.toggle(t) } }

@@ -20,7 +20,7 @@ enum SportsWords {
     static func name(_ g: SportsGroup) -> String {
         Words.current.text(g.labelEn == "Football" ? "American football" : g.labelEn == "Aussie Rules" ? "Australian rules football" : g.labelEn)
     }
-    static func league(_ g: SportsGame) -> String { SportsData.current.league(tag: g.league).map(name) ?? g.league }
+    static func league(_ g: SportsGame) -> String { SportsData.current.league(tag: g.league).map(name) ?? Esports.Title(league: g.league)?.info()?.name ?? g.league }
 
     static var locale: Locale { Locale(identifier: Words.current.language) }
 

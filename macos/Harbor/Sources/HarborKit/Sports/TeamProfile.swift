@@ -20,6 +20,8 @@ public struct TeamProfile: Codable, Hashable, Sendable {
     public var rosterLimited: Bool?
     public var honors: [Honor] = []
     public var statistics: [Fact] = []
+    /// How often it played and won, counted by match, map and round.
+    public var record: CareerPart?
     public var events: [Event] = []
     public var links: [Link] = []
     public var sourceUrls: [String] = []
@@ -181,7 +183,12 @@ public actor TeamProfiles {
     public func profile(_ t: SportsTeam, _ l: SportsLeague, source: String? = nil, force: Bool = false) async -> TeamProfile {
         let key = "\(source ?? ""):\(l.key):\(t.teamId):\(TeamPages.plain(t.name))", now = feed.days.now()
         if !force, let hit = kept[key], now - hit.at < (hit.value.partial ? 30_000 : 300_000) { return hit.value }
-        if let title = Esports.Title(league: l.tag), let p = await esports.team(t, title, force: force) { kept[key] = (now, p); return p }
+        if let title = t.title, [.dota2, .cs2].contains(title) {
+            var p = await esports.team(t, title, force: force)
+            if p == nil { p = TeamProfile(name: t.name, logo: t.logo.nilIfEmpty); p?.partial = true }
+            kept[key] = (now, p!)
+            return p!
+        }
         let ours = JS.lowercased(source ?? "").contains("thesportsdb") || (source == nil && l.isDb)
         let espn = !ours && (source == nil || source == "espn") && Self.path.test(l.path) && Self.digits.test(t.teamId)
         let base = "\(SportsFeed.site)/\(l.path)/teams/\(t.teamId)"

@@ -62,6 +62,74 @@ struct SportsPageTests {
         }
     }
 
+    // MARK: Teams and tournaments
+
+    @Test func esportsRankings() {
+        let e = g["esports"]!
+        for (k, raw) in e["rankings"]!.object! {
+            let r = Esports.rankings(raw, now: now)
+            let out: JSON = r.map { r in
+                ["asOf": .string(r.asOf), "official": .bool(r.isOfficial), "stale": .bool(r.stale), "teams": .array(r.teams.map { t in
+                    .array([.string(t.id), .string(t.name), Self.i(t.rank), Self.n(t.points), Self.i(t.change), Self.s(t.logo), Self.s(t.page), .array(t.players.map { .array([.string($0.id), .string($0.name), Self.s($0.image), Self.s($0.profileUrl)]) })])
+                })]
+            } ?? .null
+            same(e["ranked"]![k], out, "ranking, \(k)")
+        }
+        let r = Esports.rankings(e["rankings"]!["good"]!, now: now)!
+        #expect(r.beside("2").map(\.name) == ["Tide"] && r.beside("1").map(\.name) == ["Keel"] && r.beside("99").isEmpty)
+    }
+
+    private var feeds: [Esports.Feed] {
+        let e = g["esports"]!
+        var cs = Esports.Feed(title: .cs2, matches: Esports.bo3(e["cups"]!, .cs2, ["current", "upcoming"], now: now)!, fetchedAt: now)
+        cs.cups = Esports.facts(e["cups"]!)
+        return [Esports.Feed(title: .dota2, matches: Esports.openDota(e["dota"]!["done"]!.array!, live: false, now: now) + Esports.openDota(e["dota"]!["live"]!.array!, live: true, now: now), fetchedAt: now), cs,
+                Esports.Feed(title: .lol, matches: try! EsportsPages.riot(e["riotPage"]!.string!, .lol, now: now), fetchedAt: now), Esports.Feed(title: .rocketleague, matches: try! EsportsPages.blast(e["blastPage"]!.string!, now: now), fetchedAt: now)]
+    }
+
+    @Test func esportsDirectory() {
+        let e = g["esports"]!, rated = Esports.rated(e["rated"]!.array!, now: now), ranked = Esports.rankings(e["rankings"]!["good"]!, now: now)!
+        same(e["ratedOut"], .array(rated.map { .array([.string($0.id), .string($0.name), .string($0.tag), Self.s($0.logo), Self.n($0.rating), Self.i($0.wins), Self.i($0.losses)]) }), "rated teams")
+        let rows = Esports.directory(feeds.flatMap(\.matches), ranked.teams)
+        same(e["directory"], .array(rows.map { .array([.string($0.title.rawValue), .string($0.teamId), .string($0.name), Self.s($0.logo), Self.i($0.ranking?.rank), .array($0.matches.map { .string($0.matchId) })]) }), "teams")
+        for l in e["teamLeagues"]!.array! {
+            let t = Esports.Title(rawValue: l["game"]!.string!)!, m = l["events"]!.array!.map { Esports.Match(matchId: "1", title: t, state: .pre, startMs: now, event: .init(id: "1", name: $0.string!), teams: [], page: "") }
+            #expect(Esports.league(of: t, m) == l["league"]!.string, "\(l)")
+        }
+        let found = Esports.squads(feeds, ranked, rated, titles: [.cs2, .dota2], query: " P1", now: now)
+        #expect(found.map(\.title) == [.cs2] && found[0].squads.map(\.name) == ["Tide"])
+        #expect(Esports.squads(feeds, ranked, rated, titles: [.dota2], query: "", now: now)[0].squads.allSatisfy { $0.rated != nil })
+    }
+
+    @Test func esportsCups() async {
+        let e = g["esports"]!
+        for n in e["seriesNames"]!.array! {
+            let name = n[0]!.string!, s = Esports.series(name, n[1]?.string.flatMap(Esports.Title.init(rawValue:)))
+            #expect(Esports.plain(name) == n[2]!.string && s?.name == n[3]?.string && Esports.isMajor(name) == n[4]!.bool, "\(name)")
+        }
+        let status = [SportsGame.State.live: "live", .pre: "upcoming", .post: "completed"], all = Esports.gathered(feeds)
+        same(e["cupSums"], .array(all.map { c in .array([.string(c.id), .string(c.name), .array(c.eventIds.map(JSON.string)), Self.s(c.logo), .array(c.teams.map { .string($0.name) }), Self.i(c.matchCount), Self.i(c.liveCount), .string(status[c.state]!), Self.i(c.startMs), Self.i(c.endMs), Self.n(c.prize), Self.s(c.page)]) }), "tournaments")
+        same(e["cupOrder"], .array(await Esports.cups(feeds, now: now).map { .array([.string($0.id), Self.s($0.series), Self.s($0.chip), Self.i($0.weight), Self.i($0.score)]) }), "their order")
+    }
+
+    /// One of esports keeps to its title: an organisation's name is in several, and its letters in other sports.
+    @Test func followedSquads() {
+        let team = SportsTeam(.cs2, id: "1", name: "Tide", logo: nil), e = g["esports"]!
+        #expect(team.title == .cs2 && team.group == "esports" && team.abbr.isEmpty)
+        let mine = Esports.followed(feeds, [team], now: now)
+        #expect(!mine.isEmpty && mine.allSatisfy { $0.title == .cs2 && $0.teams.contains { $0.name == "Tide" } })
+        #expect(mine.allSatisfy { team.isIn($0.game) } && !feeds[3].matches.contains { team.isIn($0.game) })
+        #expect(Esports.followed(feeds, [SportsTeam(teamId: "1", leagueKey: "NBA", group: "basketball", name: "Tide", abbr: "", logo: "")], now: now).isEmpty)
+        // As the released app keeps and reads it.
+        var f = SportsFavourites(#"{"teams":[{"id":"9","leagueKey":"NBA","group":"basketball","name":"A","abbr":"A","logo":""}],"more":1}"#, .current)
+        f.toggle(team)
+        let again = SportsFavourites(f.text, .current)
+        #expect(again.teams.count == 2 && again.teams[1] == team && again.teams[1].title == .cs2 && f.text.contains(#""more":1"#))
+        #expect(f.text.contains(#"{"id":"1","leagueKey":"CS2","group":"esports","name":"Tide","abbr":"","logo":""}"#))
+        let done = Esports.bo3(e["bo3"]!["done"]!, .cs2, ["finished"], now: now)!
+        #expect(Esports.outcome(done[0], for: team) == .win && Esports.outcome(done[0], for: SportsTeam(.cs2, id: "2", name: "Keel", logo: nil)) == .loss)
+    }
+
     // MARK: NASCAR
 
     private func game(_ state: String, _ name: String = "NASCAR Cup Series at World Wide Technology Raceway", later: Int = 0) -> SportsGame {

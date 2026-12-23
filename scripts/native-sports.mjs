@@ -32,6 +32,7 @@ const { API_SPORTS_LEAGUES } = await load("providers/api-sports.ts");
 const { WATCH_PROVIDERS } = await load("watch-providers.ts");
 const { RACING_VENUES } = await load("racing-venues.ts");
 const { ESPORTS_GAMES } = await load("esports-catalog.ts");
+const { ESPORTS_MAPS } = await load("esports-map-data.ts");
 const { leagueLogoSource, LEAGUE_KEY_LOGO_BACKGROUNDS } = await load("league-logo-source.ts");
 const branding = await load("league-branding.ts");
 const tv = await load("iptv-networks.ts");
@@ -96,6 +97,13 @@ const data = {
   racingVenues: RACING_VENUES,
   circuits,
   esports: ESPORTS_GAMES,
+  /** The drawings a title's publisher or OpenDota shows. */
+  esportsMaps: Object.fromEntries(
+    Object.entries({ dota2: "dota", lol: "lol", valorant: "valorant" }).map(([title, kind]) => [
+      title,
+      ESPORTS_MAPS[kind].map(({ id, name, image, source }) => ({ id, name, image, source })),
+    ]),
+  ),
   words: [
     ...new Set([
       ...leagues.map((l) => l.labelEn),

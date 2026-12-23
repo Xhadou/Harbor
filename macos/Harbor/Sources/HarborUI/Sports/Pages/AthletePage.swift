@@ -59,8 +59,9 @@ struct AthletePage: View {
 }
 
 /// One part of a record: a table by season, or totals.
-private struct CareerTable: View {
+struct CareerTable: View {
     let part: CareerPart
+    /// Football comes newest first already, and only totals in their own order.
     let soccer: Bool
     @State private var all = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

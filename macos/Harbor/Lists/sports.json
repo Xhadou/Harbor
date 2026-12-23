@@ -5972,6 +5972,110 @@
    ]
   }
  ],
+ "esportsMaps": {
+  "dota2": [
+   {
+    "id": "dota",
+    "name": "Dota 2 · 7.40",
+    "image": "https://www.opendota.com/assets/images/dota2/map/detailed_740.webp",
+    "source": "https://github.com/odota/web/blob/master/public/assets/images/dota2/map/detailed_740.webp"
+   }
+  ],
+  "lol": [
+   {
+    "id": "summoners-rift",
+    "name": "Summoner’s Rift",
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.18.1/img/map/map11.png",
+    "source": "https://developer.riotgames.com/docs/lol#data-dragon_other_minimaps"
+   },
+   {
+    "id": "howling-abyss",
+    "name": "Howling Abyss",
+    "image": "https://ddragon.leagueoflegends.com/cdn/16.18.1/img/map/map12.png",
+    "source": "https://developer.riotgames.com/docs/lol#data-dragon_other_minimaps"
+   }
+  ],
+  "valorant": [
+   {
+    "id": "ascent",
+    "name": "Ascent",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/a31ef0d024e1add0214eb49698ca13e58f62d17e-641x641.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "haven",
+    "name": "Haven",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/d9f3c040be38a8fc1f49f18d1221680419877c05-641x641.png?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "bind",
+    "name": "Bind",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/9c2f75aa4d00022c440615ce08988c7dd5f2bb00-641x641.png?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "split",
+    "name": "Split",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/dc8a607601339a6c79c8d144c93e17915cde8ac9-515x513.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "icebox",
+    "name": "Icebox",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/421063d481e9e1b2b5f2f834f53b7512f77413b9-2000x2000.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "breeze",
+    "name": "Breeze",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/5e9322e5270fea63d82e956ba7d4ccffe95eb84a-515x515.png?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "fracture",
+    "name": "Fracture",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/a96705f3a4df124c0dc296ef78e79e12c47ba46f-2000x2000.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "pearl",
+    "name": "Pearl",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/0c05fb9a4aa08553afb85842f91fad6f9d3fe87e-515x515.png?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "lotus",
+    "name": "Lotus",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/a660e638ac2a27d458ef22a6db17b3e372137d09-1873x1873.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "sunset",
+    "name": "Sunset",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/699c33a4ee5f5daf71e87c0f3bf6ddf6995b4bb3-2000x2000.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "abyss",
+    "name": "Abyss",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/b1ae562acab1582d664730cb619b655db8991ed5-515x515.png?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "corrode",
+    "name": "Corrode",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/90666c45369269a33eebddc363b250dbc7d61a34-515x515.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   },
+   {
+    "id": "summit",
+    "name": "Summit",
+    "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/36a3f67d05cd359fa6c3a4c1fea3ba6ed84cbc2e-515x515.jpg?accountingTag=VAL&auto=format&w=900",
+    "source": "https://playvalorant.com/en-us/maps/"
+   }
+  ]
+ },
  "words": [
   "2. Bundesliga",
   "A-League Men",

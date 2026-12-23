@@ -10,6 +10,7 @@ public enum SportsScreen: Hashable, Sendable {
     case league(SportsLeague)
     case team(SportsTeam)
     case athlete(SportsAthlete, league: String)
+    case cup(Esports.Cup)
 }
 
 /// Sports as one profile has it (views/sports.tsx): what it follows, the schedules, and what the
@@ -53,6 +54,8 @@ final class SportsModel {
     private(set) var today: String
     /// The setup is open.
     var personalizing = false
+    /// A calendar is open over the page; the page takes the keys back once it has closed.
+    var choosesDay = false
 
     private(set) var board = SportsSnapshot()
     private(set) var upcoming = SportsSnapshot()
@@ -62,6 +65,12 @@ final class SportsModel {
     private(set) var esports: [Esports.Feed] = []
     private(set) var askingEsports = false
     private(set) var rail: [SportsGame] = []
+    private(set) var cups: [Esports.Cup] = []
+    /// CS2's ranking and the records of Dota 2's teams, asked for where teams are looked at.
+    private(set) var rankings: Esports.Rankings?
+    private(set) var rated: [Esports.RatedTeam] = []
+    private(set) var askingTeams: Set<Esports.Title> = []
+    private(set) var teamsFailed: Set<Esports.Title> = []
     @ObservationIgnored private var esportsRun: Task<Void, Never>?
     private(set) var now = nowMs()
 
@@ -207,9 +216,11 @@ final class SportsModel {
 
     private func askEsports(_ again: Bool) {
         esportsRun?.cancel(); esportsRun = nil
-        let titles = esportsTitles
+        // A followed team is shown whether or not its title is.
+        let own = group == "all" ? favourites.teams.compactMap(\.title) : []
+        let titles = Esports.Title.allCases.filter((esportsTitles + own).contains)
         guard !titles.isEmpty, tab == .live || (["all", "esports"].contains(group) && (tab == .home || tab == .schedule)) else { return }
-        let source = own.esports, leagues = group == "esports" && browsing ? nil : esportsLeagues
+        let source = self.own.esports, leagues = group == "esports" && browsing ? nil : esportsLeagues
         esportsRun = Task { [weak self] in
             var force = again
             while !Task.isCancelled {
@@ -233,6 +244,29 @@ final class SportsModel {
             esports = next
             rail = Esports.rail(next, leagues: leagues, now: nowMs()).map(\.game)
         }
+        derive()
+        Task {
+            let made = await Esports.cups(next, now: nowMs())
+            guard next == esports, made != cups else { return }
+            withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { cups = made }
+        }
+    }
+
+    func askTeams(_ titles: [Esports.Title], force: Bool = false) async {
+        let source = own.esports, titles = titles.filter { [.cs2, .dota2].contains($0) }
+        askingTeams.formUnion(titles); teamsFailed.subtract(titles)
+        await withTaskGroup(of: (Esports.Title, Esports.Rankings?, [Esports.RatedTeam]?).self) { g in
+            for t in titles { g.addTask { t == .cs2 ? (t, await source.rankings(force: force), nil) : (t, nil, await source.rated(force: force)) } }
+            for await (t, r, d) in g where !Task.isCancelled {
+                withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) {
+                    if let r { rankings = r }
+                    if let d { rated = d }
+                    if r == nil, d == nil { teamsFailed.insert(t) }
+                    askingTeams.remove(t)
+                }
+            }
+        }
+        askingTeams.subtract(titles)
     }
 
     private func run(_ name: String, _ keys: [String], every: Int, _ again: Bool, _ take: @escaping @MainActor (SportsSnapshot) -> Void) {
@@ -270,9 +304,9 @@ final class SportsModel {
 
     func derive() {
         turn += 1
-        let mine = turn, s = scope, data = data, days = days, selected = selected, tab = tab, board = board, upcoming = upcoming, hot = hot, fav = favourites
+        let mine = turn, s = scope, data = data, days = days, selected = selected, tab = tab, board = board, upcoming = upcoming, hot = hot, fav = favourites, esports = esports
         Task {
-            let made = await Self.made(board, upcoming, hot, s, tab, selected, fav, data, days)
+            let made = await Self.made(board, upcoming, hot, s, tab, selected, fav, esports, data, days)
             guard mine == turn else { return }
             if made != shown { withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { shown = made } }
             follow(made.all)
@@ -280,7 +314,7 @@ final class SportsModel {
     }
 
     @concurrent private nonisolated static func made(_ b: SportsSnapshot, _ u: SportsSnapshot, _ h: SportsSnapshot, _ s: SportsPicks.Scope, _ tab: Tab, _ selected: [String],
-                                                     _ fav: SportsFavourites, _ data: SportsData, _ days: SportsDays) async -> Shown {
+                                                     _ fav: SportsFavourites, _ esports: [Esports.Feed], _ data: SportsData, _ days: SportsDays) async -> Shown {
         var out = Shown()
         let now = days.now()
         let board = tab == .live ? b.games : SportsPicks.games(b.games, of: s.keys, in: data.leagues)
@@ -293,6 +327,7 @@ final class SportsModel {
         let group = { (g: SportsGame) in data.group(ofTag: g.league) }
         let within = s.group == "all" ? out.all : out.all.filter { group($0) == s.group }
         out.following = within.filter { $0.state != .post && fav.follows($0) }
+        if ["all", "esports"].contains(s.group) { out.following = Esports.followed(esports, fav.teams, beside: out.following, now: now) }
         out.fights = next.filter { ["combat", "boxing"].contains(group($0)) }
         let coming = next.filter { s.group == "all" ? tags.contains($0.league) : group($0) == s.group }
         out.heroes = SportsPicks.featured(live: out.live, upcoming: s.group == "all" ? next : coming)
@@ -377,6 +412,7 @@ final class SportsModel {
         app.open(.sports(.event(g, around: bouts.count > 1 ? bouts : [])), from: rect.map { PageOrigin(rect: $0, art: g.artwork ?? g.poster, aspect: $0.height / max($0.width, 1)) })
     }
     func open(_ l: SportsLeague, from rect: CGRect? = nil) { app.open(.sports(.league(l)), from: rect.map { PageOrigin(rect: $0, art: nil, aspect: $0.height / max($0.width, 1)) }) }
+    func open(_ c: Esports.Cup, from rect: CGRect? = nil) { app.open(.sports(.cup(c)), from: rect.map { PageOrigin(rect: $0, art: c.title.info(data)?.art, aspect: $0.height / max($0.width, 1)) }) }
     func open(_ t: SportsTeam, from rect: CGRect? = nil) { app.open(.sports(.team(t)), from: rect.map { PageOrigin(rect: $0, art: nil, aspect: $0.height / max($0.width, 1)) }) }
 
     /// A bout of the card that is open: the two against each other.
@@ -389,10 +425,11 @@ final class SportsModel {
         if !r.teamId.isEmpty, !SportsWords.individual.contains(l.group) { open(SportsTeam(teamId: r.teamId, leagueKey: l.key, group: l.group, name: r.name, abbr: r.abbr, logo: r.logo)) }
     }
 
-    /// A side of an esports match, where its title's records know the team. It is looked at, not followed.
+    /// A side of an esports match, as a team of its title.
     func squad(_ g: SportsGame, _ s: SportsSide) -> SportsTeam? {
-        guard ["opendota", "esports-arena"].contains(g.source), ["DOTA2", "CS2"].contains(g.league), let l = data.league(tag: g.league), !s.id.isEmpty else { return nil }
-        return SportsTeam(teamId: s.id, leagueKey: l.key, group: l.group, name: s.name, abbr: s.abbr, logo: s.logo)
+        guard ["opendota", "esports-arena"].contains(g.source), let t = Esports.Title(league: g.league), !s.name.isEmpty else { return nil }
+        let team = SportsTeam(t, id: s.id, name: s.name, logo: s.logo)
+        return team.title == nil ? nil : team
     }
 
     /// The team a side is, where its sport has teams (team-profile-link.tsx).

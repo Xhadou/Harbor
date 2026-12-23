@@ -39,6 +39,8 @@ public struct SportsData: Decodable, Sendable {
         public var broadcasts: [Broadcast]?
     }
 
+    public struct EsportsMap: Decodable, Hashable, Sendable, Identifiable { public var id: String, name: String, image: String, source: String }
+
     public var leagues: [SportsLeague] = []
     var espn = 0
     public var groups: [SportsGroup] = []
@@ -55,6 +57,8 @@ public struct SportsData: Decodable, Sendable {
     var racingVenues: [Venue] = []
     var circuits: [String: Circuit] = [:]
     public var esports: [EsportsTitle] = []
+    /// The maps a title is played on, from its publisher or its records.
+    public var esportsMaps: [String: [EsportsMap]] = [:]
 
     init() {}
 
@@ -78,6 +82,7 @@ public struct SportsData: Decodable, Sendable {
     /// `hubLeague`: tags repeat, and the first league to use one has it.
     public func league(tag: String) -> SportsLeague? { leagues.first { $0.tag == tag } }
     public func group(_ key: String) -> SportsGroup? { groups.first { $0.key == key } }
-    public func group(ofTag tag: String) -> String { league(tag: tag)?.group ?? "" }
+    /// LoL's own schedule names no league the tables know.
+    public func group(ofTag tag: String) -> String { league(tag: tag)?.group ?? (Esports.Title(league: tag) == nil ? "" : "esports") }
     var espnLeagues: ArraySlice<SportsLeague> { leagues.prefix(espn) }
 }
