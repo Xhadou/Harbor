@@ -468,8 +468,8 @@ ok(
 );
 [s, d] = await call(`${A}/u/${name}`);
 ok(
-  "others see presence and watching",
-  s === 200 && d.online === true && d.watching?.title === "Dune",
+  "others see presence, but not what is on before it is shared",
+  s === 200 && d.online === true && !d.watching,
   d,
 );
 [s, d] = await call(
@@ -497,8 +497,17 @@ ok("stats stored", s === 200, d);
 );
 ok("activity keeps valid items only", s === 200 && d.stored === 1, d);
 [s, d] = await call(`${A}/u/${name}/activity`);
+ok("activity is hidden by default", s === 200 && d.length === 0, d);
+[s, d] = await call(`${A}/u/${name}`);
+ok("the page says so", d.activityPublic === false && d.shareActivity === false, d);
+[s, d] = await call(`${A}/u/${name}/activity`, null, recovered.token);
+ok("its owner sees it", s === 200 && d.length === 1, d);
+[s, d] = await call(`${A}/me/profile`, { shareActivity: true }, recovered.token, "PATCH");
+[s, d] = await call(`${A}/u/${name}/activity`);
+const [, seen] = await call(`${A}/u/${name}`);
+ok("so does what is on", seen.watching?.title === "Dune", seen);
 ok(
-  "activity is public by default",
+  "activity shows once shared",
   s === 200 && d.length === 1 && d[0].title === "One" && d[0].posterUrl,
   d,
 );
