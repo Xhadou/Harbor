@@ -101,7 +101,7 @@ private struct FeedRows: View {
 
     private func name(_ s: Section) -> String {
         switch s {
-        case .row(let r): r.title
+        case .row(let r): r.called(r.title)
         case .extra(.nyt): extras.rows.first?.shownTitle ?? ""
         case .extra(.registry): extras.rows.last?.shownTitle ?? ""
         case .extra(let e): e.name
@@ -154,6 +154,7 @@ private struct FeedRows: View {
     var body: some View {
         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
         let height = heroHeight(viewport.height)
+        let sails = sails
         let sections = sections, all = made, keys = all.map(\.key), look = look.splitting(among: keys)
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
@@ -161,12 +162,17 @@ private struct FeedRows: View {
                     if viewport.width > 0 {
                         head(height, look)
                         if surprises { SurpriseRow(model: model, session: session, feed: feed, nav: nav, width: viewport.width, hide: arranging ? { hides(Self.surprise) } : nil).transition(.opacity) }
+                        if sails.count >= VoyageCard.fewest {
+                            VoyageCard(model: model, desk: voyage, nav: nav, pool: sails, width: viewport.width).zIndex(1).transition(.opacity)
+                                .onChange(of: voyage.isOpen) { _, open in if open { brings(proxy) } }
+                        }
                         if place == .anime { NewsBand(desk: model.extras.greetings) }
                         if place == .anime, !session.picks.items.isEmpty {
                             TitleRow(model: model, session: session, nav: nav, row: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items, sizes: sizes, first: true).equatable().transition(.opacity)
                         }
                         if place == .kids { ContinueRow(model: model, nav: nav, sizes: sizes) }
                         if !session.hasKey, !session.isKid, place != .anime, feed.state == .ready { KeyNote() }
+                        if place == .shows { ContinueRow(model: model, nav: nav, sizes: sizes, kind: .shows) }
                         ForEach(Array(sections.enumerated()), id: \.element.id) { i, s in
                             Group {
                                 switch s {
@@ -174,7 +180,7 @@ private struct FeedRows: View {
                                 case .extra(let e): extra(e, sizes)
                                 }
                             }
-                            .environment(\.rowName, look.renamed[s.key])
+                            .environment(\.rowName, look.renamed[s.key].map { n in if case .row(let r) = s { r.called(n) } else { n } })
                             .environment(\.rowTools, arranging ? AnyView(PageRowTools(model: model, nav: nav, place: place, key: s.key, name: name(s), shown: sections.map(\.key), all: keys)) : nil)
                         }
                         if place == .kids, feed.state == .ready { FactsTile(model: model, nav: nav, width: viewport.width) }
@@ -196,8 +202,9 @@ private struct FeedRows: View {
         .animation(Motion.quick, value: feed.state)
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && voyage.launch == nil, model: model, escape: place == .discover && voyage.isOpen ? { voyage.close() } : nil)
         .onAppear {
+            if place == .discover { voyage.enter() }
             feed.start()
             nav.lines = lines
             nav.onDwell = { id in if let t = title(id) { session.rested(on: t) } }
@@ -213,12 +220,14 @@ private struct FeedRows: View {
             var out: [CardNav.Line] = []
             if !feed.hero.isEmpty, !look.hidden.contains(Self.featured) { out.append(.init(row: HeroView.row, items: HeroView.buttons)) }
             if surprises { out.append(SurpriseRow.line) }
+            if sails.count >= VoyageCard.fewest { out += VoyageCard.lines(voyage, viewport.width - Theme.pageInset * 2) }
             if place == .anime { out.append(.init(row: AnimePicksModel.row, items: session.picks.items.map(\.id))) }
             if place == .kids { out.append(ContinueRow.line(model)) }
+            if place == .shows { out.append(ContinueRow.line(model, .shows)) }
             for s in sections {
                 if arranging { out.append(ArrangeTools.line(s.key)) }
                 switch s {
-                case .row(let r): out.append(.init(row: r.key, items: r.items.map(\.id)))
+                case .row(let r): out.append(.init(row: r.key, items: r.failed ? [FailedRow.item] : r.shown.map(\.id)))
                 case .extra(.again): out.append(ContinueRow.line(model, .anime))
                 case .extra(let e): out.append(.init(row: (e == .nyt ? extras.rows.first : e == .registry ? extras.rows.last : nil).map(CuratedRow.id) ?? s.id, items: extraIds(e)))
                 }
@@ -256,6 +265,19 @@ private struct FeedRows: View {
     /// "Can't decide?" stands under the big picture once there is something to pick from.
     private var surprises: Bool { place == .discover && feed.state == .ready && !look.hidden.contains(Self.surprise) && !feed.rows.isEmpty }
 
+    private var voyage: VoyageDesk { model.extras.voyage }
+
+    /// What sails past on the voyages' card; with too few there is none, nor while the page is arranged.
+    private var sails: [TitleRef] {
+        place == .discover && feed.state == .ready && !arranging && !session.isKid ? VoyageCard.pool(feed, pick: extras.pick.flatMap { $0 }) : []
+    }
+
+    /// The opened card's top, where it would stand too high or too low to be used.
+    private func brings(_ proxy: ScrollViewProxy) {
+        guard let r = nav.frames[CardID(row: VoyageCard.row, item: "open").key], r.minY < 80 || r.minY > viewport.height - 460 else { return }
+        withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { proxy.scrollTo(VoyageCard.row, anchor: UnitPoint(x: 0.5, y: 0.14)) }
+    }
+
     @ViewBuilder private func head(_ height: CGFloat, _ look: PageRows) -> some View {
         if feed.state == .loading {
             Color.clear.frame(height: height)
@@ -290,12 +312,17 @@ private struct FeedRows: View {
         }
     }
 
-    private func titles(_ row: FeedModel.Row, _ sizes: CardSizes, first: Bool) -> some View {
-        TitleRow(model: model, session: session, nav: nav, row: row.key, title: row.title, kicker: row.kicker, addon: row.addon, items: row.items,
-                 ranked: row.ranked && row.key == "top10", sizes: sizes, first: first,
-                 all: row.hasMore || row.items.count > 12 ? { model.open(.list(.row(place, key: row.key, title: row.title))) } : nil,
-                 more: { feed.more(row.key) })
-            .equatable()
+    @ViewBuilder private func titles(_ row: FeedModel.Row, _ sizes: CardSizes, first: Bool) -> some View {
+        if row.failed {
+            FailedRow(row: row, nav: nav) { feed.retry(row.key) }.id(row.key).transition(.opacity)
+        } else {
+            TitleRow(model: model, session: session, nav: nav, row: row.key, title: row.called(row.title), kicker: row.kicker, addon: row.addon, items: row.shown,
+                     ranked: row.isTen, sizes: sizes, first: first,
+                     all: row.key != "awards" && (row.hasMore || row.items.count > 12) ? { model.open(.list(.row(place, key: row.key, title: row.title))) } : nil,
+                     more: row.isTen ? nil : { feed.more(row.key) })
+                .equatable()
+                .transition(.opacity)
+        }
     }
 
     // MARK: Discover's tiles
@@ -381,6 +408,31 @@ private struct FeedRows: View {
                     ArtTile(tile: t, art: session.tiles, width: sizes.tile, lit: lit)
                 }
             }
+        }
+    }
+}
+
+/// Where a row would be that couldn't be loaded (anime-row-status.tsx): its name, and another try at it alone.
+private struct FailedRow: View {
+    let row: FeedModel.Row
+    let nav: CardNav
+    let retry: () -> Void
+    static let item = "retry"
+    @Environment(\.rowName) private var own
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CardSizes.headGap) {
+            RowHeading(title: row.title)
+            HStack(spacing: 12) {
+                if row.retrying { ProgressView().controlSize(.small) }
+                Text(row.retrying ? tr("Loading...") : tr("Could not load {name}. Try again.", ["name": own ?? row.title])).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                if !row.retrying {
+                    Button(tr("common.retry"), systemImage: "arrow.clockwise", action: retry).buttonStyle(PillButton())
+                        .reached(nav, CardID(row: row.key, item: Self.item), retry)
+                }
+            }
+            .frame(minHeight: 34)
+            .padding(.horizontal, Theme.pageInset)
         }
     }
 }

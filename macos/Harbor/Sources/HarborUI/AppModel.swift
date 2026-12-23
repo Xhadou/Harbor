@@ -502,6 +502,7 @@ public final class AppModel {
         await languagesLearnt(p)
         await animeNamed(p)
         await findNewEpisodes(p)
+        await extras.later.loadAnime()
     }
 
     /// The profile's `BrowseSession`, made again only where what it is made from has changed.
@@ -561,15 +562,16 @@ public final class AppModel {
         let own = collectionShelves(), groups = extras.groups.shelves, sources = sourceShelves()
         async let readPins = pinnedShelves()
         async let readFilms = letterboxdShelves()
+        async let readTop = extras.later.top()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let curated = await curatedRows(), pins = await readPins, films = await readFilms
+        let curated = await curatedRows(), pins = await readPins, films = await readFilms, top = await readTop, anime = extras.later.anime
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
             named.removeAll { !fresh.contains($0.0) }
         }
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
-        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + offered(films, "Letterboxd") + offered(curated, nil)
-            + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + offered(top, nil) + offered(films, "Letterboxd") + offered(curated, nil)
+            + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) } + offered(anime, nil) + extras.later.hiddenChoices
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -582,13 +584,13 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return groups + sources + own + pins + films + curated + wanted.enumerated().compactMap { i, pair in
+        return groups + sources + own + pins + top + films + curated + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
             guard !items.isEmpty else { return nil }
             return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
-        }
+        } + anime
     }
 
     /// The catalogues pinned to Home on the Catalogs page.
@@ -611,6 +613,20 @@ public final class AppModel {
         guard own != before else { return }
         allRows = own + allRows.filter { !$0.id.hasPrefix("collection-") }
         center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + center.homeChoices.filter { !$0.key.hasPrefix("collection-") }
+        arrangeRows()
+    }
+
+    /// Rows of Home's own that came or changed since it was loaded, in place of those `named` alike:
+    /// after all others, or over the ones Home is made of.
+    func homeTakes(_ rows: [ShelfRow], in named: (String) -> Bool, last: Bool) {
+        allRows.removeAll { named($0.id) }
+        let at = last ? allRows.count : allRows.prefix(while: LaterHome.isOver).count
+        let before = at > 0 ? allRows[at - 1].key ?? allRows[at - 1].id : nil
+        allRows.insert(contentsOf: rows, at: at)
+        let choices = rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: nil) }, keys = Set(choices.map(\.key)), hidden = homeArrangement.hidden
+        // One that is hidden isn't loaded, and is still offered.
+        center.homeChoices.removeAll { named($0.key) && (keys.contains($0.key) || !hidden.contains($0.key)) }
+        center.homeChoices.insert(contentsOf: choices, at: last ? center.homeChoices.count : center.homeChoices.firstIndex { $0.key == before }.map { $0 + 1 } ?? 0)
         arrangeRows()
     }
 

@@ -94,7 +94,7 @@ struct ContinueRow: View {
     }
 
     @MainActor private static func entries(_ model: AppModel, _ kind: ContinueKind) -> [Entry] {
-        (kind == .anime || model.extras.lineup.state.resumeItem == nil ? [] : [.queue]) + model.continueWatching(kind).map(Entry.left)
+        (kind == .anime || kind == .shows || model.extras.lineup.state.resumeItem == nil ? [] : [.queue]) + model.continueWatching(kind).map(Entry.left)
     }
     @MainActor static func line(_ model: AppModel, _ kind: ContinueKind = .all) -> CardNav.Line { .init(row: row, items: entries(model, kind).map(\.id)) }
 
@@ -104,7 +104,7 @@ struct ContinueRow: View {
         let opens = kind == .titles && look.previews && model.browse?.isKid == false ? ContinueCard.opens(sizes.wide) : nil
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                RowHeading(title: tr("Continue Watching"))
+                RowHeading(title: kind == .shows ? tr("Pick up where you left off") : tr("Continue Watching"))
                 Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words, opens: opens, leaves: Self.leaves) { entry, _ in
                     nav.previews.stop()
                     if case .left(let item) = entry { model.resume(item) } else { model.extras.lineup.start() }

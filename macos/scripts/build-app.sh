@@ -76,6 +76,10 @@ done
   echo '</g></svg>'
 } > "$lists/laurel.svg"
 
+# A voyage's boat, and the course it draws.
+mkdir "$lists/voyage"
+cp "$repo/src/assets/lottie/voyage-boat.json" "$repo/src/assets/voyage/course.svg" "$lists/voyage/"
+
 # Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
 mkdir "$app/Contents/Resources/Fonts"
 for f in "$repo"/src-tauri/fonts/*.ttf "$repo"/src-tauri/fonts/*.otf "$repo"/src-tauri/fonts/LICENSE*; do

@@ -23,7 +23,7 @@ public struct BackupShare: Sendable {
     static let taken = ["harbor.pageRows.", "harbor.pagecollrows.v1", "harbor.pinnedcatalogs.v1", "harbor.collections.", "harbor.search.recent", "harbor.reminders.",
                         "harbor.newEpisodes.dismissed.", "harbor.anime.detected.v2", "harbor.queue.v2.profile.", "harbor.player.prefs.v1", "harbor.player.chrome.profiles.v1",
                         "harbor.playback-history.v1.", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1", "harbor.together.name", "harbor.together.followHostExit",
-                        "harbor.addons.disabled.", "harbor.addonOrderBackups", TasteBook.shared, VoyageBook.shared, SurprisePick.hidesKey]
+                        "harbor.addons.disabled.", "harbor.addonOrderBackups", TasteBook.shared, VoyageBook.shared, MyList.key(""), SurprisePick.hidesKey]
 
     // MARK: Whose is what
 

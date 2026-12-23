@@ -224,6 +224,26 @@ struct BrowsePageTests {
         #expect(page.state == .ready && page.rows.contains { $0.key == "net-hbo" })
     }
 
+    @Test func aFailedRowKeepsItsPlaceAndIsAskedForAlone() async {
+        let down = Locked(true), asked = Locked(0)
+        func good(_ k: String) -> RowSpec { RowSpec(k, k) { _ in (1...5).map { meta("\(k)\($0)") } } }
+        let bad = RowSpec("bad", "Bad") { _ in
+            asked.withLock { $0 += 1 }
+            if down.withLock({ $0 }) { throw Unreachable() }
+            return (1...5).map { meta("x\($0)") }
+        }
+        let loader = RowsLoader([bad, good("a"), bad.named("worse"), good("b"), good("c"), bad.named("last")])
+        let page = await loader.load()
+        #expect(page.state == .ready && page.missing == ["bad", "worse", "last"] && page.gaps.map(\.at) == [0, 1, 3])
+        #expect(page.whole.map(\.key) == ["bad", "a", "worse", "b", "c", "last"])
+        #expect(await !loader.retry("worse"))
+        down.withLock { $0 = false }
+        #expect(await loader.retry("worse") && asked.withLock { $0 } == 5)
+        let now = await loader.page
+        #expect(now.state == .ready && now.missing == ["bad", "last"] && now.rows.map(\.key) == ["a", "worse", "b", "c"])
+        #expect(await loader.held { $0 != "worse" }.count == 15)
+    }
+
     @Test func rowsArriveAsTheyComeInTheirPlace() async {
         let slow = RowSpec("a", "A") { _ in try await Task.sleep(for: .milliseconds(120)); return (1...5).map { meta("a\($0)") } }
         let fast = RowSpec("b", "B") { _ in (1...5).map { meta("b\($0)") } }
@@ -536,4 +556,8 @@ extension PageRowsTests {
         let doc = PageRows.changing(["later": 1, "hidden": ["a"]]) { $0.showing("b", false) }
         #expect(doc["later"] == 1 && doc["hidden"] == ["a", "b"])
     }
+}
+
+private extension RowSpec {
+    func named(_ key: String) -> RowSpec { RowSpec(key, key, fetch: fetch) }
 }

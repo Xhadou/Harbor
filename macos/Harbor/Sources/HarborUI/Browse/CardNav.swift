@@ -168,6 +168,9 @@ final class CardNav {
         line.items.firstIndex(of: f.item) ?? (f.item == Self.end && end(of: line) != nil ? line.items.count : nil)
     }
 
+    /// Whether what is happening was asked for with the keys.
+    var justKeyed: Bool { Date().timeIntervalSince(lastKey) < 0.8 }
+
     private func keyed() {
         lastKey = Date()
         rested = NSEvent.mouseLocation

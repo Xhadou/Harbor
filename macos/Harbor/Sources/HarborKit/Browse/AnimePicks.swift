@@ -31,12 +31,25 @@ public struct AnimeTuning: Equatable, Sendable {
 }
 
 /// "Top Picks for You" on the Anime page (use-anime-top-picks.ts): what others liked after the
-/// profile's own shows, its genres, and what is new; one entry a series, others each day.
+/// profile's own shows, its genres, and what is new; one entry a series, others on each visit.
 struct AnimePicks {
     enum From { case sequel, liked(Int, of: Int), genre, new, airing, top }
     static let most = 24
 
     private var by: [String: (meta: Meta, score: Double)] = [:]
+
+    /// `day` and the visit's number, so that no two visits put them in the same order.
+    static func seed(day: Int, visit: Int) -> UInt32 { UInt32(truncatingIfNeeded: day * 1000 + visit) }
+
+    /// What there is when everything else was shown lately: only what isn't there yet, whatever `skip` says.
+    mutating func fill(_ l: [Meta], unless gone: (Meta) -> Bool) {
+        for m in l where count < Self.most && by[Anime.franchiseKey(m.name)] == nil && !gone(m) {
+            var n = m
+            n.name = Anime.franchiseName(m.name)
+            by[Anime.franchiseKey(m.name)] = (n, 3)
+        }
+    }
+
     let skip: (Meta) -> Bool
 
     init(skip: @escaping (Meta) -> Bool) { self.skip = skip }
@@ -76,12 +89,29 @@ struct AnimePicks {
     }
 }
 
+/// Which picks were shown when, so that nothing comes back within three days (anime-top-picks-utils.ts).
+public struct ShownPicks: Codable, Equatable, Sendable {
+    struct Turn: Codable, Equatable { var at: Int; var keys: [String] }
+    public private(set) var visits = 0
+    private(set) var turns: [Turn] = []
+
+    public init() {}
+
+    public mutating func show(_ names: [String], at now: Int = nowMs()) {
+        visits += 1
+        guard !names.isEmpty else { return }
+        turns = Array((turns + [Turn(at: now, keys: names.map(Anime.franchiseKey))]).suffix(12))
+    }
+
+    func recent(_ now: Int) -> Set<String> { Set(turns.filter { now - $0.at < 3 * dayLength }.flatMap(\.keys)) }
+}
+
 extension Browsing {
     /// `watching` is what is part-way (newest first), `finished` what was seen to its end;
-    /// `hero` stands in the big picture already.
-    public func animePicks(_ tuning: AnimeTuning, watching: [Meta], finished: [Meta] = [], hero: [Meta], seen: SeenTitles) async -> [Meta] {
+    /// `hero` stands in the big picture already, `shown` was offered before.
+    public func animePicks(_ tuning: AnimeTuning, watching: [Meta], finished: [Meta] = [], hero: [Meta], seen: SeenTitles, shown: ShownPicks = ShownPicks()) async -> [Meta] {
         guard !viewer.isKid else { return [] }
-        let blocked = Set((watching + finished + hero).map { Anime.franchiseKey($0.name) })
+        let held = Set((watching + finished + hero).map { Anime.franchiseKey($0.name) }), blocked = held.union(shown.recent(clock.now()))
         var picks = AnimePicks { m in
             blocked.contains(Anime.franchiseKey(m.name)) || seen.refused.contains(m.id) || seen.has(m)
         }
@@ -104,7 +134,8 @@ extension Browsing {
             if page == 3 { for m in await list("/top/anime?filter=bypopularity") { picks.add(m, .top) } }
             page += 1
         }
-        let ranked = picks.ranked(seed: day)
+        if picks.count < AnimePicks.most, !Task.isCancelled { picks.fill(await list("/top/anime?filter=airing")) { held.contains(Anime.franchiseKey($0.name)) || seen.refused.contains($0.id) || seen.has($0) } }
+        let ranked = picks.ranked(seed: AnimePicks.seed(day: clock.dayIndex, visit: shown.visits))
         guard !tuning.hiddenOrigins.isEmpty else { return ranked }
         let from = await aniList.countries(ranked.compactMap(\.malNumber))
         return ranked.filter { m in !(m.malNumber.flatMap { from[$0] }.map(tuning.hiddenOrigins.contains) ?? false) }

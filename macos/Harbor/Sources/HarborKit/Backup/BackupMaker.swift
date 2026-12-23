@@ -101,7 +101,7 @@ public enum BackupMaker {
         for key in ["harbor.collections.v1", "harbor.pagecollrows.v1", "harbor.pinnedcatalogs.v1", "harbor.together.followHostExit", SurprisePick.hidesKey] { out[key] = store.string(key) }
         for (to, from) in [
             ("harbor.collections.\(me)", "harbor.collections.\(profile)"), ("harbor.search.recent.\(me)", "harbor.search.recent.\(profile)"),
-            (TasteBook.key(me), TasteBook.key(profile)), (VoyageBook.shared, VoyageBook.key(profile)),
+            (TasteBook.key(me), TasteBook.key(profile)), (MyList.key(me), MyList.key(profile)), (VoyageBook.shared, VoyageBook.key(profile)),
             ("harbor.reminders.v1.\(me)", ReminderStore.key(profile)), ("harbor.together.name", "harbor.together.name.\(profile)"),
             ("harbor.hero-muted.v1", "hero.muted"), ("harbor.hero-known-audio.v1", "hero.known-audio"),
         ] { out[to] = store.string(from) }

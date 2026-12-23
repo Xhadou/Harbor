@@ -62,7 +62,8 @@ struct CollectionsMenu: View {
     var body: some View {
         PanelMenu(tr("Add to collection"), systemImage: "rectangle.stack.badge.plus") {
             Button(tr("New collection"), systemImage: "plus") { model.editing = CollectionDraft(adding: title) }
-            if !session.mine.isEmpty { PanelRule() }
+            PanelRule()
+            MyListChoice(model: model, title: title)
             ForEach(session.mine) { c in
                 let there = c.contains(title.id)
                 PanelChoice(c.name, on: there) { model.put(title, in: c, !there) }

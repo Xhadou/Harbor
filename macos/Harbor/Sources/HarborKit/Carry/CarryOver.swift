@@ -50,7 +50,7 @@ public struct CarryOver {
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
-        TasteBook.key(""), VoyageBook.key(""),
+        TasteBook.key(""), VoyageBook.key(""), MyList.key(""),
         "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
         SportsStores.favouritesKey + ".", SportsStores.remindersKey + ".",
     ]
@@ -178,6 +178,7 @@ public struct CarryOver {
                 let had = Self.object(old.local[key(local)] ?? (local == main ? old.local[shared] : nil))
                 if !had.isEmpty { put(key(sync), JSON.object(had).serialized, as: kind) }
             }
+            if let list = Self.array(old.local[MyList.key(local)]), !list.isEmpty { put(MyList.key(sync), JSON.array(list).serialized, as: "My List") }
             // One arrangement for the whole Mac before; each profile starts from it now.
             for (key, value) in old.local where key.hasPrefix("harbor.pageRows.") {
                 let rows = PageRows(json: .object(Self.object(value)))

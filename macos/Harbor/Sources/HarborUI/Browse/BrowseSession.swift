@@ -188,10 +188,15 @@ final class BrowseSession {
         case .kids: browsing.kids()
         default: drawDiscover()
         }
-        let f = FeedModel(loader) { [weak self] t in await self?.resolved(t) ?? t }
+        let f = FeedModel(loader, tells: true) { [weak self] t in await self?.resolved(t) ?? t }
         feeds[place] = f
         if place == .discover { f.again = { [weak self, picture] in self.map { picture.choose($0.app.extras.taste.taste, $0.seen, .max) } ?? [] } }
-        if place == .anime { shelves(into: f) }
+        if place == .anime {
+            shelves(into: f)
+            f.made = .init(row: BrowseRow(key: "awards", title: trKey("Award Winning Anime"), items: []), after: "anilistT") { [awards = extras.history] loader in
+                await awards.winners(among: loader.held { !$0.hasPrefix("anilist") && !$0.hasPrefix("addon:") })
+            }
+        }
         if place == .movies || place == .discover {
             Task { [sites] in
                 let rows = await sites.rows()

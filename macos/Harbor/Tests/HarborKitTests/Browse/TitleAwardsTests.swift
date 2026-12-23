@@ -95,6 +95,18 @@ private func answer(_ rows: [JSON]) -> JSON { ["results": ["bindings": .array(ro
     }
 }
 
+@Suite struct AwardWinningAnimeTests {
+    /// The order the current app's own index gives these (anime-awards.ts).
+    @Test func winnersByTheYearOfTheirBestWin() async {
+        let names = ["Naruto", "Demon Slayer: Kimetsu no Yaiba Season 2", "Frieren: Beyond Journey's End", "Frieren: Beyond Journey's End Season 2", "Your Name.", "Attack on Titan",
+                     "Spirited Away", "One Piece", "Mob Psycho 100", "Yuri!!! on ICE", "Solo Leveling", "Death Note", "Cowboy Bebop"]
+        let won = await Awards(BundledLists(bundled)).winners(among: names.enumerated().map { Meta(id: "mal:\($0)", type: "series", name: $1) })
+        #expect(won.map(\.name) == ["One Piece", "Frieren: Beyond Journey's End", "Solo Leveling", "Demon Slayer: Kimetsu no Yaiba", "Mob Psycho 100", "Your Name", "Yuri!!! on ICE",
+                                    "Attack on Titan", "Spirited Away", "Cowboy Bebop"])
+        #expect(won[1].id == "mal:2")
+    }
+}
+
 @Suite struct AnimeDetailsTests {
     private let media: JSON.Object = [
         "title": ["native": "進撃の巨人", "romaji": "Shingeki no Kyojin", "english": "Attack on Titan"], "synonyms": ["AoT", "SnK", " "],

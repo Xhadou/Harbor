@@ -46,6 +46,7 @@ struct MainView: View {
             Chrome.shared.show(now.shows, width: now.width, moving: old != now && old.width == now.width && !reduceMotion)
         }
         .overlay { SettingsPinGate(model: model) }
+        .overlay { VoyageLaunchLayer(desk: model.extras.voyage) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
         .environment(\.localArt, model.browse?.localArt)
         .modifier(CardsInEffect(model: model))

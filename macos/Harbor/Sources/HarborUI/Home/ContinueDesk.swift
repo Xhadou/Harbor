@@ -2,13 +2,14 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 
-/// Which of Continue Watching a page shows: anime can be kept to its own page.
-enum ContinueKind { case all, titles, anime }
+/// Which of Continue Watching a page shows: anime can be kept to its own page, and Shows has its series.
+enum ContinueKind { case all, titles, anime, shows }
 
 extension AppModel {
     var continueRules: ContinueRules { ContinueRules(settings: settings, apart: flag("cwPerProfile")) }
 
     func continueWatching(_ kind: ContinueKind) -> [ContinueItem] {
+        if kind == .shows { return Array(home.continueWatching.filter { !$0.title.isMovie && $0.anime != true && !animeId($0.title.id) }.prefix(16)) }
         guard continueRules.animeApart, kind != .all else { return kind == .anime ? [] : home.continueWatching }
         return home.continueWatching.filter { ($0.anime == true) == (kind == .anime) }
     }
