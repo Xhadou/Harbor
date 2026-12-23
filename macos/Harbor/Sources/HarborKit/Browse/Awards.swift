@@ -19,6 +19,9 @@ public struct Award: Hashable, Sendable, Identifiable, Decodable {
     public var tint: String
     /// A file in "Lists/awards".
     public var logo: String
+    /// An anime prize's own file of winners.
+    var file: String?
+    public var isAnime: Bool { file != nil }
     public var id: String { type }
 }
 
@@ -39,14 +42,20 @@ public struct AwardHistory: Hashable, Sendable, Identifiable {
     /// award-list.tsx: whether its titles are shows.
     public var isSeries: Bool { Awards.namesSeries(category.name) }
 
+    /// Whether an anime ceremony gives it to a film.
+    public var isFilm: Bool { category.name.contains(/Film|Movie|Theatrical/) }
+
     /// award-list.tsx: those of a decade, or with the words in the title or a name.
-    public static func filtered(_ all: [AwardHistory], decade: Int?, text: String) -> [AwardHistory] {
+    /// anime-award.tsx: those of a year, or with the words in the title or, with `naming`, the category.
+    public static func filtered(_ all: [AwardHistory], decade: Int? = nil, year: Int? = nil, text: String, naming: Bool = false) -> [AwardHistory] {
         let q = text.trimmed.lowercased()
         return all.compactMap { g in
             var g = g
+            let named = naming && g.category.name.lowercased().contains(q)
             g.winners = g.winners.filter { w in
                 if let decade, !(decade..<decade + 10).contains(w.year) { return false }
-                return q.isEmpty || w.work.lowercased().contains(q) || w.recipients.contains { $0.lowercased().contains(q) }
+                if let year, w.year != year { return false }
+                return q.isEmpty || named || w.work.lowercased().contains(q) || w.recipients.contains { $0.lowercased().contains(q) }
             }
             return g.winners.isEmpty ? nil : g
         }
@@ -80,7 +89,16 @@ public actor Awards {
     private struct Bucket: Decodable { var name: String; var entries: [Entry] }
 
     private let lists: BundledLists
+    private struct AnimeFile: Decodable {
+        struct Winner: Decodable { var year: Int; var title: String }
+        struct Category: Decodable { var name: String; var winners: [Winner] }
+        var categories: [String: Category]
+    }
+    private struct AnimeId: Decodable { var id: String? }
+
     private var data: [String: [String: Bucket]]?
+    /// An anime's prizes by the name of its franchise.
+    private var anime: [String: [(prize: Award, entry: TitleAward.Entry)]]?
     private var letGo: Task<Void, Never>?
 
     public init(_ lists: BundledLists) { self.lists = lists }
@@ -96,9 +114,76 @@ public actor Awards {
 
     private func forget() { data = nil }
 
+    private func buckets(_ award: Award) -> [String: Bucket] {
+        guard let file = award.file else { return all()[award.type] ?? [:] }
+        let ids = lists.files.decode([String: AnimeId?].self, "anime-award-ids.json") ?? [:]
+        return (lists.files.decode(AnimeFile.self, file)?.categories ?? [:]).mapValues { c in
+            Bucket(name: c.name, entries: c.winners.sorted { $0.year > $1.year }.map { .init(year: $0.year, title: $0.title, imdb: (ids[Self.plain($0.title)] ?? nil)?.id) })
+        }
+    }
+
+    func catalogue() async -> [Award] { await lists.awards() }
+
+    /// The prizes the app's own file has for a title: by its name, within a year of when it came out.
+    func bundled(title: String, year: Int?) -> [String: [TitleAward.Entry]] {
+        let want = Self.plain(title)
+        guard !want.isEmpty else { return [:] }
+        return all().compactMapValues { buckets in
+            let found = buckets.sorted { $0.key < $1.key }.flatMap { _, b in
+                b.entries.filter { e in
+                    guard let t = e.title, t.utf8.count >= want.utf8.count, year.map({ abs(e.year - $0) <= 1 }) ?? true else { return false }
+                    return Self.plain(t) == want
+                }.map { TitleAward.Entry(category: b.name, year: $0.year, won: $0.won != false, people: $0.recipients ?? []) }
+            }
+            return found.isEmpty ? nil : found
+        }
+    }
+
+    /// What an anime won, by any of its names; nothing where it came out after all of those prizes
+    /// (anime-awards.ts).
+    public func ofAnime(_ names: [String], year: Int?) async -> [TitleAward] {
+        let prizes = await lists.animeAwards()
+        if anime == nil {
+            var by: [String: [(Award, TitleAward.Entry)]] = [:]
+            for p in prizes {
+                let buckets = buckets(p)
+                for c in p.categories {
+                    for e in buckets[c.key]?.entries ?? [] {
+                        guard let t = e.title else { continue }
+                        by[Self.franchise(t), default: []].append((p, .init(category: c.name, year: e.year, won: true, people: [t])))
+                    }
+                }
+            }
+            anime = by
+        }
+        // Each ceremony has its own spelling, Japanese or English, so every name is looked up.
+        var keys = Set<String>()
+        let won = names.map(Self.franchise).filter { !$0.isEmpty && keys.insert($0).inserted }.flatMap { k in
+            let found = anime?[k] ?? []
+            return year.map { y in found.contains { ($0.entry.year ?? 0) >= y - 1 } } ?? true ? found : []
+        }
+        return prizes.compactMap { p in
+            let mine = won.filter { $0.prize.type == p.type }.map(\.entry)
+            return mine.isEmpty ? nil : TitleAward(prize: p, entries: mine)
+        }
+    }
+
+    /// The letters and digits alone: one list writes "Journey's" and another "Journey’s".
+    private static func franchise(_ name: String) -> String {
+        Anime.franchiseKey(withoutNumber(Anime.franchiseName(name))).folding(options: .diacriticInsensitive, locale: nil).filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// "Haikyu!! 2" is Haikyu!!, but "Kaiju No. 8" is called that (anime-awards.ts `stripAwardSequelNumber`).
+    static func withoutNumber(_ name: String) -> String {
+        guard let m = name.firstMatch(of: /(^|\s)(\d{1,2})$/), let n = Int(m.2), (2...20).contains(n) else { return name }
+        let head = String(name[..<m.range.lowerBound]).replacing(/[\s:.\-]+$/, with: "")
+        guard head.contains(/[A-Za-z]/), !head.contains(/(?i)\b(?:No|Vol|Ver|Chapter|Part|Cour|Ep|Episode)\.?$/) else { return name }
+        return head
+    }
+
     /// awards-history.ts `readAwardHistory`.
     public func history(_ award: Award) -> [AwardHistory] {
-        let buckets = all()[award.type] ?? [:]
+        let buckets = buckets(award)
         return award.categories.compactMap { c in
             guard let raw = buckets[c.key]?.entries else { return nil }
             var nominees: [Int: [AwardHistory.Work]] = [:]

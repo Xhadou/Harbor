@@ -75,6 +75,39 @@ const awards = tiles.map(({ type, name, sub }) => {
   };
 });
 
+// The five ceremonies for anime, each with a file of its own (anime-awards.ts, anime-award.tsx).
+const ANIME_FILES = {
+  crunchyroll: "crunchyroll-awards.json",
+  taaf: "taaf-awards.json",
+  jmaf: "japan-media-arts-awards.json",
+  r_anime: "r-anime-awards.json",
+  animation_kobe: "animation-kobe-awards.json",
+};
+const { allAwardSources, awardSourceMeta, readAnimeAwardSource } = await load(
+  "src/lib/anime-awards.ts",
+);
+const animeTints = constant("src/views/anime-award.tsx", "SOURCE_TINTS");
+const animeAwards = allAwardSources()
+  .map(awardSourceMeta)
+  .sort((a, b) => b.prestige - a.prestige)
+  .map(({ id, name, shortName, icon }) => {
+    const { categories, years } = readAnimeAwardSource(id);
+    return {
+      type: id,
+      name,
+      sub: "",
+      title: name,
+      shorthand: shortName,
+      founded: Math.min(...years),
+      categories: categories.map((c) => ({ key: c.key, name: c.name })),
+      label: shortName,
+      filmKeys: categories.map((c) => c.key),
+      tint: animeTints[id],
+      logo: path.basename(icon),
+      file: ANIME_FILES[id],
+    };
+  });
+
 const roles = new Set();
 for (const e of Object.values(JSON.parse(read("src/data/film-registry/entries.json")).entries))
   for (const [role] of e.crew ?? []) roles.add(role);
@@ -82,12 +115,13 @@ const words = [
   ...new Set([
     ...lists.flatMap((l) => [l.title, l.curator, l.blurb]),
     ...awards.flatMap((a) => [a.name, a.sub]),
+    ...lists.flatMap((l) => (l.companion ? [l.companion.title] : [])),
     ...roles,
   ]),
 ].sort();
 
 const file = path.join(root, "macos/Harbor/Lists/lists.json");
-const text = `${JSON.stringify({ lists, awards, words }, null, 1)}\n`;
+const text = `${JSON.stringify({ lists, awards, animeAwards, words }, null, 1)}\n`;
 const same = existsSync(file) && readFileSync(file, "utf8") === text;
 if (process.argv.includes("--check")) {
   if (!same) {

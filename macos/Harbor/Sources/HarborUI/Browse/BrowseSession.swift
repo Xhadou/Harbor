@@ -29,6 +29,7 @@ final class BrowseSession {
     @ObservationIgnored let collectionRows: CollectionRows
     @ObservationIgnored let trackers: Trackers
     @ObservationIgnored let ids: IdBook
+    @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored private(set) lazy var search = SearchModel(self)
@@ -85,6 +86,7 @@ final class BrowseSession {
         trackers = model.trackers
         outside = model.outside
         ids = IdBook()
+        wikidata = WikidataAwards(http: http, kept: FileStore("awards"))
         tiles = TileArt(browsing)
         localArt = browsing.tmdb.hasKey && browsing.options.art.differs ? LocalArt(browsing) : nil
         libraryView = LibraryView(settings: settings)

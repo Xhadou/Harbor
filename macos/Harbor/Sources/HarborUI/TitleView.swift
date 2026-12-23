@@ -20,6 +20,12 @@ final class TitleModel {
     var series: TmdbCollection?
     var people: [PersonRef] = []
     var related: [TitleRef] = []
+    /// What it won, where critics' lists have it, and an anime's own prizes.
+    var awards: [TitleAward] = []
+    var places: [CanonPlace] = []
+    var animeAwards: [TitleAward] = []
+    var anime: AnimeDetails?
+    private var animeAsked = false
     /// The addon's own trailers stand before TMDB's.
     var trailersFirst = false
     /// Settings: partly watched videos pick up where they were left.
@@ -35,6 +41,18 @@ final class TitleModel {
 
     var episodes: [Video] {
         (meta?.videos ?? []).filter { $0.season == season }.sorted { $0.episode < $1.episode }
+    }
+
+    private var isAnime: Bool { Self.animeId(meta?.id ?? ref.id) || extras?.facts?.isAnime == true }
+    private static func animeId(_ id: String) -> Bool { ["kitsu:", "mal:", "anilist:"].contains(where: id.hasPrefix) }
+
+    /// Where it streams: an anime by Kitsu, which knows the services for it, else by TMDB.
+    var services: [TitleFacts.Service] {
+        if isAnime {
+            guard animeAsked else { return [] }
+            if let s = anime?.services, !s.isEmpty { return s }
+        }
+        return extras?.facts?.services ?? []
     }
 
     func load(_ model: AppModel) async {
@@ -57,6 +75,7 @@ final class TitleModel {
         if !kid { Task { let r = await b.ratings(m); withAnimation(Motion.quick) { ratings = r } } }
         guard let key = b.tmdbKey else {
             withAnimation(Motion.quick) { people = kid ? [] : m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
+            if !kid { await honours(m, b) }
             return
         }
         async let found = b.tmdb.extras(key, m, region: b.browsing.options.region, kidsOn: kid ? b.browsing.clock.today : nil, options: b.browsing.options)
@@ -80,8 +99,26 @@ final class TitleModel {
             if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
             related = like
         }
+        async let rest: Void = kid ? () : honours(m, b)
         let s = await part
         if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
+        await rest
+    }
+
+    /// Its prizes and, for an anime, what AniList and Kitsu add.
+    private func honours(_ m: Meta, _ b: BrowseSession) async {
+        let imdb = (m.imdbId ?? m.id).hasPrefix("tt") ? String((m.imdbId ?? m.id).prefix { $0 != ":" }) : nil
+        let year = (m.releaseInfo ?? ref.releaseInfo).flatMap { Int($0.prefix(4)) }, series = !ref.isMovie
+        let history = b.extras.history, lists = b.extras.lists
+        async let won = history.of(imdb: imdb, title: m.name, year: year, series: series, wikidata: b.wikidata)
+        async let listed = lists.places(imdb: imdb ?? "", series: series)
+        if isAnime {
+            let a = await b.browsing.animeDetails(of: m, facts: extras?.facts)
+            let theirs = await history.ofAnime([m.name, a?.english, a?.romaji].compactMap { $0 } + (a?.synonyms ?? []), year: year)
+            withAnimation(Motion.quick) { anime = a; animeAsked = true; animeAwards = theirs }
+        }
+        let (w, l) = await (won, listed)
+        withAnimation(Motion.quick) { awards = w; places = l }
     }
 
     /// The page's words and pictures from the sources the profile put first.
@@ -151,6 +188,7 @@ struct TitleView: View {
 
     @State private var pastHero = false
     @Environment(\.windowWidth) private var windowWidth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var session: BrowseSession? { model.browse }
     private var kid: Bool { model.active?.kid == true }
@@ -165,7 +203,7 @@ struct TitleView: View {
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 0) {
-                    hero
+                    hero(proxy)
                     bodyContent
                 }
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
@@ -215,12 +253,16 @@ struct TitleView: View {
         if session != nil, !kid { top.append("save") }
         if !trailers.isEmpty { top.append("trailer") }
         if !t.ref.isMovie { top.append("remind") }
+        if !corner.isEmpty { top.append("awards") }
         let facts = t.extras?.facts
-        return [.init(row: "top", items: top), .init(row: "services", items: services.map { String($0.id) }),
+        return [.init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
                 .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
                 .init(row: "crew", items: CrewSection.items(facts?.credits ?? [])),
-                .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
-                .init(row: "related", items: t.related.map(\.id)), .init(row: "facts", items: InformationSection.items(facts?.lines ?? []))]
+                .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)),
+                .init(row: "characters", items: (t.anime?.characters ?? []).map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
+                .init(row: "related", items: t.related.map(\.id)), .init(row: "relatedAnime", items: relatedAnime.map(\.id))]
+            + AwardsSection.lines(t.animeAwards, [], anime: true) + AwardsSection.lines(t.awards, t.places)
+            + [.init(row: "facts", items: InformationSection.items(facts?.lines ?? []))]
     }
 
     /// Left and right step along a row; among the episodes, to the season before or after.
@@ -240,7 +282,7 @@ struct TitleView: View {
 
     static let backdropWidth: CGFloat = 1600
 
-    private var hero: some View {
+    private func hero(_ proxy: ScrollViewProxy) -> some View {
         let height = max(600, viewport.height * 0.78).rounded()
         let t = title.ref
         return ZStack(alignment: .bottomLeading) {
@@ -262,7 +304,16 @@ struct TitleView: View {
                            startPoint: .leading, endPoint: .trailing)
             VStack(alignment: .leading, spacing: 0) {
                 TitlePlate(title: t)
-                facts.padding(.top, 24)
+                facts.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 24)
+                    .overlay(alignment: .bottomTrailing) {
+                        if viewport.width >= 900, let first = corner.first {
+                            AwardsCorner(awards: corner, anime: first.prize.isAnime, id: CardID(row: "top", item: "awards"), nav: nav) {
+                                withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { proxy.scrollTo(AwardsSection.top(anime: first.prize.isAnime), anchor: UnitPoint(x: 0, y: 0.15)) }
+                            }
+                            .offset(y: 14)
+                            .transition(.opacity)
+                        }
+                    }
                 actions.padding(.top, 32)
                 HeldNote(model: model, title: title.ref).padding(.top, 18)
             }
@@ -284,6 +335,9 @@ struct TitleView: View {
                                   atTop: visible >= 1, open: watchTrailer))
         .id("top")
     }
+
+    /// An anime's own prizes come before the others.
+    private var corner: [TitleAward] { title.animeAwards.isEmpty ? TitleAward.forCorner(title.awards) : title.animeAwards }
 
     private var facts: some View {
         let m = title.meta
@@ -392,8 +446,10 @@ struct TitleView: View {
             if !title.ref.isMovie, title.meta != nil, !title.seasons.isEmpty {
                 episodesSection.padding(.horizontal, Theme.pageInset)
             }
+            if let next = title.anime?.next { AiringBanner(next: next).transition(.opacity) }
             if let c = title.extras?.facts?.credits, !c.isEmpty { CrewSection(model: model, credits: c, nav: nav).transition(.opacity) }
             cast(sizes)
+            if let c = title.anime?.characters, !c.isEmpty { CharacterRow(characters: c, sizes: sizes, nav: nav).transition(.opacity) }
             if seriesFilms.count > 1, let s = title.series {
                 TitleRow(model: model, session: session, nav: nav, row: "series", title: s.name, items: seriesFilms, sizes: sizes,
                          all: kid ? nil : { model.open(.saga(Saga(id: s.id, name: s.name, backdrop: s.backdrop, count: s.parts.count)), from: nil) })
@@ -402,7 +458,18 @@ struct TitleView: View {
             if !title.related.isEmpty {
                 TitleRow(model: model, session: session, nav: nav, row: "related", title: kid ? tr("More to explore") : tr("More like this"), items: title.related, sizes: sizes).transition(.opacity)
             }
+            if !relatedAnime.isEmpty {
+                TitleRow(model: model, session: session, nav: nav, row: "relatedAnime", title: tr("Related Anime"), items: relatedAnime, sizes: sizes, captions: relations).transition(.opacity)
+            }
+            if !title.animeAwards.isEmpty {
+                AwardsSection(model: model, title: tr("Anime Awards & Recognition"), awards: title.animeAwards, anime: true, wide: viewport.width >= 1040, nav: nav).transition(.opacity)
+            }
+            if !title.awards.isEmpty || !title.places.isEmpty {
+                AwardsSection(model: model, title: tr("Awards & Recognition"), awards: title.awards, places: title.places, wide: viewport.width >= 1040, nav: nav).transition(.opacity)
+            }
+            if let names = title.anime?.names(besides: title.ref.name), !names.isEmpty { NamesSection(names: names).transition(.opacity) }
             if let f = title.extras?.facts, !f.lines.isEmpty { InformationSection(model: model, facts: f, nav: nav).transition(.opacity) }
+            if let w = title.anime?.watching, !w.isEmpty { WatchingSection(shares: w).transition(.opacity) }
             if !kid, let session, !session.hasKey, title.meta != nil {
                 Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."))
                     .font(Typeface.body).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset)
@@ -415,7 +482,7 @@ struct TitleView: View {
     /// What it is about, with where it streams beside it, or under it in a narrow window.
     @ViewBuilder private var story: some View {
         let words = title.meta?.description ?? title.ref.description ?? "", wide = viewport.width >= 1040 && !words.isEmpty
-        if !words.isEmpty || !services.isEmpty {
+        if !words.isEmpty || !title.services.isEmpty {
             (wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 56)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 28))) {
                 if !words.isEmpty {
                     Text(words)
@@ -424,13 +491,17 @@ struct TitleView: View {
                         .lineSpacing(3)
                         .frame(maxWidth: 720, alignment: .leading)
                 }
-                if !services.isEmpty { WatchOnRow(services: services, nav: nav).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
+                if !title.services.isEmpty { WatchOnRow(services: title.services, nav: nav).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
             }
             .padding(.horizontal, Theme.pageInset)
         }
     }
 
-    private var services: [TitleFacts.Service] { title.extras?.facts?.services ?? [] }
+    private var relatedAnime: [TitleRef] { (title.anime?.related ?? []).map { TitleRef($0.meta) } }
+    /// "Sequel · Movie · 2020"
+    private var relations: [String: String] {
+        Dictionary((title.anime?.related ?? []).map { r in (r.id, [Words.current.text(r.relation), r.format.map { Words.current.text($0) }, r.meta.releaseInfo].compactMap { $0 }.joined(separator: " · ")) }) { a, _ in a }
+    }
 
     private var seriesFilms: [TitleRef] { title.series?.parts.map(TitleRef.init) ?? [] }
 

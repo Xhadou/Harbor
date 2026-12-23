@@ -781,6 +781,403 @@
    "logo": "bifa.png"
   }
  ],
+ "animeAwards": [
+  {
+   "type": "crunchyroll",
+   "name": "Crunchyroll Anime Awards",
+   "sub": "",
+   "title": "Crunchyroll Anime Awards",
+   "shorthand": "CR",
+   "founded": 2017,
+   "categories": [
+    {
+     "key": "anime_of_the_year",
+     "name": "Anime of the Year"
+    },
+    {
+     "key": "best_action",
+     "name": "Best Action"
+    },
+    {
+     "key": "best_animation",
+     "name": "Best Animation"
+    },
+    {
+     "key": "best_song",
+     "name": "Best Anime Song"
+    },
+    {
+     "key": "best_antagonist",
+     "name": "Best Antagonist"
+    },
+    {
+     "key": "best_art_direction",
+     "name": "Best Art Direction"
+    },
+    {
+     "key": "best_background_art",
+     "name": "Best Background Art"
+    },
+    {
+     "key": "best_boy",
+     "name": "Best Boy"
+    },
+    {
+     "key": "best_cgi",
+     "name": "Best CGI"
+    },
+    {
+     "key": "best_character_design",
+     "name": "Best Character Design"
+    },
+    {
+     "key": "best_cinematography",
+     "name": "Best Cinematography"
+    },
+    {
+     "key": "best_comedy",
+     "name": "Best Comedy"
+    },
+    {
+     "key": "best_continuing_series",
+     "name": "Best Continuing Series"
+    },
+    {
+     "key": "best_couple",
+     "name": "Best Couple"
+    },
+    {
+     "key": "best_director",
+     "name": "Best Director"
+    },
+    {
+     "key": "best_drama",
+     "name": "Best Drama"
+    },
+    {
+     "key": "best_ending",
+     "name": "Best Ending"
+    },
+    {
+     "key": "best_fantasy",
+     "name": "Best Fantasy"
+    },
+    {
+     "key": "best_fight",
+     "name": "Best Fight"
+    },
+    {
+     "key": "best_girl",
+     "name": "Best Girl"
+    },
+    {
+     "key": "best_isekai",
+     "name": "Best Isekai"
+    },
+    {
+     "key": "best_main_character",
+     "name": "Best Main Character"
+    },
+    {
+     "key": "best_new_series",
+     "name": "Best New Series"
+    },
+    {
+     "key": "best_opening",
+     "name": "Best Opening"
+    },
+    {
+     "key": "best_original_anime",
+     "name": "Best Original Anime"
+    },
+    {
+     "key": "best_protagonist",
+     "name": "Best Protagonist"
+    },
+    {
+     "key": "best_romance",
+     "name": "Best Romance"
+    },
+    {
+     "key": "best_score",
+     "name": "Best Score"
+    },
+    {
+     "key": "best_slice_of_life",
+     "name": "Best Slice of Life"
+    },
+    {
+     "key": "best_supporting",
+     "name": "Best Supporting"
+    },
+    {
+     "key": "best_film",
+     "name": "Film of the Year"
+    },
+    {
+     "key": "global_impact",
+     "name": "Global Impact"
+    },
+    {
+     "key": "heartwarming_scene",
+     "name": "Most Heartwarming Scene"
+    },
+    {
+     "key": "must_protect",
+     "name": "Must Protect Character"
+    }
+   ],
+   "label": "CR",
+   "filmKeys": [
+    "anime_of_the_year",
+    "best_action",
+    "best_animation",
+    "best_song",
+    "best_antagonist",
+    "best_art_direction",
+    "best_background_art",
+    "best_boy",
+    "best_cgi",
+    "best_character_design",
+    "best_cinematography",
+    "best_comedy",
+    "best_continuing_series",
+    "best_couple",
+    "best_director",
+    "best_drama",
+    "best_ending",
+    "best_fantasy",
+    "best_fight",
+    "best_girl",
+    "best_isekai",
+    "best_main_character",
+    "best_new_series",
+    "best_opening",
+    "best_original_anime",
+    "best_protagonist",
+    "best_romance",
+    "best_score",
+    "best_slice_of_life",
+    "best_supporting",
+    "best_film",
+    "global_impact",
+    "heartwarming_scene",
+    "must_protect"
+   ],
+   "tint": "#f47521",
+   "logo": "animeaward.webp",
+   "file": "crunchyroll-awards.json"
+  },
+  {
+   "type": "taaf",
+   "name": "Tokyo Anime Award Festival",
+   "sub": "",
+   "title": "Tokyo Anime Award Festival",
+   "shorthand": "TAAF",
+   "founded": 2002,
+   "categories": [
+    {
+     "key": "anime_of_the_year",
+     "name": "Animation of the Year"
+    },
+    {
+     "key": "best_film",
+     "name": "Animation of the Year (Film)"
+    },
+    {
+     "key": "best_ova",
+     "name": "Animation of the Year (OVA)"
+    },
+    {
+     "key": "best_tv",
+     "name": "Animation of the Year (TV)"
+    }
+   ],
+   "label": "TAAF",
+   "filmKeys": [
+    "anime_of_the_year",
+    "best_film",
+    "best_ova",
+    "best_tv"
+   ],
+   "tint": "#e91e63",
+   "logo": "taaf_logo.webp",
+   "file": "taaf-awards.json"
+  },
+  {
+   "type": "jmaf",
+   "name": "Japan Media Arts Festival",
+   "sub": "",
+   "title": "Japan Media Arts Festival",
+   "shorthand": "JMAF",
+   "founded": 1997,
+   "categories": [
+    {
+     "key": "grand_prize",
+     "name": "Grand Prize"
+    },
+    {
+     "key": "excellence",
+     "name": "Excellence Prize"
+    },
+    {
+     "key": "new_face",
+     "name": "New Face Award"
+    }
+   ],
+   "label": "JMAF",
+   "filmKeys": [
+    "grand_prize",
+    "excellence",
+    "new_face"
+   ],
+   "tint": "#c41e3a",
+   "logo": "jmaf_logo.webp",
+   "file": "japan-media-arts-awards.json"
+  },
+  {
+   "type": "r_anime",
+   "name": "r/anime Awards",
+   "sub": "",
+   "title": "r/anime Awards",
+   "shorthand": "r/anime",
+   "founded": 2016,
+   "categories": [
+    {
+     "key": "anime_of_the_year",
+     "name": "Anime of the Year"
+    },
+    {
+     "key": "best_action",
+     "name": "Best Action"
+    },
+    {
+     "key": "best_adventure",
+     "name": "Best Adventure"
+    },
+    {
+     "key": "best_animation",
+     "name": "Best Animation"
+    },
+    {
+     "key": "best_background_art",
+     "name": "Best Background Art"
+    },
+    {
+     "key": "best_character_design",
+     "name": "Best Character Design"
+    },
+    {
+     "key": "best_cinematography",
+     "name": "Best Cinematography"
+    },
+    {
+     "key": "best_comedy",
+     "name": "Best Comedy"
+    },
+    {
+     "key": "best_drama",
+     "name": "Best Drama"
+    },
+    {
+     "key": "best_romance",
+     "name": "Best Romance"
+    },
+    {
+     "key": "best_slice_of_life",
+     "name": "Best Slice of Life"
+    },
+    {
+     "key": "best_score",
+     "name": "Best Soundtrack"
+    },
+    {
+     "key": "best_suspense",
+     "name": "Best Suspense"
+    },
+    {
+     "key": "best_va",
+     "name": "Best VA Performance"
+    },
+    {
+     "key": "best_character",
+     "name": "Character of the Year"
+    },
+    {
+     "key": "best_film",
+     "name": "Movie of the Year"
+    },
+    {
+     "key": "best_short",
+     "name": "Short of the Year"
+    }
+   ],
+   "label": "r/anime",
+   "filmKeys": [
+    "anime_of_the_year",
+    "best_action",
+    "best_adventure",
+    "best_animation",
+    "best_background_art",
+    "best_character_design",
+    "best_cinematography",
+    "best_comedy",
+    "best_drama",
+    "best_romance",
+    "best_slice_of_life",
+    "best_score",
+    "best_suspense",
+    "best_va",
+    "best_character",
+    "best_film",
+    "best_short"
+   ],
+   "tint": "#ff4500",
+   "logo": "r_anime_logo.webp",
+   "file": "r-anime-awards.json"
+  },
+  {
+   "type": "animation_kobe",
+   "name": "Animation Kobe",
+   "sub": "",
+   "title": "Animation Kobe",
+   "shorthand": "Kobe",
+   "founded": 1996,
+   "categories": [
+    {
+     "key": "best_tv",
+     "name": "Television Award"
+    },
+    {
+     "key": "best_film",
+     "name": "Theatrical Film Award"
+    },
+    {
+     "key": "best_network",
+     "name": "Network Award"
+    },
+    {
+     "key": "best_packaged",
+     "name": "Packaged Work Award"
+    },
+    {
+     "key": "best_theme_song",
+     "name": "Theme Song Award"
+    }
+   ],
+   "label": "Kobe",
+   "filmKeys": [
+    "best_tv",
+    "best_film",
+    "best_network",
+    "best_packaged",
+    "best_theme_song"
+   ],
+   "tint": "#8a6a3b",
+   "logo": "animation_kobe_logo.svg",
+   "file": "animation-kobe-awards.json"
+  }
+ ],
  "words": [
   "1,639 critics, programmers and academics voted in the British Film Institute's decennial poll. Jeanne Dielman took first place and the argument has not stopped since.",
   "100 Years, 100 Movies",
@@ -875,6 +1272,7 @@
   "Toronto International Film Festival",
   "Toronto runs no competition jury. Its top award is counted from ballots handed in by festival audiences.",
   "Venice",
-  "Visual effects"
+  "Visual effects",
+  "Why Breaking Bad topped the list"
  ]
 }

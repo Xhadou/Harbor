@@ -16,16 +16,21 @@ struct WatchOnRow: View {
                     let _ = nav.pressing(id, open)
                     Button(action: open) {
                         HStack(spacing: 10) {
-                            RemoteImage(s.logo, width: 28, height: 28).frame(width: 28, height: 28).clipShape(.rect(cornerRadius: 7))
-                            Text(s.name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                            if let mark = s.mark.flatMap({ BundledArt.image("services/\($0)") }) {
+                                Image(nsImage: mark).resizable().aspectRatio(contentMode: .fit).frame(maxWidth: 110).frame(height: 18)
+                            } else {
+                                if let logo = s.logo { RemoteImage(logo, width: 28, height: 28).frame(width: 28, height: 28).clipShape(.rect(cornerRadius: 7)) }
+                                Text(s.name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                            }
                         }
-                        .padding(.leading, 8).padding(.trailing, 14).frame(height: 44)
+                        .padding(.leading, s.logo == nil ? 16 : 8).padding(.trailing, s.logo == nil ? 16 : 14).frame(height: 44)
                         .background(lit ? Theme.fill : Theme.fillWell, in: .rect(cornerRadius: 12))
                         .contentShape(.rect(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                     .onHover { nav.hover(id, $0) }
                     .animation(Motion.quick, value: lit)
+                    .accessibilityLabel(s.name)
                     .id(id.key)
                 }
             }
@@ -64,6 +69,10 @@ struct LinkedNames: View {
     let names: [Name]
     let nav: CardNav
     var separator = ","
+    var size: CGFloat = 14.5
+    /// Small names under something else.
+    var quiet = false
+    private var ink: Color { quiet ? Theme.inkSubtle : Theme.ink.opacity(0.86) }
 
     var body: some View {
         FlowLine(spacing: 5) {
@@ -73,20 +82,20 @@ struct LinkedNames: View {
                         let id = CardID(row: row, item: n.id), lit = nav.lit(id).on
                         let _ = nav.pressing(id, open)
                         Button(action: open) {
-                            Text(n.text).foregroundStyle(Theme.ink.opacity(lit ? 1 : 0.86)).underline(lit, color: Theme.ink.opacity(0.5)).contentShape(Rectangle())
+                            Text(n.text).foregroundStyle(lit ? Theme.ink : ink).underline(lit, color: Theme.ink.opacity(0.5)).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .onHover { nav.hover(id, $0) }
                         .accessibilityAddTraits(.isLink)
                         .id(id.key)
                     } else {
-                        Text(n.text).foregroundStyle(Theme.ink.opacity(0.86))
+                        Text(n.text).foregroundStyle(ink)
                     }
                     if i < names.count - 1 { Text(separator).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) }
                 }
             }
         }
-        .font(.system(size: 14.5))
+        .font(.system(size: size))
         .lineLimit(1)
     }
 }

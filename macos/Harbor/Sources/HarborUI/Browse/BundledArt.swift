@@ -38,10 +38,12 @@ struct OneColourMark: View {
 struct LaurelMark: View {
     let award: Award
     let size: CGFloat
+    /// Only a winner has one.
+    var wreath = true
 
     var body: some View {
         ZStack {
-            if let wreath = BundledArt.image("laurel.svg") {
+            if wreath, let wreath = BundledArt.image("laurel.svg") {
                 Image(nsImage: wreath).resizable().renderingMode(.template).foregroundStyle(Color(css: award.tint)).frame(width: size, height: size * 0.841)
             }
             if let mark = BundledArt.image("awards/\(award.logo)") {
@@ -50,6 +52,20 @@ struct LaurelMark: View {
         }
         .frame(width: size, height: size * 0.841)
         .accessibilityHidden(true)
+    }
+}
+
+/// The logo of a ceremony for anime; the one that is black is drawn in white.
+struct CeremonyLogo: View {
+    let award: Award
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        if let mark = BundledArt.image("awards/\(award.logo)") {
+            Image(nsImage: mark).resizable().renderingMode(award.type == "animation_kobe" ? .template : .original).aspectRatio(contentMode: .fit)
+                .foregroundStyle(Theme.ink).frame(maxWidth: width, maxHeight: height, alignment: .leading).accessibilityHidden(true)
+        }
     }
 }
 

@@ -213,6 +213,7 @@ struct AwardScreen: View {
     @State private var ready = false
     @State private var whole = false
     @State private var decade: Int?
+    @State private var year: Int?
     @State private var text = ""
     @State private var nav = CardNav()
     @State private var shape = GridShape()
@@ -231,17 +232,24 @@ struct AwardScreen: View {
     }
 
     var body: some View {
-        let groups = tab == .list ? AwardHistory.filtered(history, decade: decade, text: text) : []
-        let tab = tab, films = films, whole = whole
+        // An anime ceremony's winners are names alone, without posters to show: only the list.
+        let tab = award.isAnime ? .list : tab, films = films, whole = whole
+        let groups = tab == .list ? AwardHistory.filtered(history, decade: decade, year: year, text: text, naming: award.isAnime) : []
         UnderPage(model: model, nav: nav, active: active && !searching, focused: $focused, lines: {
-            tab == .gallery ? [.init(row: "films", items: (whole ? films : Array(films.prefix(shape.columns * 3))).map(\.id), columns: shape.columns)] + Self.roles.map { r in .init(row: r.rawValue, items: faces(r).map(\.id)) } : []
+            tab == .gallery ? [.init(row: "films", items: (whole ? films : Array(films.prefix(shape.columns * 3))).map(\.id), columns: shape.columns)] + Self.roles.map { r in .init(row: r.rawValue, items: faces(r).map(\.id)) }
+                : groups.map { g in .init(row: Self.row(g), items: g.winners.map { "\($0.id)" }, columns: shape.lists) }
         }) { sizes in
-            let _ = (shape.columns = sizes.columns)
+            let _ = (shape.columns = sizes.columns, shape.lists = award.isAnime && sizes.available >= 760 ? 2 : 1)
             header
             HStack(spacing: 12) {
-                PillPicker([(.gallery, tr("Gallery")), (.list, tr("Full list"))], value: $tab)
-                Spacer()
-                if tab == .list { PageSearchField(prompt: tr("Search by recipient or title…"), text: $text, focus: $searching).frame(width: 300).transition(.opacity) }
+                if award.isAnime {
+                    ScrollView(.horizontal) { PillPicker([(nil, tr("All years"))] + years.map { (Optional($0), String($0)) }, value: $year) }
+                        .scrollIndicators(.never).clipShape(.capsule)
+                } else {
+                    PillPicker([(.gallery, tr("Gallery")), (.list, tr("Full list"))], value: $tab)
+                }
+                Spacer(minLength: 8)
+                if tab == .list { PageSearchField(prompt: award.isAnime ? tr("Search winners or categories…") : tr("Search by recipient or title…"), text: $text, focus: $searching).frame(width: 300).transition(.opacity) }
             }
             .padding(.horizontal, Theme.pageInset).padding(.top, 30).padding(.bottom, 26)
             Group {
@@ -279,17 +287,24 @@ struct AwardScreen: View {
 
     private var header: some View {
         HStack(spacing: 28) {
-            LaurelMark(award: award, size: 150)
+            if award.isAnime { CeremonyLogo(award: award, width: 220, height: 84) } else { LaurelMark(award: award, size: 150) }
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: award.shorthand).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+                Text(award.isAnime ? tr("Anime award") : award.shorthand).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.inkMuted)
                 Text(Words.current.text(award.title)).font(.system(size: 40, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7)
-                Text([tr("Founded {year}", ["year": String(award.founded)]), tr("{n} years", ["n": Calendar.current.component(.year, from: .now) - award.founded])].joined(separator: " · "))
+                Text(award.isAnime ? animeNote : [tr("Founded {year}", ["year": String(award.founded)]), tr("{n} years", ["n": Calendar.current.component(.year, from: .now) - award.founded])].joined(separator: " · "))
                     .font(Typeface.lead).foregroundStyle(Theme.inkMuted)
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 112)
+    }
+
+    /// "214 recorded winners · 2017–2026"
+    private var animeNote: String {
+        let years = history.flatMap(\.winners).map(\.year)
+        guard let first = years.min(), let last = years.max() else { return " " }
+        return "\(counted(years.count)) \(tr("recorded winners")) · \(first)–\(last)"
     }
 
     @ViewBuilder private func gallery(_ sizes: CardSizes) -> some View {
@@ -344,11 +359,12 @@ struct AwardScreen: View {
 
     // MARK: Year by year
 
+    private var years: [Int] { Set(history.flatMap(\.winners).map(\.year)).sorted(by: >) }
     private var decades: [Int] { Set(history.flatMap(\.winners).map { $0.year / 10 * 10 }).sorted(by: >) }
 
     @ViewBuilder private func list(_ groups: [AwardHistory]) -> some View {
         VStack(alignment: .leading, spacing: 34) {
-            if !history.isEmpty {
+            if !history.isEmpty, !award.isAnime {
                 ScrollView(.horizontal) {
                     PillPicker([(nil, tr("All years"))] + decades.map { (Optional($0), "\($0)s") }, value: $decade).padding(.horizontal, Theme.pageInset)
                 }
@@ -357,28 +373,46 @@ struct AwardScreen: View {
             if history.isEmpty, ready {
                 PageNote(symbol: "laurel.leading", title: tr("No winners are catalogued for this award yet."), text: "")
             } else if groups.isEmpty, ready {
-                PageNote(symbol: "magnifyingglass", title: tr("No winners match these filters."), text: "", action: (tr("Clear filters"), { withAnimation(Motion.quick) { text = ""; decade = nil } }))
+                PageNote(symbol: "magnifyingglass", title: tr("No winners match these filters."), text: "", action: (tr("Clear filters"), { withAnimation(Motion.quick) { text = ""; decade = nil; year = nil } }))
             }
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(groups) { g in
-                    Text(Words.current.text(g.category.name)).font(Typeface.heading).foregroundStyle(Theme.ink).padding(.top, 26).padding(.bottom, 10)
-                    ForEach(g.winners) { w in winner(w, g) }
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(Words.current.text(g.category.name)).font(Typeface.heading).foregroundStyle(Theme.ink)
+                        if award.isAnime { Text(tr(g.winners.count == 1 ? "{n} winner" : "{n} winners", ["n": g.winners.count])).font(Typeface.body).foregroundStyle(Theme.inkSubtle) }
+                    }
+                    .padding(.top, 26).padding(.bottom, 10)
+                    // Lines of their own rather than a grid, which would draw every one at once. A lazy
+                    // stack leaves lines blank whose ids come up again under another heading.
+                    ForEach(stride(from: 0, to: g.winners.count, by: shape.lists).map { WinnerLine(id: "\(g.id) \($0)", winners: Array(g.winners[$0..<min($0 + shape.lists, g.winners.count)])) }) { l in
+                        HStack(alignment: .top, spacing: 40) {
+                            ForEach(l.winners) { winner($0, g).frame(maxWidth: .infinity, alignment: .leading) }
+                            if l.winners.count < shape.lists { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                        }
+                    }
                 }
             }
             .padding(.horizontal, Theme.pageInset)
         }
     }
 
+    private struct WinnerLine: Identifiable { let id: String; let winners: [AwardHistory.Winner] }
+
+    private static func row(_ g: AwardHistory) -> String { "list-\(g.id)" }
+
     private func winner(_ w: AwardHistory.Winner, _ g: AwardHistory) -> some View {
         let others = w.recipients.filter { $0 != w.work }
+        let id = CardID(row: Self.row(g), item: "\(w.id)"), lit = nav.lit(id).on
+        let page = w.imdb.flatMap { i in ["tt", "kitsu:", "anilist:"].contains(where: i.hasPrefix) ? i : nil }
+        let act = { if let page { open(page, w.work, w.year, award.isAnime ? !g.isFilm : g.isSeries) } }
+        let _ = nav.pressing(id, act)
         return HStack(alignment: .firstTextBaseline, spacing: 22) {
             Text(verbatim: String(w.year)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 46, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
-                if let id = w.imdb, id.hasPrefix("tt") {
-                    Button { open(id, w.work, w.year, g.isSeries) } label: { Text(verbatim: w.work).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink).contentShape(Rectangle()) }.buttonStyle(.plain)
-                } else {
-                    Text(verbatim: w.work).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
-                }
+                let name = Text(verbatim: w.work).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink).underline(lit && page != nil, color: Theme.ink.opacity(0.5))
+                if page != nil {
+                    Button(action: act) { name.multilineTextAlignment(.leading).contentShape(Rectangle()) }.buttonStyle(.plain).onHover { nav.hover(id, $0) }.accessibilityAddTraits(.isLink)
+                } else { name }
                 if !others.isEmpty { Text(verbatim: others.joined(separator: ", ")).foregroundStyle(Theme.inkMuted) }
                 if !w.nominees.isEmpty {
                     Text(tr("Nominees") + ": " + w.nominees.map(\.title).joined(separator: ", ")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
@@ -388,9 +422,11 @@ struct AwardScreen: View {
         }
         .font(Typeface.body)
         .padding(.vertical, 9)
+        .id(id.key)
     }
 
-    private func open(_ imdb: String, _ name: String, _ year: Int, _ series: Bool) {
-        model.open(TitleRef(Meta(id: imdb, type: series ? "series" : "movie", name: name, poster: "https://images.metahub.space/poster/small/\(imdb)/img", releaseInfo: String(year))))
+    private func open(_ id: String, _ name: String, _ year: Int, _ series: Bool) {
+        // An anime's prize is often of the year after it.
+        model.open(TitleRef(Meta(id: id, type: series ? "series" : "movie", name: name, poster: id.hasPrefix("tt") ? "https://images.metahub.space/poster/small/\(id)/img" : nil, releaseInfo: award.isAnime ? nil : String(year))))
     }
 }

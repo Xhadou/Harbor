@@ -414,6 +414,8 @@ struct PageNote: View {
 struct PillButton: ButtonStyle {
     var on = false
     var large = false
+    /// The keyboard is on it.
+    var lit = false
     @State private var over = false
 
     func makeBody(configuration: Configuration) -> some View {
@@ -423,11 +425,11 @@ struct PillButton: ButtonStyle {
             .padding(.horizontal, 14)
             .frame(height: large ? 36 : 30)
             .foregroundStyle(on ? Color.black : Theme.ink)
-            .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(over ? Theme.fillHover : Theme.fill), in: .capsule)
+            .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(over || lit ? Theme.fillHover : Theme.fill), in: .capsule)
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(Capsule())
             .animation(Motion.quick, value: on)
-            .animation(Motion.quick, value: over)
+            .animation(Motion.quick, value: over || lit)
             .onHover { over = $0 }
     }
 }

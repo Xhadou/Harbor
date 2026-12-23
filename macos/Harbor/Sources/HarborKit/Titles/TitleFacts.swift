@@ -34,9 +34,11 @@ public struct TitleFacts: Hashable, Sendable {
     public struct Service: Hashable, Sendable, Identifiable {
         public var id: Int
         public var name: String
-        public var logo: String
+        public var logo: String?
         /// TMDB's page that leads to the service.
         public var link: String?
+        /// A file in "Lists/services", for one that Kitsu names.
+        public var mark: String?
     }
 
     /// "movie" or "tv": what the links list.
@@ -44,6 +46,8 @@ public struct TitleFacts: Hashable, Sendable {
     public var credits: [Credit]
     public var lines: [Line]
     public var services: [Service]
+    /// Animation from Japan.
+    public var isAnime: Bool
 
     private static let writing: Set<String> = ["Writer", "Screenplay", "Story", "Teleplay", "Author", "Novel", "Original Story", "Original Series Creator"]
 
@@ -53,6 +57,7 @@ public struct TitleFacts: Hashable, Sendable {
         credits = Self.credits(raw)
         lines = Self.lines(raw, kind)
         services = Self.services(raw["watch/providers"]?.object, region)
+        isAnime = raw.content("original_language") == "ja" && (raw.array("genres") ?? []).contains { $0["id"]?.looseInt == 16 }
     }
 
     private static func credits(_ raw: JSON.Object) -> [Credit] {

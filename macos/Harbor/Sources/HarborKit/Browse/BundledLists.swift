@@ -33,6 +33,9 @@ public struct CuratedList: Hashable, Sendable, Identifiable {
         public var id: String { imdb }
     }
 
+    /// A film about the list.
+    public struct Companion: Hashable, Decodable, Sendable { public var youtubeId: String; public var title: String; var forRank: Int? }
+
     public struct Seed: Hashable, Decodable, Sendable {
         var id: String, title: String, curator: String, blurb: String
         var ordering: Ordering
@@ -43,6 +46,7 @@ public struct CuratedList: Hashable, Sendable, Identifiable {
         var brand: String?
         var prose: Bool?
         var publishedYear: Int?
+        var companion: Companion?
     }
 
     let seed: Seed
@@ -65,6 +69,9 @@ public struct CuratedList: Hashable, Sendable, Identifiable {
     /// Each title comes with a text of its own.
     public var isProse: Bool { seed.prose == true }
     public var published: Int? { seed.publishedYear }
+    var isOfShows: Bool { seed.kind == "series" }
+    var companion: Companion? { seed.companion }
+    func spine(_ imdb: String) -> Int? { spines[imdb] }
 
     /// The artwork is Stremio's, which has some for every IMDb title.
     public func meta(_ i: Item) -> Meta {
@@ -169,7 +176,7 @@ public actor BundledLists {
         struct Entry: Decodable { var id: String; var count: Int; var snapshotDate: String; var head: [CuratedList.Item] }
         var lists: [Entry]
     }
-    private struct Names: Decodable { var lists: [CuratedList.Seed]; var awards: [Award] }
+    private struct Names: Decodable { var lists: [CuratedList.Seed]; var awards: [Award]; var animeAwards: [Award]? }
     private struct Whole: Decodable { var items: [CuratedList.Item] }
     private struct Spines: Decodable { var spines: [String: Int] }
     private struct Notes: Decodable { var entries: [String: RegistryNote] }
@@ -213,6 +220,9 @@ public actor BundledLists {
     }
 
     public func awards() -> [Award] { seeds().awards }
+
+    /// The five ceremonies for anime, the best known first.
+    public func animeAwards() -> [Award] { seeds().animeAwards ?? [] }
 
     /// The best known ones, or with `all` every one there is.
     public func brands(_ kind: Brand.Kind, all: Bool = false) -> [Brand] {

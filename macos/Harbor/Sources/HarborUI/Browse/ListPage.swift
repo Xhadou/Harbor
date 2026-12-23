@@ -69,6 +69,8 @@ struct UnderPage<Content: View>: View {
     @Environment(\.windowWidth) private var windowWidth
 
     var body: some View {
+        // Each time, as a page may hand over what it shows now rather than where to look it up.
+        let _ = (nav.lines = lines)
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -89,7 +91,6 @@ struct UnderPage<Content: View>: View {
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: focused, when: active, model: model, escape: model.back)
-        .onAppear { nav.lines = lines }
     }
 }
 
@@ -132,7 +133,11 @@ private struct RowScreen: View {
 }
 
 /// How many cards the grid has side by side, for the arrow keys. Not observed: nothing is drawn from it.
-final class GridShape { var columns = 1 }
+final class GridShape {
+    var columns = 1
+    /// Names beside each other in a page's list.
+    var lists = 1
+}
 
 /// Everything of a genre, a language, a studio (filter.tsx): what stands out in it, in rows, or all
 /// of it in one grid that can be sorted and narrowed.
