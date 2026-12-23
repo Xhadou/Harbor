@@ -30,16 +30,6 @@ struct PlayerOverlays: View {
             .padding(.top, 96)
             if model.showsEpisodeTab { UpNextTab(model: model).transition(.opacity) }
             episodes
-            VStack {
-                Spacer()
-                if let toast = tools.toast {
-                    Text(toast).font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                        .padding(.horizontal, 18).padding(.vertical, 11)
-                        .darkGlass(in: .capsule)
-                        .padding(.bottom, model.controlsShown ? 160 : 56)
-                        .transition(rise(.bottom))
-                }
-            }
             if tools.locked { LockedView(model: model).transition(.opacity) }
             if tools.shortcuts { ShortcutsView(model: model).transition(.opacity) }
             if let help = model.cast.help { CastHelpView(help: help) { model.closeCastHelp() }.transition(.opacity) }
@@ -294,5 +284,25 @@ private struct StatsView: View {
         if !model.picture.running.isEmpty { out.append((tr("Shaders"), model.picture.running.joined(separator: "\n"))) }
         out += [(tr("Speed"), speedText(s.speed)), (tr("Volume"), s.muted ? tr("Muted") : "\(Int(s.volume.rounded()))%")]
         return out.filter { !$0.1.isEmpty && $0.1 != " / " }
+    }
+}
+
+/// A line that says what just happened, over the loader too: that another source is tried is said while it comes.
+struct PlayerToast: View {
+    let model: PlayerModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack {
+            Spacer()
+            if let toast = model.tools.toast {
+                Text(toast).font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
+                    .padding(.horizontal, 18).padding(.vertical, 11)
+                    .darkGlass(in: .capsule)
+                    .padding(.bottom, model.controlsShown || model.awaitingFrame ? 160 : 56)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)))
+            }
+        }
+        .allowsHitTesting(false)
     }
 }

@@ -35,6 +35,7 @@ struct PlayerScreen: View {
             if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
             PlayerOverlays(model: model)
             cover
+            PlayerToast(model: model)
             if let live = model.live { LiveLayer(app: app, model: model, seat: live) }
             if let prompt = model.prompt { PlayerPromptView(model: model, prompt: prompt).transition(.opacity) }
             if let party = model.party { RoomLayer(model: model, party: party) }
