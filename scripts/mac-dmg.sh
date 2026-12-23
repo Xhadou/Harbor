@@ -7,12 +7,14 @@
 # link to /Applications, so a drag installs it under the name the Dock knows. The window's
 # layout is in mac-dmg/settings.py and its picture in mac-dmg/background.swift.
 #
+# For the native app, HARBOR_NATIVE_APP names the Harbor.app macos/scripts/package-app.sh made.
+#
 # Prints the path of the image. Set APPLE_SIGNING_IDENTITY to sign it as well.
 set -eu
 cd "$(dirname "$0")/.."
 
 TARGET="$(rustc -vV | sed -n 's/^host: //p')"
-BUILT="src-tauri/target/$TARGET/release/bundle/macos/Harbor.app"
+BUILT="${HARBOR_NATIVE_APP:-src-tauri/target/$TARGET/release/bundle/macos/Harbor.app}"
 VERSION="$(node -p 'require("./src-tauri/tauri.conf.json").version')"
 case "$TARGET" in
   aarch64-*) ARCH=arm64 ;;
