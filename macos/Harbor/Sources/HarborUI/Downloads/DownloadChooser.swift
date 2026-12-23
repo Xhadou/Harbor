@@ -38,7 +38,7 @@ private struct DownloadChooser: View {
                     ScrollView(.horizontal) {
                         PillPicker(seasons.map { ($0, $0 == 0 ? tr("Specials") : tr("Season {n}", ["n": $0])) }, value: Binding(get: { season }, set: { season = $0 }))
                     }
-                    .scrollIndicators(.never)
+                    .scrollIndicators(.never).followsPick()
                 }
                 if videos != nil {
                     FlowLine(spacing: 10) {

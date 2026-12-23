@@ -19,12 +19,13 @@ final class EpisodeModel {
     var art: String? { page?.note.still ?? ref.video.thumbnail ?? ref.title.backdrop }
 
     func load(_ model: AppModel, _ b: BrowseSession) async {
-        let m = ref.meta, at = SeasonEpisode(season: ref.video.season, episode: ref.video.episode)
         await refresh(model)
+        let m = ref.meta
+        guard let at = ref.video.place else { return }
         let tt = [m.imdbId, m.id].compactMap { $0 }.first { $0.hasPrefix("tt") }.map { String($0.prefix { $0 != ":" }) }
         async let scores = b.episodes.scores(imdb: tt, season: at.season, omdbKey: b.omdbKey)
         if let show = ref.show, let p = await b.episodes.page(show, at) { withAnimation(Motion.quick) { page = p } }
-        let s = await scores["\(at.season):\(at.episode)"]
+        let s = await scores[at.key]
         withAnimation(Motion.quick) { score = s }
         if model.flag("showTraktComments"), talk == nil {
             await b.lists.connect()

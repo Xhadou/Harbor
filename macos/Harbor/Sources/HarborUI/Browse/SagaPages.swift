@@ -198,7 +198,7 @@ struct CollectionsPage: View {
             ScrollView(.horizontal) {
                 PillPicker([(nil, tr("All"))] + collectionCategories.map { (Optional($0), GenreNames.shown($0)) }, value: $category).padding(.horizontal, Theme.pageInset)
             }
-            .scrollIndicators(.never)
+            .scrollIndicators(.never).followsPick()
             .opacity(searches ? 0.4 : 1)
             .disabled(searches)
             .animation(Motion.quick, value: searches)

@@ -320,6 +320,7 @@ struct TitleView: View {
             Task { await pictures.load(title.ref, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
+        .onChange(of: title.isAnime) { _, anime in if anime { Task { await desk.turnedOutAnime(title, model) } } }
         .task(id: active && title.meta != nil ? main?.videoId : nil) {
             // A page merely passed through asks for nothing.
             guard active, title.meta != nil, let main, (try? await Task.sleep(for: .milliseconds(700))) != nil else { return }

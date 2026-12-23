@@ -144,7 +144,7 @@ struct ServersTab: View {
             PillPicker(counted: [(ServerShelf.Kind.all, tr("All"), all.count), (.movie, tr("Movies"), all.count { $0.kind == .movie }), (.series, tr("Shows"), all.count { $0.kind == .series }),
                                  (.collections, tr("Collections"), page.collections?.count ?? 0)],
                        value: Binding(get: { page.shelf.kind }, set: { k in withAnimation(Motion.quick) { page.open = nil; page.shelf.kind = k } }))
-            PageSearchField(prompt: tr("Search title…"), text: $page.shelf.text, focus: $searching).frame(width: 220)
+            PageSearchField(prompt: tr("Search title…"), text: $page.shelf.text, focus: $searching).frame(width: 170)
             if servers.connections.count > 1 {
                 SortMenu(options: [(String?.none, tr("All servers"))] + servers.connections.map { ($0.id, $0.name) }, value: animated(page, \.server), symbol: "server.rack")
             }
@@ -152,8 +152,7 @@ struct ServersTab: View {
                 SortMenu(options: [(String?.none, tr("All libraries"))] + libraries.map { ($0.key, $0.value) }, value: animated(page, \.library), symbol: "square.stack")
             }
             if !genres.isEmpty { GenrePicker(all: genres, picked: animated(page, \.genres)) }
-            ShelfSort(shelf: $page.shelf)
-            refresh
+            HStack(spacing: 12) { ShelfSort(shelf: $page.shelf); refresh }
         }
         .padding(.horizontal, Theme.pageInset)
     }

@@ -86,7 +86,7 @@ struct LibraryPage: View {
                         ScrollView(.horizontal) {
                             PillPicker(offered.filter { $0 == tab || !hidden.contains($0.key) }.map { ($0, $0.title) }, value: $session.libraryTab).padding(.horizontal, Theme.pageInset)
                         }
-                        .scrollIndicators(.never)
+                        .scrollIndicators(.never).followsPick()
                         .padding(.top, 20)
                         switch tab {
                         case .servers: ServersTab(model: model, session: session, nav: nav, shelves: home, sizes: sizes).transition(.opacity)

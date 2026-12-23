@@ -37,7 +37,7 @@ private struct BadgeRulesPart: View {
         VStack(alignment: .leading, spacing: 16) {
             if b.rules.count > 8 {
                 HStack(spacing: 10) {
-                    SettingField(placeholder: tr("Name or pattern"), text: $query, focus: $searching)
+                    SettingField(placeholder: tr("Name or pattern"), text: $query, focus: $searching).layoutPriority(1)
                     Spacer(minLength: 0)
                     Button(tr("Enable all")) { turn(shown, on: true) }.buttonStyle(.setting)
                     Button(tr("Disable all")) { turn(shown, on: false) }.buttonStyle(.setting)

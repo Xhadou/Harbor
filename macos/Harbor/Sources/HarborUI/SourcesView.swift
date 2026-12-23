@@ -11,8 +11,7 @@ struct SourcesView: View {
     /// What is at home already: over the addons' sources, not ranked among them.
     @State private var held: [HeldCopy] = []
     @State private var meta: Meta?
-    @State private var focus = 0
-    @State private var hovered: Int?
+    @State private var light = ListLight()
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -28,7 +27,7 @@ struct SourcesView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         header.padding(.bottom, 16)
                         if !held.isEmpty {
-                            HeldRows(model: model, title: request.title, copies: held, lit: active ? focus : nil, play: play).padding(.bottom, 14).transition(.opacity)
+                            HeldRows(model: model, title: request.title, copies: held, active: active, light: $light, play: play).padding(.bottom, 14).transition(.opacity)
                         }
                         content
                     }
@@ -38,18 +37,18 @@ struct SourcesView: View {
                     .padding(.bottom, 64)
                     .frame(maxWidth: .infinity)
                 }
-                .onChange(of: focus) { _, f in withAnimation(Motion.quick) { proxy.scrollTo(f, anchor: .center) } }
+                .onChange(of: light.steps) { withAnimation(Motion.quick) { proxy.scrollTo(light.at, anchor: .center) } }
             }
         }
         .background(Theme.canvas)
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
-        .onKeyPress(.upArrow) { focus = max(focus - 1, saved == nil ? 0 : -1); return .handled }
-        .onKeyPress(.downArrow) { focus = min(focus + 1, max(held.count + (ranked?.count ?? 0) - 1, 0)); return .handled }
+        .onKeyPress(.upArrow) { light.step(max(light.at - 1, saved == nil ? 0 : -1)); return .handled }
+        .onKeyPress(.downArrow) { light.step(min(light.at + 1, max(held.count + (ranked?.count ?? 0) - 1, 0))); return .handled }
         .onKeyPress(.return) {
-            if focus == -1, let saved { model.extras.downloads.play(saved) } else if held.indices.contains(focus) { play(held[focus]) }
-            else if let list = arranged, list.indices.contains(focus - held.count) { play(list[focus - held.count]) }
+            if light.at == -1, let saved { model.extras.downloads.play(saved) } else if held.indices.contains(light.at) { play(held[light.at]) }
+            else if let list = arranged, list.indices.contains(light.at - held.count) { play(list[light.at - held.count]) }
             return .handled
         }
         .task {
@@ -63,7 +62,7 @@ struct SourcesView: View {
                 model.dropSources()
                 return
             }
-            withAnimation(Motion.quick) { ranked = list; if saved != nil { focus = -1 } }
+            withAnimation(Motion.quick) { ranked = list; if saved != nil { light.at = -1 } }
             if !request.download { model.extras.debrids.prepare(list, for: filled) }
         }
         .task { if request.download || model.extras.party.joined { return }; let found = await model.held(request); withAnimation(Motion.quick) { held = found } }
@@ -106,7 +105,9 @@ struct SourcesView: View {
         if let host { HostSource(source: host).padding(.bottom, 8).transition(.opacity) }
         if ranked != nil { DebridTroubleNote(model: model) { recheck() } }
         if let ranked = arranged {
-            if ranked.isEmpty {
+            if ranked.isEmpty, !held.isEmpty || saved != nil {
+                // What stands above is enough.
+            } else if ranked.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tr("No sources found")).font(Typeface.heading).foregroundStyle(Theme.ink)
                     Text(request.title.name).font(Typeface.body).foregroundStyle(Theme.inkMuted)
@@ -131,7 +132,7 @@ struct SourcesView: View {
 
     private func row(_ s: ScoredStream, index: Int, playedLast: Bool) -> some View {
         let facts = SourceDescription.facts(s.parsed)
-        let lit = (index == focus && active) || hovered == index
+        let lit = index == light.at && active
         let actions = SourceActions.has(s.parsed, model), page = s.parsed.stream.opensPage
         let line = (facts.facts + sourceNotes(s.parsed, model.extras.debrids) + [s.parsed.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
         return Button { play(s) } label: {
@@ -174,11 +175,11 @@ struct SourcesView: View {
             }
             SourceMenuItems(model: model, source: s.parsed)
         }
-        .onHover { hovered = $0 ? index : (hovered == index ? nil : hovered) }
+        .points($light, at: index)
     }
 
     private func savedRow(_ d: DownloadItem) -> some View {
-        let lit = (focus == -1 && active) || hovered == -1
+        let lit = light.at == -1 && active
         return Button { model.extras.downloads.play(d) } label: {
             HStack(spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -197,7 +198,7 @@ struct SourcesView: View {
             .lift(lit, width: 900)
         }
         .buttonStyle(.plain)
-        .onHover { hovered = $0 ? -1 : (hovered == -1 ? nil : hovered) }
+        .points($light, at: -1)
     }
 
     /// The addon's own words about it, and the release's name when that is asked for.

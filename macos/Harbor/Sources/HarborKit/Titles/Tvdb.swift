@@ -48,13 +48,39 @@ public struct TvdbOrder: Codable, Hashable, Sendable {
     public var seasons: [Season]
     /// Whether the seasons' own names were asked for already.
     public internal(set) var named: Bool
+    /// The number of the group that holds what TheTVDB hasn't got.
+    public static let rest = -1
+
+    /// Of an anime entry's show, the seasons it has episodes of, and the others under `name`, by
+    /// their own numbers. Nil where it has none.
+    public func of(_ videos: [Video], rest name: String) -> TvdbOrder? {
+        let places = Set(videos.compactMap(\.place))
+        var out = self, has = Set<SeasonEpisode>()
+        out.seasons = seasons.compactMap { s in
+            var s = s
+            s.episodes = s.episodes.filter { e in
+                let at = SeasonEpisode(season: e.season, episode: e.episode)
+                if places.contains(at) { has.insert(at); return true }
+                return false
+            }
+            return s.episodes.isEmpty ? nil : s
+        }
+        guard !out.seasons.isEmpty else { return nil }
+        let left = videos.filter { v in v.place.map { !has.contains($0) } ?? true }
+        if !left.isEmpty {
+            out.seasons.append(Season(number: Self.rest, name: name, episodes: left.map { v in
+                Episode(id: 0, season: v.season, episode: v.episode, note: EpisodeNote(aired: v.released.map { String($0.prefix(10)) }))
+            }))
+        }
+        return out
+    }
 }
 
-/// TheTVDB, with the profile's own key.
+/// TheTVDB, with the profile's own key or, without one, through Harbor's service.
 public actor Tvdb {
-    private static let base = "https://api4.thetvdb.com/v4"
+    private let base: String
     private let http: HTTPClient
-    private let key: String
+    private let key: String?
     private let store: Store
     private let clock: @Sendable () -> Int
     private let pause: @Sendable () async -> Void
@@ -64,17 +90,20 @@ public actor Tvdb {
 
     private struct Stored: Codable { var at: Int; var until: Int; var order: TvdbOrder }
 
-    /// Nil without a key.
-    public init?(http: HTTPClient, key: String?, kept: Store, clock: @escaping @Sendable () -> Int = { nowMs() }, pause: @escaping @Sendable () async -> Void = { try? await Task.sleep(for: .milliseconds(350)) }) {
-        guard let key = key?.trimmed.nilIfBlank else { return nil }
-        self.http = http; self.key = key; store = kept; self.clock = clock; self.pause = pause
+    public nonisolated let hasKey: Bool
+
+    public init(http: HTTPClient, key: String?, service: String, kept: Store, clock: @escaping @Sendable () -> Int = { nowMs() }, pause: @escaping @Sendable () async -> Void = { try? await Task.sleep(for: .milliseconds(350)) }) {
+        self.key = key?.trimmed.nilIfBlank
+        hasKey = self.key != nil
+        base = hasKey ? "https://api4.thetvdb.com/v4" : service + "/api/tvdb/v4"
+        self.http = http; store = kept; self.clock = clock; self.pause = pause
     }
 
-    private func enter() async -> String? {
+    private func enter(_ key: String) async -> String? {
         if let t = token, clock() - t.at < 23 * 3_600_000 { return t.text }
         if let entering { return await entering.value }
-        let task = Task { [http, key] () -> String? in
-            guard let r = try? await http.send(HTTPRequest("POST", "\(Self.base)/login", headers: ["Content-Type": "application/json", "Accept": "application/json"], body: JSON.object(["apikey": .string(key)]).data)), r.ok else { return nil }
+        let task = Task { [http, base] () -> String? in
+            guard let r = try? await http.send(HTTPRequest("POST", "\(base)/login", headers: ["Content-Type": "application/json", "Accept": "application/json"], body: JSON.object(["apikey": .string(key)]).data)), r.ok else { return nil }
             return r.json?["data"]?["token"]?.content
         }
         entering = task
@@ -87,9 +116,14 @@ public actor Tvdb {
     private func get(_ path: String) async -> JSON? {
         if let had = kept[path], clock() - had.at < 600_000 { return had.data }
         for attempt in 0..<2 {
-            guard let t = await enter() else { return nil }
-            let r = try? await http.send(HTTPRequest("GET", Self.base + path, headers: ["Authorization": "Bearer \(t)", "Accept": "application/json"]))
-            if r?.status == 401 { if token?.text == t { token = nil }; continue }
+            var headers = ["Accept": "application/json"], t: String?
+            if let key {
+                t = await enter(key)
+                guard let t else { return nil }
+                headers["Authorization"] = "Bearer \(t)"
+            }
+            let r = try? await http.send(HTTPRequest("GET", base + path, headers: headers))
+            if r?.status == 401, t != nil { if token?.text == t { token = nil }; continue }
             if r == nil || r!.status >= 500 { if attempt == 0 { await pause() }; continue }
             guard r!.ok, let data = r!.json?["data"], !data.isNull else { return nil }
             if kept.count > 60 { kept = [:] }

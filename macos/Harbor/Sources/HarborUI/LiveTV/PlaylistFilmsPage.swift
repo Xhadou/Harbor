@@ -216,7 +216,7 @@ private struct SeriesPage: View {
                 VStack(alignment: .leading, spacing: 26) {
                     head(seasons.count)
                     if seasons.count > 1 {
-                        ScrollView(.horizontal) { PillPicker(seasons.map { ($0, tr("Season {n}", ["n": "\($0)"])) }, value: Binding { now } set: { season = $0 }) }.scrollIndicators(.never)
+                        ScrollView(.horizontal) { PillPicker(seasons.map { ($0, tr("Season {n}", ["n": "\($0)"])) }, value: Binding { now } set: { season = $0 }) }.scrollIndicators(.never).followsPick()
                     }
                     if shelf.opening {
                         HStack(spacing: 10) { ProgressView().controlSize(.small); Text(tr("Loading episodes...")).font(Typeface.body).foregroundStyle(Theme.inkMuted) }.transition(.opacity)

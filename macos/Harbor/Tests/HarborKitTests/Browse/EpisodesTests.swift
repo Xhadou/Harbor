@@ -16,7 +16,7 @@ struct EpisodesTests {
             guard let a = answers[String(r.url.dropFirst(Self.base.count))] else { return HTTPResponse(404, "{}") }
             return HTTPResponse(200, JSON.object(["data": a]).serialized)
         }
-        return (Tvdb(http: http, key: "key", kept: kept, clock: clock.read, pause: {})!, http)
+        return (Tvdb(http: http, key: "key", service: "", kept: kept, clock: clock.read, pause: {}), http)
     }
 
     private static func plain(_ o: TvdbOrder?) -> [String] {
@@ -73,7 +73,36 @@ struct EpisodesTests {
             return r.url.hasSuffix("page=0") ? HTTPResponse(200, JSON.object(["data": ["episodes": .array((1...500).map { ["id": .number("\($0)"), "number": .number("\($0)"), "seasonNumber": 1] })]]).serialized) : HTTPResponse(500, "")
         }
         #expect(await half.order("tt0000001", .aired, language: "eng") == nil)
-        #expect(Tvdb(http: http, key: " ", kept: MemoryStore()) == nil)
+    }
+
+    @Test func withoutAKeyHarborsServiceIsAsked() async {
+        let answers = golden["answers"]!, base = "https://harbor.test"
+        let http = StubHTTP { r in answers[String(r.url.dropFirst("\(base)/api/tvdb/v4".count))].map { HTTPResponse(200, JSON.object(["data": $0]).serialized) } ?? HTTPResponse(404, "{}") }
+        let t = Tvdb(http: http, key: " ", service: base, kept: MemoryStore(), pause: {})
+        #expect(await t.kinds("tt0000002").count == golden["kinds"]!.array!.count && !t.hasKey)
+        #expect(http.sent.allSatisfy { $0.url.hasPrefix("\(base)/api/tvdb/v4/") && $0.headers["Authorization"] == nil })
+    }
+
+    @Test func anEntryHasItsPartOfTheShowAndTheRestOnItsOwn() async throws {
+        let (t, _) = tvdb()
+        let whole = try #require(await t.order("tt0000001", .aired, language: "eng")), second = try #require(whole.seasons.first { $0.number == 2 })
+        let videos = (second.episodes.map { ($0.season, $0.episode) } + [(99, 1)]).enumerated().map { i, at in
+            var v = Video(id: "kitsu:7:\(i + 1)", season: 1, episode: i + 1)
+            v.aired = SeasonEpisode(season: at.0, episode: at.1)
+            return v
+        }
+        let part = try #require(whole.of(videos, rest: "Extras"))
+        #expect(part.seasons.map(\.number) == [2, TvdbOrder.rest] && part.seasons[0].episodes == second.episodes)
+        #expect(part.seasons[1].name == "Extras" && part.seasons[1].episodes.map(\.episode) == [videos.count])
+        #expect(whole.of([Video(id: "kitsu:7:1", season: 1, episode: 1)], rest: "Extras") == nil)
+    }
+
+    @Test func anAnimesEpisodeGoesByWhereItAired() throws {
+        func video(_ json: String) throws -> Video { Video(json: try JSON(parsing: json).object!) }
+        let v = try video(#"{"id":"kitsu:8671:1","season":1,"episode":1,"imdbSeason":2,"imdbEpisode":1}"#)
+        #expect(v.key == "1:1" && v.place == SeasonEpisode(season: 2, episode: 1))
+        #expect(try video(#"{"id":"kitsu:1:4","season":1,"episode":4}"#).place == nil)
+        #expect(try video(#"{"id":"tt1:3:4","season":3,"episode":4}"#).place == SeasonEpisode(season: 3, episode: 4))
     }
 
     @Test func episodesAreFoundCountedDownToAndNamedAsInTheCurrentApp() {

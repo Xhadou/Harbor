@@ -11,7 +11,10 @@ struct CardPicture: View {
     var anchor: Anchor = .center
     /// Takes the picture at whatever size it is in memory: for one that must be there at once.
     var atOnce = false
+    /// Says there is no picture when its address leads to none, instead of staying empty.
+    var says = false
     @State private var loaded: Loaded?
+    @State private var missing: String?
     @Environment(\.artLive) private var live
 
     enum Anchor { case center, top }
@@ -19,7 +22,8 @@ struct CardPicture: View {
     /// Held for as long as it is shown: the memory cache may drop it at any time.
     private struct Loaded { let url: String; let image: ImageCache.Surface; let fetched: Bool }
 
-    init(_ url: String?, width: CGFloat, height: CGFloat, anchor: Anchor = .center, atOnce: Bool = false) {
+    init(_ url: String?, width: CGFloat, height: CGFloat, anchor: Anchor = .center, atOnce: Bool = false, says: Bool = false) {
+        self.says = says
         self.atOnce = atOnce
         self.url = url
         pixels = ImageCache.bucket(max(width, height) * 2)
@@ -33,6 +37,7 @@ struct CardPicture: View {
     var body: some View {
         let ready = !live ? nil : loaded?.image ?? url.flatMap { here($0) }
         PictureLayer(image: ready, fades: loaded?.fetched == true, anchor: anchor)
+            .overlay { if says, ready == nil, let url, missing == url { NoPicture(lit: false).transition(.opacity) } }
             .accessibilityHidden(true)
             .task(id: live ? url : nil) {
                 guard live else { loaded = nil; return }
@@ -41,7 +46,12 @@ struct CardPicture: View {
                     loaded = Loaded(url: url, image: here, fetched: false)
                     return
                 }
-                guard let image = await ImageCache.shared.surface(url, pixels: pixels), !Task.isCancelled else { return }
+                let image = await ImageCache.shared.surface(url, pixels: pixels)
+                guard !Task.isCancelled else { return }
+                guard let image else {
+                    if says { withAnimation(Motion.quick) { missing = url } }
+                    return
+                }
                 loaded = Loaded(url: url, image: image, fetched: true)
             }
     }

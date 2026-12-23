@@ -541,7 +541,7 @@ public final class AppModel {
         }
         // Every row is offered in Settings; only the ones that show are asked for.
         let look = homeArrangement
-        let own = collectionShelves(), groups = extras.groups.shelves
+        let own = collectionShelves(), groups = extras.groups.shelves, sources = sourceShelves()
         async let readPins = pinnedShelves()
         async let readFilms = letterboxdShelves()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
@@ -551,7 +551,7 @@ public final class AppModel {
             named.removeAll { !fresh.contains($0.0) }
         }
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
-        center.homeChoices = groups.map(Self.groupChoice) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + offered(films, "Letterboxd") + offered(curated, nil)
+        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + offered(films, "Letterboxd") + offered(curated, nil)
             + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
@@ -565,7 +565,7 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return groups + own + pins + films + curated + wanted.enumerated().compactMap { i, pair in
+        return groups + sources + own + pins + films + curated + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -677,11 +677,19 @@ public final class AppModel {
         // A row picked on Home itself, before what Settings say.
         if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick(row.items), !own.isEmpty { return own }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick(rows.first { !$0.isGroups && !$0.id.hasPrefix("collection-") }?.items ?? rows.first { !$0.isGroups }?.items ?? [])
+        return pool.count >= 4 ? pool : pick(rows.first { $0.isTitles && !$0.id.hasPrefix("collection-") }?.items ?? rows.first(where: \.isTitles)?.items ?? [])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.
     func arrangeRows() {
+        let sources = sourceShelves()
+        if sources != allRows.filter(\.isFolders) {
+            let old = Set(allRows.filter(\.isFolders).map(\.id)), at = allRows.prefix { $0.isGroups }.count
+            allRows.removeAll(where: \.isFolders)
+            allRows.insert(contentsOf: sources, at: at)
+            center.homeChoices.removeAll { old.contains($0.key) }
+            center.homeChoices.insert(contentsOf: sources.map { HomeChoice(key: $0.id, name: $0.title, addon: nil) }, at: min(at, center.homeChoices.count))
+        }
         let look = homeArrangement, have = Set(allRows.map { $0.key ?? $0.id })
         let rows = arranged(allRows)
         withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) {

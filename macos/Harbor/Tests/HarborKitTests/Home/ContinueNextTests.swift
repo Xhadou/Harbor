@@ -123,6 +123,6 @@ struct CuratedHomeTests {
         let led = HomeArrangement.feature(numbered, "a")
         #expect(HomeArrangement(led).heroSource == "a" && HomeArrangement(HomeArrangement.feature(led, nil)).heroSource == nil)
         let reset = HomeArrangement.reset(led)
-        #expect(HomeArrangement(reset).order.isEmpty && reset["customSources"] == doc["customSources"] && reset["cwTop"] == true)
+        #expect(HomeArrangement(reset).order.isEmpty && reset["customSources"] == doc["customSources"] && !HomeArrangement(reset).continueFirst)
     }
 }

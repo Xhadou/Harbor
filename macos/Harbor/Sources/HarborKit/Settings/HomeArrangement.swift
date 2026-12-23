@@ -11,6 +11,14 @@ public struct HomeArrangement: Hashable, Sendable {
     public var numerals: Set<String> = []
     /// The row the big picture takes its titles from; Settings' own choice without one.
     public var heroSource: String?
+    /// Continue Watching stands over the big picture.
+    public var continueFirst = false
+    /// The rows of folders the profile brought.
+    public var sources: [SourceRow] = []
+
+    /// What isn't one of the rows, by the released app's keys: what can be hidden of it.
+    public enum Part: String, CaseIterable, Sendable { case hero, again = "cw", newEpisodes = "new-episodes", topTen = "top10", collections }
+    public func shows(_ p: Part) -> Bool { !hidden.contains(p.rawValue) }
 
     public init(_ doc: JSON.Object?) {
         guard let doc else { return }
@@ -20,6 +28,8 @@ public struct HomeArrangement: Hashable, Sendable {
         addonNames = addonNamesOn(doc)
         numerals = Set(doc.strings("numerals") ?? [])
         heroSource = doc["heroSource"]?.string
+        continueFirst = doc["cwTop"]?.looseBool ?? false
+        sources = SourceRow.all(doc)
     }
 
     /// The key of an addon's catalogue (addons.ts `buildHomeRows`).
@@ -65,9 +75,12 @@ public struct HomeArrangement: Hashable, Sendable {
         return doc.setting([("order", .array(order.map(JSON.string)))])
     }
 
-    /// Everything as it came, save for what isn't about the rows.
+    public static func nameAddons(_ doc: JSON.Object, _ on: Bool) -> JSON.Object { doc.setting([(addonNamesKey, .bool(on))]) }
+    public static func leadWithContinue(_ doc: JSON.Object, _ on: Bool) -> JSON.Object { doc.setting([("cwTop", .bool(on))]) }
+
+    /// Everything as it came, save for what isn't about the rows; what the profile brought stays, as nothing else has it.
     public static func reset(_ doc: JSON.Object) -> JSON.Object {
-        doc.setting([("order", []), ("hidden", []), ("renamed", .object(JSON.Object())), ("numerals", []), ("heroSource", .null)])
+        doc.setting([("order", []), ("hidden", []), ("renamed", .object(JSON.Object())), ("numerals", []), ("heroSource", .null), ("cwTop", false)])
     }
 
     /// A blank name gives the row its own back.

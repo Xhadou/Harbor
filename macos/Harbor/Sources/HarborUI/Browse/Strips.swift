@@ -446,9 +446,11 @@ struct PillButton: ButtonStyle {
     var large = false
     /// The keyboard is on it.
     var lit = false
+    @Environment(\.keyLit) private var keyed
     @State private var over = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let lit = lit || keyed
         configuration.label
             .font(.system(size: 13, weight: .medium))
             .lineLimit(1)
@@ -470,6 +472,7 @@ struct PillPicker<Value: Hashable>: View {
     @Binding var value: Value
     @Namespace private var space
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.pickSpot) private var spot
 
     init(_ options: [(value: Value, label: String)], value: Binding<Value>) {
         self.options = options.map { ($0.value, $0.label, nil) }
@@ -505,7 +508,43 @@ struct PillPicker<Value: Hashable>: View {
         }
         .padding(3)
         .background(Theme.fillWell, in: .capsule)
+        .onAppear { spot?.picked = value; spot?.show() }
+        .onChange(of: value) { _, v in
+            spot?.picked = v
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { spot?.show() }
+        }
     }
+}
+
+/// The pill a bar has picked, and how to bring it into sight.
+@MainActor
+private final class PickSpot {
+    /// Kept as what it is: the scroll view doesn't find an id inside an `AnyHashable`.
+    var picked: (any Hashable)?
+    var proxy: ScrollViewProxy?
+    func show() { if let picked { scroll(picked) } }
+    private func scroll(_ id: some Hashable) { proxy?.scrollTo(id, anchor: .center) }
+}
+
+extension EnvironmentValues {
+    @Entry fileprivate var pickSpot: PickSpot?
+}
+
+private struct FollowsPick: ViewModifier {
+    @State private var spot = PickSpot()
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { proxy in
+            let _ = (spot.proxy = proxy)
+            content.environment(\.pickSpot, spot)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in Task { spot.show() } }
+        }
+    }
+}
+
+extension View {
+    /// On a sideways scroll view that holds a `PillPicker`: the picked pill is always in sight.
+    func followsPick() -> some View { modifier(FollowsPick()) }
 }
 
 /// A search box inside a page.

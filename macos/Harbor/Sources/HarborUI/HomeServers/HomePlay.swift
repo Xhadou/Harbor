@@ -88,24 +88,8 @@ extension AppModel {
             say(tr("This local file is no longer available."), "exclamationmark.triangle")
             return false
         }
-        async let details = known == nil ? soon(r.title) : known
         do {
-            let request: PlaybackRequest
-            switch copy {
-            case .server(let c):
-                let startMs = await startMs(r, c)
-                let home = try await servers.open(c, startMs: startMs ?? 0)
-                var made = PlaybackRequest(atHome: r.title, meta: await details, videoId: r.videoId, startMs: startMs)
-                made.take(home)
-                request = made
-            case .local(let f):
-                let own = local.places.places[f.id]
-                let kept = own.flatMap { flag("resumePlayback") && !positionFinished(timeOffset: $0.offsetMs, duration: $0.durationMs, point: point(r.title.id)) ? $0.offsetMs : nil }
-                // Where the title was left counts first: it may have been watched on elsewhere.
-                var made = PlaybackRequest(atHome: r.title, meta: await details, videoId: r.videoId, startMs: r.startMs ?? resumeMs(r.title, videoId: r.videoId) ?? (LocalFile.isOwnId(r.title.id) ? kept : nil))
-                made.take(f)
-                request = made
-            }
+            let request = try await opened(copy, for: r, meta: known)
             guard active?.syncId == p.syncId else { return false }
             desk.drop()
             // On a turn of its own, or the window's bar stays over the player.
@@ -117,6 +101,43 @@ extension AppModel {
             say(e == .unreachable ? tr("Server unavailable") : e.text, "exclamationmark.triangle")
             return false
         }
+    }
+
+    /// A copy at home ready to play, from where the title was left.
+    private func opened(_ copy: HeldCopy, for r: SourcesRequest, meta known: Meta?) async throws -> PlaybackRequest {
+        async let details = known == nil ? soon(r.title) : known
+        switch copy {
+        case .server(let c):
+            let startMs = await startMs(r, c)
+            let home = try await servers.open(c, startMs: startMs ?? 0)
+            var made = PlaybackRequest(atHome: r.title, meta: await details, videoId: r.videoId, startMs: startMs)
+            made.take(home)
+            return made
+        case .local(let f):
+            let own = local.places.places[f.id]
+            let kept = own.flatMap { flag("resumePlayback") && !positionFinished(timeOffset: $0.offsetMs, duration: $0.durationMs, point: point(r.title.id)) ? $0.offsetMs : nil }
+            // Where the title was left counts first: it may have been watched on elsewhere.
+            var made = PlaybackRequest(atHome: r.title, meta: await details, videoId: r.videoId, startMs: r.startMs ?? resumeMs(r.title, videoId: r.videoId) ?? (LocalFile.isOwnId(r.title.id) ? kept : nil))
+            made.take(f)
+            return made
+        }
+    }
+
+    /// The copy at home that plays by itself, where nobody can be asked: the one the profile's rule
+    /// names, or with `any` the first there is.
+    func ownCopy(of r: SourcesRequest, any: Bool) async -> HeldCopy? {
+        let held = await held(r).filter { if case .local(let f) = $0 { f.isThere } else { true } }
+        let copies = held.compactMap { if case .server(let c) = $0 { c } else { nil } }
+        switch playbackPlace.decide(local: held.count - copies.count, copies: copies, preferred: setting("preferredMediaServerId")?.string) {
+        case .server(let c): return .server(c)
+        case .local: return held.first
+        case .online, .choose: return any ? held.first : nil
+        }
+    }
+
+    func atHome(_ r: SourcesRequest, any: Bool, meta: Meta?) async -> PlaybackRequest? {
+        guard let copy = await ownCopy(of: r, any: any) else { return nil }
+        return try? await opened(copy, for: r, meta: meta)
     }
 
     /// The title's episodes, for the next one; a server at home plays without the internet too.

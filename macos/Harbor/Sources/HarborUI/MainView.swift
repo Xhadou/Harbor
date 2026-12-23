@@ -72,6 +72,8 @@ struct MainView: View {
             .accessibilityHidden(model.desk.dialog != nil || model.center.isOpen)
             .background(Theme.canvas)
             .clipped()
+            .contentShape(Rectangle())
+            .contextMenu { PageMenu(model: model) }
             .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
@@ -111,7 +113,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .episode, .profile, .editProfile:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .folder, .folderList, .episode, .profile, .editProfile:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }

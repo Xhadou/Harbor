@@ -106,6 +106,9 @@ public struct Video: Hashable, Sendable {
     public var thumbnail: String?
     public var overview: String?
     public var released: String?
+    /// Where it aired in the show IMDb knows: an anime addon counts each entry from 1, though it may
+    /// be the show's fourth season.
+    public var aired: SeasonEpisode?
 
     public init(
         id: String = "", title: String? = nil, name: String? = nil, season: Int = 0, episode: Int = 0,
@@ -121,6 +124,12 @@ public struct Video: Hashable, Sendable {
             season: o.int32("season") ?? 0, episode: o.int32("episode") ?? 0,
             thumbnail: o.string("thumbnail"), overview: o.string("overview"), released: o.string("released")
         )
+        if let s = o.int("imdbSeason"), let e = o.int("imdbEpisode"), s >= 0, e >= 1 { aired = SeasonEpisode(season: s, episode: e) }
+    }
+
+    /// By which other services know it; nil for an anime's whose addon doesn't say.
+    public var place: SeasonEpisode? {
+        aired ?? (["kitsu:", "mal:", "anilist:"].contains(where: id.startsWith) ? nil : SeasonEpisode(season: season, episode: episode))
     }
 
     public var label: String { title ?? name ?? "Episode \(episode)" }

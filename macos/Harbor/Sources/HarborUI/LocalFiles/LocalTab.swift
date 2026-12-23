@@ -110,7 +110,7 @@ struct LocalTab: View {
         return FlowLine(spacing: 12) {
             PillPicker(counted: [(ServerShelf.Kind.all, tr("All"), all.count), (.movie, tr("Movies"), all.count { !$0.isShow }), (.series, tr("Shows"), all.count { $0.isShow })],
                        value: Binding(get: { page.shelf.kind }, set: { k in withAnimation(Motion.quick) { page.shelf.kind = k } }))
-            PageSearchField(prompt: tr("Search title…"), text: $page.shelf.text, focus: $searching).frame(width: 220)
+            PageSearchField(prompt: tr("Search title…"), text: $page.shelf.text, focus: $searching).frame(width: 170)
             if !genres.isEmpty { GenrePicker(all: genres, picked: Binding(get: { page.shelf.genres }, set: { g in withAnimation(Motion.quick) { page.shelf.genres = g } })) }
             ShelfSort(shelf: $page.shelf)
             if !local.library.folders.isEmpty { Button(tr("Folders"), action: model.showFolders).buttonStyle(PillButton(large: true)) }
