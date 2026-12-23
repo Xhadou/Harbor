@@ -158,27 +158,7 @@ pub async fn probe_codecs(url: &str, headers: &HashMap<String, String>) -> Probe
     };
     let mut cmd = std::process::Command::new(&ffprobe);
     cmd.arg("-v").arg("error");
-    let mut has_ua = false;
-    if let Some((_, ua)) = headers
-        .iter()
-        .find(|(k, _)| k.to_lowercase() == "user-agent")
-    {
-        cmd.arg("-user_agent").arg(ua);
-        has_ua = true;
-    }
-    if !has_ua {
-        cmd.arg("-user_agent").arg(default_ua());
-    }
-    let mut header_blob = String::new();
-    for (k, v) in headers {
-        if k.to_lowercase() == "user-agent" {
-            continue;
-        }
-        header_blob.push_str(&format!("{}: {}\r\n", k, v));
-    }
-    if !header_blob.is_empty() {
-        cmd.arg("-headers").arg(header_blob);
-    }
+    cmd.args(web_options(url, headers));
     cmd.arg("-analyzeduration")
         .arg("8M")
         .arg("-probesize")
@@ -235,6 +215,29 @@ pub async fn probe_codecs(url: &str, headers: &HashMap<String, String>) -> Probe
     }
 }
 
+pub fn is_remote(url: &str) -> bool {
+    url.starts_with("http://") || url.starts_with("https://")
+}
+
+/// Whom to ask as, and with what. ffmpeg refuses to open a file that is given these.
+fn web_options(url: &str, headers: &HashMap<String, String>) -> Vec<String> {
+    if !is_remote(url) {
+        return Vec::new();
+    }
+    let is_agent = |name: &str| name.eq_ignore_ascii_case("user-agent");
+    let agent = headers.iter().find(|(k, _)| is_agent(k)).map_or(default_ua(), |(_, v)| v);
+    let mut options = vec!["-user_agent".to_string(), agent.to_string()];
+    let others: String = headers
+        .iter()
+        .filter(|(k, _)| !is_agent(k))
+        .map(|(k, v)| format!("{k}: {v}\r\n"))
+        .collect();
+    if !others.is_empty() {
+        options.extend(["-headers".to_string(), others]);
+    }
+    options
+}
+
 fn default_ua() -> &'static str {
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 }
@@ -253,7 +256,10 @@ fn scale_filter(max_height: u32) -> String {
     )
 }
 
-fn push_reconnect_args(cmd: &mut tokio::process::Command) {
+fn push_reconnect_args(cmd: &mut tokio::process::Command, url: &str) {
+    if !is_remote(url) {
+        return;
+    }
     cmd.arg("-reconnect")
         .arg("1")
         .arg("-reconnect_streamed")
@@ -271,27 +277,7 @@ fn push_http_input(
     url: &str,
     headers: &HashMap<String, String>,
 ) {
-    let mut has_ua = false;
-    if let Some((_, ua)) = headers
-        .iter()
-        .find(|(k, _)| k.to_lowercase() == "user-agent")
-    {
-        cmd.arg("-user_agent").arg(ua);
-        has_ua = true;
-    }
-    if !has_ua {
-        cmd.arg("-user_agent").arg(default_ua());
-    }
-    let mut header_blob = String::new();
-    for (k, v) in headers {
-        if k.to_lowercase() == "user-agent" {
-            continue;
-        }
-        header_blob.push_str(&format!("{}: {}\r\n", k, v));
-    }
-    if !header_blob.is_empty() {
-        cmd.arg("-headers").arg(header_blob);
-    }
+    cmd.args(web_options(url, headers));
     cmd.arg("-analyzeduration")
         .arg("8M")
         .arg("-probesize")
@@ -349,10 +335,10 @@ pub async fn handle_transcode(
             .arg("-flags")
             .arg("low_delay");
     }
-    push_reconnect_args(&mut cmd);
+    push_reconnect_args(&mut cmd, url);
     push_http_input(&mut cmd, url, headers);
     if let Some(audio_url) = audio_url {
-        push_reconnect_args(&mut cmd);
+        push_reconnect_args(&mut cmd, audio_url);
         push_http_input(&mut cmd, audio_url, headers);
     }
 

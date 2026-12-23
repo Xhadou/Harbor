@@ -160,16 +160,44 @@ enum ActiveSession {
     Dlna {
         control_url: String,
         hls_session_id: Option<String>,
+        /// Where in the film a converted stream begins; the receiver counts from there.
+        offset_sec: f64,
     },
     Roku {
         ecp_base: String,
         hls_session_id: Option<String>,
+        offset_sec: f64,
     },
     AirPlay {
         host: String,
         port: u16,
         hls_session_id: Option<String>,
+        offset_sec: f64,
     },
+}
+
+/// What was loaded last, when it is being converted: another place in it may need a new conversion.
+static CONVERTED: Mutex<Option<LoadRequest>> = Mutex::new(None);
+
+#[derive(Clone)]
+struct LoadRequest {
+    host: String,
+    port: u16,
+    url: String,
+    title: Option<String>,
+    poster: Option<String>,
+    content_type: Option<String>,
+    start_time_sec: Option<f64>,
+    kind: Option<String>,
+    control_url: Option<String>,
+    headers: Option<HashMap<String, String>>,
+    transcode: Option<bool>,
+    profile: Option<TranscodeProfile>,
+    subtitle: Option<CastSub>,
+    sub_style: Option<CastSubStyle>,
+    audio_only: Option<bool>,
+    audio_track_ordinal: Option<u32>,
+    audio_start_paused: Option<bool>,
 }
 
 static ACTIVE: Mutex<Option<ActiveSession>> = Mutex::new(None);
@@ -178,6 +206,15 @@ static TRANSPORT_OPS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(())
 static ACTIVE_EPOCH: AtomicU64 = AtomicU64::new(0);
 
 impl ActiveSession {
+    fn offset_sec(&self) -> f64 {
+        match self {
+            Self::Chromecast { seek_start_sec, .. } => *seek_start_sec,
+            Self::Dlna { offset_sec, .. }
+            | Self::Roku { offset_sec, .. }
+            | Self::AirPlay { offset_sec, .. } => *offset_sec,
+        }
+    }
+
     fn hls_session_id(&self) -> Option<String> {
         match self {
             Self::Chromecast { hls_session_id, .. }
@@ -525,8 +562,52 @@ pub async fn cast_load(
     audio_track_ordinal: Option<u32>,
     audio_start_paused: Option<bool>,
 ) -> Result<(), String> {
-    let kind_str = kind.unwrap_or_else(|| "chromecast".into());
     let _operation = TRANSPORT_OPS.lock().await;
+    let request = LoadRequest {
+        host,
+        port,
+        url,
+        title,
+        poster,
+        content_type,
+        start_time_sec,
+        kind,
+        control_url,
+        headers,
+        transcode,
+        profile,
+        subtitle,
+        sub_style,
+        audio_only,
+        audio_track_ordinal,
+        audio_start_paused,
+    };
+    load_now(&proxy_state, request).await
+}
+
+/// The caller holds TRANSPORT_OPS.
+async fn load_now(proxy_state: &ProxyState, request: LoadRequest) -> Result<(), String> {
+    let again = request.clone();
+    let LoadRequest {
+        host,
+        port,
+        url,
+        title,
+        poster,
+        content_type,
+        start_time_sec,
+        kind,
+        control_url,
+        headers,
+        transcode,
+        profile,
+        subtitle,
+        sub_style,
+        audio_only,
+        audio_track_ordinal,
+        audio_start_paused,
+    } = request;
+    let kind_str = kind.unwrap_or_else(|| "chromecast".into());
     let control_url = required_control_url(&kind_str, control_url)?;
     let req_headers = headers.unwrap_or_default();
     let direct_audio = kind_str == "dlna" && !audio_start_paused.unwrap_or(false)
@@ -541,7 +622,7 @@ pub async fn cast_load(
             format: AudioCastFormat::Mp3,
             title, target_host: host,
         };
-        return load_dlna_audio(&proxy_state, cu, input, audio_start_paused.unwrap_or(false), None).await;
+        return load_dlna_audio(proxy_state, cu, input, audio_start_paused.unwrap_or(false), None).await;
     }
     if audio_only.unwrap_or(false) && !is_audio_content_type(content_type.as_deref()) {
         return Err("Audio-only routing is currently supported by DLNA speakers".into());
@@ -580,7 +661,9 @@ pub async fn cast_load(
         kind_str, url_needs_remux, ffmpeg_available, ffmpeg_path, roku_force_transcode, already_streaming,
     );
     let auto_remux = (url_needs_remux && ffmpeg_available) || roku_force_transcode;
-    let do_transcode = transcode.unwrap_or(false) || auto_remux || burn_sub.is_some();
+    // A receiver can't open a file on this Mac; converted, it comes from here as a stream.
+    let from_disk = !crate::transcode::is_remote(&url) && ffmpeg_available;
+    let do_transcode = transcode.unwrap_or(false) || auto_remux || from_disk || burn_sub.is_some();
     eprintln!(
         "[harbor::cast] load kind={} host={} port={} transcode={} (auto_remux={} burn_sub={})",
         kind_str,
@@ -628,6 +711,14 @@ pub async fn cast_load(
         .contains("/cast/hls/")
         .then(|| proxied.session_id.clone());
     let cast_url = proxied.url;
+    // The conversion began at the asked place already, which is the stream's zero.
+    let (start_time_sec, offset_sec) = match hls_session_id {
+        Some(_) => (None, start_time_sec.unwrap_or(0.0).max(0.0)),
+        None => (start_time_sec, 0.0),
+    };
+    if let Ok(mut converted) = CONVERTED.lock() {
+        *converted = hls_session_id.is_some().then_some(again);
+    }
     if kind_str == "dlna" {
         let cu = control_url.ok_or_else(|| "DLNA device missing control_url".to_string())?;
         let ct = if do_transcode {
@@ -654,6 +745,7 @@ pub async fn cast_load(
             ActiveSession::Dlna {
                 control_url: cu,
                 hls_session_id,
+                offset_sec,
             },
             |id| async move {
                 proxy_state.stop_hls_session(&id).await;
@@ -679,6 +771,7 @@ pub async fn cast_load(
             ActiveSession::Roku {
                 ecp_base: ecp,
                 hls_session_id,
+                offset_sec,
             },
             |id| async move {
                 proxy_state.stop_hls_session(&id).await;
@@ -699,6 +792,7 @@ pub async fn cast_load(
                 host,
                 port,
                 hls_session_id,
+                offset_sec,
             },
             |id| async move {
                 proxy_state.stop_hls_session(&id).await;
@@ -715,6 +809,7 @@ pub async fn cast_load(
         poster,
         if do_transcode { None } else { content_type },
         start_time_sec,
+        offset_sec,
         hls_session_id.clone(),
     )
     .await;
@@ -750,19 +845,19 @@ async fn load_dlna_audio(proxy: &ProxyState, control_url: String, input: AudioCa
         let cleanup = dlna::stop_audio_if_owned(&control_url, &route.session_id).await;
         if let Err(uncertain) = cleanup {
             // Retain an addressable session so a subsequent Stop can be acknowledged.
-            replace_active_session(ActiveSession::Dlna { control_url, hls_session_id: Some(route.session_id) }, |id| async move { proxy.stop_hls_session(&id).await; }).await?;
+            replace_active_session(ActiveSession::Dlna { control_url, hls_session_id: Some(route.session_id), offset_sec: 0.0 }, |id| async move { proxy.stop_hls_session(&id).await; }).await?;
             return Err(uncertain);
         }
         proxy.stop_hls_session(&route.session_id).await;
         return Err(error);
     }
-    replace_active_session(ActiveSession::Dlna { control_url, hls_session_id: Some(route.session_id) }, |id| async move { proxy.stop_hls_session(&id).await; }).await
+    replace_active_session(ActiveSession::Dlna { control_url, hls_session_id: Some(route.session_id), offset_sec: 0.0 }, |id| async move { proxy.stop_hls_session(&id).await; }).await
 }
 
 fn snapshot_dlna_audio() -> Option<(String, String)> {
     let active = ACTIVE.lock().ok()?;
     match active.as_ref()? {
-        ActiveSession::Dlna { control_url, hls_session_id: Some(id) } if id.starts_with("audio-") => Some((control_url.clone(), id.clone())),
+        ActiveSession::Dlna { control_url, hls_session_id: Some(id), .. } if id.starts_with("audio-") => Some((control_url.clone(), id.clone())),
         _ => None,
     }
 }
@@ -775,6 +870,7 @@ async fn cast_load_chromecast(
     poster: Option<String>,
     content_type: Option<String>,
     start_time_sec: Option<f64>,
+    offset_sec: f64,
     hls_session_id: Option<String>,
 ) -> Result<ActiveSession, String> {
     // Tear down any prior session's receiver app before starting a new one.
@@ -849,16 +945,8 @@ async fn cast_load_chromecast(
             duration: None,
             metadata: Some(metadata),
         };
-        let is_hls = stream_url_clone.to_lowercase().contains("/cast/hls/")
-            || stream_url_clone.to_lowercase().contains(".m3u8");
         let load_opts = rust_cast::channels::media::LoadOptions {
-            current_time: if is_hls {
-                0.0
-            } else if start > 0.5 {
-                start
-            } else {
-                0.0
-            },
+            current_time: if start > 0.5 { start } else { 0.0 },
             autoplay: true,
         };
         let status =
@@ -921,7 +1009,7 @@ async fn cast_load_chromecast(
         transport_id,
         session_id,
         media_session_id: msid,
-        seek_start_sec: start,
+        seek_start_sec: offset_sec,
         hls_session_id,
     })
 }
@@ -1012,6 +1100,11 @@ pub async fn cast_play() -> Result<(), String> {
 #[crate::host::command]
 pub async fn cast_pause() -> Result<(), String> {
     let _operation = TRANSPORT_OPS.lock().await;
+    pause_now().await
+}
+
+/// The caller holds TRANSPORT_OPS.
+async fn pause_now() -> Result<(), String> {
     if let Some((cu, id)) = snapshot_dlna_audio() {
         if !dlna::uri_has_audio_session(&dlna::current_uri(&cu).await?, &id) { return Err("The speaker source changed".into()); }
         dlna::pause(cu.clone()).await?;
@@ -1054,6 +1147,39 @@ pub async fn cast_seek(proxy_state: crate::host::State<'_, ProxyState>, sec: f64
         input.start_seconds = sec;
         return load_dlna_audio(&proxy_state, cu, input, paused, Some(&id)).await;
     }
+    let (converted, offset) = {
+        let active = ACTIVE.lock().map_err(|e| format!("lock: {e}"))?;
+        active
+            .as_ref()
+            .map_or((None, 0.0), |s| (s.hls_session_id(), s.offset_sec()))
+    };
+    let Some(id) = converted else {
+        return seek_on_receiver(sec).await;
+    };
+    let there = sec - offset;
+    let reachable = match proxy_state.hls_window(&id).await {
+        // Media Assistant on a Roku takes no order to seek.
+        Some((from, to)) => snapshot_roku().is_none() && there >= from && there <= to,
+        None => false,
+    };
+    if reachable && seek_on_receiver(there).await.is_ok() {
+        return Ok(());
+    }
+    let request = CONVERTED.lock().ok().and_then(|r| r.clone());
+    let Some(mut request) = request else {
+        return seek_on_receiver(there.max(0.0)).await;
+    };
+    let paused = matches!(cast_status_now(&proxy_state).await, Ok(Some(s)) if s.player_state == "PAUSED");
+    request.start_time_sec = Some(sec.max(0.0));
+    load_now(&proxy_state, request).await?;
+    if paused {
+        pause_now().await?;
+    }
+    Ok(())
+}
+
+/// In the receiver's own time.
+async fn seek_on_receiver(sec: f64) -> Result<(), String> {
     if let Some(cu) = snapshot_dlna() {
         return dlna::seek(cu, sec).await;
     }
@@ -1063,8 +1189,7 @@ pub async fn cast_seek(proxy_state: crate::host::State<'_, ProxyState>, sec: f64
     if let Some((h, p)) = snapshot_airplay() {
         return airplay::seek(h, p, sec).await;
     }
-    let (host, port, transport_id, msid, seek_start) = snapshot_chromecast()?;
-    let cast_relative = (sec - seek_start).max(0.0);
+    let (host, port, transport_id, msid, _seek_start) = snapshot_chromecast()?;
     tokio::task::spawn_blocking(move || -> Result<(), String> {
         let device = connect_device(&host, port)?;
         device
@@ -1074,7 +1199,7 @@ pub async fn cast_seek(proxy_state: crate::host::State<'_, ProxyState>, sec: f64
         let msid = msid.ok_or("no media session")?;
         device
             .media
-            .seek(&transport_id, msid, Some(cast_relative as f32), None)
+            .seek(&transport_id, msid, Some(sec as f32), None)
             .map_err(|e| format!("seek: {e}"))?;
         Ok(())
     })
@@ -1097,7 +1222,7 @@ pub async fn cast_stop(proxy_state: crate::host::State<'_, ProxyState>) -> Resul
         None => None,
     };
     let result = match session.as_ref() {
-        Some(ActiveSession::Dlna { control_url, hls_session_id: Some(id) }) if id.starts_with("audio-") => dlna::stop_audio_if_owned(control_url, id).await,
+        Some(ActiveSession::Dlna { control_url, hls_session_id: Some(id), .. }) if id.starts_with("audio-") => dlna::stop_audio_if_owned(control_url, id).await,
         Some(ActiveSession::Dlna { control_url, .. }) => dlna::stop(control_url.clone()).await,
         Some(ActiveSession::Roku { ecp_base, .. }) => roku::stop(ecp_base.clone()).await,
         Some(ActiveSession::AirPlay { host, port, .. }) => airplay::stop(host.clone(), *port).await,
@@ -1132,16 +1257,21 @@ pub async fn cast_stop(proxy_state: crate::host::State<'_, ProxyState>) -> Resul
 
 #[crate::host::command]
 pub async fn cast_status(proxy_state: crate::host::State<'_, ProxyState>) -> Result<Option<CastStatus>, String> {
+    cast_status_now(&proxy_state).await
+}
+
+async fn cast_status_now(proxy_state: &ProxyState) -> Result<Option<CastStatus>, String> {
     if let Some((cu, id)) = snapshot_dlna_audio() {
         if !dlna::uri_has_audio_session(&dlna::current_uri(&cu).await?, &id) { return Ok(None); }
         let input = proxy_state.audio_cast_input(&id).await.ok_or("Speaker audio route ended")?;
         let state = dlna::status(cu).await?;
         return Ok(Some(CastStatus { position_sec: input.start_seconds + state.position_sec, player_state: normalize_player_state(&state.player_state), connected: true, transport_codec: Some("mp3".into()) }));
     }
+    let offset = ACTIVE.lock().ok().and_then(|a| a.as_ref().map(ActiveSession::offset_sec)).unwrap_or(0.0);
     if let Some(cu) = snapshot_dlna() {
         let s = dlna::status(cu).await.ok();
         return Ok(s.map(|x| CastStatus {
-            position_sec: x.position_sec,
+            position_sec: offset + x.position_sec,
             player_state: normalize_player_state(&x.player_state),
             connected: true,
             transport_codec: None,
@@ -1149,7 +1279,7 @@ pub async fn cast_status(proxy_state: crate::host::State<'_, ProxyState>) -> Res
     }
     if let Some(ecp) = snapshot_roku() {
         return Ok(roku::status(&ecp).await.ok().map(|s| CastStatus {
-            position_sec: s.position_sec,
+            position_sec: offset + s.position_sec,
             player_state: normalize_player_state(&s.player_state),
             connected: !s.error,
             transport_codec: None,
@@ -1158,7 +1288,7 @@ pub async fn cast_status(proxy_state: crate::host::State<'_, ProxyState>) -> Res
     if let Some((h, p)) = snapshot_airplay() {
         let s = airplay::status(h, p).await.ok();
         return Ok(s.map(|(pos, state)| CastStatus {
-            position_sec: pos,
+            position_sec: offset + pos,
             player_state: normalize_player_state(&state),
             connected: true,
             transport_codec: None,
@@ -1244,14 +1374,14 @@ mod cast_validation_tests {
 
     #[test]
     fn failed_stop_restores_only_same_session_epoch() {
-        let old = || Some(ActiveSession::Dlna { control_url: "old".into(), hls_session_id: None });
+        let old = || Some(ActiveSession::Dlna { control_url: "old".into(), hls_session_id: None, offset_sec: 0.0 });
         let mut active = None;
         super::restore_failed_stop_if_current(&mut active, old(), 7, 7);
         assert!(matches!(&active, Some(ActiveSession::Dlna { control_url, .. }) if control_url == "old"));
         active = None;
         super::restore_failed_stop_if_current(&mut active, old(), 7, 8);
         assert!(active.is_none(), "do not revive a session after a newer LOAD/STOP");
-        active = Some(ActiveSession::Dlna { control_url: "new".into(), hls_session_id: None });
+        active = Some(ActiveSession::Dlna { control_url: "new".into(), hls_session_id: None, offset_sec: 0.0 });
         super::restore_failed_stop_if_current(&mut active, old(), 7, 8);
         assert!(matches!(&active, Some(ActiveSession::Dlna { control_url, .. }) if control_url == "new"));
     }
@@ -1293,6 +1423,7 @@ mod cast_validation_tests {
             ActiveSession::Dlna {
                 control_url: "first".to_string(),
                 hls_session_id: Some("first-hls".to_string()),
+                offset_sec: 0.0,
             },
             |_| async {},
         )
@@ -1304,6 +1435,7 @@ mod cast_validation_tests {
             ActiveSession::Dlna {
                 control_url: "second".to_string(),
                 hls_session_id: Some("second-hls".to_string()),
+                offset_sec: 0.0,
             },
             move |id| async move {
                 assert!(

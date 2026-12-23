@@ -100,6 +100,8 @@ info |= {
     "NSDockTilePlugIn": "HarborDockTile.docktileplugin",
     # Addons may be on plain http, which macOS otherwise refuses an app for names on the internet.
     "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
+    # The reason macOS gives when it asks whether Harbor may look around the network.
+    "NSLocalNetworkUsageDescription": "Harbor looks for TVs, speakers and media servers at home, and plays from and to them.",
     # What the released app opens (tauri.conf.json). A build made to try things out claims none of it,
     # or macOS would hand the owner's links and films to it.
     **({} if os.environ.get("HARBOR_TEST_PACKAGE") else {

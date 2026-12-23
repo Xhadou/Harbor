@@ -42,6 +42,7 @@ final class CastSession {
     @ObservationIgnored private unowned let model: PlayerModel
     /// Counts up whenever what was going on no longer counts.
     @ObservationIgnored private var turn = 0
+    @ObservationIgnored private var skips = 0
     @ObservationIgnored private var polling: Task<Void, Never>?
     @ObservationIgnored private var scan: Task<Void, Never>?
     @ObservationIgnored private var tail: Task<Void, Never>?
@@ -150,6 +151,7 @@ final class CastSession {
             guard mine == turn else { return }
             position = start
             target = start > 1 ? start : nil
+            believe()
             withAnimation(Motion.screen) { phase = .on }
             log.info("casting to a \(d.kind.rawValue, privacy: .public)")
             watch(mine)
@@ -261,7 +263,8 @@ final class CastSession {
                     case .idle where ran && target == nil: return finished()
                     default: break
                     }
-                    if let t = target, status.position >= t - 5 { target = nil }
+                    // Still loading, it may already name the place, or the one it is leaving.
+                    if let t = target, status.state == .playing || status.state == .paused, abs(status.position - t) <= 8 { target = nil }
                     if target == nil, status.position > 0 { position = status.position }
                 }
                 try? await Task.sleep(for: .seconds(1))
@@ -319,13 +322,24 @@ final class CastSession {
         guard onScreen else { return }
         position = to
         target = to
-        order { try await $0.seek(to: to) }
-        // A receiver that never says so is believed after a moment.
-        let mine = turn
-        Task { try? await Task.sleep(for: .seconds(6)); if mine == turn, target == to { target = nil } }
+        // Of several quick steps only the last is sent: each may start a new conversion.
+        skips += 1
+        let mine = turn, skip = skips
+        order {
+            if self.converting { try? await Task.sleep(for: .milliseconds(400)) }
+            guard mine == self.turn, skip == self.skips else { return }
+            try await $0.seek(to: to)
+        }
+        queue { if mine == self.turn, skip == self.skips { self.believe() } }
     }
 
-    private func order(_ work: @escaping @Sendable (Casting) async throws -> Void) {
+    /// A receiver that never says it is there is believed after a moment, a longer one while a conversion begins.
+    private func believe() {
+        let mine = turn, skip = skips
+        Task { try? await Task.sleep(for: .seconds(converting ? 25 : 6)); if mine == turn, skip == skips { target = nil } }
+    }
+
+    private func order(_ work: @escaping @MainActor (Casting) async throws -> Void) {
         let mine = turn
         queue {
             guard mine == self.turn, let casting = self.casting else { return }

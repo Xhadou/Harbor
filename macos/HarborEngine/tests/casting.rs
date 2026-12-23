@@ -84,6 +84,7 @@ fn casts_to_each_kind_of_receiver() {
     airplay();
     cast_server();
     if call("cast_ffmpeg_present", json!({})).unwrap() == true {
+        from_disk();
         transcoded();
     } else {
         eprintln!("skipped: no ffmpeg");
@@ -259,6 +260,72 @@ fn cast_server() {
     assert_eq!(
         call("cast_server_status", json!({})).unwrap()["running"],
         false
+    );
+}
+
+/// A film on this Mac, begun partway. The converted stream starts there, so its zero is that place;
+/// a place before it needs a conversion of its own.
+fn from_disk() {
+    let (origin, asked) = device(|_, action| {
+        let body = match action {
+            "GetPositionInfo" => "<RelTime>0:00:01</RelTime>",
+            "GetTransportInfo" => "<CurrentTransportState>PAUSED_PLAYBACK</CurrentTransportState>",
+            _ => "",
+        };
+        (200, format!("<Envelope>{body}</Envelope>"))
+    });
+    let film = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../Harbor/Tests/HarborPlayerTests/Fixtures/Test.Show.S01E02.mkv"
+    );
+    call(
+        "cast_load",
+        json!({ "kind": "dlna", "host": "127.0.0.1", "port": 1, "url": film,
+                "controlUrl": format!("{origin}/control"), "startTimeSec": 10 }),
+    )
+    .unwrap();
+    let sent = |n: usize| {
+        let asked = asked.lock().unwrap();
+        let (_, _, body) = asked
+            .iter()
+            .filter(|(_, action, _)| action == "SetAVTransportURI")
+            .nth(n)
+            .unwrap();
+        let url = body.split("<CurrentURI>").nth(1).unwrap();
+        local(url.split("</CurrentURI>").next().unwrap())
+    };
+    let first = sent(0);
+    until("a segment", 40, || {
+        let list = get(&first.replace("master.m3u8", "variant.m3u8"), None);
+        String::from_utf8(list.body)
+            .unwrap()
+            .contains("#EXTINF")
+            .then_some(())
+    });
+    assert_eq!(status()["position_sec"], 11.0);
+
+    call("cast_seek", json!({ "sec": 3 })).unwrap();
+    assert_ne!(sent(1), first);
+    assert_eq!(get(&first, None).status, 404, "the old conversion is over");
+    assert_eq!(status()["position_sec"], 4.0);
+    call("cast_stop", json!({})).unwrap();
+    let asked = asked.lock().unwrap();
+    let orders: Vec<_> = asked
+        .iter()
+        .map(|(_, action, _)| action.as_str())
+        .filter(|action| !action.starts_with("Get"))
+        .collect();
+    // It was paused, so it rests at the new place too. No order to seek: each stream begins there.
+    assert_eq!(
+        orders,
+        [
+            "SetAVTransportURI",
+            "Play",
+            "SetAVTransportURI",
+            "Play",
+            "Pause",
+            "Stop"
+        ]
     );
 }
 

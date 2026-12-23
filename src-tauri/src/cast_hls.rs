@@ -117,6 +117,12 @@ impl HlsState {
         true
     }
 
+    pub async fn window(&self, id: &str) -> Option<(f64, f64)> {
+        let folder = self.sessions.read().await.get(id)?.temp_dir.clone();
+        let playlist = tokio::fs::read_to_string(folder.join("playlist.m3u8")).await.ok()?;
+        playlist_window(&playlist)
+    }
+
     pub async fn stop_all(&self) -> usize {
         let sessions: Vec<Arc<HlsSession>> = {
             let mut map = self.sessions.write().await;
@@ -152,6 +158,31 @@ impl HlsState {
         }
         stale.len()
     }
+}
+
+/// Seconds from the stream's beginning. The oldest segments kept may go at any moment, and the
+/// newest leaves the receiver nothing to play ahead.
+fn playlist_window(playlist: &str) -> Option<(f64, f64)> {
+    let gone = playlist
+        .lines()
+        .find_map(|l| l.strip_prefix("#EXT-X-MEDIA-SEQUENCE:"))
+        .and_then(|n| n.trim().parse::<f64>().ok())
+        .unwrap_or(0.0);
+    let lengths: Vec<f64> = playlist
+        .lines()
+        .filter_map(|l| l.strip_prefix("#EXTINF:"))
+        .filter_map(|l| l.split(',').next()?.trim().parse().ok())
+        .collect();
+    if lengths.len() < 2 {
+        return None;
+    }
+    let total: f64 = lengths.iter().sum();
+    // Of those deleted only the number is known; they were as long as the rest.
+    let each = total / lengths.len() as f64;
+    let before = gone * each;
+    let from = if gone > 0.0 { before + 2.0 * each } else { 0.0 };
+    let to = before + total - if playlist.contains("#EXT-X-ENDLIST") { 0.0 } else { each };
+    (to > from).then_some((from, to))
 }
 
 pub fn router(state: HlsState) -> axum::Router {
@@ -362,7 +393,7 @@ async fn probe_source(url: &str, headers: &HashMap<String, String>) -> Result<Pr
         crate::transcode::locate_ffprobe().ok_or_else(|| "ffprobe not found".to_string())?;
     let mut cmd = tokio::process::Command::new(&ffprobe);
     cmd.arg("-v").arg("error");
-    apply_headers(&mut cmd, headers);
+    apply_headers(&mut cmd, url, headers);
     cmd.arg("-show_entries")
         .arg("stream=codec_name,codec_type,width,height,r_frame_rate,bit_rate:format=duration,bit_rate")
         .arg("-of")
@@ -492,7 +523,7 @@ async fn spawn_continuous_ffmpeg(
         .arg("warning")
         .arg("-fflags")
         .arg("+genpts+discardcorrupt");
-    apply_headers(&mut cmd, headers);
+    apply_headers(&mut cmd, media_url, headers);
     // As fast as the receiver plays, a minute ahead. At full speed the first segments were deleted
     // before a receiver had asked for them.
     if can_pace(&ffmpeg).await {
@@ -579,7 +610,11 @@ async fn spawn_continuous_ffmpeg(
     Ok(child)
 }
 
-fn apply_headers(cmd: &mut tokio::process::Command, headers: &HashMap<String, String>) {
+/// ffmpeg refuses to open a file that is given options for the web.
+fn apply_headers(cmd: &mut tokio::process::Command, url: &str, headers: &HashMap<String, String>) {
+    if !crate::transcode::is_remote(url) {
+        return;
+    }
     let mut has_ua = false;
     for (k, v) in headers {
         if k.to_lowercase() == "user-agent" {
@@ -629,6 +664,28 @@ duration=120.5\n";
         assert!((probe.fps - (24_000.0 / 1_001.0)).abs() < f64::EPSILON);
         assert_eq!(probe.video_bitrate, 4_000_000);
         assert_eq!(probe.duration_sec, 120.5);
+    }
+
+    #[test]
+    fn a_window_leaves_out_what_is_going_and_what_is_new() {
+        let four = "#EXTINF:6.0,\na\n#EXTINF:6.0,\nb\n#EXTINF:6.0,\nc\n#EXTINF:6.0,\nd\n";
+        assert_eq!(playlist_window(four), Some((0.0, 18.0)));
+        let later = format!("#EXT-X-MEDIA-SEQUENCE:10\n{four}");
+        assert_eq!(playlist_window(&later), Some((72.0, 78.0)));
+        assert_eq!(playlist_window(&format!("{four}#EXT-X-ENDLIST\n")), Some((0.0, 24.0)));
+        assert_eq!(playlist_window("#EXTINF:6.0,\na\n"), None);
+    }
+
+    #[test]
+    fn a_file_gets_no_options_for_the_web() {
+        let headers = HashMap::from([("Referer".to_string(), "https://a.test".to_string())]);
+        let count = |url: &str| {
+            let mut cmd = tokio::process::Command::new("ffmpeg");
+            apply_headers(&mut cmd, url, &headers);
+            cmd.as_std().get_args().count()
+        };
+        assert_eq!(count("/Films/a.mkv"), 0);
+        assert_eq!(count("https://a.test/a.mkv"), 4);
     }
 
     #[test]
