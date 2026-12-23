@@ -1,4 +1,5 @@
 import { downloadText } from "@/lib/download-text";
+import { writeSettingsFile } from "@/lib/settings/file-store";
 import { buildSyncBackup, type SyncBackup } from "@/lib/profile-sync/backup-payload";
 import { activeProfileId } from "@/lib/active-profile-id";
 import {
@@ -125,7 +126,7 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
     description:
       "The keys and tokens typed into Settings: TMDB, debrid services, subtitles and the rest.",
     warning: true,
-    patterns: ["harbor.settings-secrets.v1"],
+    patterns: ["harbor.settings-secrets.v1", "harbor.profile-keys.v1", "harbor.plugin.secret.v1"],
   },
   {
     key: "watchlist",
@@ -246,6 +247,8 @@ export function sectionOf(key: string): BackupSectionKey {
   for (const section of CREDENTIAL_SECTIONS) {
     if (section.patterns.some((p) => key.startsWith(p))) return section.key;
   }
+  // Any other kept secret is a key too, so that one added later is never written as plain text.
+  if (isSecretKey(key) && !isPlaylistsKey(key)) return "apiKeys";
   for (const section of BACKUP_SECTIONS) {
     if (section.patterns.some((p) => key.startsWith(p))) return section.key;
   }
@@ -299,7 +302,9 @@ function isPortable(key: string): boolean {
   if (key === "harbor.together.clientId") return false;
   // Who this device belongs to, and what it keeps for accounts that are signed out.
   if (key.startsWith("harbor.account.") || key.startsWith(PARKED_SECRETS_PREFIX)) return false;
-  // Made again from the password at each sign-in, so it never needs to travel.
+  // Got again from the password at each sign-in, so neither ever needs to travel. The first
+  // opens everything the account keeps sealed.
+  if (key.startsWith("harbor.vault-key.")) return false;
   if (key.startsWith("harbor.vault-password.")) return false;
   if (key === REMOVED_FEATURES_PURGED_KEY) return false;
   if (isRemovedFeatureKey(key)) return false;
@@ -319,7 +324,8 @@ export async function buildBackup(selected?: BackupSectionKey[]): Promise<Backup
     if (value != null) data[key] = value;
   }
   for (const [key, value] of Object.entries(getAllSecrets())) {
-    if (!isPortable(key)) continue;
+    // One this file doesn't know to be a secret would be saved, and restored, as plain text.
+    if (!isPortable(key) || !isSecretKey(key)) continue;
     if (sectionSet && !sectionSet.has(sectionOf(key))) continue;
     if (data[key] == null) data[key] = value;
   }
@@ -331,11 +337,10 @@ export async function buildBackup(selected?: BackupSectionKey[]): Promise<Backup
   // credentials section is left out (but Live TV is exported), drop them so
   // they never leave the device.
   if (sectionSet?.has("iptv") && !sectionSet.has("iptvCredentials")) {
-    const raw = data[PLAYLISTS_KEY];
-    if (raw != null) {
-      const plain = withoutXtream(raw);
-      if (plain === null) delete data[PLAYLISTS_KEY];
-      else data[PLAYLISTS_KEY] = plain;
+    for (const key of Object.keys(data).filter(isPlaylistsKey)) {
+      const plain = withoutXtream(data[key]);
+      if (plain === null) delete data[key];
+      else data[key] = plain;
     }
   }
   return {
@@ -353,12 +358,30 @@ export async function buildBackup(selected?: BackupSectionKey[]): Promise<Backup
 
 const PLAYLISTS_KEY = "harbor.iptv.playlists.v1";
 
-/** The playlists without the Xtream ones; null when none are left. Malformed data is kept as it is. */
+/** The playlists of one profile (`<key>.<profileId>`), or an older build's of the whole device. */
+function isPlaylistsKey(key: string): boolean {
+  return key === PLAYLISTS_KEY || key.startsWith(`${PLAYLISTS_KEY}.`);
+}
+
+/** Whether a playlist's address or guide carries a user name and password, as Xtream's own links do. */
+function addressHasPassword(playlist: { url?: unknown; epgUrl?: unknown }): boolean {
+  return [playlist.url, playlist.epgUrl].some(
+    (at) =>
+      typeof at === "string" &&
+      (/[?&]password=[^&]/i.test(at) || /^\w+:\/\/[^/@]*:[^/@]*@/.test(at)),
+  );
+}
+
+/** The playlists without those that hold a password; null when none are left. Malformed data is kept as it is. */
 function withoutXtream(raw: string): string | null {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return raw;
-    const filtered = parsed.filter((p: { kind?: string }) => p?.kind !== "xtream");
+    const filtered = parsed.filter(
+      (p: { kind?: string; xtream?: unknown; url?: unknown; epgUrl?: unknown }) =>
+        p?.kind !== "xtream" && !p?.xtream && !addressHasPassword(p ?? {}),
+    );
+    if (filtered.length === parsed.length) return raw;
     return filtered.length === 0 ? null : JSON.stringify(filtered);
   } catch {
     return raw;
@@ -389,13 +412,14 @@ export async function sealBackupCredentials(
     secret[key] = value;
     delete data[key];
   }
-  if (backup.sections?.includes("iptvCredentials") && data[PLAYLISTS_KEY] != null) {
-    const full = data[PLAYLISTS_KEY];
-    const plain = withoutXtream(full);
-    if (plain !== full) {
-      secret[PLAYLISTS_KEY] = full;
-      if (plain === null) delete data[PLAYLISTS_KEY];
-      else data[PLAYLISTS_KEY] = plain;
+  if (backup.sections?.includes("iptvCredentials")) {
+    for (const key of Object.keys(data).filter(isPlaylistsKey)) {
+      const full = data[key];
+      const plain = withoutXtream(full);
+      if (plain === full) continue;
+      secret[key] = full;
+      if (plain === null) delete data[key];
+      else data[key] = plain;
     }
   }
   if (Object.keys(secret).length === 0) return { ...backup, data };
@@ -628,4 +652,16 @@ export async function applyBackup(backup: Backup): Promise<void> {
     }
   }
   await flushSecrets();
+  // The copy on disk is read back at launch when it is the newer one, and settings from a
+  // backup carry the time they were saved: without this they would be undone by it.
+  const settings = localStorage.getItem(SETTINGS_KEY);
+  if (
+    settings != null &&
+    Object.keys(data).some((key) => key.startsWith(SETTINGS_KEY) && !isSecretKey(key))
+  ) {
+    await writeSettingsFile(settings);
+  }
 }
+
+/** The settings in use, which the copy on disk mirrors (`MIRROR_KEY` in settings/profile-store). */
+const SETTINGS_KEY = "harbor.settings";

@@ -7,6 +7,7 @@ import test from "node:test";
 import ts from "typescript";
 import * as deviceOwner from "../src/lib/account/device-owner.ts";
 import * as seal from "../src/lib/backup-seal.ts";
+import { isSecretKey } from "../src/lib/secret-store.ts";
 
 type BackupModule = typeof import("../src/lib/backup");
 
@@ -16,10 +17,11 @@ function loadBackup(overrides: Record<string, unknown>): BackupModule {
   const empty = {};
   const mocks: Record<string, unknown> = {
     "@/lib/download-text": empty,
+    "@/lib/settings/file-store": { writeSettingsFile: async () => {} },
     "@/lib/profile-sync/backup-payload": { buildSyncBackup: () => ({}) },
     "@/lib/profiles": { readAllProfilesIdentity: () => [] },
     "@/lib/active-profile-id": { activeProfileId: () => "local" },
-    "@/lib/secret-store": empty,
+    "@/lib/secret-store": { isSecretKey },
     "@/lib/storage-recovery": empty,
     "@/lib/removed-feature-keys": {
       isRemovedFeatureKey: () => false,
@@ -198,4 +200,99 @@ test("a backup holding only sealed sign-ins is still a backup", async () => {
   assert.ok(parsed.ok);
   assert.equal(backup.sectionsHoldCredentials(["settings", "theme"]), false);
   assert.equal(backup.sectionsHoldCredentials(["settings", "apiKeys"]), true);
+});
+
+test("no kept secret is written as plain text, whichever profile it belongs to", async () => {
+  const secrets: Record<string, string> = {
+    "harbor.vault-key.v2.acct": "vault-fixture",
+    "harbor.vault-password.v1.acct": "wrap-fixture",
+    "harbor.profile-keys.v1.p_b": '{"tmdbKey":"own-key-fixture"}',
+    "harbor.plugin.secret.v1.some.password": "plugin-fixture",
+    "harbor.settings-secrets.v1.shared": "settings-fixture",
+    "harbor.trakt.session.v1.p_a": "trakt-fixture",
+    "harbor.added-later.v1": "unknown-fixture",
+    "harbor.iptv.playlists.v1.p_a": JSON.stringify([
+      { id: "m", kind: "m3u", url: "https://lists.example/one.m3u" },
+      { id: "x", kind: "xtream", xtream: { username: "u", password: "xtream-fixture" } },
+      { id: "g", kind: "m3u", url: "http://tv.example/get.php?username=u&password=link-fixture" },
+      { id: "b", kind: "m3u", url: "https://u:basic-fixture@lists.example/two.m3u" },
+    ]),
+  };
+  const held = globalThis.localStorage;
+  const plain = new Map([["harbor.settings", "{}"]]);
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      get length() {
+        return plain.size;
+      },
+      key: (i: number) => [...plain.keys()][i] ?? null,
+      getItem: (key: string) => plain.get(key) ?? null,
+    },
+  });
+  try {
+    const backup = loadBackup({
+      "@/lib/secret-store": { isSecretKey, getAllSecrets: () => ({ ...secrets }) },
+      "@/lib/local-library": { localLibraryReady: async () => {}, readLocalLibrary: () => ({}) },
+    });
+    const usual = JSON.stringify(
+      await backup.sealBackupCredentials(
+        await backup.buildBackup([...backup.DEFAULT_BACKUP_SECTIONS]),
+        null,
+      ),
+    );
+    assert.doesNotMatch(usual, /-fixture/);
+    assert.match(usual, /one\.m3u/);
+
+    const full = await backup.sealBackupCredentials(await backup.buildBackup(), "correct horse");
+    assert.doesNotMatch(JSON.stringify(full), /-fixture/);
+    const parsed = backup.parseBackup(JSON.stringify(full));
+    assert.ok(parsed.ok);
+    if (!parsed.ok) return;
+    const { data } = await backup.openBackupCredentials(parsed.backup, "correct horse");
+    for (const key of Object.keys(secrets)) {
+      const travels = !/vault|added-later/.test(key);
+      assert.equal(data[key], travels ? secrets[key] : undefined, key);
+    }
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: held });
+  }
+});
+
+test("restored settings replace the newer copy on disk, and only when there are some", async () => {
+  const held = globalThis.localStorage;
+  const plain = new Map([["harbor.settings", '{"_savedAt":9,"uiScale":1}']]);
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key: string) => plain.get(key) ?? null },
+  });
+  const written: string[] = [];
+  try {
+    const backup = loadBackup({
+      "@/lib/settings/file-store": {
+        writeSettingsFile: async (content: string) => void written.push(content),
+      },
+      "@/lib/secret-store": {
+        isSecretKey,
+        setSecret() {},
+        secretKeyForProfile: (key: string) => key,
+        flushSecrets: async () => {},
+      },
+      "@/lib/storage-recovery": {
+        setItemWithRecovery: (key: string, value: string) => !!plain.set(key, value),
+      },
+    });
+    const file = { format: "harbor-backup", version: 1, app: "test", exportedAt: "" };
+    await backup.applyBackup({
+      ...file,
+      sections: ["searchHistory"],
+      data: { "harbor.search.recent": "[]" },
+    });
+    assert.deepEqual(written, []);
+    const old = '{"_savedAt":3,"uiScale":0.9}';
+    await backup.applyBackup({ ...file, sections: ["settings"], data: { "harbor.settings": old } });
+    assert.deepEqual(written, [old]);
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: held });
+  }
 });

@@ -33,6 +33,10 @@ const ROUTED_PREFIXES = [
   "harbor.iptv.playlists.v1",
   // The keys typed into Settings, one entry per stored copy of the settings.
   "harbor.settings-secrets.v1",
+  // A profile's own keys where it doesn't use the main profile's.
+  "harbor.profile-keys.v1",
+  // What a plugin's settings ask for as a password.
+  "harbor.plugin.secret.v1",
 ];
 
 /** Markers that share a prefix above but hold no secret, and stay in browser storage. */
