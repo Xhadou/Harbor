@@ -16,13 +16,16 @@ struct TrackersPart: View {
         VStack(alignment: .leading, spacing: 34) {
             SettingLines {
                 ForEach(offered, id: \.self) { t in TrackerLine(model: model, tracker: t) }
+                PublicMetaLine(model: model)
             }
             if model.center.connections[.simkl]?.connected == true {
                 SettingLines {
                     CatalogRow(model: model, row: SettingsRow(id: "simklScrobbleEnabled", label: trKey("Scrobble to Simkl")))
                 }
             }
+            if model.extras.sites.publicMetaState.connected { PublicMetaLines(model: model).transition(.opacity) }
         }
+        .animation(Motion.quick, value: model.extras.sites.publicMetaState.connected)
         .task(id: model.active?.syncId) { await model.readConnections() }
     }
 }

@@ -44,7 +44,7 @@ struct MoodTests {
 }
 
 /// The streaming services with only these on.
-private func only(_ on: String...) -> JSON { .object(StreamingServices.all.reduce(into: JSON.Object()) { $0[$1.key] = .bool(on.contains($1.key)) }) }
+private func only(_ on: String...) -> JSON { .object(StreamingService.all.reduce(into: JSON.Object()) { $0[$1.key] = .bool(on.contains($1.key)) }) }
 
 struct DailyRowsTests {
     let options = BrowseOptions(settings: ["streaming": only("netflix", "hulu", "mubi")])
@@ -145,8 +145,8 @@ struct TmdbBrowseTests {
     }
 
     @Test func theSettingsAreTheMacs() {
-        let o = BrowseOptions(settings: ["region": "in", "preferredLanguages": ["Hindi", "Klingon", "fr"], "streaming": only("max")])
-        #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services == ["max"] && o.translateTitles && !o.hideAnime)
+        let o = BrowseOptions(settings: ["region": "in", "preferredLanguages": ["Hindi", "Klingon", "fr"], "streaming": ["max": true, "hulu": false]])
+        #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services.contains("max") && !o.services.contains("hulu") && o.services.count == 11 && o.translateTitles && !o.hideAnime)
         #expect(BrowseOptions(settings: ["region": "JP"]).languages == ["ja"])
         #expect(BrowseOptions(settings: nil) == BrowseOptions())
         // What isn't written is as it is out of the box (load.ts).
@@ -274,7 +274,8 @@ struct BrowsePageTests {
         let b = browsing(http)
         let page = await b.titles(by: .genre(id: 27, name: "Horror"), kind: "movie").load()
         #expect(page.rows.map(\.title).prefix(4) == ["Trending in Horror", "Top Rated Horror", "Recent Horror", "Horror Documentaries"], "TMDB has no horror genre for shows")
-        #expect(page.rows.last?.title == "Korean Horror" && page.rows.count == 16)
+        let around = page.rows.map(\.key).filter { $0.hasPrefix("topic-") || $0.hasPrefix(GenrePerson.row) }
+        #expect(page.rows.last?.title == "Korean Horror" && page.rows.count - around.count == 16)
         #expect(http.sent.contains { WebAsk($0.url).query["with_genres"] == "27,99" })
         let grid = b.grid(by: .year(1999), kind: "movie", sort: .oldest, genre: 35)
         #expect(await grid.more().items.count == 20)

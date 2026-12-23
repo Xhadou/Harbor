@@ -782,7 +782,7 @@ private struct AboutLibrary: View {
     }
 
     /// Files and clouds outside the profile's lists have pages of their own.
-    private var tabs: [LibraryTab] { LibraryTab.order.filter { ![.servers, .torbox].contains($0) && ($0.tracker.map(lists.connected.contains) ?? true) } }
+    private var tabs: [LibraryTab] { LibraryTab.order.filter { ![.servers, .torbox, .groups, .publicMeta, .letterboxd].contains($0) && ($0.tracker.map(lists.connected.contains) ?? true) } }
 
     private var waiting: Bool {
         if tab == .saved || tab == .history { return session.libraryState == .loading }
@@ -800,7 +800,7 @@ private struct AboutLibrary: View {
         case .simkl:
             [(tr("Movies"), lists.simkl.movies), (tr("TV Shows"), lists.simkl.shows), (tr("Anime"), lists.simkl.anime)].map { Part(id: $0.0, name: $0.0, items: $0.1.map { TitleRef($0.meta) }) }
         case .mal, .aniList: (tab.tracker.flatMap { lists.anime[$0] } ?? []).map { l in Part(id: l.id, name: AnimeLists.word(l.name), items: l.items.map { TitleRef($0.meta) }) }
-        case .local, .servers, .torbox: []
+        case .local, .servers, .torbox, .groups, .publicMeta, .letterboxd: []
         }
         return all.filter { !$0.items.isEmpty }
     }

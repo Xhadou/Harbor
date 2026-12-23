@@ -164,6 +164,7 @@ private struct SettingsTabs: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .fixedSize()
             }
             Spacer(minLength: 0)
         }
@@ -258,6 +259,7 @@ private struct SettingsPartView: View {
         case .stremio: StremioPart(model: model)
         case .addons: AddonsPart(model: model)
         case .trackers: TrackersPart(model: model)
+        case .letterboxd: LetterboxdPart(model: model)
         case .appLanguage: AppLanguagePart(model: model)
         case .homeRows: HomeRowsPart(model: model)
         case .streamPriority: StreamPriorityPart(model: model)

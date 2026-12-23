@@ -48,6 +48,8 @@ final class DiscordDesk {
         case .sources: return .init("Picking a stream")
         case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
         case .search, .list, .people, .saga, .collection, .queue, .curated, .award, .brands: return .init("Browsing Discover")
+        case .service(let s): return .init("Browsing \(s.name)")
+        case .stats, .group, .groupList: return .init("Browsing their library")
         case .addon, .addonOrder: return .init("Browsing the addon store", state: "Stremio addons")
         case nil: break
         }

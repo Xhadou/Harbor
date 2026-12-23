@@ -33,18 +33,21 @@ final class BrowseSession {
     @ObservationIgnored let collections: MyCollections
     @ObservationIgnored let collectionRows: CollectionRows
     @ObservationIgnored let trackers: Trackers
+    @ObservationIgnored let sites: SiteDesk
     @ObservationIgnored let ids: IdBook
     @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored let backgrounds: TitleBackgrounds
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
+    @ObservationIgnored let ai: AiDesk
     @ObservationIgnored private(set) lazy var search = SearchModel(self)
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
-    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
-    @ObservationIgnored private let outside: HTTPClient
+    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, sites: sites, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
+    @ObservationIgnored private var arounds: [String: AroundModel] = [:]
+    @ObservationIgnored let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
     /// Posters in the artwork's language, where another than the usual is wanted.
     @ObservationIgnored let localArt: LocalArt?
@@ -70,6 +73,15 @@ final class BrowseSession {
     var hasKey: Bool { browsing.tmdb.hasKey }
     var isKid: Bool { browsing.viewer.isKid }
 
+    /// What stands around a list's rows, kept so that coming back finds it there.
+    func around(_ filter: TitleFilter, _ kind: String) -> AroundModel {
+        let key = "\(kind)|\(filter)"
+        if let a = arounds[key] { return a }
+        let a = AroundModel(self, filter, kind)
+        arounds[key] = a
+        return a
+    }
+
     init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
          model: AppModel, service: String) {
         self.profile = profile
@@ -90,11 +102,13 @@ final class BrowseSession {
         collections = MyCollections(model.store, profile: profile.syncId)
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
+        sites = model.extras.sites
         outside = model.outside
         episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
-        wikidata = WikidataAwards(http: http, kept: FileStore("awards"))
+        wikidata = WikidataAwards(http: outside, kept: FileStore("awards"))
         backgrounds = TitleBackgrounds(http: outside, kept: FileStore("adaptations"), version: AppModel.version)
+        ai = AiDesk(app: model, catalogue: http)
         tiles = TileArt(browsing)
         localArt = browsing.tmdb.hasKey && browsing.options.art.differs ? LocalArt(browsing) : nil
         libraryView = LibraryView(settings: settings)
@@ -118,6 +132,12 @@ final class BrowseSession {
         let f = FeedModel(loader) { [weak self] t in await self?.resolved(t) ?? t }
         feeds[place] = f
         if place == .anime { shelves(into: f) }
+        if place == .movies || place == .discover {
+            Task { [sites] in
+                let rows = await sites.rows()
+                if !rows.isEmpty { f.lead(rows.map { BrowseRow(key: $0.id, title: $0.name, addon: "Letterboxd", items: $0.items) }) }
+            }
+        }
         if place == .discover { extras.load() }
         return f
     }

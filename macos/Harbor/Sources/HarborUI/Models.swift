@@ -161,8 +161,13 @@ public enum Page: Hashable, Sendable {
     case curated(String)
     case award(Award)
     case brands(Brand.Kind)
+    case service(StreamingService)
+    case stats
     case addon(DirectoryAddon)
     case addonOrder
+    /// One of the profile's groups, and a list in one with the name it has there.
+    case group(String)
+    case groupList(GroupAddress, String)
     case episode(EpisodeRef)
 }
 
