@@ -126,6 +126,7 @@ struct SettingsNote: Equatable {
 enum SettingsInner: Hashable {
     case profile(String)
     case filter(String)
+    case plugin(String)
 }
 
 /// A key as Settings shows it: whether it is the profile's own choice, and what it holds.

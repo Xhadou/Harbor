@@ -46,7 +46,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Catalogues                                                                                 | yes    | Hiding, pinning, rows on other pages; renaming a row stays with Home in Settings                                                 |
 | Addons: installed, order, on and off, remove, add by address                               | yes    | On a page of its own, and in Settings                                                                                            |
 | Addons: community directory, details, ratings, categories, order back-ups                  | yes    |                                                                                                                                  |
-| Plugins                                                                                    | no     |                                                                                                                                  |
+| Plugins                                                                                    | yes    | The released sandbox, on a page that may connect nowhere; each request goes through a client that checks the address. No Android extensions or challenge solver. |
 | Live TV, guide, recording, multiview, playlist films and series                            | no     |                                                                                                                                  |
 | Sports                                                                                     | no     |                                                                                                                                  |
 | Social profile, friends, status, shared lists                                              | no     |                                                                                                                                  |
@@ -123,7 +123,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
 | Updates & backup | Beta channel, earlier versions. The update row sits in Advanced, About; the back-up has a tab there                                                                                                                                           |
 | Advanced         | Metadata: source priority, episode order, custom poster service, local library, hide adult content                                                                                                               |
-| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Plugins, Badges, Award icons, Webhooks                                     |
+| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Plugins, Storage, Player layout, Relay (partly: no deploying of an own relay). Missing: Anime (SVP), Badges, Award icons, Webhooks                                     |
 
 The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
 More settings, Licences.
@@ -133,7 +133,7 @@ More settings, Licences.
 Not needed for the package or the updater to work, but a person who updates would miss them on the
 first day:
 
-1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins.
+1. The pages people open from the sidebar that aren't there: Live TV and Sports.
 2. Home servers and the local library.
 3. The subtitle sources and sync pages; debrid services other than TorBox.
 4. Favourites and badges, whose data the import can't place yet

@@ -43,7 +43,7 @@ enum SettingsPart {
     case choices(String, [SettingsChoice])
     case note(String)
     case shaderPacks([String]), anime4k, torrentEngine, relay
-    case backup, repair, caches([KeptCache]), licences, credits
+    case backup, repair, caches([KeptCache]), licences, credits, plugins, pluginRepos
 }
 
 struct SettingsChoice {
@@ -103,7 +103,7 @@ enum SettingsCatalog {
 
     static let pages: [SettingsPage] = [
         general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
-        tuning, shaders, torrents, streamFilters, storage, playerLayout, relay, licences,
+        tuning, shaders, torrents, streamFilters, plugins, storage, playerLayout, relay, licences,
     ]
 
     // MARK: Pieces

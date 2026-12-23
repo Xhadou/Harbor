@@ -30,7 +30,7 @@ public actor Tmdb {
     }
 
     /// "movie:550" or "tv:1399" for a title, or nil when TMDB doesn't know it.
-    private func find(_ key: String, _ meta: Meta) async -> (kind: String, id: String)? {
+    func find(_ key: String, _ meta: Meta) async -> (kind: String, id: String)? {
         if let t = Self.tmdbId(meta.id) { return t }
         let kind = meta.type == "movie" ? "movie" : "tv"
         if meta.id.startsWith("tmdb:") {

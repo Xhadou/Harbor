@@ -47,7 +47,8 @@ final class SourceDesk {
         let first = request.download ? nil : model.torbox
         async let library: Void = readLibrary(first)
         let choices = StreamChoices(settings: model.settings)
-        let search = model.client.answers(model.addons, type: request.title.type, id: request.videoId, choices: choices)
+        let plugins = model.pluginAddons
+        let search = model.client.answers(model.addons + plugins, type: request.title.type, id: request.videoId, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request))
         asked = search.asked
         var drawn = ContinuousClock.now - .seconds(1), late: Task<Void, Never>?
         for await answer in search.answers {

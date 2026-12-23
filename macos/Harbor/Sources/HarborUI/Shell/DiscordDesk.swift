@@ -69,7 +69,9 @@ final class DiscordDesk {
 
     /// What an addon marked as adult plays is never shown.
     private func adult(_ r: PlaybackRequest) -> Bool {
-        guard let name = r.addon, let all = app.browse?.descriptors else { return false }
+        guard let name = r.addon else { return false }
+        if PluginDesk.shared.isAdult(name) { return true }
+        guard let all = app.browse?.descriptors else { return false }
         return all.contains { d in
             let m = d["manifest"]?.object
             return m?["name"]?.string == name && m?["behaviorHints"]?.object?["adult"]?.bool == true

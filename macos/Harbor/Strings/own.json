@@ -3279,5 +3279,22 @@
     "es": "La licencia con la que se publica el propio Harbor.",
     "tr": "Harbor'ın kendisinin yayımlandığı lisans.",
     "vi": "Giấy phép phát hành của chính Harbor."
+  },
+  "Pause or resume every plugin at once, without removing anything.": {
+    "ar": "أوقف جميع المكوّنات الإضافية مؤقتًا أو استأنفها دفعة واحدة، دون إزالة أي شيء.",
+    "zh": "一次性暂停或恢复所有脚本插件，不会移除任何内容。",
+    "fr": "Mettez tous les plugins en pause ou reprenez-les d’un coup, sans rien supprimer.",
+    "de": "Pausiere oder starte alle Plugins auf einmal, ohne etwas zu entfernen.",
+    "hi": "बिना कुछ हटाए सभी प्लगइन एक साथ रोकें या फिर शुरू करें।",
+    "id": "Jeda atau lanjutkan semua plugin sekaligus, tanpa menghapus apa pun.",
+    "it": "Metti in pausa o riprendi tutti i plugin in una volta, senza rimuovere nulla.",
+    "ja": "何も削除せずに、すべてのプラグインを一括で一時停止または再開します。",
+    "ko": "아무것도 제거하지 않고 모든 플러그인을 한 번에 일시 중지하거나 다시 시작합니다.",
+    "pl": "Wstrzymaj lub wznów wszystkie wtyczki naraz, niczego nie usuwając.",
+    "pt": "Pausa ou retoma todos os plugins de uma vez, sem remover nada.",
+    "ru": "Приостановить или возобновить все плагины сразу, ничего не удаляя.",
+    "es": "Pausa o reanuda todos los plugins a la vez, sin quitar nada.",
+    "tr": "Hiçbir şeyi kaldırmadan tüm uzantıları bir kerede duraklatın veya sürdürün.",
+    "vi": "Tạm dừng hoặc tiếp tục mọi plugin cùng lúc mà không gỡ gì."
   }
 }

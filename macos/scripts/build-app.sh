@@ -63,6 +63,9 @@ for f in "$repo"/src-tauri/fonts/*.ttf "$repo"/src-tauri/fonts/*.otf "$repo"/src
   [ -f "$f" ] && cp "$f" "$app/Contents/Resources/Fonts/"
 done
 
+# What plugins run inside (scripts/native-plugins.mjs).
+cp -R "$pkg/Plugins" "$app/Contents/Resources/Plugins"
+
 # The texts Settings shows; the notices of what a release holds come with it (package-app.sh).
 mkdir "$app/Contents/Resources/licenses"
 for l in Harbor GPL-3.0-or-later GPL-2.0-or-later LGPL-2.1-or-later Apache-2.0 MIT BSD-2-Clause BSD-3-Clause ISC; do

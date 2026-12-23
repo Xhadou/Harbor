@@ -273,6 +273,8 @@ private struct SettingsPartView: View {
         case .caches(let which): CachesPart(model: model, which: which)
         case .licences: LicencesPart(model: model)
         case .credits: CreditsPart()
+        case .plugins: InstalledPluginsPart(model: model)
+        case .pluginRepos: PluginReposPart(model: model)
         }
     }
 }
@@ -286,6 +288,7 @@ struct SettingsInnerPage: View {
             switch inner {
             case .profile(let id): ProfileEditorPart(model: model, id: id)
             case .filter(let id): StreamFilterEditorPart(model: model, id: id)
+            case .plugin(let id): PluginSettingsPart(model: model, id: id)
             }
         }
     }
@@ -296,6 +299,7 @@ extension SettingsInner {
         switch self {
         case .profile(let id): model.profiles.first { $0.syncId == id }.map { tr("Edit {name}", ["name": $0.name]) } ?? tr("Profiles")
         case .filter(let id): model.streamFilter(id)?.name ?? tr("New filter")
+        case .plugin(let id): PluginDesk.shared.plugin(id)?.entry.name ?? tr("Plugins")
         }
     }
 }
