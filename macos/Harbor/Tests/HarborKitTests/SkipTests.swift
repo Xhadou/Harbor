@@ -317,12 +317,9 @@ struct SkipTests {
     }
 
     @Test func idsAndAddresses() {
-        #expect(SkipTimes.target(titleId: "tt0903747", videoId: "tt0903747:2:5") == SkipTimes.Target(season: 2, episode: 5, imdb: "tt0903747", kitsu: nil))
-        #expect(SkipTimes.target(titleId: "kitsu:42", videoId: "kitsu:42:8") == SkipTimes.Target(season: nil, episode: 8, imdb: nil, kitsu: 42))
-        #expect(SkipTimes.target(titleId: "tt1", videoId: "tt1").episode == nil)
         #expect(SkipTimes.cacheKey(videoId: "tt1:1:2", durationMs: 2_700_999) == "tt1:1:2|2700")
         #expect(SkipTimes.skipDbURL(imdb: "tt1", season: 1, episode: 2, durationSec: 2700) == "https://api.skipdb.tv/api/segments?imdb_id=tt1&season=1&episode=2&duration=2700")
-        #expect(SkipTimes.theIntroDbURL(imdb: "tt1", season: nil, episode: nil, durationMs: 0) == "https://api.theintrodb.org/v4/media?imdb_id=tt1")
+        #expect(SkipTimes.theIntroDbURL(SkipPlace(titleId: "tt1", numbers: nil, aired: nil, imdb: nil)!) == "https://api.theintrodb.org/v4/media?imdb_id=tt1")
         #expect(SkipTimes.aniSkipURL(mal: 5114, episode: 3, durationSec: 1440) == "https://api.aniskip.com/v2/skip-times/5114/3?types=op&types=ed&types=mixed-op&types=mixed-ed&types=recap&episodeLength=1440")
     }
 }

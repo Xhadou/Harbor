@@ -68,7 +68,9 @@ struct PlayerScreen: View {
     }
 
     private var controls: some View {
-        let shown = model.controlsShown && !model.tools.locked && !model.inLobby && model.live?.covers != true && !model.tools.drawing
+        // Under the loader they would show through as the player fades away.
+        let under = model.live == nil && (model.awaitingFrame || model.failure != nil)
+        let shown = model.controlsShown && !under && !model.tools.locked && !model.inLobby && model.live?.covers != true && !model.tools.drawing
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
         }
@@ -95,7 +97,7 @@ struct PlayerScreen: View {
         if let failure = model.failure, failure.exhausted, model.request.hasOthers {
             ExhaustedPage(title: model.request.title, art: model.request.episode?.thumbnail ?? model.request.title.backdrop,
                           episode: model.request.numbers.map { " " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? "",
-                          tried: model.gaveWay + 1, browse: { model.chooseSource() }, back: { model.close() })
+                          tried: model.tried, kid: model.kid, browse: { model.chooseSource() }, back: { model.close() })
                 .transition(.opacity)
         } else if let failure = model.failure {
             ZStack {
@@ -114,26 +116,7 @@ struct PlayerScreen: View {
     private var pills: some View {
         VStack(alignment: .trailing, spacing: 12) {
             Spacer()
-            if let s = model.activeSkip {
-                HStack(spacing: 0) {
-                    Button { model.skipNow() } label: {
-                        Label(skipLabel(s.kind), systemImage: "forward.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                            .padding(.leading, 20).padding(.trailing, 10).frame(height: 42)
-                            .contentShape(.rect)
-                    }
-                    Button { model.dismissSkip() } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .bold)).foregroundStyle(.white.opacity(0.6))
-                            .padding(.leading, 8).padding(.trailing, 16).frame(height: 42)
-                            .contentShape(.rect)
-                    }
-                    .help(tr("Dismiss")).accessibilityLabel(tr("Dismiss"))
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .transition(.opacity.combined(with: .offset(x: 16)))
-            }
+            if let s = model.activeSkip { SkipPill(model: model, segment: s).transition(.opacity.combined(with: .offset(x: 16))) }
             if model.undo != nil {
                 Button { model.undoSkip() } label: {
                     Label(tr("Undo skip"), systemImage: "arrow.uturn.backward")
@@ -159,13 +142,6 @@ struct PlayerScreen: View {
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.controlsShown)
     }
 
-    private func skipLabel(_ kind: SkipKind) -> String {
-        switch kind {
-        case .intro: tr("Skip Intro")
-        case .recap: tr("Skip Recap")
-        case .outro: tr("Skip Credits")
-        }
-    }
 }
 
 /// The close, minimise and zoom buttons, which fade with the player's controls.

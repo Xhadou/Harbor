@@ -7,11 +7,15 @@ import SwiftUI
 /// What is remembered between searches while the app is open.
 @MainActor final class SourceMind {
     let anime: AnimeEntries
+    let skips: SkipServices
     var shelf = SourceShelf()
     private var titles: [String: Meta] = [:]
     private var order: [String] = []
 
-    init(http: HTTPClient) { anime = AnimeEntries(http: http, store: FileStore("anime-entries"), folder: AppPaths.caches.appending(path: "anime-entries")) }
+    init(http: HTTPClient) {
+        anime = AnimeEntries(http: http, store: FileStore("anime-entries"), folder: AppPaths.caches.appending(path: "anime-entries"))
+        skips = SkipServices(http: http)
+    }
 
     func keep(_ m: Meta, for id: String) -> Meta {
         for id in Set([id, m.id]) {
@@ -39,7 +43,7 @@ struct SourceBrief {
 extension AppModel {
     // MARK: What to ask for
 
-    private func video(_ r: SourcesRequest, _ m: Meta?) -> StreamEpisode? {
+    func video(_ r: SourcesRequest, _ m: Meta?) -> StreamEpisode? {
         guard !r.title.isMovie else { return nil }
         let v = r.episode ?? m?.videos.first { $0.id == r.videoId }
         guard let at = v.map({ SeasonEpisode(season: $0.season, episode: $0.episode) }) ?? seasonEpisode(r.title.id, r.videoId) else { return nil }
@@ -69,18 +73,23 @@ extension AppModel {
         return f
     }
 
-    /// Waits for a title's details only where the ids to ask for are in them.
-    func brief(_ r: SourcesRequest) async -> SourceBrief {
+    /// The title's details, waited for only where the ids to ask for are in them, and the anime entry of the episode.
+    func placed(_ r: SourcesRequest) async -> (meta: Meta?, entry: String?) {
         let id = r.title.id, anime = SourceHistory.isAnimeListing(id)
         var m = mind.title(id)
         if m == nil, !id.hasPrefix("tt") || r.title.origin != nil || (!r.title.isMovie && video(r, nil) == nil) { m = try? await limited(.seconds(8)) { try await self.meta(r.title) } }
-        var b = SourceBrief(request: r, meta: m, question: SourceQuestion(type: r.title.type, ids: [r.videoId]))
         let genres = r.title.genres.isEmpty ? m?.genres ?? [] : r.title.genres
         let known = anime || isAnime(id: id, genres: genres)
         if let e = video(r, m), anime || AnimeEntries.eligible(id, e), known || genres.isEmpty || genres.contains(where: { $0.lowercased().contains("animation") }) {
-            b.entry = await mind.anime.entry(id, imdb: m?.imdbId, e, title: r.title.name, known: known)
+            return (m, await mind.anime.entry(id, imdb: m?.imdbId, e, title: r.title.name, known: known))
         }
-        if anime, let n = await mind.anime.kitsu(id) { b.names = await mind.anime.names(kitsu: n) }
+        return (m, nil)
+    }
+
+    func brief(_ r: SourcesRequest) async -> SourceBrief {
+        let id = r.title.id, (m, entry) = await placed(r)
+        var b = SourceBrief(request: r, meta: m, entry: entry, question: SourceQuestion(type: r.title.type, ids: [r.videoId]))
+        if SourceHistory.isAnimeListing(id), let n = await mind.anime.kitsu(id) { b.names = await mind.anime.names(kitsu: n) }
         b.question = facts(b, m).question
         return b
     }

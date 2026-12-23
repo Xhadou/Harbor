@@ -96,6 +96,8 @@ struct PickerNotes: View {
     let state: PickerState
     let request: SourcesRequest
     let released: String?
+    /// To the next part of the page.
+    let gap: CGFloat
     let recheck: () -> Void
     let loosen: (StreamChoices.Safety) -> Void
     /// What went wrong, as far as it is told: a note would push the rows from under the pointer.
@@ -114,12 +116,18 @@ struct PickerNotes: View {
                 note(told.failures.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": told.failures.count]),
                      told.failures.map { "\($0.name.isEmpty ? tr("Addon") : $0.name) — \($0.failure.map(PickerWords.failure) ?? "")" }.joined(separator: " · "))
             }
-            if model.active?.kid == true ? desk.found.playable.isEmpty : desk.found.all.isEmpty { if desk.done { nothing.transition(.opacity) } else { waiting } } else if desk.done { few }
+            if none { if desk.done { nothing.transition(.opacity) } else { waiting } } else if desk.done { few }
         }
         .animation(Motion.pick(Motion.open, reduce: model.reduceMotion), value: desk.done)
+        // With nothing to say it takes no room.
+        .padding(.bottom, told == Wrong() && !none && !(desk.done && scarce) ? 0 : gap)
         .onChange(of: wrong, initial: true) { tell() }
         .onChange(of: state.holding) { tell() }
     }
+
+    private var none: Bool { model.active?.kid == true ? desk.found.playable.isEmpty : desk.found.all.isEmpty }
+    /// One or two sources are left of more.
+    private var scarce: Bool { desk.found.all.count <= 2 && desk.found.raw > desk.found.all.count && desk.safety != .off }
 
     private func note(_ title: String, _ words: String) -> some View {
         HStack(spacing: 18) {
@@ -217,7 +225,7 @@ struct PickerNotes: View {
 
     @ViewBuilder private var few: some View {
         let n = desk.found.all.count, gone = desk.found.raw - n
-        if n <= 2, gone > 0, desk.safety != .off {
+        if scarce {
             HStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(n == 1 ? tr("Only 1 source after filtering") : tr("Only 2 sources after filtering")).font(Typeface.body.weight(.semibold)).foregroundStyle(Theme.ink)

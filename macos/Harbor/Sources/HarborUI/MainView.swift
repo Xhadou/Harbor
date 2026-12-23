@@ -43,7 +43,7 @@ struct MainView: View {
         .onChange(of: windowWidth < 840, initial: true) { _, narrow in Chrome.shared.narrow = narrow }
         .onChange(of: model.place) { Chrome.shared.peeks = false }
         .onChange(of: Reach(shows: shows, width: windowWidth < 1000 ? 208 : 240), initial: true) { old, now in
-            Chrome.shared.show(now.shows, width: now.width, moving: old != now && old.width == now.width && !reduceMotion)
+            Chrome.shared.show(now.shows, width: now.width, moving: old != now && old.width == now.width && !reduceMotion && (model.playback == nil || model.playingAside))
         }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }

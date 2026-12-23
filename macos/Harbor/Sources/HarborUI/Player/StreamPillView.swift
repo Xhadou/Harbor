@@ -20,9 +20,8 @@ extension PlayerModel {
 
     /// Cancel while it is still on its way: the list stands where the player was, to pick another from.
     func cancelToList() {
-        guard request.isRemote, home == nil, request.hasOthers, !request.isLive, let app else { return close() }
-        app.putList(for: request)
-        close()
+        guard request.isRemote, home == nil, request.hasOthers, !request.isLive else { return close() }
+        chooseSource()
     }
 }
 

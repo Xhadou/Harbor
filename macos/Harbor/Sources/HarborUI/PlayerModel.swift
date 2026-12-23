@@ -51,7 +51,9 @@ final class PlayerModel {
     @ObservationIgnored private var skipped = SkippedSegments()
     @ObservationIgnored private var undoUntil = Date.distantPast
     /// The skip button that is up, since when, and whether it was put away or ran out of time.
-    @ObservationIgnored private var offered: (key: String, since: Date, away: Bool)?
+    @ObservationIgnored private var offered: (key: String, away: Bool)?
+    /// The time the button has left, where it doesn't stay for the whole segment.
+    private(set) var skipClock: HideClock?
     /// Episodes that followed one another with nobody at the controls.
     @ObservationIgnored private var unattended = 0
     /// Paused because the window was put away, so it goes on when it is back.
@@ -86,7 +88,7 @@ final class PlayerModel {
     @ObservationIgnored private(set) var home: HomeReporter?
     /// mpv's count of files when this one was given its own subtitles.
     @ObservationIgnored private var sidecarsFor = -1
-    @ObservationIgnored private static let skipCache = SkipCache()
+    @ObservationIgnored private var skipTimes: SkipLookup?
     @ObservationIgnored private(set) lazy var sync = SyncSession(self, app: app)
 
     var state: PlayerState { player.state }
@@ -151,7 +153,7 @@ final class PlayerModel {
     /// `paused`: the film stays as it stood, where only its quality changes.
     func load(_ req: PlaybackRequest, paused: Bool = false) {
         let another = req.videoId != request.videoId || req.title.id != request.title.id
-        if another { watch.another(); gaveWay = 0 } else { watch.anotherSource() }
+        if another { watch.another(); gaveWay = 0; tried = 1 } else { watch.anotherSource() }
         clipChecked = false
         pillGone = false; brokeDown = false; slowPeers = false
         kept = nil
@@ -198,6 +200,7 @@ final class PlayerModel {
         sleptAtEnd = false
         skipLookup?.cancel()
         skipLookup = nil
+        if another || skipTimes == nil { skipTimes = req.isLive ? nil : app.flatMap { SkipLookup(SourcesRequest(title: req.title, videoId: req.videoId, episode: req.meta?.videos.first { $0.id == req.videoId }), app: $0) } }
         mended = false
         askedAt = Date()
         open(attempt: .first, startMs: req.startMs)
@@ -233,6 +236,8 @@ final class PlayerModel {
     @ObservationIgnored private var watch = SteadyWatch()
     /// How many sources that started by themselves were given up for this video.
     private(set) var gaveWay = 0
+    /// Sources this film was opened from, the one now included.
+    @ObservationIgnored private(set) var tried = 1
     var pill: StreamPill?
     /// The peers have given nothing for a while.
     var slowPeers = false
@@ -379,6 +384,7 @@ final class PlayerModel {
         next.take(next.others.removeFirst().parsed)
         log.info("source didn't come up; trying the next")
         app?.noteSource(next)
+        tried += 1
         load(next)
         return true
     }
@@ -478,8 +484,12 @@ final class PlayerModel {
         open(attempt: .first, startMs: state.position > 5 ? state.positionMs : request.startMs)
     }
 
-    /// The list of sources, with the player gone from over it.
-    func chooseSource() { app?.chooseSource(for: request); close() }
+    /// The list of sources, with the player gone from over it: laid down first, so that it is there to fade to.
+    func chooseSource() {
+        guard !closed, let app else { return }
+        app.chooseSource(for: request)
+        Task { try? await Task.sleep(for: .milliseconds(50)); close() }
+    }
 
     // MARK: The tick
 
@@ -637,14 +647,17 @@ final class PlayerModel {
     /// The button for a segment, until it is put away or its time is over.
     private func offer(_ s: SkipSegment?, hideAfter: Int) {
         if let s {
-            if offered?.key != s.key { offered = (s.key, Date(), false) }
-            if hideAfter > 0, let since = offered?.since, Date().timeIntervalSince(since) >= Double(hideAfter) { offered?.away = true }
+            if offered?.key != s.key { offered = (s.key, false); skipClock = HideClock(seconds: hideAfter, now: Date()) }
+            if skipClock?.over(Date()) == true { offered?.away = true }
         } else {
             offered = nil
         }
         let wanted = offered?.away == true ? nil : s
         if activeSkip != wanted { activeSkip = wanted }
     }
+
+    /// The pointer is on the button: its time waits.
+    func holdSkip(_ on: Bool) { skipClock?.hold(on, now: Date()) }
 
     /// The X on the skip button.
     func dismissSkip() {
@@ -767,53 +780,15 @@ final class PlayerModel {
     // MARK: Skips
 
     private func lookUpSkips(durationMs: Int) {
-        let chapters = state.chapters
-        let title = request.title, videoId = request.videoId
-        let key = SkipTimes.cacheKey(videoId: videoId, durationMs: durationMs)
-        let target = SkipTimes.target(titleId: title.id, videoId: title.isMovie ? title.id : videoId)
-        let http = URLSessionHTTP()
-        let introDbKey = app?.key("theIntroDbKey")
-        skipLookup = Task { [weak self] in
+        let times = SkipLookup.segments(skipTimes, videoId: request.videoId, durationMs: durationMs) { [weak self] in
             // The file's own chapters arrive with it; give mpv a moment to list them.
+            let listed = await self?.state.chapters ?? []
+            if !listed.isEmpty { return Chapters.skips(listed, durationMs: durationMs) }
             try? await Task.sleep(for: .milliseconds(600))
-            let chapterList = await MainActor.run { self?.state.chapters ?? chapters }
-            let stream = lookUp(key: key, cache: Self.skipCache, durationMs: durationMs) {
-                let own = Chapters.skips(chapterList, durationMs: durationMs)
-                var asks: [SkipSource: @Sendable () async throws -> SourceAnswer] = [
-                    .chapters: { own.titled },
-                    .chapterShapes: { own.shaped },
-                ]
-                if let kitsu = target.kitsu, let episode = target.episode {
-                    asks[.aniSkip] = {
-                        let maps = try await http.send(HTTPRequest("GET", SkipTimes.kitsuMappingsURL(kitsu: kitsu)))
-                        guard maps.ok else { return .failed }
-                        guard let mal = SkipTimes.malId(inKitsuMappings: maps.json) else { return SourceAnswer() }
-                        let r = try await http.send(HTTPRequest("GET", SkipTimes.aniSkipURL(mal: mal, episode: episode, durationSec: durationMs / 1000)))
-                        return r.ok ? SkipTimes.aniSkipAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
-                    }
-                }
-                if let imdb = target.imdb {
-                    asks[.theIntroDb] = {
-                        let r = try await http.send(HTTPRequest("GET", SkipTimes.theIntroDbURL(imdb: imdb, season: target.season, episode: target.episode, durationMs: durationMs),
-                                                                headers: introDbKey.map { ["Authorization": "Bearer \($0)"] } ?? [:]))
-                        return r.ok ? SkipTimes.theIntroDbAnswer(r.json, durationMs: durationMs) : (r.status == 404 ? SourceAnswer() : .failed)
-                    }
-                    asks[.skipDb] = {
-                        let r = try await http.send(HTTPRequest("GET", SkipTimes.skipDbURL(imdb: imdb, season: target.season, episode: target.episode, durationSec: durationMs / 1000)))
-                        return r.ok ? SkipTimes.skipDbAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
-                    }
-                    if let s = target.season, let e = target.episode {
-                        asks[.introDbApp] = {
-                            let r = try await http.send(HTTPRequest("GET", SkipTimes.introDbAppURL(imdb: imdb, season: s, episode: e)))
-                            return r.ok ? SkipTimes.introDbAppAnswer(r.json) : (r.status == 404 ? SourceAnswer() : .failed)
-                        }
-                    }
-                }
-                return asks
-            }
-            for await merged in stream {
-                await MainActor.run { self?.segments = merged }
-            }
+            return Chapters.skips(await self?.state.chapters ?? [], durationMs: durationMs)
+        }
+        skipLookup = Task { [weak self] in
+            for await merged in times { self?.segments = merged }
         }
     }
 

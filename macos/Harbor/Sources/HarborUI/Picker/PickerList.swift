@@ -13,13 +13,6 @@ struct PickerList: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 12) {
-            if state.changed {
-                HStack(spacing: 10) {
-                    Text(tr("The list has changed."))
-                    Button { change(true) } label: { Text(tr("Update")).fontWeight(.semibold).foregroundStyle(Theme.ink) }.buttonStyle(.plain).spot("update", radius: 6) { change(true) }
-                }
-                .font(Typeface.small).foregroundStyle(Theme.inkMuted).transition(.opacity)
-            }
             ForEach(state.rows) { s in
                 PickerListRow(model: model, state: state, source: s, request: request, match: host?.closeness(s.source.parsed), press: press).transition(.opacity)
             }
@@ -117,6 +110,30 @@ struct ListHeader: View {
     }
 }
 
+/// There is another order now, and the rows stay as they are while the pointer or the keys are on them. Over the
+/// list's foot: a line among the rows would move them.
+struct ChangedPill: View {
+    let change: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(tr("The list has changed."))
+            Button { change(true) } label: { Text(tr("Update")).fontWeight(.semibold).foregroundStyle(Theme.ink).frame(height: 36).contentShape(Rectangle()) }
+                .buttonStyle(.plain).spot("update", radius: 6) { change(true) }
+        }
+        .modifier(FootPill())
+    }
+}
+
+private struct FootPill: ViewModifier {
+    func body(content: Content) -> some View {
+        content.font(.system(size: 12)).foregroundStyle(Theme.inkMuted).lineLimit(1)
+            .padding(.horizontal, 14).frame(height: 36)
+            .background(.ultraThinMaterial, in: .capsule).background(Theme.elevated.opacity(0.8), in: .capsule)
+            .shadow(color: .black.opacity(0.45), radius: 14, y: 8)
+    }
+}
+
 /// Which addon hasn't answered yet, each in its turn (pending-addon.tsx).
 struct WaitingPill: View {
     let model: AppModel
@@ -138,10 +155,7 @@ struct WaitingPill: View {
                 .id(now.id).transition(.opacity)
             } else { Text(tr("Loading more sources")) }
         }
-        .font(.system(size: 12)).foregroundStyle(Theme.inkMuted).lineLimit(1)
-        .padding(.horizontal, 14).frame(height: 36)
-        .background(.ultraThinMaterial, in: .capsule).background(Theme.elevated.opacity(0.8), in: .capsule)
-        .shadow(color: .black.opacity(0.45), radius: 14, y: 8)
+        .modifier(FootPill())
         .allowsHitTesting(false)
         .task(id: waited.count > 1) {
             guard waited.count > 1 else { return }

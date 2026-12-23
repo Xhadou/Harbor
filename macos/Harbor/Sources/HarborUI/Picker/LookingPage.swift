@@ -44,6 +44,8 @@ struct ExhaustedPage: View {
     /// The season and episode in short; empty for a film.
     let episode: String
     let tried: Int
+    /// Reporting opens the browser, which a child's profile never does.
+    let kid: Bool
     let browse: () -> Void
     let back: () -> Void
     @State private var at = 0
@@ -67,7 +69,7 @@ struct ExhaustedPage: View {
                         }
                     }
                     .font(.system(size: 13.5)).foregroundStyle(.white.opacity(0.7)).frame(maxWidth: 480)
-                    ViewThatFits(in: .horizontal) { HStack(spacing: 10) { buttons }; VStack(spacing: 10) { buttons } }.padding(.top, 12)
+                    ViewThatFits(in: .horizontal) { HStack(spacing: 20) { buttons }; VStack(spacing: 14) { buttons } }.padding(.top, 12)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 40).padding(.vertical, 64)
@@ -82,14 +84,16 @@ struct ExhaustedPage: View {
         .onAppear { focused = true }
         .onKeyPress(.escape) { back(); return .handled }
         .onKeyPress(keys: [.leftArrow, .upArrow]) { _ in at = max(at - 1, 0); return .handled }
-        .onKeyPress(keys: [.rightArrow, .downArrow]) { _ in at = min(at + 1, 2); return .handled }
-        .onKeyPress(.return) { [browse, report, back][at](); return .handled }
+        .onKeyPress(keys: [.rightArrow, .downArrow]) { _ in at = min(at + 1, presses.count - 1); return .handled }
+        .onKeyPress(.return) { presses[at](); return .handled }
     }
+
+    private var presses: [() -> Void] { kid ? [browse, back] : [browse, report, back] }
 
     @ViewBuilder private var buttons: some View {
         FilmPill(tr("Browse streams manually"), prominent: true, action: browse).modifier(KeysHere(on: at == 0 && focused))
-        FilmPill(tr("Report a bug"), prominent: false, action: report).modifier(KeysHere(on: at == 1 && focused))
-        FilmPill(tr("Back"), prominent: false, action: back).modifier(KeysHere(on: at == 2 && focused))
+        if !kid { FilmPill(tr("Report a bug"), prominent: false, action: report).modifier(KeysHere(on: at == 1 && focused)) }
+        FilmPill(tr("Back"), prominent: false, action: back).modifier(KeysHere(on: at == presses.count - 1 && focused))
     }
 
     private func report() {
@@ -128,7 +132,7 @@ struct AddSourcePage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(tr("Addon link")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
                         HStack(spacing: 10) {
-                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 330, focus: $field, submit: add)
+                            SettingField(placeholder: "https://…/manifest.json", text: $link, width: 400, focus: $field, submit: add)
                             Button(busy ? tr("Adding…") : tr("Add"), action: add).buttonStyle(.settingMain).disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
                         if let note { Text(note).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }

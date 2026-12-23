@@ -132,12 +132,13 @@ struct SourceMenus: View {
 
     var body: some View {
         let narrowed = state.narrowed(model), open = narrowed || state.filtersOpen
-        VStack(alignment: .trailing, spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
+            if open { row.frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
             Button(action: fold) { Label(tr("Filters"), systemImage: "slider.horizontal.3").labelStyle(.titleAndIcon) }
                 .buttonStyle(PillButton()).disabled(narrowed).opacity(narrowed ? 0.5 : 1)
                 .accessibilityValue(open ? tr("On") : tr("Off"))
+                .fixedSize()
                 .spot("fold", on: !narrowed, radius: 19, press: fold)
-            if open { row.frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }

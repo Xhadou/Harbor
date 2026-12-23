@@ -45,6 +45,7 @@ struct PickerPage: View {
     private var sideWidth: CGFloat { width >= 1200 ? 340 : 300 }
     /// Where the headings stop: under the way back, and near the window's edge where the title stands there instead.
     private var lid: CGFloat { beside ? 14 : 56 }
+    private var spacing: CGFloat { listed ? 20 : 28 }
     private var gap: CGFloat { width >= 1400 ? 48 : width >= 1200 ? 36 : 28 }
 
     var body: some View {
@@ -54,7 +55,7 @@ struct PickerPage: View {
             case .list: page.transition(.opacity)
             case .exhausted:
                 ExhaustedPage(title: filled.title, art: filled.art, episode: filled.episode.map { " " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? "",
-                              tried: desk.found.playable.count, browse: { show(.list) }, back: model.back).transition(.opacity)
+                              tried: desk.found.playable.count, kid: model.active?.kid == true, browse: { show(.list) }, back: model.back).transition(.opacity)
             case .noSource: AddSourcePage(model: model, title: filled.title, art: filled.art, back: model.back).transition(.opacity)
             }
         }
@@ -88,27 +89,31 @@ struct PickerPage: View {
                 }
                 ScrollView(.vertical) {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
-                        VStack(alignment: .leading, spacing: listed ? 20 : 28) {
+                        VStack(alignment: .leading, spacing: spacing) {
                             if listed { ListHeader(request: filled) } else if !beside { side }
                             atHome
                             if let trouble { TroubleNote(words: tr(PickTrouble.key(trouble))) { tell(nil) } }
                             if let host { HostSource(source: host).transition(.opacity) }
-                            if state.all.isEmpty, saved != nil || !held.isEmpty, desk.done {
-                                // What stands above is enough.
-                            } else { notes }
-                            if !state.all.isEmpty {
-                                if !model.extras.debrids.desk.services.isEmpty { CachedTip(model: model) }
-                                ActiveFilterNote(model: model, fellBack: desk.found.fellBack, rank: rank)
-                            }
-                            if state.all.isEmpty { EmptyView() } else if listed {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    SourceAddonMenu(model: model, state: state, change: change)
-                                    SourceMenus(model: model, state: state, change: change, rank: rank)
+                            VStack(alignment: .leading, spacing: 0) {
+                                if state.all.isEmpty, saved != nil || !held.isEmpty, desk.done {
+                                    // What stands above is enough.
+                                } else { notes }
+                                VStack(alignment: .leading, spacing: spacing) {
+                                    if !state.all.isEmpty {
+                                        if !model.extras.debrids.desk.services.isEmpty { CachedTip(model: model) }
+                                        ActiveFilterNote(model: model, fellBack: desk.found.fellBack, rank: rank)
+                                    }
+                                    if state.all.isEmpty { EmptyView() } else if listed {
+                                        VStack(alignment: .leading, spacing: 12) {
+                                            SourceAddonMenu(model: model, state: state, change: change)
+                                            SourceMenus(model: model, state: state, change: change, rank: rank)
+                                        }
+                                        if state.rows.isEmpty { SourcesHidden(state: state, change: change) }
+                                    } else if condensed {
+                                        CondensedPicker(model: model, state: state, request: filled, host: host, tally: desk.done ? desk.found.tally : nil, width: min(room, Self.column), press: press, mode: mode, change: change)
+                                    } else { PickerPick(model: model, state: state, press: press, mode: mode) }
                                 }
-                                if state.rows.isEmpty { SourcesHidden(state: state, change: change) }
-                            } else if condensed {
-                                CondensedPicker(model: model, state: state, request: filled, host: host, tally: desk.done ? desk.found.tally : nil, width: min(room, Self.column), press: press, mode: mode, change: change)
-                            } else { PickerPick(model: model, state: state, press: press, mode: mode) }
+                            }
                         }
                         .frame(maxWidth: listed ? Self.rows : condensed ? Self.column : .infinity, alignment: .leading)
                         .frame(maxWidth: .infinity)
@@ -125,6 +130,8 @@ struct PickerPage: View {
                     .padding(.bottom, 80)
                 }
                 .safeAreaPadding(.top, lid)
+                // A lifted row reaches over the List's edges.
+                .scrollClipDisabled(listed)
             }
             .padding(.horizontal, Theme.pageInset)
             .onAppear {
@@ -135,7 +142,14 @@ struct PickerPage: View {
         .overlay(alignment: .topLeading) { if besideBack { refreshButton.padding(.leading, Chrome.afterLights + Chrome.button + 8) } }
         .overlay(alignment: .topTrailing) { if !besideBack { refreshButton.padding(.trailing, Theme.pageInset) } }
         .overlay(alignment: .bottom) {
-            if listed, !desk.done, !state.all.isEmpty { WaitingPill(model: model, pending: desk.pending, logos: state.logos).padding(.bottom, 18).transition(.opacity.combined(with: .offset(y: 8))) }
+            if listed, !state.all.isEmpty {
+                VStack(spacing: 8) {
+                    if state.changed { ChangedPill(change: change).transition(.opacity.combined(with: .offset(y: 8))) }
+                    if !desk.done { WaitingPill(model: model, pending: desk.pending, logos: state.logos).transition(.opacity.combined(with: .offset(y: 8))) }
+                }
+                .padding(.bottom, 18)
+                .animation(Motion.pick(Motion.quick, reduce: model.reduceMotion), value: state.changed)
+            }
         }
         .holdsKeys($focused, when: active, model: model)
         .spotKeys(state.keys, start: "pick", back: model.back)
@@ -218,7 +232,7 @@ struct PickerPage: View {
     }
 
     private var notes: some View {
-        PickerNotes(model: model, desk: desk, state: state, request: filled, released: meta?.released, recheck: { again(true) }) { safety in
+        PickerNotes(model: model, desk: desk, state: state, request: filled, released: meta?.released, gap: spacing, recheck: { again(true) }) { safety in
             Task { await desk.loosen(safety); change(asked: true) }
         }
     }
