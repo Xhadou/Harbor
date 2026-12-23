@@ -1,4 +1,6 @@
+import AppKit
 import HarborKit
+import HarborPlayer
 import SwiftUI
 
 /// Where the keys or the pointer are in the guide: a channel, or one of its programmes.
@@ -20,6 +22,17 @@ final class GuideCursor {
     }
     func leave(_ s: Spot) { if spot == s { point(nil) } }
     func key(_ s: Spot?) { lastKey = Date(); spot = s; turn += 1 }
+}
+
+/// The programme the pointer rests on, for a look at its channel.
+@MainActor
+@Observable
+final class GuideGlance {
+    struct Rest: Equatable { var spot: GuideCursor.Spot; var channel: LiveChannel; var title: String }
+    private(set) var rest: Rest?
+
+    func rest(on r: Rest) { if r != rest { rest = r } }
+    func leave(_ s: GuideCursor.Spot? = nil) { if rest != nil, s == nil || rest?.spot == s { rest = nil } }
 }
 
 /// The keys the guide answers to. The page around it holds the keyboard for it and the groups alike.
@@ -46,6 +59,7 @@ struct LiveGuideView: View {
     let play: (LiveChannel, GuideSlot?) -> Void
     var details: (LiveChannel, GuideSlot?) -> Void
     @State private var cursor = GuideCursor()
+    @State private var glance = GuideGlance()
     @State private var from = 0
     @State private var sight = Sight()
     @State private var at = Offset()
@@ -84,6 +98,7 @@ struct LiveGuideView: View {
         .sheet(item: $matching) { ch in GuideMatchSheet(live: live, channel: ch) { matching = nil } }
         // Time runs from the left in every language here, and the arrow keys with it.
         .environment(\.layoutDirection, .leftToRight)
+        .overlay(alignment: .bottomTrailing) { if playing == nil { GuideCorner(live: live, glance: glance).padding(24) } }
     }
 
     // MARK: The grid
@@ -99,7 +114,7 @@ struct LiveGuideView: View {
                     ZStack(alignment: .topLeading) {
                         ForEach(slots.filter { $0.endMs > start && $0.startMs < end }) { s in
                             let a = max(0, Self.x(s.startMs, from)), b = min(width, Self.x(s.endMs, from))
-                            GuideBlock(live: live, cursor: cursor, spot: .init(row: r, slot: s), channel: ch, now: now, width: max(b - a - 4, 6)) { press(ch, s) }
+                            GuideBlock(live: live, cursor: cursor, glance: playing == nil ? glance : nil, spot: .init(row: r, slot: s), channel: ch, now: now, width: max(b - a - 4, 6)) { press(ch, s) }
                                 .offset(x: a)
                         }
                         if slots.isEmpty {
@@ -285,6 +300,8 @@ struct LiveGuideView: View {
     }
 
     private func press(_ ch: LiveChannel, _ s: GuideSlot?) {
+        // Many providers allow one connection: the look ends before anything plays.
+        glance.leave()
         guard let s else { return play(ch, nil) }
         if s.startMs > live.now { return details(ch, s) }
         if s.endMs > live.now { return play(ch, nil) }
@@ -303,9 +320,51 @@ private extension View {
     }
 }
 
+/// The channel under the resting pointer, playing softly in the corner (guide-hover-preview.tsx).
+private struct GuideCorner: View {
+    let live: LiveModel
+    let glance: GuideGlance
+    @State private var preview = ChannelPreview(after: .seconds(2), volume: 22)
+    @State private var front = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let rest = front && !reduceMotion && live.app.playback == nil ? glance.rest : nil
+        ZStack {
+            if let p = preview.player, let rest {
+                ZStack(alignment: .bottom) {
+                    Color.black
+                    PlayerVideoView(player: p).opacity(preview.playing ? 1 : 0)
+                    if !preview.playing { ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity).transition(.opacity) }
+                    HStack(spacing: 8) {
+                        LiveBadge()
+                        Text(verbatim: rest.title.isEmpty ? rest.channel.name : rest.title).font(.system(size: 12, weight: .medium)).foregroundStyle(.white).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12).padding(.bottom, 9).padding(.top, 24)
+                    .background(LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .bottom, endPoint: .top))
+                }
+                .frame(width: 288, height: 162)
+                .clipShape(.rect(cornerRadius: 10))
+                .shadow(color: .black.opacity(0.6), radius: 24, y: 12)
+                .transition(.scale(scale: 0.92, anchor: .bottomTrailing).combined(with: .opacity))
+            }
+        }
+        .animation(Motion.close, value: preview.player == nil || rest == nil)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onChange(of: rest) { _, r in preview.show(r?.channel) }
+        .onDisappear { preview.close() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { n in
+            if let w = n.object as? NSWindow, w === PlayerModel.window { front = w.occlusionState.contains(.visible) }
+        }
+    }
+}
+
 private struct GuideBlock: View {
     let live: LiveModel
     let cursor: GuideCursor
+    let glance: GuideGlance?
     let spot: GuideCursor.Spot
     let channel: LiveChannel
     let now: Int
@@ -336,7 +395,11 @@ private struct GuideBlock: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { $0 ? cursor.point(spot) : cursor.leave(spot) }
+        .onHover {
+            $0 ? cursor.point(spot) : cursor.leave(spot)
+            $0 ? glance?.rest(on: .init(spot: spot, channel: channel, title: live.guide?.guide.title(s) ?? "")) : glance?.leave(spot)
+        }
+        .onDisappear { glance?.leave(spot) }
         .animation(Motion.quick, value: lit)
         .accessibilityValue(LiveWords.clock(s.startMs))
     }

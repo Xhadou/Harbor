@@ -2,8 +2,9 @@ import HarborKit
 import SwiftUI
 
 extension AppModel {
-    /// The Table in place of the plain list; saving to this Mac keeps the list.
-    func showsTable(_ r: SourcesRequest) -> Bool { !r.download && setting("pickerLayout")?.string == "modern" }
+    /// The Table or Condensed in place of the plain list; saving to this Mac keeps the list.
+    func showsPicker(_ r: SourcesRequest) -> Bool { !r.download && (condensesPicker || setting("pickerLayout")?.string == "modern") }
+    var condensesPicker: Bool { setting("pickerLayout")?.string == "condensed" }
 }
 
 /// The Table as it stands: how it is sorted and filtered, and the rows as they are drawn. While the pointer or
@@ -36,6 +37,12 @@ final class PickerState {
     /// A party's order stands until a heading is used.
     var sorted = false
     private(set) var order = Order.harbor
+
+    /// Condensed: the best source of each quality, the quality that was asked for, and the folded list.
+    private(set) var steps: [SourceTable.Step] = []
+    var tier: Tier?
+    var drawerOpen = false
+    var drawerAddon: String?
 
     /// The addons' logos, by id.
     @ObservationIgnored private(set) var logos: [String: String] = [:]
@@ -79,7 +86,9 @@ final class PickerState {
         let ranked = (host == nil ? once : []) + pool.map(\.source)
         let failed = Set(shown.filter { model.failedSources.has($0.parsed.stream) })
         let preferred = host != nil ? host.flatMap { h in ranked.first.flatMap { h.closeness($0.parsed) != nil ? $0 : nil } } : carry ?? desk.found.primary
-        let best = SourcePick.pick(shown, preferred: preferred, ranked: ranked, failed: failed)
+        steps = SourceTable.steps(pool)
+        if let key = drawerAddon, !rows.contains(where: { $0.addonKey == key }) { drawerAddon = nil }
+        let best = tier.flatMap { t in steps.first { $0.tier == t }?.source.source } ?? SourcePick.pick(shown, preferred: preferred, ranked: ranked, failed: failed)
         pick = best.flatMap { b in rows.first { $0.source == b } }
         reasons = pick.map { p in
             let wanted = request.title.isMovie ? nil : model.asked(request).episode.map { WantedEpisode(season: model.asked(request).season, episode: $0, anySeason: anime) }
@@ -97,6 +106,16 @@ enum PickAction: Equatable {
     case queued(String)
     /// Nothing here can play it.
     case none
+
+    var symbol: String {
+        switch self {
+        case .play: "play.fill"
+        case .page: "arrow.up.forward.square"
+        case .cache: "arrow.down.to.line"
+        case .queued: "checkmark"
+        case .none: "bolt.slash"
+        }
+    }
 
     @MainActor static func of(_ s: TableSource, _ model: AppModel) -> PickAction {
         let p = s.source.parsed

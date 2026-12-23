@@ -49,6 +49,12 @@ public struct Addon: Hashable, Sendable {
     public func has(_ resource: String) -> Bool { resources.contains { $0.name.sameUnits(resource) } }
     var resourceNames: Set<String> { Set(resources.map(\.name)) }
 
+    /// It brings what a TMDB key would (addons.ts `hasTmdbProviderAddon`).
+    public var bringsTmdb: Bool {
+        let id = id.lowercased()
+        return id == "com.aio.metadata" || id == "com.stremio.streaming-catalogs" || id.contains("tmdb") || name.lowercased().contains("tmdb")
+    }
+
     public func serves(_ resource: String, type: String, id: String) -> Bool {
         resources.contains { r in
             r.name.sameUnits(resource)

@@ -69,6 +69,17 @@ struct SportsStoreTests {
         #expect(last.games.count == 1 && last.games[0].savedAt != nil && last.stale && last.failed.count == 2)
     }
 
+    @Test func anOpenedPageGoesBeforeTheSchedules() async throws {
+        let canned = CannedHTTP([:]), db = SportsDbQueue(SportsHTTP(canned), spacing: 100)
+        await withTaskGroup(of: Void.self) { group in
+            for n in 0..<8 { group.addTask { _ = try? await db.get("day\(n)", later: true) } }
+            try? await Task.sleep(for: .milliseconds(30))
+            group.addTask { _ = try? await db.get("opened") }
+        }
+        let asked = canned.asked.withLock { $0.map(\.url) }
+        #expect(asked.count == 9 && asked.prefix(3).contains { $0.hasSuffix("/opened") })
+    }
+
     @Test func pagesAreOnlyRead() {
         let page = PageNode.read(#"<!doctype html><ul><li class="a b">One<li class=b>Two &amp; <b>three</b></ul><script>if (a < b) { "<p class='b'>" }</script><p data-x='1'>Last<br>line"#)
         #expect(page.all(".b").map(\.text) == ["One", "Two & three"])

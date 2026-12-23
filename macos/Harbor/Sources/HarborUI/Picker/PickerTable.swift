@@ -192,7 +192,7 @@ struct PickerRow: View {
                     }
                     .buttonStyle(.plain).foregroundStyle(Theme.inkMuted).opacity(lit ? 1 : 0).help(copied ? tr("Copied to clipboard") : tr("Copy link"))
                 }
-                Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).frame(width: 36, height: 30)
+                Image(systemName: PickAction.of(source, model).symbol).font(.system(size: 12, weight: .semibold)).frame(width: 36, height: 30)
                     .foregroundStyle(lit ? .black : failed ? Theme.inkSubtle : Theme.ink)
                     .background(lit ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fill), in: .rect(cornerRadius: 8))
             }
@@ -208,22 +208,12 @@ struct PickerRow: View {
     /// Holds its column's place with nothing in it too.
     private func cell(_ width: CGFloat, @ViewBuilder _ content: () -> some View) -> some View { ZStack(alignment: .leading) { Color.clear.frame(height: 1); content() }.frame(width: width) }
 
-    private var symbol: String {
-        switch PickAction.of(source, model) {
-        case .play: "play.fill"
-        case .page: "arrow.up.forward.square"
-        case .cache: "arrow.down.to.line"
-        case .queued: "checkmark"
-        case .none: "bolt.slash"
-        }
-    }
-
     private func release(failed: Bool, picked: Bool) -> some View {
         let whole = model.flag("fullStreamDescription"), file = source.line?.kind == .file ? source.line?.text : nil
-        let under = failed ? [] : file.map { source.title.kind == .file ? [] : [Self.breakable($0)] } ?? (whole ? source.words : Array(source.words.prefix(1)))
+        let under = failed ? [] : file.map { source.title.kind == .file ? [] : [CondensedNames.breakable($0)] } ?? (whole ? source.words : Array(source.words.prefix(1)))
         return VStack(alignment: .leading, spacing: 2) {
             Flow(spacing: 6) {
-                Text(source.title.kind == .file ? Self.breakable(name) : name).font(.system(size: 13, weight: source.title.kind == .file ? .medium : .semibold)).foregroundStyle(failed ? Theme.inkMuted : Theme.ink)
+                Text(source.title.kind == .file ? CondensedNames.breakable(name) : name).font(.system(size: 13, weight: source.title.kind == .file ? .medium : .semibold)).foregroundStyle(failed ? Theme.inkMuted : Theme.ink)
                     .lineLimit(whole ? nil : 1).truncationMode(.middle).fixedSize(horizontal: false, vertical: whole)
                 if columns.audio == nil, let d = dub { mark(d) }
                 if picked { small(tr("Harbor's pick"), Theme.accent) }
@@ -239,12 +229,6 @@ struct PickerRow: View {
             }
         }
         .multilineTextAlignment(.leading)
-    }
-
-    /// A file name breaks after its dots, not inside its words, and its ending stays with it.
-    private static func breakable(_ t: String) -> String {
-        guard let last = t.lastIndex(of: ".") else { return t }
-        return String(t[..<last]).replacing(".", with: ".\u{200B}") + t[last...]
     }
 
     private func small(_ t: String, _ c: Color) -> some View { Text(t).font(Typeface.small.weight(.semibold)).foregroundStyle(c).fixedSize() }

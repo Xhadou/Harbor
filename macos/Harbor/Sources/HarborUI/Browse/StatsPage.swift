@@ -193,7 +193,7 @@ struct StatsScreen: View {
                             Text(verbatim: Self.initials(p.name)).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted).frame(width: 42, height: 42).background(Theme.fillWell, in: .circle).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(p.name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
-                                Text(tr("{n} titles", ["n": p.count])).font(Typeface.small).foregroundStyle(Theme.inkMuted)
+                                Text(titleCount(p.count)).font(Typeface.small).foregroundStyle(Theme.inkMuted)
                             }
                         }
                         .accessibilityElement(children: .combine)

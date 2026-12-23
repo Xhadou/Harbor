@@ -218,6 +218,37 @@ public enum SourceTable {
         }
     }
 
+    // MARK: Condensed
+
+    public struct Step: Sendable, Hashable, Identifiable {
+        public var tier: Tier
+        public var source: TableSource
+        public var id: Tier { tier }
+    }
+
+    /// The best source of every quality there is, best quality first: what starts at once before the rest.
+    public static func steps(_ all: [TableSource]) -> [Step] {
+        let plays = all.filter { !$0.opensPage }
+        return Tier.allCases.compactMap { t in
+            let here = plays.filter { $0.source.tier == t }
+            return (here.first(where: \.startsAtOnce) ?? here.first).map { Step(tier: t, source: $0) }
+        }
+    }
+
+    public struct AddonCount: Sendable, Hashable, Identifiable {
+        public var key: String, name: String, count: Int
+        public var id: String { key }
+    }
+
+    /// Who the sources come from, in the order they first turn up.
+    public static func addons(_ all: [TableSource]) -> [AddonCount] {
+        var out: [AddonCount] = []
+        for s in all {
+            if let i = out.firstIndex(where: { $0.key == s.addonKey }) { out[i].count += 1 } else { out.append(AddonCount(key: s.addonKey, name: s.addonName, count: 1)) }
+        }
+        return out
+    }
+
     // MARK: Sorting
 
     private static func compare(_ a: String, _ b: String) -> Int {

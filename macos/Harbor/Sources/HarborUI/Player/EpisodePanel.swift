@@ -100,7 +100,7 @@ struct EpisodePanel: View {
         VStack(alignment: .leading, spacing: 0) {
             PanelRow(icon: "chevron.backward", title: tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)", ticks: false) { withAnimation(Motion.quick) { choosing = nil } }
                 .padding(.horizontal, 8).padding(.bottom, 6)
-            SourceRows(list: list, playing: v.id == model.request.videoId ? model.request.url : nil, notes: model.notes) { s in
+            SourceRows(app: model.app, list: list, playing: v.id == model.request.videoId ? model.request.url : nil, notes: model.notes) { s in
                 model.app?.asking(s.parsed) { choosing = nil; model.play(s, episode: v) }
             }
         }
@@ -118,7 +118,7 @@ struct EpisodePanel: View {
                         .draggable(item.id)
                         .dropDestination(for: String.self) { ids, _ in
                             guard let id = ids.first else { return false }
-                            withAnimation(Motion.quick) { model.changeQueue { $0.move(id, before: item.id) } }
+                            withAnimation(Motion.quick) { model.changeQueue { $0.move(id, onto: item.id) } }
                             return true
                         }
                 }

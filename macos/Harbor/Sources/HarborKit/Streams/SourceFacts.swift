@@ -21,6 +21,7 @@ public protocol SourceSortable {
 }
 
 extension ParsedStream: SourceSortable {}
+extension TableSource: SourceSortable {}
 
 public enum TrackLabels {
     private static let channelsByCount: [Int: String] = [1: "Mono", 2: "Stereo", 3: "2.1", 6: "5.1", 7: "6.1", 8: "7.1"]

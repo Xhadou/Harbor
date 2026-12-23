@@ -255,7 +255,7 @@ private struct LetterboxdDialog: View {
         VStack(alignment: .leading, spacing: 7) {
             Text(label).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
             Group { if secure { SecureField(hint, text: text) } else { TextField(hint, text: text) } }
-                .textFieldStyle(.plain).fieldSide().tint(Theme.ink).font(.system(size: 14)).focused($focus, equals: step).onSubmit(submit)
+                .textFieldStyle(.plain).fieldSide().tint(Theme.ink).font(.system(size: 14)).focused($focus, equals: step).onSubmit(submit).accessibilityLabel(label)
                 .padding(.horizontal, 12).frame(width: 420, height: 34)
                 .background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
                 .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.5))

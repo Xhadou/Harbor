@@ -680,7 +680,7 @@ private struct AboutQueue: View {
                 .draggable(item.id)
                 .dropDestination(for: String.self) { ids, _ in
                     guard let id = ids.first, model.queued.contains(where: { $0.id == id }) else { return false }
-                    model.tools.set { model.changeQueue { $0.move(id, before: item.id) } }
+                    model.tools.set { model.changeQueue { $0.move(id, onto: item.id) } }
                     return true
                 }
                 .transition(.opacity)

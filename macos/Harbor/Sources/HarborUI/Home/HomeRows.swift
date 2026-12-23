@@ -91,11 +91,11 @@ struct NewEpisodesRow: View {
     @MainActor static func line(_ model: AppModel) -> CardNav.Line { .init(row: row, items: model.newEpisodes.map(\.key)) }
 
     var body: some View {
-        let items = model.newEpisodes, picture = sizes.wide * 9 / 16
+        let items = model.newEpisodes, picture = sizes.wide * 9 / 16, clear = { model.dismissEpisodes(items.map(\.key)) }
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("New Episodes"), kicker: "\(items.count)")
-                    .environment(\.rowTools, AnyView(QuietButton(title: tr("Dismiss all")) { model.dismissEpisodes(items.map(\.key)) }))
+                    .environment(\.rowTools, AnyView(QuietButton(title: tr("Dismiss all"), action: clear).ends(Self.row, nav, clear)))
                 Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { e, rect in model.openEpisode(e, from: rect) } card: { e, _, lit in
                     let _ = nav.clearing(CardID(row: Self.row, item: e.key)) { model.dismissEpisodes([e.key]) }
                     NewEpisodeCard(episode: e, width: sizes.wide, lit: lit) { model.dismissEpisodes([e.key]) }
@@ -159,15 +159,27 @@ struct CardCross: View {
 /// Words that press, beside a row's name.
 struct QuietButton: View {
     let title: String
+    var symbol: String?
     let action: () -> Void
     @State private var over = false
+    @Environment(\.keyLit) private var keyed
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(over ? Theme.ink : Theme.inkMuted).contentShape(Rectangle())
+            HStack(spacing: 3) {
+                Text(title)
+                if let symbol { Image(systemName: symbol).font(.system(size: 10, weight: .semibold)) }
+            }
+            .font(.system(size: 13, weight: .medium)).foregroundStyle(over || keyed ? Theme.ink : Theme.inkMuted)
+            // What the keys stand on is seen from across the row.
+            .background { Capsule().fill(Theme.ink.opacity(keyed ? 0.12 : 0)).padding(.horizontal, -10).padding(.vertical, -5) }
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).onHover { over = $0 }.animation(Motion.quick, value: over)
+        .buttonStyle(.plain).onHover { over = $0 }.animation(Motion.quick, value: over).animation(Motion.quick, value: keyed)
     }
+
+    /// Reached with the arrow keys after the last card of `row`.
+    func ends(_ row: String, _ nav: CardNav, _ action: @escaping () -> Void) -> some View { reached(nav, CardID(row: row, item: CardNav.end), action) }
 }
 
 // MARK: Arranging
@@ -273,7 +285,7 @@ struct SeriesRow: View {
             let picture = (sizes.wide * 9 / 16).rounded(), sagas = b.sagas
             RowSlot(id: Self.row, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words) {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                    RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) })
+                    RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) }, over: (nav, Self.row))
                     Strip(row: Self.row, items: sagas.front, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { s, rect in
                         model.open(.saga(s.saga), from: rect.map { PageOrigin(rect: $0, art: sagas.art(s.saga), aspect: 9 / 16) })
                     } card: { s, _, lit in

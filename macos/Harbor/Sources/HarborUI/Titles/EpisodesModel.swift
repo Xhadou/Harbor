@@ -279,25 +279,24 @@ final class EpisodesModel {
     static func seasonName(_ n: Int) -> String { n == 0 ? tr("Specials") : tr("Season {n}", ["n": n]) }
 
     func groups(_ title: TitleModel) -> [GroupItem] {
-        func count(_ n: Int) -> String { n == 1 ? tr("{n} episode", ["n": n]) : tr("{n} episodes", ["n": n]) }
-        if byArc, !arcs.isEmpty { return arcs.map { .init(id: .arc($0.id), name: $0.name, note: count($0.episodes.count)) } }
+        if byArc, !arcs.isEmpty { return arcs.map { .init(id: .arc($0.id), name: $0.name, note: episodeCount($0.episodes.count)) } }
         func named(_ n: Int, _ name: String?) -> (String, String?) {
             guard let name, !EpisodeRules.isGenericSeason(name, n) else { return (Self.seasonName(n), nil) }
             return (name, n > 0 ? Self.seasonName(n) : nil)
         }
         if let order {
             return order.seasons.map { s in
-                if s.name == "All Episodes" { return .init(id: .ordered(s.number), name: tr("All Episodes"), note: count(s.episodes.count)) }
+                if s.name == "All Episodes" { return .init(id: .ordered(s.number), name: tr("All Episodes"), note: episodeCount(s.episodes.count)) }
                 let (name, pill) = named(s.number, s.isGeneric && order.kind == .aired ? names[s.number] ?? s.name : s.name)
                 let years = s.dates.map { d in d.from.prefix(4) == d.to.prefix(4) ? String(d.from.prefix(4)) : "\(d.from.prefix(4))–\(d.to.prefix(4))" }
-                return .init(id: .ordered(s.number), name: name, pill: pill, note: [count(s.episodes.count), years].compactMap { $0 }.joined(separator: " · "), special: s.number <= 0)
+                return .init(id: .ordered(s.number), name: name, pill: pill, note: [episodeCount(s.episodes.count), years].compactMap { $0 }.joined(separator: " · "), special: s.number <= 0)
             }
         }
         let by = Dictionary(grouping: title.meta?.videos ?? [], by: \.season)
         return title.seasons.map { n in
             let all = by[n] ?? [], (name, pill) = named(n, isEntry ? nil : names[n])
             let year = all.compactMap(\.released).min().map { String($0.prefix(4)) }
-            return .init(id: .season(n), name: name, pill: pill, note: [count(all.count), year].compactMap { $0 }.joined(separator: " · "), special: n == 0)
+            return .init(id: .season(n), name: name, pill: pill, note: [episodeCount(all.count), year].compactMap { $0 }.joined(separator: " · "), special: n == 0)
         }
     }
 

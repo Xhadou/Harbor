@@ -40,7 +40,7 @@ struct SourcePanel: View {
                     IconChip(icon: "arrow.clockwise", label: tr("Refresh sources")) { list.load(model.sourcesRequest, again: true) }
                 }
             }
-            SourceRows(list: list, playing: model.request.url, host: model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId), notes: model.notes) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
+            SourceRows(app: model.app, list: list, playing: model.request.url, host: model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId), notes: model.notes) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
             PanelNote(text: tr("Click any source to swap in place"))
         }
         .onAppear { list.load(model.sourcesRequest) }
@@ -49,6 +49,8 @@ struct SourcePanel: View {
 
 /// The list with its filters; also the episode panel's.
 struct SourceRows: View {
+    /// Whose own badges the rows carry.
+    weak var app: AppModel?
     let list: SourceList
     var playing: String?
     /// What the party's host has on.
@@ -122,6 +124,7 @@ struct SourceRows: View {
             if !now { pick(s) }
         } trailing: {
             HostMatch(match: host?.closeness(s.parsed))
+            if !now, let app { FirstOnes(most: 150) { StreamBadgeChips(desk: app.streamBadges, source: s, art: app.flag("showQualityBadge")) }.clipped().padding(.leading, 8) }
             if now { Text(tr("Playing")).font(Typeface.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7)) }
         }
     }

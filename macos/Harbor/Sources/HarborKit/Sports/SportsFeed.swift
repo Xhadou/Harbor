@@ -34,15 +34,20 @@ public actor SportsDbQueue {
     private let spacing: Int, now: @Sendable () -> Int
     private var kept: [String: (at: Int, value: JSON)] = [:]
     private var next = 0, blocked = 0
+    /// Requests of an opened page or a search, waiting now.
+    private var ahead = 0
 
     init(_ http: SportsHTTP, spacing: Int = 2200, now: @escaping @Sendable () -> Int = { nowMs() }) { self.http = http; self.spacing = spacing; self.now = now }
 
-    func get(_ path: String, keep: Int = 900_000) async throws -> JSON {
+    /// `later`: for the schedules, which let what someone has just opened go first.
+    func get(_ path: String, keep: Int = 900_000, later: Bool = false) async throws -> JSON {
         if let hit = kept[path], now() - hit.at < keep { return hit.value }
+        if !later { ahead += 1 }
+        defer { if !later { ahead -= 1 } }
         while true {
             try Task.checkCancellation()
             if now() < blocked { throw HTTPStatus(status: 429) }
-            let wait = next - now()
+            let wait = max(next - now(), later && ahead > 0 ? spacing / 4 : 0)
             if wait <= 0 { break }
             try await Task.sleep(for: .milliseconds(wait))
         }
@@ -132,7 +137,7 @@ public struct SportsFeed: Sendable {
         let paths = mode == "upcoming" ? ["eventsnextleague.php?id=\(league.path)"] : days.utcDates(day).map { "eventsday.php?d=\($0)&l=\(league.path)" }
         var out: [SportsGame] = []
         for path in paths {
-            let j = try await db.get(path)
+            let j = try await db.get(path, later: true)
             guard let events = j["events"], events.isNull || events.array != nil else { throw Bad() }
             out += SportsDbParse.events(events.array ?? [], league, days)
         }

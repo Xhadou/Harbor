@@ -242,7 +242,7 @@ private struct PipControls: View {
                     if !model.request.isLive { button("gobackward", 16, tr("Back {n}s", ["n": Int(model.seekBack)])) { model.seek(by: -model.seekBack) } }
                     button(state.paused ? "play.fill" : "pause.fill", 22, state.paused ? tr("Play") : tr("Pause")) { model.togglePause(); pip.activity() }
                     if !model.request.isLive { button("goforward", 16, tr("Forward {n}s", ["n": Int(model.seekForward)])) { model.seek(by: model.seekForward) } }
-                    if model.canStep(-1) || model.canStep(1) { button("forward.end.fill", 13, model.live == nil ? tr("Next episode") : tr("Channel down"), on: model.canStep(1)) { model.step(1) } }
+                    if model.canStep(-1) || model.canStep(1) { button("forward.end.fill", 13, model.nextWord, on: model.canStep(1)) { model.step(1) } }
                     Text(model.request.isLive ? "" : clockText(state.position)).font(.system(size: 11, weight: .medium).monospacedDigit()).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }

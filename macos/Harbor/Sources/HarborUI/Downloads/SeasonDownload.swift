@@ -155,7 +155,7 @@ struct SeasonDownloadView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(tr("Download")).font(Typeface.small.weight(.semibold)).foregroundStyle(Theme.inkSubtle).textCase(.uppercase)
                             Text(request.title.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink)
-                            Text("\(name) · \(tr("{n} episodes", ["n": request.season.count]))").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
+                            Text("\(name) · \(episodeCount(request.season.count))").font(Typeface.lead).foregroundStyle(Theme.inkMuted)
                         }
                         .padding(.bottom, 16)
                         content
@@ -266,7 +266,7 @@ extension AppModel {
         let auto = extras.autoDownloads, on = auto[title.id] != nil
         let left = SeasonPack.pending(episodes, title: title.id, in: extras.downloads.items).count
         var out: [MenuButton.MenuItem] = [
-            left > 0 ? .init(title: tr("Download this season"), note: tr("{n} episodes", ["n": left])) { self.downloadSeason(title, episodes) } : .init(title: tr("Season saved offline"), on: true),
+            left > 0 ? .init(title: tr("Download this season"), note: episodeCount(left)) { self.downloadSeason(title, episodes) } : .init(title: tr("Season saved offline"), on: true),
             .line,
             .init(title: tr("Auto-download new episodes"), on: on, note: on ? tr("Enabled for newly released episodes") : tr("Grab each new episode as it airs")) { auto.toggle(title) }
         ]

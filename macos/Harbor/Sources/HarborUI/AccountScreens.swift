@@ -153,6 +153,7 @@ struct SignInView: View {
             Text(label).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted)
             content()
                 .textFieldStyle(.plain)
+                .accessibilityLabel(label)
                 .font(Typeface.lead)
                 .padding(.horizontal, 12)
                 .frame(height: 36)

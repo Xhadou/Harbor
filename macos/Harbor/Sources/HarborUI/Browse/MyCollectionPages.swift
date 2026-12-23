@@ -52,7 +52,7 @@ struct MineCard: View {
             .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 2) {
                 Text(collection.name).font(Typeface.cardTitle).foregroundStyle(lit ? Theme.ink : Theme.ink.opacity(0.92))
-                Text(tr("{n} titles", ["n": collection.items.count])).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle)
+                Text(titleCount(collection.items.count)).font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle)
             }
             .lineLimit(1)
             .frame(width: width, height: CardSizes.words, alignment: .topLeading)
@@ -94,7 +94,7 @@ struct MyCollectionScreen: View {
         UnderPage(model: model, nav: nav, active: active && model.editing == nil, focused: $focused, lines: { [.init(row: "items", items: collection?.titles.map(\.id) ?? [], columns: shape.columns)] }) { sizes in
             let _ = (shape.columns = sizes.columns)
             if let c = collection {
-                ArtHead(art: c.cover, title: c.name, note: ([tr("{n} titles", ["n": c.items.count])] + c.tags).joined(separator: " · "), text: c.description) {
+                ArtHead(art: c.cover, title: c.name, note: ([titleCount(c.items.count)] + c.tags).joined(separator: " · "), text: c.description) {
                     if let first = titles.first(where: { !session.isWatched($0) }) ?? titles.first {
                         Button { model.playTitle(first) } label: { Label(tr("Play {name}", ["name": first.name]), systemImage: "play.fill") }.buttonStyle(OnArtButton(primary: true))
                     }

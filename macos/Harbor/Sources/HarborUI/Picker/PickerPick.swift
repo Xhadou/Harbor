@@ -11,8 +11,8 @@ struct PickerPick: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 24) { pick.frame(minWidth: 380, maxWidth: .infinity, alignment: .leading); modes }
-            VStack(alignment: .leading, spacing: 18) { pick; modes }
+            HStack(alignment: .center, spacing: 24) { pick.frame(minWidth: 380, maxWidth: .infinity, alignment: .leading); PickerModes(model: model, mode: mode) }
+            VStack(alignment: .leading, spacing: 18) { pick; PickerModes(model: model, mode: mode) }
         }
     }
 
@@ -20,7 +20,7 @@ struct PickerPick: View {
         if let p = state.pick {
             let failed = model.failedSources.has(p.source.parsed.stream)
             HStack(spacing: 22) {
-                button(p)
+                PickButton(model: model, source: p, press: press)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(PickerWords.pick(p, filtered: !state.filters.isEmpty)).font(.system(size: 20, weight: .medium))
                     let why = failed ? tr("Unavailable, try another.") : state.reasons.map(PickerWords.reason).joined(separator: " ")
@@ -31,8 +31,16 @@ struct PickerPick: View {
             }
         }
     }
+}
 
-    private func button(_ p: TableSource) -> some View {
+/// What starts the pick, and what pressing it does.
+struct PickButton: View {
+    let model: AppModel
+    let source: TableSource
+    let press: (TableSource) -> Void
+
+    var body: some View {
+        let p = source
         let action = PickAction.of(p, model), busy = model.extras.debrids.sending != nil && model.extras.debrids.sending == p.source.parsed.stream.infoHash?.lowercased()
         let together = model.extras.party.joined
         let (label, symbol): (String, String) = switch action {
@@ -55,8 +63,14 @@ struct PickerPick: View {
         .buttonStyle(.plain).fixedSize().disabled(dead).opacity(dead ? 0.6 : 1)
         .spot("pick", on: !dead, press: { press(p) }) { v, lit in v.lift(lit, width: 160) }
     }
+}
 
-    private var modes: some View {
+/// Which kind of source goes first.
+struct PickerModes: View {
+    let model: AppModel
+    let mode: (String) -> Void
+
+    var body: some View {
         let now = model.setting("streamMode")?.string ?? "both"
         return HStack(spacing: 2) {
             ForEach([("both", tr("Both")), ("addons", tr("Direct/debrid")), ("p2p", tr("P2P"))], id: \.0) { value, label in

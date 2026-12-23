@@ -165,7 +165,7 @@ struct QueuePanel: View {
                                 .draggable(item.id)
                                 .dropDestination(for: String.self) { dropped, _ in
                                     guard let id = dropped.first, desk.has(id) else { return false }
-                                    desk.change { $0.move(id, before: item.id) }
+                                    desk.change { $0.move(id, onto: item.id) }
                                     return true
                                 }
                         }

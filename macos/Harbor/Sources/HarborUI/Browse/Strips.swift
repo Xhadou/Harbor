@@ -46,7 +46,8 @@ struct RowHeading: View {
     var kicker: String?
     var addon: String?
     var all: (() -> Void)?
-    @State private var over = false
+    /// The row it stands over, for the arrow keys to reach its button.
+    var over: (nav: CardNav, row: String)?
     @Environment(\.cardLook) private var look
     @Environment(\.rowTools) private var tools
     @Environment(\.rowName) private var own
@@ -62,24 +63,20 @@ struct RowHeading: View {
             Spacer(minLength: 12)
             if let tools { tools.transition(.opacity) }
             if let all {
-                Button(action: all) {
-                    HStack(spacing: 3) {
-                        Text(tr("See all"))
-                        Image(systemName: "chevron.forward").font(.system(size: 10, weight: .semibold))
-                    }
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(over ? Theme.ink : Theme.inkMuted)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .onHover { over = $0 }
-                .animation(Motion.quick, value: over)
+                let button = QuietButton(title: tr("See all"), symbol: "chevron.forward", action: all)
+                if let over { button.ends(over.row, over.nav, all) } else { button }
             }
         }
         .lineLimit(1)
         .frame(height: 22)
         .padding(.horizontal, Theme.pageInset)
     }
+}
+
+extension ScrollGeometry {
+    /// How far a row with the page's margins has moved from its first card. Read from the right, its
+    /// offset counts from the other margin.
+    func scrolled(_ d: LayoutDirection, inset: CGFloat) -> CGFloat { d == .leftToRight ? contentOffset.x + contentInsets.leading : contentOffset.x - inset }
 }
 
 /// Cards side by side with part of the next one in view. Tells the page which card is first in
@@ -111,12 +108,12 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
         guard direction == .leftToRight, span.width > 0, let opens, let i = items.firstIndex(where: { $0.id == id.item }) else { return nav.reveal(id) }
         let start = CGFloat(i) * (cell + spacing), end = start + opens + Theme.pageInset * 2
         let x = min(start, max(span.x, end - span.width))
-        if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x) } }
+        if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x - Theme.pageInset) } }
     }
 
     var body: some View {
         let shown = atOnce || begun > 8 ? items[...] : items.prefix(begun)
-        let open = opens == nil ? nil : nav.previews.open
+        let open = opens == nil ? nil : nav.previews.open, inset = Theme.pageInset
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: spacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
@@ -127,12 +124,13 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
                 }
             }
             .docks(dock, on: look.effects.dock)
-            .padding(.horizontal, Theme.pageInset)
             .padding(.vertical, 18)
         }
+        // A margin, not padding: what the keys go to stops short of the window's edge.
+        .contentMargins(.horizontal, Theme.pageInset, for: .scrollContent)
         .scrollPosition($position)
         .onScrollGeometryChange(for: CGPoint.self) { g in
-            CGPoint(x: g.contentOffset.x + g.contentInsets.leading, y: g.containerSize.width)
+            CGPoint(x: g.scrolled(direction, inset: inset), y: g.containerSize.width)
         } action: { _, now in span.x = now.x; span.width = now.y }
         .onChange(of: open) { _, o in if let o, o.row == row { makeRoom(for: o) } }
         .task {
@@ -142,7 +140,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
         .scrollClipDisabled()
         .quiets(nav)
         .onScrollGeometryChange(for: Int.self) { g in
-            max(0, Int(((g.contentOffset.x + cell * 0.3) / (cell + spacing)).rounded(.down)))
+            max(0, Int(((g.scrolled(direction, inset: inset) + cell * 0.3) / (cell + spacing)).rounded(.down)))
         } action: { _, first in nav.first[row] = first }
         .frame(height: height + 36)
         .padding(.vertical, -18)

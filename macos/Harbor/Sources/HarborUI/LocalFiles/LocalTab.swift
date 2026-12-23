@@ -245,7 +245,7 @@ struct LocalTab: View {
         var parts = [f.year.map(String.init)]
         if g.isShow {
             let n = g.episodes.count
-            if n == 1, let s = f.season, let e = f.episode { parts.append(tr("S{s} E{e}", ["s": s, "e": e])) } else { parts.append(tr("{n} episodes", ["n": n])) }
+            if n == 1, let s = f.season, let e = f.episode { parts.append(tr("S{s} E{e}", ["s": s, "e": e])) } else { parts.append(episodeCount(n)) }
         } else { parts.append(g.files.count > 1 ? tr("{n} versions", ["n": g.files.count]) : f.resolution?.uppercased()) }
         return parts.compactMap { $0 }.joined(separator: " · ")
     }

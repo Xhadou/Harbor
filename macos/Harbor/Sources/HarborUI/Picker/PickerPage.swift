@@ -2,7 +2,8 @@ import HarborKit
 import SwiftUI
 
 /// The Table (play-picker/modern): what is about to play and the filters on one side, Harbor's pick and every
-/// source in columns on the other. The arrows go from control to control, Return presses, Escape goes back.
+/// source in columns on the other. Or Condensed, in one column. The arrows go from control to control, Return
+/// presses, Escape goes back.
 struct PickerPage: View {
     let model: AppModel
     let request: SourcesRequest
@@ -11,10 +12,14 @@ struct PickerPage: View {
     @State private var state = PickerState()
     @State private var meta: Meta?
     @State private var width: CGFloat = 0
+    /// What is at home already: over the addons' sources, not ranked among them.
+    @State private var held: [HeldCopy] = []
     @State private var turn = 0
     @FocusState private var focused: Bool
 
-    private var beside: Bool { width >= 1084 }
+    private var condensed: Bool { model.condensesPicker }
+    private var beside: Bool { !condensed && width >= 1084 }
+    private var room: CGFloat { width - (beside ? sideWidth + gap : 0) - 2 * Theme.pageInset }
     private var sideWidth: CGFloat { width >= 1200 ? 340 : 300 }
     /// Where the headings stop: under the search field, and under the way back where the list lies there.
     private var lid: CGFloat { beside ? 50 : 94 }
@@ -31,12 +36,20 @@ struct PickerPage: View {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                         VStack(alignment: .leading, spacing: 28) {
                             if !beside { side }
-                            notes
-                            if !state.all.isEmpty { PickerPick(model: model, state: state, press: press, mode: mode) }
+                            atHome
+                            if let host { HostSource(source: host).transition(.opacity) }
+                            if state.all.isEmpty, saved != nil || !held.isEmpty, desk.done {
+                                // What stands above is enough.
+                            } else { notes }
+                            if state.all.isEmpty { EmptyView() } else if condensed {
+                                CondensedPicker(model: model, state: state, request: filled, host: host, width: min(room, Self.column), press: press, mode: mode, change: change)
+                            } else { PickerPick(model: model, state: state, press: press, mode: mode) }
                         }
+                        .frame(maxWidth: condensed ? Self.column : .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                         .padding(.top, 104 - lid).padding(.bottom, 22)
-                        if !state.all.isEmpty {
-                            PickerTable(model: model, desk: desk, state: state, width: width - (beside ? sideWidth + gap : 0) - 2 * Theme.pageInset,
+                        if !state.all.isEmpty, !condensed {
+                            PickerTable(model: model, desk: desk, state: state, width: room,
                                         host: host, solid: !artwork, lid: lid, press: press, change: change)
                         }
                     }
@@ -46,7 +59,7 @@ struct PickerPage: View {
             }
             .padding(.horizontal, Theme.pageInset)
             .onAppear {
-                state.keys.moved = { id in withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { proxy.scrollTo(id, anchor: id.hasPrefix("row:") ? .center : nil) } }
+                state.keys.moved = { id in withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { proxy.scrollTo(id, anchor: id.hasPrefix("row:") ? .center : id == "drawer" ? .top : nil) } }
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -59,10 +72,33 @@ struct PickerPage: View {
         .task(id: turn) { await search() }
         .onChange(of: desk.found.raw) { change(asked: false) }
         .onChange(of: model.failedSources.keys) { change(asked: false) }
-        .onAppear { state.sort = TableSort(model.setting("pickerModernSort")) }
+        .task { if model.extras.party.joined { return }; let found = await model.held(request); withAnimation(Motion.quick) { held = found } }
+        .onAppear { if !condensed { state.sort = TableSort(model.setting("pickerModernSort")) } }
     }
 
-    private var artwork: Bool { model.flag("pickerModernBackdrop") }
+    private static let column: CGFloat = 1080
+
+    private var artwork: Bool { condensed || model.flag("pickerModernBackdrop") }
+
+    /// The one on this Mac already.
+    private var saved: DownloadItem? { model.extras.downloads.saved(title: request.title.id, video: request.videoId) }
+
+    @ViewBuilder private var atHome: some View {
+        if saved != nil || !held.isEmpty {
+            let last = model.lastSource(request.title)?.url
+            VStack(alignment: .leading, spacing: 10) {
+                if let saved {
+                    HomeRow(id: "saved") { model.extras.downloads.play(saved) } line: { SavedLine(item: saved, lit: $0) }
+                }
+                ForEach(held) { c in
+                    HomeRow(id: "held:\(c.id)") { Task { await model.play(c, for: filled, meta: meta) } } line: { HeldLine(copy: c, state: model.servers.health(of: c), lit: $0, playedLast: c.id == last) }
+                        .disabled(model.servers.health(of: c) == .inactive)
+                }
+            }
+            .task { await model.servers.watchHealth() }
+            .transition(.opacity)
+        }
+    }
     private var host: RoomSource? { model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId) }
 
     private var backdrop: some View {
@@ -85,7 +121,7 @@ struct PickerPage: View {
         return r
     }
 
-    private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, flat: !beside, change: change) }
+    private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, flat: !beside, bare: condensed, change: change) }
 
     private var refreshButton: some View {
         Button { turn += 1 } label: {
@@ -118,6 +154,7 @@ struct PickerPage: View {
             model.dropSources()
             return
         }
+        if !again { model.extras.debrids.prepare(ready, for: filled) }
         change(asked: false)
     }
 
@@ -143,6 +180,24 @@ struct PickerPage: View {
     }
 }
 
+/// A copy at home, as a row over the addons' sources.
+private struct HomeRow<Line: View>: View {
+    let id: String
+    let play: () -> Void
+    @ViewBuilder let line: (Bool) -> Line
+    @State private var over = false
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        Color.clear.spot(id, on: enabled, press: play) { _, lit in
+            line(lit || over).padding(16).background(Theme.raised.opacity(lit || over ? 1 : 0.7), in: .rect(cornerRadius: 16)).contentShape(Rectangle())
+                .animation(.easeOut(duration: 0.15), value: lit || over)
+        }
+        .onTapGesture(perform: play).onHover { over = $0 }
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+    }
+}
+
 /// What is about to play: its picture, its name, how many sources, and the filters.
 struct PickerSide: View {
     let model: AppModel
@@ -152,6 +207,8 @@ struct PickerSide: View {
     let state: PickerState
     /// Over the list instead of beside it: low, so the list is in sight.
     let flat: Bool
+    /// Only the words: Condensed has the picture with its pick.
+    var bare = false
     let change: (Bool) -> Void
     @State private var open = false
 
@@ -161,7 +218,7 @@ struct PickerSide: View {
         let layout = flat ? AnyLayout(HStackLayout(alignment: .center, spacing: 20)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
         VStack(alignment: .leading, spacing: 20) {
             layout {
-                if let wide {
+                if let wide, !bare {
                     Color.clear.aspectRatio(16 / 9, contentMode: .fit)
                         .overlay { RemoteImage(wide, width: 340, height: 192) }
                         .overlay { if request.title.logo != nil { LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom) } }
@@ -182,7 +239,7 @@ struct PickerSide: View {
                     }
                 }
             }
-            PickerFilters(model: model, state: state, flat: flat, change: change)
+            if !bare { PickerFilters(model: model, state: state, flat: flat, change: change) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

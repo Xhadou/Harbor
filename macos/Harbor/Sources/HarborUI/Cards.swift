@@ -126,17 +126,21 @@ struct PosterCard: View {
         let parts = [caption ?? title.releaseInfo, caption == nil ? score?.caption : nil, genres].compactMap { $0 }.filter { !$0.isEmpty }
         let watched = watched && look.tick
         if watched || !parts.isEmpty {
-            HStack(spacing: 4) {
-                if watched {
-                    Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
-                    Text(tr("Watched"))
-                    if !parts.isEmpty { Text("·") }
-                }
-                Text(parts.joined(separator: " · "))
+            Group {
+                // On a narrow card the year goes before the word does.
+                if watched { ViewThatFits(in: .horizontal) { seen(parts); seen(Array(parts.prefix(1))); seen([]) } } else { Text(parts.joined(separator: " · ")) }
             }
             .font(Typeface.cardCaption)
             .foregroundStyle(Theme.inkSubtle)
             .lineLimit(1)
+        }
+    }
+
+    private func seen(_ parts: [String]) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
+            Text(tr("Watched"))
+            if !parts.isEmpty { Text("·"); Text(parts.joined(separator: " · ")) }
         }
     }
 }

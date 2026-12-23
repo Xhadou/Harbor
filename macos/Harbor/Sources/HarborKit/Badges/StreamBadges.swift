@@ -57,6 +57,7 @@ public struct StreamBadges: Equatable, Sendable {
     public func hides(_ kind: String) -> Bool { overrides[kind]?.object?["hidden"]?.bool ?? false }
     public var changed: [String] { Self.kinds.filter { art($0) != nil || hides($0) } }
     public mutating func putBack(_ kind: String) { overrides[kind] = nil }
+    public mutating func hide(_ kind: String) { overrides[kind] = ["hidden": true] }
 
     /// Swaps pictures only. How many it had.
     @discardableResult public mutating func apply(art: [String: String]) -> Int {

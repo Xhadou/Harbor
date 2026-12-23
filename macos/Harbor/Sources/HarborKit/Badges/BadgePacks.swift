@@ -13,6 +13,15 @@ extension StreamBadges {
     public static let studios = [("Badger", "https://nintle.github.io/Badger/"), ("BetterFormatter Configurator", "https://9mousaa.github.io/BetterFormatter/")]
 
     public static let kinds = names.map(\.0)
+    /// As Settings shows them.
+    public static let groups: [(title: String, kinds: [String])] = [
+        (trKey("Resolution"), ["8k", "4k-uhd", "uhd", "2k-qhd", "1080p", "1080i", "720p", "576p", "480p", "360p", "hd", "sd"]),
+        (trKey("Source"), ["remux", "bluray", "webdl", "webrip", "hdtv", "dvb", "dvd", "3d", "imax", "cam", "hdcam", "telesync", "hdts", "telecine", "scr", "wp"]),
+        (trKey("HDR"), ["dv", "hdr10-plus", "hdr10", "hdr", "hlg", "sdr"]),
+        (trKey("Codec"), ["hevc", "av1"]),
+        (trKey("Audio"), ["atmos", "atmos-912", "truehd", "dts-hd-ma", "dts-hd", "dts-x", "dts", "ddp", "dd", "eac3", "ac3", "aac", "flac", "mp3", "opus", "pcm", "lpcm", "stereo", "mono", "5.1", "7.1"]),
+        (trKey("Flags"), ["extended", "remastered", "repack", "no-label", "unknown"]),
+    ]
     static let labels = Dictionary(uniqueKeysWithValues: names)
     private static let names: [(String, String)] = [
         ("8k", "8K"), ("4k-uhd", "4K UHD"), ("uhd", "UHD"), ("2k-qhd", "2K QHD"), ("1080p", "1080p Full HD"), ("1080i", "1080i"), ("720p", "720p HD"),

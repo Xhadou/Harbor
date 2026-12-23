@@ -271,7 +271,7 @@ private struct ShareDetail: View {
                 VStack(spacing: 5) {
                     Text(c.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
                     Button(tr("From @{handle}", ["handle": s.from])) { desk.visit(s.from) }.buttonStyle(.plain).foregroundStyle(Theme.inkMuted)
-                    Text(c.items.count == 1 ? tr("{n} title", ["n": 1]) : tr("{n} titles", ["n": c.items.count])).foregroundStyle(Theme.inkMuted)
+                    Text(titleCount(c.items.count)).foregroundStyle(Theme.inkMuted)
                     if let d = c.description { Text(d).foregroundStyle(Theme.inkMuted) }
                     if !names.isEmpty { Text(names + (c.items.count > 4 ? " …" : "")).font(.system(size: 12)).foregroundStyle(Theme.inkSubtle) }
                     if let o = outcome { Text(o == .saved ? tr("Saved to your collections.") : o == .already ? tr("You already have this collection.") : tr("Could not save the collection.")).foregroundStyle(o == .failed ? Theme.danger : Theme.ink).padding(.top, 4) }

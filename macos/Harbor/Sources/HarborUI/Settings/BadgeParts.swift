@@ -7,6 +7,11 @@ import UniformTypeIdentifiers
 extension SettingsCatalog {
     static let badges = SettingsPage(id: "badges", label: trKey("Badges"), symbol: "checkmark.seal", more: true, tabs: [
         SettingsTab(id: "badges", label: trKey("Badges"), sections: [
+            SettingsSection(title: trKey("Stream format chips"),
+                            rows: [toggle("showQualityBadge", trKey("Show format chips on stream rows"), trKey("The picker tags each stream with resolution, HDR flavor, codec, and audio format. Off hides them all."))]),
+            SettingsSection(title: trKey("Badge art"),
+                            subtitle: trKey("Every format badge Harbor can show on streams. Pick one to swap its art, hide it, or put it back. Changes apply everywhere badges appear."),
+                            rows: [toggle("badges.art", trKey("Badge art"))], view: .made { AnyView(BadgeArtPart(model: $0, desk: $0.streamBadges)) }),
             SettingsSection(title: trKey("Custom rules"),
                             subtitle: trKey("Your own badges, matched against the stream's name with a pattern. Great for release groups, providers, or anything the built-in badges don't cover. Imported packs land here too."),
                             rows: [toggle("badges.rules", trKey("Add a rule"))], view: .made { AnyView(BadgeRulesPart(model: $0, desk: $0.streamBadges)) }),
@@ -23,6 +28,135 @@ extension SettingsCatalog {
             SettingsSection(title: trKey("Customize each award"), rows: [toggle("awards.each", trKey("Customize each award"))], view: .made { AnyView(EachAwardPart(icons: $0.awardIcons)) }),
         ]),
     ])
+}
+
+/// Every badge Harbor knows, with the picture it has now (badges-tab.tsx).
+private struct BadgeArtPart: View {
+    let model: AppModel
+    let desk: StreamBadgeDesk
+
+    var body: some View {
+        let b = desk.badges, changed = b.changed.count
+        VStack(alignment: .leading, spacing: 22) {
+            if changed > 0 {
+                HStack(spacing: 14) {
+                    Text(tr("{n} badges use art you picked instead of Harbor's default.", ["n": changed])).font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    Button(tr("Reset")) {
+                        model.center.confirm(tr("Badge art back to default"), tr("There is no undo for this."), tr("Reset")) { desk.change { b in for k in b.changed { b.putBack(k) } } }
+                    }
+                    .buttonStyle(.setting)
+                }
+                .transition(.opacity)
+            }
+            ForEach(StreamBadges.groups, id: \.title) { g in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(tr(g.title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 112), spacing: 10, alignment: .top)], alignment: .leading, spacing: 10) {
+                        ForEach(g.kinds, id: \.self) { k in
+                            BadgeTile(desk: desk, kind: k) { model.center.ask { close in BadgeArtForm(model: model, desk: desk, kind: k, close: close) } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct BadgeTile: View {
+    let desk: StreamBadgeDesk
+    let kind: String
+    let press: () -> Void
+    @State private var over = false
+
+    var body: some View {
+        let name = tr(StreamBadges.label(kind)), changed = desk.badges.changed.contains(kind)
+        Button(action: press) {
+            VStack(spacing: 7) {
+                BadgeFace(desk: desk, kind: kind)
+                if changed { Text(name).font(Typeface.caption).foregroundStyle(Theme.inkMuted).lineLimit(1).transition(.opacity) }
+            }
+            .padding(.horizontal, 8).frame(maxWidth: .infinity).frame(height: 66)
+            .background(over ? Theme.raised : Theme.elevated, in: .rect(cornerRadius: 12)).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).onHover { over = $0 }.animation(Motion.quick, value: over)
+        .accessibilityLabel(name).accessibilityValue(desk.badges.hides(kind) ? tr("Hidden") : changed ? tr("Custom art") : tr("Default art"))
+    }
+}
+
+/// How a badge looks now: its own picture, else what the app says in words.
+private struct BadgeFace: View {
+    let desk: StreamBadgeDesk
+    let kind: String
+    var height: CGFloat = 20
+
+    var body: some View {
+        if desk.badges.hides(kind) {
+            Image(systemName: "eye.slash").font(.system(size: height * 0.8)).foregroundStyle(Theme.inkSubtle)
+        } else if let from = desk.badges.art(kind) {
+            BadgePicture(pictures: desk.pictures, from: from, label: tr(StreamBadges.label(kind)), height: height)
+        } else {
+            Text(tr(StreamBadges.label(kind))).font(.system(size: height * 0.65, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(2).multilineTextAlignment(.center)
+        }
+    }
+}
+
+private struct BadgeArtForm: View {
+    let model: AppModel
+    let desk: StreamBadgeDesk
+    let kind: String
+    let close: () -> Void
+    @State private var link = ""
+    @State private var wrong: String?
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        let b = desk.badges, hidden = b.hides(kind), own = b.art(kind) != nil
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tr(StreamBadges.label(kind))).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(own ? tr("Custom art") : hidden ? tr("Hidden") : tr("Default art")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted).contentTransition(.opacity)
+            }
+            BadgeFace(desk: desk, kind: kind, height: 34).frame(maxWidth: .infinity).frame(height: 104).background(Theme.elevated, in: .rect(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 7) {
+                Text(tr("Image address")).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
+                HStack(spacing: 8) {
+                    SettingField(placeholder: "https://example.com/badge.png", text: $link, width: 340, focus: $typing, submit: apply)
+                    Button(tr("Apply"), action: apply).buttonStyle(.setting).disabled(link.trimmingCharacters(in: .whitespaces).isEmpty).fixedSize()
+                }
+                Text(wrong ?? tr("Paste a link to a png, webp, or svg. Harbor will use it for this badge everywhere streams show format chips."))
+                    .font(.system(size: 12)).foregroundStyle(wrong == nil ? Theme.inkMuted : Theme.danger).fixedSize(horizontal: false, vertical: true)
+            }
+            Flow(spacing: 10) {
+                Button(tr("Upload image"), systemImage: "square.and.arrow.up") { pickFiles([.png, .jpeg, .webP, .svg]) { take($0.first) } }.buttonStyle(.setting)
+                Button(hidden ? tr("Show badge") : tr("Hide badge")) { desk.change { hidden ? $0.putBack(kind) : $0.hide(kind) } }.buttonStyle(.setting)
+                if own || hidden { Button(tr("Reset to default")) { desk.change { $0.putBack(kind) }; link = "" }.buttonStyle(.setting).transition(.opacity) }
+            }
+            HStack {
+                Text(tr("Uploads stay on this computer. Keep the file under 250 KB.")).font(.system(size: 12)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
+                Button(tr("Done"), action: close).buttonStyle(.settingMain).keyboardShortcut(.cancelAction)
+            }
+        }
+        .frame(width: 440)
+        .animation(Motion.quick, value: b).animation(Motion.quick, value: wrong)
+        .onAppear { if let now = b.art(kind), !now.hasPrefix("data:") { link = now } }
+    }
+
+    private func apply() {
+        let v = link.trimmingCharacters(in: .whitespaces)
+        guard v.hasPrefix("https://") || v.hasPrefix("http://") || v.hasPrefix("data:image/") else { wrong = tr("That doesn't look like an image URL"); return }
+        wrong = nil
+        desk.change { $0.apply(art: [kind: v]) }
+    }
+
+    private func take(_ file: URL?) {
+        guard let file, let data = try? Data(contentsOf: file) else { return }
+        guard data.count <= 260_000 else { wrong = tr("Image too large. Keep badge files under 250 KB."); return }
+        let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "image/png"
+        wrong = nil; link = ""
+        desk.change { $0.apply(art: [kind: "data:\(mime);base64,\(data.base64EncodedString())"]) }
+    }
 }
 
 private struct BadgeRulesPart: View {
@@ -58,19 +192,6 @@ private struct BadgeRulesPart: View {
                             }
                         }
                         .opacity(r.on ? 1 : 0.55)
-                    }
-                }
-            }
-            if !b.changed.isEmpty {
-                Text(tr("Badge remaps")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted).padding(.top, 6)
-                SettingLines {
-                    ForEach(b.changed, id: \.self) { k in
-                        SettingLine(id: "art.\(k)", title: StreamBadges.label(k), desc: b.hides(k) ? tr("This badge is hidden everywhere streams show format chips.") : nil) {
-                            HStack(spacing: 10) {
-                                if let from = b.art(k) { BadgePicture(pictures: desk.pictures, from: from, label: StreamBadges.label(k)) }
-                                SettingIcon(symbol: "arrow.counterclockwise", label: tr("Reset")) { desk.change { $0.putBack(k) } }
-                            }
-                        }
                     }
                 }
             }

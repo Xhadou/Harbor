@@ -19,7 +19,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Sidebar, Home, title page grown from the card, Reduce Motion       | yes    |                                                                                                                                      |
 | Menu bar                                                           | yes    |                                                                                                                                      |
 | Dock menu while running and while quit                             | yes    |                                                                                                                                      |
-| `harbor:` links                                                    | partly | Watch Together rooms and title pages                                                                                                 |
+| `harbor:` links                                                    | partly | Rooms, titles, people, addons and editing one's own profile. A list somebody published needs a server the fork doesn't have          |
 | `stremio:` links, opening a video file from Finder                 | yes    | An addon is asked about first; a child's profile opens nothing from outside                                                          |
 | Updates: check, download, verify, replace, relaunch, what's new    | yes    |                                                                                                                                      |
 | Beta channel, going back to an earlier version                     | yes    | Both feeds are read from the releases page; nothing calls itself Beta                                                                |
@@ -48,7 +48,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Addons: installed, order, on and off, remove, add by address                                                                                                  | yes    | On a page of its own, and in Settings                                                                                                                                                    |
 | Addons: community directory, details, ratings, categories, order back-ups                                                                                     | yes    |                                                                                                                                                                                          |
 | Plugins                                                                                                                                                       | yes    | The released sandbox, on a page that may connect nowhere; each request goes through a client that checks the address. No Android extensions or challenge solver.                         |
-| Live TV, guide, recording, multiview, playlist films and series                                                                                               | yes    | No live picture over the guide while pointing at a programme                                                                                                                             |
+| Live TV, guide, recording, multiview, playlist films and series                                                                                               | yes    | The live picture over the guide is there, after two seconds, as in the released app                                                                                                      |
 | Sports                                                                                                                                                        | yes    | No reader for pasted web pages, no clips read from YouTube, no Sports row on the Live TV home                                                                                            |
 | Social profile, friends, status, shared lists                                                                                                                 | partly | Comments, badges, lists shown on a page and other extras of the page need a server the fork doesn't have                                                                                 |
 | Downloads                                                                                                                                                     | yes    |                                                                                                                                                                                          |
@@ -74,14 +74,15 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 ## Choosing a source
 
-| Current app                                                              | Native |                                                           |
-| ------------------------------------------------------------------------ | ------ | --------------------------------------------------------- |
-| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists           |
-| Source first or instant, last source, one source per season              | yes    |                                                           |
-| Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there |
-| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                              |
-| Local copy or stream, home servers                                       | yes    |                                                           |
-| Cache on the service, copy link, open in browser                         | yes    |                                                           |
+| Current app                                                              | Native |                                                 |
+| ------------------------------------------------------------------------ | ------ | ----------------------------------------------- |
+| Ranking, quality, languages, own filters, hidden by a rule               | yes    | Compared with the current app on recorded lists |
+| Source first or instant, last source, one source per season              | yes    |                                                 |
+| Table to sort and filter                                                 | yes    | Beside the Stremio list                         |
+| Condensed: a pick, the other qualities, the rest folded                  | yes    |                                                 |
+| Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                    |
+| Local copy or stream, home servers                                       | yes    |                                                 |
+| Cache on the service, copy link, open in browser                         | yes    |                                                 |
 
 ## Player
 
@@ -131,9 +132,4 @@ More settings, Licences.
 
 ## Before the switch
 
-Not needed for the package or the updater to work, but a person who updates would miss them on the
-first day:
-
-1. Debrid services other than TorBox.
-2. Favourites and badges, whose data the import can't place yet
-   (`2026-12-22-harbor-mac-carry.md`).
+Nothing: every page the sidebar leads to is there.
