@@ -59,11 +59,13 @@ struct MainView: View {
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+            .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
             .overlay(alignment: .bottom) { if let s = model.saying { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
             .modifier(CollectionSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
+        .onChange(of: model.wide) { _, on in withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = on ? .detailOnly : .all } }
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .environment(\.cardLook, model.cardLook)
@@ -150,6 +152,11 @@ extension View {
     }
 }
 
+extension EnvironmentValues {
+    /// This stands over the player, and has the keys while it does.
+    @Entry var overPlayer = false
+}
+
 extension View {
     /// Left and right as steps through a row, which runs from the right in Arabic.
     func onSideKeys(_ step: @escaping (Int) -> KeyPress.Result) -> some View { modifier(SideKeys(step: step)) }
@@ -171,9 +178,10 @@ private struct HoldsKeys: ViewModifier {
     let focused: FocusState<Bool>.Binding
     let active: Bool
     let model: AppModel
+    @Environment(\.overPlayer) private var over
 
     func body(content: Content) -> some View {
-        let playing = model.playerCovers || model.peerQuestion != nil
+        let playing = !over && (model.playerCovers || model.peerQuestion != nil)
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -181,7 +189,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { model.playerCovers || model.peerQuestion != nil })
+                await claimKeys(focused, unless: { !over && (model.playerCovers || model.peerQuestion != nil) })
             }
     }
 }
@@ -298,6 +306,8 @@ struct PlaceView: View {
             switch model.place {
             case .home: HomeView(model: model)
             case .discover, .movies, .shows, .anime, .kids: FeedPage(model: model, place: model.place)
+            case .vod: if let l = model.extras.live { PlaylistFilmsPage(model: model, live: l, shelf: l.films).id(l.profile.syncId) }
+            case .live: if let l = model.extras.live { LivePage(model: model, live: l, browse: l.page).id(l.profile.syncId) }
             case .library: if let b = model.browse { LibraryPage(model: model, session: b) }
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
             case .downloads: DownloadsView(model: model, center: model.extras.downloads)

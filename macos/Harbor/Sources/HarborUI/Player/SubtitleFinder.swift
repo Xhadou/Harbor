@@ -43,7 +43,7 @@ final class SubtitleFinder {
         self.langs = langs
         let hints = r.source?.stream.behaviorHints
         film = ReleaseTags(hints?.filename ?? hints?.fileName ?? r.source?.stream.title)
-        guard !r.isLive else { return }
+        guard !r.isLive, !r.fromPlaylist else { return }
         run(ask(r), ready: ready)
     }
 

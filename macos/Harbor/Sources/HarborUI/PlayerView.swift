@@ -33,6 +33,7 @@ struct PlayerScreen: View {
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             PlayerOverlays(model: model)
             cover
+            if let live = model.live { LiveLayer(app: app, model: model, seat: live) }
             if let prompt = model.prompt { PlayerPromptView(model: model, prompt: prompt).transition(.opacity) }
             if let party = model.party { RoomLayer(model: model, party: party) }
         }
@@ -66,7 +67,7 @@ struct PlayerScreen: View {
     }
 
     private var controls: some View {
-        let shown = model.controlsShown && !model.tools.locked && !model.inLobby
+        let shown = model.controlsShown && !model.tools.locked && !model.inLobby && model.live?.covers != true
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
         }
@@ -86,7 +87,7 @@ struct PlayerScreen: View {
                 .allowsHitTesting(false)
                 .transition(.opacity)
         }
-        if model.awaitingFrame, model.failure == nil {
+        if model.awaitingFrame, model.failure == nil, model.live?.dead != true {
             LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, cancel: { model.close() }, retry: { model.retry() })
                 .transition(.opacity)
         }

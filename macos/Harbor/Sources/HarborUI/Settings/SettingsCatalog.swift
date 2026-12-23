@@ -489,6 +489,7 @@ enum SettingsCatalog {
                        trKey("Movies and shows with a future release date stop appearing in the built-in home catalog rows, so Home only shows what you can watch right now.")),
                 savedOnly,
             ]),
+            liveSection,
         ]),
         SettingsTab(id: "cards", label: trKey("Cards"), sections: [
             SettingsSection(title: trKey("Titles"), rows: [

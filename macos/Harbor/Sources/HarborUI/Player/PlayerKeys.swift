@@ -88,6 +88,13 @@ extension PlayerModel {
             return true
         }
         if e.modifierFlags.contains(.command) { return false }
+        if let live, live.recording {
+            // Its fields and buttons read the rest.
+            guard e.type == .keyDown, stroke.key == "Escape" || hotkeys.action(for: stroke) == .record else { return false }
+            live.recording = false
+            return true
+        }
+        if let live, live.open { return live.key(e, hotkeys.action(for: stroke)) }
         if roomKey(e, stroke) { return true }
         let action = hotkeys.action(for: stroke)
         if action == .playPause {
@@ -198,13 +205,16 @@ extension PlayerModel {
         case .subtitlesSmaller, .subtitlesLarger: changeLook { $0.size = min(max($0.size + (a == .subtitlesLarger ? 2 : -2), 16), 120) }
         case .subtitlesEarlier: moveSubtitles(by: shift ? -0.05 : -0.1)
         case .subtitlesLater: moveSubtitles(by: shift ? 0.05 : 0.1)
-        case .nextEpisode: if hasNext { playNext() }
-        case .previousEpisode: playPrevious()
+        case .nextEpisode: step(1)
+        case .previousEpisode: step(-1)
+        case .previousChannel: live?.previous()
+        case .guide: live?.show()
+        case .record: live?.toggleRecording()
         case .slower, .faster:
             let to = min(max(speed + (a == .faster ? 0.25 : -0.25), 0.25), 3)
             setSpeed(to)
             tools.say("gauge.with.needle", tr("Speed"), speedText(to))
-        case .switchSource: if request.hasOthers { tools.toggle(.sources, from: .sources); activity() }
+        case .switchSource: if let live { live.show() } else if request.hasOthers { tools.toggle(.sources, from: .sources); activity() }
         case .episodes: if hasEpisodes { tools.set { tools.episodes.toggle(); if tools.episodes { tools.closePanel() } } }
         case .sleepAtEnd:
             sleep = sleep == .off ? .episodes(1) : .off
@@ -222,7 +232,7 @@ extension PlayerModel {
     }
 
     func askToLeave() {
-        if extras.confirmLeave, !awaitingFrame, failure == nil, room?.inLobby != true { tools.set { tools.askLeave = true } } else { close() }
+        if extras.confirmLeave, live == nil, !awaitingFrame, failure == nil, room?.inLobby != true { tools.set { tools.askLeave = true } } else { close() }
     }
 
     func leave(remember: Bool = false) {

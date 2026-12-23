@@ -112,7 +112,7 @@ struct SourceDownloadLabel: View {
 // MARK: The player's
 
 extension PlayerModel {
-    var canDownload: Bool { !kid && !request.isLive && (request.source.map { $0.stream.url != nil || $0.stream.infoHash != nil } ?? false) }
+    var canDownload: Bool { !kid && !request.isLive && !request.fromPlaylist && (request.source.map { $0.stream.url != nil || $0.stream.infoHash != nil } ?? false) }
 
     var download: DownloadItem? {
         guard let source = request.source else { return nil }

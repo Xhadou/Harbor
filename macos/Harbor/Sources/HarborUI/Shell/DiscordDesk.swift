@@ -30,6 +30,14 @@ final class DiscordDesk {
         settle()
     }
 
+    private var live: DiscordRules.Browsing {
+        guard let l = app.extras.live else { return .home }
+        if l.page.mode == .guide { return .init("Browsing the TV guide", state: "Live TV") }
+        guard l.page.mode == .multiview else { return .init("Watching live TV", state: "Live TV") }
+        let n = l.multi.filled
+        return .init(n == 0 ? "Setting up Multiview" : n == 1 ? "Watching 1 stream at once" : "Watching \(n) streams at once", state: "Multiview")
+    }
+
     private var place: DiscordRules.Browsing {
         if app.center.isOpen { return .init("Tweaking settings") }
         switch app.pages.last?.page {
@@ -47,7 +55,8 @@ final class DiscordDesk {
         case .movies: .init("Browsing movies")
         case .shows: .init("Browsing shows")
         case .anime: .init("Browsing anime")
-        case .library, .collections, .downloads: .init("Browsing their library")
+        case .live: live
+        case .library, .collections, .downloads, .vod: .init("Browsing their library")
         case .calendar: .init("Checking the calendar")
         }
     }
@@ -58,7 +67,7 @@ final class DiscordDesk {
         let r = model.request, year = r.title.releaseInfo.map { String($0.prefix(4)) }
         let next: DiscordRules.Playing? = !model.current || model.state.duration == nil || adult(r) ? nil : .init(
             title: r.title.name, episode: r.episode.map { e in "S\(e.season) E\(e.episode)" + (e.name ?? e.title).map { " · \($0)" }.orEmpty },
-            year: year, poster: r.title.poster, still: r.episode?.thumbnail, paused: model.resting, at: model.at, duration: model.state.duration ?? 0)
+            year: year, poster: r.fromPlaylist ? nil : r.title.poster, still: r.fromPlaylist ? nil : r.episode?.thumbnail, paused: model.resting, at: model.at, duration: model.state.duration ?? 0)
         playing = next
         settle()
     }
