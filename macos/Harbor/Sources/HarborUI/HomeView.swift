@@ -20,6 +20,7 @@ struct HomeView: View {
                             HeroView(model: model, items: model.home.hero, height: heroHeight(viewport.height), nav: nav).padding(.bottom, -8).id(HeroView.row)
                         }
                         ContinueRow(model: model, nav: nav, sizes: sizes)
+                        ServicesRow(model: model, nav: nav, sizes: sizes)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
                             TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, sizes: sizes, first: i < 2)
                         }
@@ -42,7 +43,7 @@ struct HomeView: View {
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
             nav.lines = { [model] in
-                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
+                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model), ServicesRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
             }
             nav.onDwell = { [model] id in
                 guard let t = model.home.rows.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) else { return }

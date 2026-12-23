@@ -159,6 +159,8 @@ public enum Page: Hashable, Sendable {
     case curated(String)
     case award(Award)
     case brands(Brand.Kind)
+    case service(StreamingService)
+    case stats
     case addon(DirectoryAddon)
     case addonOrder
 }

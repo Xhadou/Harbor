@@ -412,6 +412,9 @@ public actor Vault {
         return WatchedMarks(episodes: keys("episodes"), unwatched: keys("unwatched"), movies: keys("movies").union(keys("flags")))
     }
 
+    /// The same marks with the time each was set, for the Stats page.
+    public func watchedTimes(_ syncId: String) -> [WatchedMark] { watchedMarksOf(open(syncId, "sealed.watched")) }
+
     /// The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones.
     public func privateContinue(_ syncId: String, point: @Sendable (String) -> Double?) -> [LibItem] {
         privateContinueOf(open(syncId, "sealed.watching"), point: point) { open(syncId, "sealed.watched") }

@@ -73,7 +73,14 @@ struct LibraryPage: View {
                     if viewport.width > 0 {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = sizes.columns)
-                        PageHeading(title: tr("My Library")) { if !session.isKid { TabsMenu(model: model, tabs: offered, hidden: hidden) } }
+                        PageHeading(title: tr("My Library")) {
+                            if !session.isKid {
+                                HStack(spacing: 8) {
+                                    if model.setting("wrappedButton")?.bool != false { Button(tr("Stats"), systemImage: "chart.bar") { model.open(.stats, from: nil) }.buttonStyle(PillButton()) }
+                                    TabsMenu(model: model, tabs: offered, hidden: hidden)
+                                }
+                            }
+                        }
                         ScrollView(.horizontal) {
                             PillPicker(offered.filter { $0 == tab || !hidden.contains($0.key) }.map { ($0, $0.title) }, value: $session.libraryTab).padding(.horizontal, Theme.pageInset)
                         }

@@ -44,7 +44,7 @@ struct MoodTests {
 }
 
 struct DailyRowsTests {
-    let options = BrowseOptions(settings: ["streaming": ["netflix": true, "hulu": true, "mubi": true, "max": false]])
+    let options = BrowseOptions(settings: ["streaming": .object(JSON.Object(StreamingService.all.map { ($0.key, .bool(["netflix", "hulu", "mubi"].contains($0.key))) }))])
 
     func keys(_ iso: String, taste: Taste = Taste(), store: Store = MemoryStore()) -> [String] {
         DailyRows.today(clock: clock(iso), options: options, taste: taste, store: store, profile: "p").map(\.key)
@@ -143,7 +143,7 @@ struct TmdbBrowseTests {
 
     @Test func theSettingsAreTheMacs() {
         let o = BrowseOptions(settings: ["region": "in", "preferredLanguages": ["Hindi", "Klingon", "fr"], "streaming": ["max": true, "hulu": false]])
-        #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services == ["max"] && o.translateTitles && !o.hideAnime)
+        #expect(o.region == "IN" && o.languages == ["hi", "fr"] && o.services.contains("max") && !o.services.contains("hulu") && o.services.count == 11 && o.translateTitles && !o.hideAnime)
         #expect(BrowseOptions(settings: ["region": "JP"]).languages == ["ja"])
         #expect(BrowseOptions(settings: nil) == BrowseOptions())
     }
