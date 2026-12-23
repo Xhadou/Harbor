@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history, local, servers, torbox, trakt, aniList, mal, simkl }
+enum LibraryTab: Hashable { case saved, history, local, servers, torbox, trakt, aniList, mal, simkl, publicMeta, letterboxd }
 
 /// My Library: what the profile saved, what it watched, and its lists elsewhere (library.tsx).
 struct LibraryPage: View {
@@ -24,7 +24,7 @@ struct LibraryPage: View {
 
     /// The tabs there are for this profile, and those it shows. The open one always does.
     private var offered: [LibraryTab] {
-        LibraryTab.order.filter { t in t.tracker.map(lists.connected.contains) ?? (![.torbox, .local, .servers].contains(t) || !session.isKid) }
+        LibraryTab.order.filter { t in t.tracker.map(lists.connected.contains) ?? t.offered(session) }
     }
     private var hidden: Set<String> { Set((model.settings?["libraryHiddenTabs"]?.array ?? []).compactMap(\.text)) }
 
@@ -35,6 +35,8 @@ struct LibraryPage: View {
         case .history: session.library.history
         case .trakt: lists.traktHistory ? lists.history : lists.watchlist
         case .simkl: lists.simklEntries.filter { $0.statuses.contains(lists.simklStatus) }.map(\.saved)
+        case .publicMeta: lists.sites.items.map(\.saved)
+        case .letterboxd: lists.sites.films
         case .mal, .aniList, .torbox, .local, .servers: []
         }
     }
@@ -136,6 +138,8 @@ struct LibraryPage: View {
             PillPicker([(ListsModel.SimklKind.movies, tr("Movies")), (.shows, tr("TV Shows")), (.anime, tr("Anime"))], value: Bindable(lists).simklKind)
                 .onChange(of: lists.simklKind) { if !lists.simklStatuses.contains(lists.simklStatus) { lists.simklStatus = lists.simklStatuses[0] } }
             PillPicker(counted: lists.simklStatuses.map { s in (s, AnimeLists.word(s.label), lists.simklEntries.count { $0.statuses.contains(s) }) }, value: Bindable(lists).simklStatus)
+        } else if tab == .publicMeta {
+            PublicMetaControls(model: model, sites: lists.sites) { Task { await lists.load(tab) } }
         }
     }
 
@@ -157,7 +161,8 @@ struct LibraryPage: View {
                 }
                 search(tr("Search title…"))
                 SortMenu(options: LibrarySort.allCases.map { ($0, SortNames.shown($0.label)) }, value: animated(\.sort))
-                if session.libraryView.sort == .recent {
+                // Letterboxd gives no dates to group by.
+                if session.libraryView.sort == .recent, tab != .letterboxd {
                     Button(tr("Group by date")) { withAnimation(Motion.quick) { session.libraryView.byDate.toggle() } }.buttonStyle(PillButton(on: session.libraryView.byDate, large: true)).transition(.opacity)
                 }
                 if tab == .saved {
@@ -211,6 +216,10 @@ struct LibraryPage: View {
                     PageNote(symbol: "bookmark", title: lists.traktHistory ? tr("No history yet.") : tr("Nothing saved on Trakt yet."), text: "")
                 } else if tab == .simkl {
                     PageNote(symbol: "bookmark", title: tr("No items found in this section."), text: "")
+                } else if tab == .publicMeta {
+                    PageNote(symbol: "bookmark", title: lists.sites.list != nil ? tr("This PublicMetaDB list is empty.") : lists.sites.usualGone ? tr("Your default PublicMetaDB list is unavailable. Select a list and set it as default.") : tr("Your first \"Add to PMDB\" will create a private watchlist."), text: "")
+                } else if tab == .letterboxd {
+                    PageNote(symbol: "bookmark", title: tr("Your Letterboxd watchlist is empty."), text: "")
                 } else if tab == .saved {
                     PageNote(symbol: "bookmark", title: tr("Your library is empty"), text: tr("Titles you save show up here. What you have watched is under History."))
                 } else {
@@ -223,7 +232,7 @@ struct LibraryPage: View {
                     ForEach(groups) { g in
                         let row = "\(session.libraryTab)-\(g.id)"
                         VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                            if groups.count > 1 || session.libraryView.sort == .recent && session.libraryView.byDate {
+                            if groups.count > 1 || session.libraryView.sort == .recent && session.libraryView.byDate && tab != .letterboxd {
                                 Text(Self.shown(g.title)).font(Typeface.heading).foregroundStyle(Theme.ink)
                             }
                             LazyVGrid(columns: columns(sizes), alignment: .leading, spacing: 24) {
@@ -234,6 +243,7 @@ struct LibraryPage: View {
                     }
                 }
                 .padding(.horizontal, Theme.pageInset)
+                .opacity(tab == .publicMeta && lists.sites.turning ? 0.4 : 1)
                 .transition(.opacity)
             }
         }
@@ -251,6 +261,8 @@ struct LibraryPage: View {
         case .aniList: tr("Couldn't reach AniList.")
         case .mal: tr("Couldn't reach MyAnimeList.")
         case .torbox: tr("Couldn't reach TorBox.")
+        case .publicMeta: tr(PmdbFailure.read.words)
+        case .letterboxd: tr("Couldn't reach Letterboxd. Try refreshing.")
         case .saved, .history, .local, .servers: tr("Couldn't load your library")
         }
     }
@@ -276,6 +288,10 @@ struct LibraryPage: View {
                 Button(seen ? tr("Mark as unwatched") : tr("Mark as watched"), systemImage: seen ? "eye.slash" : "eye") { model.markFilm(t, !seen) }
             }
             CollectionsMenu(model: model, session: session, title: t)
+            if session.libraryTab == .publicMeta, let l = lists.sites.list {
+                Divider()
+                Button(tr("Remove from {list} on PMDB", ["list": l.name]), systemImage: "minus.circle", role: .destructive) { lists.sites.remove(e.id) { model.say(tr($0), "exclamationmark.triangle") } }
+            }
             if session.libraryTab == .history, model.hasStremioLogin {
                 Divider()
                 Button(tr("Clear Stremio watch history for this title…"), systemImage: "clock.badge.xmark", role: .destructive) { clearing = t }

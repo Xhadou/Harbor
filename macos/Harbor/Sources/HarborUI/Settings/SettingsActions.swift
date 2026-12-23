@@ -36,6 +36,7 @@ extension AppModel {
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }
+        await extras.sites.read(p)
     }
 
     /// The key the active profile uses for a service.

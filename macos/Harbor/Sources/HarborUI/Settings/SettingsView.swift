@@ -139,7 +139,8 @@ private struct SettingsTabs: View {
     @Namespace private var space
 
     var body: some View {
-        HStack(spacing: 26) {
+        // Longer names than the page is wide go past its edge, whole.
+        ScrollView(.horizontal) { HStack(spacing: 26) {
             ForEach(tabs) { t in
                 let on = t.id == picked
                 Button { pick(t.id) } label: {
@@ -154,9 +155,11 @@ private struct SettingsTabs: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .fixedSize()
             }
-            Spacer(minLength: 0)
-        }
+        } }
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .background(alignment: .bottom) { Rectangle().fill(Theme.ink.opacity(0.07)).frame(height: 1) }
     }
 }
@@ -249,6 +252,7 @@ private struct SettingsPartView: View {
         case .stremio: StremioPart(model: model)
         case .addons: AddonsPart(model: model)
         case .trackers: TrackersPart(model: model)
+        case .letterboxd: LetterboxdPart(model: model)
         case .appLanguage: AppLanguagePart(model: model)
         case .homeRows: HomeRowsPart(model: model)
         case .streamPriority: StreamPriorityPart(model: model)

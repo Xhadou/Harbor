@@ -32,7 +32,7 @@ struct SettingsSection {
 
 /// The parts that aren't plain rows.
 enum SettingsPart {
-    case you, profiles, harborAccount, stremio, addons, trackers
+    case you, profiles, harborAccount, stremio, addons, trackers, letterboxd
     case appLanguage, homeRows, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
     case dials, mpvOptions, shortcuts, homeServers
     case subtitleSources, subtitleOrder, subtitleSync, communitySync
@@ -255,7 +255,11 @@ enum SettingsCatalog {
 
     private static let trackers = SettingsPage(id: "trackers", label: trKey("Trackers"), symbol: "arrow.triangle.2.circlepath", tabs: [
         SettingsTab(id: "trackers", label: trKey("Trackers"), sections: [
-            SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) }, view: .trackers),
+            SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) } + [toggle("tracker.publicmetadb", "PublicMetaDB")], view: .trackers),
+        ]),
+        SettingsTab(id: "letterboxd", label: "Letterboxd", sections: [
+            SettingsSection(rows: [toggle("letterboxd.on", trKey("Enable Letterboxd integration")), toggle("letterboxd.name", trKey("Letterboxd username")), toggle("letterboxd.add", trKey("Custom lists")),
+                                   toggle("letterboxd.ratings", trKey("Show my rating on movie posters")), toggle("blurComments", trKey("Blur comments and reviews by default"))], view: .letterboxd),
         ]),
     ])
 

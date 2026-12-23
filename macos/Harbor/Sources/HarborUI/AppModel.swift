@@ -507,9 +507,10 @@ public final class AppModel {
         let look = homeArrangement
         let own = collectionShelves()
         async let readPins = pinnedShelves()
+        async let readFilms = letterboxdShelves()
         let named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let pins = await readPins
-        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        let pins = await readPins, films = await readFilms
+        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + films.map { HomeChoice(key: $0.id, name: $0.title, addon: "Letterboxd") } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -522,7 +523,7 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return own + pins + wanted.enumerated().compactMap { i, pair in
+        return own + pins + films + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -795,6 +796,7 @@ public final class AppModel {
     /// Ticks or unticks a film, or one episode; a tick also goes to the profile's Trakt and Simkl.
     public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
         guard await keepWatched(meta, video: video, on: on) else { return false }
+        extras.sites.ticked(meta, video.map { [seasonEpisode(meta.id, $0.id) ?? SeasonEpisode(season: $0.season, episode: $0.episode)] } ?? [], on)
         if on, let p = active, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: video?.id ?? meta.id) {
             Task { await trackers.addWatched(p.syncId, target) }
         }
@@ -817,6 +819,7 @@ public final class AppModel {
             log.warning("watched marks not saved: \(String(describing: error), privacy: .public)")
             return false
         }
+        extras.sites.ticked(meta, episodes, on)
         if on, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: "\(meta.id):\(episodes[0].season):\(episodes[0].episode)") {
             Task { await trackers.addWatched(p.syncId, target, episodes: episodes) }
         }

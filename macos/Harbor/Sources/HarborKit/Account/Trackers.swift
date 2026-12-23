@@ -291,7 +291,7 @@ public actor Trackers {
             }
             return mine.contains { k, e in (only == nil || only!.contains(k)) && e.t > (theirs[k]?.t ?? -1) }
         }
-        let signinsNewer = one(secrets, Self.signinsKey, incoming, only: Set(Tracker.allCases.map(\.key) + [LivePlaylists.key]))
+        let signinsNewer = one(secrets, Self.signinsKey, incoming, only: Set(Tracker.allCases.map(\.key) + [LivePlaylists.key, PublicMetaDb.key, Letterboxd.key]))
         let choicesNewer = one(store, Self.sourcesKey, incomingChoices, only: nil)
         return signinsNewer || choicesNewer
     }
@@ -316,14 +316,14 @@ public actor Trackers {
         if !quiet { changed(owner) }
     }
 
-    /// Another sign-in kept beside the trackers' (the Live TV playlists), as text.
+    /// Another sign-in kept beside the trackers' (the Live TV playlists, PublicMetaDB, Letterboxd), as text. `quiet`: as for `save`.
     func kept(_ owner: String, _ key: String) -> String? { signins()[owner]?[key]?.v }
 
-    func keep(_ owner: String, _ key: String, _ value: String?) {
+    func keep(_ owner: String, _ key: String, _ value: String?, quiet: Bool = false) {
         var all = signins()
-        all[owner, default: [:]][key] = SigninEntry(t: now(), v: value)
+        all[owner, default: [:]][key] = SigninEntry(t: quiet ? all[owner]?[key]?.t ?? 0 : now(), v: value)
         writeMap(secrets, Self.signinsKey, all)
-        changed(owner)
+        if !quiet { changed(owner) }
     }
 
     /// The answer for a profile that never chose; any choice made anywhere is later than it.
@@ -753,6 +753,10 @@ public struct Scrobbler {
     private let resyncs: Bool
     private let watchedAt: Double
     private let send: (String, Double) -> Void
+    /// PublicMetaDB is told places rather than starts and stops.
+    private var places: PlaceKeeper?
+
+    public init(places: PlaceKeeper) { self.init { _, _ in }; self.places = places }
 
     /// `resyncs`: a jump is told by another start, at most every half minute (Trakt shows the place).
     public init(point: Double? = nil, resyncs: Bool = false, send: @escaping (_ action: String, _ progress: Double) -> Void) {
@@ -764,6 +768,7 @@ public struct Scrobbler {
     private func pct(_ pos: Int, _ dur: Int) -> Double { Double(pos) * 100 / Double(dur) }
 
     public mutating func playing(_ pos: Int, _ dur: Int, now: Int = nowMs()) {
+        if places != nil { places?.playing(pos, dur, now: now); return }
         if dur < Self.stubMs { return }
         let before = seen
         seen = (pos, now)
@@ -778,6 +783,7 @@ public struct Scrobbler {
     }
 
     public mutating func paused(_ pos: Int, _ dur: Int) {
+        if places != nil { places?.paused(pos, dur, now: nowMs()); return }
         seen = nil
         if dur < Self.stubMs || last != "start" { return }
         last = "pause"
@@ -786,6 +792,7 @@ public struct Scrobbler {
 
     /// The end of this playback: the video ended, or the player was left.
     public mutating func finished(_ pos: Int, _ dur: Int) {
+        if places != nil { places?.finished(pos, dur, now: nowMs()); return }
         if dur < Self.stubMs || last == nil || last == "stop" { return }
         let p = pct(pos, dur)
         if Double(pos) / Double(dur) >= watchedAt {
