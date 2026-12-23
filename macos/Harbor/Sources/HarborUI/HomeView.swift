@@ -7,6 +7,7 @@ struct HomeView: View {
     let model: AppModel
     @State fileprivate var nav = CardNav()
     @State private var viewport: CGSize = .zero
+    @State private var tip = false
     @FocusState private var focused: Bool
     @Environment(\.windowWidth) private var windowWidth
 
@@ -23,7 +24,7 @@ struct HomeView: View {
                                 .overlay(alignment: .topTrailing) { if model.arranging { hidesHero.padding(.top, first ? 24 : 60).padding(.trailing, Theme.pageInset).transition(.opacity) } }
                                 .padding(.bottom, -8).id(HeroView.row)
                         }
-                        TmdbTip(model: model)
+                        if tip { TmdbTip(model: model, shown: $tip) }
                         if !first { again(sizes) }
                         ServicesRow(model: model, nav: nav, sizes: sizes)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
@@ -49,6 +50,7 @@ struct HomeView: View {
             }
             .scrollIndicators(.automatic)
             .quiets(nav)
+            .modifier(TmdbTip.Asks(model: model, shown: $tip))
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }

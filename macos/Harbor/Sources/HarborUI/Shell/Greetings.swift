@@ -295,32 +295,38 @@ struct NewsBand: View {
 /// Said once, on the first page it fits: it stays for that visit and never comes back.
 struct TmdbTip: View {
     let model: AppModel
-    @State private var shown = false
+    @Binding var shown: Bool
 
     var body: some View {
-        ZStack {
-            if shown {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(tr("Add a TMDB key for the full Harbor")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
-                        Text(tr("Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
-                    }
-                    Spacer(minLength: 0)
-                    Button(tr("Set up")) { model.openSettings(page: "advanced", tab: "metadata") }.buttonStyle(.setting)
-                    Button { withAnimation(Motion.quick) { shown = false } } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).frame(width: 26, height: 26).contentShape(Circle()) }
-                        .buttonStyle(.plain).foregroundStyle(Theme.inkMuted).help(tr("Dismiss")).accessibilityLabel(tr("Dismiss"))
-                }
-                .padding(16).background(Theme.elevated, in: .rect(cornerRadius: 14)).padding(.horizontal, Theme.pageInset)
-                .transition(.opacity)
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tr("Add a TMDB key for the full Harbor")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                Text(tr("Free key unlocks Trending, In Theaters, and per-service catalogs. 60 seconds.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
             }
+            Spacer(minLength: 0)
+            Button(tr("Set up")) { model.openSettings(page: "advanced", tab: "metadata") }.buttonStyle(.setting)
+            Button { withAnimation(Motion.quick) { shown = false } } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).frame(width: 26, height: 26).contentShape(Circle()) }
+                .buttonStyle(.plain).foregroundStyle(Theme.inkMuted).help(tr("Dismiss")).accessibilityLabel(tr("Dismiss"))
         }
-        .task(id: model.homeLoading) {
-            let tips = model.extras.greetings.tips
-            guard !model.homeLoading, model.active?.kid == false, let b = model.browse, b.tmdbKey == nil, tips.setUp, !tips.told(.tmdb) else { return }
-            tips.tell(.tmdb)
-            withAnimation(Motion.open) { shown = true }
+        .padding(16).background(Theme.elevated, in: .rect(cornerRadius: 14)).padding(.horizontal, Theme.pageInset)
+        .transition(.opacity)
+    }
+
+    /// Whether to say it on this visit. The page asks, so that a tip that isn't there takes no room.
+    struct Asks: ViewModifier {
+        let model: AppModel
+        @Binding var shown: Bool
+
+        func body(content: Content) -> some View {
+            content
+                .task(id: model.homeLoading) {
+                    let tips = model.extras.greetings.tips
+                    guard !model.homeLoading, model.curatesHome, model.active?.kid == false, let b = model.browse, b.tmdbKey == nil, !model.addons.contains(where: \.bringsTmdb), tips.setUp, !tips.told(.tmdb) else { return }
+                    tips.tell(.tmdb)
+                    withAnimation(Motion.open) { shown = true }
+                }
+                .onChange(of: model.browse?.tmdbKey) { _, k in if k != nil { withAnimation(Motion.quick) { shown = false } } }
         }
-        .onChange(of: model.browse?.tmdbKey) { _, k in if k != nil { withAnimation(Motion.quick) { shown = false } } }
     }
 }
 

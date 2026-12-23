@@ -140,4 +140,10 @@ struct AddonModelTests {
         #expect(Stremio.nameSearchPath(id: "tmdb:movie:1", name: "  ") == nil)
         #expect(Stremio.nameSearchPath(id: "tt1", name: "Heat") == nil)
     }
+
+    @Test func someAddonsBringWhatATmdbKeyWould() {
+        func addon(_ id: String, _ name: String) -> Addon { Addon(base: "https://a.example", name: name, resources: [], id: id) }
+        #expect(addon("com.aio.metadata", "AIOMetadata").bringsTmdb && addon("com.stremio.streaming-catalogs", "Streaming Catalogs").bringsTmdb && addon("x", "The TMDB Addon").bringsTmdb)
+        #expect(!addon("com.linvo.cinemeta", "Cinemeta").bringsTmdb && !addon("", "Sources").bringsTmdb)
+    }
 }
