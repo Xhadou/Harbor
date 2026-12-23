@@ -24,7 +24,7 @@ struct OmdbBudgetPart: View {
     private var key: Bool { model.browse?.omdbKey?.isEmpty == false }
 
     private var words: String {
-        guard key else { return tr("Save an OMDB key in Library & metadata to enable rating fetches.") }
+        guard key else { return tr("Not set") }
         if budget.keyInvalid { return tr("Key rejected. Check it on Library & metadata.") }
         return tr("{used} / {limit} requests today.", ["used": budget.used, "limit": budget.limit]) + (budget.exhausted ? " " + tr("Budget exhausted, resets at midnight UTC.") : "")
     }

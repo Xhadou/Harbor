@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-// Advanced › Webhooks (webhooks-panel.tsx): where alerts go, what is told, and rules.
+// Webhooks (webhooks-panel.tsx): where alerts go, what is told, and rules.
 
 extension SettingsCatalog {
     private static func alert(_ id: String, _ label: String, _ desc: String?, get: @escaping @MainActor (AlertSettings) -> Bool, set: @escaping @MainActor (inout AlertSettings, Bool) -> Void) -> SettingsRow {
@@ -12,24 +12,26 @@ extension SettingsCatalog {
         alert("source.\(s.rawValue)", label, desc, get: { $0.sends(s) }, set: { $0.turn(s, $1) })
     }
 
-    static let webhookTab = SettingsTab(id: "webhooks", label: trKey("Webhooks"), sections: [
-        SettingsSection(title: trKey("Where alerts go"), subtitle: trKey("Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first."),
-                        rows: [toggle("webhooks.desktop", trKey("Desktop notifications")), toggle("webhooks.discord", trKey("Discord webhook URL")), toggle("webhooks.telegram", "Telegram")],
-                        view: .made { AnyView(AlertWaysPart(desk: $0.extras.alerts)) }),
-        SettingsSection(title: trKey("What to send"), subtitle: trKey("Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it."), rows: [
-            source(.library, trKey("My library"), trKey("Episodes and movies from shows you've saved on Stremio.")),
-            source(.all, trKey("All upcoming"), trKey("Everything releasing in the current month from TMDB.")),
-            source(.trakt, trKey("My Trakt"), trKey("Upcoming episodes and movies from your Trakt watchlist.")),
-            source(.anticipated, trKey("Anticipated"), trKey("The most anticipated upcoming releases on Trakt. No login needed.")),
-            source(.custom, trKey("Custom calendar"), trKey("Anything matching your Custom calendar: tracked people, genres, providers, countries.")),
+    static let webhooks = SettingsPage(id: "webhooks", label: trKey("Webhooks"), symbol: "bell.badge", more: true, tabs: [
+        SettingsTab(id: "webhooks", label: trKey("Webhooks"), sections: [
+            SettingsSection(title: trKey("Where alerts go"), subtitle: trKey("Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first."),
+                            rows: [toggle("webhooks.desktop", trKey("Desktop notifications")), toggle("webhooks.discord", trKey("Discord webhook URL")), toggle("webhooks.telegram", "Telegram")],
+                            view: .made { AnyView(AlertWaysPart(desk: $0.extras.alerts)) }),
+            SettingsSection(title: trKey("What to send"), subtitle: trKey("Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it."), rows: [
+                source(.library, trKey("My library"), trKey("Episodes and movies from shows you've saved on Stremio.")),
+                source(.all, trKey("All upcoming"), trKey("Everything releasing in the current month from TMDB.")),
+                source(.trakt, trKey("My Trakt"), trKey("Upcoming episodes and movies from your Trakt watchlist.")),
+                source(.anticipated, trKey("Anticipated"), trKey("The most anticipated upcoming releases on Trakt. No login needed.")),
+                source(.custom, trKey("Custom calendar"), trKey("Anything matching your Custom calendar: tracked people, genres, providers, countries.")),
+            ]),
+            SettingsSection(title: trKey("Media types"), subtitle: trKey("Choose which types of releases to include in calendar alerts."), rows: [
+                alert("movies", trKey("Movies"), trKey("Include film releases from every source you turned on above."), get: { $0.takes("notifyMovies") }, set: { $0.turn("notifyMovies", $1) }),
+                alert("tv", trKey("TV"), trKey("Include series premieres and new episodes. Anime is counted separately."), get: { $0.takes("notifyTv") }, set: { $0.turn("notifyTv", $1) }),
+                alert("anime", trKey("Anime"), trKey("Include anime episodes and seasons, even when TV is turned off."), get: { $0.takes("notifyAnime") }, set: { $0.turn("notifyAnime", $1) }),
+            ]),
+            SettingsSection(title: trKey("Rules"), subtitle: trKey("Choose which releases trigger an alert and where each alert goes."), rows: [toggle("webhooks.rules", trKey("New rule"))],
+                            view: .made { AnyView(AlertRulesPart(model: $0, desk: $0.extras.alerts)) }),
         ]),
-        SettingsSection(title: trKey("Media types"), subtitle: trKey("Choose which types of releases to include in calendar alerts."), rows: [
-            alert("movies", trKey("Movies"), trKey("Include film releases from every source you turned on above."), get: { $0.takes("notifyMovies") }, set: { $0.turn("notifyMovies", $1) }),
-            alert("tv", trKey("TV"), trKey("Include series premieres and new episodes. Anime is counted separately."), get: { $0.takes("notifyTv") }, set: { $0.turn("notifyTv", $1) }),
-            alert("anime", trKey("Anime"), trKey("Include anime episodes and seasons, even when TV is turned off."), get: { $0.takes("notifyAnime") }, set: { $0.turn("notifyAnime", $1) }),
-        ]),
-        SettingsSection(title: trKey("Rules"), subtitle: trKey("Choose which releases trigger an alert and where each alert goes."), rows: [toggle("webhooks.rules", trKey("New rule"))],
-                        view: .made { AnyView(AlertRulesPart(model: $0, desk: $0.extras.alerts)) }),
     ])
 }
 

@@ -20,7 +20,7 @@ public struct RootView: View {
                 MainView(model: model)
                     .opacity(shown ? 1 : 0.01)
                     .allowsHitTesting(shown)
-                    .accessibilityHidden(!shown || model.covered)
+                    .accessibilityHidden(!shown || model.covered || model.extras.greetings.isUp)
                     .id("main-\(model.active?.syncId ?? "")-\(model.language == "ar")")
                     .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }

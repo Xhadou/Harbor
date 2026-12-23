@@ -73,6 +73,7 @@ struct SettingLine<Lead: View, Control: View>: View {
     @Environment(\.settingsKeys) private var keys
     @State private var hovered = false
     @State private var frame: CGRect = .zero
+    @State private var hasField = false
 
     var body: some View {
         let lit = keys?.lit == id
@@ -106,10 +107,26 @@ struct SettingLine<Lead: View, Control: View>: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("settings")) } action: { frame = $0; tell() }
         .onAppear { tell() }
         .onDisappear { keys?.drop(id) }
-        .accessibilityElement(children: .combine)
+        .onPreferenceChange(FieldInRow.self) { hasField = $0 }
+        // A field has to stay an element of its own, or nothing but the pointer reaches it.
+        .accessibilityElement(children: hasField ? .contain : .combine)
+        .modifier(RowPress(press: hasField ? nil : press))
     }
 
     private func tell() { keys?.place(id, .init(frame: frame, press: press, step: step)) }
+}
+
+private struct FieldInRow: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// The row's press for VoiceOver, also where the control is only a chevron.
+private struct RowPress: ViewModifier {
+    let press: (() -> Void)?
+    func body(content: Content) -> some View {
+        if let press { content.accessibilityAddTraits(.isButton).accessibilityAction { press() } } else { content }
+    }
 }
 
 extension SettingLine where Lead == EmptyView {
@@ -391,6 +408,7 @@ struct SettingField: View {
         .onExitCommand { focus.wrappedValue = false; leave() }
         .padding(.horizontal, 12)
         .frame(width: width, height: 34)
+        .preference(key: FieldInRow.self, value: true)
         .background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
         .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.5))
     }

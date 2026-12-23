@@ -116,7 +116,7 @@ final class StartupArt {
     /// Nil when it was taken in, else why not.
     func put(_ url: URL?, _ r: Role) -> String? {
         if let url {
-            guard let data = try? Data(contentsOf: url), let image = NSImage(data: data), image.size.width > 0 else { return tr("artwork.error.invalid") }
+            guard let data = try? Data(contentsOf: url), let image = NSImage(data: data), image.size.width > 0 else { return tr("Couldn’t read this file. Choose GIF, PNG, JPEG or WebP.") }
             guard data.count <= Self.most, image.representations.allSatisfy({ $0.pixelsWide <= 4096 && $0.pixelsHigh <= 4096 }) else { return tr("artwork.error.large") }
             guard (try? data.write(to: Self.file(r), options: .atomic)) != nil else { return tr("artwork.error.storage") }
         } else { try? FileManager.default.removeItem(at: Self.file(r)) }
@@ -163,7 +163,7 @@ struct StartupArtPart: View {
     var body: some View {
         SettingLines {
             line(.loading, tr("artwork.loading"), tr("artwork.loadingHint"))
-            line(.launch, tr("artwork.launch"), tr("artwork.launchHint"))
+            line(.launch, tr("artwork.launch"), tr("Shown when Harbor opens."))
         }
         Text(tr("artwork.local")).font(.system(size: 12)).foregroundStyle(Theme.inkSubtle)
     }
@@ -192,7 +192,7 @@ struct StartupArtPart: View {
 extension SettingsCatalog {
     static let iconTab = SettingsTab(id: "icon", label: trKey("Icon"), sections: [
         SettingsSection(title: trKey("App icon"), subtitle: trKey("The icon in the Dock updates right away."), rows: [toggle("customAppIcon", trKey("App icon"))], view: .made { AnyView(AppIconPart(model: $0)) }),
-        SettingsSection(title: trKey("artwork.title"), subtitle: trKey("artwork.hint"), rows: [toggle("artwork.loading", trKey("artwork.loading")), toggle("artwork.launch", trKey("artwork.launch"))],
+        SettingsSection(title: trKey("artwork.title"), subtitle: trKey("Use a GIF or an image. Up to 8 MB."), rows: [toggle("artwork.loading", trKey("artwork.loading")), toggle("artwork.launch", trKey("artwork.launch"))],
                         view: .made { AnyView(StartupArtPart(model: $0)) }),
     ])
 }

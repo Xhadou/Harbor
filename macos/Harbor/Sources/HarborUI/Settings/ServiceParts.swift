@@ -116,7 +116,7 @@ private struct StreamingPart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ChoiceGrid(id: "services.streaming", items: StreamingServices.all, minimum: 150, maximum: 220, spacing: 10, pick: { flip($0.key) }) { s, lit in
+            ChoiceGrid(id: "services.streaming", items: StreamingServices.all, minimum: 150, maximum: .infinity, spacing: 10, pick: { flip($0.key) }) { s, lit in
                 let on = StreamingServices.on(s.key, model.setting("streaming"))
                 HStack(spacing: 10) {
                     Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 14)).contentTransition(.symbolEffect(.replace))

@@ -107,7 +107,7 @@ enum SettingsCatalog {
 
     static let pages: [SettingsPage] = [
         general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
-        tuning, shaders, torrents, streamFilters, plugins, storage, playerLayout, relay, licences,
+        tuning, shaders, torrents, streamFilters, plugins, storage, playerLayout, badges, awardIconPage, webhooks, relay, licences,
     ]
 
     // MARK: Pieces
@@ -609,9 +609,6 @@ enum SettingsCatalog {
             sourceOrderSection,
             SettingsSection(title: trKey("API budget"), rows: [toggle("omdb.budget", trKey("OMDB daily budget"))], view: .made { AnyView(OmdbBudgetPart(model: $0)) }),
         ] + localLibrary),
-        badgeTab,
-        awardIconTab,
-        webhookTab,
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),

@@ -141,6 +141,7 @@ struct SourcesView: View {
                                 .foregroundStyle(Theme.accent)
                         }
                         HostMatch(match: host?.closeness(s.parsed), long: true)
+                        StreamBadgeChips(desk: model.streamBadges, source: s, art: model.flag("showQualityBadge"))
                     }
                     Text(line).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
                     if let words = description(s), !words.isEmpty {

@@ -34,6 +34,8 @@ final class GreetingDesk {
         }
     }
 
+    var isUp: Bool { step != nil || showsNews }
+
     func showNews() { withAnimation(Motion.open) { showsNews = true } }
 
     func closeNews() {

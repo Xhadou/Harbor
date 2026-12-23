@@ -2,22 +2,26 @@ import HarborKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Advanced › Badges (stream-badges-panel) and Advanced › Award Icons (award-icons-panel.tsx).
+// Badges (stream-badges-panel) and Award Icons (award-icons-panel.tsx).
 
 extension SettingsCatalog {
-    static let badgeTab = SettingsTab(id: "badges", label: trKey("Badges"), sections: [
-        SettingsSection(title: trKey("Custom rules"),
-                        subtitle: trKey("Your own badges, matched against the stream's name with a pattern. Great for release groups, providers, or anything the built-in badges don't cover. Imported packs land here too."),
-                        rows: [toggle("badges.rules", trKey("Add a rule"))], view: .made { AnyView(BadgeRulesPart(model: $0, desk: $0.streamBadges)) }),
-        SettingsSection(title: trKey("Packs & import"),
-                        subtitle: trKey("Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too."),
-                        rows: [toggle("badges.packs", trKey("Curated packs and link import")), toggle("badges.link", trKey("Import from a link")), toggle("badges.export", trKey("Export my setup"))],
-                        view: .made { AnyView(BadgePacksPart(model: $0, desk: $0.streamBadges)) }),
+    static let badges = SettingsPage(id: "badges", label: trKey("Badges"), symbol: "checkmark.seal", more: true, tabs: [
+        SettingsTab(id: "badges", label: trKey("Badges"), sections: [
+            SettingsSection(title: trKey("Custom rules"),
+                            subtitle: trKey("Your own badges, matched against the stream's name with a pattern. Great for release groups, providers, or anything the built-in badges don't cover. Imported packs land here too."),
+                            rows: [toggle("badges.rules", trKey("Add a rule"))], view: .made { AnyView(BadgeRulesPart(model: $0, desk: $0.streamBadges)) }),
+            SettingsSection(title: trKey("Packs & import"),
+                            subtitle: trKey("Rulesets bring a full badge set with their own matching. Art remaps only swap the pictures on Harbor's built-in badges. Anything shared as a badges.json link imports here too."),
+                            rows: [toggle("badges.packs", trKey("Curated packs and link import")), toggle("badges.link", trKey("Import from a link")), toggle("badges.export", trKey("Export my setup"))],
+                            view: .made { AnyView(BadgePacksPart(model: $0, desk: $0.streamBadges)) }),
+        ]),
     ])
 
-    static let awardIconTab = SettingsTab(id: "awardIcons", label: trKey("Award Icons"), sections: [
-        SettingsSection(rows: [toggle("awards.install", trKey("Install a pack"))], view: .made { AnyView(AwardPacksPart(model: $0, icons: $0.awardIcons)) }),
-        SettingsSection(title: trKey("Customize each award"), rows: [toggle("awards.each", trKey("Customize each award"))], view: .made { AnyView(EachAwardPart(icons: $0.awardIcons)) }),
+    static let awardIconPage = SettingsPage(id: "awardIcons", label: trKey("Award Icons"), symbol: "trophy", more: true, tabs: [
+        SettingsTab(id: "awardIcons", label: trKey("Award Icons"), sections: [
+            SettingsSection(rows: [toggle("awards.install", trKey("Install a pack"))], view: .made { AnyView(AwardPacksPart(model: $0, icons: $0.awardIcons)) }),
+            SettingsSection(title: trKey("Customize each award"), rows: [toggle("awards.each", trKey("Customize each award"))], view: .made { AnyView(EachAwardPart(icons: $0.awardIcons)) }),
+        ]),
     ])
 }
 
