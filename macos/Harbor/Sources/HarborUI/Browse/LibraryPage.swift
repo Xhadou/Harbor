@@ -31,8 +31,8 @@ struct LibraryPage: View {
     /// Everything of the tab, before its controls.
     private var all: [LibraryEntry] {
         switch tab {
-        case .saved: session.library.saved
-        case .history: session.library.history
+        case .saved: LibraryEntry.beside(session.library.saved, lists.onTrakt.compactMap(\.saved))
+        case .history: LibraryEntry.beside(session.library.history, lists.history)
         case .trakt: lists.traktHistory ? lists.history : lists.watchlist
         case .simkl: lists.simklEntries.filter { $0.statuses.contains(lists.simklStatus) }.map(\.saved)
         case .publicMeta: lists.sites.items.map(\.saved)
@@ -121,7 +121,11 @@ struct LibraryPage: View {
             // A service disconnected since: back to the library.
             if !offered.contains(tab) { session.libraryTab = .saved }
         }
-        .task(id: tab) { nav.set(nil); await lists.load(tab) }
+        .task(id: tab) {
+            nav.set(nil)
+            await lists.load(tab)
+            if tab == .saved { await session.readElsewhere() }
+        }
         .task(id: "\(session.libraryView.sort)\(tab)\(phase)") { if session.libraryView.sort == .year { await learnYears() } }
         .asks($clearing, on: model.desk, title: { _ in tr("Clear Stremio watch history for this title?") }, text: { _ in tr("Its places and watched marks are taken out of your Stremio account. The title stays in your library if you saved it.") }, action: { _ in tr("Clear title history") }, go: { clear($0) })
     }
@@ -279,7 +283,7 @@ struct LibraryPage: View {
                 PanelRule()
                 Button(tr("Remove from {list} on PMDB", ["list": l.name]), systemImage: "minus.circle", role: .destructive) { lists.sites.remove(e.id) { model.say(tr($0), "exclamationmark.triangle") } }
             }
-            if session.libraryTab == .history, model.hasStremioLogin {
+            if session.libraryTab == .history, model.hasStremioLogin, session.library.history.contains(where: { $0.id == e.id }) {
                 PanelRule()
                 Button(tr("Clear Stremio watch history for this title…"), systemImage: "clock.badge.xmark", role: .destructive) { clearing = t }
             }

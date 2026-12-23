@@ -14,7 +14,14 @@ extension AppModel {
     }
 
     /// Everything left part-way, from where Settings say, with finished episodes moved on to the next.
+    /// While Stremio's library can't be read, what was last seen stays under what was watched since.
     func gatherContinue(_ p: Profile) async -> [ContinueItem] {
+        let now = await continueNow(p)
+        guard libraryUnread, !privateWatching else { return now }
+        return now + home.continueWatching.filter { kept in !now.contains { $0.title.id == kept.title.id } }
+    }
+
+    private func continueNow(_ p: Profile) async -> [ContinueItem] {
         let rules = continueRules, points = WatchedPoints(settings: settings)
         var own: [LibItem]
         if privateWatching {
@@ -34,9 +41,22 @@ extension AppModel {
         for t in [Tracker.trakt, .simkl] where rules.trackers.contains(t) {
             if let found = await trackers.places(p.syncId, t) { places += found; keptPlaces[t] = found } else { places += keptPlaces[t] ?? [] }
         }
+        if rules.publicMeta {
+            if let found = await publicMetaPlaces(p) { places += found; keptPlaces[nil] = found } else { places += keptPlaces[nil] ?? [] }
+        }
         let gone = places.isEmpty ? [:] : TrackerDismissals(store, profile: p.syncId).all
         let all = TrackerPlaces.merged(own, places, gone: gone) { !$0.inProgress(point: point($0.id)) }
         return await movedOn(all, rules, p)
+    }
+
+    /// What was left part-way on PublicMetaDB, under the ids titles go by here where they can be found out; nil when it couldn't be asked.
+    private func publicMetaPlaces(_ p: Profile) async -> [TrackerPlace]? {
+        guard extras.sites.publicMetaState.connected else { return [] }
+        guard let found = try? await extras.sites.publicMeta.places(p.syncId) else { return nil }
+        guard let b = browse else { return TrackerPlaces.publicMeta(found) { _ in nil } }
+        let unknown = TrackerPlaces.publicMeta(Array(found.prefix(60))) { b.ids.imdb($0) }.map(\.item).filter { $0.id.hasPrefix("tmdb:") }.map(TitleRef.init)
+        if b.hasKey { await withTaskGroup(of: Void.self) { g in for t in unknown { g.addTask { _ = await b.resolved(t) } } } }
+        return TrackerPlaces.publicMeta(found) { b.ids.imdb($0) }
     }
 
     /// The first 20 that still have something to go on with. Shows are asked about a few at a time.
@@ -52,7 +72,7 @@ extension AppModel {
             for (item, from) in batch {
                 var c = ContinueItem(item)
                 c.anime = isAnime(id: item.id, genres: []) || from?.anime == true ? true : nil
-                c.from = from?.tracker.rawValue
+                c.from = from?.from
                 guard shows.contains(where: { $0.id == item.id }) else { out.append(c); continue }
                 guard let meta = metas[item.id] else { continue }
                 if isAnime(id: meta.id, genres: meta.genres) { c.anime = true }
@@ -111,12 +131,16 @@ extension AppModel {
         guard let p = active else { return }
         frames.kept.forget([KeptFrames.key(profile: p.syncId, title: item.title.id)])
         let rules = continueRules
-        guard !rules.trackers.isEmpty else { return }
+        guard !rules.trackers.isEmpty || rules.publicMeta else { return }
         let held = keptPlaces.values.flatMap { $0 }.filter { $0.item.id == item.title.id || $0.alternates.contains(item.title.id) }
         TrackerDismissals(store, profile: p.syncId).add([item.title.id] + held.flatMap { [$0.item.id] + $0.alternates }, now: nowMs())
         guard rules.clearsTrackers else { return }
-        let trackers = trackers
-        Task { for h in held { await trackers.forget(p.syncId, h) } }
+        let trackers = trackers, site = extras.sites.publicMeta
+        Task {
+            for h in held {
+                if h.tracker != nil { await trackers.forget(p.syncId, h) } else if let place = h.place { await site.dismiss(p.syncId, place) }
+            }
+        }
     }
 }
 
@@ -171,11 +195,13 @@ final class FrameDesk {
 
 /// The tracker a title was left part-way at, on its card.
 struct TrackerCorner: View {
-    let tracker: Tracker
+    let from: String
+
+    private var name: String { from == TrackerPlace.publicMeta ? "PublicMetaDB" : Tracker(rawValue: from)?.label ?? "" }
 
     var body: some View {
-        Text(tracker.label).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white)
+        Text(name).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white)
             .padding(.horizontal, 7).padding(.vertical, 3).background(.black.opacity(0.6), in: .capsule).padding(8)
-            .help(tracker == .trakt ? tr("Paused on Trakt") : tr("Paused on Simkl"))
+            .help(from == Tracker.trakt.rawValue ? tr("Paused on Trakt") : from == Tracker.simkl.rawValue ? tr("Paused on Simkl") : "PublicMetaDB")
     }
 }

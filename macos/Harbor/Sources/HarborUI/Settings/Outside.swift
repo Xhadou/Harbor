@@ -58,6 +58,8 @@ struct Connection: Equatable {
     var own: Bool
     var connected: Bool
     var name: String?
+    /// When it was signed in to, in ms.
+    var since: Int?
 }
 
 /// MyAnimeList and AniList are signed in to on their own pages.
@@ -67,34 +69,53 @@ enum BrowserSignIn {
     nonisolated static var malClientId: String { Bundle.main.object(forInfoDictionaryKey: "HarborMalClientId") as? String ?? "" }
     static let aniListPage = URL(string: "https://anilist.co/api/v2/oauth/authorize?client_id=59748&response_type=token")!
 
-    /// MyAnimeList's answer (its tokens), or nil when the sheet was closed.
-    static func mal(_ http: HTTPClient) async throws -> [String: String]? {
-        let bytes = SymmetricKey(size: .init(bitCount: 384)).withUnsafeBytes { Data($0) }
-        let verifier = bytes.map { String(format: "%02x", $0) }.joined()
-        let state = UUID().uuidString
-        var page = URLComponents(string: "https://myanimelist.net/v1/oauth2/authorize")!
-        page.queryItems = [
-            .init(name: "response_type", value: "code"), .init(name: "client_id", value: malClientId),
-            .init(name: "code_challenge", value: verifier), .init(name: "code_challenge_method", value: "plain"),
-            .init(name: "state", value: state), .init(name: "redirect_uri", value: "harbor-mac://mal"),
-        ]
-        guard let back = try await sheet(page.url!, scheme: "harbor-mac") else { return nil }
-        let items = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        guard items.first(where: { $0.name == "state" })?.value == state, let code = items.first(where: { $0.name == "code" })?.value else { return [:] }
-        var form = URLComponents()
-        form.queryItems = [
-            .init(name: "client_id", value: malClientId), .init(name: "grant_type", value: "authorization_code"), .init(name: "code", value: code),
-            .init(name: "code_verifier", value: verifier), .init(name: "redirect_uri", value: "harbor-mac://mal"),
-        ]
-        let answer = try await http.send(HTTPRequest(
-            "POST", "https://myanimelist.net/v1/oauth2/token", headers: ["Content-Type": "application/x-www-form-urlencoded"],
-            body: Data((form.percentEncodedQuery ?? "").utf8)))
-        guard answer.ok, let o = answer.json?.object else { return [:] }
-        var out: [String: String] = [:]
-        for key in ["access_token", "refresh_token"] { out[key] = o[key]?.text }
-        out["expires_at"] = o["expires_in"]?.looseInt.map { String(nowMs() / 1000 + $0) }
-        return out
+    /// A stand-in takes the calls: its test must not open anybody's real page.
+    static func open(_ page: URL) { if !standsIn { NSWorkspace.shared.open(page) } }
+    private static var standsIn: Bool { HarborEnvironment.current["HARBOR_DEV_OUTSIDE"]?.isEmpty == false }
+
+    /// One try at MyAnimeList: its page, and what turns the code it gives into tokens.
+    struct Mal {
+        private let verifier = SymmetricKey(size: .init(bitCount: 384)).withUnsafeBytes { $0.map { String(format: "%02x", $0) }.joined() }
+        private let state = UUID().uuidString
+
+        private var page: URL {
+            var page = URLComponents(string: "https://myanimelist.net/v1/oauth2/authorize")!
+            page.queryItems = [
+                .init(name: "response_type", value: "code"), .init(name: "client_id", value: malClientId),
+                .init(name: "code_challenge", value: verifier), .init(name: "code_challenge_method", value: "plain"),
+                .init(name: "state", value: state), .init(name: "redirect_uri", value: "harbor-mac://mal"),
+            ]
+            return page.url!
+        }
+
+        /// The code the page handed back by itself; nil when it was closed, or never came back.
+        @MainActor func ask() async -> String? {
+            guard !standsIn, let back = try? await sheet(page, scheme: "harbor-mac") else { return nil }
+            let items = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            guard items.first(where: { $0.name == "state" })?.value == state else { return nil }
+            return items.first { $0.name == "code" }?.value
+        }
+
+        /// MyAnimeList's answer (its tokens); empty when it said no.
+        func tokens(_ code: String, _ http: HTTPClient) async throws -> [String: String] {
+            var form = URLComponents()
+            form.queryItems = [
+                .init(name: "client_id", value: malClientId), .init(name: "grant_type", value: "authorization_code"), .init(name: "code", value: code),
+                .init(name: "code_verifier", value: verifier), .init(name: "redirect_uri", value: "harbor-mac://mal"),
+            ]
+            let answer = try await http.send(HTTPRequest(
+                "POST", "https://myanimelist.net/v1/oauth2/token", headers: ["Content-Type": "application/x-www-form-urlencoded"],
+                body: Data((form.percentEncodedQuery ?? "").utf8)))
+            guard answer.ok, let o = answer.json?.object else { return [:] }
+            var out: [String: String] = [:]
+            for key in ["access_token", "refresh_token"] { out[key] = o[key]?.text }
+            out["expires_at"] = o["expires_in"]?.looseInt.map { String(nowMs() / 1000 + $0) }
+            return out
+        }
     }
+
+    /// The page isn't needed any more: the code was pasted, or the question closed.
+    static func putAway() { anchor.session?.cancel(); anchor.session = nil }
 
     /// AniList gives its token in a page's address, which the viewer copies: the address, or the token alone.
     nonisolated static func aniListToken(_ pasted: String) -> [String: String] {

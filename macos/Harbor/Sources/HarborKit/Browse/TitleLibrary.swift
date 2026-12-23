@@ -158,6 +158,35 @@ public actor TitleLibrary {
         return try await load()
     }
 
+    /// Puts many in, leaving alone what is there already; how many went in. `step` hears how far it is.
+    public func add(_ all: [Meta], step: @Sendable (_ done: Int, _ of: Int) async -> Void = { _, _ in }) async throws -> Int {
+        let have = try await load()
+        let new = all.filter { !have.contains($0) }.map { m in (meta: m, forms: [m.id] + (m.imdbId.flatMap { $0 == m.id ? nil : [$0] } ?? [])) }
+        guard !new.isEmpty else { return 0 }
+        guard let key = await key() else {
+            guard try await vault.recordTitles(profile.syncId, new) else { throw Locked() }
+            return new.count
+        }
+        if let share = shared {
+            let s = await withRecords(share), t = now()
+            var writes: [String: [(ids: [String], on: Bool, t: Int)]] = [:]
+            for m in new {
+                let there = cloud.contains { m.forms.contains($0.id) && !$0.removed }
+                for w in s.writes(m.forms, on: true, inCloud: there, t: t) { writes[w.profile, default: []].append((m.forms, w.on, w.t)) }
+            }
+            for (p, list) in writes { guard try await vault.recordOwnerships(p, list) else { throw Locked() } }
+        }
+        // One that can't be saved doesn't stop the rest.
+        var added = 0, first: Error?
+        for (i, m) in new.enumerated() {
+            let id = cloud.first { m.forms.contains($0.id) }?.id ?? m.meta.id
+            do { try await stremio.setInLibrary(key, id: id, type: m.meta.type, name: m.meta.name, poster: m.meta.poster, on: true); added += 1 } catch { first = first ?? error }
+            await step(i + 1, new.count)
+        }
+        if added == 0, let first { throw first }
+        return added
+    }
+
     /// Forgets what was watched of a title in the Stremio account. False where the history isn't
     /// Stremio's to clear: an anime id, or a profile whose watching is its own record.
     public func clearHistory(_ id: String) async throws -> Bool {

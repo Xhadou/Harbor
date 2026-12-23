@@ -38,7 +38,7 @@ import Testing
         for c in file["numbers"]!.array! {
             let e = c["ep"]!.object!
             let pairs = AnimeCore.coordPairs(season: e.double("season"), episode: e.double("episode"), imdbSeason: e.double("imdbSeason"), imdbEpisode: e.double("imdbEpisode"))
-            #expect(AnimeEntries.number(maps[c["map"]!.int!], pairs) == c["number"]?.int, "\(c)")
+            #expect(AnimeSourceNames.number(maps[c["map"]!.int!], pairs) == c["number"]?.int, "\(c)")
         }
     }
 
@@ -80,13 +80,13 @@ import Testing
             if r.url.contains("imdb_id=tt9") { throw Unreachable() }
             return HTTPResponse(status: 404, body: Data())
         }
-        let entries = AnimeEntries(http: http, store: store, now: clock.read)
+        let entries = AnimeSourceNames(http: http, store: store, now: clock.read)
         func find(_ id: String, _ s: Int, _ e: Int) async -> String? { await entries.entry(id, imdb: nil, StreamEpisode(season: s, episode: e), title: "A", known: true) }
         #expect(await find("tt1", 1, 1) == "kitsu:10:1")
         #expect(await find("tt1", 2, 2) == "kitsu:20:2")
         let before = http.sent.count
         #expect(await find("tt1", 2, 2) == "kitsu:20:2")
-        #expect(await AnimeEntries(http: http, store: store, now: clock.read).entry("tt1", imdb: nil, StreamEpisode(season: 2, episode: 2), title: "A", known: true) == "kitsu:20:2")
+        #expect(await AnimeSourceNames(http: http, store: store, now: clock.read).entry("tt1", imdb: nil, StreamEpisode(season: 2, episode: 2), title: "A", known: true) == "kitsu:20:2")
         #expect(http.sent.count == before)
         // A miss is believed for six hours, and one that nobody answered not at all.
         #expect(await find("tt5", 1, 1) == nil)
@@ -97,6 +97,6 @@ import Testing
         #expect(await find("tt9", 1, 1) == nil)
         let failed = http.sent.count
         #expect(await find("tt9", 1, 1) == nil && http.sent.count > failed)
-        #expect(!AnimeEntries.eligible("tt1", StreamEpisode(season: 0, episode: 1)) && !AnimeEntries.eligible("own:1", StreamEpisode(season: 1, episode: 1)))
+        #expect(!AnimeSourceNames.eligible("tt1", StreamEpisode(season: 0, episode: 1)) && !AnimeSourceNames.eligible("own:1", StreamEpisode(season: 1, episode: 1)))
     }
 }

@@ -6,12 +6,12 @@ import SwiftUI
 
 /// What is remembered between searches while the app is open.
 @MainActor final class SourceMind {
-    let anime: AnimeEntries
+    let anime: AnimeSourceNames
     var shelf = SourceShelf()
     private var titles: [String: Meta] = [:]
     private var order: [String] = []
 
-    init(http: HTTPClient) { anime = AnimeEntries(http: http, store: FileStore("anime-entries"), folder: AppPaths.caches.appending(path: "anime-entries")) }
+    init(http: HTTPClient) { anime = AnimeSourceNames(http: http, store: FileStore("anime-entries"), folder: AppPaths.caches.appending(path: "anime-entries")) }
 
     func keep(_ m: Meta, for id: String) -> Meta {
         for id in Set([id, m.id]) {
@@ -77,7 +77,7 @@ extension AppModel {
         var b = SourceBrief(request: r, meta: m, question: SourceQuestion(type: r.title.type, ids: [r.videoId]))
         let genres = r.title.genres.isEmpty ? m?.genres ?? [] : r.title.genres
         let known = anime || isAnime(id: id, genres: genres)
-        if let e = video(r, m), anime || AnimeEntries.eligible(id, e), known || genres.isEmpty || genres.contains(where: { $0.lowercased().contains("animation") }) {
+        if let e = video(r, m), anime || AnimeSourceNames.eligible(id, e), known || genres.isEmpty || genres.contains(where: { $0.lowercased().contains("animation") }) {
             b.entry = await mind.anime.entry(id, imdb: m?.imdbId, e, title: r.title.name, known: known)
         }
         if anime, let n = await mind.anime.kitsu(id) { b.names = await mind.anime.names(kitsu: n) }

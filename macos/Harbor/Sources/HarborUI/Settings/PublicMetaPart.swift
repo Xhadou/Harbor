@@ -8,12 +8,16 @@ struct PublicMetaLine: View {
 
     var body: some View {
         let state = model.extras.sites.publicMetaState, other = model.isMain ? nil : model.primary
-        SettingLine(id: "tracker.publicmetadb", title: "PublicMetaDB", desc: text(state), press: state.own ? { act(state) } : nil, step: other == nil ? nil : { use($0 > 0) }) {
+        SettingLine(id: "tracker.publicmetadb", title: "PublicMetaDB", desc: text(state), press: state.own && !state.connected ? { act(state) } : nil, step: other == nil ? nil : { use($0 > 0) }) {
+            TrackerLogo(file: "services/publicmetadb.svg", size: 28).frame(width: 56, height: 56).background(Theme.elevated, in: .circle)
+        } control: {
             HStack(spacing: 10) {
                 if let other { Segments(options: [(false, tr("Use {name}'s", ["name": other.name])), (true, tr("Use my own"))], picked: state.own, pick: use) }
-                if state.own {
-                    Button(state.connected ? tr("Disconnect") : tr("Connect {service}", ["service": "PublicMetaDB"])) { act(state) }.buttonStyle(.setting)
+                if state.connected, let name = state.name, let n = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics), let page = URL(string: "\(PublicMetaDb.site)/u/\(n)") {
+                    Button(tr("Open profile")) { NSWorkspace.shared.open(page) }.buttonStyle(.setting)
                 }
+                if state.own, state.connected { Button(tr("Disconnect")) { act(state) }.buttonStyle(.setting) }
+                else if state.own { Button(tr("Connect {service}", ["service": "PublicMetaDB"])) { act(state) }.buttonStyle(.settingMain) }
             }
         }
     }

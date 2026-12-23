@@ -71,6 +71,11 @@ struct HarborAccountPart: View {
                 }
             case .ready:
                 SettingLines {
+                    let desk = model.watching, sync = { Task { await desk.syncNow() } }
+                    SettingLine(id: "harbor.sync", title: tr("Sync"), desc: desk.standing, press: { _ = sync() }) {
+                        Button(desk.pushing ? tr("Syncing…") : tr("Sync now")) { _ = sync() }.buttonStyle(.setting).disabled(desk.pushing)
+                    }
+                    .task { await desk.count() }
                     SettingLine(id: "harbor.add", title: tr("Add a device"), desc: tr("Type the code the new device shows."), press: addDevice) { Chevron() }
                     SettingLine(id: "harbor.newkey", title: tr("New recovery key"),
                                 desc: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."),

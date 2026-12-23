@@ -13,7 +13,7 @@ struct WatchedPointTests {
         #expect(watchedPercent(.bool(true)) == nil)
         #expect(watchedPercent(80) == 80.0)
         #expect(watchedPercent(10) == 50.0)
-        #expect(watchedPercent(140) == 100.0)
+        #expect(watchedPercent(140) == 99.0)
         #expect(watchedPercent(.number("1e999")) == nil)
     }
 

@@ -30,6 +30,18 @@ public func keyedWith(_ store: JSON?, key: String, t: Int, value: JSON?, set: Bo
     return .object(["items": .object(items), "gone": .object(gone)])
 }
 
+/// When `key` last changed in the store: written, or taken out.
+public func keyedTime(_ store: JSON?, _ key: String) -> Int? {
+    let written = store?["items"]?[key]?["t"]?.millis, gone = store?["gone"]?[key]?.millis
+    return written.map { w in max(w, gone ?? w) } ?? gone
+}
+
+/// As `keyedWith`, unless the store has something newer for the key: another device was there since.
+func keyedUnlessNewer(_ store: JSON?, key: String, t: Int, value: JSON?) -> JSON? {
+    if let had = keyedTime(store, key), had > t { return store }
+    return keyedWith(store, key: key, t: t, value: value)
+}
+
 /// The payload with every store's removal records aged as the Mac ages them (pruneGone in
 /// keyed-merge.ts): none older than 90 days at `now`, and the newest 5000 at most. Records
 /// that are not a time are dropped, as the Mac's normalisation does. Fields that are not
@@ -62,10 +74,20 @@ public func fitForSend(_ payload: JSON.Object, now: Int, budget: Int, sizeOf: (J
     trimToBudget(pruneRemovals(payload, now: now), budget: budget, sizeOf: sizeOf)
 }
 
-/// One playback into the profile's Continue Watching and resume point; a finished film leaves both.
-public func editWatching(_ next: inout JSON.Object, id: String, cw: JSON.Object, resumeKey: String, resume: JSON.Object, finishedMovie: Bool, t: Int) {
-    next["cw"] = keyedWith(next["cw"], key: id, t: t, value: finishedMovie ? nil : .object(cw))
-    next["resume"] = keyedWith(next["resume"], key: resumeKey, t: t, value: finishedMovie ? nil : .object(resume))
+/// One playback into the profile's Continue Watching and resume point; a finished film leaves both, a
+/// finished episode (`over`) its resume point. A newer place from another device stays.
+public func editWatching(_ next: inout JSON.Object, id: String, cw: JSON.Object, resumeKey: String, resume: JSON.Object, finishedMovie: Bool, over: Bool = false, t: Int) {
+    next["cw"] = keyedUnlessNewer(next["cw"], key: id, t: t, value: finishedMovie ? nil : .object(cw))
+    next["resume"] = keyedUnlessNewer(next["resume"], key: resumeKey, t: t, value: finishedMovie || over ? nil : .object(resume))
+}
+
+/// The place of a film or of one episode, forgotten under each of the title's ids (resume.ts clearResume). A film's
+/// card goes with it (clearLocalCw).
+public func editForgotten(_ next: inout JSON.Object, ids: [String], at: SeasonEpisode?, t: Int) {
+    for id in ids {
+        for key in [placeKey(id, at)] where next["resume"]?["items"]?[key] != nil { next["resume"] = keyedUnlessNewer(next["resume"], key: key, t: t, value: nil) }
+        if at == nil, next["cw"]?["items"]?[id] != nil { next["cw"] = keyedUnlessNewer(next["cw"], key: id, t: t, value: nil) }
+    }
 }
 
 /// A finished episode (`season`/`episode`) or film ticked watched; an earlier "unwatched" for it is taken back.
@@ -90,9 +112,20 @@ public func editUnwatched(_ next: inout JSON.Object, id: String, season: Int?, e
         next["unwatched"] = keyedWith(next["unwatched"], key: key, t: t, value: .object(JSON.Object()), set: true)
         next["unwatchedAt"] = keyedWith(next["unwatchedAt"], key: key, t: t, value: JSON(t))
     } else {
-        next["movies"] = keyedWith(next["movies"], key: id, t: t, value: nil)
-        next["flags"] = keyedWith(next["flags"], key: id, t: t, value: nil)
+        // The Mac app marks a film under every form of its id.
+        for store in ["movies", "flags"] {
+            for form in idForms([id]) where form == id || next[store]?["items"]?[form] != nil { next[store] = keyedWith(next[store], key: form, t: t, value: nil) }
+        }
     }
+}
+
+/// When a film's or an episode's mark last changed, under any of its keys.
+func markTime(_ payload: JSON.Object, id: String, at: SeasonEpisode?) -> Int? {
+    if let at {
+        let key = "\(id)|\(at.season)|\(at.episode)"
+        return ["episodes", "unwatched"].compactMap { keyedTime(payload[$0], key) }.max()
+    }
+    return idForms([id]).flatMap { form in ["movies", "flags"].compactMap { keyedTime(payload[$0], form) } }.max()
 }
 
 /// A dismissal at `t` for each id: it hides every entry not newer than it.

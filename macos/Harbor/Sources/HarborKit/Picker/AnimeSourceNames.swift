@@ -2,7 +2,7 @@ import Foundation
 
 /// Which anime entry a show's episode is in, for a show opened by its IMDb or TMDB number: anime addons know the
 /// entries, each counted from 1 (anime-identity.ts, anime-mapping.ts).
-public actor AnimeEntries {
+public actor AnimeSourceNames {
     private let http: HTTPClient
     private let store: any Store
     /// Where the long list of shared shows is kept.

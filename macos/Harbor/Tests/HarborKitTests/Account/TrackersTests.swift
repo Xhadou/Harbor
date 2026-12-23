@@ -252,7 +252,7 @@ struct ScrobbleTests {
         #expect(ScrobbleTarget.of(type: "movie", id: "tt0080684", videoId: "tt0080684") == ScrobbleTarget(imdb: "tt0080684", tmdb: nil, movie: true))
         #expect(ScrobbleTarget.of(type: "movie", id: "tmdb:movie:11", videoId: "tmdb:movie:11") == ScrobbleTarget(imdb: nil, tmdb: 11, movie: true))
         #expect(ScrobbleTarget.of(type: "series", id: "tt0903747", videoId: "tt0903747:2:5") == ScrobbleTarget(imdb: "tt0903747", tmdb: nil, movie: false, season: 2, episode: 5))
-        #expect(ScrobbleTarget.of(type: "series", id: "kitsu:1", videoId: "kitsu:1:3") == nil)
+        #expect(ScrobbleTarget.of(type: "series", id: "kitsu:1", videoId: "kitsu:1:3") == ScrobbleTarget(imdb: nil, tmdb: nil, movie: false, anime: AnimeEntry(scheme: "kitsu", id: 1, episode: 3)))
         #expect(ScrobbleTarget.of(type: "series", id: "tt0903747", videoId: "tt0903747") == nil)
     }
 

@@ -52,6 +52,7 @@ extension SettingsCatalog {
         source("local", trKey("Downloads"), trKey("Titles you are part-way through in your local downloads, even offline."), on: true),
         source("trakt", trKey("Trakt progress"), trKey("Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account."), on: false, shown: shared),
         source("simkl", trKey("Simkl progress"), trKey("Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account."), on: false, shown: shared),
+        source("publicmetadb", trKey("PublicMetaDB progress"), trKey("Pulls what you have part-watched on PublicMetaDB into the row, marked with the PublicMetaDB logo. Requires a connected PublicMetaDB account."), on: false, shown: shared),
         { var r = toggle("cwClearProviderProgress", trKey("Also clear provider playback progress"),
                          trKey("When you dismiss a Continue Watching card, also delete its saved playback position from every connected provider. Watch history, ratings, and watchlist statuses are unchanged."))
           r.shown = shared; return r }(),

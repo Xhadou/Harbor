@@ -270,6 +270,7 @@ extension AppModel {
         // After the write, so what is read again has it.
         if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
         if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        if !keys.isDisjoint(with: SimklShelves.fields) { Task { await trackersOnHome(); await extras.trackerRows.refresh() } }
         homeFollows(keys)
         extras.settingsChanged(keys)
     }

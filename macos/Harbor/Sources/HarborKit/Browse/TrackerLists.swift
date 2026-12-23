@@ -103,10 +103,10 @@ public struct TrackerLists: Sendable {
     let trackers: Trackers
     let profile: String
     /// Where Simkl's list is kept between visits: it asks to be told what changed, not for everything.
-    private let kept: Store
+    let store: Store
     private let naming: AnimeNaming
 
-    public init(_ trackers: Trackers, profile: String, kept: Store, naming: AnimeNaming = .english) { self.trackers = trackers; self.profile = profile; self.kept = kept; self.naming = naming }
+    public init(_ trackers: Trackers, profile: String, kept: Store, naming: AnimeNaming = .english) { self.trackers = trackers; self.profile = profile; store = kept; self.naming = naming }
 
     func connected(_ t: Tracker) async -> Bool { await trackers.session(profile, t) != nil }
     func ask(_ t: Tracker, _ method: String, _ path: String, json: JSON? = nil) async throws -> JSON? { try await trackers.ask(profile, t, method, path, json: json) }
@@ -163,14 +163,14 @@ public struct TrackerLists: Sendable {
             cache = c
         }
         cache!.synced = marker ?? ""
-        if let key = await simklKey(), let data = try? JSONEncoder().encode(cache!) { kept.set(String(decoding: data, as: UTF8.self), for: key) }
+        if let key = await simklKey(), let data = try? JSONEncoder().encode(cache!) { store.set(String(decoding: data, as: UTF8.self), for: key) }
         return cache!
     }
 
     private func simklKey() async -> String? { await trackers.session(profile, .simkl).map { "simkl.\(profile).\($0.username ?? "")" } }
 
     private func simklCache() async -> SimklCache? {
-        guard let key = await simklKey(), let text = kept.string(key) else { return nil }
+        guard let key = await simklKey(), let text = store.string(key) else { return nil }
         return try? JSONDecoder().decode(SimklCache.self, from: Data(text.utf8))
     }
 

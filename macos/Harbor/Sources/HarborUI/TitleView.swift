@@ -13,6 +13,8 @@ final class TitleModel {
     var watched: Set<String> = []
     var filmWatched = false
     var season = 1
+    /// Whoever chose a season keeps it.
+    @ObservationIgnored var seasonPicked = false
     var opening: Opening?
     /// The page has its episodes and what was watched of them.
     var arrived = false
@@ -83,8 +85,44 @@ final class TitleModel {
         }
         await refresh(model)
         arrived = !ref.isMovie && meta != nil
+        Task { await readElsewhere(model) }
         await more(model)
         await track(model)
+        await readLists(model)
+    }
+
+    /// An anime's episodes change by the week: asked for again when Harbor is come back to, no more than hourly.
+    func wake(_ model: AppModel) async {
+        guard isAnime, !ref.isMovie, let was = meta, nowMs() - read > 3_600_000 else { return }
+        read = nowMs()
+        guard let m = try? await model.meta(ref), !m.videos.isEmpty, m.videos != was.videos else { return }
+        withAnimation(Motion.quick) { meta?.videos = m.videos }
+        await refresh(model)
+    }
+    @ObservationIgnored private var read = nowMs()
+
+    /// Ticks from Trakt, Simkl and PublicMetaDB, once they have answered.
+    func readElsewhere(_ model: AppModel) async {
+        guard let m = meta, await model.extras.lists.read(m) else { return }
+        await retick(model)
+    }
+
+    /// And AniList's and MyAnimeList's, for the season that is looked at.
+    func readLists(_ model: AppModel) async {
+        guard let m = meta, isAnime, !ref.isMovie, await model.extras.lists.read(m, season: season, standing: standing) else { return }
+        await retick(model)
+    }
+
+    private func retick(_ model: AppModel) async {
+        guard let m = meta else { return }
+        let now = await model.extras.lists.with(watched, m)
+        guard now != watched else { return }
+        withAnimation(Motion.quick) { watched = now; open(model, m) }
+    }
+
+    private func open(_ model: AppModel, _ m: Meta) {
+        opening = model.opening(m, ref, place: place, watched: watched)
+        if !seasonPicked { season = opening?.episode.season ?? seasons.first ?? 1 }
     }
 
     /// The cast, titles like it, its age rating and scores: what TMDB and the rating services add.
@@ -174,21 +212,26 @@ final class TitleModel {
 
     func refresh(_ model: AppModel) async {
         guard let m = meta else { return }
+        app = model
         resumes = model.flag("resumePlayback")
         place = await model.place(of: ref, imdb: m.imdbId)
         let w = await model.watched(m, place: place)
-        watched = w.episodes
+        watched = await model.extras.lists.with(w.episodes, m)
         filmWatched = w.film
-        if !ref.isMovie {
-            opening = model.opening(m, ref, place: place, watched: watched)
-            season = opening?.episode.season ?? seasons.first ?? 1
-        }
+        if !ref.isMovie { open(model, m) }
     }
 
     /// Where a film or episode was left, when it is the one asked about and not finished.
     func resumeMs(_ videoId: String) -> Int? {
-        resumes ? place?.leftAt(videoId, film: ref.isMovie) : nil
+        resumes ? app?.leftMs(ref, videoId: ref.isMovie ? ref.id : videoId, imdb: meta?.imdbId) : nil
     }
+
+    /// How much of an episode was seen; nil where it wasn't begun.
+    func part(_ e: EpisodeItem) -> Double? {
+        guard let m = meta, !watched.contains(e.video.key), let share = app?.watching.share(m, e.video, runtime: e.runtime), share > 0 else { return nil }
+        return share
+    }
+    @ObservationIgnored private weak var app: AppModel?
 }
 
 private extension TitleRef {
@@ -297,7 +340,8 @@ struct TitleView: View {
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
-        .onChange(of: active) { _, on in if on { Task { await title.refresh(model); await title.track(model) } } }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in if active { Task { await title.wake(model) } } }
+        .onChange(of: active) { _, on in if on { Task { await title.refresh(model); Task { await title.readElsewhere(model) }; await title.track(model); await title.readLists(model) } } }
         // A page opened from a link can be here before it is known which services the profile has.
         .onChange(of: [model.extras.sites.letterboxdOn, model.extras.sites.publicMetaState.connected]) { Task { await title.trackSites(model) } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
@@ -511,6 +555,7 @@ struct TitleView: View {
         if let session, !kid {
             let saved = session.isSaved(title.ref)
             ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In Watchlist") : tr("Add to Watchlist"), symbol: saved ? "checkmark" : "plus") { model.save(title.ref, !saved) }
+                .help(session.lists.connected.contains(.trakt) ? tr("Synced to Trakt") : tr("Saved locally. Connect Trakt in Settings to sync."))
                 .contentTransition(.opacity)
                 .animation(Motion.quick, value: saved)
                 .panelMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
@@ -541,7 +586,7 @@ struct TitleView: View {
         }
         guard let o = title.opening else { return tr("Play") }
         let s = o.episode.season, e = o.episode.episode
-        return o.resume && title.resumes ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
+        return title.resumeMs(o.episode.id) != nil ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
     }
 
     /// The list has a button of its own where Play doesn't open it.

@@ -20,7 +20,7 @@ extension AppModel {
         var connections: [Tracker: Connection] = [:]
         for t in Tracker.allCases {
             let session = await trackers.session(p.syncId, t)
-            connections[t] = Connection(own: await trackers.source(p.syncId, t.key) == "own", connected: session != nil, name: session?.username)
+            connections[t] = Connection(own: await trackers.source(p.syncId, t.key) == "own", connected: session != nil, name: session?.username, since: await trackers.since(p.syncId, t))
         }
         var keys: [String: KeyState] = [:]
         for field in keyFields {
@@ -117,6 +117,8 @@ extension AppModel {
             sourceMemory.forget(id)
             SourceHistory(store).forget(id)
             LocalPlaces.forget(store, profile: id)
+            watching.forget(profile: id)
+            extras.trackerRows.forget(profile: id)
             SportsStores(store, profile: id).forget()
             store.remove("sharedPin.\(id)")
             store.remove("sharedPin.\(PinStore.parent(id))")
@@ -203,7 +205,14 @@ extension AppModel {
 
     func disconnect(_ t: Tracker) async {
         guard let p = active else { return }
+        let name = await trackers.session(p.syncId, t)?.username
         await trackers.disconnect(p.syncId, t)
+        if t == .simkl {
+            change(SettingsCatalog.simklUsual)
+            browse?.lists.lists.forgetSimkl(name)
+        }
+        await extras.trackerRows.forget(t)
+        await trackersOnHome()
         await readConnections()
         browseAgain()
     }

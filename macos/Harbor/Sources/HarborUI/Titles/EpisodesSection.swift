@@ -50,7 +50,11 @@ struct EpisodesSection: View {
                 list(items).id("\(group) \(layout) \(newest)").transition(.opacity)
             }
         }
-        .task(id: title.season) { if !kid { desk.need(season: title.season, of: title) } }
+        .task(id: title.season) {
+            guard !kid else { return }
+            desk.need(season: title.season, of: title)
+            if title.seasonPicked { await title.readLists(model) }
+        }
     }
 
     // MARK: Heading
@@ -258,6 +262,8 @@ struct EpisodesSection: View {
                 Button(tr("Mark episode as watched")) { desk.mark([own], true, title, model) }
                 let upTo = EpisodeRules.upTo(v, in: title.meta?.videos ?? [], now: nowMs())
                 if upTo.count > 1 { Button(tr("Mark {count} episodes up to here", ["count": upTo.count])) { desk.mark(upTo, true, title, model) } }
+                // One only begun starts from the beginning again.
+                if title.part(e) != nil { Button(tr("Mark episode as unwatched")) { desk.mark([own], false, title, model) } }
             }
             if model.flag("episodeHiding") {
                 let on = desk.hidden.contains(v.key)
@@ -397,7 +403,7 @@ private struct EpisodeStill: View {
     var minutes = false
 
     var body: some View {
-        let v = item.video, seen = title.watched.contains(v.key), part = title.place?.state?.videoId == v.id ? title.place?.progress : nil
+        let v = item.video, seen = title.watched.contains(v.key), part = title.part(item)
         ZStack {
             CardPicture(episodeStill(v.thumbnail, sharp: model.flag("hdEpisodeImages")) ?? title.ref.backdrop, width: size.width, height: size.height)
                 .frame(width: size.width, height: size.height)
@@ -479,7 +485,7 @@ private struct EpisodeRow: View {
         let mask = lit ? AppModel.Mask() : model.mask(watched: seen, next: next)
         // Small enough beside the words in a narrow window, whatever size is asked for.
         let still = (200 * min(max(CGFloat(model.setting("episodeCardScale")?.looseDouble ?? 1), 1), 1.45)).fitted.rounded(), size = CGSize(width: still, height: (still * 0.56).rounded())
-        let part = title.place?.state?.videoId == v.id && !seen ? title.place?.progress : nil
+        let part = title.part(item)
         let _ = nav.pressing(id, play)
         Button(action: play) {
             HStack(alignment: .top, spacing: CGFloat(20).fitted) {

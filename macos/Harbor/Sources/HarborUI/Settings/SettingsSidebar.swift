@@ -45,7 +45,7 @@ struct SettingsSidebar: View {
         }
         .background { Button("") { searching = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true) }
         .task(id: model.language) {
-            hits = SettingsCatalog.hits
+            hits = SettingsCatalog.hits(model)
             index = SettingsCatalog.search(hits)
         }
     }

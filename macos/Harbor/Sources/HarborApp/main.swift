@@ -35,7 +35,8 @@ private struct Reopens: ViewModifier {
                 NSApp.activate()
                 let main = NSApp.windows.first { $0.identifier?.rawValue == "main" }
                 if main?.isMiniaturized == true { main?.deminiaturize(nil) }
-                if main?.isVisible != true { openWindow(id: "main") }
+                // Put away with a film in it, it is there still.
+                if let main, model.playback != nil { main.makeKeyAndOrderFront(nil) } else if main?.isVisible != true { openWindow(id: "main") }
             }
         }
     }
@@ -45,11 +46,25 @@ private struct Reopens: ViewModifier {
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: AppModel?
     private let meter = FrameMeter()
+    private let keeper = WindowKeeper()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Timing.mark("launched")
         meter.start(NSApp.windows.first)
         NotificationCenter.default.addObserver(self, selector: #selector(closed(_:)), name: NSWindow.willCloseNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(cameUp(_:)), name: NSWindow.didBecomeMainNotification, object: nil)
+        // Opened behind another app, it is seen before it is ever the main one.
+        NotificationCenter.default.addObserver(self, selector: #selector(cameUp(_:)), name: NSWindow.didChangeOcclusionStateNotification, object: nil)
+    }
+
+    @MainActor @objc private func cameUp(_ note: Notification) {
+        if let w = note.object as? NSWindow, w.identifier?.rawValue == "main" { keeper.keep(w, model) }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows visible: Bool) -> Bool {
+        guard !visible, let model, model.playback != nil else { return true }
+        model.showWindow()
+        return false
     }
 
     @MainActor @objc private func closed(_ note: Notification) {

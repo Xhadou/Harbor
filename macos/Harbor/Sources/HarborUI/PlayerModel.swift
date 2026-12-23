@@ -118,6 +118,7 @@ final class PlayerModel {
 
     func start() {
         app?.leavePlayer = { [weak self] in self?.close() }
+        app?.restPlayer = { [weak self] in self?.putAway() }
         look = SubtitleLook(settings: app?.settings)
         // mpv asks the system for a font by its name.
         if look.font.hasPrefix("custom:") { app?.subtitleFonts.register() }
@@ -555,12 +556,15 @@ final class PlayerModel {
             }
         }
 
-        // Saves: on pause, and every minute while playing.
+        // Saves: on pause, and while playing every half minute to Stremio, every minute to the vault.
         if resting != wasPaused {
             wasPaused = resting
             if resting { save() }
         }
-        if !resting, Date().timeIntervalSince(lastSave) >= 60 { save() }
+        if !resting, dur > 0, !state.loading {
+            app?.watching.playing(request, pos, dur)
+            if Date().timeIntervalSince(lastSave) >= (app?.privateWatching == false ? 30 : 60) { save() }
+        }
         if cameUp, dur > 0, !state.loading {
             home?.tick(pos, dur, paused: resting, ended: state.ended && !cast.active)
             for i in scrobblers.indices { if resting { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
@@ -901,6 +905,13 @@ final class PlayerModel {
         rest()
     }
 
+    /// The window is closed: the film waits in it, unless it is still to be seen elsewhere.
+    private func putAway() {
+        guard !closed, !pip.on, !cast.active else { return }
+        if !resting { rest() }
+        save()
+    }
+
     private func back() {
         guard pausedAway else { return }
         pausedAway = false
@@ -1110,7 +1121,7 @@ final class PlayerModel {
         guard let app, let dur = state.durationMs, dur > 0, !PlaceholderClip.tooShort(state.duration) else { return }
         lastSave = Date()
         let ended = state.ended
-        app.saveProgress(request, offsetMs: ended && !cast.active ? dur : atMs, durationMs: dur)
+        app.saveProgress(request, offsetMs: ended && !cast.active ? dur : atMs, durationMs: dur, resting: closing || resting || ended)
         if !ended, !cast.active, !closing { Task { [request, atMs, player] in await app.frames.take(request, atMs: atMs, of: dur, model: app, player: player, closing: false) } }
     }
 
@@ -1146,6 +1157,8 @@ final class PlayerModel {
             if let source { opener?.release(source) }
         }
         app?.leavePlayer = nil
+        app?.restPlayer = nil
+        app?.watching.ended()
         app?.closePlayer()
     }
 }

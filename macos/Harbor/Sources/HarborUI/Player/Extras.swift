@@ -36,6 +36,9 @@ final class Extras {
     @ObservationIgnored private(set) lazy var social = SocialDesk(app: app)
     /// PublicMetaDB and Letterboxd.
     @ObservationIgnored private(set) lazy var sites = SiteDesk(app: app)
+    /// What the trackers have as watched, and the anime lists kept at what is watched here.
+    @ObservationIgnored private(set) lazy var lists = ListsDesk(app: app)
+    @ObservationIgnored private(set) lazy var trackerRows = TrackerRows(app: app)
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
     @ObservationIgnored private var torrentsOn: Bool?

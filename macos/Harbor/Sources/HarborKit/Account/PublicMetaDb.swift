@@ -88,6 +88,8 @@ public struct PmdbPlace: Hashable, Sendable, Identifiable {
     public let title: String?
     public let poster: String?
     public let at: Int
+
+    func id(_ n: Int) -> String { "tmdb:\(target.media):\(n)" }
 }
 
 /// Where a title stands on the list "Add to PMDB" goes to.
@@ -512,6 +514,9 @@ public actor PublicMetaDb {
         }
         return out.stableSorted(by: { $0.at > $1.at })
     }
+
+    /// A place taken off Continue Watching.
+    public func dismiss(_ profile: String, _ place: String) async { try? await forget(profile, place) }
 
     private func forget(_ profile: String, _ id: String) async throws {
         do { _ = try await ask(profile, "DELETE", "/api/external/resume/\(id.queryEncoded)") } catch let e as HTTPStatus where e.status == 404 {}

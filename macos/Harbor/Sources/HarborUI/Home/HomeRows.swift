@@ -24,7 +24,7 @@ extension AppModel {
     func curatedRowsFinished(_ rows: [ShelfRow], _ look: HomeArrangement) -> [ShelfRow] {
         guard curatesHome, let b = browse, !b.isKid else { return rows }
         var rows = rows
-        func own(_ r: ShelfRow) -> Bool { !r.isTitles || r.id.hasPrefix("collection-") || r.addon == tr("Pinned") }
+        func own(_ r: ShelfRow) -> Bool { !r.isTitles || r.isOwnList || r.addon == tr("Pinned") }
         if !look.hidden.contains("top10"), let i = rows.firstIndex(where: { !own($0) }), rows[i].items.count >= 10, rows[i].ranked != true {
             let r = rows[i]
             let name = r.title.localizedCaseInsensitiveContains("top") ? r.title : tr("Top 10 {name}", ["name": r.title])

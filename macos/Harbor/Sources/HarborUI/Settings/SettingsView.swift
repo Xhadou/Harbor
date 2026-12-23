@@ -61,8 +61,8 @@ struct SettingsView: View {
     }
 
     private func nextTab(_ by: Int) {
-        guard center.inner.isEmpty, let i = page.tabs.firstIndex(where: { $0.id == center.tab(of: page).id }), page.tabs.indices.contains(i + by) else { return }
-        center.show(tab: page.tabs[i + by].id)
+        guard center.inner.isEmpty, case let tabs = page.tabs.filter({ $0.shown(model) }), let i = tabs.firstIndex(where: { $0.id == center.tab(of: page).id }), tabs.indices.contains(i + by) else { return }
+        center.show(tab: tabs[i + by].id)
     }
 
     private var slide: AnyTransition {
@@ -82,10 +82,18 @@ struct SettingsView: View {
                     Text(tr(page.label)).font(Typeface.title).foregroundStyle(Theme.ink)
                 }
                 Spacer()
+                if center.inner.isEmpty, let says = page.says?(model) {
+                    HStack(spacing: 8) {
+                        Circle().fill(Theme.success).frame(width: 7, height: 7)
+                        Text(says).font(.system(size: 13)).monospacedDigit().foregroundStyle(Theme.inkMuted).lineLimit(1).contentTransition(.numericText())
+                    }
+                    .transition(.opacity)
+                }
             }
             .frame(height: 34)
+            .animation(Motion.quick, value: page.says?(model))
             if page.tabs.count > 1, center.inner.isEmpty {
-                SettingsTabs(tabs: page.tabs, picked: tab.id) { center.show(tab: $0) }.transition(.opacity)
+                SettingsTabs(model: model, tabs: page.tabs.filter { $0.shown(model) }, picked: tab.id) { center.show(tab: $0) }.transition(.opacity)
             }
         }
         .settingsColumn()
@@ -130,6 +138,7 @@ extension View {
 
 /// The tabs of a page, with a line that slides under the open one.
 private struct SettingsTabs: View {
+    let model: AppModel
     let tabs: [SettingsTab]
     let picked: String
     let pick: (String) -> Void
@@ -153,10 +162,16 @@ private struct SettingsTabs: View {
             ForEach(tabs) { t in
                 let on = t.id == picked
                 Button { pick(t.id) } label: {
-                    Text(tr(t.label))
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(on ? Theme.ink : Theme.inkSubtle)
-                        .lineLimit(1).fixedSize()
+                    let dot = t.dot(model)
+                    HStack(spacing: 7) {
+                        if let logo = t.logo { TrackerLogo(file: logo, size: 16).opacity(on ? 1 : 0.65) }
+                        Text(tr(t.label))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(on ? Theme.ink : Theme.inkSubtle)
+                            .lineLimit(1).fixedSize()
+                        if dot { Circle().fill(Theme.success).frame(width: 6, height: 6).transition(.scale.combined(with: .opacity)).accessibilityLabel(tr("Connected")) }
+                    }
+                    .animation(Motion.quick, value: dot)
                         .padding(.vertical, 10)
                         .overlay(alignment: .bottom) {
                             if on { Capsule().fill(Theme.ink).frame(height: 2).matchedGeometryEffect(id: "line", in: space) }
@@ -259,7 +274,6 @@ private struct SettingsPartView: View {
         case .harborAccount: HarborAccountPart(model: model)
         case .stremio: StremioPart(model: model)
         case .addons: AddonsPart(model: model)
-        case .trackers: TrackersPart(model: model)
         case .letterboxd: LetterboxdPart(model: model)
         case .appLanguage: AppLanguagePart(model: model)
         case .homeRows: HomeRowsPart(model: model)
