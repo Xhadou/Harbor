@@ -470,11 +470,13 @@ final class PlayerModel {
     private func giveUpIfSilent() {
         guard awaitingFrame, failure == nil, let opened, opened.torrent == nil, !request.isLive, request.isRemote, state.duration == nil,
               !StreamSetup.isLocalNetwork(request.url), Date().timeIntervalSince(askedAt) > 45 else {
-            // It came after all.
-            if failure != nil, current, state.started { failure = nil }
+            // It came after all. Any other failure stays: a source that was stopped still counts as started.
+            if failure?.silent == true, current, state.started { failure = nil }
             return
         }
-        failure = SourceError(status: 0, host: nil)
+        var late = SourceError(status: 0, host: nil)
+        late.silent = true
+        failure = late
     }
 
     func retry() {
@@ -672,7 +674,8 @@ final class PlayerModel {
     }
 
     private var controlsMayGo: Bool {
-        !inLobby && scrubbing == nil && !tools.holdsControls && !cast.onScreen && !tools.askLeave && upNextLeftMs == nil && !PanelDesk.hasKeys
+        // The Skip button stands lower without them: it would slip from under the pointer that holds it.
+        !inLobby && scrubbing == nil && !tools.holdsControls && !cast.onScreen && !tools.askLeave && upNextLeftMs == nil && !PanelDesk.hasKeys && skipClock?.held != true
     }
 
     /// The film goes on after a click: the controls are only a second longer up.

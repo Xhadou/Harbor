@@ -298,6 +298,8 @@ struct SourceError: Equatable {
     var detail: String
     /// Harbor went through all it had.
     var exhausted = false
+    /// Nothing came so far; it still may.
+    var silent = false
     /// Its debrid services are down, not the source.
     var down = false
 
