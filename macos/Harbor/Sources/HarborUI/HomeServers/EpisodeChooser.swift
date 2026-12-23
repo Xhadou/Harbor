@@ -50,7 +50,7 @@ struct EpisodeChooser: View {
                         ScrollView(.horizontal) {
                             PillPicker(seasons.map { ($0, Self.name($0)) }, value: Binding(get: { shown }, set: { s in season = s }))
                         }
-                        .scrollIndicators(.never)
+                        .scrollIndicators(.never).followsPick()
                     }
                     Spacer(minLength: 0)
                     if let save, !list.isEmpty {

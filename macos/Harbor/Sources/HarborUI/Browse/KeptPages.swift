@@ -244,7 +244,7 @@ struct AwardScreen: View {
             HStack(spacing: 12) {
                 if award.isAnime {
                     ScrollView(.horizontal) { PillPicker([(nil, tr("All years"))] + years.map { (Optional($0), String($0)) }, value: $year) }
-                        .scrollIndicators(.never).clipShape(.capsule)
+                        .scrollIndicators(.never).followsPick().clipShape(.capsule)
                 } else {
                     PillPicker([(.gallery, tr("Gallery")), (.list, tr("Full list"))], value: $tab)
                 }
@@ -368,7 +368,7 @@ struct AwardScreen: View {
                 ScrollView(.horizontal) {
                     PillPicker([(nil, tr("All years"))] + decades.map { (Optional($0), "\($0)s") }, value: $decade).padding(.horizontal, Theme.pageInset)
                 }
-                .scrollIndicators(.never)
+                .scrollIndicators(.never).followsPick()
             }
             if history.isEmpty, ready {
                 PageNote(symbol: "laurel.leading", title: tr("No winners are catalogued for this award yet."), text: "")

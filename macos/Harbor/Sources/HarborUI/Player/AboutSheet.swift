@@ -750,7 +750,7 @@ private struct AboutLibrary: View {
     var body: some View {
         let parts = parts
         VStack(alignment: .leading, spacing: 26) {
-            ScrollView(.horizontal) { PillPicker(tabs.map { ($0, $0.title) }, value: $tab).padding(.horizontal, Theme.pageInset) }.scrollIndicators(.never)
+            ScrollView(.horizontal) { PillPicker(tabs.map { ($0, $0.title) }, value: $tab).padding(.horizontal, Theme.pageInset) }.scrollIndicators(.never).followsPick()
             Group {
                 if tab == .local {
                     LocalTab(model: app, session: session, nav: page.nav, shelves: home, sizes: sizes)

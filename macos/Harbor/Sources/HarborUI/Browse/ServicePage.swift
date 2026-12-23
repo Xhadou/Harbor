@@ -123,13 +123,10 @@ struct ServiceScreen: View {
         UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: lines) { sizes in
             let _ = (shape.columns = sizes.columns)
             header
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal) {
-                    PillPicker(ServiceCategory.all.map { ($0, Self.word($0.label)) }, value: $category).padding(.horizontal, Theme.pageInset).id("categories")
-                }
-                .scrollIndicators(.never)
-                .onAppear { proxy.scrollTo("categories", anchor: .leading) }
+            ScrollView(.horizontal) {
+                PillPicker(ServiceCategory.all.map { ($0, Self.word($0.label)) }, value: $category).padding(.horizontal, Theme.pageInset)
             }
+            .scrollIndicators(.never).followsPick()
             .padding(.bottom, 34)
             Group {
                 if let shown { titles(shown, sizes) } else { Color.clear.frame(height: 1) }
