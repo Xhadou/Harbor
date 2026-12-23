@@ -8,8 +8,9 @@
 # ffprobe and yt-dlp, the Dock menu's plug-in and the licence notices, then signs the whole for
 # the hardened runtime and checks it. It installs and publishes nothing.
 #
-#   HARBOR_BUNDLE_ID    app.harbor.mac.native: a copy of its own, beside the released app. The
-#                       switch is made with app.harbor.mac.
+#   HARBOR_BUNDLE_ID    app.harbor.mac.native: a copy of its own, beside the released app, named
+#                       Harbor Native and opening no links or files. The switch is made with
+#                       app.harbor.mac.
 #   HARBOR_VERSION      package.json's version
 #   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY, and for the Beta channel and earlier versions
 #   HARBOR_UPDATE_LIST, HARBOR_UPDATE_DOWNLOADS
@@ -88,10 +89,12 @@ from pathlib import Path
 app, bundle_id, version, minimum = Path(sys.argv[1]), *sys.argv[2:]
 file = app / "Contents/Info.plist"
 info = plistlib.loads(file.read_bytes())
+switch = bundle_id == "app.harbor.mac"
+name = "Harbor" if switch else "Harbor Native"
 info |= {
     "CFBundleIdentifier": bundle_id,
-    "CFBundleName": "Harbor",
-    "CFBundleDisplayName": "Harbor",
+    "CFBundleName": name,
+    "CFBundleDisplayName": name,
     "CFBundleExecutable": "harbor",
     "CFBundleShortVersionString": version,
     "CFBundleVersion": version,
@@ -102,9 +105,9 @@ info |= {
     "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
     # The reason macOS gives when it asks whether Harbor may look around the network.
     "NSLocalNetworkUsageDescription": "Harbor looks for TVs, speakers and media servers at home, and plays from and to them.",
-    # What the released app opens (tauri.conf.json). A build made to try things out claims none of it,
-    # or macOS would hand the owner's links and films to it.
-    **({} if os.environ.get("HARBOR_TEST_PACKAGE") else {
+    # What the released app opens (tauri.conf.json). A copy beside the released app claims none of
+    # it, or macOS might hand that one's links and films to it.
+    **({} if os.environ.get("HARBOR_TEST_PACKAGE") or not switch else {
         "CFBundleURLTypes": [{
             "CFBundleTypeRole": "Editor",
             "CFBundleURLName": f"{bundle_id} harbor",
