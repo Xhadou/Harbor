@@ -635,6 +635,13 @@ enum SettingsCatalog {
             searchSection,
             strictSection,
             sourceOrderSection,
+            SettingsSection(title: trKey("Episode order"), rows: [
+                SettingsRow(id: "episodeOrderProvider", label: trKey("Episode ordering"),
+                            desc: trKey("How episodes are grouped for shows and anime. TVDB is the default: it gives the arc, DVD, and absolute orderings anime fans expect, with no key needed. TMDB keeps the plain aired order. Either way, every episode still plays and marks watched the same."),
+                            control: .segments([SettingsOption(value: "tvdb", label: "TVDB"), SettingsOption(value: "tmdb", label: "TMDB")]),
+                            // The menu of orders beside a show's episodes comes and goes with it.
+                            set: { m, v in m.change("tvdbOrderPanel", .bool(v.string == "tvdb")); m.change("episodeOrderProvider", v) }),
+            ]),
             SettingsSection(title: trKey("API budget"), rows: [toggle("omdb.budget", trKey("OMDB daily budget"))], view: .made { AnyView(OmdbBudgetPart(model: $0)) }),
         ] + localLibrary),
         SettingsTab(id: "ai", label: trKey("AI search"), sections: aiSearch),
