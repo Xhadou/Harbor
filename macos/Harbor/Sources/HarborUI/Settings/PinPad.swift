@@ -45,7 +45,7 @@ struct PinEntry: View {
             }
         }
         .onKeyPress(characters: .decimalDigits, phases: .down) { press in type(press.characters); return .handled }
-        .onKeyPress(.delete) {
+        .onDeleteKey {
             if !digits.isEmpty { digits.removeLast() }
             return .handled
         }

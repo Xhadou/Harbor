@@ -15,3 +15,11 @@ struct RowFitTests {
         #expect(fit.count == 1 && fit.cell > 0)
     }
 }
+
+@Suite struct PageFitTests {
+    @Test func pagesShrinkWithTheWindowAndStopWhereTheyCanStillBeRead() {
+        #expect(PageFit.scale(width: 1200) == 1 && PageFit.scale(width: 1040) == 1)
+        #expect(PageFit.scale(width: 832) == 0.8)
+        #expect(PageFit.scale(width: 300) == 0.74)
+    }
+}

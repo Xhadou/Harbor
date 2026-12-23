@@ -15,7 +15,12 @@ struct MainView: View {
     let model: AppModel
     @State private var columns: NavigationSplitViewVisibility = .all
     @State private var detail: CGRect = .zero
+    /// The sidebar went for want of room, and comes back with it.
+    @State private var tucked = false
+    @Environment(\.windowWidth) private var windowWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var narrow: Bool { windowWidth < 1000 }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
@@ -31,7 +36,7 @@ struct MainView: View {
                     ToolbarItem(placement: .navigation) { Color.clear.frame(width: 1, height: 1).allowsHitTesting(false).accessibilityHidden(true) }
                         .sharedBackgroundVisibility(.hidden)
                 }
-                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
+                .navigationSplitViewColumnWidth(min: narrow ? 184 : 220, ideal: 240, max: narrow ? 200 : 300)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
             // detail's size and never ask for one.
@@ -60,6 +65,7 @@ struct MainView: View {
                     }
                 }
                 .id(model.language)
+                .onChange(of: geo.size.width, initial: true) { _, w in PageFit.shared.set(width: w) }
             }
             // What asks over the page has the keys to itself.
             .disabled(model.desk.dialog != nil)
@@ -76,7 +82,11 @@ struct MainView: View {
             .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
-        .onChange(of: model.wide) { _, on in withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = on ? .detailOnly : .all } }
+        // What fills the window hides the sidebar. Too narrow for both, the page has the window; Settings has its pages in the sidebar and keeps it.
+        .onChange(of: model.wide || (windowWidth < 840 && windowWidth > 0 && !model.center.isOpen), initial: true) { _, hide in
+            if hide { if columns != .detailOnly { tucked = true; withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = .detailOnly } } }
+            else if tucked { tucked = false; withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = .all } }
+        }
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
@@ -231,7 +241,7 @@ private struct SidebarColumn: View {
         .disabled(model.center.dialog != nil || model.desk.dialog != nil)
         // Said again here: what hides the whole window doesn't reach a split view's sidebar.
         .accessibilityHidden(model.covered || model.desk.dialog != nil)
-        .frame(minWidth: 240, maxWidth: .infinity)
+        .frame(minWidth: 184, maxWidth: .infinity)
     }
 }
 

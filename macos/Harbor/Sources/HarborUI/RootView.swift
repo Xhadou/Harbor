@@ -62,7 +62,7 @@ public struct RootView: View {
         .environment(\.locale, Locale(identifier: model.language))
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
-        .frame(minWidth: 900, minHeight: 600)
+        .frame(minWidth: 640, minHeight: 480)
     }
 
     @ViewBuilder private var screen: some View {

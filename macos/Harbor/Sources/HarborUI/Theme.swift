@@ -26,8 +26,31 @@ public enum Theme {
 
     /// The gap between two cards of a row (MAC_ROW_GAP).
     public static let rowGap: CGFloat = 12
-    /// Where page content starts beside the sidebar's floating glass.
-    public static let pageInset: CGFloat = 48
+    /// Where page content starts beside the sidebar's floating glass; less in a narrow window.
+    @MainActor public static var pageInset: CGFloat { (48 * PageFit.shared.scale).rounded() }
+}
+
+/// How large a page's artwork, its words and its buttons are drawn: full size in a window of the
+/// usual width, smaller with a narrower one. Whatever reads it is drawn again when it changes.
+@MainActor
+@Observable
+public final class PageFit {
+    public static let shared = PageFit()
+    public private(set) var scale: CGFloat = 1
+
+    /// The width a page has beside the sidebar.
+    func set(width: CGFloat) {
+        let s = Self.scale(width: width)
+        if s != scale { scale = s }
+    }
+
+    /// In steps, so that dragging the window's edge doesn't write every page anew at each point.
+    nonisolated static func scale(width: CGFloat) -> CGFloat { (min(1, max(0.74, width / 1040)) * 50).rounded() / 50 }
+}
+
+extension CGFloat {
+    /// This size, as the window has room for it.
+    @MainActor var fitted: CGFloat { self * PageFit.shared.scale }
 }
 
 public enum Typeface {
@@ -77,7 +100,7 @@ public enum RowFit {
     public static let peek: CGFloat = 0.4
     static let posterShare: CGFloat = 0.1377
     public static let posterMin: CGFloat = 144
-    static let scaleMin: CGFloat = 1.05
+    static let scaleMin: CGFloat = 0.8
     static let scaleMax: CGFloat = 1.6
 
     /// The width a row's cards aim for in a window this wide.

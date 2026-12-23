@@ -43,7 +43,7 @@ public final class AppModel {
     public var covered: Bool { playerCovers || trailer != nil }
     /// Brings the window forward, or back when it was closed.
     @ObservationIgnored public var showWindow: () -> Void = {}
-    public private(set) var home = HomeContent()
+    public internal(set) var home = HomeContent()
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored private var allRows: [ShelfRow] = []
@@ -847,6 +847,30 @@ public final class AppModel {
             return true
         } catch {
             log.warning("watched mark not saved: \(String(describing: error), privacy: .public)")
+            return false
+        }
+    }
+
+    /// Takes titles off Continue Watching (cw-dismiss.ts, the TV's dropFromContinue): a profile that
+    /// keeps its places to itself notes it there, as every one does for what never reaches the cloud;
+    /// Stremio's item forgets its place and keeps its history. `dropped`: the show is given up.
+    func forgetPlace(_ ids: [String], videoId: String? = nil, dropped: Bool = false) async -> Bool {
+        guard let p = active else { return false }
+        let key = activeKey, apart = privateWatching, own = apart ? ids : ids.filter { !$0.hasPrefix("tt") && !$0.hasPrefix("tmdb:") }
+        await progressSaved()
+        do {
+            if !own.isEmpty {
+                let noted = dropped ? try await vault.recordDropped(p.syncId, ids: own) : try await vault.recordDismissed(p.syncId, ids: own, videoId: videoId)
+                if !noted, apart { return false }
+            }
+            if !apart, let key {
+                let there = library.filter { ids.contains($0.id) && ($0.state?.timeOffset ?? 0) > 0 }
+                for item in there { try await stremio.clearProgress(key, id: item.id) }
+                if !there.isEmpty, let fresh = try? await stremio.library(key), activeKey == key { library = fresh }
+            }
+            return true
+        } catch {
+            log.warning("continue watching not changed: \(String(describing: error), privacy: .public)")
             return false
         }
     }

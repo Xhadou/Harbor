@@ -71,7 +71,7 @@ struct SubtitleSourcesPart: View {
     private func provider(_ id: String, _ title: String, _ desc: String, logo: String? = nil, symbol: String? = nil, key: String? = nil) -> some View {
         SettingLine(id: "subProvidersEnabled.\(id)", title: title, desc: desc, press: { flip(id) }, step: { if ($0 > 0) != on(id) { flip(id) } }) {
             Group {
-                if let logo { SourceLogo(name: logo) } else { Image(systemName: symbol ?? "circle").font(.system(size: 17)).foregroundStyle(Theme.inkMuted) }
+                if let logo { SubtitleSourceLogo(name: logo) } else { Image(systemName: symbol ?? "circle").font(.system(size: 17)).foregroundStyle(Theme.inkMuted) }
             }
             .frame(width: 24, height: 24)
         } control: {
@@ -133,7 +133,7 @@ struct SettingLink: View {
 }
 
 /// A provider's own mark, as the released app shows it.
-private struct SourceLogo: View {
+private struct SubtitleSourceLogo: View {
     let name: String
 
     var body: some View {

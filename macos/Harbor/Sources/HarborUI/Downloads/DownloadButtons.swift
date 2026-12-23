@@ -20,19 +20,17 @@ struct DownloadButton: View {
     let videoId: String
     var video: Video?
     var size: CGFloat = 38
-    /// On artwork it stands on glass.
-    var onArt = false
     /// In a list it shows under the pointer, or when it has something to say.
     var shown = true
     @State private var over = false
 
     var body: some View {
         if model.canDownload {
-            let item = model.extras.downloads.item(title: title.id, video: videoId)
-            Button { press(item) } label: { face(item).frame(width: size, height: size).contentShape(Circle()) }
+            let press = DownloadPress(model: model, title: title, videoId: videoId, video: video), item = press.item
+            Button(action: press.press) { face(item).frame(width: size, height: size).contentShape(Circle()) }
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.ink)
-                .background { if onArt { Circle().fill(.clear).glassEffect(.regular.interactive(), in: .circle) } else { Circle().fill(over ? Theme.fill : .clear) } }
+                .background { Circle().fill(over ? Theme.fill : .clear) }
                 .onHover { over = $0 }
                 .opacity(shown || over || item != nil ? 1 : 0)
                 .animation(Motion.quick, value: shown)
@@ -68,8 +66,19 @@ struct DownloadButton: View {
         }
     }
 
-    private func press(_ d: DownloadItem?) {
-        let center = model.extras.downloads
+}
+
+/// What a press on it does, wherever it stands.
+@MainActor struct DownloadPress {
+    let model: AppModel
+    let title: TitleRef
+    let videoId: String
+    var video: Video?
+
+    var item: DownloadItem? { model.extras.downloads.item(title: title.id, video: videoId) }
+
+    func press() {
+        let center = model.extras.downloads, d = item
         switch d?.status {
         case .downloading, .paused: center.cancel(d!.id)
         case .error, .interrupted: if center.can(d!).retry { center.retry(d!.id) } else { pick() }

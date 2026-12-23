@@ -26,6 +26,11 @@ final class TitleModel {
     var animeAwards: [TitleAward] = []
     var anime: AnimeDetails?
     private var animeAsked = false
+    /// How it stands on the profile's trackers; nil while none is connected.
+    var standing: TitleStanding?
+    @ObservationIgnored var trackedIds: TrackedIds?
+    @ObservationIgnored var changing: Set<Tracker> = []
+    var accolades: [Accolade] = []
     /// The addon's own trailers stand before TMDB's.
     var trailersFirst = false
     /// Settings: partly watched videos pick up where they were left.
@@ -43,7 +48,7 @@ final class TitleModel {
         (meta?.videos ?? []).filter { $0.season == season }.sorted { $0.episode < $1.episode }
     }
 
-    private var isAnime: Bool { Self.animeId(meta?.id ?? ref.id) || extras?.facts?.isAnime == true }
+    var isAnime: Bool { Self.animeId(meta?.id ?? ref.id) || extras?.facts?.isAnime == true }
     private static func animeId(_ id: String) -> Bool { ["kitsu:", "mal:", "anilist:"].contains(where: id.hasPrefix) }
 
     /// Where it streams: an anime by Kitsu, which knows the services for it, else by TMDB.
@@ -66,6 +71,7 @@ final class TitleModel {
         }
         await refresh(model)
         await more(model)
+        await track(model)
     }
 
     /// The cast, titles like it, its age rating and scores: what TMDB and the rating services add.
@@ -112,6 +118,8 @@ final class TitleModel {
         let history = b.extras.history, lists = b.extras.lists
         async let won = history.of(imdb: imdb, title: m.name, year: year, series: series, wikidata: b.wikidata)
         async let listed = lists.places(imdb: imdb ?? "", series: series)
+        let said = await lists.accolades(imdb: imdb ?? "")
+        withAnimation(Motion.quick) { accolades = said }
         if isAnime {
             let a = await b.browsing.animeDetails(of: m, facts: extras?.facts)
             let theirs = await history.ofAnime([m.name, a?.english, a?.romaji].compactMap { $0 } + (a?.synonyms ?? []), year: year)
@@ -226,7 +234,7 @@ struct TitleView: View {
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
-        .onChange(of: active) { _, on in if on { Task { await title.refresh(model) } } }
+        .onChange(of: active) { _, on in if on { Task { await title.refresh(model); await title.track(model) } } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { nav.move(dx: 0, dy: -1); return .handled }
@@ -249,13 +257,14 @@ struct TitleView: View {
     private func lines(_ t: TitleModel) -> [CardNav.Line] {
         var top = ["play"]
         if picksSources { top.append("sources") }
-        if marksFilm { top.append("watched") }
         if session != nil, !kid { top.append("save") }
         if !trailers.isEmpty { top.append("trailer") }
-        if !t.ref.isMovie { top.append("remind") }
+        if marksFilm { top.append("watched") }
+        if t.standing?.on[.mal] != nil { top.append("mal") }
+        if hasMore { top.append("more") }
         if !corner.isEmpty { top.append("awards") }
         let facts = t.extras?.facts
-        return [.init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
+        return [.init(row: "accolades", items: t.accolades.map(\.id)), .init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
                 .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
                 .init(row: "crew", items: CrewSection.items(facts?.credits ?? [])),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)),
@@ -283,7 +292,7 @@ struct TitleView: View {
     static let backdropWidth: CGFloat = 1600
 
     private func hero(_ proxy: ScrollViewProxy) -> some View {
-        let height = max(600, viewport.height * 0.78).rounded()
+        let height = max(CGFloat(600).fitted, viewport.height * 0.78).rounded()
         let t = title.ref
         return ZStack(alignment: .bottomLeading) {
             ZStack {
@@ -303,10 +312,14 @@ struct TitleView: View {
             LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
             VStack(alignment: .leading, spacing: 0) {
+                if let line = title.extras?.tagline {
+                    Text(line).font(.system(size: 13, weight: .medium)).textCase(.uppercase).tracking(2.6).foregroundStyle(Theme.inkSubtle)
+                        .lineLimit(2).frame(maxWidth: 720, alignment: .leading).padding(.bottom, 16).transition(.opacity)
+                }
                 TitlePlate(title: t)
-                facts.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 24)
+                facts.frame(maxWidth: .infinity, alignment: .leading).padding(.top, CGFloat(24).fitted)
                     .overlay(alignment: .bottomTrailing) {
-                        if viewport.width >= 900, let first = corner.first {
+                        if viewport.width >= 860, let first = corner.first {
                             AwardsCorner(awards: corner, anime: first.prize.isAnime, id: CardID(row: "top", item: "awards"), nav: nav) {
                                 withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { proxy.scrollTo(AwardsSection.top(anime: first.prize.isAnime), anchor: UnitPoint(x: 0, y: 0.15)) }
                             }
@@ -314,11 +327,12 @@ struct TitleView: View {
                             .transition(.opacity)
                         }
                     }
-                actions.padding(.top, 32)
+                if let ahead, !ahead.isEmpty { ReleaseLines(releases: ahead, today: today).padding(.top, 16).transition(.opacity) }
+                actions.padding(.top, CGFloat(32).fitted)
                 HeldNote(model: model, title: title.ref).padding(.top, 18)
             }
             .padding(.horizontal, Theme.pageInset)
-            .padding(.bottom, 56)
+            .padding(.bottom, CGFloat(56).fitted)
         }
         .frame(height: height)
         // A hairline of artwork shows along the bottom edge otherwise; cover it.
@@ -344,17 +358,27 @@ struct TitleView: View {
         let year = m?.releaseInfo ?? title.ref.releaseInfo
         let parts: [String] = [year, (m?.genres ?? title.ref.genres).prefix(3).map(GenreNames.shown).joined(separator: ", "), m?.runtime]
             .compactMap { $0 }.filter { !$0.isEmpty }
-        return HStack(spacing: 12) {
+        return FlowLine(spacing: 12) {
             if let r = title.extras?.rating {
                 Text(r).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 6).frame(height: 19).background(Theme.fill, in: .rect(cornerRadius: 5)).transition(.opacity)
             }
             ForEach(parts, id: \.self) { Text($0) }
             if !kid { ForEach(scores, id: \.name) { s in Text("\(s.name) \(s.value)").foregroundStyle(Theme.ink.opacity(0.86)).transition(.opacity) } }
+            ForEach(title.accolades) { a in AccoladePill(accolade: a, nav: nav) { model.open(.curated(a.list), from: nil) }.transition(.opacity) }
         }
         .font(.system(size: 13, weight: .medium))
         .foregroundStyle(Theme.inkMuted)
         .lineLimit(1)
+        .id("accolades")
     }
+
+    private var today: String { session?.browsing.clock.today ?? "" }
+    private var ahead: [ReleaseDates.Release]? { title.extras?.dates?.ahead(today: today) }
+    private var upcoming: Bool {
+        guard title.meta != nil else { return false }
+        return title.extras?.dates?.isUpcoming(today: today) ?? ReleaseDates.isUpcoming(year: title.meta?.releaseInfo ?? title.ref.releaseInfo, today: today)
+    }
+    private var hasMore: Bool { session != nil && !kid && title.meta != nil }
 
     /// The two scores the Mac's title page shows (detail.tsx MAC_TITLE_SCORES).
     private var scores: [(name: String, value: String)] {
@@ -366,43 +390,56 @@ struct TitleView: View {
         return out
     }
 
+    /// With words on one line, else pictures alone but for Play, else on as many lines as it takes.
     private var actions: some View {
-        HStack(spacing: 12) {
-            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }
-                .disabled(title.meta == nil && !title.ref.isMovie)
-            if picksSources {
-                ArtAction(id: CardID(row: "top", item: "sources"), nav: nav, title: tr("Sources"), symbol: "list.bullet") { playMain(list: true) }
-                    .disabled(title.meta == nil && !title.ref.isMovie)
-                    .transition(.opacity)
-            }
-            if marksFilm, let m = title.meta {
-                ArtAction(id: CardID(row: "top", item: "watched"), nav: nav, title: title.filmWatched ? tr("Watched") : tr("Mark watched"), symbol: title.filmWatched ? "checkmark" : "eye") { toggleFilm(m) }
-                    .transition(.opacity)
-                DownloadButton(model: model, title: title.ref, videoId: m.id, onArt: true).transition(.opacity)
-            }
-            if let session, !kid {
-                let saved = session.isSaved(title.ref)
-                ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In Watchlist") : tr("Add to Watchlist"), symbol: saved ? "bookmark.fill" : "bookmark") { model.save(title.ref, !saved) }
-                    .contentTransition(.opacity)
-                    .animation(Motion.quick, value: saved)
-                    .contextMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
-                    .transition(.opacity)
-            }
-            if !trailers.isEmpty {
-                ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { trailerPlace = $0 }
-                    .transition(.opacity)
-            }
-            if !title.ref.isMovie {
-                ReminderButton(model: model, id: CardID(row: "top", item: "remind"), nav: nav, title: title.ref).transition(.opacity)
-            }
-            if title.failed {
-                Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: CGFloat(12).fitted) { buttons }
+            HStack(spacing: CGFloat(10).fitted) { buttons }.environment(\.compactActions, true)
+            FlowLine(spacing: CGFloat(10).fitted) { buttons }.environment(\.compactActions, true)
         }
         .animation(Motion.quick, value: title.meta != nil)
         .animation(Motion.quick, value: title.failed)
         .animation(Motion.quick, value: trailers.isEmpty)
+        .animation(Motion.quick, value: upcoming)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if upcoming {
+            ArtAction(id: Self.play, nav: nav, title: ([tr("Upcoming")] + [ReleaseWords.soon(title.extras?.dates?.date, today: today)].compactMap { $0 }).joined(separator: " · "), symbol: "calendar.badge.clock") { playMain() }
+                .help(tr("Not officially released yet. Click to search anyway in case of an early release."))
+                .transition(.opacity)
+        } else {
+            ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }
+                .disabled(title.meta == nil && !title.ref.isMovie)
+                .transition(.opacity)
+        }
+        if picksSources {
+            ArtAction(id: CardID(row: "top", item: "sources"), nav: nav, title: tr("Sources"), symbol: "list.bullet") { playMain(list: true) }
+                .disabled(title.meta == nil && !title.ref.isMovie)
+                .transition(.opacity)
+        }
+        if let session, !kid {
+            let saved = session.isSaved(title.ref)
+            ArtAction(id: CardID(row: "top", item: "save"), nav: nav, title: saved ? tr("In Watchlist") : tr("Add to Watchlist"), symbol: saved ? "checkmark" : "plus") { model.save(title.ref, !saved) }
+                .contentTransition(.opacity)
+                .animation(Motion.quick, value: saved)
+                .contextMenu { CollectionsMenu(model: model, session: session, title: title.ref) }
+                .transition(.opacity)
+        }
+        if !trailers.isEmpty {
+            ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { trailerPlace = $0 }
+                .transition(.opacity)
+        }
+        if marksFilm, let m = title.meta {
+            ArtAction(id: CardID(row: "top", item: "watched"), nav: nav, title: title.filmWatched ? tr("Watched") : tr("Mark watched"), symbol: title.filmWatched ? "checkmark" : "eye") { toggleFilm(m) }
+                .transition(.opacity)
+        }
+        if title.standing?.on[.mal] != nil { MalButton(model: model, title: title, nav: nav).transition(.opacity) }
+        if hasMore { MoreButton(model: model, title: title, nav: nav).transition(.opacity) }
+        if title.failed {
+            Text(tr("Couldn't load this title.")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+        }
     }
 
     private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace)) }
@@ -426,6 +463,9 @@ struct TitleView: View {
             start(SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)), list: list)
         } else if let o = title.opening {
             play(o.episode, list: list)
+        } else if let m = title.meta {
+            // Not out yet, and no episode listed: its first one, should it be early.
+            if let first = m.videos.first { play(first, list: list) } else { start(SourcesRequest(title: title.ref, videoId: "\(m.id):1:1"), list: list) }
         }
     }
 

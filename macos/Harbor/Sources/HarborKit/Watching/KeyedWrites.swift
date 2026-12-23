@@ -106,6 +106,15 @@ public func editDismissed(_ next: inout JSON.Object, ids: [String], videoId: Str
     next["dismissed"] = store ?? .object(JSON.Object())
 }
 
+/// A show given up: off Continue Watching for good, with every place in it (media-context-actions.ts).
+public func editDropped(_ next: inout JSON.Object, ids: [String], t: Int) {
+    for id in ids {
+        if next["cw"]?["items"]?[id] != nil { next["cw"] = keyedWith(next["cw"], key: id, t: t, value: nil) }
+        for (key, _) in storeItems(.object(next), "resume") where key == id || key.hasPrefix("\(id)|") { next["resume"] = keyedWith(next["resume"], key: key, t: t, value: nil) }
+    }
+    editDismissed(&next, ids: ids, videoId: nil, t: t)
+}
+
 /// Titles put in or out of the profile's share of a shared library: one `{ on, t }` per id.
 public func editOwnership(_ next: inout JSON.Object, ids: [String], on: Bool, t: Int) {
     var owners = next["owners"]

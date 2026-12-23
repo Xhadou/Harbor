@@ -52,7 +52,7 @@ cp "$pkg"/Lists/lists.json "$repo"/src/data/curated/*.json "$repo"/src/data/film
 cp "$repo"/src/data/{crunchyroll-awards,taaf-awards,japan-media-arts-awards,r-anime-awards,animation-kobe-awards,anime-award-ids}.json "$lists/"
 # The marks of the services Kitsu links to (AnimeDetails.mark).
 mkdir -p "$lists/services"
-cp "$repo"/public/services/{crunchyroll,netflix,hulu,prime,disney,apple,max}.svg "$repo"/public/services/{hidive,youtube}.png "$lists/services/"
+cp "$repo"/public/services/{crunchyroll,netflix,hulu,prime,disney,apple,max}.svg "$repo"/public/services/{hidive,youtube}.png "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$lists/services/"
 cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"
 for f in $(grep -o '"logo": "[^"]*"' "$pkg/Lists/lists.json" | cut -d'"' -f4 | sort -u); do
   [ -f "$repo/public/awards/$f" ] && cp "$repo/public/awards/$f" "$lists/awards/"

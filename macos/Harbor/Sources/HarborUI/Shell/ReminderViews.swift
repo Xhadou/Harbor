@@ -31,7 +31,7 @@ struct ReminderButton: View {
     }
 }
 
-private struct ReminderForm: View {
+struct ReminderForm: View {
     let desk: ReminderDesk
     let close: () -> Void
     @State private var draft: Reminder

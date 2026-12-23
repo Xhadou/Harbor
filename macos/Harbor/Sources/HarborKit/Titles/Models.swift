@@ -255,6 +255,8 @@ public struct TitleExtras: Hashable, Sendable {
     public var translatesOverview = false
     /// Its makers, Information and where it streams; not asked for a kid.
     public var facts: TitleFacts?
+    public var tagline: String?
+    public var dates: ReleaseDates?
 
     public init(cast: [CastMember], related: [Meta], clips: [Clip] = [], rating: String? = nil) {
         self.cast = cast; self.related = related; self.clips = clips; self.rating = rating

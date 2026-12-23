@@ -11,6 +11,8 @@ final class HomeDesk {
 
     func ask<V: View>(@ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
         let view = AnyView(content { [weak self] in self?.close() })
+        // A page keeps the keys even while it is disabled, and Return would press what is behind the question.
+        NSApp.keyWindow?.makeFirstResponder(nil)
         withAnimation(Motion.quick) { dialog = SettingsDialog(content: view) }
     }
 

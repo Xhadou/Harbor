@@ -279,7 +279,13 @@ struct MenuButton: View {
     struct MenuItem {
         var title: String
         var on = false
-        var action: () -> Void
+        var image: NSImage?
+        var danger = false
+        /// A menu inside this one.
+        var children: [MenuItem] = []
+        var action: () -> Void = {}
+
+        static var line: MenuItem { MenuItem(title: "") }
     }
 
     var body: some View {
@@ -302,32 +308,43 @@ struct MenuButton: View {
 @MainActor
 final class MenuOpener: NSObject {
     fileprivate weak var view: NSView?
-    private var items: [MenuButton.MenuItem] = []
+    private var actions: [() -> Void] = []
 
-    func open(_ items: [MenuButton.MenuItem]) {
-        self.items = items
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        if Words.current.language == "ar" { menu.userInterfaceLayoutDirection = .rightToLeft }
-        var picked: NSMenuItem?
-        for (i, item) in items.enumerated() {
-            let m = NSMenuItem(title: item.title, action: #selector(choose(_:)), keyEquivalent: "")
-            m.target = self
-            m.tag = i
-            m.state = item.on ? .on : .off
-            if item.on { picked = m }
-            menu.addItem(m)
-        }
+    /// `under`: below the button instead of over it, for one that doesn't say what is picked.
+    func open(_ items: [MenuButton.MenuItem], under: Bool = false) {
+        actions = []
+        let menu = menu(items)
+        let picked = under ? nil : menu.items.last { $0.state == .on }
         // On the next turn: the menu runs its own loop, which must not start inside a view's update.
         Task { @MainActor in
             guard let view else { return }
-            menu.popUp(positioning: picked, at: NSPoint(x: 0, y: view.isFlipped ? 0 : view.bounds.height), in: view)
+            let y = under ? view.bounds.height + 8 : 0
+            menu.popUp(positioning: picked, at: NSPoint(x: 0, y: view.isFlipped ? y : view.bounds.height - y), in: view)
         }
     }
 
+    private func menu(_ items: [MenuButton.MenuItem]) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        if Words.current.language == "ar" { menu.userInterfaceLayoutDirection = .rightToLeft }
+        for item in items {
+            if item.title.isEmpty { menu.addItem(.separator()); continue }
+            let m = NSMenuItem(title: item.title, action: #selector(choose(_:)), keyEquivalent: "")
+            m.target = self
+            m.tag = actions.count
+            actions.append(item.action)
+            m.state = item.on ? .on : .off
+            m.image = item.image
+            if item.danger { m.attributedTitle = NSAttributedString(string: item.title, attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuFont(ofSize: 0)]) }
+            if !item.children.isEmpty { m.submenu = self.menu(item.children) }
+            menu.addItem(m)
+        }
+        return menu
+    }
+
     @objc private func choose(_ item: NSMenuItem) {
-        guard items.indices.contains(item.tag) else { return }
-        items[item.tag].action()
+        guard actions.indices.contains(item.tag) else { return }
+        actions[item.tag]()
     }
 }
 

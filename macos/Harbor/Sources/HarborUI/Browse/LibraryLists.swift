@@ -27,7 +27,7 @@ final class ListsModel {
 
     enum SimklKind: Hashable { case movies, shows, anime }
 
-    @ObservationIgnored private let lists: TrackerLists
+    @ObservationIgnored let lists: TrackerLists
     @ObservationIgnored private let trackers: Trackers
     @ObservationIgnored private let profile: String
     @ObservationIgnored private let kid: Bool

@@ -172,16 +172,18 @@ struct AwardsCorner: View {
             Button(action: open) {
                 HStack(spacing: 14) {
                     if anime {
-                        CeremonyLogo(award: top.prize, width: 110, height: 38)
+                        CeremonyLogo(award: top.prize, width: 110, height: 38, alignment: .trailing)
                     } else { LaurelMark(award: top.prize, size: 62, wreath: top.wins > 0) }
                     VStack(alignment: .leading, spacing: 3) {
-                        FactLabel(text: anime ? "\(top.prize.title) · \(tr("Winner"))" : top.wins > 0 ? tr("{award} Winner", ["award": Self.night(top)]) : tr("{award} Nominee", ["award": Self.night(top)]))
+                        FactLabel(text: anime ? "\(top.prize.title) · \(tr("Winner"))" : top.wins > 0 ? tr("{award} Winner", ["award": Self.night(top)]) : tr("{award} Nominee", ["award": Self.night(top)]), tone: Theme.ink.opacity(0.62))
                         ForEach(lines, id: \.self) { Text(verbatim: $0).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink.opacity(0.8)) }
                     }
                 }
                 .lineLimit(1)
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Theme.canvas.opacity(lit ? 0.45 : 0), in: .rect(cornerRadius: 14))
+                // The picture is at its brightest here, and some are nearly white.
+                .background { Ellipse().fill(Theme.canvas.opacity(0.5)).blur(radius: 34).padding(-22) }
                 .contentShape(.rect(cornerRadius: 14))
             }
             .buttonStyle(.plain)
