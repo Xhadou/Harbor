@@ -47,7 +47,7 @@ struct EsportsMatchPart: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 12)], alignment: .leading, spacing: 12) {
             ForEach(maps) { map in
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack { Text(verbatim: map.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink); Spacer(minLength: 8); Text(verbatim: Words.current.text(map.state)).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
+                    HStack { Text(verbatim: map.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink); Spacer(minLength: 8); Text(state(map.state)).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
                     ForEach(0..<2, id: \.self) { i in
                         let mine = map.scores.indices.contains(i) ? map.scores[i] : nil, other = map.scores.indices.contains(1 - i) ? map.scores[1 - i] : nil
                         HStack {
@@ -61,6 +61,10 @@ struct EsportsMatchPart: View {
                 .lineLimit(1).slab(14).accessibilityElement(children: .combine)
             }
         }
+    }
+
+    private func state(_ s: String) -> String {
+        switch s { case "finished", "completed": tr("Final"); case "current", "inProgress": tr("Live"); case "upcoming", "unstarted": tr("Upcoming"); default: Words.current.text(s) }
     }
 
     @ViewBuilder private func squad(_ name: String, _ players: [EsportsDetail.Player]) -> some View {

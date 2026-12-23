@@ -46,7 +46,7 @@ struct EsportsArena: View {
                 ForEach(titles) { t in
                     let mine = Esports.Title(rawValue: t.id)
                     Button { pick { $0.title = mine } } label: {
-                        HStack(spacing: 8) { SportsMark([t.logo], size: 20) { Image(systemName: "gamecontroller").font(.system(size: 12)) }; Text(verbatim: t.shortName) }
+                        HStack(spacing: 8) { GameMark(title: t, width: 46, height: 17, plain: filter.title == mine); Text(verbatim: t.shortName) }
                     }
                     .buttonStyle(PillButton(on: filter.title == mine, large: true)).accessibilityAddTraits(filter.title == mine ? .isSelected : [])
                 }
@@ -100,7 +100,8 @@ struct EsportsArena: View {
         let m = g.matches[0], title = m.title.info(sports.data)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                SportsMark([m.event.logo, title?.logo], size: 24) { Image(systemName: "gamecontroller").font(.system(size: 13)).foregroundStyle(Theme.inkSubtle) }
+                if m.event.logo?.isEmpty == false || title == nil { SportsMark([m.event.logo], size: 24) { Image(systemName: "gamecontroller").font(.system(size: 13)).foregroundStyle(Theme.inkSubtle) } }
+                else if let title { GameMark(title: title, width: 54, height: 20).foregroundStyle(Theme.ink) }
                 Text(verbatim: m.event.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
                 Text(verbatim: title?.shortName ?? "").font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 Spacer(minLength: 0)
@@ -124,7 +125,7 @@ struct EsportsArena: View {
             ForEach(titles.filter { filter.title == nil || filter.title?.rawValue == $0.id }) { t in
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
-                        SportsMark([t.logo], size: 40) { Image(systemName: "gamecontroller").font(.system(size: 20)).foregroundStyle(Theme.inkSubtle) }
+                        GameMark(title: t, width: 72, height: 30).foregroundStyle(Theme.ink)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: t.name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink)
                             Text(tr("Official channels")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)

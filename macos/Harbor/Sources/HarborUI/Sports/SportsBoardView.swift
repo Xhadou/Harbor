@@ -49,15 +49,15 @@ struct SportsBoardView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title).font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.ink)
-                Text(tr("{n} matches", ["n": schedule.total])).font(Typeface.body).foregroundStyle(Theme.inkSubtle).contentTransition(.numericText())
+                Text(schedule.total == 1 ? tr("1 match") : tr("{n} matches", ["n": schedule.total])).font(Typeface.body).foregroundStyle(Theme.inkSubtle).contentTransition(.numericText())
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Theme.pageInset)
             if schedule.groups.count > 1 {
-                PillLine {
-                    SportPill(label: tr("All sports"), symbol: "trophy", count: schedule.total, on: filter.sport == "all") { pick { $0.sport = "all"; $0.league = "all" } }
+                PillLine(picked: filter.sport) {
+                    SportPill(label: tr("All sports"), symbol: "trophy", count: schedule.total, on: filter.sport == "all") { pick { $0.sport = "all"; $0.league = "all" } }.id("all")
                     ForEach(schedule.groups, id: \.key) { g in
-                        if let s = sports.data.group(g.key) { SportPill(label: SportsWords.name(s), symbol: SportsWords.symbol(g.key), count: g.count, on: filter.sport == g.key) { pick { $0.sport = g.key; $0.league = "all" } } }
+                        if let s = sports.data.group(g.key) { SportPill(label: SportsWords.name(s), symbol: SportsWords.symbol(g.key), count: g.count, on: filter.sport == g.key) { pick { $0.sport = g.key; $0.league = "all" } }.id(g.key) }
                     }
                 }
             }
@@ -148,8 +148,8 @@ struct FixtureRow: View {
                 else { Text(verbatim: g.dateOnly != nil ? tr("Time TBA") : g.startMs > 0 ? sports.days.clock(g.startMs, locale: SportsWords.locale) : tr("TBD")).foregroundStyle(Theme.ink) }
                 if g.savedAt != nil { Text(tr("Saved")).font(Typeface.caption).foregroundStyle(Theme.inkSubtle) }
             }
-            .font(.system(size: 13, weight: .medium)).monospacedDigit().lineLimit(1)
-            .frame(width: narrow ? 74 : 108, alignment: .leading)
+            .font(.system(size: 13, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+            .frame(width: narrow ? 90 : 112, alignment: .leading)
             if event {
                 if group == "esports" { HStack(spacing: 4) { SideMark(side: g.home, league: nil, size: 26); SideMark(side: g.away, league: nil, size: 26) } }
                 VStack(alignment: .leading, spacing: 2) {

@@ -49,7 +49,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Addons: community directory, details, ratings, categories, order back-ups                          | yes    |                                                                                                                                                                                       |
 | Plugins                                                                                            | yes    | The released sandbox, on a page that may connect nowhere; each request goes through a client that checks the address. No Android extensions or challenge solver.                      |
 | Live TV, guide, recording, multiview, playlist films and series                                    | yes    | No live picture over the guide while pointing at a programme                                                                                                                          |
-| Sports                                                                                             | no     |                                                                                                                                                                                       |
+| Sports                                                                                             | yes    | No reader for pasted web pages, no clips read from YouTube, no Sports row on the Live TV home                                                                                         |
 | Social profile, friends, status, shared lists                                                      | partly | Comments, badges, lists shown on a page and other extras of the page need a server the fork doesn't have                                                                              |
 | Downloads                                                                                          | yes    |                                                                                                                                                                                       |
 | Queue page                                                                                         | yes    | The Discovery Queue; the play queue has its own button and panel                                                                                                                      |
@@ -123,7 +123,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Appearance       | Left out on purpose: poster shine and glass drawn by the app; the player clock belongs to the player layout                                                                  |
 | Shortcuts        | Restart server. Keyboard and TV-style navigation switches                                                                                                                    |
 | Updates & backup | Nothing. The update row sits in Advanced, About; the back-up has a tab there                                                                                                 |
-| Advanced         | Sports access                                                                                                                                                                |
+| Advanced         | Nothing                                                                                                                                                                      |
 | More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Badges, Award icons, Webhooks, Relay (partly: no deploying of an own relay). Missing: Anime (SVP) |
 
 The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
@@ -134,7 +134,6 @@ More settings, Licences.
 Not needed for the package or the updater to work, but a person who updates would miss them on the
 first day:
 
-1. Sports, the one page people open from the sidebar that isn't there.
-2. Debrid services other than TorBox.
-3. Favourites and badges, whose data the import can't place yet
+1. Debrid services other than TorBox.
+2. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).

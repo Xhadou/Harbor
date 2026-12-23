@@ -110,6 +110,9 @@ final class WatchDesk {
         start(StreamParser.parse(s), id: id, name: l.name, art: l.poster)
     }
 
+    /// An esports match has no channels to match; without addons that list events there is nothing to choose from.
+    var offers: Bool { usesChannels || searching || hasCatalogs }
+
     // MARK: What is kept for next time
 
     func toggle(_ ch: LiveChannel) { sports.attach { $0.toggle(ch.id, league: game.league) }; Task { await match() } }
@@ -129,11 +132,15 @@ struct WatchPanel: View {
     private var app: AppModel { desk.sports.app }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            if desk.usesChannels { channels }
-            if desk.searching || desk.hasCatalogs { addons.transition(.opacity) }
+        VStack(alignment: .leading, spacing: 0) {
+            if desk.offers {
+                VStack(alignment: .leading, spacing: 18) {
+                    if desk.usesChannels { channels }
+                    if desk.searching || desk.hasCatalogs { addons.transition(.opacity) }
+                }
+                .slab().transition(.opacity)
+            }
         }
-        .slab()
         .task { await desk.run() }
         .onDisappear { desk.stop() }
     }

@@ -98,8 +98,10 @@ struct HotEventsView: View {
                             .contextMenu { GameMenu(sports: sports, game: g) }
                     }
                 }
+                .padding(.bottom, height == nil ? 0 : 28)
             }
             .scrollIndicators(.never).scrollDisabled(height == nil)
+            .mask { VStack(spacing: 0) { Color.black; if height != nil { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28) } } }
         }
         .frame(height: height)
         .id("week")
@@ -125,7 +127,7 @@ private struct LeadPoster: View {
                     Text(verbatim: "\(SportsWords.league(g)) · \(tr(hot.reason))").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
                 }
                 Text(verbatim: SportsWords.title(g)).font(.system(size: CGFloat(28).fitted, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7)
-                Text(verbatim: g.state == .live ? "\(g.away.score) : \(g.home.score) · \(g.detail)" : [SportsWords.when(g, sports.days), g.context?.venue ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                Text(verbatim: g.state == .live ? [SportsWords.isEvent(g) ? "" : "\(g.away.score) : \(g.home.score)", g.detail].filter { !$0.isEmpty }.joined(separator: " · ") : [SportsWords.when(g, sports.days), g.context?.venue ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(Typeface.body).foregroundStyle(Theme.inkMuted).lineLimit(1)
             }
             .multilineTextAlignment(.leading).padding(20)
         }

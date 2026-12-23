@@ -26,7 +26,7 @@ struct LeaguePage: View {
             Button(action: show) { Label(tr("Schedule"), systemImage: "calendar") }.buttonStyle(PillButton(on: true, large: true)).spot("main", radius: 22, press: show)
             let follow = { sports.follow(league: league) }
             Button(action: follow) { Label(on ? tr("Following") : tr("Follow"), systemImage: on ? "star.fill" : "star").contentTransition(.symbolEffect(.replace)) }.buttonStyle(PillButton(large: true)).spot("follow", radius: 22, press: follow)
-            if let site = g?.website ?? league.site { OutLink(label: tr("Competition website"), address: site) }
+            if let site = g?.website ?? league.site { OutLink(label: tr("Competition website"), address: site, large: true) }
         } content: { w in
             if asking, g == nil { EventNote(text: tr("Loading league details…"), busy: true) }
             if let g, g.partial {
@@ -125,11 +125,12 @@ struct EventLine: View {
         Button(action: press) {
             HStack(spacing: 14) {
                 Text(verbatim: SportsWords.when(game, sports.days, short: true)).font(Typeface.small).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 118, alignment: .leading).lineLimit(1)
-                if game.hasTwoSides {
+                let sides = game.hasTwoSides && !SportsWords.isEvent(game)
+                if sides {
                     HStack(spacing: 7) { SideMark(side: game.away, league: l, size: 22); Text(verbatim: game.away.name); Text(verbatim: "·").foregroundStyle(Theme.inkSubtle); Text(verbatim: game.home.name); SideMark(side: game.home, league: l, size: 22) }
                 } else { Text(verbatim: SportsWords.title(game)) }
                 Spacer(minLength: 8)
-                if game.state != .pre, game.hasTwoSides, !game.home.score.isEmpty { Text(verbatim: "\(game.away.score) – \(game.home.score)").fontWeight(.bold).monospacedDigit() }
+                if game.state != .pre, sides, !game.home.score.isEmpty { Text(verbatim: "\(game.away.score) – \(game.home.score)").fontWeight(.bold).monospacedDigit() }
                 GameState(game: game).font(.system(size: 11, weight: .semibold))
             }
             .font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)

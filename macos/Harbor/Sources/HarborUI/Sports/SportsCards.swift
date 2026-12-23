@@ -23,8 +23,11 @@ struct GameCard: View {
                 Text(verbatim: SportsWords.title(game)).font(Typeface.cardTitle).foregroundStyle(Theme.ink)
                 HStack(spacing: 5) {
                     Text(verbatim: SportsWords.league(game))
-                    Text(verbatim: "·")
-                    Text(verbatim: game.isLive || game.state == .post ? game.detail : SportsWords.when(game, sports.days, short: true)).layoutPriority(1)
+                    let note = game.isLive || game.state == .post ? game.detail : SportsWords.when(game, sports.days, short: true)
+                    if !note.isEmpty {
+                        Text(verbatim: "·")
+                        Text(verbatim: note).layoutPriority(1)
+                    }
                 }
                 .font(Typeface.cardCaption).foregroundStyle(Theme.inkMuted)
                 Group {

@@ -4,6 +4,8 @@ import SwiftUI
 /// What the viewer follows, in three steps: sports, leagues, teams (hub-personalize.tsx).
 struct SportsSetup: View {
     let sports: SportsModel
+    /// The window it stands in.
+    let room: CGSize
     @Environment(\.dismiss) private var dismiss
     @State private var step = 0
     @State private var leagues: [String] = []
@@ -48,9 +50,9 @@ struct SportsSetup: View {
                 Text(tr("{n} leagues selected", ["n": leagues.count])).font(Typeface.small).foregroundStyle(Theme.inkSubtle).contentTransition(.numericText())
                 Button(last ? tr("Save preferences") : tr("Continue")) { if last { save() } else { go(step + 1) } }.buttonStyle(PillButton(on: true, large: true)).keyboardShortcut(searching ? nil : .defaultAction)
             }
-            .padding(20)
+            .padding(.horizontal, 24).padding(.vertical, 20)
         }
-        .frame(minWidth: 460, idealWidth: 760, maxWidth: 760, minHeight: 420, idealHeight: 600, maxHeight: 640)
+        .frame(width: min(760, room.width - 60), height: min(640, room.height - 40))
         .background(Theme.surface)
         .onAppear {
             leagues = sports.selected; teams = sports.favourites.teams; odds = sports.app.setting("sportsShowOdds")?.bool == true
@@ -178,7 +180,7 @@ private struct Pick<Label: View>: View {
                 Spacer(minLength: 0)
                 if on { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.ink).transition(.opacity) }
             }
-            .font(.system(size: 13, weight: .medium)).lineLimit(1)
+            .font(.system(size: 13, weight: .medium)).lineLimit(2).minimumScaleFactor(0.85)
             .padding(.horizontal, 12).frame(height: 46)
             .background(on ? Theme.fill : over ? Theme.fill.opacity(0.7) : Theme.fillWell, in: .rect(cornerRadius: 10))
             .contentShape(Rectangle())

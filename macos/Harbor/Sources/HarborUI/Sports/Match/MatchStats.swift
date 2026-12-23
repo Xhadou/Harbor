@@ -46,8 +46,6 @@ struct EventNote: View {
 /// Both sides' figures against each other (match-panel.tsx).
 struct StatBars: View {
     let rows: [MatchStatRow]
-    @State private var grown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 32)], spacing: 16) {
@@ -62,20 +60,32 @@ struct StatBars: View {
                         Text(verbatim: r.awayValue.isEmpty ? "0" : r.awayValue).foregroundStyle(s.away >= s.home ? Theme.ink : Theme.inkMuted)
                     }
                     .font(.system(size: 14, weight: .semibold)).monospacedDigit()
-                    GeometryReader { g in
-                        HStack(spacing: 3) {
-                            Capsule().fill(s.home >= s.away ? Theme.ink : Theme.inkSubtle).frame(width: max(0, (g.size.width - 3) * (grown ? s.home : 0.5)))
-                            Capsule().fill(s.away >= s.home ? Theme.ink : Theme.inkSubtle)
-                        }
-                    }
-                    .frame(height: 5)
+                    ShareBar(home: s.home, away: s.away)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
         .slab()
-        .onAppear { withAnimation(Motion.pick(.easeOut(duration: 0.7), reduce: reduceMotion)) { grown = true } }
         .animation(Motion.quick, value: rows)
+    }
+}
+
+/// Grows from the middle to where the two stand.
+private struct ShareBar: View {
+    let home: Double
+    let away: Double
+    @State private var grown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { g in
+            HStack(spacing: 3) {
+                Capsule().fill(home >= away ? Theme.ink : Theme.inkSubtle).frame(width: max(0, (g.size.width - 3) * (grown ? home : 0.5)))
+                Capsule().fill(away >= home ? Theme.ink : Theme.inkSubtle)
+            }
+        }
+        .frame(height: 5)
+        .onAppear { withAnimation(Motion.pick(.easeOut(duration: 0.7), reduce: reduceMotion)) { grown = true } }
     }
 }
 

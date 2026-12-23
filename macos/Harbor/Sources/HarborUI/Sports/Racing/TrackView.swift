@@ -65,9 +65,14 @@ struct VenuePart: View {
             let picture = photo ? v.photo ?? v.map : v.map ?? v.photo, isMap = picture == v.map && picture != nil
             VStack(alignment: .leading, spacing: 16) {
                 if let picture {
-                    RemoteImage(picture, width: min(width, 1000), height: 340, contentMode: .fit)
-                        .frame(maxWidth: .infinity).frame(height: width < 640 ? 220 : 340)
-                        .background(isMap ? Color.white.opacity(0.92) : Theme.elevated).clipShape(.rect(cornerRadius: Theme.panelRadius))
+                    let tall: CGFloat = width < 640 ? 220 : 340
+                    Group {
+                        // Drawn dark on nothing or on white: turned over, only its lines stay.
+                        if isMap { RemoteImage(picture, width: min(width, 1000) - 48, height: tall - 48, contentMode: .fit).frame(width: min(width, 1000) - 48, height: tall - 48).colorInvert().hueRotation(.degrees(180)).blendMode(.screen) }
+                        else { RemoteImage(picture, width: min(width, 1000), height: tall, contentMode: .fit) }
+                    }
+                    .frame(maxWidth: .infinity).frame(height: tall)
+                    .background(Theme.surface).compositingGroup().clipShape(.rect(cornerRadius: Theme.panelRadius))
                         .accessibilityLabel(Text(verbatim: "\(v.name) · \(isMap ? tr("Circuit map") : tr("Venue photo"))"))
                         .id(picture).transition(.opacity)
                 }

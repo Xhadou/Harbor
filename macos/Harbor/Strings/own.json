@@ -6939,5 +6939,22 @@
     "es": "Usa transmisiones, listas M3U y cuentas Xtream a las que tengas autorización para acceder. Harbor no proporciona suscripciones ni elude muros de pago, DRM ni restricciones regionales.",
     "tr": "Erişim yetkiniz olan yayınları, M3U listelerini ve Xtream hesaplarını kullanın. Harbor abonelik sağlamaz; ödeme duvarlarını, DRM'yi veya bölgesel kısıtlamaları aşmaz.",
     "vi": "Hãy dùng luồng phát, danh sách M3U và tài khoản Xtream mà bạn được phép truy cập. Harbor không cung cấp gói đăng ký và không vượt qua tường phí, DRM hay giới hạn khu vực."
+  },
+  "1 match": {
+    "ar": "مباراة واحدة",
+    "zh": "1 场比赛",
+    "fr": "1 match",
+    "de": "1 Spiel",
+    "hi": "1 मैच",
+    "id": "1 pertandingan",
+    "it": "1 partita",
+    "ja": "1試合",
+    "ko": "경기 1개",
+    "pl": "1 mecz",
+    "pt": "1 jogo",
+    "ru": "1 матч",
+    "es": "1 partido",
+    "tr": "1 maç",
+    "vi": "1 trận"
   }
 }

@@ -55,7 +55,7 @@ private struct SportsHub: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: sports.tab)
         .cardKeys(nav, focused: $focused, when: active, model: model)
-        .sheet(isPresented: $sports.personalizing) { SportsSetup(sports: sports) }
+        .sheet(isPresented: $sports.personalizing) { SportsSetup(sports: sports, room: CGSize(width: windowWidth, height: size.height)) }
         .onAppear { sports.appear(); nav.lines = lines }
         .onDisappear { sports.disappear() }
         // What the lines are made of changes with the page.
@@ -73,7 +73,7 @@ private struct SportsHub: View {
             let board = SportsBoardView.lines(sports, filter)
             return (s.heroes.isEmpty ? [] : [.init(row: SportsHero.row, items: ["open"]), row(SportsHero.picks, s.heroes.count > 1 ? s.heroes : [])])
                 + [row("live", s.live), row("teams", s.following)] + (sports.day != sports.today ? board : []) + [row("coming", s.coming), row("esports", sports.rail), row("fights", showsFights ? s.fights : [])] + (sports.day == sports.today ? board : [])
-        case .live: return [row("esports", sports.rail)] + SportsBoardView.lines(sports, filter)
+        case .live: return SportsBoardView.lines(sports, filter) + [row("esports", rail)]
         case .schedule: return SportsBoardView.lines(sports, filter)
         case .explore: return SportsExplorer.lines(sports, explore, width: size.width)
         case .hot: return HotEventsView.lines(sports, hot, width: size.width)
@@ -82,6 +82,7 @@ private struct SportsHub: View {
 
     /// Esports has schedules of its own, shown their own way on the first page and in the schedule.
     private var isArena: Bool { sports.scope.group == "esports" && (sports.tab == .home || sports.tab == .schedule) }
+    private var rail: [SportsGame] { sports.tab == .live ? sports.rail.filter(\.isLive) : sports.rail }
     private var showsFights: Bool { ["all", "combat", "boxing"].contains(sports.scope.group) }
 
     // MARK: Head
@@ -95,16 +96,15 @@ private struct SportsHub: View {
                 ScrollView(.horizontal) {
                     PillPicker([(SportsModel.Tab.home, tr("For you")), (.live, tr("Live now")), (.schedule, tr("Schedule")), (.explore, tr("Explore sports")), (.hot, tr("Hot Events"))], value: Binding(get: { sports.tab }, set: { sports.show($0) }))
                 }
-                .scrollIndicators(.never).frame(maxWidth: 620, alignment: .leading)
+                .scrollIndicators(.never)
+                if windowWidth > 1100 {
+                    Text(sports.busy ? tr("Updating schedules…") : sports.failures.isEmpty && !sports.stale ? tr("Up to date") : tr("Some schedules are unavailable")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).lineLimit(1).fixedSize().contentTransition(.opacity).animation(Motion.quick, value: sports.busy)
+                }
                 Button(action: sports.refresh) {
                     Image(systemName: "arrow.clockwise").font(.system(size: 12, weight: .semibold)).rotationEffect(.degrees(sports.busy ? 360 : 0))
                         .animation(sports.busy && !reduceMotion ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: sports.busy)
                 }
                 .buttonStyle(PillButton(large: true)).help(tr("Refresh")).accessibilityLabel(tr("Refresh"))
-                if windowWidth > 1100 {
-                    Text(sports.busy ? tr("Updating schedules…") : sports.failures.isEmpty && !sports.stale ? tr("Up to date") : tr("Some schedules are unavailable")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).lineLimit(1).contentTransition(.opacity).animation(Motion.quick, value: sports.busy)
-                }
-                Spacer(minLength: 0)
             }
             .padding(.horizontal, Theme.pageInset)
             if sports.tab == .home || sports.tab == .schedule { filters.transition(.opacity) }
@@ -114,9 +114,9 @@ private struct SportsHub: View {
 
     private var filters: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PillLine {
-                SportPill(label: tr("Your sports"), symbol: nil, on: sports.scope.group == "all") { sports.pick(sport: "all") }
-                ForEach(sports.sports) { g in SportPill(label: SportsWords.name(g), symbol: SportsWords.symbol(g.key), on: sports.scope.group == g.key) { sports.pick(sport: g.key) } }
+            PillLine(picked: sports.scope.group) {
+                SportPill(label: tr("Your sports"), symbol: nil, on: sports.scope.group == "all") { sports.pick(sport: "all") }.id("all")
+                ForEach(sports.sports) { g in SportPill(label: SportsWords.name(g), symbol: SportsWords.symbol(g.key), on: sports.scope.group == g.key) { sports.pick(sport: g.key) }.id(g.key) }
                 SportPill(label: tr("All sports"), symbol: "chevron.forward", on: false) { sports.show(.explore) }
             }
             if sports.scope.group != "esports" { DayStrip(sports: sports) }
@@ -135,8 +135,8 @@ private struct SportsHub: View {
         case .home: home(sizes)
         case .live:
             note
-            esports(sizes).padding(.bottom, 36)
             SportsBoardView(sports: sports, nav: nav, title: tr("Live now"), filter: $filter, searching: $searching, width: size.width, liveOnly: true)
+            esports(sizes).padding(.top, 36)
         case .schedule:
             note
             board
@@ -173,7 +173,7 @@ private struct SportsHub: View {
     }
 
     private func esports(_ sizes: CardSizes) -> some View {
-        GameRow(sports: sports, nav: nav, id: "esports", title: tr("Esports"), note: sports.rail.allSatisfy { $0.state == .post } ? tr("Latest results") : nil, games: sports.rail, sizes: sizes, first: sports.tab == .live)
+        GameRow(sports: sports, nav: nav, id: "esports", title: tr("Esports"), note: rail.allSatisfy { $0.state == .post } ? tr("Latest results") : nil, games: rail, sizes: sizes)
     }
 
     /// Something could not be had, and what is shown instead.

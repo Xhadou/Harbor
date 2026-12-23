@@ -41,7 +41,8 @@ struct FieldView: View {
         ZStack {
             Canvas { c, s in Self.draw(ground, &c, s, upright: upright, names: names, bases: bases) }.accessibilityHidden(true)
             ForEach(Array(marks.enumerated()), id: \.element.id) { i, m in
-                let x = upright ? m.y : m.x, y = upright ? 1 - m.x : m.y
+                let along = ground == .pitch ? apart(m, token, upright ? h : width) : m.x
+                let x = upright ? m.y : along, y = upright ? 1 - along : m.y
                 token_(m, token)
                     .scaleEffect(shown ? 1 : 0.6).opacity(shown ? 1 : 0)
                     .animation(Motion.pick(.timingCurve(0.3, 0, 0.1, 1, duration: 0.42).delay(reduceMotion ? 0 : Double(i) * 0.018), reduce: reduceMotion), value: shown)
@@ -54,6 +55,12 @@ struct FieldView: View {
         // The ground is a drawing: it doesn't turn round for Arabic.
         .environment(\.layoutDirection, .leftToRight)
         .onAppear { shown = true }
+    }
+
+    /// The two front lines meet at the middle: on a small pitch each half draws back until faces and names are clear of each other.
+    private func apart(_ m: FieldMark, _ token: CGFloat, _ length: CGFloat) -> Double {
+        let front = 0.475, k = min(1, (0.5 - token * (upright ? 0.95 : 1.05) / max(1, length)) / front)
+        return m.away ? 1 - (1 - m.x) * k : m.x * k
     }
 
     private static func colour(_ g: Ground) -> Color {

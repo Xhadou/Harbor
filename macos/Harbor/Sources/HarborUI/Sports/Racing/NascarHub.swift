@@ -59,7 +59,7 @@ struct NascarHub<Otherwise: View>: View {
         if r.results.isEmpty { EventNote(text: tr("Entrants and starting positions appear when the feed publishes them.")) } else {
             let wide = width > 760
             StandingRows(head: wide ? [tr("Driver"), tr("Starting grid"), tr("Laps"), tr("Laps led"), tr("Gap"), tr("Points"), tr("Status")] : [tr("Driver"), tr("Laps"), tr("Gap")], rows: r.results.map { x in
-                let gap = x.delta ?? (x.position == 1 ? tr("Leader") : "—")
+                let gap = x.position == 1 ? tr("Leader") : x.delta.map { d in Double(d).map { $0.formatted(.number.precision(.fractionLength(0...3)).locale(SportsWords.locale)) } ?? d } ?? "—"
                 return row(x.driver, x.position, wide ? [number(x.grid), number(x.laps), number(x.lapsLed), gap, number(x.points), x.status ?? "—"] : [number(x.laps), gap])
             }, column: wide ? 78 : 64) { id in open(r.results.first { $0.id == id }?.driver) }
         }

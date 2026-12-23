@@ -80,21 +80,28 @@ private extension String { var nilIfBlankText: String? { isEmpty ? nil : self } 
 struct SportsMark<Blank: View>: View {
     let urls: [String]
     let size: CGFloat
+    let plated: Bool
     @ViewBuilder let blank: () -> Blank
     @State private var image: CGImage?
     @State private var none = false
     @Environment(\.artLive) private var live
 
-    init(_ urls: [String?], size: CGFloat, @ViewBuilder blank: @escaping () -> Blank) {
+    /// A mark drawn dark gets a light plate; `plated` says it stands on one already.
+    init(_ urls: [String?], size: CGFloat, plated: Bool = false, @ViewBuilder blank: @escaping () -> Blank) {
         self.urls = urls.compactMap { $0 }.filter { !$0.isEmpty }
-        self.size = size; self.blank = blank
+        self.size = size; self.plated = plated; self.blank = blank
     }
 
     var body: some View {
         let pixels = ImageCache.bucket(size * 2)
         let ready = !live ? nil : image ?? urls.first.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
         ZStack {
-            if let ready { Image(decorative: ready, scale: 1).resizable().aspectRatio(contentMode: .fit).transition(image == nil ? .identity : .opacity) }
+            if let ready {
+                let plate = !plated && size <= 140 && MarkTone.isDark(ready)
+                Image(decorative: ready, scale: 1).resizable().aspectRatio(contentMode: .fit).padding(plate ? size * 0.13 : 0)
+                    .background { if plate { RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(.white.opacity(0.94)).frame(width: size, height: size) } }
+                    .transition(image == nil ? .identity : .opacity)
+            }
             else if none || urls.isEmpty { blank().transition(.opacity) }
         }
         .frame(width: size, height: size)
@@ -113,6 +120,28 @@ struct SportsMark<Blank: View>: View {
     }
 }
 
+/// Whether a mark would be lost on the app's ground: nearly all of what is drawn of it is dark, with nothing behind it.
+@MainActor
+private enum MarkTone {
+    private static let known = NSMapTable<CGImage, NSNumber>.weakToStrongObjects()
+
+    static func isDark(_ i: CGImage) -> Bool {
+        if let k = known.object(forKey: i) { return k.boolValue }
+        let n = 24
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?
+            .draw(i, in: CGRect(x: 0, y: 0, width: n, height: n))
+        var seen = 0, dark = 0
+        for k in stride(from: 0, to: px.count, by: 4) where px[k + 3] > 100 {
+            seen += 1
+            if Int(max(px[k], px[k + 1], px[k + 2])) * 255 / Int(px[k + 3]) < 96 { dark += 1 }
+        }
+        let lost = seen > 0 && seen < n * n * 9 / 10 && dark * 10 > seen * 7
+        known.setObject(NSNumber(value: lost), forKey: i)
+        return lost
+    }
+}
+
 /// A side's mark: its own, its league's, or the sport's symbol.
 struct SideMark: View {
     let side: SportsSide
@@ -121,8 +150,10 @@ struct SideMark: View {
     var logo: String?
 
     var body: some View {
-        SportsMark([logo, side.logo, league?.logo], size: size) {
-            Image(systemName: SportsWords.symbol(league?.group ?? "")).font(.system(size: size * 0.5, weight: .light)).foregroundStyle(Theme.inkSubtle)
+        // Two fighters or squads without a picture aren't both their league.
+        let own = side.name.isEmpty ? nil : ["combat": "person.fill", "boxing": "person.fill", "esports": "shield.fill"][league?.group ?? ""]
+        SportsMark([logo, side.logo, own == nil ? league?.logo : nil], size: size) {
+            Image(systemName: own ?? SportsWords.symbol(league?.group ?? "")).font(.system(size: size * 0.5, weight: .light)).foregroundStyle(Theme.inkSubtle)
         }
     }
 }
@@ -134,7 +165,7 @@ struct LeagueMark: View {
 
     var body: some View {
         let light = league.canvas == "light", inner = light ? (size * 0.74).rounded() : size
-        SportsMark([league.logo], size: inner) {
+        SportsMark([league.logo], size: inner, plated: light) {
             Text(verbatim: String(league.tag.prefix(5))).font(.system(size: max(7, min(13, size / 4)), weight: .bold)).foregroundStyle(light ? .black.opacity(0.6) : Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.5)
         }
         .frame(width: size, height: size)
@@ -205,14 +236,19 @@ struct SetScores: View {
     }
 }
 
-/// A row of choices that runs on past the page's edge.
+/// A row of choices that runs on past the page's edge, and brings the picked one (`id`) into view.
 struct PillLine<Content: View>: View {
     var spacing: CGFloat = 8
+    var picked: String?
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        ScrollView(.horizontal) { HStack(spacing: spacing, content: content).padding(.horizontal, Theme.pageInset) }
-            .scrollIndicators(.never)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) { HStack(spacing: spacing, content: content).padding(.horizontal, Theme.pageInset) }
+                .scrollIndicators(.never)
+                .onChange(of: picked) { if let picked { withAnimation(Motion.open) { proxy.scrollTo(picked, anchor: .center) } } }
+                .onAppear { if let picked { proxy.scrollTo(picked, anchor: .center) } }
+        }
     }
 }
 

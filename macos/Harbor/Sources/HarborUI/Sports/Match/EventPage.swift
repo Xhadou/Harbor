@@ -120,7 +120,7 @@ struct EventPage: View {
     private var overview: some View {
         VStack(alignment: .leading, spacing: 36) {
             if ScoreTable.isUseful(desk.game, desk.group), desk.kind == .match { ScoreGrid(game: desk.game, sport: desk.group) }
-            if desk.game.state != .post { WatchPanel(desk: watch, width: inner).id("watching") }
+            if desk.game.state != .post { WatchPanel(desk: watch, width: inner).id("watching").padding(.bottom, watch.offers ? 0 : -36) }
             if desk.isArena { EsportsMatchPart(desk: desk, width: inner) }
             if desk.kind == .event { EventContent(desk: desk, width: inner) }
             if desk.group == "combat" || desk.detail?.homeProfile != nil || desk.detail?.awayProfile != nil { FighterTable(game: desk.game, home: desk.detail?.homeProfile, away: desk.detail?.awayProfile) }
@@ -162,7 +162,7 @@ struct EventStage: View {
         let l = desk.league, press = { if let l { sports.open(l) } }
         return Button(action: press) {
             HStack(spacing: 9) {
-                if let l { LeagueMark(league: l, size: 26) }
+                if let t = desk.isArena ? sports.data.esports.first(where: { $0.logo == l?.logo }) : nil { GameMark(title: t, width: 58, height: 20) } else if let l { LeagueMark(league: l, size: 26) }
                 Text(verbatim: [SportsWords.league(desk.game), desk.kind == .match ? desk.game.context?.round ?? desk.published?.round ?? "" : ""].filter { !$0.isEmpty }.joined(separator: " · "))
                 if l != nil { Image(systemName: "chevron.forward").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.inkMuted) }
             }
@@ -245,7 +245,7 @@ struct EventStage: View {
         VStack(spacing: 12) {
             competition
             Text(verbatim: desk.title).font(.system(size: CGFloat(narrow ? 28 : 44).fitted, weight: .bold)).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6)
-            if desk.game.hasTwoSides, desk.game.context?.name.isEmpty == false, desk.group != "combat" {
+            if desk.game.hasTwoSides, desk.game.context?.name.isEmpty == false, !["combat", "motorsport", "golf"].contains(desk.group) {
                 HStack(spacing: 14) {
                     SideMark(side: desk.game.home, league: desk.league, size: 44)
                     Text(verbatim: desk.game.state == .pre || desk.game.home.score.isEmpty ? "\(desk.game.home.name) \(tr("vs")) \(desk.game.away.name)" : "\(desk.game.home.name)  \(desk.game.home.score) – \(desk.game.away.score)  \(desk.game.away.name)").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(2)
@@ -253,6 +253,8 @@ struct EventStage: View {
                 }
             }
             state
+            // A race or a round has no two sides to show the state between.
+            if desk.game.isLive, ["motorsport", "golf"].contains(desk.group), !desk.game.detail.isEmpty { Text(verbatim: desk.game.detail).font(.system(size: 18, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink) }
             when
         }
         .frame(maxWidth: 900)
@@ -315,10 +317,12 @@ struct WhereToWatch: View {
 struct OutLink: View {
     let label: String
     let address: String
+    /// As tall as the page's own buttons beside it.
+    var large = false
 
     var body: some View {
         let go = { if let u = URL(string: address) { NSWorkspace.shared.open(u) } }
-        Button(action: go) { Label(label, systemImage: "arrow.up.forward.square") }.buttonStyle(PillButton()).spot("out:\(address)", radius: 19, press: go)
+        Button(action: go) { Label(label, systemImage: "arrow.up.forward.square") }.buttonStyle(PillButton(large: large)).spot("out:\(address)", radius: large ? 22 : 19, press: go)
     }
 }
 
@@ -367,6 +371,11 @@ struct FighterTable: View {
     var body: some View {
         EventPart(title: tr("Overview")) {
             VStack(spacing: 0) {
+                HStack {
+                    Text(verbatim: game.home.name).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: game.away.name).multilineTextAlignment(.trailing).frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink).padding(.bottom, 6)
                 row(tr("Overall Record"), game.home.record ?? "", game.away.record ?? "")
                 row(tr("Age"), home?.age ?? "", away?.age ?? "")
                 row(tr("Height"), home?.height ?? "", away?.height ?? "")

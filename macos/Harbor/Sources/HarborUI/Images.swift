@@ -143,6 +143,7 @@ public final class ImageCache: @unchecked Sendable {
             data = body
         }
         guard let data, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        if CGImageSourceGetCount(source) == 0, let drawn = Self.drawn(data, pixels: pixels) { return drawn }
         // What isn't a picture (a server's error page) isn't kept as one.
         guard CGImageSourceGetCount(source) > 0 else { if !url.hasPrefix("file:") { try? FileManager.default.removeItem(at: path) }; return nil }
         let options: [CFString: Any] = [
@@ -152,6 +153,17 @@ public final class ImageCache: @unchecked Sendable {
             kCGImageSourceThumbnailMaxPixelSize: pixels,
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// A drawing (SVG), which ImageIO doesn't read: some marks are only published as one.
+    private static func drawn(_ data: Data, pixels: Int) -> CGImage? {
+        guard data.count < 2_000_000, data.prefix(2048).range(of: Data("<svg".utf8)) != nil, let i = NSImage(data: data), i.size.width > 0, i.size.height > 0 else { return nil }
+        let k = CGFloat(pixels) / max(i.size.width, i.size.height)
+        var frame = CGRect(x: 0, y: 0, width: (i.size.width * k).rounded(.up), height: (i.size.height * k).rounded(.up))
+        guard let c = CGContext(data: nil, width: Int(frame.width), height: Int(frame.height), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let image = i.cgImage(forProposedRect: &frame, context: NSGraphicsContext(cgContext: c, flipped: false), hints: nil) else { return nil }
+        c.draw(image, in: frame)
+        return c.makeImage()
     }
 
     static let most = 400_000_000
