@@ -6803,5 +6803,22 @@
     "es": "Las etiquetas de calidad vienen de los addons y algunas son erróneas: 4K o 1080p en una película que sigue en cines suele ser una grabación con cámara.",
     "tr": "Kalite etiketleri eklentilerden gelir ve bazıları yanlıştır: hâlâ sinemalarda olan bir filmdeki 4K veya 1080p etiketi çoğu zaman kamera kaydıdır.",
     "vi": "Nhãn chất lượng đến từ các addon và một số không đúng: nhãn 4K hoặc 1080p trên phim vẫn đang chiếu rạp thường là bản quay lén."
+  },
+  "There is no undo for this.": {
+    "ar": "لا يمكن التراجع عن هذا.",
+    "zh": "此操作无法撤销。",
+    "fr": "Cette action est irréversible.",
+    "de": "Das lässt sich nicht rückgängig machen.",
+    "hi": "इसे वापस नहीं लाया जा सकता।",
+    "id": "Ini tidak bisa diurungkan.",
+    "it": "Non è possibile annullare.",
+    "ja": "この操作は取り消せません。",
+    "ko": "이 작업은 되돌릴 수 없습니다.",
+    "pl": "Tego nie można cofnąć.",
+    "pt": "Isso não pode ser desfeito.",
+    "ru": "Это нельзя отменить.",
+    "es": "Esto no se puede deshacer.",
+    "tr": "Bu geri alınamaz.",
+    "vi": "Không thể hoàn tác việc này."
   }
 }
