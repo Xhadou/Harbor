@@ -245,7 +245,9 @@ extension AppModel {
         guard let p = profiles.first(where: { $0.syncId == holder }) else { return }
         let group = profiles.filter { self.holder($0) == holder }.map(\.syncId)
         let own = active?.syncId == holder ? settings : await readSettings(holder), points = WatchedPoints(settings: own)
-        await carry.run(holder: holder, group: group, key: key, apart: watchesApart(p, among: profiles, settings: own)) { points.of(anime: animeId($0)) }
+        let moved = await carry.run(holder: holder, group: group, key: key, apart: watchesApart(p, among: profiles, settings: own)) { points.of(anime: animeId($0)) }
+        // The list on screen was read while they were still going over.
+        if moved.addons > 0, center.shelf != nil { await readShelf() }
     }
 
     func signOutStremio(_ p: Profile) async {
