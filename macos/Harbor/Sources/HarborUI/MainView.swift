@@ -72,6 +72,8 @@ struct MainView: View {
             .accessibilityHidden(model.desk.dialog != nil || model.center.isOpen)
             .background(Theme.canvas)
             .clipped()
+            .contentShape(Rectangle())
+            .contextMenu { PageMenu(model: model) }
             .background { WindowFrame { detail = $0 } }
             .ignoresSafeArea(.container, edges: .top)
             .toolbar(removing: .title)
