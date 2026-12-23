@@ -5,7 +5,7 @@ import Testing
 struct TrackerListsTests {
     private static let t0 = 1_800_000_000_000
 
-    private func lists(_ sessions: [Tracker], kept: MemoryStore = MemoryStore(), left: Int = 6 * 86_400_000, _ answer: @escaping @Sendable (HTTPRequest) -> (Int, String)) async -> (TrackerLists, Trackers, StubHTTP) {
+    func lists(_ sessions: [Tracker], kept: MemoryStore = MemoryStore(), left: Int = 6 * 86_400_000, _ answer: @escaping @Sendable (HTTPRequest) -> (Int, String)) async -> (TrackerLists, Trackers, StubHTTP) {
         let http = StubHTTP { r in let (code, text) = answer(r); return HTTPResponse(status: code, body: Data(text.utf8)) }
         let tr = Trackers(store: MemoryStore(), secrets: MemoryStore(), version: "test", primary: { "me" }, http: http, malApp: "ours", now: { Self.t0 })
         var mine: [String: SigninEntry] = [:]

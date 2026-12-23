@@ -121,6 +121,8 @@ struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     let lit: Bool
+    /// Takes it off the row.
+    var remove: (() -> Void)?
     @Environment(\.cardLook) private var look
 
     var body: some View {
@@ -145,6 +147,19 @@ struct ContinueCard: View {
                 }
                 .padding(10)
             }
+            .overlay(alignment: .topTrailing) {
+                if let remove, lit {
+                    Button(action: remove) {
+                        Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 26, height: 26).background(.black.opacity(0.6), in: .circle).contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(tr("Remove from Continue Watching")).accessibilityLabel(tr("Remove from Continue Watching"))
+                    .padding(8)
+                    .transition(.opacity)
+                }
+            }
+            .animation(Motion.quick, value: lit)
             .frame(width: width, height: height)
             .clipShape(.rect(cornerRadius: Theme.cardRadius))
             .lift(lit, width: width)

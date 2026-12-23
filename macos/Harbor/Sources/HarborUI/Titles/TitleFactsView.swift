@@ -41,9 +41,11 @@ struct WatchOnRow: View {
 /// The small words over a fact.
 struct FactLabel: View {
     let text: String
+    /// Lighter over a picture.
+    var tone = Theme.inkSubtle
 
     var body: some View {
-        Text(text).font(.system(size: 11, weight: .medium)).kerning(1.6).textCase(.uppercase).foregroundStyle(Theme.inkSubtle)
+        Text(text).font(.system(size: 11, weight: .medium)).kerning(1.6).textCase(.uppercase).foregroundStyle(tone)
     }
 }
 

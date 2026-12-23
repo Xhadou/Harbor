@@ -20,7 +20,7 @@ struct CardSizes: Equatable {
     /// From a row's name to its cards: enough that a lifted card stays clear of it.
     static let headGap: CGFloat = 18
 
-    init(width: CGFloat, windowWidth: CGFloat) {
+    @MainActor init(width: CGFloat, windowWidth: CGFloat) {
         available = max(width - Theme.pageInset, 300)
         poster = RowFit.fit(available: available, min: RowFit.posterMin, windowWidth: windowWidth).cell
         wide = RowFit.fit(available: available, min: 260, windowWidth: windowWidth).cell

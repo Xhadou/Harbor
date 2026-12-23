@@ -47,6 +47,7 @@ public struct CuratedList: Hashable, Sendable, Identifiable {
         var prose: Bool?
         var publishedYear: Int?
         var companion: Companion?
+        var badge: String?
     }
 
     let seed: Seed
@@ -71,6 +72,9 @@ public struct CuratedList: Hashable, Sendable, Identifiable {
     public var published: Int? { seed.publishedYear }
     var isOfShows: Bool { seed.kind == "series" }
     var companion: Companion? { seed.companion }
+    /// What a title that won the list's prize is said to have: "Golden Shell".
+    var badge: String? { seed.badge }
+    var isRegistry: Bool { id == "national-film-registry" }
     func spine(_ imdb: String) -> Int? { spines[imdb] }
 
     /// The artwork is Stremio's, which has some for every IMDb title.

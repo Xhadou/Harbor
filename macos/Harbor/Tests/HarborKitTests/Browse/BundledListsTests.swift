@@ -173,4 +173,14 @@ let bundled = BundledFiles { name in places.lazy.compactMap { try? Data(contents
         #expect(await browsing(Self.tmdb).criticsPick(seen: SeenTitles(ids: [first.id]))?.id != first.id)
         #expect(await browsing(Self.tmdb, key: nil).criticsPick() == nil)
     }
+
+    /// As accolade-badges.tsx has them.
+    @Test func aTitleSaysWhichListsHaveIt() async {
+        let lists = BundledLists(bundled)
+        func said(_ id: String) async -> [String] { await lists.accolades(imdb: id).map { "\($0.badge) \($0.number)" } }
+        #expect(await said("tt0088184") == ["Spine {n} 400", "Film Registry 2002", "Golden Leopard 1984"])
+        #expect(await said("tt2024544") == ["Film Registry 2023", "Toronto People's Choice 2013"])
+        #expect(await said("tt0000000").isEmpty)
+        #expect(await said("kitsu:1").isEmpty)
+    }
 }

@@ -3902,5 +3902,118 @@
     "es": "Estilos guardados",
     "tr": "Kayıtlı stiller",
     "vi": "Kiểu đã lưu"
+  },
+  "{service} doesn't have this title.": {
+    "ar": "لا يحتوي {service} على هذا العنوان.",
+    "de": "{service} kennt diesen Titel nicht.",
+    "es": "{service} no tiene este título.",
+    "fr": "{service} n’a pas ce titre.",
+    "hi": "{service} पर यह शीर्षक नहीं है।",
+    "id": "{service} tidak punya judul ini.",
+    "it": "{service} non ha questo titolo.",
+    "ja": "{service}にこの作品はありません。",
+    "ko": "{service}에 이 작품이 없습니다.",
+    "pl": "{service} nie ma tego tytułu.",
+    "pt": "{service} não tem este título.",
+    "ru": "В {service} нет этого названия.",
+    "tr": "{service} içinde bu yapım yok.",
+    "vi": "{service} không có tựa này.",
+    "zh": "{service} 没有这部作品。"
+  },
+  "{service} didn't confirm the change.": {
+    "ar": "لم يؤكّد {service} التغيير.",
+    "de": "{service} hat die Änderung nicht bestätigt.",
+    "es": "{service} no confirmó el cambio.",
+    "fr": "{service} n’a pas confirmé la modification.",
+    "hi": "{service} ने बदलाव की पुष्टि नहीं की।",
+    "id": "{service} tidak mengonfirmasi perubahan.",
+    "it": "{service} non ha confermato la modifica.",
+    "ja": "{service}が変更を確認しませんでした。",
+    "ko": "{service}에서 변경을 확인하지 않았습니다.",
+    "pl": "{service} nie potwierdził zmiany.",
+    "pt": "{service} não confirmou a alteração.",
+    "ru": "{service} не подтвердил изменение.",
+    "tr": "{service} değişikliği onaylamadı.",
+    "vi": "{service} không xác nhận thay đổi.",
+    "zh": "{service} 未确认此更改。"
+  },
+  "Dropped on: {services}": {
+    "ar": "أُسقط على: {services}",
+    "de": "Abgebrochen bei: {services}",
+    "es": "Abandonada en: {services}",
+    "fr": "Abandonnée sur : {services}",
+    "hi": "यहाँ छोड़ा गया: {services}",
+    "id": "Ditinggalkan di: {services}",
+    "it": "Abbandonata su: {services}",
+    "ja": "中断にしたサービス: {services}",
+    "ko": "중단으로 표시됨: {services}",
+    "pl": "Porzucono w: {services}",
+    "pt": "Abandonada em: {services}",
+    "ru": "Брошено в: {services}",
+    "tr": "Bırakıldı: {services}",
+    "vi": "Đã bỏ trên: {services}",
+    "zh": "已在以下服务标记弃看：{services}"
+  },
+  "Spine {n}": {
+    "ar": "رقم الإصدار {n}",
+    "de": "Spine {n}",
+    "es": "Lomo {n}",
+    "fr": "Spine {n}",
+    "hi": "स्पाइन {n}",
+    "id": "Spine {n}",
+    "it": "Spine {n}",
+    "ja": "スパイン {n}",
+    "ko": "스파인 {n}",
+    "pl": "Spine {n}",
+    "pt": "Spine {n}",
+    "ru": "Spine {n}",
+    "tr": "Spine {n}",
+    "vi": "Spine {n}",
+    "zh": "编号 {n}"
+  },
+  "Film Registry": {
+    "ar": "السجل الوطني للأفلام",
+    "de": "National Film Registry",
+    "es": "Registro Nacional de Cine",
+    "fr": "National Film Registry",
+    "hi": "नेशनल फ़िल्म रजिस्ट्री",
+    "id": "National Film Registry",
+    "it": "National Film Registry",
+    "ja": "アメリカ国立フィルム登録簿",
+    "ko": "미국 국립영화등기부",
+    "pl": "National Film Registry",
+    "pt": "National Film Registry",
+    "ru": "Национальный реестр фильмов",
+    "tr": "Ulusal Film Arşivi",
+    "vi": "National Film Registry",
+    "zh": "美国国家电影名录"
+  },
+  "Drop show?": {
+    "ar": "التخلي عن المسلسل؟",
+    "ru": "Бросить сериал?"
+  },
+  "\"{title}\" will be removed from Continue Watching and marked Dropped on connected trackers that support it.": {
+    "ar": "سيُزال «{title}» من متابعة المشاهدة ويُوسم بأنه متروك في خدمات التتبع المتصلة التي تدعم ذلك.",
+    "ru": "«{title}» исчезнет из «Продолжить просмотр» и получит статус «Брошено» в подключённых сервисах, которые это поддерживают."
+  },
+  "Drop show": {
+    "ar": "التخلي عن المسلسل",
+    "ru": "Бросить сериал"
+  },
+  "Dropped {title}": {
+    "ar": "تم التخلي عن {title}",
+    "ru": "Сериал «{title}» брошен"
+  },
+  "Cinema release": {
+    "ar": "العرض في السينما",
+    "ru": "В кино"
+  },
+  "Digital release": {
+    "ar": "الإصدار الرقمي",
+    "ru": "Цифровой релиз"
+  },
+  "In {n} days": {
+    "ar": "بعد {n} أيام",
+    "ru": "Через {n} дн."
   }
 }

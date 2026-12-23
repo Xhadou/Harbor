@@ -79,6 +79,8 @@ public actor Tmdb {
         if kidsOn == nil { out.facts = TitleFacts(raw, kind: kind, region: region) }
         out.name = raw.content(kind == "movie" ? "title" : "name")
         out.overview = raw.content("overview")
+        out.tagline = raw.content("tagline")?.trimmed.nilIfBlank
+        out.dates = ReleaseDates(raw, kind: kind, region: region)
         out.backdrop = raw.content("backdrop_path").map { "\(Self.img)/w1280\($0)" }
         if options.translates, let theirs = Self.translation(raw["translations"]?["translations"]?.array, options.language) {
             if options.translateTitles, let v = theirs.content("title") ?? theirs.content("name") { out.name = v; out.translatesName = true }

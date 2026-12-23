@@ -94,24 +94,24 @@ public struct AnimeDetails: Hashable, Sendable {
 }
 
 extension Browsing {
-    /// An anime's entry on Kitsu and on AniList. A title that goes by its IMDb or TMDB id is one
+    /// An anime's entry on Kitsu, on AniList and on MyAnimeList. A title that goes by its IMDb or TMDB id is one
     /// where TMDB says it is Japanese animation.
-    func animeIds(_ m: Meta, _ facts: TitleFacts?) async -> (kitsu: Int?, aniList: Int?)? {
+    func animeIds(_ m: Meta, _ facts: TitleFacts?) async -> (kitsu: Int?, aniList: Int?, mal: Int?)? {
         func number(_ prefix: String) -> Int? { m.id.hasPrefix(prefix) ? Int(m.id.dropFirst(prefix.count).prefix { $0.isNumber }) : nil }
         func ask(_ url: String) async -> JSON.Object? { try? await http.getObject(url) }
         for (prefix, source) in [("kitsu:", "kitsu"), ("mal:", "myanimelist"), ("anilist:", "anilist")] {
             guard let n = number(prefix) else { continue }
             let known = await ask("https://relations.yuna.moe/api/ids?source=\(source)&id=\(n)")
-            var ids = (kitsu: source == "kitsu" ? n : known.flatMap(Anime.kitsuOf), aniList: source == "anilist" ? n : known?.int("anilist"))
-            if ids.kitsu == nil || ids.aniList == nil, let more = await ask("https://api.ani.zip/mappings?\(source == "myanimelist" ? "mal" : source)_id=\(n)")?.object("mappings") {
-                ids = (ids.kitsu ?? more.int("kitsu_id"), ids.aniList ?? more.int("anilist_id"))
+            var ids = (kitsu: source == "kitsu" ? n : known.flatMap(Anime.kitsuOf), aniList: source == "anilist" ? n : known?.int("anilist"), mal: source == "myanimelist" ? n : known?.int("myanimelist"))
+            if ids.kitsu == nil || ids.aniList == nil || ids.mal == nil, let more = await ask("https://api.ani.zip/mappings?\(source == "myanimelist" ? "mal" : source)_id=\(n)")?.object("mappings") {
+                ids = (ids.kitsu ?? more.int("kitsu_id"), ids.aniList ?? more.int("anilist_id"), ids.mal ?? more.int("mal_id"))
             }
             return ids
         }
         guard facts?.isAnime == true else { return nil }
         let by = (m.imdbId ?? m.id).hasPrefix("tt") ? "imdb_id=\((m.imdbId ?? m.id).substringBefore(":"))" : Tmdb.tmdbId(m.id).map { "themoviedb_id=\($0.id)" }
         guard let by, let ids = await ask("https://api.ani.zip/mappings?\(by)")?.object("mappings") else { return nil }
-        return (ids.int("kitsu_id"), ids.int("anilist_id"))
+        return (ids.int("kitsu_id"), ids.int("anilist_id"), ids.int("mal_id"))
     }
 
     /// Nil for what isn't anime, and for a kid.

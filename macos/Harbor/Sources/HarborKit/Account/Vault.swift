@@ -198,6 +198,12 @@ public actor Vault {
         return try await editSealed(syncId, "sealed.watching") { editDismissed(&$0, ids: ids, videoId: videoId, t: t) }
     }
 
+    /// A show given up: its places go with the card.
+    public func recordDropped(_ syncId: String, ids: [String]) async throws -> Bool {
+        let t = now()
+        return try await editSealed(syncId, "sealed.watching") { editDropped(&$0, ids: ids, t: t) }
+    }
+
     /// Puts titles in or out of the profile's share of a library it shares with others
     /// (profile-library.ts `recordLibraryOwnership`).
     public func recordOwnership(_ syncId: String, ids: [String], on: Bool, t: Int? = nil) async throws -> Bool {

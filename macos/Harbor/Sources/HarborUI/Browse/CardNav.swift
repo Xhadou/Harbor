@@ -38,6 +38,7 @@ final class CardNav {
     @ObservationIgnored var first: [String: Int] = [:]
     @ObservationIgnored private var lits: [CardID: Lit] = [:]
     @ObservationIgnored private var presses: [CardID: () -> Void] = [:]
+    @ObservationIgnored private var clears: [CardID: () -> Void] = [:]
     @ObservationIgnored private var lastKey = Date.distantPast
     /// The card the pointer is over, lifted or not.
     @ObservationIgnored private var under: CardID?
@@ -57,6 +58,8 @@ final class CardNav {
     }
 
     func pressing(_ id: CardID, _ action: @escaping () -> Void) { presses[id] = action }
+    /// What Delete does on a card.
+    func clearing(_ id: CardID, _ action: @escaping () -> Void) { clears[id] = action }
 
     func set(_ id: CardID?) {
         guard id != focus else { return }
@@ -141,6 +144,15 @@ final class CardNav {
         target = Target(id: id, row: row, grid: lines().first { $0.row == id.row }?.columns != nil, turn: (target?.turn ?? 0) + 1)
     }
 
+    /// Delete on the focused card: it goes, and the one beside it is lifted.
+    func clear() -> Bool {
+        guard let f = focus, let action = clears[f] else { return false }
+        if !move(dx: 1, dy: 0), !move(dx: -1, dy: 0) { set(nil) }
+        clears[f] = nil
+        action()
+        return true
+    }
+
     /// Return on the focused card.
     func press() -> Bool {
         guard let f = focus, let action = presses[f] else { return false }
@@ -212,6 +224,11 @@ extension View {
         onScrollGeometryChange(for: CGPoint.self) { $0.contentOffset } action: { _, _ in nav.moved() }
     }
 
+    /// Delete, whichever of its characters the keyboard sends (`KeyEquivalent.delete` is only one of them).
+    func onDeleteKey(_ press: @escaping () -> KeyPress.Result) -> some View {
+        onKeyPress(characters: CharacterSet(charactersIn: "\u{8}\u{7F}\u{F728}"), phases: .down) { _ in press() }
+    }
+
     /// The arrow keys, Return and Escape for a page of cards.
     func cardKeys(_ nav: CardNav, focused: FocusState<Bool>.Binding, when active: Bool, model: AppModel, escape: (() -> Void)? = nil) -> some View {
         holdsKeys(focused, when: active && !model.center.isOpen, model: model)
@@ -220,6 +237,7 @@ extension View {
             .onKeyPress(.upArrow) { if model.desk.dialog != nil { return .ignored }; nav.move(dx: 0, dy: -1); return .handled }
             .onKeyPress(.downArrow) { if model.desk.dialog != nil { return .ignored }; nav.move(dx: 0, dy: 1); return .handled }
             .onKeyPress(.return) { model.desk.dialog == nil && nav.press() ? .handled : .ignored }
+            .onDeleteKey { model.desk.dialog == nil && nav.clear() ? .handled : .ignored }
             .onKeyPress(.escape) {
                 guard let escape else { return .ignored }
                 escape()

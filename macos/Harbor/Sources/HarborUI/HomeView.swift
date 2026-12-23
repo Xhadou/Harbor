@@ -67,10 +67,13 @@ struct ContinueRow: View {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Continue Watching"))
                 Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { item, _ in model.resume(item) } card: { item, _, lit in
-                    ContinueCard(item: item, width: sizes.wide, lit: lit)
+                    let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
+                    ContinueCard(item: item, width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
                         .contextMenu {
                             Button(tr("Resume"), systemImage: "play") { model.resume(item) }
                             if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
+                            Divider()
+                            Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
                         }
                 }
             }
@@ -120,14 +123,15 @@ struct HeroView: View {
             .backgroundExtensionEffect()
             LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
-            VStack(alignment: .leading, spacing: 18) {
-                TitlePlate(title: item, logoHeight: 120, logoWidth: 460, fontSize: 60)
+            VStack(alignment: .leading, spacing: CGFloat(18).fitted) {
+                TitlePlate(title: item, logoHeight: 120, logoWidth: 460, fontSize: 60).padding(.trailing, Theme.pageInset)
                 if let d = item.description, !d.isEmpty {
                     Text(d)
-                        .font(.system(size: 16))
+                        .font(.system(size: max(13, CGFloat(16).fitted)))
                         .foregroundStyle(Theme.ink.opacity(0.86))
                         .lineLimit(3)
-                        .frame(maxWidth: 560, alignment: .leading)
+                        .frame(maxWidth: CGFloat(560).fitted, alignment: .leading)
+                        .padding(.trailing, Theme.pageInset)
                 }
                 HStack(spacing: 12) {
                     ArtAction(id: CardID(row: Self.row, item: "play"), nav: nav, primary: true, title: tr("Play"), symbol: "play.fill") { model.playTitle(item) }
@@ -174,11 +178,13 @@ struct ArtAction: View {
     let title: String
     let symbol: String
     let action: () -> Void
+    @Environment(\.compactActions) private var compact
 
     var body: some View {
         let _ = nav.pressing(id, action)
         Button(action: action) { Label(title, systemImage: symbol) }
             .buttonStyle(OnArtButton(primary: primary))
+            .help(compact && !primary ? title : "").accessibilityLabel(title)
             .compositingGroup() // the button casts the shadow, not its words
             .lift(nav.lit(id).on, width: 160)
             .onHover { nav.hover(id, $0) }
@@ -197,18 +203,52 @@ struct TitlePlate: View {
 
     var body: some View {
         if let logo = title.logoArt, failed != logo {
-            LogoImage(url: logo, maxWidth: logoWidth, maxHeight: logoHeight, failed: Binding(get: { failed == logo }, set: { failed = $0 ? logo : nil }))
+            LogoImage(url: logo, maxWidth: logoWidth.fitted, maxHeight: logoHeight.fitted, failed: Binding(get: { failed == logo }, set: { failed = $0 ? logo : nil }))
                 .id(logo)
                 .transition(.opacity)
         } else {
             Text(title.name)
-                .font(.system(size: fontSize, weight: .bold))
+                .font(.system(size: fontSize.fitted, weight: .bold))
                 .foregroundStyle(Theme.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: CGFloat(640).fitted, alignment: .leading)
                 .transition(.opacity)
         }
+    }
+}
+
+/// Whether a logo is black lettering and nothing else, which can't be read on dark artwork.
+@MainActor
+enum LogoTone {
+    private static var known: [String: Bool] = [:]
+
+    static func isBlack(_ image: CGImage, at url: String) -> Bool {
+        if let k = known[url] { return k }
+        let black = isBlack(image)
+        known[url] = black
+        return black
+    }
+
+    /// Any colour or light part that is more than a speck means it was drawn to be seen as it is.
+    nonisolated static func isBlack(_ image: CGImage) -> Bool {
+        let w = 64, h = max(1, min(64, 64 * image.height / max(image.width, 1)))
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let drawn = px.withUnsafeMutableBytes { b -> Bool in
+            guard let c = CGContext(data: b.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            c.interpolationQuality = .medium
+            c.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return false }
+        var solid = 0, dark = 0
+        for i in stride(from: 0, to: px.count, by: 4) where px[i + 3] >= 128 {
+            solid += 1
+            // Premultiplied: against its own opacity.
+            if Int(max(px[i], px[i + 1], px[i + 2])) * 100 < Int(px[i + 3]) * 22 { dark += 1 }
+        }
+        return solid > 0 && dark * 100 >= solid * 97
     }
 }
 
@@ -226,7 +266,9 @@ struct LogoImage: View {
             if let ready {
                 let aspect = CGFloat(ready.width) / CGFloat(max(ready.height, 1))
                 let w = min(maxWidth, maxHeight * aspect)
-                Image(decorative: ready, scale: 1).resizable().frame(width: w, height: w / aspect)
+                Image(decorative: ready, scale: 1).resizable()
+                    .renderingMode(LogoTone.isBlack(ready, at: url) ? .template : .original).foregroundStyle(Theme.ink)
+                    .frame(width: w, height: w / aspect)
                     .shadow(color: .black.opacity(0.4), radius: 12, y: 4)
                     .transition(.opacity)
             } else {
@@ -245,17 +287,37 @@ struct LogoImage: View {
     }
 }
 
+private struct CompactActionsKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Buttons on artwork show their pictures alone, where their words don't fit on one line.
+    var compactActions: Bool {
+        get { self[CompactActionsKey.self] }
+        set { self[CompactActionsKey.self] = newValue }
+    }
+}
+
+private struct ArtLabel: LabelStyle {
+    let bare: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 8) {
+            configuration.icon
+            if !bare { configuration.title }
+        }
+    }
+}
+
 /// Buttons on artwork (index.css .mac-btn-onart): white with black text, or a quiet glass one.
 struct OnArtButton: ButtonStyle {
     var primary = false
+    @Environment(\.compactActions) private var compact
     @State private var hovering = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .labelStyle(.titleAndIcon)
-            .padding(.horizontal, 18)
-            .frame(height: 38)
+            .font(.system(size: max(12, CGFloat(14).fitted), weight: .semibold))
+            .labelStyle(ArtLabel(bare: compact && !primary))
+            .padding(.horizontal, compact && !primary ? 0 : CGFloat(18).fitted)
+            .frame(minWidth: compact ? CGFloat(38).fitted : nil).frame(height: CGFloat(38).fitted)
             .foregroundStyle(primary ? Color.black : Theme.ink)
             .background {
                 if primary {

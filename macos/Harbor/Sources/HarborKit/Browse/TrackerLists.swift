@@ -108,6 +108,9 @@ public struct TrackerLists: Sendable {
 
     public init(_ trackers: Trackers, profile: String, kept: Store, naming: AnimeNaming = .english) { self.trackers = trackers; self.profile = profile; self.kept = kept; self.naming = naming }
 
+    func connected(_ t: Tracker) async -> Bool { await trackers.session(profile, t) != nil }
+    func ask(_ t: Tracker, _ method: String, _ path: String, json: JSON? = nil) async throws -> JSON? { try await trackers.ask(profile, t, method, path, json: json) }
+
     private static func poster(_ imdb: String?) -> String? { imdb.map { "https://images.metahub.space/poster/small/\($0)/img" } }
 
     // MARK: Trakt
@@ -141,11 +144,13 @@ public struct TrackerLists: Sendable {
     public func simklKept() async -> SimklLists? { await simklCache()?.lists }
 
     /// Asks what changed, and only for that (lib/simkl/activities/sync.ts).
-    public func simkl() async throws -> SimklLists {
+    public func simkl() async throws -> SimklLists { try await simklItems().lists }
+
+    func simklItems() async throws -> SimklCache {
         guard let activities = try await trackers.ask(profile, .simkl, "GET", "/sync/activities")?.object else { throw BrowseFailure.unreachable }
         var cache = await simklCache()
         let marker = activities.content("all")
-        if let c = cache, let marker, c.synced == marker { return c.lists }
+        if let c = cache, let marker, c.synced == marker { return c }
         if var c = cache, !c.synced.isEmpty {
             c.take(try await trackers.ask(profile, .simkl, "GET", "/sync/all-items/?date_from=\(c.synced.queryEncoded)&extended=full"))
             let since = ISODate.instantMs(c.synced) ?? 0
@@ -159,7 +164,7 @@ public struct TrackerLists: Sendable {
         }
         cache!.synced = marker ?? ""
         if let key = await simklKey(), let data = try? JSONEncoder().encode(cache!) { kept.set(String(decoding: data, as: UTF8.self), for: key) }
-        return cache!.lists
+        return cache!
     }
 
     private func simklKey() async -> String? { await trackers.session(profile, .simkl).map { "simkl.\(profile).\($0.username ?? "")" } }
@@ -255,6 +260,8 @@ public struct TrackerLists: Sendable {
             next.status = TrackedStatus.allCases.first { $0.aniList == saved.content("status") } ?? x.status
             next.progress = saved.int("progress") ?? x.progress
             next.isPrivate = saved.bool("private") ?? x.isPrivate
+            // Taking it off again asks for the number.
+            next.entry = saved.int("id") ?? x.entry
         }
         return next
     }

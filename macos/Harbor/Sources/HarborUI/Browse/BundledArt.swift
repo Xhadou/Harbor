@@ -60,11 +60,12 @@ struct CeremonyLogo: View {
     let award: Award
     let width: CGFloat
     let height: CGFloat
+    var alignment = Alignment.leading
 
     var body: some View {
         if let mark = BundledArt.image("awards/\(award.logo)") {
             Image(nsImage: mark).resizable().renderingMode(award.type == "animation_kobe" ? .template : .original).aspectRatio(contentMode: .fit)
-                .foregroundStyle(Theme.ink).frame(maxWidth: width, maxHeight: height, alignment: .leading).accessibilityHidden(true)
+                .foregroundStyle(Theme.ink).frame(maxWidth: width, maxHeight: height, alignment: alignment).accessibilityHidden(true)
         }
     }
 }
