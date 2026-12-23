@@ -84,6 +84,7 @@ public final class AppModel {
     /// Addons asked before Play was pressed.
     @ObservationIgnored let ahead = AnswersAhead()
     @ObservationIgnored let stremio: StremioAPI
+    @ObservationIgnored let carry: StremioCarry
     @ObservationIgnored let trackers: Trackers
     @ObservationIgnored let device: DeviceSettings
     @ObservationIgnored let settingsWriter: SettingsWriter
@@ -155,6 +156,7 @@ public final class AppModel {
         self.harbor = harbor
         self.vault = vault
         stremio = StremioAPI(http: http)
+        carry = StremioCarry(vault: vault, stremio: stremio, store: store)
         outside = http
         self.trackers = trackers
         self.signins = signins
@@ -435,6 +437,7 @@ public final class AppModel {
         privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
         let shelf: AddonShelf = key.map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: source)
         if key == nil { await seedDevAddons(shelf) }
+        if let key { await carryIntoStremio(source, key) }
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
         async let readAddons = ((try? await shelf.read()) ?? []).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem] = key != nil ? ((try? await stremio.library(key!)) ?? []) : await vault.titles(p.syncId).map(\.item)

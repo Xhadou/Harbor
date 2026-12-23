@@ -60,7 +60,7 @@ final class BrowseSession {
     var libraryTab = LibraryTab.saved
 
     enum LibraryState: Equatable { case loading, ready, failed }
-    private(set) var library = ProfileLibrary()
+    private(set) var library = ProfileLibrary() { didSet { if library.saved.map(\.id) != oldValue.saved.map(\.id) { calendar.libraryChanged() } } }
     private(set) var libraryState = LibraryState.loading
     /// The library's and history's ids under every name they go by here.
     private(set) var savedIds: Set<String> = []

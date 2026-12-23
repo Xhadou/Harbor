@@ -290,6 +290,7 @@ struct TitleView: View {
         }
         .task {
             await title.load(model)
+            Task { await desk.load(title, model) }
             Task { await pictures.load(title.ref, model) }
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
