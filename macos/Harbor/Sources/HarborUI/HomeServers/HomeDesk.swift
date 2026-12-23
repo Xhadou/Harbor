@@ -212,6 +212,8 @@ private struct CopyChooser: View {
 
     private var note: String {
         if online != nil || !files.isEmpty && !servers.isEmpty { return tr("Choose where to watch") }
+        // One copy: whose it is, not how many.
+        if copies.count == 1 { return servers.first?.connection.name ?? tr("This device") }
         return files.isEmpty ? tr("{n} versions on home servers", ["n": servers.count]) : tr("{n} versions on your disk", ["n": files.count])
     }
 

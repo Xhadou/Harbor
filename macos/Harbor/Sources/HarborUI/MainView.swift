@@ -25,6 +25,12 @@ struct MainView: View {
                 .id(model.language)
                 // Only the toggle goes while something plays: the window buttons stay with the player.
                 .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
+                // Something always stands in the toolbar: empty, it is 20 points lower, the window's
+                // buttons move, and SwiftUI makes the window taller when it comes back.
+                .toolbar {
+                    ToolbarItem(placement: .navigation) { Color.clear.frame(width: 1, height: 1).allowsHitTesting(false).accessibilityHidden(true) }
+                        .sharedBackgroundVisibility(.hidden)
+                }
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 300)
         } detail: {
             // A reader, so nothing on a page can push the split view about: pages are given the
@@ -35,6 +41,7 @@ struct MainView: View {
                     PlaceView(model: model)
                         .frame(width: geo.size.width, height: geo.size.height)
                         .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
+                        .accessibilityHidden(!model.pages.isEmpty)
                         .environment(\.artLive, model.pages.count < 2)
                         // A page's last row of pixels lets the one below through; cover it.
                         .overlay(alignment: .bottom) {
@@ -46,6 +53,7 @@ struct MainView: View {
                             .zIndex(Double(i + 1))
                             .transition(transition(entry, container: container))
                             .allowsHitTesting(i == model.pages.count - 1)
+                            .accessibilityHidden(i != model.pages.count - 1)
                             // The one under the top keeps its pictures for the way back; those further
                             // down get theirs again when they are next.
                             .environment(\.artLive, i >= model.pages.count - 2)
@@ -55,6 +63,7 @@ struct MainView: View {
             }
             // What asks over the page has the keys to itself.
             .disabled(model.desk.dialog != nil)
+            .accessibilityHidden(model.desk.dialog != nil || model.center.isOpen)
             .background(Theme.canvas)
             .clipped()
             .background { WindowFrame { detail = $0 } }
@@ -209,6 +218,10 @@ private struct SidebarColumn: View {
             Sidebar(model: model).opacity(open ? 0 : 1).allowsHitTesting(!open).disabled(open).accessibilityHidden(open)
             if open { SettingsSidebar(model: model).transition(.opacity) }
         }
+        // What asks over the page has the keys to itself: letters typed would otherwise pick a place here.
+        .disabled(model.center.dialog != nil || model.desk.dialog != nil)
+        // Said again here: what hides the whole window doesn't reach a split view's sidebar.
+        .accessibilityHidden(model.covered || model.desk.dialog != nil)
         .frame(minWidth: 240, maxWidth: .infinity)
     }
 }

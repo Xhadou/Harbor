@@ -47,7 +47,6 @@ struct SearchBox: ViewModifier {
                 }
                 .onChange(of: search.text) { _, t in if !t.isEmpty, model.pages.last?.page != .search { model.openSearch() } }
                 .onChange(of: model.pages.contains { $0.page == .search }) { _, open in if !open { search.text = "" } }
-                .toolbar(model.playback == nil ? .automatic : .hidden, for: .windowToolbar)
         } else { content }
     }
 

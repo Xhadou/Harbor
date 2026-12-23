@@ -14,18 +14,22 @@ public struct FileMatch: Hashable, Sendable {
 }
 
 extension Browsing {
-    /// The first TMDB finds, with what its page says (scan.ts tmdbLookup).
+    /// The first TMDB finds (scan.ts tmdbLookup), or the one of exactly this name and year where it
+    /// put another before it, with what its page says.
     public func match(_ title: String, year: Int?, show: Bool) async -> FileMatch? {
         let kind = show ? "tv" : "movie"
         var asked = ["query": title]
         if let year { asked[show ? "first_air_date_year" : "year"] = String(year) }
-        guard let top = try? await tmdb.get("search/\(kind)", asked).array("results")?.first?.object, let id = top.int("id") else { return nil }
+        let found = ((try? await tmdb.get("search/\(kind)", asked))?.array("results") ?? []).compactMap(\.object)
+        func came(_ o: JSON.Object) -> Int? { (o.content("release_date") ?? o.content("first_air_date")).flatMap { Int($0.prefix(4)) } }
+        let exact = year.flatMap { y in found.first { came($0) == y && ($0.content("title") ?? $0.content("name"))?.lowercased() == title.lowercased() } }
+        guard let top = exact ?? found.first, let id = top.int("id") else { return nil }
         let page = try? await tmdb.get("\(kind)/\(id)", ["append_to_response": "external_ids"])
         let genres = (page?.array("genres") ?? []).compactMap(\.object), names = genres.compactMap { $0.content("name")?.trimmed }
         func over(_ d: Double?) -> Double? { d.flatMap { $0 > 0 ? $0 : nil } }
         return FileMatch(
             tmdbId: id, imdbId: (page?.content("imdb_id") ?? page?.object("external_ids")?.content("imdb_id")).flatMap { $0.hasPrefix("tt") ? $0 : nil },
-            title: top.content("title") ?? top.content("name"), year: (top.content("release_date") ?? top.content("first_air_date")).flatMap { Int($0.prefix(4)) },
+            title: top.content("title") ?? top.content("name"), year: came(top),
             poster: top.content("poster_path").map { tmdbImage($0, "w342") }, rating: over(page?.double("vote_average")) ?? over(top.double("vote_average")),
             runtime: over(show ? page?.array("episode_run_time")?.first?.looseDouble : page?.double("runtime")),
             isAnime: (top.array("genre_ids") ?? []).contains { $0.looseInt == 16 } || genres.contains { $0.int("id") == 16 }, genres: names.isEmpty ? nil : names)

@@ -394,7 +394,14 @@ private struct ServerEditor: View {
             } catch {
                 guard !Task.isCancelled else { return }
                 connecting = nil
-                self.error = (error as? ServerError ?? .notFound).text
+                let what = error as? ServerError ?? .notFound
+                self.error = what.text
+                // Back to the field to mend, which the keyboard has left with Return or the button.
+                switch what {
+                case .status(401), .status(403):
+                    if existing != nil { onAddress = true } else if provider == .plex { onToken = true } else { onPassword = true }
+                default: onAddress = true
+                }
             }
         }
     }

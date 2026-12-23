@@ -56,6 +56,8 @@ struct PlayerScreen: View {
             model.start()
         }
         .onChange(of: model.controlsShown) { _, on in WindowButtons.show(on) }
+        // A panel opened without the pointer (VoiceOver) brings the controls it stands on with it.
+        .onChange(of: model.tools.panel) { _, open in if open != nil { model.activity() } }
         .onDisappear { WindowButtons.show(true) }
     }
 

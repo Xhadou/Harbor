@@ -108,6 +108,16 @@ private final class Folder {
         #expect(http.sent.count == 2)
         #expect(await once.match("Nobody", nil, true) == nil)
     }
+
+    @Test func theExactNameAndYearGoBeforeABiggerOne() async {
+        let http = web { a in
+            a.path == "search/movie" ? ["results": [["id": 2, "title": "Gladiator II", "release_date": "2024-11-22"], ["id": 98, "title": "Gladiator", "release_date": "2000-05-05"]]] : nil
+        }
+        let b = browsing(http)
+        #expect(await b.match("gladiator", year: 2000, show: false)?.tmdbId == 98)
+        #expect(await b.match("Gladiator", year: 1992, show: false)?.tmdbId == 2)
+        #expect(await b.match("Gladiator", year: nil, show: false)?.tmdbId == 2)
+    }
 }
 
 @Suite struct FileExportTests {

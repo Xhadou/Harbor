@@ -184,7 +184,8 @@ final class HomeReporter {
     func addSubtitles(to player: Player) -> Bool {
         if let file {
             let list = FolderScan.sidecars(of: file.path)
-            for s in list { player.addSubtitle(s.path, select: false, title: s.title, lang: s.language) }
+            // "film.en.srt" says nothing but its language: that by its name.
+            for s in list { player.addSubtitle(s.path, select: false, title: s.language.flatMap { langKey(s.title) == $0 ? spokenLanguage($0) : nil } ?? s.title, lang: s.language) }
             return !list.isEmpty
         }
         let list = home?.playback.subtitles ?? []
