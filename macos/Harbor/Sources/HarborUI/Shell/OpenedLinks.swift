@@ -25,6 +25,7 @@ extension AppModel {
         case .person(let number): page { self.open(Page.person(PersonRef(number: number, name: "", photo: nil))) }
         case .addon(let address): install(address)
         case .video(let file): play(file)
+        case .ownProfile: if extras.social.hasPage, extras.social.handle != nil { page { self.open(Page.editProfile) } }
         }
     }
 

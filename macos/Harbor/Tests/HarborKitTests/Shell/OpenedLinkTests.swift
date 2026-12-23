@@ -14,11 +14,16 @@ import Testing
         }
     }
 
+    @Test func oneselfToEdit() {
+        for link in ["harbor://profile", "harbor://profile/edit", "harbor://profile?edit=1"] { #expect(OpenedLink(link) == .ownProfile) }
+        #expect(OpenedLink("harbor://profiles.example/manifest.json") == .addon("stremio://profiles.example/manifest.json"))
+    }
+
     @Test func addons() {
         #expect(OpenedLink("stremio://addon.example/key/manifest.json") == .addon("stremio://addon.example/key/manifest.json"))
         #expect(OpenedLink("stremio://addon.example/manifest.json?a=b") == .addon("stremio://addon.example/manifest.json?a=b"))
         #expect(OpenedLink("harbor://addon.example/manifest.json") == .addon("stremio://addon.example/manifest.json"))
-        for other in ["harbor-mac://mal?code=a", "harbor://music/x/manifest.json", "harbor://together", "harbor://profile", "harbor://list/a/b", "https://addon.example/manifest.json", "file:///etc/hosts", ""] {
+        for other in ["harbor-mac://mal?code=a", "harbor://music/x/manifest.json", "harbor://together", "harbor://list/a/b", "https://addon.example/manifest.json", "file:///etc/hosts", ""] {
             #expect(OpenedLink(other) == nil, "\(other)")
         }
     }

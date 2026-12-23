@@ -11,6 +11,8 @@ public enum OpenedLink: Hashable, Sendable {
     /// An addon's address, to be asked about before anything is installed.
     case addon(String)
     case video(URL)
+    /// One's own profile, to edit.
+    case ownProfile
 
     /// The files Harbor offers to open; Info.plist names the same.
     public static let videoKinds: Set<String> = ["mkv", "mp4", "avi", "mov", "webm", "m4v"]
@@ -30,8 +32,9 @@ public enum OpenedLink: Hashable, Sendable {
         guard let m = text.wholeMatch(of: /(?i:(harbor-mac|harbor|stremio)):\/\/(.*)/) else { return nil }
         let scheme = m.1.lowercased(), rest = String(m.2)
         if let known = Self.detail(rest) { self = known; return }
+        if scheme != "stremio", rest == "profile" || rest.hasPrefix("profile/") || rest.hasPrefix("profile?") { self = .ownProfile; return }
         // Sections that are gone, sign-ins, and pages this app doesn't have are no addons.
-        let elsewhere = ["mal", "music/", "together", "profile", "list/"]
+        let elsewhere = ["mal", "music/", "together", "list/"]
         guard !rest.hasPrefix("detail/"), scheme == "stremio" || !elsewhere.contains(where: rest.hasPrefix), scheme == "stremio" || rest.contains("manifest.json") else { return nil }
         self = .addon("stremio://" + rest)
     }
