@@ -34,7 +34,7 @@ struct VoyagePicker: View {
 
     var body: some View {
         let films = voyage.choices, n = voyage.route.count, w = fit.pick
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(n == 0 ? tr("Choose your starting film") : tr("Pick film {n} of {total}", ["n": n + 1, "total": voyage.length])).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
                 Text(tr("Choose 1 of 3")).font(Typeface.caption).foregroundStyle(Theme.inkSubtle)
@@ -109,10 +109,12 @@ struct VoyagePeekLayer: View {
         let fit = VoyageOpen.Fit(wide), left = fit.lead + CGFloat(i) * (fit.pick + fit.pickGap), after = left + fit.pick + Self.gap, before = left - Self.gap - Self.width
         let below = after + Self.width > wide && before < 0
         let x = below ? min(left, max(wide - Self.width, 0)) : after + Self.width <= wide ? after : before
-        let y = peek.top + (below ? fit.pick * 1.5 + 44 + Self.gap : 0)
         // Kept inside the window, where the poster is near its foot.
-        guard !below, let poster = nav.frames[CardID(row: VoyageOpen.main, item: m.id).key], let window = NSApp.keyWindow?.contentView?.bounds.height else { return CGPoint(x: x, y: y) }
-        return CGPoint(x: x, y: y + min(0, max(window - 12 - height - poster.minY, 12 - poster.minY)))
+        guard let poster = nav.frames[CardID(row: VoyageOpen.main, item: m.id).key], let window = NSApp.keyWindow?.contentView?.bounds.height ?? NSApp.windows.first(where: \.isVisible)?.contentView?.bounds.height else { return CGPoint(x: x, y: peek.top) }
+        let top = 12 - poster.minY
+        if !below { return CGPoint(x: x, y: peek.top + min(0, max(window - 12 - height - poster.minY, top))) }
+        let under = fit.pick * 1.5 + 44 + Self.gap
+        return CGPoint(x: x, y: peek.top + (poster.minY + under + height <= window - 12 ? under : max(-Self.gap - height, top)))
     }
 }
 

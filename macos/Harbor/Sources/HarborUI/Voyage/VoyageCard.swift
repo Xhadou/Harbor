@@ -81,7 +81,10 @@ struct VoyageCard: View {
         .onDisappear { desk.close() }
     }
 
-    private var arrives: AnyTransition { still ? .opacity : .opacity.combined(with: .offset(y: 8)) }
+    /// What goes is gone before what comes is read, so the two sets of words don't stand in each other.
+    private var arrives: AnyTransition {
+        .asymmetric(insertion: (still ? AnyTransition.opacity : .opacity.combined(with: .offset(y: 8))).animation(.easeInOut(duration: 0.3).delay(0.12)), removal: AnyTransition.opacity.animation(.easeOut(duration: 0.14)))
+    }
 
     /// What the keys stood on has gone with the step: on to what the next one is about.
     private func settle() {
@@ -107,8 +110,8 @@ struct VoyageCard: View {
                 VoyageStrip(films: Array((films.count >= 2 ? films : pool).prefix(8)), width: wide * 0.61 + 34, runs: !lit && model.pages.isEmpty)
                     .frame(width: wide, height: Self.height, alignment: .trailing)
                 LinearGradient(stops: [.init(color: Theme.surface, location: 0), .init(color: Theme.surface, location: 0.4), .init(color: Theme.surface.opacity(0.88), location: 0.5), .init(color: Theme.surface.opacity(0.42), location: 0.64), .init(color: .clear, location: 0.8)],
-                               startPoint: .leading, endPoint: .trailing)
-                RadialGradient(colors: [colour.opacity(0.13), .clear], center: .topLeading, startRadius: 0, endRadius: wide * 0.5)
+                               startPoint: .leading, endPoint: .trailing).flipsForRightToLeftLayoutDirection(true)
+                RadialGradient(colors: [colour.opacity(0.13), .clear], center: .topLeading, startRadius: 0, endRadius: wide * 0.5).flipsForRightToLeftLayoutDirection(true)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
                         VoyageKicker(tr("Harbor Voyages"), colour)
@@ -244,7 +247,7 @@ private struct VoyageCapsule: View {
         let w = VoyageStrip.cell, h = VoyageStrip.height, over = h * Self.lean
         ZStack(alignment: .bottomLeading) {
             CardPicture(film.backdrop, width: w + over, height: h).frame(width: w + over, height: h).padding(.leading, -over / 2)
-            LinearGradient(colors: [.clear, Theme.surface.opacity(0.9)], startPoint: UnitPoint(x: 0.75, y: 0.1), endPoint: .bottomLeading)
+            LinearGradient(colors: [.clear, Theme.surface.opacity(0.9)], startPoint: UnitPoint(x: 0.75, y: 0.1), endPoint: .bottomLeading).flipsForRightToLeftLayoutDirection(true)
             HStack(alignment: .bottom, spacing: 10) {
                 PosterPicture(title: film, width: 46, height: 68).frame(width: 46, height: 68).clipShape(.rect(cornerRadius: 4)).shadow(color: .black.opacity(0.6), radius: 7, y: 5)
                 Text(verbatim: film.name).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(3).shadow(color: Theme.surface, radius: 4).padding(.bottom, 4)

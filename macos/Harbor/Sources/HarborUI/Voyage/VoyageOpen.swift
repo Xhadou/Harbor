@@ -64,7 +64,7 @@ struct VoyageOpen: View {
             }
             let columns = fit.stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: fit.gap))
             columns {
-                Group { if let v { standing(v, fit).id(v.id) } else { VoyageAsk(desk: desk, nav: nav) } }
+                Group { if let v { standing(v, fit).id(v.id) } else { VoyageAsk(desk: desk, nav: nav, stacked: fit.stacked) } }
                     .transition(.opacity)
                     .frame(width: fit.side, alignment: .topLeading)
                     .frame(minHeight: fit.stacked ? nil : 322, alignment: .topLeading)
@@ -225,6 +225,7 @@ private struct CourseArt: View {
 private struct VoyageAsk: View {
     @Bindable var desk: VoyageDesk
     let nav: CardNav
+    let stacked: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -253,7 +254,7 @@ private struct VoyageAsk: View {
                 Text(tr("That route wouldn't chart. Try a different direction.")).font(.system(size: 12.5)).foregroundStyle(Theme.danger).fixedSize(horizontal: false, vertical: true).transition(.opacity)
             }
         }
-        .padding(.top, 6).padding(.bottom, 124)
+        .padding(.top, stacked ? 0 : 6).padding(.bottom, stacked ? 0 : 124)
     }
 }
 
@@ -279,13 +280,13 @@ private struct VoyageThemes: View {
                 t.ground
                 CardPicture(t.backdrop, width: w, height: h).frame(width: w, height: h)
                 Theme.canvas.opacity(lit ? 0.28 : 0.42)
-                LinearGradient(colors: [Theme.canvas.opacity(0.85), Theme.canvas.opacity(0.1)], startPoint: .bottomLeading, endPoint: .topTrailing)
+                LinearGradient(colors: [Theme.canvas.opacity(0.85), Theme.canvas.opacity(0.1)], startPoint: .bottomLeading, endPoint: .topTrailing).flipsForRightToLeftLayoutDirection(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(t.genre.map { tr($0) } ?? tr("Wildcard")).font(.system(size: 10, weight: .semibold)).kerning(1.4).textCase(.uppercase).foregroundStyle(t.colour)
                     Text(tr(t.label)).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text(tr(t.tagline)).font(Typeface.small).foregroundStyle(Theme.ink.opacity(0.72))
+                    Text(tr(t.tagline)).font(Typeface.small).foregroundStyle(Theme.ink.opacity(0.72)).lineLimit(2)
                 }
-                .lineLimit(1).minimumScaleFactor(0.85)
+                .lineLimit(1).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
                 .padding(.horizontal, 14).padding(.bottom, 12)
                 .opacity(busy ? 0.35 : 1)
                 if busy { ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity).transition(.opacity) }

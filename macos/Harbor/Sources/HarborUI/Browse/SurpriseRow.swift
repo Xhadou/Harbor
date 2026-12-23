@@ -62,7 +62,7 @@ struct SurpriseRow: View {
                     .id(tiles.first?.id)
                     .transition(.opacity)
                     LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas.opacity(0.85), location: 0.5), .init(color: Theme.canvas.opacity(0.3), location: 1)],
-                                   startPoint: .leading, endPoint: .trailing)
+                                   startPoint: .leading, endPoint: .trailing).flipsForRightToLeftLayoutDirection(true)
                     HStack(spacing: 12) {
                         Image(systemName: "dice.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(.black)
                             .rotationEffect(.degrees(lit ? 18 : 0))

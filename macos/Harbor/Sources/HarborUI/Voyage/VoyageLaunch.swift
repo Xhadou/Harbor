@@ -40,7 +40,8 @@ private struct VoyageLaunch: View {
                             film.draw(min(max(f, 0), film.frames - 0.01), in: &context, size: size, posters: pictures.map { context.resolve(Image(decorative: $0, scale: 1)) })
                         }
                     }
-                    .transition(.opacity)
+                    // It begins as the posters stand, which fade over it.
+                    .transition(.identity)
                 }
                 if left == nil { fleet(size).transition(.opacity) }
                 Text(tr("Click anywhere to skip")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkSubtle)
