@@ -7,12 +7,14 @@ import SwiftUI
 final class VoyagePeek {
     private(set) var film: Meta?
     @ObservationIgnored private var turn: Task<Void, Never>?
+    @ObservationIgnored private var wanted: String?
     /// Where the row of posters begins, in the card.
     var top: CGFloat = 0
 
     /// Open after a moment (port-hover-card.tsx), and at once for the next while one is.
     func point(_ m: Meta?) {
         turn?.cancel()
+        wanted = m?.id
         guard m?.id != film?.id else { return }
         if m != nil, film != nil { withAnimation(Motion.quick) { film = m }; return }
         turn = Task { [weak self] in
@@ -21,6 +23,8 @@ final class VoyagePeek {
         }
     }
 
+    /// From one to the next, the next may be known of first: it isn't given up for the one left.
+    func leave(_ m: Meta) { if wanted == m.id { point(nil) } }
     func close() { turn?.cancel(); if film != nil { withAnimation(Motion.quick) { film = nil } } }
 }
 
@@ -50,7 +54,7 @@ struct VoyagePicker: View {
                                 Text(verbatim: m.name).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(2).frame(width: w, height: 34, alignment: .topLeading)
                                     .belowLift(lit, width: w, height: w * 1.5)
                             }
-                            .onChange(of: lit) { _, on in if on { peek.point(m) } else if peek.film?.id == m.id || peek.film == nil { peek.point(nil) } }
+                            .onChange(of: lit) { _, on in if on { peek.point(m) } else { peek.leave(m) } }
                         }
                         .accessibilityLabel(m.name).accessibilityHint(tr("Click to choose"))
                         .modifier(VoyageArrives(after: Double(i) * 0.06))

@@ -11,11 +11,13 @@ final class NamePointer {
     struct Spot: Equatable { var at: Int; var person: Int; var rect: CGRect }
     private(set) var shown: Spot?
     @ObservationIgnored private var turn: Task<Void, Never>?
+    @ObservationIgnored private var wanted: Spot?
 
     /// The pointer or the keys rest on a name (person-link.tsx): its card opens after a moment, and
     /// stays a little longer than that, so the pointer can go over to it.
     func point(_ s: Spot?) {
         turn?.cancel()
+        wanted = s
         guard s != shown else { return }
         turn = Task { [weak self] in
             guard (try? await Task.sleep(for: .milliseconds(s == nil ? 180 : 380))) != nil else { return }
@@ -23,6 +25,8 @@ final class NamePointer {
         }
     }
 
+    /// From one name straight to the next, the next may be known of first: it isn't given up for the one left.
+    func leave(_ s: Spot) { if wanted == s { point(nil) } }
     func stay() { turn?.cancel() }
     func close() { turn?.cancel(); if shown != nil { withAnimation(Motion.quick) { shown = nil } } }
 }
@@ -51,12 +55,17 @@ struct CriticReview: View {
                             Color.clear.frame(width: s.rect.width, height: s.rect.height)
                                 .overlay(alignment: .bottom) { Theme.ink.opacity(lit ? 0.9 : 0).frame(height: 1) }
                                 .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
-                                .onChange(of: lit) { _, on in pointer.point(on ? .init(at: s.at, person: s.person, rect: s.rect.offsetBy(dx: origin.x, dy: origin.y)) : nil) }
+                                .onChange(of: lit) { _, on in
+                                    let spot = NamePointer.Spot(at: s.at, person: s.person, rect: s.rect.offsetBy(dx: origin.x, dy: origin.y))
+                                    if on { pointer.point(spot) } else { pointer.leave(spot) }
+                                }
                         }
                         .accessibilityLabel(people.first { $0.id == s.person }?.name ?? "")
                         .position(x: s.rect.midX, y: s.rect.midY)
                     }
                 }
+                // The words' places are measured from the left, whichever way they run.
+                .environment(\.layoutDirection, .leftToRight)
             }
             .onDisappear { pointer.close() }
     }

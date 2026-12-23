@@ -170,6 +170,7 @@ struct CriticsPickRow: View {
     let width: CGFloat
     @State private var pointer = NamePointer()
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.layoutDirection) private var direction
 
     static let row = "extra-critics"
     static let height: CGFloat = 420
@@ -195,7 +196,7 @@ struct CriticsPickRow: View {
                 if let s = pointer.shown, let p = extras.facts?.people.first(where: { $0.id == s.person }) {
                     PersonPeek(session: session, person: p)
                         .onHover { if $0 { pointer.stay() } else { pointer.point(nil) } }
-                        .offset(x: min(max(s.rect.minX - 8, 0), max(wide - PersonPeek.width, 0)), y: s.rect.maxY + 10)
+                        .offset(x: min(max((direction == .rightToLeft ? wide - s.rect.maxX : s.rect.minX) - 8, 0), max(wide - PersonPeek.width, 0)), y: s.rect.maxY + 10)
                         .transition(still ? .opacity : .opacity.combined(with: .offset(y: -8)))
                         .id("\(s.at)|\(s.person)")
                 }
