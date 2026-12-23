@@ -80,9 +80,9 @@ extension AppModel {
         }
     }
 
-    /// Plays a copy at home. False when it can't be, which has then been said.
+    /// Plays a copy at home. False when it can't be, which has then been said. `byHand`: picked from the sources.
     @discardableResult
-    func play(_ copy: HeldCopy, for r: SourcesRequest, meta known: Meta? = nil) async -> Bool {
+    func play(_ copy: HeldCopy, for r: SourcesRequest, meta known: Meta? = nil, byHand: Bool = false) async -> Bool {
         guard let p = active else { return false }
         if case .local(let f) = copy, !f.isThere {
             say(tr("This local file is no longer available."), "exclamationmark.triangle")
@@ -94,7 +94,7 @@ extension AppModel {
             desk.drop()
             // On a turn of its own, or the window's bar stays over the player.
             try? await Task.sleep(for: .milliseconds(30))
-            start(request)
+            if byHand, asksSubtitles(request) { chooseSubtitles(for: request) } else { start(request) }
             return true
         } catch {
             let e = error as? ServerError ?? .unreachable

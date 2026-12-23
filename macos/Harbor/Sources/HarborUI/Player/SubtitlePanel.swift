@@ -31,10 +31,12 @@ struct SubtitlePanel: View {
     @State private var place = Place.all
     @State private var onlyHI = false
     @State private var forcedOnly = false
-    @State private var searching = false
     @State private var shown = 60
 
     enum Place: Hashable { case all, embedded, external }
+
+    /// The search stays open until it is put away, as it was left.
+    private var searching: Bool { finder.searchShown }
 
     var body: some View {
         let lines = self.lines
@@ -42,7 +44,7 @@ struct SubtitlePanel: View {
             header(lines.count)
             RateField(model: model)
             if searching {
-                TitleSubtitleSearch(model: model, finder: finder) { withAnimation(Motion.quick) { searching = false } }
+                SubtitleSearchView(model: model, finder: finder, search: finder.search)
             } else {
                 HStack(alignment: .top, spacing: 0) {
                     languages(lines).frame(width: 178)
@@ -54,7 +56,13 @@ struct SubtitlePanel: View {
             PanelLine()
             footer
         }
-        .onAppear { if let t = model.state.subtitleTracks.first(where: \.selected) { lang = lines.first { $0.track?.number == t.number }?.lang ?? langKey(t.lang) } }
+        .onAppear { turnToChosen() }
+        .onChange(of: searching) { if !searching { turnToChosen() } }
+    }
+
+    /// The list opens at the language of the one on screen.
+    private func turnToChosen() {
+        if let t = model.state.subtitleTracks.first(where: \.selected) { lang = lines.first { $0.track?.number == t.number }?.lang ?? langKey(t.lang) }
     }
 
     private func header(_ count: Int) -> some View {
@@ -169,7 +177,7 @@ struct SubtitlePanel: View {
                     Text(t).font(.system(size: 10, weight: .medium)).padding(.horizontal, 5).padding(.vertical, 1.5)
                         .background(RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.12))).foregroundStyle(.white.opacity(0.75))
                 }
-                if let p = l.percent { Text("\(p)%").font(Typeface.caption.monospacedDigit()).foregroundStyle(.white.opacity(p >= 75 ? 0.9 : 0.5)) }
+                if let p = l.percent, p > 0 { Text("\(p)%").font(Typeface.caption.monospacedDigit()).foregroundStyle(.white.opacity(p >= 75 ? 0.9 : 0.5)) }
                 if let save = model.saving(l.track) ?? l.found.flatMap({ f in l.offer ? nil : { model.save(f) } }) {
                     Button(action: save) { Image(systemName: "arrow.down.to.line").font(.system(size: 11, weight: .semibold)).frame(width: 22, height: 22).contentShape(Rectangle()) }
                         .buttonStyle(.plain).foregroundStyle(.white.opacity(0.6)).help(tr("Download this subtitle")).accessibilityLabel(tr("Download this subtitle"))
@@ -231,14 +239,14 @@ struct SubtitlePanel: View {
     private func tags(hi: Bool, forced: Bool) -> [String] { (forced ? [tr("Forced")] : []) + (hi ? ["HI"] : []) }
 
     private func codec(_ c: String) -> String {
-        ["subrip": "SRT", "hdmv_pgs_subtitle": "PGS", "dvd_subtitle": "VobSub", "mov_text": "TX3G", "webvtt": "VTT"][c] ?? c.uppercased()
+        ["subrip": "SRT", "hdmv_pgs_subtitle": "PGS", "dvd_subtitle": "VobSub", "mov_text": "TX3G", "webvtt": "WebVTT"][c] ?? c.uppercased()
     }
 
     // MARK: Foot
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Chip(title: searching ? tr("Hide search") : tr("Find more subtitles"), on: searching) { withAnimation(Motion.quick) { searching.toggle() } }
+            Chip(title: searching ? tr("Hide search") : tr("Find more subtitles"), on: searching) { withAnimation(Motion.quick) { finder.searchShown.toggle() } }
             if !searching {
                 Chip(title: tr("Search all sources again")) { finder.again() }.disabled(finder.searching).opacity(finder.searching ? 0.5 : 1)
             }
@@ -248,69 +256,6 @@ struct SubtitlePanel: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .animation(Motion.quick, value: finder.note)
-    }
-}
-
-/// Subtitles of any film or show, by its name: for a film whose own id finds nothing.
-private struct TitleSubtitleSearch: View {
-    let model: PlayerModel
-    let finder: SubtitleFinder
-    let done: () -> Void
-    @State private var query = ""
-    @State private var titles: [TitleRef] = []
-    @State private var title: TitleRef?
-    @State private var found: [RankedSubtitle] = []
-    @State private var busy = false
-    @State private var asked = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SearchField(text: $query, prompt: tr("Search any show or movie"), enter: search).padding(.horizontal, 12)
-            if busy {
-                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(tr("Searching…")).font(Typeface.small).foregroundStyle(.white.opacity(0.6)) }.padding(.horizontal, 16)
-            }
-            ScrollView(.vertical) {
-                LazyVStack(spacing: 2) {
-                    if let title {
-                        PanelRow(icon: "chevron.backward", title: title.name, detail: title.releaseInfo, ticks: false) { withAnimation(Motion.quick) { self.title = nil; found = [] } }
-                        ForEach(found) { r in
-                            PanelRow(title: r.subtitle.releaseName ?? spokenLanguage(r.subtitle.lang), detail: "\(spokenLanguage(r.subtitle.lang)) · \(r.subtitle.from)") {
-                                model.use(r.subtitle)
-                                done()
-                            } trailing: {
-                                IconChip(icon: "arrow.down.to.line", label: tr("Download this subtitle")) { model.save(r.subtitle) }
-                            }
-                        }
-                        if !busy, found.isEmpty { PanelNote(text: tr("No subtitles")) }
-                    } else {
-                        ForEach(titles) { t in
-                            PanelRow(icon: t.isMovie ? "film" : "tv", title: t.name, detail: t.releaseInfo, ticks: false) { open(t) }
-                        }
-                        if asked, !busy, titles.isEmpty { PanelNote(text: tr("No results found.")) }
-                    }
-                }
-                .padding(.horizontal, 8).padding(.bottom, 8)
-            }
-        }
-        .frame(height: 330, alignment: .top)
-    }
-
-    private func search() {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return }
-        title = nil
-        busy = true
-        Task { titles = await finder.titles(q); busy = false; asked = true }
-    }
-
-    private func open(_ t: TitleRef) {
-        withAnimation(Motion.quick) { title = t }
-        busy = true
-        Task {
-            let n = model.request.numbers
-            found = await finder.look(t, season: n?.season, episode: n?.episode)
-            busy = false
-        }
     }
 }
 

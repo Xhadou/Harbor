@@ -24,6 +24,7 @@ extension AppModel {
                 i.inProgress(point: point(i.id)) || i.type != "movie" && (i.state?.timeOffset ?? 0) > 0
             }.sorted { $0.mtimeMs > $1.mtimeMs }
         }
+        own = oneOfEach(own, among: privateWatching ? await vault.privatePlaces(p.syncId) : library) { browse?.ids.imdb($0) ?? $0 }
         if !rules.library { own = rules.downloads ? own.filter { i in extras.downloads.items.contains { $0.titleId == i.id } } : [] }
         if let b = browse, b.isKid {
             let going = own.filter { $0.inProgress(point: point($0.id)) }

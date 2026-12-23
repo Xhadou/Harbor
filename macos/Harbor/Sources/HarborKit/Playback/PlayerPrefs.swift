@@ -58,6 +58,11 @@ public struct PlayerExtras: Hashable, Sendable {
     public var queueLeads = true
     public var subtitleFolder = ""
     public var embeddedFirst = false
+    /// A better subtitle that is found later takes the place of the one picked by itself.
+    public var betterLater = false
+    /// Subtitles are chosen before the film starts.
+    public var asksSubtitles = false
+    public var subtitleDot = true
     public var secondLanguage: String?
     public var volumeMax = 200.0
     public var audioDevice = ""
@@ -135,6 +140,9 @@ public struct PlayerExtras: Hashable, Sendable {
         queueLeads = s?.bool("queueDrivesNav") ?? true
         subtitleFolder = s?.string("localSubtitleFolder") ?? ""
         embeddedFirst = s?.bool("preferEmbeddedSubs") ?? false
+        betterLater = s?.bool("subtitleAutoUpgrade") ?? false
+        asksSubtitles = s?.bool("subtitlePreselect") ?? false
+        subtitleDot = s?.bool("showSubtitleIndicator") ?? true
         secondLanguage = s?.string("secondarySubLang").flatMap { $0.isEmpty ? nil : $0 }
         volumeMax = min(max(s?.double("volumeBoostMax") ?? 2, 1), 6) * 100
         audioDevice = s?.string("audioDevice") ?? ""

@@ -86,6 +86,14 @@ public struct SubtitleLook: Hashable, Sendable {
         }
     }
 
+    private static let otherLetters = Set("ar he iw fa ur ru uk bg sr mk be el hy ka th km lo ja zh yue ko hi bn ta te ml kn mr gu pa si am yi".split(separator: " ").map(String.init))
+
+    /// Whether the notes for the hard of hearing can be told from what is said. In other letters than Latin ones,
+    /// and in the few lines of a forced one, real words would go too (sdh-filter.ts).
+    public func hidesNotes(lang: String?, forced: Bool) -> Bool {
+        hideSdh && !forced && !Self.otherLetters.contains(SubLang.base(SubLang.normalize(lang)))
+    }
+
     /// Everything but the place, which moves with the controls.
     public var properties: [(String, String)] {
         let box = style == "box"
@@ -122,6 +130,10 @@ public struct SubtitleLook: Hashable, Sendable {
         let raise = (clear / 100 - margin) / (1 - margin)
         return min(base, min(max(100 - raise * 100, 0), 100))
     }
+
+    /// Subtitles stay inside the picture, so they don't leave it for the black bars of a window of another shape.
+    /// Only those with a layout of their own that is put aside may use them (sub-style.ts `subUsesMargins`).
+    public func usesBars(track codec: String?) -> Bool { ["ass", "ssa"].contains(codec ?? "") && !["no", "font"].contains(own) }
 
     /// Percent of the video, from its bottom, that the controls cover. Letterbox bars already under
     /// them need no lift.

@@ -184,6 +184,13 @@ struct SubtitleLookTests {
         #expect(look.position(coverShare: 0.2, area: bars, styled: true) == 100)
     }
 
+    @Test func staysInsideThePictureUnlessItsOwnLayoutIsPutAside() {
+        #expect(!SubtitleLook().usesBars(track: "subrip"))
+        #expect(SubtitleLook(settings: ["subAssOverride": "force"]).usesBars(track: "ass"))
+        #expect(!SubtitleLook(settings: ["subAssOverride": "no"]).usesBars(track: "ass"))
+        #expect(!SubtitleLook(settings: ["subAssOverride": "font"]).usesBars(track: "ssa"))
+    }
+
     @Test func readsTheProfilesChoices() {
         let look = SubtitleLook(settings: ["subFontSize": 48, "subStyle": "box", "subBoxOpacity": 0.5, "subLiftAboveControls": false])
         let props = Dictionary(uniqueKeysWithValues: look.properties)

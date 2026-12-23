@@ -83,4 +83,26 @@ struct ContinueRuleTests {
         #expect(episodeDoneWith(timeOffset: at(0.99), duration: hour))
         #expect(!episodeDoneWith(timeOffset: 60_000, duration: 0))
     }
+
+    // MARK: One of each
+
+    private func place(_ id: String, _ day: Int, left: Int = 600_000, type: String = "movie") -> LibItem {
+        LibItem(id: id, type: type, mtime: "2026-12-\(day < 10 ? "0" : "")\(day)T10:00:00.000Z", state: LibState(timeOffset: left, duration: hour))
+    }
+    private func imdb(_ id: String) -> String { id == "tmdb:286217" ? "tt3659388" : id }
+
+    @Test func aFilmSavedUnderTwoIdsShowsOnceWithItsLastPlace() {
+        let new = place("tmdb:286217", 24), old = place("tt3659388", 20), other = place("tt0068646", 22)
+        #expect(oneOfEach([new, other, old], among: [new, other, old], name: imdb) == [new, other])
+    }
+
+    @Test func anOlderPlaceDoesNotComeBackOnceTheFilmWasFinished() {
+        let done = place("tt3659388", 24, left: hour), old = place("tmdb:286217", 20)
+        #expect(oneOfEach([old], among: [done, old], name: imdb).isEmpty)
+    }
+
+    @Test func aShowAndAFilmWithOneNumberStayApart() {
+        let film = place("tmdb:286217", 24), show = place("tmdb:286217", 20, type: "series")
+        #expect(oneOfEach([film, show], among: [film, show], name: imdb) == [film, show])
+    }
 }

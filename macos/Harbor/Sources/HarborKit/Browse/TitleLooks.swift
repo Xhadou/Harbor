@@ -136,6 +136,9 @@ extension Browsing {
         }
     }
 
+    /// How subtitle sites count this episode of an anime site's own entry.
+    public func animeNumbers(_ videoId: String, episode: Int?) async -> AnimeNumbers? { await AnimeNumberBook.shared.find(videoId, episode: episode, http: http) }
+
     /// An anime's name as the profile wants it, from Kitsu's own list of them (anime-title.ts).
     public func animeName(kitsu: Int) async -> String? {
         guard let r = try? await http.send(HTTPRequest("GET", "https://kitsu.io/api/edge/anime/\(kitsu)", headers: ["Accept": "application/vnd.api+json"])), r.ok,

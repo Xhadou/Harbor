@@ -327,6 +327,14 @@ final class BrowseSession {
 
     func language(_ id: String) -> String? { ids.language(id).flatMap { $0.isEmpty ? nil : $0 } }
 
+    /// The language a title was made in, asked for where it isn't known yet; empty where nobody says.
+    func madeIn(_ t: TitleRef) async -> String? {
+        if let l = language(t.id) { return l }
+        let l = await browsing.originalLanguage(id: t.id, type: t.type, imdb: ids.imdb(t.id))
+        if let l, !l.isEmpty { ids.keepLanguages([t.id: l]) }
+        return l
+    }
+
     /// Anime under the names the settings want, as far as they are known.
     func named(_ items: [ContinueItem]) -> [ContinueItem] {
         items.map { i in

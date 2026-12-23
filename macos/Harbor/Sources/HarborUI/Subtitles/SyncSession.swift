@@ -42,7 +42,16 @@ final class SyncSession {
 
     /// A subtitle, a sound and a film: with any other, what was found says nothing.
     private struct Scope: Equatable { var media: String; var audio: Int?; var track: Int }
-    private struct Applied { var scope: Scope; var transform: SyncTransform?; var file: String?; var saved: String? }
+    private struct Applied {
+        var scope: Scope; var transform: SyncTransform?; var file: String?; var saved: String?
+        /// Moved a little since, as the film went on.
+        var nudged = 0.0
+        /// Our part of mpv's delay.
+        var delay: Double { (transform?.delay ?? 0) + nudged }
+    }
+    /// Watching whether what was timed stays so.
+    @ObservationIgnored private var drift: SyncDrift?
+    @ObservationIgnored private var driftWork: Task<Void, Never>?
     @MainActor private final class Work {
         let id = UUID().uuidString, scope: Scope
         var task: Task<Void, Never>?, limit: Task<Void, Never>?
@@ -100,6 +109,7 @@ final class SyncSession {
         // Its preview is another track, but not another choice.
         guard !byLines.isOpen else { return }
         if let scope, !isCurrent(scope) { leave(scope) }
+        watchDrift()
         guard long, let state, !state.loading, !state.tracks.isEmpty, let film = owner?.syncFilm else { return }
         if restored != film.key { restored = film.key; kept = bringBack(film); return }
         guard let t = selected, t.external, !Self.isMade(t), scope == nil, let now, let audio = audioKey else { return }
@@ -111,7 +121,7 @@ final class SyncSession {
     }
 
     /// What the viewer chose for this film before, where it still stands.
-    enum Choice: Equatable { case off, track, file, link(String) }
+    enum Choice: Equatable { case off, track, file, link(String), lost }
     @ObservationIgnored private var kept: Choice?
     var choice: Choice? { restored != nil && restored == owner?.syncFilm?.key ? kept : nil }
     /// It has looked for one; a player waits for that before it picks by itself.
@@ -121,13 +131,14 @@ final class SyncSession {
     private func bringBack(_ film: SyncFilm) -> Choice? {
         guard let app, let player, let choice = SubtitleMemory(app.store).get(film.memoryKey), SubtitleMemory.applies(choice, to: film.streamKey) else { return nil }
         if choice["off"]?.bool == true { player.select(.sub, number: nil); return .off }
-        if let n = choice["trackId"]?.string.flatMap(Int.init), let t = state?.subtitleTracks.first(where: { !$0.external && $0.number == n }),
-           SubLang.normalize(t.lang) == SubLang.normalize(choice["lang"]?.string) {
-            if !t.selected { player.select(.sub, number: n) }
+        let tracks = state?.subtitleTracks ?? []
+        if choice["source"]?.string == nil {
+            guard let n = TrackChoice.again(tracks.map(\.facts), number: choice["trackId"]?.string.flatMap(Int.init), lang: choice["lang"]?.string, title: choice["title"]?.string)?.number else { return nil }
+            if tracks.first(where: { $0.number == n })?.selected != true { player.select(.sub, number: n) }
             return .track
         }
         if let file = SubtitleMemory.file(choice) {
-            guard FileManager.default.fileExists(atPath: file) else { return nil }
+            guard FileManager.default.fileExists(atPath: file) else { return .lost }
             if let t = state?.subtitleTracks.first(where: { $0.externalFilename == file }) { player.select(.sub, number: t.number) }
             else { player.addSubtitle(file, title: choice["title"]?.string, lang: choice["lang"]?.string) }
             return .file
@@ -289,6 +300,7 @@ final class SyncSession {
     }
 
     private func endWork() {
+        driftWork?.cancel(); driftWork = nil; drift = nil
         guard let w = work else { return }
         work = nil
         w.task?.cancel(); w.limit?.cancel()
@@ -321,11 +333,44 @@ final class SyncSession {
     private func putBack() {
         guard let a = applied else { return }
         applied = nil
-        guard let ours = a.transform?.delay, let player else { return }
+        guard let player, a.transform?.delay != nil || a.nudged != 0 else { return }
+        let ours = a.delay
         // Asked and set on mpv's own queue, so a later change of ours comes after this one.
         settling = Task { player.setSubtitleDelay(await player.subtitleDelay() - ours) }
     }
     @ObservationIgnored private var settling: Task<Void, Never>?
+
+    /// How far the subtitle was moved by its sound: the rest of the delay is the viewer's.
+    var shift: Double { applied?.delay ?? 0 }
+    /// Its lines were written again here.
+    func wrote(_ t: Track) -> Bool { applied?.file != nil && applied?.file == t.externalFilename }
+    /// Another subtitle begins with the viewer's own delay, before anything is measured.
+    func startFrom(_ delay: Double) {
+        let before = settling
+        settling = Task { [weak self] in
+            await before?.value
+            guard let self else { return }
+            self.player?.setSubtitleDelay(delay + self.shift)
+        }
+    }
+
+    /// Hears a little of what was just played now and then, and moves the subtitle by what it has slipped.
+    private func watchDrift() {
+        guard driftWork == nil, drift != nil, let scope, isCurrent(scope), applied != nil, let state, let film = owner?.syncFilm, let sync = app?.subtitleEngine()?.subtitleSync else { return }
+        let now = SyncDrift.Now(at: state.position, delay: state.subtitleDelay, speed: state.speed, playing: !state.paused && !state.waiting)
+        guard let span = drift?.look(now, time: ProcessInfo.processInfo.systemUptime) else { return }
+        let source = SubtitleSync.Source(url: film.url, headers: film.headers, audio: state.audioTracks.firstIndex(where: \.selected).map { "0:a:\($0)" }, duration: state.duration ?? 0)
+        driftWork = Task { [weak self] in
+            let said = try? await sync.speech(source, from: span.start, length: span.length)
+            guard !Task.isCancelled, let self else { return }
+            self.driftWork = nil
+            // Moved by hand meanwhile: what was heard says nothing of it.
+            guard let said, abs(state.subtitleDelay - now.delay) < 0.01, let to = self.drift?.hear(said, in: span, now) else { return }
+            log.info("subtitle slipped, moved by \(String(format: "%.2f", to - now.delay), privacy: .public)")
+            self.applied?.nudged += to - now.delay
+            self.player?.setSubtitleDelay(to)
+        }
+    }
 
     // MARK: Reading and moving
 
@@ -357,7 +402,7 @@ final class SyncSession {
         await settling?.value
         if let d = t.delay {
             if abs(d) < 0.25, applied?.transform == nil { applied = Applied(scope: w.scope); return true }
-            let base = await player.subtitleDelay() - (applied?.transform?.delay ?? 0)
+            let base = await player.subtitleDelay() - (applied?.delay ?? 0)
             guard goesOn(w) else { return false }
             player.setSubtitleDelay(base + d)
             applied = Applied(scope: w.scope, transform: t, file: applied?.file)
@@ -366,7 +411,7 @@ final class SyncSession {
         guard let format, format == .srt || format == .vtt else { return false }
         let moved = t.apply(cues)
         guard !moved.isEmpty, let file = write(moved, format) else { return false }
-        let base = await player.subtitleDelay() - (applied?.transform?.delay ?? 0)
+        let base = await player.subtitleDelay() - (applied?.delay ?? 0)
         guard goesOn(w) else { return false }
         load(file, moved: t, format, base: base, lang: selected?.lang, w)
         return true
@@ -568,6 +613,10 @@ final class SyncSession {
         guard goesOn(w) else { return }
         guard done else { finish(w, .error, trKey("This subtitle cannot be rewritten safely.")); return }
         if heardLines == nil { keep(cues, t, rule) }
+        // The film's own subtitles proved it; listening could only make it worse.
+        if !rule.hasPrefix("embedded-text-reference"), app?.flag("autoSyncDrift") == true, applied?.transform != nil {
+            drift = SyncDrift(cues: applied?.file == nil ? cues : t.apply(cues))
+        }
         switch rule {
         case "embedded-text-reference-local":
             finish(w, .matchedEmbedded, trKey("Timed to this scene. Other scenes may still need different timing."))

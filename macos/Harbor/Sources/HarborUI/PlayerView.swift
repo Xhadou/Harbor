@@ -21,6 +21,7 @@ struct PlayerScreen: View {
         ZStack {
             Color.black
             PlayerVideoView(player: model.player)
+            SecondLine(model: model)
             CastCover(model: model)
             if !model.awaitingFrame, state.buffering || state.seeking {
                 WaitingMark()

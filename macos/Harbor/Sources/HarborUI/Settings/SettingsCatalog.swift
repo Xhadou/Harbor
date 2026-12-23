@@ -404,6 +404,15 @@ enum SettingsCatalog {
         ("no", trKey("Keep the file's look")), ("scale", trKey("Match my size")), ("font", trKey("Change font only")), ("force", trKey("Use my style")),
     ]
 
+    private static let assHelp = trKey("Embedded subtitles changing size between titles, or showing empty boxes? Choose Use my style. If the text still keeps its own font or colors, turn on Also remove hardcoded styling. For boxes, also choose Arabic under Font.")
+    /// What each way does to a subtitle that brings its own look.
+    private static let assSays = [
+        "no": trKey("Styled (ASS) subs keep their own font, color, and size. Truest to the release, but the size can vary a lot between files."),
+        "scale": trKey("Auto-adjusts styled (ASS) subtitles so dialogue stays the same size across files, while keeping their colors, fonts, and sign placement."),
+        "font": trKey("Keeps the file's colors, size, and sign placement, but swaps in your font."),
+        "force": trKey("Force your size, font, and color onto styled subs so every file looks consistent. Best for Arabic or subs showing boxes."),
+    ]
+
     private static let subtitles = SettingsPage(id: "subtitles", label: trKey("Subtitles"), symbol: "captions.bubble", tabs: [
         SettingsTab(id: "languages", label: trKey("Languages"), sections: [
             SettingsSection(title: trKey("Subtitle languages"), subtitle: trKey("Harbor looks for subtitles in this order. Put your preferred language first."),
@@ -414,9 +423,14 @@ enum SettingsCatalog {
                        trKey("Keep the subtitle track included in the video file instead of switching to a downloaded one.")),
                 toggle("forcedSubsWhenNativeAudio", trKey("Forced subs with native audio"),
                        trKey("When the audio already matches your subtitle language, pick a forced track (foreign dialogue and signs only) instead of full subtitles. If the file has no forced track, subtitles stay off.")),
+                toggle("subtitleAutoUpgrade", trKey("Upgrade subtitles when better ones load"),
+                       trKey("Switch to a better language match if it arrives after playback starts. Leave off to keep the current track.")),
             ]),
             SettingsSection(title: trKey("Turning them on"), subtitle: trKey("Whether subtitles are showing the moment a video starts."), rows: [
                 toggle("subtitlesOffByDefault", trKey("Start with subtitles off"), trKey("Find subtitles without showing them automatically. You can turn them on in the player.")),
+                toggle("subtitlePreselect", trKey("Choose subtitles before playback"),
+                       trKey("Choose the exact track and language after picking a source, before the video starts.")),
+                toggle("showSubtitleIndicator", trKey("Subtitle indicator dot"), trKey("Show a green dot on the player's subtitle button when subtitles are active.")),
             ]),
             SettingsSection(title: trKey("Dual subtitles"), subtitle: trKey("Show two subtitle languages at once. Useful for learning a language or watching together."), rows: [
                 SettingsRow(id: "secondarySubLang", label: trKey("Second subtitle language"), desc: trKey("Shown at the same time as your main subtitle."), control: .menu { model in
@@ -425,6 +439,8 @@ enum SettingsCatalog {
                 }),
                 segments("subSecondaryPlacement", trKey("Where it shows"), trKey("Which line sits where while both are on screen."),
                          [("top", trKey("Top of the screen")), ("bottom", trKey("Above the main line"))], shown: { !($0.setting("secondarySubLang")?.string ?? "").isEmpty }),
+                slider("subSecondaryScale", trKey("Second line size"), trKey("Relative to your main subtitle size."), 0.4...1.4, step: 0.05, unit: .percent,
+                       shown: { !($0.setting("secondarySubLang")?.string ?? "").isEmpty }),
             ]),
         ]),
         SettingsTab(id: "sources", label: trKey("Sources"), sections: [
@@ -463,10 +479,11 @@ enum SettingsCatalog {
             ]),
             SettingsSection(rows: [SettingsRow(id: "subFontFamily", label: trKey("Font")), SettingsRow(id: "subtitles.font.add", label: trKey("Upload font"))], view: .subtitleFonts),
             SettingsSection(rows: [
-                SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"),
+                SettingsRow(id: "subAssOverride", label: trKey("Styled (ASS) subtitles"), desc: assHelp,
                             control: .menu { _ in assHow.map { SettingsOption(value: $0.0, label: $0.1) } },
                             get: { m in m.setting("subAssOverride") == "strip" ? "force" : .string(SubtitleLook(settings: m.settings).own) },
-                            set: { m, v in m.change(["subAssOverride": v, "subAssNormalizeSize": false]) }),
+                            set: { m, v in m.change(["subAssOverride": v, "subAssNormalizeSize": false]) },
+                            says: { m in assSays[m.setting("subAssOverride") == "strip" ? "force" : SubtitleLook(settings: m.settings).own].map { "\(tr($0))\n\n\(tr(assHelp))" } }),
                 SettingsRow(id: "subAssOverride.strip", label: trKey("Also remove hardcoded styling"),
                             desc: trKey("Removes tags the subtitle hardcodes per line, such as its own font or colors. Needed when Use my style does not change the text. Breaks signs and karaoke."),
                             shown: { ["force", "strip"].contains($0.setting("subAssOverride")?.string) },

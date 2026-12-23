@@ -47,7 +47,17 @@ final class RateDesk {
                 typing = to != nil && !matching && SubtitleRate.preset(to!) == nil
                 if let to { draft = SubtitleRate.text(to) }
             }
+            if !failed { model.tracks.set(rate: to) }
         }
+    }
+
+    /// The rate this subtitle was read at the last time.
+    func bringBack(_ to: Double) async -> Bool {
+        guard refusal == nil, await model.player.write("sub-fps", String(to)) == nil else { return false }
+        value = to
+        matches = film.map { SubtitleRate.same($0, to) } ?? false
+        draft = SubtitleRate.text(to)
+        return true
     }
 
     /// Another subtitle or film, or one that was timed by its sound: back to its own times.

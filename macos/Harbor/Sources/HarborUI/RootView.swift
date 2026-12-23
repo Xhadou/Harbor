@@ -38,6 +38,12 @@ public struct RootView: View {
                     .zIndex(10)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
             }
+            if let r = model.choosingSubtitles {
+                SubtitleStep(app: model, request: r)
+                    .id(r.id)
+                    .zIndex(9)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            }
             if let trailer = model.trailer {
                 TrailerScreen(model: model, request: trailer)
                     .zIndex(11)

@@ -8,6 +8,8 @@ public struct TrackRules: Sendable {
     public var forcedWithNativeAudio = false
     public var secondLanguage: String?
     public var secondOnTop = true
+    /// Its size against the main one.
+    public var secondScale = 0.85
 
     public init() {}
 
@@ -16,6 +18,7 @@ public struct TrackRules: Sendable {
         blocked = (s.strings("trackBlockWords") ?? []).map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         forcedWithNativeAudio = s.bool("forcedSubsWhenNativeAudio") ?? false
         secondLanguage = s.string("secondarySubLang").flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : langKey($0) }
+        secondScale = min(max(s.double("subSecondaryScale") ?? secondScale, 0.4), 1.4)
         secondOnTop = (s.string("subSecondaryPlacement") ?? "top") == "top"
     }
 

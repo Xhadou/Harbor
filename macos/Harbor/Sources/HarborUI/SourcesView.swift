@@ -217,7 +217,7 @@ struct SourcesView: View {
         }
     }
 
-    private func play(_ c: HeldCopy) { Task { await model.play(c, for: filled, meta: meta) } }
+    private func play(_ c: HeldCopy) { Task { await model.play(c, for: filled, meta: meta, byHand: true) } }
 
     private func play(_ s: ScoredStream) {
         if s.parsed.stream.opensPage { if let page = s.parsed.stream.webAddress { NSWorkspace.shared.open(page) }; return }

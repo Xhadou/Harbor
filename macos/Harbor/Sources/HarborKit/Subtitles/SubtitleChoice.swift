@@ -30,6 +30,9 @@ public enum SubtitleChoice {
         }.map(\.element.0)
     }
 
+    /// How surely one fits: 5 for the very file, 4 for its release, less for a guess.
+    public static func sureness(_ s: OnlineSubtitle, film: ReleaseTags) -> Int { SubtitleOrder.Fit(s, film).confidence }
+
     /// Those the player may start with by itself, best first (candidate-ranking.ts). An add-on's offer to
     /// translate is an action and not a file: only the viewer starts one.
     public static func automatic(_ all: [OnlineSubtitle], langs: [String], film: ReleaseTags, season: Int? = nil, episode: Int? = nil) -> [OnlineSubtitle] {

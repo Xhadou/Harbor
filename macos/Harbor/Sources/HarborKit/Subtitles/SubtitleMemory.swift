@@ -43,6 +43,14 @@ public struct SubtitleMemory: Sendable {
         return s
     }
 
+    /// The one found online that it names, to be fetched from where it was.
+    public static func online(_ choice: JSON.Object) -> OnlineSubtitle? {
+        guard let url = choice.string("source"), url.hasPrefix("http") else { return nil }
+        var s = OnlineSubtitle(id: "kept", url: url, lang: choice.string("lang") ?? "", source: .addon)
+        s.title = choice.string("title")
+        return s
+    }
+
     public func set(_ media: String, _ choice: [(String, JSON)], now: Int = nowMs()) {
         var o = all
         o[media] = .object(JSON.Object(choice.filter { $0.1 != .null } + [("updatedAt", JSON(now))]))

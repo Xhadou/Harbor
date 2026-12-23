@@ -64,7 +64,8 @@ final class PlayerModel {
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
-    @ObservationIgnored private var tracksApplied = false
+    @ObservationIgnored private(set) var tracksApplied = false
+    @ObservationIgnored private(set) lazy var tracks = TrackKeeper(model: self)
     @ObservationIgnored private var skipLookup: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
     @ObservationIgnored private var pointerIn = false
@@ -179,8 +180,16 @@ final class PlayerModel {
         plan = nil
         upNextLeftMs = nil
         upNextDismissed = false
-        tracksApplied = false
+        tracksApplied = false; secondByHand = false; secondAsked = nil
         chosenByHand = false
+        pickedOnline = nil
+        // Settled before the film began: that goes over what was chosen for it another time.
+        if let first = req.firstSubtitle {
+            chosenByHand = true
+            if let app { SubtitleMemory(app.store).forget(req.subtitleFilm.memoryKey) }
+            if case .online(let s) = first { use(s) }
+        }
+        tracks.begin()
         sleptAtEnd = false
         skipLookup?.cancel()
         skipLookup = nil
@@ -402,7 +411,10 @@ final class PlayerModel {
             if home?.addSubtitles(to: player) == true { Task { try? await Task.sleep(for: .milliseconds(900)); if !chosenByHand, sync.choice == nil { tracksApplied = false } } }
         }
         if !tracksApplied, !state.tracks.isEmpty { applyTracks(); placeSubtitles() }
+        keepSecond()
         sync.tick()
+        tracks.tick()
+        lookByFile()
         // Not before it is known what the viewer chose for this film; a short one keeps no choice.
         if wantsOnline, tracksApplied, !state.loading, let d = state.duration, sync.hasLooked || d < 60 { wantsOnline = false; pickOnline() }
         picture.draw()
@@ -413,7 +425,7 @@ final class PlayerModel {
             rest()
             tools.say("moon.fill", tr("Sleep timer"), tr("Paused"))
         }
-        if styledSubtitle != placedStyled { placedStyled = styledSubtitle; placeSubtitles() }
+        if shownCodec != placedCodec { placedCodec = shownCodec; placeSubtitles() }
         if skipLookup == nil, dur > 0, !state.loading { lookUpSkips(durationMs: dur) }
 
         // Skips: the button while a segment plays, or the skip itself when the profile asks for it.
@@ -576,21 +588,36 @@ final class PlayerModel {
 
     private func applyLook() {
         for (name, value) in look.properties where !ownOptions.contains(name) { player.set(name, value) }
+        fitNotes(to: state.subtitleTracks.first(where: \.selected))
     }
 
-    @ObservationIgnored private var subtitlePos: Double?
-    @ObservationIgnored private var placedStyled = false
+    @ObservationIgnored private var subtitlePos: Double? { didSet { if let p = subtitlePos, p != footPos { footPos = p } } }
+    private var footPos = 100.0
+    @ObservationIgnored private var placedCodec: String?
+    private var shownCodec: String? { state.subtitleTracks.first(where: \.selected)?.codec }
     @ObservationIgnored private var gliding: Task<Void, Never>?
     /// How much of the window, from the bottom, the controls cover; the player's view measures it.
     @ObservationIgnored var coverShare = 0.0 { didSet { if coverShare != oldValue { placeSubtitles() } } }
 
     /// Moves the subtitles clear of the controls, and back down when those go.
-    private func placeSubtitles() {
+    func placeSubtitles() {
         let share = controlsShown ? coverShare : 0
         gliding?.cancel()
         gliding = Task {
-            let to = look.position(coverShare: share, area: await area(), styled: styledSubtitle)
-            guard !Task.isCancelled, to != subtitlePos else { return }
+            var room = await area()
+            let bars = look.usesBars(track: shownCodec)
+            guard !Task.isCancelled else { return }
+            if bars != subtitlesInBars {
+                subtitlesInBars = bars
+                for p in ["sub-use-margins", "sub-ass-force-margins"] where !ownOptions.contains(p) { player.set(p, bars ? "yes" : "no") }
+            }
+            if bars { room?.top = 0; room?.bottom = 0 }
+            if let room, room.height > 0 {
+                let now = (foot: max(0, room.bottom) / room.height, height: (room.height - max(0, room.top) - max(0, room.bottom)) / room.height)
+                if now != subtitleRoom { subtitleRoom = now }
+            }
+            let to = look.position(coverShare: share, area: room, styled: styledSubtitle)
+            guard to != subtitlePos else { return }
             let from = subtitlePos ?? to
             let start = Date()
             let still = subtitlePos == nil || app?.reduceMotion ?? false
@@ -606,9 +633,22 @@ final class PlayerModel {
         }
     }
 
+    @ObservationIgnored private var subtitlesInBars: Bool?
+    /// Where subtitles may stand, as shares of the window: what is left free under them, and how high the rest is.
+    private var subtitleRoom = (foot: 0.0, height: 1.0)
+    /// How far up from the foot of the window the main line stands, 0 to 1.
+    var mainLineFoot: Double { subtitleRoom.foot + max(0, 1 - footPos / 100) * subtitleRoom.height + look.marginY / 720 }
+    var secondOnTop: Bool { rules.secondOnTop }
+    var secondScale: Double { rules.secondScale }
+    /// mpv draws the second line only where this app can't: in the small window.
+    func showSecondByPlayer() {
+        guard !ownOptions.contains("secondary-sub-visibility") else { return }
+        player.set("secondary-sub-visibility", pip.on && app?.settings?["subShowInPip"]?.bool != false ? "yes" : "no")
+    }
+
     /// It keeps a layout of its own, which "Use my style" puts aside.
     private var styledSubtitle: Bool {
-        !["force", "strip"].contains(look.own) && ["ass", "ssa"].contains(state.subtitleTracks.first(where: \.selected)?.codec ?? "")
+        !["force", "strip"].contains(look.own) && ["ass", "ssa"].contains(shownCodec ?? "")
     }
 
     private func area() async -> SubtitleLook.Area? {
@@ -795,47 +835,63 @@ final class PlayerModel {
 
     private var trackPlan: TrackPlan {
         guard let app else { return HarborKit.trackPlan(.fallback(), show: nil, anime: false) }
-        return HarborKit.trackPlan(app.trackDefaults, show: showTracks, anime: isAnime(id: request.title.id, genres: request.title.genres))
+        return HarborKit.trackPlan(app.trackDefaults, show: showTracks, anime: isAnime(id: request.title.id, genres: request.title.genres), original: tracks.original)
     }
 
-    private var showTracks: ShowTracks? {
-        guard let app, let id = app.active?.syncId, !request.title.isMovie else { return nil }
+    /// What was last chosen for this title.
+    var showTracks: ShowTracks? {
+        guard let app, let id = app.active?.syncId else { return nil }
         return TrackMemory(app.store).get(profile: id, show: request.title.id)
     }
 
     /// The speed last picked for this title.
-    private var keptSpeed: Double? {
-        guard let app, let id = app.active?.syncId else { return nil }
-        return TrackMemory(app.store).get(profile: id, show: request.title.id)?.speed
-    }
+    private var keptSpeed: Double? { showTracks?.speed }
 
     /// The languages subtitles are wanted in, best first.
     var textLanguages: [String] { trackPlan.text }
     var textOff: Bool { trackPlan.textOff }
 
+    /// The very sound this file was heard in before, else the best in the languages wanted. What is heard then.
+    @discardableResult func pickSound() -> Track? {
+        let all = state.audioTracks, now = all.first(where: \.selected)
+        guard !tracks.audioByHand,
+              let pick = tracks.sound(in: all) ?? track(TrackChoice.audio(rules.allowed(all, name: \.title).map(\.facts), langs: trackPlan.audio), in: all) else { return now }
+        if pick != now { player.select(.audio, number: pick.number) }
+        return pick
+    }
+
     /// The profile's languages, as the Mac picks them: audio first, then subtitles unless they start off.
     private func applyTracks() {
         tracksApplied = true
-        let plan = trackPlan
-        let audio = state.audioTracks
-        var heard = audio.first(where: \.selected)
-        if audio.count > 1, let pick = first(plan.audio, in: rules.allowed(audio, name: \.title)) {
-            if !pick.selected { player.select(.audio, number: pick.number) }
-            heard = pick
-        }
+        let heard = pickSound(), plan = trackPlan
+        tracks.soundReady()
         let subs = state.subtitleTracks
-        let native = rules.forcedWithNativeAudio && heard.map { plan.text.contains(langKey($0.lang)) } ?? false
+        let native = rules.forcedWithNativeAudio && heard.map { SubLang.score(TrackChoice.lang($0.facts), plan.text) >= 0 } ?? false
         var shown: Track?
-        if plan.textOff {
+        if request.firstSubtitle != nil {
+            // One settled before comes by itself; the film's own must not show till then.
+            if let now = subs.first(where: \.selected), !now.external { player.select(.sub, number: nil) }
+        } else if plan.textOff {
             if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
         } else {
-            shown = first(plan.text, in: native ? subs.filter(\.forced) : rules.allowed(subs.filter { !$0.forced }, name: \.title))
+            shown = track(native ? TrackChoice.forced(subs.map(\.facts), langs: plan.text) : TrackChoice.subtitle(rules.allowed(subs, name: \.title).map(\.facts), langs: plan.text), in: subs)
             if let shown { player.select(.sub, number: shown.number) } else if !native { wantsOnline = true } else if subs.contains(where: \.selected) { player.select(.sub, number: nil) }
         }
         onlyForced = native
-        if let second = rules.secondLanguage,
-           let t = subs.first(where: { $0 != shown && langKey($0.lang) == second && !$0.forced && !TrackRules.isPicture(codec: $0.codec) }) { pickSecond(t) }
     }
+
+    /// The second line in the language asked for, which may come later than the film or give way to the main one (use-secondary-sub.ts).
+    private func keepSecond() {
+        guard tracksApplied, !secondByHand, let lang = rules.secondLanguage else { return }
+        let subs = state.subtitleTracks
+        let t = subs.first { !$0.selected && langKey($0.lang) == lang && !$0.forced && !TrackRules.isPicture(codec: $0.codec) }
+        if t?.number == subs.first(where: \.second)?.number { secondAsked = t?.number }
+        guard t?.number != secondAsked else { return }
+        secondAsked = t?.number
+        second(t)
+    }
+    @ObservationIgnored var secondByHand = false
+    @ObservationIgnored private var secondAsked: Int?
 
     /// The film is heard in a language subtitles are wanted in: none are looked for.
     @ObservationIgnored private(set) var onlyForced = false
@@ -843,8 +899,15 @@ final class PlayerModel {
     @ObservationIgnored private var wantsOnline = false
     @ObservationIgnored var pickingOnline = false
 
-    private func first(_ langs: [String], in tracks: [Track]) -> Track? {
-        langs.lazy.compactMap { lang in tracks.first { langKey($0.lang) == lang } }.first
+    /// The subtitle that was found online and picked by itself; a file.
+    @ObservationIgnored var pickedOnline: String?
+
+    private func track(_ f: TrackFacts?, in all: [Track]) -> Track? { f.flatMap { f in all.first { $0.number == f.number } } }
+
+    /// Notes for the hard of hearing are only taken out where they can be told from what is said.
+    func fitNotes(to t: Track?) {
+        guard !ownOptions.contains("sub-filter-sdh") else { return }
+        player.set("sub-filter-sdh", look.hidesNotes(lang: t?.lang, forced: t.map { TrackChoice.isForced($0.facts) } ?? false) ? "yes" : "no")
     }
 
     /// The viewer picked a subtitle, or none, for this film.

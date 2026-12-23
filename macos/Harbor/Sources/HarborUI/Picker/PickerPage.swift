@@ -90,7 +90,7 @@ struct PickerPage: View {
                     HomeRow(id: "saved") { model.extras.downloads.play(saved) } line: { SavedLine(item: saved, lit: $0) }
                 }
                 ForEach(held) { c in
-                    HomeRow(id: "held:\(c.id)") { Task { await model.play(c, for: filled, meta: meta) } } line: { HeldLine(copy: c, state: model.servers.health(of: c), lit: $0, playedLast: c.id == last) }
+                    HomeRow(id: "held:\(c.id)") { Task { await model.play(c, for: filled, meta: meta, byHand: true) } } line: { HeldLine(copy: c, state: model.servers.health(of: c), lit: $0, playedLast: c.id == last) }
                         .disabled(model.servers.health(of: c) == .inactive)
                 }
             }

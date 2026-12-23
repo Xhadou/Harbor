@@ -220,7 +220,7 @@ struct ControlView: View {
             .help(model.resting ? tr("Play") : tr("Pause"))
         case .sources: panel(.sources, "arrow.trianglehead.swap", tr("Switch stream"))
         case .audio: panel(.audio, "waveform", tr("Audio"))
-        case .subtitles: panel(.subtitles, state.subtitleTracks.contains(where: \.selected) ? "captions.bubble.fill" : "captions.bubble", tr("Subtitles"))
+        case .subtitles: panel(.subtitles, state.subtitleTracks.contains(where: \.selected) ? "captions.bubble.fill" : "captions.bubble", tr("Subtitles")).overlay(alignment: .topTrailing) { SubtitleDot(model: model) }
         case .speed: speed
         case .chapters: panel(.chapters, "list.bullet.indent", tr("Chapters"))
         case .picture: panel(.picture, "slider.horizontal.3", tr("Picture"))
@@ -280,6 +280,18 @@ struct ControlView: View {
         }
         .buttonStyle(BarButton(lit: tools.panel == .speed))
         .help(tr("Speed & sleep"))
+    }
+}
+
+/// Subtitles are on (subtitle-menu.tsx).
+private struct SubtitleDot: View {
+    let model: PlayerModel
+    var body: some View {
+        let on = model.extras.subtitleDot && model.state.subtitleTracks.contains(where: \.selected)
+        Circle().fill(Color(red: 0.2, green: 0.83, blue: 0.6)).frame(width: 6, height: 6)
+            .padding(9).opacity(on ? 1 : 0).scaleEffect(on ? 1 : 0.4)
+            .animation(Motion.quick, value: on)
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 

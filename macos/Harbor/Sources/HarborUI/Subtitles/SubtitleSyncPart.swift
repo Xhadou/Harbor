@@ -8,6 +8,7 @@ struct SubtitleSyncPart: View {
 
     static let rows: [SettingsRow] = [
         SettingsRow(id: "subtitleAutoSync", label: trKey("Auto-sync subtitles")), SettingsRow(id: "autoSyncApplyStructural", label: trKey("Apply audio-based corrections automatically")),
+        SettingsRow(id: "autoSyncDrift", label: trKey("Drift monitor")),
         SettingsRow(id: "subtitleAutoSyncAsr", label: trKey("Smart resync with speech recognition")), SettingsRow(id: "subtitleAutoSyncEngine", label: trKey("Speech engine (testing)")),
         SettingsRow(id: "subtitleAutoSyncPivot", label: trKey("Match subtitles across languages (experimental)")),
         SettingsRow(id: "subtitleMoonshineLanguage", label: trKey("Moonshine language")), SettingsRow(id: "subtitles.moonshine", label: trKey("Manage Moonshine models")),
@@ -28,6 +29,8 @@ struct SubtitleSyncPart: View {
                         SettingLines {
                             SettingSwitch(model: model, field: "autoSyncApplyStructural", title: tr("Apply audio-based corrections automatically"),
                                           desc: tr("Apply timing corrections estimated from the audio automatically. Leave off to review these suggestions yourself. Verified exact matches still apply automatically."))
+                            SettingSwitch(model: model, field: "autoSyncDrift", title: tr("Drift monitor"),
+                                          desc: tr("Keeps watching through playback and gently re-nudges the timing if the subtitle slips out of sync partway through."))
                             SettingSwitch(model: model, field: "subtitleAutoSyncAsr", title: tr("Smart resync with speech recognition"),
                                           desc: tr("Transcribe brief speech samples on your device to synchronize difficult subtitles. Harbor uses an installed model matching your audio track and asks before downloading a missing one."))
                             engine

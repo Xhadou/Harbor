@@ -47,7 +47,7 @@ extension AppModel {
 
     /// Play's word on a card: whether it carries on from a place.
     func playWord(_ t: TitleRef) -> String {
-        let ids = [t.id, browse?.ids.imdb(t.id)]
+        let ids = names(t.id)
         return home.continueWatching.contains { ids.contains($0.title.id) && $0.upNext != true } && flag("resumePlayback") ? tr("Resume") : tr("Play")
     }
 

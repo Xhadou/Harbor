@@ -40,7 +40,9 @@ public final class AppModel {
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
     /// The player or a trailer covers the window: nothing under it goes elsewhere.
-    public var covered: Bool { playerCovers || trailer != nil }
+    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil }
+    /// A source was picked, and its subtitles are being chosen before it starts.
+    var choosingSubtitles: PlaybackRequest?
     /// Brings the window forward, or back when it was closed.
     @ObservationIgnored public var showWindow: () -> Void = {}
     public internal(set) var home = HomeContent()
@@ -305,7 +307,7 @@ public final class AppModel {
         browse = nil
         guard playback != nil else { return go(.signIn) }
         leavePlayer?()
-        playback = nil
+        playback = nil; choosingSubtitles = nil
         nextFrame { self.go(.signIn) }
     }
 
@@ -376,7 +378,7 @@ public final class AppModel {
         }
         guard playback != nil else { return go(.who) }
         leavePlayer?()
-        playback = nil
+        playback = nil; choosingSubtitles = nil
         searching = false
         nextFrame { self.go(.who) }
     }
@@ -855,12 +857,17 @@ public final class AppModel {
         }
     }
 
+    /// What a title is known by, its own id first: it may have been saved under IMDb's number or TMDB's.
+    func names(_ id: String) -> [String] { [id, browse?.ids.imdb(id), browse?.ids.tmdb(id)].compactMap { $0 } }
+
     /// Where the profile left each title: its own places, or the Stremio library's.
     func place(of ref: TitleRef, imdb: String? = nil) async -> LibItem? {
-        let ids = idForms([ref.id] + (imdb.map { [$0] } ?? []))
+        let ids = idForms(names(ref.id) + (imdb.map { [$0] } ?? []))
         if privateWatching, let p = active {
             return await vault.privatePlaces(p.syncId).first { ids.contains($0.id) }
         }
+        // A film's place is the one saved last, whichever id it was under: Continue Watching shows that one.
+        if ref.isMovie, let last = library.filter({ $0.type == "movie" && ids.contains($0.id) && ($0.state?.timeOffset ?? 0) > 0 }).max(by: { $0.mtimeMs < $1.mtimeMs }) { return last }
         return findItem(library, type: ref.type, ids: ids)
     }
 
@@ -996,7 +1003,7 @@ public final class AppModel {
         let startMs = request.startMs ?? resumeMs(request.title, videoId: request.videoId)
         var next = PlaybackRequest(title: request.title, meta: meta, videoId: request.videoId, source: s.parsed, startMs: startMs, others: others)
         next.roomId = request.roomId
-        start(next)
+        if asksSubtitles(next) { chooseSubtitles(for: next) } else { start(next) }
     }
 
     /// The source a title was last played from, so the next time carries on from it.
@@ -1036,7 +1043,8 @@ public final class AppModel {
 
     /// Where to start a video: the saved place when it is this video and not finished.
     func resumeMs(_ title: TitleRef, videoId: String) -> Int? {
-        let item = home.continueWatching.first { $0.title.id == title.id && $0.videoId == videoId }
+        let ids = names(title.id)
+        let item = home.continueWatching.first { ids.contains($0.title.id) && ($0.videoId == videoId || title.isMovie && $0.title.isMovie) }
         guard flag("resumePlayback"), let item, item.offsetMs > 5_000, !positionFinished(timeOffset: item.offsetMs, duration: item.durationMs, point: point(title.id)) else { return nil }
         return item.offsetMs
     }
@@ -1125,7 +1133,8 @@ public final class AppModel {
             let progress = OwnProgress.make(id: req.title.id, type: req.title.type, name: req.title.name, poster: req.title.poster,
                                             videoId: req.videoId, offsetMs: offsetMs, durationMs: durationMs, point: point, now: now)
             // Shown here at once; the vault write follows.
-            var cw = home.continueWatching.filter { $0.title.id != req.title.id }
+            let ids = names(req.title.id)
+            var cw = home.continueWatching.filter { !ids.contains($0.title.id) || $0.title.isMovie != req.title.isMovie }
             if !progress.done {
                 var item = ContinueItem(progress.item(now: now))
                 item.title = req.title

@@ -153,6 +153,7 @@ public enum BackupMaker {
             if let a = o.string("a") { p["audioLang"] = .string(a) }
             if let t = o.string("t") { if t == offKey { p["subsOff"] = true } else { p["subLang"] = .string(t) } }
             if let r = o["r"] { p["rate"] = r }
+            if let d = o["d"] { p["subDelaySec"] = d; p["subDelayTrackKind"] = .string(o["x"]?.bool == false ? "embedded" : "external") }
             return (show, .object(p))
         }))
     }

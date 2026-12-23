@@ -22,11 +22,13 @@ struct SyncFilm: Equatable {
     var size: Int?
     /// OpenSubtitles' hash of the file, where the add-on gave it.
     var hash: String?
+    /// How subtitle sites count an anime's episode, once that was looked up.
+    var numbers: AnimeNumbers?
     /// A home server's copy, by the name that may be kept: its link holds the way in.
     var home: String?
 
     /// Its number as subtitles count; an anime's own numbering is another.
-    var counted: (season: Int?, episode: Int?) { videoId.contains(/^(kitsu|mal|anilist|anidb):/) ? (nil, nil) : (season, episode) }
+    var counted: (season: Int?, episode: Int?) { videoId.contains(/^(kitsu|mal|anilist|anidb):/) ? (numbers?.season, numbers?.episode) : (season, episode) }
     var tags: ReleaseTags { ReleaseTags(release, season: counted.season, episode: counted.episode) }
 
     /// This film or episode from this source.
@@ -67,9 +69,11 @@ extension AppModel {
         // A file or a cloud entry nobody has recognised only goes by its name.
         let own = LocalFile.isOwnId(f.title.id) || Self.isCloudFile(f.title.id)
         let all = own ? [] : ids(f.title), tmdb = all.first { $0.hasPrefix("tmdb:") }.flatMap { $0.split(separator: ":").last.map(String.init) }
-        let imdb = all.first { $0.hasPrefix("tt") } ?? (f.videoId.hasPrefix("tt") ? f.videoId.split(separator: ":").first.map(String.init) : nil)
-        return SubtitleQuery(type: f.title.isMovie ? "movie" : "series", imdb: imdb, tmdb: tmdb, id: own ? nil : f.videoId, title: f.title.name,
-                             year: f.title.releaseInfo.flatMap { Int($0.prefix(4)) }, season: f.season, episode: f.episode, langs: langs,
+        let n = f.numbers, imdb = n?.imdb ?? all.first { $0.hasPrefix("tt") } ?? (f.videoId.hasPrefix("tt") ? f.videoId.split(separator: ":").first.map(String.init) : nil)
+        // An add-on that only knows IMDb's ids is asked by those.
+        let also = n.flatMap { n in n.imdb.flatMap { i in n.season.flatMap { s in n.episode.map { ["\(i):\(s):\($0)"] } } } } ?? []
+        return SubtitleQuery(type: f.title.isMovie ? "movie" : "series", imdb: imdb, tmdb: tmdb, id: own ? nil : f.videoId, ids: also, title: f.title.name,
+                             year: f.title.releaseInfo.flatMap { Int($0.prefix(4)) }, season: n?.episode == nil ? f.season : n?.season, episode: n?.episode ?? f.episode, langs: langs,
                              hash: f.hash, size: f.size.map(Int64.init), file: f.release)
     }
 

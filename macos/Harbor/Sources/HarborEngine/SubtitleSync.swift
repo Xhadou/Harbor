@@ -155,8 +155,37 @@ public struct SubtitleSync: Sendable {
         return try await engine.call("compute_moviehash", A(url: s.url, headers: s.headers.isEmpty ? nil : s.headers, size: size))
     }
 
+    /// Several subtitles against the same stretches of sound: each as it lies, and moved to where it would fit best.
+    public struct Trial: Decodable, Equatable, Sendable {
+        public struct Quality: Decodable, Equatable, Sendable { public let ncc, coverage, z: Double }
+        public let id: String
+        public let invalid: Bool
+        public let identity, best: Quality?
+        public let offsetSec, ratio: Double?
+        public let windowIds: [String]
+        public let provenance: String
+
+        /// Judged by sound it wasn't fitted to; anything else says nothing.
+        public var counts: Bool { !invalid && provenance == "direct-middle-held-out-v2" && windowIds == ["validation-middle-a", "validation-middle-b"] }
+    }
+
+    /// Nil where there is no sound to go by.
+    public func trial(_ s: Source, _ candidates: [[[Double]]]) async throws -> [Trial]? {
+        struct Candidate: Encodable { let id: String, cues: [[Double]] }
+        struct A: Encodable { let url: String, headers: [String: String]?, durationSec: Double, candidates: [Candidate], mapSpec: String?, sessionId: String? }
+        return try await engine.call("subsync_preflight_candidates", A(url: s.url, headers: s.headers.isEmpty ? nil : s.headers, durationSec: s.duration,
+                                                                      candidates: candidates.enumerated().map { Candidate(id: String($0.offset), cues: $0.element) }, mapSpec: s.audio, sessionId: s.session))
+    }
+
     /// Lets films of this server be read though it stands in the viewer's own network, until the app quits.
     public func trust(_ url: String) async { try? await engine.run("subsync_trust_server", ["url": url]) }
+
+    /// When somebody speaks in one stretch of the film.
+    public func speech(_ s: Source, from: Double, length: Double) async throws -> [ClosedRange<Double>] {
+        struct A: Encodable { let url: String, headers: [String: String]?, startSec, lenSec: Double, mapSpec: String? }
+        let spans: [[Double]] = try await engine.call("vad_speech_window", A(url: s.url, headers: s.headers.isEmpty ? nil : s.headers, startSec: from, lenSec: length, mapSpec: s.audio))
+        return spans.compactMap { $0.count == 2 && $0[1] > $0[0] ? $0[0]...$0[1] : nil }
+    }
 
     public func cancel(session: String) async { try? await engine.run("subsync_cancel_session", ["sessionId": session]) }
 

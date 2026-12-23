@@ -24,3 +24,12 @@ public let cwEpisodeDoneRatio = 0.92
 public func episodeDoneWith(timeOffset: Int, duration: Int, point: Double? = nil) -> Bool {
     duration > 0 && Double(timeOffset) / Double(duration) >= (point ?? cwEpisodeDoneRatio)
 }
+
+/// One of each title, where one was saved under more than one of its ids: the place saved last counts (dedupeAnimeCw).
+/// `places` is all that is saved, finished ones too, so an older place doesn't come back once its title was seen to the end.
+public func oneOfEach(_ items: [LibItem], among places: [LibItem], name: (String) -> String) -> [LibItem] {
+    func key(_ i: LibItem) -> String { (i.type == "movie" ? "movie|" : "show|") + name(i.id) }
+    var latest: [String: Int] = [:], seen = Set<String>()
+    for p in places where (p.state?.timeOffset ?? 0) > 0 { latest[key(p)] = max(latest[key(p)] ?? 0, p.mtimeMs) }
+    return items.filter { $0.mtimeMs >= latest[key($0)] ?? 0 && seen.insert(key($0)).inserted }
+}

@@ -252,6 +252,7 @@ public struct CarryOver {
             if p["subsOff"]?.bool == true { o["t"] = .string(offKey) } else if let l = p.string("subLang").map(langKey), l != "und" { o["t"] = .string(l) }
             if let l = p.string("audioLang").map(langKey), l != "und" { o["a"] = .string(l) }
             if let r = p["rate"]?.double, (0.1...4).contains(r) { o["r"] = JSON(r) }
+            if let d = p["subDelaySec"]?.double, d != 0, abs(d) <= 120 { o["d"] = JSON(d); o["x"] = JSON(p.string("subDelayTrackKind") != "embedded") }
             guard !o.isEmpty else { continue }
             o["at"] = JSON(p.int("updatedAt") ?? 0)
             out[show] = .object(o)

@@ -535,8 +535,11 @@ struct CatalogRow: View {
             .onChange(of: draft) { _, d in if typing { put(.string(d)) } }
         case .folder(let usual):
             let own = value?.text ?? "", at = own.isEmpty ? usual?() : own
-            SettingLine(id: row.id, title: title, desc: [desc, at.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? tr("No folder selected")].compactMap { $0 }.joined(separator: "\n"),
-                        press: { choose(from: at) }) {
+            // Gone, or closed to the app: said here, since nothing else would tell why no subtitle comes.
+            let closed = row.id == "localSubtitleFolder" && !own.isEmpty && (try? FileManager.default.contentsOfDirectory(atPath: own)) == nil
+            SettingLine(id: row.id, title: title, desc: [desc, at.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? tr("No folder selected"),
+                                                         closed ? tr("Harbor can't read this folder, so no subtitles load from it. Choose it again or pick another folder.") : nil].compactMap { $0 }.joined(separator: "\n"),
+                        danger: closed, press: { choose(from: at) }) {
                 HStack(spacing: 8) {
                     if let at { SettingIcon(symbol: "folder", label: tr("Open")) { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: at)]) } }
                     if !own.isEmpty { SettingIcon(symbol: "arrow.counterclockwise", label: usual == nil ? tr("Clear") : tr("Reset to default")) { put("") } }

@@ -13,16 +13,22 @@ extension PlayerModel {
     func pickAudio(_ t: Track) {
         if cast.holdsSound(trKey("video.cast.settings")) { return }
         player.select(.audio, number: t.number)
-        noteChoice { $0.audio = langKey(t.lang) }
+        tracks.picked(sound: t)
+        let l = langKey(TrackChoice.lang(t.facts))
+        if l != "und" { noteChoice { $0.audio = l } }
     }
 
-    /// Next time this show starts in the same languages.
+    /// Next time this title starts the same way.
     func noteChoice(_ change: (inout ShowTracks) -> Void) {
-        guard let app, let id = app.active?.syncId, !request.title.isMovie else { return }
+        guard let app, let id = app.active?.syncId, !request.isLive else { return }
         TrackMemory(app.store).put(profile: id, show: request.title.id) { var t = $0; change(&t); return t }
     }
 
-    func moveAudio(to: Double) { player.set("audio-delay", String(format: "%.3f", min(max(to, -60), 60))) }
+    func moveAudio(to: Double) {
+        let to = min(max(to, -60), 60)
+        player.set("audio-delay", String(format: "%.3f", to))
+        tracks.moved(sound: to)
+    }
 
     // MARK: Picture
 

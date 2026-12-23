@@ -54,16 +54,21 @@ public struct OnlineSubtitles: Sendable {
 
     /// The whole list so far, in order, each time a source answers. `everywhere` also asks Podnapisi
     /// and Gestdown when no key is in use, as a search by hand does; `again` passes over what is kept.
-    public func run(_ q: SubtitleQuery, addons: [Addon], film: ReleaseTags?, everywhere: Bool = false, again: Bool = false,
-                    timeout: Double = 16) -> AsyncStream<[OnlineSubtitle]> {
+    /// `byFile`: only those that can find one by the film's fingerprint. `left` hears how many are still out.
+    public func run(_ q: SubtitleQuery, addons: [Addon], film: ReleaseTags?, everywhere: Bool = false, again: Bool = false, byFile: Bool = false,
+                    timeout: Double = 16, left: (@Sendable (Int) -> Void)? = nil) -> AsyncStream<[OnlineSubtitle]> {
         AsyncStream { out in
             let work = Task {
-                let tasks = jobs(q, addons, everywhere: everywhere, again: again, timeout: timeout)
+                let tasks = jobs(q, addons, everywhere: everywhere, again: again, byFile: byFile, timeout: timeout)
+                left?(tasks.count)
+                var waiting = tasks.count
                 var answers = [[OnlineSubtitle]](repeating: [], count: tasks.count)
                 await withTaskGroup(of: (Int, [OnlineSubtitle]).self) { group in
                     for (i, job) in tasks.enumerated() { group.addTask { (i, await Self.within(timeout, job) ?? []) } }
                     for await (i, some) in group where !Task.isCancelled {
                         answers[i] = some
+                        waiting -= 1
+                        left?(waiting)
                         out.yield(SubtitleOrder.list(answers.flatMap(\.self), langs: q.langs, film: film, standIn: http.isStandIn))
                     }
                 }
@@ -75,13 +80,13 @@ public struct OnlineSubtitles: Sendable {
 
     typealias Job = @Sendable () async -> [OnlineSubtitle]?
 
-    private func jobs(_ q: SubtitleQuery, _ addons: [Addon], everywhere: Bool, again: Bool, timeout: Double) -> [Job] {
+    private func jobs(_ q: SubtitleQuery, _ addons: [Addon], everywhere: Bool, again: Bool, byFile: Bool, timeout: Double) -> [Job] {
         let i = q.byImdb, p = SubtitleProviders(http: http, keys: prefs.keys, memory: memory)
         var out: [Job] = []
-        if prefs.openSubtitles { out.append { await openSubtitles(i) } }
+        if prefs.openSubtitles, !byFile { out.append { await openSubtitles(i) } }
         // With no id to go by, Wyzie is the one that can look by name.
-        if prefs.wyzie || (everywhere && q.imdb == nil && q.title != nil) { out.append { await p.wyzie(i) } }
-        if prefs.addons { for a in addons { out.append { await addon(a, q, timeout: timeout) } } }
+        if !byFile, prefs.wyzie || (everywhere && q.imdb == nil && q.title != nil) { out.append { await p.wyzie(i) } }
+        if prefs.addons, !byFile { for a in addons { out.append { await addon(a, q, timeout: timeout) } } }
         if everywhere || prefs.extras || q.hash != nil {
             // By the file alone, only Podnapisi has something to add.
             let all = everywhere || prefs.extras
@@ -104,7 +109,7 @@ public struct OnlineSubtitles: Sendable {
         return new
     }
 
-    static func within<T: Sendable>(_ seconds: Double, _ work: @escaping @Sendable () async -> T?) async -> T? {
+    public static func within<T: Sendable>(_ seconds: Double, _ work: @escaping @Sendable () async -> T?) async -> T? {
         await withTaskGroup(of: T?.self) { group in
             group.addTask { await work() }
             group.addTask { try? await Task.sleep(for: .seconds(seconds)); return nil }
