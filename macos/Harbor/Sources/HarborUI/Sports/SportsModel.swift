@@ -412,6 +412,17 @@ final class SportsModel {
         let around = shown.all.filter { $0.league == g.league && $0.context?.id == g.context?.id && $0.context != nil }
         app.open(.sports(.event(g, around: around.count > 1 ? around : [])), from: rect.map { PageOrigin(rect: $0, art: g.artwork ?? g.poster, aspect: $0.height / max($0.width, 1)) })
     }
+    /// The event a reminder was of, once its schedule has it.
+    func open(reminder id: String) {
+        guard app.place == .sports, app.extras.sports.consent == .accepted, let r = reminders.first(where: { $0.id == id }) ?? stores.reminders().first(where: { $0.id == id }) else { return }
+        let key = data.league(tag: r.league).map { "\($0.key)@\(days.stamp(r.startMs))@day" }
+        Task {
+            var game = (shown.all + rail).first { SportsReminder.id($0) == id }
+            if game == nil, let key { for await s in schedule.load([key], maxAge: 900_000) { game = s.games.first { SportsReminder.id($0) == id }; if game != nil { break } } }
+            guard let game, app.place == .sports, app.pages.isEmpty else { return }
+            open(game)
+        }
+    }
     /// An evening's bouts, opened as the one event they are.
     func open(_ bouts: [SportsGame], from rect: CGRect? = nil) {
         guard let g = bouts.first else { return }

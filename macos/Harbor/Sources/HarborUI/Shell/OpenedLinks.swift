@@ -22,6 +22,11 @@ extension AppModel {
         case _ where browse.isKid: return
         case .title(let t, let video):
             page { self.asked = video.map { (t.id, $0) }; self.open(TitleRef(id: t.id, type: t.type, name: "")) }
+        case .match(let id):
+            page {
+                self.backToPlace(.sports)
+                self.extras.sports.model?.open(reminder: id)
+            }
         case .person(let number): page { self.open(Page.person(PersonRef(number: number, name: "", photo: nil))) }
         case .addon(let address): install(address)
         case .video(let file): play(file)

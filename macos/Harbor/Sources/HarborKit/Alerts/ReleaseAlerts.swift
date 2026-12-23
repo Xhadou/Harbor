@@ -142,11 +142,13 @@ public struct AlertItem: Hashable, Sendable {
     public var overview = ""
     public var picture: String?
     public var imdb: String?
+    /// What pressing it opens.
     public var link: SharedTitle?
 
     public init(_ r: Release) {
         id = r.id; name = r.label; date = r.date; kind = r.isAnime ? "Anime" : r.isMovie ? "Movie" : "TV"
         overview = r.title.description ?? ""; picture = r.title.poster; imdb = r.title.imdbId ?? (r.title.id.hasPrefix("tt") ? r.title.id : nil)
+        link = SharedTitle(type: r.title.type, id: r.title.id)
     }
 
     public init(channel: String, called: String, logo: String?, program: String, about: String, startMs: Int, date: String) {
