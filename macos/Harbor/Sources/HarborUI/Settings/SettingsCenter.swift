@@ -25,6 +25,8 @@ final class SettingsCenter {
     var asksPin = false
     /// A child's profile is being left, and a grown-up has to say so.
     var asksParent = false
+    /// Whom it is left for; nil is the picker.
+    @ObservationIgnored var leavingFor: Profile?
     /// The profile whose tab locks its PIN has lifted, until another is chosen.
     var unlocked: String?
     /// What the primary lets the others do.

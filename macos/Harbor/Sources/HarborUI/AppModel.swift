@@ -348,8 +348,12 @@ public final class AppModel {
         if pins.has(p.syncId) { go(.pin(p)) } else { enter(p) }
     }
 
-    public func switchProfile() {
+    public func switchProfile() { leaveProfile(for: nil) }
+
+    /// To the picker, or straight to another profile; a child's with a parent PIN asks for that first.
+    func leaveProfile(for next: Profile?) {
         if let p = active, hasParentPin(p), !center.asksParent {
+            center.leavingFor = next
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.asksParent = true }
             return
         }
@@ -358,6 +362,18 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        if let next {
+            guard phase == .main, !pins.has(next.syncId) else { return choose(next) }
+            // Unseen, as for a language read the other way: one window has to be gone before the next stands.
+            Task {
+                withAnimation(.easeOut(duration: 0.18)) { turning = true }
+                try? await Task.sleep(for: .milliseconds(220))
+                enter(next)
+                try? await Task.sleep(for: .milliseconds(160))
+                withAnimation(.easeOut(duration: 0.35)) { turning = false }
+            }
+            return
+        }
         guard playback != nil else { return go(.who) }
         leavePlayer?()
         playback = nil
