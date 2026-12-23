@@ -5,8 +5,17 @@ import { writeFileSync } from "node:fs";
 import { generateCsmSlugs, parseCsmHtml } from "../src/lib/providers/csm-parser.ts";
 
 const titles = [
-  ["Dune: Part Two", "2024"], ["The Office", "2005–2013"], ["Fast & Furious", "2009"], ["Amélie", "2001"], ["Schindler's List", null],
-  ["Star Wars - A New Hope", "1977"], ["WALL·E", "2008"], ["Андрей", "1966"], ["", "2000"], ["And", "1999"], ["The Lord of the Rings: The Two Towers", "2002"],
+  ["Dune: Part Two", "2024"],
+  ["The Office", "2005–2013"],
+  ["Fast & Furious", "2009"],
+  ["Amélie", "2001"],
+  ["Schindler's List", null],
+  ["Star Wars - A New Hope", "1977"],
+  ["WALL·E", "2008"],
+  ["Андрей", "1966"],
+  ["", "2000"],
+  ["And", "1999"],
+  ["The Lord of the Rings: The Two Towers", "2002"],
 ];
 const pad = " ".repeat(60);
 const pages = [
@@ -21,11 +30,18 @@ const pages = [
 ];
 writeFileSync(
   "macos/Harbor/Tests/HarborKitTests/Fixtures/content-advisory.json",
-  JSON.stringify({
-    slugs: titles.map(([title, year]) => ({ title, year, slugs: generateCsmSlugs(title, year) })),
-    pages: pages.map((html) => {
-      const a = parseCsmHtml(html);
-      return { html, advisory: a && { badge: a.badgeRating, severities: a.categories.map((c) => c.severity) } };
-    }),
-  }, null, 1) + "\n",
+  JSON.stringify(
+    {
+      slugs: titles.map(([title, year]) => ({ title, year, slugs: generateCsmSlugs(title, year) })),
+      pages: pages.map((html) => {
+        const a = parseCsmHtml(html);
+        return {
+          html,
+          advisory: a && { badge: a.badgeRating, severities: a.categories.map((c) => c.severity) },
+        };
+      }),
+    },
+    null,
+    1,
+  ) + "\n",
 );

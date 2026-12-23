@@ -110,6 +110,7 @@ final class SportsModel {
         sources = SportsSources(app.secrets)
         reminders = stores.reminders()
         today = days.today; day = days.today
+        aheadLeague = app.store.string(Self.aheadKey).flatMap { data.league($0) == nil ? nil : $0 }
         Task { await readKey() }
     }
 
@@ -175,7 +176,9 @@ final class SportsModel {
     private var boardKeys: [String] {
         if tab == .live { let range = days.liveRange(today); return data.liveLeagues.map { "\($0)@\(range)@live" } }
         guard tab == .home || tab == .schedule else { return [] }
-        let s = scope
+        return boards(scope, day)
+    }
+    private func boards(_ s: SportsPicks.Scope, _ day: String) -> [String] {
         guard s.group != "esports" else { return [] }
         let football = s.keys.filter { data.league($0)?.group == "soccer" }
         // One board answers for football; a cup or league from the other source has its own.
@@ -303,6 +306,44 @@ final class SportsModel {
         out.schedule = Schedule(tab == .live ? out.liveNow : board, data)
         if tab == .hot { out.hot = SportsPicks.hot(SportsBoard.merged(h.games, [], days), days, data) { fav.follows($0) } }
         return out
+    }
+
+    // MARK: On Live TV's first page
+
+    /// What is live or next in the leagues chosen, or in the one picked there; nil until something is known (sports-marquee.tsx).
+    private(set) var ahead: [SportsGame]?
+    private(set) var aheadLeague: String?
+    private static let aheadKey = "harbor.sports.league"
+    var aheadLeagues: [SportsLeague] { selected.compactMap { data.league($0) }.filter { $0.group != "esports" } }
+
+    func pick(ahead key: String?) {
+        guard key != aheadLeague else { return }
+        withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { aheadLeague = key; ahead = nil }
+        app.store.set(key ?? "all", for: Self.aheadKey)
+    }
+
+    /// Goes on while that page is looked at.
+    func watchAhead() async {
+        let scope = SportsPicks.scope(data.leagues, selected: selected, group: "all", browsing: false, league: aheadLeague ?? "")
+        var today = SportsSnapshot(), later = SportsSnapshot()
+        func show() async {
+            let made = await Self.ahead(today.games, later.games, scope.keys, data, days)
+            // Nothing yet isn't nothing: the first answers may be of leagues with no game.
+            guard !Task.isCancelled, !made.isEmpty || later.pending == 0, made != ahead else { return }
+            withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { ahead = made }
+        }
+        later.pending = 1
+        while !Task.isCancelled {
+            now = nowMs()
+            for await s in schedule.load(boards(scope, days.today), maxAge: 15_000) { today = s; await show() }
+            for await s in schedule.load(scope.keys.map { "\($0)@\(days.today)@upcoming" }, maxAge: 900_000) { later = s; await show() }
+            repeat { guard (try? await Task.sleep(for: .seconds(60))) != nil else { return } } while !NSApp.occlusionState.contains(.visible)
+        }
+    }
+
+    @concurrent private nonisolated static func ahead(_ today: [SportsGame], _ later: [SportsGame], _ keys: [String], _ data: SportsData, _ days: SportsDays) async -> [SportsGame] {
+        let all = SportsPicks.games(SportsBoard.merged(later, today, days), of: keys, in: data.leagues), now = days.now()
+        return Array(SportsBoard.cards(all.filter(\.isLive)).prefix(18) + SportsBoard.cards(all.filter { $0.state == .pre && $0.startMs >= now }).prefix(18))
     }
 
     // MARK: What is followed

@@ -15,12 +15,12 @@ Built in the released code but reached from nowhere, so left out: the older hero
 
 ## How it is built
 
-| Part | Where |
-|---|---|
+| Part                                                        | Where                                                                                                                         |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Leagues, groups, networks, venues, providers, esports games | `scripts/native-sports.mjs` writes `macos/Harbor/Lists/sports.json` from the released tables; `--check` says when they differ |
-| Rules and data | `HarborKit/Sports` |
-| Screens | `HarborUI/Sports` |
-| Comparisons | `scripts/native-sports-goldens.mjs` runs the released functions and writes the fixtures the Swift tests read |
+| Rules and data                                              | `HarborKit/Sports`                                                                                                            |
+| Screens                                                     | `HarborUI/Sports`                                                                                                             |
+| Comparisons                                                 | `scripts/native-sports-goldens.mjs` runs the released functions and writes the fixtures the Swift tests read                  |
 
 Kept as released, so both apps read each other's: `harbor-sports-consent`, `harbor.sports.favourites.v1.<profile>`, `harbor.sports.reminders.v1.<profile>`, the added sources, and the settings `sportsLeagues`, `sportsShowOdds`, `sportsWithoutProvider`, `sportsApiKey`.
 

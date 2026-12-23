@@ -125,7 +125,7 @@ struct GuideReadingTests {
         #expect(g.programmeCount == 1500 * 88)
         #expect(g.records.count + g.text.count < 32 << 20)
         #if !DEBUG
-        #expect(spent < 3)
+        #expect(spent < 15) // about 2 s on a Mac with nothing else to do
         #endif
     }
 }

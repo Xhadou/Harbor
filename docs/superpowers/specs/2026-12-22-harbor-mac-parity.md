@@ -2,9 +2,7 @@
 
 Date: 2026-12-22
 Compared: the current app's reachable pages, settings (`src/views/settings/mac-pages.ts`) and player,
-with the native code on `native-ship` and the branches `native-screens` (browsing) and
-`native-extras` (player and extras), read from the source. The two branches are not merged yet, and
-`native-extras` is still being written, so "yes" means the code is there, not that it was tried here.
+with the native code, read from the source.
 
 Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
@@ -49,7 +47,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Addons: community directory, details, ratings, categories, order back-ups                                                                                     | yes    |                                                                                                                                                                                          |
 | Plugins                                                                                                                                                       | yes    | The released sandbox, on a page that may connect nowhere; each request goes through a client that checks the address. No Android extensions or challenge solver.                         |
 | Live TV, guide, recording, multiview, playlist films and series                                                                                               | yes    | The live picture over the guide is there, after two seconds, as in the released app                                                                                                      |
-| Sports                                                                                                                                                        | yes    | No reader for pasted web pages, no clips read from YouTube, no Sports row on the Live TV home                                                                                            |
+| Sports                                                                                                                                                        | yes    | No reader for pasted web pages, no clips read from YouTube, broadcasts open outside the app, no score line over a film                                                                   |
 | Social profile, friends, status, shared lists                                                                                                                 | partly | Comments, badges, lists shown on a page and other extras of the page need a server the fork doesn't have                                                                                 |
 | Downloads                                                                                                                                                     | yes    |                                                                                                                                                                                          |
 | Queue page                                                                                                                                                    | yes    | The Discovery Queue; the play queue has its own button and panel                                                                                                                         |

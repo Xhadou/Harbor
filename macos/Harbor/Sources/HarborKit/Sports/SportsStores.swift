@@ -101,11 +101,6 @@ public struct SportsFavourites: Hashable, Sendable {
         } else { teams.append(t) }
     }
     public mutating func toggle(league: String) { if has(league: league) { leagues.removeAll { $0 == league } } else { leagues.append(league) } }
-    public mutating func toggleHome(_ t: SportsTeam) {
-        if isHome(t) { home[t.group] = nil; return }
-        home[t.group] = t.teamId
-        if !has(t) { teams.append(t) }
-    }
 }
 
 /// A reminder of an event, in the released app's shape (reminder-state.ts, reminders.ts).
