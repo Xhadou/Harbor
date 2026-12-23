@@ -664,7 +664,7 @@ private struct AboutQueue: View {
                 .font(Typeface.body).foregroundStyle(Theme.inkMuted).contentTransition(.numericText())
             Spacer()
             Button(tr("Sleep at end")) { model.perform(.sleepAtEnd) }.buttonStyle(PillButton(on: model.sleep != .off, large: true))
-            Button(tr("Clear")) { model.tools.set { model.changeQueue { $0.items = [] } } }.buttonStyle(PillButton(large: true))
+            Button(tr("Clear")) { model.tools.set { model.changeQueue { $0.clear() } } }.buttonStyle(PillButton(large: true))
         }
         VStack(spacing: 8) {
             ForEach(Array(queue.enumerated()), id: \.element.id) { i, item in

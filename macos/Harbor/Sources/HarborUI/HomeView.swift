@@ -59,27 +59,51 @@ struct ContinueRow: View {
     let sizes: CardSizes
     static let row = "continue"
 
-    @MainActor static func line(_ model: AppModel) -> CardNav.Line { .init(row: row, items: model.home.continueWatching.map(\.id)) }
+    private enum Entry: Identifiable, Equatable {
+        case queue, left(ContinueItem)
+        var id: String { if case .left(let i) = self { i.id } else { "your-queue" } }
+    }
+
+    @MainActor private static func entries(_ model: AppModel) -> [Entry] { (model.extras.lineup.state.resumeItem == nil ? [] : [.queue]) + model.home.continueWatching.map(Entry.left) }
+    @MainActor static func line(_ model: AppModel) -> CardNav.Line { .init(row: row, items: entries(model).map(\.id)) }
 
     var body: some View {
-        let items = model.home.continueWatching, picture = sizes.wide * 9 / 16
+        let items = Self.entries(model), picture = sizes.wide * 9 / 16
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Continue Watching"))
-                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { item, _ in model.resume(item) } card: { item, _, lit in
-                    let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
-                    ContinueCard(item: item, width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
-                        .contextMenu {
-                            Button(tr("Resume"), systemImage: "play") { model.resume(item) }
-                            if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
-                            Divider()
-                            Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
-                        }
+                Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { entry, _ in
+                    if case .left(let item) = entry { model.resume(item) } else { model.extras.lineup.start() }
+                } card: { entry, _, lit in
+                    if case .left(let item) = entry { card(item, lit) } else { queue(lit) }
                 }
             }
             .id(Self.row)
             .transition(.opacity)
         }
+    }
+
+    private func queue(_ lit: Bool) -> some View {
+        let desk = model.extras.lineup
+        let _ = nav.clearing(CardID(row: Self.row, item: Entry.queue.id)) { desk.askClear() }
+        return QueueCard(state: desk.state, width: sizes.wide, lit: lit, clear: desk.askClear)
+            .contextMenu {
+                Button(tr("Continue your queue"), systemImage: "play") { desk.start() }
+                Button(tr("Open your queue"), systemImage: "list.bullet") { desk.open() }
+                Divider()
+                Button(tr("Clear your queue"), systemImage: "xmark") { desk.askClear() }
+            }
+    }
+
+    private func card(_ item: ContinueItem, _ lit: Bool) -> some View {
+        let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
+        return ContinueCard(item: item, width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
+            .contextMenu {
+                Button(tr("Resume"), systemImage: "play") { model.resume(item) }
+                if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
+                Divider()
+                Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
+            }
     }
 }
 

@@ -8,15 +8,18 @@ import SwiftUI
 @Observable
 final class HomeDesk {
     private(set) var dialog: SettingsDialog?
+    /// It grows out of the window's lower corner, where it was asked for.
+    private(set) var corner = false
 
-    func ask<V: View>(@ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
+    func ask<V: View>(corner: Bool = false, @ViewBuilder _ content: (_ close: @escaping () -> Void) -> V) {
         let view = AnyView(content { [weak self] in self?.close() })
         // A page keeps the keys even while it is disabled, and Return would press what is behind the question.
         NSApp.keyWindow?.makeFirstResponder(nil)
-        withAnimation(Motion.quick) { dialog = SettingsDialog(content: view) }
+        self.corner = corner
+        withAnimation(corner ? Motion.open : Motion.quick) { dialog = SettingsDialog(content: view) }
     }
 
-    func close() { withAnimation(Motion.quick) { dialog = nil } }
+    func close() { withAnimation(corner ? Motion.close : Motion.quick) { dialog = nil } }
 
     /// Gone at once, where the player opens over it: what fades out under that is left standing.
     func drop() { dialog = nil }
@@ -36,9 +39,10 @@ struct DeskLayer: View {
                     .background(Theme.surface, in: .rect(cornerRadius: 22))
                     .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
                     .id(d.id)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: desk.corner ? .scale(scale: 0.3, anchor: .bottomTrailing) : .scale(scale: 0.95)))
                     .background { Button("", action: desk.close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(desk.corner ? 24 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: desk.corner ? .bottomTrailing : .center)
                     .overlay(alignment: .bottom) { if let saying { SayingView(saying: saying).id(saying.id) } }
             }
         }

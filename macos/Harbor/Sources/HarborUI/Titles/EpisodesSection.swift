@@ -245,6 +245,7 @@ struct EpisodesSection: View {
                 let d = DownloadPress(model: model, title: title.ref, videoId: v.id, video: v)
                 if d.item == nil { Button(tr("Download for offline"), action: d.press) }
             }
+            QueueMenuItems(model: model, title: title.ref, video: v)
             Divider()
             let own = SeasonEpisode(season: v.season, episode: v.episode)
             if seen { Button(tr("Mark episode as unwatched")) { desk.mark([own], false, title, model) } } else {

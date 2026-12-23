@@ -215,6 +215,8 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     public var others: [ScoredStream] = []
     /// The id a watch party knows the title by, where it isn't the title's own.
     var roomId: String?
+    /// Played from the queue: what it is there.
+    var queueId: String?
 
     init(title: TitleRef, meta: Meta?, videoId: String, source: ParsedStream, startMs: Int?, others: [ScoredStream]? = nil) {
         self.title = title; self.meta = meta; self.videoId = videoId; self.startMs = startMs

@@ -268,6 +268,7 @@ public final class AppModel {
         extras.party.stepOut()
         active = nil
         extras.reminders.turn(to: nil)
+        extras.lineup.turn(to: nil)
         servers.use(nil)
         local.use(nil)
         profiles = []
@@ -354,6 +355,7 @@ public final class AppModel {
         settings = nil
         active = p
         extras.reminders.turn(to: p)
+        extras.lineup.turn(to: p)
         extras.autoDownloads.begin()
         servers.use(p.syncId)
         local.use(p.syncId)
@@ -915,9 +917,12 @@ public final class AppModel {
     }
 
     func start(_ req: PlaybackRequest) {
+        var req = req
+        req.queueId = extras.lineup.claim(req)
+        let asked = req
         noteSource(req)
         // Something else plays in its own window: this takes its place.
-        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = req } }
+        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = asked } }
         guard playback != nil else { return open() }
         extras.party.movingOn { leavePlayer?() }
         nextFrame(open)

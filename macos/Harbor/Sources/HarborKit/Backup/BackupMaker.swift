@@ -119,20 +119,29 @@ public enum BackupMaker {
     }
 
     private static func queue(_ text: String?, _ now: Int) -> JSON? {
-        guard let list = text.flatMap({ try? JSON(parsing: $0) })?.array, !list.isEmpty else { return nil }
-        let items: [JSON] = list.enumerated().compactMap { i, e in
-            guard let o = e.object, let id = o.string("id"), let type = o.string("type") else { return nil }
-            var meta: JSON.Object = ["id": .string(id), "type": .string(type), "name": .string(o.string("name") ?? "")]
-            for k in ["poster", "background", "genres"] { if let v = o[k], !v.isNull { meta[k] = v } }
-            var out: JSON.Object = ["id": .string("q_\(now + i)"), "meta": .object(meta), "addedAt": JSON(now + i)]
-            if let v = o.object("video") {
-                var episode: JSON.Object = ["season": v["season"] ?? 0, "episode": v["episode"] ?? 0]
-                for (to, from) in [("name", "title"), ("still", "thumbnail"), ("videoId", "id")] { if let x = v.string(from) { episode[to] = .string(x) } }
+        guard let kept = text.flatMap({ try? JSON(parsing: $0) }).map(WatchQueue.State.init), kept != .init() else { return nil }
+        func entry(_ item: WatchQueue.Item, _ id: String, _ more: [(String, JSON)]) -> JSON {
+            var meta: JSON.Object = ["id": .string(item.titleId), "type": .string(item.type), "name": .string(item.name)]
+            for (k, v) in [("poster", item.poster), ("background", item.background)] { if let v { meta[k] = .string(v) } }
+            if !item.genres.isEmpty { meta["genres"] = .array(item.genres.map(JSON.string)) }
+            var out: JSON.Object = ["id": .string(id), "meta": .object(meta)]
+            if let v = item.video {
+                var episode: JSON.Object = ["season": JSON(v.season), "episode": JSON(v.episode), "videoId": .string(v.id)]
+                for (k, x) in [("name", v.title ?? v.name), ("still", v.thumbnail)] { if let x { episode[k] = .string(x) } }
                 out["episode"] = .object(episode)
             }
+            for (k, v) in more { out[k] = v }
             return .object(out)
         }
-        return ["items": .array(items), "history": [], "shows": [], "resumeItemId": nil, "sleepAtEnd": false]
+        let items = kept.items.enumerated().map { entry($1, "q_\(now + $0)", [("addedAt", JSON(now + $0))]) }
+        return [
+            "items": .array(items),
+            "history": .array(kept.history.enumerated().map { entry($1.item, "h_\(now + $0)", [("addedAt", JSON($1.at)), ("finishedAt", JSON($1.at))]) }),
+            "shows": .array(kept.shows.enumerated().map { i, s in
+                entry(s.item, "s_\(now + i)", (s.imdbId.map { [("imdbId", .string($0))] } ?? []) + [("enabledAt", JSON(s.since)), ("checkedAt", JSON(s.checkedAt)), ("handled", .array(s.handled.sorted().map(JSON.string)))])
+            }),
+            "resumeItemId": kept.items.firstIndex { $0.id == kept.resumeId }.map { .string("q_\(now + $0)") } ?? .null, "sleepAtEnd": false,
+        ]
     }
 
     /// The languages picked for a show.

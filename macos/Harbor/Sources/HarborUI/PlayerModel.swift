@@ -32,8 +32,6 @@ final class PlayerModel {
     var sleep = SleepTimer.off
     /// The episode or queued title that is being started, by its id.
     var starting: String?
-    /// What was lined up by hand, for the list; kept by `changeQueue`.
-    var queued: [WatchQueue.Item] = []
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -107,7 +105,6 @@ final class PlayerModel {
         subtitles = SubtitleFinder(app: app)
         sourceList = SourceList(app: app)
         layout = app.playerLayout
-        queued = app.queue?.items ?? []
     }
 
     func start() {
@@ -151,6 +148,7 @@ final class PlayerModel {
         cast.anotherFilm()
         endScrobbles()
         request = req
+        if let id = req.queueId { lineup?.change { $0.began(id) } }
         cameUp = false
         scrobblers = app?.scrobblers(for: req) ?? []
         home = app?.homeReporter(for: req)
@@ -903,6 +901,7 @@ final class PlayerModel {
 
     func close() {
         guard !closed else { return }
+        finishQueued()
         save()
         endScrobbles()
         watchers.forEach { NotificationCenter.default.removeObserver($0) }

@@ -208,9 +208,7 @@ public struct CarryOver {
             let sources = lastSources(Self.object(old.local["harbor.playback-history.v1.\(local)"]))
             merge(sources, into: "sources.\(sync)", most: 120, as: "last sources")
             merge(tracks(), into: "tracks.\(sync)", most: 200, as: "languages picked for a show")
-            if let queue = Self.object(old.local["harbor.queue.v2.profile.\(local)"]).array("items")?.compactMap(Self.queued), !queue.isEmpty {
-                put("queue.\(sync)", JSON.array(queue).serialized, as: "queue")
-            }
+            if let queue = Self.queue(Self.object(old.local["harbor.queue.v2.profile.\(local)"])) { put("queue.\(sync)", queue.serialized, as: "queue") }
             if let bars = playerBars() { put(LayoutProfiles.key(sync), bars, as: "player layouts") }
         }
         finished()
@@ -254,6 +252,25 @@ public struct CarryOver {
             out[show] = .object(o)
         }
         return out
+    }
+
+    private static func queue(_ o: JSON.Object) -> JSON? {
+        func all(_ key: String, _ more: (JSON.Object) -> [(String, JSON)]?) -> [JSON] {
+            (o.array(key) ?? []).compactMap { e in
+                guard let own = e.object, var out = queued(e)?.object, let extra = more(own) else { return nil }
+                for (k, v) in extra { out[k] = v }
+                return .object(out)
+            }
+        }
+        let items = all("items") { _ in [] }
+        let history = all("history") { h in h.int("finishedAt").map { [("at", JSON($0))] } }
+        let shows = all("shows") { s in
+            s.int("enabledAt").map { [("imdbId", JSON(s.string("imdbId"))), ("since", JSON($0)), ("checkedAt", JSON(s.int("checkedAt") ?? 0)), ("handled", .array((s.strings("handled") ?? []).map(JSON.string)))] }
+        }
+        guard !items.isEmpty || !history.isEmpty || !shows.isEmpty else { return nil }
+        // Known there by a number of its own, here by what it plays.
+        let at = o.string("resumeItemId").flatMap { id in o.array("items")?.first { $0["id"]?.string == id } }.flatMap(queued)
+        return ["items": .array(items), "history": .array(history), "shows": .array(shows), "resume": at?["video"]?["id"] ?? at?["id"] ?? .null]
     }
 
     private static func queued(_ item: JSON) -> JSON? {
