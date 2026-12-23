@@ -11,7 +11,8 @@
 #   HARBOR_BUNDLE_ID    app.harbor.mac.native: a copy of its own, beside the released app. The
 #                       switch is made with app.harbor.mac.
 #   HARBOR_VERSION      package.json's version
-#   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY
+#   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY, and for the Beta channel and earlier versions
+#   HARBOR_UPDATE_LIST, HARBOR_UPDATE_DOWNLOADS
 #                       another update feed and public key, for testing updates
 #   HARBOR_TEST_PACKAGE=1
 #                       keeps the development switches (HARBOR_DEV_…, HARBOR_SERVICE_URL, HARBOR_DRIVE),
@@ -115,7 +116,8 @@ info |= {
         }],
     }),
 }
-for key, name in (("HarborUpdateFeed", "HARBOR_UPDATE_URL"), ("HarborUpdateKey", "HARBOR_UPDATE_KEY")):
+for key, name in (("HarborUpdateFeed", "HARBOR_UPDATE_URL"), ("HarborUpdateKey", "HARBOR_UPDATE_KEY"),
+                  ("HarborUpdateList", "HARBOR_UPDATE_LIST"), ("HarborUpdateDownloads", "HARBOR_UPDATE_DOWNLOADS")):
     if os.environ.get(name):
         info[key] = os.environ[name]
 file.write_bytes(plistlib.dumps(info))
