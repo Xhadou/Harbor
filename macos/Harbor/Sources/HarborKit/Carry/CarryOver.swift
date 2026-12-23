@@ -38,11 +38,13 @@ public struct CarryOver {
         "harbor.player.prefs.v1", "harbor.anime.detected.v2", "harbor.downloads.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1",
         "harbor.together.name", "harbor.together.clientId", "harbor.together.followHostExit", "harbor.player.chrome.profiles.v1",
         "harbor.mac.settings.showAll", "harbor.update.pending", "harbor.update.dismissed", "harbor.newEpisodes.dismissed.v1",
+        "harbor.addonOrderBackups",
     ]
     static let prefixes = [
         "harbor.settings.", "harbor.session.v1.", "harbor.sync.session-order.", "harbor.pin.v1.", "harbor.parentpin.v1.", "harbor.collections.",
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
+        "harbor.addons.disabled.",
     ]
 
     static func wants(_ key: String) -> Bool { keys.contains(key) || prefixes.contains { key.hasPrefix($0) } }
@@ -58,6 +60,7 @@ public struct CarryOver {
         pins()
         collections()
         browsing()
+        addons()
         playback()
         savedFiles()
         rest()
@@ -172,6 +175,19 @@ public struct CarryOver {
         }
         if let anime = Self.array(old.local["harbor.anime.detected.v2"]) {
             put("animeTitles", anime.compactMap(\.string).suffix(400).joined(separator: "\n"), as: "titles known as anime")
+        }
+    }
+
+    // MARK: Addons
+
+    /// Their addresses can hold keys, so both lie with the secrets here. One list of saved orders for
+    /// the whole Mac before; an order only ever sorts what a profile has.
+    private mutating func addons() {
+        for (local, sync) in ids {
+            let off = (Self.array(old.local["harbor.addons.disabled.\(local)"]) ?? []).compactMap(\.string)
+            if !off.isEmpty { secret(AddonSwitches.key(sync), JSON.array(off.sorted().map(JSON.string)).serialized, as: "addons switched off") }
+            let orders = (Self.array(old.local["harbor.addonOrderBackups"]) ?? []).compactMap(\.object).filter { $0.strings("urls") != nil }
+            if !orders.isEmpty { secret(AddonOrder.key(sync), JSON.array(orders.prefix(5).map(JSON.object)).serialized, as: "saved addon orders") }
         }
     }
 

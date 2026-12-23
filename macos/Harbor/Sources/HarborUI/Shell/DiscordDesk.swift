@@ -39,6 +39,7 @@ final class DiscordDesk {
         case .sources: return .init("Picking a stream")
         case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
         case .search, .list, .people, .saga, .collection, .queue, .curated, .award, .brands: return .init("Browsing Discover")
+        case .addon, .addonOrder: return .init("Browsing the addon store", state: "Stremio addons")
         case nil: break
         }
         return switch app.place {
@@ -49,6 +50,7 @@ final class DiscordDesk {
         case .anime: .init("Browsing anime")
         case .library, .collections, .downloads: .init("Browsing their library")
         case .calendar: .init("Checking the calendar")
+        case .addons: .init("Browsing the addon store", state: "Stremio addons")
         }
     }
 

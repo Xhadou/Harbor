@@ -384,7 +384,8 @@ public final class AppModel {
         privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
         let shelf: AddonShelf = key.map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: source)
         if key == nil { await seedDevAddons(shelf) }
-        async let readAddons = (try? await shelf.read()) ?? []
+        let switchedOff = AddonSwitches.off(secrets, p.syncId)
+        async let readAddons = ((try? await shelf.read()) ?? []).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem] = key != nil ? ((try? await stremio.library(key!)) ?? []) : await vault.titles(p.syncId).map(\.item)
         let descriptors = await readAddons
         let found = descriptors.compactMap(Stremio.addonOf)

@@ -4,12 +4,13 @@ import SwiftUI
 extension Place {
     /// The sidebar's groups, in the released app's order (sidebar-items.ts).
     enum Group: CaseIterable {
-        case browse, library
+        case browse, library, more
 
         var title: String? {
             switch self {
             case .browse: nil
             case .library: tr("Library")
+            case .more: tr("More")
             }
         }
 
@@ -17,6 +18,7 @@ extension Place {
             switch self {
             case .browse: [.home, .discover, .movies, .shows, .kids, .anime]
             case .library: [.library, .collections, .downloads, .calendar]
+            case .more: [.addons]
             }
         }
     }
@@ -33,6 +35,7 @@ extension Place {
         case .collections: tr("Collections")
         case .downloads: tr("nav.downloads")
         case .calendar: tr("nav.calendar")
+        case .addons: tr("nav.addons")
         }
     }
 
@@ -48,13 +51,14 @@ extension Place {
         case .collections: "rectangle.stack"
         case .downloads: "arrow.down.circle"
         case .calendar: "calendar"
+        case .addons: "puzzlepiece.extension"
         }
     }
 
     /// Its key among the tabs a profile can lock (lockable-tabs.ts); the rest can't be.
     var lock: String? {
         switch self {
-        case .discover, .movies, .shows, .anime, .library, .calendar: rawValue
+        case .discover, .movies, .shows, .anime, .library, .calendar, .addons: rawValue
         case .home, .kids, .collections, .downloads: nil
         }
     }

@@ -21,6 +21,8 @@ struct BrowsePageView: View {
         case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
         case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)
         case .brands(let kind): BrandsScreen(model: model, session: session, kind: kind, active: active)
+        case .addon(let a): AddonPage(model: model, addon: a, active: active)
+        case .addonOrder: AddonOrderPage(model: model, active: active)
         case .title, .sources: EmptyView()
         }
     }

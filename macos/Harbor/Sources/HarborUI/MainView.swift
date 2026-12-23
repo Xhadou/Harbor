@@ -61,7 +61,7 @@ struct MainView: View {
             .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
             .overlay(alignment: .bottom) { if let s = model.saying { SayingView(saying: s).id(s.id) } }
             .modifier(SearchBox(model: model))
-            .modifier(CollectionSheets(model: model))
+            .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
         }
         .navigationSplitViewStyle(.balanced)
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
@@ -83,7 +83,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .addon, .addonOrder:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -303,6 +303,7 @@ struct PlaceView: View {
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
             case .downloads: DownloadsView(model: model, center: model.extras.downloads)
             case .calendar: if let b = model.browse { CalendarPage(model: model, session: b) }
+            case .addons: AddonsPage(model: model)
             }
         }
         .id(model.place)

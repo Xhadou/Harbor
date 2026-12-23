@@ -41,6 +41,7 @@ final class SettingsCenter {
     var stremioUser: JSON.Object?
     /// The addon list, as its shelf holds it.
     var shelf: [JSON.Object]?
+    @ObservationIgnored var shelfTurn: Task<Bool, Never>?
 
     /// A question over the page.
     var dialog: SettingsDialog?

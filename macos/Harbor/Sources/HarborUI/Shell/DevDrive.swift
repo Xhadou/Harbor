@@ -69,7 +69,10 @@ enum DevDrive {
                 var f = CGEventFlags()
                 for (name, flag) in [("shift", CGEventFlags.maskShift), ("cmd", .maskCommand), ("ctrl", .maskControl), ("alt", .maskAlternate)] where mods.contains(name) { f.insert(flag) }
                 e.flags = f
-                if let k = NSEvent(cgEvent: e) { NSApp.postEvent(k, atStart: false) }
+                guard let k = NSEvent(cgEvent: e) else { continue }
+                // A posted event finds no window once a sheet has been up; the menu bar's shortcuts still need one.
+                guard let to = window?.attachedSheet ?? window, !f.contains(.maskCommand) else { NSApp.postEvent(k, atStart: false); continue }
+                if !down || !to.performKeyEquivalent(with: k) { to.sendEvent(k) }
             }
             await pause()
         case "dock", "menu":
@@ -91,7 +94,7 @@ enum DevDrive {
             center.removeAllDeliveredNotifications()
         case "close": window?.performClose(nil)
         case "text":
-            ((popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
+            ((window?.attachedSheet ?? popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
         default: break
         }
     }

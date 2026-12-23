@@ -44,8 +44,8 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                  |
 | Wrapped                                                                                    | no     |                                                                                                                                  |
 | Catalogues                                                                                 | no     | Hiding, renaming and pinning catalogues on a page of their own                                                                   |
-| Addons: installed, order, on and off, remove, add by address                               | partly | In Settings, no page                                                                                                             |
-| Addons: community directory, details, ratings, categories, order back-ups                  | no     |                                                                                                                                  |
+| Addons: installed, order, on and off, remove, add by address                               | yes    | On a page of its own, and in Settings                                                                                            |
+| Addons: community directory, details, ratings, categories, order back-ups                  | yes    |                                                                                                                                  |
 | Plugins                                                                                    | no     |                                                                                                                                  |
 | Live TV, guide, recording, multiview, playlist films and series                            | no     |                                                                                                                                  |
 | Sports                                                                                     | no     |                                                                                                                                  |
@@ -133,7 +133,7 @@ them is missing.
 Not needed for the package or the updater to work, but a person who updates would miss them on the
 first day:
 
-1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins, Catalogues, Addons.
+1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins, Catalogues.
 2. `stremio:` links and opening video files.
 3. Home servers and the local library.
 4. The subtitle sources and sync pages; debrid services other than TorBox.
