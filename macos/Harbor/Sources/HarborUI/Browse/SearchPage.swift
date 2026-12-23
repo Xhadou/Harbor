@@ -180,7 +180,7 @@ struct SearchScreen: View {
             ZStack(alignment: .topLeading) {
                 if asking, session.ai.on {
                     VStack(alignment: .leading, spacing: 30) {
-                        AiButton(ai: session.ai).padding(.horizontal, Theme.pageInset).padding(.top, 108)
+                        AiButton(ai: session.ai).padding(.horizontal, Theme.pageInset).padding(.top, 72)
                         AiResults(model: model, session: session, search: search, nav: nav)
                     }
                     .transition(.opacity)
@@ -282,7 +282,7 @@ struct SearchScreen: View {
 
     @ViewBuilder private func found(_ sizes: CardSizes) -> some View {
         VStack(alignment: .leading, spacing: 36) {
-            head.padding(.top, 108)
+            head.padding(.top, 72)
             if search.waiting, search.groups.isEmpty, search.channels.isEmpty {
                 VStack(alignment: .leading, spacing: 44) { ForEach(0..<2, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }.transition(.opacity)
             } else if search.nothing, search.channels.isEmpty, search.events.isEmpty {

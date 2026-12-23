@@ -89,7 +89,6 @@ struct UnderPage<Content: View>: View {
         }
         .background(Theme.canvas)
         .overlay(alignment: .top) { TopFade().opacity(scrolled ? 1 : 0) }
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: focused, when: active, model: model, escape: model.back)
@@ -101,7 +100,8 @@ struct TopFade: View {
     var body: some View {
         LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas.opacity(0.94), location: 0.62), .init(color: Theme.canvas.opacity(0), location: 1)],
                        startPoint: .top, endPoint: .bottom)
-            .frame(height: 118)
+            .frame(height: 92)
+            .underSidebar()
             .allowsHitTesting(false)
     }
 }

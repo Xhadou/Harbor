@@ -38,7 +38,6 @@ struct AddonPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active && desk.sheet == nil, model: model)
         .spotKeys(keys, start: "main", back: model.back)
         .task { await load() }
@@ -78,7 +77,7 @@ struct AddonPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, Theme.pageInset).padding(.top, 128).padding(.bottom, 8)
+        .padding(.horizontal, Theme.pageInset).padding(.top, 88).padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .top) {
             if let b = descriptor["manifest"]?.object?["background"]?.text, b.hasPrefix("http") {

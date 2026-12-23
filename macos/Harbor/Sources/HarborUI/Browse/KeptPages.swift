@@ -297,7 +297,7 @@ struct AwardScreen: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Theme.pageInset)
-        .padding(.top, 112)
+        .padding(.top, 76)
     }
 
     /// "214 recorded winners · 2017–2026"

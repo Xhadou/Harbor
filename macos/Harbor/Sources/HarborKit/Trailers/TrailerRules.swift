@@ -2,6 +2,10 @@ import Foundation
 
 /// How a trailer is chosen and played (src/lib/trailer.ts, tmdb-trailers.ts, hero.tsx).
 public enum TrailerRules {
+    /// Trailers are mostly 16:9 files with a 2.39:1 picture and black bars inside. Enlarged by 1.35, as in the
+    /// released app, such a picture covers its place at any shape. mpv's own scale: powers of two.
+    public static let barsZoom = String(format: "%.3f", log2(1.35))
+
     /// Skipped at the start on Home, where the ratings card would be all that is seen at first.
     public static let leadIn = 7.0
 

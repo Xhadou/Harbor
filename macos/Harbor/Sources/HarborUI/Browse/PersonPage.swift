@@ -164,7 +164,7 @@ struct PersonScreen: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Theme.pageInset)
-        .padding(.top, 116)
+        .padding(.top, 84)
         .padding(.bottom, 44)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .top) {
@@ -180,7 +180,7 @@ struct PersonScreen: View {
             }
             .frame(height: 560)
             .clipped()
-            .backgroundExtensionEffect()
+            .underSidebar()
         }
     }
 

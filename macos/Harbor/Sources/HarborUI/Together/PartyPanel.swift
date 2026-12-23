@@ -332,7 +332,7 @@ private struct ChatList: View {
 
 // MARK: The window's button
 
-/// In the window's own bar once there is a relay or a room, with the room's code and who is in it.
+/// In the window's corner once there is a relay or a room, with the room's code and who is in it.
 struct PartyButton: View {
     let party: Party
 
@@ -348,7 +348,6 @@ struct PartyButton: View {
             .padding(.horizontal, party.joined ? 12 : 0)
             .frame(minWidth: 36).frame(height: 36)
             .contentShape(Capsule())
-            .background { BarClicks { _ in party.panelOpen.toggle(); return true } }
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
@@ -360,4 +359,17 @@ struct PartyButton: View {
     }
 
     static func shown(_ party: Party) -> Bool { party.available && (!party.relay.isEmpty || party.joined || party.panelOpen) }
+}
+
+/// Its place in the window's corner, on every page.
+struct PartyCorner: View {
+    let model: AppModel
+
+    var body: some View {
+        let party = model.extras.party, on = model.active?.kid == false && !model.covered && PartyButton.shown(party)
+        ZStack { if on { PartyButton(party: party).transition(.opacity) } }
+            .animation(Motion.quick, value: on)
+            // Read the other way than the Mac, this side is the one with the window's buttons.
+            .padding(.top, 12 + Chrome.shared.bar).padding(.trailing, model.language == "ar" ? Chrome.afterLights : 20)
+    }
 }

@@ -33,7 +33,7 @@ struct SourcesView: View {
                     }
                     .frame(maxWidth: 900, alignment: .leading)
                     .padding(.horizontal, Theme.pageInset)
-                    .padding(.top, 104)
+                    .padding(.top, 72)
                     .padding(.bottom, 64)
                     .frame(maxWidth: .infinity)
                 }
@@ -41,7 +41,6 @@ struct SourcesView: View {
             }
         }
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
         .onKeyPress(.upArrow) { light.step(max(light.at - 1, saved == nil ? 0 : -1)); return .handled }

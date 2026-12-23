@@ -321,13 +321,12 @@ struct ArtHead<Actions: View>: View {
         ZStack(alignment: .bottomLeading) {
             ZStack {
                 RemoteImage(art, width: 1280, height: 480).frame(minWidth: 0, maxWidth: .infinity).frame(height: 460).clipped()
-                LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03), .init(color: Theme.canvas.opacity(0.6), location: 0.5), .init(color: Theme.canvas.opacity(0.1), location: 1)],
-                               startPoint: .bottom, endPoint: .top)
+                HeroShade()
             }
             .frame(height: 460)
             .clipped()
-            .backgroundExtensionEffect()
-            LinearGradient(colors: [Theme.canvas.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing)
+            .underSidebar()
+            LinearGradient(colors: [Theme.canvas.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing).underSidebar()
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(.system(size: 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.6)
                 if let note { Text(note).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted) }

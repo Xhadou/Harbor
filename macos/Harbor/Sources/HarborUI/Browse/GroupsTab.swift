@@ -321,7 +321,7 @@ struct GroupScreen: View {
             .buttonStyle(PillButton(large: true))
         }
         .padding(.horizontal, Theme.pageInset)
-        .padding(.top, 112)
+        .padding(.top, 76)
     }
 
     private func add() { list = ListDraft() }

@@ -18,7 +18,7 @@ struct Menus: Commands {
             item(tr("Search"), "f") { model.openSearch() }.disabled(!model.canSearch)
         }
         CommandGroup(replacing: .sidebar) {
-            item(tr("Toggle sidebar"), "s", [.command, .control]) { NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil) }
+            item(tr("Toggle sidebar"), "s", [.command, .control]) { model.toggleSidebar() }
                 .disabled(!inside)
             item(tr("Reload"), "r") { model.refreshHome() }.disabled(!inside)
             item(tr("Watch Together") + "…", "t", [.command, .shift]) { model.showParty() }.disabled(!model.canWatchTogether)

@@ -20,7 +20,7 @@ struct HomeView: View {
                         if first { again(sizes).padding(.top, 72) }
                         if hero.isEmpty { PageHeading(title: Place.home.title) } else {
                             HeroView(model: model, items: hero, height: heroHeight(viewport.height), nav: nav)
-                                .overlay(alignment: .top) { if first { LinearGradient(colors: [Theme.canvas, Theme.canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 90).allowsHitTesting(false) } }
+                                .overlay(alignment: .top) { if first { LinearGradient(colors: [Theme.canvas, Theme.canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 90).underSidebar().allowsHitTesting(false) } }
                                 .overlay(alignment: .topTrailing) { if model.arranging { hidesHero.padding(.top, first ? 24 : 60).padding(.trailing, Theme.pageInset).transition(.opacity) } }
                                 .padding(.bottom, -8).id(HeroView.row)
                         }
@@ -147,7 +147,6 @@ struct HeroView: View {
     /// What is left of the slide's time: it stands still while its trailer plays.
     @State private var left = Self.period
     @State private var trailer = BackdropTrailer()
-    @State private var visible = 1.0
 
     static let row = "hero"
     static let buttons = ["play", "info"]
@@ -166,19 +165,15 @@ struct HeroView: View {
                     .id(item.id)
                     .transition(.opacity)
                 BackdropReel(trailer: trailer).frame(height: height)
-                // Inside the extension so the bottom edge is pure canvas: no stray line of
-                // artwork where the hero meets the rows, under the sidebar too.
-                LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
-                                       .init(color: Theme.canvas.opacity(0.55 * look.heroShadow), location: 0.45), .init(color: .clear, location: 1)],
-                               startPoint: .bottom, endPoint: .top)
+                HeroShade(strength: look.heroShadow)
             }
             .frame(height: height)
             .clipped()
-            // Mirrors the artwork under the floating sidebar, as macOS 26 apps do.
-            .backgroundExtensionEffect()
+            .underSidebar()
             LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
                 .opacity(look.heroShadow)
+                .underSidebar()
             VStack(alignment: .leading, spacing: CGFloat(18).fitted) {
                 TitlePlate(title: item, logoHeight: 120, logoWidth: 460, fontSize: 60).padding(.trailing, Theme.pageInset)
                 if let d = item.description, !d.isEmpty {
@@ -208,8 +203,7 @@ struct HeroView: View {
         .overlay(alignment: .bottomTrailing) {
             TrailerSoundButton(model: model, trailer: trailer, title: item, place: .home).padding(.trailing, Theme.pageInset).padding(.bottom, 36)
         }
-        .onGeometryChange(for: Double.self) { heroShare($0) } action: { visible = $0 }
-        .runsTrailer(trailer, .home, model: model, title: item, wanted: model.settings?["heroTrailers"]?.bool == true && inFront, visible: visible)
+        .runsTrailer(trailer, .home, model: model, title: item, wanted: model.settings?["heroTrailers"]?.bool == true && inFront)
         .task(id: items.map(\.id)) { ImageCache.shared.prefetch(items.compactMap { heroArt($0.backdrop, full: look.fullHero) }, pixels: ImageCache.bucket((look.fullHero ? 1920 : 1280) * 2)) }
         .task(id: Turn(index: index, still: trailer.showing || !inFront)) {
             guard !(trailer.showing || !inFront), items.count > 1 else { return }
@@ -224,6 +218,21 @@ struct HeroView: View {
 
     private struct Turn: Equatable { var index: Int; var still: Bool }
     private var inFront: Bool { model.pages.isEmpty && !model.playerCovers && model.trailer == nil && model.phase == .main }
+}
+
+/// A picture going over into the page beneath it. Eased at both ends: a straight ramp shows as a line
+/// where it ends.
+struct HeroShade: View {
+    var strength = 1.0
+    private static let curve: [(at: Double, dark: Double)] = [(0, 1), (0.03, 0.99), (0.08, 0.95), (0.15, 0.87), (0.24, 0.76), (0.35, 0.63), (0.48, 0.47), (0.62, 0.3), (0.76, 0.15), (0.88, 0.05), (1, 0)]
+
+    var body: some View {
+        LinearGradient(stops: Self.curve.map { at, dark in
+            // However faint it is asked for, its foot is the page's own colour.
+            let foot = max(0, 1 - at / 0.4)
+            return .init(color: Theme.canvas.opacity(dark * (strength + (1 - strength) * foot * foot)), location: at)
+        }, startPoint: .bottom, endPoint: .top)
+    }
 }
 
 /// A button on artwork that the arrow keys reach like a card.
@@ -375,13 +384,9 @@ struct OnArtButton: ButtonStyle {
             .padding(.horizontal, compact && !primary ? 0 : CGFloat(18).fitted)
             .frame(minWidth: compact ? CGFloat(38).fitted : nil).frame(height: CGFloat(38).fitted)
             .foregroundStyle(primary ? Color.black : Theme.ink)
-            .background {
-                if primary {
-                    Capsule().fill(.white.opacity(configuration.isPressed ? 0.8 : hovering ? 0.92 : 1))
-                } else {
-                    Capsule().fill(.clear).glassEffect(.regular.interactive(), in: .capsule)
-                }
-            }
+            .background { if primary { Capsule().fill(.white.opacity(configuration.isPressed ? 0.8 : hovering ? 0.92 : 1)) } }
+            // On the label itself: a container of several lifts the glass above what it is only the background of.
+            .glassEffect(primary ? .identity : .regular.interactive(), in: .capsule)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(Motion.quick, value: configuration.isPressed)
             .onHover { hovering = $0 }

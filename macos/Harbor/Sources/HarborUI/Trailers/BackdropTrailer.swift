@@ -28,7 +28,8 @@ private struct RunsTrailer: ViewModifier {
     let title: TitleRef
     let meta: Meta?
     let wanted: Bool
-    let visible: Double
+    /// Known here and not to the page, which would be drawn anew as it scrolls.
+    @State private var visible = 1.0
     @State private var seen = true
 
     private struct Ask: Equatable { var title: String; var on: Bool; var known: Bool }
@@ -37,6 +38,7 @@ private struct RunsTrailer: ViewModifier {
         // Home asks for the title's details itself; a page waits for its own.
         let on = wanted && seen && !CardPreviews.busy.on && visible > 0.12 && (place == .home || meta != nil)
         content
+            .onGeometryChange(for: Double.self) { heroShare($0) } action: { visible = $0 }
             .task(id: Ask(title: title.id, on: on, known: meta != nil)) { await run(on) }
             .onChange(of: trailer.held) { _, held in if held { trailer.reel.player?.pause() } else if !trailer.done { trailer.reel.player?.play() } }
             .onChange(of: trailer.muted) { _, m in trailer.reel.player?.setMuted(m) }
@@ -87,8 +89,8 @@ private struct RunsTrailer: ViewModifier {
 }
 
 extension View {
-    func runsTrailer(_ trailer: BackdropTrailer, _ place: BackdropTrailer.Place, model: AppModel, title: TitleRef, meta: Meta? = nil, wanted: Bool, visible: Double) -> some View {
-        modifier(RunsTrailer(model: model, trailer: trailer, place: place, title: title, meta: meta, wanted: wanted, visible: visible))
+    func runsTrailer(_ trailer: BackdropTrailer, _ place: BackdropTrailer.Place, model: AppModel, title: TitleRef, meta: Meta? = nil, wanted: Bool) -> some View {
+        modifier(RunsTrailer(model: model, trailer: trailer, place: place, title: title, meta: meta, wanted: wanted))
     }
 }
 

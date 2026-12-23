@@ -408,7 +408,7 @@ struct PageHeading<Trailing: View>: View {
             trailing()
         }
         .padding(.horizontal, Theme.pageInset)
-        .padding(.top, under ? 112 : 64)
+        .padding(.top, under ? 76 : 64)
     }
 }
 

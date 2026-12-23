@@ -136,7 +136,7 @@ final class TrailerReel {
         close()
         var c = PlayerConfiguration()
         c.extra = [
-            ("panscan", fill ? "1.0" : "0"), ("mute", muted ? "yes" : "no"), ("volume", "\(volume * 100)"),
+            ("panscan", fill ? "1.0" : "0"), ("video-zoom", fill ? TrailerRules.barsZoom : "0"), ("mute", muted ? "yes" : "no"), ("volume", "\(volume * 100)"),
             ("demuxer-max-bytes", "48MiB"), ("demuxer-max-back-bytes", "16MiB"), ("sub-auto", "no"), ("keep-open", loop ? "no" : "yes"),
         ]
         let player = Player(c)

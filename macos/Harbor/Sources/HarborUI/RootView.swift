@@ -11,7 +11,7 @@ public struct RootView: View {
 
     public var body: some View {
         ZStack {
-            Theme.canvas.ignoresSafeArea()
+            Theme.canvas.ignoresSafeArea().background(WindowFit())
             // Built still and unseen first, then shown: building it takes longer than a frame, and
             // would otherwise come out of the movement. It only fades, both ways: scaled, every card's
             // place in the window would change on each frame and all of it be laid out again.

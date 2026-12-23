@@ -2,6 +2,8 @@ import HarborKit
 
 /// What the menu bar's Go menu does.
 extension AppModel {
+    /// Settings has its pages in the sidebar, and keeps it.
+    public func toggleSidebar() { if !center.isOpen { Chrome.shared.toggle() } }
     /// The sidebar's places in the released app's order: its five keep their numbers.
     public var menuPlaces: [Place] {
         let has = places
@@ -10,7 +12,7 @@ extension AppModel {
 
     public var canGoBack: Bool { center.isOpen || !pages.isEmpty }
 
-    public func goBack() { center.isOpen ? closeSettings() : back() }
+    public func goBack() { center.isOpen ? center.inner.isEmpty ? closeSettings() : center.pop() : back() }
 
     /// Out of Settings first when it is open, a moment apart: two moves in one turn lose the second.
     public func goTo(_ place: Place) {

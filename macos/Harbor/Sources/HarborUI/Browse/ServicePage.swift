@@ -151,7 +151,7 @@ struct ServiceScreen: View {
                 .font(Typeface.lead).foregroundStyle(Theme.inkMuted).frame(maxWidth: 560, alignment: .leading).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Theme.pageInset)
-        .padding(.top, 112).padding(.bottom, 34)
+        .padding(.top, 76).padding(.bottom, 34)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .topLeading) {
             // The service's own colour, faint, from above its mark.

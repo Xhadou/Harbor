@@ -245,8 +245,8 @@ struct TitleView: View {
     @State private var desk = EpisodesModel()
     @State private var pictures = TitlePictures()
     @State private var trailers: [String] = []
-    @State private var trailerPlace = CGRect.zero
-    @State private var visible = 1.0
+    @State private var trailerPlace = Spot()
+    @State private var painted = false
     @FocusState private var focused: Bool
 
     /// A comment is being written, which has the keyboard then.
@@ -291,13 +291,9 @@ struct TitleView: View {
         .background(Theme.canvas)
         .overlay(alignment: .top) {
             // Past the picture, words fade out before they reach the back button.
-            LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.7), .init(color: Theme.canvas.opacity(0), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: 128)
+            TopFade()
                 .opacity(pastHero ? 1 : 0)
-                .allowsHitTesting(false)
         }
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
         .onChange(of: active) { _, on in if on { Task { await title.refresh(model); await title.track(model) } } }
@@ -329,6 +325,8 @@ struct TitleView: View {
     }
 
     private static let play = CardID(row: "top", item: "play")
+    /// Where a button stands; read, never watched: it moves with every step of a scroll.
+    private final class Spot { var frame = CGRect.zero }
 
     private func lines(_ t: TitleModel) -> [CardNav.Line] {
         var top = ["play"]
@@ -387,23 +385,25 @@ struct TitleView: View {
         let t = title.ref
         return ZStack(alignment: .bottomLeading) {
             ZStack {
-                RemoteImage(t.poster, width: 200, height: 300)
-                    .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
-                    .blur(radius: 48).opacity(0.6).clipped()
-                RemoteImage(heroArt(pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: height)
+                // A wash of the poster's colours until the picture is there, and no longer: so large a blur is dear.
+                if !painted {
+                    RemoteImage(t.poster, width: 200, height: 300)
+                        .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
+                        .blur(radius: 48).opacity(0.6).clipped()
+                }
+                RemoteImage(heroArt(pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: height) { Task { try? await Task.sleep(for: .milliseconds(400)); painted = true } }
                     .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
                     .id(pictures.now ?? "").transition(.opacity)
                     .task(id: active && !trailer.showing && !reduceMotion ? pictures.all : []) { if active, !trailer.showing, !reduceMotion { await pictures.turn() } }
                 BackdropReel(trailer: trailer).frame(height: height)
-                LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
-                                       .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)],
-                               startPoint: .bottom, endPoint: .top)
+                HeroShade()
             }
             .frame(height: height)
             .clipped()
-            .backgroundExtensionEffect()
+            .underSidebar()
             LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
+                .underSidebar()
             VStack(alignment: .leading, spacing: 0) {
                 if let line = title.extras?.tagline {
                     Text(line).font(.system(size: 13, weight: .medium)).textCase(.uppercase).tracking(2.6).foregroundStyle(Theme.inkSubtle)
@@ -433,13 +433,9 @@ struct TitleView: View {
         .overlay(alignment: .bottomTrailing) {
             TrailerSoundButton(model: model, trailer: trailer, title: t, place: .title).padding(.trailing, Theme.pageInset).padding(.bottom, 56)
         }
-        .onGeometryChange(for: Double.self) { g in
-            heroShare(g)
-        } action: { visible = $0 }
         .runsTrailer(trailer, .title, model: model, title: t, meta: title.meta,
-                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && model.trailer == nil, visible: visible)
-        .modifier(ScrollUpTrailer(on: model.settings?["scrollUpTrailer"]?.bool == true && active && !trailers.isEmpty && !model.playerCovers && model.trailer == nil,
-                                  atTop: visible >= 1, open: watchTrailer))
+                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && model.trailer == nil)
+        .modifier(ScrollUpTrailer(on: model.settings?["scrollUpTrailer"]?.bool == true && active && !trailers.isEmpty && !model.playerCovers && model.trailer == nil, open: watchTrailer))
         .id("top")
     }
 
@@ -485,11 +481,11 @@ struct TitleView: View {
 
     /// With words on one line, else pictures alone but for Play, else on as many lines as it takes.
     private var actions: some View {
-        ViewThatFits(in: .horizontal) {
+        GlassEffectContainer(spacing: 0) { ViewThatFits(in: .horizontal) {
             HStack(spacing: CGFloat(12).fitted) { buttons }
             HStack(spacing: CGFloat(10).fitted) { buttons }.environment(\.compactActions, true)
             FlowLine(spacing: CGFloat(10).fitted) { buttons }.environment(\.compactActions, true)
-        }
+        } }
         .animation(Motion.quick, value: title.meta != nil)
         .animation(Motion.quick, value: title.failed)
         .animation(Motion.quick, value: trailers.isEmpty)
@@ -521,7 +517,7 @@ struct TitleView: View {
         }
         if !trailers.isEmpty {
             ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { trailerPlace = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [trailerPlace] in trailerPlace.frame = $0 }
                 .transition(.opacity)
         }
         if marksFilm, let m = title.meta {
@@ -535,7 +531,7 @@ struct TitleView: View {
         }
     }
 
-    private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace)) }
+    private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace.frame)) }
 
     private var playLabel: String {
         if model.extras.party.shared { return tr("Play Together") }
@@ -668,23 +664,15 @@ struct TitleView: View {
     }
 }
 
-/// The way back, in the same place on every page: on the page's own left margin.
+/// The way back where there is no sidebar: over a film that failed, and in a room.
 struct BackButton: View {
     let action: () -> Void
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: "chevron.backward")
-                .font(.system(size: 15, weight: .semibold))
-                .frame(width: 36, height: 36)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.ink)
-        .glassEffect(.regular.interactive(), in: .circle)
-        .padding(.leading, Theme.pageInset)
-        .padding(.top, 52)
-        .help(tr("common.back"))
-        .keyboardShortcut("[", modifiers: .command)
+        ChromeButton(symbol: "chevron.backward", label: tr("common.back"), action: action)
+            .padding(.leading, direction == .rightToLeft ? 16 : Chrome.afterLights)
+            .padding(.top, 12 + Chrome.shared.bar)
+            .keyboardShortcut("[", modifiers: .command)
     }
 }

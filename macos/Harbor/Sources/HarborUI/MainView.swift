@@ -13,90 +13,89 @@ extension EnvironmentValues {
 /// The signed-in app: the sidebar, the place it picks, and the pages laid over that place.
 struct MainView: View {
     let model: AppModel
-    @State private var columns: NavigationSplitViewVisibility = .all
-    @State private var detail: CGRect = .zero
-    /// The sidebar went for want of room, and comes back with it.
-    @State private var tucked = false
     @Environment(\.windowWidth) private var windowWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var narrow: Bool { windowWidth < 1000 }
+    /// This view offers a sidebar. Tiles that fill the window have none.
+    private var offers: Bool { !model.wide || !model.pages.isEmpty || model.center.isOpen }
+    /// As the person keeps it, except that Settings has its pages in it.
+    private var shows: Bool { offers && (model.center.isOpen || Chrome.shared.open) }
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
-            // A new language writes each column anew, never the split view itself: two of those at
-            // once leave the sidebar under the window's buttons.
-            SidebarColumn(model: model)
-                .id(model.language)
-                // Only the toggle goes while something plays: the window buttons stay with the player.
-                .toolbar(removing: model.playerCovers || model.trailer != nil ? .sidebarToggle : nil)
-                // Something always stands in the toolbar: empty, it is 20 points lower, the window's
-                // buttons move, and SwiftUI makes the window taller when it comes back.
-                .toolbar {
-                    ToolbarItem(placement: .navigation) { Color.clear.frame(width: 1, height: 1).allowsHitTesting(false).accessibilityHidden(true) }
-                        .sharedBackgroundVisibility(.hidden)
-                }
-                .navigationSplitViewColumnWidth(min: narrow ? 184 : 220, ideal: 240, max: narrow ? 200 : 300)
-        } detail: {
-            // A reader, so nothing on a page can push the split view about: pages are given the
-            // detail's size and never ask for one.
-            GeometryReader { geo in
-                let container = geo.frame(in: .global)
-                ZStack(alignment: .topLeading) {
-                    PlaceView(model: model)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
-                        .accessibilityHidden(!model.pages.isEmpty)
-                        .environment(\.artLive, model.pages.count < 2)
-                        // A page's last row of pixels lets the one below through; cover it.
-                        .overlay(alignment: .bottom) {
-                            Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
-                        }
-                    ForEach(Array(model.pages.enumerated()), id: \.element.id) { i, entry in
-                        page(entry, top: i == model.pages.count - 1)
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .zIndex(Double(i + 1))
-                            .transition(transition(entry, container: container))
-                            .allowsHitTesting(i == model.pages.count - 1)
-                            .accessibilityHidden(i != model.pages.count - 1)
-                            // The one under the top keeps its pictures for the way back; those further
-                            // down get theirs again when they are next.
-                            .environment(\.artLive, i >= model.pages.count - 2)
-                    }
-                }
-                .id(model.language)
-                .onChange(of: geo.size.width, initial: true) { _, w in PageFit.shared.set(width: w) }
+        ZStack(alignment: .topLeading) {
+            stack
+                // What asks over the page has the keys to itself.
+                .disabled(model.desk.dialog != nil)
+                .accessibilityHidden(model.desk.dialog != nil || model.center.isOpen)
+            SettingsLayer(model: model).id(model.language)
+            SidebarPane(model: model)
+            HStack(spacing: 0) {
+                ChromeButtons(model: model, offers: offers)
+                Spacer(minLength: 0)
+                PartyCorner(model: model)
             }
-            // What asks over the page has the keys to itself.
-            .disabled(model.desk.dialog != nil)
-            .accessibilityHidden(model.desk.dialog != nil || model.center.isOpen)
-            .background(Theme.canvas)
-            .clipped()
-            .contentShape(Rectangle())
-            .contextMenu { PageMenu(model: model) }
-            .background { WindowFrame { detail = $0 } }
-            .ignoresSafeArea(.container, edges: .top)
-            .toolbar(removing: .title)
-            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-            .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
-            .overlay(alignment: .bottomTrailing) {
-                QueuePill(model: model).padding(.trailing, 24).padding(.bottom, model.extras.liveDesk.recorder.all.isEmpty ? 24 : 72)
-            }
-            .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id) } }
-            .modifier(SearchBox(model: model))
-            .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
+            .disabled(model.desk.dialog != nil || model.center.dialog != nil)
+            .accessibilityHidden(model.covered || model.desk.dialog != nil)
         }
-        .navigationSplitViewStyle(.balanced)
-        // What fills the window hides the sidebar. Too narrow for both, the page has the window; Settings has its pages in the sidebar and keeps it.
-        .onChange(of: model.wide || (windowWidth < 840 && windowWidth > 0 && !model.center.isOpen), initial: true) { _, hide in
-            if hide { if columns != .detailOnly { tucked = true; withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = .detailOnly } } }
-            else if tucked { tucked = false; withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { columns = .all } }
+        .ignoresSafeArea()
+        .modifier(SearchFollows(model: model))
+        .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
+        .onChange(of: windowWidth < 840, initial: true) { _, narrow in Chrome.shared.narrow = narrow }
+        .onChange(of: model.place) { Chrome.shared.peeks = false }
+        .onChange(of: Reach(shows: shows, width: windowWidth < 1000 ? 208 : 240), initial: true) { old, now in
+            Chrome.shared.show(now.shows, width: now.width, moving: old != now && old.width == now.width && !reduceMotion)
         }
-        .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
         .environment(\.localArt, model.browse?.localArt)
         .modifier(CardsInEffect(model: model))
+    }
+
+    private struct Reach: Equatable { var shows: Bool; var width: CGFloat }
+
+    /// The place and the pages laid over it, each as large as the window: artwork runs on beneath the
+    /// sidebar, and everything else keeps clear of it.
+    private var stack: some View {
+        // A reader, so nothing on a page can push the window about: pages are given its size and never ask for one.
+        GeometryReader { geo in
+            let container = geo.frame(in: .global)
+            ZStack(alignment: .topLeading) {
+                PlaceView(model: model)
+                    .besideSidebar()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
+                    .accessibilityHidden(!model.pages.isEmpty)
+                    .environment(\.artLive, model.pages.count < 2)
+                    // A page's last row of pixels lets the one below through; cover it.
+                    .overlay(alignment: .bottom) {
+                        Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
+                    }
+                ForEach(Array(model.pages.enumerated()), id: \.element.id) { i, entry in
+                    page(entry, top: i == model.pages.count - 1)
+                        .besideSidebar()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .background(Theme.canvas)
+                        .zIndex(Double(i + 1))
+                        .transition(transition(entry, container: container))
+                        .allowsHitTesting(i == model.pages.count - 1)
+                        .accessibilityHidden(i != model.pages.count - 1)
+                        // The one under the top keeps its pictures for the way back; those further
+                        // down get theirs again when they are next.
+                        .environment(\.artLive, i >= model.pages.count - 2)
+                }
+            }
+            .id(model.language)
+            .onChange(of: geo.size.width - Chrome.shared.inset, initial: true) { _, w in PageFit.shared.set(width: w) }
+        }
+        .background(Theme.canvas)
+        .clipped()
+        .contentShape(Rectangle())
+        .contextMenu { PageMenu(model: model) }
+        .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
+        .overlay(alignment: .bottomTrailing) {
+            QueuePill(model: model).padding(.trailing, 24).padding(.bottom, model.extras.liveDesk.recorder.all.isEmpty ? 24 : 72)
+        }
+        .overlay(alignment: .bottom) { if let s = model.saying, model.desk.dialog == nil { SayingView(saying: s).id(s.id).padding(.leading, Chrome.shared.inset) } }
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
@@ -228,86 +227,6 @@ private struct HoldsKeys: ViewModifier {
     for wait in [0, 60, 300, 700] {
         guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
         if !focused.wrappedValue, !busy() { focused.wrappedValue = true }
-    }
-}
-
-// MARK: Sidebar
-
-/// The app's places, or Settings' pages while it is open.
-private struct SidebarColumn: View {
-    let model: AppModel
-
-    var body: some View {
-        let open = model.center.isOpen
-        ZStack {
-            Sidebar(model: model).opacity(open ? 0 : 1).allowsHitTesting(!open).disabled(open).accessibilityHidden(open)
-            if open { SettingsSidebar(model: model).transition(.opacity) }
-        }
-        // What asks over the page has the keys to itself: letters typed would otherwise pick a place here.
-        .disabled(model.center.dialog != nil || model.desk.dialog != nil)
-        // Said again here: what hides the whole window doesn't reach a split view's sidebar.
-        .accessibilityHidden(model.covered || model.desk.dialog != nil)
-        .frame(minWidth: 184, maxWidth: .infinity)
-    }
-}
-
-struct Sidebar: View {
-    let model: AppModel
-
-    var body: some View {
-        // The foot stays while Settings is open, as Settings shrinks back into its button. The list
-        // goes, because Tab finds a hidden one.
-        ZStack {
-            Color.clear
-            if !model.center.isOpen { list.transition(.opacity) }
-        }
-        .safeAreaInset(edge: .bottom) { foot }
-    }
-
-    private var list: some View {
-        List(selection: Binding<Place?>(
-            get: { model.place },
-            set: { if let p = $0 { model.backToPlace(p) } })
-        ) {
-            ForEach(model.sidebar.groups, id: \.group) { group in
-                Section {
-                    ForEach(group.entries) { e in
-                        Label {
-                            Text(e.title)
-                        } icon: {
-                            PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
-                        }
-                        .badge(e.place == .downloads ? model.extras.downloads.activeCount : e.place == .calendar ? model.extras.reminders.unseen.count : 0)
-                        .quietSelection()
-                        .tag(e.place)
-                    }
-                } header: { if let t = group.group.title { Text(t) } }
-            }
-        }
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
-    }
-
-    private var foot: some View {
-        HStack(spacing: 8) {
-            if let p = model.active {
-                FootProfile(model: model, profile: p)
-            }
-            Spacer(minLength: 0)
-            if model.active?.kid != true {
-                NoticeBell(desk: model.extras.notices)
-                Button(action: model.toggleSettings) {
-                    Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
-                        .frame(width: 28, height: 28).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help(tr("Settings"))
-                .accessibilityLabel(tr("Settings"))
-                .background { WindowFrame { model.center.button = $0 } }
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
     }
 }
 

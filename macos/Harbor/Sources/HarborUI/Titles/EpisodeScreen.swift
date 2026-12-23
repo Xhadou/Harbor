@@ -90,7 +90,6 @@ struct EpisodeScreen: View {
         }
         .background(Theme.canvas)
         .overlay(alignment: .top) { TopFade().opacity(pastHero ? 1 : 0) }
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { if free { model.back(); return .handled }; return .ignored }
@@ -132,10 +131,10 @@ struct EpisodeScreen: View {
                 .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
                 .hidden(veiled, radius: 26).clipped()
                 .overlay {
-                    LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03), .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)], startPoint: .bottom, endPoint: .top)
+                    HeroShade()
                 }
-                .backgroundExtensionEffect()
-            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing)
+                .underSidebar()
+            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing).underSidebar()
             VStack(alignment: .leading, spacing: 0) {
                 Text(it.ref.title.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.inkMuted).lineLimit(1).padding(.bottom, 10)
                 Text(it.name).font(.system(size: CGFloat(52).fitted, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(3).minimumScaleFactor(0.7).frame(maxWidth: 860, alignment: .leading)

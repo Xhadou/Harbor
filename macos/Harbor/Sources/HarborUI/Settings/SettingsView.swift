@@ -77,9 +77,6 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 if let inner = center.inner.last {
-                    SettingIcon(symbol: "chevron.backward", label: tr("common.back")) { center.pop() }
-                        .padding(.leading, -8)
-                        .transition(.opacity)
                     Text(inner.title(model)).font(Typeface.title).foregroundStyle(Theme.ink).lineLimit(1)
                 } else {
                     Text(tr(page.label)).font(Typeface.title).foregroundStyle(Theme.ink)
@@ -334,8 +331,7 @@ extension SettingsInner {
 
 // MARK: Opening
 
-/// Tells where a view stands in the window. A split view's columns each count from their own
-/// corner, so SwiftUI's global frames don't compare across them.
+/// Tells where a view stands in the window, without drawing anything anew.
 struct WindowFrame: NSViewRepresentable {
     let changed: (CGRect) -> Void
 
@@ -413,11 +409,9 @@ private struct Pane: Shape {
     }
 }
 
-/// Settings in its place over the window's detail, wherever the sidebar leaves it.
+/// Settings over the page, beneath the sidebar that lists its own.
 struct SettingsLayer: View {
     let model: AppModel
-    /// The detail's rectangle, in window coordinates.
-    let detail: CGRect
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var direction
 
@@ -425,9 +419,10 @@ struct SettingsLayer: View {
         GeometryReader { geo in
             let own = geo.frame(in: .global)
             ZStack(alignment: .topLeading) {
-                if model.center.isOpen, detail.width > 0 {
-                    let place = detail.offsetBy(dx: -own.minX, dy: -own.minY), button = model.center.button.offsetBy(dx: -own.minX, dy: -own.minY)
+                if model.center.isOpen, own.width > 0 {
+                    let place = CGRect(origin: .zero, size: own.size), button = model.center.button.offsetBy(dx: -own.minX, dy: -own.minY)
                     let page = SettingsView(model: model)
+                        .besideSidebar()
                         .environment(\.layoutDirection, direction)
                         .frame(width: place.width, height: place.height)
                         .clipped()

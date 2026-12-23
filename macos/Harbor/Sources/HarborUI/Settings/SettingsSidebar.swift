@@ -15,22 +15,13 @@ struct SettingsSidebar: View {
     var body: some View {
         @Bindable var center = model.center
         VStack(spacing: 0) {
-            HStack(spacing: 7) {
-                Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkMuted)
+            SearchWell(filled: !center.query.isEmpty) { center.query = "" } field: {
                 TextField(tr("Search settings"), text: $center.query)
                     .textFieldStyle(.plain).fieldSide().font(.system(size: 13)).focused($searching)
                     .onSubmit(openFirst)
                     .onExitCommand { if center.query.isEmpty { model.closeSettings() } else { center.query = "" }; searching = false }
-                if !center.query.isEmpty {
-                    Button { center.query = "" } label: {
-                        Image(systemName: "xmark.circle.fill").font(.system(size: 12)).foregroundStyle(Theme.inkSubtle)
-                    }
-                    .buttonStyle(.plain).accessibilityLabel(tr("Clear"))
-                }
             }
-            .padding(.horizontal, 10).frame(height: 30)
-            .background(Theme.fillWell, in: .capsule)
-            .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
+            .sidebarWell()
 
             List(selection: Binding<String?>(get: { center.query.isEmpty ? center.page : nil }, set: pick)) {
                 if center.query.isEmpty {

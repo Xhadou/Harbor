@@ -282,7 +282,6 @@ extension AnyTransition {
 /// From the very top of a title's page, scrolling on upwards opens its trailer (use-scroll-up-trailer.ts).
 struct ScrollUpTrailer: ViewModifier {
     let on: Bool
-    let atTop: Bool
     let open: () -> Void
     @State private var pull = Pull()
 
@@ -315,7 +314,7 @@ struct ScrollUpTrailer: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: on, initial: true) { _, on in pull.open = open; pull.watch(on) }
-            .onChange(of: atTop, initial: true) { _, top in pull.atTop = top }
+            .onGeometryChange(for: Bool.self) { heroShare($0) >= 1 } action: { [pull] top in pull.atTop = top }
             .onDisappear { pull.watch(false) }
     }
 }

@@ -48,7 +48,7 @@ struct AddonOrderPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) { BackButton(action: model.back).disabled(saving) }
+        .onChange(of: saving) { _, on in Chrome.shared.holdsBack = on }.onDisappear { Chrome.shared.holdsBack = false }
         .holdsKeys($focused, when: active && !showsBackups, model: model)
         .spotKeys(keys, back: { if !saving { model.back() } })
         .animation(Motion.pick(Motion.quick, reduce: model.reduceMotion), value: notice)

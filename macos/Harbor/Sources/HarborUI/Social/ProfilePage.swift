@@ -122,7 +122,7 @@ struct ProfileScreen: View {
         }
         .padding(.horizontal, Theme.pageInset)
         .background(alignment: .top) {
-            LinearGradient(colors: [Theme.elevated, Theme.canvas], startPoint: .top, endPoint: .bottom).frame(height: 240).backgroundExtensionEffect().accessibilityHidden(true)
+            LinearGradient(colors: [Theme.elevated, Theme.canvas], startPoint: .top, endPoint: .bottom).frame(height: 240).underSidebar().accessibilityHidden(true)
         }
     }
 
@@ -334,7 +334,7 @@ private struct ProfileHead: View {
                 }
                 stats(p)
             }
-            .padding(.top, 112)
+            .padding(.top, 76)
         }
     }
 

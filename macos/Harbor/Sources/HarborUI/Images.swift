@@ -201,6 +201,8 @@ public struct RemoteImage: View {
     var contentMode: ContentMode = .fill
     /// Takes the picture at whatever size it is in memory: for one that must be there at once.
     var atOnce = false
+    /// Told once a picture is there.
+    var arrived: (() -> Void)?
     @State private var loaded: Loaded?
 
     /// Held by the view for as long as it is shown: the memory cache may drop it at any time.
@@ -213,8 +215,9 @@ public struct RemoteImage: View {
     @Environment(\.artLive) private var live
 
     /// `width` and `height` in points: the picture is decoded for the larger side at this screen's scale.
-    public init(_ url: String?, width: CGFloat, height: CGFloat, contentMode: ContentMode = .fill, atOnce: Bool = false) {
+    public init(_ url: String?, width: CGFloat, height: CGFloat, contentMode: ContentMode = .fill, atOnce: Bool = false, arrived: (() -> Void)? = nil) {
         self.url = url
+        self.arrived = arrived
         pixels = ImageCache.bucket(max(width, height) * 2)
         self.contentMode = contentMode
         self.atOnce = atOnce
@@ -236,11 +239,13 @@ public struct RemoteImage: View {
             guard let url, loaded?.url != url else { return }
             if let here = atOnce ? ImageCache.shared.nearest(url, pixels: pixels) : ImageCache.shared.cached(url, pixels: pixels) {
                 loaded = Loaded(url: url, image: here, fetched: false)
+                arrived?()
                 return
             }
             // The old picture stays until the new one is here.
             guard let image = await ImageCache.shared.image(url, pixels: pixels), !Task.isCancelled else { return }
             loaded = Loaded(url: url, image: image, fetched: true)
+            arrived?()
         }
     }
 }

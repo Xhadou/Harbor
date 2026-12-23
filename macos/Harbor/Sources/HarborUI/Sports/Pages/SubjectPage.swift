@@ -37,7 +37,6 @@ struct SubjectPage<Mark: View, Actions: View, Content: View>: View {
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active && !searching, model: model)
         .spotKeys(keys, start: "main", back: model.back)
     }

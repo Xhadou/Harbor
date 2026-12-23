@@ -21,15 +21,15 @@ struct PickerPage: View {
     private var beside: Bool { !condensed && width >= 1084 }
     private var room: CGFloat { width - (beside ? sideWidth + gap : 0) - 2 * Theme.pageInset }
     private var sideWidth: CGFloat { width >= 1200 ? 340 : 300 }
-    /// Where the headings stop: under the search field, and under the way back where the list lies there.
-    private var lid: CGFloat { beside ? 50 : 94 }
+    /// Where the headings stop: under the way back, and near the window's edge where the title stands there instead.
+    private var lid: CGFloat { beside ? 14 : 56 }
     private var gap: CGFloat { width >= 1400 ? 48 : width >= 1200 ? 36 : 28 }
 
     var body: some View {
         ScrollViewReader { proxy in
             HStack(alignment: .top, spacing: gap) {
                 if beside {
-                    ScrollView(.vertical) { side.padding(.top, 104).padding(.bottom, 48) }
+                    ScrollView(.vertical) { side.padding(.top, 72).padding(.bottom, 48) }
                         .scrollIndicators(.never).frame(width: sideWidth)
                 }
                 ScrollView(.vertical) {
@@ -47,7 +47,7 @@ struct PickerPage: View {
                         }
                         .frame(maxWidth: condensed ? Self.column : .infinity, alignment: .leading)
                         .frame(maxWidth: .infinity)
-                        .padding(.top, 104 - lid).padding(.bottom, 22)
+                        .padding(.top, 72 - lid).padding(.bottom, 22)
                         if !state.all.isEmpty, !condensed {
                             PickerTable(model: model, desk: desk, state: state, width: room,
                                         host: host, solid: !artwork, lid: lid, press: press, change: change)
@@ -65,7 +65,6 @@ struct PickerPage: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background { if artwork { backdrop } }
         .background(Theme.canvas)
-        .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .overlay(alignment: .topTrailing) { refreshButton }
         .holdsKeys($focused, when: active, model: model)
         .spotKeys(state.keys, start: "pick", back: model.back)
@@ -132,7 +131,7 @@ struct PickerPage: View {
         .disabled(!desk.done).opacity(desk.done ? 1 : 0.6)
         .help(tr("Refresh"))
         .spot("refresh", on: desk.done, radius: 20) { turn += 1 }
-        .padding(.trailing, Theme.pageInset).padding(.top, 52)
+        .padding(.trailing, Theme.pageInset).padding(.top, 12)
     }
 
     private var notes: some View {
