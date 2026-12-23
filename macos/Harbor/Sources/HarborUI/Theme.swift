@@ -38,6 +38,11 @@ public final class PageFit {
     public static let shared = PageFit()
     public private(set) var scale: CGFloat = 1
 
+    /// How large the profile wants its posters.
+    public private(set) var poster: CGFloat = 1
+
+    func set(poster: CGFloat) { if poster != self.poster { self.poster = poster } }
+
     /// The width a page has beside the sidebar.
     func set(width: CGFloat) {
         let s = Self.scale(width: width)
@@ -91,6 +96,14 @@ extension Color {
     init(css: String) {
         let hex = css.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
         self.init(hex: UInt32(hex, radix: 16) ?? 0x888888)
+    }
+
+    /// A web colour of 3, 6 or 8 digits, the last two its opacity.
+    init?(web: String?) {
+        guard var hex = web?.dropFirst().description else { return nil }
+        if hex.count == 3 || hex.count == 4 { hex = hex.map { "\($0)\($0)" }.joined() }
+        guard hex.count == 6 || hex.count == 8, let n = UInt32(hex, radix: 16) else { return nil }
+        self = hex.count == 6 ? Color(hex: n) : Color(hex: n >> 8, alpha: Double(n & 0xFF) / 255)
     }
 }
 

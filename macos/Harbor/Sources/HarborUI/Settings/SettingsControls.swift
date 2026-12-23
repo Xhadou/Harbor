@@ -513,6 +513,9 @@ extension SettingsUnit {
         switch self {
         case .plain: v.formatted(.number.precision(.fractionLength(0...2)))
         case .percent: "\(Int((v * 100).rounded()))%"
+        case .wholePercent: "\(Int(v.rounded()))%"
+        case .points: "\(Int(v.rounded())) px"
+        case .milliseconds: tr("{ms} ms", ["ms": Int(v.rounded())])
         case .times: "\(v.formatted(.number.precision(.fractionLength(0...2))))×"
         }
     }

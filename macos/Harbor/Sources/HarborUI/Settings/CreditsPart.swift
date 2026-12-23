@@ -24,7 +24,7 @@ struct LicencesPart: View {
         .init(file: "BSD-3-Clause", title: "BSD 3-Clause License"), .init(file: "BSD-2-Clause", title: "BSD 2-Clause License"), .init(file: "ISC", title: "ISC License"),
     ]
 
-    private static let repo = "https://github.com/Xhadou/Harbor"
+    static let repo = "https://github.com/Xhadou/Harbor"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {

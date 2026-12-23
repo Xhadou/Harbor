@@ -34,6 +34,10 @@ final class CardNav {
     /// Where the keys start from while no card is lifted.
     @ObservationIgnored var home: CardID?
     @ObservationIgnored let frames = FrameBook()
+    /// Whether any card is lifted.
+    @ObservationIgnored let someLit = Lit()
+    /// The poster that opens into its trailer when it is stayed on.
+    @ObservationIgnored let previews = CardPreviews()
     /// The first card in view of each row, so going down keeps to the same place on screen.
     @ObservationIgnored var first: [String: Int] = [:]
     @ObservationIgnored private var lits: [CardID: Lit] = [:]
@@ -66,6 +70,8 @@ final class CardNav {
         if let old = focus { lits[old]?.on = false }
         focus = id
         if let id { lit(id).on = true }
+        if someLit.on != (id != nil) { someLit.on = id != nil }
+        previews.focus(id, keys: Date().timeIntervalSince(lastKey) < 0.8)
         dwelling?.cancel()
         guard let id, onDwell != nil else { return }
         dwelling = Task { [weak self] in
@@ -143,6 +149,9 @@ final class CardNav {
         set(id)
         target = Target(id: id, row: row, grid: lines().first { $0.row == id.row }?.columns != nil, turn: (target?.turn ?? 0) + 1)
     }
+
+    /// Brings a card that has grown wholly into view.
+    func reveal(_ id: CardID) { target = Target(id: id, row: false, turn: (target?.turn ?? 0) + 1) }
 
     /// Delete on the focused card: it goes, and the one beside it is lifted.
     func clear() -> Bool {

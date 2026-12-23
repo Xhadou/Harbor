@@ -98,13 +98,24 @@ public final class AppModel {
     /// The profile's Plex, Jellyfin and Emby.
     let servers: HomeServers
     let local: LocalFiles
+    let awardIcons: AwardIcons
+    let streamBadges: StreamBadgeDesk
+    @ObservationIgnored let frames = FrameDesk()
+    /// Out since a show was last watched, and whether Home's rows are being arranged (Home/).
+    var newEpisodes: [NewEpisode] = []
+    var arranging = false
+    var framesTurn = 0
+    @ObservationIgnored var wearsIcon = false
+    /// What the trackers last had part-way, and shows' pages for the next episodes (Home/ContinueDesk.swift).
+    @ObservationIgnored var keptPlaces: [Tracker: [TrackerPlace]] = [:]
+    @ObservationIgnored var keptShows: [String: (at: Int, meta: Meta)] = [:]
     /// Questions over the whole window: which copy to play, what a title is.
     let desk = HomeDesk()
 
     /// The profile's history is kept in a Stremio account.
     var hasStremioLogin: Bool { !privateWatching }
     /// The active profile's Stremio key, when it (or the profile it shares with) has one.
-    @ObservationIgnored private var activeKey: String?
+    @ObservationIgnored private(set) var activeKey: String?
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
     @ObservationIgnored private(set) var privateWatching = true
     @ObservationIgnored private(set) var library: [LibItem] = []
@@ -121,6 +132,7 @@ public final class AppModel {
     public init(environment: [String: String] = HarborEnvironment.current) {
         self.environment = environment
         let store = DefaultsStore()
+        OmdbBudget.shared.keep(in: store)
         let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
         self.language = language
         spoken = language
@@ -155,9 +167,13 @@ public final class AppModel {
         sourceMemory = SourceMemory(store)
         servers = HomeServers(store: store, secrets: secrets)
         local = LocalFiles(store: store, file: AppPaths.support.appending(path: "local-library.json"))
+        awardIcons = AwardIcons(http: http)
+        streamBadges = StreamBadgeDesk(http: http)
+        var straightIn: Profile?
         if harbor.signedIn && !harbor.ended {
             profiles = harbor.cachedRoster()
             phase = .who
+            straightIn = WhoPrompt(store).straightTo(profiles) { pins.has($0.syncId) }
         } else {
             phase = .signIn
         }
@@ -173,6 +189,7 @@ public final class AppModel {
         dock.start()
         extras.discord.start()
         DevRun.begin(self)
+        if let p = straightIn, environment["HARBOR_DEV_OPEN"] == nil { enter(p) }
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1" }
@@ -205,6 +222,7 @@ public final class AppModel {
     func takeProfiles(_ list: [Profile]) {
         profiles = list
         if let a = active { active = list.first { $0.syncId == a.syncId } ?? a }
+        extras.identity.turn(to: active)
     }
 
     func refreshAccount() async {
@@ -268,6 +286,10 @@ public final class AppModel {
         extras.party.stepOut()
         active = nil
         extras.reminders.turn(to: nil)
+        extras.alerts.turn(to: nil)
+        extras.notices.turn(on: false)
+        extras.greetings.leave()
+        extras.identity.stop()
         servers.use(nil)
         local.use(nil)
         profiles = []
@@ -353,7 +375,14 @@ public final class AppModel {
         homeTask?.cancel()
         settings = nil
         active = p
+        keptPlaces = [:]
+        newEpisodes = []
+        arranging = false
         extras.reminders.turn(to: p)
+        extras.alerts.turn(to: p)
+        extras.notices.turn(on: !p.kid)
+        extras.identity.turn(to: p)
+        WhoPrompt(store).chose(p.syncId)
         servers.use(p.syncId)
         local.use(p.syncId)
         place = p.kid ? .kids : .home
@@ -373,6 +402,7 @@ public final class AppModel {
             // What the network brings waits for the movement to finish.
             let settled = ContinuousClock.now + .milliseconds(600)
             if harbor.signedIn { try? await pullAccount() }
+            extras.greetings.greet(p)
             await loadHome(notBefore: settled)
         }
     }
@@ -389,6 +419,8 @@ public final class AppModel {
         defer { homeLoading = false }
         settings = Self.devSettings(await readSettings(p.syncId), environment)
         applyWindowLevel()
+        wearIcon()
+        noteWho()
         if browse == nil { await startBrowsing(p, descriptors: []) }
         if let l = setting("uiLanguage")?.string { speak(l) }
         extras.party.offerRejoin()
@@ -414,7 +446,7 @@ public final class AppModel {
         if p.kid {
             // A child has the Kids page alone; of its own things only what it left part-way.
             var kid = HomeContent()
-            kid.continueWatching = await continueItems(p)
+            kid.continueWatching = await gatherContinue(p)
             try? await Task.sleep(until: settled)
             guard active?.syncId == p.syncId, !Task.isCancelled else { return }
             if kid != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = kid } }
@@ -423,7 +455,7 @@ public final class AppModel {
             return
         }
         var next = HomeContent()
-        next.continueWatching = browse?.named(await continueItems(p)) ?? []
+        next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
         var seenSaved = Set<String>()
         next.saved = library.filter { seenSaved.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
         async let picked = heroPicks(p)
@@ -440,6 +472,7 @@ public final class AppModel {
         browseReady()
         await languagesLearnt(p)
         await animeNamed(p)
+        await findNewEpisodes(p)
     }
 
     /// The profile's `BrowseSession`, made again only where what it is made from has changed.
@@ -456,6 +489,8 @@ public final class AppModel {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
             browse?[keyPath: path] = await vault.sealedSetting(from, field)
         }
+        let rpdb = await trackers.source(p.syncId, "rpdbKey") == "own" ? p.syncId : main ?? p.syncId
+        browse?.usePosters(rpdbKey: await vault.sealedSetting(rpdb, "rpdbKey"), settings: settings)
     }
 
     /// The keys or the sign-ins changed: every page is asked for anew with them.
@@ -477,18 +512,6 @@ public final class AppModel {
         Task { await b.lists.connect() }
     }
 
-    private func continueItems(_ p: Profile) async -> [ContinueItem] {
-        let items: [LibItem]
-        if privateWatching {
-            let points = WatchedPoints(settings: settings)
-            items = await vault.privateContinue(p.syncId) { points.of(anime: animeId($0)) }
-        } else {
-            items = library.filter { !$0.removed && $0.inProgress(point: point($0.id)) }.sorted { $0.mtimeMs > $1.mtimeMs }
-        }
-        if let b = browse, b.isKid { return await b.browsing.gate.allowed(Array(items.prefix(20))).map(ContinueItem.init) }
-        return items.prefix(20).map(ContinueItem.init)
-    }
-
     /// Each addon's browsable film and show catalogues, in the addons' order; Cinemeta's top lists
     /// when none has any, so Home is never bare.
     private func catalogueRows(_ addons: [Addon]) async -> [ShelfRow] {
@@ -507,9 +530,13 @@ public final class AppModel {
         let look = homeArrangement
         let own = collectionShelves()
         async let readPins = pinnedShelves()
-        let named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let pins = await readPins
-        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
+        let curated = await curatedRows(), pins = await readPins
+        if !curated.isEmpty, !flag("homeShowAllAddonRows") {
+            let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
+            named.removeAll { !fresh.contains($0.0) }
+        }
+        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + curated.map { HomeChoice(key: $0.id, name: $0.title, addon: nil) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -522,7 +549,7 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return own + pins + wanted.enumerated().compactMap { i, pair in
+        return own + pins + curated + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -597,13 +624,15 @@ public final class AppModel {
             return languages.contains(l)
         }
         let byKey = Dictionary(rows.map { ($0.key ?? $0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return look.ordered(rows.map { $0.key ?? $0.id }).filter { !look.hidden.contains($0) }.compactMap { key in
+        let out = look.ordered(rows.map { $0.key ?? $0.id }).filter { !look.hidden.contains($0) }.compactMap { key -> ShelfRow? in
             guard var row = byKey[key] else { return nil }
             if let name = look.renamed[key] { row.title = name }
             if !look.addonNames { row.addon = nil }
             row.items = row.items.filter { !seen.contains($0.id) && fits($0) }
+            row.ranked = look.numerals.contains(key) && row.items.count >= 10 ? true : nil
             return row.items.isEmpty ? nil : row
         }
+        return curatedRowsFinished(out, look)
     }
 
     /// Films seen, and shows begun.
@@ -617,6 +646,8 @@ public final class AppModel {
         func pick(_ list: [TitleRef]) -> [TitleRef] {
             Array(list.filter { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }.prefix(6))
         }
+        // A row picked on Home itself, before what Settings say.
+        if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick(row.items), !own.isEmpty { return own }
         let pool = pick(heroPool)
         return pool.count >= 4 ? pool : pick(rows.first { !$0.id.hasPrefix("collection-") }?.items ?? rows.first?.items ?? [])
     }
@@ -927,6 +958,7 @@ public final class AppModel {
 
     /// Continue Watching: straight back in with the source last played, else as Play does.
     public func resume(_ item: ContinueItem) {
+        guard mayPlay(item) else { return open(item.title) }
         launch(SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil), carriesOn: true)
     }
 
@@ -954,7 +986,8 @@ public final class AppModel {
         guard let videos = req.meta?.videos, !videos.isEmpty else { return nil }
         let ordered = videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
         guard let i = ordered.firstIndex(where: { $0.id == req.videoId }), i + 1 < ordered.count else { return nil }
-        return ordered[(i + 1)...].first { !req.holds($0) }
+        let hidden = flag("episodeHiding") ? active.map { HiddenEpisodes(store, profile: $0.syncId).of(req.meta?.id ?? req.title.id) } ?? [] : []
+        return ordered[(i + 1)...].first { !req.holds($0) && !hidden.contains($0.key) }
     }
 
     // MARK: Progress
@@ -1074,7 +1107,7 @@ public final class AppModel {
         Task {
             // Read before the save lands, the vault would put the old place back.
             await saving?.value
-            let items = await continueItems(p)
+            let items = await gatherContinue(p)
             guard playback == nil, active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
             home.keep(p.syncId)

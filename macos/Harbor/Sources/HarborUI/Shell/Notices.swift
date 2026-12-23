@@ -24,13 +24,12 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// The sound, if any, is the reminder's own.
-    func tell(_ title: String, _ body: String, about link: SharedTitle) {
+    func tell(_ title: String, _ body: String, about link: SharedTitle?) {
         let c = UNMutableNotificationContent()
         c.title = title
         c.body = body
-        c.threadIdentifier = link.id
-        c.userInfo = ["link": link.address]
-        center?.add(UNNotificationRequest(identifier: "\(link.id)-\(nowMs())", content: c, trigger: nil)) { error in
+        if let link { c.threadIdentifier = link.id; c.userInfo = ["link": link.address] }
+        center?.add(UNNotificationRequest(identifier: "\(link?.id ?? "alert")-\(UUID().uuidString)", content: c, trigger: nil)) { error in
             if let error { log.warning("notification refused: \(error.localizedDescription, privacy: .public)") }
         }
     }

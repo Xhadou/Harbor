@@ -90,8 +90,8 @@ struct MainView: View {
         .overlay { SettingsLayer(model: model, detail: detail).id(model.language) }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
-        .environment(\.cardLook, model.cardLook)
         .environment(\.localArt, model.browse?.localArt)
+        .modifier(CardsInEffect(model: model))
     }
 
     @ViewBuilder private func page(_ entry: PageEntry, top: Bool) -> some View {
@@ -107,7 +107,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .curated, .award, .brands, .addon, .addonOrder:
+        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .addon, .addonOrder:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -307,6 +307,7 @@ struct Sidebar: View {
             }
             Spacer(minLength: 0)
             if model.active?.kid != true {
+                NoticeBell(desk: model.extras.notices)
                 Button(action: model.toggleSettings) {
                     Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
                         .frame(width: 28, height: 28).contentShape(Rectangle())

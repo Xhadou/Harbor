@@ -1,3 +1,4 @@
+import AppKit
 import HarborKit
 import SwiftUI
 
@@ -44,6 +45,8 @@ enum SettingsPart {
     case choices(String, [SettingsChoice])
     case note(String)
     case shaderPacks([String]), anime4k, torrentEngine, relay
+    /// A part drawn beside its rows' own file.
+    case made(@MainActor (AppModel) -> AnyView)
     case backup, repair, caches([KeptCache]), licences, credits, plugins, pluginRepos
 }
 
@@ -81,7 +84,7 @@ enum SettingsControl {
     case button(String, danger: Bool = false, @MainActor (AppModel) -> Void)
 }
 
-enum SettingsUnit { case plain, percent, times }
+enum SettingsUnit { case plain, percent, times, wholePercent, points, milliseconds }
 
 struct SettingsRow: Identifiable {
     /// The settings field, or a name of the row's own.
@@ -165,6 +168,8 @@ enum SettingsCatalog {
                          [(true, trKey("Instant")), (false, trKey("Pick a source"))]),
                 toggle("seasonSourceLock", trKey("Stay on one source for a season"),
                        trKey("For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.")),
+                toggle("instantPlaybackPreparation", trKey("Instant playback preparation"),
+                       trKey("Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.")),
                 toggle("rememberLastStream", trKey("Remember last stream"),
                        trKey("When you resume something you were watching, replay the exact stream you last used (same addon and source) instead of opening the picker again. Turn off to always choose fresh.")),
             ]),
@@ -235,6 +240,7 @@ enum SettingsCatalog {
                 toggle("profiles", trKey("Parent PIN")), toggle("profiles", trKey("Daily watch time")), toggle("profiles", trKey("Privileges for secondary profiles")),
             ], view: .profiles),
             librarySection,
+            startupSection,
         ]),
         SettingsTab(id: "harbor", label: trKey("Harbor account"), sections: [
             SettingsSection(rows: [
@@ -357,6 +363,11 @@ enum SettingsCatalog {
                 toggle("requirePreferredLanguage", trKey("Only show streams in my languages"),
                        trKey("Hides streams with no detected preferred language. Multi-audio releases count as a match.")),
             ]),
+            SettingsSection(title: trKey("Help translate Harbor"), rows: [
+                SettingsRow(id: "translate", label: trKey("Fill the gaps"),
+                            desc: trKey("Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open."),
+                            control: .button(trKey("Contribute on GitHub")) { _ in if let u = URL(string: LicencesPart.repo) { NSWorkspace.shared.open(u) } }),
+            ]),
         ]),
     ])
 
@@ -461,7 +472,7 @@ enum SettingsCatalog {
                 KeyRow(field: "pmKey", label: trKey("Premiumize API key"), desc: "premiumize.me/account", placeholder: trKey("API key")),
                 KeyRow(field: "dlKey", label: trKey("Debrid-Link API key"), desc: "debrid-link.com/webapp/apikey", placeholder: trKey("API key")),
             ]),
-        ]),
+        ] + serviceSections),
         homeServers,
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [
             SettingsSection(rows: [
@@ -503,7 +514,9 @@ enum SettingsCatalog {
     private static let appearance = SettingsPage(id: "appearance", label: trKey("Appearance"), symbol: "paintpalette", tabs: [
         SettingsTab(id: "home", label: trKey("Home"), sections: [
             heroSection,
+            heroPicture,
             heroTrailers,
+            homeStyle,
             SettingsSection(title: trKey("Rows"), rows: [toggle("homeRows", trKey("Rows"))], view: .homeRows),
             SettingsSection(rows: [
                 SettingsRow(id: addonNamesKey, label: trKey("Show addon names"), get: { .bool($0.homeArrangement.addonNames) }, set: { model, v in
@@ -514,14 +527,15 @@ enum SettingsCatalog {
                 toggle("hideUnreleased", trKey("Hide unreleased titles"),
                        trKey("Movies and shows with a future release date stop appearing in the built-in home catalog rows, so Home only shows what you can watch right now.")),
                 savedOnly,
-            ]),
+            ] + homeRowExtras),
+            continueRows,
+            continueSources,
+            continuePictures,
+            keptFrames,
             liveSection,
         ]),
         SettingsTab(id: "cards", label: trKey("Cards"), sections: [
-            SettingsSection(title: trKey("Titles"), rows: [
-                toggle("showWatchedBadge", trKey("Watched badge"), trKey("Puts a check on titles you have already finished.")),
-                toggle("hidePosterTitles", trKey("Hide titles under posters"), trKey("Cleaner grid when your poster service already prints the title on the artwork.")),
-            ]),
+            cardTags, cardScores, cardTitles,
         ]),
         SettingsTab(id: "detail", label: trKey("Title pages"), sections: [
             SettingsSection(title: trKey("Title pages"), subtitle: trKey("How a show or movie detail page behaves when you open it."), rows: [
@@ -535,11 +549,10 @@ enum SettingsCatalog {
                 toggle("spoilerHideDescriptions", trKey("Blur descriptions"), trKey("Hides the synopsis text under each unwatched episode."), shown: { $0.flag("hideSpoilers") }),
                 toggle("spoilerSkipNext", trKey("Keep the next episode visible"), trKey("Leave the episode you are up to clear and only blur the ones after it."), shown: { $0.flag("hideSpoilers") }),
             ]),
-            SettingsSection(title: trKey("Episode cards"), rows: [
-                toggle("showEpisodeDescription", trKey("Show episode description"), trKey("Shows the episode synopsis on the cards. Turn it off to hide it.")),
-            ]),
+            episodeCards, episodeBrowsing,
         ]),
         SettingsTab(id: "interface", label: trKey("Interface"), sections: [
+            cardPreviews, cardStyle, cardBehaviour,
             SettingsSection(title: trKey("Title text"),
                             subtitle: trKey("Resize row headings, titles under poster cards, and the player title independently. You can also lead the player title with the series name instead of the episode."), rows: [
                 slider("rowTitleScale", trKey("Row titles"), trKey("Headings above every row on Home."), 0.8...1.6, step: 0.05, unit: .percent),
@@ -549,13 +562,14 @@ enum SettingsCatalog {
                        trKey("Lead with the show name instead of the episode title at the top of the player.")),
             ]),
         ]),
+        iconTab,
     ])
 
     // MARK: Shortcuts
 
     private static let shortcuts = SettingsPage(id: "shortcuts", label: trKey("Shortcuts"), symbol: "keyboard", tabs: [
         SettingsTab(id: "keys", label: trKey("Shortcuts"), sections: [
-            SettingsSection(rows: Hotkeys.all.map { toggle("key.\($0.id)", $0.label) }, view: .shortcuts),
+            SettingsSection(rows: Hotkeys.everything.map { toggle("key.\($0.id)", $0.label) }, view: .shortcuts),
         ]),
         SettingsTab(id: "behaviour", label: trKey("Behavior"), sections: [
             SettingsSection(title: trKey("During playback"), subtitle: trKey("How keys behave during playback."), rows: [
@@ -587,10 +601,17 @@ enum SettingsCatalog {
                 KeyRow(field: "fanartKey", label: trKey("Fanart.tv · logos and backdrops"), desc: trKey("Logos and backdrops where TMDB comes up empty."), placeholder: trKey("personal key")),
                 KeyRow(field: "rpdbKey", label: trKey("RPDB · scores baked into posters"), desc: trKey("Paid. Bakes scores into the poster image itself."), placeholder: trKey("rpdb key")),
             ], subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key.")),
+            SettingsSection(rows: [
+                SettingsRow(id: "posterBaseUrl", label: trKey("Custom poster service"), desc: trKey("Swap in Better Posters, PostersPlus, or your own URL template."), control: .text("https://btttr.cc")),
+            ]),
             searchSection,
             strictSection,
             sourceOrderSection,
+            SettingsSection(title: trKey("API budget"), rows: [toggle("omdb.budget", trKey("OMDB daily budget"))], view: .made { AnyView(OmdbBudgetPart(model: $0)) }),
         ] + localLibrary),
+        badgeTab,
+        awardIconTab,
+        webhookTab,
         SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),
@@ -600,7 +621,8 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
-                            rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build"))], view: .about),
+                            rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build")), toggle("about", trKey("Get beta updates")), toggle("about", trKey("Roll back to an earlier build"))], view: .about),
+            onboardingSection,
         ]),
     ])
 

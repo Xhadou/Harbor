@@ -70,6 +70,7 @@ final class SourceOpener {
         }
         if let torrent = TorrentSource(stream), source.heldByDebrid, let torbox = extras.app.torbox {
             let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
+            if attempt == .first, let account = extras.app.browse?.tbKey, let ready = await PreparedLinks.shared.take(.init(torrent, episode: hint), account: account) { return OpenedSource(url: ready, highBitrate: high) }
             return OpenedSource(url: try await torbox.link(torrent, episode: hint), highBitrate: high)
         }
         if let torrent = TorrentSource(stream) { return try await open(torrent, for: r, highBitrate: high) }

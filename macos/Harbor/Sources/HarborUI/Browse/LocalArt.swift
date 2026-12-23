@@ -9,14 +9,32 @@ final class LocalArt {
     private(set) var known: [String: String?] = [:]
     private var asking: [String: Task<String?, Never>] = [:]
 
-    init(_ browsing: Browsing) { self.browsing = browsing }
+    private let local: Bool
+    private let service: PosterService?
+    private let imdb: (TitleRef) async -> String?
+
+    init(_ browsing: Browsing, local: Bool = true, service: PosterService? = nil, imdb: @escaping (TitleRef) async -> String? = { _ in nil }) {
+        self.browsing = browsing; self.local = local; self.service = service; self.imdb = imdb
+    }
+
+    private func served(_ t: TitleRef) async -> String? {
+        guard let service else { return nil }
+        var ids = PosterService.Ids(t.id, series: !t.isMovie)
+        if service.needsImdb(ids), ids.tmdb != nil, let i = await imdb(t), i.hasPrefix("tt") { ids.imdb = i }
+        guard let url = service.poster(ids) else { return nil }
+        // A service without this title leaves it its own poster.
+        return await ImageCache.shared.image(url, pixels: ImageCache.bucket(400)) == nil ? nil : url
+    }
 
     static func covers(_ id: String) -> Bool { id.hasPrefix("tt") || id.hasPrefix("tmdb:") }
 
     func poster(_ t: TitleRef) async -> String? {
         if let k = known[t.id] { return k }
         if let same = asking[t.id] { return await same.value }
-        let task = Task { [browsing] in await browsing.poster(of: t.id, type: t.type) }
+        let task = Task<String?, Never> { [browsing, local] in
+            if let s = await served(t) { return s }
+            return local ? await browsing.poster(of: t.id, type: t.type) : nil
+        }
         asking[t.id] = task
         let found = await task.value
         asking[t.id] = nil
@@ -36,11 +54,12 @@ struct PosterPicture: View {
     let width: CGFloat
     let height: CGFloat
     @Environment(\.localArt) private var local
+    @Environment(\.cardLook) private var look
 
     var body: some View {
         if let local, LocalArt.covers(title.id) {
             LocalPoster(title: title, width: width, height: height, art: local)
-        } else { CardPicture(title.poster, width: width, height: height) }
+        } else { CardPicture(look.quality.address(title.poster), width: width * look.quality.share, height: height * look.quality.share) }
     }
 }
 

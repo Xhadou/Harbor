@@ -52,9 +52,12 @@ public struct RootView: View {
                 }
             }
         }
+        .overlay { if model.phase == .main { Greetings(model: model, desk: model.extras.greetings) } }
         .onOpenURL { model.open(link: $0) }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.askWhoAgain() }
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))
+        .modifier(AppKeys(model: model))
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

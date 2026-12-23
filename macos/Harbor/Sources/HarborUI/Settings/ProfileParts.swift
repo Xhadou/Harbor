@@ -68,6 +68,7 @@ struct ProfilesPart: View {
 
     private static let grants: [(field: String, label: String, desc: String)] = [
         ("canAddProfiles", trKey("Allow adding new profiles"), trKey("Displays the '+ Add profile' button in Settings and 'Who's watching' for secondary profiles.")),
+        ("canManageStartup", trKey("Allow configuring the profile prompt"), trKey("Allows secondary profiles to change when Harbor asks who is watching and whether the profile sound plays.")),
         ("canViewHarborAccount", trKey("Allow managing Harbor account"),
          trKey("Allows secondary profiles to access the Harbor account tab to view sync status and manage cloud credentials.")),
         ("canViewProviderAccount", trKey("Allow managing Stremio & Nuvio account"),
@@ -143,8 +144,12 @@ struct ProfileFields: View {
                 } control: {
                     Button(tr("Choose an avatar"), action: pickPicture).buttonStyle(.setting)
                 }
-                SettingLine(id: "name", title: tr("Display name"), desc: profile.name, press: rename) {
-                    Button(tr("Rename"), action: rename).buttonStyle(.setting)
+                let identity = model.extras.identity, words = profile.isPrimary ? identity.words : nil
+                SettingLine(id: "name", title: tr("Display name"), desc: [profile.name, words].compactMap { $0 }.joined(separator: "\n"), press: rename) {
+                    HStack(spacing: 10) {
+                        if profile.isPrimary, identity.phase == .failed { Button(tr("Try again")) { identity.retry() }.buttonStyle(.setting) }
+                        Button(tr("Rename"), action: rename).buttonStyle(.setting)
+                    }
                 }
                 SettingLine(id: "colour", title: tr("Your color"),
                             desc: tr("Colors your name, your cursor in Watch Together, and the ring around your avatar."), step: stepColour) {
@@ -301,8 +306,14 @@ struct ProfileFields: View {
     private func pickPicture() {
         let model = model, p = profile
         model.center.ask { close in
-            PicturePicker(profile: p, pick: { picture in
+            PicturePicker(profile: p, own: { png in
                 close()
+                OwnPictures.shared.put(png, for: p.syncId)
+                model.extras.identity.picture(png, of: p)
+            }, pick: { picture in
+                close()
+                OwnPictures.shared.put(nil, for: p.syncId)
+                model.extras.identity.picture(picture.flatMap(BundledAvatars.image)?.tiffRepresentation.flatMap { Pictures.png($0, most: 256) }, of: p)
                 let id = p.syncId, colour = p.color
                 Task {
                     await model.edit { doc, now in
@@ -419,9 +430,11 @@ private struct ColourDots: View {
 /// The bundled pictures in a grid; arrow keys move, Return picks.
 private struct PicturePicker: View {
     let profile: Profile
+    let own: (Data) -> Void
     let pick: (String?) -> Void
     let close: () -> Void
     @State private var at: Int?
+    @State private var bad = false
     @FocusState private var focused: Bool
     private static let columns = 7
 
@@ -431,9 +444,11 @@ private struct PicturePicker: View {
             HStack {
                 Text(tr("Pick an avatar")).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink)
                 Spacer()
-                if profile.avatar != nil { Button(tr("common.remove")) { pick(nil) }.buttonStyle(.setting) }
+                Button(tr("Upload photo"), action: upload).buttonStyle(.setting).keyboardShortcut("o")
+                if profile.avatar != nil || OwnPictures.shared.image(profile.syncId) != nil { Button(tr("common.remove")) { pick(nil) }.buttonStyle(.setting) }
                 Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
             }
+            if bad { Text(tr("Could not upload image.")).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(72), spacing: 10), count: Self.columns), spacing: 10) {
@@ -470,6 +485,13 @@ private struct PicturePicker: View {
         .onKeyPress(.return) {
             if let at, offered.indices.contains(at) { pick(offered[at]) }
             return .handled
+        }
+    }
+
+    private func upload() {
+        pickFiles([.png, .jpeg, .webP, .gif, .heic]) { urls in
+            guard let data = urls.first.flatMap({ try? Data(contentsOf: $0) }), let png = Pictures.png(data, most: 320) else { return withAnimation(Motion.quick) { bad = true } }
+            own(png)
         }
     }
 

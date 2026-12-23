@@ -231,6 +231,7 @@ struct PickerRow: View {
                 HostMatch(match: match)
                 if p.seasonPack, !source.opensPage { small(tr("Batch"), Theme.inkMuted) }
                 if let e = p.edition, !source.opensPage { mark(e) }
+                if !source.opensPage { StreamBadgeChips(desk: model.streamBadges, source: source.source, art: model.flag("showQualityBadge")) }
             }
             if failed { Text(tr("Unavailable, try another.")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.danger) }
             ForEach(Array(under.enumerated()), id: \.offset) { _, t in

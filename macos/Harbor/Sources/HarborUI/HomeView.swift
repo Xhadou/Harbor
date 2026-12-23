@@ -19,15 +19,19 @@ struct HomeView: View {
                         if model.home.hero.isEmpty { PageHeading(title: Place.home.title) } else {
                             HeroView(model: model, items: model.home.hero, height: heroHeight(viewport.height), nav: nav).padding(.bottom, -8).id(HeroView.row)
                         }
-                        ContinueRow(model: model, nav: nav, sizes: sizes)
+                        TmdbTip(model: model)
+                        ContinueRow(model: model, nav: nav, sizes: sizes, kind: .titles)
+                        NewEpisodesRow(model: model, nav: nav, sizes: sizes)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                            TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, sizes: sizes, first: i < 2)
+                            TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, ranked: row.ranked == true, sizes: sizes, first: i < 2)
+                                .modifier(ArrangedRow(model: model, row: row))
                         }
                         if rows.isEmpty, !model.homeLoading, model.home.continueWatching.isEmpty {
                             PageNote(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."))
                         } else if rows.isEmpty {
                             ForEach(0..<3, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) }
                         }
+                        if !model.homeLoading { ArrangeHome(model: model) }
                     }
                 }
                 .padding(.bottom, 56)
@@ -42,7 +46,7 @@ struct HomeView: View {
         .onAppear {
             Timing.mark("home painted (\(rows.count) rows, \(model.home.continueWatching.count) continue)")
             nav.lines = { [model] in
-                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
+                (model.home.hero.isEmpty ? [] : [.init(row: HeroView.row, items: HeroView.buttons)]) + [ContinueRow.line(model, .titles), NewEpisodesRow.line(model)] + model.home.rows.map { .init(row: $0.id, items: $0.items.map(\.id)) }
             }
             nav.onDwell = { [model] id in
                 guard let t = model.home.rows.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) else { return }
@@ -57,20 +61,21 @@ struct ContinueRow: View {
     let model: AppModel
     let nav: CardNav
     let sizes: CardSizes
+    var kind = ContinueKind.all
     static let row = "continue"
 
-    @MainActor static func line(_ model: AppModel) -> CardNav.Line { .init(row: row, items: model.home.continueWatching.map(\.id)) }
+    @MainActor static func line(_ model: AppModel, _ kind: ContinueKind = .all) -> CardNav.Line { .init(row: row, items: model.continueWatching(kind).map(\.id)) }
 
     var body: some View {
-        let items = model.home.continueWatching, picture = sizes.wide * 9 / 16
+        let items = model.continueWatching(kind), picture = sizes.wide * 9 / 16
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("Continue Watching"))
                 Strip(row: Self.row, items: items, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { item, _ in model.resume(item) } card: { item, _, lit in
                     let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
-                    ContinueCard(item: item, width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
+                    ContinueCard(item: item, picture: model.continuePicture(item), width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
                         .contextMenu {
-                            Button(tr("Resume"), systemImage: "play") { model.resume(item) }
+                            Button(item.upNext == true ? tr("Play") : tr("Resume"), systemImage: "play") { model.resume(item) }.disabled(!model.mayPlay(item))
                             if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
                             Divider()
                             Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
@@ -98,13 +103,14 @@ struct HeroView: View {
     static let row = "hero"
     static let buttons = ["play", "info"]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.cardLook) private var look
     private static let period = 13.0
 
     var body: some View {
         let item = items[min(index, items.count - 1)]
         ZStack(alignment: .bottomLeading) {
             ZStack {
-                RemoteImage(item.backdrop, width: 1600, height: height)
+                RemoteImage(heroArt(item.backdrop, full: look.fullHero), width: look.fullHero ? 1920 : 1280, height: height)
                     .frame(minWidth: 0, maxWidth: .infinity)
                     .frame(height: height)
                     .clipped()
@@ -114,7 +120,7 @@ struct HeroView: View {
                 // Inside the extension so the bottom edge is pure canvas: no stray line of
                 // artwork where the hero meets the rows, under the sidebar too.
                 LinearGradient(stops: [.init(color: Theme.canvas, location: 0), .init(color: Theme.canvas, location: 0.03),
-                                       .init(color: Theme.canvas.opacity(0.55), location: 0.45), .init(color: .clear, location: 1)],
+                                       .init(color: Theme.canvas.opacity(0.55 * look.heroShadow), location: 0.45), .init(color: .clear, location: 1)],
                                startPoint: .bottom, endPoint: .top)
             }
             .frame(height: height)
@@ -123,6 +129,7 @@ struct HeroView: View {
             .backgroundExtensionEffect()
             LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
+                .opacity(look.heroShadow)
             VStack(alignment: .leading, spacing: CGFloat(18).fitted) {
                 TitlePlate(title: item, logoHeight: 120, logoWidth: 460, fontSize: 60).padding(.trailing, Theme.pageInset)
                 if let d = item.description, !d.isEmpty {
@@ -154,7 +161,7 @@ struct HeroView: View {
         }
         .onGeometryChange(for: Double.self) { heroShare($0) } action: { visible = $0 }
         .runsTrailer(trailer, .home, model: model, title: item, wanted: model.settings?["heroTrailers"]?.bool == true && inFront, visible: visible)
-        .task(id: items.map(\.id)) { ImageCache.shared.prefetch(items.compactMap(\.backdrop), pixels: ImageCache.bucket(height * 2)) }
+        .task(id: items.map(\.id)) { ImageCache.shared.prefetch(items.compactMap { heroArt($0.backdrop, full: look.fullHero) }, pixels: ImageCache.bucket((look.fullHero ? 1920 : 1280) * 2)) }
         .task(id: Turn(index: index, still: trailer.showing || !inFront)) {
             guard !(trailer.showing || !inFront), items.count > 1 else { return }
             let began = Date()

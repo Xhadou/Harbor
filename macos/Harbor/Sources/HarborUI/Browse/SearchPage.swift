@@ -26,6 +26,10 @@ final class SearchModel {
     private(set) var top: TitleRef?
     private(set) var groups: [Group] = []
     private(set) var people: [PersonRef] = []
+    private(set) var channels: [ChannelHit] = []
+    /// Set by the page, where the profile has Live TV.
+    @ObservationIgnored var live: LiveModel?
+    @ObservationIgnored private var tuning: Task<Void, Never>?
     private(set) var intent: SearchIntent?
     private(set) var waiting = false
     private(set) var nothing = false
@@ -59,10 +63,16 @@ final class SearchModel {
         let before = sent, text = text
         // In the order they were typed.
         sent = Task { [search] in await before?.value; await search.type(text) }
+        tuning?.cancel()
+        tuning = Task { [weak self] in
+            guard (try? await Task.sleep(for: .milliseconds(250))) != nil, let self else { return }
+            let found = isEmpty ? [] : await live?.search(text) ?? []
+            if !Task.isCancelled, found != channels { withAnimation(Motion.quick) { channels = found } }
+        }
     }
 
     private func clear() {
-        asking = false; top = nil; groups = []; people = []; intent = nil; waiting = false; nothing = false; tmdbDown = false; query = ""; kind = .all; pendingAddons = 0
+        asking = false; top = nil; groups = []; people = []; intent = nil; waiting = false; nothing = false; tmdbDown = false; channels = []; query = ""; kind = .all; pendingAddons = 0
     }
 
     /// Answers come from several places in any order. They are shown together once all are in, or
@@ -152,6 +162,7 @@ struct SearchScreen: View {
         }
         .background(FieldKeys(active: active && model.searching) { nav.move(dx: 0, dy: 1); model.searching = false })
         .onAppear {
+            search.live = model.places.contains(.live) ? model.extras.liveDesk.model : nil
             nav.onDwell = { id in
                 if let t = search.groups.first(where: { $0.id == id.row })?.items.first(where: { $0.id == id.item }) { session.rested(on: t) } else if id.row == "top", let t = search.top { session.rested(on: t) }
             }
@@ -165,6 +176,7 @@ struct SearchScreen: View {
             if search.top != nil { out.append(.init(row: "top", items: ["top"])) }
             out.append(.init(row: "people", items: search.people.map(\.id)))
             out += search.groups.map { .init(row: $0.id, items: $0.items.map(\.id)) }
+            if model.extras.liveDesk.model != nil { out.append(.init(row: FoundChannels.row, items: search.channels.map(\.id), columns: channelColumns)) }
         } else if search.kind == .people {
             out.append(.init(row: "people", items: search.people.map(\.id), columns: personColumns))
         } else if let g = search.groups.first(where: { $0.kind == search.kind }) {
@@ -177,6 +189,7 @@ struct SearchScreen: View {
 
     private var tileColumns: Int { max(3, shape.columns / 2 + 1) }
     private var personColumns: Int { shape.columns }
+    private var channelColumns: Int { max(1, shape.columns / 3) }
 
     @ViewBuilder private func start(_ sizes: CardSizes) -> some View {
         PageHeading(title: tr("Search"), under: true)
@@ -236,9 +249,9 @@ struct SearchScreen: View {
     @ViewBuilder private func found(_ sizes: CardSizes) -> some View {
         VStack(alignment: .leading, spacing: 36) {
             head.padding(.top, 108)
-            if search.waiting, search.groups.isEmpty {
+            if search.waiting, search.groups.isEmpty, search.channels.isEmpty {
                 VStack(alignment: .leading, spacing: 44) { ForEach(0..<2, id: \.self) { _ in RowPlaceholder(cell: sizes.poster, picture: sizes.poster * 1.5) } }.transition(.opacity)
-            } else if search.nothing {
+            } else if search.nothing, search.channels.isEmpty {
                 PageNote(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": search.query]), text: tr("Check the spelling, or try fewer words.")).transition(.opacity)
             } else {
                 switch search.kind {
@@ -318,6 +331,9 @@ struct SearchScreen: View {
             TitleRow(model: model, session: session, nav: nav, row: g.id, title: g.title, items: g.items, sizes: sizes, first: true,
                      all: g.items.count > 8 ? { withAnimation(Motion.quick) { search.kind = g.kind } } : nil)
                 .transition(.opacity)
+        }
+        if !search.channels.isEmpty, let live = model.extras.liveDesk.model {
+            FoundChannels(live: live, nav: nav, hits: search.channels, columns: channelColumns) { search.remember() }.transition(.opacity)
         }
     }
 

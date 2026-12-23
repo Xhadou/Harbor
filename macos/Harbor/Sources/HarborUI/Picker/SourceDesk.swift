@@ -37,10 +37,14 @@ final class SourceDesk {
     @ObservationIgnored private var checked: Set<String> = []
     @ObservationIgnored private var request: SourcesRequest?
     @ObservationIgnored private weak var model: AppModel?
+    @ObservationIgnored private var early: Task<Void, Never>?
+    @ObservationIgnored private var browsing = false
+
+    deinit { early?.cancel() }
 
     /// Runs until every addon has answered. `partial`: whether the list is drawn on the way there.
     func run(_ request: SourcesRequest, model: AppModel, partial: Bool) async {
-        self.request = request; self.model = model
+        self.request = request; self.model = model; browsing = partial && !request.download
         streams = [:]; failures = []; checked = []; debridFault = nil; done = false
         held = DebridHoldings(slug: .tb)
         // Saving to this Mac goes by link or from peers only.
@@ -104,7 +108,16 @@ final class SourceDesk {
         let next = await Task.detached(priority: .userInitiated) {
             RankedSources.found(all, for: asked, choices: choice, torrents: torrents, debrids: debrids, mode: mode, clock: clock)
         }.value
-        if !Task.isCancelled { found = next }
+        if !Task.isCancelled { found = next; prepare() }
+    }
+
+    /// "Instant playback preparation": the first links, while the list is looked at.
+    private func prepare() {
+        guard browsing, let model, let request, model.flag("instantPlaybackPreparation"), let torbox = model.torbox, let account = model.browse?.tbKey else { return }
+        let asked = model.asked(request)
+        let first = PreparedLinks.first(found.all, episode: request.title.isMovie ? nil : EpisodeHint(season: asked.season, episode: asked.episode))
+        early?.cancel()
+        early = first.isEmpty ? nil : Task { await PreparedLinks.shared.prepare(first, account: account) { try await torbox.link($0.torrent, episode: $0.episode) } }
     }
 }
 
