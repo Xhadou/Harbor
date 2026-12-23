@@ -1,9 +1,13 @@
 import HarborKit
 import SwiftUI
 
+/// How a video's sources are laid out: the plain List, the Table, or one Card with the rest folded under it.
+enum PickerLayout { case list, table, card }
+
 extension AppModel {
-    /// The Table or Condensed in place of the plain list; saving to this Mac keeps the list.
-    func showsPicker(_ r: SourcesRequest) -> Bool { !r.download && (condensesPicker || setting("pickerLayout")?.string == "modern") }
+    /// Saving to this Mac keeps the list.
+    func pickerLayout(_ r: SourcesRequest) -> PickerLayout { r.download ? .list : condensesPicker ? .card : setting("pickerLayout")?.string == "modern" ? .table : .list }
+    var sourceSort: SourceSort { setting("sourceSort")?.string.flatMap(SourceSort.init) ?? .default }
     var condensesPicker: Bool { setting("pickerLayout")?.string == "condensed" }
 }
 
@@ -44,22 +48,33 @@ final class PickerState {
     var drawerOpen = false
     var drawerAddon: String?
 
+    /// The List: its menus, and the addons in the order they are installed. `drawerAddon` is the one it shows.
+    private(set) var menus: [SourceTable.Menu] = []
+    private(set) var addons: [SourceTable.AddonCount] = []
+
     /// The addons' logos, by id.
     @ObservationIgnored private(set) var logos: [String: String] = [:]
-    @ObservationIgnored var holding = false
+    /// The pointer is on the rows.
+    var holding = false
+    /// Whether the viewer is among the rows, which stay where they are meanwhile.
+    var inUse: Bool { !rows.isEmpty && (holding || (keys.stepped && keys.lit?.hasPrefix("row:") == true)) }
     @ObservationIgnored private var addonOrder = true
     @ObservationIgnored let keys = SpotKeys()
+
+    func logo(of a: SourceTable.AddonCount) -> String? { all.first { $0.addonKey == a.key }.flatMap { logos[$0.source.parsed.stream.addonId] } }
 
     var usedSort: TableSort? { order == .together && !sorted ? nil : sort }
     var canCachedOnly: Bool { all.contains(where: \.startsAtOnce) }
 
     /// `asked`: by the viewer, so held rows give way.
     func refresh(_ desk: SourceDesk, request: SourcesRequest, model: AppModel, asked: Bool) {
-        let host = model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId)
+        let host = request.download ? nil : model.extras.party.hostSource(for: request.title, video: request.videoId, roomId: request.roomId)
         if logos.isEmpty { logos = Dictionary((model.browse?.descriptors ?? []).compactMap { d in AddonManager.logo(d).flatMap { l in d["manifest"]?["id"]?.text.map { ($0, l) } } }) { a, _ in a } }
         let anime = ["kitsu:", "mal:", "anilist:", "anidb:", "simkl:"].contains(where: request.title.id.hasPrefix)
-        let list = host?.nearest(desk.found.all) ?? desk.found.all
+        let layout = model.pickerLayout(request), found = layout == .list && (request.download || model.active?.kid == true) ? desk.found.playable : desk.found.all
+        let list = host?.nearest(found) ?? found
         order = host != nil ? .together : model.setting("streamSort")?.string ?? "addon" == "addon" || !StreamChoices(settings: model.settings).priority.isEmpty ? .addon : .harbor
+        if layout == .list { return refreshList(list, isEpisode: !request.title.isMovie, isAnime: anime, request, model, asked: asked) }
         all = SourceTable.read(list, isEpisode: !request.title.isMovie, isAnime: anime, marksDub: model.flag("showDubBadge"))
 
         let ready = cachedOnly ? all.filter(\.startsAtOnce) : all
@@ -96,6 +111,29 @@ final class PickerState {
                                       streamsPeers: TorrentRules(settings: model.settings).allows(p.source.parsed))
         } ?? []
     }
+}
+
+extension PickerState {
+    /// The List's rows, menus and addons (stremio-layout.tsx). What comes while the pointer or the keys are on a
+    /// row goes under the others, and to its own place once they have left.
+    private func refreshList(_ list: [ScoredStream], isEpisode: Bool, isAnime: Bool, _ request: SourcesRequest, _ model: AppModel, asked: Bool) {
+        all = SourceTable.readList(list, isEpisode: isEpisode, isAnime: isAnime, marksDub: model.flag("showDubBadge"))
+        if let a = drawerAddon, !all.isEmpty, !all.contains(where: { $0.addonKey == a }) { drawerAddon = nil }
+        let rank = Dictionary(model.addons.enumerated().map { ($0.element.base, $0.offset) }) { a, _ in a }
+        let here = drawerAddon.map { a in all.filter { $0.addonKey == a } } ?? all
+        filters = SourceTable.holding(filters, here)
+        menus = SourceTable.menus(here, filters)
+        addons = SourceTable.addons(all, rank: rank)
+        let newest = SourceTable.listed(all, filters, by: model.sourceSort, addon: drawerAddon, ranked: order != .harbor, rank: rank)
+        let kept = SourcePick.growing(rows, newest, holding: inUse && !asked) { $0.id }
+        rows = kept.rows
+        changed = kept.changed
+        last = request.download ? nil : model.playedLast(all.map(\.source), request).flatMap { c in rows.first { $0.source == c }?.id }
+        if !keys.used { keys.set(rows.first.map { "row:\($0.id)" }) }
+    }
+
+    /// A menu, an addon or a saved filter narrows the List, or it is sorted another way.
+    func narrowed(_ model: AppModel) -> Bool { !filters.isEmpty || CustomStreamFilters.active(model.settings) != nil || model.sourceSort != .default }
 }
 
 /// What a press on a source does (pick-action-button.tsx).

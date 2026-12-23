@@ -8,6 +8,8 @@ struct CondensedPicker: View {
     let state: PickerState
     let request: SourcesRequest
     let host: RoomSource?
+    /// Once every addon has answered.
+    let tally: SourceTally?
     let width: CGFloat
     let press: (TableSource) -> Void
     let mode: (String) -> Void
@@ -15,6 +17,7 @@ struct CondensedPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
+            if let tally { SourceTallyLine(model: model, tally: tally).padding(.bottom, -14).transition(.opacity) }
             if let p = state.pick { card(p).transition(.opacity) }
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .bottom, spacing: 24) { qualities; Spacer(minLength: 0); PickerModes(model: model, mode: mode) }
@@ -44,9 +47,9 @@ struct CondensedPicker: View {
             }
             VStack(alignment: .leading, spacing: 18) {
                 words(p).id(p.id).transition(.opacity)
-                HStack(spacing: 14) {
-                    PickButton(model: model, source: p, press: press)
-                    SourceActions(model: model, source: p.source.parsed, shown: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { start(p); Provenance(model: model, source: p, logo: state.logos[p.source.parsed.stream.addonId]) }
+                    VStack(alignment: .leading, spacing: 14) { start(p); Provenance(model: model, source: p, logo: state.logos[p.source.parsed.stream.addonId]) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,6 +57,13 @@ struct CondensedPicker: View {
         .padding(beside ? 22 : 18)
         .background(Theme.raised.opacity(0.7), in: .rect(cornerRadius: 22))
         .panelMenu { SourceMenuItems(model: model, source: p.source.parsed) }
+    }
+
+    private func start(_ p: TableSource) -> some View {
+        HStack(spacing: 14) {
+            PickButton(model: model, source: p, press: press)
+            SourceActions(model: model, source: p.source.parsed, shown: true)
+        }
     }
 
     private func words(_ p: TableSource) -> some View {
@@ -81,10 +91,9 @@ struct CondensedPicker: View {
     @ViewBuilder private var qualities: some View {
         if state.steps.count > 1 {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 7) {
+                HStack(spacing: 4) {
                     Text(tr("Switch quality")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Image(systemName: "info.circle").font(.system(size: 12)).foregroundStyle(Theme.inkSubtle)
-                        .help(tr("Quality labels come from the addons, and some are wrong: a 4K or 1080p label on a film still in cinemas is often a camera recording."))
+                    QualityWarning()
                 }
                 Flow(spacing: 10) { ForEach(state.steps) { tile($0) } }
             }
@@ -165,7 +174,6 @@ private struct CondensedDrawer: View {
     let host: RoomSource?
     let width: CGFloat
     let press: (TableSource) -> Void
-    @State private var opener = MenuOpener()
     private static let most = 80
 
     var body: some View {
@@ -183,7 +191,7 @@ private struct CondensedDrawer: View {
             if state.drawerOpen {
                 VStack(alignment: .leading, spacing: 14) {
                     Flow(spacing: 8) {
-                        sorting
+                        SourceSortMenu(model: model)
                         if addons.count > 1 {
                             pill(tr("All"), state.rows.count, key: nil)
                             ForEach(addons) { a in pill(a.name.isEmpty ? tr("Source") : a.name, a.count, key: a.key) }
@@ -201,9 +209,7 @@ private struct CondensedDrawer: View {
         }
     }
 
-    private var order: SourceSort { model.setting("sourceSort")?.string.flatMap(SourceSort.init) ?? .default }
-
-    private var listed: [TableSource] { SourceDescription.sort(state.drawerAddon.map { key in state.rows.filter { $0.addonKey == key } } ?? state.rows, by: order) }
+    private var listed: [TableSource] { SourceDescription.sort(state.drawerAddon.map { key in state.rows.filter { $0.addonKey == key } } ?? state.rows, by: model.sourceSort) }
 
     private func flip() {
         let opens = !state.drawerOpen
@@ -218,24 +224,6 @@ private struct CondensedDrawer: View {
         }
         .buttonStyle(PillButton(on: on)).accessibilityAddTraits(on ? .isSelected : [])
         .spot("addon:\(key ?? "")", radius: 19, press: go)
-    }
-
-    private var sorting: some View {
-        let order = order
-        let open = { opener.open(SourceSort.allCases.map { s in .init(title: Self.name(s), on: s == order) { withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { model.change("sourceSort", .string(s.rawValue)) } } }) }
-        return Button(action: open) { Label(order == .default ? tr("Sort") : Self.name(order), systemImage: "arrow.up.arrow.down").labelStyle(.titleAndIcon) }
-            .buttonStyle(PillButton(on: order != .default)).background(MenuAnchor(opener: opener))
-            .accessibilityLabel(tr("Sort sources: {value}", ["value": Self.name(order)]))
-            .spot("sort", radius: 19, press: open)
-    }
-
-    private static func name(_ s: SourceSort) -> String {
-        switch s {
-        case .default: tr("Default order")
-        case .sizeDesc: tr("Largest first")
-        case .sizeAsc: tr("Smallest first")
-        case .seedersDesc: tr("Most seeders")
-        }
     }
 }
 

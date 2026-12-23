@@ -68,6 +68,14 @@ public actor AnimeSourceNames {
         return try? await relation(parts[0] == "mal" ? "myanimelist" : String(parts[0]), n)
     }
 
+    /// Where the show's IMDb page has an episode of an entry; no numbers for a film.
+    public func imdb(kitsu n: Int, episode: Int?) async -> (id: String, at: SeasonEpisode?)? {
+        guard let map = try? await mapping("kitsu_id=\(n)"), let id = map["mappings"]?["imdb_id"]?.text, id.hasPrefix("tt") else { return nil }
+        guard let episode else { return (id, nil) }
+        guard let e = map["episodes"]?["\(episode)"], let s = e["seasonNumber"]?.looseInt, let own = e["episodeNumber"]?.looseInt, s >= 0, own >= 1 else { return nil }
+        return (id, SeasonEpisode(season: s, episode: own))
+    }
+
     // MARK: Kept
 
     private func kept(_ key: String) -> (entry: String?, Void)? {

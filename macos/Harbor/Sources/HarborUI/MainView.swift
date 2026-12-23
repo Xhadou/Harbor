@@ -16,8 +16,8 @@ struct MainView: View {
     @Environment(\.windowWidth) private var windowWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// This view offers a sidebar. Tiles that fill the window have none.
-    private var offers: Bool { !model.wide || !model.pages.isEmpty || model.center.isOpen }
+    /// This view offers a sidebar. Tiles that fill the window have none, and neither has the picking of a source.
+    private var offers: Bool { model.center.isOpen || (model.pages.last.map { !$0.isSources } ?? !model.wide) }
     /// As the person keeps it, except that Settings has its pages in it.
     private var shows: Bool { offers && (model.center.isOpen || Chrome.shared.open) }
 
@@ -43,7 +43,7 @@ struct MainView: View {
         .onChange(of: windowWidth < 840, initial: true) { _, narrow in Chrome.shared.narrow = narrow }
         .onChange(of: model.place) { Chrome.shared.peeks = false }
         .onChange(of: Reach(shows: shows, width: windowWidth < 1000 ? 208 : 240), initial: true) { old, now in
-            Chrome.shared.show(now.shows, width: now.width, moving: old != now && old.width == now.width && !reduceMotion)
+            Chrome.shared.show(now.shows, width: now.width, moving: old != now && old.width == now.width && !reduceMotion && (model.playback == nil || model.playingAside))
         }
         .overlay { SettingsPinGate(model: model) }
         .overlay { DeskLayer(desk: model.desk, saying: model.saying).id(model.language) }
@@ -102,8 +102,7 @@ struct MainView: View {
         switch entry.page {
         case .title(let ref): TitleView(model: model, ref: ref, active: top && !model.center.isOpen)
         case .sources(let request) where !request.season.isEmpty: SeasonDownloadView(model: model, request: request, active: top && !model.center.isOpen)
-        case .sources(let request) where model.showsPicker(request): PickerPage(model: model, request: request, active: top && !model.center.isOpen)
-        case .sources(let request): SourcesView(model: model, request: request, active: top && !model.center.isOpen)
+        case .sources(let request): PickerPage(model: model, request: request, active: top && !model.center.isOpen)
         default: if let b = model.browse { BrowsePageView(model: model, session: b, page: entry.page, active: top && !model.center.isOpen) }
         }
     }
@@ -120,8 +119,7 @@ struct MainView: View {
                 active: ZoomFromCard(progress: 0, origin: origin, container: container),
                 identity: ZoomFromCard(progress: 1, origin: origin, container: container))
         case .sources:
-            return .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                               removal: .move(edge: .trailing).combined(with: .opacity))
+            return .opacity
         }
     }
 }

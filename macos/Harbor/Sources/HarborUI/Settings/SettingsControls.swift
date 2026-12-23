@@ -371,11 +371,14 @@ final class MenuOpener {
     fileprivate(set) weak var view: NSView?
     private weak var panel: Panel?
 
-    func open(_ items: [MenuButton.MenuItem]) {
+    func open(_ items: [MenuButton.MenuItem]) { open { MenuItems(items: items) } }
+
+    func open<Rows: View>(widest: CGFloat = 320, @ViewBuilder _ rows: () -> Rows) {
+        let rows = AnyView(rows())
         guard let view, let desk = PanelDesk.of(view.window) else { return }
         var last = view.placeInWindow ?? .zero
-        let p = Panel(.menu, from: { [weak view] in last = view?.placeInWindow ?? last; return .under(last) }) { AnyView(MenuItems(items: items)) }
-        p.minWidth = min(last.width, 320)
+        let p = Panel(.menu, from: { [weak view] in last = view?.placeInWindow ?? last; return .under(last) }) { rows }
+        p.minWidth = min(last.width, widest)
         panel = p
         desk.show(p)
     }

@@ -124,12 +124,16 @@ struct Dot: View {
 }
 
 extension AppModel {
-    func removeFilter(_ f: CustomStreamFilter, then: @escaping () -> Void = {}) {
+    /// `over`: asked over a page and not in Settings.
+    func removeFilter(_ f: CustomStreamFilter, over: Bool = false, then: @escaping () -> Void = {}) {
         let name = f.name.isEmpty ? tr("Untitled filter") : f.name
-        center.confirm(tr("Delete filter"), tr("Delete {name}? Saved filters cannot be brought back.", ["name": name]), tr("Delete")) { [self] in
+        let title = tr("Delete filter"), text = tr("Delete {name}? Saved filters cannot be brought back.", ["name": name])
+        let go = { [self] in
             change(CustomStreamFilters.removing(f.id, in: settings))
             then()
         }
+        if over { desk.ask { close in ConfirmDialog(title: title, text: text, action: tr("Delete"), danger: true, go: go, close: close) } }
+        else { center.confirm(title, text, tr("Delete"), go) }
     }
 }
 
@@ -137,6 +141,8 @@ extension AppModel {
 struct StreamFilterEditorPart: View {
     let model: AppModel
     let id: String
+    /// Set where it stands over a page and not in Settings.
+    var done: (() -> Void)?
     @State private var draft: CustomStreamFilter?
     @FocusState private var naming: Bool
     @Environment(\.settingsLeaveField) private var leave
@@ -158,7 +164,7 @@ struct StreamFilterEditorPart: View {
             }
             HStack(spacing: 10) {
                 Button(saved == nil ? tr("Create") : tr("common.save")) { save(f) }.buttonStyle(.settingMain).disabled(saved == f)
-                if let saved { Button(tr("Delete filter")) { model.removeFilter(saved) { model.center.pop() } }.buttonStyle(.settingDanger) }
+                if let saved { Button(tr("Delete filter")) { model.removeFilter(saved, over: done != nil, then: done ?? { model.center.pop() }) }.buttonStyle(.settingDanger) }
             }
         }
         .onAppear { if draft == nil { draft = model.streamFilter(id) ?? CustomStreamFilter(id: id, name: "") } }
@@ -169,7 +175,7 @@ struct StreamFilterEditorPart: View {
         next.name = f.name.trimmingCharacters(in: .whitespaces)
         if next.name.isEmpty { next.name = tr("Untitled filter") }
         model.change(CustomStreamFilters.saving(next, in: model.settings))
-        model.center.pop()
+        if let done { done() } else { model.center.pop() }
     }
 
     private func bind<V>(_ path: WritableKeyPath<CustomStreamFilter, V>, _ blank: V) -> Binding<V> {

@@ -137,7 +137,7 @@ public enum SourceTable {
 
     static let resolutions = Resolution.allCases.map(\.rawValue)
 
-    private static let order: [Dim: [String]] = [
+    static let order: [Dim: [String]] = [
         .release: ["single", "batch"], .dub: ["sub", "dub", "dual"], .resolution: resolutions,
         .hdr: ["Dolby Vision", "HDR10+", "HDR10", "HLG", "SDR"],
         .source: ["Remux", "BluRay", "WEB-DL", "WEBRip", "HDTV", "CAM"], .codec: ["HEVC", "AV1", "AVC"],
@@ -165,7 +165,7 @@ public enum SourceTable {
         }
     }
 
-    private static func audioGroup(_ c: AudioCodec) -> String? {
+    static func audioGroup(_ c: AudioCodec) -> String? {
         switch c {
         case .atmos, .trueHD, .dts, .ddPlus: c.rawValue
         case .dtsHDMA: "DTS-HD"

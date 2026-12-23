@@ -77,6 +77,8 @@ public enum Motion {
     /// Opening a page and its mirror.
     public static let open = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.5)
     public static let close = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.44)
+    /// The sources over a title, and away again (play-picker's own fade).
+    public static let sources = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.34)
     /// Screen to screen (sign-in, picker, Home).
     public static let screen = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.55)
     public static let quick = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.24)

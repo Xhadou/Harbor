@@ -44,7 +44,7 @@ struct PickerTable: View {
                 Button(tr("Show all {n}", ["n": state.rows.count])) { withAnimation(Motion.quick) { state.everyRow = true } }
                     .buttonStyle(.setting).spot("all", radius: 13) { state.everyRow = true }.frame(maxWidth: .infinity).padding(.top, 18)
             }
-            if state.rows.isEmpty { hidden.transition(.opacity) }
+            if state.rows.isEmpty { SourcesHidden(state: state, change: change) }
         } header: {
             VStack(alignment: .leading, spacing: 10) {
                 orderLine
@@ -57,16 +57,6 @@ struct PickerTable: View {
             }
             .onGeometryChange(for: Bool.self) { [lid] in $0.frame(in: .global).minY <= lid + 1 } action: { held = $0 }
         }
-    }
-
-    private var hidden: some View {
-        VStack(spacing: 14) {
-            Text(state.all.count == 1 ? tr("All {n} source is hidden by the active filter.", ["n": 1]) : tr("All {n} sources are hidden by the active filter.", ["n": state.all.count]))
-                .font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
-            let clear = { state.filters = [:]; state.cachedOnly = false; change(true) }
-            Button(tr("Clear filters"), action: clear).buttonStyle(.setting).spot("unfilter", radius: 13, press: clear)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 56)
     }
 
     private var orderLine: some View {
@@ -123,6 +113,22 @@ struct PickerTable: View {
         state.sort = s; state.sorted = true
         model.change("pickerModernSort", s?.stored ?? .null)
         change(true)
+    }
+}
+
+/// Sources there are, and none that the filters let through.
+struct SourcesHidden: View {
+    let state: PickerState
+    let change: (Bool) -> Void
+
+    var body: some View {
+        let clear = { state.filters = [:]; state.cachedOnly = false; state.drawerAddon = nil; change(true) }
+        VStack(spacing: 14) {
+            Text(state.all.count == 1 ? tr("All {n} source is hidden by the active filter.", ["n": 1]) : tr("All {n} sources are hidden by the active filter.", ["n": state.all.count]))
+                .font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
+            Button(tr("Clear filters"), action: clear).buttonStyle(.setting).spot("unfilter", radius: 13, press: clear)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 56).transition(.opacity)
     }
 }
 

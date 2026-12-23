@@ -219,6 +219,7 @@ public struct PageEntry: Identifiable, Hashable, Sendable {
     public var page: Page
     /// The card the page grew out of: where it shrinks back to.
     public var origin: PageOrigin?
+    var isSources: Bool { if case .sources = page { true } else { false } }
 }
 
 /// What to play: a link for one video of a title, and where to start.

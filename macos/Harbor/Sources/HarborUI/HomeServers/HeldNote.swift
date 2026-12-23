@@ -1,54 +1,6 @@
 import HarborKit
 import SwiftUI
 
-/// A video's copies at home, over its other sources: on the disk, then on the servers. They keep
-/// that order, and `StreamPipeline` never sees them.
-struct HeldRows: View {
-    let model: AppModel
-    let title: TitleRef
-    let copies: [HeldCopy]
-    let active: Bool
-    /// The page's; these are its first rows.
-    @Binding var light: ListLight
-    let play: (HeldCopy) -> Void
-
-    var body: some View {
-        let last = model.lastSource(title)?.url
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(Array(copies.enumerated()), id: \.element.id) { i, c in
-                if i == 0 || isLocal(copies[i - 1]) != isLocal(c) {
-                    Text(isLocal(c) ? tr("On your disk") : tr("Home servers")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted).padding(.top, i == 0 ? 0 : 12)
-                }
-                let on = active && i == light.at, state = model.servers.health(of: c)
-                Button { play(c) } label: {
-                    HeldLine(copy: c, state: state, lit: on, playedLast: c.id == last)
-                        .padding(18)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(Theme.raised.opacity(on ? 1 : 0.7)))
-                        .contentShape(Rectangle())
-                        .compositingGroup()
-                        .lift(on, width: 900)
-                }
-                .buttonStyle(.plain)
-                .disabled(state == .inactive)
-                .points($light, at: i)
-                .panelMenu {
-                    Button(tr("Play this version")) { play(c) }
-                    if model.active?.kid != true {
-                        switch c {
-                        case .server: Button(tr("Manage home servers"), action: model.manageServers)
-                        case .local(let f): Button(tr("Show in folder")) { model.showInFinder(f) }
-                        }
-                    }
-                }
-                .id(i)
-            }
-        }
-        .task { await model.servers.watchHealth() }
-    }
-
-    private func isLocal(_ c: HeldCopy) -> Bool { if case .local = c { true } else { false } }
-}
-
 /// On a title's page: where it is at home (detail.tsx). Pressed, the copies to pick from.
 struct HeldNote: View {
     let model: AppModel
@@ -104,4 +56,8 @@ extension HomeServers {
         case .local: .active
         }
     }
+}
+
+extension HeldCopy {
+    var isLocal: Bool { if case .local = self { true } else { false } }
 }

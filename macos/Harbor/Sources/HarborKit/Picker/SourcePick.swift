@@ -89,6 +89,15 @@ public enum SourcePick {
         return (rows, incomingIds != shownIds)
     }
 
+    /// The same where every row's place counts from the top: what is new goes under the rows, and waits
+    /// there for its own place.
+    public static func growing<T: Hashable>(_ shown: [T], _ incoming: [T], holding: Bool, id: (T) -> String) -> (rows: [T], changed: Bool) {
+        let kept = hold(shown, incoming, holding: holding, id: id)
+        guard holding else { return kept }
+        let there = Set(shown.map(id)), rows = kept.rows + incoming.filter { !there.contains(id($0)) }
+        return (rows, rows.map(id) != incoming.map(id))
+    }
+
     // MARK: What was left out
 
     /// The words for a reason the checks gave; a reason without any keeps its code.

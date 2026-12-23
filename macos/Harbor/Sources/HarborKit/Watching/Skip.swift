@@ -238,17 +238,20 @@ public final class SkipCache: Sendable {
 /// A type rather than a tuple: optimised (Swift 6.4), a tuple handed back by a child task lost its
 /// source, and every answer passed for the first one's. `swift test -c release` catches it.
 private struct Arrival: Sendable {
-    let source: SkipSource
+    /// Nil: the ones still being asked have had their time.
+    let source: SkipSource?
     let answer: SourceAnswer
 }
 
 /// Asks every source at once and sends the merge again as each answers, so a recap at 0:00 needn't
 /// wait for the slowest. Kept for the session only when no source failed: one that did is asked
-/// again next time. Leaving the stream early cancels the sources still being asked.
+/// again next time. Leaving the stream early cancels the sources still being asked. One that hangs
+/// holds the weaker ones back no longer than `patience`; its answer still counts when it comes.
 public func lookUp(
     key: String,
     cache: SkipCache,
     durationMs: Int,
+    patience: Duration = .seconds(8),
     asks: @escaping @Sendable () -> [SkipSource: @Sendable () async throws -> SourceAnswer]
 ) -> AsyncStream<[SkipSegment]> {
     AsyncStream { continuation in
@@ -260,20 +263,23 @@ public func lookUp(
             }
             let sources = asks()
             var answers: [SkipSource: SourceAnswer] = [:]
-            var last: [SkipSegment]?
+            var last: [SkipSegment]?, late = false
             await withTaskGroup(of: Arrival.self) { group in
                 for (source, ask) in sources {
                     group.addTask {
                         do { return Arrival(source: source, answer: try await ask()) } catch { return Arrival(source: source, answer: .failed) }
                     }
                 }
+                if !sources.isEmpty { group.addTask { try? await Task.sleep(for: patience); return Arrival(source: nil, answer: SourceAnswer()) } }
                 for await arrival in group {
                     if Task.isCancelled { break }
-                    answers[arrival.source] = arrival.answer
-                    let merged = mergeSources(answers, durationMs: durationMs, pending: Set(sources.keys).subtracting(answers.keys))
+                    if let source = arrival.source { answers[source] = arrival.answer } else { late = true }
+                    let merged = mergeSources(answers, durationMs: durationMs, pending: late ? [] : Set(sources.keys).subtracting(answers.keys))
                     // Only a change is sent.
                     if merged != last { last = merged; continuation.yield(merged) }
+                    if answers.count == sources.count { break }
                 }
+                group.cancelAll()
             }
             if !Task.isCancelled, !answers.values.contains(where: \.failed) { cache[key] = mergeSources(answers, durationMs: durationMs) }
             continuation.finish()
@@ -284,25 +290,6 @@ public func lookUp(
 
 /// What the services send, and what to ask them. Nothing here fetches.
 public enum SkipTimes {
-    /// The ids a skip lookup goes by. `titleId` is the title's id, `videoId` the episode's
-    /// ("tt1234:2:8", "kitsu:42:8").
-    public struct Target: Hashable, Sendable {
-        public var season: Int?
-        public var episode: Int?
-        public var imdb: String?
-        public var kitsu: Int?
-    }
-
-    public static func target(titleId: String, videoId: String) -> Target {
-        let rest = videoId.removePrefix(titleId).removePrefix(":").split(on: ":").compactMap { Int($0) }
-        return Target(
-            season: rest.count >= 2 ? rest[rest.count - 2] : nil,
-            episode: rest.last,
-            imdb: titleId.startsWith("tt") ? titleId : nil,
-            kitsu: titleId.startsWith("kitsu:") ? Int(titleId.removePrefix("kitsu:").substringBefore(":")) : nil
-        )
-    }
-
     /// What a cached merge is kept under: the video and the file's length in whole seconds.
     public static func cacheKey(videoId: String, durationMs: Int) -> String { "\(videoId)|\(durationMs / 1000)" }
 
@@ -384,6 +371,12 @@ public enum SkipTimes {
         return SourceAnswer(found.sorted { $0.startMs < $1.startMs })
     }
 
+    /// AniSkip matches times sent in for a length within about 20 s of the one asked for.
+    static func aniSkipFits(_ body: JSON?, lengthSec: Int) -> Bool {
+        guard let o = body?.object, o["found"]?.looseBool == true else { return true }
+        return (o.array("results") ?? []).allSatisfy { num($0.object, "episodeLength").map { abs($0 - Double(lengthSec)) <= 19 } ?? false }
+    }
+
     // MARK: Requests
 
     public static func skipDbURL(imdb: String, season: Int?, episode: Int?, durationSec: Int) -> String {
@@ -397,10 +390,10 @@ public enum SkipTimes {
         "https://api.introdb.app/segments?imdb_id=\(imdb)&season=\(season)&episode=\(episode)"
     }
 
-    public static func theIntroDbURL(imdb: String, season: Int?, episode: Int?, durationMs: Int) -> String {
-        var q = "imdb_id=\(imdb)"
-        if let season, let episode { q += "&season=\(season)&episode=\(episode)" }
-        if durationMs > 0 { q += "&duration_ms=\(durationMs)" }
+    /// Without the length: the answer is the same, and what was asked before it was known serves then.
+    public static func theIntroDbURL(_ p: SkipPlace) -> String {
+        var q = p.tmdb.map { "tmdb_id=\($0)" } ?? "imdb_id=\(p.imdb ?? "")"
+        if let season = p.season, let episode = p.episode { q += "&season=\(season)&episode=\(episode)" }
         return "https://api.theintrodb.org/v4/media?\(q)"
     }
 

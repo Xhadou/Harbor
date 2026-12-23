@@ -93,24 +93,41 @@ struct PickerModes: View {
 struct PickerNotes: View {
     let model: AppModel
     let desk: SourceDesk
+    let state: PickerState
     let request: SourcesRequest
     let released: String?
+    /// To the next part of the page.
+    let gap: CGFloat
     let recheck: () -> Void
     let loosen: (StreamChoices.Safety) -> Void
+    /// What went wrong, as far as it is told: a note would push the rows from under the pointer.
+    @State private var told = Wrong()
+
+    private struct Wrong: Equatable { var debrid: DebridDesk.Trouble?, failures: [AddonAnswer] = [] }
+    private var wrong: Wrong { Wrong(debrid: model.extras.debrids.troubles.first, failures: desk.done ? desk.failures : []) }
+    private func tell() { if !state.inUse, told != wrong { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { told = wrong } } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let fault = model.extras.debrids.troubles.first {
+            if let fault = told.debrid {
                 note(DebridTroubleNote.title(fault), tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."))
             }
-            if desk.done, !desk.failures.isEmpty {
-                note(desk.failures.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": desk.failures.count]),
-                     desk.failures.map { "\($0.name.isEmpty ? tr("Addon") : $0.name) — \($0.failure.map(PickerWords.failure) ?? "")" }.joined(separator: " · "))
+            if !told.failures.isEmpty {
+                note(told.failures.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": told.failures.count]),
+                     told.failures.map { "\($0.name.isEmpty ? tr("Addon") : $0.name) — \($0.failure.map(PickerWords.failure) ?? "")" }.joined(separator: " · "))
             }
-            if desk.found.all.isEmpty { if desk.done { nothing.transition(.opacity) } else { waiting } } else if desk.done { few }
+            if none { if desk.done { nothing.transition(.opacity) } else { waiting } } else if desk.done { few }
         }
         .animation(Motion.pick(Motion.open, reduce: model.reduceMotion), value: desk.done)
+        // With nothing to say it takes no room.
+        .padding(.bottom, told == Wrong() && !none && !(desk.done && scarce) ? 0 : gap)
+        .onChange(of: wrong, initial: true) { tell() }
+        .onChange(of: state.holding) { tell() }
     }
+
+    private var none: Bool { model.active?.kid == true ? desk.found.playable.isEmpty : desk.found.all.isEmpty }
+    /// One or two sources are left of more.
+    private var scarce: Bool { desk.found.all.count <= 2 && desk.found.raw > desk.found.all.count && desk.safety != .off }
 
     private func note(_ title: String, _ words: String) -> some View {
         HStack(spacing: 18) {
@@ -139,7 +156,28 @@ struct PickerNotes: View {
         return Date().timeIntervalSince(day) / 86_400
     }
 
-    @ViewBuilder private var nothing: some View {
+    /// Plugins that said why they have nothing, lately.
+    private var outages: some View {
+        let desk = PluginDesk.shared, adult = model.adultPlugins
+        let out = (model.flag("pluginsEnabled") ? desk.plugins.filter { $0.runs(adult: adult) } : []).compactMap { p -> (name: String, why: String)? in
+            guard let h = desk.health[p.id], let why = h.skip, let at = h.skipped, at.timeIntervalSinceNow > -180 else { return nil }
+            return (p.entry.name, why)
+        }
+        return Group {
+            if !out.isEmpty {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(tr("Sources unavailable")).font(Typeface.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                    ForEach(out, id: \.name) { o in Text("\(Text(o.name).fontWeight(.semibold).foregroundStyle(Theme.ink)) · \(o.why)").font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18).padding(.vertical, 13).background(Theme.elevated, in: .rect(cornerRadius: 14))
+            }
+        }
+    }
+
+    private var nothing: some View { VStack(alignment: .leading, spacing: 12) { outages; reasons } }
+
+    @ViewBuilder private var reasons: some View {
         let found = desk.found, off = desk.safety == .off || model.setting("streamFilterLevel")?.string == "off"
         if found.raw == 0 {
             if desk.asked == 0 {
@@ -187,7 +225,7 @@ struct PickerNotes: View {
 
     @ViewBuilder private var few: some View {
         let n = desk.found.all.count, gone = desk.found.raw - n
-        if n <= 2, gone > 0, desk.safety != .off {
+        if scarce {
             HStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(n == 1 ? tr("Only 1 source after filtering") : tr("Only 2 sources after filtering")).font(Typeface.body.weight(.semibold)).foregroundStyle(Theme.ink)
@@ -202,6 +240,28 @@ struct PickerNotes: View {
             .padding(.horizontal, 18).padding(.vertical, 13)
             .background(Theme.elevated, in: .rect(cornerRadius: 14))
             .transition(.opacity)
+        }
+    }
+}
+
+/// Why a source marked as cached may still not play (cached-tip.tsx).
+struct CachedTip: View {
+    let model: AppModel
+    @State private var open = false
+
+    var body: some View {
+        let flip = { withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { open.toggle() } }
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: flip) {
+                Label(tr("Says “cached” but won’t play?"), systemImage: "questionmark.circle").labelStyle(.titleAndIcon).font(Typeface.small.weight(.medium)).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).foregroundStyle(open ? Theme.inkMuted : Theme.inkSubtle).spot("cachedTip", radius: 8, press: flip)
+            if open {
+                Text(tr("“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Harbor problem: pick another source, or give it a minute to finish caching and try again."))
+                    .font(Typeface.small).foregroundStyle(Theme.inkMuted).lineSpacing(3).frame(maxWidth: 520, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).padding(.vertical, 11).background(Theme.elevated.opacity(0.7), in: .rect(cornerRadius: 12))
+                    .transition(.opacity)
+            }
         }
     }
 }

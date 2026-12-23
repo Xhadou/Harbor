@@ -28,6 +28,10 @@ final class SourceDesk {
     private(set) var failures: [AddonAnswer] = []
     var asked: Int { askedIds.count }
     private var askedIds: [String] = []
+    /// Those that haven't said anything yet.
+    private(set) var pending: [String] = []
+    /// The addon the source of last time comes from, while nothing starts because of it.
+    private(set) var awaited: String?
     /// What may start by itself, best first, once it is time to.
     private(set) var order: [ScoredStream] = []
     /// It took too long to start anything by itself: the list is the viewer's, and goes on growing.
@@ -44,6 +48,14 @@ final class SourceDesk {
     @ObservationIgnored private var brief: SourceBrief?
     /// What the services hold in their own lists, once they said so.
     @ObservationIgnored private var held: DebridDesk.Libraries?
+    @ObservationIgnored private var look: (() -> Void)?
+
+    /// Nothing starts by itself any more: the list as it is by now, and what still comes.
+    func leaveToViewer() {
+        guard !gaveUp else { return }
+        withAnimation(Motion.quick) { gaveUp = true; awaited = nil }
+        look?()
+    }
 
     /// Runs until every addon has answered. `partial`: whether the list is drawn on the way there.
     /// `balanced`: whatever the profile's safety filter is. `again`: every addon is asked anew.
@@ -51,7 +63,7 @@ final class SourceDesk {
     func run(_ request: SourcesRequest, model: AppModel, partial: Bool, balanced: Bool = false, again: Bool = false, auto: AutoPick? = nil,
              host: @escaping @MainActor () -> RoomSource? = { nil }) async {
         self.request = request; self.model = model
-        streams = [:]; failures = []; order = []; askedIds = []; held = nil
+        streams = [:]; failures = []; order = []; askedIds = []; pending = []; awaited = nil; held = nil
         done = false; gaveUp = false
         // Whoever saves a file picks it by eye, or wants a whole season's: nothing is held back.
         let saving = request.download || !request.season.isEmpty
@@ -78,6 +90,7 @@ final class SourceDesk {
         if own.isEmpty {
             let search = model.client.answers(all, brief.question, choices: choices, plugins: plugins.isEmpty ? nil : model.pluginAnswers(request), ahead: model.ahead)
             askedIds = search.asked
+            withAnimation(Motion.quick) { pending = search.asked }
             if await listen(search.answers, desk: desk, began: began, partial: partial, auto: auto, host: host) { return }
         } else { streams[0] = own }
         guard !Task.isCancelled else { return }
@@ -93,6 +106,7 @@ final class SourceDesk {
     private func finish(_ auto: AutoPick?, _ host: @MainActor () -> RoomSource?) async {
         await rank()
         guard !Task.isCancelled else { return }
+        awaited = nil
         if let auto, !gaveUp { order = candidates(found, auto, host()).list }
         done = true
     }
@@ -116,13 +130,22 @@ final class SourceDesk {
             wake = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { out.yield(.look) } }
         }
         let limit = auto.map { _ in Task { while !Task.isCancelled { try? await Task.sleep(for: .seconds(AutoSettle.most)); out.yield(.look) } } }
-        defer { feed.cancel(); late?.cancel(); wake?.cancel(); limit?.cancel() }
+        self.look = { out.yield(.look) }
+        defer { feed.cancel(); late?.cancel(); wake?.cancel(); limit?.cancel(); self.look = nil }
+        // Whether one of them is waited for is known before any has answered.
+        if auto?.last == true || auto?.season == true { out.yield(.look) }
 
         for await event in events {
             if case .answer(let answer) = event {
                 answered.append(answer.id)
+                if let i = pending.firstIndex(of: answer.id) { withAnimation(Motion.quick) { _ = pending.remove(at: i) } }
                 if answer.failure == nil { streams[answer.place] = answer.streams } else { withAnimation(Motion.quick) { failures.append(answer) } }
-                if answer.streams.isEmpty { if auto == nil || first == nil { continue } } else if first == nil { first = .now }
+                if answer.streams.isEmpty, !(gaveUp && auto != nil) { if auto == nil || first == nil { continue } } else if first == nil { first = .now }
+            }
+            if gaveUp, auto != nil {
+                auto = nil
+                await rank(); drawn = .now
+                continue
             }
             if let wish = auto {
                 // The last answer: everything is weighed together then.
@@ -141,7 +164,10 @@ final class SourceDesk {
                 let at = AutoSettle.Now(sinceStart: began.duration(to: .now).seconds, sinceFirst: first.map { $0.duration(to: .now).seconds }, asked: askedIds, answered: answered, resumes: wish.last)
                 let (go, again) = settle.ready(at, choice, list)
                 if go, model?.starting(list, host: host()) != nil { order = list; return true }
-                if settle.awaitsLast(at, choice, list) { patience = .now }
+                let waits = settle.awaitsLast(at, choice, list)
+                if waits { patience = .now }
+                let name = waits ? choice.last?.addonId.flatMap { id in model?.addon(like: id)?.name } : nil
+                if name != awaited { withAnimation(Motion.quick) { awaited = name } }
                 if patience.duration(to: .now) >= .seconds(AutoSettle.most) {
                     auto = nil
                     found = now
@@ -192,6 +218,12 @@ private extension Duration {
 }
 
 extension AppModel {
+    /// The addon as installed, by its own id or by one it goes by.
+    func addon(like id: String) -> Addon? {
+        let all = addons + pluginAddons
+        return all.first { $0.id == id } ?? all.first { PlayedSource.identity($0.id) == PlayedSource.identity(id) }
+    }
+
     /// Asks the addons for what Play would start while it is still being looked at, where the profile wants Play
     /// to be quick (stream-prefetch.tsx).
     func lookAhead(_ r: SourcesRequest) {

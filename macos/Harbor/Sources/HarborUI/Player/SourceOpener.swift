@@ -24,6 +24,14 @@ enum OpenFailure: Error, Equatable {
     /// No file of the torrent is surely the episode asked for.
     case wrongEpisode
     case failed(String)
+
+    /// What `PickTrouble` has words for.
+    var code: String {
+        switch self {
+        case .wrongEpisode: "episode-unconfirmed"
+        case .failed(let c): c
+        }
+    }
 }
 
 /// Makes of a picked source what mpv can open (streams/resolve.ts): a link as it is, or where its
@@ -66,26 +74,32 @@ final class SourceOpener {
             }
             var ask = StreamProxy.Source(url, headers: headers)
             ask.transcode = attempt == .repacked
-            let session = try await engine.proxy.open(ask)
+            let session = try await proxied(ask, by: engine)
             return OpenedSource(url: session.url, live: r.isLive, highBitrate: high, proxy: session)
         }
         if let torrent = TorrentSource(stream) { return try await open(torrent, source, for: r, attempt: attempt, highBitrate: high, peers: peers) }
         if let id = stream.ytId, let engine = extras.engine() {
-            let live = try await engine.trailers.resolve(id, quality: .p1080)
+            let live: Trailers.Live
+            do { live = try await engine.trailers.resolve(id, quality: .p1080) } catch is CancellationError { throw CancellationError() } catch { throw OpenFailure.failed("youtube-only") }
             if live.audioURL == nil && !live.transcode { return OpenedSource(url: live.url, headers: live.headers) }
             var ask = StreamProxy.Source(live.url, headers: live.headers, audioURL: live.audioURL)
             ask.transcode = live.transcode
-            let session = try await engine.proxy.open(ask)
+            let session = try await proxied(ask, by: engine)
             return OpenedSource(url: session.url, proxy: session)
         }
-        throw OpenFailure.failed("unknown kind of source")
+        throw OpenFailure.failed(PickTrouble.code(stream, services: true, peers: true) ?? "no-source")
+    }
+
+    private func proxied(_ ask: StreamProxy.Source, by engine: Engine) async throws -> StreamProxy.Session {
+        do { return try await engine.proxy.open(ask) } catch is CancellationError { throw CancellationError() } catch { throw OpenFailure.failed("stream-proxy-start-failed") }
     }
 
     // MARK: Torrents
 
     func open(_ t: TorrentSource, for r: PlaybackRequest, highBitrate: Bool) async throws -> OpenedSource {
         leaving.removeValue(forKey: t.infoHash)?.cancel()
-        let engine = try await extras.torrents()
+        let engine: TorrentEngine
+        do { engine = try await extras.torrents() } catch is CancellationError { throw CancellationError() } catch { throw OpenFailure.failed("engine-not-ready") }
         let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)
         held.insert(added.infoHash)
         let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }

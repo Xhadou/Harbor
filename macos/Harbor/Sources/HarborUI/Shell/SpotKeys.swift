@@ -32,6 +32,20 @@ final class SpotKeys {
     fileprivate func place(_ id: String, _ frame: CGRect, _ press: @escaping () -> Void) { spots[id] = Spot(frame: frame, press: press) }
     fileprivate func drop(_ id: String) { spots[id] = nil }
 
+    /// The keys, or the pointer, have been on a control of the page.
+    private(set) var used = false
+    /// The keys were on it last, not the pointer.
+    private(set) var stepped = false
+    /// Where the pointer rested at the last step: until it moves, what slides under it isn't pointed at.
+    private var rested = NSEvent.mouseLocation
+
+    /// A row the pointer is on is lit as if the keys were there: one light for both.
+    func point(_ id: String) {
+        guard id != lit, rested != NSEvent.mouseLocation else { return }
+        (used, stepped) = (true, false)
+        set(id)
+    }
+
     func has(_ id: String) -> Bool { spots[id] != nil }
 
     /// False when nothing stands that way. `start`: where the keys begin.
@@ -48,7 +62,7 @@ final class SpotKeys {
         return true
     }
 
-    private func go(_ id: String) { set(id); moved(id) }
+    private func go(_ id: String) { (used, stepped, rested) = (true, true, NSEvent.mouseLocation); set(id); moved(id) }
 
     /// The nearest that way: how far along counts once, how far aside counts more, unless they face each other.
     nonisolated static func nearest(_ spots: [String: CGRect], from f: CGRect, dx: Int, dy: Int) -> String? {

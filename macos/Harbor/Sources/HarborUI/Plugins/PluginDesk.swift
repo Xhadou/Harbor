@@ -12,6 +12,7 @@ final class PluginDesk {
         var ms = 0
         var count: Int?
         var error: String?, skip: String?, title: String?
+        var skipped: Date?
         var hosts: [String] = []
     }
     struct Line: Hashable {
@@ -294,6 +295,7 @@ final class PluginDesk {
         if p.entry.script, request.tmdb == nil {
             let why = "No TMDB id for \(request.title.isEmpty ? request.id : request.title)"
             health[p.id, default: Health()].skip = why
+            health[p.id]?.skipped = .now
             note(p.id, "warn", why)
             return .null
         }
