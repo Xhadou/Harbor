@@ -7,10 +7,10 @@ struct HeldRows: View {
     let model: AppModel
     let title: TitleRef
     let copies: [HeldCopy]
-    /// The place in the page's list the keys are on; these are its first.
-    let lit: Int?
+    let active: Bool
+    /// The page's; these are its first rows.
+    @Binding var light: ListLight
     let play: (HeldCopy) -> Void
-    @State private var hovered: Int?
 
     var body: some View {
         let last = model.lastSource(title)?.url
@@ -19,7 +19,7 @@ struct HeldRows: View {
                 if i == 0 || isLocal(copies[i - 1]) != isLocal(c) {
                     Text(isLocal(c) ? tr("On your disk") : tr("Home servers")).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted).padding(.top, i == 0 ? 0 : 12)
                 }
-                let on = i == lit || i == hovered, state = state(c)
+                let on = active && i == light.at, state = state(c)
                 Button { play(c) } label: {
                     HeldLine(copy: c, state: state, lit: on, playedLast: c.id == last)
                         .padding(18)
@@ -30,7 +30,7 @@ struct HeldRows: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(state == .inactive)
-                .onHover { hovered = $0 ? i : (hovered == i ? nil : hovered) }
+                .points($light, at: i)
                 .contextMenu {
                     Button(tr("Play this version")) { play(c) }
                     if model.active?.kid != true {

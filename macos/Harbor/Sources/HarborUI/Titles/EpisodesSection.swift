@@ -50,7 +50,7 @@ struct EpisodesSection: View {
                 list(items).id("\(group) \(layout) \(newest)").transition(.opacity)
             }
         }
-        .task(id: title.season) { if !kid { desk.need(title.season) } }
+        .task(id: title.season) { if !kid { desk.need(season: title.season, of: title) } }
     }
 
     // MARK: Heading
@@ -165,7 +165,7 @@ struct EpisodesSection: View {
         switch layout {
         case .list:
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(items) { e in row(e, next: e.id == next).onAppear { if !kid { desk.need(e.video.season) } }.transition(.opacity) }
+                ForEach(items) { e in row(e, next: e.id == next).onAppear { if !kid { desk.need(e.video) } }.transition(.opacity) }
             }
             .padding(.horizontal, Theme.pageInset - 16) // the rows' own inset, so the stills line up with the heading
         case .strip:
@@ -194,7 +194,7 @@ struct EpisodesSection: View {
     private func card(_ e: EpisodeItem, _ cell: CGFloat, _ lit: Bool, next: Bool) -> some View {
         EpisodeCard(model: model, title: title, item: e, width: cell, lit: lit, next: next, veiled: desk.hidden.contains(e.video.key))
             .contextMenu { menu(e) }
-            .onAppear { desk.need(e.video.season) }
+            .onAppear { desk.need(e.video) }
     }
 
     private func row(_ e: EpisodeItem, next: Bool, found: Bool = false) -> some View {
@@ -229,8 +229,7 @@ struct EpisodesSection: View {
     }
 
     private func reviews(_ e: EpisodeItem) {
-        guard let imdb, let b = model.browse, let m = title.meta else { return }
-        let at = SeasonEpisode(season: e.video.season, episode: e.video.episode)
+        guard let imdb, let b = model.browse, let m = title.meta, let at = e.video.place else { return }
         Task {
             var ids = title.trackedIds
             if ids == nil { ids = await b.browsing.trackedIds(of: m, facts: title.extras?.facts) }

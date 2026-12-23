@@ -133,8 +133,7 @@ struct SeasonDownloadView: View {
     let request: SourcesRequest
     let active: Bool
     @State private var season: SeasonDownload
-    @State private var focus = 0
-    @State private var hovered: Int?
+    @State private var light = ListLight()
     @FocusState private var focused: Bool
 
     init(model: AppModel, request: SourcesRequest, active: Bool) {
@@ -165,18 +164,18 @@ struct SeasonDownloadView: View {
                     .padding(.horizontal, Theme.pageInset).padding(.top, 104).padding(.bottom, 64)
                     .frame(maxWidth: .infinity)
                 }
-                .onChange(of: focus) { _, f in withAnimation(Motion.quick) { proxy.scrollTo(f, anchor: .center) } }
+                .onChange(of: light.steps) { withAnimation(Motion.quick) { proxy.scrollTo(light.at, anchor: .center) } }
             }
         }
         .background(Theme.canvas)
         .overlay(alignment: .topLeading) { BackButton(action: model.back) }
         .holdsKeys($focused, when: active, model: model)
         .onKeyPress(.escape) { model.back(); return .handled }
-        .onKeyPress(.upArrow) { focus = max(focus - 1, 0); return .handled }
-        .onKeyPress(.downArrow) { focus = min(focus + 1, max((season.packs?.count ?? 0) - 1, 0)); return .handled }
+        .onKeyPress(.upArrow) { light.step(max(light.at - 1, 0)); return .handled }
+        .onKeyPress(.downArrow) { light.step(min(light.at + 1, max((season.packs?.count ?? 0) - 1, 0))); return .handled }
         .onKeyPress(.return) {
             guard let packs = season.packs else { return .handled }
-            if packs.indices.contains(focus) { season.take(packs[focus].parsed) } else if packs.isEmpty { season.takeEach() }
+            if packs.indices.contains(light.at) { season.take(packs[light.at].parsed) } else if packs.isEmpty { season.takeEach() }
             return .handled
         }
         .task { await season.load() }
@@ -205,10 +204,10 @@ struct SeasonDownloadView: View {
     }
 
     private func row(_ s: ParsedStream, _ i: Int) -> some View {
-        let facts = SourceDescription.facts(s), lit = (i == focus && active) || hovered == i
+        let facts = SourceDescription.facts(s), lit = i == light.at && active
         let line = (facts.facts + sourceNotes(s, model.extras.debrids) + [s.stream.addonName]).filter { !$0.isEmpty }.joined(separator: " · ")
         let taken = season.taken.contains(s)
-        return Button { focus = i; season.take(s) } label: {
+        return Button { light.at = i; season.take(s) } label: {
             HStack(spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(facts.quality).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
@@ -234,7 +233,7 @@ struct SeasonDownloadView: View {
         }
         .buttonStyle(.plain)
         .contextMenu { SourceMenuItems(model: model, source: s) }
-        .onHover { hovered = $0 ? i : (hovered == i ? nil : hovered) }
+        .points($light, at: i)
     }
 
     private var none: some View {

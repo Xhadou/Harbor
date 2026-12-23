@@ -64,7 +64,12 @@ final class EpisodesModel {
     @ObservationIgnored private var imdb: String?
     @ObservationIgnored private var remote: String?
     @ObservationIgnored private var hiding: HiddenEpisodes?
-    @ObservationIgnored private var byKey: (count: Int, all: [String: Video]) = (-1, [:])
+    /// The episodes by where they aired.
+    @ObservationIgnored private var placed: (count: Int, by: [SeasonEpisode: Video]) = (-1, [:])
+    /// Only what the installed addons say is wanted.
+    @ObservationIgnored private var strict = false
+    /// An anime addon's entry: a part of a show, or all of it as one season.
+    @ObservationIgnored private var isEntry = false
     @ObservationIgnored private var session: BrowseSession?
     @ObservationIgnored private var turn = 0
 
@@ -77,13 +82,14 @@ final class EpisodesModel {
         hidden = hiding?.of(m.id) ?? []
         let tt = m.imdbId ?? m.id
         imdb = tt.hasPrefix("tt") ? String(tt.prefix { $0 != ":" }) : nil
-        let strict = b.sources(model.addons).strict
+        strict = b.sources(model.addons).strict
+        isEntry = m.videos.contains { $0.aired != nil || $0.place == nil }
         if let key = b.tmdbKey, let found = await b.tmdb.showId(key, m) { show = found; own = strict }
         remote = imdb ?? show
         ready = true
         for s in asked { fetch(s) }
         async let order: Void = reorder(title, model)
-        async let kinds: Void = findKinds(model)
+        async let kinds: Void = findKinds(title, model)
         if let show {
             let named = strict ? [:] : await b.episodes.seasonNames(show)
             withAnimation(Motion.quick) { names = named }
@@ -96,7 +102,13 @@ final class EpisodesModel {
     }
 
     /// A season's words and scores, once it is looked at.
-    func need(_ season: Int) {
+    func need(_ v: Video) { if let s = v.place?.season { need(s) } }
+
+    func need(season: Int, of title: TitleModel) {
+        for s in Set((title.meta?.videos ?? []).filter { $0.season == season }.compactMap(\.place?.season)) where !isEntry { need(s) }
+    }
+
+    private func need(_ season: Int) {
         guard asked.insert(season).inserted, ready else { return }
         fetch(season)
     }
@@ -119,12 +131,24 @@ final class EpisodesModel {
     // MARK: TheTVDB's orders
 
     private func wantsTvdb(_ model: AppModel) -> Bool { model.setting("episodeOrderProvider")?.string != "tmdb" }
+
+    /// Without a key of the profile's own Harbor's service asks for anime only.
+    private func tvdb(_ title: TitleModel) -> Tvdb? { session.flatMap { $0.tvdb.hasKey || title.isAnime && !strict ? $0.tvdb : nil } }
+
+    /// TMDB says it is anime, which the id didn't tell.
+    func turnedOutAnime(_ title: TitleModel, _ model: AppModel) async {
+        guard ready, order == nil, kinds.isEmpty, session?.tvdb.hasKey == false else { return }
+        async let order: Void = reorder(title, model)
+        async let kinds: Void = findKinds(title, model)
+        _ = await (order, kinds)
+    }
+
     private func kind(_ model: AppModel) -> TvdbOrder.Kind? {
         wantsTvdb(model) ? TvdbOrder.Kind(setting: model.setting("tvdbSeasonType")?.string ?? "aired") : nil
     }
 
-    private func findKinds(_ model: AppModel) async {
-        guard let t = session?.tvdb, let remote, wantsTvdb(model), model.flag("tvdbOrderPanel") else { return }
+    private func findKinds(_ title: TitleModel, _ model: AppModel) async {
+        guard let t = tvdb(title), let remote, wantsTvdb(model), model.flag("tvdbOrderPanel") else { return }
         let found = await t.kinds(remote)
         withAnimation(Motion.quick) { kinds = found }
     }
@@ -132,20 +156,24 @@ final class EpisodesModel {
     private func reorder(_ title: TitleModel, _ model: AppModel) async {
         turn += 1
         let now = turn
-        guard let t = session?.tvdb, let remote, let kind = kind(model) else { return withAnimation(Motion.quick) { order = nil } }
+        guard let t = tvdb(title), let remote, let kind = kind(model) else { return withAnimation(Motion.quick) { order = nil } }
         let language = Tvdb.language(session?.browsing.options.language ?? "")
-        let found = await t.order(remote, kind, language: language)
+        let all = await t.order(remote, kind, language: language), found = all.flatMap { own($0, title) }
         guard now == turn else { return }
         withAnimation(Motion.quick) {
             order = found
             ordered = found.flatMap { o in
-                let at = title.opening?.episode
+                let at = title.opening?.episode.place
                 return (o.seasons.first { s in at.map { a in s.episodes.contains { $0.season == a.season && $0.episode == a.episode } } ?? false } ?? o.seasons.first)?.number
             }
         }
-        guard let found, !found.named else { return }
-        let named = await t.named(found, remote, language: language)
-        if now == turn { withAnimation(Motion.quick) { order = named } }
+        guard let all, found != nil, !all.named else { return }
+        let named = await t.named(all, remote, language: language)
+        if now == turn { withAnimation(Motion.quick) { order = own(named, title) } }
+    }
+
+    private func own(_ o: TvdbOrder, _ title: TitleModel) -> TvdbOrder? {
+        isEntry ? o.of(title.meta?.videos ?? [], rest: tr("Extras")) : o
     }
 
     func pick(_ kind: TvdbOrder.Kind?, _ title: TitleModel, _ model: AppModel) {
@@ -158,14 +186,26 @@ final class EpisodesModel {
 
     // MARK: What is listed
 
-    private func video(_ season: Int, _ episode: Int, _ title: TitleModel) -> Video {
+    private func listed(_ season: Int, _ episode: Int, _ title: TitleModel) -> Video? {
         let all = title.meta?.videos ?? []
-        if byKey.count != all.count { byKey = (all.count, Dictionary(all.map { ($0.key, $0) }) { a, _ in a }) }
-        return byKey.all["\(season):\(episode)"] ?? Video(id: "\(imdb ?? title.meta?.id ?? title.ref.id):\(season):\(episode)", season: season, episode: episode)
+        if placed.count != all.count {
+            placed = (all.count, Dictionary(all.compactMap { v in v.place.map { ($0, v) } }) { a, _ in a })
+        }
+        return placed.by[SeasonEpisode(season: season, episode: episode)]
+    }
+
+    /// The episodes under the addon's own numbers.
+    private func own(_ list: [SeasonEpisode], _ title: TitleModel) -> [EpisodeItem] {
+        let all = Dictionary((title.meta?.videos ?? []).map { ($0.key, $0) }) { a, _ in a }
+        return list.compactMap { all[$0.key].map { item($0) } }
+    }
+
+    private func video(_ season: Int, _ episode: Int, _ title: TitleModel) -> Video {
+        listed(season, episode, title) ?? Video(id: "\(imdb ?? title.meta?.id ?? title.ref.id):\(season):\(episode)", season: season, episode: episode)
     }
 
     private func item(_ v: Video, over: EpisodeNote? = nil) -> EpisodeItem {
-        let note = notes[v.season]?[v.episode], score = scores[v.key]
+        let at = v.place, note = at.flatMap { notes[$0.season]?[$0.episode] }, score = at.flatMap { scores[$0.key] }
         var shown = v.noted(note, own: own)
         // TheTVDB's words come before TMDB's, where it has any.
         if let over { shown = shown.noted(over); if note?.still != nil || v.thumbnail != nil { shown.thumbnail = note?.still ?? v.thumbnail } }
@@ -179,6 +219,7 @@ final class EpisodesModel {
     func items(_ title: TitleModel, newest: Bool = false, hides: Bool = true) -> [EpisodeItem] {
         var list: [EpisodeItem]
         if let a = arcNow { list = a.episodes.map { item(video($0.season, $0.episode, title)) } }
+        else if let s = seasonNow, s.number == TvdbOrder.rest { list = own(s.episodes.map { SeasonEpisode(season: $0.season, episode: $0.episode) }, title) }
         else if let s = seasonNow { list = s.episodes.map { item(video($0.season, $0.episode, title), over: $0.note) } }
         else { list = title.episodes.map { item($0) }; if newest { list.reverse() } }
         var seen = Set<String>()
@@ -209,7 +250,7 @@ final class EpisodesModel {
         if asksAi {
             switch answer {
             case .none, .asking: return []
-            case .found(let l): return l.map { item(video($0.season, $0.episode, title)) }
+            case .found(let l): return own(l, title)
             case .missed: break
             }
         }
@@ -219,7 +260,7 @@ final class EpisodesModel {
     /// The words of every season, for the search to look through.
     func gather(_ title: TitleModel) async {
         guard let b = session, let show, !gathering else { return }
-        let missing = title.seasons.filter { $0 > 0 && notes[$0] == nil }
+        let missing = Set((title.meta?.videos ?? []).compactMap(\.place?.season)).filter { $0 > 0 && notes[$0] == nil }.sorted()
         guard !missing.isEmpty else { return }
         gathering = true
         for start in stride(from: 0, to: missing.count, by: 4) where searching {
@@ -254,7 +295,7 @@ final class EpisodesModel {
         }
         let by = Dictionary(grouping: title.meta?.videos ?? [], by: \.season)
         return title.seasons.map { n in
-            let (name, pill) = named(n, names[n]), all = by[n] ?? []
+            let all = by[n] ?? [], (name, pill) = named(n, isEntry ? nil : names[n])
             let year = all.compactMap(\.released).min().map { String($0.prefix(4)) }
             return .init(id: .season(n), name: name, pill: pill, note: [count(all.count), year].compactMap { $0 }.joined(separator: " · "), special: n == 0)
         }
@@ -267,7 +308,7 @@ final class EpisodesModel {
             case .arc(let id): arc = id
             case .ordered(let n):
                 ordered = n
-                if title.seasons.contains(n), order?.kind == .aired { title.season = n }
+                if !isEntry, title.seasons.contains(n), order?.kind == .aired { title.season = n }
             }
         }
     }
@@ -291,7 +332,7 @@ final class EpisodesModel {
         guard let m = title.meta, !list.isEmpty else { return }
         Task {
             guard await model.setWatched(m, episodes: list, on: on) else { return model.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle") }
-            let keys = list.map { "\($0.season):\($0.episode)" }
+            let keys = list.map(\.key)
             withAnimation(Motion.quick) { if on { title.watched.formUnion(keys) } else { title.watched.subtract(keys) } }
         }
     }

@@ -22,9 +22,9 @@ final class BrowseSession {
     @ObservationIgnored private var listedScores: [String: Double] = [:]
     @ObservationIgnored var mdblistKey: String?
     @ObservationIgnored var tbKey: String?
-    @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, kept: FileStore("tvdb")) } } }
-    /// With the profile's own key only.
-    @ObservationIgnored private(set) var tvdb: Tvdb?
+    @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, service: service, kept: FileStore("tvdb")) } } }
+    @ObservationIgnored private(set) var tvdb: Tvdb
+    @ObservationIgnored private let service: String
     @ObservationIgnored let episodes: EpisodeBook
     @ObservationIgnored let http: HTTPClient
     /// What the cards say of their titles.
@@ -117,6 +117,8 @@ final class BrowseSession {
         trackers = model.trackers
         sites = model.extras.sites
         outside = model.outside
+        self.service = service
+        tvdb = Tvdb(http: outside, key: nil, service: service, kept: FileStore("tvdb"))
         episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
         wikidata = WikidataAwards(http: outside, kept: FileStore("awards"))

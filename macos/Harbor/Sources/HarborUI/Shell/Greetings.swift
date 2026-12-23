@@ -183,7 +183,7 @@ private struct SetupCard: View {
         case .done:
             VStack(alignment: .leading, spacing: 10) {
                 Text(tr("You're set.")).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.ink)
-                Text(signedIn ? tr("Signed in as {name}.", ["name": model.active?.name ?? ""]) : tr("Not signed in. You can sign in from Settings."))
+                if signedIn { Text(tr("Signed in as {name}.", ["name": model.active?.name ?? ""])) }
                 Text(sources.isEmpty ? tr("No streaming source yet. Harbor will ask for one the first time you press Play.")
                     : sources.count == 1 ? tr("One streaming source is ready.") : tr("{n} streaming sources are ready.", ["n": sources.count]))
                 Text(tr("Subtitle languages, streaming services and the TMDB key are in Settings."))
