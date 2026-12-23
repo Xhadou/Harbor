@@ -305,3 +305,12 @@ private extension AnimeHit {
             imdbRating: a.double("averageRating").map { Num.oneDecimal($0 / 10) }), format: a.content("subtype"), mal: nil)
     }
 }
+
+extension Browsing {
+    /// People by name, best known first, for the Calendar to follow.
+    public func people(named query: String) async -> [PersonHit] {
+        let q = query.trimmed
+        guard !q.isEmpty, case .tmdb(_, let people)? = try? await searchTmdb(q) else { return [] }
+        return Array(people.prefix(8))
+    }
+}

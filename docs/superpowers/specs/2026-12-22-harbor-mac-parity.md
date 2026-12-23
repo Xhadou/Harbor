@@ -37,8 +37,8 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Discover, Movies, Shows, Anime                                                             | partly | No picks queue (Discovery Queue), Tune anime, MyAnimeList and AniList list rows, daily hero themes                                                               |
 | Kids                                                                                       | partly | No games and facts page                                                                                                                                          |
 | Library: saved, history                                                                    | partly | No PublicMetaDB, My Groups                                                                                                                                       |
-| Calendar                                                                                   | partly | No side filters by provider, country and people; no release webhooks                                                                                             |
-| Collections: own, film series                                                              | partly | No community collections, sending to a friend, tags as filters across collections                                                                                |
+| Calendar                                                                                   | partly | No release webhooks                                                                                                                                              |
+| Collections: own, film series                                                              | partly | No community collections, sending to a friend                                                                                                                     |
 | People, person page                                                                        | partly | No explanation of the rank, no medals, no "born today"                                                                                                           |
 | Studio, network, country, genre and year lists                                             | partly | The list, without the facts, people and franchises around it                                                                                                     |
 | Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                                                  |
@@ -79,7 +79,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Sources looked up before Play is pressed                                 | yes    | From a title's page and a Continue Watching card          |
 | Table to sort and filter                                                 | yes    | Beside the Stremio list; the Condensed picker isn't there |
 | Harbor's pick and its reasons, why nothing was found, addons that failed | yes    | In the Table                                              |
-| Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards          |
+| Local copy or stream, home servers                                       | yes    |                                                           |
 | Cache on the service, copy link, open in browser                         | yes    |                                                           |
 
 ## Player
