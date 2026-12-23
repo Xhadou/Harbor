@@ -46,7 +46,7 @@ public final class AppModel {
     public internal(set) var home = HomeContent()
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
-    @ObservationIgnored private var allRows: [ShelfRow] = []
+    @ObservationIgnored var allRows: [ShelfRow] = []
     /// What Settings' choice for the big picture gave.
     @ObservationIgnored private var heroPool: [TitleRef] = []
 
@@ -116,7 +116,9 @@ public final class AppModel {
     var framesTurn = 0
     @ObservationIgnored var wearsIcon = false
     /// What the trackers last had part-way, and shows' pages for the next episodes (Home/ContinueDesk.swift).
-    @ObservationIgnored var keptPlaces: [Tracker: [TrackerPlace]] = [:]
+    @ObservationIgnored var keptPlaces: [Tracker?: [TrackerPlace]] = [:]
+    /// Where the trackers' rows stand among Home's.
+    @ObservationIgnored var trackedAt = 0
     @ObservationIgnored var keptShows: [String: (at: Int, meta: Meta)] = [:]
     /// Questions over the whole window: which copy to play, what a title is.
     let desk = HomeDesk()
@@ -545,7 +547,10 @@ public final class AppModel {
         extras.sports.check()
         Task { await b.loadLibrary() }
         Task { await b.warm() }
-        Task { await b.lists.connect() }
+        Task {
+            await b.readElsewhere()
+            await extras.trackerRows.refresh()
+        }
     }
 
     /// Each addon's browsable film and show catalogues, in the addons' order; Cinemeta's top lists
@@ -567,6 +572,7 @@ public final class AppModel {
         let own = collectionShelves(), groups = extras.groups.shelves, sources = sourceShelves()
         async let readPins = pinnedShelves()
         async let readFilms = letterboxdShelves()
+        let tracked = await extras.trackerRows.shelves()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
         let curated = await curatedRows(), pins = await readPins, films = await readFilms
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
@@ -574,7 +580,7 @@ public final class AppModel {
             named.removeAll { !fresh.contains($0.0) }
         }
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
-        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + offered(films, "Letterboxd") + offered(curated, nil)
+        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(films, "Letterboxd") + offered(curated, nil)
             + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
@@ -588,7 +594,8 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return groups + sources + own + pins + films + curated + wanted.enumerated().compactMap { i, pair in
+        trackedAt = groups.count + sources.count + own.count + pins.count
+        return groups + sources + own + pins + tracked + films + curated + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
@@ -700,7 +707,7 @@ public final class AppModel {
         // A row picked on Home itself, before what Settings say.
         if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick(row.items), !own.isEmpty { return own }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick(rows.first { $0.isTitles && !$0.id.hasPrefix("collection-") }?.items ?? rows.first(where: \.isTitles)?.items ?? [])
+        return pool.count >= 4 ? pool : pick(rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? [])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.

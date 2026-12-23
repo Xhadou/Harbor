@@ -1,0 +1,513 @@
+{
+ "now": 1798124400000,
+ "today": 1798070400000,
+ "items": {
+  "1": {
+   "type": "show",
+   "title": "By its number",
+   "status": "watching"
+  },
+  "2": {
+   "type": "show",
+   "title": "By IMDb",
+   "status": "plantowatch",
+   "imdb": "tt2"
+  },
+  "3": {
+   "type": "show",
+   "title": "By TMDB",
+   "status": "watching",
+   "tmdb": 33
+  },
+  "4": {
+   "type": "anime",
+   "title": "By MyAnimeList",
+   "status": "watching",
+   "mal": 44
+  },
+  "5": {
+   "type": "anime",
+   "title": "By Kitsu",
+   "status": "plantowatch",
+   "kitsu": 55
+  },
+  "6": {
+   "type": "show",
+   "title": "Dropped",
+   "status": "dropped"
+  },
+  "7": {
+   "type": "show",
+   "title": "Finished",
+   "status": "completed"
+  },
+  "8": {
+   "type": "movie",
+   "title": "A film",
+   "status": "plantowatch",
+   "tmdb": 88
+  },
+  "9": {
+   "type": "show",
+   "title": "Too far off",
+   "status": "watching"
+  },
+  "10": {
+   "type": "show",
+   "title": "Yesterday's",
+   "status": "watching"
+  },
+  "11": {
+   "type": "show",
+   "title": "This morning's",
+   "status": "watching"
+  }
+ },
+ "pages": [
+  {
+   "calendar": [
+    {
+     "simkl_id": 1,
+     "date": "2026-12-29T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 1,
+     "date": "2026-12-26T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 902,
+     "date": "2026-12-25T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 903,
+     "date": "2026-12-27T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 6,
+     "date": "2026-12-25T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 7,
+     "date": "2026-12-25T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 908,
+     "date": "2026-12-25T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 9,
+     "date": "2027-01-24T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 10,
+     "date": "2026-12-23T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 11,
+     "date": "2026-12-24T01:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 999,
+     "date": "2026-12-25T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 1000,
+     "date": "2026-12-25T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 1,
+     "date": "not a day",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    }
+   ],
+   "metadata": {
+    "1": {
+     "title": "x",
+     "ids": {}
+    },
+    "6": {
+     "title": "x",
+     "ids": {}
+    },
+    "7": {
+     "title": "x",
+     "ids": {}
+    },
+    "9": {
+     "title": "x",
+     "ids": {}
+    },
+    "10": {
+     "title": "x",
+     "ids": {}
+    },
+    "11": {
+     "title": "x",
+     "ids": {}
+    },
+    "902": {
+     "title": "x",
+     "ids": {
+      "imdb": "tt2"
+     }
+    },
+    "903": {
+     "title": "x",
+     "ids": {
+      "tmdb": "33"
+     }
+    },
+    "908": {
+     "title": "x",
+     "ids": {
+      "tmdb": 88
+     }
+    },
+    "999": {
+     "title": "Nobody's",
+     "ids": {}
+    }
+   }
+  },
+  {
+   "calendar": [
+    {
+     "simkl_id": 904,
+     "date": "2026-12-28T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    },
+    {
+     "simkl_id": 905,
+     "date": "2026-12-30T12:00:00.000Z",
+     "episode": {
+      "season": 1,
+      "episode": 1
+     }
+    }
+   ],
+   "metadata": {
+    "904": {
+     "title": "x",
+     "ids": {
+      "mal": "44"
+     }
+    },
+    "905": {
+     "title": "x",
+     "ids": {
+      "kitsu": 55
+     }
+    }
+   }
+  }
+ ],
+ "upNext": [
+  "This morning's",
+  "By IMDb",
+  "By its number",
+  "By TMDB",
+  "By MyAnimeList",
+  "By Kitsu"
+ ],
+ "trending": {
+  "page": {
+   "tv": [
+    {
+     "title": "Show 1",
+     "release_date": "05/06/2024",
+     "ids": {
+      "simkl_id": 1,
+      "imdb": "tt1",
+      "tmdb": "11"
+     }
+    },
+    {
+     "title": "Show 2",
+     "ids": {
+      "simkl_id": 2,
+      "tmdb": 12
+     }
+    },
+    {
+     "title": "Show 3",
+     "release_date": "",
+     "ids": {
+      "simkl_id": 3,
+      "imdb": "tt3"
+     }
+    }
+   ],
+   "movies": [
+    {
+     "title": "Film 1",
+     "release_date": "01/02/1999",
+     "ids": {
+      "simkl_id": 4,
+      "imdb": "tt4"
+     }
+    }
+   ],
+   "anime": [
+    {
+     "title": "Anime 1",
+     "ids": {
+      "simkl_id": 5,
+      "mal": "7",
+      "kitsu": "8"
+     }
+    },
+    {
+     "title": "Anime film",
+     "anime_type": "movie",
+     "ids": {
+      "simkl_id": 6,
+      "mal": 9
+     }
+    }
+   ]
+  },
+  "order": [
+   [
+    "show",
+    "Show 1",
+    2024,
+    "tt1",
+    11
+   ],
+   [
+    "movie",
+    "Film 1",
+    1999,
+    "tt4",
+    null
+   ],
+   [
+    "show",
+    "Anime 1",
+    null,
+    null,
+    null
+   ],
+   [
+    "show",
+    "Show 2",
+    null,
+    null,
+    12
+   ],
+   [
+    "movie",
+    "Anime film",
+    null,
+    null,
+    null
+   ],
+   [
+    "show",
+    "Show 3",
+    null,
+    "tt3",
+    null
+   ]
+  ]
+ },
+ "export": {
+  "list": [
+   {
+    "id": "tt100",
+    "type": "movie"
+   },
+   {
+    "id": "tt101",
+    "type": "series"
+   },
+   {
+    "id": "tt101",
+    "type": "series"
+   },
+   {
+    "id": "tmdb:movie:7",
+    "type": "movie"
+   },
+   {
+    "id": "tmdb:tv:8",
+    "type": "series"
+   },
+   {
+    "id": "tmdb:tv:x",
+    "type": "series"
+   },
+   {
+    "id": "kitsu:1",
+    "type": "series"
+   },
+   {
+    "id": "mal:2",
+    "type": "movie"
+   },
+   {
+    "id": "anilist:3",
+    "type": "series"
+   },
+   {
+    "id": "yt_id:abc",
+    "type": "channel"
+   },
+   {
+    "id": "tt102:1:2",
+    "type": "series"
+   },
+   {
+    "id": "tt103",
+    "type": "channel"
+   },
+   {
+    "id": "",
+    "type": "movie"
+   }
+  ],
+  "plan": {
+   "movies": [
+    {
+     "ids": {
+      "imdb": "tt100"
+     }
+    },
+    {
+     "ids": {
+      "tmdb": 7
+     }
+    }
+   ],
+   "shows": [
+    {
+     "ids": {
+      "imdb": "tt101"
+     }
+    },
+    {
+     "ids": {
+      "tmdb": 8
+     }
+    },
+    {
+     "ids": {
+      "imdb": "tt103"
+     }
+    }
+   ],
+   "skippedAnime": 3,
+   "total": 11
+  }
+ },
+ "faces": [
+  [
+   "//walter.trakt.tv/a.jpg",
+   "https://walter.trakt.tv/a.jpg"
+  ],
+  [
+   "http://x.test/a.png",
+   "https://x.test/a.png"
+  ],
+  [
+   "https://x.test/a.png",
+   "https://x.test/a.png"
+  ],
+  [
+   "media.trakt.tv/images/a.webp",
+   "https://media.trakt.tv/images/a.webp"
+  ],
+  [
+   "  ",
+   null
+  ],
+  [
+   "nothing",
+   null
+  ],
+  [
+   "ftp://x.test/a",
+   null
+  ]
+ ],
+ "codes": [
+  [
+   "abc",
+   "abc"
+  ],
+  [
+   " \"abc\" ",
+   "abc"
+  ],
+  [
+   "https://harbor.test/cb?code=a%2Fb&state=1",
+   "a/b"
+  ],
+  [
+   "harbor-mac://mal?state=1&code=xyz",
+   "xyz"
+  ],
+  [
+   "https://x.test/#code=q",
+   "q"
+  ],
+  [
+   "",
+   ""
+  ]
+ ]
+}

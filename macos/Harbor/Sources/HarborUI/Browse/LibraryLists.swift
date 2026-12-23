@@ -13,6 +13,11 @@ final class ListsModel {
     private(set) var phase: [LibraryTab: Phase] = [:]
     private(set) var watchlist: [LibraryEntry] = []
     private(set) var history: [LibraryEntry] = []
+    /// What Trakt has on its watchlist, and Simkl as planned.
+    private(set) var onTrakt: [ListedTitle] = []
+    private var onSimkl: [ListedTitle] = []
+    @ObservationIgnored private var savedAt: ContinuousClock.Instant?
+    var elsewhere: [ListedTitle] { onTrakt + onSimkl }
     private(set) var simkl = SimklLists()
     private(set) var anime: [Tracker: [TrackedList]] = [:]
     private(set) var cloud: [TorBoxCloud.Item] = []
@@ -53,6 +58,28 @@ final class ListsModel {
         if found != connected { withAnimation(Motion.quick) { connected = found } }
     }
 
+    /// Reads what is saved at the trackers, not again within ten minutes. True when it is different.
+    func readSaved(again: Bool = false) async -> Bool {
+        if !again, let savedAt, .now - savedAt < .seconds(600) { return false }
+        savedAt = .now
+        async let a = connected.contains(.trakt) ? try? await lists.traktWatchlist() : []
+        async let b = connected.contains(.simkl) ? try? await lists.simklPlanned() : []
+        let (trakt, simkl) = await (a, b), before = elsewhere
+        if let trakt, trakt != onTrakt { withAnimation(Motion.quick) { onTrakt = trakt } }
+        if let simkl { onSimkl = simkl }
+        return elsewhere != before
+    }
+
+    /// Saved or taken out here: said at once, before the trackers have it.
+    func changed(_ t: ListedTitle, _ on: Bool) -> Bool {
+        let ids = Set(t.ids), before = elsewhere
+        withAnimation(Motion.quick) {
+            onTrakt.removeAll { !ids.isDisjoint(with: $0.ids) }
+            if !on { onSimkl.removeAll { !ids.isDisjoint(with: $0.ids) } } else if connected.contains(.trakt), !t.isAnime { onTrakt.insert(t, at: 0) }
+        }
+        return elsewhere != before
+    }
+
     func phase(_ tab: LibraryTab) -> Phase { phase[tab] ?? .loading }
 
     /// Asked for each time its tab is opened; what was there stays while it is.
@@ -61,7 +88,11 @@ final class ListsModel {
         if phase[tab] == .failed { phase[tab] = .loading }
         do {
             switch tab {
-            case .saved, .history, .local, .servers, .groups: return
+            case .saved, .local, .servers, .groups: return
+            case .history:
+                await connect()
+                guard connected.contains(.trakt), let found = try? await lists.trakt() else { return }
+                withAnimation(Motion.quick) { watchlist = found.watchlist.map(\.saved); history = found.history.map(\.saved) }
             case .trakt:
                 let found = try await lists.trakt()
                 show(tab) { watchlist = found.watchlist.map(\.saved); history = found.history.map(\.saved) }

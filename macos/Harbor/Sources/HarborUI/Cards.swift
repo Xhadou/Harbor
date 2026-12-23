@@ -185,7 +185,7 @@ struct ContinueCard: View {
                     .transition(.opacity)
                 }
             }
-            .overlay(alignment: .topLeading) { if let from = item.from.flatMap(Tracker.init(rawValue:)) { TrackerCorner(tracker: from) } }
+            .overlay(alignment: .topLeading) { if let from = item.from { TrackerCorner(from: from) } }
             .animation(Motion.quick, value: lit)
             .frame(width: width, height: height)
             .clipShape(.rect(cornerRadius: Theme.cardRadius))

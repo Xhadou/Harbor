@@ -57,6 +57,8 @@ public actor Vault {
     var sending: Set<String> = []
     /// How many entries of a document stayed behind because it was too large (status.ts notSyncing).
     public internal(set) var leftBehind: [String: Int] = [:]
+    /// When something last reached the account from here (status.ts lastPushAt).
+    public internal(set) var sentAt: Int?
 
     private static let docsKey = "vaultDocs"
     static let keys = "account:vaultkeys"
@@ -224,6 +226,10 @@ public actor Vault {
         return try await editSealed(syncId, "sealed.library") { editOwnership(&$0, ids: ids, on: on, t: t) }
     }
 
+    public func recordOwnerships(_ syncId: String, _ all: [(ids: [String], on: Bool, t: Int)]) async throws -> Bool {
+        try await editSealed(syncId, "sealed.library") { doc in for o in all { editOwnership(&doc, ids: o.ids, on: o.on, t: o.t) } }
+    }
+
     private func editSealed(_ syncId: String, _ section: String, _ change: (inout JSON.Object) -> Void) async throws -> Bool {
         try await editSealedIf(syncId, section) { change(&$0); return true }
     }
@@ -268,6 +274,7 @@ public actor Vault {
             let doc = seal(fit.payload)
             current = try await sync.push(key, baseRev: rev, value: doc)
             if current == nil {
+                sentAt = now()
                 docs[key] = doc
                 saveDocs()
                 return true
@@ -412,6 +419,12 @@ public actor Vault {
         return try await editSealed(syncId, "sealed.library") { editTitle(&$0, meta: meta, forms: forms, on: on, t: t) }
     }
 
+    /// Many at once, in one write.
+    public func recordTitles(_ syncId: String, _ all: [(meta: Meta, forms: [String])]) async throws -> Bool {
+        let t = now()
+        return try await editSealed(syncId, "sealed.library") { doc in for m in all { editTitle(&doc, meta: m.meta, forms: m.forms, on: true, t: t) } }
+    }
+
     /// Drops from the lists what has gone into the profile's Stremio account.
     public func recordCarried(_ syncId: String, titles: [String], addons: [String]) async throws -> Bool {
         let t = now()
@@ -474,6 +487,7 @@ public actor Vault {
             leftBehind[key] = nil
             current = try await sync.push(key, baseRev: rev, value: .object(next))
             if current == nil {
+                sentAt = now()
                 docs[key] = .object(next)
                 saveDocs()
                 return true

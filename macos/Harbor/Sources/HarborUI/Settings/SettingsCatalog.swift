@@ -11,6 +11,8 @@ struct SettingsPage: Identifiable {
     let symbol: String
     /// Behind "More settings".
     var more = false
+    /// Said beside the page's name, with a green dot.
+    var says: (@MainActor (AppModel) -> String?)?
     let tabs: [SettingsTab]
 }
 
@@ -18,6 +20,11 @@ struct SettingsTab: Identifiable {
     let id: String
     let label: String
     let sections: [SettingsSection]
+    /// A picture among the bundled ones, before the label.
+    var logo: String?
+    /// A green dot after it: what the tab is about is connected.
+    var dot: @MainActor (AppModel) -> Bool = { _ in false }
+    var shown: @MainActor (AppModel) -> Bool = { _ in true }
 }
 
 struct SettingsSection {
@@ -35,7 +42,7 @@ struct SettingsSection {
 
 /// The parts that aren't plain rows.
 enum SettingsPart {
-    case you, profiles, harborAccount, stremio, addons, trackers, letterboxd
+    case you, profiles, harborAccount, stremio, addons, letterboxd
     case appLanguage, homeRows, pageLayouts, streamPriority, streamFilters, subtitlePreview, savedLooks, subtitleFonts
     case dials, mpvOptions, shortcuts, homeServers
     case subtitleSources, subtitleOrder, subtitleSync, communitySync
@@ -262,27 +269,6 @@ enum SettingsCatalog {
             ], shown: { $0.seesStremio }),
             SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons,
                             shown: { $0.seesStremio }),
-        ]),
-    ])
-
-    private static let trackers = SettingsPage(id: "trackers", label: trKey("Trackers"), symbol: "arrow.triangle.2.circlepath", tabs: [
-        SettingsTab(id: "trackers", label: trKey("Trackers"), sections: [
-            SettingsSection(rows: Tracker.allCases.map { toggle("tracker.\($0.name)", $0.label) } + [toggle("tracker.publicmetadb", "PublicMetaDB")], view: .trackers),
-            SettingsSection(title: trKey("Trakt Comments"), rows: [
-                toggle("showTraktComments", trKey("Show comments on detail pages"),
-                       trKey("Adds a comments section to movie, show, and episode pages. No Trakt account needed to read them.")),
-                toggle("blurComments", trKey("Blur comments and reviews by default"),
-                       trKey("Comments and reviews on detail pages stay blurred until you reveal them, even when they are not tagged as spoilers. This one switch covers Trakt and Letterboxd.")),
-            ]),
-            SettingsSection(title: trKey("AniList Comments"), rows: [
-                toggle("showAnilistComments", trKey("Show AniList comments"), trKey("Show forum threads and comments from AniList on anime detail pages.")),
-                toggle("anilistBlurComments", trKey("Blur comments by default"),
-                       trKey("Comments on anime pages are blurred until you reveal them, even if they are not tagged as spoilers."), shown: { $0.flag("showAnilistComments") }),
-            ]),
-        ]),
-        SettingsTab(id: "letterboxd", label: "Letterboxd", sections: [
-            SettingsSection(rows: [toggle("letterboxd.on", trKey("Enable Letterboxd integration")), toggle("letterboxd.name", trKey("Letterboxd username")), toggle("letterboxd.add", trKey("Custom lists")),
-                                   toggle("letterboxd.ratings", trKey("Show my rating on movie posters")), toggle("blurComments", trKey("Blur comments and reviews by default"))], view: .letterboxd),
         ]),
     ])
 
@@ -734,8 +720,8 @@ enum SettingsCatalog {
         var id: String { "\(page.id).\(tab.id).\(row.id).\(row.label)" }
     }
 
-    static var hits: [Hit] {
-        pages.flatMap { p in p.tabs.flatMap { t in t.sections.flatMap { s in s.rows.map { Hit(page: p, tab: t, row: $0) } } } }
+    static func hits(_ model: AppModel) -> [Hit] {
+        pages.flatMap { p in p.tabs.filter { $0.shown(model) }.flatMap { t in t.sections.flatMap { s in s.rows.map { Hit(page: p, tab: t, row: $0) } } } }
     }
 
     /// Rows and their descriptions in the picked language and in English, so either finds them.

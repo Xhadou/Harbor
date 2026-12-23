@@ -205,6 +205,8 @@ public final class StremioWaiting: Sendable {
     public var all: [Item] { held.withLock { $0 } }
     public func of(_ holder: String) -> [StremioEdit] { all.filter { $0.holder == holder }.map(\.edit) }
 
+    public func forget(_ holder: String) { change { l in l.removeAll { $0.holder == holder } } }
+
     public func keep(_ holder: String, _ edit: StremioEdit) {
         change { l in
             l.removeAll { $0.holder == holder && $0.edit.id == edit.id && $0.edit.t <= edit.t && Self.replaces(edit.what, $0.edit.what) }

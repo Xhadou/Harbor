@@ -193,6 +193,32 @@ struct TitleLibraryTests {
             gate: gate ?? KidsGate(tmdb: browsing(web { _ in nil }).tmdb, viewer: .everyone), now: { Self.at })
     }
 
+    /// Trakt's watchlist brought in: what is there stays as it is, the rest goes in under the profile's name.
+    @Test func manyGoInAtOnce() async throws {
+        let all = [Meta(id: "tt1", type: "movie", name: "Had", imdbId: "tt1"), Meta(id: "tt8", type: "series", name: "New", imdbId: "tt8"), Meta(id: "tmdb:movie:9", type: "movie", name: "By number")]
+        let (stremio, service, vault) = try await home([stored("tt1", "Saved", mtime: "2023-01-02T00:00:00.000Z")])
+        let mum = library("mum", stremio, vault, nil, profiles: [Self.family[0]])
+        #expect(try await mum.add(all) == 2)
+        #expect(stremio.items.withLock { $0["tt1"]?["name"] } == "Saved")
+        #expect(try await Set(mum.load().saved.map(\.id)) == ["tt1", "tt8", "tmdb:movie:9"])
+        #expect(try await mum.add(all) == 0)
+        #expect(service.writes.isEmpty)
+
+        // One that shares the login gets them for itself, and the holder doesn't.
+        let (shared, book, v) = try await home([stored("tt1", "Saved")])
+        let kid = library("kid", shared, v)
+        #expect(try await kid.add(all) == 3)
+        #expect(try await Set(kid.load().saved.map(\.id)) == ["tt1", "tt8", "tmdb:movie:9"])
+        #expect(try await library("mum", shared, v).load().saved.map(\.id) == ["tt1"])
+        #expect(book.writes.count == 2)
+
+        // Without a login they are the vault's, sent once.
+        let (_, one, w) = try await home([], signedIn: false)
+        let solo = library("mum", shared, w, nil, profiles: [Self.family[0]])
+        #expect(try await solo.add(all) == 3 && one.writes.count == 1)
+        #expect(try await solo.add(all) == 0 && one.writes.count == 1)
+    }
+
     @Test func aLoginOfItsOwn() async throws {
         let (stremio, _, vault) = try await home([
             stored("tt1", "Saved", mtime: "2023-01-02T00:00:00.000Z"),

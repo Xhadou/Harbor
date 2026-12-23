@@ -326,6 +326,7 @@ public actor Trackers {
 
     /// Profiles that are gone: their connections and choices leave this device.
     public func forget(_ profiles: Set<String>) {
+        for p in profiles { for t in [Tracker.trakt, .simkl] { waiting.clear(p, t) } }
         for (from, key) in [(secrets, Self.signinsKey), (store, Self.sourcesKey)] {
             let all = readMap(from, key)
             if all.keys.contains(where: profiles.contains) { writeMap(from, key, all.filter { !profiles.contains($0.key) }) }
@@ -363,12 +364,15 @@ public actor Trackers {
         case notYet
     }
 
+    /// The two ways a code ends without a sign-in.
+    public static let ranOut = "The code ran out. Try again.", toldNo = "Trakt was told no."
+
     /// Asks until the code is typed in, runs out or is refused; on success the session is saved as
     /// the profile's own (connecting here is choosing its own). Returns why not, or nil when connected.
     public func await(_ profile: String, _ d: DeviceCode) async -> String? {
         var interval = max(d.intervalSec, 1)
         while now() < d.expiresAt {
-            do { try await sleep(interval * 1000) } catch { return "The code ran out. Try again." }
+            do { try await sleep(interval * 1000) } catch { return Self.ranOut }
             let poll: Poll
             do {
                 switch d.tracker {
@@ -377,8 +381,8 @@ public actor Trackers {
                     switch code {
                     case 200: poll = traktSession(body).map(Poll.connected) ?? .notYet
                     case 429: interval += 5; poll = .notYet
-                    case 410: poll = .stop("The code ran out. Try again.")
-                    case 418: poll = .stop("Trakt was told no.")
+                    case 410: poll = .stop(Self.ranOut)
+                    case 418: poll = .stop(Self.toldNo)
                     default: poll = .notYet
                     }
                 case .simkl:
@@ -389,7 +393,7 @@ public actor Trackers {
                         if !(str(o, "scope") ?? "").contains("media:write") { return "Simkl didn't allow recording what you watch." }
                         poll = simklSession(o).map(Poll.connected) ?? .notYet
                     } else if str(o, "error") == "expired_token" {
-                        poll = .stop("The code ran out. Try again.")
+                        poll = .stop(Self.ranOut)
                     } else if str(o, "error") == "invalid_client" {
                         poll = .stop("Simkl doesn't recognise this app.")
                     } else {
@@ -412,7 +416,7 @@ public actor Trackers {
                 return nil
             }
         }
-        return "The code ran out. Try again."
+        return Self.ranOut
     }
 
     /// Keeps a MyAnimeList or AniList sign-in done in a browser as the profile's own, in the shape
@@ -533,6 +537,12 @@ public actor Trackers {
         let r = try await http.send(HTTPRequest("GET", Self.traktApi + path, headers: ["trakt-api-version": "2", "trakt-api-key": traktClientId]))
         guard r.ok, let a = r.json?.array else { throw HTTPStatus(status: r.status) }
         return a
+    }
+
+    /// One of Simkl's pages open to all; nil when it couldn't be had.
+    func simklOpen(_ path: String) async -> JSON? {
+        let r = try? await http.send(HTTPRequest("GET", "https://data.simkl.in\(path)?client_id=\(simklClientId)&app-name=harbor&app-version=\(version)", headers: ["User-Agent": "harbor/\(version)"]))
+        return r?.ok == true ? r?.json : nil
     }
 
     /// What a tracker answers to a call as the profile, its token renewed when due or refused. AniList

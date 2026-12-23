@@ -15,6 +15,12 @@ final class WatchingDesk {
     private(set) var online = true
     /// Changes on their way to the account, for Settings.
     private(set) var unsent = 0
+    /// The last try to send left something here though there is a connection.
+    private(set) var stuck = false
+    private(set) var pushing = false
+    /// Parts of the account's documents that are too large to send, and when anything last went there.
+    private(set) var tooLarge = 0
+    private(set) var sentAt: Int?
 
     @ObservationIgnored let waiting: StremioWaiting
     @ObservationIgnored private var book: PlaceBook?
@@ -59,6 +65,11 @@ final class WatchingDesk {
         book = p.map { PlaceBook(files, profile: $0.syncId) }
         places = book?.places ?? KeptPlaces()
         visit = nil
+    }
+
+    func forget(profile: String) {
+        PlaceBook(files, profile: profile).clear()
+        waiting.forget(profile)
     }
 
     /// What the vault and, where the profile's places are there, Stremio have now.
@@ -152,6 +163,8 @@ final class WatchingDesk {
 
     /// True once nothing is left.
     private func sendOnce() async -> Bool {
+        pushing = true
+        defer { pushing = false }
         await app.vault.sendAllWaiting()
         var left = await app.vault.anyWaiting
         for holder in Set(waiting.all.map(\.holder)) {
@@ -163,7 +176,27 @@ final class WatchingDesk {
             if await app.trackers.anyWaiting(p.syncId) { left = true }
         }
         await count()
+        stuck = left && online
         return !left
+    }
+
+    /// Settings' Sync now: what waits goes out, and what other devices sent comes in.
+    func syncNow() async {
+        guard !pushing else { return }
+        _ = await sendOnce()
+        pushing = true
+        await app.refreshAccount()
+        pushing = false
+        await count()
+    }
+
+    /// How the account's copy stands, the most pressing first (sync-read.ts).
+    var standing: String {
+        if stuck { return tr("Cloud sync couldn't finish. Your changes are saved here; try syncing again.") }
+        if tooLarge > 0 { return tr("Some history or settings are too large to sync. What fits still syncs; the rest stays saved on this computer.") }
+        if unsent > 0 { return unsent == 1 ? tr("1 change waiting to sync.") : tr("{n} changes waiting to sync.", ["n": unsent]) }
+        if let sentAt { return tr("Sent to your account {when}.", ["when": ago(sentAt)]) }
+        return tr("Changes sync automatically through your Harbor account.")
     }
 
     /// How many changes the account hasn't got.
@@ -171,6 +204,8 @@ final class WatchingDesk {
         var n = waiting.all.count
         for p in app.profiles { n += await app.vault.waiting(p.syncId) }
         unsent = n
+        tooLarge = await app.vault.leftBehind.values.reduce(0, +)
+        sentAt = await app.vault.sentAt
     }
 }
 

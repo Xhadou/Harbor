@@ -15,6 +15,7 @@ public struct ContinueRules: Hashable, Sendable {
     public var library: Bool
     public var downloads: Bool
     public var trackers: Set<Tracker>
+    public var publicMeta: Bool
     /// Taking a title off the row also forgets its place at the trackers.
     public var clearsTrackers: Bool
 
@@ -30,6 +31,7 @@ public struct ContinueRules: Hashable, Sendable {
         library = apart || sources?.bool("library") ?? true
         downloads = sources?.bool("local") ?? true
         trackers = apart ? [] : Set([(Tracker.trakt, "trakt"), (.simkl, "simkl")].filter { sources?.bool($0.1) == true }.map(\.0))
+        publicMeta = !apart && sources?.bool("publicmetadb") == true
         clearsTrackers = !apart && flag("cwClearProviderProgress", false)
     }
 }
@@ -69,11 +71,16 @@ extension ContinueRules {
 /// A title left part-way at a tracker (lib/trakt/playback.ts, lib/simkl/playback.ts).
 public struct TrackerPlace: Hashable, Sendable {
     public var item: LibItem
-    public var tracker: Tracker
+    /// Nil: PublicMetaDB.
+    public var tracker: Tracker?
     /// The tracker's own name for the place, to forget it by.
     public var place: String?
     public var alternates: [String] = []
     public var anime = false
+
+    public static let publicMeta = "publicmetadb"
+    /// As the card keeps it.
+    public var from: String { tracker?.rawValue ?? Self.publicMeta }
 }
 
 public enum TrackerPlaces {
@@ -121,6 +128,20 @@ public enum TrackerPlaces {
             let e = mapped ? ep?.int("tvdb_number") : ep?.int("number") ?? ep?.int("episode")
             if mapped, s == nil || e == nil { return nil }
             return made(id, film: false, node, s, e, anime: isAnime)
+        }
+    }
+
+    /// PublicMetaDB has titles by TMDB's number alone; `imdb` knows the id they go by here (publicmetadb/playback.ts).
+    public static func publicMeta(_ places: [PmdbPlace], imdb: (String) -> String?) -> [TrackerPlace] {
+        var seen = Set<String>()
+        return places.compactMap { p in
+            guard let n = p.target.tmdb, n > 0, p.dur > 0, (0.02...0.98).contains(Double(p.pos) / Double(p.dur)) else { return nil }
+            let own = p.id(n), id = imdb(own) ?? own, film = p.target.isMovie, when = isoOf(p.at)
+            let at = film ? nil : p.target.season.flatMap { s in p.target.episode.map { SeasonEpisode(season: s, episode: $0) } }
+            guard seen.insert("\(id)|\(at.map { "\($0.season):\($0.episode)" } ?? "")").inserted else { return nil }
+            let item = LibItem(id: id, name: p.title ?? "\(film ? "Movie" : "Series") (\(n))", type: film ? "movie" : "series", poster: p.poster, mtime: when,
+                               state: LibState(timeOffset: p.pos, duration: p.dur, videoId: at.map { "\(id):\($0.season):\($0.episode)" } ?? (film ? id : nil), season: at?.season, episode: at?.episode, lastWatched: when))
+            return TrackerPlace(item: item, tracker: nil, place: p.id, alternates: id == own ? [] : [own])
         }
     }
 
@@ -173,8 +194,8 @@ extension Trackers {
 
     /// Forgets one place. History, ratings and lists stay as they are.
     public func forget(_ profile: String, _ place: TrackerPlace) async {
-        guard let id = place.place?.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return }
-        _ = try? await ask(profile, place.tracker, "DELETE", "/sync/playback/\(id)")
+        guard let tracker = place.tracker, let id = place.place?.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return }
+        _ = try? await ask(profile, tracker, "DELETE", "/sync/playback/\(id)")
     }
 }
 

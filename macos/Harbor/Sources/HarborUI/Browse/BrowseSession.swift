@@ -50,6 +50,7 @@ final class BrowseSession {
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
     @ObservationIgnored private(set) lazy var picks = AnimePicksModel(self)
     @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, sites: sites, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
+    @ObservationIgnored private(set) lazy var mover = WatchlistMover(self)
     @ObservationIgnored private var arounds: [String: AroundModel] = [:]
     @ObservationIgnored let outside: HTTPClient
     @ObservationIgnored let tiles: TileArt
@@ -198,9 +199,16 @@ final class BrowseSession {
     private func refreshIds() {
         var saved = Set<String>(), seen = watched
         for e in library.saved { for id in e.ids { saved.insert(id); if let t = ids.tmdb(id) { saved.insert(t) } } }
+        for t in lists.elsewhere { saved.formUnion(t.ids); if let i = t.imdb, let n = ids.tmdb(i) { saved.insert(n) } }
         for id in watched { if let t = ids.tmdb(id) { seen.insert(t) } }
         if saved != savedIds { savedIds = saved }
         if seen != watchedIds { watchedIds = seen }
+    }
+
+    /// What is saved on Trakt or planned on Simkl counts as saved here too (watchlist-sync.tsx).
+    func readElsewhere(again: Bool = false) async {
+        await lists.connect()
+        if await lists.readSaved(again: again) { refreshIds() }
     }
 
     /// TMDB's rows know a title by TMDB's number, the library and what was watched by its IMDb id:
@@ -241,12 +249,32 @@ final class BrowseSession {
 
     enum SaveAnswer { case done, locked, failed }
 
+    /// Trakt's watchlist and Simkl's plan to watch go along with the library (watchlist.ts).
+    private func tellTrackers(_ t: TitleRef, _ known: TitleRef, _ on: Bool) {
+        guard !lists.connected.isDisjoint(with: [.trakt, .simkl]) else { return }
+        let forms = [known.id, t.id] + [ids.tmdb(known.id)].compactMap { $0 }
+        var it = ListedTitle(name: known.name, isMovie: known.isMovie, year: known.releaseInfo.flatMap { Int($0.prefix(4)) }, poster: known.poster, date: nowMs())
+        for id in forms {
+            if id.hasPrefix("tt") { it.imdb = it.imdb ?? id.split(separator: ":").first.map(String.init) } else if id.hasPrefix("tmdb:") { it.tmdb = it.tmdb ?? id.split(separator: ":").last.flatMap { Int($0) } }
+            else if id.hasPrefix("mal:") { it.mal = Int(id.dropFirst(4)) } else if id.hasPrefix("kitsu:") { it.kitsu = Int(id.dropFirst(6)) }
+        }
+        if lists.changed(it, on) { refreshIds() }
+        let made = it, lists = lists, browsing = browsing
+        Task {
+            var n = TrackedIds(imdb: made.imdb, tmdb: made.tmdb, mal: made.mal, kitsu: made.kitsu, isMovie: made.isMovie, isAnime: made.isAnime)
+            // Simkl has an anime by MyAnimeList's number.
+            if n.imdb == nil, n.tmdb == nil, n.mal == nil { n = await browsing.trackedIds(of: Meta(id: known.id, type: known.type, name: known.name), facts: nil) }
+            await lists.lists.save(n, on)
+        }
+    }
+
     func save(_ t: TitleRef, _ on: Bool) async -> SaveAnswer {
         let known = await resolved(t)
         var meta = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
         meta.imdbId = known.id.hasPrefix("tt") ? known.id : nil
         do {
             take(try await titles.set(meta, on: on))
+            tellTrackers(t, known, on)
             if on { savedIds.insert(t.id) } else { savedIds.remove(t.id) }
             return .done
         } catch is TitleLibrary.Locked { return .locked } catch { return .failed }
