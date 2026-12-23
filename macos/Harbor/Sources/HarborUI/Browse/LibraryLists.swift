@@ -444,7 +444,7 @@ private struct ListRowStyle: ButtonStyle {
 /// Where a file of the viewer's own was left. It is no title, so it is kept on this Mac alone:
 /// never in the library, Continue Watching or on a tracker.
 extension AppModel {
-    nonisolated static func isCloudFile(_ id: String) -> Bool { id.hasPrefix("torbox:") }
+    nonisolated static func isCloudFile(_ id: String) -> Bool { id.hasPrefix("torbox:") || id.hasPrefix("local:") }
 
     private var cloudKey: String { "cloudPlaces.\(active?.syncId ?? "")" }
 

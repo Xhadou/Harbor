@@ -449,8 +449,10 @@ public final class AppModel {
         refreshHome()
     }
 
-    /// A title opened from outside before there was anyone to open it for.
-    @ObservationIgnored var linked: SharedTitle?
+    /// Opened from outside, and still to be shown: before there was anyone to open it for, or over a film.
+    @ObservationIgnored var linked: OpenedLink?
+    /// The episode a link was to: its show's page opens on it.
+    @ObservationIgnored var asked: (title: String, video: String)?
 
     private func browseReady() {
         guard let b = browse else { return }
@@ -897,6 +899,7 @@ public final class AppModel {
     public func closePlayer() {
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { playback = nil }
         refreshContinue()
+        openLinked()
     }
 
     /// The sources of what is playing, under the player: there already when it was picked from them.

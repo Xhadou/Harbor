@@ -6,7 +6,7 @@ import UserNotifications
 /// Presses and clicks for test builds, read from the file named in `HARBOR_DEV_DRIVE`, so a copy can
 /// be driven without being in front. Only compiled with `HARBOR_DRIVE=1 build-app.sh`.
 /// Lines: `click x y [count]`, `right x y`, `move x y`, `drag x y x2 y2`, `press x y x2 y2` and `release x y`, `scroll x y dy`, `key code[:shift,cmd,ctrl,alt]`,
-/// `text words`, `wait ms`; points from the window's top left.
+/// `text words`, `open address or path`, `wait ms`; points from the window's top left.
 @MainActor
 enum DevDrive {
     static let moved = Notification.Name("harbor.drive.moved")
@@ -72,9 +72,16 @@ enum DevDrive {
                 guard let k = NSEvent(cgEvent: e) else { continue }
                 // A posted event finds no window once a sheet has been up; the menu bar's shortcuts still need one.
                 guard let to = window?.attachedSheet ?? window, !f.contains(.maskCommand) else { NSApp.postEvent(k, atStart: false); continue }
-                if !down || !to.performKeyEquivalent(with: k) { to.sendEvent(k) }
+                // Named by its window, so the app's own key monitors see it too.
+                let named = NSEvent.keyEvent(with: k.type, location: .zero, modifierFlags: k.modifierFlags, timestamp: k.timestamp, windowNumber: to.windowNumber, context: nil,
+                                             characters: k.characters ?? "", charactersIgnoringModifiers: k.charactersIgnoringModifiers ?? "", isARepeat: false, keyCode: code)
+                NSApp.sendEvent(named ?? k)
             }
             await pause()
+        case "open":
+            // A link or a file, as macOS hands one over.
+            let what = w.dropFirst().joined(separator: " ")
+            if let url = what.hasPrefix("/") ? URL(filePath: what) : URL(string: what) { NSApp.delegate?.application?(NSApp, open: [url]) }
         case "dock", "menu":
             // What the Dock's menu (or the menu bar's named menu) holds, into <file>.menu; with a number, that line is chosen.
             let bar = NSApp.mainMenu?.items.compactMap(\.submenu) ?? []

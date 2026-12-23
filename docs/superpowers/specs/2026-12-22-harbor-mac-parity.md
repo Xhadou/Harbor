@@ -19,7 +19,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Menu bar                                                           | yes    |                                                                                                                                                                                                            |
 | Dock menu while running and while quit                             | yes    |                                                                                                                                                                                                            |
 | `harbor:` links                                                    | partly | Watch Together rooms and title pages                                                                                                                                                                       |
-| `stremio:` links, opening a video file from Finder                 | no     | Left out of the package's Info.plist, so macOS doesn't offer Harbor for them                                                                                                                               |
+| `stremio:` links, opening a video file from Finder                 | yes    | An addon is asked about first; a child's profile opens nothing from outside                                                                                                                                |
 | Updates: check, download, verify, replace, relaunch, what's new    | yes    |                                                                                                                                                                                                            |
 | Beta channel, going back to an earlier version                     | no     |                                                                                                                                                                                                            |
 | Back up to a file and restore, with a passphrase                   | no     |                                                                                                                                                                                                            |
@@ -113,7 +113,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Page             | Missing in the native app                                                                                                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | General          | Prefer a home server; prepare ahead while choosing; asking which profile and default profile at start in full                                                                                                             |
-| Account          | Nuvio as provider; own picture upload; account name sync; `stremio:` link switch; addon mode for profiles                                                                                                                 |
+| Account          | Nuvio as provider; own picture upload; account name sync; addon mode for profiles                                                                                                                 |
 | Trackers         | PublicMetaDB, Letterboxd, Last.fm                                                                                                                                                                                         |
 | Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
@@ -134,9 +134,8 @@ Not needed for the package or the updater to work, but a person who updates woul
 first day:
 
 1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins.
-2. `stremio:` links and opening video files.
-3. Home servers and the local library.
-4. The subtitle sources and sync pages; debrid services other than TorBox.
-5. Back up and restore, and the licences page.
-6. Favourites and badges, whose data the import can't place yet
+2. Home servers and the local library.
+3. The subtitle sources and sync pages; debrid services other than TorBox.
+4. Back up and restore, and the licences page.
+5. Favourites and badges, whose data the import can't place yet
    (`2026-12-22-harbor-mac-carry.md`).

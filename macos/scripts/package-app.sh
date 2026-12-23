@@ -99,13 +99,21 @@ info |= {
     "NSDockTilePlugIn": "HarborDockTile.docktileplugin",
     # Addons may be on plain http, which macOS otherwise refuses an app for names on the internet.
     "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
-    # The released app also opens stremio: links and video files. Name them here once this one does,
-    # or macOS hands them to an app that ignores them.
-    "CFBundleURLTypes": [{
-        "CFBundleTypeRole": "Editor",
-        "CFBundleURLName": f"{bundle_id} harbor",
-        "CFBundleURLSchemes": ["harbor", "harbor-mac"],
-    }],
+    # What the released app opens (tauri.conf.json). A build made to try things out claims none of it,
+    # or macOS would hand the owner's links and films to it.
+    **({} if os.environ.get("HARBOR_TEST_PACKAGE") else {
+        "CFBundleURLTypes": [{
+            "CFBundleTypeRole": "Editor",
+            "CFBundleURLName": f"{bundle_id} harbor",
+            "CFBundleURLSchemes": ["harbor", "harbor-mac", "stremio"],
+        }],
+        "CFBundleDocumentTypes": [{
+            "CFBundleTypeName": "HarborVideo",
+            "CFBundleTypeRole": "Viewer",
+            "CFBundleTypeExtensions": ["mkv", "mp4", "avi", "mov", "webm", "m4v"],
+            "LSHandlerRank": "Default",
+        }],
+    }),
 }
 for key, name in (("HarborUpdateFeed", "HARBOR_UPDATE_URL"), ("HarborUpdateKey", "HARBOR_UPDATE_KEY")):
     if os.environ.get(name):

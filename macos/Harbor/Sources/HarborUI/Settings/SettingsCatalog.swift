@@ -244,6 +244,9 @@ enum SettingsCatalog {
         SettingsTab(id: "stremio", label: trKey("Stremio"), sections: [
             SettingsSection(title: trKey("Stremio account"), subtitle: trKey("Library, watch progress, and addon collection sync from this account."),
                             rows: [toggle("stremio", trKey("Stremio account"))], view: .stremio),
+            SettingsSection(rows: [
+                toggle("stremioDeeplinkInstall", trKey("Catch stremio:// install links inside Harbor")),
+            ], shown: { $0.seesStremio }),
             SettingsSection(title: trKey("Addons"), rows: [toggle("addons", trKey("Addons")), toggle("addons", trKey("Add from URL"))], view: .addons,
                             shown: { $0.seesStremio }),
         ]),
