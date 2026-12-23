@@ -92,16 +92,15 @@ struct CardMarks: View {
         let saved = rules.bookmark != nil && desk.isSaved(title)
         ZStack {
             Color.clear
-            corner(.topLeading) {
+            top(both: saved && (badge != nil || ribbon != nil), leading: VStack(alignment: .leading, spacing: 0) {
                 if ribbon == .left { TopTenRibbon().padding(.leading, 8) }
                 if !numbered, let badge { chip(badge).padding(.leading, 8).padding(.top, ribbon == .left ? 6 : 8) }
                 if saved, rules.bookmark == .topStart { bookmark.padding(.leading, 8).padding(.top, 8) }
-            }
-            corner(.topTrailing) {
+            }, trailing: VStack(alignment: .trailing, spacing: 0) {
                 if ribbon == .right { TopTenRibbon().padding(.trailing, 8) }
                 if numbered, let badge { chip(badge).padding(.trailing, 8).padding(.top, ribbon == .right ? 6 : 8) }
                 if saved, rules.bookmark == .topEnd { bookmark.padding(.trailing, 8).padding(.top, 8) }
-            }
+            })
             HStack(alignment: .bottom, spacing: 6) {
                 if saved, rules.bookmark == .bottomStart { bookmark }
                 if rules.onDisk, desk.onDisk(title) {
@@ -128,8 +127,21 @@ struct CardMarks: View {
         .allowsHitTesting(false)
     }
 
-    private func corner(_ at: Alignment, @ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: at.horizontal, spacing: 0, content: content).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: at)
+    /// The two upper corners; on a card too narrow for both, one under the other.
+    private func top(both: Bool, leading: some View, trailing: some View) -> some View {
+        let side = HStack(alignment: .top, spacing: 4) { leading; Spacer(minLength: 0); trailing }
+        return Group {
+            if both {
+                ViewThatFits(in: .horizontal) {
+                    side
+                    VStack(spacing: -4) {
+                        leading.frame(maxWidth: .infinity, alignment: .leading)
+                        trailing.frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+            } else { side }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder private func chip(_ b: CardBadge) -> some View {
