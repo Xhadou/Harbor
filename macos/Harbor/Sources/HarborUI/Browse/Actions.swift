@@ -25,14 +25,30 @@ extension AppModel {
 
     // MARK: Titles
 
-    /// Play on a card or a group: a film's sources, a show's page, which knows the episode.
+    /// Play on a card, a group or the top of a page: a film, or the show's episode the viewer is at,
+    /// from where it was left. A show nobody lists the episodes of opens its page.
     func playTitle(_ t: TitleRef) {
-        if t.isMovie, let b = browse {
-            Task {
-                let known = await b.resolved(t)
-                launch(SourcesRequest(title: known, videoId: known.id, startMs: resumeMs(known, videoId: known.id)))
-            }
-        } else { open(t) }
+        guard let b = browse else { return }
+        Task {
+            let known = await b.resolved(t), who = active?.syncId
+            guard let r = await whatPlays(known), who == active?.syncId else { return open(t) }
+            launch(r)
+        }
+    }
+
+    private func whatPlays(_ t: TitleRef) async -> SourcesRequest? {
+        func left(_ place: LibItem?, _ id: String) -> Int? { flag("resumePlayback") ? place?.leftAt(id, film: t.isMovie, point: point(t.id)) : nil }
+        if t.isMovie { return SourcesRequest(title: t, videoId: t.id, startMs: left(await place(of: t, imdb: browse?.ids.imdb(t.id)), t.id)) }
+        guard let m = try? await meta(t) else { return nil }
+        let place = await place(of: t, imdb: m.imdbId)
+        guard let v = opening(m, t, place: place, watched: await watched(m, place: place).episodes)?.episode else { return nil }
+        return SourcesRequest(title: t, videoId: v.id, episode: v, startMs: left(place, v.id))
+    }
+
+    /// Play's word on a card: whether it carries on from a place.
+    func playWord(_ t: TitleRef) -> String {
+        let ids = [t.id, browse?.ids.imdb(t.id)]
+        return home.continueWatching.contains { ids.contains($0.title.id) && $0.upNext != true } && flag("resumePlayback") ? tr("Resume") : tr("Play")
     }
 
     func save(_ t: TitleRef, _ on: Bool) {

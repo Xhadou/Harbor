@@ -202,6 +202,7 @@ struct CalendarPage: View {
         PageHeading(title: Days.month(calendar.year, calendar.month)) {
             HStack(spacing: 8) {
                 if !calendar.isNow { Button(tr("Today"), action: calendar.today).buttonStyle(PillButton(large: true)).transition(.opacity) }
+                options
                 RemindersMenu(model: model)
                 arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
                 arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
@@ -217,6 +218,18 @@ struct CalendarPage: View {
             .help(name)
     }
 
+    private var options: some View {
+        Menu {
+            Toggle(tr("Start week on Monday"), isOn: Binding(get: { monday }, set: { on in withAnimation(Motion.quick) { model.change("weekStartsMonday", .bool(on)) } }))
+            Picker(tr("Poster size"), selection: Binding(get: { large }, set: { on in withAnimation(Motion.quick) { model.change("calendarPosterSize", .string(on ? "large" : "default")) } })) {
+                Text(tr("Default")).tag(false)
+                Text(tr("Large")).tag(true)
+            }
+        } label: { Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).frame(width: 8) }
+            .menuStyle(.button).buttonStyle(PillButton(large: true)).menuIndicator(.hidden).fixedSize()
+            .help(tr("Options")).accessibilityLabel(tr("Options"))
+    }
+
     private var controls: some View {
         FlowLine(spacing: 12) {
             PillPicker([(false, tr("Month")), (true, tr("List"))], value: $asList)
@@ -227,15 +240,6 @@ struct CalendarPage: View {
                 Button(tr("Watchlist only")) { withAnimation(Motion.quick) { calendar.onlySaved.toggle() } }.buttonStyle(PillButton(on: calendar.onlySaved, large: true)).transition(.opacity)
             }
             if calendar.source == .custom { filtersButton.transition(.opacity) }
-            Menu {
-                Toggle(tr("Start week on Monday"), isOn: Binding(get: { monday }, set: { on in withAnimation(Motion.quick) { model.change("weekStartsMonday", .bool(on)) } }))
-                Picker(tr("Poster size"), selection: Binding(get: { large }, set: { on in withAnimation(Motion.quick) { model.change("calendarPosterSize", .string(on ? "large" : "default")) } })) {
-                    Text(tr("Default")).tag(false)
-                    Text(tr("Large")).tag(true)
-                }
-            } label: { Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).frame(width: 8) }
-                .menuStyle(.button).buttonStyle(PillButton(large: true)).menuIndicator(.hidden).fixedSize()
-                .help(tr("Options")).accessibilityLabel(tr("Options"))
         }
         .padding(.horizontal, Theme.pageInset)
         .animation(Motion.quick, value: calendar.source)

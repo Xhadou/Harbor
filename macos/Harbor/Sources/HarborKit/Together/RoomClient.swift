@@ -295,6 +295,7 @@ public final class RoomClient {
     public func clearInvite() { lastInvite = nil }
     public func ready(_ on: Bool) { if room != nil { send(message("ready", [("ready", JSON(on))])) } }
     public func start() { if room != nil { send(message("start")) } }
+    public func summon(_ s: RoomSummons) { if room != nil { send(message("summon", [("target", s.json)])) } }
     public func hostLeaves() { if room != nil { send(message("host-leaving")) } }
 
     public func claim(fresh: Bool) {

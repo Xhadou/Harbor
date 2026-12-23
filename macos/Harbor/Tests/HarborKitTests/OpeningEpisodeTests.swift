@@ -82,4 +82,17 @@ struct OpeningEpisodeTests {
         #expect(open(["1:1"], list: list) == "1:2")
         #expect(open(["1:1", "1:2"], list: list) == "1:1")
     }
+
+    @Test func aPlaceIsOnlyForItsOwnEpisodeAndNotAFinishedOne() {
+        func left(_ at: Int, video: String?, ask: String, film: Bool = false, point: Double? = nil) -> Int? {
+            LibItem(id: "tt1", state: LibState(timeOffset: at, duration: 100_000, videoId: video)).leftAt(ask, film: film, point: point)
+        }
+        #expect(left(40_000, video: "tt1:1:2", ask: "tt1:1:2") == 40_000)
+        #expect(left(40_000, video: "tt1:1:2", ask: "tt1:1:3") == nil)
+        #expect(left(40_000, video: "tt1", ask: "tmdb:movie:9", film: true) == 40_000)
+        #expect(left(4_000, video: nil, ask: "tt1:1:2") == nil)
+        #expect(left(96_000, video: "tt1:1:2", ask: "tt1:1:2") == nil)
+        #expect(left(80_000, video: "tt1:1:2", ask: "tt1:1:2", point: 0.75) == nil)
+        #expect(LibItem(id: "tt1").leftAt("tt1", film: true) == nil)
+    }
 }

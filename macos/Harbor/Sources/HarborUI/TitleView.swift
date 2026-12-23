@@ -180,19 +180,14 @@ final class TitleModel {
         watched = w.episodes
         filmWatched = w.film
         if !ref.isMovie {
-            let ordered = m.videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
-            let inProgress = place.flatMap { $0.inProgress(point: model.point(m.id)) ? $0 : nil }
-            opening = openingEpisode(ordered, watched: watched, asked: model.asked.flatMap { $0.title == ref.id ? $0.video : nil }, place: inProgress, last: place, now: nowMs())
+            opening = model.opening(m, ref, place: place, watched: watched)
             season = opening?.episode.season ?? seasons.first ?? 1
         }
     }
 
     /// Where a film or episode was left, when it is the one asked about and not finished.
     func resumeMs(_ videoId: String) -> Int? {
-        guard resumes, let state = place?.state, state.timeOffset > 5_000,
-              state.videoId == nil || state.videoId == videoId || ref.isMovie,
-              !positionFinished(timeOffset: state.timeOffset, duration: state.duration) else { return nil }
-        return state.timeOffset
+        resumes ? place?.leftAt(videoId, film: ref.isMovie) : nil
     }
 }
 

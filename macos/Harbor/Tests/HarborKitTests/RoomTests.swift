@@ -93,6 +93,7 @@ private final class HandRelay {
             guard var o = m.object else { return }
             o["from"] = .string(who); o["name"] = "x"; o["clientId"] = nil; o["room"] = nil
             all(.object(o), but: s)
+        case "summon": all(["t": "summon", "from": .string(who), "name": "x", "target": m["target"] ?? .null], but: s)
         case "invite": all(["t": "invite", "from": .string(who), "name": "x", "invite": m["invite"] ?? .null], but: s)
         case "host-leaving": all(["t": "host-leaving", "from": .string(who), "name": "x"], but: s)
         default: break
@@ -457,6 +458,20 @@ struct RoomTests {
     }
 
     // MARK: Watching
+
+    @Test func bringsTheOthersToATitle() {
+        let clock = HandClock(), relay = HandRelay(clock)
+        let host = Seat("a", "Ann", relay), guest = Seat("b", "Ben", relay)
+        for seat in [host, guest] { seat.client.join("ROOM22") }
+        clock.advance(500)
+        host.client.summon(RoomSummons(film: RoomFilm(id: "tt0944947", title: "Show", poster: "https://p"), movie: false, background: "https://b", year: "2011"))
+        clock.advance(200)
+        #expect(guest.events.contains {
+            guard case .summons(_, _, let s) = $0 else { return false }
+            return s.film?.id == "tt0944947" && s.film?.title == "Show" && s.film?.poster == "https://p" && !s.movie && s.background == "https://b" && s.year == "2011"
+        })
+        #expect(!host.events.contains { if case .summons = $0 { true } else { false } })
+    }
 
     @Test func waitsInTheLobbyAndStartsTogether() {
         let p = Party(guestAt: 40)

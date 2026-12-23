@@ -173,7 +173,7 @@ struct HeroView: View {
                         .padding(.trailing, Theme.pageInset)
                 }
                 HStack(spacing: 12) {
-                    ArtAction(id: CardID(row: Self.row, item: "play"), nav: nav, primary: true, title: tr("Play"), symbol: "play.fill") { model.playTitle(item) }
+                    ArtAction(id: CardID(row: Self.row, item: "play"), nav: nav, primary: true, title: model.playWord(item), symbol: "play.fill") { model.playTitle(item) }
                     ArtAction(id: CardID(row: Self.row, item: "info"), nav: nav, title: tr("More info"), symbol: "info.circle") { model.open(item) }
                 }
                 .onHover { trailer.held = $0 }

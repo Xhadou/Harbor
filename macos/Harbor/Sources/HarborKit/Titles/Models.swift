@@ -84,6 +84,13 @@ public struct LibItem: Hashable, Sendable {
         return progress < 0.95
     }
 
+    /// Where a film or this episode was left, when it is not finished.
+    public func leftAt(_ videoId: String, film: Bool, point: Double? = nil) -> Int? {
+        guard let s = state, s.timeOffset > 5_000, film || s.videoId == nil || s.videoId == videoId,
+              !positionFinished(timeOffset: s.timeOffset, duration: s.duration, point: point) else { return nil }
+        return s.timeOffset
+    }
+
     public var mtimeMs: Int { isoMs(mtime) }
 }
 

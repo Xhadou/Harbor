@@ -1,19 +1,23 @@
 import HarborKit
 import SwiftUI
 
+extension AppModel {
+    /// The pages the queue is on: its button in the corner, and its lines in the cards' menus (use-queue-surface.ts).
+    var queueBelongs: Bool {
+        switch pages.last?.page {
+        case nil: [.home, .discover, .movies, .shows, .anime, .catalogs].contains(place)
+        case .title?, .episode?: true
+        default: false
+        }
+    }
+}
+
 /// In the window's corner while something is queued; the panel grows out of it (queue-basket.tsx).
 struct QueuePill: View {
     let model: AppModel
     @State private var over = false
 
-    private var here: Bool {
-        guard model.active != nil, !model.center.isOpen, model.desk.dialog == nil else { return false }
-        switch model.pages.last?.page {
-        case nil: return [.home, .discover, .movies, .shows, .anime, .catalogs].contains(model.place)
-        case .title?, .episode?: return true
-        default: return false
-        }
-    }
+    private var here: Bool { model.active != nil && !model.center.isOpen && model.desk.dialog == nil && model.queueBelongs }
 
     var body: some View {
         let s = model.extras.lineup.state, shown = here && !s.items.isEmpty

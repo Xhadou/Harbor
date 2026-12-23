@@ -277,18 +277,7 @@ struct LibraryPage: View {
                 .frame(height: look.height(poster: w * 1.5), alignment: .top)
         }
         .contextMenu {
-            Button(tr("View details"), systemImage: "info.circle") { model.open(t) }
-            Divider()
-            if session.isSaved(t) {
-                Button(tr("Remove from watchlist"), systemImage: "bookmark.slash") { model.save(t, false) }
-            } else {
-                Button(tr("Add to watchlist"), systemImage: "bookmark") { model.save(t, true) }
-            }
-            if t.isMovie {
-                let seen = session.isWatched(t)
-                Button(seen ? tr("Mark as unwatched") : tr("Mark as watched"), systemImage: seen ? "eye.slash" : "eye") { model.markFilm(t, !seen) }
-            }
-            CollectionsMenu(model: model, session: session, title: t)
+            TitleMenu(model: model, session: session, title: t)
             if session.libraryTab == .publicMeta, let l = lists.sites.list {
                 Divider()
                 Button(tr("Remove from {list} on PMDB", ["list": l.name]), systemImage: "minus.circle", role: .destructive) { lists.sites.remove(e.id) { model.say(tr($0), "exclamationmark.triangle") } }
@@ -297,8 +286,6 @@ struct LibraryPage: View {
                 Divider()
                 Button(tr("Clear Stremio watch history for this title…"), systemImage: "clock.badge.xmark", role: .destructive) { clearing = t }
             }
-            Divider()
-            Button(tr("Share as link"), systemImage: "link") { model.copyLink(t) }
         }
     }
 

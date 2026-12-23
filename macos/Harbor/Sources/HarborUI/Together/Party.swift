@@ -395,6 +395,12 @@ final class Party {
     func take(_ p: RoomPen, from: String, name: String) { drawing.take(p, from: from, name: name, now: Date().timeIntervalSince1970 * 1000) }
     func fadeDrawing() { drawing.prune(Date().timeIntervalSince1970 * 1000) }
 
+    /// Asks the others to a title, and goes there.
+    func bring(_ t: TitleRef) {
+        client?.summon(RoomSummons(film: RoomFilm(id: t.id, title: t.name, poster: t.poster), movie: t.isMovie, background: t.background, year: t.releaseInfo))
+        app.open(t)
+    }
+
     func answerSummons(_ yes: Bool) {
         guard let s = summons?.1 else { return }
         withAnimation(Motion.quick) { summons = nil }

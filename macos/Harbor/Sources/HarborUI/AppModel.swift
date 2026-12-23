@@ -835,6 +835,13 @@ public final class AppModel {
         return findItem(library, type: ref.type, ids: ids)
     }
 
+    /// The episode Play means on a show: `asked`, the one left part-way, or the next to see.
+    func opening(_ m: Meta, _ t: TitleRef, place: LibItem?, watched: Set<String>) -> Opening? {
+        let ordered = m.videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
+        let partWay = place.flatMap { $0.inProgress(point: point(m.id)) ? $0 : nil }
+        return openingEpisode(ordered, watched: watched, asked: asked.flatMap { $0.title == t.id ? $0.video : nil }, place: partWay, last: place, now: nowMs())
+    }
+
     struct Watched { var episodes: Set<String>; var film: Bool }
 
     /// The open title's watched state, as the Mac decides it (context-watched-state.ts).

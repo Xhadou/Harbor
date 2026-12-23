@@ -41,7 +41,7 @@ struct DeskLayer: View {
                     .id(d.id)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: desk.corner ? .scale(scale: 0.3, anchor: .bottomTrailing) : .scale(scale: 0.95)))
                     .background { Button("", action: desk.close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
-                    .padding(desk.corner ? 24 : 0)
+                    .padding(desk.corner ? 24 : 16)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: desk.corner ? .bottomTrailing : .center)
                     .overlay(alignment: .bottom) { if let saying { SayingView(saying: saying).id(saying.id) } }
             }
@@ -124,12 +124,13 @@ struct Chooser<Above: View>: View {
                     .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
                 }
                 .scrollIndicators(.automatic)
-                .frame(height: min(max(height, 40), 430))
+                // As long as its lines, and shorter where the window leaves less.
+                .frame(minHeight: 40, idealHeight: min(max(height, 40), 430), maxHeight: min(max(height, 40), 430))
                 .onChange(of: lit) { _, l in if let l { withAnimation(Motion.quick) { proxy.scrollTo(l) } } }
                 .task { try? await Task.sleep(for: .milliseconds(80)); if let now { proxy.scrollTo(now, anchor: .center) } }
             }
         }
-        .frame(width: width)
+        .frame(minWidth: 0, maxWidth: width)
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
