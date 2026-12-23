@@ -239,6 +239,8 @@ public actor Trackers {
 
     // MARK: Choices
 
+    var primaryProfile: String? { primary() }
+
     /// "own" or "primary": where `profile` takes `item` (a sign-in or a key's settings field) from.
     public func source(_ profile: String, _ item: String) -> String {
         guard let main = primary() else { return "own" }
@@ -289,7 +291,7 @@ public actor Trackers {
             }
             return mine.contains { k, e in (only == nil || only!.contains(k)) && e.t > (theirs[k]?.t ?? -1) }
         }
-        let signinsNewer = one(secrets, Self.signinsKey, incoming, only: Set(Tracker.allCases.map(\.key)))
+        let signinsNewer = one(secrets, Self.signinsKey, incoming, only: Set(Tracker.allCases.map(\.key) + [LivePlaylists.key]))
         let choicesNewer = one(store, Self.sourcesKey, incomingChoices, only: nil)
         return signinsNewer || choicesNewer
     }
@@ -312,6 +314,25 @@ public actor Trackers {
         all[owner] = mine
         writeMap(secrets, Self.signinsKey, all)
         if !quiet { changed(owner) }
+    }
+
+    /// Another sign-in kept beside the trackers' (the Live TV playlists), as text.
+    func kept(_ owner: String, _ key: String) -> String? { signins()[owner]?[key]?.v }
+
+    func keep(_ owner: String, _ key: String, _ value: String?) {
+        var all = signins()
+        all[owner, default: [:]][key] = SigninEntry(t: now(), v: value)
+        writeMap(secrets, Self.signinsKey, all)
+        changed(owner)
+    }
+
+    /// The answer for a profile that never chose; any choice made anywhere is later than it.
+    func startOnOwn(_ profile: String, _ item: String) {
+        var all = choices()
+        guard profile != primary(), all[profile]?[item] == nil else { return }
+        all[profile, default: [:]][item] = SigninEntry(t: 2, v: "own")
+        writeMap(store, Self.sourcesKey, all)
+        changed(profile)
     }
 
     /// Disconnects the profile's own connection; one it takes from the primary isn't its to end.
