@@ -36,7 +36,7 @@ final class EpisodeModel {
 
     func refresh(_ model: AppModel) async {
         place = await model.place(of: ref.title, imdb: ref.meta.imdbId)
-        watched = await model.watched(ref.meta, place: place).episodes.contains(ref.video.key)
+        watched = await model.extras.lists.with(model.watched(ref.meta, place: place).episodes, ref.meta).contains(ref.video.key)
     }
 
     func resumeMs(_ model: AppModel) -> Int? {

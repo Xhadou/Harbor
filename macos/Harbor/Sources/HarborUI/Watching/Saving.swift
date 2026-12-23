@@ -136,7 +136,10 @@ extension AppModel {
         guard film || !episodes.isEmpty, await keepMarks(meta, episodes, on) else { return false }
         extras.social.watchedChanged()
         extras.sites.ticked(meta, episodes, on)
-        if on { tellTrackers(meta, episodes) }
+        if on {
+            tellTrackers(meta, episodes)
+            extras.lists.tell(meta, episodes)
+        }
         return true
     }
 
@@ -163,6 +166,7 @@ extension AppModel {
                 watching.forget(ids, at, t: t)
             }
         }
+        extras.lists.ticked(ids, episodes, on)
         let kept = await vault.keep(p.syncId, edits)
         if !kept, !marksInStremio { return false }
         if marksInStremio { tellStremio(StremioEdit(id: meta.id, type: film ? "movie" : "series", name: meta.name, poster: meta.poster, t: t, what: film ? .film(on) : .episodes(episodes, on, videos: meta.videos))) }
@@ -189,7 +193,11 @@ extension AppModel {
             }
         }
         guard !targets.isEmpty else { return }
-        Task { await trackers.addWatched(p.syncId, targets) }
+        let elsewhere = extras.lists.elsewhere
+        Task {
+            await trackers.addWatched(p.syncId, targets)
+            await elsewhere.changed(p.syncId)
+        }
     }
 
     // MARK: Off Continue Watching

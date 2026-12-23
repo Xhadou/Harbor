@@ -13,6 +13,8 @@ final class TitleModel {
     var watched: Set<String> = []
     var filmWatched = false
     var season = 1
+    /// Whoever chose a season keeps it.
+    @ObservationIgnored var seasonPicked = false
     var opening: Opening?
     /// The page has its episodes and what was watched of them.
     var arrived = false
@@ -83,8 +85,34 @@ final class TitleModel {
         }
         await refresh(model)
         arrived = !ref.isMovie && meta != nil
+        Task { await readElsewhere(model) }
         await more(model)
         await track(model)
+        await readLists(model)
+    }
+
+    /// Ticks from Trakt, Simkl and PublicMetaDB, once they have answered.
+    func readElsewhere(_ model: AppModel) async {
+        guard let m = meta, await model.extras.lists.read(m) else { return }
+        await retick(model)
+    }
+
+    /// And AniList's and MyAnimeList's, for the season that is looked at.
+    func readLists(_ model: AppModel) async {
+        guard let m = meta, isAnime, !ref.isMovie, await model.extras.lists.read(m, season: season, standing: standing) else { return }
+        await retick(model)
+    }
+
+    private func retick(_ model: AppModel) async {
+        guard let m = meta else { return }
+        let now = await model.extras.lists.with(watched, m)
+        guard now != watched else { return }
+        withAnimation(Motion.quick) { watched = now; open(model, m) }
+    }
+
+    private func open(_ model: AppModel, _ m: Meta) {
+        opening = model.opening(m, ref, place: place, watched: watched)
+        if !seasonPicked { season = opening?.episode.season ?? seasons.first ?? 1 }
     }
 
     /// The cast, titles like it, its age rating and scores: what TMDB and the rating services add.
@@ -178,12 +206,9 @@ final class TitleModel {
         resumes = model.flag("resumePlayback")
         place = await model.place(of: ref, imdb: m.imdbId)
         let w = await model.watched(m, place: place)
-        watched = w.episodes
+        watched = await model.extras.lists.with(w.episodes, m)
         filmWatched = w.film
-        if !ref.isMovie {
-            opening = model.opening(m, ref, place: place, watched: watched)
-            season = opening?.episode.season ?? seasons.first ?? 1
-        }
+        if !ref.isMovie { open(model, m) }
     }
 
     /// Where a film or episode was left, when it is the one asked about and not finished.
@@ -304,7 +329,7 @@ struct TitleView: View {
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active && model.trailer == nil, model: model)
-        .onChange(of: active) { _, on in if on { Task { await title.refresh(model); await title.track(model) } } }
+        .onChange(of: active) { _, on in if on { Task { await title.refresh(model); Task { await title.readElsewhere(model) }; await title.track(model); await title.readLists(model) } } }
         // A page opened from a link can be here before it is known which services the profile has.
         .onChange(of: [model.extras.sites.letterboxdOn, model.extras.sites.publicMetaState.connected]) { Task { await title.trackSites(model) } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }

@@ -301,6 +301,7 @@ final class EpisodesModel {
     }
 
     func pick(_ g: Group, _ title: TitleModel) {
+        title.seasonPicked = true
         withAnimation(Motion.quick) {
             switch g {
             case .season(let n): title.season = n

@@ -56,6 +56,7 @@ public struct RootView: View {
         .onOpenURL { model.open(link: $0) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.askWhoAgain() }
         .overlay(alignment: .top) { OfflineBar(model: model).id(model.language) }
+        .overlay { SyncBadge(model: model).id(model.language) }
         .modifier(ComesBack(model: model))
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))

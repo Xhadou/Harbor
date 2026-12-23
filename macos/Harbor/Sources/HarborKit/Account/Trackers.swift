@@ -750,6 +750,11 @@ public struct Scrobbler {
 
     public init(places: PlaceKeeper) { self.init { _, _ in }; self.places = places }
 
+    /// AniList and MyAnimeList are told of an anime's episode once it counts as watched.
+    private var lists: AnimeWatch?
+
+    public init(lists: AnimeWatch) { self.init { _, _ in }; self.lists = lists }
+
     /// `resyncs`: a jump is told by another start, at most every half minute (Trakt shows the place).
     public init(point: Double? = nil, resyncs: Bool = false, send: @escaping (_ action: String, _ progress: Double) -> Void) {
         self.resyncs = resyncs
@@ -761,6 +766,7 @@ public struct Scrobbler {
 
     public mutating func playing(_ pos: Int, _ dur: Int, now: Int = nowMs()) {
         if places != nil { places?.playing(pos, dur, now: now); return }
+        if lists != nil { lists?.at(pos, dur); return }
         if dur < Self.stubMs { return }
         let before = seen
         seen = (pos, now)
@@ -777,6 +783,7 @@ public struct Scrobbler {
 
     public mutating func paused(_ pos: Int, _ dur: Int) {
         if places != nil { places?.paused(pos, dur, now: nowMs()); return }
+        if lists != nil { lists?.at(pos, dur); return }
         seen = nil
         if dur < Self.stubMs || last != "start" { return }
         furthest = max(furthest, pos)
@@ -787,6 +794,7 @@ public struct Scrobbler {
     /// The end of this playback: the video ended, or the player was left.
     public mutating func finished(_ pos: Int, _ dur: Int) {
         if places != nil { places?.finished(pos, dur, now: nowMs()); return }
+        if lists != nil { lists?.at(pos, dur); return }
         if dur < Self.stubMs || last == nil || last == "stop" { return }
         let to = min(max(pos, furthest), dur)
         if Double(to) / Double(dur) >= watchedAt {

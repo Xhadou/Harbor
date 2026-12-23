@@ -50,7 +50,11 @@ struct EpisodesSection: View {
                 list(items).id("\(group) \(layout) \(newest)").transition(.opacity)
             }
         }
-        .task(id: title.season) { if !kid { desk.need(season: title.season, of: title) } }
+        .task(id: title.season) {
+            guard !kid else { return }
+            desk.need(season: title.season, of: title)
+            if title.seasonPicked { await title.readLists(model) }
+        }
     }
 
     // MARK: Heading

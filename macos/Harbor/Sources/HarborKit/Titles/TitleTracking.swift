@@ -90,6 +90,17 @@ extension TrackerLists {
         return out
     }
 
+    /// How one entry stands on the lists that count its episodes.
+    public func counts(_ ids: AnimeEntryIds) async -> [Tracker: TrackedTitle] {
+        let ids = TrackedIds(mal: ids.mal, aniList: ids.aniList, isMovie: false, isAnime: true)
+        async let mal = entry(ids, on: .mal)
+        async let aniList = entry(ids, on: .aniList)
+        var out: [Tracker: TrackedTitle] = [:]
+        out[.mal] = await mal
+        out[.aniList] = await aniList
+        return out
+    }
+
     /// Nil where the tracker isn't connected, can't have the title or couldn't be read.
     private func entry(_ ids: TrackedIds, on t: Tracker) async -> TrackedTitle? {
         guard await connected(t) else { return nil }
