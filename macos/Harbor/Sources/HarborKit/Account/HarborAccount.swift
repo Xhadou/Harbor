@@ -264,13 +264,28 @@ public actor HarborAccount: SyncDocs {
     }
 
     func authed(_ url: String, _ json: JSON? = nil, method: String = "POST", form: (type: String, body: Data)? = nil) async throws -> String {
-        await renewalsReady()
-        func once() async throws -> HTTPResponse {
-            let bearer = "Bearer \(session.withLock { $0.token } ?? "null")"
-            if let form { return try await http.send(HTTPRequest("POST", url, headers: ["Authorization": bearer, "Content-Type": form.type], body: form.body)) }
-            if let json { return try await http.send(.json(method, url, json, headers: ["Authorization": bearer])) }
-            return try await http.send(HTTPRequest("GET", url, headers: ["Authorization": bearer]))
+        let r = try await signed { bearer in
+            if let form { return HTTPRequest("POST", url, headers: ["Authorization": bearer, "Content-Type": form.type], body: form.body) }
+            return json.map { .json(method, url, $0, headers: ["Authorization": bearer]) } ?? HTTPRequest("GET", url, headers: ["Authorization": bearer])
         }
+        guard r.ok else { throw apiFailure(r.status, r.text) }
+        return r.text
+    }
+
+    /// Profiles, friends and what they send each other; the answer whatever its status is.
+    func social(_ method: String, _ path: String, body: Data? = nil, type: String = "application/json") async throws -> HTTPResponse {
+        let url = "\(api)/themes/api/social\(path)"
+        return try await signed { bearer in
+            var headers = ["Authorization": bearer, "Accept": "application/json"]
+            if body != nil { headers["Content-Type"] = type }
+            return HTTPRequest(method, url, headers: headers, body: body)
+        }
+    }
+
+    /// A call with the account's own token, made again once where that had run out.
+    private func signed(_ request: (_ bearer: String) -> HTTPRequest) async throws -> HTTPResponse {
+        await renewalsReady()
+        func once() async throws -> HTTPResponse { try await http.send(request("Bearer \(session.withLock { $0.token } ?? "null")")) }
         do {
             let began = await renewals.generation
             let epoch = await renewals.epoch
@@ -278,8 +293,7 @@ public actor HarborAccount: SyncDocs {
             if r.status == 401, try await renewals.after401(began) { r = try await once() }
             // Still refused, and no sign-in or sign-out came meanwhile: this session is over.
             if r.status == 401, await renewals.epoch == epoch { setEnded(true) } else if r.ok { setEnded(false) }
-            guard r.ok else { throw apiFailure(r.status, r.text) }
-            return r.text
+            return r
         } catch is Unreachable {
             throw networkFailure()
         }

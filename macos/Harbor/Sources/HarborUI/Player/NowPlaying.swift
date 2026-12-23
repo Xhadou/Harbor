@@ -46,6 +46,7 @@ final class NowPlaying {
     func tick() {
         guard let model else { return }
         model.app?.extras.discord.follow(model)
+        model.app?.extras.social.follow(model)
         let s = model.state
         // A television takes the film from this Mac, so the Mac stays up, though its display need not.
         let paused = model.resting, position = model.at
@@ -101,6 +102,7 @@ final class NowPlaying {
 
     func stop() {
         model?.app?.extras.discord.stopped()
+        model?.app?.extras.social.stopped()
         keepAwake(false)
         for (command, target) in targets { command.removeTarget(target) }
         targets = []

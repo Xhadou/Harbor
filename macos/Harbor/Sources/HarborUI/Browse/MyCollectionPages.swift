@@ -68,6 +68,7 @@ struct MineMenu: View {
     var body: some View {
         Button(tr("Open"), systemImage: "rectangle.stack") { model.open(.collection(collection.id), from: nil) }
         Button(tr("Edit"), systemImage: "pencil") { model.edit(collection) }
+        if model.extras.social.on { Button(tr("Send to a friend"), systemImage: "paperplane") { model.send(collection) } }
         Divider()
         Button(tr("Delete collection"), systemImage: "trash", role: .destructive) { model.deleting = collection }
     }
@@ -98,6 +99,7 @@ struct MyCollectionScreen: View {
                         Button { model.playTitle(first) } label: { Label(tr("Play {name}", ["name": first.name]), systemImage: "play.fill") }.buttonStyle(OnArtButton(primary: true))
                     }
                     Button { model.edit(c) } label: { Label(tr("Edit"), systemImage: "pencil") }.buttonStyle(OnArtButton())
+                    if model.extras.social.on { Button { model.send(c) } label: { Label(tr("Send to a friend"), systemImage: "paperplane") }.buttonStyle(OnArtButton()) }
                     Button { model.openSearch() } label: { Label(tr("Add titles"), systemImage: "plus") }.buttonStyle(OnArtButton())
                 }
                 if titles.isEmpty {

@@ -118,6 +118,9 @@ extension AppModel {
         } catch { say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
 
+    /// Sends a friend a copy of it.
+    func send(_ c: TitleCollection) { desk.ask { close in SendCollectionDialog(model: self, collection: c, close: close) } }
+
     func edit(_ c: TitleCollection) { editing = CollectionDraft(c, pages: browse?.collectionRows.pages(with: c.id) ?? []) }
 
     func delete(_ c: TitleCollection) {

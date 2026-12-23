@@ -121,7 +121,7 @@ public final class AppModel {
     @ObservationIgnored private(set) var activeKey: String?
     /// Its progress goes to its own vault, not to a Stremio library it doesn't hold.
     @ObservationIgnored private(set) var privateWatching = true
-    @ObservationIgnored private(set) var library: [LibItem] = []
+    @ObservationIgnored private(set) var library: [LibItem] = [] { didSet { extras.social.watchedChanged() } }
     public private(set) var language: String
     /// The language last asked for: the screens follow it after the turn, when the direction changes.
     @ObservationIgnored private var spoken: String
@@ -290,6 +290,7 @@ public final class AppModel {
         extras.party.stepOut()
         active = nil
         extras.reminders.turn(to: nil)
+        extras.social.turn(to: nil)
         extras.lineup.turn(to: nil)
         extras.alerts.turn(to: nil)
         extras.notices.turn(on: false)
@@ -385,6 +386,7 @@ public final class AppModel {
         arranging = false
         center.arranging = nil
         extras.reminders.turn(to: p)
+        extras.social.turn(to: p)
         extras.lineup.turn(to: p)
         extras.autoDownloads.begin()
         extras.alerts.turn(to: p)
@@ -862,6 +864,7 @@ public final class AppModel {
     /// Ticks or unticks a film, or one episode; a tick also goes to the profile's Trakt and Simkl.
     public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
         guard await keepWatched(meta, video: video, on: on) else { return false }
+        extras.social.watchedChanged()
         extras.sites.ticked(meta, video.map { [seasonEpisode(meta.id, $0.id) ?? SeasonEpisode(season: $0.season, episode: $0.episode)] } ?? [], on)
         if on, let p = active, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: video?.id ?? meta.id) {
             Task { await trackers.addWatched(p.syncId, target) }
@@ -886,6 +889,7 @@ public final class AppModel {
             log.warning("watched marks not saved: \(String(describing: error), privacy: .public)")
             return false
         }
+        extras.social.watchedChanged()
         extras.sites.ticked(meta, episodes, on)
         if on, let target = ScrobbleTarget.of(type: meta.type, id: meta.imdbId ?? meta.id, videoId: "\(meta.id):\(episodes[0].season):\(episodes[0].episode)") {
             Task { await trackers.addWatched(p.syncId, target, episodes: episodes) }

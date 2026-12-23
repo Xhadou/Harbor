@@ -310,16 +310,17 @@ struct ProfileFields: View {
                 close()
                 OwnPictures.shared.put(png, for: p.syncId)
                 model.extras.identity.picture(png, of: p)
+                if p.isPrimary { model.extras.social.pictureChanged(own: true) }
             }, pick: { picture in
                 close()
                 OwnPictures.shared.put(nil, for: p.syncId)
-                model.extras.identity.picture(picture.flatMap(BundledAvatars.image)?.tiffRepresentation.flatMap { Pictures.png($0, most: 256) }, of: p)
                 let id = p.syncId, colour = p.color
                 Task {
                     await model.edit { doc, now in
                         guard let picture else { return setProfileColour(doc, syncId: id, colour: colour, now: now) }
                         return setProfilePicture(doc, syncId: id, avatar: picture, now: now)
                     }
+                    if p.isPrimary { model.extras.social.pictureChanged() }
                 }
             }, close: close)
         }

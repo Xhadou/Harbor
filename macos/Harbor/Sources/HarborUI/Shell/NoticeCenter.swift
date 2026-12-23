@@ -66,14 +66,29 @@ final class NoticeDesk {
 
     func answer(_ r: FriendRequest, accept: Bool) {
         withAnimation(Motion.quick) { inbox.requests.removeAll { $0.id == r.id } }
-        Task { try? await app.harbor.answer(r, accept: accept); await refresh() }
+        Task {
+            if (try? await app.harbor.answer(r, accept: accept)) != nil {
+                app.extras.social.standing[r.handle.lowercased()] = accept ? .friends : FriendStatus.none
+                app.extras.social.edited += 1
+            }
+            await refresh()
+        }
     }
+
+    /// The page of somebody named here.
+    func visit(_ handle: String) {
+        open = false
+        app.nextFrame { [app] in app.openFromSidebar(.profile(handle)) }
+    }
+    /// A popover's own window takes neither from the page.
+    var direction: LayoutDirection { app.language == "ar" ? .rightToLeft : .leftToRight }
+    var locale: Locale { Locale(identifier: app.language) }
 
     func share(_ id: String) async -> SharedCollection? { try? await app.harbor.share(id) }
     func keep(_ s: SharedCollection) -> SharedCollection.Outcome {
         guard let b = app.browse else { return .failed }
         let r = b.collections.keep(s)
-        if r != .failed { discard(s) }
+        if r != .failed { discard(s); withAnimation(Motion.quick) { b.reloadCollections() } }
         return r
     }
     func discard(_ s: SharedCollection) { Task { try? await app.harbor.discardShare(s.id) } }
@@ -100,7 +115,7 @@ struct NoticeBell: View {
         .animation(Motion.quick, value: n)
         .help(tr("Notifications"))
         .accessibilityLabel(n > 0 ? "\(tr("Notifications")), \(n)" : tr("Notifications"))
-        .popover(isPresented: $desk.open, arrowEdge: .top) { NoticeList(desk: desk) }
+        .popover(isPresented: $desk.open, arrowEdge: .top) { NoticeList(desk: desk).environment(\.layoutDirection, desk.direction).environment(\.locale, desk.locale) }
         .onChange(of: desk.open) { _, open in if open { Task { await desk.refresh() } } else { desk.read() } }
     }
 }
@@ -115,12 +130,17 @@ private struct NoticeList: View {
                 if opened != nil {
                     Button { show(nil) } label: { Label(tr("Back"), systemImage: "chevron.backward") }.buttonStyle(.plain).foregroundStyle(Theme.inkMuted).keyboardShortcut(.cancelAction)
                 } else {
-                    Text(tr("Notifications")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text(tr("Notifications")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink).fixedSize()
                 }
                 Spacer()
                 if opened == nil, !desk.shown.isEmpty {
-                    if desk.shown.contains(where: { !$0.read }) { Button(tr("Mark all read"), action: desk.read).buttonStyle(.plain).foregroundStyle(Theme.inkMuted) }
-                    Button(tr("Clear all")) { desk.read(); desk.dismiss(desk.shown.map(\.id)) }.buttonStyle(.plain).foregroundStyle(Theme.inkMuted)
+                    // Side by side they don't fit beside the heading in every language.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { actions }.buttonStyle(.plain).lineLimit(1).fixedSize()
+                        Menu { actions } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .semibold)).frame(width: 28, height: 20).contentShape(Rectangle()) }
+                            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(tr("More"))
+                    }
+                    .foregroundStyle(Theme.inkMuted)
                 }
             }
             .font(.system(size: 12.5))
@@ -131,6 +151,11 @@ private struct NoticeList: View {
             .clipped()
         }
         .frame(width: 360)
+    }
+
+    @ViewBuilder private var actions: some View {
+        if desk.shown.contains(where: { !$0.read }) { Button(tr("Mark all read"), action: desk.read) }
+        Button(tr("Clear all")) { desk.read(); desk.dismiss(desk.shown.map(\.id)) }
     }
 
     private func show(_ n: AccountNotice?) { withAnimation(Motion.open) { opened = n } }
@@ -169,17 +194,23 @@ private struct RequestRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            ZStack {
-                Circle().fill(Theme.raised)
-                if let p = request.picture { RemoteImage(p, width: 34, height: 34).clipShape(Circle()) } else { Image(systemName: "person.fill").font(.system(size: 13)).foregroundStyle(Theme.inkSubtle) }
+            Button { desk.visit(request.handle) } label: {
+                HStack(spacing: 10) {
+                    ZStack {
+                        Circle().fill(Theme.raised)
+                        if let p = request.picture { RemoteImage(p, width: 34, height: 34).clipShape(Circle()) } else { Image(systemName: "person.fill").font(.system(size: 13)).foregroundStyle(Theme.inkSubtle) }
+                    }
+                    .frame(width: 34, height: 34)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(request.alias).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
+                        Text(request.slogan ?? tr("wants to connect")).font(.system(size: 11.5)).foregroundStyle(Theme.inkMuted)
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
             }
-            .frame(width: 34, height: 34)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(request.alias).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
-                Text(request.slogan ?? tr("wants to connect")).font(.system(size: 11.5)).foregroundStyle(Theme.inkMuted)
-            }
-            .lineLimit(1)
-            Spacer(minLength: 0)
+            .buttonStyle(.plain)
             Button(tr("Accept")) { desk.answer(request, accept: true) }.buttonStyle(.setting).fixedSize()
             Button { desk.answer(request, accept: false) } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).frame(width: 26, height: 26).contentShape(Circle()) }
                 .buttonStyle(.plain).foregroundStyle(Theme.inkMuted).help(tr("Decline")).accessibilityLabel(tr("Decline"))
@@ -239,7 +270,7 @@ private struct ShareDetail: View {
                 let c = s.collection, names = c.items.prefix(4).map(\.name).joined(separator: " · ")
                 VStack(spacing: 5) {
                     Text(c.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
-                    Text(tr("From @{handle}", ["handle": s.from])).foregroundStyle(Theme.inkMuted)
+                    Button(tr("From @{handle}", ["handle": s.from])) { desk.visit(s.from) }.buttonStyle(.plain).foregroundStyle(Theme.inkMuted)
                     Text(c.items.count == 1 ? tr("{n} title", ["n": 1]) : tr("{n} titles", ["n": c.items.count])).foregroundStyle(Theme.inkMuted)
                     if let d = c.description { Text(d).foregroundStyle(Theme.inkMuted) }
                     if !names.isEmpty { Text(names + (c.items.count > 4 ? " …" : "")).font(.system(size: 12)).foregroundStyle(Theme.inkSubtle) }
