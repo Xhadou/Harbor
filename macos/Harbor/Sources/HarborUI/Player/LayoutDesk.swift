@@ -165,6 +165,8 @@ struct BarIcon: View {
 struct ControlInspector: View {
     let model: PlayerModel
     let control: PlayerLayout.Control
+    /// Only the bar below runs left to right in every language.
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         let slot = model.layout.slot(of: control), peers = slot.map { model.layout[$0] } ?? [], at = peers.firstIndex(of: control) ?? 0
@@ -177,9 +179,12 @@ struct ControlInspector: View {
                     Text(tr(slot.label)).font(.system(size: 12, weight: .medium)).lineLimit(1).fixedSize()
                     IconChip(icon: "chevron.forward", label: tr("Move to next slot")) { step(slot, 1) }
                     Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 20)
-                    IconChip(icon: "arrow.left", label: tr("Move up")) { order(slot, peers, at, -1) }.disabled(at == 0).opacity(at == 0 ? 0.35 : 1)
-                    Text("\(at + 1) / \(peers.count)").font(.system(size: 12, weight: .medium).monospacedDigit()).fixedSize()
-                    IconChip(icon: "arrow.right", label: tr("Move down")) { order(slot, peers, at, 1) }.disabled(at + 1 >= peers.count).opacity(at + 1 >= peers.count ? 0.35 : 1)
+                    HStack(spacing: 8) {
+                        IconChip(icon: "arrow.backward", label: tr("Move up")) { order(slot, peers, at, -1) }.disabled(at == 0).opacity(at == 0 ? 0.35 : 1)
+                        Text("\(at + 1) / \(peers.count)").font(.system(size: 12, weight: .medium).monospacedDigit()).fixedSize()
+                        IconChip(icon: "arrow.forward", label: tr("Move down")) { order(slot, peers, at, 1) }.disabled(at + 1 >= peers.count).opacity(at + 1 >= peers.count ? 0.35 : 1)
+                    }
+                    .environment(\.layoutDirection, slot == .topLeft || slot == .topRight ? direction : .leftToRight)
                     Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 20)
                 }
                 if control.canHide {

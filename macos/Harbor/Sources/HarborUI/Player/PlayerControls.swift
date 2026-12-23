@@ -301,7 +301,10 @@ struct VolumeControl: View {
                         .darkGlass(in: .capsule)
                         // The gap below it counts as being on it.
                         .padding(.bottom, 6).contentShape(Rectangle())
-                        .onHover { risen = $0 }
+                        .onContinuousHover { phase in
+                            // The player around it hears nothing of moves in here.
+                            if case .active = phase { risen = true; model.activity() } else { risen = false }
+                        }
                         .offset(y: -44)
                         .transition(.opacity.combined(with: .offset(y: 6)))
                 }
@@ -391,7 +394,7 @@ struct SeekBar: View {
             .contentShape(Rectangle())
             .onContinuousHover { phase in
                 switch phase {
-                case .active(let p): hover = min(max(p.x / w, 0), 1); preview(hover, duration)
+                case .active(let p): hover = min(max(p.x / w, 0), 1); preview(hover, duration); model.activity()
                 case .ended: hover = nil; model.seekPictures.rest()
                 }
             }
