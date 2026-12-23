@@ -114,33 +114,19 @@ private extension String {
     var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
-/// A place's mark. Anime's gate is drawn: there is no system symbol of one (harbor.anime).
+/// A place's mark. No system symbol draws Anime's: it is "designed by Three musketeers from Flaticon",
+/// credited in Settings, Licenses and in the README, and not under Harbor's licence.
 struct PlaceIcon: View {
     let place: Place
+    var size: CGFloat = 18
 
     var body: some View {
         if place == .anime {
-            Torii().stroke(style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round)).frame(width: 16, height: 14)
+            if let face = BundledArt.image("anime-flaticon.png") {
+                Image(nsImage: face).resizable().interpolation(.high).renderingMode(.template).frame(width: size, height: size)
+            }
         } else {
             Image(systemName: place.symbol)
         }
-    }
-}
-
-struct Torii: Shape {
-    func path(in r: CGRect) -> Path {
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + r.width * x, y: r.minY + r.height * y) }
-        var p = Path()
-        p.move(to: at(0, 0.04))
-        p.addQuadCurve(to: at(1, 0.04), control: at(0.5, 0.26))
-        p.move(to: at(0.1, 0.4))
-        p.addLine(to: at(0.9, 0.4))
-        p.move(to: at(0.24, 0.17))
-        p.addLine(to: at(0.2, 1))
-        p.move(to: at(0.76, 0.17))
-        p.addLine(to: at(0.8, 1))
-        p.move(to: at(0.5, 0.17))
-        p.addLine(to: at(0.5, 0.4))
-        return p
     }
 }

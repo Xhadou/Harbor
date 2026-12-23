@@ -24,6 +24,40 @@ final class KeyWatch {
     static var typing: Bool { NSApp.keyWindow?.firstResponder is NSTextView }
 }
 
+/// The wheel and two fingers on a trackpad, over the film: its volume. What scrolls by itself, a
+/// panel or a list, keeps them.
+@MainActor
+final class WheelWatch {
+    private var monitor: Any?
+    private var wheel = WheelVolume()
+
+    func start(_ model: PlayerModel) {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self, weak model] e in
+            nonisolated(unsafe) let e = e
+            return MainActor.assumeIsolated { if let self, let model { self.take(e, model) } else { false } } ? nil : e
+        }
+    }
+
+    func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    private func take(_ e: NSEvent, _ model: PlayerModel) -> Bool {
+        guard e.window != nil, e.window === PlayerModel.window, e.window?.attachedSheet == nil, model.takesWheel, !PanelDesk.hasKeys,
+              e.modifierFlags.isDisjoint(with: [.command, .control]) else { return false }
+        var under = e.window?.contentView?.superview?.hitTest(e.locationInWindow)
+        while let v = under { if v is NSScrollView { return false }; under = v.superview }
+        // A wheel counts lines; a line is 40 points, as in a web page.
+        let line = e.hasPreciseScrollingDeltas ? 1.0 : 40
+        let next = wheel.feed(dx: -e.scrollingDeltaX * line, dy: -e.scrollingDeltaY * line, inverted: e.isDirectionInvertedFromDevice, fine: e.modifierFlags.contains(.shift),
+                              at: e.timestamp, current: model.state.volume / 100, max: model.kid ? 1 : model.extras.volumeMax / 100)
+        if let next { model.setVolume(next * 100); model.sayVolume() }
+        return true
+    }
+}
+
 extension KeyStroke {
     init(_ e: NSEvent) {
         let named: [UInt16: String] = [

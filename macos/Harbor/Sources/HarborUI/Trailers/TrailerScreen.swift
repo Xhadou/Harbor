@@ -16,7 +16,7 @@ struct TrailerScreen: View {
     let model: AppModel
     let request: TrailerRequest
 
-    @State private var reel = TrailerReel()
+    @State private var reel = TrailerReel(goesOn: true)
     @State private var failed = false
     @State private var chrome = true
     @State private var quiet: Task<Void, Never>?

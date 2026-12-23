@@ -85,12 +85,13 @@ struct LicencesPart: View {
 
 /// Whose data, services and code Harbor uses.
 struct CreditsPart: View {
-    private struct Group { let title: String, all: [(name: String, page: String)] }
+    private struct Group { let title: String; var about: String?; let all: [(name: String, page: String)] }
 
     private static let groups: [Group] = [
+        .init(title: trKey("Icons"), about: trKey("Artwork drawn by others and used in Harbor."), all: [(artist, "https://www.flaticon.com/free-icons/anime")]),
         .init(title: trKey("Acknowledgements"), all: [("stremio-addons.net", "https://stremio-addons.net"), ("Crowdin", "https://crowdin.com")]),
         .init(title: trKey("Metadata"), all: [
-            (tmdb, "https://www.themoviedb.org"), ("TheTVDB", "https://thetvdb.com"), ("Fanart.tv", "https://fanart.tv"), ("Kitsu", "https://kitsu.io"), ("Jikan", "https://jikan.moe"),
+            (tmdb, "https://www.themoviedb.org"), (tvdb, "https://thetvdb.com"), ("Fanart.tv", "https://fanart.tv"), ("Kitsu", "https://kitsu.io"), ("Jikan", "https://jikan.moe"),
             ("AniZip", "https://ani.zip"), ("OMDb", "https://www.omdbapi.com"), ("RPDB", "https://ratingposterdb.com"), ("MDBList", "https://mdblist.com"),
             ("TVmaze", "https://www.tvmaze.com"), ("IMDb", "https://www.imdb.com"), ("Rotten Tomatoes", "https://www.rottentomatoes.com"), ("Metacritic", "https://www.metacritic.com"),
             ("Wikidata", "https://www.wikidata.org"), ("Common Sense Media", "https://www.commonsensemedia.org"), ("ShotOnWhat", "https://shotonwhat.com"), ("Apple Podcasts", "https://podcasts.apple.com"),
@@ -110,17 +111,22 @@ struct CreditsPart: View {
         .init(title: trKey("Built on"), all: [("mpv", "https://mpv.io"), ("FFmpeg", "https://ffmpeg.org"), ("librqbit", "https://github.com/ikatson/rqbit"), ("yt-dlp", "https://github.com/yt-dlp/yt-dlp")]),
     ]
 
-    private static let tmdb = "The Movie Database"
+    private static let tmdb = "The Movie Database", tvdb = "TheTVDB", artist = "Three musketeers"
+    /// Sentences their owners ask for as they are.
+    private static let asked = [
+        tmdb: "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+        tvdb: "Metadata provided by TheTVDB. Please consider adding missing information or subscribing.",
+        artist: "Anime icon designed by Three musketeers from Flaticon",
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
             ForEach(Self.groups, id: \.title) { g in
                 VStack(alignment: .leading, spacing: 12) {
-                    SettingHeading(title: tr(g.title))
+                    SettingHeading(title: tr(g.title), subtitle: g.about.map { tr($0) })
                     SettingLines {
-                        // The sentence is TMDB's own, asked for as it is.
                         ForEach(g.all, id: \.name) { c in
-                            WebLine(id: c.name, title: c.name, desc: c.name == Self.tmdb ? "This product uses the TMDB API but is not endorsed or certified by TMDB." : nil, page: c.page)
+                            WebLine(id: c.name, title: c.name, desc: Self.asked[c.name], page: c.page)
                         }
                     }
                 }

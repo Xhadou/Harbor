@@ -7007,5 +7007,39 @@
     "es": "1 partido",
     "tr": "1 maç",
     "vi": "1 trận"
+  },
+  "Icons": {
+    "ar": "الأيقونات",
+    "zh": "图标",
+    "fr": "Icônes",
+    "de": "Symbole",
+    "hi": "आइकन",
+    "id": "Ikon",
+    "it": "Icone",
+    "ja": "アイコン",
+    "ko": "아이콘",
+    "pl": "Ikony",
+    "pt": "Ícones",
+    "ru": "Значки",
+    "es": "Iconos",
+    "tr": "Simgeler",
+    "vi": "Biểu tượng"
+  },
+  "Artwork drawn by others and used in Harbor.": {
+    "ar": "رسومات من عمل آخرين ومستخدمة في Harbor.",
+    "zh": "由他人绘制并在 Harbor 中使用的图稿。",
+    "fr": "Illustrations dessinées par d’autres et utilisées dans Harbor.",
+    "de": "Von anderen gezeichnete Grafiken, die Harbor verwendet.",
+    "hi": "दूसरों की बनाई कलाकृतियाँ, जो Harbor में इस्तेमाल होती हैं।",
+    "id": "Karya gambar buatan orang lain yang digunakan di Harbor.",
+    "it": "Illustrazioni disegnate da altri e usate in Harbor.",
+    "ja": "Harborで使用している、ほかの作者によるアートワークです。",
+    "ko": "다른 사람이 그렸으며 Harbor에서 사용하는 그림입니다.",
+    "pl": "Grafiki narysowane przez innych i używane w Harbor.",
+    "pt": "Ilustrações feitas por outras pessoas e usadas no Harbor.",
+    "ru": "Рисунки других авторов, которые используются в Harbor.",
+    "es": "Ilustraciones hechas por otras personas y usadas en Harbor.",
+    "tr": "Başkaları tarafından çizilen ve Harbor'da kullanılan görseller.",
+    "vi": "Hình vẽ của người khác được dùng trong Harbor."
   }
 }

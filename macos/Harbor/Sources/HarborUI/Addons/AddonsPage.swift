@@ -195,7 +195,7 @@ private struct CategoryButton: View {
     var body: some View {
         Button(action: go) {
             HStack(spacing: 14) {
-                Group { if tile.symbol.isEmpty { PlaceIcon(place: .anime) } else { Image(systemName: tile.symbol) } }
+                Group { if tile.symbol.isEmpty { PlaceIcon(place: .anime, size: 24) } else { Image(systemName: tile.symbol) } }
                     .font(.system(size: 20)).foregroundStyle(Theme.ink).frame(width: 30)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tr(tile.title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)

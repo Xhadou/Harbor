@@ -201,7 +201,7 @@ struct HeroView: View {
         .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
         .animation(reduceMotion ? Motion.reduced : .easeInOut(duration: 0.8), value: index)
         .overlay(alignment: .bottomTrailing) {
-            TrailerSoundButton(model: model, trailer: trailer, title: item, place: .home).padding(.trailing, Theme.pageInset).padding(.bottom, 36)
+            TrailerSoundButton(model: model, trailer: trailer, title: item, place: .home).padding(.trailing, 24).padding(.bottom, 20)
         }
         .runsTrailer(trailer, .home, model: model, title: item, wanted: model.settings?["heroTrailers"]?.bool == true && inFront)
         .task(id: items.map(\.id)) { ImageCache.shared.prefetch(items.compactMap { heroArt($0.backdrop, full: look.fullHero) }, pixels: ImageCache.bucket((look.fullHero ? 1920 : 1280) * 2)) }

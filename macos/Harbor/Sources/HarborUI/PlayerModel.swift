@@ -22,6 +22,7 @@ final class PlayerModel {
     let console = ConsoleLog()
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
+    @ObservationIgnored private let wheel = WheelWatch()
     @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
     @ObservationIgnored private(set) lazy var capture = CaptureDesk(model: self)
     @ObservationIgnored private(set) lazy var rate = RateDesk(model: self)
@@ -119,6 +120,7 @@ final class PlayerModel {
         seekPictures.model = self
         party?.player = self
         keys.start { [weak self] in self?.key($0) ?? false }
+        wheel.start(self)
         nowPlaying = NowPlaying(model: self)
         nowPlaying?.start()
         watchWindow()
@@ -887,6 +889,9 @@ final class PlayerModel {
         sayVolume()
     }
 
+    /// Scrolling over the film is its volume, unless something else is up.
+    var takesWheel: Bool { tools.clear && !tools.drawing && !tools.locked && !pip.on && live?.covers != true && prompt == nil && failure == nil && !awaitingFrame }
+
     func sayVolume() { if extras.volumeCard { tools.sayVolume() } }
 
     func togglePause() {
@@ -918,6 +923,7 @@ final class PlayerModel {
         opening?.cancel()
         watchingSwarm?.cancel()
         keys.stop()
+        wheel.stop()
         nowPlaying?.stop()
         pip.end()
         capture.dropGif()

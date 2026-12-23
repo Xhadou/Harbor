@@ -110,10 +110,9 @@ struct PreviewPicture: View {
         .overlay(alignment: .topTrailing) {
             if playing {
                 Button { previews.sound() } label: {
-                    Image(systemName: previews.muted ? "speaker.slash.fill" : "speaker.wave.2.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                        .contentTransition(.symbolEffect(.replace)).frame(width: 30, height: 30).background(.black.opacity(0.55), in: .circle).contentShape(Circle())
+                    Image(systemName: previews.muted ? "speaker.slash.fill" : "speaker.wave.2.fill").font(.system(size: 14, weight: .medium)).contentTransition(.symbolEffect(.replace)).frame(width: 28, height: 28)
                 }
-                .buttonStyle(.plain).padding(8)
+                .buttonStyle(BareOnPicture()).padding(6)
                 .help(previews.muted ? tr("Unmute trailer") : tr("Mute trailer")).accessibilityLabel(previews.muted ? tr("Unmute trailer") : tr("Mute trailer"))
                 .transition(.opacity)
             }

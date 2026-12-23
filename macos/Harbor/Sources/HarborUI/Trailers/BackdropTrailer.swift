@@ -16,7 +16,7 @@ final class BackdropTrailer {
     /// Seen to its end; the button plays it again.
     var done = false
     /// The pointer is on the page's buttons: the picture gives way to them.
-    var held = false
+    var held = false { didSet { reel.held = held } }
 
     var showing: Bool { reel.ready && !held && !done }
 }
@@ -40,7 +40,6 @@ private struct RunsTrailer: ViewModifier {
         content
             .onGeometryChange(for: Double.self) { heroShare($0) } action: { visible = $0 }
             .task(id: Ask(title: title.id, on: on, known: meta != nil)) { await run(on) }
-            .onChange(of: trailer.held) { _, held in if held { trailer.reel.player?.pause() } else if !trailer.done { trailer.reel.player?.play() } }
             .onChange(of: trailer.muted) { _, m in trailer.reel.player?.setMuted(m) }
             .onChange(of: visible) { _, v in if place == .home { trailer.reel.player?.setVolume(TrailerRules.volume(visible: v) * 100) } }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeOcclusionStateNotification)) { _ in
@@ -81,7 +80,6 @@ private struct RunsTrailer: ViewModifier {
             desk.places[id] = nil
             withAnimation(.easeInOut(duration: 0.5)) { trailer.done = true }
         }
-        if trailer.held { trailer.reel.player?.pause() }
         // Shown by now; from here on a move means the page is leaving, and its still picture leaves with it.
         while !Task.isCancelled, !trailer.reel.ready { try? await Task.sleep(for: .milliseconds(100)) }
         if place == .title { trailer.reel.player?.hidesWhenMoved = true }
@@ -124,15 +122,9 @@ struct TrailerSoundButton: View {
         ZStack {
             if shown {
                 Button(action: press) {
-                    Image(systemName: icon)
-                        .font(.system(size: 16, weight: .semibold))
-                        .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 40, height: 40)
-                        .contentShape(Circle())
+                    Image(systemName: icon).font(.system(size: 17, weight: .medium)).contentTransition(.symbolEffect(.replace)).frame(width: 36, height: 36)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.ink)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .buttonStyle(BareOnPicture())
                 .help(words)
                 .accessibilityLabel(words)
                 .transition(.opacity.combined(with: .scale(scale: 0.8)))
@@ -154,6 +146,20 @@ struct TrailerSoundButton: View {
         }
         trailer.muted.toggle()
         if place == .home { model.extras.trailers.sound.set(muted: trailer.muted) }
+    }
+}
+
+/// Only the sign itself, on a picture: nothing behind it but a shadow to be read by.
+struct BareOnPicture: ButtonStyle {
+    @State private var over = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.white.opacity(over || configuration.isPressed ? 1 : 0.7))
+            .shadow(color: .black.opacity(0.7), radius: 1.5, y: 1)
+            .contentShape(Rectangle())
+            .onHover { over = $0 }
+            .animation(Motion.quick, value: over)
     }
 }
 

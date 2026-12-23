@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import HarborEngine
 import HarborKit
@@ -128,6 +129,28 @@ final class TrailerReel {
     private(set) var ready = false
     private(set) var ended = false
     @ObservationIgnored private var watch: Task<Void, Never>?
+    @ObservationIgnored private var fronts: [any NSObjectProtocol] = []
+    @ObservationIgnored private var away = false
+    /// Its place on the page gives way to something for now.
+    @ObservationIgnored var held = false { didSet { if held != oldValue { settle() } } }
+
+    /// One that plays by itself is still and silent while another app is in front; one that was asked for goes on.
+    init(goesOn: Bool = false) {
+        guard !goesOn else { return }
+        away = !NSApplication.shared.isActive
+        for (name, gone) in [(NSApplication.didResignActiveNotification, true), (NSApplication.didBecomeActiveNotification, false)] {
+            fronts.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.away = gone; self?.settle() }
+            })
+        }
+    }
+
+    isolated deinit { fronts.forEach(NotificationCenter.default.removeObserver) }
+
+    private func settle() {
+        guard let player, !ended else { return }
+        if held || away { player.pause() } else { player.play() }
+    }
 
     var state: PlayerState? { player?.state }
 
@@ -145,7 +168,7 @@ final class TrailerReel {
         let state = player.state
         player.command(["loadfile", feed.url, "replace", "-1",
                         TrailerRules.options(start: start ?? TrailerRules.leadIn, audio: feed.audio, headers: feed.headers, loop: loop)])
-        player.play()
+        settle()
         watch = Task { [weak self] in
             var placed = start != nil
             while !Task.isCancelled {
@@ -169,7 +192,7 @@ final class TrailerReel {
         guard let player else { return }
         ended = false
         player.seek(to: 0)
-        player.play()
+        settle()
     }
 
     func close() {

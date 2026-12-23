@@ -55,6 +55,7 @@ enum DevDrive {
         case "scroll" where n.count >= 3:
             guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(n[2]), wheel2: 0, wheel3: 0) else { return }
             e.location = CGPoint(x: window.frame.minX + n[0], y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + n[1])
+            for f in [CGEventField.mouseEventWindowUnderMousePointer, .mouseEventWindowUnderMousePointerThatCanHandleThisEvent, CGEventField(rawValue: 51)!] { e.setIntegerValueField(f, value: Int64(window.windowNumber)) }
             guard let e = NSEvent(cgEvent: e) else { return }
             if e.windowNumber != 0 { return NSApp.sendEvent(e) }
             // With another app under the point the event belongs to no window: straight to what scrolls there.
