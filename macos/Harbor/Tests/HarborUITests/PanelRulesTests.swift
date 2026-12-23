@@ -69,6 +69,16 @@ struct PanelRulesTests {
         #expect(ar.frame.maxX == 400 && ar.corner == CGPoint(x: 1, y: 0))
     }
 
+    @Test func aMenuInsideAMenuStaysOnItsSide() {
+        let low = CGPoint(x: 400, y: 600), up = PanelPlace.find(.point(low), size: menu, in: room, rtl: false)
+        #expect(up.corner.y == 1)
+        // Shorter, it would fit below: it keeps its lower edge where it was.
+        let inner = PanelPlace.find(.point(low), size: CGSize(width: 240, height: 80), in: room, rtl: false, kept: up.corner)
+        #expect(inner.frame.maxY == up.frame.maxY)
+        let button = CGRect(x: 300, y: 100, width: 120, height: 32)
+        #expect(PanelPlace.find(.under(button), size: CGSize(width: 240, height: 2000), in: room, rtl: false, kept: .zero).frame.minY == 138)
+    }
+
     @Test func besideADayOnTheSideWithRoom() {
         let day = CGRect(x: 1000, y: 400, width: 150, height: 90)
         #expect(PanelPlace.find(.beside(day), size: menu, in: room, rtl: false).frame.maxX == day.minX - PanelPlace.gap)

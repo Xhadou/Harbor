@@ -425,7 +425,7 @@ private struct DayList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(Days.weekday(day.date) ?? day.date).font(Typeface.heading).foregroundStyle(Theme.ink).padding(.horizontal, 14)
+            Text(Days.weekday(day.date) ?? day.date).font(Typeface.heading).foregroundStyle(Theme.ink).padding(.horizontal, 20)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 2) {
@@ -436,12 +436,13 @@ private struct DayList: View {
                                 .id(i)
                         }
                     }
+                    .padding(.horizontal, 6).padding(.bottom, 6)
                 }
                 .onChange(of: at) { _, n in withAnimation(Motion.quick) { proxy.scrollTo(n) } }
             }
-            .frame(height: min(CGFloat(day.releases.count) * (ReleaseRow.poster(large) * 1.5 + 18), 440))
+            .frame(height: min(CGFloat(day.releases.count) * (ReleaseRow.poster(large) * 1.5 + 18) + 6, 440))
         }
-        .padding(.vertical, 16)
+        .padding(.top, 16)
         .frame(width: 400)
         .focusable().focusEffectDisabled().focused($focused)
         .onAppear { focused = true }

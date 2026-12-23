@@ -36,7 +36,7 @@ struct PanelPlace: Equatable {
                 let h = min(size.height, whole)
                 return PanelPlace(frame: CGRect(x: x, y: fit(a.midY - h / 2, h, room.height), width: w, height: h), corner: CGPoint(x: near(a.midX, x, w), y: a.midY < room.height / 2 ? 0 : 1))
             }
-            let h = min(size.height, space)
+            let h = min(size.height, space, whole)
             return PanelPlace(frame: CGRect(x: x, y: fit(up ? a.minY - gap - h : a.maxY + gap, h, room.height), width: w, height: h), corner: CGPoint(x: near(a.midX, x, w), y: up ? 1 : 0))
         case .beside(let a):
             let h = min(size.height, whole), after = a.maxX + gap, before = a.minX - gap - w
@@ -51,7 +51,7 @@ struct PanelPlace: Equatable {
                 return PanelPlace(frame: CGRect(x: fit(kept.x == 0 ? p.x : p.x - w, w, room.width), y: fit(kept.y == 0 ? p.y : p.y - h, h, room.height), width: w, height: h), corner: kept)
             }
             let x = pick(rtl ? p.x - w : p.x, rtl ? p.x : p.x - w, w, room.width)
-            let y = p.y + h <= room.height - edge ? p.y : p.y - h >= edge ? p.y - h : fit(p.y, h, room.height)
+            let y = fit(p.y + h > room.height - edge && p.y - h >= edge ? p.y - h : p.y, h, room.height)
             return PanelPlace(frame: CGRect(x: x, y: y, width: w, height: h), corner: CGPoint(x: near(p.x, x, w), y: near(p.y, y, h)))
         }
     }

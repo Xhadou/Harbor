@@ -153,9 +153,6 @@ final class TrafficLights {
 /// move for every step of the slide; either change triggers a reading.
 @MainActor
 final class FullScreenBar {
-    /// About as long as AppKit's own slide of the bar.
-    static let slideDuration: TimeInterval = 0.25
-
     private weak var window: NSWindow?
     private let report: (CGFloat) -> Void
     private var observers: [NSObjectProtocol] = []
