@@ -30,6 +30,9 @@ final class CardNav {
     /// card under it is in view already.
     private(set) var target: Target?
 
+    /// The button in a row's heading ("See all"): one more to the right after the row's last card.
+    static let end = "#end"
+
     @ObservationIgnored var lines: () -> [Line] = { [] }
     @ObservationIgnored private(set) var focus: CardID?
     /// Where the keys start from while no card is lifted.
@@ -117,7 +120,7 @@ final class CardNav {
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
         keyed()
-        guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = all[r].items.firstIndex(of: f.item) else {
+        guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = place(f, in: all[r]) else {
             // What it stood on has gone: on from the same row, where that is still there.
             let near = focus.flatMap { f in all.first { $0.row == f.row } } ?? top
             go(CardID(row: near.row, item: near.items[min(first[near.row] ?? 0, near.items.count - 1)]), row: true)
@@ -126,6 +129,7 @@ final class CardNav {
         let line = all[r]
         if dx != 0 {
             let to = c + dx
+            if to == line.items.count, let end = end(of: line) { go(end, row: false); return true }
             guard line.items.indices.contains(to) else { return false }
             go(CardID(row: line.row, item: line.items[to]), row: false)
             return true
@@ -150,6 +154,15 @@ final class CardNav {
         return true
     }
 
+    private func end(of line: Line) -> CardID? {
+        let id = CardID(row: line.row, item: Self.end)
+        return line.columns == nil && presses[id] != nil ? id : nil
+    }
+
+    private func place(_ f: CardID, in line: Line) -> Int? {
+        line.items.firstIndex(of: f.item) ?? (f.item == Self.end && end(of: line) != nil ? line.items.count : nil)
+    }
+
     private func keyed() {
         lastKey = Date()
         rested = NSEvent.mouseLocation
@@ -166,7 +179,8 @@ final class CardNav {
     /// Delete on the focused card: it goes, and the one beside it is lifted.
     func clear() -> Bool {
         guard let f = focus, let action = clears[f] else { return false }
-        if !move(dx: 1, dy: 0), !move(dx: -1, dy: 0) { set(nil) }
+        let last = lines().first { $0.row == f.row }?.items.last == f.item
+        if last || !move(dx: 1, dy: 0), !move(dx: -1, dy: 0) { set(nil) }
         clears[f] = nil
         action()
         return true

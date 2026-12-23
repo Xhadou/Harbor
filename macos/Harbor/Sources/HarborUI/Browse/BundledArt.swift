@@ -33,6 +33,8 @@ struct OneColourMark: View {
 
 /// 1,518, as the language writes it.
 @MainActor func counted(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: Words.current.language))) }
+@MainActor func titleCount(_ n: Int) -> String { n == 1 ? tr("{n} title", ["n": 1]) : tr("{n} titles", ["n": counted(n)]) }
+@MainActor func episodeCount(_ n: Int) -> String { n == 1 ? tr("{n} episode", ["n": 1]) : tr("{n} episodes", ["n": n]) }
 
 /// An award's own mark inside a wreath of its colour (icons/laurel.tsx).
 struct LaurelMark: View {

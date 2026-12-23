@@ -44,7 +44,7 @@ struct EpisodesSection: View {
             }
             if finding { results.transition(.opacity) } else {
                 let items = desk.items(title, newest: newest)
-                Text(desk.groups(title).first { $0.id == group }?.note ?? tr("{n} episodes", ["n": items.count]))
+                Text(desk.groups(title).first { $0.id == group }?.note ?? episodeCount(items.count))
                     .font(Typeface.small).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset).padding(.bottom, 8)
                     .contentTransition(.opacity)
                 list(items).id("\(group) \(layout) \(newest)").transition(.opacity)

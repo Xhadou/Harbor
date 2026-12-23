@@ -339,7 +339,7 @@ private struct FeedRows: View {
             let id = "extra-\(e.rawValue)", picture = (sizes.wide * 9 / 16).rounded(), sagas = session.sagas
             RowSlot(id: id, height: 22 + CardSizes.headGap + picture + 8 + CardSizes.words) {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                    RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) })
+                    RowHeading(title: tr("Collections"), all: { model.backToPlace(.collections) }, over: (nav, id))
                     Strip(row: id, items: sagas.front, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { s, rect in
                         model.open(.saga(s.saga), from: rect.map { PageOrigin(rect: $0, art: sagas.art(s.saga), aspect: 9 / 16) })
                     } card: { s, _, lit in
@@ -351,7 +351,7 @@ private struct FeedRows: View {
             let id = "extra-\(e.rawValue)", ranks = session.ranks
             RowSlot(id: id, height: 22 + CardSizes.headGap + sizes.person + 10 + CardSizes.words) {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                    RowHeading(title: tr("Top People"), all: { model.open(.people) })
+                    RowHeading(title: tr("Top People"), all: { model.open(.people) }, over: (nav, id))
                     Strip(row: id, items: ranks.front, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
                         model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
                     } card: { p, _, lit in
@@ -373,7 +373,7 @@ private struct FeedRows: View {
         let id = "extra-\(e.rawValue)", height = TriptychTile<EmptyView>.height(sizes.tile)
         return RowSlot(id: id, height: 22 + CardSizes.headGap + height) {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                RowHeading(title: title, all: all)
+                RowHeading(title: title, all: all, over: (nav, id))
                 Strip(row: id, items: list, nav: nav, cell: sizes.tile, height: height) { i, rect in press(i, rect.map { PageOrigin(rect: $0, art: nil, aspect: 0.8) }) } card: { i, _, lit in card(i, lit) }
             }
         }
@@ -421,7 +421,7 @@ struct TitleRow: View {
         let opened = look.previews && !wide && !ranked && session?.isKid == false ? CGFloat(CardPreviewRules.width(posterHeight: Double(sizes.poster * 1.5))) : nil
         RowSlot(id: row, height: 22 + CardSizes.headGap + tall, first: first) {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                RowHeading(title: title, kicker: kicker, addon: addon, all: all)
+                RowHeading(title: title, kicker: kicker, addon: addon, all: all, over: (nav, row))
                 Strip(row: row, items: items, nav: nav, cell: cell, height: tall, more: more, opens: opened) { t, rect in
                     model.open(t, from: rect.map { posterOrigin(t, $0) })
                 } card: { t, i, lit in

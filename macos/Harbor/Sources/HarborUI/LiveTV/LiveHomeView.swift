@@ -13,6 +13,7 @@ struct LiveHomeView: View {
     var focused: FocusState<Bool>.Binding
     let details: (LiveChannel) -> Void
     @Environment(\.windowWidth) private var windowWidth
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         let front = live.front
@@ -59,21 +60,23 @@ struct LiveHomeView: View {
     }
 
     private func row(_ id: String, _ title: String, _ channels: [LiveChannel], _ cell: CGFloat, _ height: CGFloat, _ slot: CGFloat, first: Bool, programmeFirst: Bool = false, all: (() -> Void)? = nil) -> some View {
-        RowSlot(id: id, height: slot, first: first) {
+        let inset = Theme.pageInset
+        return RowSlot(id: id, height: slot, first: first) {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                RowHeading(title: title, all: all)
+                RowHeading(title: title, all: all, over: (nav, id))
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: Theme.rowGap) {
                         ForEach(channels) { ch in
                             LiveCell(live: live, nav: nav, row: id, channel: ch, on: live.guide?.now(ch, live.now).current, width: cell, programmeFirst: programmeFirst, details: details)
                         }
                     }
-                    .padding(.horizontal, Theme.pageInset).padding(.vertical, 18)
+                    .padding(.vertical, 18)
                 }
+                .contentMargins(.horizontal, Theme.pageInset, for: .scrollContent)
                 .scrollIndicators(.never)
                 .scrollClipDisabled()
                 .quiets(nav)
-                .onScrollGeometryChange(for: Int.self) { max(0, Int((($0.contentOffset.x + cell * 0.3) / (cell + Theme.rowGap)).rounded(.down))) } action: { _, f in nav.first[id] = f }
+                .onScrollGeometryChange(for: Int.self) { max(0, Int((($0.scrolled(direction, inset: inset) + cell * 0.3) / (cell + Theme.rowGap)).rounded(.down))) } action: { _, f in nav.first[id] = f }
                 .frame(height: height + 36)
                 .padding(.vertical, -18)
             }

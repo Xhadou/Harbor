@@ -57,4 +57,30 @@ struct CardNavTests {
         n.set(nil)
         #expect(n.focus == nil)
     }
+
+    @Test func aRowsButtonStandsAfterItsLastCard() {
+        let n = nav(), end = CardID(row: "a", item: CardNav.end)
+        n.set(CardID(row: "a", item: "3"))
+        #expect(!n.move(dx: 1, dy: 0)) // it has none
+        var pressed = false
+        n.pressing(end) { pressed = true }
+        #expect(n.move(dx: 1, dy: 0) && n.focus == end && n.press() && pressed)
+        #expect(!n.move(dx: 1, dy: 0))
+        n.move(dx: 0, dy: 1)
+        #expect(n.focus?.row == "grid")
+        n.set(end)
+        n.move(dx: -1, dy: 0)
+        #expect(n.focus?.item == "3")
+    }
+
+    /// Clearing the last card must not leave the keys on "Dismiss all".
+    @Test func clearingTheLastCardGoesBackAndNotToTheButton() {
+        let n = nav()
+        n.pressing(CardID(row: "a", item: CardNav.end)) {}
+        n.clearing(CardID(row: "a", item: "3")) {}
+        n.set(CardID(row: "a", item: "3"))
+        #expect(n.clear() && n.focus?.item == "2")
+        n.clearing(CardID(row: "a", item: "2")) {}
+        #expect(n.clear() && n.focus?.item == "3")
+    }
 }

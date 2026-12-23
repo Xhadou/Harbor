@@ -70,9 +70,9 @@ final class AroundModel {
     var sagas: [SagaItem] { (facts?.sagas.count ?? 0) >= 2 ? SagasModel.items(facts!.sagas) : [] }
     /// A country's faces are another list, which nobody keeps for this app.
     private var hasPeople: Bool { if case .country = filter { false } else { true } }
-    var faces: [PersonRef] { hasPeople ? (facts?.faces ?? []).map { PersonRef(number: $0.id, name: $0.name, photo: $0.photo, note: tr("{n} titles", ["n": $0.titles])) } : [] }
+    var faces: [PersonRef] { hasPeople ? (facts?.faces ?? []).map { PersonRef(number: $0.id, name: $0.name, photo: $0.photo, note: titleCount($0.titles)) } : [] }
     var makers: [PersonRef] {
-        hasPeople ? (facts?.makers ?? []).map { p in PersonRef(number: p.id, name: p.name, photo: p.photo, note: [p.job.map { Words.current.text($0) }, tr("{n} titles", ["n": p.titles])].compactMap { $0 }.joined(separator: " · ")) } : []
+        hasPeople ? (facts?.makers ?? []).map { p in PersonRef(number: p.id, name: p.name, photo: p.photo, note: [p.job.map { Words.current.text($0) }, titleCount(p.titles)].compactMap { $0 }.joined(separator: " · ")) } : []
     }
 
     static let jobs = [trKey("Director"), trKey("Creator"), trKey("Series Director"), trKey("Writer")]
