@@ -138,6 +138,18 @@ public final class MyCollections: Sendable {
         return list
     }
 
+    // MARK: From a friend
+
+    func has(from handle: String, id: String) -> Bool { ((try? stored()) ?? []).contains { $0.object?.string("sourceHandle") == handle && $0.object?.string("sourceId") == id } }
+
+    func note(_ id: String, from handle: String, source: String, numbered: Bool) throws(Failure) {
+        try edit(id) { o in
+            o["sourceHandle"] = .string(handle); o["sourceId"] = .string(source)
+            if numbered { o["numbered"] = true }
+            return .updated
+        }
+    }
+
     // MARK: Editing
 
     private func edit<T>(_ change: (inout [JSON]) throws(Failure) -> (T, Bool)) throws(Failure) -> T {
