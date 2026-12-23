@@ -174,7 +174,8 @@ struct ProfileScreen: View {
             if let t = a.ref { model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }
         }) { lit in
             VStack(alignment: .leading, spacing: 8) {
-                CardPicture(a.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: Theme.cardRadius)).lift(lit, width: w)
+                CardPicture(a.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated)
+                    .overlay { if a.poster == nil { NoPicture(lit: lit) } }.clipShape(.rect(cornerRadius: Theme.cardRadius)).lift(lit, width: w)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(a.title).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink)
                     Text([a.finished ? tr("Finished") : tr("Watched"), a.subtitle].compactMap { $0 }.joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
@@ -467,7 +468,8 @@ private struct WatchingCard: View {
         let sub = [w.party ? w.partySize.map { tr("{count} aboard", ["count": $0]) } : nil, w.sub].compactMap { $0 }.joined(separator: " · ")
         Button { if let t = ref { model.open(t) } } label: {
             HStack(spacing: 14) {
-                CardPicture(w.poster, width: 58, height: 87).frame(width: 58, height: 87).background(Theme.elevated).clipShape(.rect(cornerRadius: 8))
+                CardPicture(w.poster, width: 58, height: 87).frame(width: 58, height: 87).background(Theme.elevated)
+                    .overlay { if w.poster == nil { NoPicture(lit: false) } }.clipShape(.rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 5) {
                     Label(label, systemImage: w.party ? "person.2.fill" : w.paused ? "pause.fill" : "play.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.success)
                     Text(w.title ?? tr("something")).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(2)
