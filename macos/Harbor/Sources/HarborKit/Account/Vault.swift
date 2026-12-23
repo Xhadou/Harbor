@@ -413,8 +413,8 @@ public actor Vault {
     }
 
     /// The profile's own Continue Watching (local-cw.ts entries), newest first, without finished or dismissed ones.
-    public func privateContinue(_ syncId: String, point: @Sendable (String) -> Double?) -> [LibItem] {
-        privateContinueOf(open(syncId, "sealed.watching"), point: point) { open(syncId, "sealed.watched") }
+    public func privateContinue(_ syncId: String, finished: Bool = false, point: @Sendable (String) -> Double?) -> [LibItem] {
+        privateContinueOf(open(syncId, "sealed.watching"), point: point, finished: finished) { open(syncId, "sealed.watched") }
     }
 
     /// Where the profile last was in each title it keeps to itself, finished ones too.
