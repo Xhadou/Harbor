@@ -373,6 +373,7 @@ private struct MorePanel: View {
             if model.party?.available == true {
                 PanelRow(icon: "person.2", title: tr("Watch Together"), ticks: false) { model.tools.swap(.party) } trailing: { arrow }
             }
+            LinkRows(model: model)
             PanelLine().padding(.vertical, 4)
             PanelRow(icon: "keyboard", title: tr("Keyboard shortcuts"), ticks: false) { model.tools.closePanel(); model.perform(.shortcuts) }
             PanelRow(icon: "chart.xyaxis.line", title: tr("Stats overlay"), ticks: false) { model.tools.closePanel(); model.perform(.stats) }

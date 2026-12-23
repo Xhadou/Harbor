@@ -96,7 +96,9 @@ struct PlayerScreen: View {
         if let failure = model.failure {
             ZStack {
                 FilmBackdrop(request: model.request).contentShape(Rectangle()).onTapGesture {}
+                if failure.down { DebridDownCard(retry: { model.retry() }, back: { model.chooseSource() }) } else {
                 SourceErrorCard(error: failure, retry: { model.retry() }, choose: !model.request.hasOthers ? nil : { model.chooseSource() })
+                }
             }
             .overlay(alignment: .topLeading) { BackButton(action: { model.close() }) }
             .transition(.opacity)

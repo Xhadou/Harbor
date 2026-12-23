@@ -10,11 +10,13 @@ struct PeerQuestion {
 
 extension AppModel {
     /// Whether this may start by itself: from peers only when the profile said so, or for the title it said so of.
-    func mayStart(_ s: ParsedStream) -> Bool { TorrentSource(s.stream) == nil || flag("p2pAutoConsent") }
+    func mayStart(_ s: ParsedStream) -> Bool {
+        SourceRoute.startsItself(s, by: extras.debrids.desk.slugs, torrents: extras.debrids.torrents, consent: flag("p2pAutoConsent"))
+    }
 
     /// Picked by hand: goes on at once, or after the question.
     func asking(_ s: ParsedStream, _ go: @escaping () -> Void) {
-        if mayStart(s) { return go() }
+        if !SourceRoute.asks(s, by: extras.debrids.desk.slugs, torrents: extras.debrids.torrents, consent: flag("p2pAutoConsent")) { return go() }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { peerQuestion = PeerQuestion(source: s, go: go) }
     }
 

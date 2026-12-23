@@ -79,7 +79,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Table to sort and filter                                                 | no     | One list; the Condensed and Stremio pickers aren't there either |
 | Harbor's pick and its reasons, why nothing was found, addons that failed | partly |                                                                 |
 | Local copy or stream, home servers                                       | yes    | No download of a server's copy, no mark on cards                |
-| Cache on the service, copy link, open in browser                         | no     |                                                                 |
+| Cache on the service, copy link, open in browser                         | yes    |                                                                 |
 
 ## Player
 
@@ -118,7 +118,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Playback         | Engine choice, bandwidth cap and speed test, seek bar look (style, height, colours, own images), Seekr previews, external player                                                                                          |
 | Languages        | Right-to-left note, anime title language, translate overviews                                                                                                                                                             |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                                                               |
-| Sources          | Services: Usenet and streaming catalogues, subscription health; Picker page                                                                                                                                               |
+| Sources          | Picker page                                                                                                                                                                                                               |
 | Appearance       | Card previews, tags and award marks on cards, poster size and corners, hover styles, hero size and shadow, Continue Watching sources and pictures, spoiler details, interface scale, sounds, clock, icon, startup picture |
 | Shortcuts        | Search, Settings, interface scale; clip and GIF; previous channel, guide and recording; restart server. Keyboard and TV-style navigation switches                                                                         |
 | Updates & backup | Beta channel, earlier versions, back-up. The update row sits in Advanced, About                                                                                                                                           |

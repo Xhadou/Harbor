@@ -74,18 +74,21 @@ public struct StreamChoices: Sendable {
 }
 
 extension RankedSources {
-    /// `streams` as the profile's settings rank and narrow them, best first.
+    /// `streams` as the profile's settings rank and narrow them, best first. With a debrid service
+    /// every torrent is kept, as the service can fetch it. `pages`: with what opens in a browser only.
     public static func rank(_ streams: [AddonStream], for asked: StreamChoices.Asked, choices: StreamChoices,
-                            torrents: TorrentRules = TorrentRules(enabled: false), clock: StreamClock) -> [ScoredStream] {
-        let playable = streams.filter { playable($0, torrents: torrents.enabled) }
-        if playable.isEmpty { return [] }
+                            torrents: TorrentRules = TorrentRules(enabled: false), services: SourceServices = SourceServices(), pages: Bool = false,
+                            clock: StreamClock) -> [ScoredStream] {
+        let fetched = !services.slugs.isEmpty
+        let playable = streams.filter { playable($0, torrents: torrents.enabled || fetched) || (pages && $0.isPage) }
+        if playable.isEmpty && services.library.isEmpty { return [] }
         let input = PipelineInput(
             trust: choices.trust(asked),
-            score: ScoreOptions(activeDebrids: [], preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
+            score: ScoreOptions(activeDebrids: services.slugs, preferredLanguages: choices.languages.isEmpty ? nil : choices.languages,
                                 mediaKind: asked.type == "movie" ? .movie : .series, respectAddonOrder: choices.addonOrder),
-            priorityActive: !choices.priority.isEmpty)
-        let all = StreamPipeline.run(addons: playable, input: input, clock: clock).picker.all
-        return choices.narrowed(all.filter { TorrentSource($0.parsed.stream) == nil || torrents.allows($0.parsed) })
+            debrids: services.holdings, priorityActive: !choices.priority.isEmpty)
+        let all = StreamPipeline.run(library: services.library, addons: playable, input: input, clock: clock).picker.all
+        return choices.narrowed(all.filter { fetched || TorrentSource($0.parsed.stream) == nil || torrents.allows($0.parsed) })
     }
 }
 

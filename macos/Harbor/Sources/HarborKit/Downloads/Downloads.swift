@@ -13,6 +13,8 @@ public struct DownloadSource: Codable, Hashable, Sendable {
     public var addon: String
     /// The source wants headers. They stay in memory, so after a restart it has to be picked again.
     public var needsHeaders: Bool
+    /// One of the profile's debrid services had it when it was picked.
+    public var held: Bool?
 
     public init(_ s: AddonStream) {
         url = s.url

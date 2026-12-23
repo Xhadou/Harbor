@@ -64,7 +64,8 @@ final class DownloadCenter {
     /// `to` is a place the viewer named; else the downloads folder, under a name nothing has yet.
     @discardableResult
     func add(_ title: TitleRef, video: Video?, videoId: String, source: ParsedStream, to place: URL? = nil) -> String? {
-        let from = DownloadSource(source.stream)
+        var from = DownloadSource(source.stream)
+        if source.cached.values.contains(true) { from.held = true }
         guard from.url != nil || from.infoHash != nil else { return nil }
         if let same = items.first(where: { $0.active && $0.videoId == videoId && $0.source.key == from.key }) { return same.id }
         let label = SourceDescription.facts(source).quality
@@ -103,7 +104,9 @@ final class DownloadCenter {
         do {
             try? FileManager.default.createDirectory(at: d.file.deletingLastPathComponent(), withIntermediateDirectories: true)
             let link: String
-            if TorrentSource(d.source.stream) != nil {
+            if TorrentSource(d.source.stream) != nil, let held = try await extras.debrids.link(d) {
+                link = held
+            } else if TorrentSource(d.source.stream) != nil {
                 let numbers = d.season.flatMap { s in d.episode.map { EpisodeHint(season: s, episode: $0) } }
                 let (torrent, url) = try await extras.opener.download(d.source.stream, episode: numbers)
                 torrents[id] = torrent

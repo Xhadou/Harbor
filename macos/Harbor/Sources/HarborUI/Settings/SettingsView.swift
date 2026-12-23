@@ -275,6 +275,9 @@ private struct SettingsPartView: View {
         case .anime4k: Anime4KPart(model: model)
         case .torrentEngine: TorrentEnginePart(model: model)
         case .relay: RelayPart(model: model)
+        case .debridKeys(let rows): DebridKeysPart(model: model, rows: rows)
+        case .usenet: UsenetPart(model: model)
+        case .streamingCatalogs: StreamingCatalogsPart(model: model)
         }
     }
 }
