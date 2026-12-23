@@ -23,6 +23,8 @@ final class SyncSession {
     /// The word about it over the film: put away, opened up, and what the viewer thought of it.
     var isDismissed = false
     var isUnfolded = false
+    /// The player shows a bar of its own in the same place.
+    var isAside = false
     private(set) var liked: Bool?
 
     private func fold() { isDismissed = false; liked = nil; isUnfolded = hasMore }

@@ -7,13 +7,15 @@ import SwiftUI
 /// over its picture. `manual` opens the player's own offset bar, where it has one.
 struct SyncLayer: View {
     let sync: SyncSession
+    /// A bar of the player's stands where the word would: it waits, and leaves the keys alone.
+    var aside = false
     var manual: (() -> Void)?
     @State private var keys: Any?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .top) {
-            SyncNotice(sync: sync, manual: manual).padding(.top, 68)
+            if !aside { SyncNotice(sync: sync, manual: manual).padding(.top, 68).transition(.opacity) }
             if sync.byLines.isOpen {
                 LinesPanel(lines: sync.byLines)
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -22,6 +24,8 @@ struct SyncLayer: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: sync.byLines.isOpen)
+        .animation(Motion.quick, value: aside)
+        .onChange(of: aside, initial: true) { sync.isAside = aside }
         .onAppear {
             guard keys == nil else { return }
             keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
@@ -37,7 +41,7 @@ extension SyncSession {
     func wants(_ e: NSEvent) -> Bool {
         guard !e.modifierFlags.contains(.command) else { return false }
         if byLines.isOpen { return true }
-        return hasMore && !isDismissed && isUnfolded && (e.keyCode == 53 || [36, 76].contains(e.keyCode) && status == .offer)
+        return !isAside && hasMore && !isDismissed && isUnfolded && (e.keyCode == 53 || [36, 76].contains(e.keyCode) && status == .offer)
     }
 
     /// True when the key was used up; letters go on to the search field.
