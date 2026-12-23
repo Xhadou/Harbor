@@ -111,3 +111,35 @@ struct BadgePicture: View {
         .accessibilityElement().accessibilityLabel(label)
     }
 }
+
+/// One line of as many as fit in a width; the rest is put out of sight, for the view to clip.
+struct FirstOnes: Layout {
+    let most: CGFloat
+    var spacing: CGFloat = 4
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = fitting(subviews)
+        return CGSize(width: sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(sizes.count - 1, 0)), height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = fitting(subviews)
+        var x = bounds.minX
+        for (i, v) in subviews.enumerated() {
+            guard i < sizes.count else { v.place(at: CGPoint(x: bounds.minX, y: bounds.maxY + 1000), proposal: .unspecified); continue }
+            v.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: .unspecified)
+            x += sizes[i].width + spacing
+        }
+    }
+
+    private func fitting(_ subviews: Subviews) -> [CGSize] {
+        var out: [CGSize] = [], used: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            used += s.width + (out.isEmpty ? 0 : spacing)
+            if used > most { break }
+            out.append(s)
+        }
+        return out
+    }
+}
