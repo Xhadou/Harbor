@@ -22,6 +22,8 @@ struct BrowsePageView: View {
         case .award(let a): AwardScreen(model: model, session: session, award: a, active: active)
         case .brands(let kind): BrandsScreen(model: model, session: session, kind: kind, active: active)
         case .service(let s): ServiceScreen(model: model, session: session, service: s, active: active)
+        case .profile(let h): ProfileScreen(model: model, handle: h, active: active)
+        case .editProfile: EditProfileScreen(model: model, active: active)
         case .stats: StatsScreen(model: model, session: session, active: active)
         case .group(let id): GroupScreen(model: model, session: session, id: id, active: active)
         case .groupList(let a, let name): GroupListScreen(model: model, session: session, address: a, name: name, active: active)

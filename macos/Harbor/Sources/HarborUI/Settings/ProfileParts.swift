@@ -309,6 +309,7 @@ struct ProfileFields: View {
                         guard let picture else { return setProfileColour(doc, syncId: id, colour: colour, now: now) }
                         return setProfilePicture(doc, syncId: id, avatar: picture, now: now)
                     }
+                    if p.isPrimary { model.extras.social.pictureChanged() }
                 }
             }, close: close)
         }

@@ -166,6 +166,9 @@ public enum Page: Hashable, Sendable {
     /// One of the profile's groups, and a list in one with the name it has there.
     case group(String)
     case groupList(GroupAddress, String)
+    /// Someone's page, by their name; and the account's own, being changed.
+    case profile(String)
+    case editProfile
 }
 
 /// What a page grew out of: where that was in the window, and the picture it showed.
