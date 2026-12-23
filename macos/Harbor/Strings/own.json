@@ -2769,5 +2769,22 @@
     "es": "Envía las películas HDR a la pantalla en HDR en vez de convertirlas. Requiere desactivar la conversión de HDR a SDR y una pantalla que supere el brillo del blanco.",
     "tr": "HDR filmleri dönüştürmek yerine ekrana HDR olarak gönderir. HDR'den SDR'ye ton eşlemenin kapalı olması ve beyazdan daha parlak olabilen bir ekran gerekir.",
     "vi": "Gửi phim HDR tới màn hình ở dạng HDR thay vì chuyển xuống. Cần tắt chuyển HDR sang SDR và một màn hình có thể sáng hơn màu trắng."
+  },
+  "Channels": {
+    "ar": "القنوات",
+    "zh": "频道",
+    "fr": "Chaînes",
+    "de": "Kanäle",
+    "hi": "चैनल",
+    "id": "Saluran",
+    "it": "Canali",
+    "ja": "チャンネル",
+    "ko": "채널",
+    "pl": "Kanały",
+    "pt": "Canais",
+    "ru": "Каналы",
+    "es": "Canales",
+    "tr": "Kanallar",
+    "vi": "Kênh"
   }
 }

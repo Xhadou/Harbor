@@ -43,7 +43,7 @@ final class DiscordDesk {
         case nil: break
         }
         return switch app.place {
-        case .home, .kids: .home
+        case .home, .kids, .catalogs: .home
         case .discover: .init("Browsing Discover")
         case .movies: .init("Browsing movies")
         case .shows: .init("Browsing shows")

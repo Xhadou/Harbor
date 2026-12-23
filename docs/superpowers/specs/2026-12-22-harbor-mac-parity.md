@@ -43,7 +43,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Studio, network, country, genre and year lists                                             | partly | The list, without the facts, people and franchises around it                                                                     |
 | Award pages, anime awards, curated lists, streaming service pages                          | no     |                                                                                                                                  |
 | Wrapped                                                                                    | no     |                                                                                                                                  |
-| Catalogues                                                                                 | no     | Hiding, renaming and pinning catalogues on a page of their own                                                                   |
+| Catalogues                                                                                 | yes    | Hiding, pinning, rows on other pages; renaming a row stays with Home in Settings                                                 |
 | Addons: installed, order, on and off, remove, add by address                               | yes    | On a page of its own, and in Settings                                                                                            |
 | Addons: community directory, details, ratings, categories, order back-ups                  | yes    |                                                                                                                                  |
 | Plugins                                                                                    | no     |                                                                                                                                  |
@@ -133,7 +133,7 @@ them is missing.
 Not needed for the package or the updater to work, but a person who updates would miss them on the
 first day:
 
-1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins, Catalogues.
+1. The pages people open from the sidebar that aren't there: Live TV, Sports, Plugins.
 2. `stremio:` links and opening video files.
 3. Home servers and the local library.
 4. The subtitle sources and sync pages; debrid services other than TorBox.

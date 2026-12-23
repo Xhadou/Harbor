@@ -489,8 +489,10 @@ public final class AppModel {
         // Every row is offered in Settings; only the ones that show are asked for.
         let look = homeArrangement
         let own = collectionShelves()
+        async let readPins = pinnedShelves()
         let named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
+        let pins = await readPins
+        center.homeChoices = own.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: tr("Your collections")) } + pins.map { HomeChoice(key: $0.id, name: $0.title, addon: tr("Pinned")) } + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) }
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
@@ -503,13 +505,19 @@ public final class AppModel {
             for await (i, list) in group { out[i] = list }
             return out
         }
-        return own + wanted.enumerated().compactMap { i, pair in
+        return own + pins + wanted.enumerated().compactMap { i, pair in
             let (a, c) = pair
             var seen = Set<String>()
             let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
             guard !items.isEmpty else { return nil }
             return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
         }
+    }
+
+    /// The catalogues pinned to Home on the Catalogs page.
+    private func pinnedShelves() async -> [ShelfRow] {
+        guard let b = browse, !b.isKid else { return [] }
+        return await PinnedCatalogues(store).shelves(.home, b.browsing).map { ShelfRow(id: $0.key, title: $0.title, addon: nil, type: "movie", items: $0.items.map(TitleRef.init), key: $0.key) }
     }
 
     /// The profile's collections that stand on Home, each a row of its own.

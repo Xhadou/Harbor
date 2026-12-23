@@ -303,6 +303,7 @@ struct PlaceView: View {
             case .collections: if let b = model.browse { CollectionsPage(model: model, session: b) }
             case .downloads: DownloadsView(model: model, center: model.extras.downloads)
             case .calendar: if let b = model.browse { CalendarPage(model: model, session: b) }
+            case .catalogs: CataloguesPage(model: model)
             case .addons: AddonsPage(model: model)
             }
         }

@@ -115,7 +115,7 @@ public struct HomeContent: Hashable, Sendable, Codable {
 
 /// The sidebar's places (Browse/Places.swift has their names and order).
 public enum Place: String, CaseIterable, Identifiable, Sendable {
-    case home, discover, movies, shows, kids, anime, library, collections, downloads, calendar, addons
+    case home, discover, movies, shows, kids, anime, library, collections, downloads, calendar, catalogs, addons
     public var id: String { rawValue }
 }
 

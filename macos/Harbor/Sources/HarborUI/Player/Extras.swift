@@ -18,6 +18,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var party = Party(app: app)
     @ObservationIgnored private(set) lazy var shaders = ShaderDesk(app: app)
     @ObservationIgnored private(set) lazy var addons = AddonDesk(app: app)
+    @ObservationIgnored private(set) lazy var catalogues = CatalogueDesk(app: app)
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
     @ObservationIgnored private var torrentsOn: Bool?

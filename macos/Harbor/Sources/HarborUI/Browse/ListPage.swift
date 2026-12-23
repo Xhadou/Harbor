@@ -7,6 +7,7 @@ public enum ListPage: Hashable, Sendable {
     /// `kind` is "movie" or "tv".
     case filter(TitleFilter, kind: String)
     case row(Place, key: String, title: String)
+    case catalogue(AddonCatalogue, genre: String?)
 
     static func brand(_ b: Brand) -> ListPage { .filter(b.kind == "tv" ? .network(id: b.number, name: b.name) : .studio(id: b.number, name: b.name), kind: b.kind) }
 }
@@ -52,6 +53,7 @@ struct ListScreen: View {
         switch list {
         case .filter(let filter, let kind): FilterScreen(model: model, session: session, filter: filter, kind: kind, active: active)
         case .row(let place, let key, let title): RowScreen(model: model, session: session, feed: session.feed(place), key: key, title: title, active: active)
+        case .catalogue(let c, let genre): CatalogueScreen(model: model, session: session, catalogue: c, genre: genre, active: active)
         }
     }
 }

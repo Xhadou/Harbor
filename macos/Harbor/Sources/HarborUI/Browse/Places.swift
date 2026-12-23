@@ -18,7 +18,7 @@ extension Place {
             switch self {
             case .browse: [.home, .discover, .movies, .shows, .kids, .anime]
             case .library: [.library, .collections, .downloads, .calendar]
-            case .more: [.addons]
+            case .more: [.catalogs, .addons]
             }
         }
     }
@@ -35,6 +35,7 @@ extension Place {
         case .collections: tr("Collections")
         case .downloads: tr("nav.downloads")
         case .calendar: tr("nav.calendar")
+        case .catalogs: tr("nav.catalogs")
         case .addons: tr("nav.addons")
         }
     }
@@ -51,6 +52,7 @@ extension Place {
         case .collections: "rectangle.stack"
         case .downloads: "arrow.down.circle"
         case .calendar: "calendar"
+        case .catalogs: "square.grid.2x2"
         case .addons: "puzzlepiece.extension"
         }
     }
@@ -58,7 +60,7 @@ extension Place {
     /// Its key among the tabs a profile can lock (lockable-tabs.ts); the rest can't be.
     var lock: String? {
         switch self {
-        case .discover, .movies, .shows, .anime, .library, .calendar, .addons: rawValue
+        case .discover, .movies, .shows, .anime, .library, .calendar, .catalogs, .addons: rawValue
         case .home, .kids, .collections, .downloads: nil
         }
     }
