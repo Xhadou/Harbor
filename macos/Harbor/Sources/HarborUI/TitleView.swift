@@ -215,9 +215,12 @@ struct TitleView: View {
         if session != nil, !kid { top.append("save") }
         if !trailers.isEmpty { top.append("trailer") }
         if !t.ref.isMovie { top.append("remind") }
-        return [.init(row: "top", items: top), .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
+        let facts = t.extras?.facts
+        return [.init(row: "top", items: top), .init(row: "services", items: services.map { String($0.id) }),
+                .init(row: "episodes", items: t.ref.isMovie ? [] : t.episodes.map(\.id), columns: 1),
+                .init(row: "crew", items: CrewSection.items(facts?.credits ?? [])),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
-                .init(row: "related", items: t.related.map(\.id))]
+                .init(row: "related", items: t.related.map(\.id)), .init(row: "facts", items: InformationSection.items(facts?.lines ?? []))]
     }
 
     /// Left and right step along a row; among the episodes, to the season before or after.
@@ -299,17 +302,13 @@ struct TitleView: View {
         .lineLimit(1)
     }
 
-    /// The scores there are, in the released app's order (hero-ratings.tsx).
+    /// The two scores the Mac's title page shows (detail.tsx MAC_TITLE_SCORES).
     private var scores: [(name: String, value: String)] {
         let id = title.meta?.id ?? title.ref.id, r = title.ratings
         let head = headScores(id: id, listed: title.meta?.imdbRating ?? (id.hasPrefix("tt") && title.ref.id.hasPrefix("tt") ? title.ref.imdbRating : nil), anime: nil, omdbImdb: r?.imdb, rt: r?.rtCritics)
         var out: [(String, String)] = []
         if let v = head.imdb { out.append(("IMDb", v)) }
         if let v = head.rt { out.append(("Rotten Tomatoes", "\(v)%")) }
-        if let v = r?.rtAudience { out.append((tr("Audience"), "\(v)%")) }
-        if let v = r?.metacritic { out.append(("Metacritic", "\(v)")) }
-        if let v = r?.letterboxd { out.append(("Letterboxd", String(format: "%.1f", v))) }
-        if let v = r?.trakt { out.append(("Trakt", "\(v)%")) }
         return out
     }
 
@@ -389,17 +388,11 @@ struct TitleView: View {
     private var bodyContent: some View {
         let sizes = CardSizes(width: max(viewport.width, 400), windowWidth: windowWidth)
         return VStack(alignment: .leading, spacing: 44) {
-            if let d = title.meta?.description ?? title.ref.description, !d.isEmpty {
-                Text(d)
-                    .font(.system(size: 15))
-                    .foregroundStyle(Theme.ink.opacity(0.86))
-                    .lineSpacing(3)
-                    .frame(maxWidth: 720, alignment: .leading)
-                    .padding(.horizontal, Theme.pageInset)
-            }
+            story
             if !title.ref.isMovie, title.meta != nil, !title.seasons.isEmpty {
                 episodesSection.padding(.horizontal, Theme.pageInset)
             }
+            if let c = title.extras?.facts?.credits, !c.isEmpty { CrewSection(model: model, credits: c, nav: nav).transition(.opacity) }
             cast(sizes)
             if seriesFilms.count > 1, let s = title.series {
                 TitleRow(model: model, session: session, nav: nav, row: "series", title: s.name, items: seriesFilms, sizes: sizes,
@@ -409,6 +402,7 @@ struct TitleView: View {
             if !title.related.isEmpty {
                 TitleRow(model: model, session: session, nav: nav, row: "related", title: kid ? tr("More to explore") : tr("More like this"), items: title.related, sizes: sizes).transition(.opacity)
             }
+            if let f = title.extras?.facts, !f.lines.isEmpty { InformationSection(model: model, facts: f, nav: nav).transition(.opacity) }
             if !kid, let session, !session.hasKey, title.meta != nil {
                 Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one."))
                     .font(Typeface.body).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset)
@@ -417,6 +411,26 @@ struct TitleView: View {
         .padding(.top, 8)
         .padding(.bottom, 96)
     }
+
+    /// What it is about, with where it streams beside it, or under it in a narrow window.
+    @ViewBuilder private var story: some View {
+        let words = title.meta?.description ?? title.ref.description ?? "", wide = viewport.width >= 1040 && !words.isEmpty
+        if !words.isEmpty || !services.isEmpty {
+            (wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 56)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 28))) {
+                if !words.isEmpty {
+                    Text(words)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.ink.opacity(0.86))
+                        .lineSpacing(3)
+                        .frame(maxWidth: 720, alignment: .leading)
+                }
+                if !services.isEmpty { WatchOnRow(services: services, nav: nav).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
+            }
+            .padding(.horizontal, Theme.pageInset)
+        }
+    }
+
+    private var services: [TitleFacts.Service] { title.extras?.facts?.services ?? [] }
 
     private var seriesFilms: [TitleRef] { title.series?.parts.map(TitleRef.init) ?? [] }
 
