@@ -53,6 +53,8 @@ private struct Reopens: ViewModifier {
         meter.start(NSApp.windows.first)
         NotificationCenter.default.addObserver(self, selector: #selector(closed(_:)), name: NSWindow.willCloseNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(cameUp(_:)), name: NSWindow.didBecomeMainNotification, object: nil)
+        // Opened behind another app, it is seen before it is ever the main one.
+        NotificationCenter.default.addObserver(self, selector: #selector(cameUp(_:)), name: NSWindow.didChangeOcclusionStateNotification, object: nil)
     }
 
     @MainActor @objc private func cameUp(_ note: Notification) {

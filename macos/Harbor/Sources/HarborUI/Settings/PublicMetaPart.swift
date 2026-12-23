@@ -16,9 +16,8 @@ struct PublicMetaLine: View {
                 if state.connected, let name = state.name, let n = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics), let page = URL(string: "\(PublicMetaDb.site)/u/\(n)") {
                     Button(tr("Open profile")) { NSWorkspace.shared.open(page) }.buttonStyle(.setting)
                 }
-                if state.own {
-                    Button(state.connected ? tr("Disconnect") : tr("Connect {service}", ["service": "PublicMetaDB"])) { act(state) }.buttonStyle(.setting)
-                }
+                if state.own, state.connected { Button(tr("Disconnect")) { act(state) }.buttonStyle(.setting) }
+                else if state.own { Button(tr("Connect {service}", ["service": "PublicMetaDB"])) { act(state) }.buttonStyle(.settingMain) }
             }
         }
     }

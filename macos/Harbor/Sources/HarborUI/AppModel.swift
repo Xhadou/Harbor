@@ -239,13 +239,16 @@ public final class AppModel {
         extras.identity.turn(to: active)
     }
 
-    func refreshAccount() async {
+    @discardableResult
+    func refreshAccount() async -> Bool {
         do {
             try await pullAccount()
             if profiles.isEmpty, harbor.signedIn, case .done(let list, _) = await edits.firstProfile() { profiles = list }
+            return true
         } catch {
             log.warning("account pull failed: \(String(describing: error), privacy: .public)")
             if harbor.ended { await signOut(announce: false) }
+            return false
         }
     }
 

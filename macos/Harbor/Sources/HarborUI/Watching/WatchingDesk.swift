@@ -185,9 +185,10 @@ final class WatchingDesk {
         guard !pushing else { return }
         _ = await sendOnce()
         pushing = true
-        await app.refreshAccount()
+        let reached = await app.refreshAccount()
         pushing = false
         await count()
+        if !reached { stuck = true } else if unsent == 0 { sentAt = nowMs() }
     }
 
     /// How the account's copy stands, the most pressing first (sync-read.ts).
@@ -205,7 +206,7 @@ final class WatchingDesk {
         for p in app.profiles { n += await app.vault.waiting(p.syncId) }
         unsent = n
         tooLarge = await app.vault.leftBehind.values.reduce(0, +)
-        sentAt = await app.vault.sentAt
+        sentAt = [sentAt, await app.vault.sentAt].compactMap { $0 }.max()
     }
 }
 

@@ -210,7 +210,13 @@ extension AppModel {
         let t = nowMs(), apart = privateWatching, own = apart ? ids : ids.filter { !$0.hasPrefix("tt") && !$0.hasPrefix("tmdb:") }
         await progressSaved()
         if !own.isEmpty, await !vault.keep(p.syncId, [dropped ? .dropped(ids: own, t: t) : .dismissed(ids: own, videoId: videoId, t: t)]), apart { return nil }
-        if dropped { watching.forget(ids, nil, whole: true, t: t) }
+        let theirs = ids.filter { !own.contains($0) }
+        if dropped { watching.forget(ids, nil, whole: true, t: t) } else if let id = theirs.first {
+            // What Stremio showed starts over next time (cw-dismiss.ts); a profile's own places stay.
+            let film = videoId == nil || videoId == id, at = film ? nil : videoId.flatMap { seasonEpisode(id, $0) }
+            if film || at != nil { _ = await vault.keep(p.syncId, [.forgotten(ids: theirs, at: at, t: t)]) }
+            watching.forget(theirs, at, whole: !film && at == nil, t: t)
+        }
         await watching.settled()
         guard !apart, activeKey != nil else { return true }
         var told: [Task<Bool, Never>] = []
