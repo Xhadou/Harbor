@@ -931,14 +931,12 @@ private struct FilterMenu<Value: Hashable>: View {
 
     var body: some View {
         let chosen = options.first { $0.0 == value }?.1
-        Menu {
-            Picker(title, selection: $value) {
-                Text(none).tag(Value?.none)
-                ForEach(options, id: \.0) { Text($0.1).tag(Value?.some($0.0)) }
-            }
-            .pickerStyle(.inline).labelsHidden()
+        PanelMenu {
+            PanelChoice(none, on: value == nil) { value = nil }
+            PanelRule()
+            ForEach(options, id: \.0) { o in PanelChoice(o.1, on: value == o.0) { value = o.0 } }
         } label: { MenuPill(text: chosen.map { "\(title) \($0)" } ?? title, on: chosen != nil) }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .buttonStyle(.plain).fixedSize()
             .accessibilityLabel(title).accessibilityValue(chosen ?? none)
     }
 }

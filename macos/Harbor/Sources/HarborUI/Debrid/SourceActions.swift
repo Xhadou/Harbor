@@ -68,7 +68,7 @@ struct SourceMenuItems: View {
     var body: some View {
         let center = model.extras.debrids
         if SourceActions.has(source, model) {
-            Divider()
+            PanelRule()
             if center.canQueue(source), let service = center.desk.fetcher {
                 Button(tr(center.isQueued(source) ? "Queued on {provider}" : "Cache on {provider}", ["provider": service.name]), systemImage: "icloud.and.arrow.down") { center.queue(source) }
                     .disabled(center.isQueued(source) || center.sending != nil)

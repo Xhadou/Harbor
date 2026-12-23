@@ -73,14 +73,14 @@ struct EditProfileScreen: View {
             HStack(alignment: .top, spacing: 16) {
                 line(tr("Pronouns"), tr("optional"), tr("they/them"), $pronouns, .pronouns, 24)
                 titled(tr("Country"), nil) {
-                    Menu {
+                    PanelMenu {
                         Button(tr("Not set")) { location = "" }
-                        Divider()
+                        PanelRule()
                         ForEach(Countries.all.map { ($0, Countries.name($0)) }.sorted { $0.1.localizedCompare($1.1) == .orderedAscending }, id: \.0) { c, n in
                             Button([Countries.flag(c), n].compactMap { $0 }.joined(separator: "  ")) { location = c }
                         }
                     } label: { MenuPill(text: location.isEmpty ? tr("Not set") : [Countries.flag(location), Countries.name(location)].compactMap { $0 }.joined(separator: "  "), on: false) }
-                        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+                        .buttonStyle(.plain)
                 }
             }
             titled(tr("About"), "\(about.count)/500") {

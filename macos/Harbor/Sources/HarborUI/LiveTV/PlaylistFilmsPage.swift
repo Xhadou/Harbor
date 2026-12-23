@@ -44,15 +44,15 @@ struct PlaylistFilmsPage: View {
                 PillPicker(counted: [(.films, tr("Movies"), shelf.library.films.isEmpty ? nil : shelf.library.films.count), (.series, tr("Shows"), shelf.library.series.isEmpty ? nil : shelf.library.series.count)], value: $shelf.tab)
             }
             HStack(spacing: 10) {
-                Menu {
+                PanelMenu {
                     ForEach(live.channelSources) { s in
-                        Toggle(isOn: Binding(get: { s.id == shelf.activeId }, set: { _ in shelf.select(s.id) })) { Text(verbatim: s.name) }
+                        Toggle(s.name, isOn: Binding(get: { s.id == shelf.activeId }, set: { _ in shelf.select(s.id) }))
                     }
-                    if !live.borrowed { Divider(); Button(tr("Add another playlist"), systemImage: "plus") { live.form = PlaylistDraft() } }
+                    if !live.borrowed { PanelRule(); Button(tr("Add another playlist"), systemImage: "plus") { live.form = PlaylistDraft() } }
                 } label: {
                     HStack(spacing: 7) { Text(verbatim: shelf.active?.name ?? tr("No playlist")); Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.inkSubtle) }
                 }
-                .menuStyle(.button).buttonStyle(PillButton(large: true)).menuIndicator(.hidden).fixedSize().accessibilityLabel(tr("Playlist"))
+                .buttonStyle(PillButton(large: true)).fixedSize().accessibilityLabel(tr("Playlist"))
                 Button { shelf.load(force: true) } label: { Image(systemName: "arrow.clockwise").font(.system(size: 12, weight: .semibold)) }
                     .buttonStyle(PillButton(large: true)).disabled(shelf.refreshing || shelf.phase == .loading).help(tr("Refresh playlist")).accessibilityLabel(tr("Refresh playlist"))
                 PageSearchField(prompt: shelf.tab == .films ? tr("Search movies") : tr("Search shows"), text: $shelf.query, focus: $searching).frame(maxWidth: 340)

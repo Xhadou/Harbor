@@ -38,6 +38,8 @@ public final class Chrome {
     var peeks = false
     /// A page is at something that must not be left half done.
     var holdsBack = false
+    /// Where the pane stands in the window, for what opens beside it.
+    @ObservationIgnored var pane = CGRect.zero
 
     /// The pane is there, or on its way in.
     private(set) var isShown = false

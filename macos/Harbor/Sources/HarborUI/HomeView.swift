@@ -117,10 +117,10 @@ struct ContinueRow: View {
         let desk = model.extras.lineup
         let _ = nav.clearing(CardID(row: Self.row, item: Entry.queue.id)) { desk.askClear() }
         return QueueCard(state: desk.state, width: sizes.wide, lit: lit, clear: desk.askClear)
-            .contextMenu {
+            .panelMenu {
                 Button(tr("Continue your queue"), systemImage: "play") { desk.start() }
                 Button(tr("Open your queue"), systemImage: "list.bullet") { desk.open() }
-                Divider()
+                PanelRule()
                 Button(tr("Clear your queue"), systemImage: "xmark") { desk.askClear() }
             }
     }
@@ -128,10 +128,10 @@ struct ContinueRow: View {
     private func card(_ item: ContinueItem, _ lit: Bool) -> some View {
         let _ = nav.clearing(CardID(row: Self.row, item: item.id)) { model.removeFromContinue(item) }
         return ContinueCard(item: item, picture: model.continuePicture(item), width: sizes.wide, lit: lit, remove: { model.removeFromContinue(item) })
-            .contextMenu {
+            .panelMenu {
                 Button(item.upNext == true ? tr("Play") : tr("Resume"), systemImage: "play") { model.resume(item) }.disabled(!model.mayPlay(item))
                 if let b = model.browse { TitleMenu(model: model, session: b, title: item.title, plays: false) }
-                Divider()
+                PanelRule()
                 Button(tr("Remove from Continue Watching"), systemImage: "xmark") { model.removeFromContinue(item) }
             }
     }

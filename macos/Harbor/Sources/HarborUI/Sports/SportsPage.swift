@@ -57,7 +57,7 @@ private struct SportsHub: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: sports.tab)
         .cardKeys(nav, focused: $focused, when: active, model: model)
-        .sheet(isPresented: $sports.personalizing) { SportsSetup(sports: sports, room: CGSize(width: windowWidth, height: size.height)) }
+        .sheet(isPresented: $sports.personalizing) { SportsSetup(sports: sports, room: CGSize(width: windowWidth, height: size.height)).panelHost() }
         .onAppear { sports.appear(); nav.lines = lines }
         .onDisappear { sports.disappear() }
         // What the lines are made of changes with the page.
@@ -242,7 +242,7 @@ private struct DayStrip: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in proxy.scrollTo(sports.day, anchor: .center) }
             }
             Button { sports.choosesDay = true } label: { Image(systemName: "calendar") }.buttonStyle(PillButton(large: true)).help(tr("Choose date")).accessibilityLabel(tr("Choose date"))
-                .popover(isPresented: $sports.choosesDay, arrowEdge: .bottom) {
+                .panelPopover(isPresented: $sports.choosesDay) {
                     DatePicker("", selection: Binding(get: { Days.date(isoDay(sports.day)) ?? Date() }, set: { d in sports.choosesDay = false; sports.pick(day: SportsDays().stamp(Int(d.timeIntervalSince1970 * 1000))) }), displayedComponents: .date)
                         .datePickerStyle(.graphical).labelsHidden().tint(Theme.ink).environment(\.locale, SportsWords.locale).padding(14)
                 }

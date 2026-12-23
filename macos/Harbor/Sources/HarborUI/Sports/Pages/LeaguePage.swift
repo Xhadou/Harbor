@@ -137,7 +137,7 @@ struct EventLine: View {
             .padding(.horizontal, 12).frame(minHeight: 46).background(over ? Theme.fill : Theme.fillWell, in: .rect(cornerRadius: 10)).contentShape(Rectangle())
         }
         .buttonStyle(.plain).onHover { over = $0 }.animation(Motion.quick, value: over)
-        .contextMenu { GameMenu(sports: sports, game: game) }
+        .panelMenu { GameMenu(sports: sports, game: game) }
         .spot("event:\(game.id)", radius: 14, press: press)
     }
 }

@@ -77,16 +77,13 @@ struct TilePicker: View {
 
     private var playlists: some View {
         let names = Dictionary(desk.live.sources.map { ($0.id, $0.name) }) { a, _ in a }
-        return Menu {
-            Picker("", selection: $playlist) {
-                Text(tr("All playlists")).tag(String?.none)
-                ForEach(desk.pool?.each ?? []) { s in Text(verbatim: "\(names[s.id] ?? tr("Playlist")) (\(s.channels.count.formatted()))").tag(String?.some(s.id)) }
-            }
-            .pickerStyle(.inline).labelsHidden()
+        return PanelMenu {
+            PanelChoice(tr("All playlists"), on: playlist == nil) { playlist = nil }
+            ForEach(desk.pool?.each ?? []) { s in PanelChoice("\(names[s.id] ?? tr("Playlist")) (\(s.channels.count.formatted()))", on: playlist == s.id) { playlist = s.id } }
         } label: {
             HStack(spacing: 6) { Text(verbatim: playlist.flatMap { names[$0] } ?? tr("All playlists")); Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.inkSubtle) }
         }
-        .menuStyle(.button).buttonStyle(PillButton(large: true)).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(PillButton(large: true)).fixedSize()
     }
 
     private var groups: some View {

@@ -29,7 +29,7 @@ struct SyncLayer: View {
         .onAppear {
             guard keys == nil else { return }
             keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
-                MainActor.assumeIsolated { sync.take(e) } ? nil : e
+                MainActor.assumeIsolated { !PanelDesk.hasKeys && sync.take(e) } ? nil : e
             }
         }
         .onDisappear { if let keys { NSEvent.removeMonitor(keys) }; keys = nil }

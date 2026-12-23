@@ -123,10 +123,7 @@ struct LibraryPage: View {
         }
         .task(id: tab) { nav.set(nil); await lists.load(tab) }
         .task(id: "\(session.libraryView.sort)\(tab)\(phase)") { if session.libraryView.sort == .year { await learnYears() } }
-        .confirmationDialog(tr("Clear Stremio watch history for this title?"), isPresented: Binding(get: { clearing != nil }, set: { if !$0 { clearing = nil } })) {
-            Button(tr("Clear title history"), role: .destructive) { if let t = clearing { clear(t) } }
-            Button(tr("Cancel"), role: .cancel) {}
-        } message: { Text(tr("Its places and watched marks are taken out of your Stremio account. The title stays in your library if you saved it.")) }
+        .asks($clearing, on: model.desk, title: { _ in tr("Clear Stremio watch history for this title?") }, text: { _ in tr("Its places and watched marks are taken out of your Stremio account. The title stays in your library if you saved it.") }, action: { _ in tr("Clear title history") }, go: { clear($0) })
     }
 
     // MARK: Controls
@@ -276,14 +273,14 @@ struct LibraryPage: View {
             PosterCard(title: t, width: w, lit: lit, watched: e.isMovie && (e.watched || session.isWatched(t)), caption: caption(e))
                 .frame(height: look.height(poster: w * 1.5), alignment: .top)
         }
-        .contextMenu {
+        .panelMenu {
             TitleMenu(model: model, session: session, title: t)
             if session.libraryTab == .publicMeta, let l = lists.sites.list {
-                Divider()
+                PanelRule()
                 Button(tr("Remove from {list} on PMDB", ["list": l.name]), systemImage: "minus.circle", role: .destructive) { lists.sites.remove(e.id) { model.say(tr($0), "exclamationmark.triangle") } }
             }
             if session.libraryTab == .history, model.hasStremioLogin {
-                Divider()
+                PanelRule()
                 Button(tr("Clear Stremio watch history for this title…"), systemImage: "clock.badge.xmark", role: .destructive) { clearing = t }
             }
         }

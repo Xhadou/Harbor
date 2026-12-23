@@ -48,14 +48,14 @@ struct EpisodePanel: View {
                 }
                 Spacer(minLength: 0)
                 if !queueShown, model.seasons.count > 1, choosing == nil {
-                    Menu {
+                    PanelMenu {
                         ForEach(model.seasons, id: \.self) { n in Toggle(seasonName(n), isOn: Binding(get: { n == season }, set: { _ in withAnimation(Motion.quick) { season = n } })) }
                     } label: {
                         HStack(spacing: 5) { Text(seasonName(season ?? 1)); Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)) }
                             .font(.system(size: 12, weight: .medium)).padding(.horizontal, 11).frame(height: 27)
                             .background(Capsule().fill(.white.opacity(0.11)))
                     }
-                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                    .buttonStyle(.plain).fixedSize()
                 }
             }
         }

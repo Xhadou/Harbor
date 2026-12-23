@@ -219,7 +219,7 @@ struct ProfileScreen: View {
 
     private func friend(_ f: Friend, owner: Bool) -> some View {
         CardButton(id: CardID(row: "friends", item: f.id), nav: nav, press: { rect in model.open(.profile(f.handle), from: rect.map { PageOrigin(rect: $0, art: nil) }) }) { lit in PersonLine(person: f, lit: lit) }
-            .contextMenu { FriendMenu(model: model, handle: f.handle, status: owner || f.mutual ? .friends : FriendStatus.none) }
+            .panelMenu { FriendMenu(model: model, handle: f.handle, status: owner || f.mutual ? .friends : FriendStatus.none) }
     }
 
     @ViewBuilder private func more(_ all: Int, _ count: Binding<Int>, _ step: Int) -> some View {
@@ -348,7 +348,7 @@ private struct ProfileHead: View {
             Text(p.alias).font(.system(size: 32, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).accessibilityAddTraits(.isHeader)
             FlowLine(spacing: 14) {
                 Text("@\(p.handle)").foregroundStyle(Theme.inkMuted)
-                    .contextMenu { Button(tr("Copy username"), systemImage: "doc.on.doc") { model.copy("@\(p.handle)") } }
+                    .panelMenu { Button(tr("Copy username"), systemImage: "doc.on.doc") { model.copy("@\(p.handle)") } }
                 if let s = p.pronouns { Text(s) }
                 Text(presence == .online ? tr("Online now") : tr(p.isOwner ? presence.label : presence.seen)).foregroundStyle(presence == .offline ? Theme.inkSubtle : presence.color)
                 if let l = p.location { Text([Countries.flag(l), Countries.name(l)].compactMap { $0 }.joined(separator: "  ")) }
@@ -415,7 +415,7 @@ private struct StatusBubble: View {
             if p.isOwner {
                 Button { text = p.slogan ?? ""; writing = true } label: { bubble(p.slogan ?? tr("Add status"), dim: p.slogan == nil) }
                     .buttonStyle(.plain)
-                    .popover(isPresented: $writing, arrowEdge: .bottom) { editor(p) }
+                    .panelPopover(isPresented: $writing) { editor(p) }
             } else { bubble(p.slogan ?? "", dim: false) }
         }
     }

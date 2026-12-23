@@ -105,7 +105,7 @@ struct GameRow: View {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: title, kicker: note)
                     Strip(row: id, items: Array(games.prefix(36)), nav: nav, cell: sizes.wide, height: height) { g, rect in sports.open(g, from: rect) } card: { g, _, lit in
-                        GameCard(sports: sports, game: g, width: sizes.wide, lit: lit).contextMenu { GameMenu(sports: sports, game: g) }
+                        GameCard(sports: sports, game: g, width: sizes.wide, lit: lit).panelMenu { GameMenu(sports: sports, game: g) }
                     }
                 }
             }
@@ -126,7 +126,7 @@ struct GameMenu: View {
             Button(tr(set ? "Reminder set" : "Remind me"), systemImage: set ? "bell.fill" : "bell") { sports.askReminder(game) }
         }
         ForEach([game.away, game.home].compactMap { sports.team(game, $0) ?? sports.squad(game, $0) }) { t in
-            Divider()
+            PanelRule()
             Button { sports.open(t) } label: { Text(verbatim: t.name) }
             Button(sports.favourites.has(t) ? tr("Unfollow") : tr("Follow"), systemImage: sports.favourites.has(t) ? "star.slash" : "star") { sports.change { $0.toggle(t) } }
         }
@@ -164,7 +164,7 @@ struct SportsHero: View {
                     .lift(lit, width: width * 2.4)
             }
             .id(Self.row)
-            .contextMenu { GameMenu(sports: sports, game: game) }
+            .panelMenu { GameMenu(sports: sports, game: game) }
             .overlay(alignment: .bottomTrailing) {
                 if games.count > 1 {
                     HStack(spacing: 6) {

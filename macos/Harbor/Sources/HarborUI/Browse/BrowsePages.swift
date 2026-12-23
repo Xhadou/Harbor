@@ -58,10 +58,7 @@ struct CollectionSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $model.editing) { draft in if let b = model.browse { CollectionEditor(model: model, session: b, draft: draft) } }
-            .confirmationDialog(tr("Remove {name}?", ["name": model.deleting?.name ?? ""]), isPresented: Binding(get: { model.deleting != nil }, set: { if !$0 { model.deleting = nil } })) {
-                Button(tr("Delete collection"), role: .destructive) { if let c = model.deleting { model.delete(c) } }
-                Button(tr("Cancel"), role: .cancel) {}
-            } message: { Text(tr("The titles in it stay where they are.")) }
+            .sheet(item: $model.editing) { draft in if let b = model.browse { CollectionEditor(model: model, session: b, draft: draft).panelHost() } }
+            .asks($model.deleting, on: model.desk, title: { tr("Remove {name}?", ["name": $0.name]) }, text: { _ in tr("The titles in it stay where they are.") }, action: { _ in tr("Delete collection") }, go: { model.delete($0) })
     }
 }

@@ -171,7 +171,7 @@ struct QueueScreen: View {
         .background(Theme.elevated)
         .contentShape(Rectangle())
         .onTapGesture { model.open(t) }
-        .contextMenu { TitleMenu(model: model, session: session, title: t) }
+        .panelMenu { TitleMenu(model: model, session: session, title: t) }
     }
 
     private func pad(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }

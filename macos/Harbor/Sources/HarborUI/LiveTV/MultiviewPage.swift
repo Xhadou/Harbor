@@ -58,6 +58,7 @@ struct MultiviewPage: View {
                 desk.picking = nil
                 if let ch { withAnimation(Motion.quick) { desk.put(ch, in: slot.id) } }
             }
+            .panelHost()
         }
     }
 
@@ -227,7 +228,7 @@ private struct TileView: View {
         .animation(Motion.quick, value: lit)
         .animation(Motion.quick, value: pointed)
         .animation(Motion.quick, value: heard)
-        .contextMenu { if let tile { menu(tile) } }
+        .panelMenu { if let tile { menu(tile) } }
     }
 
     private var empty: some View {
@@ -296,7 +297,7 @@ private struct TileView: View {
         Button(tr("Play"), systemImage: "play") { desk.live.play(t.channel) }
         Button(tr("Change channel"), systemImage: "arrow.triangle.2.circlepath") { desk.picking = index }
         Button(heard ? tr("Mute") : tr("Unmute this cell"), systemImage: heard ? "speaker.slash" : "speaker.wave.2") { desk.hear(heard ? nil : index) }
-        Divider()
+        PanelRule()
         Button(tr("Close cell"), systemImage: "xmark") { withAnimation(Motion.quick) { desk.close(index) } }
     }
 }

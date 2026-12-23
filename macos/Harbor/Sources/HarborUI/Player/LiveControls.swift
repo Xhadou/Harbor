@@ -206,7 +206,7 @@ private struct LiveOverlay: View {
                 .contentShape(Rectangle()).onTapGesture {}
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .sheet(item: $details) { d in ChannelDetails(live: live, channel: d.channel, slot: d.slot) { details = nil } }
+        .sheet(item: $details) { d in ChannelDetails(live: live, channel: d.channel, slot: d.slot) { details = nil }.panelHost() }
         .task {
             // A channel started while its playlist was not the one shown: the list comes in now.
             if live.lineup == nil, !live.known { await live.readSources() }
@@ -240,9 +240,9 @@ private struct LiveOverlay: View {
     }
 
     private var sources: some View {
-        Menu {
+        PanelMenu {
             ForEach(live.channelSources) { s in
-                Button { live.select(s.id) } label: { if s.id == live.activeId { Label(s.name, systemImage: "checkmark") } else { Text(verbatim: s.name) } }
+                PanelChoice(s.name, on: s.id == live.activeId) { live.select(s.id) }
             }
         } label: {
             HStack(spacing: 7) {
@@ -252,7 +252,7 @@ private struct LiveOverlay: View {
             .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
             .padding(.horizontal, 14).frame(height: 34).background(Theme.fill, in: .capsule).contentShape(Capsule())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
         .help(tr("Browse provider"))
     }
 }

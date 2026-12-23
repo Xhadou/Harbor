@@ -85,7 +85,7 @@ struct KnownTeams: View {
             RowSlot(id: Self.row, height: 22 + CardSizes.headGap + SquadTile.height) {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Teams to know"), kicker: tr("Dota 2 · active teams, real records"), all: all, over: (nav, Self.row))
-                    Strip(row: Self.row, items: squads, nav: nav, cell: 270, height: SquadTile.height) { s, rect in sports.open(s.team, from: rect) } card: { s, _, lit in SquadTile(sports: sports, squad: s, width: 270, lit: lit).contextMenu { FollowMenu(sports: sports, team: s.team) } }
+                    Strip(row: Self.row, items: squads, nav: nav, cell: 270, height: SquadTile.height) { s, rect in sports.open(s.team, from: rect) } card: { s, _, lit in SquadTile(sports: sports, squad: s, width: 270, lit: lit).panelMenu { FollowMenu(sports: sports, team: s.team) } }
                 }
             }
             .transition(.opacity)
@@ -102,7 +102,7 @@ private struct SquadButton: View {
 
     var body: some View {
         CardButton(id: CardID(row: row, item: squad.id), nav: nav, press: { sports.open(squad.team, from: $0) }) { lit in SquadTile(sports: sports, squad: squad, width: width, lit: lit) }
-            .contextMenu { FollowMenu(sports: sports, team: squad.team) }
+            .panelMenu { FollowMenu(sports: sports, team: squad.team) }
     }
 }
 

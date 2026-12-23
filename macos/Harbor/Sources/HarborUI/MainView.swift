@@ -90,7 +90,7 @@ struct MainView: View {
         .background(Theme.canvas)
         .clipped()
         .contentShape(Rectangle())
-        .contextMenu { PageMenu(model: model) }
+        .panelMenu { PageMenu(model: model) }
         .overlay(alignment: .bottomTrailing) { if model.active?.kid != true { RecordingPill(recorder: model.extras.liveDesk.recorder) } }
         .overlay(alignment: .bottomTrailing) {
             QueuePill(model: model).padding(.trailing, 24).padding(.bottom, model.extras.liveDesk.recorder.all.isEmpty ? 24 : 72)
@@ -209,7 +209,7 @@ private struct HoldsKeys: ViewModifier {
     @Environment(\.overPlayer) private var over
 
     func body(content: Content) -> some View {
-        let playing = (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil
+        let playing = (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || PanelKeys.shared.taken
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -217,7 +217,7 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil })
+                await claimKeys(focused, unless: { (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || PanelKeys.shared.taken })
             }
     }
 }

@@ -111,7 +111,7 @@ struct AddonOrderPage: View {
         HStack(spacing: 10) {
             Button { showsBackups = true } label: { Label(backups.isEmpty ? tr("Backups") : "\(tr("Backups")) \(backups.count)", systemImage: "clock.arrow.circlepath") }
                 .buttonStyle(PillButton(large: true)).spot("backups", radius: 22) { showsBackups = true }
-                .popover(isPresented: $showsBackups, arrowEdge: .bottom) { backupList }
+                .panelPopover(isPresented: $showsBackups) { backupList }
             Button(action: save) { if case .saving(let s) = phase { Text(s).contentTransition(.opacity) } else { Text(tr("Save order")) } }
                 .buttonStyle(PillButton(on: true, large: true)).disabled(!dirty || phase != .ready).opacity(dirty ? 1 : 0.45)
                 .spot("save", on: dirty && phase == .ready, radius: 22, press: save)

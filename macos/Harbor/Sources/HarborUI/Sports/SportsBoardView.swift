@@ -122,7 +122,7 @@ struct SportsBoardView: View {
                 ForEach(l.evenings, id: \.first!.id) { bouts in
                     CardButton(id: CardID(row: "s:\(l.id)", item: bouts[0].id), nav: nav, press: { rect in sports.open(bouts, from: rect) }) { lit in FixtureRow(sports: sports, bouts: bouts, narrow: width < 720, lit: lit) }
                         .frame(height: Self.line)
-                        .contextMenu { GameMenu(sports: sports, game: bouts[0]) }
+                        .panelMenu { GameMenu(sports: sports, game: bouts[0]) }
                 }
             }
         }

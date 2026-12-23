@@ -125,7 +125,7 @@ struct FriendMenu: View {
         Button(tr("View profile"), systemImage: "person.crop.circle") { model.open(.profile(handle), from: nil) }
         Button(tr("Copy username"), systemImage: "doc.on.doc") { model.copy("@\(handle)") }
         if handle.lowercased() != desk.handle?.lowercased() {
-            Divider()
+            PanelRule()
             if now == .friends { Button(tr("Remove friend"), systemImage: "person.badge.minus", role: .destructive) { model.unfriend(handle) } }
             Button(tr("Report this profile"), systemImage: "flag") { model.reportProfile(handle) }
         }

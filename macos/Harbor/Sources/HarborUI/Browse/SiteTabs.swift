@@ -95,12 +95,12 @@ struct PublicMetaControls: View {
     let again: () -> Void
 
     var body: some View {
-        Menu {
+        PanelMenu {
             ForEach(sites.lists) { l in
                 Toggle(name(l), isOn: Binding(get: { sites.list?.id == l.id }, set: { on in if on { sites.pick(l) { model.say(tr(PmdbFailure.read.words), "exclamationmark.triangle") } } }))
             }
         } label: { MenuPill(text: sites.list.map(\.name) ?? tr("Unavailable list"), on: false) }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .buttonStyle(.plain).fixedSize()
             .disabled(sites.lists.isEmpty)
         if sites.list != nil {
             Button(sites.isUsual ? tr("Default list") : tr("Set as default"), systemImage: sites.isUsual ? "checkmark" : "pin") { sites.makeUsual() }

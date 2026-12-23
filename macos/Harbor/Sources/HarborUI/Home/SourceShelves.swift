@@ -83,7 +83,7 @@ struct FoldersRow: View {
                 RowHeading(title: row.title)
                 Strip(row: row.id, items: source.folders, nav: nav, cell: width, height: height) { f, rect in model.open(f, of: source.id, from: rect) } card: { f, _, lit in
                     FolderCard(folder: f, width: width, height: height, lit: lit, dress: model.arranging ? { model.dress(f, of: source.id) } : nil)
-                        .contextMenu {
+                        .panelMenu {
                             Button(tr("Open"), systemImage: "folder") { model.open(f, of: source.id, from: nil) }
                             Button(tr("Edit Folder Images"), systemImage: "pencil") { model.dress(f, of: source.id) }
                         }

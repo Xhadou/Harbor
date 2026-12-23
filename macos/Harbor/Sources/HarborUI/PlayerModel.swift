@@ -459,6 +459,8 @@ final class PlayerModel {
 
         // The controls go away by themselves only while the film runs, and here: a television's stay.
         if cast.onScreen, !controlsShown { controlsShown = true }
+        // An open menu hangs from them.
+        if PanelDesk.hasKeys { lastActivity = Date() }
         if controlsShown, !inLobby, scrubbing == nil, !tools.holdsControls, !cast.onScreen, !tools.askLeave, upNextLeftMs == nil,
            Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) {
             controlsShown = false

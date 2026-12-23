@@ -116,8 +116,15 @@ enum DevDrive {
         // A question or a popover over the window takes the click.
         let window = main.attachedSheet ?? popover.flatMap { $0.frame.contains(spot) ? $0 : nil } ?? main
         let at = window.convertPoint(fromScreen: spot)
-        guard let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+        guard var e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                                      windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1) else { return }
+        // Made this way it says the left button; SwiftUI's buttons would take a right click for a press.
+        if type == .rightMouseDown || type == .rightMouseUp, let c = e.cgEvent {
+            c.setIntegerValueField(.mouseEventButtonNumber, value: 1)
+            c.setIntegerValueField(.mouseEventWindowUnderMousePointer, value: Int64(window.windowNumber))
+            c.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent, value: Int64(window.windowNumber))
+            if let r = NSEvent(cgEvent: c), r.windowNumber == window.windowNumber { e = r }
+        }
         // A click into a window behind others only brings it forward, unless its views want it.
         if type == .leftMouseDown, let hit = window.contentView?.hitTest(e.locationInWindow) {
             let yes: @convention(block) (AnyObject, NSEvent?) -> Bool = { _, _ in true }
@@ -128,7 +135,7 @@ enum DevDrive {
             }
         }
         // Behind other windows nothing tells a view that the pointer moved.
-        if type == .mouseMoved { NotificationCenter.default.post(name: moved, object: nil) } else { window.sendEvent(e) }
+        if type == .mouseMoved { NotificationCenter.default.post(name: moved, object: nil) } else { NSApp.sendEvent(e) }
     }
 }
 #endif

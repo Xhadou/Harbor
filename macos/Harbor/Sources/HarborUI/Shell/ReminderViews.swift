@@ -69,7 +69,7 @@ struct RemindersMenu: View {
         .buttonStyle(PillButton(large: true))
         .animation(Motion.quick, value: desk.all.count)
         .help(tr("Reminders")).accessibilityLabel(tr("Reminders"))
-        .popover(isPresented: $open, arrowEdge: .bottom) {
+        .panelPopover(isPresented: $open) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(tr("Reminders")).font(.system(size: 15, weight: .semibold)).padding(.horizontal, 8)
                 if desk.all.isEmpty {

@@ -146,11 +146,11 @@ private struct AlertRuleForm: View {
             Text(isNew ? tr("New rule") : tr("Edit rule")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
             SettingField(placeholder: tr("Rule name"), text: Binding(get: { rule.name }, set: { rule.name = $0 }), width: 400, focus: $naming, submit: save)
             line(tr("When this happens")) {
-                Picker("", selection: $event) { ForEach(AlertRule.Event.allCases, id: \.self) { Text(tr($0.label)).tag($0) } }.labelsHidden().fixedSize()
+                PanelMenu { ForEach(AlertRule.Event.allCases, id: \.self) { e in PanelChoice(tr(e.label), on: e == event) { event = e } } } label: { MenuButtonLabel(text: tr(event.label)) }.buttonStyle(.plain).fixedSize()
             }
             if event == .liveTvEvent {
                 line(tr("Heads-up time")) {
-                    Picker("", selection: Binding(get: { rule.leadMinutes }, set: { rule.leadMinutes = $0 })) { ForEach([5, 10, 15, 30, 60], id: \.self) { Text(tr("{n} min", ["n": $0])).tag($0) } }.labelsHidden().fixedSize()
+                    PanelMenu { ForEach([5, 10, 15, 30, 60], id: \.self) { n in PanelChoice(tr("{n} min", ["n": n]), on: rule.leadMinutes == n) { rule.leadMinutes = n } } } label: { MenuButtonLabel(text: tr("{n} min", ["n": rule.leadMinutes])) }.buttonStyle(.plain).fixedSize()
                 }
                 line(tr("Only my favorited channels")) { WhiteSwitch(on: rule.favoritesOnly) { rule.favoritesOnly.toggle() } }
             } else if [.fromTrackedPerson, .fromGenre, .fromProvider, .fromCountry].contains(event) {

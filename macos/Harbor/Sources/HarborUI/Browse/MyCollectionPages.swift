@@ -69,7 +69,7 @@ struct MineMenu: View {
         Button(tr("Open"), systemImage: "rectangle.stack") { model.open(.collection(collection.id), from: nil) }
         Button(tr("Edit"), systemImage: "pencil") { model.edit(collection) }
         if model.extras.social.on { Button(tr("Send to a friend"), systemImage: "paperplane") { model.send(collection) } }
-        Divider()
+        PanelRule()
         Button(tr("Delete collection"), systemImage: "trash", role: .destructive) { model.deleting = collection }
     }
 }
@@ -119,9 +119,9 @@ struct MyCollectionScreen: View {
                 CardButton(id: CardID(row: "items", item: t.id), nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
                     PosterCard(title: t, width: w, lit: lit, watched: session.isWatched(t), caption: c.numbered ? tr("Number {n}", ["n": i + 1]) : nil)
                         .frame(height: look.height(poster: w * 1.5), alignment: .top)
-                        .contextMenu {
+                        .panelMenu {
                             TitleMenu(model: model, session: session, title: t)
-                            Divider()
+                            PanelRule()
                             Button(tr("Move earlier"), systemImage: "arrow.backward") { move(c, t.id, to: i - 1) }.disabled(i == 0)
                             Button(tr("Move later"), systemImage: "arrow.forward") { move(c, t.id, to: i + 1) }.disabled(i == titles.count - 1)
                             Button(tr("Take out of this collection"), systemImage: "minus.circle") { model.put(t, in: c, false) }

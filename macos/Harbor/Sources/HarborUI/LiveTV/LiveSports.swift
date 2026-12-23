@@ -25,7 +25,7 @@ struct LiveSportsRow: View {
             ZStack(alignment: .topLeading) {
                 if let games, !games.isEmpty {
                     Strip(row: Self.row, items: games, nav: nav, cell: cell, height: height) { g, rect in sports.open(g, from: rect) } card: { g, _, lit in
-                        GameCard(sports: sports, game: g, width: cell, lit: lit).contextMenu { GameMenu(sports: sports, game: g) }
+                        GameCard(sports: sports, game: g, width: cell, lit: lit).panelMenu { GameMenu(sports: sports, game: g) }
                     }
                     .id(sports.aheadLeague).transition(.opacity)
                 } else if games == nil {

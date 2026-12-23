@@ -25,6 +25,7 @@ struct AddonSheets: ViewModifier {
                 case .setup(let a, let managed): SetupSheet(model: model, desk: desk, addon: a, managed: managed)
                 }
             }
+            .panelHost()
             .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
         }
     }

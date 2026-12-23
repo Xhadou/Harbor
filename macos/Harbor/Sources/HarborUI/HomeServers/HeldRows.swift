@@ -31,7 +31,7 @@ struct HeldRows: View {
                 .buttonStyle(.plain)
                 .disabled(state == .inactive)
                 .points($light, at: i)
-                .contextMenu {
+                .panelMenu {
                     Button(tr("Play this version")) { play(c) }
                     if model.active?.kid != true {
                         switch c {

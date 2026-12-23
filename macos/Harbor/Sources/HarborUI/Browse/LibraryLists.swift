@@ -204,7 +204,7 @@ struct TabsMenu: View {
     let hidden: Set<String>
 
     var body: some View {
-        Menu {
+        PanelMenu {
             ForEach(tabs.filter { $0 != .saved }, id: \.self) { t in
                 Toggle(t.title, isOn: Binding(get: { !hidden.contains(t.key) }, set: { on in
                     // Names this app has no tab for stay as they are.
@@ -212,10 +212,9 @@ struct TabsMenu: View {
                     withAnimation(Motion.quick) { model.change("libraryHiddenTabs", .array((on ? kept : kept + [t.key]).map(JSON.string))) }
                 }))
             }
+            .environment(\.panelStays, true)
         } label: { Label(tr("Tabs"), systemImage: "slider.horizontal.3") }
-            .menuStyle(.button)
             .buttonStyle(PillButton())
-            .menuIndicator(.hidden)
             .fixedSize()
             .help(tr("Choose which tabs appear in your library"))
     }
@@ -279,9 +278,9 @@ private struct AnimeCard: View {
                         }
                     }
             }
-            .contextMenu {
+            .panelMenu {
                 Button(tr("View details"), systemImage: "info.circle") { model.open(t) }
-                Divider()
+                PanelRule()
                 changes
             }
             progress
@@ -291,7 +290,7 @@ private struct AnimeCard: View {
     private var progress: some View {
         HStack(spacing: 0) {
             step("minus", tr("Decrease progress"), title.progress > 0) { set(title.progress - 1) }
-            Menu { changes } label: {
+            PanelMenu { changes } label: {
                 HStack(spacing: 5) {
                     Text(verbatim: title.total.map { "\(title.progress) / \($0)" } ?? "\(title.progress)").monospacedDigit().contentTransition(.numericText(value: Double(title.progress)))
                     Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.inkSubtle)
@@ -299,7 +298,7 @@ private struct AnimeCard: View {
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
             }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+            .buttonStyle(.plain)
             .accessibilityLabel(AnimeLists.word((title.status ?? .planned).label))
             step("plus", tr("Increase progress"), title.total.map { title.progress < $0 } ?? true) { set(title.progress + 1) }
         }
@@ -319,7 +318,7 @@ private struct AnimeCard: View {
         ForEach(TrackedStatus.choices(tracker), id: \.self) { s in
             Toggle(AnimeLists.word(s.label), isOn: Binding(get: { title.status == s }, set: { on in if on { change(status: s) } }))
         }
-        Divider()
+        PanelRule()
         if tracker == .aniList { Toggle(tr("Private"), isOn: Binding(get: { title.isPrivate }, set: { change(isPrivate: $0) })) }
         Button(tracker == .mal ? tr("Remove from MyAnimeList") : tr("Remove from AniList"), systemImage: "trash", role: .destructive) {
             session.lists.remove(title, from: tracker, failed: sorry)

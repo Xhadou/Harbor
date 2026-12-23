@@ -53,7 +53,7 @@ struct CondensedPicker: View {
         }
         .padding(beside ? 22 : 18)
         .background(Theme.raised.opacity(0.7), in: .rect(cornerRadius: 22))
-        .contextMenu { SourceMenuItems(model: model, source: p.source.parsed) }
+        .panelMenu { SourceMenuItems(model: model, source: p.source.parsed) }
     }
 
     private func words(_ p: TableSource) -> some View {
@@ -222,7 +222,7 @@ private struct CondensedDrawer: View {
 
     private var sorting: some View {
         let order = order
-        let open = { opener.open(SourceSort.allCases.map { s in .init(title: Self.name(s), on: s == order) { withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { model.change("sourceSort", .string(s.rawValue)) } } }, under: true) }
+        let open = { opener.open(SourceSort.allCases.map { s in .init(title: Self.name(s), on: s == order) { withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { model.change("sourceSort", .string(s.rawValue)) } } }) }
         return Button(action: open) { Label(order == .default ? tr("Sort") : Self.name(order), systemImage: "arrow.up.arrow.down").labelStyle(.titleAndIcon) }
             .buttonStyle(PillButton(on: order != .default)).background(MenuAnchor(opener: opener))
             .accessibilityLabel(tr("Sort sources: {value}", ["value": Self.name(order)]))
@@ -252,7 +252,7 @@ private struct CondensedRow: View {
         Color.clear.spot("row:\(source.id)", press: { press(source) }) { _, lit in row(lit: lit || over) }
             .onTapGesture { press(source) }
             .onHover { over = $0 }
-            .contextMenu {
+            .panelMenu {
                 Button(source.opensPage ? tr("Open in browser") : tr("Play"), systemImage: source.opensPage ? "safari" : "play.fill") { press(source) }
                 SourceMenuItems(model: model, source: source.source.parsed)
             }

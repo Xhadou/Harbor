@@ -182,7 +182,7 @@ struct CriticsPickRow: View {
             .clipShape(.rect(cornerRadius: Theme.panelRadius))
             .lift(lit, width: width)
         }
-        .contextMenu { TitleMenu(model: model, session: session, title: t) }
+        .panelMenu { TitleMenu(model: model, session: session, title: t) }
     }
 
     private func words(_ t: TitleRef, _ width: CGFloat) -> some View {

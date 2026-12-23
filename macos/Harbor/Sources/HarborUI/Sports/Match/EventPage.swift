@@ -208,7 +208,7 @@ struct EventStage: View {
         }
         .buttonStyle(.plain).disabled(squad == nil && who == nil)
         .spot("side-\(id)", on: squad != nil || who != nil, press: go) { v, lit in v.scaleEffect(lit ? 1.05 : 1).animation(lit ? Motion.liftIn : Motion.liftOut, value: lit) }
-        .contextMenu {
+        .panelMenu {
             if let team { Button(sports.favourites.has(team) ? tr("Unfollow") : tr("Follow"), systemImage: sports.favourites.has(team) ? "star.slash" : "star") { sports.change { $0.toggle(team) } } }
         }
     }

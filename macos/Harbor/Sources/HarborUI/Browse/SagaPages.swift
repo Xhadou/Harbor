@@ -176,7 +176,7 @@ struct CollectionsPage: View {
                 Strip(row: "mine", items: session.mine, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { c, rect in
                     model.open(.collection(c.id), from: rect.map { PageOrigin(rect: $0, art: c.cover, aspect: 9 / 16) })
                 } card: { c, _, lit in
-                    MineCard(collection: c, width: sizes.wide, lit: lit).contextMenu { MineMenu(model: model, collection: c) }
+                    MineCard(collection: c, width: sizes.wide, lit: lit).panelMenu { MineMenu(model: model, collection: c) }
                 }
                 .transition(.opacity)
             }

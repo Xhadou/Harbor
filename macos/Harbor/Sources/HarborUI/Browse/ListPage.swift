@@ -320,14 +320,12 @@ struct ChoiceMenu<Value: Hashable>: View {
     @Binding var value: Value?
 
     var body: some View {
-        Menu {
-            Button { value = nil } label: { check(none, value == nil) }
-            Divider()
-            ForEach(options, id: \.0) { o in Button { value = o.0 } label: { check(o.1, value == o.0) } }
+        PanelMenu {
+            PanelChoice(none, on: value == nil) { value = nil }
+            PanelRule()
+            ForEach(options, id: \.0) { o in PanelChoice(o.1, on: value == o.0) { value = o.0 } }
         } label: { MenuPill(text: options.first { $0.0 == value }?.1 ?? title, on: value != nil) }
-            .menuStyle(.button)
             .buttonStyle(.plain)
-            .menuIndicator(.hidden)
             .fixedSize()
     }
 }
@@ -338,19 +336,13 @@ struct SortMenu<Value: Hashable>: View {
     var symbol: String? = "arrow.up.arrow.down"
 
     var body: some View {
-        Menu {
-            ForEach(options, id: \.0) { o in Button { value = o.0 } label: { check(o.1, value == o.0) } }
+        PanelMenu {
+            ForEach(options, id: \.0) { o in PanelChoice(o.1, on: value == o.0) { value = o.0 } }
         } label: { MenuPill(text: options.first { $0.0 == value }?.1 ?? "", symbol: symbol) }
-            .menuStyle(.button)
             .buttonStyle(.plain)
-            .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel(symbol == nil ? tr("Source") : tr("Sort"))
     }
-}
-
-@ViewBuilder private func check(_ text: String, _ on: Bool) -> some View {
-    if on { Label(text, systemImage: "checkmark") } else { Text(text) }
 }
 
 struct MenuPill: View {

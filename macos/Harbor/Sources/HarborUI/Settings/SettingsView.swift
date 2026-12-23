@@ -456,7 +456,7 @@ struct SettingsPinGate: View {
                 Rectangle().fill(.black.opacity(0.5)).ignoresSafeArea().onTapGesture { model.cancelSettingsPin() }.transition(.opacity)
                 PinPad(model: model, profile: p, title: parent ? tr("Grown-ups only") : tr("Enter your PIN"),
                        note: parent ? tr("Ask a grown-up to enter the parent PIN.") : tr("Parental controls are on. Enter your PIN to access settings."),
-                       done: parent ? model.switchProfile : model.settingsPinProved, cancel: model.cancelSettingsPin)
+                       done: parent ? { model.leaveProfile(for: model.center.leavingFor) } : model.settingsPinProved, cancel: model.cancelSettingsPin)
                     .padding(36)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))

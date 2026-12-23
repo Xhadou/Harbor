@@ -80,7 +80,7 @@ struct EpisodesSection: View {
     /// The season before, all of them in a menu, and the one after.
     private var stepper: some View {
         let all = desk.groups(title), at = all.firstIndex { $0.id == desk.group(title) }, now = at.map { all[$0] }
-        let id = CardID(row: "episodeTools", item: "season"), open = { opener.open(seasons, under: true) }
+        let id = CardID(row: "episodeTools", item: "season"), open = { opener.open(seasons) }
         let _ = nav.pressing(id, open)
         let tall = CGFloat(38).fitted
         func arrow(_ symbol: String, _ by: Int, _ label: String) -> some View {
@@ -193,14 +193,14 @@ struct EpisodesSection: View {
 
     private func card(_ e: EpisodeItem, _ cell: CGFloat, _ lit: Bool, next: Bool) -> some View {
         EpisodeCard(model: model, title: title, item: e, width: cell, lit: lit, next: next, veiled: desk.hidden.contains(e.video.key))
-            .contextMenu { menu(e) }
+            .panelMenu { menu(e) }
             .onAppear { desk.need(e.video) }
     }
 
     private func row(_ e: EpisodeItem, next: Bool, found: Bool = false) -> some View {
         EpisodeRow(model: model, title: title, item: e, nav: nav, width: width, next: next, veiled: desk.hidden.contains(e.video.key), play: { play(e.video, false) }, details: kid ? nil : { details(e) },
                    reviews: kid || found ? nil : canReview ? { reviews(e) } : nil)
-            .contextMenu { menu(e) }
+            .panelMenu { menu(e) }
     }
 
     @ViewBuilder private var results: some View {
@@ -252,7 +252,7 @@ struct EpisodesSection: View {
                 if d.item == nil { Button(tr("Download for offline"), action: d.press) }
             }
             QueueMenuItems(model: model, title: title.ref, video: v)
-            Divider()
+            PanelRule()
             let own = SeasonEpisode(season: v.season, episode: v.episode)
             if seen { Button(tr("Mark episode as unwatched")) { desk.mark([own], false, title, model) } } else {
                 Button(tr("Mark episode as watched")) { desk.mark([own], true, title, model) }
@@ -261,7 +261,7 @@ struct EpisodesSection: View {
             }
             if model.flag("episodeHiding") {
                 let on = desk.hidden.contains(v.key)
-                Divider()
+                PanelRule()
                 Button(on ? tr("Show episode") : tr("Hide episode")) { desk.hide(v, of: title, !on) }
             }
         }

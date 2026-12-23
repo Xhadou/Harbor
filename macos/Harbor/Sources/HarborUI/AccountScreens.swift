@@ -216,7 +216,7 @@ struct Avatar: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(Color(css: profile.color).gradient)
+            Circle().fill(Color(css: profile.color))
             if let own = OwnPictures.shared.image(profile.syncId) {
                 Image(nsImage: own).resizable().interpolation(.high).scaledToFill().frame(width: size, height: size).clipShape(Circle())
             } else if let url = profile.avatar, url.hasPrefix("http") {
@@ -224,8 +224,8 @@ struct Avatar: View {
             } else if let picture = profile.avatar.flatMap(BundledAvatars.image) {
                 Image(nsImage: picture).resizable().interpolation(.high).scaledToFill().frame(width: size, height: size).clipShape(Circle())
             } else {
-                Text(profile.name.prefix(1).uppercased())
-                    .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+                Text(profile.name.prefix(2).uppercased())
+                    .font(.system(size: size * 0.35, weight: .bold))
                     .foregroundStyle(.white)
             }
         }

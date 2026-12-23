@@ -307,7 +307,7 @@ private struct SectionsPill: View {
             .foregroundStyle(on.isEmpty ? Theme.inkMuted : Theme.ink).frame(width: 150)
         }
         .buttonStyle(PillButton())
-        .popover(isPresented: $open, arrowEdge: .bottom) {
+        .panelPopover(isPresented: $open) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(tr("Show in")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
                 ForEach(PinnedCatalogues.Section.allCases, id: \.self) { s in

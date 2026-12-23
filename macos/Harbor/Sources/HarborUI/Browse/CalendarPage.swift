@@ -219,14 +219,15 @@ struct CalendarPage: View {
     }
 
     private var options: some View {
-        Menu {
+        PanelMenu {
             Toggle(tr("Start week on Monday"), isOn: Binding(get: { monday }, set: { on in withAnimation(Motion.quick) { model.change("weekStartsMonday", .bool(on)) } }))
-            Picker(tr("Poster size"), selection: Binding(get: { large }, set: { on in withAnimation(Motion.quick) { model.change("calendarPosterSize", .string(on ? "large" : "default")) } })) {
-                Text(tr("Default")).tag(false)
-                Text(tr("Large")).tag(true)
+            Section(tr("Poster size")) {
+                ForEach([false, true], id: \.self) { on in
+                    PanelChoice(on ? tr("Large") : tr("Default"), on: large == on) { withAnimation(Motion.quick) { model.change("calendarPosterSize", .string(on ? "large" : "default")) } }
+                }
             }
         } label: { Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).frame(width: 8) }
-            .menuStyle(.button).buttonStyle(PillButton(large: true)).menuIndicator(.hidden).fixedSize()
+            .buttonStyle(PillButton(large: true)).fixedSize()
             .help(tr("Options")).accessibilityLabel(tr("Options"))
     }
 
@@ -304,7 +305,7 @@ struct CalendarPage: View {
                                 DayCell(day: d, width: w, height: h, lit: lit, large: large, loading: calendar.state == .loading && calendar.releases.isEmpty)
                             }
                             .disabled(d.releases.isEmpty)
-                            .popover(isPresented: Binding(get: { day == d.date }, set: { if !$0, day == d.date { day = nil } }), arrowEdge: .trailing) {
+                            .panelPopover(isPresented: Binding(get: { day == d.date }, set: { if !$0, day == d.date { day = nil } }), beside: true) {
                                 DayList(day: d, session: session, large: large) { r in day = nil; open(r, nil) }
                             }
                         }
@@ -344,7 +345,7 @@ struct CalendarPage: View {
                             CardButton(id: CardID(row: d.date, item: r.id), nav: nav, press: { rect in
                                 open(r, rect.map { CGRect(x: Words.current.language == "ar" ? $0.maxX - 14 - ReleaseRow.poster(large) : $0.minX + 14, y: $0.minY + 8, width: ReleaseRow.poster(large), height: ReleaseRow.poster(large) * 1.5) })
                             }) { lit in ReleaseRow(release: r, lit: lit, saved: session.isSaved(TitleRef(r.title)), large: large) }
-                                .contextMenu { TitleMenu(model: model, session: session, title: TitleRef(r.title)) }
+                                .panelMenu { TitleMenu(model: model, session: session, title: TitleRef(r.title)) }
                                 .padding(.horizontal, -14)
                         }
                     }

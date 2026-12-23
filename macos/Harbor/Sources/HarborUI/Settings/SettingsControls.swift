@@ -3,7 +3,7 @@ import HarborKit
 import SwiftUI
 
 // The pieces every Settings page is made of: rows on the canvas with a hairline between them, white
-// switches, system menus. Rows tell `SettingsKeys` where they are, so the arrow keys can move
+// switches, Harbor's own menus. Rows tell `SettingsKeys` where they are, so the arrow keys can move
 // among them and Return can press the one that is lit.
 
 /// Which rows are on screen, top to bottom, and the one the keyboard is on.
@@ -322,7 +322,7 @@ struct SettingIcon: View {
     }
 }
 
-/// The system's menu under a button that says what is picked; `opener` opens it from the keyboard.
+/// A button that says what is picked, with the rest in a menu under it; `opener` opens it from the keyboard.
 struct MenuButton: View {
     let label: String
     let items: [MenuItem]
@@ -343,63 +343,75 @@ struct MenuButton: View {
     }
 
     var body: some View {
-        Button { opener.open(items) } label: {
-            HStack(spacing: 8) {
-                Text(label).font(.system(size: 13, weight: .medium)).lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.inkMuted)
-            }
-            .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 14).frame(height: 34)
-            .background(Theme.ink.opacity(0.08), in: .rect(cornerRadius: 10))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .fixedSize()
-        .background(MenuAnchor(opener: opener))
+        Button { opener.open(items) } label: { MenuButtonLabel(text: label) }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .background(MenuAnchor(opener: opener))
     }
 }
 
+struct MenuButtonLabel: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(text).font(.system(size: 13, weight: .medium)).lineLimit(1)
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+        }
+        .foregroundStyle(Theme.ink)
+        .padding(.horizontal, 14).frame(height: 34)
+        .background(Theme.ink.opacity(0.08), in: .rect(cornerRadius: 10))
+        .contentShape(Rectangle())
+    }
+}
+
+/// Opens a menu written as a list, under the view its anchor stands behind.
 @MainActor
-final class MenuOpener: NSObject {
-    fileprivate weak var view: NSView?
-    private var actions: [() -> Void] = []
+final class MenuOpener {
+    fileprivate(set) weak var view: NSView?
+    private weak var panel: Panel?
 
-    /// `under`: below the button instead of over it, for one that doesn't say what is picked.
-    func open(_ items: [MenuButton.MenuItem], under: Bool = false) {
-        actions = []
-        let menu = menu(items)
-        let picked = under ? nil : menu.items.last { $0.state == .on }
-        // On the next turn: the menu runs its own loop, which must not start inside a view's update.
-        Task { @MainActor in
-            guard let view else { return }
-            let y = under ? view.bounds.height + 8 : 0
-            menu.popUp(positioning: picked, at: NSPoint(x: 0, y: view.isFlipped ? y : view.bounds.height - y), in: view)
-        }
+    func open(_ items: [MenuButton.MenuItem]) {
+        guard let view, let desk = PanelDesk.of(view.window) else { return }
+        var last = view.placeInWindow ?? .zero
+        let p = Panel(.menu, from: { [weak view] in last = view?.placeInWindow ?? last; return .under(last) }) { AnyView(MenuItems(items: items)) }
+        p.minWidth = min(last.width, 320)
+        panel = p
+        desk.show(p)
     }
 
-    private func menu(_ items: [MenuButton.MenuItem]) -> NSMenu {
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        if Words.current.language == "ar" { menu.userInterfaceLayoutDirection = .rightToLeft }
-        for item in items {
-            if item.title.isEmpty { menu.addItem(.separator()); continue }
-            let m = NSMenuItem(title: item.title, action: #selector(choose(_:)), keyEquivalent: "")
-            m.target = self
-            m.tag = actions.count
-            actions.append(item.action)
-            m.state = item.on ? .on : .off
-            m.image = item.image
-            m.subtitle = item.note
-            if item.danger { m.attributedTitle = NSAttributedString(string: item.title, attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuFont(ofSize: 0)]) }
-            if !item.children.isEmpty { m.submenu = self.menu(item.children) }
-            menu.addItem(m)
-        }
-        return menu
-    }
+    /// What it stood under has gone.
+    fileprivate func left(_ window: NSWindow) { if let panel { PanelDesk.of(window)?.close(panel) } }
+}
 
-    @objc private func choose(_ item: NSMenuItem) {
-        guard actions.indices.contains(item.tag) else { return }
-        actions[item.tag]()
+private struct MenuItems: View {
+    let items: [MenuButton.MenuItem]
+
+    var body: some View {
+        ForEach(items.indices, id: \.self) { i in
+            let m = items[i]
+            if m.title.isEmpty { PanelRule() } else if m.children.isEmpty {
+                MenuRow(end: m.on ? .tick : .nothing, danger: m.danger, press: { _ in m.action() }) { MenuItemLabel(item: m) }
+            } else {
+                PanelMenu(title: m.title) { MenuItems(items: m.children) } label: { MenuItemLabel(item: m) }
+            }
+        }
+    }
+}
+
+private struct MenuItemLabel: View {
+    let item: MenuButton.MenuItem
+
+    var body: some View {
+        SpokenLabel(title: item.title, shown: HStack(spacing: 11) {
+            if let i = item.image {
+                Image(nsImage: i).renderingMode(i.isTemplate ? .template : .original).foregroundStyle(item.danger ? Theme.danger : Theme.inkSubtle).frame(width: 18)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title)
+                if let n = item.note, !n.isEmpty { Text(n).font(.system(size: 11.5)).foregroundStyle(Theme.inkSubtle) }
+            }
+        })
     }
 }
 
@@ -415,12 +427,18 @@ struct RowMenu: View {
 
 struct MenuAnchor: NSViewRepresentable {
     let opener: MenuOpener
-    func makeNSView(context: Context) -> NSView {
-        let v = NSView()
-        opener.view = v
-        return v
+
+    final class Spot: NSView {
+        weak var opener: MenuOpener?
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func viewWillMove(toWindow new: NSWindow?) {
+            super.viewWillMove(toWindow: new)
+            if new == nil, let window { opener?.left(window) }
+        }
     }
-    func updateNSView(_ v: NSView, context: Context) { opener.view = v }
+
+    func makeNSView(context: Context) -> Spot { let v = Spot(); updateNSView(v, context: context); return v }
+    func updateNSView(_ v: Spot, context: Context) { v.opener = opener; opener.view = v }
 }
 
 /// A field as sign-in draws it. Escape leaves it, for the page to take the keyboard back.

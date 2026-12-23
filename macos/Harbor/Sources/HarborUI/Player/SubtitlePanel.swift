@@ -322,7 +322,7 @@ private struct SyncMenu: View {
 
     var body: some View {
         let on = model.state.subtitleDelay != 0 || model.sync.isApplied
-        Menu {
+        PanelMenu {
             SyncMenuItems(sync: model.sync, delay: model.state.subtitleDelay, find: find, manual: { model.open(bar: .sync) }) { model.tools.closePanel() }
         } label: {
             Image(systemName: "clock.arrow.2.circlepath").font(.system(size: 13, weight: .semibold)).frame(width: 28, height: 28)
@@ -330,7 +330,7 @@ private struct SyncMenu: View {
                 .background(Circle().fill(.white.opacity(on ? 0.95 : over ? 0.2 : 0.11)))
                 .contentShape(Circle())
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .buttonStyle(.plain).fixedSize()
         .help(tr("Subtitle sync")).accessibilityLabel(tr("Subtitle sync"))
         .onHover { over = $0 }
         .animation(.easeOut(duration: 0.14), value: over)
@@ -388,7 +388,7 @@ struct IdleAway: ViewModifier {
             .task(id: unless) {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(500))
-                    if unless { last = Date() } else if Date().timeIntervalSince(last) > seconds { action(); return }
+                    if unless || PanelDesk.hasKeys { last = Date() } else if Date().timeIntervalSince(last) > seconds { action(); return }
                 }
             }
     }

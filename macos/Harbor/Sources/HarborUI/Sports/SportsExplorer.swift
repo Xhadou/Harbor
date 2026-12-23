@@ -66,7 +66,7 @@ struct SportsExplorer: View {
                     ForEach(Self.groups(sports, state)) { s in
                         let all = sports.data.leagues.filter { $0.group == s.key }
                         CardButton(id: CardID(row: "sports", item: s.key), nav: nav, press: { _ in state.sport = s.key; state.leagues = true; state.limit = 36 }) { lit in SportCard(sport: s, leagues: all, width: g.cell, lit: lit) }
-                            .contextMenu { Button(tr("Schedule"), systemImage: "calendar") { sports.browse(s.key) } }
+                            .panelMenu { Button(tr("Schedule"), systemImage: "calendar") { sports.browse(s.key) } }
                     }
                 }
                 .id("sports")
