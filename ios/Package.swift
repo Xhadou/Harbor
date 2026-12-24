@@ -14,7 +14,12 @@ let package = Package(
         .target(name: "HarborKit", dependencies: ["CZlib"], exclude: ["Update/UpdateInstaller.swift"]),
         // libmpv under the name the shared files know it by.
         .target(name: "CMpv", dependencies: [.product(name: "MPVKit", package: "MPVKit")]),
-        .target(name: "PhonePlayer", dependencies: ["CMpv", "HarborKit"]),
-        .target(name: "HarborPhone", dependencies: ["HarborKit", "PhonePlayer"]),
+        // Under the Mac's name, so that the shared files find it.
+        .target(name: "HarborPlayer", dependencies: ["CMpv", "HarborKit"], path: "Sources/PhonePlayer"),
+        // The engine's Swift side alone, over an empty C half: it says it isn't built, and nothing asks it for more.
+        .target(name: "CHarborEngine"),
+        .target(name: "HarborEngine", dependencies: ["CHarborEngine"]),
+        .target(name: "HarborPhone", dependencies: ["HarborKit", "HarborPlayer", "HarborEngine"]),
+        .testTarget(name: "HarborPhoneTests", dependencies: ["HarborPhone", "HarborKit"], path: "Tests/HarborPhoneTests"),
     ]
 )

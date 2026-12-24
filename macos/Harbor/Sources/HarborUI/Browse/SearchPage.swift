@@ -321,7 +321,7 @@ struct SearchScreen: View {
                         .lift(lit, width: poster)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(t.name).font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2)
-                        Text([t.isMovie ? tr("Movie") : tr("Show"), t.releaseInfo, session.isWatched(t) ? tr("Watched") : nil].compactMap { $0 }.joined(separator: " · "))
+                        Text([t.isMovie ? tr("Movie") : tr("TV show"), t.releaseInfo, session.isWatched(t) ? tr("Watched") : nil].compactMap { $0 }.joined(separator: " · "))
                             .font(Typeface.body).foregroundStyle(Theme.inkMuted)
                         if let d = t.description { Text(d).font(.system(size: 14)).foregroundStyle(Theme.ink.opacity(0.8)).lineLimit(3).lineSpacing(2).padding(.top, 4) }
                     }

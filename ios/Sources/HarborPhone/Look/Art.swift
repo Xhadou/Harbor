@@ -1,0 +1,92 @@
+import HarborKit
+import SwiftUI
+
+/// A picture from the web that fills its place, over the page's grey until it is there. Decoded at the size it is
+/// shown at, off the main thread (ImageCache); one that is in memory is there in the first frame.
+struct Art: View {
+    let url: String?
+    /// Asked for where the first leads to nothing.
+    var or: String?
+    /// The longer side it is shown at, in points.
+    let side: CGFloat
+    /// The part that stays where the picture is taller or wider than its place.
+    var keeps = Alignment.center
+    /// In the picture's place where there is none.
+    var without: String?
+    @Environment(\.displayScale) private var scale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var got: Got?
+    @State private var missing = false
+
+    private struct Got { let url: String; let image: CGImage }
+    private var pixels: Int { ImageCache.bucket(min(side * scale, 1920)) }
+    private var here: CGImage? {
+        if let got, got.url == url || got.url == or { return got.image }
+        return [url, or].lazy.compactMap { $0 }.compactMap { ImageCache.shared.cached($0, pixels: pixels) }.first
+    }
+
+    var body: some View {
+        Theme.surface
+            .overlay(alignment: keeps) {
+                if let here { Image(decorative: here, scale: 1).resizable().scaledToFill().transition(.opacity) }
+                else if missing || url == nil, let without {
+                    Text(without).font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).minimumScaleFactor(0.7).padding(10)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).transition(.opacity)
+                }
+            }
+            .clipped()
+            .accessibilityHidden(true)
+            .task(id: url) { await fetch() }
+    }
+
+    private func fetch() async {
+        guard let url, here == nil else { return }
+        missing = false
+        for address in [url, or].compactMap({ $0 }) {
+            let image = await ImageCache.shared.image(address, pixels: pixels)
+            guard !Task.isCancelled else { return }
+            if let image { return withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image) } }
+        }
+        withAnimation(Motion.quick) { missing = true }
+    }
+}
+
+/// A title in its own lettering, or in type where it has none. Black lettering is drawn white: the page is dark.
+struct TitleMark: View {
+    let name: String
+    let logo: String?
+    var width: CGFloat = 260
+    var height: CGFloat = 92
+    var font = Font.largeTitle.bold()
+    var side = Alignment.bottom
+    @Environment(\.displayScale) private var scale
+    @State private var got: CGImage?
+    @State private var none = false
+
+    init(_ t: TitleRef, logo: String? = nil, width: CGFloat = 260, height: CGFloat = 92, font: Font = .largeTitle.bold(), side: Alignment = .bottom) {
+        name = t.name; self.logo = logo ?? t.logoArt; self.width = width; self.height = height; self.font = font; self.side = side
+    }
+
+    private var pixels: Int { ImageCache.bucket(width * scale) }
+
+    var body: some View {
+        let image = got ?? logo.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        ZStack(alignment: side) {
+            if let image, let logo {
+                Image(decorative: image, scale: 1).resizable().renderingMode(LogoTone.isBlack(image, at: logo) ? .template : .original)
+                    .scaledToFit().foregroundStyle(Theme.ink).shadow(color: .black.opacity(0.35), radius: 10, y: 3).transition(.opacity)
+            } else if none || logo == nil {
+                Text(name).font(font).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6).foregroundStyle(Theme.ink)
+                    .shadow(color: .black.opacity(0.35), radius: 10, y: 3).transition(.opacity)
+            }
+        }
+        .frame(maxWidth: width).frame(height: height, alignment: side)
+        .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAddTraits(.isHeader)
+        .task(id: logo) {
+            guard let logo, image == nil else { return }
+            let i = await ImageCache.shared.image(logo, pixels: pixels)
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.quick) { got = i; none = i == nil }
+        }
+    }
+}

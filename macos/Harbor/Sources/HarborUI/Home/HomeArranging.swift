@@ -100,7 +100,7 @@ extension AppModel {
     /// The big picture, unless it is hidden or Home is Stremio's plain one.
     var shownHero: [TitleRef] { curatesHome && homeArrangement.shows(.hero) ? home.hero : [] }
     /// Whether Continue Watching stands over the big picture, or over the rows where there is none.
-    var continueLeads: Bool { homeArrangement.continueFirst && !shownHero.isEmpty && (homeArrangement.shows(.again) && !ContinueRow.line(self, .titles).items.isEmpty || !newEpisodes.isEmpty) }
+    var continueLeads: Bool { homeArrangement.continueFirst && !shownHero.isEmpty && (homeArrangement.shows(.again) && continues(.titles) || !newEpisodes.isEmpty) }
     /// The film series come after the Top 10, or before every row where there is none.
     var seriesPlace: Int {
         let look = homeArrangement

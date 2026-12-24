@@ -185,7 +185,7 @@ public final class AppModel {
         settingsWriter = SettingsWriter(vault: vault, profiles: settings, device: device)
         center = SettingsCenter(store: store)
         profileSettings = settings
-        sessions = Sessions(store: store, harbor: harbor, device: .mac(appVersion: Self.version))
+        sessions = Sessions(store: store, harbor: harbor, device: System.device(app: Self.version))
         edits = AccountEdits(harbor: harbor, vault: vault, settings: settings, store: store)
         pins = PinStore(store: store)
         pinGuard = PinGuard(store: store)
@@ -922,6 +922,9 @@ public final class AppModel {
     /// The sheet over the film takes what is opened from it.
     @ObservationIgnored var aside: ((Page) -> Bool)?
 
+    /// The phone's tabs take the place that is asked for.
+    @ObservationIgnored var turnsTo: ((Place) -> Void)?
+
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
         // Known by IMDb's list alone: there is no page about them.
         if case .person(let p) = page, p.number < 0 { return }
@@ -1024,6 +1027,7 @@ public final class AppModel {
             pages = []
             place = p
         }
+        turnsTo?(p)
     }
 
     // MARK: Titles

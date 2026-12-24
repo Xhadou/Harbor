@@ -31,7 +31,9 @@ const swiftFiles = (dir) =>
 
 const used = new Set();
 const interpolated = [];
-for (const file of swiftFiles(path.join(root, "macos/Harbor/Sources"))) {
+// The iPhone app reads the same tables.
+const sources = ["macos/Harbor/Sources", "ios/Sources/HarborPhone"].map((d) => path.join(root, d));
+for (const file of sources.filter((d) => existsSync(d)).flatMap(swiftFiles)) {
   const code = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
   for (const m of code.matchAll(/\btr(?:Key)?\(\s*"((?:[^"\\]|\\.)*)"/g)) {
     if (m[1].includes("\\(")) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);

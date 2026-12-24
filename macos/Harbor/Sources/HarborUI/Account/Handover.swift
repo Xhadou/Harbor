@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import HarborKit
 
 /// Whose things are here, settled before anything of the app is read (HarborKit `ParkedAccounts`), and what this

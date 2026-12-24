@@ -365,12 +365,6 @@ final class DownloadCenter {
     }
 }
 
-extension TitleRef {
-    init(_ d: DownloadItem) {
-        self.init(id: d.titleId, type: d.type, name: d.name, poster: d.poster, background: d.background, logo: d.logo, releaseInfo: d.releaseInfo, genres: d.genres)
-    }
-}
-
 /// A bar over the Dock icon while something downloads.
 @MainActor
 final class DockProgress {

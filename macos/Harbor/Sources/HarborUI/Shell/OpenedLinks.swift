@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import HarborKit
 
 /// Links and files opened from outside. Until someone is in, the last one waits for whoever goes in.
@@ -53,9 +53,7 @@ extension AppModel {
     /// Switched off here, such a link belongs to the Stremio app, if there is one.
     private func handOver(_ address: String) {
         guard let url = URL(string: address) else { return }
-        let apps = NSWorkspace.shared.urlsForApplications(toOpen: url)
-        guard let other = apps.first(where: { Bundle(url: $0)?.bundleIdentifier?.hasPrefix("app.harbor") == false }) else { return }
-        NSWorkspace.shared.open([url], withApplicationAt: other, configuration: NSWorkspace.OpenConfiguration())
+        System.handOver(url)
     }
 
     /// A video opened in Finder plays at once, in the place of what is playing.

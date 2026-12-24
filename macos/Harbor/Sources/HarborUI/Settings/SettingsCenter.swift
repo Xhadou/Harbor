@@ -84,7 +84,7 @@ final class SettingsCenter {
     }
 
     private func animate(_ change: () -> Void) {
-        withAnimation(Motion.pick(Motion.open, reduce: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion), change)
+        withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion), change)
     }
 
     func show(page id: String, tab: String? = nil, row: String? = nil) {

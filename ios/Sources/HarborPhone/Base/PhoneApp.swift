@@ -1,0 +1,74 @@
+import HarborKit
+import SwiftUI
+
+// What the shared app model leaves to the app it runs in, as the phone does it.
+
+extension AppModel {
+    static func entrySound(_ syncId: String) -> String { "entrySound.\(syncId)" }
+
+    /// In as `p`, from the picker or straight from another profile.
+    func comeIn(_ p: Profile, from: CGRect? = nil, _ entry: ProfileEntry? = nil) {
+        if phase == .main {
+            stepOut()
+            dropFilm()
+            searching = false
+        }
+        enter(p)
+    }
+
+    /// The account changed hands: what was the other person's is put away, and the app begins anew without
+    /// being closed (`PhoneRoot` makes a new model).
+    func openAfresh() { NotificationCenter.default.post(name: .harborAfresh, object: nil) }
+
+    /// A phone's icon is the system's to change.
+    func wearIcon() {}
+
+    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, saving: Bool = false, online: (@MainActor () -> Void)? = nil) {
+        desk.copies = CopyQuestion(request: r, copies: copies, saving: saving, online: online)
+    }
+
+    /// Files on this device that no list knows aren't looked for.
+    func onDisk(_ r: SourcesRequest) async -> [LocalFile] { [] }
+}
+
+extension LocalFile { var isThere: Bool { FileManager.default.fileExists(atPath: path) } }
+
+extension Notification.Name { static let harborAfresh = Notification.Name("harborAfresh") }
+
+/// The Mac covers its window with a profile's light on the way in; the phone moves as the system does.
+struct ProfileEntry {
+    var commitAt = 0.0, endAt = 0.0
+    static let change = ProfileEntry()
+}
+enum EntryLight { nonisolated static func prepare() {} }
+
+/// A crash is told to the system, which the phone shares with its maker only when asked to.
+@MainActor final class TroubleDesk {
+    static let shared = TroubleDesk()
+    let crash: Never? = nil
+}
+
+/// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
+/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747").
+@MainActor
+enum DevRun {
+    static func begin(_ app: AppModel) {
+        let e = app.environment
+        guard e[HarborEnvironment.serviceVariable] != nil, e["HARBOR_DEV_USER"] != nil || e["HARBOR_DEV_WHO"] != nil else { return }
+        Task {
+            if app.phase == .signIn, let name = e["HARBOR_DEV_USER"], let word = e["HARBOR_DEV_PASSWORD"] {
+                if case .refused = await app.signIn(username: name, password: word) { _ = await app.signUp(username: name, password: word, again: word) }
+                app.arrive()
+            }
+            if app.phase == .who, let who = e["HARBOR_DEV_WHO"], let p = app.profiles.first(where: { $0.name == who }) ?? app.profiles.first { app.enter(p) }
+            guard let path = e["HARBOR_DEV_OPEN"] else { return }
+            for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
+            let parts = path.split(separator: "/").map(String.init)
+            if parts.count == 1 { Way.shared.tab = PhoneTab(rawValue: parts[0]) ?? .home; return }
+            var title = TitleRef(id: parts[1], type: parts[0], name: "")
+            if let m = try? await app.meta(title) { title = TitleRef(m) }
+            guard parts.count > 2 else { return app.open(title) }
+            app.showSources(SourcesRequest(title: title, videoId: parts[2]))
+        }
+    }
+}

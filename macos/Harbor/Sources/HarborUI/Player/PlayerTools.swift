@@ -165,9 +165,3 @@ func delayText(_ seconds: Double) -> String {
 }
 
 func speedText(_ s: Double) -> String { "\(((s * 100).rounded() / 100).formatted(.number.locale(Locale(identifier: "en"))))×" }
-
-/// A language in the words of the app's own language.
-func spokenLanguage(_ code: String?) -> String {
-    let key = langKey(code)
-    return key == "und" ? tr("Unknown") : langName(key, in: Locale(identifier: Words.current.language))
-}

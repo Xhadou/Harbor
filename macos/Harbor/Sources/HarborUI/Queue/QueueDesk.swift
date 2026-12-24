@@ -10,7 +10,7 @@ final class QueueDesk {
     /// Which of its lists the panel shows.
     enum List: Hashable { case queue, history, shows }
     var list = List.queue
-    @ObservationIgnored private unowned let app: AppModel
+    @ObservationIgnored unowned let app: AppModel
     @ObservationIgnored private var queue: WatchQueue?
     @ObservationIgnored private var looking: Task<Void, Never>?
     /// Asked to play from the queue, till the player opens with it.
@@ -120,26 +120,5 @@ final class QueueDesk {
         }
     }
 
-    // MARK: Its panel
-
     var isEmpty: Bool { state.items.isEmpty && state.history.isEmpty && state.shows.isEmpty }
-
-    func open(_ list: List = .queue) {
-        self.list = list
-        app.desk.ask(corner: true) { [app] close in QueuePanel(model: app, close: close) }
-    }
-
-    func askClear() {
-        let desk = app.desk
-        desk.ask { [self] close in
-            ConfirmDialog(title: tr("Clear your queue?"), text: tr("All items will be removed from your queue. Downloaded files will not be deleted."), action: tr("Clear your queue"), danger: true, dismiss: tr("Cancel"),
-                          go: { [self] in change { $0.clear() } }, close: close)
-        }
-    }
-}
-
-extension AppModel {
-    /// The menu bar's way in.
-    public var hasQueue: Bool { active != nil && !extras.lineup.isEmpty && desk.dialog == nil }
-    public func openQueue() { extras.lineup.open(!extras.lineup.state.items.isEmpty ? .queue : extras.lineup.state.shows.isEmpty ? .history : .shows) }
 }

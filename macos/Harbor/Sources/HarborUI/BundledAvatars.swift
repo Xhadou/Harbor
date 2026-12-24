@@ -4,12 +4,12 @@ import SwiftUI
 /// The pictures that come with the apps, by the address the roster keeps ("/avatars/harbor_cat_01.webp").
 @MainActor
 enum BundledAvatars {
-    private static var read: [String: NSImage] = [:]
+    private static var read: [String: SystemPicture] = [:]
 
-    static func image(_ address: String) -> NSImage? {
+    static func image(_ address: String) -> SystemPicture? {
         guard address.hasPrefix("/avatars/") || address.hasPrefix("/kids/avatars/"), !address.contains("..") else { return nil }
         if let known = read[address] { return known }
-        guard let file = Bundle.main.resourceURL?.appending(path: String(address.dropFirst())), let image = NSImage(contentsOf: file) else { return nil }
+        guard let file = Bundle.main.resourceURL?.appending(path: String(address.dropFirst())), let image = System.picture(at: file) else { return nil }
         read[address] = image
         return image
     }

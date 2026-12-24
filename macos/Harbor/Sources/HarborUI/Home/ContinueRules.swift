@@ -169,6 +169,13 @@ extension ContinueItem {
     }
 }
 
+extension AppModel {
+    /// Continue Watching has something in it; the queue's card counts where the row shows it.
+    func continues(_ kind: ContinueKind) -> Bool {
+        !continueWatching(kind).isEmpty || kind != .anime && kind != .shows && extras.lineup.state.resumeItem != nil
+    }
+}
+
 /// Takes the frames while something plays.
 @MainActor
 final class FrameDesk {

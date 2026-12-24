@@ -1,0 +1,116 @@
+import HarborKit
+import SwiftUI
+
+/// The four tabs, each with its own way (`Way`), and what lies over them: sources and Settings.
+struct MainTabs: View {
+    @Environment(AppModel.self) private var app
+    @State private var way = Way.shared
+
+    var body: some View {
+        let places = Set(app.places)
+        TabView(selection: $way.tab) {
+            Tab(tr("nav.home"), systemImage: "house.fill", value: PhoneTab.home) { TabPage(tab: .home) { HomePage() } }
+            if places.contains(.discover) { Tab(tr("nav.discover"), systemImage: "safari.fill", value: PhoneTab.discover) { TabPage(tab: .discover) { DiscoverPage() } } }
+            if places.contains(.library) { Tab(tr("nav.library"), systemImage: "square.stack.fill", value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } }
+            Tab(tr("Search"), systemImage: "magnifyingglass", value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .says(app, above: 64)
+        .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
+        .sheet(item: $way.settings) { SettingsSheet(opening: $0).environment(app).says(app) }
+        .fullScreenCover(item: Binding { app.playback } set: { if $0 == nil { app.closePlayer() } }) { PlayerPage(request: $0).environment(app) }
+    }
+
+    /// The model lays the sources over its pages; that is the only one of them it keeps itself here.
+    private var sources: Binding<OpenSources?> {
+        Binding {
+            guard app.playback == nil, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
+            return OpenSources(id: top.id, request: r)
+        } set: { if $0 == nil, app.playback == nil, app.pages.last?.isSources == true { app.back() } }
+    }
+
+    private struct OpenSources: Identifiable { let id: UUID; let request: SourcesRequest }
+}
+
+/// A tab's first page and what was opened from there.
+struct TabPage<First: View>: View {
+    let tab: PhoneTab
+    @ViewBuilder let first: () -> First
+    @State private var way = Way.shared
+    @Namespace private var zoom
+
+    var body: some View {
+        NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.steps[tab] = $0 }) {
+            first().toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
+                .navigationDestination(for: Step.self) { s in
+                    StepPage(step: s).modifier(GrowsOut(from: s.from, zoom: zoom))
+                }
+        }
+        .environment(\.zoom, zoom)
+    }
+}
+
+private struct GrowsOut: ViewModifier {
+    let from: String?
+    let zoom: Namespace.ID
+    func body(content: Content) -> some View {
+        if let from { content.navigationTransition(.zoom(sourceID: from, in: zoom)) } else { content }
+    }
+}
+
+/// The page a step stands for.
+struct StepPage: View {
+    let step: Step
+
+    var body: some View {
+        switch step.what {
+        case .page(let p): page(p)
+        case .place(let p): place(p)
+        }
+    }
+
+    @ViewBuilder private func page(_ p: Page) -> some View {
+        switch p {
+        case .title(let t): TitlePage(title: t)
+        case .episode: EpisodeView(page: p)
+        case .list(let l): GridPage(list: l)
+        case .person(let p): PersonView(person: p)
+        case .people: PeoplePage()
+        case .saga(let s): SagaPage(saga: s)
+        case .collection(let id): CollectionPage(id: id)
+        case .editCollection(let d): CollectionEditor(draft: d)
+        case .addonCollection(let t): AddonCollectionPage(title: t)
+        case .curated(let n): CuratedPage(name: n)
+        case .award(let a): AwardPage(award: a)
+        case .brands(let k): BrandsPage(kind: k)
+        case .service(let s): ServicePage(service: s)
+        case .folder(let r, let f): FolderPage(row: r, folder: f, list: nil)
+        case .folderList(let r, let f, let l): FolderPage(row: r, folder: f, list: l)
+        case .addon(let a): AddonPage(addon: a)
+        case .addonOrder: AddonOrderPage()
+        // The Mac's alone, or the second round's: nothing on the phone opens them. Sources and search aren't steps (`Way`).
+        case .sources, .search, .queue, .facts, .stats, .sports, .group, .groupList, .profile, .editProfile: EmptyView()
+        }
+    }
+
+    @ViewBuilder private func place(_ p: Place) -> some View {
+        switch p {
+        case .movies, .shows, .anime, .kids: FeedPage(place: p)
+        case .catalogs: CataloguesPage()
+        case .collections: CollectionsPage()
+        case .downloads: DownloadsPage()
+        case .calendar: CalendarPage()
+        case .home, .discover, .library, .addons, .live, .sports, .vod: EmptyView()
+        }
+    }
+}
+
+/// The profile that is on: Settings, and who is watching.
+struct MeButton: View {
+    @Environment(AppModel.self) private var app
+    var body: some View {
+        if let p = app.active {
+            Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
+        }
+    }
+}

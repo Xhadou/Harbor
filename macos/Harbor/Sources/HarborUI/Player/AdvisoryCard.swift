@@ -229,6 +229,3 @@ extension SettingsCatalog {
         SettingsSection(view: .player(.advisory), shown: { $0.flag("contentAdvisoryToast") }),
     ]
 }
-
-/// The parts of Settings the player's own pages bring.
-enum PlayerPart { case advisory, speedTest, layouts, clock, seekPreview, seekColor, seekBarImage, seekDotImage }

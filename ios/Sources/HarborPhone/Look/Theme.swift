@@ -1,0 +1,44 @@
+import SwiftUI
+
+/// Colours and measures. Text sizes are the system's text styles, never numbers.
+enum Theme {
+    static let canvas = Color.black
+    static let surface = Color(white: 0.11)
+    static let elevated = Color(white: 0.16)
+    static let ink = Color.white
+    static let inkMuted = Color.white.opacity(0.64)
+    static let inkSubtle = Color.white.opacity(0.42)
+    static let danger = Color(hex: 0xFF6961)
+
+    /// From the screen's edge to what is on a page.
+    static let inset: CGFloat = 20
+    static let gap: CGFloat = 12
+    /// Between one row of a page and the next.
+    static let rows: CGFloat = 32
+    static let card: CGFloat = 14
+    static let poster: CGFloat = 12
+}
+
+/// The system's own springs, under the names the shared files know.
+public enum Motion {
+    static let open = Animation.smooth(duration: 0.42)
+    static let close = Animation.smooth(duration: 0.38)
+    static let sources = Animation.smooth(duration: 0.34)
+    static let film = Animation.smooth(duration: 0.36)
+    static let screen = Animation.smooth(duration: 0.5)
+    static let quick = Animation.smooth(duration: 0.26)
+    static let press = Animation.snappy(duration: 0.22)
+    /// What stands in for a movement under Reduce Motion: a short fade.
+    static let reduced = Animation.easeInOut(duration: 0.2)
+
+    static func pick(_ animation: Animation, reduce: Bool) -> Animation { reduce ? reduced : animation }
+}
+
+extension Color {
+    init(hex: UInt32, alpha: Double = 1) {
+        self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255, opacity: alpha)
+    }
+
+    /// "#rrggbb" as the roster stores a profile's colour.
+    init(css: String) { self.init(hex: UInt32(css.trimmingCharacters(in: CharacterSet(charactersIn: "# ")), radix: 16) ?? 0x888888) }
+}

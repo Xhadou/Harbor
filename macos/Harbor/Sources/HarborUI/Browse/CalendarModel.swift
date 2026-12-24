@@ -39,7 +39,7 @@ final class CalendarModel {
     func go(_ by: Int) {
         forward = by > 0
         let m = year * 12 + month - 1 + by
-        withAnimation(Motion.pick(Motion.open, reduce: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
+        withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion)) {
             (year, month) = (m / 12, m % 12 + 1)
             settle()
         }

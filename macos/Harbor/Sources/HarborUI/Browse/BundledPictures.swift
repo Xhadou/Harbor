@@ -4,12 +4,11 @@ import SwiftUI
 /// The marks that come with the app: publishers' and festivals' logos, the awards', their wreath.
 @MainActor
 enum BundledArt {
-    private static var kept: [String: NSImage] = [:]
+    private static var kept: [String: SystemPicture] = [:]
 
-    static func image(_ name: String) -> NSImage? {
+    static func image(_ name: String) -> SystemPicture? {
         if let i = kept[name] { return i }
-        guard let url = Bundle.main.resourceURL?.appendingPathComponent("Lists/\(name)"), let i = NSImage(contentsOf: url) else { return nil }
-        i.isTemplate = false
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("Lists/\(name)"), let i = System.picture(at: url) else { return nil }
         kept[name] = i
         return i
     }

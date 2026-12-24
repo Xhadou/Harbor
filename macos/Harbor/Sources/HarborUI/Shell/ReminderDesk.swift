@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import HarborKit
 import Observation
 
@@ -11,7 +11,6 @@ final class ReminderDesk {
     @ObservationIgnored private let store: ReminderStore
     @ObservationIgnored private var profile: String?
     @ObservationIgnored private var round: Task<Void, Never>?
-    @ObservationIgnored private var sound: NSSound?
     private(set) var all: [String: Reminder] = [:]
     /// Shows with news since the Calendar was last open.
     private(set) var unseen: [String] = []
@@ -94,8 +93,6 @@ final class ReminderDesk {
 
     func play(_ tone: Reminder.Tone) {
         guard let data = ReminderTone.wave(tone) else { return }
-        sound?.stop()
-        sound = NSSound(data: data)
-        sound?.play()
+        System.play(data)
     }
 }

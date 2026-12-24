@@ -271,10 +271,6 @@ extension PlayerModel {
     }
 }
 
-extension TitleRef {
-    init(_ q: WatchQueue.Item) { self.init(id: q.titleId, type: q.type, name: q.name, poster: q.poster, background: q.background, genres: q.genres) }
-}
-
 extension AppModel {
     /// A video ready to play: from the release that plays now when its addon has it, else the best source.
     func find(_ title: TitleRef, _ video: Video?, meta: Meta?, like now: PlaybackRequest) async -> PlaybackRequest? {

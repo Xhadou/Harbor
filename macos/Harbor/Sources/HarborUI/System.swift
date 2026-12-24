@@ -1,5 +1,6 @@
 import AppKit
 import AuthenticationServices
+import HarborKit
 
 typealias SystemPicture = NSImage
 
@@ -21,7 +22,16 @@ enum System {
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { work() } }
     }
 
+    static func device(app version: String) -> DeviceDescription { .mac(appVersion: version) }
+
     static func open(_ page: URL) { NSWorkspace.shared.open(page) }
+
+    /// To another app that opens such links, if there is one.
+    static func handOver(_ url: URL) {
+        let apps = NSWorkspace.shared.urlsForApplications(toOpen: url)
+        guard let other = apps.first(where: { Bundle(url: $0)?.bundleIdentifier?.hasPrefix("app.harbor") == false }) else { return }
+        NSWorkspace.shared.open([url], withApplicationAt: other, configuration: NSWorkspace.OpenConfiguration())
+    }
 
     @discardableResult
     static func copy(_ text: String) -> Bool {
@@ -36,6 +46,19 @@ enum System {
 
     /// Takes the keyboard from whatever field has it.
     static func endTyping() { for w in NSApp.windows { w.makeFirstResponder(nil) } }
+
+    private static var sound: NSSound?
+    /// A short sound, in the place of one that still plays.
+    static func play(_ wave: Data) {
+        sound?.stop()
+        sound = NSSound(data: wave)
+        sound?.play()
+    }
+
+    /// Since the keys or the pointer were last used, in any app.
+    static var idleSeconds: Double { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) }
+
+    static func picture(at file: URL) -> SystemPicture? { NSImage(contentsOf: file) }
 
     nonisolated static func jpeg(_ image: CGImage, quality: Double) -> Data? {
         NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: quality])

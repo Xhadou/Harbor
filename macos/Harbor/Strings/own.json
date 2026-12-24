@@ -10202,5 +10202,22 @@
     "es": "Abrir la colección",
     "tr": "Koleksiyonu aç",
     "vi": "Mở bộ sưu tập"
+  },
+  "TV show": {
+    "ar": "مسلسل",
+    "zh": "剧集",
+    "fr": "Série",
+    "de": "Serie",
+    "hi": "टीवी शो",
+    "id": "Serial TV",
+    "it": "Serie TV",
+    "ja": "テレビ番組",
+    "ko": "TV 프로그램",
+    "pl": "Serial",
+    "pt": "Série",
+    "ru": "Сериал",
+    "es": "Serie",
+    "tr": "Dizi",
+    "vi": "Phim bộ"
   }
 }

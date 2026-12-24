@@ -25,3 +25,22 @@ struct HomeQualityMenu: View {
         .accessibilityLabel("\(tr("Home server quality")): \(tr(now.label))")
     }
 }
+
+extension PlayerModel {
+    /// The same file in another quality, from where it is; the server keeps to that from now on.
+    func switchHome(_ quality: ServerQuality) {
+        guard let app, let home = request.home, home.playback.quality != quality else { return }
+        let videoId = request.videoId, at = atMs
+        Task {
+            do {
+                let next = try await app.servers.open(home.copy, quality: quality, startMs: at)
+                guard request.home == home, request.videoId == videoId else { return }
+                app.servers.change(home.copy.connection) { $0.quality = quality }
+                var r = request
+                r.take(next)
+                r.startMs = atMs
+                load(r, paused: resting)
+            } catch { tools.tell("\((error as? ServerError ?? .unreachable).text) \(tr("Original quality remains available."))") }
+        }
+    }
+}

@@ -77,7 +77,7 @@ final class SocialDesk {
     /// Away once nothing was touched for a quarter of an hour and nothing plays; back with the first touch.
     private func rest() {
         guard hasPage else { return }
-        let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+        let idle = System.idleSeconds
         let now = picked == .online && idle >= Self.restAfter && !playing
         guard now != resting else { return }
         withAnimation(Motion.quick) { resting = now }

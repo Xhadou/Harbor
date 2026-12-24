@@ -320,19 +320,7 @@ extension SettingsCatalog {
     ]
 }
 
-/// Whether a download is played before anything is asked or streamed. Two of the released app's
-/// settings say it between them: where Play looks first, and `localPlaybackMode`.
-enum PlaysFirst: String { case ask, stream, local }
-
 extension AppModel {
-    var playsFirst: PlaysFirst {
-        switch playbackPlace {
-        case .ask: .ask
-        case .homeServer: .stream
-        case .online, .local: setting("localPlaybackMode") == "stream" ? .stream : .local
-        }
-    }
-
     func fetchAnime4K(again: Bool = false) {
         Task { if let folder = await extras.shaders.fetch("anime4k", again: again) { change("playerAnime4kFolder", .string(folder)) } }
     }

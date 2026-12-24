@@ -447,7 +447,7 @@ struct LibraryPage: View {
             return [at, day].compactMap { $0 }.joined(separator: " · ")
         }
         let year = e.year ?? e.ids.lazy.compactMap { session.ids.year($0) }.first
-        return year.map(String.init) ?? (e.isMovie ? tr("Movie") : tr("Show"))
+        return year.map(String.init) ?? (e.isMovie ? tr("Movie") : tr("TV show"))
     }
 
     static func shown(_ group: String) -> String { Words.current.text(group) }

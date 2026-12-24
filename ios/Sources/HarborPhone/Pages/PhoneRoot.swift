@@ -1,24 +1,54 @@
 import HarborKit
-import PhonePlayer
 import SwiftUI
 
+/// The one model that runs. Held here and not by the view: making it reads and writes what views watch, so a view
+/// that made it would be drawn again for it, and make the next.
+@MainActor
+@Observable
+final class Running {
+    static let shared = Running()
+    private(set) var app = Running.made()
+
+    private static func made() -> AppModel {
+        Handover.settle()
+        let app = AppModel()
+        Way.shared.app = app; Way.shared.follow(app)
+        return app
+    }
+
+    /// What was the other account's is put away, and everything is read anew.
+    func afresh() {
+        let next = Running.made()
+        withAnimation(Motion.screen) { app = next }
+    }
+}
+
 public struct PhoneRoot: View {
-    @State private var model = PhoneModel()
     public init() {}
 
     public var body: some View {
+        let app = Running.shared.app
         ZStack {
             Theme.canvas.ignoresSafeArea()
-            switch model.phase {
-            case .signIn: SignInPage(model: model).transition(.opacity.combined(with: .scale(0.97)))
-            case .who: WhoPage(model: model).transition(.opacity.combined(with: .scale(0.97)))
-            case .home: HomePage(model: model).transition(.opacity.combined(with: .scale(1.03)))
+            switch app.phase {
+            case .signIn: if let gate = app.gate { SignInPage(gate: gate).transition(.opacity) }
+            case .who: WhoPage().transition(.opacity)
+            case .pin(let p): PinPage(profile: p).transition(.opacity)
+            case .main: MainTabs().transition(.opacity)
             }
         }
-        .id(model.language)
+        .id(ObjectIdentifier(app)).id(app.language)
+        .environment(app)
+        .environment(\.cardLook, app.cardLook)
+        .environment(\.layoutDirection, Words.languages.first { $0.code == app.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+        .environment(\.locale, Locale(identifier: app.language))
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
-        .environment(\.layoutDirection, Words.languages.first { $0.code == model.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
-        .onChange(of: model.playing == nil) { _, over in if over { Task { await model.refreshContinue() } } }
-        .fullScreenCover(item: $model.playing) { PlayerPage(model: model, play: $0) }
+        .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .environment(\.pageWidth, width)
+        .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
+        .onOpenURL { app.open(link: $0) }
     }
+
+    @State private var width: CGFloat = 402
 }
