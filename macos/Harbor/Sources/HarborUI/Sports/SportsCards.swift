@@ -9,12 +9,12 @@ struct GameCard: View {
     let lit: Bool
     @State private var art = SportsArt.Art()
 
-    nonisolated static let words: CGFloat = 64
+    nonisolated static let words: CGFloat = 82
     nonisolated static func picture(_ width: CGFloat) -> CGFloat { (width * 9 / 16).rounded() }
     nonisolated static func height(_ width: CGFloat) -> CGFloat { picture(width) + 8 + words }
 
     var body: some View {
-        let h = Self.picture(width), event = SportsWords.isEvent(game), row = SportsPicks.context(game, now: sports.now).first
+        let h = Self.picture(width), event = SportsWords.isEvent(game), rows = SportsPicks.context(game, now: sports.now)
         VStack(alignment: .leading, spacing: 8) {
             GameFace(game: game, width: width, height: h, art: art)
                 .clipShape(.rect(cornerRadius: Theme.cardRadius))
@@ -32,8 +32,10 @@ struct GameCard: View {
                 .font(Typeface.cardCaption).foregroundStyle(Theme.inkMuted)
                 Group {
                     if event, !game.away.name.isEmpty { Text(verbatim: "\(game.home.name) · \(game.away.name)") }
-                    else if let row { Text(verbatim: row.ms.map { SportsWords.soon($0, sports.now) } ?? row.text) }
-                    else if let a = game.away.record, let b = game.home.record { Text(verbatim: "\(a) · \(b)") }
+                    // Where and which round on one line, who shows it on the next.
+                    let places = rows.filter { $0.kind != .broadcast }, shows = rows.filter { $0.kind == .broadcast }
+                    if !places.isEmpty { HStack(spacing: 9) { ForEach(places, id: \.kind) { part($0) } } }
+                    ForEach(shows, id: \.kind) { part($0) }
                 }
                 .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
             }
@@ -44,6 +46,20 @@ struct GameCard: View {
         .frame(width: width, alignment: .leading)
         .accessibilityElement(children: .combine)
         .task(id: SportsArt.key(game)) { if event || game.league == "UFC" { art = await sports.art.art(game) } }
+    }
+
+    private func part(_ r: SportsPicks.ContextRow) -> some View {
+        let (symbol, name) = switch r.kind {
+        case .stage: ("trophy", tr("Round"))
+        case .venue: ("mappin", tr("Venue"))
+        case .broadcast: ("tv", tr("Where to watch"))
+        case .start: ("clock", "")
+        }
+        return HStack(spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 9.5, weight: .medium)).accessibilityLabel(name)
+            Text(verbatim: r.ms.map { SportsWords.soon($0, sports.now) } ?? r.text)
+        }
+        .layoutPriority(r.kind == .stage ? 1 : 0)
     }
 }
 
@@ -65,9 +81,9 @@ struct GameFace: View {
                     SideMark(side: SportsSide(logo: RacingVenues.venue(of: game)?.logo ?? ""), league: league, size: mark * 1.5)
                 } else {
                     HStack(spacing: 0) {
-                        SideMark(side: game.away, league: league, size: mark * (fight ? 1.5 : 1), logo: art.away).frame(maxWidth: .infinity)
+                        sided(game.away, SideMark(side: game.away, league: league, size: mark * (fight ? 1.5 : 1), logo: art.away))
                         middle.frame(width: width * 0.3)
-                        SideMark(side: game.home, league: league, size: mark * (fight ? 1.5 : 1), logo: art.home).frame(maxWidth: .infinity)
+                        sided(game.home, SideMark(side: game.home, league: league, size: mark * (fight ? 1.5 : 1), logo: art.home))
                     }
                     .padding(.horizontal, width * 0.04)
                 }
@@ -75,6 +91,18 @@ struct GameFace: View {
         }
         .frame(width: width, height: height)
         .overlay(alignment: .topLeading) { GameState(game: game).font(.system(size: 11, weight: .semibold)).padding(10) }
+        .overlay(alignment: .bottom) { if own == nil { SetLine(game: game).padding(.bottom, 9) } }
+    }
+
+    /// A side's mark, and under it the matches it has won and lost.
+    private func sided(_ side: SportsSide, _ mark: some View) -> some View {
+        mark.overlay(alignment: .bottom) {
+            if let r = side.record, !r.isEmpty, height > 110 {
+                Text(verbatim: r).font(.system(size: 10.5, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkMuted).lineLimit(1).fixedSize().offset(y: 17)
+                    .accessibilityLabel(Text(verbatim: "\(tr("Overall Record")): \(r)"))
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder private var middle: some View {
@@ -83,6 +111,36 @@ struct GameFace: View {
         } else {
             Text(verbatim: "\(game.away.score) – \(game.home.score)").font(.system(size: height * 0.17, weight: .bold)).monospacedDigit().foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.4)
                 .contentTransition(.numericText())
+        }
+    }
+}
+
+/// Set by set, with the tie-breaks, who serves, and the points of the game that is on.
+struct SetLine: View {
+    let game: SportsGame
+
+    var body: some View {
+        let a = game.away, b = game.home, n = max(a.periods?.count ?? 0, b.periods?.count ?? 0)
+        if SportsWords.sets.contains(SportsData.current.group(ofTag: game.league)), n > 0 {
+            HStack(spacing: 9) {
+                if a.serving == true { ball }
+                ForEach(0..<n, id: \.self) { i in
+                    HStack(alignment: .top, spacing: 1) { figure(a.periods, i); Text(verbatim: "–").foregroundStyle(Theme.inkSubtle); figure(b.periods, i) }
+                }
+                if let x = a.currentPoint, let y = b.currentPoint { Text(verbatim: "\(x) : \(y)").foregroundStyle(Theme.inkMuted) }
+                if b.serving == true { ball }
+            }
+            .font(.system(size: 12, weight: .semibold)).monospacedDigit().lineLimit(1).fixedSize()
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var ball: some View { Circle().fill(Color(hex: 0xC8E64C)).frame(width: 6, height: 6).accessibilityLabel(tr("Serving")) }
+
+    @ViewBuilder private func figure(_ all: [SportsSide.Period]?, _ i: Int) -> some View {
+        if let all, i < all.count { let p = all[i]
+            Text(verbatim: p.value).foregroundStyle(p.winner == true ? Theme.ink : Theme.inkMuted)
+            if let t = p.tiebreak, !t.isEmpty { Text(verbatim: t).font(.system(size: 8, weight: .semibold)).foregroundStyle(Theme.inkMuted) }
         }
     }
 }
@@ -229,7 +287,7 @@ private struct HeroFace: View {
         let mark = min(height * 0.36, width * 0.15), named = !(game.context?.name ?? "").isEmpty
         ZStack(alignment: .leading) {
             EventArt(game: game, width: width, height: height, backdrop: art.backdrop)
-            LinearGradient(stops: [.init(color: .black.opacity(0.84), location: 0), .init(color: .black.opacity(0.55), location: 0.5), .init(color: .black.opacity(own == nil ? 0.3 : 0), location: 1)], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(stops: [.init(color: .black.opacity(0.84), location: 0), .init(color: .black.opacity(0.55), location: 0.5), .init(color: .black.opacity(own == nil ? 0.3 : 0), location: 1)], startPoint: .leading, endPoint: .trailing).flipsForRightToLeftLayoutDirection(true)
             LinearGradient(colors: [.black.opacity(0.5), .clear], startPoint: .bottom, endPoint: .center)
             HStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 10) {

@@ -8,9 +8,11 @@ public struct HideClock: Hashable, Sendable {
     private var since: Date?
 
     /// Nil where the button stays for the whole segment.
-    public init?(seconds: Int, now: Date) {
-        guard seconds > 0 else { return nil }
-        self.seconds = Double(seconds); since = now
+    public init?(seconds: Int, now: Date) { self.init(lasting: Double(seconds), now: now) }
+
+    public init?(lasting: Double, now: Date) {
+        guard lasting > 0 else { return nil }
+        seconds = lasting; since = now
     }
 
     public var held: Bool { since == nil }

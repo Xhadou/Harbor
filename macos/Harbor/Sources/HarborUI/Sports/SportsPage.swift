@@ -16,6 +16,24 @@ struct SportsPage: View {
     }
 }
 
+/// For somebody without channels: scores need none, a match does (no-provider-note.tsx).
+private struct ProviderNote: View {
+    let model: AppModel
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "tv").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
+            Text(tr("Scores, schedules and standings work without a provider. Harbor does not supply streams, so watching a game needs your own Live TV, M3U or Xtream source."))
+                .font(Typeface.small).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button(tr("Set up Live TV")) { model.goTo(.live) }.buttonStyle(PillButton())
+        }
+        .padding(.horizontal, 16).padding(.vertical, 11)
+        .background(Theme.fillWell, in: .rect(cornerRadius: 12))
+        .padding(.horizontal, Theme.pageInset)
+    }
+}
+
 private struct SportsHub: View {
     let model: AppModel
     @Bindable var sports: SportsModel
@@ -109,6 +127,7 @@ private struct SportsHub: View {
                 .buttonStyle(PillButton(large: true)).help(tr("Refresh")).accessibilityLabel(tr("Refresh"))
             }
             .padding(.horizontal, Theme.pageInset)
+            if !model.extras.sports.hasChannels { ProviderNote(model: model).transition(.opacity) }
             if sports.tab == .home || sports.tab == .schedule { filters.transition(.opacity) }
         }
         .padding(.bottom, 20)

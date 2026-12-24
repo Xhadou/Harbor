@@ -156,7 +156,7 @@ public struct TorrentSource: Hashable, Sendable {
         public init(index: Int, path: String, length: Int64) { self.index = index; self.path = path; self.length = length }
     }
 
-    private static let video = JSRegex(#"\.(mkv|mp4|m4v|avi|mov|webm|ts|wmv|flv|mpg|mpeg|m2ts)$"#, "i")
+    static let video = JSRegex(#"\.(mkv|mp4|m4v|avi|mov|webm|ts|wmv|flv|mpg|mpeg|m2ts)$"#, "i")
 
     /// The file to play: the one the addon named unless it is another episode's, else the episode
     /// asked for, else (a film) the largest video. Nil when no file is surely the episode.

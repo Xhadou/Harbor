@@ -48,6 +48,13 @@ cp "$repo"/public/kids/avatars/kid-*.webp "$app/Contents/Resources/kids/avatars/
 # The icons the Dock can wear.
 cp -R "$repo/src/assets/app-icons" "$app/Contents/Resources/app-icons"
 
+# The pictures of well-known addons, at the largest size they are shown in; Harbor's coast stands behind an addon without one.
+mkdir "$app/Contents/Resources/addon-logos"
+for f in torrentio torbox realdebrid alldebrid premiumize debridlink comet mediafusion aiostreams opensubtitles anime-kitsu streaming-catalogs easynews local-files; do
+  sips -s format png -Z 256 "$repo"/src/assets/addon-logos/$f.* --out "$app/Contents/Resources/addon-logos/$f.png" >/dev/null
+done
+cp "$repo"/src/assets/{coastline,elfhosted}.svg "$app/Contents/Resources/addon-logos/"
+
 # The marks of the subtitle sources.
 mkdir "$app/Contents/Resources/sources"
 cp "$repo"/src/assets/{opensubtitles,wyzie,stremio-wordmark}.png "$repo"/src/assets/service-logos/{subdl,subsource}.png "$app/Contents/Resources/sources/"
@@ -73,7 +80,7 @@ cp "$repo"/src/assets/tmdb-guide/*.png "$repo"/src/assets/tvdb-guide/*.png "$lis
 sips -s format png "$repo/src/assets/tmdb-guide/tmdbfinal.gif" --out "$lists/guides/tmdbfinal.png" > /dev/null
 # The marks of the services that rate titles (icons/rt-fresh.tsx, rt-rotten.tsx, mal-logo.tsx).
 cp -R "$pkg/Lists/scores" "$lists/"
-cp "$repo"/src/assets/addon-logos/{letterboxd,mdblist,tmdb}.png "$repo"/src/assets/service-logos/metacritic.png "$repo"/src/assets/simkl.png "$repo"/src/assets/trakt.svg "$lists/scores/"
+cp "$repo"/src/assets/addon-logos/{letterboxd,mdblist,tmdb}.png "$repo"/src/assets/service-logos/metacritic.png "$repo"/src/assets/{simkl,stremio}.png "$repo"/src/assets/trakt.svg "$lists/scores/"
 mkdir -p "$lists/ai"
 cp "$repo"/src/assets/ai-logos/* "$lists/ai/"
 cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"

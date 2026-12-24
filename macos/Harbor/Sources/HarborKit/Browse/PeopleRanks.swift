@@ -62,9 +62,10 @@ public struct RankedPerson: Hashable, Sendable, Identifiable {
         self.id = id; self.name = name; self.department = department
         rank = o.int("rank") ?? place
         photo = o.content("profilePath").map { tmdbImage($0, "w342") }
-        knownFor = (o.array("knownFor") ?? []).compactMap { k in
+        let known: [Meta] = (o.array("knownFor") ?? []).compactMap { k in
             Self.work(k, title: k["title"].content, kind: k["mediaType"].content, poster: k["posterPath"].content, year: k["releaseInfo"].content)
         }
+        knownFor = Self.once(known)
         if let by = o.int("delta") { movement = .moved(by) } else if o["delta"]?.isNull == true { movement = .new }
         blend = (o.strings("blendSources") ?? []).compactMap(PeopleSource.init)
         country = o.content("country")
@@ -81,11 +82,18 @@ public struct RankedPerson: Hashable, Sendable, Identifiable {
         self.id = id; self.name = name; self.department = department
         rank = 0
         photo = o.content("profile_path").map { tmdbImage($0, "w342") }
-        knownFor = works.compactMap { k in
+        let known: [Meta] = works.compactMap { k in
             Self.work(
                 k, title: k["title"].content ?? k["name"].content, kind: k["media_type"].content, poster: k["poster_path"].content,
                 year: (k["release_date"].content ?? k["first_air_date"].content)?.take(4))
         }
+        knownFor = Self.once(known)
+    }
+
+    /// A list may name a work twice, once for each thing they did on it.
+    private static func once(_ all: [Meta]) -> [Meta] {
+        var seen = Set<String>()
+        return all.filter { seen.insert($0.id).inserted }
     }
 
     private static func work(_ e: JSON, title: String?, kind: String?, poster: String?, year: String?) -> Meta? {

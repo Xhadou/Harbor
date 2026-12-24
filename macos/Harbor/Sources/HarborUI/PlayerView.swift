@@ -10,14 +10,55 @@ struct PlayerScreen: View {
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(app: AppModel, request: PlaybackRequest) {
+    /// The height of the picture while the player is small, over a page.
+    let film: CGFloat?
+
+    init(app: AppModel, request: PlaybackRequest, film: CGFloat? = nil) {
         self.app = app
+        self.film = film
         _model = State(initialValue: PlayerModel(request: request, app: app))
     }
 
     private var state: PlayerState { model.state }
 
     var body: some View {
+        let docked = app.sideDock.on
+        VStack(spacing: 0) {
+            if docked { DockHead(app: app, model: model).transition(.opacity) }
+            stage(docked)
+                .frame(height: film)
+                .frame(maxHeight: film.map { app.sideDock.small ? 0 : $0 } ?? .infinity, alignment: .top)
+                .clipped()
+                .allowsHitTesting(!docked)
+                .overlay { if docked, !app.sideDock.small { DockStatus(model: model).transition(.opacity) } }
+            if docked { DockFoot(app: app, model: model).transition(.opacity) }
+        }
+        .environment(\.blackMenus, model.extras.blackMenus)
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .onContinuousHover { phase in if docked { return }; if case .active = phase { model.pointerMoved() } else { model.pointerLeft() } }
+        #if HARBOR_DRIVE
+        .onReceive(NotificationCenter.default.publisher(for: DevDrive.moved)) { _ in if !docked { model.activity() } }
+        #endif
+        .stageMouse(model, on: !docked)
+        .panelMenu(when: { model.hasMenu && !docked }) { PictureClickMenu(app: app, model: model) }
+        .focusable(!docked)
+        .focusEffectDisabled()
+        .focused($focused)
+        .onAppear {
+            focused = !docked
+            model.start()
+        }
+        .onChange(of: docked) { _, small in if !small { focused = true; model.activity() } }
+        // One thing is heard at a time.
+        .onChange(of: app.trailer != nil) { _, on in if docked, on != model.state.paused { model.togglePause() } }
+        .onChange(of: docked || model.controlsShown || model.end.on) { _, on in WindowButtons.show(on) }
+        // A panel opened without the pointer (VoiceOver) brings the controls it stands on with it.
+        .onChange(of: model.tools.panel) { _, open in if open != nil { model.activity() } }
+        .onDisappear { WindowButtons.show(true) }
+    }
+
+    private func stage(_ docked: Bool) -> some View {
         ZStack {
             // Numbered: what leaves a stack is otherwise drawn behind all of it, and wouldn't be seen fading.
             Color.black.zIndex(-2)
@@ -30,6 +71,17 @@ struct PlayerScreen: View {
                     .transition(.opacity)
                     .allowsHitTesting(false)
             }
+            if !docked { full.transition(.opacity) }
+        }
+        .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: model.awaitingFrame)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
+    }
+
+    /// What stands over the picture while it fills the window.
+    private var full: some View {
+        ZStack {
             controls
             CastBar(model: model)
             if !model.end.on { pills.transition(.opacity) }
@@ -46,29 +98,6 @@ struct PlayerScreen: View {
             if let prompt = model.prompt { PlayerPromptView(model: model, prompt: prompt).transition(.opacity) }
             if let party = model.party { RoomLayer(model: model, party: party) }
         }
-        .animation(Motion.pick(.easeOut(duration: 0.32), reduce: reduceMotion), value: model.awaitingFrame)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.failure)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.prompt)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: state.buffering || state.seeking)
-        .environment(\.blackMenus, model.extras.blackMenus)
-        .ignoresSafeArea()
-        .contentShape(Rectangle())
-        .onContinuousHover { phase in if case .active = phase { model.pointerMoved() } else { model.pointerLeft() } }
-        #if HARBOR_DRIVE
-        .onReceive(NotificationCenter.default.publisher(for: DevDrive.moved)) { _ in model.activity() }
-        #endif
-        .stageMouse(model)
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .onAppear {
-            focused = true
-            model.start()
-        }
-        .onChange(of: model.controlsShown || model.end.on) { _, on in WindowButtons.show(on) }
-        // A panel opened without the pointer (VoiceOver) brings the controls it stands on with it.
-        .onChange(of: model.tools.panel) { _, open in if open != nil { model.activity() } }
-        .onDisappear { WindowButtons.show(true) }
     }
 
     private var controls: some View {
@@ -95,13 +124,16 @@ struct PlayerScreen: View {
                 .transition(.opacity)
         }
         if model.awaitingFrame, model.failure == nil, model.live?.dead != true {
-            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, cancel: { model.cancelToList() }, retry: { model.retry() })
+            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, kid: model.kid, cancel: { model.cancelToList() }, retry: { model.retry() })
                 .transition(.opacity)
         }
-        if let failure = model.failure, failure.exhausted, model.request.hasOthers {
+        if let failure = model.failure, !model.request.isRemote, !model.request.isLive, !model.request.fromPlaylist {
+            FileErrorPage(path: model.request.file?.path ?? model.request.url, said: failure.said, back: { model.close() }, retry: { model.retry() })
+                .transition(.opacity)
+        } else if let failure = model.failure, failure.exhausted, model.request.hasOthers {
             ExhaustedPage(title: model.request.title, art: model.request.episode?.thumbnail ?? model.request.title.backdrop,
                           episode: model.request.numbers.map { " " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? "",
-                          tried: model.tried, kid: model.kid, browse: { model.chooseSource() }, back: { model.close() })
+                          tried: model.tried, last: failure.host, kid: model.kid, browse: { model.chooseSource() }, back: { model.close() })
                 .transition(.opacity)
         } else if let failure = model.failure {
             ZStack {

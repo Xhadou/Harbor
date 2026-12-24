@@ -10,7 +10,6 @@ public struct RootView: View {
     public var body: some View {
         ScaledPages(pages: RootPages(model: model))
             .ignoresSafeArea()
-            .onOpenURL { model.open(link: $0) }
             .preferredColorScheme(.dark)
             .frame(minWidth: 640, minHeight: 480)
     }
@@ -43,19 +42,27 @@ private struct RootPages: View {
                     .transition(screenTransition)
             }
             if let request = model.playback {
-                PlayerScreen(app: model, request: request)
-                    .opacity(model.playingAside ? 0 : 1)
-                    .allowsHitTesting(!model.playingAside)
-                    .accessibilityHidden(model.playingAside)
+                let away = model.playingAside && !model.sideDock.on
+                PlayerPlace(app: model) { PlayerScreen(app: model, request: request, film: $0) }
+                    .opacity(away ? 0 : 1)
+                    .allowsHitTesting(!away)
+                    .accessibilityHidden(away)
                     .id(request.id)
                     .zIndex(10)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
+                    // One picture into the other, both ways; scaled, the film would jump as its layer goes.
+                    .transition(model.sideDock.on && !reduceMotion ? .opacity.combined(with: .offset(y: 28)) : .opacity)
             }
             if let r = model.choosingSubtitles {
                 SubtitleStep(app: model, request: r)
                     .id(r.id)
                     .zIndex(9)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            }
+            if let stage = model.extras.layoutStage, model.phase == .main, model.playback == nil {
+                LayoutStage(app: model)
+                    .id(stage.id)
+                    .zIndex(9)
+                    .transition(reduceMotion ? .opacity : .grows(from: stage.origin))
             }
             if let trailer = model.trailer {
                 TrailerScreen(model: model, request: trailer)
@@ -81,6 +88,7 @@ private struct RootPages: View {
         .disabled(model.adding != nil || model.viewing != nil || model.picturing != nil && model.phase == .main)
         .modifier(OverApp(model: model))
         .modifier(AppKeys(model: model))
+        .modifier(MouseButtons(model: model))
         .panelHost(closesOn: [model.place.rawValue, model.pages.last?.id.description, model.playback?.id.description, model.searching ? "search" : nil, model.trailer == nil ? nil : "trailer", model.center.isOpen ? "settings" : nil, model.desk.dialog?.id.description])
         .overlay { if let c = TroubleDesk.shared.crash { CrashPage(model: model, crash: c).id(model.language).transition(.opacity) } }
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }

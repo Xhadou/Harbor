@@ -114,7 +114,7 @@ func addonTopMatch(_ perAddon: [[Meta]], _ query: String) -> Meta? {
     let wanted = searchKey(query)
     func score(_ m: Meta) -> Int { let n = searchKey(m.name); return n == wanted ? 2 : n.hasPrefix(wanted) ? 1 : 0 }
     for metas in perAddon {
-        let fit = metas.filter { !$0.name.isEmpty && ["movie", "series", "anime"].contains($0.type) }
+        let fit = metas.filter { !$0.name.isEmpty && ["movie", "series", "anime"].contains($0.type) && $0.members == nil }
         if let best = fit.stableSorted(by: { score($0) > score($1) }).first { return best }
     }
     return nil
@@ -180,11 +180,5 @@ public struct RecentSearches: Sendable {
     public func clear() { store.remove(key) }
     private func save(_ l: [String]) { store.set(JSON.array(l.prefix(Self.most).map(JSON.string)).serialized, for: key) }
 
-    /// torrent/magnet.ts: neither a magnet, a torrent's hash, nor a video's address.
-    static func keeps(_ q: String) -> Bool {
-        func like(_ pattern: String, _ s: String) -> Bool { s.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
-        let v = q.trimmed
-        if like("^magnet:", v) || like("^[0-9a-f]{40}$", v) || like("^[a-z2-7]{32}$", v) { return false }
-        return !(like("^https?://", v) && like("\\.(mp4|m4v|mkv|webm|mov|avi|ts|m3u8|mpd|flv|wmv|mpg|mpeg|m2ts)$", v.substringBefore("#").substringBefore("?")))
-    }
+    static func keeps(_ q: String) -> Bool { PastedLink(q) == nil }
 }

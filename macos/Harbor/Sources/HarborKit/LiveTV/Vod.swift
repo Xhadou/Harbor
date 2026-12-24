@@ -137,7 +137,7 @@ public struct VodLibrary: Sendable {
     public var series: [VodSeries] = []
     public init() {}
 
-    private static func norm(_ s: String) -> String {
+    fileprivate static func norm(_ s: String) -> String {
         var out: [UInt8] = []
         for b in JS.lowercased(s).utf8 {
             if (b >= 0x61 && b <= 0x7A) || (b >= 0x30 && b <= 0x39) { out.append(b) } else if out.last != 0x2D { out.append(0x2D) }
@@ -149,35 +149,54 @@ public struct VodLibrary: Sendable {
     }
 
     public init(_ channels: [LiveChannel], playlistId: String) {
-        var seen = Set<String>(), at: [String: Int] = [:]
-        for ch in channels {
-            switch VodKind(ch) {
-            case .live: continue
-            case .movie:
-                let title = VodTitle.clean(ch.name), year = VodTitle.year(ch.name)
-                guard seen.insert("\(Self.norm(title))|\(year ?? 0)").inserted else { continue }
-                films.append(VodFilm(id: "vod:\(ch.id)", title: title, year: year, logo: ch.logo, group: ch.group, url: ch.url, headers: ch.headers))
-            case .series:
-                let show = VodTitle.show(ch.name).given ?? VodTitle.clean(ch.name), xtream = ch.attrs["xtream-series-id"].map(JS.trim).given
-                let key = xtream.map { "xtream:\($0)" } ?? Self.norm(show)
-                let i = at[key] ?? series.count
-                if at[key] == nil {
-                    at[key] = i
-                    series.append(VodSeries(id: "vod:series:\(playlistId):\(xtream ?? Self.norm(show))", title: show, logo: ch.logo, group: ch.group, episodes: [], xtreamId: xtream))
+        var made = Building(playlistId: playlistId)
+        made.add(channels)
+        self = made.library
+    }
+
+    /// A library that is still coming in: what there is of it can be shown at any time.
+    struct Building {
+        let playlistId: String
+        private var films: [VodFilm] = [], series: [VodSeries] = []
+        private var seen = Set<String>(), at: [String: Int] = [:]
+
+        init(playlistId: String) { self.playlistId = playlistId }
+
+        mutating func add(_ channels: [LiveChannel]) {
+            for ch in channels {
+                switch VodKind(ch) {
+                case .live: continue
+                case .movie:
+                    let title = VodTitle.clean(ch.name), year = VodTitle.year(ch.name)
+                    guard seen.insert("\(VodLibrary.norm(title))|\(year ?? 0)").inserted else { continue }
+                    films.append(VodFilm(id: "vod:\(ch.id)", title: title, year: year, logo: ch.logo, group: ch.group, url: ch.url, headers: ch.headers))
+                case .series:
+                    let show = VodTitle.show(ch.name).given ?? VodTitle.clean(ch.name), xtream = ch.attrs["xtream-series-id"].map(JS.trim).given
+                    let key = xtream.map { "xtream:\($0)" } ?? VodLibrary.norm(show)
+                    let i = at[key] ?? series.count
+                    if at[key] == nil {
+                        at[key] = i
+                        series.append(VodSeries(id: "vod:series:\(playlistId):\(xtream ?? VodLibrary.norm(show))", title: show, logo: ch.logo, group: ch.group, episodes: [], xtreamId: xtream))
+                    }
+                    if series[i].logo.given == nil, ch.logo.given != nil { series[i].logo = ch.logo }
+                    if xtream != nil { continue }
+                    let se = VodTitle.episode(ch.name)
+                    series[i].episodes.append(VodEpisode(season: se?.season ?? 1, episode: se?.episode ?? 0, title: VodTitle.clean(ch.name), url: ch.url, logo: ch.logo, headers: ch.headers))
                 }
-                if series[i].logo.given == nil, ch.logo.given != nil { series[i].logo = ch.logo }
-                if xtream != nil { continue }
-                let se = VodTitle.episode(ch.name)
-                series[i].episodes.append(VodEpisode(season: se?.season ?? 1, episode: se?.episode ?? 0, title: VodTitle.clean(ch.name), url: ch.url, logo: ch.logo, headers: ch.headers))
             }
         }
-        for i in series.indices {
-            // Lines without a number get one in the order of their addresses.
-            let none = series[i].episodes.indices.filter { series[i].episodes[$0].episode == 0 }.stableSorted { JS.localeBefore(series[i].episodes[$0].url, series[i].episodes[$1].url) }
-            for (n, e) in none.enumerated() { series[i].episodes[e].episode = n + 1 }
-            series[i].episodes = series[i].episodes.stableSorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
+
+        var library: VodLibrary {
+            var out = VodLibrary(), series = series
+            for i in series.indices {
+                // Lines without a number get one in the order of their addresses.
+                let none = series[i].episodes.indices.filter { series[i].episodes[$0].episode == 0 }.stableSorted { JS.localeBefore(series[i].episodes[$0].url, series[i].episodes[$1].url) }
+                for (n, e) in none.enumerated() { series[i].episodes[e].episode = n + 1 }
+                series[i].episodes = series[i].episodes.stableSorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
+            }
+            out.films = films.stableSorted { JS.localeBefore($0.title, $1.title) }
+            out.series = series.stableSorted { JS.localeBefore($0.title, $1.title) }
+            return out
         }
-        films = films.stableSorted { JS.localeBefore($0.title, $1.title) }
-        series = series.stableSorted { JS.localeBefore($0.title, $1.title) }
     }
 }

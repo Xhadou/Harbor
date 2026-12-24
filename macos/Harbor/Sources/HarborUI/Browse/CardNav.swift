@@ -30,6 +30,11 @@ final class CardNav {
     /// card under it is in view already.
     private(set) var target: Target?
 
+    /// A place of the page asked for by name, brought up under its top.
+    private(set) var jump: (scroll: (ScrollViewProxy) -> Void, turn: Int)?
+    /// Told by the very type the page names its places in: a lazy list doesn't find one wrapped in another.
+    func jump<ID: Hashable>(to id: ID, top: Bool = false) { jump = ({ $0.scrollTo(id, anchor: top ? .top : UnitPoint(x: 0, y: 0.12)) }, (jump?.turn ?? 0) + 1) }
+
     /// The button in a row's heading ("See all"): one more to the right after the row's last card.
     static let end = "#end"
 
@@ -63,6 +68,8 @@ final class CardNav {
     /// When a page of cards was last scrolled.
     private(set) static var lastMove = Date.distantPast
     @ObservationIgnored private var dwelling: Task<Void, Never>?
+    /// What the arrow keys do while a card is carried by them; false when none is.
+    @ObservationIgnored var carrying: ((Int, Int) -> Bool)?
     /// Called when a card has been stayed on for a moment.
     @ObservationIgnored var onDwell: ((CardID) -> Void)?
 
@@ -124,6 +131,7 @@ final class CardNav {
     /// Moves by keys. False when there is nowhere to go that way, so the page can do something else.
     @discardableResult
     func move(dx: Int, dy: Int) -> Bool {
+        if carrying?(dx, dy) == true { keyed(); return true }
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
         keyed()
@@ -253,7 +261,11 @@ struct KeyScroller: View {
     let proxy: ScrollViewProxy
 
     var body: some View {
-        Color.clear.frame(width: 0, height: 0)
+        PlaceTop()
+            .onChange(of: nav.jump?.turn) {
+                guard let j = nav.jump else { return }
+                withAnimation(Motion.open) { j.scroll(proxy) }
+            }
             .onChange(of: nav.target) { _, t in
                 guard let t else { return }
                 withAnimation(Motion.quick) {

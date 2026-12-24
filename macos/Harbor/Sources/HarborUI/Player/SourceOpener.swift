@@ -42,6 +42,8 @@ final class SourceOpener {
     unowned let extras: Extras
     private var leaving: [String: Task<Void, Never>] = [:]
     private var held: Set<String> = []
+    /// The player has this torrent, and lets go of it itself.
+    func holds(_ hash: String) -> Bool { held.contains(hash) }
     /// The file the player reads, by torrent.
     private var playing: [String: Int] = [:]
     /// Watched to the end while "Delete after I finish watching" is on: their pieces go with them.

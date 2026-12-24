@@ -23,6 +23,8 @@ public struct AddonCatalogue: Hashable, Sendable, Identifiable {
     struct Extra: Hashable, Sendable { var name: String; var value: String }
 
     public var id: String { key }
+    /// Its cards stand for several titles each.
+    var isCollections: Bool { AddonCollections.isOne(type: type, id: catalogId, name: name) }
 
     /// Every catalogue of these addons that opens without being searched, in their order. The
     /// addons are descriptors as `AddonShelf.read()` gives them.
@@ -77,6 +79,7 @@ struct SearchableCatalogue: Hashable, Sendable {
     let base: String
     let type: String
     let catalogId: String
+    let isCollections: Bool
 
     static func of(_ addons: [JSON.Object]) -> [SearchableCatalogue] {
         addons.flatMap { a -> [SearchableCatalogue] in
@@ -84,7 +87,7 @@ struct SearchableCatalogue: Hashable, Sendable {
             return (m.array("catalogs") ?? []).compactMap(\.object).compactMap { c in
                 guard let type = c.content("type")?.nilIfBlank, let id = c.content("id")?.nilIfBlank, type.lowercased() != "addon_catalog",
                       (c.array("extra") ?? []).contains(where: { $0["name"]?.text == "search" }) || c.strings("extraSupported")?.contains("search") == true else { return nil }
-                return SearchableCatalogue(addonId: addonId, addon: m.content("name") ?? addonId, logo: m.content("logo"), base: addonBase(url), type: type, catalogId: id)
+                return SearchableCatalogue(addonId: addonId, addon: m.content("name") ?? addonId, logo: m.content("logo"), base: addonBase(url), type: type, catalogId: id, isCollections: AddonCollections.isOne(type: type, id: id, name: c.content("name")))
             }
         }
     }
@@ -135,7 +138,7 @@ actor CataloguePages {
     init(client: CatalogueClient, catalogue: AddonCatalogue, genre: String? = nil) { self.client = client; self.catalogue = catalogue; self.genre = genre }
 
     func page(_ n: Int) async throws -> [Meta] {
-        let got = try await client.titles(addonURL(catalogue.base, catalogue.path(genre: genre, skip: (n - 1) * size))).from(catalogue.base)
+        let got = try await client.titles(addonURL(catalogue.base, catalogue.path(genre: genre, skip: (n - 1) * size))).from(catalogue.base).collections(catalogue.isCollections)
         if n == 1, !got.isEmpty { size = got.count }
         return got
     }
@@ -152,7 +155,7 @@ extension Browsing {
 
     /// An addon's catalogue as a page of its own.
     public func grid(of c: AddonCatalogue, genre: String? = nil) -> TitleGrid {
-        TitleGrid { [gate, self] _, before in await gate.allowed(shown(try await catalogues.titles(addonURL(c.base, c.path(genre: genre, skip: before))).from(c.base))) }
+        TitleGrid { [gate, self] _, before in await gate.allowed(shown(try await catalogues.titles(addonURL(c.base, c.path(genre: genre, skip: before))).from(c.base).collections(c.isCollections))) }
     }
 }
 

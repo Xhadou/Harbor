@@ -48,6 +48,9 @@ struct PlaylistFilmsPage: View {
                     ForEach(live.channelSources) { s in
                         Toggle(s.name, isOn: Binding(get: { s.id == shelf.activeId }, set: { _ in shelf.select(s.id) }))
                     }
+                    if let s = shelf.active, !live.borrowed || s.isLocal { PanelRule(); PlaylistEdits(live: live, source: s) }
+                    let others = live.channelSources.filter { $0.id != shelf.activeId && (!live.borrowed || $0.isLocal) }
+                    if !others.isEmpty { PanelMenu(tr("Manage")) { ForEach(others) { s in PanelMenu(s.name) { PlaylistEdits(live: live, source: s) } } } }
                     if !live.borrowed { PanelRule(); Button(tr("Add another playlist"), systemImage: "plus") { live.form = PlaylistDraft() } }
                 } label: {
                     HStack(spacing: 7) { Text(verbatim: shelf.active?.name ?? tr("No playlist")); Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.inkSubtle) }
@@ -58,13 +61,23 @@ struct PlaylistFilmsPage: View {
                 PageSearchField(prompt: shelf.tab == .films ? tr("Search movies") : tr("Search shows"), text: $shelf.query, focus: $searching).frame(maxWidth: 340)
                     .onSubmit { searching = false }
                     .onExitCommand { if shelf.query.isEmpty { searching = false } else { shelf.query = "" } }
+                if let p = shelf.coming, !(shelf.tab == .films ? shelf.library.films : []).isEmpty || shelf.tab == .series && !shelf.library.series.isEmpty {
+                    Text(verbatim: Self.words(p, shelf.tab)).font(Typeface.small).monospacedDigit().foregroundStyle(Theme.inkSubtle).lineLimit(1).contentTransition(.numericText()).transition(.opacity)
+                }
                 if shelf.refreshing { ProgressView().controlSize(.small).transition(.opacity) }
                 Spacer(minLength: 0)
             }
             .animation(Motion.quick, value: shelf.refreshing)
+            .animation(Motion.quick, value: shelf.coming?.read)
             .padding(.horizontal, Theme.pageInset)
         }
         .padding(.bottom, 14)
+    }
+
+    /// "Loaded 4,000 of 21,000 movies..." (playlist-vod.tsx).
+    private static func words(_ p: (read: Int, total: Int), _ tab: PlaylistFilms.Tab) -> String {
+        let n = ["loaded": p.read.formatted(), "total": max(p.total, p.read).formatted()]
+        return tab == .films ? tr("Loaded {loaded} of {total} movies...", n) : tr("Loaded {loaded} of {total} shows...", n)
     }
 
     @ViewBuilder private var content: some View {
@@ -76,7 +89,9 @@ struct PlaylistFilmsPage: View {
         case .ready:
             let n = shelf.tab == .films ? shelf.films.count : shelf.series.count
             Group {
-                if n == 0 { VStack { PageNote(symbol: shelf.tab == .films ? "film" : "tv", title: empty, text: "") }.frame(maxHeight: .infinity) } else { grid(n) }
+                if n == 0, let p = shelf.coming, shelf.query.isEmpty {
+                    VStack(spacing: 12) { ProgressView().controlSize(.large); Text(verbatim: Self.words(p, shelf.tab)).font(Typeface.body).monospacedDigit().foregroundStyle(Theme.inkMuted) }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if n == 0 { VStack { PageNote(symbol: shelf.tab == .films ? "film" : "tv", title: empty, text: "") }.frame(maxHeight: .infinity) } else { grid(n) }
             }
             .animation(Motion.quick, value: n == 0)
             .modifier(FilmKeys(focused: $focused, active: active, model: model, nav: nav) { if !shelf.query.isEmpty { shelf.query = "" } })
@@ -112,6 +127,7 @@ struct PlaylistFilmsPage: View {
                 }
             }
             .padding(.horizontal, Theme.pageInset).padding(.top, 14).padding(.bottom, 60)
+            .background(alignment: .top) { PlaceTop() }
         }
         .scrollPosition($position)
         .quiets(nav)

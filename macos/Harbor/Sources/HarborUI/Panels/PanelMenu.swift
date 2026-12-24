@@ -6,6 +6,7 @@ import SwiftUI
 struct PanelMenu<Label: View, Content: View>: View {
     private let title: String
     private let pane: (() -> CGRect)?
+    private let told: ((Bool) -> Void)?
     private let content: () -> Content
     private let label: Label
     @State private var open = false
@@ -13,9 +14,11 @@ struct PanelMenu<Label: View, Content: View>: View {
     @Environment(\.panelLevel) private var level
 
     /// `pane`: it opens beside this, near its foot, and not at the button.
-    init(title: String = "", pane: (() -> CGRect)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: () -> Label) {
+    /// `told`: hears when it opens and closes.
+    init(title: String = "", pane: (() -> CGRect)? = nil, told: ((Bool) -> Void)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: () -> Label) {
         self.title = title
         self.pane = pane
+        self.told = told
         self.content = content
         self.label = label()
     }
@@ -26,6 +29,7 @@ struct PanelMenu<Label: View, Content: View>: View {
         } else {
             Button { open = true } label: { label }
                 .background { if open { PanelSeat(open: $open, kind: .menu, pane: pane, content: content) } }
+                .onChange(of: open) { _, now in told?(now) }
         }
     }
 }
@@ -44,7 +48,8 @@ extension PanelMenu where Label == SpokenLabel<Text> {
 
 extension View {
     /// The menu under a right click. Nothing of it is made before that.
-    func panelMenu<C: View>(@ViewBuilder _ content: @escaping () -> C) -> some View { modifier(PanelRightClick(content: content)) }
+    /// `when`: whether there is one to have just now.
+    func panelMenu<C: View>(when: @escaping () -> Bool = { true }, @ViewBuilder _ content: @escaping () -> C) -> some View { modifier(PanelRightClick(when: when, content: content)) }
 
     /// The right button on this view, for one that shows something other than a menu.
     func secondClick(_ clicked: @escaping (CGPoint) -> Void) -> some View { gesture(SecondClick(clicked: clicked)) }
@@ -58,14 +63,15 @@ extension View {
 // MARK: Right click
 
 private struct PanelRightClick<C: View>: ViewModifier {
+    let when: () -> Bool
     let content: () -> C
     @State private var at: CGPoint?
 
     func body(content view: Content) -> some View {
         view
             .contentShape(Rectangle())
-            .gesture(SecondClick { at = $0 })
-            .accessibilityAction(.showMenu) { at = .zero }
+            .gesture(SecondClick { if when() { at = $0 } })
+            .accessibilityAction(.showMenu) { if when() { at = .zero } }
             .background {
                 if at != nil { PanelSeat(open: Binding(get: { at != nil }, set: { if !$0 { at = nil } }), kind: .menu, point: at, content: content) }
             }

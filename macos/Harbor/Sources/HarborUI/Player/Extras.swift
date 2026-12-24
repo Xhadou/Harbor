@@ -17,6 +17,8 @@ final class Extras {
     @ObservationIgnored private(set) lazy var continued = ContinueFacts(app: app)
     @ObservationIgnored private(set) lazy var taste = TasteDesk(app: app)
     @ObservationIgnored private(set) lazy var later = LaterHome(app: app)
+    @ObservationIgnored private(set) lazy var homeMore = HomeMore(app: app)
+    @ObservationIgnored private(set) lazy var hero = HeroDesk(app: app)
     @ObservationIgnored private(set) lazy var voyage = VoyageDesk(app: app)
     @ObservationIgnored private(set) lazy var ahead = NextAheadDesk(app: app)
     @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
@@ -46,6 +48,8 @@ final class Extras {
     let sleep = SleepDesk()
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
+    /// The layout editor out of Settings, and what it grew from.
+    var layoutStage: LayoutStage.Opened?
     @ObservationIgnored private var torrentsOn: Bool?
     @ObservationIgnored private var warmed = false
 

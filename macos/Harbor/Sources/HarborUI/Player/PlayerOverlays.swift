@@ -304,13 +304,23 @@ struct PlayerToast: View {
         VStack {
             Spacer()
             if let toast = model.tools.toast {
-                Text(toast).font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                    .padding(.horizontal, 18).padding(.vertical, 11)
+                HStack(spacing: 14) {
+                    Text(toast).font(.system(size: 13, weight: .medium)).allowsHitTesting(false)
+                    if let file = model.tools.toastFile {
+                        Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: {
+                            Label(tr("Open folder"), systemImage: "folder").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 12).frame(height: 28)
+                                .background(.white.opacity(0.16), in: .capsule).contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain).fixedSize()
+                    }
+                }
+                    .foregroundStyle(.white)
+                    .padding(.leading, 18).padding(.trailing, model.tools.toastFile == nil ? 18 : 6).padding(.vertical, model.tools.toastFile == nil ? 11 : 6)
                     .darkGlass(in: .capsule)
                     .padding(.bottom, model.controlsShown || model.awaitingFrame ? 160 : 56)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)))
             }
         }
-        .allowsHitTesting(false)
+        .allowsHitTesting(model.tools.toastFile != nil)
     }
 }

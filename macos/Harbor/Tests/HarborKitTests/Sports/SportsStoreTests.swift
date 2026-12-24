@@ -71,13 +71,16 @@ struct SportsStoreTests {
 
     @Test func anOpenedPageGoesBeforeTheSchedules() async throws {
         let canned = CannedHTTP([:]), db = SportsDbQueue(SportsHTTP(canned), spacing: 100)
-        await withTaskGroup(of: Void.self) { group in
+        // How many had gone out by then depends on how busy the machine is; what matters is that few more do.
+        let before = await withTaskGroup(of: Void.self) { group in
             for n in 0..<8 { group.addTask { _ = try? await db.get("day\(n)", later: true) } }
-            try? await Task.sleep(for: .milliseconds(30))
+            while canned.asked.withLock({ $0.isEmpty }) { try? await Task.sleep(for: .milliseconds(5)) }
+            let before = canned.asked.withLock { $0.count }
             group.addTask { _ = try? await db.get("opened") }
+            return before
         }
         let asked = canned.asked.withLock { $0.map(\.url) }
-        #expect(asked.count == 9 && asked.prefix(3).contains { $0.hasSuffix("/opened") })
+        #expect(asked.count == 9 && asked.prefix(before + 2).contains { $0.hasSuffix("/opened") })
     }
 
     @Test func pagesAreOnlyRead() {

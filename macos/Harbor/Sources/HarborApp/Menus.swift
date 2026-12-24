@@ -29,6 +29,7 @@ struct Menus: Commands {
         }
         CommandMenu(tr("Go")) {
             item(tr("common.back"), "[") { model.goBack() }.disabled(!inside || !model.canGoBack)
+            item(tr("Forward"), "]") { model.goForward() }.disabled(!model.canGoForward)
             Divider()
             ForEach(Array(model.menuPlaces.enumerated()), id: \.element) { i, place in
                 item(place.title, KeyEquivalent(Character("\(i + 1)"))) { model.goTo(place) }

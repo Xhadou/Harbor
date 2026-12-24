@@ -69,13 +69,19 @@ public enum TitleFilter: Hashable, Sendable {
         case .genre(let id, _): ["with_genres": String(id)]
         case .year(let y): [kind == "movie" ? "primary_release_year" : "first_air_date_year": String(y)]
         case .runtime(let minutes):
-            { r in ["with_runtime.gte": String(r.0), "with_runtime.lte": String(r.1)] }(
-                minutes <= 80 ? (60, 90) : minutes <= 110 ? (80, 120) : minutes <= 140 ? (110, 150) : minutes <= 180 ? (140, 200) : (180, 360))
+            { r in ["with_runtime.gte": String(r.0), "with_runtime.lte": String(r.1)] }(Self.runtimes(minutes))
         case .studio(let id, _): ["with_companies": String(id)]
         case .network(let id, _): ["with_networks": String(id)]
         case .country(let iso, _): ["with_origin_country": iso]
         case .language(let iso, _): ["with_original_language": iso]
         }
+    }
+}
+
+extension TitleFilter {
+    /// The lengths that count as about so many minutes.
+    public static func runtimes(_ minutes: Int) -> (Int, Int) {
+        minutes <= 80 ? (60, 90) : minutes <= 110 ? (80, 120) : minutes <= 140 ? (110, 150) : minutes <= 180 ? (140, 200) : (180, 360)
     }
 }
 

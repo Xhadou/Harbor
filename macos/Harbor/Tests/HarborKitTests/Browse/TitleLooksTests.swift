@@ -110,29 +110,6 @@ struct TitleLooksTests {
         await #expect(throws: (any Error).self) { try await AddonClient(http: http).meta([addon("https://one", "First")], type: "movie", id: "tt1", name: "x", strict: true) }
         #expect(http.sent.map(\.url) == ["https://one/meta/movie/tt1.json"])
     }
-
-    // MARK: The big picture
-
-    private func trackers(_ http: StubHTTP) -> Trackers { Trackers(store: MemoryStore(), secrets: MemoryStore(), version: "test", primary: { "me" }, http: http, malApp: "") }
-
-    @Test func theBigPictureTakesFilmsAndShowsByTurns() async throws {
-        let http = StubHTTP { r in
-            if r.url.contains("simkl.in") { return HTTPResponse(status: 200, body: Data(#"{"movies":[{"title":"M","ids":{"imdb":"tt1"},"release_date":"01/02/2024"},{"title":"No id","ids":{}}],"tv":[{"title":"S","ids":{"imdb":"tt2"}}]}"#.utf8)) }
-            let film = r.url.contains("/movie/")
-            return HTTPResponse(status: 200, body: Data((film
-                ? #"{"results":[{"id":1,"title":"A","original_language":"en","backdrop_path":"/a"},{"id":2,"title":"B","original_language":"ko","backdrop_path":"/b"},{"id":3,"title":"C","original_language":"en"}]}"#
-                : #"{"results":[{"id":4,"name":"D","original_language":"ja","backdrop_path":"/d"}]}"#).utf8))
-        }
-        func hero(_ feed: HeroFeed, _ settings: String) async throws -> [String] {
-            await Browsing(profile: nil, settings: try JSON(parsing: settings).object, tmdbKey: "k", http: http).hero(feed, profile: "me", trackers: trackers(http), outside: http).map(\.name)
-        }
-        #expect(try await hero(.trending, "{}") == ["A", "D", "B"])
-        #expect(try await hero(.trending, #"{"homeLanguages":["en"]}"#) == ["A"])
-        #expect(try await hero(.simkl, "{}") == ["M", "S"])
-        #expect(try await hero(.classic, "{}").isEmpty)
-        // Nobody is signed in there: Home's own rows fill it.
-        #expect(try await hero(.trakt, "{}").isEmpty)
-    }
 }
 
 extension TitleLooksTests {

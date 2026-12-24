@@ -116,6 +116,7 @@ struct CalendarPage: View {
     /// Which of the two the keyboard is in, where both stand side by side.
     @State private var keysInPanel = false
     @State private var nav = CardNav()
+    @State private var peek = CalendarPeek()
     @State private var viewport: CGSize = .zero
     @State private var day: String?
     @FocusState private var focused: Bool
@@ -138,6 +139,9 @@ struct CalendarPage: View {
     }
 
     private func leavePanel() { keysInPanel = false; focused = true }
+
+    /// Everything in the anime calendar is anime.
+    private var marks: Bool { calendar.source != .anime }
 
     private var month: ReleaseMonth { ReleaseMonth(year: calendar.year, month: calendar.month, releases: calendar.shown, mondayFirst: monday, clock: session.browsing.clock) }
 
@@ -187,6 +191,11 @@ struct CalendarPage: View {
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && day == nil && !(showsFilters && (keysInPanel || !beside)), model: model)
+        .overlay { CalendarPeekLayer(peek: peek, large: large, marks: marks) }
+        .onScrollPhaseChange { _, now in if now != .idle { peek.close() } }
+        .onChange(of: day) { peek.close() }
+        .onChange(of: model.pages.isEmpty) { peek.close() }
+        .onChange(of: calendar.key) { peek.close() }
         .onAppear { nav.lines = lines; model.extras.reminders.clearUnseen() }
         .task(id: calendar.key) { await calendar.load() }
     }
@@ -234,7 +243,7 @@ struct CalendarPage: View {
     private var controls: some View {
         FlowLine(spacing: 12) {
             PillPicker([(false, tr("Month")), (true, tr("List"))], value: $asList)
-            SortlessMenu(options: CalendarSource.allCases.map { ($0, CalendarNames.shown($0.label)) }, value: $calendar.source)
+            SourceMenu(value: $calendar.source)
             PillPicker(counted: [(ReleaseFilter.Kind.all, tr("All"), calendar.count(.all)), (.movie, tr("Movies"), calendar.count(.movie)), (.tv, tr("Shows"), calendar.count(.tv)), (.anime, tr("Anime"), calendar.count(.anime))], value: $calendar.kind)
             if calendar.source == .anime { PillPicker([(false, tr("Sub")), (true, tr("DUB"))], value: $calendar.dubbed).transition(.opacity) }
             if calendar.source != .library {
@@ -269,21 +278,18 @@ struct CalendarPage: View {
             failure(why)
         } else if asList {
             list(month)
-        } else {
-            VStack(alignment: .leading, spacing: 16) {
-                grid(month)
-                if calendar.state == .ready, calendar.shown.isEmpty { Text(emptyWords).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset).transition(.opacity) }
-            }
-        }
+        } else if calendar.state == .ready, calendar.shown.isEmpty { quiet } else { grid(month).transition(.opacity) }
     }
 
-    private var emptyWords: String {
-        calendar.source == .library && session.library.saved.isEmpty ? tr("Save shows and films to your library and their dates show up here.") : tr("Nothing comes out this month for what you picked.")
-    }
+    private var quiet: some View { QuietMonth(calendar: calendar, nothingSaved: session.library.saved.isEmpty) }
 
     @ViewBuilder private func failure(_ why: BrowseFailure) -> some View {
         if why == .refused(401), calendar.source == .trakt || calendar.source == .simkl || calendar.source == .anticipated {
-            PageNote(symbol: "person.crop.circle.badge.questionmark", title: tr("Sign in first"), text: tr("This list comes from an account you haven't connected. Connect it in Settings."))
+            PageNote(symbol: "person.crop.circle.badge.questionmark", title: tr("Sign in first"), text: tr("This list comes from an account you haven't connected. Connect it in Settings."), action: (tr("Open settings"), { model.openSettings(page: "trackers") }))
+        } else if why == .noKey {
+            PageNote(symbol: "key", title: calendar.source == .all ? tr("All upcoming needs a TMDB key") : tr("This page needs a TMDB key"),
+                     text: calendar.source == .all ? tr("TMDB powers the firehose of every release this month. The free tier covers it. About 60 seconds to set up. Switch to My Library if you'd rather only see what you've saved.") : tr("It is free. Add one in Settings."),
+                     action: (tr("Open settings"), { model.openSettings(page: "advanced", tab: "metadata") }))
         } else { FailureNote(why: why, model: model) { Task { await calendar.load(again: true) } } }
     }
 
@@ -302,11 +308,11 @@ struct CalendarPage: View {
                     HStack(spacing: gap) {
                         ForEach(month.days[(week * 7)..<(week * 7 + 7)]) { d in
                             CardButton(id: CardID(row: "month", item: d.date), nav: nav, press: { rect in pressed(d, rect) }) { lit in
-                                DayCell(day: d, width: w, height: h, lit: lit, large: large, loading: calendar.state == .loading && calendar.releases.isEmpty)
+                                DayCell(day: d, width: w, height: h, lit: lit, large: large, marks: marks, loading: calendar.state == .loading && calendar.releases.isEmpty, peek: peek) { open($0, nil) }
                             }
                             .disabled(d.releases.isEmpty)
                             .panelPopover(isPresented: Binding(get: { day == d.date }, set: { if !$0, day == d.date { day = nil } }), beside: true) {
-                                DayList(day: d, session: session, large: large) { r in day = nil; open(r, nil) }
+                                DayList(day: d, session: session, large: large, marks: marks) { r in day = nil; open(r, nil) }
                             }
                         }
                     }
@@ -322,7 +328,8 @@ struct CalendarPage: View {
     }
 
     private func open(_ r: Release, _ rect: CGRect?) {
-        model.open(TitleRef(r.title), from: rect.map { PageOrigin(rect: $0, art: r.title.poster) })
+        peek.close()
+        model.open(TitleRef(r.title), at: r.episode, from: rect.map { PageOrigin(rect: $0, art: r.title.poster) })
     }
 
     @ViewBuilder private func list(_ month: ReleaseMonth) -> some View {
@@ -331,7 +338,7 @@ struct CalendarPage: View {
             if calendar.state == .loading {
                 VStack(alignment: .leading, spacing: 12) { ForEach(0..<6, id: \.self) { _ in RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.elevated.opacity(0.45)).frame(height: 96) } }
                     .padding(.horizontal, Theme.pageInset).padding(.top, 36)
-            } else { PageNote(symbol: "calendar", title: tr("A quiet month"), text: emptyWords) }
+            } else { quiet }
         } else {
             LazyVStack(alignment: .leading, spacing: 30) {
                 ForEach(days) { d in
@@ -344,7 +351,7 @@ struct CalendarPage: View {
                         ForEach(d.releases) { r in
                             CardButton(id: CardID(row: d.date, item: r.id), nav: nav, press: { rect in
                                 open(r, rect.map { CGRect(x: Words.current.language == "ar" ? $0.maxX - 14 - ReleaseRow.poster(large) : $0.minX + 14, y: $0.minY + 8, width: ReleaseRow.poster(large), height: ReleaseRow.poster(large) * 1.5) })
-                            }) { lit in ReleaseRow(release: r, lit: lit, saved: session.isSaved(TitleRef(r.title)), large: large) }
+                            }) { lit in ReleaseRow(release: r, lit: lit, saved: session.isSaved(TitleRef(r.title)), large: large, marks: marks) }
                                 .panelMenu { TitleMenu(model: model, session: session, title: TitleRef(r.title)) }
                                 .padding(.horizontal, -14)
                         }
@@ -369,7 +376,10 @@ private struct DayCell: View {
     let height: CGFloat
     let lit: Bool
     let large: Bool
+    let marks: Bool
     let loading: Bool
+    let peek: CalendarPeek
+    let open: (Release) -> Void
 
     /// Too narrow for a name: posters alone, side by side.
     private var narrow: Bool { width < 112 }
@@ -388,16 +398,31 @@ private struct DayCell: View {
             }
             .padding(.leading, day.isToday ? -2 : 0)
             if narrow {
-                HStack(spacing: 6) { ForEach(shown) { r in let w = min((width - 24) / 2, large ? 52 : 40); CardPicture(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5)) } }
-            } else { ForEach(shown) { r in
-                HStack(spacing: 7) {
-                    CardPicture(r.title.poster, width: large ? 28 : 22, height: large ? 42 : 33).frame(width: large ? 28 : 22, height: large ? 42 : 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(r.title.name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.ink)
-                        if let n = ReleaseRow.short(r) { Text(n).font(.system(size: 10.5)).foregroundStyle(Theme.inkMuted) }
+                HStack(spacing: 6) { ForEach(shown) { r in
+                    let w = min((width - 24) / 2, large ? 52 : 40)
+                    DayEntry(release: r, peek: peek, reach: 2) { open(r) } label: {
+                        CardPicture(r.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.raised).clipShape(.rect(cornerRadius: 5))
+                            .overlay(alignment: .bottomTrailing) { if marks { KindMark(release: r, short: true).padding(3).background(.black.opacity(0.6), in: .circle).padding(2) } }
                     }
-                    .lineLimit(1)
-                    Spacer(minLength: 0)
+                } }
+            } else { ForEach(shown) { r in
+                DayEntry(release: r, peek: peek) { open(r) } label: {
+                    HStack(spacing: 7) {
+                        CardPicture(r.title.poster, width: large ? 28 : 22, height: large ? 42 : 33).frame(width: large ? 28 : 22, height: large ? 42 : 33).background(Theme.raised).clipShape(.rect(cornerRadius: 4))
+                        VStack(alignment: .leading, spacing: 1) {
+                            HStack(spacing: 5) {
+                                Text(r.title.name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.ink)
+                                Spacer(minLength: 0)
+                                if marks { KindMark(release: r, short: width < 176) }
+                            }
+                            HStack(spacing: 0) {
+                                if let n = ReleaseRow.short(r, says: !marks || width < 176) { Text(n).foregroundStyle(Theme.inkMuted) }
+                                if let at = r.at, AiringIn.isAhead(at) { AiringIn(at: at) }
+                            }
+                            .font(.system(size: 10.5))
+                        }
+                        .lineLimit(1)
+                    }
                 }
                 .transition(.opacity)
             } }
@@ -414,13 +439,42 @@ private struct DayCell: View {
     }
 }
 
+/// One of a day's entries: a button of its own, which lights up and tells about itself when pointed at.
+private struct DayEntry<Label: View>: View {
+    let release: Release
+    let peek: CalendarPeek
+    var reach: CGFloat = 4
+    let open: () -> Void
+    @ViewBuilder let label: () -> Label
+    @State private var over = false
+    @State private var place = Place()
+
+    /// Where it stands, read only when its card is wanted.
+    private final class Place { var rect: CGRect? }
+
+    var body: some View {
+        let live = over
+        Button(action: open) { label().contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .background { RoundedRectangle(cornerRadius: 7).fill(Theme.fillHover.opacity(over ? 1 : 0)).padding(-reach) }
+            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .pages) : nil } action: { place.rect = $0 }
+            .onHover { on in
+                over = on
+                if on { peek.enter(release) { place.rect } } else { peek.leave() }
+            }
+            .animation(Motion.quick, value: over)
+    }
+}
+
 /// Everything of one day, beside it.
 private struct DayList: View {
     let day: ReleaseMonth.Day
     let session: BrowseSession
     let large: Bool
+    let marks: Bool
     let open: (Release) -> Void
     @State private var at = 0
+    @State private var tall: CGFloat = 0
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -430,20 +484,21 @@ private struct DayList: View {
                 ScrollView {
                     VStack(spacing: 2) {
                         ForEach(Array(day.releases.enumerated()), id: \.element.id) { i, r in
-                            Button { open(r) } label: { ReleaseRow(release: r, lit: at == i, saved: session.isSaved(TitleRef(r.title)), large: large) }
+                            Button { open(r) } label: { ReleaseRow(release: r, lit: at == i, saved: session.isSaved(TitleRef(r.title)), large: large, marks: marks) }
                                 .buttonStyle(.plain)
                                 .onHover { if $0 { at = i } }
                                 .id(i)
                         }
                     }
                     .padding(.horizontal, 6).padding(.bottom, 6)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
                 }
                 .onChange(of: at) { _, n in withAnimation(Motion.quick) { proxy.scrollTo(n) } }
             }
-            .frame(height: min(CGFloat(day.releases.count) * (ReleaseRow.poster(large) * 1.5 + 18) + 6, 440))
+            .frame(height: min(max(tall, CGFloat(day.releases.count) * (ReleaseRow.poster(large) * 1.5 + 18) + 6), 460))
         }
         .padding(.top, 16)
-        .frame(width: 400)
+        .frame(width: 440)
         .focusable().focusEffectDisabled().focused($focused)
         .onAppear { focused = true }
         .onKeyPress(.downArrow) { at = min(at + 1, day.releases.count - 1); return .handled }
@@ -453,17 +508,23 @@ private struct DayList: View {
     }
 }
 
-private struct ReleaseRow: View {
+struct ReleaseRow: View {
     let release: Release
     let lit: Bool
     let saved: Bool
     let large: Bool
+    var marks = true
 
     static func poster(_ large: Bool) -> CGFloat { large ? 78 : 56 }
 
-    /// "S1 E2 · 21:00"
-    static func short(_ r: Release) -> String? {
-        let n = r.episode.map { e in r.number?.hasPrefix("E") == true ? tr("Episode {n}", ["n": e.episode]) : tr("S{s} E{e}", ["s": e.season, "e": e.episode]) } ?? (r.premiere ? tr("Premiere") : r.isMovie ? tr("Movie") : nil)
+    /// "S1 E2", "Premiere"
+    static func number(_ r: Release) -> String? {
+        r.episode.map { e in r.number?.hasPrefix("E") == true ? tr("Episode {n}", ["n": e.episode]) : tr("S{s} E{e}", ["s": e.season, "e": e.episode]) } ?? (r.premiere ? tr("Premiere") : nil)
+    }
+
+    /// "S1 E2 · 21:00"; `says` that a film is one, where no mark does.
+    static func short(_ r: Release, says: Bool) -> String? {
+        let n = number(r) ?? (says && r.isMovie ? tr("Movie") : nil)
         let s = [n, r.at.map(Days.time)].compactMap { $0 }.joined(separator: " · ")
         return s.isEmpty ? nil : s
     }
@@ -474,11 +535,19 @@ private struct ReleaseRow: View {
             CardPicture(release.title.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: 7))
                 .lift(lit, width: 130)
             VStack(alignment: .leading, spacing: 4) {
+                if marks || release.score != nil {
+                    HStack(spacing: 8) { if marks { KindMark(release: release) }; ReleaseScore(release: release) }
+                }
                 Text(release.title.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
-                if let s = Self.short(release) { Text(s).font(Typeface.body).foregroundStyle(Theme.inkMuted) }
+                HStack(spacing: 0) {
+                    if let s = Self.short(release, says: !marks) { Text(s).foregroundStyle(Theme.inkMuted) }
+                    if let at = release.at, AiringIn.isAhead(at) { AiringIn(at: at) }
+                }
+                .font(Typeface.body)
                 if let e = release.episodeTitle { Text(e).font(Typeface.body).foregroundStyle(Theme.inkSubtle) }
+                if let story = release.title.description?.nilIfBlank { Text(story).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).lineLimit(2).frame(maxWidth: 720, alignment: .leading) }
             }
-            .lineLimit(1)
+            .lineLimit(1).multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if saved { Image(systemName: "bookmark.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle).accessibilityLabel(tr("In Watchlist")) }
         }
@@ -487,11 +556,4 @@ private struct ReleaseRow: View {
         .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
         .contentShape(Rectangle())
     }
-}
-
-/// One of a list that always has one picked, without the arrows of a sort.
-struct SortlessMenu<Value: Hashable>: View {
-    let options: [(Value, String)]
-    @Binding var value: Value
-    var body: some View { SortMenu(options: options, value: $value, symbol: nil) }
 }

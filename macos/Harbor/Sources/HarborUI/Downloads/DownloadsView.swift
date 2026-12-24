@@ -48,6 +48,7 @@ struct DownloadsView: View {
                 .padding(.horizontal, Theme.pageInset)
                 .padding(.top, 64)
                 .padding(.bottom, 96)
+                .background(alignment: .top) { PlaceTop() }
             }
             .onChange(of: focus) { _, f in if let f { withAnimation(Motion.quick) { proxy.scrollTo(f, anchor: .center) } } }
         }

@@ -49,7 +49,7 @@ final class BrowseSession {
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
-    @ObservationIgnored private(set) lazy var search = SearchModel(self)
+    @ObservationIgnored private(set) lazy var search = SearchModel(self, whole: true)
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
@@ -62,9 +62,31 @@ final class BrowseSession {
     @ObservationIgnored let tiles: TileArt
     /// Posters in the artwork's language, where another than the usual is wanted.
     private(set) var localArt: LocalArt?
-    /// What My Library is showing, kept while the profile is in use.
-    var libraryView: LibraryView
     var libraryTab = LibraryTab.saved
+    private var libraryViews: [LibraryTab: LibraryView] = [:]
+    private var librarySort: LibrarySort
+    @ObservationIgnored let libraryKept: LibraryKept
+    @ObservationIgnored var libraryFeatured = LibraryFeatured()
+    /// What My Library's open tab is showing, kept while the profile is in use. The sort is one for all of them.
+    var libraryView: LibraryView {
+        get {
+            var v = libraryViews[libraryTab] ?? LibraryView()
+            v.sort = librarySort
+            return v
+        }
+        set {
+            if (libraryTab == .saved || libraryTab == .history), newValue != libraryView { libraryKept.keep(newValue, history: libraryTab == .history) }
+            libraryViews[libraryTab] = newValue
+            if librarySort != newValue.sort { librarySort = newValue.sort }
+        }
+    }
+
+    /// The tab is left: Library and History stay as they were, what was looked for in the others goes.
+    func leaves(_ tab: LibraryTab) {
+        guard tab != .saved, tab != .history else { return }
+        libraryViews[tab]?.text = ""
+        libraryViews[tab]?.kind = .all
+    }
 
     enum LibraryState: Equatable { case loading, ready, failed }
     private(set) var library = ProfileLibrary() { didSet { if library.saved.map(\.id) != oldValue.saved.map(\.id) { calendar.libraryChanged() } } }
@@ -101,7 +123,7 @@ final class BrowseSession {
         return a
     }
 
-    @ObservationIgnored private unowned let app: AppModel
+    @ObservationIgnored unowned let app: AppModel
     /// How much was learnt when Discover was last drawn, its rows by name, and what its big picture is chosen from.
     @ObservationIgnored private var drawn: (turn: Int, keys: [String]) = (0, [])
     @ObservationIgnored private var picture = FeaturedPool()
@@ -178,7 +200,13 @@ final class BrowseSession {
         ai = AiDesk(app: model, catalogue: http)
         tiles = TileArt(browsing)
         localArt = browsing.tmdb.hasKey && browsing.options.art.differs ? LocalArt(browsing) : nil
-        libraryView = LibraryView(settings: settings)
+        librarySort = LibraryView(settings: settings).sort
+        libraryKept = LibraryKept(model.store)
+        for t in [LibraryTab.saved, .history] {
+            var v = LibraryView()
+            libraryKept.fill(&v, history: t == .history)
+            libraryViews[t] = v
+        }
         watchedIds = watched
         mine = profile.kid ? [] : collections.all
     }
@@ -332,7 +360,9 @@ final class BrowseSession {
         var meta = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
         meta.imdbId = known.id.hasPrefix("tt") ? known.id : nil
         do {
-            take(try await titles.set(meta, on: on))
+            let next = try await titles.set(meta, on: on)
+            // Its card goes from the library, or comes.
+            withAnimation(Motion.open) { take(next) }
             tellTrackers(t, known, on)
             if on { savedIds.insert(t.id) } else { savedIds.remove(t.id) }
             return .done

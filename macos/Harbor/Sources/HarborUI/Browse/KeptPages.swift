@@ -336,17 +336,17 @@ struct AwardScreen: View {
     }
 
     private func row(_ role: AwardWinner.Role, _ sizes: CardSizes) -> some View {
-        let w = sizes.person, height = w + 10 + CardSizes.words, items = faces(role)
+        let w = sizes.person, height = sizes.people, items = faces(role)
         let title = switch role { case .actor: tr("Celebrated actors"); case .director: tr("Acclaimed directors"); case .writer: tr("Honored writers") }
         return VStack(alignment: .leading, spacing: CardSizes.headGap) {
             RowHeading(title: title)
             ZStack(alignment: .topLeading) {
                 if items.isEmpty {
-                    HStack(spacing: Theme.rowGap) { ForEach(0..<8, id: \.self) { _ in Circle().fill(Theme.elevated.opacity(0.5)).frame(width: w, height: w) } }
+                    HStack(spacing: Theme.rowGap) { ForEach(0..<8, id: \.self) { _ in RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.elevated.opacity(0.5)).frame(width: w, height: PersonCard.tall(w)) } }
                         .padding(.horizontal, Theme.pageInset).frame(width: sizes.available + Theme.pageInset, height: height, alignment: .topLeading).clipped().transition(.opacity)
                 } else {
                     Strip(row: role.rawValue, items: items, nav: nav, cell: w, height: height) { f, rect in
-                        model.open(.person(PersonRef(number: f.hit.id, name: f.hit.name, photo: f.hit.photo)), from: rect.map { PageOrigin(rect: $0, art: f.hit.photo, aspect: 1, round: true) })
+                        model.open(.person(PersonRef(number: f.hit.id, name: f.hit.name, photo: f.hit.photo)), from: rect.map { PageOrigin(rect: $0, art: f.hit.photo) })
                     } card: { f, _, lit in
                         PersonCard(name: f.hit.name, caption: f.winner.wins > 1 ? tr("{n} wins", ["n": f.winner.wins]) : f.winner.work, photo: f.hit.photo, width: w, lit: lit)
                     }

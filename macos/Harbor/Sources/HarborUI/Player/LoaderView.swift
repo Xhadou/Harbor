@@ -53,6 +53,7 @@ struct LoaderView: View {
     let gaveWay: Int
     /// Its peers take long: another source is offered.
     let slow: Bool
+    let kid: Bool
     let cancel: () -> Void
     let retry: () -> Void
 
@@ -82,6 +83,11 @@ struct LoaderView: View {
                 if swarm.phase == .slow {
                     Text(tr("Found peers but no data yet. The torrent may be slow."))
                         .font(Typeface.small).foregroundStyle(.white.opacity(0.55))
+                }
+                if !kid, SourceTrouble.isHeavy(bytes: request.source?.size ?? (swarm.length > 0 ? Double(swarm.length) : nil)) {
+                    Text(tr("Heads up: this is a large file for peer-to-peer streaming, so it can take a while to start. A 1080p source or a debrid service will load faster."))
+                        .font(Typeface.small).foregroundStyle(Color(hex: 0xFCD34D).opacity(0.85)).multilineTextAlignment(.center).lineSpacing(2)
+                        .frame(maxWidth: 440).fixedSize(horizontal: false, vertical: true).padding(.top, 4).transition(.opacity)
                 }
             }
         }
@@ -300,6 +306,8 @@ struct SourceError: Equatable {
     var exhausted = false
     /// Nothing came so far; it still may.
     var silent = false
+    /// What the player itself said of a file.
+    var said: String?
     /// Its debrid services are down, not the source.
     var down = false
 
@@ -344,14 +352,17 @@ struct SourceErrorCard: View {
                 Text(error.title).font(.system(size: 20, weight: .semibold))
                 Text(error.detail).font(Typeface.body).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
             }
-            if let status = error.status {
-                HStack {
-                    Text(tr("Source said")).foregroundStyle(Theme.inkSubtle)
-                    Spacer()
-                    Text(status == 0 ? tr("No response") : "HTTP \(status)").foregroundStyle(Theme.ink).monospacedDigit()
+            if error.exhausted ? error.host != nil : error.status != nil {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        Text(error.exhausted ? tr("Last source tried") : tr("Source said")).foregroundStyle(Theme.inkSubtle)
+                        Spacer()
+                        if !error.exhausted, let status = error.status { Text(status == 0 ? tr("No response") : SourceTrouble.answer(status)).foregroundStyle(Theme.ink).monospacedDigit() }
+                    }
+                    if let host = error.host { Text(host).font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Theme.inkMuted).lineLimit(1).truncationMode(.middle).textSelection(.enabled) }
                 }
                 .font(Typeface.small.weight(.medium))
-                .padding(.horizontal, 14).frame(height: 36)
+                .padding(.horizontal, 14).padding(.vertical, 10)
                 .background(Theme.fillWell, in: .rect(cornerRadius: 10))
             }
             HStack(spacing: 10) {

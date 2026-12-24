@@ -18,7 +18,11 @@ struct CardPicture: View {
     @Environment(\.artLive) private var live
     @Environment(\.cardLook) private var look
 
-    enum Anchor { case center, top }
+    enum Anchor {
+        case center
+        /// Where a portrait has the face: a little below its top.
+        case face
+    }
 
     /// Held for as long as it is shown: the memory cache may drop it at any time.
     private struct Loaded { let url: String; let image: ImageCache.Surface; let fetched: Bool }
@@ -148,6 +152,6 @@ private final class PictureView: NSView {
         // From the top of the picture: the layer's own origin is at its bottom.
         picture.contentsRect = its > ours
             ? CGRect(x: (1 - ours / its) / 2, y: 0, width: ours / its, height: 1)
-            : CGRect(x: 0, y: anchor == .top ? 1 - its / ours : (1 - its / ours) / 2, width: 1, height: its / ours)
+            : CGRect(x: 0, y: (1 - its / ours) * (anchor == .face ? 0.8 : 0.5), width: 1, height: its / ours)
     }
 }

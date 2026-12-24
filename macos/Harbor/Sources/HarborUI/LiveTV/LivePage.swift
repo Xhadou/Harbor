@@ -190,7 +190,7 @@ struct GridFit: Equatable {
         cell = ((w - CGFloat(columns - 1) * Self.gap) / CGFloat(columns)).rounded(.down)
     }
 
-    var row: CGFloat { ChannelCard.height(cell) + Self.line }
+    func row(follows: Bool) -> CGFloat { ChannelCard.height(cell, follows: follows) + Self.line }
 }
 
 /// What the details are open on.

@@ -87,13 +87,13 @@ final class WatchDesk {
             return true
         }
         guard let ch = selected?.channel, let live = app.extras.live else { return false }
-        live.play(ch)
+        live.play(ch, docked: true)
         return true
     }
 
     private func start(_ source: ParsedStream, id: String, name: String, art: String?) {
         let t = TitleRef(id: id, type: "tv", name: name, poster: art, background: art, logo: nil, description: SportsWords.league(game), releaseInfo: tr("Live"))
-        app.start(PlaybackRequest(title: t, meta: nil, videoId: id, source: source, startMs: nil))
+        app.start(PlaybackRequest(title: t, meta: nil, videoId: id, source: source, startMs: nil), docked: true)
     }
 
     func play(_ s: AddonStream, of l: SportsAddons.Listing) {

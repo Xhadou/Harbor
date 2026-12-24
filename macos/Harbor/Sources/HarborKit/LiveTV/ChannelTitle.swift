@@ -27,18 +27,11 @@ public enum ChannelTitle {
     static func isLikely(_ c: LiveChannel) -> Bool { !"\(c.group ?? "") \(c.name)".uppercased().contains(/\b(?:NEWS|SPORTS?|TALK|RADIO|MUSIC|EVENTS?|WEATHER|DEPORTES?)\b/) }
 
     /// Only a title of exactly that name counts, and not one that is a station's.
-    static func best(_ list: [Meta], _ query: String) -> Meta? {
-        let words = query.split(separator: " ").map(String.init)
-        guard query.count >= 4, !(words.count == 1 && query.count < 8), !words.allSatisfy(brands.contains) else { return nil }
-        return list.first { $0.name.lowercased().trimmed == query }
-    }
+    static func best(_ list: [Meta], _ query: String) -> Meta? { tells(query) ? list.first { $0.name.lowercased().trimmed == query } : nil }
 
-    public static func find(_ c: LiveChannel, _ http: HTTPClient) async -> Meta? {
-        guard isLikely(c), let (words, _) = query(c.name), best([Meta(id: "", type: "", name: words)], words) != nil else { return nil }
-        for type in ["series", "movie"] {
-            let all = ((try? await http.getObject("\(Stremio.cinemeta)/catalog/\(type)/top/search=\(words.queryEncoded).json"))?["metas"]?.array ?? []).compactMap { Meta(json: $0) }
-            if let hit = best(all, words) { return hit }
-        }
-        return nil
+    /// Long enough to be one title's, and not a station's name.
+    static func tells(_ query: String) -> Bool {
+        let words = query.split(separator: " ").map(String.init)
+        return query.count >= 4 && !(words.count == 1 && query.count < 8) && !words.allSatisfy(brands.contains)
     }
 }

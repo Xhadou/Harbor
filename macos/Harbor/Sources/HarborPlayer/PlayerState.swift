@@ -151,7 +151,17 @@ public final class PlayerState {
     public var positionMs: Int { Int((position * 1000).rounded()) }
     public var durationMs: Int? { duration.map { Int(($0 * 1000).rounded()) } }
 
+    /// Nothing plays: what the bars show stands still, whatever mpv says.
+    private var posing = false
+
+    public func pose(position: Double, duration: Double, chapters: [Chapter]) {
+        posing = true
+        self.position = position; self.duration = duration; self.chapters = chapters
+        volume = 70; paused = false; muted = false
+    }
+
     func apply(_ events: [MPVEvent]) {
+        if posing { return }
         let before = (gamma, primaries)
         for event in events { apply(event) }
         if before != (gamma, primaries) { colorsChanged?() }

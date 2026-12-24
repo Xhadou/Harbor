@@ -92,7 +92,7 @@ struct ProfileScreen: View {
     private var ordered: [Friend] { data.friends.filter { $0.presence != .offline } + data.friends.filter { $0.presence == .offline } }
 
     var body: some View {
-        UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: {
+        UnderPage(model: model, nav: nav, active: active, focused: $focused, toTop: true, lines: {
             [.init(row: "watched", items: data.activity.prefix(titles).map(\.id)), .init(row: "friends", items: ordered.prefix(shown).map(\.id), columns: 1)]
         }) { sizes in
             switch data.state {

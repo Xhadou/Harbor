@@ -76,14 +76,15 @@ public struct UpdateInstaller: Sendable {
         utimes(app.path(percentEncoded: false), nil)
     }
 
-    /// Opens the app again once this process has ended, and deletes the version before.
-    public func relaunch(after pid: Int32 = getpid(), clearing folder: URL?) throws {
+    /// Opens the app again once this process has ended, and deletes the version before. `environment`: a test build's
+    /// switches, which it would lose otherwise.
+    public func relaunch(after pid: Int32 = getpid(), clearing folder: URL?, environment: [String: String] = [:]) throws {
         let helper = Process()
         helper.executableURL = URL(filePath: "/bin/sh")
         helper.arguments = [
-            "-c", #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; [ -n "$3" ] && /bin/rm -rf "$3"; exec /usr/bin/open "$2""#, "harbor-relaunch",
+            "-c", #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; [ -n "$3" ] && /bin/rm -rf "$3"; app="$2"; shift 3; exec /usr/bin/open "$@" "$app""#, "harbor-relaunch",
             String(pid), app.path(percentEncoded: false), folder?.path(percentEncoded: false) ?? "",
-        ]
+        ] + environment.flatMap { ["--env", "\($0.key)=\($0.value)"] }
         try helper.run()
     }
 

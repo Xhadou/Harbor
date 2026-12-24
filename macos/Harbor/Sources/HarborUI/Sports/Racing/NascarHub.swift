@@ -20,7 +20,7 @@ struct NascarHub<Otherwise: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
             if let r = race {
-                VenuePart(game: game, track: r.trackName, trackId: r.trackId, width: width)
+                VenuePart(app: sports.app, game: game, track: r.trackName, trackId: r.trackId, width: width)
                 FigureGrid(figures: [(tr("Scheduled laps"), r.scheduledLaps), (tr("Completed laps"), r.completedLaps), (tr("Distance (mi)"), r.miles), (tr("Drivers"), r.results.isEmpty ? nil : Double(r.results.count)), (tr("Average speed (mph)"), r.results.first { $0.position == 1 }?.speed)]
                     .compactMap { k, v in v.map { (k, number($0)) } })
                 VStack(alignment: .leading, spacing: 14) {

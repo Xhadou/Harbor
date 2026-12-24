@@ -303,6 +303,8 @@ extension Page {
         case .people: "people"
         case .saga(let s): "collection:\(s.id)"
         case .collection(let id): "list::\(id)"
+        case .editCollection: "collections-hub"
+        case .addonCollection(let t): "addon-collection:\(t.id)"
         case .queue: "discovery-queue"
         case .facts: "facts"
         case .curated(let id): "curated-list:\(id)"
@@ -338,7 +340,7 @@ extension SportsScreen {
 extension ListPage {
     var sharedName: String {
         switch self {
-        case .row(_, _, let title): return "grid:\(title)"
+        case .row(_, _, let title), .home(_, let title): return "grid:\(title)"
         case .catalogue(let c, let genre): return "grid:\(c.name)" + (genre.map { ":\($0)" } ?? "")
         case .filter(let f, let kind):
             let (what, value) = switch f {

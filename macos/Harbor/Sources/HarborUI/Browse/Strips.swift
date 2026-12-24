@@ -16,6 +16,8 @@ struct CardSizes: Equatable {
     var gridWide: CGFloat
 
     static let words: CGFloat = 44
+    /// A row of people, their names included.
+    var people: CGFloat { PersonCard.tall(person) + 8 + Self.words }
     static let gridGap: CGFloat = 20
     /// From a row's name to its cards: enough that a lifted card stays clear of it.
     static let headGap: CGFloat = 18
@@ -26,7 +28,7 @@ struct CardSizes: Equatable {
         poster = RowFit.fit(available: available, min: posterMin, windowWidth: windowWidth).cell
         wide = RowFit.fit(available: available, min: 260, windowWidth: windowWidth).cell
         tile = RowFit.fit(available: available, min: 200, windowWidth: windowWidth).cell
-        person = RowFit.fit(available: available, min: 116, windowWidth: windowWidth).cell
+        person = RowFit.fit(available: available, min: 128, windowWidth: windowWidth).cell
         let across = max(width - Theme.pageInset * 2, 260)
         func grid(_ min: CGFloat, least: Int) -> (Int, CGFloat) {
             let target = RowFit.target(min: min, windowWidth: windowWidth)
@@ -63,7 +65,7 @@ struct RowHeading: View {
             Spacer(minLength: 12)
             if let tools { tools.transition(.opacity) }
             if let all {
-                let button = QuietButton(title: tr("See all"), symbol: "chevron.forward", action: all)
+                let button = QuietButton(title: tr("View all"), symbol: "chevron.forward", action: all)
                 if let over { button.ends(over.row, over.nav, all) } else { button }
             }
         }
@@ -91,6 +93,10 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     var more: (() -> Void)?
     /// A poster's width while its preview is open; nil where none opens.
     var opens: CGFloat?
+    /// The first card's own width, where it isn't one of the others.
+    var lead: CGFloat?
+    /// Counted up, the row moves on by a card, and from its end back to its start.
+    var turn = 0
     /// How a card goes when its item does.
     var leaves = AnyTransition.opacity
     let press: (Item, CGRect?) -> Void
@@ -104,23 +110,32 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     @Environment(\.layoutDirection) private var direction
     @State private var position = ScrollPosition()
     @State private var span = ScrolledSpan()
+    @State private var hand = RowHand()
 
     /// An opened card stands clear of the window's edges, as the row's first one does.
     private func makeRoom(for id: CardID) {
         guard direction == .leftToRight, span.width > 0, let opens, let i = items.firstIndex(where: { $0.id == id.item }) else { return nav.reveal(id) }
-        let start = CGFloat(i) * (cell + spacing), end = start + opens + Theme.pageInset * 2
+        let start = CGFloat(i) * (cell + spacing) + (i > 0 ? (lead ?? cell) - cell : 0), end = start + opens + Theme.pageInset * 2
         let x = min(start, max(span.x, end - span.width))
         if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x - Theme.pageInset) } }
+    }
+
+    private func moveOn() {
+        guard direction == .leftToRight, span.width > 0 else { return }
+        let end = CGFloat(items.count) * (cell + spacing) - spacing + Theme.pageInset * 2 - span.width
+        let x = span.x >= end - 4 ? 0 : min(span.x + cell + spacing, end)
+        withAnimation(.easeInOut(duration: 0.8)) { position.scrollTo(x: max(0, x) - Theme.pageInset) }
     }
 
     var body: some View {
         let shown = atOnce || begun > 8 ? items[...] : items.prefix(begun)
         let open = opens == nil ? nil : nav.previews.open, inset = Theme.pageInset
+        let _ = hand.uneven = open?.row == row
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: spacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
                     CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
-                        .frame(width: open?.row == row && open?.item == item.id ? opens : cell, height: height, alignment: .top)
+                        .frame(width: open?.row == row && open?.item == item.id ? opens : i == 0 ? lead ?? cell : cell, height: height, alignment: .top)
                         .effects(CardID(row: row, item: item.id), nav, look, dock: dock)
                         .transition(leaves)
                         .onAppear { if i >= items.count - 5 { more?() } }
@@ -128,6 +143,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             }
             .docks(dock, on: look.effects.dock)
             .padding(.vertical, 18)
+            .background(alignment: .topLeading) { GlideHook(glide: hand.glide).frame(width: 0, height: 0) }
         }
         // A margin, not padding: what the keys go to stops short of the window's edge.
         .contentMargins(.horizontal, Theme.pageInset, for: .scrollContent)
@@ -136,6 +152,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             CGPoint(x: g.scrolled(direction, inset: inset), y: g.containerSize.width)
         } action: { _, now in span.x = now.x; span.width = now.y }
         .onChange(of: open) { _, o in if let o, o.row == row { makeRoom(for: o) } }
+        .onChange(of: turn) { moveOn() }
         .task {
             while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(16))) != nil { begun += 1 }
         }
@@ -146,7 +163,9 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             max(0, Int(((g.scrolled(direction, inset: inset) + cell * 0.3) / (cell + spacing)).rounded(.down)))
         } action: { _, first in nav.first[row] = first }
         .frame(height: height + 36)
+        .modifier(RowMoves(hand: hand, stride: cell + spacing, words: CardSizes.words))
         .padding(.vertical, -18)
+        .onAppear { hand.begins = { [nav] in nav.set(nil) } }
     }
 }
 
@@ -262,7 +281,8 @@ struct WideCard: View {
     }
 }
 
-/// A person: a round picture, their name and what they are known for.
+/// A person: their portrait, whole, as a circle cuts into the face of whoever stands close; their
+/// name and what they are known for.
 struct PersonCard: View {
     let name: String
     var caption: String?
@@ -270,18 +290,22 @@ struct PersonCard: View {
     let width: CGFloat
     let lit: Bool
 
+    nonisolated static func tall(_ width: CGFloat) -> CGFloat { (width * 1.5).rounded() }
+
     var body: some View {
-        VStack(spacing: 10) {
-            PersonPicture(name: name, photo: photo, width: width, height: width)
-                .clipShape(.circle)
+        let height = Self.tall(width)
+        VStack(alignment: .leading, spacing: 8) {
+            PersonPicture(name: name, photo: photo, width: width, height: height)
+                .clipShape(.rect(cornerRadius: Theme.cardRadius))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .lift(lit, width: width)
-            VStack(spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
                 if let caption, !caption.isEmpty { Text(caption).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
             }
             .lineLimit(1)
-            .frame(width: width, height: CardSizes.words, alignment: .top)
-            .belowLift(lit, width: width, height: width)
+            .frame(width: width, height: CardSizes.words, alignment: .topLeading)
+            .belowLift(lit, width: width, height: height)
         }
     }
 }
@@ -297,8 +321,8 @@ struct PersonPicture: View {
         ZStack {
             Theme.elevated
             if let photo {
-                CardPicture(photo, width: width, height: height * (width >= height ? 1.5 : 1), anchor: .top)
-                    .frame(width: width, height: height, alignment: .top)
+                CardPicture(photo, width: width, height: height * (width >= height ? 1.5 : 1), anchor: .face)
+                    .frame(width: width, height: height)
             } else {
                 Text(initials).font(.system(size: width * 0.3, weight: .medium)).foregroundStyle(Theme.inkSubtle)
             }

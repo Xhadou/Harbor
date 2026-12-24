@@ -85,7 +85,7 @@ struct SportsSetup: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 10)], spacing: 10) {
                 ForEach(sports.data.groups) { g in
                     let own = sports.data.leagues.filter { $0.group == g.key }, on = own.contains { leagues.contains($0.key) }
-                    Pick(on: on) { if on { leagues.removeAll { k in own.contains { $0.key == k } } } else { leagues += own.prefix(3).map(\.key) } } label: {
+                    SportsPick(on: on) { if on { leagues.removeAll { k in own.contains { $0.key == k } } } else { leagues += own.prefix(3).map(\.key) } } label: {
                         Image(systemName: SportsWords.symbol(g.key)).font(.system(size: 17)).frame(width: 26)
                         Text(verbatim: SportsWords.name(g))
                     }
@@ -113,7 +113,7 @@ struct SportsSetup: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 10)], spacing: 10) {
                 ForEach(sports.data.leagues.filter { groups.contains($0.group) && (q.isEmpty || SportsText.search(SportsWords.name($0)).contains(q)) }) { l in
                     let on = leagues.contains(l.key)
-                    Pick(on: on) { if on { leagues.removeAll { $0 == l.key } } else { leagues.append(l.key) } } label: { LeagueMark(league: l, size: 24); Text(verbatim: SportsWords.name(l)) }
+                    SportsPick(on: on) { if on { leagues.removeAll { $0 == l.key } } else { leagues.append(l.key) } } label: { LeagueMark(league: l, size: 24); Text(verbatim: SportsWords.name(l)) }
                 }
             }
         }
@@ -138,7 +138,7 @@ struct SportsSetup: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 10)], spacing: 10) {
                         ForEach(shown) { t in
                             let on = teams.contains { $0.id == t.id }
-                            Pick(on: on) { if on { teams.removeAll { $0.id == t.id } } else { teams.append(t) } } label: { TeamMark(team: t, size: 24); Text(verbatim: t.name) }
+                            SportsPick(on: on) { if on { teams.removeAll { $0.id == t.id } } else { teams.append(t) } } label: { TeamMark(team: t, size: 24); Text(verbatim: t.name) }
                         }
                     }
                 }
@@ -167,7 +167,7 @@ struct TeamMark: View {
 }
 
 /// Something to pick, with a tick when it is.
-private struct Pick<Label: View>: View {
+struct SportsPick<Label: View>: View {
     let on: Bool
     let press: () -> Void
     @ViewBuilder let label: () -> Label

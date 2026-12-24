@@ -3,58 +3,114 @@ import Foundation
 /// What a device kept its choices under before Harbor needed an account; the main profile takes them.
 public let deviceProfile = "device"
 
-/// What this Mac keeps outside the profiles, and whose Harbor account that is (DeviceOwner.kt).
-/// Nearly everything is kept under a profile's id, which no other account has; the rest is put
-/// away when its account leaves and comes back when that one signs in again (parked-data.ts on
-/// the Mac). The Stremio login typed without a profile is a secret: it and its parked copies live
-/// in `secrets`; the rest in `store`.
+/// A sign-in as the service answered it, and what its password unlocks the vault with. For an account other
+/// than the one this Mac's things belong to it waits until those are out of its way.
+public struct SignedSession: Codable, Hashable, Sendable {
+    public var token: String
+    public var refresh: String?
+    public var id: String?
+    public var username: String
+    public var wrapKey: String?
+
+    public init(token: String, refresh: String?, id: String?, username: String, wrapKey: String? = nil) {
+        self.token = token; self.refresh = refresh; self.id = id; self.username = username; self.wrapKey = wrapKey
+    }
+}
+
+/// Whose things this Mac holds (device-owner.ts). Signing out hides them and leaves them where they are, so the
+/// next sign-in has to say whether it is their owner coming back or somebody else, whose account must never meet
+/// them. Moving them aside is `ParkedAccounts`.
 public struct DeviceOwner: Sendable {
-    public static let stremio = "authKey"
-    public static let posters = "introPosters"
-    public static let lastProfile = "lastProfile"
-    private static let owner = "accountOwner"
-    private static let owned = [stremio]
-    private static func away(_ account: String, _ key: String) -> String { "away.\(account).\(key)" }
+    public struct Change: Codable, Hashable, Sendable {
+        /// How far it got, so a quit in the middle is carried on and not started over: what was here is put
+        /// away (or is not to be kept), then it is gone from its place.
+        public enum Stage: String, Codable, Sendable { case parked, cleared }
+
+        /// Whose things are here now; empty for things no account claimed.
+        public var from: String
+        /// Who takes the Mac over; nil when `from` was deleted and nobody has signed in yet.
+        public var to: String?
+        public var stage: Stage?
+        /// `from` was deleted, and what it kept here goes with it.
+        public var erases = false
+    }
+
+    static let owner = "accountOwner", change = "accountChange", away = "accountsAway"
+    static let arriving = "accountArriving"
 
     private let store: Store
     private let secrets: Store
 
     public init(store: Store, secrets: Store) { self.store = store; self.secrets = secrets }
 
-    public var current: String? { store.string(Self.owner) }
+    /// Nil for things no account has ever claimed: the first one to sign in takes them up.
+    public var current: String? { store.string(Self.owner)?.nilIfBlank }
 
-    /// A device already signed in before this was kept: what it keeps is that account's.
+    /// A sign-in made before owners were written down says whose things these are. Signed out by then, the
+    /// account whose session was last seen here is the evidence there is.
     public func settle(_ account: String?) {
-        if let account, current == nil { store.set(account, for: Self.owner) }
+        guard current == nil, pending == nil, away.isEmpty, let whose = account?.nilIfBlank ?? lastSeen else { return }
+        store.set(whose, for: Self.owner)
     }
 
-    /// `account` signed in: the one before it takes its things along. What belongs to nobody (a
-    /// device used with Stremio alone) stays for the newcomer. True when another account was on until now.
-    @discardableResult
-    public func arrive(_ account: String) -> Bool {
-        let before = current
-        if before == account { return false }
-        if before != nil { leave() }
-        store.set(account, for: Self.owner)
-        for k in Self.owned {
-            if let v = secrets.string(Self.away(account, k)) {
-                secrets.set(v, for: k)
-                secrets.remove(Self.away(account, k))
-            }
+    private var lastSeen: String? {
+        store.keys.filter { $0.hasPrefix("session.") }.compactMap { k -> (String, Int)? in
+            guard let o = store.string(k).flatMap({ try? JSON(parsing: $0) })?.object else { return nil }
+            return (String(k.dropFirst("session.".count)), o.int("lastActive") ?? 0)
         }
-        return before != nil
+        .max { $0.1 < $1.1 }?.0
     }
 
-    /// Signed out: kept for the account's return, or gone for good when the account is (`erase`).
-    public func leave(erase: Bool = false) {
-        let account = current
-        store.remove(Self.owner)
-        store.remove(Self.posters)
-        for k in Self.owned {
-            if let account, !erase, let v = secrets.string(k) { secrets.set(v, for: Self.away(account, k)) }
-            secrets.remove(k)
-        }
-        if erase { store.remove(Self.lastProfile) }
+    /// The accounts whose things are put away here.
+    public var away: [String] { store.string(Self.away).flatMap { try? JSON(parsing: $0) }?.array?.compactMap(\.string) ?? [] }
+
+    func note(_ account: String, away on: Bool) {
+        let ids = away.filter { $0 != account } + (on ? [account] : [])
+        if ids.isEmpty { store.remove(Self.away) } else { store.set(JSON.array(ids.map(JSON.string)).serialized, for: Self.away) }
+    }
+
+    /// Whether `account` has to wait: its own things are not the ones in place here.
+    public func belongsToAnother(_ account: String?) -> Bool {
+        guard let account = account?.nilIfBlank else { return false }
+        // Half way through a change, not even the owner's things are all in their place.
+        if pending != nil { return true }
+        return current.map { $0 != account } ?? away.contains(account)
+    }
+
+    public var pending: Change? { store.string(Self.change).flatMap { try? JSONDecoder().decode(Change.self, from: Data($0.utf8)) } }
+
+    func write(_ c: Change?) {
+        if let c, let d = try? JSONEncoder().encode(c) { store.set(String(decoding: d, as: UTF8.self), for: Self.change) } else { store.remove(Self.change) }
+    }
+
+    /// Signed in, and nothing in its way.
+    public func claim(_ account: String?) { if let account = account?.nilIfBlank { store.set(account, for: Self.owner) } }
+
+    /// Another account signed in: its session is held back until the Mac has changed hands.
+    public func hold(_ session: SignedSession) {
+        guard let id = session.id?.nilIfBlank, let d = try? JSONEncoder().encode(session) else { return }
+        secrets.set(String(decoding: d, as: UTF8.self), for: Self.arriving)
+        var next = pending ?? Change(from: current ?? "")
+        next.to = id
+        write(next)
+    }
+
+    var held: SignedSession? { secrets.string(Self.arriving).flatMap { try? JSONDecoder().decode(SignedSession.self, from: Data($0.utf8)) } }
+    func dropHeld() { secrets.remove(Self.arriving) }
+
+    /// The account was deleted: what it kept here goes with it.
+    public func erase(_ account: String) { write(Change(from: account, stage: .parked, erases: true)) }
+
+    /// What a finished change leaves behind: the new owner, and their sign-in in its usual place.
+    func finish(_ c: Change) {
+        HarborAccount.forgetSession(store, secrets)
+        if let to = c.to {
+            note(to, away: false)
+            if let s = held, s.id == to { HarborAccount.put(s, store, secrets) }
+            store.set(to, for: Self.owner)
+        } else { store.remove(Self.owner) }
+        write(nil)
+        dropHeld()
     }
 
     /// Choices made while the device had no profiles go to the account's main profile, where it has

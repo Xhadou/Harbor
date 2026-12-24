@@ -34,10 +34,13 @@ struct AddonsPage: View {
                     }
                 }
                 .padding(.bottom, 72)
+                .background(alignment: .top) { PlaceTop() }
             }
+            .topButton()
             .onAppear { keys.moved = { id in withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { proxy.scrollTo(id) } } }
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        .background { if model.seesStremio, desk.tab == .discover { AddonGlow(desk: desk).transition(.opacity) } }
         .holdsKeys($focused, when: active && desk.sheet == nil && !desk.asksAge, model: model)
         .spotKeys(keys, start: "tab.0", back: model.back)
         .overlay { if desk.asksAge { AgeCheck(model: model, desk: desk).transition(.opacity) } }
@@ -141,10 +144,11 @@ private struct AddonDiscover: View {
                     }
                 }
                 .padding(.horizontal, Theme.pageInset)
+                if desk.unreached { Unreached(model: model) { await desk.fillRail(by) }.padding(.horizontal, Theme.pageInset).transition(.opacity) }
                 ZStack(alignment: .topLeading) {
                     if let rail = desk.rail {
                         let new = rail.filter { desk.own($0.manifestId) == nil }
-                        if new.isEmpty { Text(tr("No addons match these filters right now.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset) } else {
+                        if new.isEmpty, desk.unreached { EmptyView() } else if new.isEmpty { Text(tr("No addons match these filters right now.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset) } else {
                             AddonCards(model: model, desk: desk, addons: new, place: "card").id(by).transition(.opacity)
                         }
                     } else {
@@ -152,7 +156,7 @@ private struct AddonDiscover: View {
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, Theme.pageInset).clipped().transition(.opacity)
                     }
                 }
-                .frame(minHeight: 266, alignment: .topLeading)
+                .frame(minHeight: desk.unreached && desk.rail?.isEmpty == true ? 0 : 266, alignment: .topLeading)
             }
             categories.padding(.horizontal, Theme.pageInset)
         }
@@ -171,6 +175,27 @@ private struct AddonDiscover: View {
                 }
             }
         }
+    }
+}
+
+/// The directory can't be reached: what is shown meanwhile is Stremio's own list.
+private struct Unreached: View {
+    let model: AppModel
+    let again: () async -> Void
+    @State private var busy = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "wifi.slash").foregroundStyle(Theme.inkMuted)
+            Text(tr("Couldn't reach {site}", ["site": "stremio-addons.net"])).font(.system(size: 13.5)).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
+            Button(busy ? tr("Checking") : tr("Try again"), action: go).buttonStyle(PillButton()).disabled(busy).spot("directory.again", on: !busy, radius: 19, press: go)
+        }
+        .padding(.horizontal, 18).padding(.vertical, 12).background(Theme.elevated, in: .rect(cornerRadius: Theme.cardRadius))
+    }
+
+    private func go() {
+        busy = true
+        Task { await again(); busy = false }
     }
 }
 
@@ -234,7 +259,7 @@ private struct AddonSpotlight: View {
             if let b = a.background {
                 Color.clear.overlay { RemoteImage(b, width: 1280, height: 720).frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity) }.clipped().allowsHitTesting(false)
             }
-            LinearGradient(colors: [Theme.canvas.opacity(0.9), Theme.canvas.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(colors: [Theme.canvas.opacity(0.9), Theme.canvas.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing).flipsForRightToLeftLayoutDirection(true)
             LinearGradient(colors: [.clear, Theme.canvas.opacity(0.6)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 14) {
                 Text(rising ? tr("Trending on {site}", ["site": "stremio-addons.net"]) : tr("Top rated on {site}", ["site": "stremio-addons.net"]))
@@ -269,6 +294,7 @@ private struct AddonBrowse: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
+            if desk.unreached { Unreached(model: model) { desk.restart(); try? await Task.sleep(for: .seconds(1)) }.padding(.horizontal, Theme.pageInset).transition(.opacity) }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 440), spacing: 12, alignment: .top)], spacing: 4) {
                 ForEach(desk.rows) { a in
                     AddonRow(model: model, desk: desk, addon: a, place: "row.\(a.id)")
@@ -287,7 +313,7 @@ private struct AddonBrowse: View {
                 } else if desk.mode == .rising, desk.query.isEmpty, desk.category == nil {
                     PageNote(symbol: "chart.line.uptrend.xyaxis", title: tr("No velocity data yet"),
                              text: tr("Trending tracks star growth across your Harbor visits. Open the addons page again tomorrow and the top risers will appear here."))
-                } else {
+                } else if !desk.unreached {
                     PageNote(symbol: "puzzlepiece.extension", title: tr("No addons match these filters right now."), text: "")
                 }
             }

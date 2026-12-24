@@ -191,9 +191,16 @@ struct PluginReposPart: View {
                 if r.script { Tag(text: tr("Script")) }
                 if !new.isEmpty { Button(tr("Update all")) { each(r, new) }.buttonStyle(.settingMain).disabled(!idle) }
                 if !fresh.isEmpty { Button(busy[r.url] == "all" ? tr("Checking…") : tr("Install all")) { each(r, fresh) }.buttonStyle(.settingMain).disabled(!idle) }
+                if !here.isEmpty {
+                    Button(tr("Remove all")) {
+                        model.center.confirm(tr("Remove and uninstall {count}?", ["count": here.count]), r.name, tr("Remove all")) {
+                            for e in here { if let p = desk.installed(r, e) { desk.uninstall(p.id) } }
+                        }
+                    }.buttonStyle(.setting).disabled(!idle)
+                }
                 SettingIcon(symbol: "arrow.clockwise", label: r.failed ? tr("Retry") : tr("Refresh")) { work(r.url, "refresh") { await desk.refresh(r.url) } }.disabled(!idle)
                 SettingIcon(symbol: "trash", label: tr("Remove"), danger: true) {
-                    model.center.confirm(tr("Remove and uninstall {count}?", ["count": here.count]), r.name, tr("Remove")) { desk.remove(r) }
+                    model.center.confirm(here.isEmpty ? tr("Remove {name}?", ["name": r.name]) : tr("Remove and uninstall {count}?", ["count": here.count]), here.isEmpty ? "" : r.name, tr("Remove")) { desk.remove(r) }
                 }.disabled(!idle)
             }
         }
@@ -407,6 +414,8 @@ enum PluginWords {
         case .notARepo: tr("This does not look like a plugin repository.")
         case .stremioAddon: tr("This is a Stremio addon manifest. Add it from the Addons page instead.")
         case .androidExtensions: tr("This version of Harbor does not run Android extensions.")
+        case .tachiyomi: tr("This is a Tachiyomi or Mihon repository. Those are Android extensions for manga, which this app does not run.")
+        case .paperback: tr("This is a Paperback repository. Those are iOS extensions for manga, which this app does not run.")
         case .alreadyAdded: tr("Already added.")
         case .notStreamPlugin: tr("Not a stream plugin: it exports no getStreams or streams function.")
         case .tooLarge: tr("File is larger than 2 MB.")

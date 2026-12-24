@@ -182,10 +182,12 @@ private final class OldLibrary {
     @Test func switchedOffAddonsAndSavedOrdersLieWithTheSecrets() throws {
         let a = "https://a.example/key-1/manifest.json"
         _ = carry(["harbor.addons.disabled.p1": #"["\#(a)"]"#, "harbor.addons.disabled.p2": "[]",
+                   "harbor.installed-addons.p1": #"[{"id":"a","transportUrl":"\#(a)","manifest":{"id":"a","name":"A","resources":["stream"]}},{"id":"b","transportUrl":"https://b.example/manifest.json"}]"#,
                    "harbor.addonOrderBackups": #"[{"at":1700000000000,"urls":["\#(a)"],"names":["A"],"items":[]}]"#])
         #expect(AddonSwitches.off(secrets, "sync-1") == [a] && AddonSwitches.off(secrets, "sync-2").isEmpty)
         let orders = AddonOrder.backups(secrets, "sync-2")
         #expect(orders.map(\.names) == [["A"]] && orders.first?.at == Date(timeIntervalSince1970: 1_700_000_000))
+        #expect(DeviceAddons.list(secrets, "sync-1").compactMap(AddonManager.urlOf) == [a, "https://b.example/manifest.json"] && DeviceAddons.list(secrets, "sync-2").isEmpty)
         #expect(!store.keys.contains { store.string($0)?.contains("key-1") == true })
     }
 

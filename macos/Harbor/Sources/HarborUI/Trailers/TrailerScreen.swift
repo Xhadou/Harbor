@@ -10,6 +10,9 @@ struct TrailerRequest: Equatable {
     var ids: [String]
     /// The button it grows out of, in the window.
     var origin: CGRect?
+    /// A clip that isn't a trailer: where it is published, and the page of its publisher's own player.
+    var address: String?
+    var page: String?
 }
 
 /// The trailer with its own few controls (trailer-overlay.tsx, native-trailer-player.tsx).
@@ -19,6 +22,8 @@ struct TrailerScreen: View {
 
     @State private var reel = TrailerReel(goesOn: true)
     @State private var failed = false
+    /// The publisher's player stands in the frame.
+    @State private var chosen = false
     @State private var chrome = true
     @State private var quiet: Task<Void, Never>?
     @State private var remaining = false
@@ -36,13 +41,13 @@ struct TrailerScreen: View {
                 Color.black.contentShape(Rectangle()).onTapGesture(perform: close)
                 ZStack {
                     Color.black
-                    if let player = reel.player {
+                    if let page = request.page { if chosen { ClipPage(address: page).transition(.opacity) } } else if let player = reel.player {
                         PlayerVideoView(player: player).opacity(reel.ready ? 1 : 0)
                             .contentShape(Rectangle())
                             .onTapGesture(perform: toggle)
                     }
                     if pip.on || cast?.device != nil { elsewhere.transition(.opacity) }
-                    if failed { fallback.transition(.opacity) } else if !reel.ready { loader.transition(.opacity) }
+                    if failed { fallback.transition(.opacity) } else if request.page != nil ? !chosen : !reel.ready { loader.transition(.opacity) }
                     if reel.ready, let state = reel.state {
                         if state.waiting && !reel.ended { ProgressView().controlSize(.large).tint(.white).transition(.opacity) }
                         if cast?.device == nil { bars(state).opacity(chrome || state.paused || reel.ended || pip.on ? 1 : 0) }
@@ -56,17 +61,18 @@ struct TrailerScreen: View {
                 .animation(Motion.quick, value: failed)
                 .animation(Motion.quick, value: chrome)
                 .animation(Motion.quick, value: reel.state?.waiting)
-                Text(tr("Esc or click outside to close"))
-                    .font(Typeface.caption).foregroundStyle(Theme.inkSubtle)
-                    .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 26)
-                    .allowsHitTesting(false)
+                HStack(spacing: 14) {
+                    if let a = request.address, let u = URL(string: a) { QuietButton(title: request.page == nil ? tr("Open on YouTube") : tr("Watch on ESPN"), symbol: "arrow.up.forward") { NSWorkspace.shared.open(u) } }
+                    Text(tr("Esc or click outside to close")).font(Typeface.caption).foregroundStyle(Theme.inkSubtle).allowsHitTesting(false)
+                }
+                .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 26)
             }
             .overlay(alignment: .topTrailing) {
                 HStack(spacing: 12) {
                     if let cast, !cast.devices.isEmpty, !failed, file != nil { TrailerCastButton(cast: cast, pick: send, stop: comeBack).transition(.opacity) }
                     Button(action: close) { Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).frame(width: 40, height: 40).contentShape(Circle()) }
                         .buttonStyle(.plain).foregroundStyle(Theme.ink).glassEffect(.regular.interactive(), in: .circle)
-                        .help(tr("Close trailer")).accessibilityLabel(tr("Close trailer"))
+                        .help(closes).accessibilityLabel(closes)
                 }
                 .padding(.trailing, 28).padding(.top, 52)
             }
@@ -88,6 +94,7 @@ struct TrailerScreen: View {
         // The movement in first; making a player takes longer than a frame.
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled else { return }
+        if request.page != nil { withAnimation(.easeInOut(duration: 0.35)) { chosen = true }; return }
         guard let feed = await model.extras.trailers.film(request.ids) else {
             if !Task.isCancelled { failed = true }
             return
@@ -104,6 +111,7 @@ struct TrailerScreen: View {
     }
 
     private func close() { model.closeTrailer() }
+    private var closes: String { request.address == nil ? tr("Close trailer") : tr("Close video") }
 
     private func wake() {
         chrome = true
@@ -201,7 +209,7 @@ struct TrailerScreen: View {
             TitlePlate(title: request.title, logoHeight: 120, logoWidth: 420, fontSize: 48)
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text(tr("Loading trailer")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                Text(request.address == nil ? tr("Loading trailer") : tr("Loading videos…")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
             }
         }
         .allowsHitTesting(false)
@@ -210,7 +218,7 @@ struct TrailerScreen: View {
     private var fallback: some View {
         VStack(spacing: 22) {
             TitlePlate(title: request.title, logoHeight: 96, logoWidth: 420, fontSize: 40)
-            Text(tr("This trailer plays on YouTube.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
+            Text(request.address == nil ? tr("This trailer plays on YouTube.") : tr("Videos are unavailable right now.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
             if let id = request.ids.first, let url = model.extras.trailers.watchOnline(id) {
                 Button(tr("Watch on YouTube")) { NSWorkspace.shared.open(url) }.buttonStyle(OnArtButton(primary: true))
             }

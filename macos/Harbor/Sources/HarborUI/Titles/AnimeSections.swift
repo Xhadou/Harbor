@@ -80,16 +80,16 @@ struct CharacterRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CardSizes.headGap) {
-            RowHeading(title: tr("Characters"))
-            Strip(row: "characters", items: characters, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words + (liked ? 14 : 0), spacing: 20) { _, _ in } card: { c, _, lit in
-                VStack(spacing: -4) {
+            RowHeading(title: tr("Characters · {n}", ["n": characters.count]))
+            Strip(row: "characters", items: characters, nav: nav, cell: sizes.person, height: sizes.people + (liked ? 14 : 0), spacing: 20) { _, _ in } card: { c, _, lit in
+                VStack(alignment: .leading, spacing: -4) {
                     PersonCard(name: c.name, caption: c.role.map { Words.current.text($0) }, photo: c.photo, width: sizes.person, lit: lit)
                     if let n = c.favourites {
                         HStack(spacing: 4) {
                             Image(systemName: "heart.fill").font(.system(size: 9)).foregroundStyle(Color(hex: 0xE87A8D))
                             Text(verbatim: AnimeDetails.count(n)).font(Typeface.small).monospacedDigit().foregroundStyle(Theme.inkSubtle)
                         }
-                        .belowLift(lit, width: sizes.person, height: sizes.person)
+                        .belowLift(lit, width: sizes.person, height: PersonCard.tall(sizes.person))
                         .accessibilityElement(children: .ignore).accessibilityLabel(tr("{n} favourites", ["n": n]))
                     }
                 }

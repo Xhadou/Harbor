@@ -44,7 +44,9 @@ final class GuideHands {
 
 /// The time grid: channels down, two days across (guide-view.tsx). Only what is in sight exists.
 struct LiveGuideView: View {
-    static let perMinute: CGFloat = 8, row: CGFloat = 76, ruler: CGFloat = 40, column: CGFloat = 220
+    static let perMinute: CGFloat = 8, row: CGFloat = 76, ruler: CGFloat = 40
+    /// How wide the channels stand, as it was last dragged.
+    static let columns: ClosedRange<CGFloat> = 140...560, usual: CGFloat = 220
     private static let half = 30 * 60_000, span = 48 * 3_600_000, history = 12 * 3_600_000
 
     let model: AppModel
@@ -67,6 +69,16 @@ struct LiveGuideView: View {
     @State private var position = ScrollPosition()
     @State private var placed = false
     @State private var matching: LiveChannel?
+    @State private var look = ProgrammeLook()
+    @State private var dragged: CGFloat?
+    @State private var pulled: CGFloat?
+    @State private var overEdge = false
+
+    /// Never more than leaves room for the programmes.
+    private var column: CGFloat {
+        let kept = dragged ?? live.shelf.choice("guideColumn").flatMap(Double.init).map { CGFloat($0) } ?? Self.usual
+        return min(max(kept, Self.columns.lowerBound), min(Self.columns.upperBound, max(Self.usual, size.width * 0.6)))
+    }
 
     /// What is in sight, in rows and half hours: coarse, so a scroll redraws only when either changes.
     private struct Sight: Equatable { var rows = 0..<12; var halves = 0..<12 }
@@ -85,16 +97,19 @@ struct LiveGuideView: View {
                 Text(live.hasGuide ? tr("Guide unavailable. Check the EPG source or refresh the playlist.") : tr("No guide source for this playlist. Add an EPG URL to see program listings."))
                     .font(Typeface.small).foregroundStyle(Theme.inkSubtle).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.bottom, 10).transition(.opacity)
             }
-            if from > 0 { grid }
+            if from > 0 { grid.overlay(alignment: .topLeading) { edge }.overlay { card } }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0; place() }
         .onAppear {
             from = (live.now - Self.history) / Self.half * Self.half
             place()
         }
-        .onDisappear { if let id = live.activeId, playing == nil { live.guidePlaces[id] = .init(time: from + sight.halves.lowerBound * Self.half, row: sight.rows.lowerBound) } }
+        .onDisappear { if let id = live.activeId, playing == nil { live.guidePlaces[id] = .init(time: from + Int(at.point.x / Self.perMinute * 60_000), row: Int(at.point.y / Self.row)) } }
         .onChange(of: channels.first?.id) { cursor.key(nil); if placed { scroll(x: nil, y: 0) } }
         .onChange(of: cursor.turn) { follow() }
+        .onChange(of: cursor.spot) { _, spot in
+            look.rest(spot?.slot == nil || size.width < 620 ? nil : spot, spot?.slot.flatMap { live.guide?.guide.programme($0) }, tmdb: model.browse?.browsing.tmdb) { spot.flatMap(place(of:)) }
+        }
         .sheet(item: $matching) { ch in GuideMatchSheet(live: live, channel: ch) { matching = nil }.panelHost() }
         // Time runs from the left in every language here, and the arrow keys with it.
         .environment(\.layoutDirection, .leftToRight)
@@ -108,20 +123,20 @@ struct LiveGuideView: View {
         let start = from + max(0, sight.halves.lowerBound - 1) * Self.half, end = from + (sight.halves.upperBound + 1) * Self.half
         return ScrollView([.horizontal, .vertical]) {
             ZStack(alignment: .topLeading) {
-                Color.clear.frame(width: Self.column + width, height: Self.ruler + CGFloat(channels.count) * Self.row + 24)
+                Color.clear.frame(width: column + width, height: Self.ruler + CGFloat(channels.count) * Self.row + 24)
                 ForEach(rows, id: \.self) { r in
                     let ch = channels[r], slots = guide?.slots(ch) ?? []
                     ZStack(alignment: .topLeading) {
                         ForEach(slots.filter { $0.endMs > start && $0.startMs < end }) { s in
                             let a = max(0, Self.x(s.startMs, from)), b = min(width, Self.x(s.endMs, from))
-                            GuideBlock(live: live, cursor: cursor, glance: playing == nil ? glance : nil, spot: .init(row: r, slot: s), channel: ch, now: now, width: max(b - a - 4, 6)) { press(ch, s) }
+                            GuideBlock(live: live, cursor: cursor, glance: playing == nil ? glance : nil, spot: .init(row: r, slot: s), channel: ch, now: now, width: max(b - a - 4, 6), column: column) { press(ch, s) }
                                 .offset(x: a)
                         }
                         if slots.isEmpty {
                             // One field across the row: what is on is not known, the channel plays all the same.
                             Button { press(ch, nil) } label: {
                                 Text(tr("No program info")).font(Typeface.small).foregroundStyle(Theme.inkSubtle).padding(.horizontal, 14)
-                                    .pinned(leading: Self.column)
+                                    .pinned(leading: column)
                                     .frame(width: width, height: Self.row - 6, alignment: .leading)
                                     .background(Theme.fillWell.opacity(0.5), in: .rect(cornerRadius: 10)).contentShape(Rectangle())
                             }
@@ -129,15 +144,15 @@ struct LiveGuideView: View {
                         }
                     }
                     .frame(height: Self.row - 6, alignment: .topLeading)
-                    .offset(x: Self.column, y: Self.ruler + CGFloat(r) * Self.row)
+                    .offset(x: column, y: Self.ruler + CGFloat(r) * Self.row)
                 }
                 Rectangle().fill(Theme.danger).frame(width: 2, height: CGFloat(max(rows.count, 1)) * Self.row)
-                    .offset(x: Self.column + Self.x(now, from), y: Self.ruler + CGFloat(rows.lowerBound) * Self.row).allowsHitTesting(false)
+                    .offset(x: column + Self.x(now, from), y: Self.ruler + CGFloat(rows.lowerBound) * Self.row).allowsHitTesting(false)
                 ZStack(alignment: .topLeading) {
                     // Hides what has gone under it.
-                    ground.frame(width: Self.column, height: CGFloat(rows.count) * Self.row)
+                    ground.frame(width: column, height: CGFloat(rows.count) * Self.row)
                     ForEach(rows, id: \.self) { r in
-                        GuideChannelCell(live: live, cursor: cursor, row: r, channel: channels[r], playing: channels[r].id == playing) { press(channels[r], nil) }
+                        GuideChannelCell(live: live, cursor: cursor, row: r, channel: channels[r], playing: channels[r].id == playing, width: column, match: live.guide == nil ? nil : { matching = channels[r] }) { press(channels[r], nil) }
                             .panelMenu {
                                 ChannelMenu(live: live, browse: browse, channel: channels[r]) { details(channels[r], nil) }
                                 if live.guide != nil { Button(tr("Match EPG"), systemImage: "link") { matching = channels[r] } }
@@ -147,8 +162,8 @@ struct LiveGuideView: View {
                 }
                 .offset(y: Self.ruler + CGFloat(rows.lowerBound) * Self.row)
                 .pinnedAcross()
-                rulerView.offset(x: Self.column).pinnedDown()
-                ground.frame(width: Self.column, height: Self.ruler).overlay(alignment: .leading) { corner }.pinnedAcross().pinnedDown()
+                rulerView.offset(x: column).pinnedDown()
+                ground.frame(width: column, height: Self.ruler).overlay(alignment: .leading) { corner }.pinnedAcross().pinnedDown()
             }
         }
         .scrollPosition($position)
@@ -157,12 +172,54 @@ struct LiveGuideView: View {
             let x = max(0, g.contentOffset.x), y = max(0, g.contentOffset.y), half = 30 * Self.perMinute
             let r = Int(y / Self.row), h = Int(x / half)
             return Sight(rows: max(0, r - 1)..<max(1, Int(((y + g.containerSize.height) / Self.row).rounded(.up)) + 1),
-                         halves: max(0, h)..<max(1, Int(((x + g.containerSize.width - Self.column) / half).rounded(.up))))
+                         halves: max(0, h)..<max(1, Int(((x + g.containerSize.width - column) / half).rounded(.up))))
         } action: { sight = $1 }
-        .onScrollGeometryChange(for: CGPoint.self) { $0.contentOffset } action: { at.point = $1 }
+        .onScrollGeometryChange(for: CGPoint.self) { $0.contentOffset } action: { at.point = $1; look.hide() }
+        .background(MiddleDrag { d in position.scrollTo(point: CGPoint(x: max(0, at.point.x - d.width), y: max(0, at.point.y - d.height))) })
         .defaultScrollAnchor(.topLeading, for: .alignment)
         .opacity(placed ? 1 : 0)
         .clipped()
+    }
+
+    /// Where the channels end, to be dragged wider or narrower (guide-view.tsx).
+    private var edge: some View {
+        Rectangle().fill(.white.opacity(overEdge || dragged != nil ? 0.35 : 0)).frame(width: 2)
+            .frame(width: 10).frame(maxHeight: .infinity).contentShape(Rectangle())
+            .pointerStyle(.columnResize)
+            .onHover { overEdge = $0 }
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .pages)
+                .onChanged { dragged = min(max((dragged ?? column) + $0.translation.width - (pulled ?? 0), Self.columns.lowerBound), Self.columns.upperBound); pulled = $0.translation.width }
+                .onEnded { _ in live.shelf.choose("guideColumn", "\(Int(column))"); pulled = nil })
+            .simultaneousGesture(TapGesture(count: 2).onEnded { withAnimation(Motion.quick) { dragged = Self.usual }; live.shelf.choose("guideColumn", nil) })
+            .animation(Motion.quick, value: overEdge)
+            .help(tr("Drag to resize the channel column"))
+            .accessibilityLabel(tr("Drag to resize the channel column"))
+            .offset(x: column - 9)
+    }
+
+    /// The part of a programme that is in sight, in the grid's own measures.
+    private func place(of s: GuideCursor.Spot) -> CGRect? {
+        guard let slot = s.slot else { return nil }
+        let a = max(column + Self.x(slot.startMs, from) - at.point.x, column), b = min(column + Self.x(slot.endMs, from) - at.point.x, size.width)
+        let y = Self.ruler + CGFloat(s.row) * Self.row - max(0, at.point.y)
+        return b > a && y > -Self.row && y < size.height ? CGRect(x: a, y: y, width: b - a, height: Self.row - 6) : nil
+    }
+
+    /// What the programme is, under it or over it, whichever has the room.
+    private var card: some View {
+        GeometryReader { g in
+            if let s = look.shown {
+                let under = s.place.midY < g.size.height / 2, room = under ? g.size.height - s.place.maxY : s.place.minY
+                let x = min(max(s.place.minX + 8, 8), max(8, g.size.width - ProgrammeCard.width - 14))
+                ProgrammeCard(shown: s, now: live.now, room: room)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: under ? .topLeading : .bottomLeading)
+                    .padding(under ? .top : .bottom, under ? s.place.maxY + 8 : g.size.height - s.place.minY + 8)
+                    .offset(x: x)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: under ? .top : .bottom)))
+                    .id(s.spot)
+            }
+        }
+        .allowsHitTesting(false)
     }
 
     private var ground: Color { playing == nil ? Theme.canvas : Color(hex: 0x101012) }
@@ -229,7 +286,7 @@ struct LiveGuideView: View {
     /// The half hour that has now in it, or the one before when it has only begun: its time stands whole at the edge.
     /// With little room, what is on now comes first instead.
     private var nowEdge: CGFloat {
-        let edge = size.width - Self.column < 460 ? live.now - 8 * 60_000 : (live.now - 10 * 60_000) / Self.half * Self.half
+        let edge = size.width - column < 460 ? live.now - 8 * 60_000 : (live.now - 10 * 60_000) / Self.half * Self.half
         return max(0, Self.x(edge, from) - 8)
     }
 
@@ -292,7 +349,7 @@ struct LiveGuideView: View {
         var x: CGFloat?, y: CGFloat?
         if CGFloat(s.row) < top + 0.5 { y = CGFloat(s.row) * Self.row - Self.row * 0.5 } else if CGFloat(s.row) > top + seen - 1.5 { y = (CGFloat(s.row) - seen + 2) * Self.row }
         if let slot = s.slot {
-            let a = Self.x(max(slot.startMs, from), from), left = CGFloat(sight.halves.lowerBound) * 30 * Self.perMinute, page = size.width - Self.column
+            let a = Self.x(max(slot.startMs, from), from), left = CGFloat(sight.halves.lowerBound) * 30 * Self.perMinute, page = size.width - column
             // Its title stays at the edge, so one that is well in sight needs no scrolling.
             if a < left, Self.x(slot.endMs, from) < left + 160 { x = a - 60 } else if a > left + page - 220 { x = a - page * 0.4 }
         }
@@ -302,6 +359,7 @@ struct LiveGuideView: View {
     private func press(_ ch: LiveChannel, _ s: GuideSlot?) {
         // Many providers allow one connection: the look ends before anything plays.
         glance.leave()
+        look.hide()
         guard let s else { return play(ch, nil) }
         if s.startMs > live.now { return details(ch, s) }
         if s.endMs > live.now { return play(ch, nil) }
@@ -369,25 +427,34 @@ private struct GuideBlock: View {
     let channel: LiveChannel
     let now: Int
     let width: CGFloat
+    let column: CGFloat
     let press: () -> Void
 
     var body: some View {
         let s = spot.slot!, on = s.startMs <= now && s.endMs > now, past = s.endMs <= now, lit = cursor.spot == spot
         let again = past && Catchup.url(channel, startMs: s.startMs, endMs: s.endMs, nowMs: now) != nil
+        // Wide enough to say what it is about, and when it ends (guide-program-block.tsx).
+        let wide = width > 190
+        let about = wide ? live.guide?.guide.programme(s).description.flatMap { $0.isEmpty ? nil : $0 } : nil
         Button(action: press) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: about == nil ? 4 : 2) {
                 if width > 44 {
                     Text(verbatim: live.guide?.guide.title(s) ?? "").font(.system(size: 13, weight: .medium)).foregroundStyle(past && !again && !lit ? Theme.inkSubtle : Theme.ink)
+                    if let about { Text(verbatim: about).font(Typeface.caption).foregroundStyle(past && !lit ? Theme.inkSubtle : Theme.inkMuted) }
                     HStack(spacing: 5) {
                         if again { Image(systemName: "arrow.counterclockwise").font(.system(size: 9, weight: .bold)) }
-                        Text(verbatim: again ? tr("Replay") : on ? LiveWords.left(s.endMs, now) ?? "" : LiveWords.clock(s.startMs))
+                        if wide {
+                            if on { Text(tr("Live")).fontWeight(.bold).textCase(.uppercase).foregroundStyle(Theme.danger) }
+                            Text(verbatim: (["\(LiveWords.clock(s.startMs)) – \(LiveWords.clock(s.endMs))", again ? tr("Replay") : on ? LiveWords.left(s.endMs, now) : past ? tr("Ended") : nil].compactMap { $0 }).joined(separator: " · "))
+                        } else { Text(verbatim: again ? tr("Replay") : on ? LiveWords.left(s.endMs, now) ?? "" : LiveWords.clock(s.startMs)) }
                     }
                     .font(Typeface.caption).foregroundStyle(lit ? Theme.inkMuted : Theme.inkSubtle)
                 }
             }
             .lineLimit(1)
             .padding(.horizontal, 12)
-            .pinned(leading: LiveGuideView.column, room: max(0, width - 90))
+            .frame(maxWidth: about == nil ? nil : 420, alignment: .leading)
+            .pinned(leading: column, room: max(0, width - (wide ? 170 : 90)))
             .frame(width: width, height: LiveGuideView.row - 6, alignment: .leading)
             .background(lit ? AnyShapeStyle(Color(hex: 0x3A3A3F)) : on ? AnyShapeStyle(Theme.raised) : AnyShapeStyle(Theme.surface))
             .overlay(alignment: .bottomLeading) { if on { Rectangle().fill(Theme.danger).frame(width: width * Double(now - s.startMs) / Double(max(1, s.endMs - s.startMs)), height: 2) } }
@@ -411,30 +478,50 @@ private struct GuideChannelCell: View {
     let row: Int
     let channel: LiveChannel
     let playing: Bool
+    let width: CGFloat
+    /// Picks another channel of the guide for it.
+    let match: (() -> Void)?
     let press: () -> Void
+    @State private var over = false
 
     var body: some View {
-        let spot = GuideCursor.Spot(row: row), lit = cursor.spot == spot, near = cursor.spot?.row == row
+        let spot = GuideCursor.Spot(row: row), lit = cursor.spot == spot, near = cursor.spot?.row == row, kept = live.favoriteIds.contains(channel.id)
         Button(action: press) {
             HStack(spacing: 12) {
-                ChannelLogo(channel: channel, width: 52, height: 30)
+                if width > 190 { ChannelLogo(channel: channel, width: 52, height: 30) }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: channel.name).font(.system(size: 13, weight: .medium)).foregroundStyle(near || playing ? Theme.ink : Theme.inkMuted).lineLimit(2)
                     if playing { Text(tr("Now playing")).font(Typeface.caption).foregroundStyle(Theme.danger) }
                     else if let n = channel.number { Text(verbatim: n).font(Typeface.caption).monospacedDigit().foregroundStyle(Theme.inkSubtle) }
                 }
                 Spacer(minLength: 0)
-                if live.favoriteIds.contains(channel.id) { Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(Theme.inkSubtle) }
+                if kept, !over { Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(Theme.inkSubtle) }
             }
-            .padding(.horizontal, 12)
-            .frame(width: LiveGuideView.column - 8, height: LiveGuideView.row - 6)
+            .padding(.leading, 12).padding(.trailing, over ? match == nil ? 36 : 64 : 12)
+            .frame(width: width - 12, height: LiveGuideView.row - 6)
             .background(lit ? Theme.fillHover : .clear, in: .rect(cornerRadius: 10))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { $0 ? cursor.point(spot) : cursor.leave(spot) }
+        .overlay(alignment: .trailing) {
+            if over {
+                HStack(spacing: 0) {
+                    small(kept ? "star.fill" : "star", kept ? tr("Remove from favorites") : tr("Add to favorites")) { live.toggleFavorite(channel) }
+                    if let match { small("link", tr("Match EPG"), match) }
+                }
+                .padding(.trailing, 6)
+                .transition(.opacity)
+            }
+        }
+        .onHover { over = $0; $0 ? cursor.point(spot) : cursor.leave(spot) }
         .animation(Motion.quick, value: near)
+        .animation(Motion.quick, value: over)
         .accessibilityLabel(tr("Play {name}", ["name": channel.name]))
+    }
+
+    private func small(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: icon).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 28, height: 32).contentShape(Rectangle()) }
+            .buttonStyle(.plain).help(label).accessibilityLabel(label)
     }
 }
 

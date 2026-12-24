@@ -142,7 +142,7 @@ struct CollectionsPage: View {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = sizes.wideColumns)
                         PageHeading(title: Place.collections.title, note: tr("Your own, and every film series there is.")) {
-                            Button { model.editing = CollectionDraft() } label: { Label(tr("New collection"), systemImage: "plus") }.buttonStyle(PillButton(large: true))
+                            Button { model.make() } label: { Label(tr("New collection"), systemImage: "plus") }.buttonStyle(PillButton(large: true))
                         }
                         mine(sizes).padding(.top, 34)
                         if session.hasKey { sagas(sizes) } else {
@@ -157,7 +157,7 @@ struct CollectionsPage: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching && model.editing == nil, model: model)
+        .cardKeys(nav, focused: $focused, when: model.pages.isEmpty && !searching, model: model)
         .onAppear { nav.lines = lines }
         .onChange(of: view, initial: true) {
             guard session.hasKey else { return }
@@ -178,9 +178,9 @@ struct CollectionsPage: View {
     @ViewBuilder private func mine(_ sizes: CardSizes) -> some View {
         let picture = (sizes.wide * 9 / 16).rounded()
         VStack(alignment: .leading, spacing: CardSizes.headGap) {
-            RowHeading(title: tr("Your collections"))
+            RowHeading(title: tr("Your collections"), kicker: session.mine.isEmpty ? nil : tr("{n} / {max}", ["n": session.mine.count, "max": MyCollections.most]))
             if session.mine.isEmpty {
-                Button { model.editing = CollectionDraft() } label: {
+                Button { model.make() } label: {
                     HStack(spacing: 16) {
                         Image(systemName: "rectangle.stack.badge.plus").font(.system(size: 22, weight: .light)).foregroundStyle(Theme.inkMuted)
                         VStack(alignment: .leading, spacing: 3) {
@@ -200,7 +200,7 @@ struct CollectionsPage: View {
                 Strip(row: "mine", items: session.mine, nav: nav, cell: sizes.wide, height: picture + 8 + CardSizes.words) { c, rect in
                     model.open(.collection(c.id), from: rect.map { PageOrigin(rect: $0, art: c.cover, aspect: 9 / 16) })
                 } card: { c, _, lit in
-                    MineCard(collection: c, width: sizes.wide, lit: lit).panelMenu { MineMenu(model: model, collection: c) }
+                    MineCard(collection: c, width: sizes.wide, lit: lit, edit: { model.edit(c) }, delete: { model.deleting = c }).panelMenu { MineMenu(model: model, collection: c) }
                 }
                 .transition(.opacity)
             }
@@ -231,7 +231,12 @@ struct CollectionsPage: View {
         .padding(.bottom, 28)
         if let list {
             VStack(alignment: .leading, spacing: 30) {
-                if !list.picked.isEmpty { grid("picked", list.picked, sizes) }
+                if !list.picked.isEmpty {
+                    let words = ["label": category.map { GenreNames.shown($0) } ?? tr("Featured"), "n": list.picked.count] as Words.Vars
+                    Text(list.picked.count == 1 ? tr("{label} · {n} collection", words) : tr("{label} · {n} collections", words))
+                        .font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle).padding(.leading, Theme.pageInset).padding(.bottom, -14)
+                    grid("picked", list.picked, sizes)
+                }
                 if searches, list.done, list.found.isEmpty, list.failure == nil {
                     PageNote(symbol: "rectangle.stack", title: tr("Nothing matched. Try the franchise's first film name."), text: text)
                 } else {
@@ -336,26 +341,43 @@ private struct SaveAllButton: View {
 /// The top of a page about a group of titles: its picture, name, and what can be done with it.
 struct ArtHead<Actions: View>: View {
     let art: String?
+    /// The picture is a poster: only its colours are used.
+    var soft = false
+    var poster: String?
+    var kicker: String?
+    /// In place of the name, where it can be had.
+    var logo: String?
     let title: String
     var note: String?
     var text: String?
     @ViewBuilder let actions: () -> Actions
+    @Environment(\.windowWidth) private var windowWidth
+    @State private var noLogo = false
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             ZStack {
-                RemoteImage(art, width: 1280, height: 480).frame(minWidth: 0, maxWidth: .infinity).frame(height: 460).clipped()
+                RemoteImage(art, width: 1280, height: 480).frame(minWidth: 0, maxWidth: .infinity).frame(height: 460).scaleEffect(soft ? 1.25 : 1).blur(radius: soft ? 60 : 0).clipped()
                 HeroShade()
             }
             .frame(height: 460)
             .clipped()
             .underSidebar()
             LinearGradient(colors: [Theme.canvas.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing).underSidebar()
+            HStack(alignment: .bottom, spacing: 28) {
+            if let poster, windowWidth >= 860 {
+                RemoteImage(poster, width: 160, height: 240).frame(width: 160, height: 240).clipShape(.rect(cornerRadius: Theme.cardRadius)).shadow(color: .black.opacity(0.5), radius: 24, y: 14)
+            }
             VStack(alignment: .leading, spacing: 10) {
-                Text(title).font(.system(size: 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.6)
-                if let note { Text(note).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted) }
+                if let kicker { Text(kicker).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkMuted).padding(.bottom, -4) }
+                if let logo, !noLogo {
+                    LogoImage(url: logo, maxWidth: min(340, windowWidth * 0.45), maxHeight: 84, failed: $noLogo)
+                        .accessibilityElement().accessibilityLabel(title).accessibilityAddTraits(.isHeader).padding(.vertical, 8).transition(.opacity)
+                } else { Text(title).font(.system(size: 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.6).transition(.opacity) }
+                if let note { Text(note).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkMuted) }
                 if let text, !text.isEmpty { Text(text).font(Typeface.lead).foregroundStyle(Theme.ink.opacity(0.84)).lineLimit(3).frame(maxWidth: 620, alignment: .leading) }
                 HStack(spacing: 12) { actions() }.padding(.top, 10)
+            }
             }
             .padding(.horizontal, Theme.pageInset)
             .padding(.bottom, 32)

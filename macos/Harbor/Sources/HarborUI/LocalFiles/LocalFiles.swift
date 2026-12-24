@@ -308,7 +308,7 @@ extension AppModel {
     func removeLocal(_ groups: [LocalGroup], done: @escaping () -> Void = {}) {
         let ids = groups.reduce(into: Set<String>()) { $0.formUnion($1.ids) }
         let go: () async -> Void = { [local] in await local.change { $0.remove(ids) }; done() }
-        guard ids.count > 1 else { Task { await go() }; return }
+        guard !ids.isEmpty else { return }
         let one = groups.count == 1 ? groups[0].head.title : nil
         desk.ask { close in
             ConfirmDialog(title: one ?? tr("Remove"), text: one != nil ? tr("Remove {count} entries from the local library? Files on disk are kept.", ["count": ids.count])

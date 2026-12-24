@@ -92,11 +92,12 @@ final class StageMouse {
 
 extension View {
     /// Everything of the player that is not a control of its own is the picture.
-    func stageMouse(_ model: PlayerModel) -> some View { modifier(StageMousePlace(model: model)) }
+    func stageMouse(_ model: PlayerModel, on: Bool = true) -> some View { modifier(StageMousePlace(model: model, on: on)) }
 }
 
 private struct StageMousePlace: ViewModifier {
     let model: PlayerModel
+    let on: Bool
     @State private var mouse = StageMouse()
     @GestureState private var pressed = false
 
@@ -105,7 +106,7 @@ private struct StageMousePlace: ViewModifier {
             .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .pages)
                 .updating($pressed) { _, on, _ in on = true }
                 .onChanged { mouse.moved($0, model) }
-                .onEnded { mouse.released($0, model) })
+                .onEnded { mouse.released($0, model) }, including: on ? .all : .subviews)
             // Something else took the press over.
             .onChange(of: pressed) { _, on in if !on { mouse.gone(model) } }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in mouse.gone(model) }

@@ -29,7 +29,7 @@ struct AppKeys: ViewModifier {
             if !e.isARepeat { FullScreen.shared.toggle() }
             return true
         }
-        guard !PanelDesk.hasKeys, model.phase == .main, model.playback == nil else { return false }
+        guard !PanelDesk.hasKeys, model.phase == .main, model.playback == nil || model.docked else { return false }
         if FreeKeys.taken(e, model) { return true }
         guard !e.isARepeat else { return false }
         if section(e) { return true }

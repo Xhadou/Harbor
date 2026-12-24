@@ -8,12 +8,26 @@ struct RecordButton: View {
     let label: String
 
     var body: some View {
-        let on = seat.recorder.of(seat.channel.id)?.state == .recording
+        let r = seat.recorder.of(seat.channel.id), on = r?.state == .recording
+        let label = on ? tr("Recording · {pct}% · {remaining} · click to manage", ["pct": "\(Int((r!.share * 100).rounded()))", "remaining": Self.left(r!.left)]) : label
         Button { seat.toggleRecording() } label: {
             Image(systemName: on ? "record.circle.fill" : "record.circle").font(.system(size: 18, weight: .medium)).foregroundStyle(on ? Theme.danger : .white).contentTransition(.symbolEffect(.replace))
+                .background {
+                    if on, let r {
+                        ZStack {
+                            Circle().stroke(.white.opacity(0.18), lineWidth: 2)
+                            Circle().trim(from: 0, to: r.share).stroke(Theme.danger, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
+                        }
+                        .frame(width: 32, height: 32)
+                        .animation(.linear(duration: 1), value: r.share)
+                        .transition(.opacity)
+                    }
+                }
         }
-        .buttonStyle(BarButton(lit: seat.recording)).help(label).accessibilityLabel(label)
+        .buttonStyle(BarButton(lit: seat.recording)).help(label).accessibilityLabel(on ? tr("Manage recording") : label)
     }
+
+    private static func left(_ s: Int) -> String { s < 60 ? tr("{s}s left", ["s": "\(s)"]) : LiveWords.left(s * 1000, 0) ?? "" }
 }
 
 /// Over the picture: what to record and where to, or how the recording is doing (dvr-modal).

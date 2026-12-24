@@ -51,6 +51,8 @@ final class SettingsCenter {
     var shelfRead: Date?
     /// The addon list, as its shelf holds it.
     var shelf: [JSON.Object]?
+    /// Addons on this Mac alone, which the Stremio account doesn't hold.
+    var here: [JSON.Object] = []
     @ObservationIgnored var shelfTurn: Task<Bool, Never>?
 
     /// A question over the page.

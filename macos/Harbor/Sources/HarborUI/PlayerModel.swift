@@ -35,7 +35,8 @@ final class PlayerModel {
     @ObservationIgnored private(set) lazy var cast = CastSession(model: self)
     /// Where the bar is being dragged to.
     var scrubbing: Double?
-    var layout: PlayerLayout { didSet { keepLayout() } }
+    /// A tap on the time is kept at once; in the editor it is a draft until it is saved.
+    var layout: PlayerLayout { didSet { if !tools.editing { keepLayout() } } }
     /// The app's own: it outlives this film, and is set beside Downloads too.
     var sleep: SleepTimer {
         get { app?.extras.sleep.timer ?? .off }
@@ -130,9 +131,23 @@ final class PlayerModel {
         layout = app.playerLayout
     }
 
+    /// Nothing plays: the bars, for the layout editor out of Settings.
+    init(posingFor app: AppModel) {
+        player = Player(.headless)
+        player.state.pose(position: 1342, duration: 6420, chapters: [0, 900, 2400, 5400].map { Chapter($0 * 1000, "") })
+        let film = app.home.hero.first
+        request = PlaybackRequest(atHome: film ?? TitleRef(id: "", type: "movie", name: "Harbor"), meta: nil, videoId: "")
+        self.app = app
+        picture = PictureModel(player: player, app: app)
+        subtitles = SubtitleFinder(app: app)
+        sourceList = SourceList(app: app)
+        layout = app.playerLayout
+    }
+
     func start() {
         player.keep(TroubleDesk.shared.playerLog())
         app?.leavePlayer = { [weak self] in self?.close() }
+        app?.playerBack = { [weak self] in if self?.tools.closeTop() == false { self?.askToLeave() } }
         app?.restPlayer = { [weak self] in self?.putAway() }
         picture.lighter = { [weak self] in self?.tools.say("sparkles", tr("Smart picture"), tr("Running lighter")) }
         look = SubtitleLook(settings: app?.settings)
@@ -171,7 +186,7 @@ final class PlayerModel {
         let another = req.videoId != request.videoId || req.title.id != request.title.id
         if another { watch.another(); gaveWay = 0; tried = 1 } else { watch.anotherSource() }
         clipChecked = false
-        pillGone = false; brokeDown = false; slowPeers = false
+        pillGone = false; brokeDown = false; slowPeers = false; check = nil; reloading = false
         kept = nil
         if another {
             for delay in ["sub-delay", "audio-delay"] { player.set(delay, "0") }
@@ -248,6 +263,8 @@ final class PlayerModel {
     @ObservationIgnored private var mended = false
     @ObservationIgnored private var askedAt = Date()
     @ObservationIgnored private var staysPaused = false
+    /// Loaded once more because the viewer asked for it.
+    @ObservationIgnored private var reloading = false
 
     @ObservationIgnored private var watch = SteadyWatch()
     /// How many sources that started by themselves were given up for this video.
@@ -255,6 +272,8 @@ final class PlayerModel {
     /// Sources this film was opened from, the one now included.
     @ObservationIgnored private(set) var tried = 1
     var pill: StreamPill?
+    /// How long the question about this stream still stays.
+    var check: HideClock?
     /// The peers have given nothing for a while.
     var slowPeers = false
     @ObservationIgnored var pillGone = false
@@ -346,7 +365,10 @@ final class PlayerModel {
             player.set("cache-on-disk", "no")
         }
         smoothMotion()
-        player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
+        let page = source.live && WebPageChannel.isPage(source.url) ? WebPageChannel.tool() : nil
+        if let page { player.command(["change-list", "script-opts", "append", "ytdl_hook-ytdl_path=\(page)"]) }
+        if source.live { player.set("ytdl", page == nil ? "no" : "yes") }
+        player.load(page == nil ? source.url : "ytdl://\(source.url)", start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
         staysPaused = false
         app?.extras.opener.readWhole(source)
         watch(source.torrent)
@@ -391,7 +413,10 @@ final class PlayerModel {
             open(attempt: next, startMs: place)
         } else if request.auto, !cameUp, giveUp("load-failed") {
         } else {
-            failure = SourceError(status: status, host: nil, exhausted: request.auto && !cameUp && gaveWay > 0)
+            failure = SourceError(status: status, host: sourceHost, exhausted: request.auto && !cameUp && gaveWay > 0)
+            failure?.said = state.error?.message
+            if reloading { tools.tell(tr("Couldn't reload the stream. Try picking another source.")) }
+            reloading = false
             if let code, failure?.exhausted == false { failure?.detail = tr(PickTrouble.key(code)) }
             FailedSources.shared.add(request.source?.stream)
             player.stop()
@@ -495,7 +520,7 @@ final class PlayerModel {
             if failure?.silent == true, current, state.started { failure = nil }
             return
         }
-        var late = SourceError(status: 0, host: nil)
+        var late = SourceError(status: 0, host: sourceHost)
         late.silent = true
         failure = late
     }
@@ -505,6 +530,25 @@ final class PlayerModel {
         pillGone = false; brokeDown = false
         swarm = nil
         open(attempt: .first, startMs: state.position > 5 ? state.positionMs : request.startMs)
+    }
+
+    /// The same source once more, at the place it is at; a film that stood still stays so (player.tsx reloadSource).
+    func reload() {
+        guard current || failure != nil else { return }
+        reloading = true
+        tools.tell(tr("Reloading the stream…"))
+        staysPaused = resting && state.started && failure == nil
+        let place = request.isLive ? nil : state.position > 5 ? state.positionMs : failure == nil ? nil : request.startMs
+        askedAt = Date()
+        pillGone = false; brokeDown = false
+        swarm = nil
+        open(attempt: request.isLive ? .again : .first, startMs: place)
+    }
+
+    /// Whose server the source is on, for the card that says it failed.
+    private var sourceHost: String? {
+        guard request.isRemote, swarm == nil, opened?.torrent == nil else { return nil }
+        return SourceTrouble.host(opened?.proxy == nil ? opened?.url : nil) ?? SourceTrouble.host(request.url)
     }
 
     /// The list of sources, with the player gone from over it: laid down first, so that it is there to fade to.
@@ -538,6 +582,7 @@ final class PlayerModel {
         let pos = atMs
         let dur = state.durationMs ?? 0
         if !cameUp, state.started { cameUp = true }
+        if state.started { reloading = false }
         settleIn()
         passOverPlaceholder()
         guard self.current else { return }
@@ -1174,13 +1219,18 @@ final class PlayerModel {
         sync.close()
         picture.stop()
         let player = player, opener = app?.extras.opener, source = opened
+        // Its picture runs on under the page that comes in, without its sound; what the viewer had set stays.
+        player.setMuted(true)
+        let gone = ContinuousClock.now + .milliseconds(380)
         Task { [cast, app, request] in
             await cast.end()
             if let left, let app { await app.frames.take(request, atMs: left.0, of: left.1, model: app, player: player, closing: true) }
+            try? await Task.sleep(until: gone)
             await player.shutdown()
             if let source { opener?.release(source) }
         }
         app?.leavePlayer = nil
+        app?.playerBack = nil
         app?.restPlayer = nil
         app?.watching.ended()
         app?.closePlayer()

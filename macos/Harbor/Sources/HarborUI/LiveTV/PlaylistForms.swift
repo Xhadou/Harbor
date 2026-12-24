@@ -33,7 +33,7 @@ struct PlaylistFormView: View {
         let f = draft.form
         return switch kind {
         case .m3u: web(f.url) && (f.epgUrl.isEmpty || web(f.epgUrl))
-        case .xtream: web(f.server) && !f.username.trimmingCharacters(in: .whitespaces).isEmpty && !f.password.isEmpty
+        case .xtream: web(f.server) && !f.username.trimmingCharacters(in: .whitespaces).isEmpty && !f.password.isEmpty && (f.epgUrl.isEmpty || web(f.epgUrl))
         case .epg: web(f.epgUrl)
         case .file: file != nil || draft.of?.isLocal == true
         }
@@ -60,6 +60,7 @@ struct PlaylistFormView: View {
                         field(tr("Username"), $draft.form.username, .user)
                         field(tr("Password"), $draft.form.password, .password, secure: true)
                     }
+                    field(tr("EPG URL (optional)"), $draft.form.epgUrl, .epg, hint: "https://example.com/epg.xml")
                 case .epg:
                     field(tr("EPG / XMLTV URL"), $draft.form.epgUrl, .epg, hint: "https://example.com/epg.xml")
                 case .file:
@@ -185,9 +186,9 @@ struct PlaylistMenu: View {
             ForEach(live.sources) { s in
                 Toggle(s.name, isOn: Binding(get: { s.id == live.activeId }, set: { _ in live.select(s.id) }))
             }
-            if let s = live.active, !live.borrowed || s.isLocal { PanelRule(); edits(s) }
+            if let s = live.active, !live.borrowed || s.isLocal { PanelRule(); PlaylistEdits(live: live, source: s) }
             let others = live.sources.filter { $0.id != live.activeId && (!live.borrowed || $0.isLocal) }
-            if !others.isEmpty { PanelMenu(tr("Manage")) { ForEach(others) { s in PanelMenu(s.name) { edits(s) } } } }
+            if !others.isEmpty { PanelMenu(tr("Manage")) { ForEach(others) { s in PanelMenu(s.name) { PlaylistEdits(live: live, source: s) } } } }
             if !live.borrowed {
                 PanelRule()
                 Button(tr("Add another playlist"), systemImage: "plus") { live.form = PlaylistDraft() }
@@ -210,7 +211,15 @@ struct PlaylistMenu: View {
         .accessibilityLabel(tr("Playlist"))
     }
 
-    @ViewBuilder private func edits(_ s: PlaylistSource) -> some View {
+}
+
+/// What can be done with one playlist, in the menus of both pages.
+struct PlaylistEdits: View {
+    let live: LiveModel
+    let source: PlaylistSource
+
+    var body: some View {
+        let s = source
         let locked = live.borrowed && !s.isLocal
         if !locked {
             Button(tr("Edit"), systemImage: "pencil") { live.form = PlaylistDraft(form: PlaylistForm(s), of: s) }

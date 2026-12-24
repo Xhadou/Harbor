@@ -105,6 +105,7 @@ public struct TrackerLists: Sendable {
     /// Where Simkl's list is kept between visits: it asks to be told what changed, not for everything.
     let store: Store
     private let naming: AnimeNaming
+    private let relations = SimklRelations()
 
     public init(_ trackers: Trackers, profile: String, kept: Store, naming: AnimeNaming = .english) { self.trackers = trackers; self.profile = profile; store = kept; self.naming = naming }
 
@@ -141,10 +142,37 @@ public struct TrackerLists: Sendable {
     // MARK: Simkl
 
     /// What Simkl's list held when last read, for the page to open with.
-    public func simklKept() async -> SimklLists? { await simklCache()?.lists }
+    public func simklKept() async -> SimklLists? {
+        let known = await relations.known
+        return await simklCache()?.lists(related: known)
+    }
 
     /// Asks what changed, and only for that (lib/simkl/activities/sync.ts).
-    public func simkl() async throws -> SimklLists { try await simklItems().lists }
+    public func simkl() async throws -> SimklLists {
+        let known = await relations.known
+        return try await simklItems().lists(related: known)
+    }
+
+    /// The anime once more, with the sequels and films joined that go by another name but that Simkl
+    /// says belong together (anime-grouping.ts enhanceGroupsWithRelations). Nil where nothing changes.
+    public func simklJoined() async -> [TrackedTitle]? {
+        guard let cache = await simklCache() else { return nil }
+        let groups = cache.groups, before = await relations.known
+        guard groups.count > 1 else { return nil }
+        let wanted = groups.prefix(50).compactMap(\.first).filter { before[$0.id] == nil }
+        for start in stride(from: 0, to: wanted.count, by: 10) {
+            let found = await withTaskGroup(of: (Int, Set<Int>).self) { group in
+                for i in wanted[start..<min(start + 10, wanted.count)] {
+                    group.addTask { (i.id, SimklCache.related(try? await ask(.simkl, "GET", "/\(i.item.isMovie ? "movies" : "anime")/\(i.id)"))) }
+                }
+                return await group.reduce(into: [:]) { $0[$1.0] = $1.1 }
+            }
+            if Task.isCancelled { return nil }
+            await relations.learn(found)
+        }
+        let known = await relations.known, joined = cache.lists(related: known).anime
+        return joined == cache.lists(related: before).anime ? nil : joined
+    }
 
     func simklItems() async throws -> SimklCache {
         guard let activities = try await trackers.ask(profile, .simkl, "GET", "/sync/activities")?.object else { throw BrowseFailure.unreachable }
@@ -328,33 +356,70 @@ struct SimklCache: Codable, Sendable {
         items = items.filter { there.contains($0.key) }
     }
 
-    var lists: SimklLists {
+    func lists(related: [Int: Set<Int>] = [:]) -> SimklLists {
         let all = items.sorted { $0.key < $1.key }.map(\.value)
         return SimklLists(
             movies: all.filter { $0.isMovie && !$0.isAnime }.compactMap(\.tracked), shows: all.filter { $0.kind == "show" }.compactMap(\.tracked),
-            anime: Self.franchises(all.filter(\.isAnime)))
+            anime: Self.joined(groups, related).compactMap(Self.franchise).sorted { $0.meta.name.localizedCaseInsensitiveCompare($1.meta.name) == .orderedAscending })
     }
 
+    typealias Numbered = (id: Int, item: Item)
+
     /// Simkl lists an anime season by season; here each show stands once, by the name without its
-    /// season (anime-grouping.ts), opening the season being watched or the first.
-    static func franchises(_ all: [Item]) -> [TrackedTitle] {
-        var order: [String] = [], groups: [String: [Item]] = [:]
-        for i in all.stableSorted(by: { $0.year ?? 9999 < $1.year ?? 9999 }) {
-            let key = Anime.franchiseKey(i.title)
+    /// season (anime-grouping.ts), its seasons by their year and the shows by name.
+    var groups: [[Numbered]] { Self.grouped(items.filter(\.value.isAnime).compactMap { k, v in Int(k).map { (id: $0, item: v) } }) }
+
+    /// The same of some of them, in the order they come.
+    static func franchises(_ all: [Item]) -> [TrackedTitle] { grouped(all.enumerated().map { (id: $0, item: $1) }).compactMap(franchise) }
+
+    private static func grouped(_ anime: [Numbered]) -> [[Numbered]] {
+        var order: [String] = [], groups: [String: [Numbered]] = [:]
+        for i in anime.sorted(by: { ($0.item.year ?? 9999, $0.id) < ($1.item.year ?? 9999, $1.id) }) {
+            let key = Anime.franchiseKey(i.item.title)
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(i)
         }
-        return order.compactMap { key in
-            let seasons = groups[key]!, titles = seasons.compactMap(\.tracked)
-            let now = titles.filter { $0.status == .watching }.max { $0.date ?? 0 < $1.date ?? 0 }
-            guard var t = now ?? titles.first else { return nil }
-            t.meta.name = seasons.map(\.title).min { $0.count < $1.count } ?? t.meta.name
-            let years = seasons.compactMap(\.year)
-            if let a = years.min(), let b = years.max() { t.meta.releaseInfo = a == b ? String(a) : "\(a)-\(b)" }
-            t.meta.poster = t.meta.poster ?? titles.lazy.compactMap(\.meta.poster).first
-            t.date = titles.compactMap(\.date).max()
-            t.statuses = Set(titles.compactMap(\.status))
-            return t
-        }.sorted { $0.meta.name.localizedCaseInsensitiveCompare($1.meta.name) == .orderedAscending }
+        return order.map { groups[$0]! }.stableSorted { name($0).localizedCaseInsensitiveCompare(name($1)) == .orderedAscending }
     }
+
+    private static func name(_ g: [Numbered]) -> String { g.map(\.item.title).min { $0.count < $1.count } ?? "" }
+
+    /// The numbers a title's page at Simkl says it belongs with.
+    static func related(_ page: JSON?) -> Set<Int> {
+        Set((page?["relations"].array ?? []).compactMap { r in r["is_direct"].looseBool == false ? nil : r["ids"]?["simkl_id"].looseInt ?? r["ids"]?["simkl"].looseInt })
+    }
+
+    /// The groups whose first season is related to a title of another, as one.
+    static func joined(_ groups: [[Numbered]], _ related: [Int: Set<Int>]) -> [[Numbered]] {
+        guard !related.isEmpty else { return groups }
+        let at = Dictionary(groups.enumerated().flatMap { i, g in g.map { ($0.id, i) } }) { a, _ in a }
+        var parent = Array(groups.indices)
+        func root(_ i: Int) -> Int { var i = i; while parent[i] != i { i = parent[i] }; return i }
+        for (i, g) in groups.enumerated() {
+            for to in g.first.flatMap({ related[$0.id] }) ?? [] { if let j = at[to], root(i) != root(j) { parent[max(root(i), root(j))] = min(root(i), root(j)) } }
+        }
+        return Dictionary(grouping: groups.indices, by: root).sorted { $0.key < $1.key }.map { _, all in
+            all.count == 1 ? groups[all[0]] : all.flatMap { groups[$0] }.stableSorted { $0.item.year ?? 9999 < $1.item.year ?? 9999 }
+        }
+    }
+
+    /// A show's card: the season being watched, or the first.
+    private static func franchise(_ group: [Numbered]) -> TrackedTitle? {
+        let seasons = group.map(\.item), titles = seasons.compactMap(\.tracked)
+        let now = titles.filter { $0.status == .watching }.max { $0.date ?? 0 < $1.date ?? 0 }
+        guard var t = now ?? titles.first else { return nil }
+        t.meta.name = seasons.map(\.title).min { $0.count < $1.count } ?? t.meta.name
+        let years = seasons.compactMap(\.year)
+        if let a = years.min(), let b = years.max() { t.meta.releaseInfo = a == b ? String(a) : "\(a)-\(b)" }
+        t.meta.poster = t.meta.poster ?? titles.lazy.compactMap(\.meta.poster).first
+        t.date = titles.compactMap(\.date).max()
+        t.statuses = Set(titles.compactMap(\.status))
+        return t
+    }
+}
+
+/// What Simkl said belongs together, for as long as Harbor runs.
+private actor SimklRelations {
+    private(set) var known: [Int: Set<Int>] = [:]
+    func learn(_ found: [Int: Set<Int>]) { known.merge(found) { $1 } }
 }

@@ -51,7 +51,7 @@ public struct CarryOver {
         "harbor.pageRows.", "harbor.search.recent.", "harbor.playback-history.v1.", "harbor.playback-online-source.v1.", "harbor.newEpisodes.dismissed.", "harbor.curfew.",
         "harbor.reminders.v1.", "harbor.reminders.unseen.v1.", "harbor.queue.v2.profile.", "harbor.mal.rewatch-done.v1.", "harbor.anilist.rewatch-done.v1.",
         TasteBook.key(""), VoyageBook.key(""), MyList.key(""),
-        "harbor.addons.disabled.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
+        "harbor.addons.disabled.", "harbor.installed-addons.", "harbor.libraryNameRepair.v1.", "harbor.hiddenepisodes.v1.",
         SportsStores.favouritesKey + ".", SportsStores.remindersKey + ".",
     ]
 
@@ -84,6 +84,8 @@ public struct CarryOver {
 
     private mutating func account(_ session: JSON.Object, _ owner: String?) {
         guard let owner else { return }
+        // Signed out of the app before this one too: whose things these are still holds.
+        DeviceOwner(store: store, secrets: secrets).settle(owner)
         if let token = session.string("token"), let user = session.object("user"), user.string("id") == owner, secrets.string("harborToken") == nil {
             secrets.set(token, for: "harborToken")
             if let refresh = session.string("refresh") { secrets.set(refresh, for: "harborRefresh") }
@@ -210,6 +212,13 @@ public struct CarryOver {
         for (local, sync) in ids {
             let off = (Self.array(old.local["harbor.addons.disabled.\(local)"]) ?? []).compactMap(\.string)
             if !off.isEmpty { secret(AddonSwitches.key(sync), JSON.array(off.sorted().map(JSON.string)).serialized, as: "addons switched off") }
+            // Every addon the Mac had, the account's too: those give way once the account is read.
+            let here = (Self.array(old.local["harbor.installed-addons.\(local)"]) ?? []).compactMap(\.object).compactMap { a -> JSON.Object? in
+                guard let url = a.content("transportUrl") else { return nil }
+                let bare: JSON.Object = ["id": a["id"] ?? .string(url), "name": a["name"] ?? a["id"] ?? .string(url)]
+                return AddonManager.descriptor(url: url, manifest: a.object("manifest") ?? bare)
+            }
+            if !here.isEmpty { secret(DeviceAddons.key(sync), JSON.array(here.map { .object(DeviceAddons.slim($0)) }).serialized, as: "addons on this Mac") }
             let orders = (Self.array(old.local["harbor.addonOrderBackups"]) ?? []).compactMap(\.object).filter { $0.strings("urls") != nil }
             if !orders.isEmpty { secret(AddonOrder.key(sync), JSON.array(orders.prefix(5).map(JSON.object)).serialized, as: "saved addon orders") }
         }
@@ -464,6 +473,7 @@ public struct CarryOver {
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
         same(UpdateChannel.key, as: "update")
+        for key in [LibraryKept.hide, LibraryKept.view, LibraryKept.flatHistory, LibraryKept.flatSaved] { same(key, as: "how the library was left") }
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")
     }
 

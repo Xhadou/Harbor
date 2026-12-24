@@ -91,6 +91,8 @@ struct Sidebar: View {
                         }
                         .badge(e.place == .downloads ? model.extras.downloads.activeCount : e.place == .calendar ? model.extras.reminders.unseen.count : 0)
                         .quietSelection()
+                        // The list says nothing of a press on the row it already has.
+                        .simultaneousGesture(TapGesture().onEnded { if e.place == model.place { model.again(e.place) } })
                         .tag(e.place)
                     }
                 } header: { if let t = group.group.title { Text(t) } }

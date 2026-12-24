@@ -64,7 +64,7 @@ struct CollectionsMenu: View {
 
     var body: some View {
         PanelMenu(tr("Add to collection"), systemImage: "rectangle.stack.badge.plus") {
-            Button(tr("New collection"), systemImage: "plus") { model.editing = CollectionDraft(adding: title) }
+            Button(tr("New collection"), systemImage: "plus") { model.make(adding: title) }
             PanelRule()
             MyListChoice(model: model, title: title)
             ForEach(session.mine) { c in
