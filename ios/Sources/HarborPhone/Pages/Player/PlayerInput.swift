@@ -53,17 +53,31 @@ final class PlayerInput {
         model.activity()
     }
 
+    /// The controls stand there and nothing draws the film down. A finger that was on the line as they went moves nothing any more.
+    private(set) var barsUp = false
+    func bars(up: Bool, _ model: PlayerModel) {
+        barsUp = up
+        if !up { lineGone(model) }
+    }
+
+    /// Without the line nobody lets go of it: the time would stand still, and hold them for ever.
+    func lineGone(_ model: PlayerModel) {
+        guard holds.remove(.line) != nil else { return }
+        model.scrubbing = nil
+        model.lastActivity = Date()
+    }
+
     /// The tap that put a menu away is the menu's: it may reach the film under it too.
     var tapIsMenus: Bool { holds.contains(.menu) || ProcessInfo.processInfo.systemUptime - menuGone < 0.4 }
     private var menuGone = -1.0
 
     /// A film that rests has its controls up, whoever paused it, till they are tapped away. And controls that leave
     /// by themselves would take what VoiceOver stands on, or an open panel or page of the system's leads back to.
-    func tick(_ model: PlayerModel) {
+    func tick(_ model: PlayerModel, at now: Date) {
         let rests = model.state.paused && !model.awaitingFrame
         if rests, !rested { model.activity() }
         rested = rests
-        if model.controlsShown, rests || !holds.isEmpty || model.panel != nil || !System.isActive || UIAccessibility.isVoiceOverRunning { model.lastActivity = Date() }
+        if model.controlsShown, rests || !holds.isEmpty || model.panel != nil || !System.isActive || UIAccessibility.isVoiceOverRunning { model.lastActivity = now }
     }
     private var rested = false
 

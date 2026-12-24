@@ -7,12 +7,11 @@ import SwiftUI
 struct PlayerBars: View {
     let model: PlayerModel
     let app: AppModel
-    @Binding var cover: Double
-    /// How far up Skip Intro or Up Next reach.
-    let pills: CGFloat
-    /// The whole screen, and how far up their foot reaches: known before they come, so they come up in their places.
-    let room: CGSize
-    @Binding var foot: CGFloat
+    /// Where all of it stands: known before they come, so they come up in their places.
+    let stands: BarsRoom
+    /// How wide Skip Intro or Up Next are, where they stand beside the buttons at the foot.
+    let beside: CGFloat
+    @Binding var foot: BarsFoot
     @State private var volume = PhoneVolume()
     /// A finger moves the line: all else makes room for the time over it.
     @State private var sliding = false
@@ -20,46 +19,33 @@ struct PlayerBars: View {
 
     var body: some View {
         // A panel lies over the right of them: they make do with the rest, and go on working beside it.
-        let panel = model.panel != nil, wide = room.width - 72 - (panel ? PlayerPanel.width + 22 : 0)
+        let panel = model.panel != nil
         ZStack {
             VStack(spacing: 0) {
                 HStack(alignment: .top) { leading; Spacer(minLength: 20); if !app.isKidOn, !panel { VolumePill(model: model, volume: volume).transition(.opacity) } }.opacity(sliding ? 0 : 1)
                 Spacer(minLength: 0)
                 VStack(spacing: 6) {
-                    HStack(alignment: .bottom, spacing: 20) { FilmName(model: model); Spacer(minLength: 0); if !panel { buttons.transition(.opacity) } }.opacity(sliding ? 0 : 1)
-                    FilmLine(model: model, sliding: $sliding)
+                    HStack(alignment: .bottom, spacing: 20) { FilmName(model: model); Spacer(minLength: stands.inRow ? beside + 12 : 0); if !panel { buttons.onGeometryChange(for: CGFloat.self, of: \.size.width) { foot.buttons = $0 }.transition(.opacity) } }.opacity(sliding ? 0 : 1)
+                    FilmLine(model: model, sliding: $sliding).onGeometryChange(for: CGFloat.self, of: \.size.height) { foot.row = $0 + 6 + Self.low }
                 }
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { foot = $0 + 14 }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { foot.height = $0 + Self.low }
             }
-            .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 14)
-            middle(wide - 48).offset(x: aside, y: stands.middle).opacity(sliding ? 0 : 1)
+            .padding(.leading, 60).padding(.trailing, panel ? PlayerPanel.width + 82 : 60).padding(.top, 20).padding(.bottom, Self.low)
+            middle.position(stands.at).opacity(sliding ? 0 : 1)
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: sliding)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: aside)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: stands)
         .background { if !app.isKidOn { VolumeAnchor(volume: volume).frame(width: 1, height: 1).accessibilityHidden(true) } }
-        .padding(.leading, 36).padding(.trailing, panel ? PlayerPanel.width + 58 : 36)
         .background {
             LinearGradient(stops: [.init(color: .black.opacity(0.55), location: 0), .init(color: .black.opacity(0.12), location: 0.32), .init(color: .black.opacity(0.12), location: 0.52),
                                    .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea().allowsHitTesting(false)
         }
-        .onChange(of: stands.cover, initial: true) { cover = $1 }
         // Words over a running film grow only so far, as in the system's own player; panels and questions grow on.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    /// The Up Next card and Skip Intro stand at the right of the buttons in the middle: on a narrow phone those give way.
-    private var aside: CGFloat { model.upNextLeftMs != nil || model.activeSkip != nil ? min(0, room.width / 2 - 430) : 0 }
-
-    private var stands: BarsRoom {
-        let tracks = model.state.subtitleTracks, line = room.height * model.subtitleLook.size / 720
-        // The rows at the top end where the buttons in the middle begin, on all but the narrowest phones.
-        let free = model.panel == nil && room.width / 2 - 158 > 234 && room.width / 2 + 158 < room.width - 266
-        var words = tracks.contains(where: \.selected) ? line * 2 : 0
-        if words > 0, !model.secondOnTop, tracks.contains(where: \.second) { words = max(words, room.height * 0.08 + line * 2 * model.secondScale) }
-        return BarsRoom(height: room.height, roof: free ? 20 : 80, foot: foot, pills: pills, words: words, low: model.lineFootAtRest * room.height)
-    }
+    private static let low: CGFloat = 14
 
     private var leading: some View {
         GlassEffectContainer(spacing: 10) {
@@ -76,13 +62,13 @@ struct PlayerBars: View {
         }
     }
 
-    /// Beside a panel on a small phone there is room for the middle one alone.
-    private func middle(_ wide: CGFloat) -> some View {
+    /// Where there is no room for three, the middle one stands alone.
+    private var middle: some View {
         GlassEffectContainer(spacing: 20) {
-            HStack(spacing: min(54, max(0, (wide - 208) / 2))) {
-                if wide > 228 { SkipButton(model: model, forward: false) }
-                PlayButton(model: model)
-                if wide > 228 { SkipButton(model: model, forward: true) }
+            HStack(spacing: stands.gap) {
+                if stands.skip > 0 { SkipButton(model: model, forward: false, size: stands.skip) }
+                PlayButton(model: model, size: stands.play)
+                if stands.skip > 0 { SkipButton(model: model, forward: true, size: stands.skip) }
             }
         }
     }
@@ -98,41 +84,7 @@ struct PlayerBars: View {
     }
 }
 
-/// Where the buttons in the middle and the subtitles stand while the controls are up, so that nothing lies on
-/// anything: the buttons halfway between the top row and the foot, and out of the way of two lines of subtitles.
-struct BarsRoom: Equatable {
-    var height: CGFloat
-    /// How far up the buttons may go.
-    var roof: CGFloat
-    /// From the end of the screen up to the highest control there, and to what stands over those at the right.
-    var foot: CGFloat, pills: CGFloat = 0
-    /// Two lines of subtitles; 0 without any.
-    var words: CGFloat = 0
-    /// How far up the words stand by themselves.
-    var low: CGFloat = 0
-
-    static let gap: CGFloat = 8
-    /// The lower edge of the top row, and half of Play.
-    private static let top: CGFloat = 70, half: CGFloat = 42
-
-    /// The share of the height, from below, that subtitles are kept out of.
-    var cover: Double { height > 0 && foot > 0 ? (foot + Self.gap) / height : 0 }
-
-    /// How far from the middle of the screen the buttons stand.
-    var middle: CGFloat {
-        guard height > 0, foot > 0 else { return 0 }
-        var at = (Self.top + height - foot) / 2
-        // The subtitles are lifted by one percent more than they have to be (SubtitleLook.clearance).
-        let end = height - max(max(foot, pills) + Self.gap + height / 100, low), begin = end - words, reach = Self.half + Self.gap
-        if words > 0, at + reach > begin, at - reach < end {
-            let over = begin - reach, under = end + reach
-            at = over >= roof + Self.half || under > height - foot - reach ? max(over, roof + Self.half) : under
-        }
-        return at - height / 2
-    }
-}
-
-extension AppModel { fileprivate var isKidOn: Bool { active?.kid == true } }
+extension AppModel { var isKidOn: Bool { active?.kid == true } }
 
 extension PlayerModel {
     /// A simulator of an iPhone has no small window; the button is there to be looked at all the same.
@@ -167,6 +119,7 @@ private struct BarSign: View {
 
 private struct PlayButton: View {
     let model: PlayerModel
+    let size: CGFloat
     var body: some View {
         let waits = model.state.buffering || model.state.seeking, resting = model.resting
         Button { model.resting ? model.run() : model.rest(); model.activity() } label: {
@@ -174,7 +127,7 @@ private struct PlayButton: View {
                 if waits { ProgressView().controlSize(.large).tint(.white).transition(.opacity) }
                 else { Image(systemName: resting ? "play.fill" : "pause.fill").font(.largeTitle).contentTransition(.symbolEffect(.replace)).transition(.opacity) }
             }
-            .frame(width: 84, height: 84).contentShape(.circle)
+            .scaleEffect(size / 84).frame(width: size, height: size).contentShape(.circle)
         }
         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel(resting ? tr("Play") : tr("Pause"))
@@ -184,6 +137,7 @@ private struct PlayButton: View {
 private struct SkipButton: View {
     let model: PlayerModel
     let forward: Bool
+    let size: CGFloat
     @State private var turns = 0
 
     var body: some View {
@@ -194,7 +148,7 @@ private struct SkipButton: View {
         } label: {
             Image(systemName: (forward ? "goforward" : "gobackward") + (drawn ? ".\(n)" : "")).font(.title.weight(.medium))
                 .symbolEffect(.rotate.byLayer, options: .speed(2.4), value: turns)
-                .frame(width: 62, height: 62).contentShape(.circle)
+                .scaleEffect(size / 62).frame(width: size, height: size).contentShape(.circle)
         }
         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel(forward ? tr("Forward {n}s", ["n": n]) : tr("Back {n}s", ["n": n]))
@@ -388,7 +342,7 @@ struct FilmLine: View {
                     }
                     .contentShape(.rect)
                     .gesture(DragGesture(minimumDistance: 4).updating($touched) { _, on, _ in on = true }.onChanged { v in
-                        guard of > 0 else { return }
+                        guard of > 0, model.input.barsUp else { return }
                         // From where the film is, not from where the finger came down: a touch moves nothing by itself.
                         let start = from ?? s.position
                         if from == nil { from = start; sliding = true; Touch.light() }
@@ -396,11 +350,11 @@ struct FilmLine: View {
                     }.onEnded { _ in
                         let to = model.scrubbing
                         letGo()
-                        if let to { model.settle(at: to) }
+                        if let to, model.input.barsUp { model.settle(at: to) }
                     })
                     // Taken away by the system, the finger moves nothing.
                     .onChange(of: touched) { _, on in if !on, from != nil { letGo(); model.scrubbing = nil }; model.input.hold(.line, on, model) }
-                    .onDisappear { model.input.hold(.line, false, model) }
+                    .onDisappear { model.input.lineGone(model) }
             }
             // Taller for a finger than it looks.
             .frame(height: 44).padding(.vertical, -6)

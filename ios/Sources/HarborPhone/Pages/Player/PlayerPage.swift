@@ -76,13 +76,10 @@ struct PlayerStage: View {
     @State private var skipped: Skipped?
     @State private var drawn: CGFloat = 0
     @State private var pressed = false
-    /// How much of the height the controls take from the subtitles while they are up.
-    @State private var cover = 0.0
-    /// How far up from the foot what stands over them at the right reaches: Skip Intro, Up Next.
-    @State private var pills: CGFloat = 0
+    /// Skip Intro and Up Next, as large as they are over the foot of the controls.
+    @State private var pills = CGSize.zero
     @State private var room = CGSize.zero
-    /// How far up the foot of the controls reaches; as good as always this.
-    @State private var foot: CGFloat = 118
+    @State private var foot = BarsFoot()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     struct Skipped: Equatable { var forward: Bool, seconds: Int, turn: Int }
@@ -92,6 +89,7 @@ struct PlayerStage: View {
 
     var body: some View {
         let bars = model.controlsShown && !covered && !model.end.on && model.prompt == nil
+        let stands = BarsRoom(model, room, foot: foot.height, pills: pills, volume: !app.isKidOn)
         ZStack {
             PhoneVideo(model.player)
                 .scaleEffect(1 - min(drawn, 300) / 1400).offset(y: drawn * 0.55)
@@ -102,9 +100,9 @@ struct PlayerStage: View {
             if !covered, model.state.buffering || model.state.seeking, !bars { ProgressView().controlSize(.large).tint(.white).allowsHitTesting(false).transition(.opacity) }
             if let skipped { SkipSign(skipped: skipped).transition(.opacity) }
             // Not only unseen: VoiceOver would find them, and iOS would show no volume of its own.
-            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, cover: $cover, pills: pills, room: room, foot: $foot).transition(.opacity) } }
+            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, stands: stands, beside: pills.width, foot: $foot).transition(.opacity) } }
                 .animation(Motion.pick(bars ? Motion.quick : .easeOut(duration: 0.35), reduce: reduceMotion), value: bars && drawn == 0)
-            PlayerPills(model: model, app: app, over: bars ? foot : nil, top: $pills)
+            PlayerPills(model: model, app: app, over: bars ? foot : nil, inRow: bars && stands.inRow, size: $pills).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             if model.tools.held != nil { FastSign(model: model).transition(.opacity) }
             PlayerCover(model: model, app: app)
             PlayerPanel(model: model, app: app)
@@ -115,7 +113,9 @@ struct PlayerStage: View {
         }
         .onGeometryChange(for: CGSize.self, of: \.size) { room = $0 }
         .modifier(RateKeeper(model: model))
-        .onChange(of: bars ? cover : 0) { model.coverShare = $1 }
+        .onChange(of: bars ? stands.cover : 0) { model.coverShare = $1 }
+        .onChange(of: bars ? stands.shrink : 1) { model.subtitleShrink = $1 }
+        .onChange(of: bars && drawn == 0, initial: true) { model.input.bars(up: $1, model) }
         .foregroundStyle(Theme.ink)
         .animation(quick, value: covered)
         .animation(quick, value: model.failure)

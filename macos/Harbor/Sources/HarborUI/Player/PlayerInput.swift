@@ -36,7 +36,7 @@ final class PlayerInput {
     /// How many seconds the controls stay after the last thing done.
     static func controlsStay(paused: Bool) -> Double { paused ? 4.5 : 1.8 }
 
-    func tick(_ model: PlayerModel) { model.pointerLeft() }
+    func tick(_ model: PlayerModel, at now: Date) { model.pointerLeft() }
 
     func stop() {
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
