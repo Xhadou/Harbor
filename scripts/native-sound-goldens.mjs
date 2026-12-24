@@ -3,6 +3,9 @@
 //
 //   node --import ./scripts/node-test-environment.mjs --experimental-loader ./scripts/node-test-loader.mjs \
 //     scripts/native-sound-goldens.mjs <a Chromium to run without a window>
+//
+// With --check: only whether sfx.ts is still the one they were made from. No browser is needed for that.
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -12,8 +15,17 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const source = readFileSync(path.join(root, "src/lib/sfx.ts"), "utf8");
+/** Changes along with the fixture. */
+const madeFrom = "aae0e707b047eff4f4012fa84eb506d07103d4fc3df48a62c3a6b1ad781dd3a9";
+const now = createHash("sha256").update(source).digest("hex");
+if (process.argv[2] === "--check") {
+  if (now === madeFrom) process.exit(0);
+  console.error("sfx.ts has changed: make the sounds anew");
+  process.exit(1);
+}
 const sfx = ts
-  .transpileModule(readFileSync(path.join(root, "src/lib/sfx.ts"), "utf8"), {
+  .transpileModule(source, {
     compilerOptions: { target: "ES2022", module: "ESNext" },
   })
   .outputText.replace("export const SFX", "const SFX");
@@ -66,7 +78,8 @@ await tell(JSON.stringify(out));
 const text = await new Promise((done, fail) => {
   const dir = mkdtempSync(path.join(tmpdir(), "harbor-sfx-"));
   const server = createServer(async (req, res) => {
-    if (req.method !== "POST") return void res.setHeader("content-type", "text/html").end(req.url === "/" ? page : "");
+    if (req.method !== "POST")
+      return void res.setHeader("content-type", "text/html").end(req.url === "/" ? page : "");
     let body = "";
     for await (const part of req) body += part;
     res.end();
@@ -75,9 +88,17 @@ const text = await new Promise((done, fail) => {
     server.close();
     body.startsWith("{") ? done(body) : fail(new Error(body));
   }).listen(0, "127.0.0.1", () => {
-    browser = spawn(process.argv[2], [`--user-data-dir=${dir}`, `http://127.0.0.1:${server.address().port}/`], { stdio: "ignore" });
+    browser = spawn(
+      process.argv[2],
+      [`--user-data-dir=${dir}`, `http://127.0.0.1:${server.address().port}/`],
+      { stdio: "ignore" },
+    );
   });
   let browser;
 });
-writeFileSync(path.join(root, "macos/Harbor/Tests/HarborKitTests/Fixtures/sounds.json"), text + "\n");
+writeFileSync(
+  path.join(root, "macos/Harbor/Tests/HarborKitTests/Fixtures/sounds.json"),
+  text + "\n",
+);
 console.log(Object.keys(JSON.parse(text)).length, "sounds");
+if (now !== madeFrom) console.log(`Set madeFrom to ${now}`);
