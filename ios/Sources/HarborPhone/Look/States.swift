@@ -40,11 +40,13 @@ struct Pulls: ViewModifier {
     let work: () async -> Void
     @State private var asking = false
     @State private var room: CGFloat = 0
+    @State private var down = false
 
     func body(content: Content) -> some View {
         content
-            .environment(\.pullRoom, art ? room : 0)
+            .environment(\.pullRoom, art ? room : 0).environment(\.pulledDown, down || asking)
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { _, now in room = now }
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < -1 } action: { _, now in down = now }
             .refreshable { asking = true; await work(); asking = false }
             .overlay(alignment: .top) {
                 if art, asking { ProgressView().tint(.white).padding(9).glassEffect(.regular, in: .circle).padding(.top, 2).transition(.opacity.combined(with: .scale(scale: 0.6))) }
@@ -56,6 +58,8 @@ extension EnvironmentValues {
     /// What a page holds free at its top while it is asked for anew. Everything on it lies that much lower than any
     /// measure says, a scroll view's own and the screen's alike.
     @Entry var pullRoom: CGFloat = 0
+    /// The page is held below its top, or asked for anew.
+    @Entry var pulledDown = false
 }
 extension View {
     func pulls(art: Bool, _ work: @escaping () async -> Void) -> some View { modifier(Pulls(art: art, work: work)) }

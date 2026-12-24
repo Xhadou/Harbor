@@ -79,6 +79,7 @@ private struct HeroSlides: View {
     @Environment(\.pageWidth) private var width
     @Environment(\.displayScale) private var scale
     @Environment(\.scenePhase) private var scene
+    @Environment(\.pulledDown) private var pulled
     /// The slide in front. Each title has many, so that the last is followed by the first.
     @State private var at: Int?
     @State private var touched = false
@@ -92,7 +93,7 @@ private struct HeroSlides: View {
 
     private var turning: HeroTurning {
         HeroTurning(count: titles.count, shown: here && seen, covered: covered || app.covered || !app.pages.isEmpty || app.playback != nil || Way.shared.settings != nil,
-                    touched: touched, still: reduceMotion, spoken: spoken, away: scene != .active)
+                    touched: touched || pulled, still: reduceMotion, spoken: spoken, away: scene != .active)
     }
 
     var body: some View {
