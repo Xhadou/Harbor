@@ -23,13 +23,13 @@ extension AppModel {
     }
 
     private func continueNow(_ p: Profile) async -> [ContinueItem] {
-        let rules = continueRules, points = WatchedPoints(settings: settings)
+        let rules = continueRules, points = WatchedPoints(settings: settings), now = nowMs()
         var own: [LibItem]
         if privateWatching {
             own = await vault.privateContinue(p.syncId, finished: true) { points.of(anime: animeId($0)) }
         } else {
             own = library.filter { !$0.removed || $0.temp }.filter { i in
-                i.inProgress(point: point(i.id)) || i.type != "movie" && (i.state?.timeOffset ?? 0) > 0
+                i.inProgress(point: point(i.id)) || i.type != "movie" && (i.state?.timeOffset ?? 0) > 0 || rules.advances && i.finishedLately(now: now, point: point(i.id))
             }.sorted { $0.mtimeMs > $1.mtimeMs }
         }
         own = oneOfEach(own, among: privateWatching ? await vault.privatePlaces(p.syncId) : library) { browse?.ids.imdb($0) ?? $0 }
@@ -80,7 +80,7 @@ extension AppModel {
                 let seen = await watched(meta, place: item).episodes
                 switch rules.after(item, episodes: meta.videos, watched: seen, hidden: hides?.of(meta.id) ?? [], now: nowMs(), anime: c.anime == true) {
                 case .leaves: continue
-                case .stays: break
+                case .stays: if item.finishedLately(now: nowMs(), point: point(item.id)) { continue }
                 case .moves(let v): if rules.advances { c.move(to: v) }
                 case .waits(let v):
                     if let v { c.move(to: v) }

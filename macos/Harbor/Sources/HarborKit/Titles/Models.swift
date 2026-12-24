@@ -19,6 +19,8 @@ public struct LibState: Hashable, Sendable {
     public var lastWatched: String?
     /// Milliseconds spent on it in all.
     public var timeWatched: Int = 0
+    /// How far the last playback got, also once the saved place was cleared.
+    public var reached: Int = 0
 
     public init(
         timeOffset: Int = 0, duration: Int = 0, videoId: String? = nil, season: Int? = nil, episode: Int? = nil,
@@ -40,6 +42,7 @@ public struct LibState: Hashable, Sendable {
         watched = o.string("watched")
         lastWatched = o.string("lastWatched")
         timeWatched = o.int("overallTimeWatched") ?? o.int("timeWatched") ?? 0
+        reached = o.int("timeWatched") ?? 0
     }
 }
 

@@ -53,7 +53,9 @@ public struct StremioEdit: Hashable, Sendable {
                 if let saved, episodes.contains(saved), (old["timeOffset"]?.text.flatMap(Double.init) ?? 0) > 0 { set["timeOffset"] = 0 }
                 return set.isEmpty ? nil : set
             }
-        case .cleared: edited(existing, create: false) { _ in ["timeOffset": 0] }
+        case .cleared:
+            // A show without a place is on the row for its finished episode: that mark is what keeps it there.
+            edited(existing, create: false) { old in type == "movie" || StremioAPI.num(old, "timeOffset") > 0 ? ["timeOffset": 0] : ["timeOffset": 0, "flaggedWatched": 0] }
         }
     }
 
