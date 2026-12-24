@@ -48,13 +48,15 @@ final class FeedModel {
     private(set) var rows: [Row] = []
     /// Rows that couldn't be had, though the page has others, where they don't say so themselves.
     private(set) var missing = 0
+    /// Everything that was asked has answered, or won't: `state` is ready with a few rows long before on a slow line.
+    private(set) var settled = false
     @ObservationIgnored private let loader: RowsLoader
     @ObservationIgnored private var running: Task<Void, Never>?
     @ObservationIgnored private var began = Date.distantFuture
     @ObservationIgnored private var leading: [Row] = []
 
     /// How long the page waits to be whole before it shows what there is.
-    private static let patience: TimeInterval = 3.5
+    @ObservationIgnored private let patience: TimeInterval
 
     /// The title under the id addons know it by: its logo is kept under that one.
     @ObservationIgnored private let resolve: (TitleRef) async -> TitleRef
@@ -62,7 +64,7 @@ final class FeedModel {
     /// Whether a row that failed keeps its place and says so.
     @ObservationIgnored private let tells: Bool
 
-    init(_ loader: RowsLoader, tells: Bool = false, resolve: @escaping (TitleRef) async -> TitleRef = { $0 }) { self.loader = loader; self.tells = tells; self.resolve = resolve }
+    init(_ loader: RowsLoader, tells: Bool = false, patience: TimeInterval = 3.5, resolve: @escaping (TitleRef) async -> TitleRef = { $0 }) { self.loader = loader; self.tells = tells; self.patience = patience; self.resolve = resolve }
 
     /// A row made of what the page's others hold.
     struct Made {
@@ -97,9 +99,9 @@ final class FeedModel {
     func start() {
         guard running == nil else { return }
         began = Date()
-        running = Task { [weak self, loader] in
+        running = Task { [weak self, loader, settled] in
             let updates = await loader.updates()
-            let work = Task { _ = await loader.load() }
+            let work = Task { if !settled { _ = await loader.load() } }
             for await page in updates {
                 // More titles for a page that is being scrolled wait for it to rest, though not for long.
                 if self?.state == .ready { await CardNav.rest(within: .seconds(1)) }
@@ -144,8 +146,22 @@ final class FeedModel {
         await loader.follows(old.loader)
     }
 
-    /// Another took its place: nothing more is waited for.
-    func stop() { running?.cancel() }
+    /// Another took its place: nothing more is waited for, once no page shows it.
+    func stop() { replaced = true; rest() }
+    @ObservationIgnored private var replaced = false
+    @ObservationIgnored private var pages = 0
+
+    /// A page that shows it comes and goes.
+    func shows(_ on: Bool) {
+        pages += on ? 1 : -1
+        if on { start() } else { rest() }
+    }
+
+    private func rest() {
+        guard replaced, pages == 0 else { return }
+        running?.cancel()
+        running = nil
+    }
 
     /// Rows from elsewhere, over the page's own.
     func lead(_ list: [BrowseRow]) {
@@ -186,7 +202,9 @@ final class FeedModel {
 
     private func take(_ page: BrowsePage) {
         if case .failed = page.state { gotNothing = true } else { gotNothing = false }
-        if page.state == .loading, state == .loading, Date().timeIntervalSince(began) < Self.patience || page.rows.count < 3 { return }
+        let whole = page.state != .loading
+        defer { if whole != settled { settled = whole } }
+        if page.state == .loading, state == .loading, Date().timeIntervalSince(began) < patience || page.rows.count < 3 { return }
         // With nothing else to show, the page says it once.
         let said = tells && !page.rows.isEmpty, failed = Set(said ? page.missing : [])
         missing = said ? 0 : page.missing.count
