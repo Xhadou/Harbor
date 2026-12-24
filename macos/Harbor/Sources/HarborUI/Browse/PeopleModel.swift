@@ -31,7 +31,9 @@ final class PeopleModel {
     var filter = PeopleFilter()
     /// The first of the week's list, for Discover.
     private(set) var front: [PersonRef] = []
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// The session has this model, not the other way round. A page may outlast its session (another one is made when a key or
+    /// a setting changes), so whatever waits for an answer keeps the session until it is done, and asks nothing once it is gone.
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private var asked = ""
 
     init(_ session: BrowseSession) { self.session = session }
@@ -51,23 +53,24 @@ final class PeopleModel {
 
     /// From their own page, which is there at once when it is opened.
     func readStills(_ p: RankedPerson) async {
-        guard stills[p.id] == nil, let page = try? await session.people.person(p.id) else { return }
+        guard let session, stills[p.id] == nil, let page = try? await session.people.person(p.id) else { return }
         withAnimation(.easeInOut(duration: 0.8)) { stills[p.id] = page.stills }
     }
 
     private func readPrizes() async {
         let names = list.map(\.name).filter { prizes[$0] == nil }
-        guard !names.isEmpty else { return }
+        guard let session, !names.isEmpty else { return }
         let won = await session.extras.history.won(by: names)
         withAnimation(Motion.quick) { for n in names { prizes[n] = won[n] ?? [:] } }
     }
 
     func loadFront() async {
-        guard front.isEmpty, let l = try? await session.people.list(.trending, .acting) else { return }
+        guard let session, front.isEmpty, let l = try? await session.people.list(.trending, .acting) else { return }
         withAnimation(Motion.quick) { front = l.people.prefix(20).map(PersonRef.init) }
     }
 
     func load(again: Bool = false) async {
+        guard let session else { return }
         if sources.isEmpty {
             async let s = session.people.sources()
             async let c = session.people.countries()
