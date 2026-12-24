@@ -10,6 +10,8 @@ final class HomeShelves {
     @ObservationIgnored var lines: [LibraryTab: () -> [CardNav.Line]] = [:]
     /// A search box of theirs has the keyboard.
     var typing = false
+    /// The titles they show, for the banner over the page.
+    @ObservationIgnored var titles: [LibraryTab: () -> [TitleRef]] = [:]
     @ObservationIgnored var servers: ServersModel?
     @ObservationIgnored var local: LocalModel?
 }
@@ -122,6 +124,7 @@ struct ServersTab: View {
         .animation(Motion.quick, value: page.open)
         .onChange(of: searching) { _, on in shelves.typing = on }
         .onAppear {
+            shelves.titles[.servers] = { [servers, page] in page.titles(servers).filter(\.isKnown).map { $0.ref(poster: nil) } }
             shelves.lines[.servers] = { [servers, page] in
                 if page.shelf.kind == .collections, page.open == nil { return [.init(row: "sets", items: shownSets(page).map(\.id), columns: sizes.columns)] }
                 return [.init(row: "servers", items: page.titles(servers).map(\.id), columns: sizes.columns)]

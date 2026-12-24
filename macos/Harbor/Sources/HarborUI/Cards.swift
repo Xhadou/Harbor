@@ -68,6 +68,8 @@ struct PosterCard: View {
     /// Its place in a list, on the picture.
     var badge: String?
     var corner: String?
+    /// Takes it out of the list it is in, while it is the lifted one.
+    var bin: CardBin.Does?
     /// Open into its wide picture and trailer.
     var preview: Opened?
     @Environment(\.cardLook) private var look
@@ -108,6 +110,8 @@ struct PosterCard: View {
                                   tick: watched && look.tick && !look.words, score: look.words ? nil : score)
                     }
                 }
+                .overlay(alignment: .topTrailing) { if let bin, lit { CardBin(does: bin).padding(8).transition(.opacity) } }
+                .animation(Motion.quick, value: lit)
                 .lift(lit, width: width)
             if look.words {
                 HStack(alignment: .top, spacing: 12) {

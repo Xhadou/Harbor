@@ -603,6 +603,10 @@ public final class AppModel {
     @ObservationIgnored var linked: OpenedLink?
     /// The episode a link was to: its show's page opens on it.
     @ObservationIgnored var asked: (title: String, video: String)?
+    /// The episode a show's page was opened at from the history or the calendar, seen or not: for as
+    /// long as that page is open and nothing has been played.
+    @ObservationIgnored private(set) var pointed: (title: String, at: SeasonEpisode)?
+    func pointed(at t: TitleRef) -> SeasonEpisode? { pointed.flatMap { p in names(t.id).contains(p.title) || names(p.title).contains(t.id) ? p.at : nil } }
 
     private func browseReady() {
         guard let b = browse else { return }
@@ -852,7 +856,14 @@ public final class AppModel {
 
     public func open(_ title: TitleRef, from rect: CGRect?) { open(title, from: rect.map { PageOrigin(rect: $0, art: title.poster) }) }
 
+    /// A show's page, at this episode of it.
+    func open(_ title: TitleRef, at episode: SeasonEpisode?, from origin: PageOrigin? = nil) {
+        open(title, from: origin)
+        pointed = episode.map { (title.id, $0) }
+    }
+
     public func open(_ title: TitleRef, from origin: PageOrigin? = nil) {
+        pointed = nil
         var origin = origin
         // The page grows out of the picture the card shows, which may be the poster in another language.
         if origin?.art == title.poster, let own = browse?.localArt?.known[title.id] ?? nil { origin?.art = own }
@@ -914,6 +925,7 @@ public final class AppModel {
 
     public func back() {
         guard let top = pages.last else { return }
+        if case .title(let t) = top.page, pointed(at: t) != nil { pointed = nil }
         withAnimation(Motion.pick(top.isSources ? Motion.sources : Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
     }
 
@@ -964,9 +976,10 @@ public final class AppModel {
 
     /// The episode Play means on a show: `asked`, the one left part-way, or the next to see.
     func opening(_ m: Meta, _ t: TitleRef, place: LibItem?, watched: Set<String>) -> Opening? {
-        let ordered = m.videos.filter { $0.season > 0 }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
+        let special = pointed(at: t)?.season == 0
+        let ordered = m.videos.filter { $0.season > 0 || special }.sorted { ($0.season, $0.episode) < ($1.season, $1.episode) }
         let partWay = place.flatMap { $0.inProgress(point: point(m.id)) ? $0 : nil }
-        return openingEpisode(ordered, watched: watched, asked: asked.flatMap { $0.title == t.id ? $0.video : nil }, place: partWay, last: place, now: nowMs())
+        return openingEpisode(ordered, watched: watched, asked: asked.flatMap { $0.title == t.id ? $0.video : nil }, pointed: pointed(at: t), place: partWay, last: place, now: nowMs())
     }
 
     struct Watched { var episodes: Set<String>; var film: Bool }
@@ -1010,6 +1023,7 @@ public final class AppModel {
     }
 
     func start(_ req: PlaybackRequest) {
+        pointed = nil
         var req = req
         req.queueId = extras.lineup.claim(req)
         let asked = req
