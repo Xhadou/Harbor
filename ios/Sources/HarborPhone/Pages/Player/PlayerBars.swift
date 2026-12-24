@@ -7,8 +7,9 @@ import SwiftUI
 struct PlayerBars: View {
     let model: PlayerModel
     let app: AppModel
+    @Binding var cover: Double
     @State private var volume = PhoneVolume()
-    @State private var height: CGFloat = 0
+    @State private var room = CGSize.zero
     @State private var foot: CGFloat = 0
     /// A finger moves the line: all else makes room for the time over it.
     @State private var sliding = false
@@ -16,9 +17,6 @@ struct PlayerBars: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(stops: [.init(color: .black.opacity(0.55), location: 0), .init(color: .black.opacity(0.12), location: 0.32), .init(color: .black.opacity(0.12), location: 0.52),
-                                   .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea().allowsHitTesting(false)
             VStack(spacing: 0) {
                 HStack(alignment: .top) { leading; Spacer(minLength: 20); if !app.isKidOn { VolumePill(model: model, volume: volume) } }.opacity(sliding ? 0 : 1)
                 Spacer(minLength: 0)
@@ -29,17 +27,31 @@ struct PlayerBars: View {
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { foot = $0; measure() }
             }
             .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 14)
-            middle.opacity(sliding ? 0 : 1)
+            middle.offset(x: aside).opacity(sliding ? 0 : 1)
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: sliding)
-        .background(VolumeAnchor(volume: volume).frame(width: 1, height: 1))
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: aside)
+        .background(VolumeAnchor(volume: volume).frame(width: 1, height: 1).accessibilityHidden(true))
         .padding(.horizontal, 36)
-        .background { Color.clear.onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0; measure() } }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .background {
+            LinearGradient(stops: [.init(color: .black.opacity(0.55), location: 0), .init(color: .black.opacity(0.12), location: 0.32), .init(color: .black.opacity(0.12), location: 0.52),
+                                   .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea().allowsHitTesting(false)
+        }
+        .background { Color.clear.onGeometryChange(for: CGSize.self, of: \.size) { room = $0; measure() } }
+        // Words over a running film grow only so far, as in the system's own player; panels and questions grow on.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    /// What subtitles have to stay above while the controls are up.
-    private func measure() { if height > 0, foot > 0 { model.coverShare = (foot + 22) / height } }
+    /// The Up Next card and Skip Intro stand at the right of the buttons in the middle: on a narrow phone those give way.
+    private var aside: CGFloat { model.upNextLeftMs != nil || model.activeSkip != nil ? min(0, room.width / 2 - 430) : 0 }
+
+    /// What subtitles have to stay above while the controls are up: with large words the buttons in the middle too.
+    private func measure() {
+        guard room.height > 0, foot > 0 else { return }
+        let low = foot + 22, middle = room.height / 2
+        cover = (low > middle - 62 ? middle + 50 : low) / room.height
+    }
 
     private var leading: some View {
         GlassEffectContainer(spacing: 10) {

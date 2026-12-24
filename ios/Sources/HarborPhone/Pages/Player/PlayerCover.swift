@@ -95,22 +95,23 @@ struct PlayerPills: View {
     let raised: Bool
     @State private var height: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        let hidden = model.panel != nil || model.end.on || model.awaitingFrame || model.failure != nil
+        let hidden = model.panel != nil || model.prompt != nil || model.end.on || model.awaitingFrame || model.failure != nil
         let slide = AnyTransition.opacity.combined(with: reduceMotion ? .identity : .offset(x: 20))
         VStack(alignment: .trailing, spacing: 12) {
             if !hidden {
                 if let s = model.activeSkip { skip(s).transition(slide) }
                 if model.undo != nil { Button(tr("Undo skip"), systemImage: "arrow.uturn.backward") { model.undoSkip() }.buttonStyle(.glass).controlSize(.large).transition(slide) }
-                if let left = model.upNextLeftMs, let next = model.upcoming { UpNext(model: model, app: app, next: next, left: left).transition(slide) }
+                if let left = model.upNextLeftMs, let next = model.upcoming { UpNext(model: model, app: app, next: next, left: left, beside: raised).transition(slide) }
             }
         }
         .font(.headline)
-        .padding(.trailing, 60).padding(.bottom, raised ? 122 : 30)
+        .padding(.trailing, 60).padding(.bottom, raised ? (size > .xLarge ? 146 : 122) : 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: [model.activeSkip != nil, model.undo != nil, model.upNextLeftMs != nil, hidden, raised])
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // The card is as wide as half the screen, and subtitles stand where it is.
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
         .onChange(of: !hidden && model.upNextLeftMs != nil && height > 0, initial: true) { model.cardShare = $1 ? 128 / height : 0 }
@@ -129,20 +130,20 @@ private struct UpNext: View {
     let app: AppModel
     let next: PlayerModel.Upcoming
     let left: Int
+    /// The controls are up: without its picture it has room beside the buttons in the middle.
+    let beside: Bool
 
     var body: some View {
         let v = next.video, mask = v == nil ? AppModel.Mask() : app.mask(watched: false, next: true), counts = left > 0 && model.plan?.countdownMs != nil
         HStack(spacing: 4) {
             Button { model.playNext() } label: {
                 HStack(spacing: 14) {
-                    Art(url: v?.thumbnail ?? next.title.backdrop, side: 140).blur(radius: mask.still ? 14 : 0).frame(width: 124, height: 70)
-                        .overlay { if model.startingNext { Color.black.opacity(0.5); ProgressView().tint(.white) } else { Image(systemName: "play.fill").font(.title3).shadow(radius: 6) } }
-                        .clipShape(.rect(cornerRadius: 12))
+                    if beside { if model.startingNext { ProgressView().tint(.white) } } else { picture(v, blurred: mask.still).transition(.opacity) }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(counts ? tr("Up next in {s}s", ["s": Int((Double(left) / 1000).rounded(.up))]) : tr("Up Next")).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(Theme.inkMuted)
                         Text(v.map { tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + (mask.title ? "" : " · \($0.label)") } ?? next.title.name).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
                     }
-                    .frame(width: 170, alignment: .leading)
+                    .frame(width: beside ? 146 : 170, alignment: .leading).padding(.leading, beside ? 6 : 0)
                 }
                 .contentShape(.rect)
             }
@@ -151,6 +152,12 @@ private struct UpNext: View {
                 .buttonStyle(.plain).accessibilityLabel(tr("Cancel autoplay"))
         }
         .padding(.leading, 10).padding(.vertical, 10).glassEffect(.regular.tint(.black.opacity(0.3)), in: .rect(cornerRadius: 22))
+    }
+
+    private func picture(_ v: Video?, blurred: Bool) -> some View {
+        Art(url: v?.thumbnail ?? next.title.backdrop, side: 140).blur(radius: blurred ? 14 : 0).frame(width: 124, height: 70)
+            .overlay { if model.startingNext { Color.black.opacity(0.5); ProgressView().tint(.white) } else { Image(systemName: "play.fill").font(.title3).shadow(radius: 6) } }
+            .clipShape(.rect(cornerRadius: 12))
     }
 }
 
@@ -187,17 +194,20 @@ struct PlayerWords: View {
                     .fixedSize(horizontal: false, vertical: true).glassEffect(.regular.tint(.black.opacity(0.3)), in: .rect(cornerRadius: 22)).transition(.opacity)
             } else if model.pill == .check {
                 HStack(spacing: 6) {
-                    Text(tr("Does this stream look right?")).font(.subheadline.weight(.medium)).padding(.leading, 18)
-                    Button(tr("Pick another")) { model.pickAnotherHere() }.buttonStyle(.plain).font(.subheadline.bold()).padding(.horizontal, 10).frame(minHeight: 48)
+                    Text(tr("Does this stream look right?")).font(.subheadline.weight(.medium)).padding(.leading, 18).padding(.vertical, 6)
+                    Button { model.pickAnotherHere() } label: { Text(tr("Pick another")).font(.subheadline.bold()).padding(.horizontal, 10).frame(minHeight: 48).contentShape(.rect) }.buttonStyle(.plain)
                     Button { model.looksRight() } label: { Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Theme.inkMuted).frame(width: 44, height: 48).contentShape(.rect) }
                         .buttonStyle(.plain).accessibilityLabel(tr("Looks good"))
                 }
                 .glassEffect(.regular, in: .capsule).transition(.opacity)
             }
         }
-        // Beside an open panel, over the film.
-        .padding(.top, 24).padding(.leading, 60).padding(.trailing, model.panel == nil ? 60 : PlayerPanel.width + 56)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .environment(\.layoutDirection, PanelWords.direction)
+        // Below the controls while they are up, and beside an open panel.
+        .padding(.top, model.controlsShown && model.panel == nil && !model.awaitingFrame ? 84 : 24).padding(.leading, 60).padding(.trailing, model.panel == nil ? 60 : PlayerPanel.width + 56)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .animation(Motion.quick, value: model.controlsShown)
         .onChange(of: model.tools.toast) { _, t in if let t { System.announce(t) } }
     }
 }

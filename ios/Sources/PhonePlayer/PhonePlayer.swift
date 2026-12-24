@@ -295,12 +295,13 @@ public final class PhonePlayer {
         core.set("sub-use-margins", "no")
         core.set("sub-scale", "1.35")
         if panscan != "0" { core.set("panscan", "0") }
+        // The window opens in the shape its layer has at that moment.
+        if Self.simulated { shaped(); sample.superlayer?.layoutIfNeeded() }
         pictures.route(toWindow: true) { [weak self] in DispatchQueue.main.async {
             guard let self, self.inWindow else { return }
             self.over(self.sample)
             then?()
         } }
-        if Self.simulated { shaped() }
         if state.paused { again() }
     }
 
@@ -320,7 +321,7 @@ public final class PhonePlayer {
     }
 
     /// A film that rests draws nothing by itself.
-    private func again() { core.command(["seek", "0", "relative+exact"]) }
+    fileprivate func again() { core.command(["seek", "0", "relative+exact"]) }
 
     /// The same decoder under its other name: mpv makes a new one and draws the frame it is at once more, without
     /// ever falling to its own on the CPU.
@@ -459,6 +460,7 @@ public struct PhoneVideo: UIViewRepresentable {
                 video.drawableSize = CGSize(width: size.width * video.contentsScale, height: size.height * video.contentsScale)
                 player.fit()
                 player.shaped()
+                if PhonePlayer.simulated, player.state.paused { player.again() }
             }
             player.black.frame = bounds
             // Only as large as the film: iOS grows and shrinks its window from here.

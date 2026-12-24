@@ -40,6 +40,8 @@ struct VolumeAnchor: UIViewRepresentable {
         v.isAccessibilityElement = false
         v.accessibilityElementsHidden = true
         v.addSubview(volume.view)
+        // Its AirPlay button would be read out though nobody can see it.
+        volume.view.subviews.filter { $0 is UIButton }.forEach { $0.alpha = 0 }
         return v
     }
     func updateUIView(_ v: UIView, context: Context) {}

@@ -60,7 +60,7 @@ struct PlayerPage: View {
     /// Till the screen has turned: at once where it already lies so, and never longer than a turn takes.
     private func turned(_ sideways: Bool) async {
         keeper.turn(sideways: sideways)
-        guard lies != sideways else { return }
+        guard lies != sideways, UIDevice.current.userInterfaceIdiom == .phone else { return }
         for _ in 0..<45 where lies != sideways { try? await Task.sleep(for: .milliseconds(20)) }
         // The page has its new size as the turn begins.
         try? await Task.sleep(for: .milliseconds(320))
@@ -76,6 +76,8 @@ struct PlayerStage: View {
     @State private var skipped: Skipped?
     @State private var drawn: CGFloat = 0
     @State private var pressed = false
+    /// How much of the height the controls take from the subtitles while they are up.
+    @State private var cover = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     struct Skipped: Equatable { var forward: Bool, seconds: Int, turn: Int }
@@ -94,8 +96,8 @@ struct PlayerStage: View {
                 .accessibilityAddTraits(.isButton).accessibilityAction { toggleBars() }
             if !covered, model.state.buffering || model.state.seeking, !bars { ProgressView().controlSize(.large).tint(.white).allowsHitTesting(false).transition(.opacity) }
             if let skipped { SkipSign(skipped: skipped).transition(.opacity) }
-            ZStack { PlayerBars(model: model, app: app) }
-                .opacity(bars && drawn == 0 ? 1 : 0).allowsHitTesting(bars && drawn == 0).accessibilityElement(children: .contain).accessibilityHidden(!bars)
+            // Not only unseen: VoiceOver would find them, and iOS would show no volume of its own.
+            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, cover: $cover).transition(.opacity) } }
                 .animation(Motion.pick(bars ? Motion.quick : .easeOut(duration: 0.35), reduce: reduceMotion), value: bars && drawn == 0)
             PlayerPills(model: model, app: app, raised: bars)
             if model.tools.held != nil { FastSign(model: model).transition(.opacity) }
@@ -107,6 +109,7 @@ struct PlayerStage: View {
             NextAskWatch(model: model)
         }
         .modifier(RateKeeper(model: model))
+        .onChange(of: bars ? cover : 0) { model.coverShare = $1 }
         .foregroundStyle(Theme.ink)
         .animation(quick, value: covered)
         .animation(quick, value: model.failure)

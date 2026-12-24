@@ -83,6 +83,19 @@ extension PanelLine where More == EmptyView {
     init(title: String, detail: String? = nil, on: Bool = false, lines: Int = 1, go: @escaping () -> Void) { self.init(title: title, detail: detail, on: on, lines: lines, go: go) { EmptyView() } }
 }
 
+/// A quiet line that does something: as easy to hit as the others.
+private struct PanelMore: View {
+    let title: String
+    let go: () -> Void
+    var body: some View {
+        Button(action: go) {
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.leading)
+                .padding(.leading, 48).padding(.trailing, 18).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct PanelWords: View {
     /// Words read their own way, though the player around them never turns.
     static var direction: LayoutDirection { Words.current.language == "ar" ? .rightToLeft : .leftToRight }
@@ -104,8 +117,9 @@ private struct Shift: View {
         HStack(spacing: 4) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
-                if now != 0 { Button(tr("Reset to 0")) { to(0) }.buttonStyle(.plain).font(.footnote.weight(.medium)).foregroundStyle(Theme.inkMuted).transition(.opacity) }
+                if now != 0 { Text(tr("Reset to 0")).font(.footnote.weight(.medium)).foregroundStyle(Theme.inkMuted).transition(.opacity) }
             }
+            .frame(minHeight: 60).contentShape(.rect).onTapGesture { if now != 0 { to(0) } }
             Spacer(minLength: 6)
             step("minus", -0.1)
             Text(delayText(now)).font(.body.weight(.semibold).monospacedDigit()).frame(minWidth: 62).contentTransition(.numericText())
@@ -163,7 +177,7 @@ private struct SubtitleList: View {
                     }
                 }
                 if all.isEmpty { PanelWords(text: finder.searching ? tr("Looking for subtitles…") : tr("No subtitles"), busy: finder.searching) }
-                if !model.kid, !finder.searching { Button(tr("Search all sources again")) { finder.again() }.buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(Theme.inkMuted).padding(.leading, 48).frame(minHeight: 48) }
+                if !model.kid, !finder.searching { PanelMore(title: tr("Search all sources again")) { finder.again() } }
             }
             .padding(.bottom, 10)
         }
@@ -180,7 +194,7 @@ private struct SubtitleList: View {
         let many = unfolded.contains(l + "+") ? of.count : 6
         return Group {
             ForEach(of.prefix(many)) { line($0) }
-            if of.count > many { Button(tr("Load more")) { withAnimation(Motion.quick) { _ = unfolded.insert(l + "+") } }.buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(Theme.inkMuted).padding(.leading, 48).frame(minHeight: 44) }
+            if of.count > many { PanelMore(title: tr("Load more")) { withAnimation(Motion.quick) { _ = unfolded.insert(l + "+") } } }
         }
     }
 

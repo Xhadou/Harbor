@@ -32,8 +32,15 @@ final class PlayerInput {
         })
     }
 
-    /// Controls that leave by themselves would take what VoiceOver stands on.
-    func tick(_ model: PlayerModel) { if UIAccessibility.isVoiceOverRunning, model.controlsShown { model.activity() } }
+    /// A film that rests has its controls up, whoever paused it, till they are tapped away. And controls that leave
+    /// by themselves would take what VoiceOver stands on.
+    func tick(_ model: PlayerModel) {
+        let rests = model.state.paused && !model.awaitingFrame
+        if rests, !rested { model.activity() }
+        rested = rests
+        if model.controlsShown, rests || UIAccessibility.isVoiceOverRunning { model.lastActivity = Date() }
+    }
+    private var rested = false
 
     func stop() {
         watchers.forEach(NotificationCenter.default.removeObserver)

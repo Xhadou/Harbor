@@ -73,7 +73,7 @@ final class PlayerModel {
     @ObservationIgnored private(set) var rules = TrackRules()
     /// mpv options typed under Settings › mpv.conf: nothing else sets these.
     @ObservationIgnored private(set) var ownOptions: Set<String> = []
-    @ObservationIgnored private var lastActivity = Date()
+    @ObservationIgnored var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
     @ObservationIgnored private(set) var tracksApplied = false
