@@ -514,9 +514,11 @@ final class LiveModel {
     // MARK: Playing
 
     /// `slot`: a programme that is over, from the provider's archive where it has one.
-    func play(_ ch: LiveChannel, _ slot: GuideSlot? = nil) {
+    /// `docked`: small, over the page of the match it shows.
+    func play(_ ch: LiveChannel, _ slot: GuideSlot? = nil, docked: Bool = false) {
         let ch = home?.channel(ch.id) ?? ch
-        if seat == nil, app.extras.party.joined { return leaveParty(for: ch) { [weak self] in self?.play(ch, slot) } }
+        if seat == nil, app.extras.party.joined { return leaveParty(for: ch) { [weak self] in self?.play(ch, slot, docked: docked) } }
+        if seat != nil, !docked { app.expandPlayer() }
         if let slot, let g = guide?.guide, let url = Catchup.url(ch, startMs: slot.startMs, endMs: slot.endMs, nowMs: nowMs()) {
             var r = LiveModel.request(ch, now: g.programme(slot), url: url, name: g.title(slot))
             r.replay = true
@@ -527,7 +529,7 @@ final class LiveModel {
         if let seat { return seat.go(to: ch, from: seat.open ? neighbours(of: ch, in: seat.browse) : nil) }
         tuned = ch
         played(ch)
-        app.start(LiveModel.request(ch, now: guide?.now(ch, nowMs()).current))
+        app.start(LiveModel.request(ch, now: guide?.now(ch, nowMs()).current), docked: docked)
     }
 
     /// A room can't follow a channel: whoever wants one goes alone, if they say so (together-leave-for-live-modal.tsx).

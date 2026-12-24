@@ -91,6 +91,8 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     var more: (() -> Void)?
     /// A poster's width while its preview is open; nil where none opens.
     var opens: CGFloat?
+    /// Counted up, the row moves on by a card, and from its end back to its start.
+    var turn = 0
     /// How a card goes when its item does.
     var leaves = AnyTransition.opacity
     let press: (Item, CGRect?) -> Void
@@ -111,6 +113,13 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
         let start = CGFloat(i) * (cell + spacing), end = start + opens + Theme.pageInset * 2
         let x = min(start, max(span.x, end - span.width))
         if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x - Theme.pageInset) } }
+    }
+
+    private func moveOn() {
+        guard direction == .leftToRight, span.width > 0 else { return }
+        let end = CGFloat(items.count) * (cell + spacing) - spacing + Theme.pageInset * 2 - span.width
+        let x = span.x >= end - 4 ? 0 : min(span.x + cell + spacing, end)
+        withAnimation(.easeInOut(duration: 0.8)) { position.scrollTo(x: max(0, x) - Theme.pageInset) }
     }
 
     var body: some View {
@@ -136,6 +145,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             CGPoint(x: g.scrolled(direction, inset: inset), y: g.containerSize.width)
         } action: { _, now in span.x = now.x; span.width = now.y }
         .onChange(of: open) { _, o in if let o, o.row == row { makeRoom(for: o) } }
+        .onChange(of: turn) { moveOn() }
         .task {
             while !atOnce, begun <= 8, (try? await Task.sleep(for: .milliseconds(16))) != nil { begun += 1 }
         }

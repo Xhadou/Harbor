@@ -31,7 +31,7 @@ struct LiveGridView: View {
                     .frame(width: GroupsColumn.width).transition(.opacity)
             }
             if browse.mode == .guide, !browse.shown.isEmpty {
-                LiveGuideView(model: model, live: live, browse: browse, channels: browse.shown, hands: hands, playing: playing, leave: narrow ? nil : { inGroups = true }, play: live.play, details: details)
+                LiveGuideView(model: model, live: live, browse: browse, channels: browse.shown, hands: hands, playing: playing, leave: narrow ? nil : { inGroups = true }, play: { live.play($0, $1) }, details: details)
                     .padding(.leading, narrow ? Theme.pageInset - 14 : 6)
             } else { channels }
         }

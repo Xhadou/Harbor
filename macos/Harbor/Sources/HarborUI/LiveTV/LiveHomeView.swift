@@ -28,7 +28,8 @@ struct LiveHomeView: View {
                     if !front.spotlight.isEmpty {
                         LiveHero(live: live, channels: front.spotlight, width: width - Theme.pageInset * 2, still: !active).padding(.horizontal, Theme.pageInset)
                     }
-                    if let matches { LiveSportsRow(model: model, sports: matches, nav: nav, cell: CardSizes(width: width, windowWidth: windowWidth).wide).transition(.opacity) }
+                    if let matches { LiveSportsRow(model: model, sports: matches, nav: nav, cell: CardSizes(width: width, windowWidth: windowWidth).wide, front: active && !model.covered).transition(.opacity) }
+                    else if model.extras.sports.isOffered, model.extras.sports.consent == .unknown { LiveSportsInvite(model: model).transition(.opacity) }
                     if !front.onNow.isEmpty { row("onnow", tr("On now"), front.onNow, cell, height, slot, first: true, programmeFirst: true) }
                     let own = front.rails.prefix { ["recent", "fav"].contains($0.id) || live.prefs.pinned.contains($0.group ?? "") }
                     ForEach(own) { rail($0, cell, height, slot, first: true) }

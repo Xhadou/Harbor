@@ -39,7 +39,13 @@ public struct SportsData: Decodable, Sendable {
         public var broadcasts: [Broadcast]?
     }
 
-    public struct EsportsMap: Decodable, Hashable, Sendable, Identifiable { public var id: String, name: String, image: String, source: String }
+    public struct EsportsMap: Decodable, Hashable, Sendable, Identifiable {
+        /// One floor of a map with several.
+        public struct Layer: Decodable, Hashable, Sendable { public var name: String, image: String, fallbackImage: String? }
+        public var id: String, name: String, image: String, source: String
+        public var fallbackImage: String?
+        public var layers: [Layer]?
+    }
 
     public var leagues: [SportsLeague] = []
     var espn = 0

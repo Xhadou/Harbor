@@ -36,6 +36,7 @@ public final class AppModel {
     var trailer: TrailerRequest?
     /// The film plays in a window of its own and Harbor is there to browse.
     var playingAside = false
+    let sideDock = PlayerDock()
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
     /// The player or a trailer covers the window: nothing under it goes elsewhere.
@@ -1009,7 +1010,8 @@ public final class AppModel {
                          source: LastSource(videoId: req.videoId, url: req.kept, addon: req.addon, bingeGroup: req.bingeGroup))
     }
 
-    func start(_ req: PlaybackRequest) {
+    /// `docked`: small, over the page it was asked from.
+    func start(_ req: PlaybackRequest, docked: Bool = false) {
         var req = req
         req.queueId = extras.lineup.claim(req)
         let asked = req
@@ -1017,7 +1019,7 @@ public final class AppModel {
         extras.continued.played(req)
         if playback == nil { extras.taste.began() }
         // Something else plays in its own window: this takes its place.
-        let open = { withAnimation(Motion.pick(Motion.film, reduce: self.reduceMotion)) { self.playback = asked } }
+        let open = { withAnimation(Motion.pick(Motion.film, reduce: self.reduceMotion)) { self.place(docked: docked); self.playback = asked } }
         guard playback != nil else { return open() }
         extras.party.movingOn { leavePlayer?() }
         nextFrame(open)

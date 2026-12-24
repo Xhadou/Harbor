@@ -38,6 +38,8 @@ public struct AthleteClip: Codable, Hashable, Sendable, Identifiable {
     public var image: String?
     public var url: String
     public var duration: String?, published: String?
+    /// Who put it out, and its id at YouTube when it is from there.
+    public var publisher: String?, tube: String?
     var expiresAt: Double?
 }
 

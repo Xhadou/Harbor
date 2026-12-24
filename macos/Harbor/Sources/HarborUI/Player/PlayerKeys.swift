@@ -45,6 +45,11 @@ final class WheelWatch {
     }
 
     private func take(_ e: NSEvent, _ model: PlayerModel) -> Bool {
+        if let app = model.appModel, app.docked {
+            guard app.sideDock.overSound, e.window === PlayerModel.window else { return false }
+            if let next = wheel.next(e, model) { model.setVolume(next * 100) }
+            return true
+        }
         guard e.window != nil, e.window === PlayerModel.window, e.window?.attachedSheet == nil, model.takesWheel, !PanelDesk.hasKeys,
               e.modifierFlags.isDisjoint(with: [.command, .control]) else { return false }
         var under = e.window?.contentView?.superview?.hitTest(e.locationInWindow)
@@ -110,6 +115,8 @@ extension PlayerModel {
 
     /// True when the key was the player's.
     func key(_ e: NSEvent) -> Bool {
+        // The page behind the small player has the keys.
+        if app?.docked == true { return false }
         let stroke = KeyStroke(e)
         if pip.on { return pip.hasKeys && !PanelDesk.hasKeys && inPicture(e, stroke) }
         guard let window = NSApp.keyWindow, window === Self.window else { return false }

@@ -30,14 +30,15 @@ public struct RootView: View {
                     .transition(screenTransition)
             }
             if let request = model.playback {
-                PlayerScreen(app: model, request: request)
-                    .opacity(model.playingAside ? 0 : 1)
-                    .allowsHitTesting(!model.playingAside)
-                    .accessibilityHidden(model.playingAside)
+                let away = model.playingAside && !model.sideDock.on
+                PlayerPlace(app: model) { PlayerScreen(app: model, request: request, film: $0) }
+                    .opacity(away ? 0 : 1)
+                    .allowsHitTesting(!away)
+                    .accessibilityHidden(away)
                     .id(request.id)
                     .zIndex(10)
                     // One picture into the other, both ways; scaled, the film would jump as its layer goes.
-                    .transition(.opacity)
+                    .transition(model.sideDock.on && !reduceMotion ? .opacity.combined(with: .offset(y: 28)) : .opacity)
             }
             if let r = model.choosingSubtitles {
                 SubtitleStep(app: model, request: r)

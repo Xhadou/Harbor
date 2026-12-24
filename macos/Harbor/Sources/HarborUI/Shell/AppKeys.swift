@@ -20,7 +20,7 @@ struct AppKeys: ViewModifier {
 
     /// Never while something is typed, over a question, or while a shortcut is being picked.
     private func taken(_ e: NSEvent) -> Bool {
-        guard !PanelDesk.hasKeys, !e.isARepeat, model.phase == .main, model.playback == nil, !KeyCapture.busy, let window = e.window, window.attachedSheet == nil, !(window.firstResponder is NSText) else { return false }
+        guard !PanelDesk.hasKeys, !e.isARepeat, model.phase == .main, model.playback == nil || model.docked, !KeyCapture.busy, let window = e.window, window.attachedSheet == nil, !(window.firstResponder is NSText) else { return false }
         let picked = Hotkeys.picked(model.settings), key = e.webKey
         guard let hit = Hotkeys.app.first(where: { Hotkeys.binding($0, picked) == key }) else { return false }
         switch hit.id {
