@@ -44,6 +44,7 @@ struct Portrait: View {
     /// What the person's page grows out of.
     var grows: String?
     @Environment(\.zoom) private var zoom
+    @Environment(\.dynamicTypeSize) private var type
     @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 104
 
     var body: some View {
@@ -54,7 +55,7 @@ struct Portrait: View {
                 Text(name).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink)
                 Text(note?.nilIfBlank ?? " ").font(.caption).foregroundStyle(Theme.inkMuted)
             }
-            .lineLimit(1)
+            .lineLimit(type.isAccessibilitySize ? 2 : 1)
         }
         .frame(width: w, alignment: .leading)
     }

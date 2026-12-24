@@ -22,7 +22,7 @@ struct EpisodesPart: View {
                     HStack(spacing: 8) {
                         SeasonMenu(desk: desk)
                         Spacer(minLength: 0)
-                        Button { sheet = .episodes } label: { Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).frame(width: 44, height: 44).contentShape(.rect) }
+                        Button { sheet = .episodes } label: { Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.accessibility1).frame(width: 44, height: 44).contentShape(.rect) }
                             .buttonStyle(.sinks).foregroundStyle(Theme.ink).accessibilityLabel(tr("Search episodes"))
                     }
                     .padding(.leading, Theme.inset).padding(.trailing, 8)
