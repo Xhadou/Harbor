@@ -149,7 +149,7 @@ final class PictureInPicture {
         if !FilmKeeper.shared.pageUp { await Way.shared.closeSheets() }
         model.player.aside = false
         app.playingAside = false
-        for _ in 0..<75 where !FilmKeeper.shared.filmSeen { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<125 where !FilmKeeper.shared.filmSeen { try? await Task.sleep(for: .milliseconds(20)) }
         return FilmKeeper.shared.filmSeen
     }
 

@@ -85,6 +85,22 @@ final class FilmLeftTests {
         m.close()
     }
 
+    /// Reloaded, and its source is gone just then.
+    @Test func tryingAgainAfterAFailedReloadGoesOnWhereItWas() async throws {
+        let file = try AwayAndBackTests.file(seconds: 300), away = file + ".away"
+        let m = try await running(request(file))
+        m.player.seek(to: 100)
+        try await until { m.state.position >= 100 && !m.state.seeking }
+        try FileManager.default.moveItem(atPath: file, toPath: away)
+        m.reload()
+        try await until { m.failure != nil }
+        try FileManager.default.moveItem(atPath: away, toPath: file)
+        m.retry()
+        try await until { m.failure == nil && m.state.started && m.state.position > 0 }
+        #expect(m.state.position >= 99)
+        m.close()
+    }
+
     /// Asked for with its button; leaving the app opens it another time, by itself.
     @Test func aWindowThatFailedIsNoLongerAskedFor() async throws {
         let m = try await running(request(try AwayAndBackTests.file(seconds: 300)))

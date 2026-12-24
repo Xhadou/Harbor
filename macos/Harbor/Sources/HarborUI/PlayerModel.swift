@@ -251,6 +251,8 @@ final class PlayerModel {
     /// the file before.
     private var filesBefore = 0
     @ObservationIgnored private var attempt = SourceAttempt.first
+    /// Where it was to go on from the last time it was opened: a try that shows nothing leaves that as the place.
+    @ObservationIgnored private var askedFrom: Int?
     @ObservationIgnored private var opening: Task<Void, Never>?
     @ObservationIgnored private var watchingSwarm: Task<Void, Never>?
     /// A broken connection has been picked up again once.
@@ -288,6 +290,7 @@ final class PlayerModel {
 
     func open(attempt: SourceAttempt, startMs: Int?) {
         self.attempt = attempt
+        askedFrom = startMs
         failure = nil
         opening?.cancel()
         if tracksApplied, current {
@@ -400,7 +403,7 @@ final class PlayerModel {
     /// The same again some other way, or the card that says what happened.
     private func failed(status: Int?, code: String? = nil) {
         if live?.failed(status) == true { return }
-        let place = state.position > 5 && current ? state.positionMs : request.startMs
+        let place = state.position > 5 && current ? state.positionMs : askedFrom
         let next = attempt.next(local: !request.isRemote, torrent: opened?.torrent != nil || swarm != nil,
                                 live: request.isLive, hasEngine: Engine.isBuilt, refused: status)
         if let next {
@@ -409,6 +412,7 @@ final class PlayerModel {
             open(attempt: next, startMs: place)
         } else if request.auto, !cameUp, giveUp("load-failed") {
         } else {
+            askedFrom = place
             failure = SourceError(status: status, host: sourceHost, exhausted: request.auto && !cameUp && gaveWay > 0)
             failure?.said = state.error?.message
             if reloading { tools.tell(tr("Couldn't reload the stream. Try picking another source.")) }
@@ -529,7 +533,7 @@ final class PlayerModel {
         askedAt = Date()
         pillGone = false; brokeDown = false
         swarm = nil
-        open(attempt: .first, startMs: state.position > 5 ? state.positionMs : request.startMs)
+        open(attempt: .first, startMs: state.position > 5 ? state.positionMs : askedFrom)
     }
 
     /// The same source once more, at the place it is at; a film that stood still stays so (player.tsx reloadSource).
@@ -538,7 +542,7 @@ final class PlayerModel {
         reloading = true
         tools.tell(tr("Reloading the stream…"))
         staysPaused = resting && state.started && failure == nil
-        let place = request.isLive ? nil : state.position > 5 ? state.positionMs : failure == nil ? nil : request.startMs
+        let place = request.isLive ? nil : state.position > 5 ? state.positionMs : failure == nil ? nil : askedFrom
         askedAt = Date()
         pillGone = false; brokeDown = false
         swarm = nil
