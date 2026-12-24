@@ -19,20 +19,23 @@ struct DigitPad: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            if let face, !size.isAccessibilitySize { Face(profile: face, size: 76) }
-            VStack(spacing: 8) {
-                Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text(said ?? text).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2, reservesSpace: true).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
+            if let face, !size.isAccessibilitySize { Face(profile: face, size: 84).modifier(FliesIn()).zIndex(1) }
+            VStack(spacing: 24) {
+                VStack(spacing: 8) {
+                    Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    Text(said ?? text).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2, reservesSpace: true).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
+                }
+                .multilineTextAlignment(.center).animation(Motion.quick, value: said)
+                HStack(spacing: 20) { ForEach(0..<4, id: \.self) { i in Circle().fill(i < digits.count ? Theme.ink : .clear).stroke(Theme.ink.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14) } }
+                    .modifier(Shake(turns: reduceMotion ? 0 : CGFloat(wrong))).animation(.linear(duration: 0.4), value: wrong)
+                    .accessibilityElement().accessibilityLabel(tr("PIN")).accessibilityValue("\(digits.count)")
+                VStack(spacing: 14) {
+                    ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["other", "0", "delete"]], id: \.self) { row in HStack(spacing: 24) { ForEach(row, id: \.self) { key($0) } } }
+                }
+                // Digits run from the left in every language, and the keys keep their size.
+                .environment(\.layoutDirection, .leftToRight).dynamicTypeSize(...DynamicTypeSize.xxxLarge).disabled(waits > 0).opacity(waits > 0 ? 0.4 : 1).animation(Motion.quick, value: waits > 0)
             }
-            .multilineTextAlignment(.center).animation(Motion.quick, value: said)
-            HStack(spacing: 20) { ForEach(0..<4, id: \.self) { i in Circle().fill(i < digits.count ? Theme.ink : .clear).stroke(Theme.ink.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14) } }
-                .modifier(Shake(turns: reduceMotion ? 0 : CGFloat(wrong))).animation(.linear(duration: 0.4), value: wrong)
-                .accessibilityElement().accessibilityLabel(tr("PIN")).accessibilityValue("\(digits.count)")
-            VStack(spacing: 14) {
-                ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["other", "0", "delete"]], id: \.self) { row in HStack(spacing: 24) { ForEach(row, id: \.self) { key($0) } } }
-            }
-            // Digits run from the left in every language, and the keys keep their size.
-            .environment(\.layoutDirection, .leftToRight).dynamicTypeSize(...DynamicTypeSize.xxxLarge).disabled(waits > 0).opacity(waits > 0 ? 0.4 : 1).animation(Motion.quick, value: waits > 0)
+            .modifier(RisesIn())
         }
         .sensoryFeedback(.error, trigger: wrong)
         .task(id: wrong) {
@@ -55,7 +58,7 @@ struct DigitPad: View {
         case "other": if let other { quiet(other.symbol, other.label, other.go) } else { Color.clear.frame(width: 76, height: 72) }
         case "delete": quiet("delete.backward", tr("Delete")) { if !digits.isEmpty { digits.removeLast() } }.opacity(digits.isEmpty ? 0 : 1).disabled(digits.isEmpty)
         default:
-            Button { type(k) } label: { Text(verbatim: k).font(.title).frame(width: 76, height: 72).background(Theme.elevated, in: .capsule).contentShape(.capsule) }
+            Button { type(k) } label: { Text(verbatim: k).font(.title).frame(width: 76, height: 72).background(.white.opacity(0.15), in: .capsule).contentShape(.capsule) }
                 .buttonStyle(Sinks(to: 0.9))
         }
     }
@@ -124,7 +127,7 @@ struct PinPad: View {
                         Spacer(minLength: 0)
                         Button(tr("Forgot PIN?")) { turn(true) }
                     }
-                    .buttonStyle(QuietWords()).frame(maxWidth: 320)
+                    .buttonStyle(QuietWords()).frame(maxWidth: 320).modifier(RisesIn())
                 }
                 // Larger words would push the keys off the screen.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
