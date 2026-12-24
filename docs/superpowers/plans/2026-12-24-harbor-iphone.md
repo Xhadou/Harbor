@@ -53,9 +53,9 @@
 
 ### Task 2: Home and Discover
 
-**Files:** own `Pages/Home/`, `Pages/Discover/` (`DiscoverPage`, `FeedPage(place:)`, `CataloguesPage`, `CuratedPage(name:)`, `AwardPage(award:)`, `BrandsPage(kind:)`, `ServicePage(service:)`, `FolderPage(row:folder:list:)`); may extend `Look/{Hero,Shelf,Cards}.swift`. Test: `HomeTests.swift`, `DiscoverTests.swift`.
+**Files:** own `Pages/Home/`, `Pages/Discover/` (`DiscoverPage`, `FeedPage(place:)`, `CataloguesPage`, `CuratedPage(name:)`, `AwardPage(award:)`, `BrandsPage(kind:)`, `ServicePage(service:)`, `FolderPage(row:folder:list:)`) and `Pages/Lists/GridPage.swift` (`GridPage(list:)`); may extend `Look/{Hero,Shelf,Cards}.swift`. Test: `HomeTests.swift`, `DiscoverTests.swift`.
 
-**Interfaces — consumes:** Task 1; shared `HomeModels`, `HomeArranging` (`app.homeArrangement`), `LaterHomeRows`, `SourceRows`, `TrackerRows`, `DiscoverModel`, `FeedModel`, `GridModel`, `ServiceModel`, `AiDesk`. **Produces:** `FilterSheet` and `FilterState` (genre, year, service, sort) used by Task 3's `GridPage`.
+**Interfaces — consumes:** Task 1; shared `HomeModels`, `HomeArranging` (`app.homeArrangement`), `LaterHomeRows`, `SourceRows`, `TrackerRows`, `DiscoverModel`, `FeedModel`, `GridModel`, `ServiceModel`, `AiDesk`. **Produces:** `FilterSheet` and `FilterState` (genre, year, service, sort) in `GridPage`, which Tasks 3 and 5 open with `Page.list`.
 
 - [ ] Tests first: Home's order and hidden rows come from the profile's settings, for a child and for a profile without Stremio; an empty row isn't shown; a filter changed twice asks once for the last; the hero doesn't turn while touched, covered or under Reduce Motion
 - [ ] Hero: textless portrait artwork from TMDB where there is one (the backdrop otherwise), about two thirds of the page, swiped by hand; the logo is not repeated in the picture
@@ -66,13 +66,13 @@
 
 ### Task 3: Titles, people, lists and Sources
 
-**Files:** own `Pages/Title/`, `Pages/Lists/` (`GridPage(list:)`, `PersonView(person:)`, `PeoplePage`, `SagaPage(saga:)`), `Pages/Sources/`. Test: `TitleTests.swift`, `SourcesTests.swift`.
+**Files:** own `Pages/Title/`, `Pages/Lists/` except `GridPage` (`PersonView(person:)`, `PeoplePage`, `SagaPage(saga:)`), `Pages/Sources/`. Test: `TitleTests.swift`, `SourcesTests.swift`.
 
-**Interfaces — consumes:** Task 1; shared `TitleModel`, `EpisodesModel`, `EpisodeModel`, `EpisodeText`, `ReviewsModel`, `CommentsModel`, `LetterboxdModel`, `PersonModel`, `PeopleModel`, `SagasModel`, `GridModel`, `SourceDesk`, `RightSource`, `PickerState`, `StreamBadgeRules`. **Produces:** `EpisodeRow(video:title:)` and `SourceList(request:onPick:)`, which the player's panels (Task 4) use later; until then Task 4 keeps to its own.
+**Interfaces — consumes:** Task 1; shared `TitleModel`, `EpisodesModel`, `EpisodeModel`, `EpisodeText`, `ReviewsModel`, `CommentsModel`, `LetterboxdModel`, `PersonModel`, `PeopleModel`, `SagasModel`, `SourceDesk`, `RightSource`, `PickerState`, `StreamBadgeRules`. **Produces:** `EpisodeRow(video:title:)` and `SourceList(request:onPick:)`, which the player's panels (Task 4) use later; until then Task 4 keeps to its own.
 
 - [ ] Tests first: the main button's words and act for new, begun, finished, unreleased, next episode; two scores in the order IMDb, Rotten Tomatoes, then the others (anime three, with MyAnimeList); Sources' order and filter; Play with nothing to pick by itself opens the list; a child is kept from a title over its age
 - [ ] Title page as the spec's text, in its order; Trailer in a sheet with sound; season by `Menu`; episodes as wide cards; long shows (1,000 episodes) scroll without a wait
-- [ ] Episode page; person, people, saga and grid pages
+- [ ] Episode page; person, people and saga pages
 - [ ] Sources sheet: medium detent first, large by pulling; states for looking, none found, addon failed, debrid key missing
 - [ ] Looked at as in Task 2, and: no artwork, no logo, very long name, unreleased, a film with one source and a show with 200
 
