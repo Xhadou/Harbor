@@ -1,20 +1,17 @@
 import HarborKit
 import SwiftUI
 
-/// "Anime4K A" at the top while its shaders really run (anime4k-indicator.tsx). mpv is asked what it
-/// drew with, every two seconds and only while the badge could be seen: a chain that didn't compile
-/// is still in the list of shaders.
+/// "Anime4K A" at the top while its shaders really run (anime4k-indicator.tsx).
 struct AnimeBadge: View {
     let model: PlayerModel
-    @State private var runs = false
     private var tools: PlayerTools { model.tools }
     /// What a key said, or the volume, stands in the same place.
     private var cardThere: Bool { model.extras.cardPlace == .top && (tools.volumeShown || tools.flash != nil) }
 
     var body: some View {
-        let picture = model.picture, asks = model.controlsShown && picture.namesAnime4K && !model.awaitingFrame && !cardThere
+        let picture = model.picture, shown = model.controlsShown && picture.namesAnime4K && !model.awaitingFrame && !cardThere
         ZStack {
-            if asks, runs {
+            if shown {
                 HStack(spacing: 7) {
                     Image(systemName: "sparkles").font(.system(size: 11, weight: .semibold))
                     Text(verbatim: "Anime4K")
@@ -26,24 +23,19 @@ struct AnimeBadge: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .animation(.easeOut(duration: 0.3), value: asks && runs)
+        .animation(.easeOut(duration: 0.3), value: shown)
         .padding(.top, 52)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .allowsHitTesting(false)
-        .task(id: asks) {
-            while asks, !Task.isCancelled {
-                let passes = await model.player.property("vo-passes")
-                guard !Task.isCancelled else { return }
-                runs = passes?.contains("Anime4K") == true
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
     }
 }
 
 extension PictureModel {
     /// The viewer chose Anime4K and wants to see it said. Smart picture runs passes of it unasked.
-    var namesAnime4K: Bool { !shaders.smart && shaders.anime4k && shaders.anime4kHere && indicates }
+    var namesAnime4K: Bool { !shaders.smart && indicates && animeRuns }
+
+    /// mpv took its files and could build them.
+    private var animeRuns: Bool { running.contains { $0.hasPrefix("Anime4K") } && !drawnWrong }
 
     var anime4kMode: String { shaders.anime4kPick == "auto" ? shaders.autoMode : shaders.anime4kPick == "off" ? tr("Off") : shaders.anime4kPick }
 }

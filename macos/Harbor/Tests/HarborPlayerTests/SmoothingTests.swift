@@ -27,4 +27,13 @@ import Testing
         #expect(await player.property("display-fps-override").flatMap(Double.init) == 59.94)
         await player.shutdown()
     }
+
+    /// The Anime4K badge goes by this.
+    @Test func aShaderThatCantBeBuiltIsNoticed() {
+        let state = PlayerState()
+        state.apply([.log(level: "warn", prefix: "libmpv_render", text: "shader cache is old"), .log(level: "error", prefix: "ffmpeg", text: "shader")])
+        #expect(!state.shadersFailed)
+        state.apply([.log(level: "error", prefix: "libmpv_render", text: "fragment shader source:")])
+        #expect(state.shadersFailed)
+    }
 }

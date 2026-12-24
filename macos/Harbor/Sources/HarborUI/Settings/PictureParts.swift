@@ -244,6 +244,7 @@ struct ToneCurvePart: View {
         VStack(alignment: .leading, spacing: 14) {
             SettingLine(id: "mpvTweaks.tone-mapping", title: tr("Tone-mapping curve"),
                         desc: tr("Controls how bright highlights are reduced to fit your display. The diagrams illustrate each curve."), step: { step(now, $0) }) {}
+                .padding(.horizontal, -14)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 172), spacing: 10)], spacing: 10) {
                 ForEach(Self.kinds, id: \.value) { k in Card(label: tr(k.label), kind: k.value, on: k.value == now) { put(k.value) } }
             }
