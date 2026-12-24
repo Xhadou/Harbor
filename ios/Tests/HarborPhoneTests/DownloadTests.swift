@@ -339,4 +339,64 @@ final class DownloadOwnerTests {
         try await until { c[id]?.status == .error }
         #expect(c[id]?.error == "Add a debrid provider in Settings first.")
     }
+
+    // MARK: Whoever is there when a film is ready
+
+    private func enter(_ id: String) async throws {
+        app.active = person(id)
+        app.go(.main)
+        try await until { app.phase == .main }
+    }
+
+    /// A saved film, there without having been fetched.
+    private func saved(_ c: DownloadCenter) async throws -> DownloadItem {
+        let film = try await SlowFilm(.init(pause: .zero))
+        let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: source(film.address)))
+        try await until { c[id]?.status == .done }
+        return try #require(c[id])
+    }
+
+    @Test func aSavedFilmOpensForWhoeverPressedPlay() async throws {
+        let c = center()
+        try await enter("p1")
+        c.play(try await saved(c))
+        await c.opening?.value
+        #expect(app.playback?.title.id == "tt1")
+    }
+
+    @Test func aSavedFilmNeverOpensUnderAnotherProfile() async throws {
+        let c = center()
+        try await enter("p1")
+        let d = try await saved(c)
+        // At the picker the one before is still the active one.
+        c.play(d)
+        app.go(.who)
+        await c.opening?.value
+        #expect(app.phase == .who && app.active?.syncId == "p1" && app.playback == nil)
+        try await enter("p1")
+        c.play(d)
+        app.go(.who)
+        try await enter("p2")
+        await c.opening?.value
+        #expect(app.playback == nil)
+    }
+
+    @Test func aCopyAtHomeNeverOpensAtThePicker() async throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appending(path: "home.mkv")
+        try Data(count: 64).write(to: file)
+        let copy = HeldCopy.local(LocalFile(path: file.path, filename: "home.mkv", title: "Film", type: .movie, addedAt: 1))
+        let r = SourcesRequest(title: TitleRef(id: "tt1", type: "movie", name: "Film"), videoId: "tt1"), meta = Meta(id: "tt1", type: "movie", name: "Film")
+        for later in [Duration.zero, .milliseconds(10)] {
+            try await enter("p1")
+            async let opened = app.play(copy, for: r, meta: meta)
+            try await Task.sleep(for: later)
+            app.go(.who)
+            #expect(await opened == false)
+            #expect(app.playback == nil)
+        }
+        try await enter("p1")
+        #expect(await app.play(copy, for: r, meta: meta))
+        #expect(app.playback?.title.id == "tt1")
+    }
 }

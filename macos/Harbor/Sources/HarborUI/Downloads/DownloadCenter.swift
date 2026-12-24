@@ -22,6 +22,8 @@ final class DownloadCenter {
     @ObservationIgnored private var headers: [String: [String: String]] = [:]
     @ObservationIgnored private var torrents: [String: OpenTorrent] = [:]
     @ObservationIgnored private var keeping: Task<Void, Never>?
+    /// The film that was asked for last, on its way to the player.
+    @ObservationIgnored private(set) var opening: Task<Void, Never>?
     @ObservationIgnored let host: DownloadHost
 
     enum Trouble: LocalizedError {
@@ -305,9 +307,12 @@ final class DownloadCenter {
     /// Plays the saved file, online or not.
     func play(_ d: DownloadItem, fromStart: Bool = false) {
         guard FileManager.default.fileExists(atPath: d.path) else { return complain(Trouble.missing) }
-        Task {
+        let app = extras.app, who = app.active?.syncId
+        opening = Task {
             let request = await request(d, fromStart: fromStart)
-            extras.app.start(request)
+            // Somebody else may be at it by now.
+            guard app.isStillIn(who) else { return }
+            app.start(request)
         }
     }
 
