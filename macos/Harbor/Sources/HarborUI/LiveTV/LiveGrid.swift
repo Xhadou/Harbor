@@ -208,24 +208,12 @@ private struct CellButtons: View {
     var body: some View {
         if nav.lit(id).on {
             let kept = live.isFavorite(channel), pinned = live.isPinned(channel)
-            HStack(spacing: 6) {
-                button("info", tr("View details"), details)
-                button(pinned ? "pin.slash.fill" : "pin", pinned ? tr("Unpin channel") : tr("Pin to top")) { live.togglePin(channel) }
-                button(kept ? "star.fill" : "star", kept ? tr("Remove from favorites") : tr("Add to favorites")) { live.toggleFavorite(channel) }
-            }
-            .padding(6)
-            .transition(.opacity.animation(Motion.quick))
+            CardTools(nav: nav, id: id, axis: .horizontal, tools: [
+                CardTool("info", tr("View details"), go: details),
+                CardTool(pinned ? "pin.slash.fill" : "pin", pinned ? tr("Unpin channel") : tr("Pin to top")) { live.togglePin(channel) },
+                CardTool(kept ? "star.fill" : "star", kept ? tr("Remove from favorites") : tr("Add to favorites")) { live.toggleFavorite(channel) },
+            ])
         }
-    }
-
-    private func button(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white).contentTransition(.symbolEffect(.replace))
-                .frame(width: 32, height: 32).background(.black.opacity(0.55), in: .circle).contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .onHover { nav.hover(id, $0) }
-        .help(label).accessibilityLabel(label)
     }
 }
 

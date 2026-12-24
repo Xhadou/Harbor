@@ -222,9 +222,19 @@ struct LocalTab: View {
         return CardButton(id: CardID(row: "local", item: g.id), nav: nav, press: { _ in
             if page.selecting { page.pick(g.id, through: list, range: NSEvent.modifierFlags.contains(.shift)) } else { model.openLocal(g) }
         }) { lit in
-            PosterCard(title: shown, width: w, lit: lit, watched: !g.isShow && session.isWatched(g.ref), caption: caption(g))
-                .overlay(alignment: .top) { if shown.poster == nil { NoPicture(lit: lit).frame(width: w, height: w * 1.5) } }
+            PosterCard(title: shown, width: w, lit: lit, watched: !g.isShow && session.isWatched(g.ref), caption: caption(g), badge: page.selecting ? nil : g.head.resolution?.uppercased() ?? tr("local"))
+                .overlay(alignment: .top) {
+                    ZStack {
+                        if shown.poster == nil { NoPicture(lit: lit) }
+                        if !page.selecting { CardPlay(lit: lit) }
+                        tags(g, hidden: page.selecting)
+                    }
+                    .frame(width: w, height: w * 1.5)
+                    .modifier(WithLift(on: lit, width: w))
+                }
                 .frame(height: look.height(poster: w * 1.5), alignment: .top)
+                // The awards would lie under the tags and the buttons.
+                .environment(\.cardDesk, nil)
                 .overlay(alignment: .topLeading) {
                     if page.selecting {
                         Image(systemName: on ? "checkmark" : "").font(.system(size: 12, weight: .bold)).foregroundStyle(.black)
@@ -235,7 +245,30 @@ struct LocalTab: View {
                 .animation(Motion.quick, value: on)
         }
         .accessibilityAddTraits(on ? .isSelected : [])
+        .overlay(alignment: .topTrailing) { if !page.selecting { CardTools(nav: nav, id: CardID(row: "local", item: g.id), tools: tools(g)) { menu(g) } } }
         .panelMenu { if !page.selecting { menu(g) } }
+    }
+
+    /// What the file is, on its picture: how many of it there are, and that nobody knows what it is.
+    private func tags(_ g: LocalGroup, hidden: Bool) -> some View {
+        let n = g.isShow ? g.episodes.count : g.files.count
+        return HStack(spacing: 0) {
+            if !hidden, g.files.contains(where: { $0.needsReview == true }) { CardTag(symbol: "questionmark", text: tr("review")).transition(.opacity) }
+            Spacer(minLength: 0)
+            if !hidden, n > 1 { CardTag(symbol: g.isShow ? "play.rectangle.on.rectangle" : "square.stack", text: n.formatted()).transition(.opacity) }
+        }
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .animation(Motion.quick, value: hidden)
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private func tools(_ g: LocalGroup) -> [CardTool] {
+        var out: [CardTool] = []
+        if g.head.isKnown { out.append(CardTool("info", tr("Open details")) { model.open(g.ref) }) }
+        out.append(CardTool("wand.and.sparkles", tr("Fix match")) { model.identify(g) })
+        if g.head.tmdbId != nil { out.append(CardTool("square.and.arrow.down", tr("Export .nfo and artwork")) { model.exportLocal([g]) }) }
+        out.append(CardTool("trash", g.files.count == 1 ? tr("Remove from library; keep file") : tr("Remove {count} entries from library; keep files", ["count": g.files.count])) { model.removeLocal([g]) })
+        return out
     }
 
     @ViewBuilder private func menu(_ g: LocalGroup) -> some View {
@@ -254,7 +287,7 @@ struct LocalTab: View {
         if g.isShow {
             let n = g.episodes.count
             if n == 1, let s = f.season, let e = f.episode { parts.append(tr("S{s} E{e}", ["s": s, "e": e])) } else { parts.append(episodeCount(n)) }
-        } else { parts.append(g.files.count > 1 ? tr("{n} versions", ["n": g.files.count]) : f.resolution?.uppercased()) }
+        } else if g.files.count > 1 { parts.append(tr("{n} versions", ["n": g.files.count])) }
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
 }

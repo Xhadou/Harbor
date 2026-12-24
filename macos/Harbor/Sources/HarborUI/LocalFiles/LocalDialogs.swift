@@ -11,8 +11,8 @@ struct ImportDialog: View {
         Chooser(title: tr("How should we import this folder?"),
                 note: notes == 0 ? tr("No .nfo files detected. TMDB matching is recommended.") : notes == 1 ? tr("Found {n} .nfo file in this folder.", ["n": 1]) : tr("Found {n} .nfo files in this folder.", ["n": notes]),
                 sections: [ChoiceSection(id: "how", choices: [
-                    choice(.tmdb, "sparkles", tr("Match with TMDB"), nil),
-                    choice(.nfo, "doc.text", tr("Import from .nfo files"), notes == 0 ? tr("No .nfo files here") : nil),
+                    choice(.tmdb, "sparkles", tr("Match with TMDB"), tr("Identify every file by its name and pull fresh titles and artwork from TMDB.")),
+                    choice(.nfo, "doc.text", tr("Import from .nfo files"), notes == 0 ? tr("No .nfo files here") : tr("Read titles, ids, and any poster/logo/backdrop already saved next to your files. Missing images are filled from TMDB.")),
                 ])], first: notes > 0 ? "nfo" : "tmdb", width: 460, close: close) { EmptyView() }
     }
 
@@ -22,7 +22,7 @@ struct ImportDialog: View {
                 Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Theme.inkMuted).frame(width: 34, height: 34).background(Theme.elevated, in: .rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
-                    if let text { Text(text).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
+                    if let text { Text(text).font(Typeface.small).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true) }
                 }
                 Spacer(minLength: 0)
                 PlayMark(lit: lit, symbol: "chevron.forward")

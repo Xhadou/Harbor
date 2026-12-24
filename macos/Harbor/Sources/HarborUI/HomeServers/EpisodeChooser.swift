@@ -30,9 +30,12 @@ struct EpisodeChooser: View {
     var symbol = "play.fill"
     let close: () -> Void
     @State private var season: Int?
-    @State private var videos: [Video] = []
+    @State private var meta: Meta?
+    /// Ticked to be saved together.
+    @State private var picked: Set<String> = []
     @State private var last: (season: Int, episode: Int)?
 
+    private var videos: [Video] { meta?.videos ?? [] }
     private var seasons: [Int] { Set(episodes.map(\.span.season)).sorted { ($0 == 0 ? .max : $0) < ($1 == 0 ? .max : $1) } }
     private var shown: Int { season.flatMap { seasons.contains($0) ? $0 : nil } ?? last.flatMap { l in seasons.contains(l.season) ? l.season : nil } ?? seasons.first ?? 1 }
     private var descending: Bool { model.flag("localEpisodeSortDesc") }
@@ -53,7 +56,7 @@ struct EpisodeChooser: View {
                         .scrollIndicators(.never).followsPick()
                     }
                     Spacer(minLength: 0)
-                    if let save, !list.isEmpty {
+                    if let save, !list.isEmpty, picked.isEmpty {
                         Button { save(list) } label: { Label(tr("Download this season"), systemImage: "arrow.down.to.line") }.buttonStyle(PillButton())
                     }
                     Button { model.change("localEpisodeSortDesc", .bool(!descending)) } label: {
@@ -62,12 +65,13 @@ struct EpisodeChooser: View {
                     .buttonStyle(PillButton())
                     .accessibilityLabel(tr("Sort episodes"))
                 }
+                if let save, !list.isEmpty { ticking(list, save) }
                 if list.isEmpty { Text(tr("No available episodes in this season.")).font(Typeface.body).foregroundStyle(Theme.inkMuted) }
             }
         }
         .task {
             if let at = await model.place(of: title)?.state.flatMap({ s in s.season.flatMap { a in s.episode.map { (a, $0) } } ?? seasonEpisode(title.id, s.videoId).map { ($0.season, $0.episode) } }) { last = at }
-            if let found = try? await model.meta(title).videos { withAnimation(Motion.quick) { videos = found } }
+            if let found = try? await model.meta(title) { withAnimation(Motion.quick) { meta = found } }
         }
     }
 
@@ -91,10 +95,39 @@ struct EpisodeChooser: View {
         return "\(Self.number(a.span.episode)) → \(Self.number(b.span.episode))"
     }
 
+    /// Several at once: a season, all of them, or whichever are ticked.
+    private func ticking(_ list: [HeldEpisode], _ save: @escaping ([HeldEpisode]) -> Void) -> some View {
+        let here = Set(list.map(\.id)), all = Set(episodes.map(\.id))
+        func tick(_ s: Set<String>) { withAnimation(Motion.quick) { picked = s } }
+        return FlowLine(spacing: 10) {
+            Button(tr("Select season")) { tick(here) }.buttonStyle(PillButton(on: picked == here))
+            if seasons.count > 1 { Button(tr("Select all seasons")) { tick(all) }.buttonStyle(PillButton(on: picked == all)) }
+            if !picked.isEmpty {
+                Button(tr("Deselect all")) { tick([]) }.buttonStyle(PillButton()).transition(.opacity)
+                Button { save(episodes.filter { picked.contains($0.id) }) } label: { Label(tr("Download selected ({n})", ["n": picked.count]), systemImage: "arrow.down.to.line").monospacedDigit() }
+                    .buttonStyle(PillButton(on: true)).transition(.opacity)
+            }
+        }
+    }
+
+    private func turn(_ id: String) { withAnimation(Motion.quick) { if picked.remove(id) == nil { picked.insert(id) } } }
+
+    /// How much of it was seen and when: by what Harbor itself noted, else by what is known of the file.
+    private func seen(_ e: HeldEpisode) -> String? {
+        let video = videos.first { $0.season == e.span.season && $0.episode == e.span.episode }
+        let at = model.watching.left([title.id, meta?.id, meta?.imdbId].compactMap { $0 }, SeasonEpisode(season: e.span.season, episode: e.span.episode), aired: video?.place).map { EpisodeText.ago($0.t) }
+        let own = meta.flatMap { m in video.map { model.watching.share(m, $0, runtime: nil) } } ?? 0
+        let part = own > 0.01 ? own : e.progress
+        if part > 0.01 { return [tr("{pct}% watched", ["pct": Int((min(part, 1) * 100).rounded())]), at].compactMap { $0 }.joined(separator: " · ") }
+        return at.map { tr("Watched {ago}", ["ago": $0]) }
+    }
+
     private func line(_ e: HeldEpisode) -> Choice {
+        let ticks = !picked.isEmpty, on = picked.contains(e.id), said = seen(e)
+        let menu = save == nil ? e.menu : [MenuButton.MenuItem(title: on ? tr("Deselect") : tr("Select")) { turn(e.id) }] + e.menu
         let name = videos.first { $0.season == e.span.season && $0.episode == e.span.episode }?.label
         let to = e.span.episodeEnd > e.span.episode ? "–\(Self.number(e.span.episodeEnd))" : ""
-        return Choice(id: e.id, menu: e.menu, press: { pick(e) }) { lit in
+        return Choice(id: e.id, menu: menu, press: { if ticks { turn(e.id) } else { pick(e) } }) { lit in
             HStack(spacing: 14) {
                 Text(Self.number(e.span.episode) + to).font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.inkMuted)
                     .padding(.horizontal, 9).frame(minWidth: 46, minHeight: 28).background(Theme.elevated, in: .rect(cornerRadius: 7))
@@ -105,13 +138,17 @@ struct EpisodeChooser: View {
                         if name != nil { Text((e.mark == nil ? "" : "· ") + e.file).truncationMode(.middle) }
                     }
                     .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                    if e.progress > 0.01 { Text(tr("{pct}% watched", ["pct": Int((e.progress * 100).rounded())])).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
+                    if let said { Text(verbatim: said).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
                 if let q = e.quality { Text(q).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.inkMuted).fixedSize() }
-                PlayMark(lit: lit, symbol: symbol)
+                if ticks {
+                    Image(systemName: on ? "checkmark" : "circle").contentTransition(.symbolEffect(.replace)).font(.system(size: 12, weight: .bold)).foregroundStyle(on ? .black : Theme.inkSubtle)
+                        .frame(width: 30, height: 30).background(on ? AnyShapeStyle(.white) : AnyShapeStyle(Theme.fillWell), in: .circle)
+                } else { PlayMark(lit: lit, symbol: symbol) }
             }
+            .accessibilityAddTraits(on ? .isSelected : [])
         }
     }
 }

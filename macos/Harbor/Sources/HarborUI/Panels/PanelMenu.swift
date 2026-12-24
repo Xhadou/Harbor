@@ -6,6 +6,7 @@ import SwiftUI
 struct PanelMenu<Label: View, Content: View>: View {
     private let title: String
     private let pane: (() -> CGRect)?
+    private let told: ((Bool) -> Void)?
     private let content: () -> Content
     private let label: Label
     @State private var open = false
@@ -13,9 +14,11 @@ struct PanelMenu<Label: View, Content: View>: View {
     @Environment(\.panelLevel) private var level
 
     /// `pane`: it opens beside this, near its foot, and not at the button.
-    init(title: String = "", pane: (() -> CGRect)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: () -> Label) {
+    /// `told`: hears when it opens and closes.
+    init(title: String = "", pane: (() -> CGRect)? = nil, told: ((Bool) -> Void)? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: () -> Label) {
         self.title = title
         self.pane = pane
+        self.told = told
         self.content = content
         self.label = label()
     }
@@ -26,6 +29,7 @@ struct PanelMenu<Label: View, Content: View>: View {
         } else {
             Button { open = true } label: { label }
                 .background { if open { PanelSeat(open: $open, kind: .menu, pane: pane, content: content) } }
+                .onChange(of: open) { _, now in told?(now) }
         }
     }
 }

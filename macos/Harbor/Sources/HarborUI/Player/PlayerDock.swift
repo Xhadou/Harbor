@@ -96,7 +96,7 @@ struct DockHead: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            let logo = model.request.title.logo?.nilIfEmpty ?? model.request.title.poster?.nilIfEmpty
+            let logo = [model.request.title.logo, model.request.title.poster].compactMap { $0 }.first { !$0.isEmpty }
             if let logo { RemoteImage(logo, width: 34, height: 34, contentMode: .fit).frame(width: 34, height: 34).clipShape(.rect(cornerRadius: 7)) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: model.request.title.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)

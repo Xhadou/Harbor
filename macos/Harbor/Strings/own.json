@@ -9029,5 +9029,22 @@
     "tr": "Takip ettiğin sporların skorları ve maçları, Spor bildirimini okuduğunda burada görünür.",
     "vi": "Tỉ số và trận đấu của các môn bạn theo dõi sẽ hiện ở đây sau khi bạn đọc thông báo Thể thao.",
     "zh": "阅读体育须知后，这里会显示你关注的体育项目的比分和比赛。"
+  },
+  "Duplicates": {
+    "ar": "مكررات",
+    "de": "Duplikate",
+    "es": "Duplicados",
+    "fr": "Doublons",
+    "hi": "डुप्लिकेट",
+    "id": "Duplikat",
+    "it": "Duplicati",
+    "ja": "重複",
+    "ko": "중복",
+    "pl": "Duplikaty",
+    "pt": "Duplicados",
+    "ru": "Дубликаты",
+    "tr": "Yinelenenler",
+    "vi": "Trùng lặp",
+    "zh": "重复项"
   }
 }
