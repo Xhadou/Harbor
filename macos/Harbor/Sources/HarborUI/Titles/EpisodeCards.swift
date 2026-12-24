@@ -4,7 +4,7 @@ import SwiftUI
 // What a list, a strip and a grid say of an episode.
 
 /// "8.4" with whose it is.
-private struct EpisodeScore: View {
+struct EpisodeScore: View {
     let item: EpisodeItem
 
     var body: some View {

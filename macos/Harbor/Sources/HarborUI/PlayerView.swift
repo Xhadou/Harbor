@@ -19,9 +19,11 @@ struct PlayerScreen: View {
 
     var body: some View {
         ZStack {
-            Color.black
-            PlayerVideoView(player: model.player)
-            SecondLine(model: model)
+            // Numbered: what leaves a stack is otherwise drawn behind all of it, and wouldn't be seen fading.
+            Color.black.zIndex(-2)
+            if model.end.on { EndBackdrop(model: model).transition(.opacity).zIndex(-1) }
+            PlayerVideoView(player: model.player).modifier(FilmPlace(model: model))
+            if !model.end.on { SecondLine(model: model).transition(.opacity) }
             CastCover(model: model)
             if !model.awaitingFrame, state.buffering || state.seeking {
                 WaitingMark()
@@ -30,11 +32,13 @@ struct PlayerScreen: View {
             }
             controls
             CastBar(model: model)
-            pills
+            if !model.end.on { pills.transition(.opacity) }
             if model.tools.editing { PanelGhosts(model: model).transition(.opacity) }
             if model.tools.editing { LayoutEditor(model: model).transition(.opacity.combined(with: .scale(scale: 0.96))) }
             if !model.kid { SyncLayer(sync: model.sync, aside: model.tools.bar != nil) { model.open(bar: .sync) } }
             PlayerOverlays(model: model)
+            // Its words are gone by the time the controls are there again.
+            if model.end.on { EndScreen(model: model).transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(Motion.quick))) }
             cover
             StreamPillView(model: model)
             PlayerToast(model: model)
@@ -61,7 +65,7 @@ struct PlayerScreen: View {
             focused = true
             model.start()
         }
-        .onChange(of: model.controlsShown) { _, on in WindowButtons.show(on) }
+        .onChange(of: model.controlsShown || model.end.on) { _, on in WindowButtons.show(on) }
         // A panel opened without the pointer (VoiceOver) brings the controls it stands on with it.
         .onChange(of: model.tools.panel) { _, open in if open != nil { model.activity() } }
         .onDisappear { WindowButtons.show(true) }
@@ -70,7 +74,7 @@ struct PlayerScreen: View {
     private var controls: some View {
         // Under the loader they would show through as the player fades away.
         let under = model.live == nil && (model.awaitingFrame || model.failure != nil)
-        let shown = model.controlsShown && !under && !model.tools.locked && !model.inLobby && model.live?.covers != true && !model.tools.drawing
+        let shown = model.controlsShown && !under && !model.tools.locked && !model.inLobby && model.live?.covers != true && !model.tools.drawing && !model.end.on
         return Group {
             if model.kid { KidsControls(model: model) } else { ControlsOverlay(model: model) }
         }
@@ -128,7 +132,7 @@ struct PlayerScreen: View {
                 .transition(.opacity.combined(with: .offset(x: 16)))
             }
             if let left = model.upNextLeftMs, let next = model.upcoming {
-                UpNextCard(title: next.title, video: next.video, leftMs: left, countdownMs: model.plan?.countdownMs,
+                UpNextCard(title: next.title, video: next.video, leftMs: left, countdownMs: model.plan?.countdownMs, mask: next.video == nil ? .init() : app.mask(watched: false, next: true),
                            play: model.playNext, cancel: model.dismissUpNext)
                     .transition(.opacity.combined(with: .offset(x: 24)))
             }
@@ -165,6 +169,8 @@ struct UpNextCard: View {
     let video: Video?
     let leftMs: Int
     let countdownMs: Int?
+    /// What the profile hides of an episode it hasn't seen: the name goes, as a frosted one would still be read.
+    var mask = AppModel.Mask()
     let play: () -> Void
     let cancel: () -> Void
 
@@ -172,12 +178,13 @@ struct UpNextCard: View {
         HStack(alignment: .top, spacing: 14) {
             RemoteImage(video?.thumbnail ?? title.backdrop, width: 148, height: 92)
                 .frame(width: 148, height: 92)
+                .hidden(mask.still, radius: 14)
                 .background(Theme.elevated)
                 .clipShape(.rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 4) {
                 Text(leftMs > 0 && countdownMs != nil ? tr("Up next in {s}s", ["s": Int((Double(leftMs) / 1000).rounded(.up))]) : tr("Up Next"))
                     .font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
-                Text(video.map { tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + " · \($0.label)" } ?? title.name)
+                Text(video.map { tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + (mask.title ? "" : " · \($0.label)") } ?? title.name)
                     .font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(2)
                 Spacer(minLength: 6).frame(maxHeight: 24)
                 HStack(spacing: 8) {

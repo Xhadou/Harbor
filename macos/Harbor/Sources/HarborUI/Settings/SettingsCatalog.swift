@@ -228,6 +228,7 @@ enum SettingsCatalog {
                     toggle("queueDrivesNav", trKey("Queue drives Next/Previous"),
                            trKey("After the current show's episodes, Next flows into your queue. Off keeps Next/Previous within the current show only.")),
                 ]),
+            EndScreenPart.section,
         ]),
         SettingsTab(id: "window", label: trKey("Window"), sections: [
             downloads,

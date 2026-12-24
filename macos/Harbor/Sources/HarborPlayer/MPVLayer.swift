@@ -132,6 +132,12 @@ extension Player {
     /// The screen the picture is on.
     public var videoScreen: NSScreen? { videoView?.window?.screen }
 
+    /// The picture's corners; square ones, the usual, cost nothing.
+    public func round(_ radius: CGFloat) {
+        videoView?.layer?.cornerRadius = radius
+        videoView?.layer?.masksToBounds = radius > 0
+    }
+
     /// Back to the view SwiftUI shows it in.
     public func returnVideo() { if let home { showVideo(in: home) } }
 }

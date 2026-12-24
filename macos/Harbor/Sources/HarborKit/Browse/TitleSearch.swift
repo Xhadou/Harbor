@@ -293,7 +293,7 @@ extension Browsing {
     }
 }
 
-private extension AnimeHit {
+extension AnimeHit {
     init?(kitsu j: JSON) {
         guard let id = j["id"]?.looseInt, let a = j["attributes"]?.object, let name = a.object("titles")?.content("en")?.trimmed.nilIfBlank ?? a.content("canonicalTitle"),
               a.content("ageRating") != "R18" else { return nil }

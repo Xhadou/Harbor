@@ -49,12 +49,18 @@ final class WheelWatch {
               e.modifierFlags.isDisjoint(with: [.command, .control]) else { return false }
         var under = e.window?.contentView?.superview?.hitTest(e.locationInWindow)
         while let v = under { if v is NSScrollView { return false }; under = v.superview }
+        if let next = wheel.next(e, model) { model.setVolume(next * 100); model.sayVolume() }
+        return true
+    }
+}
+
+extension WheelVolume {
+    /// The volume after a turn of the wheel, 1 being 100 %; nil where it didn't turn far enough.
+    @MainActor mutating func next(_ e: NSEvent, _ model: PlayerModel) -> Double? {
         // A wheel counts lines; a line is 40 points, as in a web page.
         let line = e.hasPreciseScrollingDeltas ? 1.0 : 40
-        let next = wheel.feed(dx: -e.scrollingDeltaX * line, dy: -e.scrollingDeltaY * line, inverted: e.isDirectionInvertedFromDevice, fine: e.modifierFlags.contains(.shift),
-                              at: e.timestamp, current: model.state.volume / 100, max: model.kid ? 1 : model.extras.volumeMax / 100)
-        if let next { model.setVolume(next * 100); model.sayVolume() }
-        return true
+        return feed(dx: -e.scrollingDeltaX * line, dy: -e.scrollingDeltaY * line, inverted: e.isDirectionInvertedFromDevice, fine: e.modifierFlags.contains(.shift),
+                    at: e.timestamp, current: model.state.volume / 100, max: model.kid ? 1 : model.extras.volumeMax / 100)
     }
 }
 
@@ -82,13 +88,15 @@ extension KeyStroke {
 }
 
 extension PlayerModel {
-    /// The small window answers to what makes sense in it; Escape puts the film back.
+    /// The small window answers to what makes sense in it; Escape leaves the whole screen, then puts the film back.
     private func inPicture(_ e: NSEvent, _ stroke: KeyStroke) -> Bool {
         if e.modifierFlags.contains(.command) { return false }
         guard let a = hotkeys.action(for: stroke) else { return false }
         guard e.type == .keyDown else { return true }
         switch a {
-        case .close, .pictureInPicture, .fullScreen: pip.leave()
+        case .close: pip.escape()
+        case .pictureInPicture: pip.leave()
+        case .fullScreen: if !e.isARepeat { pip.toggleFull() }
         case .playPause: if !e.isARepeat { togglePause() }
         case .seekBack, .seekForward, .seekBackShort, .seekForwardShort, .seekBack30, .seekForward30, .toStart, .toEnd,
              .volumeUp, .volumeDown, .mute, .subtitles, .subtitlesAlt, .subtitlesBack, .audio, .nextEpisode, .previousEpisode, .skip: perform(a)
@@ -101,11 +109,12 @@ extension PlayerModel {
     /// True when the key was the player's.
     func key(_ e: NSEvent) -> Bool {
         let stroke = KeyStroke(e)
-        if pip.on { return pip.hasKeys && inPicture(e, stroke) }
+        if pip.on { return pip.hasKeys && !PanelDesk.hasKeys && inPicture(e, stroke) }
         guard let window = NSApp.keyWindow, window === Self.window else { return false }
         // A question's own view reads its keys.
         if !kid, sync.wants(e) { return false }
         if prompt != nil || app?.peerQuestion != nil || party?.leaving != nil { return false }
+        if end.on { return end.key(e, stroke, self) }
         if tools.askLeave {
             guard e.type == .keyDown else { return true }
             if stroke.key == "Escape" { _ = tools.closeTop() } else if stroke.key == "Enter" { leave() }

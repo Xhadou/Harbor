@@ -1,131 +1,347 @@
 import HarborKit
-import Observation
 import SwiftUI
 
-/// The sources of what is playing, asked for once and kept while it plays.
-@MainActor
-@Observable
-final class SourceList {
-    private(set) var streams: [ScoredStream]?
-    private(set) var busy = false
-    @ObservationIgnored private var key = ""
-    @ObservationIgnored private weak var app: AppModel?
-    @ObservationIgnored private var work: Task<Void, Never>?
-
-    init(app: AppModel) { self.app = app }
-
-    func load(_ r: SourcesRequest, again: Bool = false) {
-        let key = "\(r.title.id)|\(r.videoId)"
-        guard again || key != self.key else { return }
-        if key != self.key { streams = nil }
-        self.key = key
-        busy = true
-        work?.cancel()
-        work = Task { [weak self] in
-            guard let list = await self?.app?.sources(r), !Task.isCancelled, let self else { return }
-            withAnimation(Motion.quick) { self.streams = list; self.busy = false }
-        }
-    }
+extension EnvironmentValues {
+    /// How tall a panel over the film may be.
+    @Entry var panelRoom: CGFloat = 620
 }
 
 /// Another source for the film, swapped in where it is (stream-switcher.tsx).
 struct SourcePanel: View {
     let model: PlayerModel
     let list: SourceList
+    @Environment(\.panelRoom) private var room
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = 80
+    @State private var extra: CGFloat = 0
+    @State private var place = ScrollPosition(edge: .top)
+
+    private var host: RoomSource? { model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId) }
 
     var body: some View {
+        Group { if model.kid { KidsSources(model: model, list: list) } else { all } }
+            .onAppear { list.load(model.sourcesRequest); arrange(true) }
+            .onChange(of: model.request.videoId) { list.load(model.sourcesRequest) }
+            .onChange(of: list.desk.found.raw) { arrange(false) }
+            .onChange(of: model.request.url) { arrange(true) }
+            .onDisappear { list.holding = false }
+    }
+
+    private func arrange(_ asked: Bool) {
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { list.arrange(playing: model.request.url, host: host, asked: asked) }
+    }
+
+    private var all: some View {
         VStack(spacing: 0) {
-            PanelHeader(title: tr("Switch stream"), count: list.streams?.count) {
-                if list.busy { ProgressView().controlSize(.small) } else {
-                    IconChip(icon: "arrow.clockwise", label: tr("Refresh sources")) { list.load(model.sourcesRequest, again: true) }
+            PanelHeader(title: tr("Switch stream"), count: list.listing.total > 0 ? list.listing.total : nil) {
+                if list.listing.total > 0 {
+                    FilterChip(count: list.narrow.active(mode: model.app?.setting("streamMode")?.string), open: list.filtersOpen) {
+                        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { list.filtersOpen.toggle() }
+                    }
                 }
+                ZStack {
+                    if list.busy { ProgressView().controlSize(.small).transition(.opacity) } else {
+                        IconChip(icon: "arrow.clockwise", label: tr("Refresh sources")) { list.load(model.sourcesRequest, again: true) }.transition(.opacity)
+                    }
+                }
+                .frame(width: 28, height: 28)
             }
-            SourceRows(app: model.app, list: list, playing: model.request.url, host: model.party?.hostSource(for: model.request.title, video: model.request.videoId, roomId: model.request.roomId), notes: model.notes) { s in model.app?.asking(s.parsed) { model.swap(to: s) } }
+            if list.rows.isEmpty, !list.filtersOpen { waiting } else { rows }
             PanelNote(text: tr("Click any source to swap in place"))
         }
-        .onAppear { list.load(model.sourcesRequest) }
+    }
+
+    private var waiting: some View {
+        HStack(spacing: 10) {
+            if list.busy { ProgressView().controlSize(.small) }
+            Text(list.busy ? tr("Searching sources…") : tr("No sources found")).font(Typeface.small).foregroundStyle(.white.opacity(0.6))
+            Spacer()
+        }
+        .padding(.horizontal, 16).padding(.vertical, 18)
+        .transition(.opacity)
+    }
+
+    private var rows: some View {
+        let some = list.rows.prefix(shown), most = max(120, room - 96)
+        let tall = extra + CGFloat(some.count) * (SwitchRow.height + 2) + (list.rows.count > shown ? 46 : 0) + 8
+        return ScrollView(.vertical) {
+            VStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    if list.filtersOpen { SourceFilters(model: model, list: list) { arrange(true) }.transition(.opacity) }
+                    if let host { HostSource(source: host, small: true).padding(.horizontal, 4).padding(.bottom, 8) }
+                    if list.rows.isEmpty { PanelNote(text: tr("No sources found")) }
+                }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { now in
+                    let grew = now > extra
+                    extra = now
+                    // The list keeps its place, and the filters would unfold out of sight above it.
+                    if grew, list.filtersOpen { withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { place.scrollTo(edge: .top) } }
+                }
+                LazyVStack(spacing: 2) {
+                    ForEach(some) { r in
+                        SwitchRow(model: model, list: list, row: r, match: host?.closeness(r.source.parsed), opening: model.connecting.now?.key == r.id) { pick(r) }.transition(.opacity)
+                    }
+                    if list.rows.count > shown { Chip(title: tr("Load more")) { shown += 80 }.padding(.vertical, 8) }
+                }
+            }
+            .padding(.horizontal, 8).padding(.bottom, 8)
+        }
+        .scrollPosition($place)
+        .frame(height: min(max(tall, 1), most))
+        .onHover(perform: hold)
+        .onChange(of: list.narrow) { shown = 80 }
+    }
+
+    private func hold(_ on: Bool) { if on { list.holding = true } else if list.letGo() { arrange(false) } }
+
+    private func pick(_ r: SourceSwitch.Row) {
+        guard !r.isPlaying, model.connecting.now?.key != r.id else { return }
+        model.app?.asking(r.source.parsed) { model.swap(to: r.source, key: r.id) }
     }
 }
 
-/// The list with its filters; also the episode panel's.
-struct SourceRows: View {
-    /// Whose own badges the rows carry.
-    weak var app: AppModel?
-    let list: SourceList
-    var playing: String?
-    /// What the party's host has on.
-    var host: RoomSource?
-    var notes: (ParsedStream) -> [String] = { _ in [] }
-    let pick: (ScoredStream) -> Void
-    @State private var quality: String?
-    @State private var addon: String?
-    @State private var bySize = false
-    @State private var shown = 80
+/// "Filters", with how many do something.
+private struct FilterChip: View {
+    let count: Int
+    let open: Bool
+    let action: () -> Void
+    @State private var over = false
 
     var body: some View {
-        if let all = list.streams {
-            let rows = arranged(all)
-            VStack(spacing: 0) {
-                if all.count > 3 { filters(all) }
-                if let host { HostSource(source: host, small: true).padding(.horizontal, 12).padding(.bottom, 8) }
-                if rows.isEmpty { PanelNote(text: tr("No sources found")) }
-                PanelList(most: 380) {
-                    ForEach(Array(rows.prefix(shown).enumerated()), id: \.offset) { _, s in row(s) }
-                    if rows.count > shown { Chip(title: tr("Load more")) { shown += 80 }.padding(.vertical, 8) }
-                }
-            }
-        } else {
-            HStack(spacing: 10) {
-                ProgressView().controlSize(.small)
-                Text(tr("Searching sources…")).font(Typeface.small).foregroundStyle(.white.opacity(0.6))
-                Spacer()
-            }
-            .padding(.horizontal, 16).padding(.vertical, 18)
-        }
-    }
-
-    private func filters(_ all: [ScoredStream]) -> some View {
-        let qualities = Dictionary(grouping: all) { $0.parsed.resolution.rawValue }.mapValues(\.count)
-        let addons = Dictionary(grouping: all) { $0.parsed.stream.addonName }.mapValues(\.count)
-        return ScrollView(.horizontal) {
+        Button(action: action) {
             HStack(spacing: 6) {
-                Chip(title: tr("All"), on: quality == nil && addon == nil) { quality = nil; addon = nil }
-                ForEach(Resolution.allCases.map(\.rawValue).filter { qualities[$0] != nil }, id: \.self) { q in
-                    Chip(title: q, on: quality == q, count: qualities[q]) { quality = quality == q ? nil : q }
-                }
-                if addons.count > 1 {
-                    ForEach(addons.keys.sorted(), id: \.self) { a in Chip(title: a, on: addon == a, count: addons[a]) { addon = addon == a ? nil : a } }
-                }
-                Chip(title: tr("Largest first"), on: bySize) { bySize.toggle() }
+                Image(systemName: "slider.horizontal.3").font(.system(size: 11, weight: .semibold))
+                Text(tr("Filters"))
+                if count > 0 { Text("\(count)").monospacedDigit().foregroundStyle(.black).padding(.horizontal, 5).frame(minWidth: 17, minHeight: 17).background(Capsule().fill(.white)).transition(.opacity) }
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).rotationEffect(.degrees(open ? 180 : 0))
             }
-            .padding(.horizontal, 12)
+            .font(.system(size: 12, weight: .medium)).padding(.horizontal, 11).frame(height: 28)
+            .background(Capsule().fill(.white.opacity(over || open ? 0.2 : 0.11))).contentShape(Capsule())
         }
-        .scrollIndicators(.never)
-        .padding(.bottom, 8)
-        .animation(Motion.quick, value: quality)
-        .animation(Motion.quick, value: addon)
+        .buttonStyle(.plain).onHover { over = $0 }
+        .animation(.easeOut(duration: 0.14), value: over).animation(Motion.quick, value: count)
+        .accessibilityAddTraits(open ? .isSelected : [])
+    }
+}
+
+/// What narrows the list down (filters-menu.tsx), unfolded over it.
+private struct SourceFilters: View {
+    let model: PlayerModel
+    let list: SourceList
+    let changed: () -> Void
+
+    var body: some View {
+        let l = list.listing, mode = model.app?.setting("streamMode")?.string ?? "both", sort = model.app?.sourceSort ?? .default
+        VStack(alignment: .leading, spacing: 14) {
+            part(tr("Sources")) {
+                Chip(title: tr("Both"), on: mode != "addons" && mode != "p2p") { set(mode: "both") }
+                Chip(title: tr("Direct/debrid"), on: mode == "addons") { set(mode: "addons") }
+                Chip(title: tr("P2P"), on: mode == "p2p") { set(mode: "p2p") }
+            }
+            part(tr("Sort")) {
+                ForEach(SourceSort.allCases, id: \.self) { s in Chip(title: SourceSortMenu.name(s), on: s == sort) { model.app?.change("sourceSort", .string(s.rawValue)); changed() } }
+            }
+            if !l.qualities.isEmpty {
+                part(tr("Quality")) {
+                    Chip(title: tr("Any"), on: list.narrow.quality == nil) { list.narrow.quality = nil; changed() }
+                    ForEach(l.qualities, id: \.quality) { q in Chip(title: q.quality.rawValue, on: list.narrow.quality == q.quality, count: q.count) { list.narrow.quality = q.quality; changed() } }
+                }
+            }
+            if !l.formats.isEmpty {
+                part(tr("Format")) {
+                    Chip(title: tr("Any"), on: list.narrow.format == nil) { list.narrow.format = nil; changed() }
+                    ForEach(l.formats, id: \.value) { f in Chip(title: PickerWords.choice(.source, f.value, names: [:]), on: list.narrow.format == f.value, count: f.count) { list.narrow.format = f.value; changed() } }
+                }
+            }
+            if l.addons.count > 1 {
+                part(tr("Addon")) {
+                    Chip(title: tr("All addons"), on: list.narrow.addon == nil, count: l.total) { list.narrow.addon = nil; changed() }
+                    ForEach(l.addons, id: \.key) { a in Chip(title: a.name, on: list.narrow.addon == a.key, count: a.count) { list.narrow.addon = a.key; changed() } }
+                }
+            }
+            if l.uncached > 0 || l.otherLanguages > 0 || l.flagged > 0 {
+                VStack(spacing: 8) {
+                    if l.uncached > 0 { line(tr("Cached only"), tr("{n} uncached hidden", ["n": l.uncached]), list.narrow.cachedOnly) { list.narrow.cachedOnly.toggle() } }
+                    if l.otherLanguages > 0 { line(tr("{langs} only", ["langs": LanguageMark.short(list.languages)]), tr("{n} hidden", ["n": l.otherLanguages]), list.narrow.languagesOnly) { list.narrow.languagesOnly.toggle() } }
+                    if l.flagged > 0 { line(tr("Show flagged"), tr("{n} hidden by trust filter", ["n": l.flagged]), list.narrow.showsFlagged) { list.narrow.showsFlagged.toggle() } }
+                }
+            }
+            if list.narrow.active(mode: mode) > 0 {
+                Chip(title: tr("Reset filters")) { list.narrow = SourceSwitch(); if mode == "both" { changed() } else { set(mode: "both") } }.transition(.opacity)
+            }
+        }
+        .padding(.horizontal, 8).padding(.top, 4).padding(.bottom, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// What plays now stands first.
-    private func arranged(_ all: [ScoredStream]) -> [ScoredStream] {
-        var out = all.filter { (quality == nil || $0.parsed.resolution.rawValue == quality) && (addon == nil || $0.parsed.stream.addonName == addon) }
-        if let host { out = host.nearest(out) }
-        if bySize { out = out.enumerated().sorted { ($0.element.parsed.size ?? -1, $1.offset) > ($1.element.parsed.size ?? -1, $0.offset) }.map(\.element) }
-        if let i = out.firstIndex(where: { $0.parsed.stream.sourceKey == playing }) { out.insert(out.remove(at: i), at: 0) }
-        return out
+    private func set(mode: String) {
+        model.app?.change("streamMode", .string(mode))
+        Task { await list.desk.rankAgain(); changed() }
     }
 
-    private func row(_ s: ScoredStream) -> some View {
-        let facts = SourceDescription.facts(s.parsed)
-        let now = s.parsed.stream.sourceKey == playing
-        let name = s.parsed.stream.behaviorHints?.filename ?? s.parsed.stream.title?.split(separator: "\n").first.map(String.init)
-        return PanelRow(title: ([facts.quality] + facts.facts).joined(separator: " · "),
-                        detail: ([s.parsed.stream.addonName] + notes(s.parsed) + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · "), chosen: now) {
-            if !now { pick(s) }
-        } trailing: {
-            HostMatch(match: host?.closeness(s.parsed))
-            if !now, let app { FirstOnes(most: 150) { StreamBadgeChips(desk: app.streamBadges, source: s, art: app.flag("showQualityBadge")) }.clipped().padding(.leading, 8) }
-            if now { Text(tr("Playing")).font(Typeface.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7)) }
+    private func part(_ title: String, @ViewBuilder _ chips: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title).font(Typeface.caption.weight(.medium)).foregroundStyle(.white.opacity(0.55))
+            Flow(spacing: 6) { chips() }
         }
+    }
+
+    private func line(_ title: String, _ hint: String, _ on: Bool, _ flip: @escaping () -> Void) -> some View {
+        let press = { flip(); changed() }
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 13, weight: .medium))
+                Text(hint).font(Typeface.caption).foregroundStyle(.white.opacity(0.55))
+            }
+            Spacer(minLength: 8)
+            WhiteSwitch(on: on, flip: press).accessibilityLabel(title)
+        }
+        .contentShape(Rectangle()).onTapGesture(perform: press)
+    }
+}
+
+/// A source: whose it is, what it is, what it speaks (switcher-row.tsx).
+struct SwitchRow: View {
+    let model: PlayerModel
+    let list: SourceList
+    let row: SourceSwitch.Row
+    var match: RoomSource.Closeness?
+    var opening = false
+    /// Under its addon's name, which it needn't repeat.
+    var grouped = false
+    let pick: () -> Void
+    @State private var over = false
+    @State private var copied = false
+    static let height: CGFloat = 52
+
+    var body: some View {
+        let s = row.source, p = s.parsed, stream = p.stream, facts = SourceDescription.facts(p)
+        let name = stream.behaviorHints?.filename ?? stream.title?.split(separator: "\n").first.map(String.init)
+        let line = ((grouped ? [] : [stream.addonName]) + model.notes(p) + [name ?? ""]).filter { !$0.isEmpty }.joined(separator: " · ")
+        HStack(spacing: 8) {
+            Button(action: pick) {
+                HStack(spacing: 11) {
+                    if !grouped {
+                        SourceAddonMark(logo: list.logos[stream.addonId], name: stream.addonName).frame(width: 30, height: 30).background(.white.opacity(0.1)).clipShape(.rect(cornerRadius: 8))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(([facts.quality] + facts.facts).joined(separator: " · ")).font(.system(size: 13, weight: row.isPlaying ? .semibold : .medium)).lineLimit(1)
+                        if !line.isEmpty { Text(line).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(1) }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 10).frame(maxHeight: .infinity).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(name ?? "")
+            marks(s)
+        }
+        .padding(.trailing, 8)
+        .frame(height: Self.height)
+        .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(row.isPlaying ? 0.12 : over ? 0.1 : 0)))
+        .opacity(opening ? 0.6 : 1)
+        .onHover { over = $0 }
+        .animation(.easeOut(duration: 0.14), value: over)
+        .animation(Motion.quick, value: opening)
+    }
+
+    @ViewBuilder private func marks(_ s: ScoredStream) -> some View {
+        if let why = row.reason {
+            Text(tr("Filtered")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.danger).padding(.horizontal, 8).frame(height: 20)
+                .background(Theme.danger.opacity(0.18), in: .capsule).fixedSize()
+                .help(tr("Hidden by filter: {reason}", ["reason": PickerWords.leftOut(SourcePick.label(why))]))
+        }
+        HostMatch(match: row.isPlaying ? nil : match)
+        if row.isPlaying {
+            HStack(spacing: 6) { MovingBars(on: !model.resting); Text(tr("Now Playing")) }
+                .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.9)).fixedSize()
+        } else {
+            LanguageFlags(languages: s.parsed.audioLanguages)
+            if let app = model.app { FirstOnes(most: 110) { StreamBadgeChips(desk: app.streamBadges, source: s, art: app.flag("showQualityBadge")) }.clipped() }
+        }
+        ZStack {
+            if opening { ProgressView().controlSize(.small).transition(.opacity) } else if let app = model.app, SourceActions.has(s.parsed, app), let link = s.parsed.stream.link {
+                IconChip(icon: copied ? "checkmark" : "link", label: tr(copied ? "Copied to clipboard" : link.hasPrefix("magnet:") ? "Copy magnet link" : "Copy link")) {
+                    Clipboard.copy(link)
+                    withAnimation(Motion.quick) { copied = true }
+                    Task { try? await Task.sleep(for: .milliseconds(1400)); withAnimation(Motion.quick) { copied = false } }
+                }
+                .opacity(over || copied ? 1 : 0)
+            }
+        }
+        .frame(width: 28, height: 28)
+    }
+}
+
+/// Three flags at most, and how many more there are.
+struct LanguageFlags: View {
+    let languages: [String]
+
+    var body: some View {
+        if !languages.isEmpty {
+            let shown = languages.prefix(3)
+            HStack(spacing: 3) {
+                ForEach(shown, id: \.self) { l in
+                    if let f = LanguageMark.flag(l) { Text(f).font(.system(size: 13)) } else { Text(l == "Multi" ? "M" : LanguageMark.short([l])).font(.system(size: 10, weight: .bold)).foregroundStyle(.white.opacity(0.7)) }
+                }
+                if languages.count > shown.count { Text(verbatim: "+\(languages.count - shown.count)").font(.system(size: 10, weight: .semibold)).foregroundStyle(.white.opacity(0.6)) }
+            }
+            .fixedSize()
+            .help(languages.joined(separator: ", "))
+            .accessibilityElement(children: .ignore).accessibilityLabel(languages.joined(separator: ", "))
+        }
+    }
+}
+
+/// It plays: bars that move while it does.
+struct MovingBars: View {
+    let on: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        Image(systemName: "waveform").symbolEffect(.variableColor.iterative.reversing, options: .repeating, isActive: on && !reduceMotion).accessibilityHidden(true)
+    }
+}
+
+/// A child's: six at most, by number, with nothing to set (kids-switcher.tsx).
+private struct KidsSources: View {
+    let model: PlayerModel
+    let list: SourceList
+
+    var body: some View {
+        let some = list.rows.prefix(6)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(tr("Pick a video")).font(.system(size: 20, weight: .bold))
+            Text(some.isEmpty && !list.busy ? tr("No videos right now. Ask a grown-up!") : tr("Tap one until your show plays nice and clear!"))
+                .font(Typeface.body).foregroundStyle(.white.opacity(0.65)).padding(.top, 3)
+            if some.isEmpty, list.busy { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 28) }
+            VStack(spacing: 8) {
+                ForEach(Array(some.enumerated()), id: \.element.id) { i, r in
+                    let opening = model.connecting.now?.key == r.id
+                    Button {
+                        guard !r.isPlaying, !opening else { return }
+                        model.app?.asking(r.source.parsed) { model.swap(to: r.source, key: r.id) }
+                    } label: {
+                        HStack(spacing: 14) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(r.isPlaying ? tr("Playing now") : tr("Video {n}", ["n": i + 1])).font(.system(size: 16, weight: .semibold))
+                                Text(SourceSwitch.Quality(r.source.parsed).rawValue).font(Typeface.body).foregroundStyle(.white.opacity(0.6))
+                            }
+                            Spacer(minLength: 0)
+                            ZStack {
+                                if opening { ProgressView().controlSize(.small) } else if r.isPlaying { MovingBars(on: !model.resting) } else { Image(systemName: "play.fill") }
+                            }
+                            .font(.system(size: 14, weight: .semibold)).frame(width: 36, height: 36).background(Circle().fill(.white.opacity(0.12)))
+                        }
+                        .padding(.horizontal, 16).frame(height: 62)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(r.isPlaying ? 0.18 : 0.08))).contentShape(Rectangle())
+                        .opacity(opening ? 0.6 : 1)
+                    }
+                    .buttonStyle(.plain)
+                    .transition(.opacity)
+                }
+            }
+            .padding(.top, some.isEmpty ? 0 : 16)
+        }
+        .padding(20)
     }
 }

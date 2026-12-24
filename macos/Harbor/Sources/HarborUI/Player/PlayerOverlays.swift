@@ -13,7 +13,7 @@ struct PlayerOverlays: View {
     var body: some View {
         ZStack {
             cards
-            if model.canPrepareNext { NextAheadWatch(model: model) }
+            if model.canPrepareNext { NextAheadWatch(model: model); NextAskWatch(model: model) }
             AdvisoryLayer(model: model)
             ClipChooser(model: model)
             GifPill(model: model).padding(.top, 96).frame(maxHeight: .infinity, alignment: .top)

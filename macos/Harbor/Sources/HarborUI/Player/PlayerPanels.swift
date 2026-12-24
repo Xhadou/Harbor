@@ -19,6 +19,7 @@ struct PanelHost: View {
                 let left = panel == .seekBack || panel == .seekForward ? min(button.midX - width / 2, g.size.width - width - 16) : start ? min(button.minX, g.size.width - width - 16) : max(16, button.maxX - width)
                 let room = high ? g.size.height - button.maxY - 26 : button.minY - 60
                 PanelBody(model: model, panel: panel)
+                    .environment(\.panelRoom, min(room, 620))
                     .frame(width: width)
                     .frame(maxHeight: min(room, 620), alignment: high ? .top : .bottom)
                     .fixedSize(horizontal: false, vertical: true)

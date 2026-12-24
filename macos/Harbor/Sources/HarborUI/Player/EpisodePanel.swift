@@ -4,35 +4,48 @@ import SwiftUI
 /// The show's episodes, or what the viewer lined up to play next, beside the film (episode-panel/).
 struct EpisodePanel: View {
     let model: PlayerModel
-    @State private var season: Int?
-    @State private var choosing: Video?
+    @State private var browser: EpisodeBrowser
+    @State private var choosing: Choice?
     @State private var list: SourceList?
+    /// What was pressed here, else the queue when it leads and holds something.
+    @State private var onQueue: Bool?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Choice: Equatable { var video: Video; var saving: Bool }
+
+    init(model: PlayerModel) {
+        self.model = model
+        _browser = State(initialValue: EpisodeBrowser(model))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             if !queueShown, choosing == nil { NextAheadRow(model: model).transition(.opacity) }
-            if let choosing, let list { sources(choosing, list) } else if queueShown { queue } else { episodes }
+            if let choosing, let list {
+                EpisodeSources(model: model, list: list, video: choosing.video, title: browser.title, meta: browser.meta, saving: choosing.saving) { leave() }.transition(.opacity)
+            } else if queueShown { PanelQueue(model: model).transition(.opacity) } else { episodes }
         }
         .foregroundStyle(Theme.ink)
-        .frame(width: 400)
+        .frame(maxWidth: 440)
         .frame(maxHeight: .infinity, alignment: .top)
+        .overlay { if let step = model.waitsFor { ConnectCover(step: step) { model.cancelWaiting() }.transition(.opacity) } }
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: model.waitsFor)
+        .clipShape(.rect(cornerRadius: 18))
         .darkGlass(in: .rect(cornerRadius: 18))
         .contentShape(Rectangle())
         .onTapGesture {}
-        .onAppear { if season == nil { season = model.request.numbers?.season ?? model.seasons.first } }
-        .onChange(of: model.request.videoId) { choosing = nil; season = model.request.numbers?.season }
+        .task { await browser.load() }
+        .onChange(of: model.request.videoId) { choosing = nil; Task { await browser.follow() } }
     }
 
-    /// What was pressed here, else the queue when it leads and holds something.
-    @State private var onQueue: Bool?
     private var queueShown: Bool { !model.hasShow || !model.kid && (onQueue ?? (model.extras.queueLeads && !model.queued.isEmpty)) }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(queueShown ? tr("Up Next") : model.request.title.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                    Text(queueShown ? tr("Up Next") : browser.title.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
                     if let v = model.request.episode {
                         Text(tr("Now playing: {label}", ["label": tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)"]))
                             .font(Typeface.small).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
@@ -47,167 +60,98 @@ struct EpisodePanel: View {
                     Chip(title: tr("This show"), on: !queueShown) { turn(queue: false) }
                 }
                 Spacer(minLength: 0)
-                if !queueShown, model.seasons.count > 1, choosing == nil {
-                    PanelMenu {
-                        ForEach(model.seasons, id: \.self) { n in Toggle(seasonName(n), isOn: Binding(get: { n == season }, set: { _ in withAnimation(Motion.quick) { season = n } })) }
-                    } label: {
-                        HStack(spacing: 5) { Text(seasonName(season ?? 1)); Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)) }
-                            .font(.system(size: 12, weight: .medium)).padding(.horizontal, 11).frame(height: 27)
-                            .background(Capsule().fill(.white.opacity(0.11)))
-                    }
-                    .buttonStyle(.plain).fixedSize()
-                }
+                if !queueShown, browser.seasons.count > 1 || browser.parts.count > 1, choosing == nil { menu.transition(.opacity) }
             }
         }
         .padding(16)
     }
 
+    /// The seasons or, where those are titles of their own, all of them.
+    private var menu: some View {
+        PanelMenu {
+            if browser.parts.count > 1 {
+                ForEach(browser.parts) { p in Toggle(browser.name(p), isOn: Binding(get: { p.id == browser.part && browser.season != 0 }, set: { _ in browser.show(part: p) })) }
+                if browser.seasons.contains(0) { Toggle(EpisodeBrowser.name(0), isOn: Binding(get: { browser.season == 0 }, set: { _ in browser.show(season: 0) })) }
+            } else {
+                ForEach(browser.seasons, id: \.self) { n in Toggle(EpisodeBrowser.name(n), isOn: Binding(get: { n == browser.season }, set: { _ in browser.show(season: n) })) }
+            }
+        } label: {
+            HStack(spacing: 5) { Text(browser.heading).lineLimit(1).truncationMode(.middle).contentTransition(.opacity); Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)) }
+                .font(.system(size: 12, weight: .medium)).padding(.horizontal, 11).frame(height: 27).frame(maxWidth: 210).fixedSize(horizontal: true, vertical: false)
+                .background(Capsule().fill(.white.opacity(0.11)))
+        }
+        .buttonStyle(.plain)
+    }
+
     private func turn(queue: Bool) {
-        withAnimation(Motion.quick) { onQueue = queue }
+        withAnimation(Motion.quick) { onQueue = queue; if queue { choosing = nil } }
         model.remember("queueDrivesNav", .bool(queue))
     }
 
-    private func seasonName(_ n: Int) -> String { n == 0 ? tr("Specials") : tr("Season {n}", ["n": n]) }
-
     private var episodes: some View {
-        let all = model.videos.filter { $0.season == season }.sorted { $0.episode < $1.episode }
+        let all = browser.items, next = model.appModel?.nextEpisode(after: model.request)?.id, list = "\(browser.title.id) \(browser.season)"
         return ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 LazyVStack(spacing: 4) {
                     if all.isEmpty { PanelNote(text: tr("No episodes found for this season.")) }
-                    ForEach(all, id: \.id) { v in
-                        EpisodeRow(model: model, video: v, now: v.id == model.request.videoId, starting: model.starting == v.id,
-                                   play: { model.play(episode: v) }, choose: { choose(v) }).id(v.id)
+                    ForEach(all) { e in
+                        PanelEpisodeRow(model: model, browser: browser, item: e, next: e.id == next) { saving in choose(e.video, saving: saving) }.id(e.id)
                     }
+                    jumps
                 }
                 .padding(.horizontal, 10).padding(.bottom, 12)
-                .id(season)
+                .id(list)
                 .transition(.opacity)
             }
             .onAppear { proxy.scrollTo(model.request.videoId, anchor: .center) }
-        }
-    }
-
-    private func choose(_ v: Video) {
-        guard let app = model.appModel else { return }
-        let l = SourceList(app: app)
-        l.load(SourcesRequest(title: model.request.title, videoId: v.id, episode: v))
-        list = l
-        withAnimation(Motion.quick) { choosing = v }
-    }
-
-    private func sources(_ v: Video, _ list: SourceList) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PanelRow(icon: "chevron.backward", title: tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)", ticks: false) { withAnimation(Motion.quick) { choosing = nil } }
-                .padding(.horizontal, 8).padding(.bottom, 6)
-            SourceRows(app: model.app, list: list, playing: v.id == model.request.videoId ? model.request.url : nil, notes: model.notes) { s in
-                model.app?.asking(s.parsed) { choosing = nil; model.play(s, episode: v) }
+            .onChange(of: list) {
+                let playing = all.contains { $0.id == model.request.videoId }
+                proxy.scrollTo(playing ? model.request.videoId : all.first?.id, anchor: playing ? .center : .top)
             }
         }
         .transition(.opacity)
     }
 
-    // MARK: Queue
-
-    private var queue: some View {
-        ScrollView(.vertical) {
-            LazyVStack(spacing: 4) {
-                if model.queued.isEmpty { PanelNote(text: tr("Your queue is empty. Add an item or switch to This show.")) }
-                ForEach(model.queued) { item in
-                    QueueRow(model: model, item: item)
-                        .draggable(item.id)
-                        .dropDestination(for: String.self) { ids, _ in
-                            guard let id = ids.first else { return false }
-                            withAnimation(Motion.quick) { model.changeQueue { $0.move(id, onto: item.id) } }
-                            return true
-                        }
-                }
+    /// At the end of the list: to the season or the part before, and after.
+    @ViewBuilder private var jumps: some View {
+        let before = browser.jump(-1), after = browser.jump(1)
+        if before != nil || after != nil {
+            HStack(spacing: 8) {
+                if let before { JumpButton(jump: before, back: true) }
+                if let after { JumpButton(jump: after, back: false) }
             }
-            .padding(.horizontal, 10).padding(.bottom, 12)
+            .padding(.top, 8)
         }
     }
-}
 
-private struct EpisodeRow: View {
-    let model: PlayerModel
-    let video: Video
-    let now: Bool
-    let starting: Bool
-    let play: () -> Void
-    let choose: () -> Void
-    @State private var over = false
-    @State private var open = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Button(action: play) {
-                    ZStack {
-                        RemoteImage(video.thumbnail ?? model.request.title.backdrop, width: 128, height: 72)
-                            .frame(width: 128, height: 72).background(.white.opacity(0.08))
-                        Rectangle().fill(.black.opacity(over || starting ? 0.45 : 0))
-                        if starting { ProgressView().controlSize(.small) } else {
-                            Image(systemName: now ? "arrow.counterclockwise" : "play.fill").font(.system(size: 20)).opacity(over ? 1 : 0)
-                        }
-                    }
-                    .frame(width: 128, height: 72)
-                    .clipShape(.rect(cornerRadius: 9))
-                }
-                .buttonStyle(.plain)
-                .help(now ? tr("Restart") : tr("Play"))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(tr("S{s} E{e}", ["s": video.season, "e": video.episode])).font(Typeface.caption).foregroundStyle(.white.opacity(0.6))
-                    Text(video.label).font(.system(size: 13, weight: .semibold)).lineLimit(2)
-                    if now { Text(tr("Now Playing")).font(Typeface.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)) }
-                    else if let when = ReleaseDay.coming(video.released) { Text(when).font(Typeface.caption).foregroundStyle(.white.opacity(0.6)) }
-                }
-                Spacer(minLength: 0)
-                if over || open {
-                    HStack(spacing: 4) {
-                        IconChip(icon: "list.bullet", label: tr("Sources"), action: choose)
-                        if !model.kid { IconChip(icon: "text.badge.plus", label: tr("Add to queue")) { model.enqueue(video) } }
-                        if video.overview?.isEmpty == false { IconChip(icon: open ? "chevron.up" : "chevron.down", label: open ? tr("Hide details") : tr("Show details")) { withAnimation(Motion.quick) { open.toggle() } } }
-                    }
-                    .transition(.opacity)
-                }
-            }
-            if open, let text = video.overview {
-                Text(text).font(Typeface.small).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true).transition(.opacity)
-            }
-        }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(now ? 0.12 : over ? 0.08 : 0)))
-        .onHover { h in withAnimation(.easeOut(duration: 0.15)) { over = h } }
+    private func choose(_ v: Video, saving: Bool) {
+        guard let app = model.appModel else { return }
+        let l = SourceList(app: app)
+        l.load(SourcesRequest(title: browser.title, videoId: v.id, episode: v, download: saving))
+        list = l
+        withAnimation(Motion.quick) { choosing = .init(video: v, saving: saving) }
     }
+
+    private func leave() { withAnimation(Motion.quick) { choosing = nil } }
 }
 
-private struct QueueRow: View {
-    let model: PlayerModel
-    let item: WatchQueue.Item
+private struct JumpButton: View {
+    let jump: EpisodeBrowser.Jump
+    let back: Bool
     @State private var over = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button { model.play(queued: item) } label: {
-                ZStack {
-                    RemoteImage(item.video?.thumbnail ?? item.background ?? item.poster, width: 128, height: 72).frame(width: 128, height: 72).background(.white.opacity(0.08))
-                    Rectangle().fill(.black.opacity(over ? 0.45 : 0))
-                    if model.starting == item.id { ProgressView().controlSize(.small) } else { Image(systemName: "play.fill").font(.system(size: 20)).opacity(over ? 1 : 0) }
-                }
-                .frame(width: 128, height: 72)
-                .clipShape(.rect(cornerRadius: 9))
+        Button(action: jump.go) {
+            HStack(spacing: 7) {
+                if back { Image(systemName: "chevron.backward").font(.system(size: 11, weight: .bold)) }
+                Text(jump.label).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                if !back { Image(systemName: "chevron.forward").font(.system(size: 11, weight: .bold)) }
             }
-            .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                if let v = item.video { Text(tr("S{s} E{e}", ["s": v.season, "e": v.episode]) + " · \(v.label)").font(Typeface.caption).foregroundStyle(.white.opacity(0.6)).lineLimit(1) }
-            }
-            Spacer(minLength: 0)
-            if over { IconChip(icon: "xmark", label: tr("Remove from queue")) { withAnimation(Motion.quick) { model.changeQueue { $0.remove(item.id) } } }.transition(.opacity) }
+            .padding(.horizontal, 14).frame(maxWidth: .infinity).frame(height: 44)
+            .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(over ? 0.18 : 0.1))).contentShape(Rectangle())
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(over ? 0.08 : 0)))
-        .onHover { h in withAnimation(.easeOut(duration: 0.15)) { over = h } }
+        .buttonStyle(.plain).help(jump.label)
+        .onHover { over = $0 }.animation(.easeOut(duration: 0.14), value: over)
     }
 }
 

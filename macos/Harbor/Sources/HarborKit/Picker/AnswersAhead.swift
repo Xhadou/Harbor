@@ -14,7 +14,7 @@ public actor AnswersAhead {
 
     public init(keeps: Duration = .seconds(90)) { self.keeps = keeps }
 
-    func begin(_ key: String, _ load: @escaping @Sendable () async throws -> JSON) {
+    func begin(_ key: String, keeps: Duration? = nil, _ load: @escaping @Sendable () async throws -> JSON) {
         let now = ContinuousClock.now
         asked = asked.filter { $0.value.until.map { $0 > now } ?? true }
         guard asked[key] == nil else { return }
@@ -23,11 +23,11 @@ public actor AnswersAhead {
         Task {
             // An addon that found nothing, or failed, is asked again by whoever needs it.
             let any = (try? await work.value)?["streams"]?.array?.isEmpty == false
-            finished(key, any: any)
+            finished(key, any: any, keeps ?? self.keeps)
         }
     }
 
-    private func finished(_ key: String, any: Bool) {
+    private func finished(_ key: String, any: Bool, _ keeps: Duration) {
         if any { asked[key]?.until = .now + keeps } else { asked[key] = nil }
     }
 

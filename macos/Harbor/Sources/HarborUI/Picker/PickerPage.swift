@@ -140,7 +140,7 @@ struct PickerPage: View {
         }
         .background { if artwork { backdrop } }
         .overlay(alignment: .topLeading) { if besideBack { refreshButton.padding(.leading, Chrome.afterLights + Chrome.button + 8) } }
-        .overlay(alignment: .topTrailing) { if !besideBack { refreshButton.padding(.trailing, max(Theme.pageInset, Chrome.shared.corner + 8)) } }
+        .overlay(alignment: .topTrailing) { if !besideBack { refreshButton.padding(.trailing, max(model.language == "ar" ? Chrome.afterLights : Theme.pageInset, Chrome.shared.corner + 8)) } }
         .overlay(alignment: .bottom) {
             if listed, !state.all.isEmpty {
                 VStack(spacing: 8) {

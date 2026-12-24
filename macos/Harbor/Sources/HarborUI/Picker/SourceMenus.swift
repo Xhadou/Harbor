@@ -112,7 +112,7 @@ struct SourceSortMenu: View {
         })
     }
 
-    private static func name(_ s: SourceSort) -> String {
+    static func name(_ s: SourceSort) -> String {
         switch s {
         case .default: tr("Default order")
         case .sizeDesc: tr("Largest first")

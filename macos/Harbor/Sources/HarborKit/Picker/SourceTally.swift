@@ -11,10 +11,7 @@ public struct SourceTally: Sendable, Hashable {
     public init() {}
     public init(raw: [AddonStream], kept: [ScoredStream]) {
         self.kept = kept.count
-        cached = kept.count { s in
-            let p = s.parsed
-            return p.stream.url != nil || p.cached.values.contains(true) || p.inLibrary.values.contains(true) || StreamCached.hasCachedMarker(p.stream)
-        }
+        cached = kept.count(where: \.parsed.isInstant)
         var at: [String: Int] = [:]
         for s in raw.isEmpty ? kept.map(\.parsed.stream) : raw {
             let name = s.addonName.isEmpty ? s.addonId : s.addonName

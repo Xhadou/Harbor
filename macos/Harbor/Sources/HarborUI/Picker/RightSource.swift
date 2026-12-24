@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor final class SourceMind {
     let anime: AnimeSourceNames
     let skips: SkipServices
+    let parts: AnimeParts
     var shelf = SourceShelf()
     private var titles: [String: Meta] = [:]
     private var order: [String] = []
@@ -15,6 +16,7 @@ import SwiftUI
     init(http: HTTPClient) {
         anime = AnimeSourceNames(http: http, store: FileStore("anime-entries"), folder: AppPaths.caches.appending(path: "anime-entries"))
         skips = SkipServices(http: http)
+        parts = AnimeParts(http: http)
     }
 
     func keep(_ m: Meta, for id: String) -> Meta {

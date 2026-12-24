@@ -10,7 +10,12 @@ struct ControlPlaces: PreferenceKey {
     }
 }
 
-/// A round button of the bars: 48 points, light under the pointer, a small give when pressed.
+extension EnvironmentValues {
+    /// The bars stand closer together: a narrow window.
+    @Entry var barTight = false
+}
+
+/// A round button of the bars: 44 points, light under the pointer, a small give when pressed.
 struct BarButton: ButtonStyle {
     var size: CGFloat = 44
     var lit = false
@@ -22,7 +27,9 @@ struct BarButton: ButtonStyle {
         let lit: Bool
         @State private var over = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.barTight) private var tight
         var body: some View {
+            let size = tight ? (size * 0.78).rounded() : size
             configuration.label
                 .frame(minWidth: size, minHeight: size)
                 .background(Capsule().fill(.white.opacity(lit ? 0.18 : over ? 0.1 : 0)))
@@ -80,10 +87,11 @@ struct ControlsOverlay: View {
                 if let live = model.live { LiveButtons(model: model, seat: live) }
                 slot(.seekTrailing, spacing: 8)
             }
-            // More controls than the window has room for: they move sideways instead of running out of it.
+            // In a narrow window they stand closer; more than there is room for even then move sideways.
             ViewThatFits(in: .horizontal) {
-                buttons
-                ScrollView(.horizontal) { buttons }.scrollIndicators(.never).scrollClipDisabled()
+                buttons(tight: false)
+                buttons(tight: true)
+                ScrollView(.horizontal) { buttons(tight: true) }.scrollIndicators(.never).scrollClipDisabled()
             }
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { bottomHeight = $0; measure() }
@@ -92,16 +100,17 @@ struct ControlsOverlay: View {
         .background(LinearGradient(colors: [.clear, .black.opacity(0.25), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
     }
 
-    private var buttons: some View {
-        HStack(spacing: 12) {
-            slot(.bottomLeft).frame(maxWidth: .infinity, alignment: .leading)
-            slot(.bottomCenter, spacing: 6)
-            HStack(spacing: 6) {
+    private func buttons(tight: Bool) -> some View {
+        HStack(spacing: tight ? 6 : 12) {
+            slot(.bottomLeft, spacing: tight ? 0 : 4).frame(maxWidth: .infinity, alignment: .leading)
+            slot(.bottomCenter, spacing: tight ? 2 : 6)
+            HStack(spacing: tight ? 2 : 6) {
                 if let home = model.request.home, !model.casting, !model.tools.editing { HomeQualityMenu(model: model, home: home) }
-                slot(.bottomRight)
+                slot(.bottomRight, spacing: tight ? 0 : 4)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .environment(\.barTight, tight)
     }
 }
 
