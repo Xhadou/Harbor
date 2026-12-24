@@ -225,7 +225,7 @@ struct ArrangeHome: View {
 
     /// The profile's collections that could still be rows here, while there is room for one.
     @MainActor private static func collections(_ model: AppModel) -> [TitleCollection] {
-        guard let b = model.browse, !b.isKid, case let here = b.collectionRows.ids(.home), here.count < CollectionRows.most else { return [] }
+        guard let b = model.browse, !b.isKid, case let here = b.collectionRows.ids(.home, of: b.mine.map(\.id)), here.count < CollectionRows.most else { return [] }
         return b.mine.filter { !$0.items.isEmpty && !here.contains($0.id) }
     }
 

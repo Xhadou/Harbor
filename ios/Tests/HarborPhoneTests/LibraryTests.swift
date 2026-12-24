@@ -90,6 +90,8 @@ struct LibraryTests {
         #expect(s.collections.collection(id) == nil && s.collectionRows.pages(with: id).isEmpty)
         try s.collections.putBack(gone, rows: s.collectionRows)
         #expect(s.collections.collection(id) == was && s.collectionRows.pages(with: id) == [.home])
+        // The tests share one store: nothing stays in it.
+        _ = try s.collections.removed(id, rows: s.collectionRows)
     }
 
     // MARK: Without a connection
@@ -272,6 +274,7 @@ struct CollectionTests {
         let draft = CollectionDraft()
         var held = draft.held
         held.items = [t("a"), t("b"), t("c")]; held.pages = [.home]
+        defer { rows.purge(draft.id.uuidString.lowercased()) }
         #expect(try draft.write(held, all, rows) == tr("Untitled collection"))
         held.name = "Rainy days"
         _ = try draft.write(held, all, rows)

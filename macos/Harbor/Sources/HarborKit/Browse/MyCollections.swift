@@ -395,13 +395,17 @@ public final class CollectionRows: Sendable {
 
     public init(_ store: Store) { self.store = store }
 
-    public func ids(_ page: Page) -> [String] {
-        guard let o = try? stored() else { return [] }
+    /// The rows of a page among `known`, the collections there are. Another profile's, or one that
+    /// is gone, takes no place from the six, just as in `set`.
+    public func ids(_ page: Page, of known: [String]) -> [String] {
+        let known = Set(known)
         var seen = Set<String>()
-        return Array((o.array(page.rawValue) ?? []).compactMap(\.string).filter { seen.insert($0).inserted }.prefix(Self.most))
+        return Array(kept(page).filter { known.contains($0) && seen.insert($0).inserted }.prefix(Self.most))
     }
 
-    public func pages(with id: String) -> Set<Page> { Set(Page.allCases.filter { ids($0).contains(id) }) }
+    public func pages(with id: String) -> Set<Page> { Set(Page.allCases.filter { kept($0).contains(id) }) }
+
+    private func kept(_ page: Page) -> [String] { ((try? stored())?.array(page.rawValue) ?? []).compactMap(\.string) }
 
     private func stored() throws(MyCollections.Failure) -> JSON.Object {
         guard let text = store.string(Self.key) else { return JSON.Object() }
@@ -458,7 +462,7 @@ extension Browsing {
     /// The rows of the collections put on a page, for `movies(lead:)`, `shows(lead:)` and `anime(own:)`.
     public func rows(_ page: CollectionRows.Page, _ rows: CollectionRows, _ collections: MyCollections) -> [RowSpec] {
         let all = Dictionary(collections.all.map { ($0.id, $0) }) { a, _ in a }
-        return rows.ids(page).compactMap { all[$0] }.filter { !$0.items.isEmpty }.map { c in
+        return rows.ids(page, of: Array(all.keys)).compactMap { all[$0] }.filter { !$0.items.isEmpty }.map { c in
             RowSpec("collection-\(c.id)", c.name, ranked: c.numbered, own: true, pages: false) { [gate] _ in await gate.allowed(c.items.compactMap(\.meta)) }
         }
     }

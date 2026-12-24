@@ -188,6 +188,10 @@ struct CollectionRowsTests {
         store.set(#"{"home":["o1","o2","o3","o4","o5","o6"]}"#, for: key)
         #expect(try set() == .added)
         #expect(try JSON(parsing: store.string(key)!)["home"]?.array?.count == 7)
+        #expect(CollectionRows(store).pages(with: "c") == [.home])
+        #expect(CollectionRows(store).ids(.home, of: known) == ["c"])
+        #expect(try set() == .alreadyThere)
+        #expect(try set(false) == .removed)
     }
 
     @Test func aRowOnThePageItWasPutOn() async throws {
@@ -204,7 +208,7 @@ struct CollectionRowsTests {
         #expect(row.title == "Heists")
         #expect(row.items.map(\.id) == ["tt1"])
         rows.purge(id)
-        #expect(rows.ids(.movies) == [empty])
+        #expect(rows.ids(.movies, of: mine.all.map(\.id) + [id]) == [empty])
     }
 }
 

@@ -725,7 +725,7 @@ public final class AppModel {
     /// The profile's collections that stand on Home, each a row of its own.
     private func collectionShelves() -> [ShelfRow] {
         guard let b = browse, !b.isKid else { return [] }
-        return b.collectionRows.ids(.home).compactMap { id in b.mine.first { $0.id == id } }.filter { !$0.items.isEmpty }.map { c in
+        return b.collectionRows.ids(.home, of: b.mine.map(\.id)).compactMap { id in b.mine.first { $0.id == id } }.filter { !$0.items.isEmpty }.map { c in
             ShelfRow(id: "collection-\(c.id)", title: c.name, addon: nil, type: "movie", items: c.titles, key: "collection-\(c.id)")
         }
     }
