@@ -120,14 +120,18 @@ Until then an iPad runs the phone's pages, centred.
 
 ## How it is made
 
-- `ios/Sources/HarborPhone`: `Look` (type, cards, hero, buttons), `Model` (what is shared by pages),
-  one folder per page. `ios/Sources/PhonePlayer`: mpv and the drawing.
-- What a page needs to know and do, but not how it looks, is shared with the Mac: where such a model
-  sits in HarborUI together with AppKit views, it is split off into a file of its own there and used
-  by both. The Mac app's behaviour and tests stay as they are.
-- `PhoneModel` keeps to accounts, the active profile and sync. Each page has a model of its own.
+- **The phone runs the Mac's own `AppModel` and page models**, linked file by file (`ios/shared.txt`,
+  `ios/scripts/share.sh`), not copies and not a second model. It brings its own `System`, stand-ins for
+  what only a Mac has (`Base`), its look (`Look`) and every page (`Pages`).
+- Where a model sits in HarborUI together with AppKit, it is split off there into a file of its own and
+  used by both. The Mac app's behaviour and tests stay as they are.
+- `Way` keeps the tab, each tab's steps and Settings. The model asks for pages and places; `Way` shows them.
 - Pictures are fetched at the size shown and decoded off the main thread.
-- The player's drawing follows the picture-in-picture trial under way; its result is added here.
+- **The small window** (trial of 2026-12-24, in the simulator): mpv keeps drawing with the GPU. While the
+  window is up, its layer hands mpv a texture of ours, at most 1280 px, which goes to the system's sample
+  layer. No gap in the sound; back in the film within 60 ms. Where iOS refuses the GPU, mpv draws in software
+  instead. Leaving with no window pauses and keeps the picture's track, so nothing loads again on return.
+  To be confirmed on a real phone: the GPU during the window, the decoder after a lock, heat with 4K HDR.
 
 ## Done means
 
