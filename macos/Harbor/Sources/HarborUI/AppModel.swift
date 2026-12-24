@@ -533,7 +533,7 @@ public final class AppModel {
         if key == nil { await seedDevAddons(shelf) }
         if let key { await carryIntoStremio(source, key) }
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
-        async let readAddons = ((try? await shelf.read()) ?? []).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
+        async let readAddons = withThoseHere(shelf).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem]? = key != nil ? try? await stremio.library(key!) : await vault.titles(p.syncId).map(\.item)
         let descriptors = await readAddons
         let found = descriptors.compactMap(Stremio.addonOf)

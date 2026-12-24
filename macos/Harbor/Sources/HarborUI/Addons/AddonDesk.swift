@@ -42,6 +42,10 @@ final class AddonDesk {
     private(set) var noSpotlight = false
     /// Discover's row, by what it is sorted by; nil while it is read.
     private(set) var rail: [DirectoryAddon]?
+    /// The directory didn't answer the last time it was asked for a list.
+    private(set) var unreached = false
+    /// The blurred colours over Discover's top.
+    private(set) var glow: CGImage?
     private(set) var rows: [DirectoryAddon] = []
     private(set) var ended = false
     private(set) var loading = false
@@ -70,12 +74,17 @@ final class AddonDesk {
 
     // MARK: The profile's own
 
+    /// The account's, then those on this Mac alone.
+    var all: [JSON.Object] { (app.center.shelf ?? []) + app.center.here }
+
     var installed: [JSON.Object] {
-        (app.center.shelf ?? []).filter { !AddonManager.isAlwaysHidden($0) && (adult || !AddonManager.isAdult($0)) }
+        all.filter { !AddonManager.isAlwaysHidden($0) && (adult || !AddonManager.isAdult($0)) }
     }
 
+    func isHere(_ url: String) -> Bool { app.center.here.contains { AddonManager.urlOf($0) == url } }
+
     /// The one with this id that the profile has.
-    func own(_ id: String?) -> JSON.Object? { id.flatMap { id in app.center.shelf?.first { AddonManager.idOf($0) == id } } }
+    func own(_ id: String?) -> JSON.Object? { id.flatMap { id in all.first { AddonManager.idOf($0) == id } } }
 
     func isOn(_ url: String) -> Bool { !off.contains(url) }
 
@@ -118,9 +127,28 @@ final class AddonDesk {
     func fillRail(_ by: Mode) async {
         var found: [DirectoryAddon] = []
         if by == .rising { found = await directory.rising(adult: adult) }
-        if found.isEmpty { found = await directory.list(by == .new ? .new : .top, limit: 40, adult: adult).addons }
+        var reached = true
+        if found.isEmpty {
+            let p = await directory.list(by == .new ? .new : .top, limit: 40, adult: adult)
+            (found, reached) = (p.addons, p.reached)
+        }
         guard !Task.isCancelled else { return }
-        withAnimation(Motion.pick(Motion.open, reduce: app.reduceMotion)) { rail = Array(found.prefix(24)) }
+        withAnimation(Motion.pick(Motion.open, reduce: app.reduceMotion)) { rail = Array(found.prefix(24)); unreached = !reached }
+    }
+
+    func paintGlow() async {
+        guard glow == nil else { return }
+        var seen = Set<String>(), logos: [(url: String, seed: Int)] = []
+        for a in await directory.list(.top).addons {
+            guard let l = AddonManager.logo(a.descriptor), seen.insert(l).inserted else { continue }
+            logos.append((l, (a.slug ?? a.id).utf16.reduce(0) { ($0 &* 31 &+ Int($1)) & 0xFFFFFF }))
+            if logos.count == AddonGlow.most { break }
+        }
+        var found: [(image: CGImage, seed: Int)] = []
+        for l in logos { if let i = await ImageCache.shared.image(l.url, pixels: 128) { found.append((i, l.seed)) } }
+        guard !found.isEmpty, !Task.isCancelled else { return }
+        let ready = found, made = await Task.detached(priority: .utility) { AddonGlow.paint(ready) }.value
+        withAnimation(.easeOut(duration: app.reduceMotion ? 0 : 0.8)) { glow = made }
     }
 
     // MARK: Browse
@@ -155,6 +183,7 @@ final class AddonDesk {
             } else {
                 let p = await directory.list(mode == .new ? .new : .top, page: page, search: words, category: category, adult: adult || category == "nsfw")
                 (found, more) = (p.addons, p.more)
+                if !Task.isCancelled, unreached == p.reached { withAnimation(Motion.quick) { unreached = !p.reached } }
             }
             guard !Task.isCancelled else { return }
             let there = Set(rows.map(\.id))
@@ -186,8 +215,8 @@ final class AddonDesk {
             defer { withAnimation(Motion.quick) { _ = busy.remove(a.id) } }
             // The directory's copy can be old: what is installed is what the addon says now.
             let found = await read(a.url) ?? a.descriptor
-            let ok = await apply(found, managed: nil)
-            app.say(ok ? "\(tr("Installed")) · \(AddonManager.nameOf(found))" : tr("Install failed."), ok ? "checkmark" : "exclamationmark.triangle")
+            let kept = await apply(found, managed: nil)
+            app.say(kept.map { "\(Self.words($0)) · \(AddonManager.nameOf(found))" } ?? tr("Install failed."), kept == nil ? "exclamationmark.triangle" : "checkmark")
         }
     }
 
@@ -196,19 +225,34 @@ final class AddonDesk {
         return AddonManager.descriptor(url: url, manifest: m)
     }
 
-    /// True once the list holds it, there already included.
-    func apply(_ found: JSON.Object, managed: String?) async -> Bool {
+    /// Where an addon is after it was installed.
+    enum Kept { case shelf, here }
+
+    static func words(_ k: Kept) -> String { k == .shelf ? tr("Installed") : tr("Installed locally") }
+
+    /// Once the list holds it, there already included. A new one the Stremio account wouldn't take stays on this Mac.
+    func apply(_ found: JSON.Object, managed: String?) async -> Kept? {
         var there = false
-        let done = await app.changeAddons { list in
+        let done = await app.changeAddons(quietly: app.activeKey != nil) { list in
             let m = AddonInstall.match(found, in: list, managed: managed)
             there = m == .there
             return AddonInstall.apply(found, m, to: list)
         }
-        return done || there
+        if done || there { app.dropHere(found, managed: managed); return .shelf }
+        guard app.activeKey != nil, AddonInstall.match(found, in: app.center.shelf ?? [], managed: managed) == .new else { return nil }
+        app.keepHere(found, managed: managed)
+        return .here
     }
 
     func remove(_ a: JSON.Object) {
-        guard let url = AddonManager.urlOf(a), busy.insert(url).inserted else { return }
+        guard let url = AddonManager.urlOf(a), !busy.contains(url) else { return }
+        if app.center.here.contains(where: { AddonManager.urlOf($0) == url }) {
+            app.dropHere(a)
+            AddonSwitches.set(url, on: true, app.secrets, profile)
+            app.say("\(tr("Removed")) · \(AddonManager.nameOf(a))", "checkmark")
+            return
+        }
+        busy.insert(url)
         Task {
             defer { withAnimation(Motion.quick) { _ = busy.remove(url) } }
             if await app.changeAddons({ AddonManager.remove($0, url: url) }) {
@@ -223,7 +267,7 @@ final class AddonDesk {
         let all = Array(index.values).sorted { ($1.stars, $0.id) < ($0.stars, $1.id) }.filter { adult || !$0.isAdult }
         let by = Dictionary(all.map { ($0.manifestId ?? $0.id, $0) }) { x, _ in x }, list = all.map(\.descriptor)
         let related = AddonAdvice.related(a.descriptor, list), ids = Set(related.compactMap(AddonManager.idOf))
-        let own = Set((app.center.shelf ?? []).compactMap(AddonManager.idOf))
+        let own = Set(self.all.compactMap(AddonManager.idOf))
         let more = AddonAdvice.recommended(a.descriptor, list, installed: own, except: ids)
         func rows(_ l: [JSON.Object]) -> [DirectoryAddon] { l.compactMap { AddonManager.idOf($0).flatMap { by[$0] } } }
         return (rows(related), rows(more))

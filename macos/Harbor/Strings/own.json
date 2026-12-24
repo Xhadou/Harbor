@@ -9046,5 +9046,39 @@
     "tr": "Yinelenenler",
     "vi": "Trùng lặp",
     "zh": "重复项"
+  },
+  "This is a Tachiyomi or Mihon repository. Those are Android extensions for manga, which this app does not run.": {
+    "ar": "هذا مستودع Tachiyomi أو Mihon. إنها إضافات Android للمانغا، ولا يشغّلها هذا التطبيق.",
+    "de": "Das ist ein Tachiyomi- oder Mihon-Repository. Das sind Android-Erweiterungen für Manga, die diese App nicht ausführt.",
+    "es": "Es un repositorio de Tachiyomi o Mihon. Son extensiones de Android para manga, que esta app no ejecuta.",
+    "fr": "C'est un dépôt Tachiyomi ou Mihon. Ce sont des extensions Android pour les mangas, que cette app n'exécute pas.",
+    "hi": "यह Tachiyomi या Mihon रिपॉज़िटरी है। ये मंगा के लिए Android एक्सटेंशन हैं, जिन्हें यह ऐप नहीं चलाता।",
+    "id": "Ini repositori Tachiyomi atau Mihon. Isinya ekstensi Android untuk manga, yang tidak dijalankan aplikasi ini.",
+    "it": "È un repository Tachiyomi o Mihon. Sono estensioni Android per manga, che questa app non esegue.",
+    "ja": "これは Tachiyomi または Mihon のリポジトリです。マンガ用の Android 拡張機能で、このアプリでは動作しません。",
+    "ko": "Tachiyomi 또는 Mihon 저장소입니다. 만화용 Android 확장 프로그램이라 이 앱에서는 실행되지 않습니다.",
+    "pl": "To repozytorium Tachiyomi lub Mihon. To rozszerzenia Androida do mangi, których ta aplikacja nie uruchamia.",
+    "pt": "Este é um repositório do Tachiyomi ou Mihon. São extensões Android para mangá, que este app não executa.",
+    "ru": "Это репозиторий Tachiyomi или Mihon. Это расширения Android для манги, которые это приложение не запускает.",
+    "tr": "Bu bir Tachiyomi veya Mihon deposu. Bunlar manga için Android uzantılarıdır ve bu uygulama onları çalıştırmaz.",
+    "vi": "Đây là kho Tachiyomi hoặc Mihon. Đó là các tiện ích Android cho manga mà ứng dụng này không chạy.",
+    "zh": "这是 Tachiyomi 或 Mihon 仓库。它们是用于漫画的 Android 扩展，本应用无法运行。"
+  },
+  "This is a Paperback repository. Those are iOS extensions for manga, which this app does not run.": {
+    "ar": "هذا مستودع Paperback. إنها إضافات iOS للمانغا، ولا يشغّلها هذا التطبيق.",
+    "de": "Das ist ein Paperback-Repository. Das sind iOS-Erweiterungen für Manga, die diese App nicht ausführt.",
+    "es": "Es un repositorio de Paperback. Son extensiones de iOS para manga, que esta app no ejecuta.",
+    "fr": "C'est un dépôt Paperback. Ce sont des extensions iOS pour les mangas, que cette app n'exécute pas.",
+    "hi": "यह Paperback रिपॉज़िटरी है। ये मंगा के लिए iOS एक्सटेंशन हैं, जिन्हें यह ऐप नहीं चलाता।",
+    "id": "Ini repositori Paperback. Isinya ekstensi iOS untuk manga, yang tidak dijalankan aplikasi ini.",
+    "it": "È un repository Paperback. Sono estensioni iOS per manga, che questa app non esegue.",
+    "ja": "これは Paperback のリポジトリです。マンガ用の iOS 拡張機能で、このアプリでは動作しません。",
+    "ko": "Paperback 저장소입니다. 만화용 iOS 확장 프로그램이라 이 앱에서는 실행되지 않습니다.",
+    "pl": "To repozytorium Paperback. To rozszerzenia iOS do mangi, których ta aplikacja nie uruchamia.",
+    "pt": "Este é um repositório do Paperback. São extensões iOS para mangá, que este app não executa.",
+    "ru": "Это репозиторий Paperback. Это расширения iOS для манги, которые это приложение не запускает.",
+    "tr": "Bu bir Paperback deposu. Bunlar manga için iOS uzantılarıdır ve bu uygulama onları çalıştırmaz.",
+    "vi": "Đây là kho Paperback. Đó là các tiện ích iOS cho manga mà ứng dụng này không chạy.",
+    "zh": "这是 Paperback 仓库。它们是用于漫画的 iOS 扩展，本应用无法运行。"
   }
 }

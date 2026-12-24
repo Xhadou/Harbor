@@ -302,7 +302,7 @@ struct PickerRow: View {
     private var from: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 7) {
-                PickerAddonLogo(logo: state.logos[p.stream.addonId])
+                PickerAddonLogo(logo: state.logos[p.stream.addonId], id: p.stream.addonId, name: source.addonName)
                 Text(source.addonName.isEmpty ? tr("Source") : source.addonName).foregroundStyle(Theme.inkMuted).lineLimit(1)
             }
             if let (words, symbol, tone) = availability {
@@ -337,14 +337,9 @@ struct PickerRow: View {
 
 struct PickerAddonLogo: View {
     let logo: String?
+    var id = ""
+    var name = ""
     var size: CGFloat = 18
 
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.24).fill(Theme.fillWell)
-            Image(systemName: "puzzlepiece.extension").font(.system(size: size * 0.45)).foregroundStyle(Theme.inkSubtle)
-            if let logo { RemoteImage(logo, width: size, height: size).clipShape(.rect(cornerRadius: size * 0.24)) }
-        }
-        .frame(width: size, height: size)
-    }
+    var body: some View { AddonFace(id: id, name: name, logo: logo, size: size) }
 }

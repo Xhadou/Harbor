@@ -284,7 +284,7 @@ struct DialogText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-            if let text {
+            if let text, !text.isEmpty {
                 Text(text).font(.system(size: 14)).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
             }
         }

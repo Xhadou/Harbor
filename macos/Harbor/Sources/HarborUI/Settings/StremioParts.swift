@@ -133,13 +133,15 @@ struct AddonsPart: View {
                 }
                 if let error { Text(error).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }
                 if let list = model.center.shelf {
-                    if list.isEmpty {
+                    let here = model.center.here
+                    if list.isEmpty, here.isEmpty {
                         Text(tr("No addons installed yet")).font(.system(size: 14)).foregroundStyle(Theme.inkMuted).padding(.vertical, 10)
                     } else {
                         SettingLines {
                             ForEach(Array(list.enumerated()), id: \.element) { i, a in
                                 AddonLine(model: model, addon: a, first: i == 0, last: i == list.count - 1)
                             }
+                            ForEach(here, id: \.self) { AddonLine(model: model, addon: $0, first: true, last: true, here: true) }
                         }
                     }
                 } else {
@@ -168,17 +170,21 @@ private struct AddonLine: View {
     let addon: JSON.Object
     let first: Bool
     let last: Bool
+    /// On this Mac alone.
+    var here = false
     @State private var opener = MenuOpener()
 
     var body: some View {
         let url = AddonManager.urlOf(addon) ?? "", name = AddonManager.nameOf(addon)
         let items = menu(url, name)
-        SettingLine(id: "addon.\(url)", title: name, desc: about, press: items.isEmpty ? nil : { opener.open(items) }, step: { move($0) }) {
-            AddonLogo(addon: addon)
+        SettingLine(id: "addon.\(url)", title: name, desc: (here ? tr("On this device only") + " · " : "") + about, press: items.isEmpty ? nil : { opener.open(items) }, step: { move($0) }) {
+            AddonMark(addon: addon, size: 38)
         } control: {
             HStack(spacing: 2) {
-                SettingIcon(symbol: "chevron.up", label: tr("Move up")) { move(-1) }.disabled(first)
-                SettingIcon(symbol: "chevron.down", label: tr("Move down")) { move(1) }.disabled(last)
+                if !here {
+                    SettingIcon(symbol: "chevron.up", label: tr("Move up")) { move(-1) }.disabled(first)
+                    SettingIcon(symbol: "chevron.down", label: tr("Move down")) { move(1) }.disabled(last)
+                }
                 RowMenu(items: items, opener: opener).disabled(items.isEmpty)
             }
         }
@@ -193,7 +199,7 @@ private struct AddonLine: View {
     }
 
     private func move(_ by: Int) {
-        guard let url = AddonManager.urlOf(addon) else { return }
+        guard !here, let url = AddonManager.urlOf(addon) else { return }
         let model = model
         Task { await model.changeAddons { AddonManager.move($0, url: url, by: by) } }
     }
@@ -206,25 +212,10 @@ private struct AddonLine: View {
         }
         if !AddonManager.isProtected(addon) {
             items.append(.init(title: tr("common.remove")) {
+                if here { return model.dropHere(addon) }
                 Task { await model.changeAddons { AddonManager.remove($0, url: url) } }
             })
         }
         return items
-    }
-}
-
-/// An addon's own picture, or a puzzle piece.
-private struct AddonLogo: View {
-    let addon: JSON.Object
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 9).fill(Theme.elevated)
-            Image(systemName: "puzzlepiece.extension").font(.system(size: 15)).foregroundStyle(Theme.inkSubtle)
-            if let logo = addon["manifest"]?["logo"]?.text, logo.hasPrefix("http") {
-                RemoteImage(logo, width: 38, height: 38).clipShape(.rect(cornerRadius: 9))
-            }
-        }
-        .frame(width: 38, height: 38)
     }
 }

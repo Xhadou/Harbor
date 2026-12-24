@@ -34,7 +34,7 @@ struct Provenance: View {
             if bolt { Image(systemName: "bolt.fill").font(.system(size: 9)).foregroundStyle(Theme.accent) }
             Text(words).foregroundStyle(tone)
             if addon {
-                PickerAddonLogo(logo: logo, size: 16)
+                PickerAddonLogo(logo: logo, id: source.source.parsed.stream.addonId, name: source.addonName, size: 16)
                 Text(source.addonName.isEmpty ? tr("Unknown") : source.addonName).foregroundStyle(Theme.ink)
             }
         }

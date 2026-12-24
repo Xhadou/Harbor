@@ -183,7 +183,7 @@ extension AppModel {
         guard let url = AddonManager.normalise(link) else { return (false, tr("Paste a stremio:// link or an https://…/manifest.json URL.")) }
         guard let a = await extras.addons.read(url) else { return (false, tr("Couldn't read that addon URL.")) }
         if center.shelf == nil { await readShelf() }
-        guard await extras.addons.apply(a, managed: nil) else { return (false, tr("Install failed.")) }
+        guard await extras.addons.apply(a, managed: nil) != nil else { return (false, tr("Install failed.")) }
         return (true, Stremio.addonOf(a)?.has("stream") == true ? nil : tr("{name} was added, but it does not find streams. Add one that does.", ["name": AddonManager.nameOf(a)]))
     }
 
