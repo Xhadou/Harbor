@@ -75,14 +75,16 @@ final class FilmFlight {
     private var flights = 0
     private var full = false
 
-    /// `content` is the window's own view, `chrome` the controls over the picture.
-    init(_ panel: NSPanel, content: NSView, chrome: NSView, shape: CGFloat) {
+    /// `content` is the window's own view, `chrome` the controls over the picture, `corner` what it has on its page.
+    init(_ panel: NSPanel, content: NSView, chrome: NSView, shape: CGFloat, corner: CGFloat = 0) {
         self.panel = panel; self.chrome = chrome; self.shape = shape
         content.wantsLayer = true
         for v in [film, chrome] { v.frame = content.bounds; v.autoresizingMask = [.width, .height]; content.addSubview(v) }
         film.wantsLayer = true
         film.layer?.backgroundColor = NSColor.black.cgColor
         film.layer?.masksToBounds = true
+        film.layer?.cornerCurve = .continuous
+        film.layer?.cornerRadius = corner
         panel.contentView = content
         chrome.isHidden = true
         bars.backgroundColor = NSColor.black.cgColor
@@ -99,7 +101,8 @@ final class FilmFlight {
     }
 
     /// To `land`; one that is under way turns from where it is. `whole`: black to its edges, with square corners.
-    func fly(to land: NSRect, whole: Bool = false, square: Bool = false, then: (@MainActor () -> Void)? = nil) {
+    /// `page`: back to its page, with the corners it has there.
+    func fly(to land: NSRect, whole: Bool = false, page: CGFloat? = nil, then: (@MainActor () -> Void)? = nil) {
         let now = CACurrentMediaTime() + FlightPace.lead, before = path, wasFull = full
         let seen = before.map { $0.at(glide?.part(at: now) ?? 1) } ?? Self.fitted(shape, in: panel.frame)
         let way = FlightPath(from: seen, to: Self.fitted(shape, in: land), land: land)
@@ -112,7 +115,7 @@ final class FilmFlight {
             path = way; glide = nil
             return fade(0) { [self] in
                 guard mine == flights else { return }
-                settle(square: square)
+                settle(page: page)
                 then?()
                 fade(1) {}
             }
@@ -136,10 +139,10 @@ final class FilmFlight {
             bars.frame = land.offsetBy(dx: -way.room.minX, dy: -way.room.minY)
             if wasFull, !whole { bars.frame = (panel.screen ?? NSScreen.main)?.frame.offsetBy(dx: -way.room.minX, dy: -way.room.minY) ?? bars.frame }
             bars.opacity = whole ? 1 : 0
-            layer.cornerRadius = (whole || square ? 0 : Self.corner) / way.scale(at: way.end)
+            layer.cornerRadius = (whole ? 0 : page ?? Self.corner) / way.scale(at: way.end)
             layer.transform = way.transform(to: way.end)
             shade.transform = layer.transform
-            shade.shadowOpacity = square || whole ? 0 : 0.35
+            shade.shadowOpacity = page != nil || whole ? 0 : 0.35
             shade.shadowRadius = 16 / way.scale(at: way.end)
         }
         let from = NSValue(caTransform3D: way.transform(to: way.start)), to = NSValue(caTransform3D: way.transform(to: way.end))
@@ -147,7 +150,7 @@ final class FilmFlight {
         CATransaction.setCompletionBlock { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, mine == self.flights else { return }
-                self.settle(square: square)
+                self.settle(page: page)
                 then?()
             }
         }
@@ -163,24 +166,24 @@ final class FilmFlight {
     /// Where it stands already.
     func appear() {
         path = FlightPath(from: panel.frame, to: panel.frame)
-        settle(square: false)
+        settle(page: nil)
         fade(1, over: 0.3) {}
     }
 
     /// The window as small as what it shows; the film is drawn once more, at its own size.
-    private func settle(square: Bool) {
+    private func settle(page: CGFloat?) {
         guard let way = path else { return }
         path = nil; glide = nil
         still {
             for l in [film.layer, shade, bars] { l?.removeAllAnimations() }
             shade.removeFromSuperlayer(); bars.removeFromSuperlayer()
             film.layer?.transform = CATransform3DIdentity
-            film.layer?.cornerRadius = full || square ? 0 : Self.corner
+            film.layer?.cornerRadius = full ? 0 : page ?? Self.corner
             panel.setFrame(way.land, display: false)
             film.frame = panel.contentView?.bounds ?? .zero
             film.autoresizingMask = [.width, .height]
-            chrome.isHidden = square
-            panel.hasShadow = !full && !square
+            chrome.isHidden = page != nil
+            panel.hasShadow = !full && page == nil
             panel.ignoresMouseEvents = false
         }
         panel.displayIfNeeded()

@@ -148,7 +148,7 @@ final class PictureInPicture {
         if window.isMiniaturized { window.deminiaturize(nil) }
         if !window.isVisible { window.alphaValue = 0; window.orderFront(nil) }
         if window.alphaValue < 1 || hid { fade(window, to: 1) {} }
-        flight.fly(to: FilmFlight.fitted(shape, in: window.convertToScreen(window.contentView?.bounds ?? .zero)), square: true) { [weak self] in
+        flight.fly(to: FilmFlight.fitted(shape, in: window.convertToScreen(window.contentView?.bounds ?? .zero)), page: 0) { [weak self] in
             window.makeKeyAndOrderFront(nil)
             NSApp.activate()
             panel.orderFrontRegardless()

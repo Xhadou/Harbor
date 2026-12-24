@@ -18,6 +18,8 @@ final class TrailerPip {
     @ObservationIgnored private weak var window: NSWindow?
     @ObservationIgnored private var resting: Task<Void, Never>?
     private static var kept: NSRect?
+    /// Its corners on the trailer's screen.
+    static let corner: CGFloat = 22
     private var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     /// `press` plays, rests or starts it again; `exit` is asked for from the small window.
@@ -34,8 +36,10 @@ final class TrailerPip {
         view.left = { [weak self] in self?.rest(after: 0.2) }
         view.key = { [weak self] in self?.key($0, press) ?? false }
         let chrome = NSHostingView(rootView: TrailerPipControls(pip: self, state: player.state, name: name, press: press))
-        let flight = FilmFlight(panel, content: view, chrome: chrome, shape: shape)
+        let flight = FilmFlight(panel, content: view, chrome: chrome, shape: shape, corner: Self.corner * Chrome.shared.scale)
         self.flight = flight
+        // Clicked, it takes the keys: space, P and Escape.
+        panel.makeFirstResponder(view)
         panel.setFrame(start, display: true)
         let left = player.handVideo(to: flight.film)
         panel.orderFrontRegardless()
@@ -56,7 +60,7 @@ final class TrailerPip {
         Self.kept = flight.place
         window?.makeKeyAndOrderFront(nil)
         panel.orderFrontRegardless()
-        flight.fly(to: here(flight.place.width / max(flight.place.height, 1)) ?? flight.place, square: true) { [weak self] in
+        flight.fly(to: here(flight.place.width / max(flight.place.height, 1)) ?? flight.place, page: Self.corner * Chrome.shared.scale) { [weak self] in
             _ = self?.player?.returnVideo()
             self?.panel = nil; self?.flight = nil
             Task {
