@@ -73,6 +73,7 @@ func heroHeight(_ page: CGFloat) -> CGFloat { max(480, (page * 0.68).rounded()) 
 extension AppModel {
     /// Pulled down: it is over when Home stands anew.
     func homeAgain() async {
+        await browse?.browsing.tmdb.forget()
         refreshHome()
         try? await Task.sleep(for: .milliseconds(300))
         while homeLoading, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
