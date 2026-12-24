@@ -29,12 +29,12 @@ public struct AnimeDetails: Hashable, Sendable {
     /// The names it goes by, other than the one the page has (anime-titles-block.tsx).
     public func names(besides title: String) -> [(label: String, text: String)] {
         var seen: Set<String> = [title.trimmed.lowercased()]
-        var out: [(String, String)] = [("Native Title", native), ("Romaji", romaji), ("English", english)].compactMap { label, t in
+        var out: [(String, String)] = [(trKey("Native Title"), native), (trKey("Romaji"), romaji), (trKey("English"), english)].compactMap { label, t in
             guard let t = t?.trimmed.nilIfBlank, seen.insert(t.lowercased()).inserted else { return nil }
             return (label, t)
         }
         let more = synonyms.filter { !seen.contains($0.lowercased()) }.prefix(4)
-        if !more.isEmpty { out.append(("Also Known As", more.joined(separator: "\u{00A0}\u{00A0}•  "))) }
+        if !more.isEmpty { out.append((trKey("Also Known As"), more.joined(separator: "\u{00A0}\u{00A0}•  "))) }
         return out
     }
 
@@ -75,12 +75,12 @@ public struct AnimeDetails: Hashable, Sendable {
         return k >= 100 || k == k.rounded() ? "\(Int((k + 0.5).rounded(.down)))K" : "\(Num.oneDecimal(k))K"
     }
 
-    static let roles = ["MAIN": "Main", "SUPPORTING": "Supporting", "BACKGROUND": "Background"]
-    static let states = ["CURRENT": "Watching", "PLANNING": "Plan to Watch", "COMPLETED": "Completed", "DROPPED": "Dropped", "PAUSED": "On Hold", "REPEATING": "Rewatching"]
-    static let formats = ["TV": "TV", "TV_SHORT": "TV Short", "MOVIE": "Movie", "SPECIAL": "Special", "OVA": "OVA", "ONA": "ONA", "MUSIC": "Music"]
+    static let roles = ["MAIN": trKey("Main"), "SUPPORTING": trKey("Supporting"), "BACKGROUND": trKey("Background")]
+    static let states = ["CURRENT": trKey("Watching"), "PLANNING": trKey("Plan to Watch"), "COMPLETED": trKey("Completed"), "DROPPED": trKey("Dropped"), "PAUSED": trKey("On Hold"), "REPEATING": trKey("Rewatching")]
+    static let formats = ["TV": trKey("TV"), "TV_SHORT": trKey("TV Short"), "MOVIE": trKey("Movie"), "SPECIAL": trKey("Special"), "OVA": trKey("OVA"), "ONA": trKey("ONA"), "MUSIC": trKey("Music")]
     static let relations = [
-        "ADAPTATION": "Adaptation", "PREQUEL": "Prequel", "SEQUEL": "Sequel", "PARENT": "Parent Story", "SIDE_STORY": "Side Story", "CHARACTER": "Character", "SUMMARY": "Summary",
-        "ALTERNATIVE": "Alternative", "SPIN_OFF": "Spin-off", "SOURCE": "Source", "COMPILATION": "Compilation", "CONTAINS": "Contains", "OTHER": "Other",
+        "ADAPTATION": trKey("Adaptation"), "PREQUEL": trKey("Prequel"), "SEQUEL": trKey("Sequel"), "PARENT": trKey("Parent Story"), "SIDE_STORY": trKey("Side Story"), "CHARACTER": trKey("Character"), "SUMMARY": trKey("Summary"),
+        "ALTERNATIVE": trKey("Alternative"), "SPIN_OFF": trKey("Spin-off"), "SOURCE": trKey("Source"), "COMPILATION": trKey("Compilation"), "CONTAINS": trKey("Contains"), "OTHER": trKey("Other"),
     ]
 
     /// Kitsu's links to services, each once.

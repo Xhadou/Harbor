@@ -11,6 +11,9 @@ struct EpisodeItem: Identifiable, Hashable {
     var imdb = false
     /// Its number through the whole show, where that is known.
     var absolute: Int?
+    /// Its place in the whole count, where all episodes stand in one.
+    var counted: Int?
+    var number: Int { counted ?? video.episode }
     /// Not from the book it follows: an anime's fans skip it.
     var filler = false
     var id: String { video.id }
@@ -73,12 +76,13 @@ final class EpisodesModel {
     private var stories: [Int: SeasonStory] = [:]
     private(set) var telling: Int?
     private var listedSeasons: [TmdbSeason] = []
-    /// The page of a long season somebody turned to, for as long as the list stays the same.
+    /// The page of a long season somebody turned to, for as long as that season is the one shown.
     private var turned: (list: String, page: Int)?
     /// The card that has opened over the strip or the grid.
     let peek = EpisodePeek()
     /// Fifty at a time: in the grid.
     @ObservationIgnored var inPages = false
+    @ObservationIgnored var newestFirst = false
     /// How many stand side by side; nil in a strip.
     @ObservationIgnored var columns: Int? = 1
 
@@ -236,7 +240,7 @@ final class EpisodesModel {
         var shown = v.noted(note, own: own)
         // TheTVDB's words come before TMDB's, where it has any.
         if let over { shown = shown.noted(over); if note?.still != nil || v.thumbnail != nil { shown.thumbnail = note?.still ?? v.thumbnail } }
-        return EpisodeItem(video: shown, runtime: over?.runtime ?? note?.runtime, score: score ?? note?.vote, imdb: score != nil, absolute: absolute, filler: !fillers.isEmpty && fillers.contains(absolute ?? (v.season <= 1 ? v.episode : 0)))
+        return EpisodeItem(video: shown, runtime: over?.runtime ?? note?.runtime, score: score ?? note?.vote, imdb: score != nil, absolute: absolute, counted: isOneCount ? absolute : nil, filler: !fillers.isEmpty && fillers.contains(absolute ?? (v.season <= 1 ? v.episode : 0)))
     }
 
     var isReordered: Bool { byArc && !arcs.isEmpty || order != nil }
@@ -389,17 +393,20 @@ final class EpisodesModel {
 
     // MARK: Pages of a long season
 
-    private func list(_ items: [EpisodeItem]) -> String { "\(items.count) \(items.first?.id ?? "") \(items.last?.id ?? "")" }
+    private func list(_ title: TitleModel) -> String { "\(group(title)) \(shelfKind) \(newestFirst)" }
+
+    /// All episodes in one count.
+    private var isOneCount: Bool { shelfKind == .absolute || shelfKind == .tvdbabsolute }
 
     /// The one that is open: with the episode the show is at, until somebody turns.
     func page(_ items: [EpisodeItem], _ title: TitleModel) -> Int {
-        if let t = turned, t.list == list(items) { return min(t.page, EpisodePages.count(items.count) - 1) }
+        if let t = turned, t.list == list(title) { return min(t.page, EpisodePages.count(items.count) - 1) }
         return EpisodePages.page(at: title.opening.flatMap { o in items.firstIndex { $0.id == o.episode.id } })
     }
 
-    func turn(to page: Int, _ items: [EpisodeItem]) {
+    func turn(to page: Int, _ title: TitleModel) {
         peek.close()
-        withAnimation(Motion.quick) { turned = (list(items), page) }
+        withAnimation(Motion.quick) { turned = (list(title), page) }
     }
 
     /// What stands on the page of them that is open.
@@ -412,7 +419,7 @@ final class EpisodesModel {
     /// The numbered ones and the specials; none where all episodes stand in one count, or by story.
     func shelf(_ title: TitleModel, _ model: AppModel) -> [GroupItem] {
         guard title.isAnime, model.active?.kid != true, model.flag("tvdbSeasonExplorer"), !(byArc && !arcs.isEmpty), (title.meta?.videos.count ?? 0) > 1 else { return [] }
-        if let k = order?.kind, k == .absolute || k == .tvdbabsolute { return [] }
+        if isOneCount { return [] }
         return groups(title).filter { ($0.number ?? -1) >= 0 }
     }
 

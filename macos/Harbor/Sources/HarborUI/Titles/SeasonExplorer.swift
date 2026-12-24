@@ -26,7 +26,7 @@ struct SeasonExplorer: View {
                 HStack(alignment: .top, spacing: 0) {
                     rail(now).frame(width: (width * 0.46).rounded())
                         // What goes on behind the panel fades out before it.
-                        .mask { HStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 40) }.padding(.vertical, -30) }
+                        .mask { HStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: direction.start, endPoint: direction.end).frame(width: 40) }.padding(.vertical, -30) }
                     if let at { panel(at).padding(.trailing, Theme.pageInset) }
                 }
             } else {
@@ -47,8 +47,11 @@ struct SeasonExplorer: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(s.name).font(Typeface.cardTitle).foregroundStyle(Theme.ink).opacity(on || lit ? 1 : 0.7)
                     if let p = s.pill { Text(p).font(Typeface.small).foregroundStyle(Theme.inkMuted) }
-                    HStack(spacing: 6) {
-                        Text(episodeCount(s.count)).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            Text(episodeCount(s.count)).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+                            if let t = s.tag { EpisodeTag(t) }
+                        }
                         if let t = s.tag { EpisodeTag(t) }
                     }
                 }
@@ -117,12 +120,13 @@ private struct SeasonPoster: View {
 private struct SeasonBackdrop: View {
     let url: String?
     let height: CGFloat
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         GeometryReader { g in
             RemoteImage(url, width: g.size.width * 0.75, height: g.size.height)
                 .frame(width: g.size.width * 0.75, height: g.size.height).clipped()
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.35), location: 0.5), .init(color: .black, location: 1)], startPoint: .leading, endPoint: .trailing))
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.35), location: 0.5), .init(color: .black, location: 1)], startPoint: direction.start, endPoint: direction.end))
                 .opacity(0.5)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -172,4 +176,10 @@ private struct SeasonWords: View {
     private func text(_ s: String) -> some View {
         Text(s).font(.system(size: 14)).foregroundStyle(Theme.ink.opacity(0.86)).lineSpacing(3).frame(maxWidth: 620, alignment: .leading)
     }
+}
+
+/// A gradient's own ends don't turn with the page.
+private extension LayoutDirection {
+    var start: UnitPoint { self == .rightToLeft ? .trailing : .leading }
+    var end: UnitPoint { self == .rightToLeft ? .leading : .trailing }
 }

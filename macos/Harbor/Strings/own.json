@@ -8108,5 +8108,392 @@
   "Shares {n} crew": {
     "ar": "{n} من طاقم العمل نفسه",
     "ru": "Общих участников: {n}"
+  },
+  "Mark episode as watched": {
+    "zh": "将本集标记为已看",
+    "fr": "Marquer l'épisode comme vu",
+    "de": "Episode als gesehen markieren",
+    "hi": "एपिसोड को देखा हुआ चिह्नित करें",
+    "id": "Tandai episode sudah ditonton",
+    "it": "Segna l'episodio come visto",
+    "ja": "このエピソードを視聴済みにする",
+    "ko": "에피소드를 시청함으로 표시",
+    "pl": "Oznacz odcinek jako obejrzany",
+    "pt": "Marcar episódio como assistido",
+    "ru": "Отметить серию просмотренной",
+    "es": "Marcar episodio como visto",
+    "tr": "Bölümü izlendi olarak işaretle",
+    "vi": "Đánh dấu tập đã xem"
+  },
+  "Mark episode as unwatched": {
+    "zh": "将本集标记为未看",
+    "fr": "Marquer l'épisode comme non vu",
+    "de": "Episode als nicht gesehen markieren",
+    "hi": "एपिसोड को न देखा हुआ चिह्नित करें",
+    "id": "Tandai episode belum ditonton",
+    "it": "Segna l'episodio come non visto",
+    "ja": "このエピソードを未視聴にする",
+    "ko": "에피소드를 시청 안 함으로 표시",
+    "pl": "Oznacz odcinek jako nieobejrzany",
+    "pt": "Marcar episódio como não assistido",
+    "ru": "Отметить серию непросмотренной",
+    "es": "Marcar episodio como no visto",
+    "tr": "Bölümü izlenmedi olarak işaretle",
+    "vi": "Đánh dấu tập chưa xem"
+  },
+  "Mark {count} episodes up to here": {
+    "zh": "标记到此为止的 {count} 集",
+    "fr": "Marquer {count} épisodes jusqu'ici",
+    "de": "{count} Episoden bis hier markieren",
+    "hi": "यहाँ तक के {count} एपिसोड चिह्नित करें",
+    "id": "Tandai {count} episode sampai di sini",
+    "it": "Segna {count} episodi fino a qui",
+    "ja": "ここまでの{count}話を視聴済みにする",
+    "ko": "여기까지 {count}개 에피소드 표시",
+    "pl": "Oznacz odcinki do tego miejsca ({count})",
+    "pt": "Marcar {count} episódios até aqui",
+    "ru": "Отметить серии до этой ({count})",
+    "es": "Marcar {count} episodios hasta aquí",
+    "tr": "Buraya kadar {count} bölümü işaretle",
+    "vi": "Đánh dấu {count} tập đến đây"
+  },
+  "Automatic downloads enabled": {
+    "zh": "已启用自动下载",
+    "fr": "Téléchargements automatiques activés",
+    "de": "Automatische Downloads aktiviert",
+    "hi": "स्वचालित डाउनलोड चालू",
+    "id": "Unduhan otomatis diaktifkan",
+    "it": "Download automatici attivati",
+    "ja": "自動ダウンロードがオン",
+    "ko": "자동 다운로드 켜짐",
+    "pl": "Automatyczne pobieranie włączone",
+    "pt": "Downloads automáticos ativados",
+    "ru": "Автозагрузка включена",
+    "es": "Descargas automáticas activadas",
+    "tr": "Otomatik indirmeler açık",
+    "vi": "Đã bật tự động tải xuống"
+  },
+  "Main": {
+    "ar": "رئيسية",
+    "zh": "主角",
+    "fr": "Principal",
+    "de": "Hauptrolle",
+    "hi": "मुख्य",
+    "id": "Utama",
+    "it": "Principale",
+    "ja": "メイン",
+    "ko": "주연",
+    "pl": "Główna",
+    "pt": "Principal",
+    "ru": "Главная роль",
+    "es": "Principal",
+    "tr": "Ana karakter",
+    "vi": "Chính"
+  },
+  "Supporting": {
+    "ar": "مساعدة",
+    "zh": "配角",
+    "fr": "Secondaire",
+    "de": "Nebenrolle",
+    "hi": "सहायक",
+    "id": "Pendukung",
+    "it": "Secondario",
+    "ja": "サブ",
+    "ko": "조연",
+    "pl": "Drugoplanowa",
+    "pt": "Coadjuvante",
+    "ru": "Второстепенная роль",
+    "es": "Secundario",
+    "tr": "Yan karakter",
+    "vi": "Phụ"
+  },
+  "Background": {},
+  "Sequel": {
+    "ar": "الجزء التالي",
+    "zh": "续集",
+    "fr": "Suite",
+    "de": "Fortsetzung",
+    "hi": "अगला भाग",
+    "id": "Sekuel",
+    "it": "Seguito",
+    "ja": "続編",
+    "ko": "후속편",
+    "pl": "Kontynuacja",
+    "pt": "Sequência",
+    "ru": "Продолжение",
+    "es": "Secuela",
+    "tr": "Devamı",
+    "vi": "Phần tiếp theo"
+  },
+  "Prequel": {
+    "ar": "الجزء السابق",
+    "zh": "前传",
+    "fr": "Préquelle",
+    "de": "Vorgeschichte",
+    "hi": "पिछला भाग",
+    "id": "Prekuel",
+    "it": "Prequel",
+    "ja": "前日譚",
+    "ko": "전편",
+    "pl": "Prequel",
+    "pt": "Prequela",
+    "ru": "Предыстория",
+    "es": "Precuela",
+    "tr": "Öncesi",
+    "vi": "Tiền truyện"
+  },
+  "Parent Story": {
+    "ar": "القصة الأصلية",
+    "zh": "主线故事",
+    "fr": "Histoire principale",
+    "de": "Hauptgeschichte",
+    "hi": "मूल कहानी",
+    "id": "Cerita induk",
+    "it": "Storia principale",
+    "ja": "本編",
+    "ko": "본편",
+    "pl": "Główna historia",
+    "pt": "História principal",
+    "ru": "Основная история",
+    "es": "Historia principal",
+    "tr": "Ana hikâye",
+    "vi": "Cốt truyện chính"
+  },
+  "Side Story": {
+    "ar": "قصة جانبية",
+    "zh": "外传",
+    "fr": "Histoire parallèle",
+    "de": "Nebengeschichte",
+    "hi": "साइड स्टोरी",
+    "id": "Cerita sampingan",
+    "it": "Storia parallela",
+    "ja": "番外編",
+    "ko": "외전",
+    "pl": "Historia poboczna",
+    "pt": "História paralela",
+    "ru": "Побочная история",
+    "es": "Historia paralela",
+    "tr": "Yan hikâye",
+    "vi": "Ngoại truyện"
+  },
+  "Spin-off": {
+    "ar": "عمل متفرع",
+    "zh": "衍生作品",
+    "fr": "Spin-off",
+    "de": "Spin-off",
+    "hi": "स्पिन-ऑफ़",
+    "id": "Spin-off",
+    "it": "Spin-off",
+    "ja": "スピンオフ",
+    "ko": "스핀오프",
+    "pl": "Spin-off",
+    "pt": "Spin-off",
+    "ru": "Спин-офф",
+    "es": "Spin-off",
+    "tr": "Spin-off",
+    "vi": "Ngoại truyện"
+  },
+  "Alternative": {
+    "ar": "نسخة بديلة",
+    "zh": "另一版本",
+    "fr": "Version alternative",
+    "de": "Alternative",
+    "hi": "वैकल्पिक",
+    "id": "Alternatif",
+    "it": "Alternativa",
+    "ja": "別バージョン",
+    "ko": "다른 버전",
+    "pl": "Wersja alternatywna",
+    "pt": "Alternativa",
+    "ru": "Другая версия",
+    "es": "Alternativa",
+    "tr": "Alternatif",
+    "vi": "Bản thay thế"
+  },
+  "Summary": {
+    "ar": "ملخص",
+    "zh": "总集篇",
+    "fr": "Résumé",
+    "de": "Zusammenfassung",
+    "hi": "सारांश",
+    "id": "Ringkasan",
+    "it": "Riassunto",
+    "ja": "総集編",
+    "ko": "요약",
+    "pl": "Podsumowanie",
+    "pt": "Resumo",
+    "ru": "Краткое содержание",
+    "es": "Resumen",
+    "tr": "Özet",
+    "vi": "Tóm tắt"
+  },
+  "Compilation": {
+    "ar": "تجميع",
+    "zh": "合集",
+    "fr": "Compilation",
+    "de": "Zusammenschnitt",
+    "hi": "संकलन",
+    "id": "Kompilasi",
+    "it": "Raccolta",
+    "ja": "総集編",
+    "ko": "모음집",
+    "pl": "Kompilacja",
+    "pt": "Compilação",
+    "ru": "Сборник",
+    "es": "Recopilación",
+    "tr": "Derleme",
+    "vi": "Tuyển tập"
+  },
+  "Adaptation": {
+    "ar": "اقتباس",
+    "zh": "改编",
+    "fr": "Adaptation",
+    "de": "Adaption",
+    "hi": "रूपांतरण",
+    "id": "Adaptasi",
+    "it": "Adattamento",
+    "ja": "アダプテーション",
+    "ko": "각색",
+    "pl": "Adaptacja",
+    "pt": "Adaptação",
+    "ru": "Адаптация",
+    "es": "Adaptación",
+    "tr": "Uyarlama",
+    "vi": "Chuyển thể"
+  },
+  "Contains": {
+    "ar": "يتضمن",
+    "zh": "包含",
+    "fr": "Contient",
+    "de": "Enthält",
+    "hi": "शामिल",
+    "id": "Berisi",
+    "it": "Contiene",
+    "ja": "収録",
+    "ko": "포함",
+    "pl": "Zawiera",
+    "pt": "Contém",
+    "ru": "Содержит",
+    "es": "Contiene",
+    "tr": "İçerir",
+    "vi": "Bao gồm"
+  },
+  "Native Title": {
+    "ar": "العنوان الأصلي بلغته",
+    "zh": "原文标题",
+    "fr": "Titre d'origine",
+    "de": "Originaltitel",
+    "hi": "मूल भाषा का शीर्षक",
+    "id": "Judul asli",
+    "it": "Titolo in lingua originale",
+    "ja": "原題",
+    "ko": "원어 제목",
+    "pl": "Tytuł w oryginale",
+    "pt": "Título nativo",
+    "ru": "Название на языке оригинала",
+    "es": "Título nativo",
+    "tr": "Özgün dildeki adı",
+    "vi": "Tên bản ngữ"
+  },
+  "Also Known As": {
+    "ar": "معروف أيضًا باسم",
+    "zh": "又名",
+    "fr": "Aussi connu sous le nom de",
+    "de": "Auch bekannt als",
+    "hi": "इस नाम से भी जाना जाता है",
+    "id": "Juga dikenal sebagai",
+    "it": "Conosciuto anche come",
+    "ja": "別名",
+    "ko": "다른 제목",
+    "pl": "Znane też jako",
+    "pt": "Também conhecido como",
+    "ru": "Также известно как",
+    "es": "También conocido como",
+    "tr": "Diğer adları",
+    "vi": "Tên gọi khác"
+  },
+  "Based on": {
+    "ar": "مقتبس من",
+    "ru": "По мотивам"
+  },
+  "Camera": {
+    "ar": "الكاميرا",
+    "ru": "Камера"
+  },
+  "Cameras": {
+    "ar": "الكاميرات",
+    "ru": "Камеры"
+  },
+  "Discussed on": {
+    "ar": "نوقش في",
+    "ru": "Обсуждали в"
+  },
+  "Episode information is unavailable": {
+    "ar": "معلومات الحلقات غير متاحة",
+    "ru": "Сведения о сериях недоступны"
+  },
+  "Film stock": {
+    "ar": "نوع الفيلم الخام",
+    "ru": "Киноплёнка"
+  },
+  "In {d}d {h}h {m}m": {
+    "ar": "بعد {d}ي {h}س {m}د",
+    "ru": "Через {d} дн. {h} ч {m} мин"
+  },
+  "In {h}h {m}m": {
+    "ar": "بعد {h}س {m}د",
+    "ru": "Через {h} ч {m} мин"
+  },
+  "In {n} min": {
+    "ar": "بعد {n} د",
+    "ru": "Через {n} мин"
+  },
+  "Lens": {
+    "ar": "العدسة",
+    "ru": "Объектив"
+  },
+  "Lenses": {
+    "ar": "العدسات",
+    "ru": "Объективы"
+  },
+  "No season synopsis available.": {
+    "ar": "لا يوجد ملخص لهذا الموسم.",
+    "ru": "Описания этого сезона нет."
+  },
+  "One episode · Apple Podcasts": {
+    "ar": "حلقة واحدة · Apple Podcasts",
+    "ru": "Один выпуск · Apple Podcasts"
+  },
+  "{n} episodes · Apple Podcasts": {
+    "ar": "{n} حلقات · Apple Podcasts",
+    "ru": "Выпусков: {n} · Apple Podcasts"
+  },
+  "One other screen version": {
+    "ar": "نسخة أخرى على الشاشة",
+    "ru": "Ещё одна экранизация"
+  },
+  "{n} other screen versions": {
+    "ar": "نسخ أخرى على الشاشة: {n}",
+    "ru": "Других экранизаций: {n}"
+  },
+  "Shot on": {
+    "ar": "صُوِّر بـ",
+    "ru": "Снято на"
+  },
+  "Television": {
+    "ar": "التلفزيون",
+    "ru": "Телевидение"
+  },
+  "Digital": {
+    "ar": "رقمي",
+    "ru": "Цифра"
+  },
+  "Add to {list} on PMDB": {
+    "ar": "إضافة إلى {list} على PMDB",
+    "ru": "Добавить в {list} на PMDB"
+  },
+  "Remove from {list} on PMDB": {
+    "ar": "إزالة من {list} على PMDB",
+    "ru": "Убрать из {list} на PMDB"
   }
 }

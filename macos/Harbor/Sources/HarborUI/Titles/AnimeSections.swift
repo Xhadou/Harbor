@@ -55,13 +55,19 @@ struct NoEpisodes: View {
     @State private var asking = false
 
     var body: some View {
-        FlowLine(spacing: 16) {
-            Text(tr("Episode information is unavailable")).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
-            Button(tr("Retry")) { asking = true; Task { await again(); asking = false } }.buttonStyle(PillButton(on: true)).disabled(asking).opacity(asking ? 0.5 : 1).animation(Motion.quick, value: asking)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { words.fixedSize(); button }
+            VStack(alignment: .leading, spacing: 12) { words; button }
         }
         .padding(.horizontal, 18).padding(.vertical, 14)
         .background(Theme.fillWell, in: .rect(cornerRadius: 14))
         .padding(.horizontal, Theme.pageInset)
+    }
+
+    private var words: some View { Text(tr("Episode information is unavailable")).font(Typeface.lead).foregroundStyle(Theme.inkMuted) }
+
+    private var button: some View {
+        Button(tr("Retry")) { asking = true; Task { await again(); asking = false } }.buttonStyle(PillButton(on: true)).disabled(asking).opacity(asking ? 0.5 : 1).animation(Motion.quick, value: asking)
     }
 }
 

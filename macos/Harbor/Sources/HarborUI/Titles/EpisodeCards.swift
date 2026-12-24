@@ -118,7 +118,7 @@ struct EpisodeStill: View {
                 .opacity(ahead ? 0.55 : dims && seen ? (lit ? 0.75 : 0.45) : 1)
                 .background(Theme.elevated)
             VStack {
-                HStack { plate(Text(verbatim: "\(v.episode)"), .semibold); Spacer() }
+                HStack { plate(Text(verbatim: "\(item.number)"), .semibold); Spacer() }
                 Spacer()
                 HStack(alignment: .bottom, spacing: 6) {
                     if model.flag("showEpisodeRating") { EpisodeScore(item: item) }

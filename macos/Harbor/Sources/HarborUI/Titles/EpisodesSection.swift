@@ -33,7 +33,7 @@ struct EpisodesSection: View {
     var body: some View {
         let group = desk.group(title), finding = desk.finds
         let _ = (desk.columns = finding || layout == .list ? 1 : layout == .grid ? columns : nil)
-        let _ = (desk.inPages = layout == .grid && !finding)
+        let _ = (desk.inPages = layout == .grid && !finding, desk.newestFirst = newest)
         let shelf = desk.shelf(title, model)
         VStack(alignment: .leading, spacing: 8) {
             if shelf.count > 1 {
@@ -58,7 +58,7 @@ struct EpisodesSection: View {
                 let shown = desk.shown(items, title), page = desk.page(items, title)
                 list(shown).id("\(group) \(layout) \(newest) \(desk.inPages ? page : 0)").transition(.opacity)
                 if desk.inPages, items.count > EpisodePages.size {
-                    EpisodePager(page: page, total: items.count, last: items.map(\.video.episode).max() ?? 1, nav: nav, turn: { turn($0, items) }, find: { find($0, items) }, writing: writing)
+                    EpisodePager(page: page, total: items.count, last: items.map(\.number).max() ?? 1, nav: nav, turn: { turn($0) }, find: { find($0, items) }, writing: writing)
                         .padding(.horizontal, Theme.pageInset).padding(.top, 14).id(EpisodePager.row).transition(.opacity)
                 }
             }
@@ -241,14 +241,14 @@ struct EpisodesSection: View {
         EpisodeDeeds(play: { play(e.video, false) }, details: kid ? nil : { details(e) }, reviews: kid || !canReview ? nil : { reviews(e) })
     }
 
-    private func turn(_ to: Int, _ items: [EpisodeItem]) {
-        desk.turn(to: to, items)
+    private func turn(_ to: Int) {
+        desk.turn(to: to, title)
         withAnimation(Motion.open) { proxy.scrollTo("episodeTools", anchor: UnitPoint(x: 0, y: 0.12)) }
     }
 
     private func find(_ number: Int, _ items: [EpisodeItem]) {
-        guard let i = items.firstIndex(where: { $0.video.episode == number }) else { return }
-        desk.turn(to: EpisodePages.page(at: i), items)
+        guard let i = items.firstIndex(where: { $0.number == number }) else { return }
+        desk.turn(to: EpisodePages.page(at: i), title)
         let id = CardID(row: "episodes", item: items[i].id)
         Task {
             try? await Task.sleep(for: .milliseconds(120))
