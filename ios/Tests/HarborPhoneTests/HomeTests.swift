@@ -74,7 +74,8 @@ struct HomeTests {
         let first = Portraits(store)
         #expect(first.picture(film("tt1"), nil) == nil)
         async let a: Void = first.look(for: "tt1") { await asked.up(); try? await Task.sleep(for: .milliseconds(40)); return "https://pictures.example/tall.jpg" }
-        async let b: Void = first.look(for: "tt1") { await asked.up(); return "https://pictures.example/other.jpg" }
+        // Either may come first: both would get the same.
+        async let b: Void = first.look(for: "tt1") { await asked.up(); try? await Task.sleep(for: .milliseconds(40)); return "https://pictures.example/tall.jpg" }
         _ = await (a, b)
         #expect(await asked.n == 1)
         #expect(first.picture(film("tt1"), nil) == .init(url: "https://pictures.example/tall.jpg", tall: true))
