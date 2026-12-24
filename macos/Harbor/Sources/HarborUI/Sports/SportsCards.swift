@@ -287,7 +287,7 @@ private struct HeroFace: View {
         let mark = min(height * 0.36, width * 0.15), named = !(game.context?.name ?? "").isEmpty
         ZStack(alignment: .leading) {
             EventArt(game: game, width: width, height: height, backdrop: art.backdrop)
-            LinearGradient(stops: [.init(color: .black.opacity(0.84), location: 0), .init(color: .black.opacity(0.55), location: 0.5), .init(color: .black.opacity(own == nil ? 0.3 : 0), location: 1)], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(stops: [.init(color: .black.opacity(0.84), location: 0), .init(color: .black.opacity(0.55), location: 0.5), .init(color: .black.opacity(own == nil ? 0.3 : 0), location: 1)], startPoint: .leading, endPoint: .trailing).flipsForRightToLeftLayoutDirection(true)
             LinearGradient(colors: [.black.opacity(0.5), .clear], startPoint: .bottom, endPoint: .center)
             HStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 10) {

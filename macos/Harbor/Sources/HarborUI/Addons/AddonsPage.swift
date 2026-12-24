@@ -257,7 +257,7 @@ private struct AddonSpotlight: View {
             if let b = a.background {
                 Color.clear.overlay { RemoteImage(b, width: 1280, height: 720).frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity) }.clipped().allowsHitTesting(false)
             }
-            LinearGradient(colors: [Theme.canvas.opacity(0.9), Theme.canvas.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(colors: [Theme.canvas.opacity(0.9), Theme.canvas.opacity(0.45), .clear], startPoint: .leading, endPoint: .trailing).flipsForRightToLeftLayoutDirection(true)
             LinearGradient(colors: [.clear, Theme.canvas.opacity(0.6)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 14) {
                 Text(rising ? tr("Trending on {site}", ["site": "stremio-addons.net"]) : tr("Top rated on {site}", ["site": "stremio-addons.net"]))

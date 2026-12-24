@@ -326,9 +326,9 @@ public actor CupWiki {
         await mine.value
     }
     private func rest() async {
-        let wait = next - now()
-        next = max(next, now()) + gap
-        if wait > 0 { try? await Task.sleep(for: .milliseconds(wait)) }
+        // Counted from when it is really asked, and a refusal that comes meanwhile is waited for too.
+        while next > now(), !Task.isCancelled { try? await Task.sleep(for: .milliseconds(next - now())) }
+        next = now() + gap
     }
 
     private func tidy(_ folder: URL) {

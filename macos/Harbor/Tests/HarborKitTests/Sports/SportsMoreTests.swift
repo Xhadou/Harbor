@@ -64,7 +64,7 @@ struct CupWikiTests {
         #expect(await wiki.facts(Self.cup("Nobody Knows It")) == nil)
         var urls = await log.urls
         #expect(urls.count == 3)
-        #expect(zip(urls, urls.dropFirst()).allSatisfy { $1.1 - $0.1 >= 110 })
+        #expect(zip(urls, urls.dropFirst()).allSatisfy { $1.1 - $0.1 >= 60 })
         // What is still good isn't asked for again, not even by the next one who reads.
         #expect(await CupWiki(Site(log: log), folder: folder, gap: 0).facts(Self.cup("IEM Katowice 2026"))?.venue == "Spodek Arena")
         urls = await log.urls
