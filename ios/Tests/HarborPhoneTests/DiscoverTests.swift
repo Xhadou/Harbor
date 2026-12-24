@@ -107,3 +107,47 @@ struct DiscoverTests {
         #expect(all.map(\.ranked) == [true, false])
     }
 }
+
+/// The models a session has outlive it where a page keeps one: a key or a setting changes, and another session is made.
+@MainActor
+struct KeptModelTests {
+    private func session(_ app: AppModel, kid: Bool = false) -> BrowseSession {
+        BrowseSession(profile: Profile(syncId: "p", name: "Ada", avatar: nil, color: "#fff", isPrimary: true, shareWith: nil, kid: kid, age: kid ? 7 : nil),
+                      profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: app, service: "http://127.0.0.1:1")
+    }
+
+    @Test func whoseSessionIsGoneAskNothing() async {
+        let app = AppModel(), film = TitleRef(id: "tmdb:movie:1", type: "movie", name: "Film")
+        var s: BrowseSession? = session(app)
+        weak let gone = s
+        let extras = s!.extras, picks = s!.picks, around = s!.around(.year(1994), "movie"), cards = s!.cards
+        s = nil
+        #expect(gone == nil)
+        extras.start(hero: [])
+        extras.queue.load()
+        extras.queue.show("1")
+        extras.drop({ _ in true }, queueOpen: false)
+        picks.load(app, hero: [])
+        around.start(app)
+        around.pick(1990)
+        #expect(await cards.learn(film) == .init())
+        #expect(cards.silent && !cards.isSaved(film) && !cards.onDisk(film))
+        #expect(extras.pick == nil && extras.queue.items.isEmpty && picks.items.isEmpty && around.titles == nil && around.honoured.isEmpty)
+    }
+
+    /// A child's asks for nothing, so its load is over at once.
+    @Test func aLoadKeepsItsSessionUntilItIsDone() async throws {
+        let app = AppModel()
+        var s: BrowseSession? = session(app, kid: true)
+        weak let gone = s
+        let extras = s!.extras
+        extras.start(hero: [])
+        s = nil
+        #expect(gone != nil)
+        for _ in 0..<200 where gone != nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(gone == nil)
+        // It is known that there is no pick.
+        #expect(extras.pick == .some(nil))
+        #expect(!extras.queue.loading)
+    }
+}

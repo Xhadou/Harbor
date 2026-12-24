@@ -9,8 +9,9 @@ struct GridPage: View {
     var body: some View {
         if let b = app.browse {
             switch list {
-            case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind)
-            case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title)
+            // Another session is another page: its rows are asked for again.
+            case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind).id(ObjectIdentifier(b))
+            case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title).id(ObjectIdentifier(b))
             case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
             case .home(OwnList.again, let title): OwnListPage(title: title, empty: app.continueWatching(.titles).isEmpty) { w in ForEach(app.continueWatching(.titles)) { ContinueCard(item: $0, width: w) } }
             case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }

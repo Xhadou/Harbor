@@ -19,7 +19,8 @@ final class CardDesk {
     private(set) var inCinema: Set<String> = []
     private(set) var top10: Set<String> = []
     @ObservationIgnored private var topNames: Set<String> = []
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weak, and kept for the length of a load: a page may outlast its session (see PeopleModel).
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private let local: LocalFiles
     @ObservationIgnored private var known: [String: Found] = [:]
     @ObservationIgnored private var asking: [String: Task<Found, Never>] = [:]
@@ -57,7 +58,7 @@ final class CardDesk {
     }
 
     /// A kid's cards carry no badges.
-    var silent: Bool { session.isKid }
+    var silent: Bool { session?.isKid != false }
 
     func take(_ rows: [FeedModel.Row]) {
         for r in rows {
@@ -76,13 +77,13 @@ final class CardDesk {
     private static func plain(_ s: String) -> String { s.lowercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) } }
 
     func isTop(_ t: TitleRef) -> Bool { top10.contains(t.id) || (!top10.isEmpty && topNames.contains(Self.plain(t.name))) }
-    func isSaved(_ t: TitleRef) -> Bool { session.isSaved(t) }
+    func isSaved(_ t: TitleRef) -> Bool { session?.isSaved(t) == true }
 
     func onDisk(_ t: TitleRef) -> Bool {
         let r = local.revision
         if disk?.revision != r { disk = (r, Set(local.groups.map(\.ref.id))) }
         guard let ids = disk?.ids, !ids.isEmpty else { return false }
-        return ids.contains(t.id) || session.ids.imdb(t.id).map(ids.contains) == true
+        return ids.contains(t.id) || session?.ids.imdb(t.id).map(ids.contains) == true
     }
 
     func status(_ t: TitleRef) -> CardStatus? {
@@ -121,6 +122,7 @@ final class CardDesk {
 
     private func ask(_ t: TitleRef) async -> Found {
         var f = Found()
+        guard let session else { return f }
         let anime = Self.isAnime(t.id)
         let year = t.releaseInfo.flatMap { Int($0.prefix(4)) }
         if rules.award != .none || wideRules.award != .none { f.award = await awards.of(t.name, year: year, isAnime: anime) }
@@ -155,12 +157,12 @@ final class CardDesk {
     @ObservationIgnored private var answers: [String: [CardScore]] = [:]
 
     private func batch(_ imdb: String, movie: Bool) async -> [CardScore] {
-        guard let key = session.mdblistKey, !key.isEmpty, Date() > restUntil else { return [] }
+        guard let session, let key = session.mdblistKey, !key.isEmpty, Date() > restUntil else { return [] }
         queue[movie, default: []].insert(imdb)
         if flush == nil {
-            flush = Task {
+            flush = Task { [http = session.http] in
                 try? await Task.sleep(for: .milliseconds(300))
-                await send(key)
+                await send(key, over: http)
                 flush = nil
             }
         }
@@ -168,12 +170,12 @@ final class CardDesk {
         return answers[imdb] ?? []
     }
 
-    private func send(_ key: String) async {
+    private func send(_ key: String, over http: HTTPClient) async {
         for movie in [true, false] {
             while let all = queue[movie], !all.isEmpty {
                 let ids = Array(all.prefix(MdbListScores.batch))
                 queue[movie]?.subtract(ids)
-                guard let got = await MdbListScores.ask(session.http, ids: ids, movie: movie, key: key) else {
+                guard let got = await MdbListScores.ask(http, ids: ids, movie: movie, key: key) else {
                     // Refused or unreachable: not asked again for ten minutes.
                     restUntil = Date() + 600
                     queue = [:]
