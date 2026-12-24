@@ -24,6 +24,7 @@ struct WhoPage: View {
     @State private var picked: String?
     @State private var pad: Pad?
     @State private var adds = false
+    @State private var rowAt = ScrollPosition(idType: String.self)
     @State private var spots = Spots()
 
     /// Whose PIN is asked for; `next`: a parent's, before that one may be opened.
@@ -52,7 +53,7 @@ struct WhoPage: View {
             if app.profiles.isEmpty { Roster().transition(.opacity) } else {
                 all.opacity(pad == nil ? 1 : 0).animation(Motion.quick, value: pad == nil).allowsHitTesting(!going && passing == 0).accessibilityHidden(pad != nil)
                 // One that goes would fall behind the colours without its own place.
-                if let pad { asked(pad).disabled(app.phase == .main).accessibilityElement(children: .contain).accessibilityAddTraits(.isModal).environment(\.flight, spots.at[pad.face.syncId]).id(pad.face.syncId).zIndex(1).transition(reduceMotion ? .opacity : AnyTransition(Passing())) }
+                if let pad { asked(pad).disabled(app.phase == .main).accessibilityElement(children: .contain).accessibilityAddTraits(.isModal).environment(\.flight, spots.at[pad.face.syncId]).transformEnvironment(\.passing) { if reduceMotion { $0 = 0 } }.id(pad.face.syncId).zIndex(1).transition(reduceMotion ? .opacity : AnyTransition(Passing())) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -65,14 +66,15 @@ struct WhoPage: View {
             GeometryReader { g in
                 if let shown, let place = at[pad == nil ? shown.syncId : FaceSpots.pad] { Face(profile: shown, size: g[place].width).modifier(Grown(open: open, from: g[place], room: g.size)) }
             }
-            .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+            // Places on the screen: they don't turn over with the language.
+            .environment(\.layoutDirection, .leftToRight).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
         .opacity(reduceMotion ? 1 - passing : 1)
         .animation(Motion.quick, value: app.profiles.isEmpty)
         .onChange(of: app.phase) { _, now in turned(now) }
         .onChange(of: app.profiles.map(\.syncId)) { if !app.profiles.contains(where: { $0.syncId == front }) { front = WhoOrder.front(app)?.syncId } }
         .task(id: app.profiles.map(\.syncId)) { for p in app.profiles { await FaceWash.make(p, scale) } }
-        .sheet(isPresented: $adds) { NewProfileSheet { app.choose($0, parentAllowed: true) }.environment(app) }
+        .sheet(isPresented: $adds) { NewProfileSheet { p in rowAt.scrollTo(id: p.syncId); picked = p.syncId; app.choose(p, parentAllowed: true) }.environment(app) }
     }
 
     @ViewBuilder private func asked(_ p: Pad) -> some View {
@@ -146,9 +148,9 @@ struct WhoPage: View {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(others, id: \.syncId) { p in face(p, 84) { picture in VStack(spacing: 10) { picture; name(p, .subheadline.weight(.medium), lines: 1) }.frame(width: 104) } }
             }
-            .padding(.horizontal, Theme.inset)
+            .scrollTargetLayout().padding(.horizontal, Theme.inset)
         }
-        .defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize, axes: .horizontal).scrollIndicators(.hidden).scrollClipDisabled()
+        .scrollPosition($rowAt).defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize, axes: .horizontal).scrollIndicators(.hidden).scrollClipDisabled()
     }
 
     private func face(_ p: Profile, _ size: CGFloat, @ViewBuilder _ cell: (AnyView) -> some View) -> some View {
@@ -178,7 +180,7 @@ struct WhoPage: View {
         ZStack {
             Color.clear.frame(width: 0, height: 44)
             if app.canAddHere {
-                Button { adds = true } label: { Label(tr("Add profile"), systemImage: "plus").labelIconToTitleSpacing(8) }.buttonStyle(QuietWords()).accessibilityHidden(pad != nil).opacity(going ? 0 : 1).animation(Motion.quick, value: going)
+                Button { if !going, passing == 0 { adds = true } } label: { Label(tr("Add profile"), systemImage: "plus").labelIconToTitleSpacing(8) }.buttonStyle(QuietWords()).accessibilityHidden(pad != nil).opacity(going ? 0 : 1).animation(Motion.quick, value: going)
             }
         }
     }
@@ -186,7 +188,7 @@ struct WhoPage: View {
     // MARK: In and back
 
     private func press(_ p: Profile) {
-        guard !going, pad == nil, app.phase == .who else { return }
+        guard !going, passing == 0, pad == nil, app.phase == .who else { return }
         guard app.asksParent(before: p) else { picked = p.syncId; return app.choose(p) }
         withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { picked = p.syncId; pad = app.heldChild.map { Pad(face: $0, next: p) } }
     }
@@ -239,6 +241,8 @@ private struct Door: Shape {
     var open: CGFloat
     let from: CGRect
     var animatableData: CGFloat { get { open } set { open = newValue } }
+    /// The face's place is where it is on the screen, in every language.
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
 
     static func rect(_ from: CGRect, _ room: CGSize, _ open: CGFloat) -> CGRect {
         func way(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * open }
@@ -275,13 +279,16 @@ struct FliesIn: ViewModifier {
                 let own = g.frame(in: .global), to = from ?? own
                 return c.scaleEffect(1 + (to.width / max(own.width, 1) - 1) * away).offset(x: (to.midX - own.midX) * away, y: (to.midY - own.midY) * away)
             }
+            .environment(\.layoutDirection, .leftToRight)
     }
 }
 
-/// What comes up under it. The next press of a hurried finger isn't a digit yet.
+/// What comes up under it, seen from `within` of the way on: words where the face flies by only once it has.
+/// The next press of a hurried finger isn't a digit yet.
 struct RisesIn: ViewModifier {
+    var within: CGFloat = 0.6
     @Environment(\.passing) private var passing
-    func body(content: Content) -> some View { content.opacity(1 - min(1, abs(passing) * 1.6)).offset(y: 90 * abs(passing)).allowsHitTesting(abs(passing) < 0.4) }
+    func body(content: Content) -> some View { content.opacity(1 - min(1, abs(passing) / within)).offset(y: 90 * abs(passing)).allowsHitTesting(abs(passing) < 0.4) }
 }
 
 /// Signed in, but the account's profiles haven't been read yet: never a page without a way on.

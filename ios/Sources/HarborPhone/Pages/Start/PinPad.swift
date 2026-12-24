@@ -25,17 +25,16 @@ struct DigitPad: View {
                     Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                     Text(said ?? text).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2, reservesSpace: true).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
                 }
-                .multilineTextAlignment(.center).animation(Motion.quick, value: said)
+                .multilineTextAlignment(.center).animation(Motion.quick, value: said).modifier(RisesIn(within: 0.1))
                 HStack(spacing: 20) { ForEach(0..<4, id: \.self) { i in Circle().fill(i < digits.count ? Theme.ink : .clear).stroke(Theme.ink.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14) } }
                     .modifier(Shake(turns: reduceMotion ? 0 : CGFloat(wrong))).animation(.linear(duration: 0.4), value: wrong)
-                    .accessibilityElement().accessibilityLabel(tr("PIN")).accessibilityValue("\(digits.count)")
+                    .accessibilityElement().accessibilityLabel(tr("PIN")).accessibilityValue("\(digits.count)").modifier(RisesIn(within: 0.1))
                 VStack(spacing: 14) {
                     ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["other", "0", "delete"]], id: \.self) { row in HStack(spacing: 24) { ForEach(row, id: \.self) { key($0) } } }
                 }
                 // Digits run from the left in every language, and the keys keep their size.
-                .environment(\.layoutDirection, .leftToRight).dynamicTypeSize(...DynamicTypeSize.xxxLarge).disabled(waits > 0).opacity(waits > 0 ? 0.4 : 1).animation(Motion.quick, value: waits > 0)
+                .environment(\.layoutDirection, .leftToRight).dynamicTypeSize(...DynamicTypeSize.xxxLarge).disabled(waits > 0).opacity(waits > 0 ? 0.4 : 1).animation(Motion.quick, value: waits > 0).modifier(RisesIn())
             }
-            .modifier(RisesIn())
         }
         .sensoryFeedback(.error, trigger: wrong)
         .task(id: wrong) {

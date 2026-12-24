@@ -57,7 +57,8 @@ struct FaceWash: View {
         if face == nil, let a = profile.avatar, a.hasPrefix("http") { face = await ImageCache.shared.image(a, pixels: Art.pixels(150, scale)) }
         let picture = face, colour = Color(css: profile.color).resolve(in: EnvironmentValues())
         let wash = await Task.detached(operation: { colours(picture, on: colour) }).value
-        if let wash { kept[key] = wash }
+        // One whose picture didn't come is asked for again the next time.
+        if let wash, face != nil || profile.avatar?.hasPrefix("http") != true { kept[key] = wash }
         return wash
     }
 
