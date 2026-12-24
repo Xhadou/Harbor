@@ -133,14 +133,19 @@ struct DownloadRuleTests {
 /// The phone's own fetcher against a film that comes slowly. A session that goes on without the app is one of the
 /// system's, which a test can't end: that part is tried in the simulator.
 @MainActor
-@Suite(.serialized)
-struct PhoneFetcherTests {
+@Suite(.serialized, .timeLimit(.minutes(1)))
+final class PhoneFetcherTests {
+    /// The app keeps its one for as long as it runs.
+    private var kept: [PhoneFetcher] = []
+
     private func fetcher(_ folder: URL, free: Int64 = .max) -> PhoneFetcher {
-        PhoneFetcher(folder, free: { free }) { mobile in
+        let f = PhoneFetcher(folder, free: { free }) { mobile in
             let c = URLSessionConfiguration.ephemeral
             c.allowsCellularAccess = mobile
             return c
         }
+        kept.append(f)
+        return f
     }
 
     private func place() -> URL {
@@ -238,7 +243,7 @@ struct PhoneFetcherTests {
 
 /// The list and whose it is.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .timeLimit(.minutes(1)))
 final class DownloadOwnerTests {
     private let app = AppModel()
     private let folder = FileManager.default.temporaryDirectory.appending(path: "owner-\(UUID().uuidString)", directoryHint: .isDirectory)
