@@ -98,9 +98,9 @@ extension AppModel {
         var out: [String: Meta] = [:], missing: [LibItem] = []
         for i in items { if let k = keptShows[i.id], now - k.at < 21_600_000 { out[i.id] = k.meta } else { missing.append(i) } }
         guard !missing.isEmpty else { return out }
-        let client = client, addons = addons, strict = browse?.sources(addons).strict == true
+        let client = client, addons = MetaSources.ordered(addons, settings), cinemeta = flag("cinemetaEnabled"), strict = browse?.sources(addons).strict == true
         await withTaskGroup(of: (String, Meta?).self) { group in
-            for i in missing { group.addTask { (i.id, try? await client.meta(addons, type: "series", id: i.id, name: i.name, strict: strict)) } }
+            for i in missing { group.addTask { (i.id, try? await client.meta(addons, type: "series", id: i.id, name: i.name, strict: strict, cinemeta: cinemeta)) } }
             for await (id, meta) in group {
                 guard let meta, !meta.videos.isEmpty else { continue }
                 out[id] = meta

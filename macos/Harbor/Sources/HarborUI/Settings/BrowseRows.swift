@@ -10,7 +10,7 @@ extension SettingsCatalog {
     static let regionSection = SettingsSection(title: trKey("Region & language"), rows: [
         SettingsRow(id: "region", label: trKey("Where you watch from"),
                     desc: trKey("Sets streaming availability and the Now Playing release window. Pick a country and Harbor offers to match the interface, metadata, subtitle, and audio languages to it."),
-                    control: .menu { _ in Region.all.map { SettingsOption(value: .string($0), label: Region.name($0), plain: true) } },
+                    control: .pick(trKey("Search countries...")) { _ in Region.all.map { .init(value: $0, label: Region.name($0), note: nil, mark: Flags.region($0)) } },
                     set: { model, v in if let code = v.text { model.watchFrom(code) } }),
     ], shown: hasTmdb)
 
@@ -72,8 +72,24 @@ extension SettingsCatalog {
 
     static let searchSection = SettingsSection(title: trKey("Titles and descriptions"), rows: [
         SettingsRow(id: "searchTmdbTopMatch", label: trKey("Use TMDB for Top Match in search"),
-                    desc: trKey("Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results.")),
-    ], shown: hasTmdb)
+                    desc: trKey("Use your saved TMDB key for Top Match, even in addon-only mode. If unavailable or turned off, use your highest-priority metadata addon's search results."), shown: hasTmdb),
+    ] + builtIn)
+
+    /// What Harbor asks by itself, without a key.
+    private static let builtIn: [SettingsRow] = {
+        let strict: @MainActor (AppModel) -> Bool = { $0.flag("addonOnlyMetadata") }
+        let cinemeta = trKey("Cinemeta supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
+        return [
+            SettingsRow(id: "cinemetaEnabled", label: trKey("Use Cinemeta for title metadata"), desc: cinemeta, says: { m in
+                if strict(m) { return tr("Controlled by disabled built-in metadata") }
+                guard !m.flag("cinemetaEnabled"), !m.addons.contains(where: { $0.base != Stremio.cinemeta && $0.has("meta") }) else { return nil }
+                return tr(cinemeta) + "\n" + tr("No metadata addon detected. Harbor is falling back to Cinemeta so titles still load, but turn this back on unless you are installing one.")
+            }, rests: strict),
+            SettingsRow(id: "imdbApiFallback", label: trKey("Use free IMDb data without a TMDB key"),
+                        desc: trKey("With no TMDB key, the About panel pulls cast, crew, and title info from a free IMDb source. TMDB is still used whenever a key is set."),
+                        says: { strict($0) ? tr("Controlled by disabled built-in metadata") : nil }, rests: strict),
+        ]
+    }()
 
     static let librarySection = SettingsSection(group: trKey("Library"), rows: [
         SettingsRow(id: "libraryPerProfile", label: trKey("Keep each profile's library separate"),

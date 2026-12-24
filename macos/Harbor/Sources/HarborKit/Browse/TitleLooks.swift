@@ -203,28 +203,37 @@ extension Browsing {
 // MARK: Whose word counts
 
 /// `addonOnlyMetadata` and `metadataSources` (metadata-sources.ts): with Harbor's built-in details
-/// switched off, which installed addon, or TMDB, says what on a title's page. The first with something to say wins.
+/// switched off, which installed addon, fanart.tv or TMDB says what on a title's page. The first with something to say wins.
 public struct MetaSources: Hashable, Sendable {
     public enum Section: String, CaseIterable, Sendable { case title, description, backdrop, logo, episodes, cast, trailers }
     public struct Source: Hashable, Sendable, Identifiable {
         public let id: String
         public let name: String
-        /// The addon it is; nil for TMDB.
+        /// The addon it is; nil for TMDB and fanart.tv.
         public let base: String?
     }
 
-    /// Only the installed addons and TMDB are asked.
+    /// Only the installed addons, and services the profile has a key for, are asked.
     public let strict: Bool
     private let saved: [String: [String]]
     private let addons: [Source]
     private let tmdb: Bool
+    private let fanart: Bool
 
-    public init(_ settings: JSON.Object?, addons: [Addon], tmdb: Bool) {
+    public init(_ settings: JSON.Object?, addons: [Addon], tmdb: Bool, fanart: Bool = false) {
         strict = settings?.bool("addonOnlyMetadata") ?? false
         saved = (settings?.object("metadataSources") ?? JSON.Object()).reduce(into: [:]) { $0[$1.0] = $1.1.array?.compactMap(\.string) }
         var seen = Set<String>()
         self.addons = addons.filter { $0.resourceNames.contains("meta") }.map { Source(id: "addon:" + Self.key($0), name: $0.name, base: $0.base) }.filter { seen.insert($0.id).inserted }
         self.tmdb = tmdb
+        self.fanart = fanart
+    }
+
+    /// `metadataAddonOrder` (metadata-addons.ts): the addons named there first and in that order, the rest as they were.
+    public static func ordered(_ addons: [Addon], _ settings: JSON.Object?) -> [Addon] {
+        let order = (settings?["metadataAddonOrder"]?.array ?? []).compactMap(\.string)
+        guard !order.isEmpty else { return addons }
+        return addons.map { ($0, order.firstIndex(of: key($0)) ?? .max) }.stableSorted { $0.1 < $1.1 }.map(\.0)
     }
 
     /// addon-configuration-key.ts: the address told apart without being written down, since it may hold a key.
@@ -235,21 +244,25 @@ public struct MetaSources: Hashable, Sendable {
 
     /// The sources of a section in the profile's order, ones it never placed last.
     public func chain(_ s: Section) -> [Source] {
-        let all = addons + (tmdb && s != .episodes ? [Source(id: "tmdb", name: "TMDB", base: nil)] : [])
+        let all = addons + (fanart && (s == .backdrop || s == .logo) ? [Source(id: "fanart", name: "Fanart.tv", base: nil)] : [])
+            + (tmdb && s != .episodes ? [Source(id: "tmdb", name: "TMDB", base: nil)] : [])
         let kept = (saved[s.rawValue] ?? []).compactMap { id in all.first { $0.id == id } }
         var seen = Set<String>()
         return (kept + all).filter { seen.insert($0.id).inserted }
     }
 
-    /// `metadataSources` with the section in this order.
-    public static func placing(_ settings: JSON.Object?, _ s: Section, _ ids: [String]) -> JSON {
+    /// Whether the profile put the section's sources in an order of its own.
+    public func isPlaced(_ s: Section) -> Bool { saved[s.rawValue]?.isEmpty == false }
+
+    /// `metadataSources` with the section in this order; nil gives it back its usual one.
+    public static func placing(_ settings: JSON.Object?, _ s: Section, _ ids: [String]?) -> JSON {
         var o = settings?.object("metadataSources") ?? JSON.Object()
-        o[s.rawValue] = .array(ids.map(JSON.string))
+        o[s.rawValue] = ids.map { .array($0.map(JSON.string)) }
         return .object(o)
     }
 
-    /// What the sources say of a title, each section from the first that has it. `tmdb` are TMDB's words for it.
-    public func resolve(_ m: Meta, client: AddonClient, tmdb found: TitleExtras?) async -> Meta {
+    /// What the sources say of a title, each section from the first that has it. `tmdb` are TMDB's words for it, `fanart` what fanart.tv has.
+    public func resolve(_ m: Meta, client: AddonClient, tmdb found: TitleExtras?, fanart art: FanartPictures? = nil) async -> Meta {
         let asked = await withTaskGroup(of: (String, Meta?).self) { group in
             for a in addons { if let base = a.base { group.addTask { (a.id, try? await client.meta(at: base, type: m.type, id: m.id)) } } }
             var out: [String: Meta] = [:]
@@ -258,6 +271,7 @@ public struct MetaSources: Hashable, Sendable {
         }
         var theirs = asked
         if let f = found { theirs["tmdb"] = Meta(name: f.name ?? "", background: f.backdrop, logo: f.logo, description: f.overview) }
+        if let art { theirs["fanart"] = Meta(name: "", background: art.backdrop, logo: art.logo) }
         func first<T>(_ s: Section, _ pick: @escaping (Meta) -> T?) -> T? { chain(s).lazy.compactMap { theirs[$0.id].flatMap(pick) }.first }
         var out = m
         if let v = first(.title, { $0.name.nilIfBlank }) { out.name = v }

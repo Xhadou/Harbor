@@ -67,6 +67,10 @@ mkdir -p "$lists/services"
 cp "$repo"/public/services/*.{svg,png} "$repo"/src/assets/{mal,anilist,simkl,trakt}.png "$repo"/src/assets/trakt.svg "$lists/services/"
 cp "$repo"/src/assets/publicmetadb.svg "$repo"/src/assets/addon-logos/letterboxd.png "$lists/services/"
 cp "$repo/src/assets/snip404.svg" "$lists/"
+# The pictures of the steps to a TMDB and a TheTVDB key.
+mkdir -p "$lists/guides"
+cp "$repo"/src/assets/tmdb-guide/*.png "$repo"/src/assets/tvdb-guide/*.png "$lists/guides/"
+sips -s format png "$repo/src/assets/tmdb-guide/tmdbfinal.gif" --out "$lists/guides/tmdbfinal.png" > /dev/null
 # The marks of the services that rate titles (icons/rt-fresh.tsx, rt-rotten.tsx, mal-logo.tsx).
 cp -R "$pkg/Lists/scores" "$lists/"
 cp "$repo"/src/assets/addon-logos/{letterboxd,mdblist,tmdb}.png "$repo"/src/assets/service-logos/metacritic.png "$repo"/src/assets/simkl.png "$repo"/src/assets/trakt.svg "$lists/scores/"
@@ -91,6 +95,15 @@ sips -s format jpeg -s formatOptions 82 "$repo/src/assets/settings-preview/harbo
 mkdir "$lists/voyage"
 cp "$repo/src/assets/lottie/voyage-boat.json" "$repo/src/assets/voyage/course.svg" "$lists/voyage/"
 
+# The marks beside the names in Settings, Licenses, and the pictures its samples stand on.
+mkdir "$lists/credits" "$lists/samples"
+cp "$repo"/src/assets/{crowdin-mark,stremio-addons-net,simkl,anilist,mal,opensubtitles,wyzie,stremio,cloudflare}.png "$repo"/src/assets/{trakt,publicmetadb}.svg \
+  "$repo"/src/assets/addon-logos/{tmdb,anime-kitsu,omdb,rpdb,mdblist,letterboxd,realdebrid,premiumize,torbox,debridlink,easynews,aiostreams}.png "$repo"/src/assets/addon-logos/{tvdb,fanarttv}.svg \
+  "$repo"/src/assets/addon-logos/alldebrid.webp "$repo"/src/assets/ai-logos/{openrouter,groq,jina}.png "$repo"/src/assets/oss-logos/{mpv,ffmpeg,rust}.png \
+  "$repo"/src/assets/service-logos/{anime-flaticon,imdb,rottentomatoes,metacritic,espn,subdl,subsource,gestdown,aniskip,theintrodb,introdb,skipdb,plex,jellyfin,emby,roku,discord,telegram}.png \
+  "$repo"/src/assets/service-logos/{chromecast,airplayvideo,dlna}.svg "$lists/credits/"
+cp "$repo"/src/assets/settings-preview/{the-general-poster,the-general-still,namakura-gatana}.webp "$lists/samples/"
+
 # Subtitle fonts (scripts/fetch-fonts.mjs); without them the system's stand in.
 mkdir "$app/Contents/Resources/Fonts"
 for f in "$repo"/src-tauri/fonts/*.ttf "$repo"/src-tauri/fonts/*.otf "$repo"/src-tauri/fonts/LICENSE*; do
@@ -102,7 +115,7 @@ cp -R "$pkg/Plugins" "$app/Contents/Resources/Plugins"
 
 # The texts Settings shows; the notices of what a release holds come with it (package-app.sh).
 mkdir "$app/Contents/Resources/licenses"
-for l in Harbor GPL-3.0-or-later GPL-2.0-or-later LGPL-2.1-or-later Apache-2.0 MIT BSD-2-Clause BSD-3-Clause ISC; do
+for l in Harbor GPL-3.0-or-later GPL-2.0-or-later LGPL-2.1-or-later Apache-2.0 MIT BSD-2-Clause BSD-3-Clause ISC settings-artwork; do
   cp "$repo/src/assets/licenses/$l.txt" "$app/Contents/Resources/licenses/"
 done
 

@@ -103,7 +103,7 @@ struct WideTitleCard: View {
                 .overlay(RoundedRectangle(cornerRadius: look.radius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .overlay {
                     if let marks {
-                        CardMarks(title: title, desk: marks, rules: rules, found: got, numbered: badge != nil, tick: watched && rules.watched && !look.words, score: look.words ? nil : score)
+                        CardMarks(title: title, desk: marks, rules: rules, found: got, numbered: badge != nil, tick: watched && rules.watched && !look.words, scores: look.words ? [] : marks.scores(title, got, rules: rules))
                     }
                 }
                 .overlay(alignment: .topLeading) { if let badge { CardChip(text: badge).padding(8) } }

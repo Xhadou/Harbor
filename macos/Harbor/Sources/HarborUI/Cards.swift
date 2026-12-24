@@ -105,7 +105,7 @@ struct PosterCard: View {
                     // A card without words says what stands under others on its picture.
                     if let marks, preview == nil {
                         CardMarks(title: title, desk: marks, rules: look.rules, found: found ?? marks.found(title), numbered: badge != nil && low == 0, low: low,
-                                  tick: watched && look.tick && !look.words, score: look.words ? nil : score)
+                                  tick: watched && look.tick && !look.words, scores: look.words ? [] : marks.scores(title, found ?? marks.found(title), rules: look.rules))
                     }
                 }
                 .lift(lit, width: width)

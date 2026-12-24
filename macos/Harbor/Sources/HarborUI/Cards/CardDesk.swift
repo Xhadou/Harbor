@@ -101,6 +101,11 @@ final class CardDesk {
         CardScore.first((found?.scores ?? []) + Self.own(t), rules: rules, anime: Self.isAnime(t.id))
     }
 
+    /// The same for a card that says its scores on the picture.
+    func scores(_ t: TitleRef, _ found: Found?, rules: CardRules) -> [CardScore] {
+        CardScore.several((found?.scores ?? []) + Self.own(t), rules: rules, anime: Self.isAnime(t.id))
+    }
+
     func found(_ t: TitleRef) -> Found? { known[t.id] }
 
     func learn(_ t: TitleRef) async -> Found {
@@ -130,7 +135,7 @@ final class CardDesk {
         guard !wanted.isEmpty, t.type == "movie" || t.type == "series" else { return f }
         let first = CardScore.first(Self.own(t), rules: rules, anime: false)
         // The first score wanted is on the title already, as nearly every catalogue's is.
-        if let first, first.source == rules.scores.first, rules.scores == wideRules.scores { return f }
+        if !rules.bare, let first, first.source == rules.scores.first, rules.scores == wideRules.scores { return f }
         let known = t.id.hasPrefix("tt") ? String(t.id.prefix { $0 != ":" }) : session.ids.imdb(t.id)
         let imdb = if let known { known } else { await gate.run { [session] in await session.resolved(t) }.id }
         guard imdb.hasPrefix("tt") else { return f }
