@@ -33,7 +33,7 @@ struct StoragePage: View {
 struct AboutHarbor: View {
     var body: some View {
         List {
-            Section { Standing(tr("Version"), AppModel.version) } footer: { Foot(tr("This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.")) }
+            Section { Standing(tr("Version"), AppModel.version) } footer: { Foot(tr("Harbor's own code is under the MIT License. Its player is made of mpv, FFmpeg and other libraries under the GNU LGPL and other free licences. Harbor uses them unchanged, as the MPVKit project builds them. Their licences and source code are under Acknowledgements.")) }
             Section {
                 WebRow(title: tr("Terms of Use"), page: HarborPages.terms)
                 WebRow(title: tr("Privacy Policy"), page: HarborPages.privacy)
@@ -51,15 +51,55 @@ struct AboutHarbor: View {
     }
 }
 
-/// Whose data, services and code Harbor uses.
+/// Whose data, services and code Harbor uses on a phone.
 struct CreditsPage: View {
     var body: some View {
         List {
-            ForEach(Credits.groups, id: \.title) { g in
-                Section { ForEach(g.all, id: \.name) { c in WebRow(title: c.name, text: Credits.asked[c.name] ?? c.about.map { tr($0) }, page: c.page) } } header: { Text(tr(g.title)) } footer: { if let a = g.about { Foot(tr(a)) } }
+            Section { NavigationLink(value: Stop.licence(LicencePage.own)) { Line(LicencePage.own, "MIT") } }
+            ForEach(Credits.shelves(.phone), id: \.title) { g in
+                Section {
+                    ForEach(g.all, id: \.name) { c in
+                        if c.licence.isEmpty { WebRow(title: c.name, text: Credits.asked[c.name] ?? c.about.map { tr($0) }, page: c.page) } else { NavigationLink(value: Stop.licence(c.name)) { Line(c.name, c.about) } }
+                    }
+                } header: { Text(tr(g.title)) } footer: { if let a = g.about { Foot(tr(a)) } }
             }
         }
         .settingsList().navigationTitle(tr("Acknowledgements"))
+    }
+}
+
+/// What the app carries of someone's code: under which licence, its words, and where the source is.
+struct LicencePage: View {
+    static let own = "Harbor"
+    let name: String
+    @State private var words: [String] = []
+
+    var body: some View {
+        let part = Self.part(name)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                if let u = URL(string: part.page) {
+                    Button { System.open(u) } label: { Label(tr("Source code"), systemImage: "arrow.up.forward").font(.body.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityAddTraits(.isLink)
+                }
+                ForEach(Array(words.enumerated()), id: \.offset) { Text(verbatim: $1).font(.footnote).foregroundStyle(Theme.inkMuted).frame(maxWidth: .infinity, alignment: .leading) }
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+            .padding(Theme.inset)
+        }
+        .navigationTitle(name).navigationBarTitleDisplayMode(.inline)
+        .task { words = part.texts.flatMap { Self.read($0) } }
+    }
+
+    static func part(_ name: String) -> (page: String, texts: [String]) {
+        guard name != own else { return (HarborPages.repo, [own]) }
+        let c = Credits.shelves(.phone).flatMap(\.all).first { $0.name == name && !$0.licence.isEmpty }
+        return (c?.page ?? "", c?.licence ?? [])
+    }
+
+    /// A text the app carries, by its paragraphs.
+    static func read(_ text: String, in folder: URL? = Bundle.main.resourceURL) -> [String] {
+        guard let folder, let all = try? String(contentsOf: folder.appending(path: text + ".txt"), encoding: .utf8) else { return [] }
+        return all.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .newlines) }.filter { !$0.isEmpty }
     }
 }
 
