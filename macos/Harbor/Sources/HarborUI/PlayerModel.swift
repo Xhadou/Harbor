@@ -775,9 +775,12 @@ final class PlayerModel {
     /// How much of the window, from the bottom, the controls cover; the player's view measures it.
     @ObservationIgnored var coverShare = 0.0 { didSet { if coverShare != oldValue { placeSubtitles() } } }
 
+    /// The same for a card that stands without them (the phone's Up Next).
+    @ObservationIgnored var cardShare = 0.0 { didSet { if cardShare != oldValue { placeSubtitles() } } }
+
     /// Moves the subtitles clear of the controls, and back down when those go.
     func placeSubtitles() {
-        let share = controlsShown ? coverShare : 0
+        let share = max(controlsShown ? coverShare : 0, cardShare)
         gliding?.cancel()
         gliding = Task {
             var room = await area()

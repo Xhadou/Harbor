@@ -2,28 +2,68 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 
-/// The film over the whole screen, lying down.
+/// The film over the whole screen, lying down. The app goes black, turns unseen, and the film comes up out of it;
+/// the same way back.
 struct PlayerPage: View {
     let request: PlaybackRequest
+    /// The film is over or in its window: the page goes.
+    let leaves: Bool
+    let gone: () -> Void
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: PlayerModel?
+    @State private var black = false
+    @State private var lies = false
+    private let keeper = FilmKeeper.shared
 
     var body: some View {
         ZStack {
-            Color.black
-            if let model { PlayerStage(model: model, app: app).transition(.opacity) }
+            Color.black.opacity(black ? 1 : 0)
+            if let model { PlayerStage(model: model, app: app).id(ObjectIdentifier(model)).opacity(keeper.filmSeen ? 1 : 0) }
         }
         .ignoresSafeArea()
-        .statusBarHidden()
+        .statusBarHidden(black)
         .persistentSystemOverlays(.hidden)
-        .presentationBackground(.black)
+        .presentationBackground(.clear)
         // A timeline runs left to right in every language; the words in the panels turn back.
         .environment(\.layoutDirection, .leftToRight)
-        .onAppear {
-            FilmKeeper.shared.turn(sideways: true)
-            model = FilmKeeper.shared.film(request, app)
+        .onGeometryChange(for: Bool.self, of: { $0.size.width > $0.size.height }) { lies = $0 }
+        .onChange(of: request.id, initial: true) {
+            keeper.pageUp = true
+            model = keeper.film(request, app)
             model?.showSecondByPlayer()
         }
+        .task(id: [leaves ? nil : request.id]) { leaves ? await go() : await come() }
+    }
+
+    private func come() async {
+        await fade(0.28) { black = true }
+        await turned(true)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: reduceMotion ? 0.2 : 0.4)) { keeper.filmSeen = true }
+    }
+
+    private func go() async {
+        await fade(0.28) { keeper.filmSeen = false }
+        await turned(false)
+        await fade(0.32) { black = false }
+        guard !Task.isCancelled else { return }
+        keeper.pageUp = false
+        gone()
+    }
+
+    /// Till it is seen, not only asked for: a turn under half a black shows.
+    private func fade(_ seconds: Double, _ change: @escaping () -> Void) async {
+        await withCheckedContinuation { done in withAnimation(.easeOut(duration: seconds), completionCriteria: .removed, change) { done.resume() } }
+    }
+
+    /// Till the screen has turned: at once where it already lies so, and never longer than a turn takes.
+    private func turned(_ sideways: Bool) async {
+        keeper.turn(sideways: sideways)
+        guard lies != sideways else { return }
+        for _ in 0..<45 where lies != sideways { try? await Task.sleep(for: .milliseconds(20)) }
+        // The page has its new size as the turn begins.
+        try? await Task.sleep(for: .milliseconds(320))
     }
 }
 

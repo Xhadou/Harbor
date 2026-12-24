@@ -23,6 +23,13 @@ public final class FilmKeeper {
 
     func ended(_ m: PlayerModel) { if model === m { model = nil; asked = nil } }
 
+    // MARK: Its page
+
+    /// The page is on screen, from its first black to its last: nothing else can be presented before it is gone.
+    var pageUp = false
+    /// The film itself can be seen on it.
+    var filmSeen = false
+
     // MARK: The way up
 
     /// A film lies down, either way round; the rest of the app stands.

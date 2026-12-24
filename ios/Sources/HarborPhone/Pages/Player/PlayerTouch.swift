@@ -77,7 +77,10 @@ struct FilmTouches: UIViewRepresentable {
 
         /// Only downwards: along the film, and up from its foot, is the system's.
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-            guard let v = (g as? UIPanGestureRecognizer)?.velocity(in: g.view) else { return true }
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            // A slow finger has no speed yet as it begins.
+            var v = pan.velocity(in: g.view)
+            if v == .zero { v = pan.translation(in: g.view) }
             return v.y > 0 && v.y > abs(v.x) * 1.4
         }
     }

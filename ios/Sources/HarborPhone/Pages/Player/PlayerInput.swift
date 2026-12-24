@@ -135,7 +135,7 @@ final class PictureInPicture {
         guard let model, let app = model.appModel, app.playingAside else { return }
         model.player.aside = false
         app.playingAside = false
-        try? await Task.sleep(for: .milliseconds(450))
+        for _ in 0..<75 where !FilmKeeper.shared.filmSeen { try? await Task.sleep(for: .milliseconds(20)) }
     }
 
     /// Asked for a page's film while it is in the window: the same as the window's own way back.

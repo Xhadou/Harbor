@@ -82,7 +82,7 @@ private struct Failed: View {
 
     private func settings() {
         model.close()
-        Task { try? await Task.sleep(for: .milliseconds(500)); Way.shared.settings = .init(page: "streaming") }
+        Task { while FilmKeeper.shared.pageUp { try? await Task.sleep(for: .milliseconds(40)) }; Way.shared.settings = .init(page: "streaming") }
     }
 }
 
@@ -93,6 +93,7 @@ struct PlayerPills: View {
     let model: PlayerModel
     let app: AppModel
     let raised: Bool
+    @State private var height: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -110,6 +111,9 @@ struct PlayerPills: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: [model.activeSkip != nil, model.undo != nil, model.upNextLeftMs != nil, hidden, raised])
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        // The card is as wide as half the screen, and subtitles stand where it is.
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+        .onChange(of: !hidden && model.upNextLeftMs != nil && height > 0, initial: true) { model.cardShare = $1 ? 128 / height : 0 }
     }
 
     private func skip(_ s: SkipSegment) -> some View {

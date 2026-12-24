@@ -5,6 +5,8 @@ import SwiftUI
 struct MainTabs: View {
     @Environment(AppModel.self) private var app
     @State private var way = Way.shared
+    /// The film whose page is up. One in the small window has none, and runs on: only the player ends it.
+    @State private var film: PlaybackRequest?
 
     var body: some View {
         let places = Set(app.places)
@@ -18,17 +20,23 @@ struct MainTabs: View {
         .says(app, above: 64)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
         .sheet(item: $way.settings) { SettingsSheet(opening: $0).environment(app).says(app) }
-        .fullScreenCover(item: film) { PlayerPage(request: $0).environment(app) }
-        .onChange(of: app.playerCovers) { if !$1 { FilmKeeper.shared.turn(sideways: false) } }
+        .fullScreenCover(isPresented: Binding { film != nil } set: { _ in }) {
+            if let film { PlayerPage(request: film, leaves: !app.playerCovers) { still { self.film = nil } }.environment(app) }
+        }
+        .onChange(of: app.playerCovers ? app.playback : nil, initial: true) { _, r in if let r { still { film = r } } }
     }
 
-    /// A film in the small window has no page, and runs on: only the player ends it.
-    private var film: Binding<PlaybackRequest?> { Binding { app.playerCovers ? app.playback : nil } set: { _ in } }
+    /// The page comes and goes in its own way.
+    private func still(_ change: () -> Void) {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t, change)
+    }
 
     /// The model lays the sources over its pages; that is the only one of them it keeps itself here.
     private var sources: Binding<OpenSources?> {
         Binding {
-            guard !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
+            guard film == nil, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
             return OpenSources(id: top.id, request: r)
         } set: { if $0 == nil, !app.playerCovers, app.pages.last?.isSources == true { app.back() } }
     }
