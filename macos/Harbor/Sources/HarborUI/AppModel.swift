@@ -937,6 +937,9 @@ public final class AppModel {
     /// The phone's tabs take the place that is asked for.
     @ObservationIgnored var turnsTo: ((Place) -> Void)?
 
+    /// A kid's profile can search its own age's films and shows: the phone always has the field.
+    @ObservationIgnored var childrenSearch = false
+
     /// A profile comes in or is left: the phone's tabs forget what was open in them.
     @ObservationIgnored var startsOver: (() -> Void)?
 

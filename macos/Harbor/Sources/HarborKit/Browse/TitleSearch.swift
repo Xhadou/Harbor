@@ -32,7 +32,8 @@ public struct SearchResults: Hashable, Sendable {
 
 /// Search as it is typed (search-context.tsx): titles and people from TMDB, titles from Cinemeta
 /// and the installed addons, anime from three lists, each shown as it answers. A new query stops
-/// the one before it, whose late answers are dropped. A kid's profile has no search.
+/// the one before it, whose late answers are dropped. A kid's profile has no search,
+/// or only films and shows of its age (`children`): no people, anime or addons, and each title asked about by `KidsGate`.
 ///
 ///     let search = TitleSearch(browsing: browsing, addons: await shelf.read())
 ///     for await shown in await search.updates() { … }
@@ -54,6 +55,7 @@ public actor TitleSearch {
     private var catalogues: [SearchableCatalogue]
     /// `searchTmdbTopMatch`: TMDB's best match goes before an addon's.
     private let tmdbFirst: Bool
+    private let children: Bool
     private var request = 0
     private var running: Task<Void, Never>?
     private var listeners: [Int: AsyncStream<Shown>.Continuation] = [:]
@@ -79,9 +81,9 @@ public actor TitleSearch {
         var addonFailed: Set<Int> = []
     }
 
-    public init(browsing: Browsing, addons: [JSON.Object], tmdbFirst: Bool = true) {
-        self.browsing = browsing; self.tmdbFirst = tmdbFirst
-        catalogues = Self.asked(addons)
+    public init(browsing: Browsing, addons: [JSON.Object], tmdbFirst: Bool = true, children: Bool = false) {
+        self.browsing = browsing; self.tmdbFirst = tmdbFirst; self.children = children
+        catalogues = browsing.viewer.isKid ? [] : Self.asked(addons)
     }
 
     /// Six catalogues of an addon at most, so one with fifty doesn't hold up the rest.
@@ -110,7 +112,7 @@ public actor TitleSearch {
     }
 
     /// The addons changed: the same query is asked of the new ones.
-    public func use(_ addons: [JSON.Object]) { catalogues = Self.asked(addons); retry() }
+    public func use(_ addons: [JSON.Object]) { catalogues = browsing.viewer.isKid ? [] : Self.asked(addons); retry() }
 
     /// The same query again, for an addon that didn't answer.
     public func retry() { start(shown.query, after: 0) }
@@ -131,7 +133,7 @@ public actor TitleSearch {
         request += 1
         let id = request, query = text.trimmed
         shown = Shown(query: text)
-        guard !query.isEmpty, !browsing.viewer.isKid else { tell(); return }
+        guard !query.isEmpty, children || !browsing.viewer.isKid else { tell(); return }
         shown.status = .typing
         tell()
         running = Task { await self.run(id, query, after: ms) }
@@ -146,9 +148,9 @@ public actor TitleSearch {
         show(found, query, id)
         await withTaskGroup(of: (Int, Part?, [Meta]?).self) { group in
             // Negative numbers are the three public sources, the others a catalogue each.
-            if browsing.tmdb.hasKey { group.addTask { (-3, await self.kept("tmdb", query) { try await self.browsing.searchTmdb(query) }, nil) } }
-            group.addTask { (-2, await self.kept("cinemeta", query) { try await self.browsing.searchCinemeta(query) }, nil) }
-            if !browsing.options.hideAnime { group.addTask { (-1, await self.kept("anime", query) { .anime(try await self.browsing.searchAnime(query)) }, nil) } }
+            if browsing.tmdb.hasKey { group.addTask { (-3, await self.kept("tmdb", query) { try await self.fit(self.browsing.searchTmdb(query)) }, nil) } }
+            group.addTask { (-2, await self.kept("cinemeta", query) { try await self.fit(self.browsing.searchCinemeta(query)) }, nil) }
+            if !browsing.options.hideAnime, !browsing.viewer.isKid { group.addTask { (-1, await self.kept("anime", query) { .anime(try await self.browsing.searchAnime(query)) }, nil) } }
             for (i, c) in asked.enumerated() {
                 group.addTask { (i, nil, await within(Self.addonLimit) { try await lanes.run { try await client.titles(c.url(query)).from(c.base).collections(c.isCollections) } }) }
             }
@@ -172,6 +174,16 @@ public actor TitleSearch {
         tell()
     }
 
+    /// What a kid's profile may see of it.
+    private func fit(_ part: Part) async -> Part {
+        guard browsing.viewer.isKid else { return part }
+        switch part {
+        case .tmdb(let titles, _): return .tmdb(await browsing.gate.filter(titles) { ($0.meta.id, $0.meta.type) }, [])
+        case .cinemeta(let films, let shows): return await .cinemeta(browsing.gate.allowed(films), browsing.gate.allowed(shows))
+        case .anime: return .anime([])
+        }
+    }
+
     /// A source's answer, from the last minute where it was asked then; nil when it fails or takes too long.
     private func kept(_ source: String, _ query: String, _ ask: @escaping @Sendable () async throws -> Part) async -> Part? {
         let key = "\(source) \(searchKey(query))", now = browsing.clock.now()
@@ -193,7 +205,7 @@ public actor TitleSearch {
         let hide = browsing.options.hideAnime
         func plain(_ l: [Meta]) -> [Meta] { hide ? l.filter { !$0.looksAnime } : l }
         var r = SearchResults()
-        r.intent = SearchIntent.of(query)
+        r.intent = browsing.viewer.isKid ? nil : SearchIntent.of(query)
         r.tmdbUnavailable = f.tmdbFailed
         r.anime = f.anime
         r.people = f.tmdb?.people ?? []

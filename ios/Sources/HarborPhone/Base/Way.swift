@@ -28,6 +28,7 @@ final class Way {
 
     func follow(_ app: AppModel) {
         startOver()
+        app.childrenSearch = true
         app.startsOver = { [weak self] in self?.startOver() }
         app.aside = { [weak self] in self?.take($0) ?? false }
         app.turnsTo = { [weak self] in self?.turn(to: $0) }

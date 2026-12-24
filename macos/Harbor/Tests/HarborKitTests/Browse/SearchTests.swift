@@ -236,6 +236,25 @@ struct TitleSearchTests {
         #expect(try! await browsing(http, profile: child(12)).searchAnime("dune").isEmpty)
     }
 
+    /// Where a child may search, each title is asked about, and nobody but TMDB and Cinemeta is.
+    @Test func aChildsOwnSearchFindsOnlyWhatItsAgeMaySee() async {
+        let http = web { q in
+            guard q.host == "api.themoviedb.org" else { return nil }
+            if q.path.hasSuffix("search/multi") {
+                return results([["id": 1, "media_type": "movie", "title": "Dune Pups", "poster_path": "/a.jpg", "popularity": 1], ["id": 2, "media_type": "movie", "title": "Dune", "poster_path": "/b.jpg", "popularity": 9],
+                                ["id": 3, "media_type": "person", "name": "Dune Smith", "popularity": 5]])
+            }
+            let fit = q.path.hasSuffix("movie/1")
+            return ["id": 1, "release_date": "2001-01-01", "genres": [["id": 10751]], "release_dates": ["results": [["iso_3166_1": "US", "release_dates": [["certification": .string(fit ? "G" : "R"), "type": 3]]]]]]
+        }
+        let search = TitleSearch(browsing: browsing(http, profile: child(7)), addons: Self.addons, children: true)
+        await search.type("dune")
+        let r = await search.finished().results
+        #expect(r.movies.map(\.name) == ["Dune Pups"] && r.top?.name == "Dune Pups")
+        #expect(r.people.isEmpty && r.anime.isEmpty && r.addons.isEmpty && r.intent == nil)
+        #expect(!http.sent.contains { $0.url.contains("example") || $0.url.contains("anilist") || $0.url.contains("kitsu") })
+    }
+
     @Test func hiddenAnimeStaysOutOfEveryList() async {
         let http = web { q in
             q.host == "one.example" ? ["metas": [["id": "kitsu:1", "name": "Dune", "type": "movie"], ["id": "tt5", "name": "Dune Five", "type": "movie"]]] : q.host == "api.themoviedb.org" ? results([]) : nil

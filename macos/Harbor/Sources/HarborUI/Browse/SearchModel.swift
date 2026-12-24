@@ -47,7 +47,8 @@ final class SearchModel {
     /// Finds more than titles, people and fixtures. The one over the player doesn't.
     @ObservationIgnored private let whole: Bool
     @ObservationIgnored private(set) lazy var links = LinkDesk(session)
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// The session has this model, not the other way round, and a page may outlast it: nothing is asked once it is gone.
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private let search: TitleSearch
     @ObservationIgnored private let kept: RecentSearches
     @ObservationIgnored private var listening: Task<Void, Never>?
@@ -65,8 +66,8 @@ final class SearchModel {
 
     init(_ session: BrowseSession, whole: Bool = false) {
         self.session = session
-        self.whole = whole
-        search = TitleSearch(browsing: session.browsing, addons: session.descriptors, tmdbFirst: session.settings?["searchTmdbTopMatch"]?.text != "false")
+        self.whole = whole && !session.isKid
+        search = TitleSearch(browsing: session.browsing, addons: session.descriptors, tmdbFirst: session.settings?["searchTmdbTopMatch"]?.text != "false", children: session.app.childrenSearch)
         kept = RecentSearches(session.store, profile: session.profile.syncId)
         recent = kept.list
         listening = Task { [weak self, search] in
@@ -91,6 +92,7 @@ final class SearchModel {
     private func ask(_ text: String) {
         let isEmpty = text.trimmingCharacters(in: .whitespaces).isEmpty
         began = Date()
+        guard let session else { return }
         session.ai.typed(text)
         let before = sent
         // In the order they were typed.
@@ -127,7 +129,7 @@ final class SearchModel {
 
     func show(_ kind: SearchPane.Kind) {
         remember()
-        session.app.searching = false
+        session?.app.searching = false
         withAnimation(Motion.open) { panes.append(SearchPane(kind)) }
     }
 
@@ -237,7 +239,7 @@ final class SearchModel {
             people = r.people.map { PersonRef(number: $0.id, name: $0.name, photo: $0.photo, note: Departments.shown($0.knownFor)) }
             let named = whole ? r.people.named(s.query)?.id : nil
             person = people.first { $0.number == named }
-            addons = whole ? AddonManager.named(s.query, among: session.descriptors, adult: !session.browsing.options.hideAdult) : []
+            addons = session.map { whole ? AddonManager.named(s.query, among: $0.descriptors, adult: !$0.browsing.options.hideAdult) : [] } ?? []
             intent = r.intent
             tmdbDown = r.tmdbUnavailable
             pendingAddons = r.addons.count { $0.state == .pending }
