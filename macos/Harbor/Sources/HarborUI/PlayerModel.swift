@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import HarborEngine
 import HarborKit
 import HarborPlayer
@@ -27,8 +27,8 @@ final class PlayerModel {
     @ObservationIgnored let panelSpots = SpotKeys()
     @ObservationIgnored var restarting = false
     @ObservationIgnored private var nowPlaying: NowPlaying?
-    @ObservationIgnored private let keys = KeyWatch()
-    @ObservationIgnored private let wheel = WheelWatch()
+    /// The keys, the pointer and the window on a Mac; calls, headphones and the app's coming and going on a phone.
+    @ObservationIgnored let input = PlayerInput()
     @ObservationIgnored private(set) lazy var pip = PictureInPicture(model: self)
     @ObservationIgnored private(set) lazy var capture = CaptureDesk(model: self)
     @ObservationIgnored private(set) lazy var rate = RateDesk(model: self)
@@ -69,21 +69,17 @@ final class PlayerModel {
     private(set) var skipClock: HideClock?
     /// Episodes that followed one another with nobody at the controls.
     @ObservationIgnored private var unattended = 0
-    /// Paused because the window was put away, so it goes on when it is back.
-    @ObservationIgnored private var pausedAway = false
-    @ObservationIgnored private var watchers: [NSObjectProtocol] = []
     @ObservationIgnored private var scrobblers: [Scrobbler] = []
     @ObservationIgnored private(set) var rules = TrackRules()
     /// mpv options typed under Settings › mpv.conf: nothing else sets these.
     @ObservationIgnored private(set) var ownOptions: Set<String> = []
-    @ObservationIgnored private var lastActivity = Date()
+    @ObservationIgnored var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
     @ObservationIgnored private(set) var tracksApplied = false
     @ObservationIgnored private(set) lazy var tracks = TrackKeeper(model: self)
     @ObservationIgnored private var skipLookup: Task<Void, Never>?
     @ObservationIgnored private var ticking: Task<Void, Never>?
-    @ObservationIgnored private var pointerIn = false
     @ObservationIgnored private var heldFrom: Double?
     @ObservationIgnored private var spaceHeld: Task<Void, Never>?
     @ObservationIgnored private var spaceFast = false
@@ -160,11 +156,9 @@ final class PlayerModel {
         player.state.startsWith = { [weak self] in self?.startTracks($0) }
         seekPictures.model = self
         party?.player = self
-        keys.start { [weak self] in self?.key($0) ?? false }
-        wheel.start(self)
         nowPlaying = NowPlaying(model: self)
         nowPlaying?.start()
-        watchWindow()
+        input.start(self)
         if let at = request.startMs, at > 30_000, app?.flag("resumePrompt") == true, party?.joined != true { prompt = .resume(at) }
         live = LiveSeat(self, request)
         load(request)
@@ -232,7 +226,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         skipLookup = nil
         if another || skipTimes == nil { skipTimes = req.isLive ? nil : app.flatMap { SkipLookup(SourcesRequest(title: req.title, videoId: req.videoId, episode: req.meta?.videos.first { $0.id == req.videoId }), app: $0) } }
-        mended = false
+        mended = false; cameBack = false
         askedAt = Date()
         open(attempt: .first, startMs: req.startMs)
         if speedFor != req.title.id {
@@ -260,8 +254,10 @@ final class PlayerModel {
     @ObservationIgnored private var opening: Task<Void, Never>?
     @ObservationIgnored private var watchingSwarm: Task<Void, Never>?
     /// A broken connection has been picked up again once.
-    @ObservationIgnored private var mended = false
-    @ObservationIgnored private var askedAt = Date()
+    @ObservationIgnored var mended = false
+    /// It was stopped for a while, and hasn't broken off since.
+    @ObservationIgnored var cameBack = false
+    @ObservationIgnored var askedAt = Date()
     @ObservationIgnored private var staysPaused = false
     /// Loaded once more because the viewer asked for it.
     @ObservationIgnored private var reloading = false
@@ -468,16 +464,20 @@ final class PlayerModel {
     /// Sound and no picture, where the app picked the source itself: the next one.
     private func passOverDark() {
         guard request.auto, !request.isLive, request.isRemote, !cast.active, state.started else { return }
-        let dark = watch.isDark(picture: (state.videoWidth ?? 0) > 0 && (state.videoHeight ?? 0) > 0, playing: !state.paused && !state.ended && !state.buffering, peers: opened?.torrent != nil, now: Self.clock)
+        // Nobody sees it: judged from when somebody does.
+        guard !soundAlone else { return watch.anotherSource() }
+        let dark = watch.isDark(picture: (state.videoWidth ?? 0) > 0 && (state.videoHeight ?? 0) > 0, playing: !state.paused && !state.ended && !state.buffering, peers: opened?.torrent != nil, now: now())
         if dark, gaveWay < 5, tryAnother() { log.notice("sound without a picture"); gaveWay += 1 }
     }
 
     /// Goes on while the Mac sleeps.
     private static let begun = ContinuousClock.now
-    private static var clock: Double { let d = begun.duration(to: .now).components; return Double(d.seconds) + Double(d.attoseconds) / 1e18 }
+    static var clock: Double { let d = begun.duration(to: .now).components; return Double(d.seconds) + Double(d.attoseconds) / 1e18 }
 
-    /// The connections of before the Mac slept are gone: the same source once more, where it was.
-    private func reconnect() {
+    @ObservationIgnored var now: () -> Double = { PlayerModel.clock }
+
+    /// The same source once more, where it was.
+    func reconnect() {
         guard current, request.isRemote, failure == nil, !state.ended, !cast.active, (state.duration ?? 0) > 0 || state.position > 0 else { return }
         log.notice("the Mac slept; connecting again")
         staysPaused = state.paused
@@ -562,7 +562,7 @@ final class PlayerModel {
 
     private func tick() {
         guard !closed else { return }
-        if watch.slept(now: Self.clock) { reconnect() }
+        if watch.slept(now: now()) { woke() }
         seatInRoom()
         room?.look()
         giveWayIfSlow()
@@ -659,13 +659,13 @@ final class PlayerModel {
         }
 
         // One that broke off is mended first.
-        let broke = state.ended && request.isRemote && !request.isLive && !mended && endedEarly(positionSec: state.position, durationSec: state.duration)
+        let broke = state.ended && request.isRemote && !request.isLive && !mended && endedEarly(positionSec: state.position, durationSec: state.duration, cameBack: cameBack)
         if !broke, !sleptAtEnd, end.look(self) { return }
         guard !closed else { return }
         if state.ended, !cast.active, !startingNext, !sleptAtEnd, prompt == nil {
             // Well before the end the connection broke: picked up again where it stopped, once.
             if broke {
-                mended = true
+                mended = true; cameBack = false
                 open(attempt: .again, startMs: pos)
                 return
             }
@@ -678,7 +678,7 @@ final class PlayerModel {
 
         // The controls go away by themselves only while the film runs, and here: a television's stay.
         if cast.onScreen, !controlsShown { controlsShown = true }
-        pointerLeft()
+        input.tick(self)
         // An open menu hangs from them.
         if PanelDesk.hasKeys { lastActivity = Date() }
         if controlsShown, controlsMayGo, Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) { controlsShown = false }
@@ -746,26 +746,13 @@ final class PlayerModel {
         if !controlsShown, !end.on { controlsShown = true }
     }
 
-    private var controlsMayGo: Bool {
+    var controlsMayGo: Bool {
         // The Skip button stands lower without them: it would slip from under the pointer that holds it.
         !inLobby && scrubbing == nil && !tools.holdsControls && !cast.onScreen && !tools.askLeave && upNextLeftMs == nil && !PanelDesk.hasKeys && skipClock?.held != true
     }
 
     /// The film goes on after a click: the controls are only a second longer up.
     func controlsGoSoon() { lastActivity = Date().addingTimeInterval(-0.8) }
-
-    /// Moved over the player. Whether the arrow itself is there is remembered, so its leaving is noticed.
-    func pointerMoved() {
-        pointerIn = Self.window?.frame.contains(NSEvent.mouseLocation) == true
-        activity()
-    }
-
-    /// The pointer is off the window: nobody is reaching for a control.
-    func pointerLeft() {
-        guard pointerIn, Self.window?.frame.contains(NSEvent.mouseLocation) == false else { return }
-        pointerIn = false
-        if controlsShown, !state.paused, controlsMayGo, !tools.drawing { controlsShown = false }
-    }
 
     // MARK: Subtitles
 
@@ -794,9 +781,12 @@ final class PlayerModel {
     /// How much of the window, from the bottom, the controls cover; the player's view measures it.
     @ObservationIgnored var coverShare = 0.0 { didSet { if coverShare != oldValue { placeSubtitles() } } }
 
+    /// The same for a card that stands without them (the phone's Up Next).
+    @ObservationIgnored var cardShare = 0.0 { didSet { if cardShare != oldValue { placeSubtitles() } } }
+
     /// Moves the subtitles clear of the controls, and back down when those go.
     func placeSubtitles() {
-        let share = controlsShown ? coverShare : 0
+        let share = max(controlsShown ? coverShare : 0, cardShare)
         gliding?.cancel()
         gliding = Task {
             var room = await area()
@@ -838,7 +828,7 @@ final class PlayerModel {
     /// mpv draws the second line only where this app can't: in the small window.
     func showSecondByPlayer() {
         guard !ownOptions.contains("secondary-sub-visibility") else { return }
-        player.set("secondary-sub-visibility", pip.on && app?.settings?["subShowInPip"]?.bool != false ? "yes" : "no")
+        player.set("secondary-sub-visibility", pip.drawsSecond && (!pip.on || app?.settings?["subShowInPip"]?.bool != false) ? "yes" : "no")
     }
 
     /// It keeps a layout of its own, which "Use my style" puts aside.
@@ -945,44 +935,11 @@ final class PlayerModel {
 
     // MARK: The window put away
 
-    private func watchWindow() {
-        func on(_ name: Notification.Name, _ act: @escaping @MainActor (PlayerModel) -> Void) {
-            watchers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { if let self { act(self) } }
-            })
-        }
-        on(NSWindow.didChangeScreenNotification) { $0.showColors(); $0.settlePeak() }
-        on(NSApplication.didChangeScreenParametersNotification) { $0.showColors(); $0.settlePeak() }
-        on(NSWindow.didMiniaturizeNotification) { $0.away("pauseMinimized") }
-        on(NSApplication.didResignActiveNotification) { m in
-            m.away("pauseUnfocused")
-            // Behind another app the film stands alone, and still does on the way back.
-            if !m.awaitingFrame, m.controlsMayGo { m.controlsShown = false }
-        }
-        on(NSApplication.didBecomeActiveNotification) { m in if !m.controlsShown, !m.state.paused { Self.hidePointer() } }
-        on(NSWindow.didDeminiaturizeNotification) { $0.back() }
-        on(NSApplication.didBecomeActiveNotification) { if NSApp.windows.allSatisfy({ !$0.isMiniaturized }) { $0.back() } }
-    }
-
-    /// Not where the film is still to be seen, on a television or in its small window, and not for
-    /// everyone else in a watch party.
-    private func away(_ setting: String) {
-        guard app?.flag(setting) == true, !resting, !closed, !pip.on, !cast.active, room?.inRoom != true else { return }
-        pausedAway = true
-        rest()
-    }
-
     /// The window is closed: the film waits in it, unless it is still to be seen elsewhere.
     private func putAway() {
         guard !closed, !pip.on, !cast.active else { return }
         if !resting { rest() }
         save()
-    }
-
-    private func back() {
-        guard pausedAway else { return }
-        pausedAway = false
-        run()
     }
 
     // MARK: Trakt and Simkl
@@ -1198,7 +1155,6 @@ final class PlayerModel {
         save(closing: true)
         let left = state.ended || cast.active || PlaceholderClip.tooShort(state.duration) ? nil : state.durationMs.map { (atMs, $0) }
         endScrobbles()
-        watchers.forEach { NotificationCenter.default.removeObserver($0) }
         live?.end()
         room?.end(movingOn: party?.isMovingOn ?? false)
         party?.closed()
@@ -1209,8 +1165,7 @@ final class PlayerModel {
         connecting.cancel()
         startWork?.cancel()
         watchingSwarm?.cancel()
-        keys.stop()
-        wheel.stop()
+        input.stop()
         nowPlaying?.stop()
         pip.end()
         capture.dropGif()

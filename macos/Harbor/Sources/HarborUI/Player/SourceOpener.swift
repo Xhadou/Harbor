@@ -148,7 +148,7 @@ final class SourceOpener {
     private func locally(_ t: TorrentSource, _ hint: EpisodeHint?, highBitrate: Bool) async throws -> OpenedSource {
         leaving.removeValue(forKey: t.infoHash)?.cancel()
         let engine: TorrentEngine
-        do { engine = try await extras.torrents() } catch is CancellationError { throw CancellationError() } catch { throw OpenFailure.failed("engine-not-ready") }
+        do { engine = try await extras.torrents() } catch is CancellationError { throw CancellationError() } catch let e as OpenFailure { throw e } catch { throw OpenFailure.failed("engine-not-ready") }
         let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)
         held.insert(added.infoHash)
         let files = added.files.map { TorrentSource.File(index: $0.index, path: $0.path, length: $0.length) }

@@ -27,9 +27,16 @@ final class Way {
     struct SettingsOpening: Identifiable, Equatable { let id = UUID(); var page: String? }
 
     func follow(_ app: AppModel) {
-        tab = .home; steps = [:]; settings = nil; from = nil
+        startOver()
+        app.startsOver = { [weak self] in self?.startOver() }
         app.aside = { [weak self] in self?.take($0) ?? false }
         app.turnsTo = { [weak self] in self?.turn(to: $0) }
+    }
+
+    /// Home, with nothing open: what one profile had open is never another's.
+    func startOver() {
+        tab = .home; steps = [:]; settings = nil; from = nil
+        app?.desk.close()
     }
 
     /// A title's page out of the card it was pressed on. A child's may have to be asked about first.
@@ -42,6 +49,9 @@ final class Way {
         from = card
         app?.open(page)
     }
+
+    /// The page the model is about to open grows out of this card.
+    func next(from card: String?) { from = card }
 
     /// One of the model's places, inside the tab that is open.
     func open(_ place: Place, from card: String? = nil) { steps[tab, default: []].append(Step(what: .place(place), from: card)) }
@@ -69,6 +79,19 @@ final class Way {
         case .collections, .downloads, .calendar: tab = .library; steps[.library] = [Step(what: .place(place))]
         case .addons: settings = SettingsOpening(page: "addons")
         case .live, .sports, .vod: break
+        }
+    }
+
+    /// Whatever lies over the tabs goes: a film's page can't come up while a sheet is there.
+    func closeSheets() async {
+        settings = nil
+        if app?.pages.last?.isSources == true { app?.back() }
+        func sheet() -> UIViewController? { System.window?.rootViewController?.presentedViewController }
+        for i in 0..<60 {
+            guard let s = sheet() else { return }
+            // One that a page put up itself.
+            if i == 10, !s.isBeingDismissed { s.presentingViewController?.dismiss(animated: true) }
+            try? await Task.sleep(for: .milliseconds(20))
         }
     }
 

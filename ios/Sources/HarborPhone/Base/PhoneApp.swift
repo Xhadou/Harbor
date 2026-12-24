@@ -4,16 +4,18 @@ import SwiftUI
 // What the shared app model leaves to the app it runs in, as the phone does it.
 
 extension AppModel {
+    var isRightToLeft: Bool { Words.languages.first { $0.code == language }?.isRightToLeft == true }
     static func entrySound(_ syncId: String) -> String { "entrySound.\(syncId)" }
 
     /// In as `p`, from the picker or straight from another profile.
     func comeIn(_ p: Profile, from: CGRect? = nil, _ entry: ProfileEntry? = nil) {
-        if phase == .main {
+        guard phase == .main else { return enter(p) }
+        dropFilm()
+        searching = false
+        withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) {
             stepOut()
-            dropFilm()
-            searching = false
+            enter(p)
         }
-        enter(p)
     }
 
     /// The account changed hands: what was the other person's is put away, and the app begins anew without
@@ -46,10 +48,14 @@ enum EntryLight { nonisolated static func prepare() {} }
 @MainActor final class TroubleDesk {
     static let shared = TroubleDesk()
     let crash: Never? = nil
+    func playerLog() -> PlayerLog { PlayerLog(AppPaths.support.appending(path: PlayerLog.name)) }
 }
 
 /// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
-/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747", "people", "person/6384/Keanu Reeves", "saga/2344/The Matrix").
+/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747", "people",
+/// "person/6384/Keanu Reeves", "saga/2344/The Matrix"),
+/// `HARBOR_DEV_PLAY` plays there and then, from addresses or torrent hashes set apart by commas, each giving way to the
+/// next ("movie/tt0133093/tt0133093 http://127.0.0.1:8977/plain/show.mkv"), from the second in `HARBOR_DEV_AT`, and `HARBOR_DEV_LANGUAGE` sets the language.
 @MainActor
 enum DevRun {
     static func begin(_ app: AppModel) {
@@ -61,7 +67,8 @@ enum DevRun {
                 app.arrive()
             }
             if app.phase == .who, let who = e["HARBOR_DEV_WHO"], let p = app.profiles.first(where: { $0.name == who }) ?? app.profiles.first { app.enter(p) }
-            guard let path = e["HARBOR_DEV_OPEN"] else { return }
+            let film = e["HARBOR_DEV_PLAY"]?.split(separator: " ", maxSplits: 1).map(String.init) ?? []
+            guard let path = film.first ?? e["HARBOR_DEV_OPEN"] else { return }
             for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
             let parts = path.split(separator: "/").map(String.init)
             if path == "people" { return app.open(.people) }
@@ -72,7 +79,15 @@ enum DevRun {
             let meta = try? await app.meta(title)
             if let meta { title = TitleRef(meta) }
             guard parts.count > 2 else { return app.open(title) }
-            app.showSources(SourcesRequest(title: title, videoId: parts[2], episode: meta?.videos.first { $0.id == parts[2] }))
+            guard film.count > 1 else { return app.showSources(SourcesRequest(title: title, videoId: parts[2], episode: meta?.videos.first { $0.id == parts[2] })) }
+            let all = film[1].split(separator: ",").map { (from: Substring) -> ScoredStream in
+                var s = AddonStream(addonId: "dev", addonName: "Harbourlight")
+                if from.hasPrefix("http") { s.url = String(from) } else { s.infoHash = String(from) }
+                s.title = "The.Film.2024.1080p.WEB-DL.x265"
+                return StreamScoring.score(StreamParser.parse(s), ScoreOptions(activeDebrids: []), clock: StreamClock(now: .now, year: 2026, timeZone: .current))
+            }
+            let r = SourcesRequest(title: title, videoId: parts[2], startMs: e["HARBOR_DEV_AT"].flatMap(Int.init).map { $0 * 1000 })
+            app.play(all[0], for: r, meta: try? await app.meta(title), others: all.count > 1 ? Array(all.dropFirst()) : nil)
         }
     }
 }

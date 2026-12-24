@@ -34,14 +34,15 @@ public struct PhoneRoot: View {
             case .signIn: if let gate = app.gate { SignInPage(gate: gate).transition(.opacity) }
             case .who: WhoPage().transition(.opacity)
             case .pin(let p): PinPage(profile: p).transition(.opacity)
-            case .main: MainTabs().transition(.opacity)
+            // Another profile's are other pages: what was typed, scrolled to and laid open goes with the one who did.
+            case .main: MainTabs().id(app.active?.syncId).transition(.opacity)
             }
         }
         .id(ObjectIdentifier(app)).id(app.language)
         .environment(app)
         .environment(\.cardLook, app.cardLook)
-        .environment(\.layoutDirection, mirrored ? .rightToLeft : .leftToRight)
-        .onChange(of: mirrored, initial: true) { System.mirror(mirrored) }
+        .environment(\.layoutDirection, app.isRightToLeft ? .rightToLeft : .leftToRight)
+        .onChange(of: app.isRightToLeft, initial: true) { _, right in System.face(right: right) }
         .environment(\.locale, Locale(identifier: app.language))
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
@@ -55,5 +56,4 @@ public struct PhoneRoot: View {
     /// What Face ID's stand-ins for a PIN are checked against.
     private struct Doors: Equatable { let pins: Int, there: [String], out: Bool }
     @State private var width: CGFloat = 402
-    private var mirrored: Bool { Words.languages.first { $0.code == Running.shared.app.language }?.isRightToLeft == true }
 }

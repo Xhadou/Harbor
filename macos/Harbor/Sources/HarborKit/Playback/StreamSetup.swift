@@ -233,8 +233,9 @@ public enum SourceAttempt: Int, Hashable, Sendable {
     }
 }
 
-/// An end too early to be the film's own: the connection broke off (playback-end.ts).
-public func endedEarly(positionSec: Double, durationSec: Double?) -> Bool {
+/// An end too early to be the film's own: the connection broke off (playback-end.ts). `cameBack`: the app was stopped
+/// for a while, and its server may have let go of it in the last minutes too.
+public func endedEarly(positionSec: Double, durationSec: Double?, cameBack: Bool = false) -> Bool {
     guard let d = durationSec, d.isFinite, d > 0 else { return false }
-    return positionSec / d < 0.85
+    return positionSec / d < 0.85 || cameBack && d - positionSec > 15
 }

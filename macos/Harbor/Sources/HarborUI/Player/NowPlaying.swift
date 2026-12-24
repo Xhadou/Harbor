@@ -1,12 +1,12 @@
-import AppKit
+import Foundation
 import HarborKit
 import MediaPlayer
 
-/// The film in the system's Now Playing, the media keys, and a Mac that stays awake while it runs.
+/// The film in the system's Now Playing, the media keys, and awake while it runs.
 @MainActor
 final class NowPlaying {
     private weak var model: PlayerModel?
-    private var awake: NSObjectProtocol?
+    private let awake = Awake()
     private var said = ""
     private var saidAt = -100.0
     private var artwork: (url: String, image: MPMediaItemArtwork)?
@@ -50,7 +50,7 @@ final class NowPlaying {
         let s = model.state
         // A television takes the film from this Mac, so the Mac stays up, though its display need not.
         let paused = model.resting, position = model.at
-        keepAwake(!paused && !(s.ended && !model.cast.active) && model.current, display: !model.cast.onScreen)
+        awake.keep(!paused && !(s.ended && !model.cast.active) && model.current, display: !model.cast.onScreen)
         let r = model.request
         let center = MPNowPlayingInfoCenter.default()
         MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = model.canStep(1)
@@ -87,27 +87,14 @@ final class NowPlaying {
             guard let image = found else { return }
             let size = CGSize(width: image.width, height: image.height)
             // Asked for on a thread of the system's own.
-            artwork = (url, MPMediaItemArtwork(boundsSize: size) { @Sendable _ in NSImage(cgImage: image, size: size) })
-        }
-    }
-
-    private var lit = true
-    private func keepAwake(_ on: Bool, display: Bool = true) {
-        if on, awake != nil, display != lit { keepAwake(false) }
-        if on, awake == nil {
-            lit = display
-            awake = ProcessInfo.processInfo.beginActivity(options: display ? [.idleDisplaySleepDisabled, .idleSystemSleepDisabled, .userInitiated] : [.idleSystemSleepDisabled, .userInitiated],
-                                                          reason: "Harbor playback")
-        } else if !on, let held = awake {
-            ProcessInfo.processInfo.endActivity(held)
-            awake = nil
+            artwork = (url, MPMediaItemArtwork(boundsSize: size) { @Sendable _ in System.picture(image, size) })
         }
     }
 
     func stop() {
         model?.app?.extras.discord.stopped()
         model?.app?.extras.social.stopped()
-        keepAwake(false)
+        awake.keep(false)
         for (command, target) in targets { command.removeTarget(target) }
         targets = []
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil

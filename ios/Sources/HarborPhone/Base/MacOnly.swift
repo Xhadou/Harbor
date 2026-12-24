@@ -69,7 +69,10 @@ public enum SportsScreen: Hashable, Sendable {}
 }
 
 @MainActor final class LiveModel {
-    final class Films { func keep(_ id: String, ms: Int, of: Int) {} }
+    final class Films {
+        func keep(_ id: String, ms: Int, of: Int) {}
+        func episode(_ title: String, _ video: String) -> PlaybackRequest? { nil }
+    }
     let films = Films()
     let playlist: LivePlaylist? = nil, guide: GuideMatch? = nil, favoriteIds: Set<String> = []
     func reload() {}

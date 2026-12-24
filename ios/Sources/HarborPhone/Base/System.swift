@@ -14,8 +14,15 @@ enum System {
     /// Harbor is the app in front.
     static var isActive: Bool { UIApplication.shared.applicationState == .active }
     static var inView: Bool { isActive }
+    /// A film's picture can be asked for: not while the app is left or away.
+    static var showsFilm: Bool { isActive }
     static let becameActive = UIApplication.didBecomeActiveNotification
     static var window: UIWindow? { UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first }
+    /// The way the app's language is written, for what the system draws itself: pages coming in, sheets, menus. The
+    /// phone's own language may be written the other way.
+    static func face(right: Bool) {
+        for case let s as UIWindowScene in UIApplication.shared.connectedScenes { s.traitOverrides.layoutDirection = right ? .rightToLeft : .leftToRight }
+    }
     static var signInWindow: ASPresentationAnchor { window ?? ASPresentationAnchor() }
 
     /// A phone's app has no window to keep over others.
@@ -39,11 +46,6 @@ enum System {
     /// Said by VoiceOver.
     static func announce(_ text: String) { AccessibilityNotification.Announcement(text).post() }
 
-    /// Sheets and menus stand beside the app's view in its window, and take their direction from there.
-    static func mirror(_ on: Bool) {
-        for s in UIApplication.shared.connectedScenes { (s as? UIWindowScene)?.windows.forEach { $0.traitOverrides.layoutDirection = on ? .rightToLeft : .leftToRight } }
-    }
-
     static func endTyping() { window?.endEditing(true) }
 
     private static var sound: AVAudioPlayer?
@@ -57,6 +59,8 @@ enum System {
     static var idleSeconds: Double { isActive ? 0 : 3600 }
 
     static func picture(at file: URL) -> SystemPicture? { UIImage(contentsOfFile: file.path(percentEncoded: false)) }
+
+    nonisolated static func picture(_ image: CGImage, _ size: CGSize) -> SystemPicture { UIImage(cgImage: image) }
 
     /// iOS reads no drawings (SVG) that aren't part of the app: such a mark is left out.
     nonisolated static func drawing(_ data: Data, pixels: Int) -> CGImage? { nil }

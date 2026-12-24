@@ -2,7 +2,7 @@ import HarborKit
 import SwiftUI
 
 /// A video's sources, best match on top. It looks for them itself, unless it is given a `finder` that does.
-struct SourceList: View {
+struct SourceChoices: View {
     let request: SourcesRequest
     let onPick: (ScoredStream) -> Void
     private let given: SourceFinder?

@@ -13,6 +13,8 @@ enum System {
     static var isActive: Bool { NSApp.isActive }
     /// The main window can be seen, in front.
     static var inView: Bool { NSApp.isActive && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
+    /// A film's picture can be asked for.
+    static let showsFilm = true
     static let becameActive = NSApplication.didBecomeActiveNotification
     static var signInWindow: ASPresentationAnchor { NSApp.windows.first { $0.identifier?.rawValue == "main" } ?? ASPresentationAnchor() }
 
@@ -59,6 +61,8 @@ enum System {
     static var idleSeconds: Double { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) }
 
     static func picture(at file: URL) -> SystemPicture? { NSImage(contentsOf: file) }
+
+    nonisolated static func picture(_ image: CGImage, _ size: CGSize) -> SystemPicture { NSImage(cgImage: image, size: size) }
 
     nonisolated static func jpeg(_ image: CGImage, quality: Double) -> Data? {
         NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: quality])
