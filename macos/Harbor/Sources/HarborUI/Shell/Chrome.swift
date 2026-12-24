@@ -36,6 +36,8 @@ public final class Chrome {
     /// The window has no room for both; the pane is over the page then while the person wants it.
     var narrow = false { didSet { if !narrow { peeks = false } } }
     var peeks = false
+    /// How far the buttons in the far corner reach in from the window's edge.
+    var corner: CGFloat = 20
     /// A page is at something that must not be left half done.
     var holdsBack = false
     /// Where the pane stands in the window, for what opens beside it.

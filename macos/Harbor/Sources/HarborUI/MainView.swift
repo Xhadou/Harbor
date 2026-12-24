@@ -32,8 +32,11 @@ struct MainView: View {
             HStack(spacing: 0) {
                 ChromeButtons(model: model, offers: offers)
                 Spacer(minLength: 0)
-                DownloadsCorner(model: model)
-                PartyCorner(model: model)
+                HStack(spacing: 0) {
+                    DownloadsCorner(model: model)
+                    PartyCorner(model: model)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { Chrome.shared.corner = $0 }
             }
             .disabled(model.desk.dialog != nil || model.center.dialog != nil)
             .accessibilityHidden(model.covered || model.desk.dialog != nil)
