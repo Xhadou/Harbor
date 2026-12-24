@@ -196,8 +196,9 @@ struct BrowsePageTests {
         func doc() async -> BrowseRow { await loader.page.rows.first { $0.key == "doc" }! }
         let first = await doc()
         #expect(first.items.count == 20 && first.hasMore)
-        async let a = loader.more("doc"), b = loader.more("doc")
-        _ = await (a, b)
+        async let a = loader.more("doc", joining: true), b = loader.more("doc", joining: true)
+        #expect(await [a, b] == [.came(10), .came(10)])
+        #expect(await loader.more("doc") == .end)
         let last = await doc()
         #expect(last.items.count == 30 && !last.hasMore)
     }

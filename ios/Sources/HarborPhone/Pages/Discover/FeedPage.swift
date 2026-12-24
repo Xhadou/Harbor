@@ -99,14 +99,16 @@ struct FeedRows: View {
 }
 
 extension BrowseSession {
-    /// The place's rows asked for from the start. What is there stays until the new ones have answered, and also
-    /// where they couldn't be had.
+    /// The place's rows asked for from the start. What is there stays until the new ones have answered, and each
+    /// row of it also where that one couldn't be had.
     func renew(_ place: Place, _ make: (() -> FeedModel)? = nil) async -> FeedModel {
         await browsing.tmdb.forget()
         let next = make?() ?? made(place), old = feeds[place]
+        if let old { await next.follows(old) }
         next.start()
         for await state in Observations({ next.state }) where state != .loading { break }
-        if case .failed = next.state, let old, old.state == .ready { return old }
+        if next.gotNothing, let old, old.state == .ready { next.stop(); return old }
+        old?.stop()
         feeds[place] = next
         return next
     }

@@ -12,8 +12,10 @@ extension AppModel {
     func chooseSource(_ item: ContinueItem) {
         guard mayPlay(item) else { return }
         let r = SourcesRequest(title: item.title, videoId: item.videoId, startMs: flag("resumePlayback") && item.offsetMs > 5_000 ? item.offsetMs : nil)
+        let who = active?.syncId
         Task {
             let held = extras.party.joined ? [] : await held(r), online: @MainActor () -> Void = { [self] in showSources(r) }
+            guard isStillIn(who) else { return }
             if held.isEmpty { online() } else { chooseCopy(of: r, held, online: online) }
         }
     }

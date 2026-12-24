@@ -107,6 +107,7 @@ final class FeedModel {
                 self.take(page)
                 await self.make(page)
             }
+            work.cancel()
         }
     }
 
@@ -127,12 +128,24 @@ final class FeedModel {
         }
     }
 
-    /// False where the next titles couldn't be had.
-    @discardableResult
-    func more(_ key: String) -> Task<Bool, Never> {
-        let has = rows.first { $0.key == key }?.hasMore == true
-        return Task { [loader] in has ? await loader.more(key) : true }
+    func more(_ key: String) {
+        guard rows.first(where: { $0.key == key })?.hasMore == true else { return }
+        Task { [loader] in await loader.more(key) }
     }
+
+    /// The same, for who waits for it: what came of it, also where the row's own shelf had asked already.
+    func next(_ key: String) async -> RowsLoader.More {
+        rows.first { $0.key == key }?.hasMore == true ? await loader.more(key, joining: true) : .end
+    }
+
+    /// This one is the page asked for anew: what it can't get stays as `old` had it.
+    func follows(_ old: FeedModel) async {
+        if leading.isEmpty { leading = old.leading }
+        await loader.follows(old.loader)
+    }
+
+    /// Another took its place: nothing more is waited for.
+    func stop() { running?.cancel() }
 
     /// Rows from elsewhere, over the page's own.
     func lead(_ list: [BrowseRow]) {
@@ -168,7 +181,11 @@ final class FeedModel {
         }
     }
 
+    /// Everything that was asked failed; rows from elsewhere may stand there all the same.
+    @ObservationIgnored private(set) var gotNothing = false
+
     private func take(_ page: BrowsePage) {
+        if case .failed = page.state { gotNothing = true } else { gotNothing = false }
         if page.state == .loading, state == .loading, Date().timeIntervalSince(began) < Self.patience || page.rows.count < 3 { return }
         // With nothing else to show, the page says it once.
         let said = tells && !page.rows.isEmpty, failed = Set(said ? page.missing : [])

@@ -103,8 +103,8 @@ extension ShelfRow {
 extension AppModel {
     /// Trakt's and Simkl's rows have come, or are different: into Home where they stand, after what is pinned.
     func trackersOnHome() async {
-        let next = await extras.trackerRows.shelves()
-        guard next != allRows.filter(\.isTracked), !allRows.isEmpty else { return }
+        let who = active?.syncId, next = await extras.trackerRows.shelves()
+        guard who == active?.syncId, who == rowsOf, next != allRows.filter(\.isTracked), !allRows.isEmpty else { return }
         let had = Set(allRows.filter(\.isTracked).map { $0.key ?? $0.id }), at = trackedAt
         allRows.removeAll(where: \.isTracked)
         allRows.insert(contentsOf: next, at: min(at, allRows.count))

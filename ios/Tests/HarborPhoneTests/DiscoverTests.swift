@@ -92,13 +92,91 @@ struct DiscoverTests {
         #expect(next === old && s.feed(.kids) === old && old.state == .ready)
     }
 
+    /// A pull on a bad line: one row comes, the others keep what they had.
+    @Test func aPoorerAnswerTakesNothingAway() async {
+        func feed(_ from: Int, _ bad: Set<String>) -> FeedModel {
+            let specs = ["a", "b", "c"].map { k in
+                RowSpec(k, k) { p in if bad.contains(k) { throw Refused() }; return (0..<20).map { Meta(id: "\(k)\(from + (p - 1) * 20 + $0)", type: "movie", name: k, poster: "p") } }
+            }
+            return FeedModel(RowsLoader(specs, rules: RowRules(least: 1, fullPage: 1), fallback: [RowSpec("poor", "Poor", pages: false) { _ in [Meta(id: "poor", type: "movie", name: "Poor", poster: "p")] }],
+                                        hero: { if bad.isEmpty { return [Meta(id: "hero", type: "movie", name: "Hero")] }; throw Refused() }), tells: true)
+        }
+        let s = session(), old = feed(0, [])
+        s.feeds[.movies] = old
+        old.start()
+        await settled(old)
+        let next = await s.renew(.movies) { feed(100, ["b", "c"]) }
+        for _ in 0..<200 where next.rows.contains(where: \.failed) || next.rows.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(next !== old && next.rows.map(\.key) == ["a", "b", "c"] && next.missing == 0 && !next.rows.contains(where: \.failed))
+        #expect(next.rows.map { $0.items.first?.id } == ["a100", "b0", "c0"])
+        #expect(next.hero.map(\.id) == ["hero"])
+        // The row that stayed goes on where it was.
+        #expect(await next.next("b") == .failed)
+        // Nothing came at all: not even the lists that stand in for TMDB's take the page's place.
+        #expect(await s.renew(.movies) { feed(200, ["a", "b", "c"]) } === next)
+    }
+
+    @Test func aReplacedPageWaitsForNothing() async {
+        let s = session(), asked = Counter(), one = film("tt1")
+        weak var loader: RowsLoader?
+        do {
+            let l = RowsLoader([RowSpec("one", "One") { _ in await asked.up(); return [one] }], rules: RowRules(least: 1, fullPage: 1)), old = FeedModel(l)
+            loader = l
+            s.feeds[.kids] = old
+            old.start()
+            await settled(old)
+        }
+        #expect(loader != nil)
+        _ = await s.renew(.kids) { page(asked) { _ in [one] } }
+        for _ in 0..<100 where loader != nil { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(loader == nil)
+    }
+
+    /// The page and its last card ask together, and the row's own shelf may have before them.
+    @Test func aRowIsAskedForItsNextPageOnce() async {
+        for shelfFirst in [false, true] {
+            let asked = Counter(), answers = Counter(), all = (0..<60).map { film("tt\($0)") }
+            // The second page answers when it is let.
+            let feed = page(asked) { p in while p == 2, await answers.n == 0 { try await Task.sleep(for: .milliseconds(5)) }; return Array(all[(p - 1) * 20..<p * 20]) }
+            feed.start()
+            await settled(feed)
+            var calls = 0
+            // Without an end to it, a fault here would hang the run.
+            let end = RowEnd { calls += 1; return calls > 500 ? .failed : await feed.next("one") }
+            if shelfFirst { feed.more("one"); for _ in 0..<200 where await asked.n < 2 { try? await Task.sleep(for: .milliseconds(5)) } }
+            let a = end.more(), b = end.more()
+            try? await Task.sleep(for: .milliseconds(100))
+            await answers.up()
+            await a.value
+            await b.value
+            #expect(await asked.n == 2)
+            #expect(calls == 1 && !end.stuck)
+        }
+    }
+
+    @Test func aPageThatIsLeftAsksNoMore() async {
+        let asked = Counter(), all = (0..<20).map { film("tt\($0)") }
+        // Every further page has only what is there.
+        let feed = page(asked) { _ in all }
+        feed.start()
+        await settled(feed)
+        var calls = 0
+        let end = RowEnd { calls += 1; return calls > 500 ? .failed : await feed.next("one") }, task = end.more()
+        for _ in 0..<200 where await asked.n < 4 { try? await Task.sleep(for: .milliseconds(5)) }
+        end.stop()
+        await task.value
+        let then = await asked.n
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(await asked.n == then && !end.stuck)
+    }
+
     @Test func aRowThatCouldNotGoOnSaysSoAndCanBeAskedAgain() async {
         let asked = Counter(), all = (0..<60).map { film("tt\($0)") }
         // The second page is refused once.
         let feed = page(asked) { p in if p == 2, await asked.n == 2 { throw Refused() }; return Array(all[(p - 1) * 20..<p * 20]) }
         feed.start()
         await settled(feed)
-        let end = RowEnd(feed: feed, key: "one")
+        let end = RowEnd { await feed.next("one") }
         await end.more().value
         #expect(end.stuck && feed.rows.first?.items.count == 20)
         await end.more().value

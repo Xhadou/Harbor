@@ -11,7 +11,7 @@ struct GridPage: View {
             switch list {
             // Another session is another page: its rows are asked for again.
             case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind).id(ObjectIdentifier(b))
-            case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title).id(ObjectIdentifier(b))
+            case .row(let place, let key, let title): let feed = b.feed(place); RowPage(feed: feed, key: key, title: title).id(ObjectIdentifier(feed))
             case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
             case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }
             case .home(OwnList.services, let title): ServicesPage(title: title, services: b.browsing.services)
@@ -63,19 +63,24 @@ private struct RowPage: View {
     let feed: FeedModel
     let key: String
     let title: String
-    @State private var end: RowEnd?
+    @State private var end: RowEnd
+
+    init(feed: FeedModel, key: String, title: String) {
+        self.feed = feed; self.key = key; self.title = title
+        _end = State(initialValue: RowEnd { await feed.next(key) })
+    }
 
     var body: some View {
-        let row = feed.rows.first { $0.key == key }, end = end ?? RowEnd(feed: feed, key: key)
+        let row = feed.rows.first { $0.key == key }
         GridScroll(title: row?.called(title) ?? title, note: row?.kicker ?? "") {
             if row == nil, feed.state != .loading { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) }
             else { TitleWall(id: "grid", items: row?.items ?? [], going: row?.hasMore ?? true, stuck: end.stuck) { end.more() }.animation(Motion.quick, value: end.stuck) }
         }
         .task {
-            if self.end == nil { self.end = end }
             feed.start()
             end.more()
         }
+        .onDisappear { end.stop() }
     }
 }
 
@@ -84,24 +89,31 @@ private struct RowPage: View {
 @Observable
 final class RowEnd {
     private(set) var stuck = false
-    @ObservationIgnored private let feed: FeedModel
-    @ObservationIgnored private let key: String
+    /// Asks for the row's next page and waits for it (`FeedModel.next`).
+    @ObservationIgnored private let next: () async -> RowsLoader.More
+    @ObservationIgnored private var running: Task<Void, Never>?
 
-    init(feed: FeedModel, key: String) { self.feed = feed; self.key = key }
+    init(_ next: @escaping () async -> RowsLoader.More) { self.next = next }
 
-    private var count: Int { feed.rows.first { $0.key == key }?.items.count ?? 0 }
-
+    /// Asked again meanwhile, it is the same asking.
     @discardableResult
     func more() -> Task<Void, Never> {
+        if let running { return running }
         stuck = false
-        return Task {
-            let had = count
+        let task = Task {
+            var answer = RowsLoader.More.came(0)
             // A page can hold nothing new; the reader waits for one that does.
-            repeat {
-                guard await feed.more(key).value else { stuck = true; return }
-            } while feed.rows.first { $0.key == key }?.hasMore == true && count == had && !Task.isCancelled
+            while answer == .came(0), !Task.isCancelled { answer = await next() }
+            guard !Task.isCancelled else { return }
+            running = nil
+            stuck = answer == .failed
         }
+        running = task
+        return task
     }
+
+    /// The page is left.
+    func stop() { running?.cancel(); running = nil }
 }
 
 /// One of Home's rows: the list it is cut from where that is known, else what the row has.

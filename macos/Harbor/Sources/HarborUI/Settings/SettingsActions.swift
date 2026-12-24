@@ -194,6 +194,7 @@ extension AppModel {
         guard let p = active else { return }
         let name = await trackers.session(p.syncId, t)?.username
         await trackers.disconnect(p.syncId, t)
+        guard active?.syncId == p.syncId else { return }
         if t == .simkl {
             change(SettingsCatalog.simklUsual)
             browse?.lists.lists.forgetSimkl(name)

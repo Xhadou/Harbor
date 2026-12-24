@@ -48,6 +48,48 @@ struct WayTests {
         #expect(way.settings == nil)
     }
 
+    /// In and at Home, with nothing of the network begun.
+    private func come(_ app: AppModel, _ id: String) async {
+        app.comeIn(Profile(syncId: id, name: id, color: "#fff", isPrimary: false))
+        app.stepOut()
+        app.go(.main)
+        for _ in 0..<200 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    /// Play, another source and a copy at home look things up first: who comes in meanwhile finds nothing opened.
+    @Test func whatWasAskedForOpensOnlyForWhoAsked() async {
+        let r = SourcesRequest(title: film("tt1"), videoId: "tt1")
+        let item = ContinueItem(title: film("tt1"), videoId: "tt1", offsetMs: 60_000, durationMs: 600_000)
+        for changes in [false, true] {
+            for ask in 0..<3 {
+                let app = AppModel(), way = Way(), a = "a\(UUID())"
+                way.app = app
+                way.follow(app)
+                await come(app, a)
+                await app.startBrowsing(app.active!, descriptors: [])
+                let file = LocalFile(path: "/none/\(a).mkv", filename: "none.mkv", title: "None", type: .movie, addedAt: 0)
+                var online = false
+                switch ask {
+                case 0: app.playTitle(film("tt1"))
+                case 1: app.chooseSource(item)
+                default:
+                    // Played from the disk where it is there, which has to be looked up.
+                    app.settings = ["localPlaybackMode": "local"]
+                    app.local.library = LocalLibrary(files: [file], removed: [])
+                    app.atHome(r) { online = true }
+                }
+                if changes {
+                    app.comeIn(Profile(syncId: "b\(UUID())", name: "b", color: "#fff", isPrimary: false))
+                    app.stepOut()
+                }
+                for _ in 0..<40 where !changes && app.pages.isEmpty && !online { try? await Task.sleep(for: .milliseconds(10)) }
+                if changes { try? await Task.sleep(for: .milliseconds(150)) }
+                let opened = online || !app.pages.isEmpty || way.steps.values.contains { !$0.isEmpty }
+                #expect(opened == !changes, "asked \(ask)")
+            }
+        }
+    }
+
     /// What was open under one profile is never on another's stack.
     @Test func whoComesInFindsHomeWithNothingOpen() {
         let app = AppModel(), way = Way()
