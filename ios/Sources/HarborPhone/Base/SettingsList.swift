@@ -81,7 +81,7 @@ enum SettingsCatalog {
     ]
 
     private static let metadata = one("metadata", trKey("Metadata providers"), "key", [
-        SettingsSection(subtitle: trKey("Add TMDB for more catalogs and artwork. Other providers add the features listed below. You can use Harbor with Cinemeta without adding a key."),
+        SettingsSection(subtitle: trKey("A free TMDB key adds more catalogs and artwork. Harbor also works without any key."),
                         rows: metadataKeys.map { SettingsRow(id: $0.field, label: $0.label, desc: $0.desc) }, view: .keys(metadataKeys)),
     ])
 
@@ -229,7 +229,7 @@ enum SettingsCatalog {
 
     private static let home = one("home", trKey("Home"), "house", [
         SettingsSection(title: trKey("Home hero"), rows: heroSection.rows.map { r in var r = r; r.desc = nil; return r }, shown: { $0.setting("homeMode")?.string != "classic" }),
-        SettingsSection(title: trKey("Rows"), rows: [
+        SettingsSection(rows: [
             lead("home.rows", trKey("Rows")), lead("home.continue", trKey("Continue Watching")), lead("home.services", trKey("Streaming catalogs"), shown: hasTmdb),
             SettingsRow(id: "homeLanguages", label: trKey("Home catalogs"), control: .value("homeLanguages"), shown: hasTmdb, says: { m in
                 let n = (m.setting("homeLanguages")?.array ?? []).count

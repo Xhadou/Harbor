@@ -3,18 +3,25 @@ import SwiftUI
 
 /// The system's switch in Harbor's two colours: it has no accent, and the system's own shows none in white.
 struct InkSwitch: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 12) {
-            configuration.label.frame(maxWidth: .infinity, alignment: .leading)
-            Button { withAnimation(Motion.press) { configuration.isOn.toggle() } } label: {
-                Capsule().fill(configuration.isOn ? Theme.ink : Theme.ink.opacity(0.18)).frame(width: 62, height: 28)
-                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Capsule().fill(configuration.isOn ? .black : .white).frame(width: 37, height: 24).padding(2) }
-                    .frame(minHeight: 44).contentShape(.rect).padding(.vertical, -8)
+    func makeBody(configuration: Configuration) -> some View { Drawn(it: configuration) }
+
+    private struct Drawn: View {
+        let it: Configuration
+        @Environment(\.labelsVisibility) private var labels
+
+        var body: some View {
+            HStack(spacing: 12) {
+                if labels != .hidden { it.label.frame(maxWidth: .infinity, alignment: .leading) }
+                Button { withAnimation(Motion.press) { it.isOn.toggle() } } label: {
+                    Capsule().fill(it.isOn ? Theme.ink : Theme.ink.opacity(0.18)).frame(width: 62, height: 28)
+                        .overlay(alignment: it.isOn ? .trailing : .leading) { Capsule().fill(it.isOn ? .black : .white).frame(width: 37, height: 24).padding(2) }
+                        .frame(minHeight: 44).contentShape(.rect).padding(.vertical, -8)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .sensoryFeedback(.selection, trigger: it.isOn)
+            .accessibilityRepresentation { Toggle(isOn: it.$isOn) { it.label } }
         }
-        .sensoryFeedback(.selection, trigger: configuration.isOn)
-        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
     }
 }
 extension ToggleStyle where Self == InkSwitch { static var ink: InkSwitch { InkSwitch() } }
@@ -32,6 +39,8 @@ struct Line: View {
             if let text, !text.isEmpty { Text(text).font(.footnote).foregroundStyle(Theme.inkMuted) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+        // The line between two rows begins under the names, not under a picture's letter.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
 }
 

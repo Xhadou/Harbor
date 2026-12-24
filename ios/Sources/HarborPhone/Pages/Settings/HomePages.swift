@@ -13,29 +13,24 @@ struct HomeRowsPage: View {
             Section {
                 ForEach(keys, id: \.self) { k in if let r = by[k] { line(r, look.renamed[k], look.hidden.contains(k)) } }
                     .onMove { from, to in move(keys, from, to) }
-            } footer: { if !keys.isEmpty { Foot(tr("Hold a row to drag it. Changes show on every device this profile is on.")) } }
+            } footer: { if !keys.isEmpty { Foot(tr("Tap a row to rename it. Changes show on every device this profile is on.")) } }
             if !keys.isEmpty, look != HomeArrangement(nil) {
                 Section { Button { app.center.confirm(tr("Reset"), tr("Every row goes back to its place and its name."), tr("Reset")) { app.arrangeHome { $0 = HomeArrangement.reset($0) } } } label: { Line(tr("Reset"), danger: true) } }
             }
         }
         .overlay { if keys.isEmpty { Nothing(symbol: "square.stack", title: tr("Nothing to show yet")) } }
-        .settingsList().navigationTitle(tr("Rows")).asks(for: $ask)
+        .environment(\.editMode, .constant(.active)).settingsList().navigationTitle(tr("Rows")).asks(for: $ask)
     }
 
     private func line(_ r: HomeChoice, _ name: String?, _ hidden: Bool) -> some View {
         HStack(spacing: 12) {
-            Line(name ?? r.name, r.addon).opacity(hidden ? 0.45 : 1)
+            Button { rename(r, name) } label: { Line(name ?? r.name, r.addon).opacity(hidden ? 0.45 : 1) }.buttonStyle(.plain).accessibilityHint(tr("Rename"))
             Button { app.arrangeHome { $0 = HomeArrangement.hide($0, r.key, !hidden) } } label: {
                 Image(systemName: hidden ? "eye.slash" : "eye").foregroundStyle(hidden ? Theme.inkSubtle : Theme.ink).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect)
             }
             .buttonStyle(.plain).padding(.vertical, -6).accessibilityLabel(hidden ? tr("Show row") : tr("Hide row"))
         }
         .animation(Motion.quick, value: hidden)
-        .swipeActions { Button(tr("Rename")) { rename(r, name) } }
-        .contextMenu {
-            Button(tr("Rename"), systemImage: "pencil") { rename(r, name) }
-            if name != nil { Button(tr("Reset"), systemImage: "arrow.uturn.backward") { app.arrangeHome { $0 = HomeArrangement.rename($0, r.key, "") } } }
-        }
     }
 
     private func rename(_ r: HomeChoice, _ name: String?) {

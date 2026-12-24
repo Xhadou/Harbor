@@ -111,7 +111,7 @@ struct HarborPage: View {
         let name = s.name.isEmpty ? s.app : s.name, when = s.current ? tr("online") : s.seen(now: Date(), language: app.language)
         let about = [[s.app, s.os].filter { !$0.isEmpty }.joined(separator: ", "), when].filter { !$0.isEmpty }.joined(separator: " · ")
         return HStack(spacing: 14) {
-            Image(systemName: s.symbol).font(.title3).foregroundStyle(Theme.inkMuted).frame(width: 30).accessibilityHidden(true)
+            Image(systemName: s.os.hasPrefix("iOS") ? "iphone" : s.symbol).font(.title3).foregroundStyle(Theme.inkMuted).frame(width: 30).accessibilityHidden(true)
             Line(name, about)
             if s.current {
                 Button(tr("Rename")) {

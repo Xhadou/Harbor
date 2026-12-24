@@ -12,6 +12,8 @@ final class SettingsWay {
     var path: [Stop] = []
     /// The row a search led to, lit for a moment.
     var found: String?
+    /// The tracker that is being connected. Here and not in its row: a sheet on a section belongs to each of its rows, and the row goes once it is connected.
+    var connects: Tracker?
     @ObservationIgnored private var wanted: String?
 
     static func front(_ app: AppModel) -> Front? { app.center.asksParent ? .parent : app.center.asksPin ? .pin : app.center.isOpen ? .settings : nil }
@@ -41,8 +43,16 @@ final class SettingsWay {
         case .pin, .parent: break
         case nil:
             way.settings = nil
+            connects = nil
             app.center.show(page: "root")
         }
+    }
+
+    /// Once the sheet is gone: whoever opens Settings next, maybe in another profile, begins with nothing of this.
+    func forget(_ app: AppModel) {
+        guard Self.front(app) == nil else { return }
+        path = []; found = nil; connects = nil; wanted = nil
+        app.extras.addons.sheet = nil
     }
 }
 
@@ -55,7 +65,7 @@ struct SettingsLayer: ViewModifier {
     func body(content: Content) -> some View {
         let front = SettingsWay.front(app)
         content
-            .sheet(isPresented: Binding { front != nil } set: { if !$0 { door.asked(nil, app, way) } }) { SettingsSheet().environment(app).says(app) }
+            .sheet(isPresented: Binding { front != nil } set: { if !$0 { door.asked(nil, app, way) } }, onDismiss: { door.forget(app) }) { SettingsSheet().environment(app).says(app) }
             .onChange(of: way.settings, initial: true) { _, now in if now != nil || SettingsWay.front(app) == .settings { door.asked(now, app, way) } }
             .onChange(of: front) { _, now in door.turned(now, app, way) }
     }

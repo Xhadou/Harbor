@@ -21,7 +21,6 @@ struct TrackersPage: View {
 struct TrackerTop: View {
     let tracker: Tracker
     @Environment(AppModel.self) private var app
-    @State private var connects = false
 
     var body: some View {
         let state = app.center.connections[tracker] ?? Connection(own: true, connected: false, name: nil)
@@ -33,14 +32,11 @@ struct TrackerTop: View {
                 if app.active != nil, Tracker.pictured.contains(tracker) || tracker == .mal { Toggle(tracker.wearing, isOn: Binding { app.flag(tracker.wears) } set: { wear($0) }) }
                 if state.own { Button(action: leave) { Line(tr("Disconnect"), danger: true) } }
             } else {
-                if state.own { Button { connects = true } label: { Line(tr("Connect {service}", ["service": tracker.label])) } } else { Text(tr("Not connected")).foregroundStyle(Theme.inkMuted) }
+                if state.own { Button { SettingsWay.shared.connects = tracker } label: { Line(tr("Connect {service}", ["service": tracker.label])) } } else { Text(tr("Not connected")).foregroundStyle(Theme.inkMuted) }
                 WebRow(title: tr("About {service}", ["service": tracker.label]), page: tracker.home)
             }
         } footer: { Foot(tr(state.connected ? tracker.works : tracker.about)) }
             .animation(Motion.quick, value: state)
-            .sheet(isPresented: $connects) {
-                Group { switch tracker { case .trakt, .simkl: CodeSheet(tracker: tracker); case .mal: MalSheet(); case .aniList: AniListSheet() } }.environment(app)
-            }
     }
 
     private func wear(_ on: Bool) {
@@ -88,6 +84,14 @@ private struct ConnectSheet<Content: View>: View {
 private struct Waiting: View {
     let text: String
     var body: some View { HStack(spacing: 10) { ProgressView(); Text(text).font(.subheadline).foregroundStyle(Theme.inkMuted) }.frame(minHeight: 44) }
+}
+
+/// The way each of them is signed in to.
+struct ConnectTracker: View {
+    let tracker: Tracker
+    var body: some View {
+        switch tracker { case .trakt, .simkl: CodeSheet(tracker: tracker); case .mal: MalSheet(); case .aniList: AniListSheet() }
+    }
 }
 
 /// Trakt and Simkl: their page is opened, the code typed there, and it is connected.
@@ -261,10 +265,9 @@ struct LetterboxdRows: View {
 
     var body: some View {
         let c = desk.choice, state = desk.letterboxdState
-        Section { Toggle(tr("Enable Letterboxd integration"), isOn: Binding { c.enabled } set: { on in desk.change { $0.enabled = on } }) } footer: {
+        Section { Toggle(tr("Enable Letterboxd integration"), isOn: Binding { c.enabled } set: { on in desk.change { $0.enabled = on } }).asks(for: $ask).sheet(isPresented: $signs) { LetterboxdSignIn().environment(app) } } footer: {
             Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge."))
         }
-        .asks(for: $ask).sheet(isPresented: $signs) { LetterboxdSignIn().environment(app) }
         if c.enabled {
             Section {
                 Picker(tr("Mode"), selection: Binding { c.full } set: { on in desk.change { $0.full = on } }) { Text(tr("Public")).tag(false); Text(tr("Full")).tag(true) }
@@ -401,11 +404,11 @@ struct PublicMetaRows: View {
                 }
                 if state.own { Button(action: leave) { Line(tr("Disconnect"), danger: true) } }
             } else if state.own {
-                Button(action: connect) { Line(tr("Connect {service}", ["service": "PublicMetaDB"])) }
+                Button(action: connect) { Line(tr("Connect {service}", ["service": "PublicMetaDB"])) }.asks(for: $ask)
                 WebRow(title: tr("Get an API key"), page: PublicMetaDb.site)
             } else { Text(tr("Not connected")).foregroundStyle(Theme.inkMuted) }
         } footer: { Foot(state.connected ? tr("Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.") : tr("Track your watch history and sync playback resume points with PublicMetaDB. Generate an API key from your PublicMetaDB profile settings to connect.")) }
-            .animation(Motion.quick, value: state).asks(for: $ask)
+            .animation(Motion.quick, value: state)
     }
 
     private func connect() {

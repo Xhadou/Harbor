@@ -64,7 +64,7 @@ private struct InstalledRow: View {
         NavigationLink(value: Stop.addon(addon)) {
             HStack(spacing: 14) {
                 AddonMark(addon: addon).opacity(on ? 1 : 0.45)
-                Line(name, on ? (desk.isHere(url) ? tr("On this device only") : AddonWords.about(addon)) : tr("Off · catalogs and streams hidden")).lineLimit(2).opacity(on ? 1 : 0.7)
+                Line(name, on ? (desk.isHere(url) ? tr("On this device only") : AddonWords.capital(AddonWords.about(addon))) : tr("Off · catalogs and streams hidden")).lineLimit(2).opacity(on ? 1 : 0.7)
                 Toggle(name, isOn: Binding { on } set: { desk.turn(url, on: $0) }).labelsHidden().fixedSize()
             }
         }
@@ -167,7 +167,7 @@ struct DirectoryPage: View {
             Section {
                 ForEach(desk.rows) { a in
                     NavigationLink(value: Stop.listed(a)) {
-                        HStack(spacing: 14) { AddonMark(addon: a.descriptor); Line(a.name, desk.own(a.manifestId) == nil ? AddonWords.about(a.descriptor) : tr("Installed")).lineLimit(2) }
+                        HStack(spacing: 14) { AddonMark(addon: a.descriptor); Line(a.name, desk.own(a.manifestId) == nil ? AddonWords.capital(AddonWords.about(a.descriptor)) : tr("Installed")).lineLimit(2) }
                     }
                     .onAppear { if a.id == desk.rows.last?.id { desk.more() } }
                 }

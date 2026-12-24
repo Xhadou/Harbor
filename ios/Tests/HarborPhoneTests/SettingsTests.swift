@@ -147,9 +147,14 @@ struct SettingsTests {
     @Test func switchingProfilesClosesSettings() async {
         await enter(me)
         door.asked(.init(page: "playback"), app, way)
+        settle()
+        #expect(door.path == [.page("playback")])
+        door.connects = .trakt
         app.switchProfile()
         settle()
         #expect(SettingsWay.front(app) == nil && way.settings == nil)
+        door.forget(app)
+        #expect(door.path.isEmpty && door.connects == nil && door.found == nil)
     }
 
     @Test func aDraggedAddonGoesPastThoseBetween() {

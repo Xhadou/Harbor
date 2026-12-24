@@ -43,6 +43,7 @@ struct SectionView: View {
 struct RowView: View {
     let row: SettingsRow
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var type
 
     private var now: JSON? { row.get.map { $0(app) } ?? app.setting(row.id) }
     private var desc: String? { row.says?(app) ?? row.desc.flatMap { $0.isEmpty ? nil : tr($0) } }
@@ -74,9 +75,13 @@ struct RowView: View {
     private func picker(_ all: [SettingsOption]) -> some View {
         // Another device may have picked what isn't offered here.
         let at = now ?? .null, list = all.contains { $0.value == at } ? all : all + [SettingsOption(value: at, label: at.text ?? tr("Automatic"), plain: true)]
-        return Picker(selection: Binding { at } set: { if $0 != at { put($0) } }) {
+        let menu = Picker(selection: Binding { at } set: { if $0 != at { put($0) } }) {
             ForEach(list, id: \.value) { Text($0.plain ? $0.label : tr($0.label)).tag($0.value) }
         } label: { Line(tr(row.label), desc) }
+        // Beside more than a name the system would put the choice under it.
+        return Group {
+            if desc == nil || type.isAccessibilitySize { menu } else { HStack(spacing: 8) { Line(tr(row.label), desc); menu.labelsHidden().fixedSize() } }
+        }
     }
 }
 

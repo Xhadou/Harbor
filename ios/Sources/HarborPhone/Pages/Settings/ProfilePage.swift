@@ -22,8 +22,12 @@ struct ProfilesPage: View {
                     grant("canAddProfiles", tr("Allow adding new profiles"))
                     grant("canViewHarborAccount", tr("Allow managing Harbor account"))
                     grant("canViewProviderAccount", tr("Allow managing Stremio account"))
-                } header: { Text(tr("Privileges for secondary profiles")) } footer: {
-                    Foot(tr("By default, secondary profiles can only customize their own profile and preferences. You can grant secondary profiles permission to perform administrative actions below."))
+                } header: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tr("Privileges for secondary profiles"))
+                        Text(tr("By default, secondary profiles can only customize their own profile and preferences. You can grant secondary profiles permission to perform administrative actions below.")).font(.footnote).foregroundStyle(Theme.inkMuted)
+                    }
+                    .padding(.bottom, 4)
                 }
             }
         }

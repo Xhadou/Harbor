@@ -21,7 +21,7 @@ struct DigitPad: View {
             if let face { Face(profile: face, size: 76) }
             VStack(spacing: 8) {
                 Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text(said ?? text).font(.subheadline).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
+                Text(said ?? text).font(.subheadline).lineLimit(2, reservesSpace: true).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
             }
             .multilineTextAlignment(.center).animation(Motion.quick, value: said)
             HStack(spacing: 20) { ForEach(0..<4, id: \.self) { i in Circle().fill(i < digits.count ? Theme.ink : .clear).stroke(Theme.ink.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14) } }

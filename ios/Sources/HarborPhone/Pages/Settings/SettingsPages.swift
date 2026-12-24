@@ -11,6 +11,7 @@ struct SettingsPages: View {
             RootPage().navigationDestination(for: Stop.self) { StopPage(stop: $0) }
         }
         .asks(Binding { app.center.dialog?.question } set: { if $0 == nil { app.center.closeDialog() } })
+        .sheet(isPresented: Binding { way.connects != nil } set: { if !$0 { way.connects = nil } }) { if let t = way.connects { ConnectTracker(tracker: t).environment(app) } }
         .tells(app)
         .task(id: app.active?.syncId) { await app.readConnections() }
     }
