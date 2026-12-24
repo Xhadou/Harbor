@@ -260,6 +260,7 @@ struct PlaceView: View {
             case .addons: AddonsPage(model: model)
             }
         }
+        .environment(\.placeTop, model.placeTurn)
         .id(model.place)
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
     }

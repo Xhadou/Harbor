@@ -253,7 +253,7 @@ struct KeyScroller: View {
     let proxy: ScrollViewProxy
 
     var body: some View {
-        Color.clear.frame(width: 0, height: 0)
+        PlaceTop()
             .onChange(of: nav.target) { _, t in
                 guard let t else { return }
                 withAnimation(Motion.quick) {

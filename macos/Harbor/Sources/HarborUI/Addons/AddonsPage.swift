@@ -34,7 +34,9 @@ struct AddonsPage: View {
                     }
                 }
                 .padding(.bottom, 72)
+                .background(alignment: .top) { PlaceTop() }
             }
+            .topButton()
             .onAppear { keys.moved = { id in withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { proxy.scrollTo(id) } } }
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)

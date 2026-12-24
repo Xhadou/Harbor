@@ -125,6 +125,7 @@ final class PlayerModel {
     func start() {
         player.keep(TroubleDesk.shared.playerLog())
         app?.leavePlayer = { [weak self] in self?.close() }
+        app?.playerBack = { [weak self] in if self?.tools.closeTop() == false { self?.askToLeave() } }
         app?.restPlayer = { [weak self] in self?.putAway() }
         picture.lighter = { [weak self] in self?.tools.say("sparkles", tr("Smart picture"), tr("Running lighter")) }
         look = SubtitleLook(settings: app?.settings)
@@ -1173,6 +1174,7 @@ final class PlayerModel {
             if let source { opener?.release(source) }
         }
         app?.leavePlayer = nil
+        app?.playerBack = nil
         app?.restPlayer = nil
         app?.watching.ended()
         app?.closePlayer()

@@ -50,6 +50,10 @@ enum DevDrive {
         case "release" where n.count >= 2: mouse(.leftMouseUp, n[0], n[1])
         case "right" where n.count >= 2: mouse(.rightMouseDown, n[0], n[1]); await pause(); mouse(.rightMouseUp, n[0], n[1])
         case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
+        case "swipe" where n.count >= 4:
+            // Two fingers on a trackpad: laid down, moved in ten steps, lifted.
+            for i in 0...11 { wheel(n[0], n[1], i == 0 || i == 11 ? 0 : n[2] / 10, i == 0 || i == 11 ? 0 : n[3] / 10, phase: i == 0 ? 1 : i == 11 ? 4 : 2); await pause() }
+        case "button" where n.count >= 3: other(Int(n[0]), n[1], n[2])
         case "hover" where n.count >= 2: hover(n[0], n[1])
         case "point":
             guard let cards else { return }
@@ -145,6 +149,30 @@ enum DevDrive {
     private static var window: NSWindow? { NSApp.windows.filter { $0.isVisible && $0.canBecomeMain }.max { $0.frame.width < $1.frame.width } }
     private static var popover: NSWindow? { NSApp.windows.first { $0.isVisible && $0.parent != nil && String(describing: Swift.type(of: $0)).contains("Popover") } }
     private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
+
+    private static func wheel(_ x: Double, _ y: Double, _ dx: Double, _ dy: Double, phase: Int64) {
+        guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: Int32(dy), wheel2: Int32(dx), wheel3: 0) else { return }
+        e.location = CGPoint(x: window.frame.minX + x, y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + y)
+        for (field, value) in [(88, 1), (99, phase), (51, Int64(window.windowNumber))] { CGEventField(rawValue: UInt32(field)).map { e.setIntegerValueField($0, value: value) } }
+        #if DEBUG
+        if let put = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGEventSetWindowLocation") { unsafeBitCast(put, to: (@convention(c) (CGEvent, CGPoint) -> Void).self)(e, CGPoint(x: x, y: y)) }
+        #endif
+        if let e = NSEvent(cgEvent: e) { NSApp.sendEvent(e) }
+    }
+
+    /// A button of the mouse beside its two: 2 is the wheel's, 3 and 4 are at its side.
+    private static func other(_ n: Int, _ x: Double, _ y: Double) {
+        guard let window, let button = CGMouseButton(rawValue: UInt32(n)) else { return }
+        for t in [CGEventType.otherMouseDown, .otherMouseUp] {
+            guard let e = CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: CGPoint(x: window.frame.minX + x, y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + y), mouseButton: button) else { continue }
+            e.setIntegerValueField(.mouseEventButtonNumber, value: Int64(n))
+            for (field, value) in [(51, Int64(window.windowNumber)), (91, Int64(window.windowNumber)), (92, Int64(window.windowNumber))] { CGEventField(rawValue: UInt32(field)).map { e.setIntegerValueField($0, value: value) } }
+            #if DEBUG
+            if let put = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGEventSetWindowLocation") { unsafeBitCast(put, to: (@convention(c) (CGEvent, CGPoint) -> Void).self)(e, CGPoint(x: x, y: y)) }
+            #endif
+            if let e = NSEvent(cgEvent: e) { NSApp.sendEvent(e) }
+        }
+    }
 
     /// The pointer standing somewhere, told to the views themselves: a window behind others hears nothing of it.
     private static func hover(_ x: Double, _ y: Double) {

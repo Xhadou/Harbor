@@ -63,7 +63,7 @@ struct RowHeading: View {
             Spacer(minLength: 12)
             if let tools { tools.transition(.opacity) }
             if let all {
-                let button = QuietButton(title: tr("See all"), symbol: "chevron.forward", action: all)
+                let button = QuietButton(title: tr("View all"), symbol: "chevron.forward", action: all)
                 if let over { button.ends(over.row, over.nav, all) } else { button }
             }
         }
@@ -104,6 +104,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     @Environment(\.layoutDirection) private var direction
     @State private var position = ScrollPosition()
     @State private var span = ScrolledSpan()
+    @State private var hand = RowHand()
 
     /// An opened card stands clear of the window's edges, as the row's first one does.
     private func makeRoom(for id: CardID) {
@@ -116,6 +117,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     var body: some View {
         let shown = atOnce || begun > 8 ? items[...] : items.prefix(begun)
         let open = opens == nil ? nil : nav.previews.open, inset = Theme.pageInset
+        let _ = hand.uneven = open?.row == row
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: spacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
@@ -128,6 +130,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             }
             .docks(dock, on: look.effects.dock)
             .padding(.vertical, 18)
+            .background(alignment: .topLeading) { GlideHook(glide: hand.glide).frame(width: 0, height: 0) }
         }
         // A margin, not padding: what the keys go to stops short of the window's edge.
         .contentMargins(.horizontal, Theme.pageInset, for: .scrollContent)
@@ -146,7 +149,9 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             max(0, Int(((g.scrolled(direction, inset: inset) + cell * 0.3) / (cell + spacing)).rounded(.down)))
         } action: { _, first in nav.first[row] = first }
         .frame(height: height + 36)
+        .modifier(RowMoves(hand: hand, stride: cell + spacing, words: CardSizes.words))
         .padding(.vertical, -18)
+        .onAppear { hand.begins = { [nav] in nav.set(nil) } }
     }
 }
 

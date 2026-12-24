@@ -112,6 +112,7 @@ struct PlaylistFilmsPage: View {
                 }
             }
             .padding(.horizontal, Theme.pageInset).padding(.top, 14).padding(.bottom, 60)
+            .background(alignment: .top) { PlaceTop() }
         }
         .scrollPosition($position)
         .quiets(nav)

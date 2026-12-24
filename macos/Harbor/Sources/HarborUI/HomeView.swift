@@ -12,7 +12,7 @@ struct HomeView: View {
     @Environment(\.windowWidth) private var windowWidth
 
     var body: some View {
-        let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth), rows = model.home.rows, hero = model.shownHero, first = model.continueLeads, series = model.seriesPlace
+        let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth), rows = model.home.rows, hero = model.shownHero, first = model.continueLeads, series = model.seriesPlace, more = model.extras.homeMore
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 44) {
@@ -31,7 +31,8 @@ struct HomeView: View {
                             if i == series { SeriesRow(model: model, nav: nav, sizes: sizes) }
                             Group {
                                 if row.isGroups { GroupsRow(model: model, nav: nav, row: row, sizes: sizes) } else if row.isFolders { FoldersRow(model: model, nav: nav, row: row, sizes: sizes) } else {
-                                    TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: row.items, ranked: row.ranked == true, sizes: sizes, first: i < 2)
+                                    TitleRow(model: model, session: model.browse, nav: nav, row: row.id, title: row.title, addon: row.addon, items: more.items(row), ranked: row.ranked == true, sizes: sizes, first: i < 2,
+                                             all: more.page(row).map { page in { model.open(page) } }, more: { more.more(row) }).equatable()
                                 }
                             }
                             .modifier(ArrangedRow(model: model, nav: nav, row: row))
@@ -60,7 +61,7 @@ struct HomeView: View {
             nav.lines = { [model] in ArrangeHome.lines(model) }
             nav.onDwell = { [model] id in
                 if id.row == ContinueRow.row, let c = model.home.continueWatching.first(where: { $0.id == id.item }) { return model.lookAhead(SourcesRequest(title: c.title, videoId: c.videoId)) }
-                guard let t = model.home.rows.first(where: { $0.id == id.row && $0.isTitles })?.items.first(where: { $0.id == id.item }) else { return }
+                guard let t = model.home.rows.first(where: { $0.id == id.row && $0.isTitles }).map(model.extras.homeMore.items)?.first(where: { $0.id == id.item }) else { return }
                 model.browse?.rested(on: t)
             }
         }

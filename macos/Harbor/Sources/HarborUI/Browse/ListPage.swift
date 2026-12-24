@@ -8,6 +8,8 @@ public enum ListPage: Hashable, Sendable {
     case filter(TitleFilter, kind: String)
     case row(Place, key: String, title: String)
     case catalogue(AddonCatalogue, genre: String?)
+    /// One of Home's own rows.
+    case home(String, title: String)
 
     static func brand(_ b: Brand) -> ListPage { .filter(b.kind == "tv" ? .network(id: b.number, name: b.name) : .studio(id: b.number, name: b.name), kind: b.kind) }
 }
@@ -24,6 +26,12 @@ final class GridModel {
     @ObservationIgnored private var task: Task<Void, Never>?
 
     init(_ grid: TitleGrid) { self.grid = grid }
+
+    /// `more`, back when it is there.
+    func next() async {
+        more()
+        while let task { await task.value }
+    }
 
     func more() {
         guard task == nil, !done else { return }
@@ -53,6 +61,7 @@ struct ListScreen: View {
         switch list {
         case .filter(let filter, let kind): FilterScreen(model: model, session: session, filter: filter, kind: kind, active: active)
         case .row(let place, let key, let title): RowScreen(model: model, session: session, feed: session.feed(place), key: key, title: title, active: active)
+        case .home(let key, let title): HomeRowScreen(model: model, session: session, key: key, title: title, active: active)
         case .catalogue(let c, let genre): CatalogueScreen(model: model, session: session, catalogue: c, genre: genre, active: active)
         }
     }
@@ -64,6 +73,7 @@ struct UnderPage<Content: View>: View {
     let nav: CardNav
     let active: Bool
     var focused: FocusState<Bool>.Binding
+    var toTop = false
     var lines: () -> [CardNav.Line]
     @ViewBuilder let content: (CardSizes) -> Content
     @State private var viewport: CGSize = .zero
@@ -84,6 +94,7 @@ struct UnderPage<Content: View>: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
             }
             .scrollIndicators(.automatic)
+            .topButton(toTop)
             .quiets(nav)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 24 } action: { _, past in withAnimation(Motion.quick) { scrolled = past } }
         }

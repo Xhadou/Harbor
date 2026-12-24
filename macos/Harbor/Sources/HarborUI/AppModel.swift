@@ -48,6 +48,8 @@ public final class AppModel {
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored var allRows: [ShelfRow] = []
+    /// The addon catalogues Home was last loaded with, the empty ones too.
+    @ObservationIgnored private var askedRows: Set<String> = []
     /// What Settings' choice for the big picture gave.
     @ObservationIgnored private var heroPool: [[TitleRef]] = []
 
@@ -364,6 +366,7 @@ public final class AppModel {
         watching.turn(to: nil)
         profiles = []
         pages = []
+        onward = []
         home = HomeContent()
         browse = nil
         guard playback != nil else { return go(.signIn) }
@@ -460,6 +463,7 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        onward = []
     }
 
     public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
@@ -497,6 +501,7 @@ public final class AppModel {
         watching.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
+        onward = []
         browse = nil
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
@@ -664,16 +669,17 @@ public final class AppModel {
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
         center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(top, nil) + offered(films, "Letterboxd") + offered(curated, nil)
             + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) } + offered(anime, nil) + extras.later.hiddenChoices
-        let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
+        let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(mostAddonRows)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
         let client = client
+        askedRows = Set(kept.map(\.0))
         let lists = await withTaskGroup(of: (Int, [Meta]).self) { group in
-            for (i, (a, c)) in wanted.enumerated() {
-                group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id)) ?? []) }
-            }
-            var out = [[Meta]](repeating: [], count: wanted.count)
-            for await (i, list) in group { out[i] = list }
+            var out = [[Meta]](repeating: [], count: wanted.count), rest = wanted.enumerated().makeIterator()
+            func ask() { if let (i, (a, c)) = rest.next() { group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id)) ?? []) } } }
+            // With every catalogue asked for there can be a great many.
+            for _ in 0..<16 { ask() }
+            for await (i, list) in group { out[i] = list; ask() }
             return out
         }
         trackedAt = groups.count + sources.count + own.count + pins.count
@@ -685,6 +691,9 @@ public final class AppModel {
             return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
         } + anime
     }
+
+    /// How many of the addons' catalogues Home shows (addons.ts).
+    private var mostAddonRows: Int { flag("homeShowAllAddonRows") ? 200 : 24 }
 
     /// The catalogues pinned to Home on the Catalogs page.
     private func pinnedShelves() async -> [ShelfRow] {
@@ -758,21 +767,26 @@ public final class AppModel {
         home.keep(p.syncId)
     }
 
-    /// The rows as the profile arranged them, without what it has seen when it asked for that.
-    private func arranged(_ rows: [ShelfRow]) -> [ShelfRow] {
-        let look = homeArrangement, languages = browse?.browsing.options.homeLanguages ?? [], released = flag("hideUnreleased"), now = nowMs()
+    /// Which titles Home's rows may show, by what the profile asked for.
+    func rowFilter() -> (TitleRef) -> Bool {
+        let languages = browse?.browsing.options.homeLanguages ?? [], released = flag("hideUnreleased"), now = nowMs(), b = browse
         let seen = flag("hideWatchedInCatalogs") ? seenTitles : []
-        func fits(_ t: TitleRef) -> Bool {
-            if released, comesLater(released: t.released, year: t.releaseInfo, now: now) { return false }
-            guard !languages.isEmpty, let l = browse?.language(t.id) else { return true }
+        return { t in
+            if seen.contains(t.id) || released && comesLater(released: t.released, year: t.releaseInfo, now: now) { return false }
+            guard !languages.isEmpty, let l = b?.language(t.id) else { return true }
             return languages.contains(l)
         }
+    }
+
+    /// The rows as the profile arranged them, without what it has seen when it asked for that.
+    private func arranged(_ rows: [ShelfRow]) -> [ShelfRow] {
+        let look = homeArrangement, fits = rowFilter()
         let byKey = Dictionary(rows.map { ($0.key ?? $0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let out = look.ordered(rows.map { $0.key ?? $0.id }).filter { !look.hidden.contains($0) }.compactMap { key -> ShelfRow? in
             guard var row = byKey[key] else { return nil }
             if let name = look.renamed[key] { row.title = name }
             if !look.addonNames { row.addon = nil }
-            row.items = row.items.filter { !seen.contains($0.id) && fits($0) }
+            row.items = row.items.filter(fits)
             row.ranked = look.numerals.contains(key) && row.items.count >= 10 ? true : nil
             return row.items.isEmpty ? nil : row
         }
@@ -813,7 +827,7 @@ public final class AppModel {
             home.hero = hero(rows)
         }
         if let p = active { home.keep(p.syncId) }
-        if look.ordered(center.homeChoices.map(\.key)).filter({ !look.hidden.contains($0) }).prefix(14).contains(where: { !have.contains($0) }) { refreshHome() }
+        if look.ordered(center.homeChoices.map(\.key)).filter({ !look.hidden.contains($0) }).prefix(mostAddonRows).contains(where: { !have.contains($0) && !askedRows.contains($0) }) { refreshHome() }
     }
 
     /// "Popular Movies", "Featured Series": Stremio's catalogue names say only what kind of list it is.
@@ -874,8 +888,14 @@ public final class AppModel {
         if aside?(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
+        onward = []
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: page, origin: origin)) }
     }
+
+    /// The pages left with Back, the last one last: the mouse's other side button opens them again.
+    var onward: [PageEntry] = []
+    /// Turns when the place that is open is picked again.
+    var placeTurn = 0
 
     /// Whatever way a title was come by, a child gets only what suits its age.
     func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
@@ -895,6 +915,7 @@ public final class AppModel {
         if let i = pages.lastIndex(where: { $0.page == .search }) {
             if i < pages.count - 1 { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { pages.removeSubrange((i + 1)...) } }
         } else {
+            onward = []
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: .search)) }
         }
     }
@@ -905,6 +926,7 @@ public final class AppModel {
 
     private func layOverSources(_ request: SourcesRequest) {
         _ = aside?(.sources(request))
+        onward = []
         withAnimation(Motion.pick(Motion.sources, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }
@@ -921,8 +943,17 @@ public final class AppModel {
     }
 
     public func back() {
-        guard let top = pages.last else { return }
+        guard var top = pages.last else { return }
+        // Opened again, a list of sources is one to pick from: it doesn't start a film by itself.
+        if case .sources(var r) = top.page { r.auto = nil; top.page = .sources(r) }
+        if top.page != .search { onward.append(top) }
         withAnimation(Motion.pick(top.isSources ? Motion.sources : Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
+    }
+
+    /// The page just left with Back, as it was opened.
+    public func goForward() {
+        guard canGoForward, let next = onward.popLast() else { return }
+        withAnimation(Motion.pick(next.isSources ? Motion.sources : Motion.open, reduce: reduceMotion)) { pages.append(next) }
     }
 
     /// The places the sidebar has for this profile.
@@ -933,6 +964,7 @@ public final class AppModel {
         guard places.contains(p) else { return }
         searching = false
         if p != place { browse?.turns(to: p) }
+        onward = []
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {
             pages = []
             place = p
@@ -1087,6 +1119,8 @@ public final class AppModel {
 
     /// Closes what is playing, saving its place. The player sets it while it is up.
     @ObservationIgnored var leavePlayer: (() -> Void)?
+    /// The way back out of the player: what is open over the film first.
+    @ObservationIgnored var playerBack: (() -> Void)?
     @ObservationIgnored var saving: Task<Void, Never>?
     /// What the trackers are still being told, each in order.
     @ObservationIgnored var telling: [Tracker: Task<Void, Never>] = [:]
