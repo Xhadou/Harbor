@@ -22,7 +22,7 @@ public final class AppModel {
 
     public private(set) var phase: Phase
     public private(set) var profiles: [Profile] = []
-    public private(set) var active: Profile?
+    public internal(set) var active: Profile?
     public private(set) var vaultStatus: VaultStatus = .off
     /// The sign-in page, while nobody is signed in.
     private(set) var gate: GateDesk?
@@ -57,7 +57,7 @@ public final class AppModel {
     @ObservationIgnored private var heroPool: [[TitleRef]] = []
 
     /// What the profile browses with: made when its Home loads, gone when it leaves.
-    private(set) var browse: BrowseSession?
+    var browse: BrowseSession?
     @ObservationIgnored private var browseStale = false
     /// A short word on what just happened.
     public internal(set) var saying: Saying?
@@ -70,7 +70,7 @@ public final class AppModel {
     public internal(set) var watchedFilms: Set<String> = []
 
     /// The active profile's addons, as its shelf holds them.
-    public private(set) var addons: [Addon] = []
+    public internal(set) var addons: [Addon] = []
 
     // MARK: Services
 

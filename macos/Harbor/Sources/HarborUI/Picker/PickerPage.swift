@@ -1,6 +1,12 @@
 import HarborKit
 import SwiftUI
 
+extension AppModel {
+    /// Saving to this Mac keeps the list.
+    func pickerLayout(_ r: SourcesRequest) -> PickerLayout { r.download ? .list : condensesPicker ? .card : setting("pickerLayout")?.string == "modern" ? .table : .list }
+    var condensesPicker: Bool { setting("pickerLayout")?.string == "condensed" }
+}
+
 /// Where a video's sources are found and picked. The List (stremio-layout.tsx): rows under menus, in one column.
 /// The Table (play-picker/modern): what is about to play and the filters on one side, Harbor's pick and every
 /// source in columns on the other. Condensed: one source in full. The arrows go from control to control, Return
@@ -206,16 +212,7 @@ struct PickerPage: View {
     }
 
     /// The request with what its details added.
-    private var filled: SourcesRequest {
-        guard let meta else { return request }
-        var r = request
-        r.episode = r.episode ?? meta.videos.first { $0.id == r.videoId }
-        r.title.genres = r.title.genres.isEmpty ? meta.genres : r.title.genres
-        r.title.background = r.title.background ?? meta.background
-        r.title.logo = r.title.logo ?? meta.logo
-        r.title.releaseInfo = r.title.releaseInfo ?? meta.releaseInfo
-        return r
-    }
+    private var filled: SourcesRequest { request.filled(meta) }
 
     private var side: some View { PickerSide(model: model, request: filled, meta: meta, desk: desk, state: state, flat: !beside, bare: condensed, change: change) }
 

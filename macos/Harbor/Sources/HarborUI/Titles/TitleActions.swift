@@ -145,25 +145,6 @@ struct MoreButton: View {
 
 // MARK: When it comes out
 
-@MainActor enum ReleaseWords {
-    /// How long until then, for the button (upcoming-cta.tsx).
-    static func soon(_ date: String?, today: String) -> String? {
-        guard let d = ReleaseDates.days(to: date, today: today), d > 0 else { return nil }
-        return switch d {
-        case 1: tr("tomorrow")
-        case ..<7: tr("in {d} days", ["d": d])
-        case ..<14: tr("next week")
-        case ..<60: tr("in {n}wks", ["n": Int((Double(d) / 7).rounded())])
-        default: day(date)
-        }
-    }
-
-    static func day(_ date: String?) -> String? {
-        guard let date, let at = try? Date(date, strategy: .iso8601.year().month().day()) else { return nil }
-        return at.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Locale(identifier: Words.current.language), timeZone: .gmt))
-    }
-}
-
 /// "Cinema release  US · 24 Dec 2026  Tomorrow" (movie-release-countdowns.tsx).
 struct ReleaseLines: View {
     let releases: [ReleaseDates.Release]

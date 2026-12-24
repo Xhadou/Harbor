@@ -2,22 +2,6 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-/// Where a source would come from, in words (modern-row.tsx `Availability`), and how many share it.
-@MainActor
-func sourceNotes(_ s: ParsedStream, _ center: DebridCenter) -> [String] {
-    let services = center.desk.services, torrent = TorrentSource(s.stream) != nil
-    let names = { (has: [DebridSlug: Bool]) in services.filter { has[$0.slug] == true }.map(\.name).joined(separator: " + ") }
-    let library = names(s.inLibrary), cached = names(s.cached)
-    let seeders = torrent ? s.seeders.map { tr("{n} seeders", ["n": Int($0)]) } : nil
-    var where_: String?
-    if s.stream.opensPage { where_ = tr("External") }
-    else if !library.isEmpty { where_ = tr("In your {providers} library", ["providers": library]) }
-    else if !cached.isEmpty { where_ = tr("Cached on {providers}", ["providers": cached]) }
-    else if center.isQueued(s) { where_ = tr("Queued on {provider}", ["provider": center.desk.fetcher?.name ?? tr("debrid")]) }
-    else if torrent { where_ = services.isEmpty ? "P2P" : tr("Not cached yet") }
-    return [where_, seeders].compactMap(\.self)
-}
-
 /// Beside a source while it is lit: its link to the clipboard, and a torrent no service holds told to one.
 struct SourceActions: View {
     let model: AppModel
@@ -93,7 +77,7 @@ struct DebridTroubleNote: View {
         if let t = model.extras.debrids.troubles.first {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(Self.title(t)).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                    Text(t.words).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text(tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."))
                         .font(Typeface.small).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
                 }
@@ -104,18 +88,6 @@ struct DebridTroubleNote: View {
             .background(Theme.raised.opacity(0.7), in: .rect(cornerRadius: 16))
             .padding(.bottom, 6)
             .transition(.opacity)
-        }
-    }
-
-    static func title(_ t: DebridDesk.Trouble) -> String {
-        let name = ["name": t.slug.name]
-        return switch t.code {
-        case "traffic-limit": tr("{name} is over its traffic or fair-use limit right now.", name)
-        case "rate-limited": tr("{name} is rate-limiting Harbor right now.", name)
-        case "unauthorized": tr("{name} rejected your API key.", name)
-        case "not-premium": tr("Your {name} subscription looks expired.", name)
-        case "upstream-unavailable": tr("{name} is temporarily unavailable (server error).", name)
-        default: tr("{name} returned an error ({code}).", ["name": t.slug.name, "code": t.code])
         }
     }
 }

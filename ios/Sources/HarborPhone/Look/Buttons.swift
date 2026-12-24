@@ -16,6 +16,7 @@ struct MainButton: View {
     var wide = true
     var busy = false
     let go: () -> Void
+    @Environment(\.dynamicTypeSize) private var type
 
     init(_ words: String, symbol: String? = nil, wide: Bool = true, busy: Bool = false, go: @escaping () -> Void) {
         self.words = words; self.symbol = symbol; self.wide = wide; self.busy = busy; self.go = go
@@ -25,10 +26,10 @@ struct MainButton: View {
         Button(action: go) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol) }
-                Text(words).lineLimit(1).minimumScaleFactor(0.7).contentTransition(.opacity)
+                Text(words).lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7).contentTransition(.opacity)
             }
             .opacity(busy ? 0 : 1).overlay { if busy { ProgressView().tint(.black) } }
-            .font(.headline).foregroundStyle(.black).padding(.horizontal, 30)
+            .font(.headline).foregroundStyle(.black).padding(.horizontal, 30).padding(.vertical, 4)
             .frame(maxWidth: wide ? .infinity : nil).frame(minHeight: 50).background(.white, in: .capsule).contentShape(.capsule)
         }
         .buttonStyle(.sinks).disabled(busy)

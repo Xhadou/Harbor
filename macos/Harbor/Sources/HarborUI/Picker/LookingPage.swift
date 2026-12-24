@@ -4,11 +4,6 @@ import SwiftUI
 // What stands in place of the list: Play looking for a source by itself, nothing that plays, and nobody to ask
 // (auto-play-transition.tsx, auto-exhausted-modal.tsx, add-source-dialog.tsx).
 
-extension SourcesRequest {
-    var art: String? { episode?.thumbnail ?? title.backdrop }
-    var episodeLine: String? { episode.map { tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) + " · \($0.label)" } }
-}
-
 /// Play looks for a source by itself. The player's loader comes over it and looks the same.
 struct LookingPage: View {
     let request: SourcesRequest
@@ -175,18 +170,4 @@ struct AddSourcePage: View {
             withAnimation(Motion.quick) { note = words }
         }
     }
-}
-
-extension AppModel {
-    /// Installs the addon at `link`, however it was written. What to say: why it wasn't, or that it finds no streams.
-    func addSource(_ link: String) async -> (added: Bool, words: String?) {
-        guard let url = AddonManager.normalise(link) else { return (false, tr("Paste a stremio:// link or an https://…/manifest.json URL.")) }
-        guard let a = await extras.addons.read(url) else { return (false, tr("Couldn't read that addon URL.")) }
-        if center.shelf == nil { await readShelf() }
-        guard await extras.addons.apply(a, managed: nil) != nil else { return (false, tr("Install failed.")) }
-        return (true, Stremio.addonOf(a)?.has("stream") == true ? nil : tr("{name} was added, but it does not find streams. Add one that does.", ["name": AddonManager.nameOf(a)]))
-    }
-
-    /// Nobody to ask for a source: no addon that finds streams, and no service with a library.
-    var findsNothing: Bool { !(addons + pluginAddons).contains(where: \.givesStreams) && extras.debrids.desk.services.isEmpty }
 }

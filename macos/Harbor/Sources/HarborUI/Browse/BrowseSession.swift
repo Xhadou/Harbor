@@ -167,7 +167,7 @@ final class BrowseSession {
     }
 
     init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
-         model: AppModel, service: String) {
+         model: AppModel, service: String, http: HTTPClient = DevTmdb.http) {
         app = model
         self.profile = profile
         self.settings = settings
@@ -177,7 +177,6 @@ final class BrowseSession {
         self.watched = watched
         store = model.store
         local = model.local
-        let http = DevTmdb.http
         self.http = http
         browsing = Browsing(profile: profile, settings: settings, tmdbKey: tmdbKey, http: http)
         tmdb = Tmdb(http: http)

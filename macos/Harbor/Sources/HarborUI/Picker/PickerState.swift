@@ -5,10 +5,7 @@ import SwiftUI
 enum PickerLayout { case list, table, card }
 
 extension AppModel {
-    /// Saving to this Mac keeps the list.
-    func pickerLayout(_ r: SourcesRequest) -> PickerLayout { r.download ? .list : condensesPicker ? .card : setting("pickerLayout")?.string == "modern" ? .table : .list }
     var sourceSort: SourceSort { setting("sourceSort")?.string.flatMap(SourceSort.init) ?? .default }
-    var condensesPicker: Bool { setting("pickerLayout")?.string == "condensed" }
 }
 
 /// The Table as it stands: how it is sorted and filtered, and the rows as they are drawn. While the pointer or

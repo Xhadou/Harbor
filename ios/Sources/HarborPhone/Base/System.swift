@@ -1,6 +1,7 @@
 import AVFAudio
 import AuthenticationServices
 import HarborKit
+import HarborPlayer
 import SwiftUI
 import UIKit
 
@@ -38,10 +39,16 @@ enum System {
     /// Said by VoiceOver.
     static func announce(_ text: String) { AccessibilityNotification.Announcement(text).post() }
 
+    /// Sheets and menus stand beside the app's view in its window, and take their direction from there.
+    static func mirror(_ on: Bool) {
+        for s in UIApplication.shared.connectedScenes { (s as? UIWindowScene)?.windows.forEach { $0.traitOverrides.layoutDirection = on ? .rightToLeft : .leftToRight } }
+    }
+
     static func endTyping() { window?.endEditing(true) }
 
     private static var sound: AVAudioPlayer?
     static func play(_ wave: Data) {
+        guard !Quiet.on else { return }
         sound = try? AVAudioPlayer(data: wave)
         sound?.play()
     }
