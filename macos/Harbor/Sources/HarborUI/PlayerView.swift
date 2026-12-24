@@ -58,6 +58,7 @@ struct PlayerScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: DevDrive.moved)) { _ in model.activity() }
         #endif
         .stageMouse(model)
+        .panelMenu(when: { model.hasMenu }) { PictureClickMenu(app: app, model: model) }
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -95,13 +96,16 @@ struct PlayerScreen: View {
                 .transition(.opacity)
         }
         if model.awaitingFrame, model.failure == nil, model.live?.dead != true {
-            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, cancel: { model.cancelToList() }, retry: { model.retry() })
+            LoaderView(request: model.request, swarm: model.swarm, buffering: state.buffering, gaveWay: model.gaveWay, slow: model.slowPeers, kid: model.kid, cancel: { model.cancelToList() }, retry: { model.retry() })
                 .transition(.opacity)
         }
-        if let failure = model.failure, failure.exhausted, model.request.hasOthers {
+        if let failure = model.failure, !model.request.isRemote, !model.request.isLive, !model.request.fromPlaylist {
+            FileErrorPage(path: model.request.file?.path ?? model.request.url, said: failure.said, back: { model.close() }, retry: { model.retry() })
+                .transition(.opacity)
+        } else if let failure = model.failure, failure.exhausted, model.request.hasOthers {
             ExhaustedPage(title: model.request.title, art: model.request.episode?.thumbnail ?? model.request.title.backdrop,
                           episode: model.request.numbers.map { " " + tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? "",
-                          tried: model.tried, kid: model.kid, browse: { model.chooseSource() }, back: { model.close() })
+                          tried: model.tried, last: failure.host, kid: model.kid, browse: { model.chooseSource() }, back: { model.close() })
                 .transition(.opacity)
         } else if let failure = model.failure {
             ZStack {

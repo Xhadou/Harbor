@@ -12,7 +12,7 @@ struct PlayerTitle: View {
     private var logoURL: String? { app.flag("playerTitleLogo") && model.live == nil ? model.request.title.logoArt ?? model.request.meta?.logo : nil }
 
     var body: some View {
-        let lines = lines, scale = app.scale("playerTitleScale"), under = logo == nil ? lines.1 : beside
+        let lines = model.tools.editing && model.tools.scene == .live ? (tr("Live TV"), tr("Live now")) : lines, scale = app.scale("playerTitleScale"), under = logo == nil ? lines.1 : beside
         HStack(alignment: .center, spacing: 14) {
             Button { model.openAbout() } label: {
                 VStack(alignment: .leading, spacing: logo == nil ? 2 : 6) {

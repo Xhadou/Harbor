@@ -1,6 +1,7 @@
 import AppKit
 import HarborKit
 import HarborPlayer
+import SwiftUI
 
 /// What the bars, panels and keys ask of the player.
 extension PlayerModel {
@@ -79,22 +80,43 @@ extension PlayerModel {
         Task {
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let refused = await player.run(["screenshot-to-file", folder.appending(path: name).path, "video"])
-            tools.tell(refused == nil ? tr("Screenshot saved to {path}", ["path": "Pictures/Harbor"]) : tr("Frame grab failed"))
+            tools.tell(refused == nil ? tr("Screenshot saved to {path}", ["path": "Pictures/Harbor"]) : tr("Frame grab failed"), file: refused == nil ? folder.appending(path: name) : nil)
         }
     }
 
     // MARK: Layout
 
-    /// Every change is kept at once, in the layout that is on.
-    func keepLayout() {
-        guard let app, app.playerLayout != layout else { return }
-        if let why = app.changeLayouts({ l throws(LayoutProfiles.Fault) in try l.keep(layout, first: tr("My layout")) }) { tools.tell(why, for: 5) }
+    /// Into the layout that is on.
+    @discardableResult func keepLayout() -> Bool {
+        guard let app, app.playerLayout != layout else { return true }
+        guard let why = app.changeLayouts({ l throws(LayoutProfiles.Fault) in try l.keep(layout, first: tr("My layout")) }) else { return true }
+        tools.tell(why, for: 5)
+        return false
     }
+
+    var layoutUnsaved: Bool { app.map { $0.playerLayout != layout } ?? false }
+
+    /// What was moved since the last save goes back.
+    func discardLayout() {
+        guard let app else { return }
+        withAnimation(Motion.quick) {
+            layout = app.playerLayout
+            tools.askUnsaved = false
+        }
+    }
+
+    /// How a button is being looked at in the editor.
+    func pose(_ c: PlayerLayout.Control) -> String? { tools.editing ? tools.poses[c] : nil }
 
     func editLayout() {
         tools.closePanel()
         tools.editedControl = nil
         tools.editedPanel = nil
+        tools.scene = request.isLive ? .live : party?.joined == true ? .together : .film
+        tools.poses = [:]
+        tools.askUnsaved = false
+        tools.unsaved = { [weak self] in self?.layoutUnsaved ?? false }
+        tools.endEditing = { [weak self] in self?.tools.set { self?.tools.editing = false } }
         tools.set { tools.editing = true; tools.episodes = false }
         activity()
     }

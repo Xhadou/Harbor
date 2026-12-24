@@ -36,13 +36,16 @@ struct LayoutPicker: View {
     let say: (String) -> Void
     /// Drawn as the menus of Settings are.
     var inSettings = false
+    /// What isn't saved yet: a new layout is made of it, and picking another asks first.
+    var draft: PlayerLayout?
     /// Another layout is on now.
     var changed: () -> Void = {}
     @State private var asks: Ask?
     @State private var name = ""
+    @State private var waiting: (() -> Void)?
     @FocusState private var typing: Bool
 
-    private enum Ask { case new, rename, delete, reset }
+    private enum Ask { case new, rename, delete, reset, lose }
 
     var body: some View {
         let all = model.playerLayouts, style = model.layoutStyle, now = all.current(style)
@@ -50,7 +53,7 @@ struct LayoutPicker: View {
             if let asks { question(asks, now) } else {
                 PanelMenu {
                     Section(tr("Profiles")) {
-                        ForEach(all.of(style)) { p in Toggle(p.name, isOn: Binding(get: { p.id == now?.id }, set: { _ in put { $0.pick(p.id) } })) }
+                        ForEach(all.of(style)) { p in Toggle(p.name, isOn: Binding(get: { p.id == now?.id }, set: { _ in if p.id != now?.id { losing { put { $0.pick(p.id) } } } })) }
                         if all.of(style).isEmpty { PanelWords(tr("No saved profiles yet.")) }
                     }
                     Section {
@@ -60,7 +63,7 @@ struct LayoutPicker: View {
                     }
                     Section {
                         Button(tr("Export as file"), systemImage: "square.and.arrow.up") { if let now { save(now) } }.disabled(now == nil)
-                        Button(tr("Import from file..."), systemImage: "square.and.arrow.down") { take() }
+                        Button(tr("Import from file..."), systemImage: "square.and.arrow.down") { losing(take) }
                         Button(tr("Reset to defaults"), systemImage: "arrow.counterclockwise") { ask(.reset, "") }
                     }
                 } label: {
@@ -87,12 +90,18 @@ struct LayoutPicker: View {
                 .frame(width: 190, height: 30).background(Capsule().fill(.white.opacity(0.1)))
                 .focused($typing).onSubmit { go(a, now) }.onExitCommand { asks = nil }
             Chip(title: a == .new ? tr("Save") : tr("Rename"), on: true) { go(a, now) }
-        case .delete, .reset:
-            Text(a == .delete ? tr("Delete \"{name}\"? This can't be undone.", ["name": now?.name ?? ""]) : tr("Reset this profile to factory defaults? Your tweaks on it will be lost."))
+        case .delete, .reset, .lose:
+            Text(a == .lose ? tr("You have unsaved changes that will be lost when switching profiles. Continue?") : a == .delete ? tr("Delete \"{name}\"? This can't be undone.", ["name": now?.name ?? ""]) : tr("Reset this profile to factory defaults? Your tweaks on it will be lost."))
                 .font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.8)).lineLimit(2).frame(maxWidth: 300, alignment: .trailing)
-            Chip(title: a == .delete ? tr("Delete") : tr("Reset"), on: true) { go(a, now) }
+            Chip(title: a == .lose ? tr("Continue") : a == .delete ? tr("Delete") : tr("Reset"), on: true) { go(a, now) }
         }
         Chip(title: tr("Cancel")) { asks = nil }
+    }
+
+    private func losing(_ go: @escaping () -> Void) {
+        if draft == nil { return go() }
+        waiting = go
+        asks = .lose
     }
 
     private func ask(_ a: Ask, _ start: String) {
@@ -105,9 +114,10 @@ struct LayoutPicker: View {
         asks = nil
         let name = name, style = model.layoutStyle
         switch a {
-        case .new: put { l throws(LayoutProfiles.Fault) in try l.add(name, l.layout(style), over: l.current(style)?.config) }
+        case .new: put { l throws(LayoutProfiles.Fault) in try l.add(name, draft ?? l.layout(style), over: l.current(style)?.config) }
         case .rename: if let now { put { $0.rename(now.id, to: name) } }
         case .delete: if let now { put { $0.remove(now.id) } }
+        case .lose: waiting?(); waiting = nil
         case .reset: put { l throws(LayoutProfiles.Fault) in try l.keep(.standard(style), first: "") }
         }
     }
@@ -169,20 +179,20 @@ struct ControlInspector: View {
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        let slot = model.layout.slot(of: control), peers = slot.map { model.layout[$0] } ?? [], at = peers.firstIndex(of: control) ?? 0
+        let slot = model.layout.slot(of: control), peers = slot.map { model.layout.shown($0, in: model.tools.scene) } ?? [], at = peers.firstIndex(of: control) ?? 0
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text(tr(control.label)).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 8)
                 if let slot {
-                    IconChip(icon: "chevron.backward", label: tr("Move to previous slot")) { step(slot, -1) }
+                    IconChip(icon: "chevron.backward", label: tr("Move to previous slot")) { change { $0.carry(control, by: -1) } }
                     Text(tr(slot.label)).font(.system(size: 12, weight: .medium)).lineLimit(1).fixedSize()
-                    IconChip(icon: "chevron.forward", label: tr("Move to next slot")) { step(slot, 1) }
+                    IconChip(icon: "chevron.forward", label: tr("Move to next slot")) { change { $0.carry(control, by: 1) } }
                     Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 20)
                     HStack(spacing: 8) {
-                        IconChip(icon: "arrow.backward", label: tr("Move up")) { order(slot, peers, at, -1) }.disabled(at == 0).opacity(at == 0 ? 0.35 : 1)
+                        IconChip(icon: "arrow.backward", label: tr("Move up")) { change { $0.shift(control, by: -1, in: model.tools.scene) } }.disabled(at == 0).opacity(at == 0 ? 0.35 : 1)
                         Text("\(at + 1) / \(peers.count)").font(.system(size: 12, weight: .medium).monospacedDigit()).fixedSize()
-                        IconChip(icon: "arrow.forward", label: tr("Move down")) { order(slot, peers, at, 1) }.disabled(at + 1 >= peers.count).opacity(at + 1 >= peers.count ? 0.35 : 1)
+                        IconChip(icon: "arrow.forward", label: tr("Move down")) { change { $0.shift(control, by: 1, in: model.tools.scene) } }.disabled(at + 1 >= peers.count).opacity(at + 1 >= peers.count ? 0.35 : 1)
                     }
                     .environment(\.layoutDirection, slot == .topLeft || slot == .topRight ? direction : .leftToRight)
                     Rectangle().fill(.white.opacity(0.12)).frame(width: 1, height: 20)
@@ -192,14 +202,29 @@ struct ControlInspector: View {
                         change { $0.move(control, to: slot == nil ? PlayerLayout.standard(model.layout.style).slot(of: control) ?? .bottomRight : nil) }
                     }
                 }
+                if model.layout.isChanged(control) { IconChip(icon: "arrow.counterclockwise", label: tr("Reset to default")) { change { $0.reset(control) } } }
                 IconChip(icon: "xmark", label: tr("Deselect")) { withAnimation(Motion.quick) { model.tools.editedControl = nil } }
+            }
+            if let slot, peers.count >= slot.room {
+                Text(tr("Slot is getting crowded ({count}/{limit}). May overflow on narrow screens.", ["count": peers.count, "limit": slot.room]))
+                    .font(Typeface.small).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true).transition(.opacity)
+            }
+            if !control.poses.isEmpty {
+                let now = model.tools.poses[control]
+                FlowRow(spacing: 6) {
+                    Text(tr("Preview state")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55)).frame(height: 27)
+                    ForEach(control.poses, id: \.self) { s in
+                        Chip(title: tr(Self.words[s] ?? s), on: now == s) { withAnimation(Motion.quick) { model.tools.poses[control] = now == s ? nil : s } }
+                    }
+                }
             }
             if PlayerLayout.sized.contains(control) {
                 HStack(spacing: 6) {
                     Text(tr("Size")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
-                    let full = model.layout.sizes[control] == .full
-                    Chip(title: tr("Condensed"), on: !full) { change { $0.setSize(control, .condensed) } }
-                    Chip(title: tr("Full"), on: full) { change { $0.setSize(control, .full) } }
+                    let size = model.layout.sizes[control] ?? .auto
+                    Chip(title: tr("Auto"), on: size == .auto) { change { $0.setSize(control, .auto) } }
+                    Chip(title: tr("Condensed"), on: size == .condensed) { change { $0.setSize(control, .condensed) } }
+                    Chip(title: tr("Full"), on: size == .full) { change { $0.setSize(control, .full) } }
                 }
             }
             if PlayerLayout.Control.drawable.contains(control) { icons }
@@ -251,19 +276,9 @@ struct ControlInspector: View {
         }
     }
 
-    private func step(_ slot: PlayerLayout.Slot, _ by: Int) {
-        let all = PlayerLayout.Slot.allCases, i = all.firstIndex(of: slot) ?? 0
-        change { $0.move(control, to: all[(i + by + all.count) % all.count]) }
-    }
-
-    private func order(_ slot: PlayerLayout.Slot, _ peers: [PlayerLayout.Control], _ at: Int, _ by: Int) {
-        let to = by < 0 ? at - 1 : at + 2
-        change { $0.move(control, to: slot, before: peers.indices.contains(to) ? peers[to] : nil) }
-    }
-
     private static let words = [
         "playing": trKey("Playing"), "paused": trKey("Paused"), "fullscreen": trKey("Fullscreen"), "windowed": trKey("Windowed"), "active": trKey("Active"), "inactive": trKey("Inactive"),
-        "connected": trKey("Connected"), "idle": trKey("Idle"), "downloading": trKey("Downloading"), "complete": trKey("Complete"), "error": trKey("Error"),
+        "connected": trKey("Connected"), "idle": trKey("Idle"), "downloading": trKey("Downloading"), "complete": trKey("Complete"), "error": trKey("Error"), "sound": trKey("Sound on"), "muted": trKey("Muted"),
     ]
 }
 
@@ -289,9 +304,16 @@ enum SolidIcons {
 /// The bar's style and its layouts, in Settings.
 struct LayoutPart: View {
     let model: AppModel
+    @State private var place: CGRect?
+
+    private func open() { model.openLayoutStage(from: place) }
 
     var body: some View {
         SettingLines {
+            SettingLine(id: "layout.edit", title: tr("Edit player layout"), desc: tr("A live preview of your player. Open the editor to move, hide, or reorder any control."), press: open) {
+                Button(tr("Edit layout"), action: open).buttonStyle(.setting)
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { place = $0 }
             SettingLine(id: "layout.profiles", title: tr("Profiles"), desc: tr("Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.")) {
                 LayoutPicker(model: model, say: { model.center.say($0, bad: true) }, inSettings: true)
             }

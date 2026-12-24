@@ -36,13 +36,20 @@ public struct RootView: View {
                     .accessibilityHidden(model.playingAside)
                     .id(request.id)
                     .zIndex(10)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
+                    // One picture into the other, both ways; scaled, the film would jump as its layer goes.
+                    .transition(.opacity)
             }
             if let r = model.choosingSubtitles {
                 SubtitleStep(app: model, request: r)
                     .id(r.id)
                     .zIndex(9)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            }
+            if let stage = model.extras.layoutStage, model.phase == .main, model.playback == nil {
+                LayoutStage(app: model)
+                    .id(stage.id)
+                    .zIndex(9)
+                    .transition(reduceMotion ? .opacity : .grows(from: stage.origin))
             }
             if let trailer = model.trailer {
                 TrailerScreen(model: model, request: trailer)

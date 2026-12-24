@@ -141,6 +141,7 @@ extension PlayerModel {
             live.recording = false
             return true
         }
+        if tools.editing, e.type == .keyDown, editKey(stroke) { return true }
         if let live, live.open { return live.key(e, hotkeys.action(for: stroke)) }
         if roomKey(e, stroke) { return true }
         let action = hotkeys.action(for: stroke)
@@ -252,7 +253,10 @@ extension PlayerModel {
         case .subtitles, .subtitlesAlt: cycleSaid(.sub)
         case .subtitlesBack: cycleSaid(.sub, back: true)
         case .audio: cycleSaid(.audio)
-        case .subtitlesSmaller, .subtitlesLarger: changeLook(["subFontSize": .tidy(min(max(subtitleLook.size + (a == .subtitlesLarger ? 2 : -2), 16), 120))])
+        case .subtitlesSmaller, .subtitlesLarger:
+            let size = min(max(subtitleLook.size + (a == .subtitlesLarger ? 2 : -2), 16), 120)
+            if size != subtitleLook.size { changeLook(["subFontSize": .tidy(size)]) }
+            tools.say("textformat.size", tr("Subtitle size"), size.formatted(.number.locale(Locale(identifier: "en"))))
         case .subtitlesEarlier: moveSubtitles(by: shift ? -0.05 : -0.1)
         case .subtitlesLater: moveSubtitles(by: shift ? 0.05 : 0.1)
         case .nextEpisode: step(1)
@@ -269,7 +273,7 @@ extension PlayerModel {
         case .sleepAtEnd:
             sleep = sleep == .off ? .episodes(1) : .off
             tools.say("moon.fill", tr("Sleep timer"), sleep == .off ? tr("Off") : request.title.isMovie ? tr("End of film") : tr("End of episode"))
-        case .reload: retry()
+        case .reload: reload()
         }
         if ![.stats, .console, .shortcuts].contains(a) { activity() }
     }

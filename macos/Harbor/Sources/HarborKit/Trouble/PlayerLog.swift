@@ -9,6 +9,14 @@ public final class PlayerLog: @unchecked Sendable {
     private static let queue = DispatchQueue(label: "harbor.player.log", qos: .utility)
     static let mostWaiting = 4000, mostWritten = 8 << 20
 
+    /// A line worth reading while the film plays: what it is made of, and what went wrong.
+    public struct Said: Sendable {
+        public let time: Date
+        public let level: String, from: String, text: String
+    }
+    static let mostSaid = 400
+    private let said = Locked([Said]())
+
     private struct Waiting { var lines: [String] = []; var lost = 0; var asked = false }
     private let waiting = Locked(Waiting())
     // Touched only on `queue`.
@@ -25,6 +33,10 @@ public final class PlayerLog: @unchecked Sendable {
     }
 
     public func add(level: String, from: String, _ text: String) {
+        if Self.says(level, at: "info") {
+            let line = Said(time: Date(), level: level, from: from, text: text)
+            said.withLock { if $0.count >= Self.mostSaid { $0.removeFirst(Self.mostSaid / 4) }; $0.append(line) }
+        }
         let first = waiting.withLock { w in
             if w.lines.count < Self.mostWaiting { w.lines.append("[\(from)] \(level): \(text)") } else { w.lost += 1 }
             defer { w.asked = true }
@@ -32,6 +44,9 @@ public final class PlayerLog: @unchecked Sendable {
         }
         if first { Self.queue.asyncAfter(deadline: .now() + 2) { self.write() } }
     }
+
+    /// What was said since the film began, for the console that is opened later.
+    public var heard: [Said] { said.withLock { $0 } }
 
     private func write() {
         let (lines, lost) = waiting.withLock { w in

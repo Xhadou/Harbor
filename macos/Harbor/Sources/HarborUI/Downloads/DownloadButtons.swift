@@ -184,12 +184,13 @@ struct DownloadControl: View {
         let d = model.download
         Button { model.downloadPressed() } label: {
             ZStack {
-                let state = d == nil ? "idle" : d?.active == true ? "downloading" : d?.status == .done ? "complete" : "error"
-                if model.layout.icon(.download, state) != nil { BarIcon(model: model, control: .download, state: state, symbol: "", size: 18) } else if let d, d.active {
-                    DownloadRing(ratio: d.ratio).frame(width: 30, height: 30)
-                    Text("\(Int(d.ratio * 100))").font(.system(size: 10, weight: .bold).monospacedDigit())
+                let posed = model.pose(.download), state = posed ?? (d == nil ? "idle" : d?.active == true ? "downloading" : d?.status == .done ? "complete" : "error")
+                let ratio = posed == nil ? d?.ratio ?? 0 : 0.42
+                if model.layout.icon(.download, state) != nil { BarIcon(model: model, control: .download, state: state, symbol: "", size: 18) } else if state == "downloading" {
+                    DownloadRing(ratio: ratio).frame(width: 30, height: 30)
+                    Text("\(Int(ratio * 100))").font(.system(size: 10, weight: .bold).monospacedDigit())
                 } else {
-                    Image(systemName: d?.status == .done ? "checkmark.circle" : d == nil ? "arrow.down.to.line" : "exclamationmark.triangle")
+                    Image(systemName: state == "complete" ? "checkmark.circle" : state == "idle" ? "arrow.down.to.line" : "exclamationmark.triangle")
                         .font(.system(size: 18, weight: .medium)).contentTransition(.symbolEffect(.replace))
                 }
             }

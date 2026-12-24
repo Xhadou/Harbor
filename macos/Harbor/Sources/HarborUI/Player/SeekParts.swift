@@ -132,7 +132,7 @@ extension SettingsCatalog {
             SettingsRow(id: "playerChromeTheme", label: trKey("Player style"), control: .segments([SettingsOption(value: "default", label: trKey("Default")), SettingsOption(value: "stremio", label: "Stremio", plain: true)]),
                         get: { .string($0.layoutStyle.rawValue) }, says: { $0.layoutStyle == .stremio ? tr("Familiar Stremio button order.") : tr("Harbor's native player chrome.") }),
         ]),
-        SettingsSection(rows: [toggle("layout.profiles", trKey("Profiles"))], view: .player(.layouts)),
+        SettingsSection(rows: [toggle("layout.edit", trKey("Edit player layout"), trKey("A live preview of your player. Open the editor to move, hide, or reorder any control.")), toggle("layout.profiles", trKey("Profiles"))], view: .player(.layouts)),
         SettingsSection(rows: [
             toggle("playerMenuBlack", trKey("True black menus"), trKey("Force player menus and panels to pure black, ignoring your theme tint.")),
             toggle("playerScreenLockEnabled", trKey("Player screen lock"),

@@ -61,26 +61,30 @@ final class NowPlaying {
         said = key
         saidAt = position
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: r.episode.map { "\(tr("S{s} E{e}", ["s": $0.season, "e": $0.episode])) · \($0.label)" } ?? r.title.name,
+            MPMediaItemPropertyTitle: r.title.name,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
             MPNowPlayingInfoPropertyPlaybackRate: paused ? 0 : s.speed,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: 1,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
             MPNowPlayingInfoPropertyIsLiveStream: r.isLive,
         ]
-        if r.episode != nil { info[MPMediaItemPropertyArtist] = r.title.name }
+        // The show first, and its episode under it.
+        if let e = r.episode { info[MPMediaItemPropertyArtist] = "\(tr("S{s} E{e}", ["s": e.season, "e": e.episode])) · \(e.label)" }
         if let d = s.duration { info[MPMediaItemPropertyPlaybackDuration] = d }
-        if let artwork, artwork.url == r.title.poster ?? r.title.backdrop { info[MPMediaItemPropertyArtwork] = artwork.image } else { fetchArtwork(r.title.poster ?? r.title.backdrop) }
+        let picture = r.episode?.thumbnail ?? r.title.backdrop ?? r.title.poster
+        if let artwork, artwork.url == picture { info[MPMediaItemPropertyArtwork] = artwork.image } else { fetchArtwork(picture, else: r.title.poster) }
         center.nowPlayingInfo = info
         center.playbackState = paused ? .paused : .playing
     }
 
     private var fetching: String?
-    private func fetchArtwork(_ url: String?) {
+    private func fetchArtwork(_ url: String?, else other: String?) {
         guard let url, fetching != url else { return }
         fetching = url
         Task {
-            guard let image = await ImageCache.shared.image(url, pixels: 512) else { return }
+            var found = await ImageCache.shared.image(url, pixels: 640)
+            if found == nil, let other, other != url { found = await ImageCache.shared.image(other, pixels: 640) }
+            guard let image = found else { return }
             let size = CGSize(width: image.width, height: image.height)
             // Asked for on a thread of the system's own.
             artwork = (url, MPMediaItemArtwork(boundsSize: size) { @Sendable _ in NSImage(cgImage: image, size: size) })

@@ -144,6 +144,8 @@ public struct PlayerLayout: Hashable, Sendable {
         icons[state.map { "\(c.rawValue):\($0)" } ?? c.rawValue] = address.flatMap { Self.isIcon($0) ? $0 : nil }
     }
 
+    mutating func drop(icon key: String) { icons[key] = nil }
+
     static func isIcon(_ s: String) -> Bool { s.contains(/^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/.ignoresCase()) }
 
     /// The control of an icon's key, where it is one of ours.

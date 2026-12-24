@@ -44,7 +44,8 @@ extension PanelMenu where Label == SpokenLabel<Text> {
 
 extension View {
     /// The menu under a right click. Nothing of it is made before that.
-    func panelMenu<C: View>(@ViewBuilder _ content: @escaping () -> C) -> some View { modifier(PanelRightClick(content: content)) }
+    /// `when`: whether there is one to have just now.
+    func panelMenu<C: View>(when: @escaping () -> Bool = { true }, @ViewBuilder _ content: @escaping () -> C) -> some View { modifier(PanelRightClick(when: when, content: content)) }
 
     /// The right button on this view, for one that shows something other than a menu.
     func secondClick(_ clicked: @escaping (CGPoint) -> Void) -> some View { gesture(SecondClick(clicked: clicked)) }
@@ -58,14 +59,15 @@ extension View {
 // MARK: Right click
 
 private struct PanelRightClick<C: View>: ViewModifier {
+    let when: () -> Bool
     let content: () -> C
     @State private var at: CGPoint?
 
     func body(content view: Content) -> some View {
         view
             .contentShape(Rectangle())
-            .gesture(SecondClick { at = $0 })
-            .accessibilityAction(.showMenu) { at = .zero }
+            .gesture(SecondClick { if when() { at = $0 } })
+            .accessibilityAction(.showMenu) { if when() { at = .zero } }
             .background {
                 if at != nil { PanelSeat(open: Binding(get: { at != nil }, set: { if !$0 { at = nil } }), kind: .menu, point: at, content: content) }
             }

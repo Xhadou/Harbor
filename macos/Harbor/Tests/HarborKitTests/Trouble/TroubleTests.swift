@@ -116,6 +116,13 @@ struct PlayerLogTests {
         print("scrubbed \(PlayerLog.mostWaiting) lines twice in \(took)")
     }
 
+    @Test func theConsoleHearsWhatWasSaidBeforeItOpened() {
+        let log = PlayerLog(FileManager.default.temporaryDirectory.appending(path: "player-\(UUID().uuidString).log"))
+        for i in 0..<(PlayerLog.mostSaid + 1) { log.add(level: "info", from: "cplayer", "line \(i)") }
+        #expect(log.heard.last?.text == "line \(PlayerLog.mostSaid)" && log.heard.last?.level == "info" && log.heard.last?.from == "cplayer")
+        #expect(log.heard.count <= PlayerLog.mostSaid && log.heard.count > PlayerLog.mostSaid / 2)
+    }
+
     @Test func levels() {
         #expect(PlayerLog.says("error", at: "warn") && PlayerLog.says("info", at: "info") && !PlayerLog.says("v", at: "info") && !PlayerLog.says("info", at: "warn"))
     }
