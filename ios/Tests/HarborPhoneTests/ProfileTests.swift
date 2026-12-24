@@ -1,0 +1,277 @@
+import Foundation
+@testable import HarborKit
+import LocalAuthentication
+import SwiftUI
+import Synchronization
+import Testing
+@testable import HarborPhone
+
+/// The keychain's part, in memory. `known`: the phone still has the faces it had.
+private final class FaceMemory: FaceKeys {
+    private let all = Mutex<[String: Int]>([:])
+    let known = Mutex(true)
+    var kept: [String: Int] { all.withLock { $0 } }
+    func keep(_ id: String, _ stamp: Int) -> Bool { all.withLock { $0[id] = stamp }; return true }
+    func open(_ id: String, with face: LAContext) -> Int? { known.withLock { $0 } ? kept[id] : nil }
+    func drop(_ id: String) { all.withLock { $0[id] = nil } }
+    func clear() { all.withLock { $0 = [:] } }
+}
+
+@MainActor
+struct ProfileTests {
+    private let app = AppModel()
+    private let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true)
+    private let child = Profile(syncId: "t_\(UUID().uuidString)", name: "Child", color: "#60a5fa", isPrimary: false, kid: true)
+    private let keys = FaceMemory()
+
+    private func door(looks: Bool = true) -> FaceDoor { FaceDoor(keys: keys) { looks ? LAContext() : nil } }
+    @discardableResult private func allow(_ door: FaceDoor, _ p: Profile) -> Bool { door.allow(app, p, typed: door.stamp(app, p)) }
+
+    // MARK: PINs
+
+    @Test func wrongTriesMakeThePinWait() {
+        app.pins.set(me.syncId, "1234")
+        for _ in 0..<4 { #expect(app.provePin(me, "0000") == .wrong) }
+        guard case .wait(let ms) = app.provePin(me, "0000") else { Issue.record("no wait"); return }
+        #expect(ms > 25_000)
+        // Nor does the right one open while it lasts.
+        guard case .wait = app.provePin(me, "1234") else { Issue.record("opened in the wait"); return }
+        #expect(app.pinWaitMs(me) > 0)
+    }
+
+    @Test func aRightPinForgetsTheWrongOnes() {
+        app.pins.set(me.syncId, "1234")
+        for _ in 0..<4 { _ = app.provePin(me, "0000") }
+        #expect(app.provePin(me, "1234") == .right)
+        #expect(app.provePin(me, "0000") == .wrong)
+    }
+
+    // MARK: Face ID
+
+    @Test func aFaceOpensOnlyWhatItWasAllowedTo() async {
+        app.pins.set(me.syncId, "1234")
+        let door = door()
+        #expect(!door.isOn(app, me))
+        #expect(await !door.opens(app, me))
+        allow(door, me)
+        #expect(door.isOn(app, me))
+        #expect(await door.opens(app, me))
+    }
+
+    @Test func withoutAPinThereIsNothingToStandInFor() {
+        #expect(!allow(door(), me))
+        #expect(keys.kept.isEmpty)
+    }
+
+    @Test func anUnknownFaceOpensNothing() async {
+        app.pins.set(me.syncId, "1234")
+        let door = door(looks: false)
+        allow(door, me)
+        #expect(await !door.opens(app, me))
+        #expect(door.isOn(app, me))
+    }
+
+    @Test func anotherFaceEnrolledTakesItAway() async {
+        app.pins.set(me.syncId, "1234")
+        let door = door()
+        allow(door, me)
+        keys.known.withLock { $0 = false }
+        #expect(await !door.opens(app, me))
+        #expect(!door.isOn(app, me))
+        #expect(keys.kept.isEmpty)
+    }
+
+    @Test func aChangedPinTakesItAway() async {
+        app.pins.set(me.syncId, "1234")
+        app.takeProfiles([me])
+        let door = door()
+        allow(door, me)
+        app.pins.set(me.syncId, "4321")
+        #expect(!door.isOn(app, me))
+        #expect(await !door.opens(app, me))
+        door.settle(app, signedIn: true)
+        #expect(keys.kept.isEmpty)
+    }
+
+    @Test func aDeletedProfileAndASignOutTakeItAway() {
+        let other = Profile(syncId: "t_\(UUID().uuidString)", name: "Other", color: "#60a5fa", isPrimary: false)
+        for p in [me, other] { app.pins.set(p.syncId, "1234") }
+        app.takeProfiles([me, other])
+        let door = door()
+        allow(door, me)
+        allow(door, other)
+        door.settle(app, signedIn: true)
+        #expect(keys.kept.count == 2)
+        app.takeProfiles([me])
+        door.settle(app, signedIn: true)
+        #expect(Set(keys.kept.keys) == [me.syncId])
+        // Also one the door itself knows nothing of.
+        _ = keys.keep("t_gone", 1)
+        door.settle(app, signedIn: false)
+        #expect(keys.kept.isEmpty && door.kept.isEmpty)
+    }
+
+    /// Another device set a new PIN between the old one being typed here and the offer being taken up.
+    @Test func aPinChangedBeforeTheOfferIsTakenUpAllowsNothing() async {
+        app.pins.set(me.syncId, "1234")
+        let door = door(), typed = door.stamp(app, me)
+        app.pins.set(me.syncId, "4321")
+        #expect(!door.allow(app, me, typed: typed))
+        #expect(keys.kept.isEmpty && !door.isOn(app, me))
+        #expect(await !door.opens(app, me))
+        app.pins.clear(me.syncId)
+        #expect(!door.allow(app, me, typed: typed))
+    }
+
+    /// Kept beside the keychain, which may say nothing without a face: which profiles have one, and since when.
+    @Test func whoHasOneIsKnownWithoutTheKeychain() throws {
+        let place = "t_\(UUID().uuidString)", names = try #require(UserDefaults(suiteName: place))
+        defer { names.removePersistentDomain(forName: place) }
+        names.set(["t_one": 7, "t_two": 8], forKey: "facePins")
+        #expect(FaceKeychain(names: names).kept == ["t_one": 7, "t_two": 8])
+        FaceKeychain(names: names).drop("t_one")
+        #expect(FaceKeychain(names: names).kept == ["t_two": 8])
+        FaceKeychain(names: names).clear()
+        #expect(FaceKeychain(names: names).kept.isEmpty)
+    }
+
+    @Test func theOfferComesOnceAndLeavesNothingBehind() {
+        app.pins.set(me.syncId, "1234")
+        app.takeProfiles([me])
+        let door = door()
+        #expect(door.asksFirst(app, me))
+        #expect(!door.asksFirst(app, me))
+        door.settle(app, signedIn: true)
+        #expect(!door.asksFirst(app, me))
+        door.settle(app, signedIn: false)
+        #expect(app.store.string("faceAsked") == nil)
+    }
+
+    @Test func noFaceWhileThePinWaits() async {
+        app.pins.set(me.syncId, "1234")
+        let door = door()
+        allow(door, me)
+        for _ in 0..<5 { _ = app.provePin(me, "0000") }
+        #expect(await !door.opens(app, me))
+    }
+
+    @Test func whatIsKeptSaysNothingOfThePin() {
+        let pin = app.pins.set(me.syncId, "1234")
+        allow(door(), me)
+        #expect(keys.kept == [me.syncId: pin.t])
+    }
+
+    /// A child's PIN is its parent's, and that one is typed.
+    @Test func aFaceNeverStandsInForAParentsPin() async {
+        app.pins.set(PinStore.parent(child.syncId), "1234")
+        app.pins.set(child.syncId, "1234")
+        let door = door()
+        #expect(door.stamp(app, child) == nil && !allow(door, child))
+        #expect(!door.isOn(app, child))
+        #expect(await !door.opens(app, child))
+        #expect(keys.kept.isEmpty)
+    }
+
+    // MARK: A child
+
+    @Test func aChildHasNoSettingsAndNoWayOutWithoutThePin() {
+        app.pins.set(PinStore.parent(child.syncId), "1234")
+        app.takeProfiles([me, child])
+        app.enter(child)
+        app.openSettings()
+        #expect(!app.canOpenSettings && !app.center.isOpen && !app.center.asksPin)
+        app.switchProfile()
+        #expect(app.center.asksParent)
+        #expect(app.active?.syncId == child.syncId)
+    }
+
+    // MARK: A child's daily limit
+
+    private let limited = Profile(syncId: "t_\(UUID().uuidString)", name: "Limited", color: "#60a5fa", isPrimary: false, kid: true, curfewMinutes: 30)
+    private func plays(_ app: AppModel) {
+        let film = AddonStream(json: .object(["name": .string("Film 1080p"), "url": .string("https://example.com/film.mkv")]))
+        app.play(ScoredStream(parsed: StreamParser.parse(film), score: 0, reasons: [], tier: .rough), for: SourcesRequest(title: TitleRef(id: "tt1", type: "movie", name: "Film"), videoId: "tt1"), meta: nil, others: [])
+        #expect(app.playback != nil)
+    }
+    private func used(_ seconds: Int, _ app: AppModel) { app.store.set(CurfewRecord(day: CurfewCount.today(), seconds: seconds, unlocked: false).write(), for: "curfew.\(limited.syncId)") }
+    private func isIn(_ app: AppModel) async {
+        app.takeProfiles([me, limited])
+        app.enter(limited)
+        await until { app.phase == .main }
+    }
+    private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
+    private func shown(_ app: AppModel) -> Drawn { Drawn(CurfewDoor(app: app) { Color(red: 1, green: 0, blue: 0) }.environment(app), CGSize(width: 160, height: 240)) }
+
+    @Test func onlyAFilmThatIsOpenCounts() async {
+        await isIn(app)
+        let count = CurfewCount(app)
+        count.begin(limited)
+        count.tick(limited)
+        #expect(count.record.seconds == 0)
+        plays(app)
+        count.tick(limited)
+        #expect(count.record.seconds == 1 && !count.over)
+        used(1799, app)
+        count.tick(limited)
+        #expect(count.over)
+        count.unlock(limited)
+        #expect(!count.over)
+    }
+
+    @Test func theLimitEndsTheFilmAndStandsOverEverything() async {
+        await isIn(app)
+        used(1799, app)
+        var left = 0
+        app.leavePlayer = { left += 1 }
+        plays(app)
+        app.desk.tell("A word", "")
+        let page = shown(app)
+        #expect(await page.shows { $0.red > 1000 })
+        await until { app.playback == nil }
+        #expect(app.playback == nil && left == 1 && app.desk.question == nil)
+        #expect(await page.shows { $0.red == 0 })
+        // Whatever starts one after that ends it again.
+        plays(app)
+        await until { app.playback == nil }
+        #expect(app.playback == nil)
+    }
+
+    /// The film itself, as the player's page runs it: gone, with its place kept.
+    @Test func theFilmThatEndsKeepsItsPlace() async throws {
+        await isIn(app)
+        plays(app)
+        var film = try #require(app.playback)
+        film.url = try AwayAndBackTests.file(seconds: 200); film.source = nil; film.startMs = 20_000
+        let m = FilmKeeper.shared.film(film, app)
+        await until { m.state.position >= 20 }
+        #expect(m.state.position >= 20, "\(m.state.position) of \(m.state.duration ?? 0), \(String(describing: m.failure))")
+        app.timeIsUp()
+        #expect(m.closed && app.playback == nil && FilmKeeper.shared.model == nil)
+        let left = app.home.continueWatching.first { $0.title.id == "tt1" }
+        #expect((20_000...40_000).contains(left?.offsetMs ?? 0))
+    }
+
+    @Test func aLimitUsedUpStillStandsAfterARestart() async {
+        used(1800, app)
+        let next = AppModel()
+        await isIn(next)
+        let page = shown(next)
+        #expect(await page.shows { $0.red == 0 })
+        plays(next)
+        await until { next.playback == nil }
+        #expect(next.playback == nil)
+        next.enter(me)
+        await until { next.phase == .main && next.active?.syncId == me.syncId }
+        #expect(await page.shows { $0.red > 1000 })
+    }
+
+    // MARK: Signing out
+
+    @Test func signingOutHidesEverything() async {
+        app.takeProfiles([me, child])
+        app.enter(me)
+        await app.signOut(.deleted)
+        #expect(app.profiles.isEmpty && app.active == nil && app.home.isEmpty && app.browse == nil)
+        #expect(app.gate != nil)
+    }
+}

@@ -21,29 +21,10 @@ struct TrackerPart: View {
     /// Pictures already asked for, for as long as the app runs.
     @State private var face: String?
 
-    private static let about: [Tracker: String] = [
-        .trakt: trKey("Track what you watch, bring in your watchlist, and see recommendations on Home. Connect with a short code at trakt.tv."),
-        .simkl: trKey("Keep your movie, show, and anime lists in sync. Connect with a short code to update Simkl as you watch."),
-        .mal: trKey("Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept."),
-        .aniList: trKey("Browse your anime lists in Harbor and update your episode progress as you watch. Sign in to AniList to connect."),
-    ]
-    private static let works: [Tracker: String] = [
-        .trakt: trKey("Harbor scrobbles your playback to Trakt and keeps your watchlist in sync."),
-        .simkl: trKey("Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list."),
-        .mal: trKey("Harbor keeps your MyAnimeList watch progress in sync."),
-        .aniList: trKey("Harbor shows your AniList lists on the Anime page and keeps your progress in sync."),
-    ]
-    private static let leaving: [Tracker: String] = [
-        .trakt: trKey("Disconnect Trakt? Scrobbles and syncs will stop until you reconnect."),
-        .simkl: trKey("Disconnect Simkl? Syncing will stop until you reconnect."),
-        .mal: trKey("Disconnect MyAnimeList? Your progress will stop syncing until you reconnect."),
-        .aniList: trKey("Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect."),
-    ]
-
     var body: some View {
         let state = model.center.connections[tracker] ?? Connection(own: true, connected: false, name: nil)
         VStack(alignment: .leading, spacing: 12) {
-            SettingHeading(title: tracker.label, subtitle: tr((state.connected ? Self.works : Self.about)[tracker] ?? ""))
+            SettingHeading(title: tracker.label, subtitle: tr(state.connected ? tracker.works : tracker.about))
             SettingLines {
                 if !model.isMain, let other = model.primary {
                     SettingLine(id: "\(tracker.name).whose", title: tr("Account"),
@@ -132,7 +113,7 @@ struct TrackerPart: View {
 
     private func leave() {
         let model = model, t = tracker
-        model.center.confirm(tr("Disconnect"), tr(Self.leaving[t] ?? ""), tr("Disconnect")) {
+        model.center.confirm(tr("Disconnect"), tr(t.leaving), tr("Disconnect")) {
             if model.flag(t.wears), let p = model.active { model.wear(nil, p) }
             await model.disconnect(t)
         }

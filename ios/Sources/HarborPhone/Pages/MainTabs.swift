@@ -20,7 +20,7 @@ struct MainTabs: View {
         .says(app, above: 64)
         .sensoryFeedback(.impact(weight: .light), trigger: app.extras.downloads.asked)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
-        .sheet(item: $way.settings) { SettingsSheet(opening: $0).environment(app).says(app) }
+        .modifier(SettingsLayer(app: app))
         .fullScreenCover(isPresented: Binding { film != nil } set: { _ in }) {
             if let film { PlayerPage(request: film, leaves: !app.playerCovers) { still { self.film = nil } }.environment(app) }
         }
@@ -99,8 +99,8 @@ struct StepPage: View {
         case .service(let s): ServicePage(service: s)
         case .folder(let r, let f): FolderPage(row: r, folder: f, list: nil)
         case .folderList(let r, let f, let l): FolderPage(row: r, folder: f, list: l)
-        case .addon(let a): AddonPage(addon: a)
-        case .addonOrder: AddonOrderPage()
+        case .addon(let a): StopPage(stop: .listed(a))
+        case .addonOrder: StopPage(stop: .addonOrder)
         // The Mac's alone, or the second round's: nothing on the phone opens them. Sources and search aren't steps (`Way`).
         case .sources, .search, .queue, .facts, .stats, .sports, .group, .groupList, .profile, .editProfile: EmptyView()
         }
@@ -118,12 +118,16 @@ struct StepPage: View {
     }
 }
 
-/// The profile that is on: Settings, and who is watching.
+/// The profile that is on: Settings, and who is watching. A child has only the way out.
 struct MeButton: View {
     @Environment(AppModel.self) private var app
     var body: some View {
         if let p = app.active {
-            Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
+            if p.kid {
+                Menu { Button(tr("Switch profile"), systemImage: "arrow.left.arrow.right") { app.switchProfile() } } label: { Face(profile: p, size: 34) }.accessibilityLabel(p.name)
+            } else {
+                Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
+            }
         }
     }
 }

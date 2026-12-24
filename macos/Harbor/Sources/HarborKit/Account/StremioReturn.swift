@@ -5,9 +5,9 @@ import Foundation
 public enum StremioReturn {
     public static let register = URL(string: "https://www.stremio.com/register")!
 
-    public static func page(port: UInt16) -> URL {
+    public static func page(port: UInt16, path: String = "/cb") -> URL {
         var c = URLComponents(string: "https://www.stremio.com/login")!
-        c.queryItems = [.init(name: "appName", value: "Harbor"), .init(name: "appCallback", value: "http://127.0.0.1:\(port)/cb")]
+        c.queryItems = [.init(name: "appName", value: "Harbor"), .init(name: "appCallback", value: "http://127.0.0.1:\(port)\(path)")]
         return c.url!
     }
 
@@ -20,9 +20,9 @@ public enum StremioReturn {
     }
 
     /// What the first line of an HTTP request brings.
-    public static func read(_ head: String) -> Request {
+    public static func read(_ head: String, path: String = "/cb") -> Request {
         let words = head.prefix { !$0.isNewline }.split(separator: " ")
-        guard words.count >= 2, words[0] == "GET", let c = URLComponents(string: "http://127.0.0.1\(words[1])"), c.path == "/cb" else { return .other }
+        guard words.count >= 2, words[0] == "GET", let c = URLComponents(string: "http://127.0.0.1\(words[1])"), c.path == path else { return .other }
         for name in ["key", "authKey"] {
             if let v = c.queryItems?.first(where: { $0.name == name })?.value?.trimmingCharacters(in: .whitespaces), !v.isEmpty { return .key(v) }
         }

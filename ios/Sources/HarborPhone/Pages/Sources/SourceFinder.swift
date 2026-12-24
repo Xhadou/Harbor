@@ -59,7 +59,7 @@ final class SourceFinder {
         if !again, !request.download { app.extras.debrids.prepare(desk.found.playable, for: filled) }
         change(app, asked: false)
         let saved = app.extras.downloads.saved(title: request.title.id, video: request.videoId) != nil
-        show(Self.ends(raw: desk.found.raw, saved: saved, findsNothing: app.findsNothing, mayAdd: app.canOpenSettings))
+        show(Self.ends(raw: desk.found.raw, saved: saved, findsNothing: app.findsNothing, mayAdd: app.mayAddAddons))
     }
 
     /// The viewer picks after all: what there is by now, while the rest still comes.

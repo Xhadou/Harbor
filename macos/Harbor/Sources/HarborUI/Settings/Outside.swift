@@ -131,7 +131,10 @@ enum BrowserSignIn {
     private static let anchor = Anchor()
 
     private static func sheet(_ url: URL, scheme: String) async throws -> URL? {
-        try await withCheckedThrowingContinuation { done in
+        #if targetEnvironment(simulator)
+        return nil // SafariViewService crashes there (the phone's `SafariOnly`).
+        #else
+        return try await withCheckedThrowingContinuation { done in
             let session = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) { back, error in
                 if let back {
                     done.resume(returning: back)
@@ -142,9 +145,11 @@ enum BrowserSignIn {
                 }
             }
             session.presentationContextProvider = anchor
+            session.prefersEphemeralWebBrowserSession = System.signsInAnew
             anchor.session = session
             session.start()
         }
+        #endif
     }
 
     @MainActor private final class Anchor: NSObject, ASWebAuthenticationPresentationContextProviding {

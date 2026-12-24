@@ -111,6 +111,18 @@ Titles/TitlePlay.swift
 Picker/SourceNotes.swift
 Trailers/TrailerFinder.swift
 Browse/Dropping.swift
+Account/ProfileForm.swift
+Account/VaultKey.swift
+Addons/AddonWords.swift
+Addons/AgeQuestions.swift
+Settings/BrowseRows.swift
+Settings/ContinueRows.swift
+Settings/Credits.swift
+Settings/KeyWords.swift
+Settings/StremioBrowser.swift
+Settings/TrackerFaces.swift
+Settings/TrackerWords.swift
+Subtitles/SubtitleWords.swift
 PlayerModel.swift
 Player/Playhead.swift
 Player/PlayerTools.swift
@@ -145,5 +157,6 @@ Player/SubtitleLines.swift
 Player/TrackWords.swift
 Player/EpisodeBrowser.swift
 Browse/ContinueMenu.swift
+Browse/CurfewCount.swift
 Browse/PageLooks.swift
 Browse/ListWords.swift

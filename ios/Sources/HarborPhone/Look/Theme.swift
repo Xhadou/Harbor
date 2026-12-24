@@ -9,6 +9,8 @@ enum Theme {
     static let inkMuted = Color.white.opacity(0.64)
     static let inkSubtle = Color.white.opacity(0.42)
     static let danger = Color(hex: 0xFF6961)
+    /// A switch that is on: Harbor has no accent, and the knob is white.
+    static let on = Color(white: 0.5)
 
     /// From the screen's edge to what is on a page.
     static let inset: CGFloat = 20

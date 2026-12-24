@@ -53,7 +53,7 @@ extension AppModel {
     /// From the sheet of sources to a page of Settings, which is a sheet as well: one goes before the other comes.
     func leaveSources(to page: String) {
         back()
-        Task { try? await Task.sleep(for: .milliseconds(450)); openSettings(page: page) }
+        Task { try? await Task.sleep(for: .milliseconds(450)); Way.shared.settings = .init(page: page) }
     }
 }
 
@@ -72,6 +72,8 @@ struct SourcesNone: View {
             }
         } else if desk.failures.count == desk.asked, desk.asked > 0 {
             Nothing(symbol: "wifi.exclamationmark", title: tr("No source returned a stream"), text: SourceFailures.said(desk.failures), action: tr("Try again")) { finder.turn += 1 }
+        } else if app.findsNothing, app.canOpenSettings, let why = app.addonsRefused {
+            Nothing(symbol: "lock", title: tr("No sources found"), text: why, action: tr("Switch profile")) { app.back(); app.switchProfile() }
         } else if found.raw == 0 {
             Nothing(symbol: "magnifyingglass", title: tr("No sources found"),
                     text: desk.asked == 0 ? nil : desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }

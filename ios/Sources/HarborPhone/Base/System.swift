@@ -4,6 +4,7 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 typealias SystemPicture = UIImage
 
@@ -40,8 +41,20 @@ enum System {
     /// To the app a link belongs to.
     static func handOver(_ page: URL) { UIApplication.shared.open(page) }
 
+    /// A save the account's lock keeps from being made.
+    static let cannotWrite = trKey("Nothing was changed: this device can't write to your account right now. Sign in to Harbor again, then try once more.")
+    /// Whether a sign-in page opened over the app begins with nobody signed in.
+    static let signsInAnew = true
+
     @discardableResult
     static func copy(_ text: String) -> Bool { UIPasteboard.general.string = text; return true }
+
+    /// What opens an account: never on the clipboards of the owner's other devices, and gone from this one after `seconds`.
+    static func copy(secret text: String, seconds: Double? = nil) {
+        var options: [UIPasteboard.OptionsKey: Any] = [.localOnly: true]
+        if let seconds { options[.expirationDate] = Date().addingTimeInterval(seconds) }
+        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: options)
+    }
 
     /// Said by VoiceOver.
     static func announce(_ text: String) { AccessibilityNotification.Announcement(text).post() }

@@ -10406,5 +10406,948 @@
     "es": "No se pudo cargar más.",
     "tr": "Daha fazlası yüklenemedi.",
     "vi": "Không thể tải thêm."
+  },
+  "Addons are asked in this order.": {
+    "ar": "تُستعلَم الإضافات بهذا الترتيب.",
+    "zh": "插件会按此顺序查询。",
+    "fr": "Les extensions sont interrogées dans cet ordre.",
+    "de": "Add-ons werden in dieser Reihenfolge gefragt.",
+    "hi": "ऐडऑन से इसी क्रम में पूछा जाता है।",
+    "id": "Addon ditanyai dalam urutan ini.",
+    "it": "Gli addon vengono interrogati in quest'ordine.",
+    "ja": "アドオンにはこの順番で問い合わせます。",
+    "ko": "애드온은 이 순서대로 조회됩니다.",
+    "pl": "Dodatki są odpytywane w tej kolejności.",
+    "pt": "Os addons são consultados nesta ordem.",
+    "ru": "Аддоны опрашиваются в этом порядке.",
+    "es": "Los addons se consultan en este orden.",
+    "tr": "Eklentilere bu sırayla sorulur.",
+    "vi": "Các addon được hỏi theo thứ tự này."
+  },
+  "Allow managing Stremio account": {
+    "ar": "السماح بإدارة حساب Stremio",
+    "zh": "允许管理 Stremio 账户",
+    "fr": "Autoriser la gestion du compte Stremio",
+    "de": "Verwalten des Stremio-Kontos erlauben",
+    "hi": "Stremio खाता प्रबंधित करने दें",
+    "id": "Izinkan mengelola akun Stremio",
+    "it": "Consenti la gestione dell'account Stremio",
+    "ja": "Stremioアカウントの管理を許可",
+    "ko": "Stremio 계정 관리 허용",
+    "pl": "Zezwól na zarządzanie kontem Stremio",
+    "pt": "Permitir gerenciar a conta Stremio",
+    "ru": "Разрешить управление аккаунтом Stremio",
+    "es": "Permitir gestionar la cuenta de Stremio",
+    "tr": "Stremio hesabını yönetmeye izin ver",
+    "vi": "Cho phép quản lý tài khoản Stremio"
+  },
+  "Approve Harbor on AniList's page, copy the token it shows, or the page's address, and paste it below.": {
+    "ar": "وافق على Harbor في صفحة AniList، ثم انسخ الرمز المميز الذي تعرضه أو عنوان الصفحة والصقه أدناه.",
+    "zh": "在 AniList 页面上批准 Harbor，复制它显示的令牌或页面地址，然后粘贴到下方。",
+    "fr": "Approuvez Harbor sur la page d'AniList, copiez le jeton affiché ou l'adresse de la page, puis collez-le ci-dessous.",
+    "de": "Erlaube Harbor auf der Seite von AniList, kopiere das angezeigte Token oder die Adresse der Seite und füge es unten ein.",
+    "hi": "AniList के पेज पर Harbor को मंज़ूरी दें, दिखाया गया टोकन या पेज का पता कॉपी करें और नीचे पेस्ट करें।",
+    "id": "Setujui Harbor di halaman AniList, salin token yang ditampilkan atau alamat halamannya, lalu tempel di bawah.",
+    "it": "Approva Harbor sulla pagina di AniList, copia il token mostrato o l'indirizzo della pagina e incollalo qui sotto.",
+    "ja": "AniListのページでHarborを承認し、表示されたトークンまたはページのアドレスをコピーして、下に貼り付けてください。",
+    "ko": "AniList 페이지에서 Harbor를 승인하고, 표시된 토큰이나 페이지 주소를 복사해 아래에 붙여넣으세요.",
+    "pl": "Zatwierdź Harbor na stronie AniList, skopiuj pokazany token lub adres strony i wklej poniżej.",
+    "pt": "Aprove o Harbor na página do AniList, copie o token mostrado ou o endereço da página e cole abaixo.",
+    "ru": "Разрешите доступ Harbor на странице AniList, скопируйте показанный токен или адрес страницы и вставьте ниже.",
+    "es": "Aprueba Harbor en la página de AniList, copia el token que muestra o la dirección de la página y pégalo abajo.",
+    "tr": "AniList sayfasında Harbor'ı onayla, gösterilen jetonu ya da sayfanın adresini kopyala ve aşağıya yapıştır.",
+    "vi": "Chấp thuận Harbor trên trang AniList, sao chép mã token hiển thị hoặc địa chỉ trang rồi dán vào bên dưới."
+  },
+  "Approve Harbor on its page. If it doesn't come back by itself, paste the code it shows below.": {
+    "ar": "وافق على Harbor في صفحته. وإن لم تعد من تلقاء نفسها، فالصق الرمز المعروض أدناه.",
+    "zh": "在其页面上批准 Harbor。如果没有自动返回，请将显示的代码粘贴到下方。",
+    "fr": "Approuvez Harbor sur sa page. Si elle ne revient pas d'elle-même, collez ci-dessous le code affiché.",
+    "de": "Erlaube Harbor auf der Seite. Kommt sie nicht von selbst zurück, füge den angezeigten Code unten ein.",
+    "hi": "उसके पेज पर Harbor को मंज़ूरी दें। अगर वह अपने आप वापस न आए, तो दिखाया गया कोड नीचे पेस्ट करें।",
+    "id": "Setujui Harbor di halamannya. Jika tidak kembali sendiri, tempel kode yang ditampilkan di bawah.",
+    "it": "Approva Harbor sulla sua pagina. Se non torna da sola, incolla qui sotto il codice mostrato.",
+    "ja": "そのページでHarborを承認してください。自動で戻らない場合は、表示されたコードを下に貼り付けてください。",
+    "ko": "해당 페이지에서 Harbor를 승인하세요. 자동으로 돌아오지 않으면 표시된 코드를 아래에 붙여넣으세요.",
+    "pl": "Zatwierdź Harbor na jego stronie. Jeśli nie wróci sama, wklej poniżej pokazany kod.",
+    "pt": "Aprove o Harbor na página. Se ela não voltar sozinha, cole abaixo o código mostrado.",
+    "ru": "Разрешите доступ Harbor на странице сервиса. Если возврат не произойдёт сам, вставьте показанный код ниже.",
+    "es": "Aprueba Harbor en su página. Si no vuelve sola, pega abajo el código que muestra.",
+    "tr": "Harbor'ı kendi sayfasında onayla. Kendiliğinden geri dönmezse gösterilen kodu aşağıya yapıştır.",
+    "vi": "Chấp thuận Harbor trên trang của dịch vụ. Nếu trang không tự quay lại, hãy dán mã hiển thị vào bên dưới."
+  },
+  "Authorization was denied. Try again if this was unintentional.": {
+    "ar": "رُفض التفويض. حاول مجددًا إن لم يكن ذلك مقصودًا.",
+    "zh": "授权被拒绝。如果并非有意，请重试。",
+    "fr": "L'autorisation a été refusée. Réessayez si ce n'était pas voulu.",
+    "de": "Die Freigabe wurde abgelehnt. Versuch es noch einmal, falls das ein Versehen war.",
+    "hi": "अनुमति अस्वीकार कर दी गई। अगर यह ग़लती से हुआ, तो फिर कोशिश करें।",
+    "id": "Otorisasi ditolak. Coba lagi jika ini tidak disengaja.",
+    "it": "L'autorizzazione è stata negata. Riprova se non era intenzionale.",
+    "ja": "認証が拒否されました。意図したものでない場合は、もう一度お試しください。",
+    "ko": "인증이 거부되었습니다. 의도한 것이 아니라면 다시 시도하세요.",
+    "pl": "Odmówiono autoryzacji. Spróbuj ponownie, jeśli to pomyłka.",
+    "pt": "A autorização foi negada. Tente de novo se não foi intencional.",
+    "ru": "В доступе отказано. Попробуйте ещё раз, если это вышло случайно.",
+    "es": "Se denegó la autorización. Inténtalo de nuevo si no fue intencionado.",
+    "tr": "Yetkilendirme reddedildi. Bilerek yapmadıysan yeniden dene.",
+    "vi": "Yêu cầu cấp quyền đã bị từ chối. Hãy thử lại nếu đây là nhầm lẫn."
+  },
+  "Category": {
+    "ar": "الفئة",
+    "zh": "类别",
+    "fr": "Catégorie",
+    "de": "Kategorie",
+    "hi": "श्रेणी",
+    "id": "Kategori",
+    "it": "Categoria",
+    "ja": "カテゴリ",
+    "ko": "카테고리",
+    "pl": "Kategoria",
+    "pt": "Categoria",
+    "ru": "Категория",
+    "es": "Categoría",
+    "tr": "Kategori",
+    "vi": "Thể loại"
+  },
+  "Copied once. Afterwards this profile keeps its own copy.": {
+    "ar": "يُنسخ مرة واحدة. وبعدها يحتفظ هذا الملف الشخصي بنسخته الخاصة.",
+    "zh": "只复制一次。之后此个人资料保留自己的副本。",
+    "fr": "Copié une seule fois. Ensuite, ce profil garde sa propre copie.",
+    "de": "Wird einmal kopiert. Danach behält dieses Profil seine eigene Kopie.",
+    "hi": "एक बार कॉपी होता है। उसके बाद यह प्रोफ़ाइल अपनी प्रति रखती है।",
+    "id": "Disalin sekali. Setelah itu profil ini menyimpan salinannya sendiri.",
+    "it": "Copiato una sola volta. Poi questo profilo tiene la sua copia.",
+    "ja": "コピーは一度だけです。その後、このプロフィールは自分のコピーを保持します。",
+    "ko": "한 번만 복사됩니다. 이후 이 프로필은 자체 사본을 유지합니다.",
+    "pl": "Kopiowane raz. Potem ten profil ma własną kopię.",
+    "pt": "Copiado uma vez. Depois disso, este perfil mantém a própria cópia.",
+    "ru": "Копируется один раз. Дальше у профиля остаётся своя копия.",
+    "es": "Se copia una vez. Después, este perfil conserva su propia copia.",
+    "tr": "Bir kez kopyalanır. Sonrasında bu profil kendi kopyasını tutar.",
+    "vi": "Chỉ sao chép một lần. Sau đó hồ sơ này giữ bản sao riêng."
+  },
+  "Downloads and storage": {
+    "ar": "التنزيلات والتخزين",
+    "zh": "下载与存储",
+    "fr": "Téléchargements et stockage",
+    "de": "Downloads und Speicher",
+    "hi": "डाउनलोड और स्टोरेज",
+    "id": "Unduhan dan penyimpanan",
+    "it": "Download e archiviazione",
+    "ja": "ダウンロードとストレージ",
+    "ko": "다운로드 및 저장 공간",
+    "pl": "Pobrane i pamięć",
+    "pt": "Downloads e armazenamento",
+    "ru": "Загрузки и хранилище",
+    "es": "Descargas y almacenamiento",
+    "tr": "İndirilenler ve depolama",
+    "vi": "Tải xuống và bộ nhớ"
+  },
+  "Every row goes back to its place and its name.": {
+    "ar": "يعود كل صف إلى مكانه واسمه.",
+    "zh": "每一行都会恢复原来的位置和名称。",
+    "fr": "Chaque rangée retrouve sa place et son nom.",
+    "de": "Jede Reihe bekommt ihren Platz und ihren Namen zurück.",
+    "hi": "हर पंक्ति अपनी जगह और अपने नाम पर लौट आती है।",
+    "id": "Setiap baris kembali ke tempat dan namanya.",
+    "it": "Ogni riga torna al suo posto e al suo nome.",
+    "ja": "すべての列が元の位置と名前に戻ります。",
+    "ko": "모든 행이 원래 위치와 이름으로 돌아갑니다.",
+    "pl": "Każdy rząd wraca na swoje miejsce i do swojej nazwy.",
+    "pt": "Cada fileira volta ao seu lugar e ao seu nome.",
+    "ru": "Каждый ряд вернётся на своё место и к своему названию.",
+    "es": "Cada fila vuelve a su sitio y a su nombre.",
+    "tr": "Her satır yerine ve adına geri döner.",
+    "vi": "Mỗi hàng trở về vị trí và tên ban đầu."
+  },
+  "Everyone whose face or finger opens this device could open the profile too.": {
+    "ar": "كل من يفتح وجهه أو إصبعه هذا الجهاز يمكنه فتح الملف الشخصي أيضًا.",
+    "zh": "任何能用面容或指纹解锁此设备的人，也能打开此个人资料。",
+    "fr": "Toute personne dont le visage ou le doigt déverrouille cet appareil pourra aussi ouvrir le profil.",
+    "de": "Wer dieses Gerät mit Gesicht oder Finger entsperrt, kann auch das Profil öffnen.",
+    "hi": "जिसका भी चेहरा या उँगली इस डिवाइस को खोलती है, वह प्रोफ़ाइल भी खोल सकेगा।",
+    "id": "Siapa pun yang wajah atau jarinya membuka perangkat ini juga bisa membuka profil ini.",
+    "it": "Chiunque sblocchi questo dispositivo con il volto o il dito potrà aprire anche il profilo.",
+    "ja": "顔や指でこのデバイスを開ける人は、プロフィールも開けます。",
+    "ko": "얼굴이나 손가락으로 이 기기를 여는 사람은 누구나 프로필도 열 수 있습니다.",
+    "pl": "Każdy, czyja twarz lub palec odblokowuje to urządzenie, otworzy też profil.",
+    "pt": "Quem desbloqueia este dispositivo com o rosto ou o dedo também poderá abrir o perfil.",
+    "ru": "Любой, чьё лицо или палец открывает это устройство, сможет открыть и профиль.",
+    "es": "Cualquiera cuya cara o dedo abra este dispositivo podrá abrir también el perfil.",
+    "tr": "Yüzü ya da parmağı bu cihazı açan herkes profili de açabilir.",
+    "vi": "Bất kỳ ai mở được thiết bị này bằng khuôn mặt hoặc vân tay cũng có thể mở hồ sơ."
+  },
+  "Library and addons stay separate. Stremio is optional: sign in later in Settings, or not at all.": {
+    "ar": "تبقى المكتبة والإضافات منفصلة. Stremio اختياري: سجّل الدخول لاحقًا من الإعدادات، أو لا تسجّل أبدًا.",
+    "zh": "片库和插件保持独立。Stremio 是可选的：可稍后在设置中登录，也可以不登录。",
+    "fr": "La bibliothèque et les extensions restent séparées. Stremio est facultatif : connectez-vous plus tard dans les réglages, ou pas du tout.",
+    "de": "Bibliothek und Add-ons bleiben getrennt. Stremio ist freiwillig: Melde dich später in den Einstellungen an oder gar nicht.",
+    "hi": "लाइब्रेरी और ऐडऑन अलग रहते हैं। Stremio वैकल्पिक है: बाद में सेटिंग्स में साइन इन करें, या बिल्कुल न करें।",
+    "id": "Pustaka dan addon tetap terpisah. Stremio bersifat opsional: masuk nanti di Pengaturan, atau tidak sama sekali.",
+    "it": "Libreria e addon restano separati. Stremio è facoltativo: accedi più tardi dalle impostazioni, o non farlo affatto.",
+    "ja": "ライブラリとアドオンは別々のままです。Stremioは任意です。後で設定からサインインしても、しなくてもかまいません。",
+    "ko": "라이브러리와 애드온은 따로 유지됩니다. Stremio는 선택 사항입니다. 나중에 설정에서 로그인하거나 하지 않아도 됩니다.",
+    "pl": "Biblioteka i dodatki pozostają osobne. Stremio jest opcjonalne: zaloguj się później w ustawieniach albo wcale.",
+    "pt": "A biblioteca e os addons ficam separados. O Stremio é opcional: entre depois em Ajustes, ou nunca.",
+    "ru": "Библиотека и аддоны остаются отдельными. Stremio необязателен: войдите позже в настройках или не входите вовсе.",
+    "es": "La biblioteca y los addons quedan separados. Stremio es opcional: inicia sesión más tarde en Ajustes, o no lo hagas.",
+    "tr": "Kitaplık ve eklentiler ayrı kalır. Stremio isteğe bağlıdır: daha sonra Ayarlar'dan giriş yap ya da hiç yapma.",
+    "vi": "Thư viện và addon được giữ riêng. Stremio là tùy chọn: đăng nhập sau trong Cài đặt, hoặc không cần."
+  },
+  "Locked tabs": {
+    "ar": "التبويبات المقفلة",
+    "zh": "锁定的标签页",
+    "fr": "Onglets verrouillés",
+    "de": "Gesperrte Tabs",
+    "hi": "लॉक किए गए टैब",
+    "id": "Tab terkunci",
+    "it": "Schede bloccate",
+    "ja": "ロックするタブ",
+    "ko": "잠긴 탭",
+    "pl": "Zablokowane karty",
+    "pt": "Abas bloqueadas",
+    "ru": "Заблокированные вкладки",
+    "es": "Pestañas bloqueadas",
+    "tr": "Kilitli sekmeler",
+    "vi": "Tab bị khóa"
+  },
+  "Nothing on this device is syncing. Sign in again and it carries on.": {
+    "ar": "لا شيء يتزامن على هذا الجهاز. سجّل الدخول مجددًا ليتابع.",
+    "zh": "此设备上的内容未在同步。重新登录即可继续。",
+    "fr": "Rien ne se synchronise sur cet appareil. Reconnectez-vous et tout reprendra.",
+    "de": "Auf diesem Gerät wird nichts abgeglichen. Melde dich wieder an, dann geht es weiter.",
+    "hi": "इस डिवाइस पर कुछ भी सिंक नहीं हो रहा। फिर से साइन इन करें और यह जारी रहेगा।",
+    "id": "Tidak ada yang disinkronkan di perangkat ini. Masuk lagi dan semuanya berlanjut.",
+    "it": "Su questo dispositivo non si sincronizza nulla. Accedi di nuovo e tutto riprende.",
+    "ja": "このデバイスでは何も同期されていません。もう一度サインインすると再開します。",
+    "ko": "이 기기에서는 아무것도 동기화되지 않습니다. 다시 로그인하면 이어집니다.",
+    "pl": "Na tym urządzeniu nic się nie synchronizuje. Zaloguj się ponownie, a ruszy dalej.",
+    "pt": "Nada está sincronizando neste dispositivo. Entre de novo e tudo continua.",
+    "ru": "На этом устройстве ничего не синхронизируется. Войдите снова, и всё продолжится.",
+    "es": "En este dispositivo no se sincroniza nada. Vuelve a iniciar sesión y seguirá.",
+    "tr": "Bu cihazda hiçbir şey eşitlenmiyor. Yeniden giriş yap, kaldığı yerden sürsün.",
+    "vi": "Không có gì đang đồng bộ trên thiết bị này. Đăng nhập lại để tiếp tục."
+  },
+  "Open it in a regular browser, set it up there, then come back and paste the install link.": {
+    "ar": "افتحها في متصفح عادي وأعدّها هناك، ثم عد والصق رابط التثبيت.",
+    "zh": "在普通浏览器中打开并完成设置，然后回来粘贴安装链接。",
+    "fr": "Ouvrez-la dans un navigateur, configurez-la là-bas, puis revenez coller le lien d'installation.",
+    "de": "Öffne die Seite im Browser, richte alles dort ein, komm dann zurück und füge den Installationslink ein.",
+    "hi": "इसे किसी सामान्य ब्राउज़र में खोलें, वहाँ सेट अप करें, फिर वापस आकर इंस्टॉल लिंक पेस्ट करें।",
+    "id": "Buka di browser biasa, atur di sana, lalu kembali dan tempel tautan pemasangan.",
+    "it": "Aprila in un normale browser, configurala lì, poi torna e incolla il link di installazione.",
+    "ja": "通常のブラウザで開いて設定し、戻ってインストールリンクを貼り付けてください。",
+    "ko": "일반 브라우저에서 열어 설정한 다음, 돌아와서 설치 링크를 붙여넣으세요.",
+    "pl": "Otwórz ją w zwykłej przeglądarce, skonfiguruj tam, a potem wróć i wklej link instalacji.",
+    "pt": "Abra em um navegador comum, configure por lá, depois volte e cole o link de instalação.",
+    "ru": "Откройте её в обычном браузере, настройте там, затем вернитесь и вставьте ссылку установки.",
+    "es": "Ábrela en un navegador normal, configúrala allí, luego vuelve y pega el enlace de instalación.",
+    "tr": "Normal bir tarayıcıda aç, orada ayarla, sonra geri dönüp kurulum bağlantısını yapıştır.",
+    "vi": "Mở trang trong trình duyệt thường, thiết lập ở đó, rồi quay lại và dán liên kết cài đặt."
+  },
+  "Open the profile without typing its PIN.": {
+    "ar": "فتح الملف الشخصي دون كتابة رمز PIN.",
+    "zh": "无需输入 PIN 即可打开此个人资料。",
+    "fr": "Ouvrir le profil sans saisir son code PIN.",
+    "de": "Das Profil öffnen, ohne die PIN einzugeben.",
+    "hi": "PIN डाले बिना प्रोफ़ाइल खोलें।",
+    "id": "Buka profil tanpa mengetik PIN-nya.",
+    "it": "Apri il profilo senza digitare il PIN.",
+    "ja": "PINを入力せずにプロフィールを開きます。",
+    "ko": "PIN을 입력하지 않고 프로필을 엽니다.",
+    "pl": "Otwieraj profil bez wpisywania kodu PIN.",
+    "pt": "Abrir o perfil sem digitar o PIN.",
+    "ru": "Открывать профиль без ввода PIN-кода.",
+    "es": "Abrir el perfil sin escribir su PIN.",
+    "tr": "PIN yazmadan profili aç.",
+    "vi": "Mở hồ sơ mà không cần nhập mã PIN."
+  },
+  "Open {name} with {face}?": {
+    "ar": "هل تريد فتح {name} باستخدام {face}؟",
+    "zh": "用{face}打开 {name}？",
+    "fr": "Ouvrir {name} avec {face} ?",
+    "de": "{name} mit {face} öffnen?",
+    "hi": "{name} को {face} से खोलें?",
+    "id": "Buka {name} dengan {face}?",
+    "it": "Aprire {name} con {face}?",
+    "ja": "{face}で{name}を開きますか？",
+    "ko": "{face}(으)로 {name}을(를) 열까요?",
+    "pl": "Otwierać {name} przez {face}?",
+    "pt": "Abrir {name} com {face}?",
+    "ru": "Открывать {name} через {face}?",
+    "es": "¿Abrir {name} con {face}?",
+    "tr": "{name}, {face} ile açılsın mı?",
+    "vi": "Mở {name} bằng {face}?"
+  },
+  "Open {site} and enter this code there.": {
+    "ar": "افتح {site} وأدخل هذا الرمز هناك.",
+    "zh": "打开 {site} 并在那里输入此代码。",
+    "fr": "Ouvrez {site} et saisissez-y ce code.",
+    "de": "Öffne {site} und gib dort diesen Code ein.",
+    "hi": "{site} खोलें और वहाँ यह कोड डालें।",
+    "id": "Buka {site} dan masukkan kode ini di sana.",
+    "it": "Apri {site} e inserisci lì questo codice.",
+    "ja": "{site}を開いて、このコードを入力してください。",
+    "ko": "{site}을(를) 열고 이 코드를 입력하세요.",
+    "pl": "Otwórz {site} i wpisz tam ten kod.",
+    "pt": "Abra {site} e digite este código lá.",
+    "ru": "Откройте {site} и введите там этот код.",
+    "es": "Abre {site} e introduce allí este código.",
+    "tr": "{site} sayfasını aç ve bu kodu oraya gir.",
+    "vi": "Mở {site} và nhập mã này ở đó."
+  },
+  "Profiles and what they watched are hidden on this device until the same account signs in again.": {
+    "ar": "تُخفى الملفات الشخصية وما شاهدته على هذا الجهاز إلى أن يسجّل الحساب نفسه الدخول مجددًا.",
+    "zh": "在同一账户重新登录之前，个人资料及其观看内容会在此设备上隐藏。",
+    "fr": "Les profils et ce qu'ils ont regardé sont masqués sur cet appareil jusqu'à ce que le même compte se reconnecte.",
+    "de": "Profile und was sie gesehen haben, sind auf diesem Gerät verborgen, bis sich dasselbe Konto wieder anmeldet.",
+    "hi": "जब तक वही खाता फिर से साइन इन न करे, प्रोफ़ाइलें और उनका देखा हुआ इस डिवाइस पर छिपा रहता है।",
+    "id": "Profil dan tontonannya disembunyikan di perangkat ini sampai akun yang sama masuk lagi.",
+    "it": "I profili e ciò che hanno guardato restano nascosti su questo dispositivo finché lo stesso account non accede di nuovo.",
+    "ja": "同じアカウントが再びサインインするまで、プロフィールと視聴内容はこのデバイスで非表示になります。",
+    "ko": "같은 계정이 다시 로그인할 때까지 이 기기에서 프로필과 시청 내역이 숨겨집니다.",
+    "pl": "Profile i to, co oglądały, są ukryte na tym urządzeniu, dopóki to samo konto znów się nie zaloguje.",
+    "pt": "Os perfis e o que eles assistiram ficam ocultos neste dispositivo até a mesma conta entrar de novo.",
+    "ru": "Профили и всё просмотренное скрыты на этом устройстве, пока тот же аккаунт не войдёт снова.",
+    "es": "Los perfiles y lo que han visto quedan ocultos en este dispositivo hasta que la misma cuenta vuelva a iniciar sesión.",
+    "tr": "Aynı hesap yeniden giriş yapana kadar profiller ve izledikleri bu cihazda gizlenir.",
+    "vi": "Hồ sơ và nội dung đã xem sẽ bị ẩn trên thiết bị này cho đến khi cùng tài khoản đăng nhập lại."
+  },
+  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this device, and your other devices are signed out. Stremio and your other services keep what they have.": {
+    "ar": "سيؤدي هذا إلى حذف {username} وصفحته العامة وأصدقائه وكل ما تمت مزامنته معه. لا يمكن التراجع عن ذلك. تُزال ملفاته الشخصية من هذا الجهاز، ويُسجَّل خروج أجهزتك الأخرى. ويحتفظ Stremio وخدماتك الأخرى بما لديها.",
+    "zh": "这将删除 {username}、其公开页面、好友以及同步到该账户的所有内容，且无法撤销。其个人资料会从此设备移除，你的其他设备会退出登录。Stremio 和你的其他服务会保留它们已有的内容。",
+    "fr": "Cela supprime {username}, sa page publique, ses amis et tout ce qui y est synchronisé. C'est irréversible. Ses profils sont retirés de cet appareil et vos autres appareils sont déconnectés. Stremio et vos autres services gardent ce qu'ils ont.",
+    "de": "Das löscht {username}, die öffentliche Seite, die Freunde und alles, was damit abgeglichen wurde. Es lässt sich nicht rückgängig machen. Die Profile werden von diesem Gerät entfernt und deine anderen Geräte abgemeldet. Stremio und deine anderen Dienste behalten, was sie haben.",
+    "hi": "इससे {username}, उसका सार्वजनिक पेज, उसके दोस्त और उससे सिंक की गई हर चीज़ मिट जाती है। इसे वापस नहीं किया जा सकता। उसकी प्रोफ़ाइलें इस डिवाइस से हट जाती हैं और आपके बाकी डिवाइस साइन आउट हो जाते हैं। Stremio और आपकी दूसरी सेवाओं का डेटा उनके पास बना रहता है।",
+    "id": "Ini menghapus {username}, halaman publiknya, teman-temannya, dan semua yang disinkronkan ke sana. Tidak bisa dibatalkan. Profilnya dihapus dari perangkat ini, dan perangkat Anda yang lain dikeluarkan. Stremio dan layanan Anda yang lain tetap menyimpan apa yang mereka miliki.",
+    "it": "Questo elimina {username}, la sua pagina pubblica, i suoi amici e tutto ciò che vi è sincronizzato. Non si può annullare. I suoi profili vengono rimossi da questo dispositivo e gli altri tuoi dispositivi vengono disconnessi. Stremio e gli altri tuoi servizi conservano ciò che hanno.",
+    "ja": "{username}、その公開ページ、フレンド、同期されたすべてのデータが削除されます。取り消すことはできません。プロフィールはこのデバイスから削除され、他のデバイスはサインアウトされます。Stremioや他のサービスのデータはそのまま残ります。",
+    "ko": "{username} 계정과 공개 페이지, 친구, 동기화된 모든 항목이 삭제됩니다. 되돌릴 수 없습니다. 프로필은 이 기기에서 제거되고 다른 기기는 로그아웃됩니다. Stremio와 다른 서비스의 데이터는 그대로 유지됩니다.",
+    "pl": "To usuwa {username}, jego stronę publiczną, znajomych i wszystko, co z nim zsynchronizowano. Nie można tego cofnąć. Jego profile znikną z tego urządzenia, a pozostałe urządzenia zostaną wylogowane. Stremio i inne usługi zachowają to, co mają.",
+    "pt": "Isso exclui {username}, sua página pública, seus amigos e tudo o que está sincronizado. Não dá para desfazer. Os perfis são removidos deste dispositivo e seus outros dispositivos são desconectados. O Stremio e seus outros serviços mantêm o que têm.",
+    "ru": "Будут удалены {username}, публичная страница, друзья и всё, что с ним синхронизировано. Отменить это нельзя. Профили будут удалены с этого устройства, а на других устройствах будет выполнен выход. Stremio и другие сервисы сохранят свои данные.",
+    "es": "Esto elimina {username}, su página pública, sus amigos y todo lo que tenga sincronizado. No se puede deshacer. Sus perfiles se quitan de este dispositivo y se cierra la sesión en tus otros dispositivos. Stremio y tus otros servicios conservan lo que tienen.",
+    "tr": "Bu işlem {username} hesabını, herkese açık sayfasını, arkadaşlarını ve ona eşitlenen her şeyi siler. Geri alınamaz. Profilleri bu cihazdan kaldırılır, diğer cihazlarının oturumu kapatılır. Stremio ve diğer hizmetlerin ellerindekini korur.",
+    "vi": "Thao tác này xóa {username}, trang công khai, bạn bè và mọi thứ đã đồng bộ với tài khoản. Không thể hoàn tác. Các hồ sơ sẽ bị gỡ khỏi thiết bị này và các thiết bị khác của bạn sẽ bị đăng xuất. Stremio và các dịch vụ khác vẫn giữ dữ liệu của chúng."
+  },
+  "Use {face}": {
+    "ar": "استخدام {face}",
+    "zh": "使用{face}",
+    "fr": "Utiliser {face}",
+    "de": "{face} verwenden",
+    "hi": "{face} इस्तेमाल करें",
+    "id": "Gunakan {face}",
+    "it": "Usa {face}",
+    "ja": "{face}を使用",
+    "ko": "{face} 사용",
+    "pl": "Używaj {face}",
+    "pt": "Usar {face}",
+    "ru": "Использовать {face}",
+    "es": "Usar {face}",
+    "tr": "{face} kullan",
+    "vi": "Dùng {face}"
+  },
+  "Works with email, Facebook, and Apple accounts.": {
+    "ar": "يعمل مع حسابات البريد الإلكتروني وFacebook وApple.",
+    "zh": "支持邮箱、Facebook 和 Apple 账户。",
+    "fr": "Fonctionne avec les comptes e-mail, Facebook et Apple.",
+    "de": "Geht mit E-Mail-, Facebook- und Apple-Konten.",
+    "hi": "ईमेल, Facebook और Apple खातों के साथ काम करता है।",
+    "id": "Berfungsi dengan akun email, Facebook, dan Apple.",
+    "it": "Funziona con account email, Facebook e Apple.",
+    "ja": "メール、Facebook、Appleのアカウントに対応しています。",
+    "ko": "이메일, Facebook, Apple 계정을 사용할 수 있습니다.",
+    "pl": "Działa z kontami e-mail, Facebook i Apple.",
+    "pt": "Funciona com contas de e-mail, Facebook e Apple.",
+    "ru": "Подходят аккаунты с почтой, Facebook и Apple.",
+    "es": "Funciona con cuentas de correo, Facebook y Apple.",
+    "tr": "E-posta, Facebook ve Apple hesaplarıyla çalışır.",
+    "vi": "Dùng được với tài khoản email, Facebook và Apple."
+  },
+  "Diary, friends and recommendations need the full mode.": {
+    "ar": "تحتاج اليوميات والأصدقاء والتوصيات إلى الوضع الكامل.",
+    "zh": "日记、好友和推荐需要完整模式。",
+    "fr": "Le journal, les amis et les recommandations nécessitent le mode complet.",
+    "de": "Tagebuch, Freunde und Empfehlungen brauchen den vollen Modus.",
+    "hi": "डायरी, दोस्त और सुझावों के लिए पूरा मोड चाहिए।",
+    "id": "Diari, teman, dan rekomendasi memerlukan mode penuh.",
+    "it": "Diario, amici e consigli richiedono la modalità completa.",
+    "ja": "日記、フレンド、おすすめにはフルモードが必要です。",
+    "ko": "다이어리, 친구, 추천은 전체 모드가 필요합니다.",
+    "pl": "Dziennik, znajomi i polecenia wymagają pełnego trybu.",
+    "pt": "Diário, amigos e recomendações precisam do modo completo.",
+    "ru": "Для дневника, друзей и рекомендаций нужен полный режим.",
+    "es": "El diario, los amigos y las recomendaciones necesitan el modo completo.",
+    "tr": "Günlük, arkadaşlar ve öneriler için tam mod gerekir.",
+    "vi": "Nhật ký, bạn bè và đề xuất cần chế độ đầy đủ."
+  },
+  "The first one that is there is used.": {
+    "ar": "يُستخدم أول ما يتوفر منها.",
+    "zh": "使用第一个可用的。",
+    "fr": "Le premier disponible est utilisé.",
+    "de": "Verwendet wird, was davon zuerst vorhanden ist.",
+    "hi": "इनमें से जो पहला मौजूद हो, वही इस्तेमाल होता है।",
+    "id": "Yang pertama tersedia akan dipakai.",
+    "it": "Si usa il primo disponibile.",
+    "ja": "最初に見つかったものが使われます。",
+    "ko": "가장 먼저 있는 것이 사용됩니다.",
+    "pl": "Używany jest pierwszy dostępny.",
+    "pt": "É usado o primeiro que estiver disponível.",
+    "ru": "Используется первый из доступных.",
+    "es": "Se usa el primero que esté disponible.",
+    "tr": "Mevcut olan ilki kullanılır.",
+    "vi": "Mục đầu tiên có sẵn sẽ được dùng."
+  },
+  "They keep what you watch, on every device and outside Harbor.": {
+    "ar": "تحتفظ بما تشاهده على كل جهاز وخارج Harbor.",
+    "zh": "它们会记录你观看的内容，在每台设备上，也在 Harbor 之外。",
+    "fr": "Ils gardent ce que vous regardez, sur tous les appareils et en dehors de Harbor.",
+    "de": "Sie merken sich, was du schaust, auf jedem Gerät und auch außerhalb von Harbor.",
+    "hi": "ये आपका देखा हुआ हर डिवाइस पर और Harbor के बाहर भी सँभालकर रखते हैं।",
+    "id": "Layanan ini menyimpan apa yang Anda tonton, di setiap perangkat dan di luar Harbor.",
+    "it": "Conservano ciò che guardi, su ogni dispositivo e fuori da Harbor.",
+    "ja": "視聴した作品を、すべてのデバイスとHarborの外でも記録します。",
+    "ko": "시청한 내용을 모든 기기와 Harbor 밖에서도 기록합니다.",
+    "pl": "Zapamiętują, co oglądasz, na każdym urządzeniu i poza Harborem.",
+    "pt": "Eles guardam o que você assiste, em todos os dispositivos e fora do Harbor.",
+    "ru": "Они хранят всё, что вы смотрите, на каждом устройстве и вне Harbor.",
+    "es": "Guardan lo que ves, en todos los dispositivos y fuera de Harbor.",
+    "tr": "İzlediklerini her cihazda ve Harbor dışında da saklarlar.",
+    "vi": "Chúng lưu những gì bạn xem, trên mọi thiết bị và cả ngoài Harbor."
+  },
+  "Typing the PIN for Settings opens them until the profile is switched.": {
+    "ar": "كتابة رمز PIN للإعدادات تفتحها إلى حين تبديل الملف الشخصي.",
+    "zh": "为设置输入 PIN 后，这些标签页会保持解锁，直到切换个人资料。",
+    "fr": "Saisir le code PIN pour les réglages les ouvre jusqu'au changement de profil.",
+    "de": "Wer die PIN für die Einstellungen eingibt, öffnet sie, bis das Profil gewechselt wird.",
+    "hi": "सेटिंग्स के लिए PIN डालने पर ये प्रोफ़ाइल बदलने तक खुले रहते हैं।",
+    "id": "Mengetik PIN untuk Pengaturan membukanya sampai profil diganti.",
+    "it": "Digitando il PIN per le impostazioni si aprono finché non si cambia profilo.",
+    "ja": "設定のためにPINを入力すると、プロフィールを切り替えるまで開いたままになります。",
+    "ko": "설정에서 PIN을 입력하면 프로필을 바꿀 때까지 열려 있습니다.",
+    "pl": "Wpisanie kodu PIN do ustawień otwiera je do czasu zmiany profilu.",
+    "pt": "Digitar o PIN para os Ajustes abre as abas até o perfil ser trocado.",
+    "ru": "Ввод PIN-кода для настроек открывает их, пока профиль не сменят.",
+    "es": "Al escribir el PIN para Ajustes se abren hasta que se cambie de perfil.",
+    "tr": "Ayarlar için PIN girmek, profil değiştirilene kadar bunları açar.",
+    "vi": "Nhập mã PIN cho Cài đặt sẽ mở các tab này cho đến khi đổi hồ sơ."
+  },
+  "Clear cache": {
+    "ar": "مسح ذاكرة التخزين المؤقت",
+    "zh": "清除缓存",
+    "fr": "Vider le cache",
+    "de": "Cache leeren",
+    "hi": "कैश साफ़ करें",
+    "id": "Bersihkan cache",
+    "it": "Svuota cache",
+    "ja": "キャッシュを消去",
+    "ko": "캐시 지우기",
+    "pl": "Wyczyść pamięć podręczną",
+    "pt": "Limpar cache",
+    "ru": "Очистить кэш",
+    "es": "Borrar caché",
+    "tr": "Önbelleği temizle",
+    "vi": "Xóa bộ nhớ đệm"
+  },
+  "Posters and lists are fetched again as you browse.": {
+    "ar": "تُجلب الملصقات والقوائم من جديد أثناء التصفح.",
+    "zh": "浏览时会重新获取海报和列表。",
+    "fr": "Les affiches et les listes sont récupérées à nouveau pendant la navigation.",
+    "de": "Poster und Listen werden beim Stöbern neu geladen.",
+    "hi": "ब्राउज़ करते समय पोस्टर और सूचियाँ फिर से लाई जाती हैं।",
+    "id": "Poster dan daftar diambil lagi saat Anda menjelajah.",
+    "it": "Locandine ed elenchi vengono scaricati di nuovo mentre navighi.",
+    "ja": "ポスターと一覧は、閲覧時に再取得されます。",
+    "ko": "포스터와 목록은 둘러볼 때 다시 가져옵니다.",
+    "pl": "Plakaty i listy zostaną pobrane ponownie podczas przeglądania.",
+    "pt": "Pôsteres e listas são baixados de novo conforme você navega.",
+    "ru": "Постеры и списки загрузятся снова при просмотре.",
+    "es": "Los pósteres y las listas se vuelven a descargar mientras navegas.",
+    "tr": "Afişler ve listeler gezindikçe yeniden alınır.",
+    "vi": "Áp phích và danh sách sẽ được tải lại khi bạn duyệt."
+  },
+  "A free TMDB key adds more catalogs and artwork. Harbor also works without any key.": {
+    "ar": "يضيف مفتاح TMDB المجاني مزيدًا من الكتالوجات والصور. ويعمل Harbor أيضًا دون أي مفتاح.",
+    "zh": "免费的 TMDB 密钥可带来更多目录和图片。没有任何密钥时 Harbor 也能使用。",
+    "fr": "Une clé TMDB gratuite ajoute des catalogues et des images. Harbor fonctionne aussi sans aucune clé.",
+    "de": "Ein kostenloser TMDB-Schlüssel bringt mehr Kataloge und Bilder. Harbor geht auch ganz ohne Schlüssel.",
+    "hi": "मुफ़्त TMDB कुंजी से ज़्यादा कैटलॉग और तस्वीरें मिलती हैं। Harbor बिना किसी कुंजी के भी चलता है।",
+    "id": "Kunci TMDB gratis menambah katalog dan gambar. Harbor juga berfungsi tanpa kunci apa pun.",
+    "it": "Una chiave TMDB gratuita aggiunge cataloghi e immagini. Harbor funziona anche senza alcuna chiave.",
+    "ja": "無料のTMDBキーを追加すると、カタログと画像が増えます。キーがなくてもHarborは使えます。",
+    "ko": "무료 TMDB 키를 추가하면 카탈로그와 이미지가 늘어납니다. 키가 없어도 Harbor를 사용할 수 있습니다.",
+    "pl": "Bezpłatny klucz TMDB dodaje więcej katalogów i obrazów. Harbor działa też bez żadnego klucza.",
+    "pt": "Uma chave gratuita do TMDB traz mais catálogos e imagens. O Harbor também funciona sem chave.",
+    "ru": "Бесплатный ключ TMDB добавляет каталоги и изображения. Harbor работает и без ключей.",
+    "es": "Una clave gratuita de TMDB añade más catálogos e imágenes. Harbor también funciona sin ninguna clave.",
+    "tr": "Ücretsiz bir TMDB anahtarı daha fazla katalog ve görsel ekler. Harbor anahtarsız da çalışır.",
+    "vi": "Khóa TMDB miễn phí bổ sung thêm danh mục và hình ảnh. Harbor vẫn hoạt động khi không có khóa."
+  },
+  "Tap a row to rename it. Changes show on every device this profile is on.": {
+    "ar": "اضغط على صف لإعادة تسميته. تظهر التغييرات على كل جهاز يوجد عليه هذا الملف الشخصي.",
+    "zh": "轻点一行可重命名。更改会显示在使用此个人资料的每台设备上。",
+    "fr": "Touchez une rangée pour la renommer. Les changements apparaissent sur tous les appareils où se trouve ce profil.",
+    "de": "Tippe auf eine Reihe, um sie umzubenennen. Änderungen erscheinen auf jedem Gerät mit diesem Profil.",
+    "hi": "पंक्ति का नाम बदलने के लिए उस पर टैप करें। बदलाव हर उस डिवाइस पर दिखते हैं जिस पर यह प्रोफ़ाइल है।",
+    "id": "Ketuk baris untuk mengganti namanya. Perubahan muncul di setiap perangkat yang memiliki profil ini.",
+    "it": "Tocca una riga per rinominarla. Le modifiche appaiono su ogni dispositivo con questo profilo.",
+    "ja": "列をタップすると名前を変更できます。変更はこのプロフィールがあるすべてのデバイスに反映されます。",
+    "ko": "행을 탭하면 이름을 바꿀 수 있습니다. 변경 사항은 이 프로필이 있는 모든 기기에 표시됩니다.",
+    "pl": "Stuknij rząd, aby zmienić jego nazwę. Zmiany pojawią się na każdym urządzeniu z tym profilem.",
+    "pt": "Toque em uma fileira para renomeá-la. As mudanças aparecem em todos os dispositivos com este perfil.",
+    "ru": "Коснитесь ряда, чтобы переименовать его. Изменения появятся на всех устройствах с этим профилем.",
+    "es": "Toca una fila para cambiarle el nombre. Los cambios se ven en todos los dispositivos con este perfil.",
+    "tr": "Yeniden adlandırmak için bir satıra dokun. Değişiklikler bu profilin olduğu her cihazda görünür.",
+    "vi": "Chạm vào một hàng để đổi tên. Thay đổi sẽ hiển thị trên mọi thiết bị có hồ sơ này."
+  },
+  "Allow playing unreleased episodes": {
+    "ar": "السماح بتشغيل الحلقات التي لم تصدر بعد",
+    "ru": "Разрешить воспроизведение невышедших серий"
+  },
+  "Also clear provider playback progress": {
+    "ar": "مسح تقدّم المشاهدة لدى الخدمات أيضًا",
+    "ru": "Удалять прогресс и в подключённых сервисах"
+  },
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.": {
+    "ar": "انقل قائمة المشاهدة واليوميات والأفلام التي أعجبتك وقوائمك من Letterboxd إلى Harbor عبر جسر Stremboxd.",
+    "ru": "Перенесите список просмотра, дневник, понравившиеся фильмы и списки из Letterboxd в Harbor через мост Stremboxd."
+  },
+  "Built on": {
+    "ar": "مبني على",
+    "ru": "Создано на основе"
+  },
+  "Connected. {n} catalogs are available.": {
+    "ar": "تم الاتصال. يتوفر {n} من الكتالوجات.",
+    "ru": "Подключено. Доступно каталогов: {n}."
+  },
+  "Connection failed": {
+    "ar": "فشل الاتصال",
+    "ru": "Не удалось подключиться"
+  },
+  "Connection verified": {
+    "ar": "تم التحقق من الاتصال",
+    "ru": "Подключение проверено"
+  },
+  "Continue Watching sources": {
+    "ar": "مصادر متابعة المشاهدة",
+    "ru": "Источники «Продолжить просмотр»"
+  },
+  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.": {
+    "ar": "انسخ قائمة المشاهدة من Harbor إلى Trakt، أو اجلب قائمتك من Trakt إلى Harbor.",
+    "ru": "Скопируйте список просмотра из Harbor в Trakt или загрузите список из Trakt в Harbor."
+  },
+  "Count AniList rewatches": {
+    "ar": "احتساب إعادات المشاهدة في AniList",
+    "ru": "Учитывать повторные просмотры в AniList"
+  },
+  "Count MyAnimeList rewatches": {
+    "ar": "احتساب إعادات المشاهدة في MyAnimeList",
+    "ru": "Учитывать повторные просмотры в MyAnimeList"
+  },
+  "Disable built-in metadata": {
+    "ar": "إيقاف البيانات الوصفية المدمجة",
+    "ru": "Отключить встроенные метаданные"
+  },
+  "Disconnect PublicMetaDB?": {
+    "ar": "قطع الاتصال بـ PublicMetaDB؟",
+    "ru": "Отключить PublicMetaDB?"
+  },
+  "Force your size, font, and color onto styled subs so every file looks consistent. Best for Arabic or subs showing boxes.": {
+    "ar": "يفرض الحجم والخط واللون الذي اخترته على الترجمات المنسّقة لتظهر كل الملفات بالشكل نفسه. الأفضل للعربية أو للترجمات التي تظهر كمربعات.",
+    "ru": "Применяет ваш размер, шрифт и цвет к оформленным субтитрам, чтобы все файлы выглядели одинаково. Лучше всего для арабского языка и субтитров, где видны квадратики."
+  },
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.": {
+    "ar": "يسجّل الوضع الكامل الدخول بكلمة مرور Letterboxd لتعمل اليوميات ونشاط الأصدقاء وتقييماتك أيضًا. تُرسل كلمة المرور إلى Stremboxd فقط للحصول على رمز، ولا يحفظها Harbor أبدًا.",
+    "ru": "В полном режиме вход выполняется с паролем Letterboxd, поэтому работают дневник, активность друзей и личные оценки. Пароль отправляется только в Stremboxd для получения токена, Harbor его не хранит."
+  },
+  "Get an API key": {
+    "ar": "احصل على مفتاح API",
+    "ru": "Получить ключ API"
+  },
+  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.": {
+    "ar": "لا يستضيف Harbor أي وسائط ولا يفهرسها. المصادر والإضافات المتاحة لك هي التي تختار إعدادها، ويخضع استخدامها لقوانين بلدك ولشروط الخدمات المعنية.",
+    "ru": "Harbor не хранит и не индексирует медиафайлы. Вам доступны те источники и дополнения, которые вы сами настроили; их использование регулируется законами вашей страны и условиями соответствующих сервисов."
+  },
+  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.": {
+    "ar": "Harbor تطبيق مستقل. وهو غير تابع لـ Stremio ولا لأي شركة أو مطوّر إضافات أو مالك علامة تجارية مذكور في هذا التطبيق، ولا يحظى بتأييدهم أو رعايتهم. جميع العلامات التجارية ملك لأصحابها.",
+    "ru": "Harbor — независимый клиент. Он не связан со Stremio или с какими-либо компаниями, авторами дополнений и правообладателями, упомянутыми в приложении, не одобрен и не спонсируется ими. Все товарные знаки принадлежат их владельцам."
+  },
+  "Harbor library": {
+    "ar": "مكتبة Harbor",
+    "ru": "Библиотека Harbor"
+  },
+  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.": {
+    "ar": "يسجّل Harbor ما تشاهده في Trakt ويبقي قائمة المشاهدة متزامنة.",
+    "ru": "Harbor отмечает просмотренное в Trakt и синхронизирует список просмотра."
+  },
+  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.": {
+    "ar": "سيسجّل Harbor تقدّم مشاهدتك ويزامن سجل المشاهدة مع PublicMetaDB.",
+    "ru": "Harbor будет отправлять прогресс просмотра и синхронизировать историю с PublicMetaDB."
+  },
+  "Hide watched titles in the featured hero": {
+    "ar": "إخفاء العناوين المُشاهدة من الواجهة المميّزة",
+    "ru": "Скрывать просмотренное в главном баннере"
+  },
+  "Invalid API key or unable to reach PublicMetaDB": {
+    "ar": "مفتاح API غير صالح أو يتعذّر الوصول إلى PublicMetaDB",
+    "ru": "Неверный ключ API или PublicMetaDB недоступен"
+  },
+  "Letterboxd asked for a second step. Enter the six digit code, then connect again.": {
+    "ar": "يطلب Letterboxd خطوة ثانية. أدخل الرمز المكوّن من ستة أرقام ثم اتصل مجددًا.",
+    "ru": "Letterboxd запрашивает второй шаг. Введите шестизначный код и подключитесь снова."
+  },
+  "Paste the address of any public Letterboxd list to add it as its own row.": {
+    "ar": "ألصق عنوان أي قائمة عامة في Letterboxd لإضافتها كصفّ مستقل.",
+    "ru": "Вставьте адрес любого публичного списка Letterboxd, чтобы добавить его отдельным рядом."
+  },
+  "Playback scrobbling and resume point sync with PublicMetaDB will stop for this profile.": {
+    "ar": "سيتوقف تسجيل المشاهدة ومزامنة مواضع المتابعة مع PublicMetaDB لهذا الملف الشخصي.",
+    "ru": "Отправка просмотров и синхронизация позиций с PublicMetaDB прекратятся для этого профиля."
+  },
+  "Poster thumbnails": {
+    "ar": "صور الملصقات المصغّرة",
+    "ru": "Миниатюры постеров"
+  },
+  "Prefer episode still artwork": {
+    "ar": "تفضيل صور الحلقات",
+    "ru": "Предпочитать кадры из серий"
+  },
+  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.": {
+    "ar": "يقرأ الوضع العام حسابك باسم المستخدم فقط. تحصل على قائمة المشاهدة والأفلام التي أعجبتك والأكثر رواجًا هذا الأسبوع وأفضل 250 فيلمًا، دون الحاجة إلى كلمة مرور.",
+    "ru": "В публичном режиме нужен только ваш логин. Доступны список просмотра, понравившиеся фильмы, популярное за неделю и Топ-250; пароль не требуется."
+  },
+  "PublicMetaDB progress": {
+    "ar": "تقدّم PublicMetaDB",
+    "ru": "Прогресс PublicMetaDB"
+  },
+  "SUBDL API key": {
+    "ar": "مفتاح API لـ SUBDL",
+    "ru": "Ключ API SUBDL"
+  },
+  "SUBDL returns nothing until a key is saved here.": {
+    "ar": "لا يعرض SUBDL أي نتائج حتى تحفظ مفتاحًا هنا.",
+    "ru": "SUBDL ничего не находит, пока здесь не сохранён ключ."
+  },
+  "Scrobble playback progress": {
+    "ar": "تسجيل تقدّم المشاهدة",
+    "ru": "Отправлять прогресс просмотра"
+  },
+  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.": {
+    "ar": "يعمل البحث دون مفتاح. وبإضافة مفتاح يستطيع Harbor مواءمة الترجمة مع الصوت تلقائيًا.",
+    "ru": "Поиск работает и без ключа. С ключом Harbor может сам подгонять субтитры под звук."
+  },
+  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.": {
+    "ar": "تُرسل مرة واحدة إلى Stremboxd للحصول على رمز دخول. ولا يحتفظ بها Harbor أبدًا.",
+    "ru": "Отправляется один раз в Stremboxd для получения токена входа. Harbor его не хранит."
+  },
+  "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.": {
+    "ar": "عرض نتائج كل إضافة بالترتيب الذي أعادتها به، مجمّعة حسب قائمة إضافاتك، كما يفعل Stremio.",
+    "ru": "Показывать результаты каждого дополнения в том порядке, в котором оно их вернуло, по списку дополнений, как в Stremio."
+  },
+  "Simkl progress": {
+    "ar": "تقدّم Simkl",
+    "ru": "Прогресс Simkl"
+  },
+  "Subsource API key": {
+    "ar": "مفتاح API لـ Subsource",
+    "ru": "Ключ API Subsource"
+  },
+  "Subsource returns nothing until a key is saved here.": {
+    "ar": "لا يعرض Subsource أي نتائج حتى تحفظ مفتاحًا هنا.",
+    "ru": "Subsource ничего не находит, пока здесь не сохранён ключ."
+  },
+  "Sync watch progress with AniList": {
+    "ar": "مزامنة تقدّم المشاهدة مع AniList",
+    "ru": "Синхронизировать прогресс с AniList"
+  },
+  "Sync watch progress with MyAnimeList": {
+    "ar": "مزامنة تقدّم المشاهدة مع MyAnimeList",
+    "ru": "Синхронизировать прогресс с MyAnimeList"
+  },
+  "The handle in your profile address, letterboxd.com/your-name.": {
+    "ar": "الاسم الظاهر في عنوان ملفك، letterboxd.com/your-name.",
+    "ru": "Имя из адреса вашего профиля, letterboxd.com/your-name."
+  },
+  "These organisations provide their services to Harbor at no cost.": {
+    "ar": "تقدّم هذه الجهات خدماتها لـ Harbor دون مقابل.",
+    "ru": "Эти организации бесплатно предоставляют Harbor свои услуги."
+  },
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.": {
+    "ar": "يتضمّن هذا التطبيق برمجيات GPL، ولذلك يُوزَّع بموجب رخصة GNU GPL، الإصدار 3 أو أحدث، دون أي ضمان. أما شيفرة Harbor نفسها فهي بموجب رخصة MIT.",
+    "ru": "Приложение содержит ПО под лицензией GPL, поэтому распространяется на условиях GNU GPL версии 3 или новее, без гарантий. Собственный код Harbor доступен по лицензии MIT."
+  },
+  "Track your watch history and sync playback resume points with PublicMetaDB. Generate an API key from your PublicMetaDB profile settings to connect.": {
+    "ar": "تتبّع سجل المشاهدة وزامن مواضع المتابعة مع PublicMetaDB. أنشئ مفتاح API من إعدادات ملفك في PublicMetaDB للاتصال.",
+    "ru": "Отслеживайте историю просмотра и синхронизируйте позиции с PublicMetaDB. Чтобы подключиться, создайте ключ API в настройках профиля PublicMetaDB."
+  },
+  "Trakt progress": {
+    "ar": "تقدّم Trakt",
+    "ru": "Прогресс Trakt"
+  },
+  "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.": {
+    "ar": "غير متاح ما دامت متابعة المشاهدة خاصة بكل ملف شخصي، لأن تقدّم Simkl مشترك بين كل الملفات في هذا الحساب.",
+    "ru": "Недоступно, пока «Продолжить просмотр» отдельно для каждого профиля: прогресс Simkl общий для всех профилей этого аккаунта."
+  },
+  "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.": {
+    "ar": "غير متاح ما دامت متابعة المشاهدة خاصة بكل ملف شخصي، لأن تقدّم Trakt مشترك بين كل الملفات في هذا الحساب.",
+    "ru": "Недоступно, пока «Продолжить просмотр» отдельно для каждого профиля: прогресс Trakt общий для всех профилей этого аккаунта."
+  },
+  "Unavailable while Continue Watching is kept private to each profile.": {
+    "ar": "غير متاح ما دامت متابعة المشاهدة خاصة بكل ملف شخصي.",
+    "ru": "Недоступно, пока «Продолжить просмотр» отдельно для каждого профиля."
+  },
+  "Verify connection": {
+    "ar": "التحقق من الاتصال",
+    "ru": "Проверить подключение"
+  },
+  "Watching an anime you already finished marks it as Rewatching and counts the rewatch, instead of resetting your progress.": {
+    "ar": "مشاهدة أنمي أنهيته من قبل تضعه في حالة إعادة المشاهدة وتحتسبها، بدل تصفير تقدّمك.",
+    "ru": "Если вы смотрите уже законченное аниме, оно отмечается как пересматриваемое и повтор учитывается, а прогресс не сбрасывается."
+  },
+  "Acknowledgements": {
+    "ar": "شكر وتقدير",
+    "ru": "Благодарности"
+  },
+  "Independence": {
+    "ar": "الاستقلالية",
+    "ru": "Независимость"
+  },
+  "Sky": {
+    "ar": "سماوي",
+    "zh": "天蓝",
+    "fr": "Ciel",
+    "de": "Himmelblau",
+    "hi": "आसमानी",
+    "id": "Biru langit",
+    "it": "Celeste",
+    "ja": "スカイ",
+    "ko": "하늘색",
+    "pl": "Błękitny",
+    "pt": "Azul-celeste",
+    "ru": "Небесный",
+    "es": "Celeste",
+    "tr": "Gök mavisi",
+    "vi": "Xanh da trời"
+  },
+  "Blue": {
+    "ar": "أزرق",
+    "zh": "蓝色",
+    "fr": "Bleu",
+    "de": "Blau",
+    "hi": "नीला",
+    "id": "Biru",
+    "it": "Blu",
+    "ja": "ブルー",
+    "ko": "파란색",
+    "pl": "Niebieski",
+    "pt": "Azul",
+    "ru": "Синий",
+    "es": "Azul",
+    "tr": "Mavi",
+    "vi": "Xanh dương"
+  },
+  "Violet": {
+    "ar": "بنفسجي",
+    "zh": "紫色",
+    "fr": "Violet",
+    "de": "Violett",
+    "hi": "बैंगनी",
+    "id": "Ungu",
+    "it": "Viola",
+    "ja": "バイオレット",
+    "ko": "보라색",
+    "pl": "Fioletowy",
+    "pt": "Violeta",
+    "ru": "Фиолетовый",
+    "es": "Violeta",
+    "tr": "Mor",
+    "vi": "Tím"
+  },
+  "Pink": {
+    "ar": "وردي",
+    "zh": "粉色",
+    "fr": "Rose",
+    "de": "Rosa",
+    "hi": "गुलाबी",
+    "id": "Merah muda",
+    "it": "Rosa",
+    "ja": "ピンク",
+    "ko": "분홍색",
+    "pl": "Różowy",
+    "pt": "Rosa",
+    "ru": "Розовый",
+    "es": "Rosa",
+    "tr": "Pembe",
+    "vi": "Hồng"
+  },
+  "Rose": {
+    "ar": "وردي محمر",
+    "zh": "玫瑰红",
+    "fr": "Rose vif",
+    "de": "Rosé",
+    "hi": "गुलाब जैसा",
+    "id": "Mawar",
+    "it": "Rosa acceso",
+    "ja": "ローズ",
+    "ko": "장미색",
+    "pl": "Różany",
+    "pt": "Rosa-avermelhado",
+    "ru": "Розово-красный",
+    "es": "Rosa rojizo",
+    "tr": "Gül",
+    "vi": "Hồng đỏ"
+  },
+  "Orange": {
+    "ar": "برتقالي",
+    "zh": "橙色",
+    "fr": "Orange",
+    "de": "Orange",
+    "hi": "नारंगी",
+    "id": "Oranye",
+    "it": "Arancione",
+    "ja": "オレンジ",
+    "ko": "주황색",
+    "pl": "Pomarańczowy",
+    "pt": "Laranja",
+    "ru": "Оранжевый",
+    "es": "Naranja",
+    "tr": "Turuncu",
+    "vi": "Cam"
+  },
+  "Amber": {
+    "ar": "كهرماني",
+    "zh": "琥珀色",
+    "fr": "Ambre",
+    "de": "Bernstein",
+    "hi": "अंबर",
+    "id": "Kuning sawo",
+    "it": "Ambra",
+    "ja": "アンバー",
+    "ko": "호박색",
+    "pl": "Bursztynowy",
+    "pt": "Âmbar",
+    "ru": "Янтарный",
+    "es": "Ámbar",
+    "tr": "Kehribar",
+    "vi": "Hổ phách"
+  },
+  "Lime": {
+    "ar": "ليموني",
+    "zh": "青柠色",
+    "fr": "Citron vert",
+    "de": "Limette",
+    "hi": "नींबू हरा",
+    "id": "Hijau limau",
+    "it": "Lime",
+    "ja": "ライム",
+    "ko": "라임색",
+    "pl": "Limonkowy",
+    "pt": "Verde-limão",
+    "ru": "Лаймовый",
+    "es": "Lima",
+    "tr": "Misket limonu",
+    "vi": "Xanh chanh"
+  },
+  "Green": {
+    "ar": "أخضر",
+    "zh": "绿色",
+    "fr": "Vert",
+    "de": "Grün",
+    "hi": "हरा",
+    "id": "Hijau",
+    "it": "Verde",
+    "ja": "グリーン",
+    "ko": "초록색",
+    "pl": "Zielony",
+    "pt": "Verde",
+    "ru": "Зелёный",
+    "es": "Verde",
+    "tr": "Yeşil",
+    "vi": "Xanh lá"
+  },
+  "Cyan": {
+    "ar": "فيروزي",
+    "zh": "青色",
+    "fr": "Cyan",
+    "de": "Cyan",
+    "hi": "सियान",
+    "id": "Sian",
+    "it": "Ciano",
+    "ja": "シアン",
+    "ko": "청록색",
+    "pl": "Cyjanowy",
+    "pt": "Ciano",
+    "ru": "Голубой",
+    "es": "Cian",
+    "tr": "Camgöbeği",
+    "vi": "Xanh lơ"
+  },
+  "Nothing was changed: this device can't write to your account right now. Sign in to Harbor again, then try once more.": {
+    "ar": "لم يتغير شيء: لا يمكن لهذا الجهاز الكتابة إلى حسابك الآن. سجّل الدخول إلى Harbor مجددًا، ثم أعد المحاولة.",
+    "zh": "未做任何更改：此设备目前无法写入你的账户。请重新登录 Harbor，然后再试一次。",
+    "fr": "Rien n'a été modifié : cet appareil ne peut pas écrire dans votre compte pour le moment. Reconnectez-vous à Harbor, puis réessayez.",
+    "de": "Es wurde nichts geändert: Dieses Gerät kann gerade nicht in dein Konto schreiben. Melde dich erneut bei Harbor an und versuche es dann noch einmal.",
+    "hi": "कुछ नहीं बदला गया: यह डिवाइस अभी आपके खाते में नहीं लिख सकता। Harbor में दोबारा साइन इन करें, फिर कोशिश करें।",
+    "id": "Tidak ada yang diubah: perangkat ini belum bisa menulis ke akun Anda sekarang. Masuk lagi ke Harbor, lalu coba sekali lagi.",
+    "it": "Non è cambiato nulla: al momento questo dispositivo non può scrivere nel tuo account. Accedi di nuovo a Harbor, poi riprova.",
+    "ja": "何も変更されていません。このデバイスは現在アカウントに書き込めません。Harborにもう一度サインインしてからお試しください。",
+    "ko": "변경된 내용이 없습니다. 지금 이 기기에서 계정에 쓸 수 없습니다. Harbor에 다시 로그인한 다음 다시 시도하세요.",
+    "pl": "Nic nie zmieniono: to urządzenie nie może teraz zapisywać na Twoim koncie. Zaloguj się ponownie do Harbor i spróbuj jeszcze raz.",
+    "pt": "Nada foi alterado: este dispositivo não consegue gravar na sua conta agora. Entre no Harbor de novo e tente mais uma vez.",
+    "ru": "Ничего не изменено: это устройство сейчас не может записывать в ваш аккаунт. Войдите в Harbor снова и повторите попытку.",
+    "es": "No se cambió nada: este dispositivo no puede escribir en tu cuenta ahora mismo. Vuelve a iniciar sesión en Harbor e inténtalo otra vez.",
+    "tr": "Hiçbir şey değişmedi: bu cihaz şu anda hesabına yazamıyor. Harbor'da yeniden oturum aç, sonra tekrar dene.",
+    "vi": "Không có gì thay đổi: thiết bị này hiện không thể ghi vào tài khoản của bạn. Hãy đăng nhập lại Harbor rồi thử lần nữa."
+  },
+  "Others use {name}'s Stremio account. Unlock this device first, so it can be passed on": {
+    "ar": "يستخدم آخرون حساب Stremio الخاص بـ {name}. افتح قفل هذا الجهاز أولاً حتى يمكن نقله",
+    "zh": "其他人正在使用 {name} 的 Stremio 账户。请先解锁此设备，以便转交该账户",
+    "fr": "D'autres utilisent le compte Stremio de {name}. Déverrouillez d'abord cet appareil pour pouvoir le transmettre",
+    "de": "Andere nutzen das Stremio-Konto von {name}. Entsperre zuerst dieses Gerät, damit es weitergegeben werden kann",
+    "hi": "दूसरे लोग {name} का Stremio खाता इस्तेमाल करते हैं। पहले इस डिवाइस को अनलॉक करें, ताकि उसे सौंपा जा सके",
+    "id": "Orang lain memakai akun Stremio {name}. Buka kunci perangkat ini dulu agar akunnya dapat dialihkan",
+    "it": "Altri usano l'account Stremio di {name}. Sblocca prima questo dispositivo, così può essere passato",
+    "ja": "ほかの人が{name}のStremioアカウントを使っています。引き継げるように、先にこのデバイスのロックを解除してください",
+    "ko": "다른 사람이 {name}의 Stremio 계정을 사용합니다. 계정을 넘길 수 있도록 먼저 이 기기의 잠금을 해제하세요",
+    "pl": "Inni korzystają z konta Stremio profilu {name}. Najpierw odblokuj to urządzenie, aby można je było przekazać",
+    "pt": "Outras pessoas usam a conta Stremio de {name}. Desbloqueie este dispositivo primeiro para que ela possa ser repassada",
+    "ru": "Другие используют аккаунт Stremio профиля {name}. Сначала разблокируйте это устройство, чтобы его передать",
+    "es": "Otros usan la cuenta de Stremio de {name}. Desbloquea primero este dispositivo para poder traspasarla",
+    "tr": "Başkaları {name} profilinin Stremio hesabını kullanıyor. Devredilebilmesi için önce bu cihazın kilidini aç",
+    "vi": "Người khác đang dùng tài khoản Stremio của {name}. Hãy mở khóa thiết bị này trước để có thể chuyển giao"
+  },
+  "Back on the API page, scroll to the bottom. Copy the value under API Key, paste it into Harbor and press Save.": {
+    "ar": "بعد العودة إلى صفحة API، مرّر إلى الأسفل. انسخ القيمة الموجودة تحت API Key والصقها في Harbor، ثم اضغط «حفظ».",
+    "zh": "返回 API 页面并滚动到底部。复制 API Key 下方的值，粘贴到 Harbor，然后点按“保存”。",
+    "fr": "De retour sur la page de l’API, faites défiler jusqu’en bas. Copiez la valeur sous API Key, collez-la dans Harbor et touchez Enregistrer.",
+    "de": "Scrolle auf der API-Seite ganz nach unten. Kopiere den Wert unter „API Key“, füge ihn in Harbor ein und tippe auf „Speichern“.",
+    "hi": "API पेज पर वापस जाकर नीचे तक स्क्रॉल करें। API Key के नीचे दिया गया मान कॉपी करके Harbor में पेस्ट करें और “सेव करें” दबाएँ।",
+    "id": "Kembali ke halaman API, gulir ke bagian paling bawah. Salin nilai di bawah API Key, tempelkan ke Harbor, lalu tekan Simpan.",
+    "it": "Tornato sulla pagina API, scorri fino in fondo. Copia il valore sotto API Key, incollalo in Harbor e tocca Salva.",
+    "ja": "APIページに戻り、一番下までスクロールします。「API Key」の値をコピーしてHarborに貼り付け、「保存」を押してください。",
+    "ko": "API 페이지로 돌아가 맨 아래로 스크롤하세요. API Key 아래의 값을 복사해 Harbor에 붙여 넣고 ‘저장’을 누르세요.",
+    "pl": "Na stronie API przewiń na sam dół. Skopiuj wartość w polu API Key, wklej ją do Harbor i naciśnij Zapisz.",
+    "pt": "De volta à página da API, role até o fim. Copie o valor em API Key, cole no Harbor e toque em Salvar.",
+    "ru": "На странице API прокрутите вниз. Скопируйте значение в поле API Key, вставьте его в Harbor и нажмите «Сохранить».",
+    "es": "De vuelta en la página de la API, desplázate hasta el final. Copia el valor de API Key, pégalo en Harbor y pulsa Guardar.",
+    "tr": "API sayfasına dönüp en alta kaydır. API Key altındaki değeri kopyala, Harbor'a yapıştır ve Kaydet'e bas.",
+    "vi": "Quay lại trang API rồi cuộn xuống cuối trang. Sao chép giá trị dưới API Key, dán vào Harbor rồi nhấn Lưu."
+  },
+  "Harbor's own code is under the MIT License. Its player is made of mpv, FFmpeg and other libraries under the GNU LGPL and other free licences. Harbor uses them unchanged, as the MPVKit project builds them. Their licences and source code are under Acknowledgements.": {
+    "ar": "شيفرة Harbor نفسها بموجب رخصة MIT. ويتكوّن مشغّله من mpv وFFmpeg ومكتبات أخرى بموجب رخصة GNU LGPL ورخص حرة أخرى. يستخدمها Harbor دون تغيير، كما يبنيها مشروع MPVKit. تجد رخصها وشيفرتها المصدرية ضمن «شكر وتقدير».",
+    "zh": "Harbor 自身的代码采用 MIT 许可证。播放器由 mpv、FFmpeg 以及采用 GNU LGPL 和其他自由许可证的库组成。Harbor 原样使用 MPVKit 项目构建的这些库，未作修改。它们的许可证和源代码可在“致谢”中查看。",
+    "fr": "Le code propre à Harbor est sous licence MIT. Son lecteur est composé de mpv, de FFmpeg et d'autres bibliothèques sous GNU LGPL et d'autres licences libres. Harbor les utilise sans modification, telles que le projet MPVKit les compile. Leurs licences et leur code source se trouvent dans Remerciements.",
+    "de": "Harbors eigener Code steht unter der MIT-Lizenz. Der Player besteht aus mpv, FFmpeg und weiteren Bibliotheken unter der GNU LGPL und anderen freien Lizenzen. Harbor verwendet sie unverändert, so wie das Projekt MPVKit sie baut. Ihre Lizenzen und ihr Quellcode stehen unter „Danksagungen“.",
+    "hi": "Harbor का अपना कोड MIT लाइसेंस के तहत है। इसका प्लेयर mpv, FFmpeg और GNU LGPL व दूसरे मुक्त लाइसेंस वाली लाइब्रेरी से बना है। Harbor उन्हें बिना बदले इस्तेमाल करता है, जैसे MPVKit प्रोजेक्ट उन्हें बनाता है। उनके लाइसेंस और सोर्स कोड “आभार” में हैं।",
+    "id": "Kode milik Harbor sendiri berlisensi MIT. Pemutarnya terdiri dari mpv, FFmpeg, dan pustaka lain di bawah GNU LGPL dan lisensi bebas lainnya. Harbor memakainya tanpa perubahan, sebagaimana dibuat oleh proyek MPVKit. Lisensi dan kode sumbernya ada di Ucapan terima kasih.",
+    "it": "Il codice proprio di Harbor è sotto licenza MIT. Il suo lettore è composto da mpv, FFmpeg e altre librerie sotto GNU LGPL e altre licenze libere. Harbor le usa senza modifiche, così come le compila il progetto MPVKit. Le loro licenze e il codice sorgente sono in Ringraziamenti.",
+    "ja": "Harbor自体のコードはMITライセンスです。プレーヤーは、mpv、FFmpegと、GNU LGPLなどの自由なライセンスのライブラリで構成されています。HarborはMPVKitプロジェクトがビルドしたものを変更せずに使用しています。ライセンスとソースコードは「謝辞」にあります。",
+    "ko": "Harbor 자체 코드는 MIT 라이선스를 따릅니다. 플레이어는 mpv, FFmpeg와 GNU LGPL 및 기타 자유 라이선스를 따르는 라이브러리로 이루어져 있습니다. Harbor는 MPVKit 프로젝트가 빌드한 그대로 수정 없이 사용합니다. 라이선스와 소스 코드는 ‘감사의 말’에 있습니다.",
+    "pl": "Własny kod Harbor jest objęty licencją MIT. Odtwarzacz składa się z mpv, FFmpeg i innych bibliotek na licencji GNU LGPL i innych wolnych licencjach. Harbor używa ich bez zmian, tak jak buduje je projekt MPVKit. Ich licencje i kod źródłowy są w sekcji Podziękowania.",
+    "pt": "O código próprio do Harbor está sob a licença MIT. O player é formado por mpv, FFmpeg e outras bibliotecas sob a GNU LGPL e outras licenças livres. O Harbor as usa sem alterações, como o projeto MPVKit as compila. As licenças e o código-fonte estão em Agradecimentos.",
+    "ru": "Собственный код Harbor доступен по лицензии MIT. Плеер состоит из mpv, FFmpeg и других библиотек под GNU LGPL и другими свободными лицензиями. Harbor использует их без изменений, в том виде, в каком их собирает проект MPVKit. Их лицензии и исходный код — в разделе «Благодарности».",
+    "es": "El código propio de Harbor tiene licencia MIT. Su reproductor se compone de mpv, FFmpeg y otras bibliotecas con la GNU LGPL y otras licencias libres. Harbor las usa sin cambios, tal como las compila el proyecto MPVKit. Sus licencias y su código fuente están en Agradecimientos.",
+    "tr": "Harbor'ın kendi kodu MIT Lisansı altındadır. Oynatıcısı mpv, FFmpeg ve GNU LGPL ile diğer özgür lisanslar altındaki kitaplıklardan oluşur. Harbor bunları değiştirmeden, MPVKit projesinin derlediği şekilde kullanır. Lisansları ve kaynak kodları Teşekkürler bölümündedir.",
+    "vi": "Mã riêng của Harbor theo Giấy phép MIT. Trình phát gồm mpv, FFmpeg và các thư viện khác theo GNU LGPL và các giấy phép tự do khác. Harbor dùng nguyên bản, đúng như dự án MPVKit biên dịch. Giấy phép và mã nguồn của chúng nằm trong mục Ghi nhận đóng góp."
   }
 }

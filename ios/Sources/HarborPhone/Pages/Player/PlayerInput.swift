@@ -139,6 +139,7 @@ final class PictureInPicture {
             model.player.aside = true
             withAnimation(Motion.film) { app.playingAside = true }
         }
+        if app.settings?["subShowInPip"]?.bool == false { model.player.set("sub-visibility", on ? "no" : "yes") }
         model.showSecondByPlayer()
     }
 

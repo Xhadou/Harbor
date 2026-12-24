@@ -41,7 +41,7 @@ public struct PhoneRoot: View {
             case .who: WhoPage().transition(.opacity)
             case .pin(let p): PinPage(profile: p).transition(.opacity)
             // Another profile's are other pages: what was typed, scrolled to and laid open goes with the one who did.
-            case .main: MainTabs().id(app.active?.syncId).transition(.opacity)
+            case .main: CurfewDoor(app: app) { MainTabs().id(app.active?.syncId) }.transition(.opacity)
             }
         }
         .id(ObjectIdentifier(app)).id(app.language)
@@ -52,11 +52,14 @@ public struct PhoneRoot: View {
         .environment(\.locale, Locale(identifier: app.language))
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
+        .onChange(of: Doors(pins: app.center.pinsChanged, there: app.profiles.map(\.syncId), out: app.phase == .signIn), initial: true) { FaceDoor.shared.settle(app, signedIn: app.harbor.signedIn) }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.pageWidth, width)
         .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
         .onOpenURL { app.open(link: $0) }
     }
 
+    /// What Face ID's stand-ins for a PIN are checked against.
+    private struct Doors: Equatable { let pins: Int, there: [String], out: Bool }
     @State private var width: CGFloat = 402
 }
