@@ -5,17 +5,20 @@ import SwiftUI
 struct DownloadRow: View {
     let item: DownloadItem
     let center: DownloadCenter
+    /// While several are picked: whether this one is.
+    var picked: Bool?
+    var pick: () -> Void = {}
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var type
-    @Environment(\.editMode) private var editing
 
     private var here: Bool { item.status == .done }
-    private var edits: Bool { editing?.wrappedValue == .active }
+    private var edits: Bool { picked != nil }
 
     var body: some View {
         Group {
-            // While several are picked a press picks.
-            if here, !edits { Button { center.play(item) } label: { content }.buttonStyle(.plain).accessibilityHint(tr("Play")) } else { content }
+            if let picked {
+                Button(action: pick) { HStack(spacing: 14) { mark(picked); content } }.buttonStyle(.plain).accessibilityAddTraits(picked ? .isSelected : [])
+            } else if here { Button { center.play(item) } label: { content }.buttonStyle(.plain).accessibilityHint(tr("Play")) } else { content }
         }
         .opacity(center.removing.contains(item.id) ? 0.4 : 1)
         .contextMenu { if !edits { deeds } }
@@ -39,6 +42,12 @@ struct DownloadRow: View {
             if item.active, !edits { ring }
         }
         .contentShape(.rect)
+    }
+
+    /// The list's own has its tick in white, and here the disc is white.
+    private func mark(_ on: Bool) -> some View {
+        Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).symbolRenderingMode(.palette).foregroundStyle(on ? Color.black : Theme.inkMuted, Color.white)
+            .contentTransition(.symbolEffect(.replace)).transition(.move(edge: .leading).combined(with: .opacity)).accessibilityHidden(true)
     }
 
     private var failed: Bool { [.error, .interrupted].contains(item.status) }

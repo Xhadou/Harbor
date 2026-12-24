@@ -5,7 +5,7 @@ import SwiftUI
 struct DownloadsPage: View {
     @Environment(AppModel.self) private var app
     @State private var chosen: Set<String> = []
-    @State private var editing = EditMode.inactive
+    @State private var editing = false
     @State private var asks = false
     @State private var free: Int64 = .max
 
@@ -13,10 +13,10 @@ struct DownloadsPage: View {
 
     var body: some View {
         let list = DownloadsList(center.items)
-        List(selection: $chosen) {
-            if let note = Self.note(waits: center.waits, coming: !list.coming.isEmpty, free: free) { DownloadNote(note: note, center: center).selectionDisabled() }
+        List {
+            if let note = Self.note(waits: center.waits, coming: !list.coming.isEmpty, free: free) { DownloadNote(note: note, center: center) }
             if !list.coming.isEmpty {
-                Section { ForEach(list.coming) { d in DownloadRow(item: d, center: center).swipeActions { delete(d) } } } header: { head(tr("Downloading")) }
+                Section { ForEach(list.coming) { d in row(d) } } header: { head(tr("Downloading")) }
             }
             if !list.films.isEmpty {
                 Section { ForEach(list.films) { d in row(d) } } header: { head(tr("Movies")) }
@@ -24,9 +24,9 @@ struct DownloadsPage: View {
             ForEach(list.shows) { g in
                 Section { ForEach(g.items) { d in row(d) } } header: { head(g.items[0].name) { app.open(TitleRef(g.items[0])) } }
             }
-            if !list.isEmpty { room(list.bytes).selectionDisabled() }
+            if !list.isEmpty { room(list.bytes) }
         }
-        .listStyle(.plain).scrollContentBackground(.hidden).environment(\.editMode, $editing)
+        .listStyle(.plain).scrollContentBackground(.hidden)
         .overlay {
             if list.isEmpty {
                 Nothing(symbol: "arrow.down.circle", title: tr("No downloads yet"), text: tr("Download a movie or episode and it will appear here with its progress and offline status."), action: tr("nav.discover")) { app.backToPlace(.discover) }
@@ -34,6 +34,8 @@ struct DownloadsPage: View {
         }
         .navigationTitle(Place.downloads.title).navigationBarTitleDisplayMode(.large)
         .toolbar { tools(list) }
+        // Its place is what is done with those picked.
+        .toolbarVisibility(editing ? .hidden : .automatic, for: .tabBar)
         .confirmationDialog(tr("Delete {count} downloads", ["count": chosen.count]), isPresented: $asks, titleVisibility: .hidden) {
             Button(chosen.count == 1 ? tr("Delete") : tr("Delete {count} downloads", ["count": chosen.count]), role: .destructive) {
                 center.run(.delete, on: center.items.filter { chosen.contains($0.id) })
@@ -49,7 +51,7 @@ struct DownloadsPage: View {
 
     private func head(_ name: String, open: (() -> Void)? = nil) -> some View {
         Group {
-            if let open, editing != .active {
+            if let open, !editing {
                 Button(action: open) { HStack(spacing: 6) { Text(name); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkMuted) }.frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain)
             } else { Text(name).frame(minHeight: 44) }
         }
@@ -57,7 +59,8 @@ struct DownloadsPage: View {
     }
 
     private func row(_ d: DownloadItem) -> some View {
-        DownloadRow(item: d, center: center).swipeActions { delete(d) }
+        DownloadRow(item: d, center: center, picked: editing ? chosen.contains(d.id) : nil) { if chosen.remove(d.id) == nil { chosen.insert(d.id) } }
+            .swipeActions { if !editing { delete(d) } }
     }
 
     private func delete(_ d: DownloadItem) -> some View {
@@ -72,14 +75,14 @@ struct DownloadsPage: View {
 
     @ToolbarContentBuilder private func tools(_ list: DownloadsList) -> some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            if editing == .active { Button(tr("Done")) { edit(false) }.fontWeight(.semibold) } else {
+            if editing { Button(tr("Done")) { edit(false) }.fontWeight(.semibold) } else {
                 Menu(tr("More"), systemImage: "ellipsis") {
                     if !list.isEmpty { Button(tr("Select"), systemImage: "checkmark.circle") { edit(true) } }
                     Toggle(isOn: Binding { center.usesMobileData } set: { center.usesMobileData = $0 }) { Label(tr("Use mobile data"), systemImage: "antenna.radiowaves.left.and.right") }
                 }
             }
         }
-        if editing == .active {
+        if editing {
             ToolbarItem(placement: .bottomBar) {
                 let all = list.ids
                 Button(chosen.count == all.count ? tr("Clear") : tr("Select all")) { chosen = chosen.count == all.count ? [] : all }
@@ -89,7 +92,7 @@ struct DownloadsPage: View {
         }
     }
 
-    private func edit(_ on: Bool) { withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { editing = on ? .active : .inactive; chosen = [] } }
+    private func edit(_ on: Bool) { withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { editing = on; chosen = [] } }
 
     // MARK: What is said on top
 
@@ -129,11 +132,15 @@ private struct DownloadNote: View {
     let center: DownloadCenter
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Label { Text(words) } icon: { Image(systemName: symbol) }.font(.subheadline).foregroundStyle(Theme.inkMuted)
-            if note == .wifi { Button(tr("Use mobile data")) { center.usesMobileData = true }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).frame(minHeight: 44) }
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: symbol).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(words)
+                if note == .wifi { Button(tr("Use mobile data")) { center.usesMobileData = true }.fontWeight(.semibold).foregroundStyle(Theme.ink).frame(minHeight: 44).contentShape(.rect) }
+            }
         }
-        .padding(.vertical, 6).listRowBackground(Color.clear).listRowSeparator(.hidden)
+        .font(.subheadline).foregroundStyle(Theme.inkMuted).buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 6, leading: Theme.inset, bottom: 0, trailing: Theme.inset)).listRowBackground(Color.clear).listRowSeparator(.hidden)
     }
 
     private var symbol: String { switch note { case .offline: "wifi.slash"; case .wifi: "wifi"; case .full: "internaldrive" } }
