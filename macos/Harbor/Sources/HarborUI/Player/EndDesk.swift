@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import Observation
 import SwiftUI
@@ -34,7 +33,7 @@ final class EndDesk {
     @ObservationIgnored private var asking: Task<Void, Never>?
     @ObservationIgnored private var learning: Task<Void, Never>?
     @ObservationIgnored private var until: Date?
-    @ObservationIgnored private var pointer = CGPoint.zero
+    @ObservationIgnored var pointer = CGPoint.zero
 
     var on: Bool { mode != nil }
     var title: TitleRef? { items.indices.contains(focused) ? items[focused] : nil }
@@ -139,7 +138,7 @@ final class EndDesk {
 
     /// The first page's pictures, so that nothing of it comes late; three seconds at most.
     private static func warm(_ items: [TitleRef]) async {
-        let card = ImageCache.bucket(EndPlaces(PlayerModel.window?.pageSize ?? CGSize(width: 1440, height: 900)).card * 2)
+        let card = cardPixels
         let small = items.prefix(6).compactMap(\.backdrop), large = items.first.flatMap(EndArt.page)
         ImageCache.shared.prefetch(items.dropFirst(6).compactMap(\.backdrop), pixels: card)
         await withTaskGroup(of: Void.self) { g in
@@ -172,7 +171,7 @@ final class EndDesk {
         let opens = mode == nil
         if opens {
             zone = .cards; button = 0
-            pointer = NSEvent.mouseLocation
+            pointer = Self.pointerNow
             m.tools.closePanel()
             m.tools.set { m.tools.episodes = false }
             // In a watch party only the host's choice moves everyone.
@@ -250,52 +249,7 @@ final class EndDesk {
         withAnimation(Motion.quick) { zone = z; button = b }
     }
 
-    var pointerMoved: Bool {
-        #if HARBOR_DRIVE
-        true
-        #else
-        NSEvent.mouseLocation != pointer
-        #endif
-    }
-
-    /// Every key is its own while it is up.
-    func key(_ e: NSEvent, _ stroke: KeyStroke, _ m: PlayerModel) -> Bool {
-        if e.modifierFlags.contains(.command) { return false }
-        guard e.type == .keyDown else { return true }
-        let turned = Words.current.language == "ar"
-        let side = stroke.key == "ArrowRight" ? (turned ? -1 : 1) : stroke.key == "ArrowLeft" ? (turned ? 1 : -1) : 0
-        let press = (stroke.key == "Enter" || stroke.key == "Space") && !e.isARepeat
-        if stroke.key == "Escape" {
-            if zone != .cards { to(.cards) } else if mode == .full { close(m) } else { dismiss(m) }
-            return true
-        }
-        guard side != 0 || press || stroke.key == "ArrowUp" || stroke.key == "ArrowDown" else {
-            if m.hotkeys.action(for: stroke) == .fullScreen, !e.isARepeat { FullScreen.shared.toggle() }
-            return true
-        }
-        touch()
-        switch zone {
-        case .cards:
-            if side != 0 { focus(focused + side, m) }
-            else if press { if let title { play(title, m) } }
-            else if stroke.key == "ArrowUp" { if title != nil { to(.words) } }
-            else { to(mode == .shrink ? .film : .buttons) }
-        case .words:
-            if side != 0 { to(.words, side > 0 ? 1 : 0) }
-            else if stroke.key == "ArrowDown" { to(.cards) }
-            else if press, let title { button == 0 ? play(title, m) : info(title, m) }
-        case .film:
-            if press { dismiss(m) } else if side > 0 { to(.buttons) } else if side < 0 || stroke.key == "ArrowUp" { to(.cards) }
-        case .buttons:
-            if press { mode == .shrink && button == 0 ? dismiss(m) : close(m) }
-            else if side > 0 { to(.buttons, mode == .shrink ? 1 : 0) }
-            else if side < 0 { if button > 0 { to(.buttons) } else { to(mode == .shrink ? .film : .cards) } }
-            else if stroke.key == "ArrowUp" { to(.cards) }
-        }
-        return true
-    }
-
-    private func to(_ z: Zone, _ b: Int = 0) { withAnimation(Motion.quick) { zone = z; button = b } }
+    func to(_ z: Zone, _ b: Int = 0) { withAnimation(Motion.quick) { zone = z; button = b } }
 }
 
 enum EndArt {

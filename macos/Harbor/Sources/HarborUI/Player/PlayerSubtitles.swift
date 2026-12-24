@@ -1,8 +1,7 @@
-import AppKit
+import Foundation
 import HarborEngine
 import HarborKit
 import HarborPlayer
-import UniformTypeIdentifiers
 
 /// Subtitles as the player picks, fetches and times them.
 extension PlayerModel: SyncPlayer {
@@ -186,17 +185,6 @@ extension PlayerModel: SyncPlayer {
     }
 
     // MARK: Files
-
-    func chooseSubtitleFile() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = ["srt", "ass", "ssa", "vtt", "sub"].compactMap { UTType(filenameExtension: $0) }
-        panel.allowsMultipleSelection = false
-        guard let window = Self.window else { return }
-        panel.beginSheetModal(for: window) { [weak self] answer in
-            guard answer == .OK, let url = panel.url else { return }
-            MainActor.assumeIsolated { self?.load(subtitle: url) }
-        }
-    }
 
     func load(subtitle url: URL, dropped: Bool = false) {
         chosenByHand = true

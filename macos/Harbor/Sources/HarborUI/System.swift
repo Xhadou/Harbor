@@ -60,6 +60,8 @@ enum System {
 
     static func picture(at file: URL) -> SystemPicture? { NSImage(contentsOf: file) }
 
+    nonisolated static func picture(_ image: CGImage, _ size: CGSize) -> SystemPicture { NSImage(cgImage: image, size: size) }
+
     nonisolated static func jpeg(_ image: CGImage, quality: Double) -> Data? {
         NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: quality])
     }

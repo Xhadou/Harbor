@@ -1,6 +1,7 @@
-import AppKit
+import Foundation
 import HarborEngine
 import HarborKit
+import ImageIO
 import Observation
 
 /// Pictures of the film for the seek bar (use-trickplay.ts), from a second mpv that starts once the
