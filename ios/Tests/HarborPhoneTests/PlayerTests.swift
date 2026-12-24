@@ -1,7 +1,9 @@
+import AVFAudio
 import Foundation
 import HarborKit
-import HarborPlayer
+@testable import HarborPlayer
 import Testing
+import UIKit
 @testable import HarborPhone
 
 /// What becomes of the film when nobody, somebody, or only the small window looks at it.
@@ -98,6 +100,38 @@ struct FilmAudienceTests {
         #expect(f.hear(.leaves, .front) == [.showInWindow, .showOnScreen])
     }
 
+    @Test func leavingAgainWhileTheWindowClosesRestsTheFilm() {
+        var f = Film()
+        f.hear(.leaves, .windowOpens, .gone, .returns, .front, .windowClosing, .windowRestores)
+        #expect(f.hear(.gone, .windowClosed) == [.save, .pause, .save])
+        #expect(f.who.unseen)
+        #expect(f.hear(.returns, .front).contains(.play))
+    }
+
+    @Test func aWindowThatOpensLateGoesOnWithTheFilm() {
+        var f = Film()
+        f.hear(.leaves, .gone)
+        #expect(!f.playing)
+        #expect(f.hear(.windowOpens) == [.play])
+        #expect(!f.who.unseen)
+    }
+
+    @Test func aButtonThatOpensNoWindowGivesTheScreenItsPictureBack() {
+        var f = Film()
+        #expect(f.hear(.windowAsked) == [.openWindow])
+        #expect(f.hear(.windowFailed) == [.showOnScreen])
+        // The next time the window has to be given its picture again.
+        #expect(f.hear(.leaves) == [.showInWindow])
+    }
+
+    @Test func aFilmWhosePageDidNotComeBackRests() {
+        var f = Film()
+        f.who.aside = true
+        f.hear(.windowOpens, .windowClosing, .windowRestores)
+        f.who.aside = false
+        #expect(f.hear(.pageMissing, .windowClosed) == [.pause, .save, .showOnScreen])
+    }
+
     // MARK: A locked phone
 
     @Test func lockingRestsTheFilmInItsWindow() {
@@ -137,6 +171,21 @@ struct FilmAudienceTests {
         var f = Film()
         f.hear(.leaves, .windowOpens, .gone)
         #expect(!f.hear(.returns, .front, .windowRestores, .windowClosed).contains(.renewDecoder))
+    }
+
+    @Test func aPhoneUnlockedAfterTheReturnRenewsOnce() {
+        var f = Film()
+        f.hear(.leaves, .gone, .locked)
+        #expect(!f.hear(.returns, .front).contains(.renewDecoder))
+        #expect(f.hear(.unlocked) == [.renewDecoder])
+        #expect(f.hear(.unlocked).isEmpty)
+    }
+
+    @Test func aPhoneUnlockedBeforeTheReturnRenewsOnceToo() {
+        var f = Film()
+        f.hear(.leaves, .gone, .locked)
+        #expect(f.hear(.unlocked).isEmpty)
+        #expect(f.hear(.returns, .front).filter { $0 == .renewDecoder }.count == 1)
     }
 
     @Test func whereTheGPUIsRefusedTheWindowDrawsWithoutIt() {
@@ -181,6 +230,54 @@ struct FilmAudienceTests {
         var f = Film()
         #expect(f.hear(.headphonesOut) == [.pause, .save])
         #expect(f.hear(.leaves, .gone, .returns, .front).contains(.play) == false)
+    }
+
+    /// iOS says it as an interruption, and may never say that it is over.
+    @Test func headphonesThatDisconnectAreNoCall() throws {
+        let info: [AnyHashable: Any] = [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue,
+                                        AVAudioSessionInterruptionReasonKey: AVAudioSession.InterruptionReason.routeDisconnected.rawValue]
+        var f = Film()
+        #expect(f.hear(try #require(PlayerInput.interruption(info))) == [.pause, .save])
+        f.hear(.play)
+        f.hear(.leaves, .gone)
+        #expect(f.hear(.returns, .front).contains(.play))
+    }
+
+    @Test func whoPlaysOnHasDoneWithTheCall() {
+        var f = Film()
+        f.hear(.callBegan, .play, .leaves, .gone)
+        #expect(f.hear(.returns, .front).contains(.play))
+    }
+}
+
+/// Which of the phone's decoders mpv is asked for.
+struct DecoderCareTests {
+    @Test func everyNewOneHasAnotherName() {
+        var d = DecoderCare(), last: String? = DecoderCare.usual
+        for _ in 0..<3 { let next = d.another(); #expect(next != nil && next != last); last = next }
+        // The way over software drawing leaves it with the usual name.
+        _ = d.drawing(software: true)
+        last = d.drawing(software: false)
+        #expect(last == DecoderCare.usual)
+        let next = d.another()
+        #expect(next != last)
+    }
+
+    @Test func aProfileThatWantsNoneGetsNone() {
+        var d = DecoderCare()
+        d.off = true
+        let asked = [d.another(), d.drawing(software: true), d.drawing(software: false)], lost = d.isLost("no")
+        #expect(asked == [nil, nil, nil] && !lost)
+    }
+
+    @Test func aLostOneIsAskedForTwiceAReturn() {
+        var d = DecoderCare()
+        var said: [Bool] = []
+        for now in ["videotoolbox", nil, "no", "no", "no"] { said.append(d.isLost(now)) }
+        #expect(said == [false, false, true, true, false])
+        d.away()
+        let again = d.isLost("no")
+        #expect(again)
     }
 }
 
@@ -228,23 +325,32 @@ struct TapSkipsTests {
 @MainActor
 struct AwayAndBackTests {
     private func playing() async throws -> PhonePlayer {
-        let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).wav")
-        try Self.silence(seconds: 60).write(to: file)
-        let p = PhonePlayer(PlayerConfiguration(video: .none, audio: false))
-        p.load(file.path, start: 20)
+        let p = PhonePlayer(.headless)
+        p.load(try Self.file(), start: 20)
         for _ in 0..<200 where p.state.position < 20 || p.state.paused { try await Task.sleep(for: .milliseconds(25)) }
         try #require(p.state.position >= 20)
         return p
     }
 
-    private static func silence(seconds: Int) -> Data {
-        let rate = 8000, n = rate * seconds * 2
+    /// Silence, as long as its first bytes say. `only`: it breaks off after so many seconds.
+    static func file(seconds: Int = 60, only: Int? = nil) throws -> String {
+        let rate = 8000, frames = rate * seconds, file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).aiff")
         var d = Data()
-        func put(_ v: Int, _ bytes: Int) { for i in 0..<bytes { d.append(UInt8(truncatingIfNeeded: v >> (i * 8))) } }
-        d += Data("RIFF".utf8); put(36 + n, 4); d += Data("WAVEfmt ".utf8); put(16, 4)
-        put(1, 2); put(1, 2); put(rate, 4); put(rate * 2, 4); put(2, 2); put(16, 2)
-        d += Data("data".utf8); put(n, 4)
-        return d + Data(count: n)
+        func put(_ name: String, _ numbers: (value: Int, bytes: Int)...) {
+            d += Data(name.utf8)
+            for n in numbers { d.append(contentsOf: (0..<n.bytes).reversed().map { UInt8(truncatingIfNeeded: n.value >> ($0 * 8)) }) }
+        }
+        put("FORM", (46 + frames * 2, 4))
+        // The rate as AIFF writes it, in 80 bits: 8000 is 0xFA0 times a power of two.
+        put("AIFFCOMM", (18, 4), (1, 2), (frames, 4), (16, 2), (0x400B, 2), (0xFA00, 2), (0, 6))
+        put("SSND", (8 + frames * 2, 4), (0, 8))
+        try (d + Data(count: rate * (only ?? seconds) * 2)).write(to: file)
+        return file.path
+    }
+
+    private func until(_ done: () -> Bool) async throws {
+        for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(done())
     }
 
     private func settled(_ p: PhonePlayer, paused: Bool) async throws {
@@ -262,6 +368,61 @@ struct AwayAndBackTests {
         #expect(p.state.files == files)
         #expect(abs(p.state.position - at) < 1)
         await p.shutdown()
+    }
+
+    /// Play pressed on a slow link, and the app left before the film came.
+    @Test func aFilmThatComesWhileNobodyWatchesWaitsForTheReturn() async throws {
+        let file = try Self.file(), p = PhonePlayer(.headless)
+        p.hear(.leaves); p.hear(.gone)
+        p.load(file, start: 20)
+        try await until { p.state.started }
+        try await settled(p, paused: true)
+        p.hear(.returns); p.hear(.front)
+        try await settled(p, paused: false)
+        #expect(p.state.files == 1)
+        await p.shutdown()
+    }
+
+    @Test func aQuestionOverTheNextFilmIsNotPlayedPast() async throws {
+        let p = try await playing()
+        p.hear(.leaves); p.hear(.gone)
+        p.load(try Self.file(), paused: true)
+        try await until { p.state.files == 2 && p.state.started }
+        p.hear(.returns); p.hear(.front)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(p.state.paused)
+        await p.shutdown()
+    }
+
+    @Test func aPhoneReadsOnlySoFarAhead() async throws {
+        let p = PhonePlayer()
+        func kept() async -> [Int?] { [await p.property("demuxer-max-bytes").flatMap(Int.init), await p.property("demuxer-max-back-bytes").flatMap(Int.init)].map { $0.map { $0 >> 20 } } }
+        p.set("demuxer-max-bytes", "1GiB"); p.set("demuxer-max-back-bytes", "256MiB")
+        #expect(await kept() == [128, 32])
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        #expect(await kept() == [32, 8])
+        p.set("demuxer-max-bytes", "768MiB")
+        #expect(await kept() == [32, 8])
+        p.load(try Self.file())
+        #expect(await kept() == [128, 32])
+        await p.shutdown()
+    }
+
+    @Test func theNextFilmWaitsTillTheLastHasLetGoOfTheSound() async throws {
+        var off = 0
+        let sound = FilmSound { off += 1 }, file = try Self.file()
+        let a = PhonePlayer(PlayerConfiguration(), sound: sound), b = PhonePlayer(PlayerConfiguration(), sound: sound)
+        a.load(file)
+        try await until { a.state.started }
+        a.goes()
+        b.load(file)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(b.state.files == 0)
+        await a.shutdown()
+        try await until { b.state.started }
+        #expect(off == 0)
+        await b.shutdown()
+        #expect(off == 1)
     }
 
     @Test func thePlaceIsKeptAsItGoesOutOfSight() async throws {

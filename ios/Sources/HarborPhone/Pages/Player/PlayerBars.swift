@@ -31,7 +31,7 @@ struct PlayerBars: View {
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: sliding)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: aside)
-        .background(VolumeAnchor(volume: volume).frame(width: 1, height: 1).accessibilityHidden(true))
+        .background { if !app.isKidOn { VolumeAnchor(volume: volume).frame(width: 1, height: 1).accessibilityHidden(true) } }
         .padding(.horizontal, 36)
         .background {
             LinearGradient(stops: [.init(color: .black.opacity(0.55), location: 0), .init(color: .black.opacity(0.12), location: 0.32), .init(color: .black.opacity(0.12), location: 0.52),
@@ -117,7 +117,7 @@ struct BarIcon: View {
 private struct BarSign: View {
     let symbol: String
     var body: some View {
-        Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink).contentTransition(.symbolEffect(.replace))
+        Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).contentTransition(.symbolEffect(.replace))
             .frame(width: 48, height: 50).contentShape(.rect)
     }
 }
@@ -129,7 +129,7 @@ private struct PlayButton: View {
         Button { model.resting ? model.run() : model.rest(); model.activity() } label: {
             ZStack {
                 if waits { ProgressView().controlSize(.large).tint(.white).transition(.opacity) }
-                else { Image(systemName: resting ? "play.fill" : "pause.fill").font(.system(size: 36)).contentTransition(.symbolEffect(.replace)).transition(.opacity) }
+                else { Image(systemName: resting ? "play.fill" : "pause.fill").font(.largeTitle).contentTransition(.symbolEffect(.replace)).transition(.opacity) }
             }
             .frame(width: 84, height: 84).contentShape(.circle)
         }
@@ -149,7 +149,7 @@ private struct SkipButton: View {
             model.seek(by: Double(forward ? n : -n))
             Touch.light(); turns += 1
         } label: {
-            Image(systemName: (forward ? "goforward" : "gobackward") + (drawn ? ".\(n)" : "")).font(.system(size: 26, weight: .medium))
+            Image(systemName: (forward ? "goforward" : "gobackward") + (drawn ? ".\(n)" : "")).font(.title.weight(.medium))
                 .symbolEffect(.rotate.byLayer, options: .speed(2.4), value: turns)
                 .frame(width: 62, height: 62).contentShape(.circle)
         }
@@ -166,10 +166,10 @@ private struct VolumePill: View {
 
     var body: some View {
         let l = volume.level
-        HStack(spacing: 10) {
+        HStack(spacing: 5) {
             Button { volume.mute(); model.activity() } label: {
                 Image(systemName: l == 0 ? "speaker.slash.fill" : l < 0.34 ? "speaker.wave.1.fill" : l < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill")
-                    .font(.system(size: 17, weight: .semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 34, height: 50).contentShape(.rect)
+                    .font(.body.weight(.semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 50).contentShape(.rect)
             }
             .buttonStyle(.plain).accessibilityLabel(l == 0 ? tr("Unmute") : tr("Mute"))
             GeometryReader { g in
@@ -189,7 +189,7 @@ private struct VolumePill: View {
             .accessibilityElement().accessibilityLabel(tr("Volume")).accessibilityValue("\(Int((l * 100).rounded())) %")
             .accessibilityAdjustableAction { volume.set(l + ($0 == .increment ? 0.0625 : -0.0625)) }
         }
-        .padding(.leading, 12).padding(.trailing, 20).glassEffect(.regular.interactive(), in: .capsule)
+        .padding(.leading, 7).padding(.trailing, 20).glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 
@@ -285,7 +285,7 @@ struct FilmLine: View {
                     .clipShape(.capsule)
                     .frame(height: from == nil ? 7 : 12).frame(maxHeight: .infinity)
                     .overlay(alignment: .topLeading) {
-                        if from != nil { bubble(at).fixedSize().frame(width: 0).offset(x: min(max(w * share, 44), w - 44), y: -40).transition(.opacity) }
+                        if from != nil { bubble(at).fixedSize().frame(width: 0).offset(x: min(max(w * share, 44), w - 44), y: -34).transition(.opacity) }
                     }
                     .contentShape(.rect)
                     .gesture(DragGesture(minimumDistance: 4).onChanged { v in
@@ -300,7 +300,8 @@ struct FilmLine: View {
                         if let to = model.scrubbing { model.settle(at: to) }
                     })
             }
-            .frame(height: 32)
+            // Taller for a finger than it looks.
+            .frame(height: 44).padding(.vertical, -6)
             HStack {
                 Text(clockText(at))
                 Spacer()

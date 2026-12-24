@@ -38,6 +38,10 @@ extension PlayerModel {
         }
     }
 
+    /// The connections of before the Mac slept are gone.
+    func woke() { reconnect() }
+    var soundAlone: Bool { false }
+
     func screenshot() {
         let folder = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appending(path: "Harbor", directoryHint: .isDirectory)
         let n = request.numbers

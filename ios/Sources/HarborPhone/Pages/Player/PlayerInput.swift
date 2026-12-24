@@ -15,14 +15,20 @@ final class PlayerInput {
         player.keepsPlace = { [weak model] in model?.keepPlace() }
         player.windowPlays = { [weak model] in if $0 { model?.run() } else { model?.rest() } }
         player.windowSkips = { [weak model] in model?.go(by: $0) }
-        on(AVAudioSession.interruptionNotification, player) { info in
-            guard let kind = (info[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init) else { return nil }
-            guard kind == .ended else { return .callBegan }
-            return .callEnded(goOn: AVAudioSession.InterruptionOptions(rawValue: info[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0).contains(.shouldResume))
-        }
+        on(AVAudioSession.interruptionNotification, player, Self.interruption)
         on(AVAudioSession.routeChangeNotification, player) { info in
             (info[AVAudioSessionRouteChangeReasonKey] as? UInt) == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue ? .headphonesOut : nil
         }
+    }
+
+    nonisolated static func interruption(_ info: [AnyHashable: Any]) -> FilmAudience.Event? {
+        guard let kind = (info[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init) else { return nil }
+        guard kind == .ended else {
+            // No call: what it was heard with is gone, and iOS may never say that this is over.
+            let why = (info[AVAudioSessionInterruptionReasonKey] as? UInt).flatMap(AVAudioSession.InterruptionReason.init)
+            return why == .routeDisconnected ? .headphonesOut : .callBegan
+        }
+        return .callEnded(goOn: AVAudioSession.InterruptionOptions(rawValue: info[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0).contains(.shouldResume))
     }
 
     private func on(_ name: Notification.Name, _ player: Player, _ read: @escaping @Sendable ([AnyHashable: Any]) -> FilmAudience.Event?) {
@@ -114,22 +120,21 @@ final class PictureInPicture {
         self.model = model
         let player = model.player
         player.windowChanged = { [weak self] in self?.on = $0; self?.changed($0) }
-        player.comesBack = { [weak self] in await self?.comeBack() }
+        player.comesBack = { [weak self] in await self?.comeBack() ?? true }
         player.ends = { [weak model] in model?.close() }
     }
 
     /// Its button: the page goes, and the film stays over the rest of the app.
     func enter() {
         guard let model, !on, !model.awaitingFrame else { return }
-        asked = true
-        model.player.openWindow()
+        asked = model.player.openWindow()
     }
     @ObservationIgnored private var asked = false
 
     private func changed(_ on: Bool) {
         guard let model, let app = model.appModel else { return }
+        defer { asked = false }
         if on, asked {
-            asked = false
             model.tools.closePanel()
             model.player.aside = true
             withAnimation(Motion.film) { app.playingAside = true }
@@ -137,22 +142,26 @@ final class PictureInPicture {
         model.showSecondByPlayer()
     }
 
-    /// Its page is there again before iOS lets the picture fly back into it.
-    private func comeBack() async {
-        guard let model, let app = model.appModel, app.playingAside else { return }
+    /// Its page is there again before iOS lets the picture fly back into it; false where it isn't.
+    private func comeBack() async -> Bool {
+        guard let model, let app = model.appModel, app.playingAside else { return true }
+        // While it is still going its page is what lies there.
+        if !FilmKeeper.shared.pageUp { await Way.shared.closeSheets() }
         model.player.aside = false
         app.playingAside = false
         for _ in 0..<75 where !FilmKeeper.shared.filmSeen { try? await Task.sleep(for: .milliseconds(20)) }
+        return FilmKeeper.shared.filmSeen
     }
 
     /// Asked for a page's film while it is in the window: the same as the window's own way back.
     func leave() {
         guard on, let model else { return }
-        Task { await comeBack(); model.player.closeWindow() }
+        Task { _ = await comeBack(); model.player.closeWindow() }
     }
 
     func end() {
         guard let model else { return }
+        model.player.goes()
         model.appModel?.playingAside = false
         FilmKeeper.shared.ended(model)
     }

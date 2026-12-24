@@ -226,7 +226,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         skipLookup = nil
         if another || skipTimes == nil { skipTimes = req.isLive ? nil : app.flatMap { SkipLookup(SourcesRequest(title: req.title, videoId: req.videoId, episode: req.meta?.videos.first { $0.id == req.videoId }), app: $0) } }
-        mended = false
+        mended = false; cameBack = false
         askedAt = Date()
         open(attempt: .first, startMs: req.startMs)
         if speedFor != req.title.id {
@@ -254,8 +254,10 @@ final class PlayerModel {
     @ObservationIgnored private var opening: Task<Void, Never>?
     @ObservationIgnored private var watchingSwarm: Task<Void, Never>?
     /// A broken connection has been picked up again once.
-    @ObservationIgnored private var mended = false
-    @ObservationIgnored private var askedAt = Date()
+    @ObservationIgnored var mended = false
+    /// It was stopped for a while, and hasn't broken off since.
+    @ObservationIgnored var cameBack = false
+    @ObservationIgnored var askedAt = Date()
     @ObservationIgnored private var staysPaused = false
     /// Loaded once more because the viewer asked for it.
     @ObservationIgnored private var reloading = false
@@ -462,16 +464,20 @@ final class PlayerModel {
     /// Sound and no picture, where the app picked the source itself: the next one.
     private func passOverDark() {
         guard request.auto, !request.isLive, request.isRemote, !cast.active, state.started else { return }
-        let dark = watch.isDark(picture: (state.videoWidth ?? 0) > 0 && (state.videoHeight ?? 0) > 0, playing: !state.paused && !state.ended && !state.buffering, peers: opened?.torrent != nil, now: Self.clock)
+        // Nobody sees it: judged from when somebody does.
+        guard !soundAlone else { return watch.anotherSource() }
+        let dark = watch.isDark(picture: (state.videoWidth ?? 0) > 0 && (state.videoHeight ?? 0) > 0, playing: !state.paused && !state.ended && !state.buffering, peers: opened?.torrent != nil, now: now())
         if dark, gaveWay < 5, tryAnother() { log.notice("sound without a picture"); gaveWay += 1 }
     }
 
     /// Goes on while the Mac sleeps.
     private static let begun = ContinuousClock.now
-    private static var clock: Double { let d = begun.duration(to: .now).components; return Double(d.seconds) + Double(d.attoseconds) / 1e18 }
+    static var clock: Double { let d = begun.duration(to: .now).components; return Double(d.seconds) + Double(d.attoseconds) / 1e18 }
 
-    /// The connections of before the Mac slept are gone: the same source once more, where it was.
-    private func reconnect() {
+    @ObservationIgnored var now: () -> Double = { PlayerModel.clock }
+
+    /// The same source once more, where it was.
+    func reconnect() {
         guard current, request.isRemote, failure == nil, !state.ended, !cast.active, (state.duration ?? 0) > 0 || state.position > 0 else { return }
         log.notice("the Mac slept; connecting again")
         staysPaused = state.paused
@@ -556,7 +562,7 @@ final class PlayerModel {
 
     private func tick() {
         guard !closed else { return }
-        if watch.slept(now: Self.clock) { reconnect() }
+        if watch.slept(now: now()) { woke() }
         seatInRoom()
         room?.look()
         giveWayIfSlow()
@@ -653,13 +659,13 @@ final class PlayerModel {
         }
 
         // One that broke off is mended first.
-        let broke = state.ended && request.isRemote && !request.isLive && !mended && endedEarly(positionSec: state.position, durationSec: state.duration)
+        let broke = state.ended && request.isRemote && !request.isLive && !mended && endedEarly(positionSec: state.position, durationSec: state.duration, cameBack: cameBack)
         if !broke, !sleptAtEnd, end.look(self) { return }
         guard !closed else { return }
         if state.ended, !cast.active, !startingNext, !sleptAtEnd, prompt == nil {
             // Well before the end the connection broke: picked up again where it stopped, once.
             if broke {
-                mended = true
+                mended = true; cameBack = false
                 open(attempt: .again, startMs: pos)
                 return
             }

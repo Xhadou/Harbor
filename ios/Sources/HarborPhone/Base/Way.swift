@@ -72,6 +72,19 @@ final class Way {
         }
     }
 
+    /// Whatever lies over the tabs goes: a film's page can't come up while a sheet is there.
+    func closeSheets() async {
+        settings = nil
+        if app?.pages.last?.isSources == true { app?.back() }
+        func sheet() -> UIViewController? { System.window?.rootViewController?.presentedViewController }
+        for i in 0..<60 {
+            guard let s = sheet() else { return }
+            // One that a page put up itself.
+            if i == 10, !s.isBeingDismissed { s.presentingViewController?.dismiss(animated: true) }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
     /// The way back, from a page that closes itself.
     func back() { if steps[tab]?.isEmpty == false { steps[tab]?.removeLast() } }
 }

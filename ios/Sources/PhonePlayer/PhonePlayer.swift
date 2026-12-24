@@ -17,7 +17,7 @@ public final class PhonePlayer {
     /// What the page over it does: told as the window opens and closes, before a film goes back to its page, when
     /// its place has to be kept, and when its window was closed with no page behind it.
     public var windowChanged: ((Bool) -> Void)?
-    public var comesBack: (() async -> Void)?
+    public var comesBack: (() async -> Bool)?
     public var keepsPlace: (() -> Void)?
     public var ends: (() -> Void)?
     /// Play, pause and skip in the window go where the page's own buttons go.
@@ -29,6 +29,7 @@ public final class PhonePlayer {
     /// Under the sample layer, over the last picture mpv left on its own.
     let black = CALayer()
     private let core: MPVCore
+    private let sound: FilmSound
     private let draws: Bool
     private let pictures: WindowPictures
     private let software: SoftwareFrames
@@ -36,7 +37,8 @@ public final class PhonePlayer {
     private var audience = FilmAudience()
     private var watches: [any NSObjectProtocol] = []
     private var shaping: Task<Void, Never>?
-    private var softwareOn = PhonePlayer.simulated, otherDecoder = false, closing = false
+    private var softwareOn = PhonePlayer.simulated, closing = false
+    private var decoder = DecoderCare(), readAhead = ReadAhead(), waiting: Task<Void, Never>?, mending: Task<Void, Never>?
     /// The simulator's Metal driver now and then ends the app where libplacebo asks for a buffer to share (subtitles,
     /// screenshots). There mpv draws in software from the first picture, always on the window's layer; never on a phone.
     #if targetEnvironment(simulator)
@@ -50,7 +52,10 @@ public final class PhonePlayer {
     private var usual: String?
     private static let log = Logger(subsystem: "app.harbor.phone", category: "player")
 
-    public init(_ configuration: PlayerConfiguration = PlayerConfiguration()) {
+    public convenience init(_ configuration: PlayerConfiguration = PlayerConfiguration()) { self.init(configuration, sound: .shared) }
+
+    init(_ configuration: PlayerConfiguration, sound: FilmSound) {
+        self.sound = sound
         draws = configuration.video == .render
         // A frame refused by iOS ends that frame, not the GPU for good.
         setenv("MVK_CONFIG_RESUME_LOST_DEVICE", "1", 1)
@@ -106,6 +111,7 @@ public final class PhonePlayer {
     isolated deinit {
         watches.forEach(NotificationCenter.default.removeObserver)
         shaping?.cancel()
+        sound.forget(ObjectIdentifier(self))
         core.shutdown(nil)
     }
 
@@ -113,25 +119,37 @@ public final class PhonePlayer {
 
     /// Replaces whatever is playing. `start` is in seconds from the beginning.
     public func load(_ url: String, start: Double? = nil, paused: Bool = false) {
+        waiting?.cancel()
+        let me = ObjectIdentifier(self)
+        if draws { sound.comes(me) }
+        guard draws, !sound.isFree(for: me) else { return begin(url, start: start, paused: paused) }
+        waiting = Task { [weak self, sound] in
+            // A film that can't let go doesn't hold the next one for good.
+            for _ in 0..<200 where !sound.isFree(for: me) && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            if !Task.isCancelled { self?.begin(url, start: start, paused: paused) }
+        }
+    }
+
+    private func begin(_ url: String, start: Double?, paused: Bool) {
+        let paused = audience.loads(paused: paused)
+        if readAhead.scarce { fits(scarce: false) }
         var options: [String] = []
         if let start, start > 0 { options.append("start=\(Self.number(start))") }
         if paused { options.append("pause=yes") }
         core.command(["loadfile", url, "replace"] + (options.isEmpty ? [] : ["-1", options.joined(separator: ",")]))
         if !paused { core.set("pause", "no") }
         // The window's layer has the first picture, so that iOS knows there is a film; then the screen takes over.
-        if draws, first {
-            first = false
-            pictures.route(toWindow: true) { [weak self] in DispatchQueue.main.async { self?.firstShown() } }
-        }
+        if draws, first, !inWindow { showFirst() }
     }
 
     private var first = true
-    private func firstShown() { if !windowOn, UIApplication.shared.applicationState != .background { toScreen() } }
+    private func showFirst() { pictures.route(toWindow: true) { [weak self] in DispatchQueue.main.async { self?.firstShown() } } }
+    private func firstShown() { first = false; if !windowOn, UIApplication.shared.applicationState != .background { toScreen() } }
 
     public func play() { obey(audience.hear(.play, playing: !state.paused)) }
     public func pause() { obey(audience.hear(.pause, playing: !state.paused)) }
     public func togglePause() { state.paused ? play() : pause() }
-    public func stop() { core.command(["stop"]) }
+    public func stop() { waiting?.cancel(); core.command(["stop"]) }
 
     /// Seconds from the start; lands on the exact frame, not the nearest keyframe.
     public func seek(to seconds: Double) { core.command(["seek", Self.number(seconds), "absolute+exact"]) }
@@ -163,9 +181,15 @@ public final class PhonePlayer {
         case "panscan": panscan = value; if inWindow { return }
         case "sub-use-margins": underscan.margins = value; if inWindow { return }
         case "sub-scale": underscan.scale = value; if inWindow { return }
+        case "hwdec": decoder.off = value == "no"
         default: break
         }
-        core.set(property, value)
+        core.set(property, readAhead.fits(property, value))
+    }
+
+    private func fits(scarce: Bool) {
+        readAhead.scarce = scarce
+        for (k, v) in readAhead.asked { core.set(k, readAhead.fits(k, v)) }
     }
     public func command(_ args: [String]) { core.command(args) }
     public func run(_ args: [String]) async -> String? { await core.run(args) }
@@ -176,7 +200,10 @@ public final class PhonePlayer {
 
     /// Ends mpv, keeping what it draws on until it has let go of it. Safe to call more than once.
     public func shutdown() async {
+        goes()
         closing = true
+        waiting?.cancel()
+        mending?.cancel()
         window?.end()
         window = nil
         windowOn = false
@@ -187,20 +214,27 @@ public final class PhonePlayer {
         withExtendedLifetime((layer, sample)) {}
         state.markClosed()
         // Music that was on before the film goes on.
-        if draws { await Task.detached { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }.value }
+        if draws { await sound.gone(ObjectIdentifier(self)) }
     }
 
     private static func number(_ v: Double) -> String { String(format: "%.3f", v) }
 
+    /// The page is closing: `shutdown` follows once it has faded, and the next film waits for that.
+    public func goes() { if draws { sound.goes(ObjectIdentifier(self)) } }
+
     // MARK: Away and back
 
-    /// Into the small window with the app still in front.
-    public func openWindow() {
-        guard windowPossible, !windowOn else { return }
-        inWindow ? window?.start() : toWindow { [weak self] in self?.window?.start() }
+    /// Into the small window with the app still in front; false where there is none to go to.
+    @discardableResult public func openWindow() -> Bool {
+        guard windowPossible, !windowOn else { return false }
+        hear(.windowAsked)
+        return true
     }
 
     public func closeWindow() { obey([.closeWindow]) }
+
+    /// The film is heard, and nobody has its picture.
+    public var soundAlone: Bool { audience.soundAlone }
 
     /// The page is put away, and the film goes on over the rest of the app.
     public var aside: Bool { get { audience.aside } set { audience.aside = newValue } }
@@ -208,8 +242,10 @@ public final class PhonePlayer {
     /// Something happened around the film; what follows from it is done here.
     public func hear(_ e: FilmAudience.Event) {
         guard !closing else { return }
-        if e == .callBegan { soundTaken = true }
+        if e == .callBegan || e == .headphonesOut { soundTaken = true }
+        if e == .gone || e == .windowHidden { decoder.away() }
         obey(audience.hear(e, playing: !state.paused && !state.idle))
+        if e == .returns || e == .windowSeen || e == .unlocked { mend() }
     }
 
     private func watch() {
@@ -222,6 +258,7 @@ public final class PhonePlayer {
         on(UIApplication.didBecomeActiveNotification, .front)
         on(UIApplication.protectedDataWillBecomeUnavailableNotification, .locked)
         on(UIApplication.protectedDataDidBecomeAvailableNotification, .unlocked)
+        watches.append(NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.fits(scarce: true) } })
         for (n, e) in [(UIScene.didEnterBackgroundNotification, FilmAudience.Event.windowHidden), (UIScene.willEnterForegroundNotification, .windowSeen)] {
             watches.append(NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] note in
                 nonisolated(unsafe) let note = note
@@ -237,11 +274,15 @@ public final class PhonePlayer {
         switch c {
         case .willStart: hear(.windowOpens); windowOn = true
         case .started: break
-        case .failed(let why): Self.log.notice("the window did not open: \(why, privacy: .public)"); hear(.windowFailed); windowOn = false
+        case .failed(let why): Self.log.notice("the window did not open: \(why, privacy: .public)"); hear(.windowFailed); if windowOn { windowOn = false } else { windowChanged?(false) }
         case .willStop: hear(.windowClosing)
         case .restore(let done):
             hear(.windowRestores)
-            Task { await comesBack?(); done(true) }
+            Task {
+                let there = await comesBack?() ?? true
+                if !there { hear(.pageMissing) }
+                done(there)
+            }
         case .stopped: windowOn = false; hear(.windowClosed)
         }
     }
@@ -263,6 +304,7 @@ public final class PhonePlayer {
             switch o {
             case .showInWindow: toWindow()
             case .showOnScreen: toScreen()
+            case .openWindow: inWindow ? window?.start() : toWindow { [weak self] in self?.window?.start() }
             case .closeWindow: window?.stop()
             case .play: takeSound(); core.set("pause", "no")
             case .pause: core.set("pause", "yes")
@@ -299,6 +341,7 @@ public final class PhonePlayer {
         if Self.simulated { shaped(); sample.superlayer?.layoutIfNeeded() }
         pictures.route(toWindow: true) { [weak self] in DispatchQueue.main.async {
             guard let self, self.inWindow else { return }
+            self.first = false
             self.over(self.sample)
             then?()
         } }
@@ -311,6 +354,8 @@ public final class PhonePlayer {
         core.set("sub-use-margins", underscan.margins)
         core.set("sub-scale", underscan.scale)
         if panscan != "0" { core.set("panscan", panscan) }
+        // Loaded while nobody watched, it has shown none yet: that one goes to the window's layer still.
+        if first, !Self.simulated { showFirst(); if state.paused { again() }; return }
         guard !Self.simulated else { shaped(); over(sample); if state.paused { again() }; return }
         // The window's last picture stays till there is one on the screen.
         pictures.route(toWindow: false) { [weak self] in DispatchQueue.main.async {
@@ -330,16 +375,31 @@ public final class PhonePlayer {
         #if targetEnvironment(simulator)
         again()
         #else
-        otherDecoder.toggle()
-        core.set("hwdec", otherDecoder ? "videotoolbox,videotoolbox-copy" : "videotoolbox")
+        if let name = decoder.another() { core.set("hwdec", name) }
         #endif
+    }
+
+    /// Seen again: the decoder may be lost all the same, and mpv then goes on with its own, which costs a phone its battery.
+    private func mend() {
+        mending?.cancel()
+        guard draws, !Self.simulated else { return }
+        mending = Task { [weak self] in
+            for _ in 0..<2 {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled, !audience.unseen, !softwareOn else { return }
+                let now = await core.string("hwdec-current")
+                guard !Task.isCancelled, decoder.isLost(now) else { return }
+                Self.log.notice("the decoder was lost; asked for again")
+                renew()
+            }
+        }
     }
 
     private func draw(software on: Bool) {
         guard draws, on != softwareOn, !Self.simulated else { return }
         softwareOn = on
         #if !targetEnvironment(simulator)
-        core.set("hwdec", on ? "videotoolbox-copy" : "videotoolbox")
+        if let name = decoder.drawing(software: on) { core.set("hwdec", name) }
         #endif
         core.set("vo", on ? "libmpv" : "gpu-next")
     }

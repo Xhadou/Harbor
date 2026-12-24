@@ -40,7 +40,7 @@ final class WindowPictures: @unchecked Sendable {
 
     /// From the next picture on. `shown` is called once, when the first one is where it belongs.
     func route(toWindow: Bool, shown: @escaping @Sendable () -> Void) {
-        state.withLockUnchecked { $0.toWindow = toWindow; $0.shown = shown }
+        state.withLockUnchecked { $0.toWindow = toWindow; $0.shown = shown; if !toWindow { $0.free = [] } }
     }
 
     /// Width by height of the film, whatever black mpv draws around it.
@@ -89,7 +89,7 @@ final class WindowPictures: @unchecked Sendable {
         // Presented means its drawing was handed to the GPU, not that it is over, and MoltenVK keeps the
         // command buffer to itself. A frame's drawing takes a few milliseconds; this leaves it 24.
         line.asyncAfter(deadline: .now() + .milliseconds(24)) { [self] in
-            pass(texture, space: space) { [self] in state.withLockUnchecked { if $0.free.count < 4 { $0.free.append(texture) } } }
+            pass(texture, space: space) { [self] in state.withLockUnchecked { if $0.toWindow, $0.free.count < 4 { $0.free.append(texture) } } }
         }
     }
 

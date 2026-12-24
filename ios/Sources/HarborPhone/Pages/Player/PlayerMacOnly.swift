@@ -63,6 +63,10 @@ extension PlayerModel {
     func seatInRoom() {}
     func smoothMotion() {}
     func askToLeave() { close() }
+    var soundAlone: Bool { player.soundAlone }
+    /// iOS had stopped the app: the film goes on in the file it has. Nobody waited meanwhile, and a connection that
+    /// the server dropped is picked up once more, however near the end.
+    func woke() { askedAt = Date(); mended = false; cameBack = true }
 }
 
 /// "More like this" is a page of its own at the end; no pointer, no keys.

@@ -5,7 +5,10 @@ public struct FilmAudience: Equatable, Sendable {
         /// The app: about to lose the screen, gone from it, on its way back, in front again.
         case leaves, gone, returns, front
         case locked, unlocked
-        case windowOpens, windowFailed, windowClosing, windowRestores, windowClosed
+        /// Its button in the app, and what iOS says of it.
+        case windowAsked, windowOpens, windowFailed, windowClosing, windowRestores, windowClosed
+        /// The film's page couldn't be brought back for it.
+        case pageMissing
         /// The window is a scene of its own: a locked phone puts it out of sight.
         case windowHidden, windowSeen
         /// iOS no longer lets the app draw with the GPU.
@@ -18,6 +21,8 @@ public struct FilmAudience: Equatable, Sendable {
 
     public enum Order: Equatable, Sendable {
         case showInWindow, showOnScreen, closeWindow
+        /// Once it has its picture.
+        case openWindow
         case play, pause, save
         /// The picture is let go of while only the sound is wanted, and asked back.
         case soundOnly, pictureBack
@@ -34,7 +39,9 @@ public struct FilmAudience: Equatable, Sendable {
     /// Nothing shows the film.
     public private(set) var unseen = false
     private var away = false, wasAway = false, restoring = false, closing = false, isLocked = false
-    private var inWindow = false, soundAlone = false, software = false
+    private var inWindow = false, software = false
+    /// Asked for from the lock screen or a headset while nothing shows the film.
+    public private(set) var soundAlone = false
     /// It ran when it went out of sight, or was asked to since: it goes on when somebody sees it again.
     private var goesOn = false
     private var inCall = false, heldByCall = false
@@ -71,21 +78,27 @@ public struct FilmAudience: Equatable, Sendable {
             return inWindow ? seen(playing: true) + screen() : []
 
         case .locked: isLocked = true; decoderLost = true; return []
-        case .unlocked: isLocked = false; return windowOn ? renew() : []
+        case .unlocked: isLocked = false; return windowOn || !unseen ? renew() : []
 
+        case .windowAsked:
+            guard !windowOn else { return [] }
+            inWindow = true
+            return [.openWindow]
         case .windowOpens:
-            windowOn = true; restoring = false; closing = false; unseen = false
+            windowOn = true; restoring = false; closing = false
             defer { inWindow = true }
-            return inWindow ? [] : [.showInWindow]
+            // It may come when the app is gone already.
+            return (inWindow ? [] : [.showInWindow]) + seen(playing: true)
         case .windowFailed:
             windowOn = false
             return away ? rest(playing) : screen()
         case .windowClosing: closing = true; return []
         case .windowRestores: restoring = true; return []
+        case .pageMissing: restoring = false; return []
         case .windowClosed:
             let back = restoring
             windowOn = false; restoring = false; closing = false
-            if back { return away ? [] : screen() }
+            if back { return away ? rest(playing) : screen() }
             goesOn = false
             if aside { return [.pause, .save, .end] }
             if away { return rest(playing, goesOn: false) }
@@ -100,7 +113,8 @@ public struct FilmAudience: Equatable, Sendable {
             return [.drawInSoftware]
 
         case .play:
-            heldByCall = false
+            // Whoever plays has done with the call, which iOS doesn't always say is over.
+            inCall = false; heldByCall = false
             goesOn = unseen
             guard unseen, !soundAlone else { return [.play] }
             soundAlone = true
@@ -123,6 +137,14 @@ public struct FilmAudience: Equatable, Sendable {
             goesOn = false; heldByCall = false
             return playing ? [.pause, .save] : []
         }
+    }
+
+    /// A file is loaded: whether it has to wait on its first picture. It runs once somebody sees it, or the call is over.
+    public mutating func loads(paused: Bool) -> Bool {
+        if inCall, !paused { heldByCall = true; return true }
+        guard unseen, !soundAlone else { return paused }
+        goesOn = !paused
+        return true
     }
 
     /// Nobody sees it: it rests where it is, its picture track kept, so that nothing has to be fetched again.

@@ -14,6 +14,8 @@ enum System {
     /// Harbor is the app in front.
     static var isActive: Bool { UIApplication.shared.applicationState == .active }
     static var inView: Bool { isActive }
+    /// A film's picture can be asked for: not while the app is left or away.
+    static var showsFilm: Bool { isActive }
     static let becameActive = UIApplication.didBecomeActiveNotification
     static var window: UIWindow? { UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first }
     static var signInWindow: ASPresentationAnchor { window ?? ASPresentationAnchor() }
