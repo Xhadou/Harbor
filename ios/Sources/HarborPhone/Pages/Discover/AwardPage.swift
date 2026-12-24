@@ -38,7 +38,7 @@ struct AwardPage: View {
             }
             .padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: .top).background(Theme.canvas)
+        .ignoresSafeArea(edges: .top).background(Theme.canvas).scrollEdgeEffectStyle(.soft, for: .top)
         .navigationTitle(Words.current.text(award.title)).navigationBarTitleDisplayMode(.inline).toolbar(removing: .title)
         .toolbar { if tab == .list, decades.count > 1 { ToolbarItem(placement: .topBarTrailing) { FilterButton(on: decade != nil) { asks = true } } } }
         .sheet(isPresented: $asks) {

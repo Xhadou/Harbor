@@ -8,7 +8,7 @@ struct FeedPage: View {
 
     var body: some View {
         Group {
-            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place)) } else { WaitingPage() }
+            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         }
         .navigationTitle(app.sidebar.all.first { $0.place == place }?.title ?? place.title).navigationBarTitleDisplayMode(.inline)
     }
@@ -49,7 +49,7 @@ struct FeedRows: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Theme.rows) {
                 if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
-                    if art { HeroPager(titles: feed.hero, height: heroHeight(height)).padding(.bottom, -8) }
+                    if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks).padding(.bottom, -8) }
                     if !going.isEmpty { ContinueShelf(items: going, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
                     if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
                     ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
@@ -59,7 +59,7 @@ struct FeedRows: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollEdgeEffectStyle(art ? .soft : .automatic, for: .top)
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)

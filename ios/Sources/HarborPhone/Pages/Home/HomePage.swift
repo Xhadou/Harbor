@@ -7,7 +7,7 @@ struct HomePage: View {
     var body: some View {
         // A child's Home is the page made for its age.
         if app.active?.kid == true {
-            if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)) } else { WaitingPage() }
+            if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         } else { OwnHome() }
     }
 }

@@ -77,6 +77,8 @@ struct DiscoverTests {
     @Test func whatIsNotThereLeavesNoGap() {
         #expect(DiscoverPart.order([], has: [], PageRows()).isEmpty)
         #expect(DiscoverPart.order(["r0"], has: [.awards], PageRows()) == [.row("r0"), .awards])
+        // No rows of titles (no key yet): the others keep their order.
+        #expect(DiscoverPart.order([], has: [.networks, .awards, .lists], PageRows()) == [.awards, .lists, .networks])
     }
 
     // MARK: Lists that come with the app

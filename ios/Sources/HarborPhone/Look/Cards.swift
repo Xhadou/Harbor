@@ -12,6 +12,8 @@ struct PosterCard: View {
     var place: Int?
     /// A line under it: the year of a prize, its place in a long list.
     var note: String?
+    /// Keeps room for that line without one: another card of its row has it, and a row is as high as its first card.
+    var lined = false
     @Environment(AppModel.self) private var app
     @Environment(\.zoom) private var zoom
     @Environment(\.cardLook) private var look
@@ -26,7 +28,7 @@ struct PosterCard: View {
                     .aspectRatio(2 / 3, contentMode: .fit).frame(width: width)
                     .clipShape(.rect(cornerRadius: Theme.poster)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.poster))
                     .growsPage(source, zoom)
-                if !under.isEmpty { Text(verbatim: under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                if place == nil, lined || !under.isEmpty { Text(verbatim: under.isEmpty ? " " : under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
             }
         }
         .buttonStyle(.sinks)
@@ -61,9 +63,9 @@ struct RankedCard: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: -width * 0.13) {
-            Text(verbatim: "\(place)").font(.system(size: width * 0.8, weight: .black)).tracking(-width * 0.05).monospacedDigit()
+            Text(verbatim: "\(place)").font(.system(size: width * 0.8, weight: .black)).tracking(-width * 0.05).monospacedDigit().accessibilityHidden(true)
                 .foregroundStyle(LinearGradient(colors: [.white.opacity(0.8), .white.opacity(0.16)], startPoint: .top, endPoint: .bottom))
-                .frame(height: width * 0.62).accessibilityHidden(true)
+                .frame(height: width * 0.62)
             PosterCard(title: title, row: row, width: width, place: place)
         }
     }
@@ -112,7 +114,7 @@ struct NameTile: View {
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        Color.clear.aspectRatio(height.flatMap { h in width.map { $0 / h } } ?? 16 / 9, contentMode: .fit).frame(width: width)
+        room
             .overlay { Art(url: art, side: width ?? 200) }
             .overlay { if names { LinearGradient(stops: [.init(color: .black.opacity(0.1), location: 0), .init(color: .black.opacity(0.25), location: 0.45), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) } }
             .overlay(alignment: .bottomLeading) {
@@ -126,6 +128,11 @@ struct NameTile: View {
             }
             .clipShape(.rect(cornerRadius: Theme.card)).growsPage(source, zoom)
             .accessibilityElement(children: .ignore).accessibilityLabel([name, note].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// In a row the height is said outright: a sideways row offers none, and a shape that only fits what it is offered comes to nothing.
+    @ViewBuilder private var room: some View {
+        if let width { Color.clear.frame(width: width, height: height ?? (width * 9 / 16).rounded()) } else { Color.clear.aspectRatio(16 / 9, contentMode: .fit) }
     }
 }
 

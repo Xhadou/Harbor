@@ -25,8 +25,7 @@ enum DiscoverPart: Hashable, Identifiable {
     static func order(_ rows: [String], has: Set<DiscoverPart>, _ look: PageRows) -> [DiscoverPart] {
         var out = rows.map(DiscoverPart.row)
         let places: [(Int, DiscoverPart)] = [(2, .awards), (3, .nyt), (4, .lists), (5, .people), (6, .studios), (7, .registry), (8, .networks)]
-        // From the last one up, so each place still counts rows of titles.
-        for (at, p) in places.reversed() where has.contains(p) { out.insert(p, at: min(at, out.count)) }
+        for (n, (at, p)) in places.filter({ has.contains($0.1) }).enumerated() { out.insert(p, at: min(at, rows.count) + n) }
         guard look.changed else { return out }
         let by = Dictionary(out.map { ($0.id, $0) }) { a, _ in a }
         return FeedOrder.keys(out.map(\.id), look).compactMap { by[$0] }
@@ -40,7 +39,7 @@ struct DiscoverPage: View {
 
     var body: some View {
         Group {
-            if let b = app.browse, !b.isKid { DiscoverRows(session: b, feed: b.feed(.discover)) } else { WaitingPage() }
+            if let b = app.browse, !b.isKid { DiscoverRows(session: b, feed: b.feed(.discover)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         }
         .navigationTitle(app.sidebar.all.first { $0.place == .discover }?.title ?? tr("nav.discover")).navigationBarTitleDisplayMode(.large)
     }
@@ -55,6 +54,7 @@ private struct DiscoverRows: View {
     private var extras: DiscoverModel { session.extras }
     private var has: Set<DiscoverPart> {
         var out = Set<DiscoverPart>()
+        guard feed.state != .loading else { return out }
         if !extras.awards.isEmpty { out.insert(.awards) }
         if !extras.shelf.isEmpty { out.insert(.lists) }
         if let first = extras.rows.first, !first.head.isEmpty { out.insert(.nyt) }
@@ -251,7 +251,7 @@ struct BrandTile: View {
     var body: some View {
         let from = "\(row)|\(brand.id)"
         Button { Way.shared.open(.list(.brand(brand)), from: from) } label: {
-            TitleMark(TitleRef(id: brand.id, type: "brand", name: brand.name, logo: brand.logo), width: 104, height: 40, font: .headline, side: .center)
+            TitleMark(TitleRef(id: brand.id, type: "brand", name: brand.name, logo: brand.logo), width: 104, height: 40, font: .subheadline.weight(.semibold), side: .center)
                 .padding(.horizontal, 12).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 84)
                 .background(Theme.elevated, in: .rect(cornerRadius: Theme.card)).clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
         }

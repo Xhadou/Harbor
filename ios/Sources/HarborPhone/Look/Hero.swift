@@ -46,6 +46,8 @@ struct HeroTurning: Equatable {
 struct HeroPager: View {
     let titles: [TitleRef]
     let height: CGFloat
+    /// The page itself has something lying over it.
+    var covered = false
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var spoken
@@ -63,7 +65,7 @@ struct HeroPager: View {
     private func title(_ slide: Int) -> TitleRef { titles[slide % titles.count] }
 
     private var turning: HeroTurning {
-        HeroTurning(count: titles.count, shown: here && seen, covered: app.covered || !app.pages.isEmpty || app.playback != nil || Way.shared.settings != nil,
+        HeroTurning(count: titles.count, shown: here && seen, covered: covered || app.covered || !app.pages.isEmpty || app.playback != nil || Way.shared.settings != nil,
                     touched: touched, still: reduceMotion, spoken: spoken)
     }
 

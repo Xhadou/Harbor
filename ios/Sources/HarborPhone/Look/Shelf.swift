@@ -10,7 +10,7 @@ extension EnvironmentValues {
 
 /// How large cards are on a page of this width.
 enum CardSize {
-    static func poster(_ page: CGFloat) -> CGFloat { min(150, max(104, ((page - Theme.inset - Theme.gap * 3) / 2.95).rounded())) }
+    static func poster(_ page: CGFloat) -> CGFloat { min(150, max(104, ((page - Theme.inset - Theme.gap * 3) / 2.8).rounded())) }
     static func wide(_ page: CGFloat) -> CGFloat { min(340, max(230, ((page - Theme.inset - Theme.gap) / 1.38).rounded())) }
     /// A grid across the page: how many stand beside each other.
     static func across(_ page: CGFloat) -> Int { max(3, Int((page - Theme.inset * 2 + Theme.gap) / (118 + Theme.gap))) }
@@ -78,15 +78,17 @@ struct TitleShelf: View {
     var more: (() -> Void)?
     /// Asks for what comes after, as the row's end comes near.
     var goesOn: (() -> Void)?
+    @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var page
+    @Environment(\.cardLook) private var look
 
     private struct Placed: Identifiable { let n: Int; let title: TitleRef; var id: String { title.id } }
 
     var body: some View {
-        let width = CardSize.poster(page), last = items.dropLast(5).last?.id
+        let width = CardSize.poster(page), last = items.dropLast(5).last?.id, lined = !ranked && look.tick && items.contains { app.browse?.isWatched($0) == true }
         Shelf(title, note: note, items: items.enumerated().map { Placed(n: $0 + 1, title: $1) }, gap: ranked ? 4 : Theme.gap, more: more) { t in
             Group {
-                if ranked { RankedCard(title: t.title, place: t.n, row: id, width: width) } else { PosterCard(title: t.title, row: id, width: width) }
+                if ranked { RankedCard(title: t.title, place: t.n, row: id, width: width) } else { PosterCard(title: t.title, row: id, width: width, lined: lined) }
             }
             .onAppear { if t.id == last { goesOn?() } }
         }

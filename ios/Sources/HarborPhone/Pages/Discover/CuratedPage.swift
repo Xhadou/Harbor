@@ -25,7 +25,7 @@ struct CuratedPage: View {
                 .padding(.bottom, 40)
             } else if app.browse?.extras.awards.isEmpty == false { Nothing(symbol: "list.star", title: tr("Nothing here yet.")).frame(minHeight: 480) }
         }
-        .ignoresSafeArea(edges: list == nil ? [] : .top).background(Theme.canvas)
+        .ignoresSafeArea(edges: list == nil ? [] : .top).background(Theme.canvas).scrollEdgeEffectStyle(list == nil ? .automatic : .soft, for: .top)
         .navigationTitle(list?.shownTitle ?? "").navigationBarTitleDisplayMode(.inline).toolbar(removing: .title)
         .toolbar {
             if let list {
@@ -59,7 +59,7 @@ struct CuratedPage: View {
     private func head(_ list: CuratedList) -> some View {
         PageHead(art: list.backdrops.first, kicker: Words.current.text(list.curator), title: list.shownTitle, text: Words.current.text(list.blurb),
                  facts: [list.published.map(String.init), tr("{n} titles", ["n": counted(list.count)])].compactMap { $0 }.joined(separator: " · ")) {
-            if let s = list.source, let to = URL(string: s.url), to.scheme == "https" { Link(destination: to) { Label(s.name, systemImage: "arrow.up.forward").lineLimit(1) }.buttonStyle(.glass).font(.subheadline.weight(.medium)) }
+            if let s = list.source, let to = URL(string: s.url), to.scheme == "https" { Link(destination: to) { Label(s.name, systemImage: "arrow.up.forward").lineLimit(1) }.buttonStyle(.glass).font(.subheadline.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }
         }
     }
 

@@ -90,13 +90,13 @@ struct FilterSheet: View {
                         if let none = p.none { Text(none).tag(String?.none); Divider() }
                         ForEach(p.choices, id: \.self) { Text(verbatim: $0.words).tag(Optional($0.value)) }
                     }
-                    .tint(p.none != nil && p.chosen.wrappedValue == nil ? Theme.inkMuted : Theme.ink)
+                    .tint(Theme.ink)
                 }
             }
             .pickerStyle(.menu)
             .navigationTitle(tr("Filter")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(tr("Clear")) { clear?() }.disabled(clear == nil) }
+                if let clear { ToolbarItem(placement: .cancellationAction) { Button(tr("Clear"), action: clear) } }
                 ToolbarItem(placement: .confirmationAction) { Button(tr("Done"), systemImage: "checkmark") { dismiss() }.tint(.white).foregroundStyle(.black) }
             }
         }
