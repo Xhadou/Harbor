@@ -7,9 +7,13 @@ struct StoragePage: View {
     @State private var sizes: [KeptCache: KeptCache.Size] = [:]
 
     var body: some View {
+        let downloads = app.extras.downloads
         List {
-            Section { Button { Way.shared.tab = .library; Way.shared.steps[.library] = [Step(what: .place(.downloads))]; Way.shared.settings = nil } label: { HStack { Line(tr("Downloads")); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) } } }
-            Section { ForEach(KeptCache.allCases, id: \.self) { c in Standing(name(c), sizes[c].map { bytes($0.bytes) }) } } header: { Text(tr("Cache")) }
+            Section {
+                Button { Way.shared.tab = .library; Way.shared.steps[.library] = [Step(what: .place(.downloads))]; Way.shared.settings = nil } label: { HStack { Standing(tr("Downloads"), DownloadWords.size(DownloadsList(downloads.items).bytes)); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) } }
+                Toggle(tr("Use mobile data"), isOn: Binding { downloads.usesMobileData } set: { downloads.usesMobileData = $0 })
+            }
+            Section { ForEach(KeptCache.allCases, id: \.self) { c in Standing(name(c), sizes[c].map { DownloadWords.size(Int64($0.bytes)) }) } } header: { Text(tr("Cache")) }
             Section { Button(action: clear) { Line(tr("Clear cache"), danger: true) }.disabled(!sizes.isEmpty && sizes.values.allSatisfy { $0.files == 0 }) } footer: { Foot(tr("Safe to clear anytime. Nothing here touches your watch history, library, themes, or sign-ins.")) }
         }
         .settingsList().navigationTitle(tr("Downloads and storage")).animation(Motion.quick, value: sizes)
@@ -18,7 +22,6 @@ struct StoragePage: View {
 
     private func name(_ c: KeptCache) -> String { switch c { case .pages: tr("App data cache"); case .pictures: tr("Poster thumbnails"); case .temporary: tr("Temporary files") } }
 
-    private func bytes(_ n: Int) -> String { Int64(n).formatted(.byteCount(style: .file).locale(Locale(identifier: app.language))) }
     private func measure() async { sizes = await Task.detached(priority: .userInitiated) { Dictionary(uniqueKeysWithValues: KeptCache.allCases.map { ($0, $0.size()) }) }.value }
 
     private func clear() {

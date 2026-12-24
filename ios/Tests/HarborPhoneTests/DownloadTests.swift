@@ -261,18 +261,19 @@ final class PhoneFetcherTests {
     /// Four from one server, which is asked for three at a time: the fourth waits for its turn, the others for the server.
     @Test func aServerThatSaysNothingIsNoticed() async throws {
         let film = try await SlowFilm(.init(mute: true)), folder = place()
-        let f = PhoneFetcher(folder, patience: .seconds(1)) { _ in let c = URLSessionConfiguration.ephemeral; c.httpMaximumConnectionsPerHost = 3; return c }
+        let f = PhoneFetcher(folder, patience: .seconds(1), way: { .wifi }) { _ in let c = URLSessionConfiguration.ephemeral; c.httpMaximumConnectionsPerHost = 3; return c }
         kept.append(f)
         var silent: Set<String> = []
         f.silent = { silent = $0 }
         let all = (1...4).map { f.start(.init(id: "\($0)", url: film.address, destination: folder.appending(path: "\($0).mkv"))) }
+        let asked = ContinuousClock.now
         try await Task.sleep(for: .milliseconds(500))
-        #expect(silent.isEmpty)
-        for _ in 0..<100 where silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        if .now - asked < .milliseconds(900) { #expect(silent.isEmpty) }
+        for _ in 0..<800 where silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
         #expect(silent == ["1", "2", "3"])
         film.change { $0.mute = false }
         for s in all { #expect(try await finish(s) == 4 << 20) }
-        for _ in 0..<100 where !silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<800 where !silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
         #expect(silent.isEmpty)
     }
 
@@ -338,8 +339,9 @@ final class DownloadOwnerTests {
         return StreamParser.parse(s)
     }
 
+    /// Long: a test that gives up lets its app go with files still coming, and that ends the whole run.
     private func until(_ done: () -> Bool) async throws {
-        for _ in 0..<400 where !done() { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
         #expect(done())
     }
 

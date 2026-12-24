@@ -69,7 +69,7 @@ struct SettingsTests {
         let acts = ["age": ".kid(age: profile.age", "daily limit": "curfewReached($0.curfewMinutes", "locked tabs": "profile?.lockedTabs.contains", "shared settings": "?.settingsLinked == false",
                     "asks before opening": "pins.has(next.syncId)", "whose Stremio": "profile.shareWith == nil || allows", "adding profiles": "allows(.addProfiles)", "Harbor account": "allows(.harborAccount)", "Stremio account": "allows(profile, privileges, .stremioAccount)"]
         #expect(acts.filter { text.range(of: Data($0.value.utf8)) == nil }.keys.sorted() == [])
-        #expect(text.range(of: Data("CurfewDoor(app: app)".utf8)) != nil)
+        #expect(text.range(of: Data("private(set) var app: AppModel { didSet { curfew = Curfew(app) } }".utf8)) != nil)
     }
 
     @Test func aRowsChangeIsReadBack() async {
@@ -210,14 +210,77 @@ struct SettingsTests {
         #expect(forgot.withLock(\.self) > again)
     }
 
-    @Test func aPageToSignInOnComesOnceTheLastSignInIsForgotten() async throws {
-        let url = try #require(URL(string: "https://a.example/sign-in"))
-        var forgotten = false
-        let page = await OpenPage.signIn(url) {
-            try? await Task.sleep(for: .milliseconds(20))
-            forgotten = true
+    private let signIn = URL(string: "https://a.example/sign-in")
+
+    @Test func aPageToSignInOnComesOnceTheLastSignInIsForgotten() async {
+        var forgotten = 0
+        let pages = SignInPages(store: MemoryStore()) {
+            try? await Task.sleep(for: .milliseconds(60))
+            forgotten += 1
         }
-        #expect(forgotten && page?.url == url)
+        let sheet = SignInDoor(pages)
+        await sheet.open(signIn)
+        #expect(sheet.page?.url == signIn && forgotten == 0)
+        sheet.page = nil
+        let next = Task { await sheet.open(signIn) }
+        await until { sheet.busy }
+        #expect(sheet.page == nil)
+        await next.value
+        #expect(sheet.page?.url == signIn && forgotten == 1 && !sheet.busy)
+    }
+
+    /// Safari never answers.
+    @Test func aPageToSignInOnNeverComesUncleared() async {
+        let pages = SignInPages(store: MemoryStore()) { try? await Task.sleep(for: .seconds(20)) }
+        pages.opens()
+        let sheet = SignInDoor(pages, limit: .milliseconds(50))
+        await sheet.open(signIn)
+        #expect(sheet.failed && sheet.page == nil && !sheet.busy)
+    }
+
+    @Test func safariIsAskedToForgetOnlyAfterAPageOfItsOwn() async {
+        let store = MemoryStore()
+        var forgotten = 0
+        func started() -> SignInPages { SignInPages(store: store) { forgotten += 1 } }
+        // A plain start, and a profile entered.
+        let pages = started(), way = Way(door: door) { await pages.forget() }
+        way.app = app
+        way.follow(app)
+        await enter(me)
+        try? await Task.sleep(for: .milliseconds(60))
+        #expect(forgotten == 0)
+        await SignInDoor(pages).open(signIn)
+        // The app was ended with the page open.
+        await started().forget()
+        #expect(forgotten == 1)
+        await started().forget()
+        #expect(forgotten == 1)
+    }
+
+    @Test func aPageOpenedDuringAClearingIsForgottenToo() async {
+        var forgotten = 0
+        let pages = SignInPages(store: MemoryStore()) { try? await Task.sleep(for: .milliseconds(80)); forgotten += 1 }
+        pages.opens()
+        let first = Task { await pages.forget() }
+        try? await Task.sleep(for: .milliseconds(20))
+        pages.opens()
+        await first.value
+        await pages.forget()
+        #expect(forgotten == 2)
+    }
+
+    /// The session ends under a page of Safari's: it goes after the clearing, and leaves something again.
+    @Test func aPageStillOpenAsASessionEndsIsForgottenNextTime() async throws {
+        var forgotten = 0
+        let store = MemoryStore(), pages = SignInPages(store: store) { forgotten += 1 }
+        let drawn = Drawn(SafariOnly(url: try #require(signIn), pages: pages) { EmptyView() }, CGSize(width: 160, height: 240))
+        await until { store.string("opened") != nil }
+        await pages.forget()
+        #expect(forgotten == 1 && store.string("opened") == nil)
+        drawn.show(EmptyView())
+        await until { store.string("opened") != nil }
+        await pages.forget()
+        #expect(forgotten == 2)
     }
 
     // MARK: An addon by its address
@@ -234,10 +297,26 @@ struct SettingsTests {
         #expect(entry.problem == nil)
     }
 
+    /// The address was changed while the first was being read: what comes of it isn't shown, nor installed.
+    @Test func onlyWhatStandsThereIsFound() async throws {
+        await enter(me)
+        let web = try await Loopback { _ in
+            Thread.sleep(forTimeInterval: 0.3)
+            return .text(#"{"id":"a","name":"a","version":"1.0.0","resources":[],"types":[],"catalogs":[]}"#, type: "application/json")
+        }
+        let entry = AddonEntry("\(web.origin)/a/manifest.json"), first = Task { await entry.read(app) }
+        await until { entry.busy }
+        entry.link = "\(web.origin)/b/manifest.json"
+        await first.value
+        #expect(entry.found == nil && !entry.busy)
+        await entry.read(app)
+        #expect(entry.found != nil)
+    }
+
     @Test func anAnswerTooLongForAnAddonIsNone() async throws {
         await enter(me)
         func manifest(_ name: String, _ bytes: Int) -> Data { Data(#"{"id":"\#(name)","name":"\#(name)","version":"1.0.0","resources":[],"types":[],"catalogs":[],"description":""#.utf8) + Data(repeating: 97, count: bytes) + Data(#""}"#.utf8) }
-        let small = manifest("small", 1000), large = manifest("large", AddonDesk.most)
+        let small = manifest("small", 1000), large = manifest("large", System.mostOfAnAddon ?? 0)
         let web = try await Loopback { r in .init(headers: ["Content-Type": "application/json"], body: r.path.hasPrefix("/large") ? large : small) }
         let entry = AddonEntry("\(web.origin)/small/manifest.json")
         await entry.read(app)

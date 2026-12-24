@@ -56,10 +56,11 @@ final class PhoneFetcher: FetchesFiles {
     private var told: Set<String> = []
     private var listening: Task<Void, Never>?
     private let patience: Duration
+    private let way: @MainActor () -> DownloadNet.Way
     private static let perHost = 3
 
-    init(_ folder: URL, mobile: Bool = false, patience: Duration = .seconds(60), free: @escaping @Sendable () -> Int64 = { DownloadRoom.free() }, _ make: @escaping (Bool) -> URLSessionConfiguration) {
-        self.folder = folder; self.mobile = mobile; self.make = make; self.patience = patience
+    init(_ folder: URL, mobile: Bool = false, patience: Duration = .seconds(60), way: @escaping @MainActor () -> DownloadNet.Way = { DownloadNet.shared.way }, free: @escaping @Sendable () -> Int64 = { DownloadRoom.free() }, _ make: @escaping (Bool) -> URLSessionConfiguration) {
+        self.folder = folder; self.mobile = mobile; self.make = make; self.patience = patience; self.way = way
         hands = Hands(folder: folder, free: free)
         // The system may have news at once, and nobody could hear it yet.
         hands.queue.isSuspended = true
@@ -283,7 +284,7 @@ final class PhoneFetcher: FetchesFiles {
 
     private func count(_ beat: Duration) -> Bool {
         var asked: [String: Int] = [:]
-        let waits = DownloadNet.wait(DownloadNet.shared.way, mobile: mobile) != nil
+        let waits = DownloadNet.wait(way(), mobile: mobile) != nil
         for (id, r) in running.sorted(by: { $0.value.task?.taskIdentifier ?? 0 < $1.value.task?.taskIdentifier ?? 0 }) {
             guard let task = r.task, r.stage == .on, task.earliestBeginDate.map({ $0 <= .now }) ?? true else { continue }
             let host = task.originalRequest?.url?.host() ?? ""

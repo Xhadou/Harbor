@@ -220,10 +220,9 @@ final class AddonDesk {
         }
     }
 
-    /// Nothing larger than `limit` bytes is taken for a manifest.
-    func read(_ url: String, limit: Int? = nil) async -> JSON.Object? {
+    func read(_ url: String) async -> JSON.Object? {
         var q = HTTPRequest("GET", url)
-        q.most = limit
+        q.most = System.mostOfAnAddon
         guard let r = try? await app.outside.send(q), (200..<300).contains(r.status), let m = r.json?.object else { return nil }
         return AddonManager.descriptor(url: url, manifest: m)
     }

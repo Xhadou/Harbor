@@ -82,18 +82,68 @@ struct OpenPage: Identifiable {
         guard let url, HarborEnvironment.current["HARBOR_DEV_OUTSIDE"]?.isEmpty != false else { return nil }
         self.url = url
     }
-
-    /// A page to sign in on, with nobody signed in there yet: the last one may have been another profile.
-    @MainActor static func signIn(_ url: URL?, forgets: @MainActor () async -> Void = SignInPages.forget) async -> OpenPage? {
-        await forgets()
-        return OpenPage(url)
-    }
 }
 
-/// The pages of others shown over the app keep who signed in there, for the whole app.
+/// The way to a page to sign in on. Nobody may be signed in there yet, the last one may have been another profile: it
+/// opens once that is forgotten, or not at all.
 @MainActor
-enum SignInPages {
-    static func forget() async {
+@Observable
+final class SignInDoor {
+    var page: OpenPage?
+    private(set) var busy = false
+    private(set) var failed = false
+    @ObservationIgnored private let pages: SignInPages
+    @ObservationIgnored private let limit: Duration
+
+    init(_ pages: SignInPages = .shared, limit: Duration = .seconds(5)) { self.pages = pages; self.limit = limit }
+
+    func open(_ url: URL?) async {
+        guard !busy, let next = OpenPage(url) else { return }
+        withAnimation(Motion.quick) { busy = true; failed = false }
+        let forgotten = await pages.forget(within: limit)
+        withAnimation(Motion.quick) { busy = false; failed = !forgotten }
+        guard forgotten else { return System.announce(why) }
+        pages.opens()
+        page = next
+    }
+
+    var why: String { tr("Something went wrong. Try again.") }
+}
+
+/// Who signed in on the pages shown over the app: Safari keeps that in one place for all profiles.
+@MainActor
+final class SignInPages {
+    static let shared = SignInPages()
+    private let store: any Store
+    private let clears: @MainActor () async -> Void
+    private var count = 0
+    private static let key = "opened"
+
+    /// The store is the phone's own, whoever is signed in to Harbor.
+    init(store: any Store = DefaultsStore(prefix: "safari."), clears: @escaping @MainActor () async -> Void = SignInPages.clear) { self.store = store; self.clears = clears }
+
+    /// Said before a page opens, and known after a new start: Safari is asked to forget only where there is something.
+    func opens() { count += 1; store.set("true", for: Self.key) }
+
+    func forget() async {
+        guard store.string(Self.key) != nil else { return }
+        let before = count
+        await clears()
+        // A page that opened meanwhile leaves something again.
+        if count == before { store.remove(Self.key) }
+    }
+
+    /// False where Safari doesn't answer in time.
+    func forget(within limit: Duration) async -> Bool {
+        let (answers, first) = AsyncStream<Bool>.makeStream()
+        Task { await forget(); first.yield(true) }
+        let end = Task { try? await Task.sleep(for: limit); first.yield(false) }
+        defer { end.cancel() }
+        for await done in answers { return done }
+        return false
+    }
+
+    private static func clear() async {
         #if !targetEnvironment(simulator)
         await SFSafariViewController.DataStore.default.clearWebsiteData()
         #endif
@@ -104,8 +154,14 @@ enum SignInPages {
 /// above, and says so over whatever the Mac is showing: there the address stands for the page.
 struct SafariOnly<Page: View>: View {
     let url: URL
+    var pages = SignInPages.shared
     @ViewBuilder let page: Page
     var body: some View {
+        // Again as it goes: one still open while a session ends leaves something after the clearing.
+        shown.onAppear { pages.opens() }.onDisappear { pages.opens() }
+    }
+
+    @ViewBuilder private var shown: some View {
         #if targetEnvironment(simulator)
         Text(verbatim: url.absoluteString).font(.footnote).padding(24)
         #else
