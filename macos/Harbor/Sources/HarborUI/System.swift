@@ -42,6 +42,17 @@ enum System {
     }
 
     nonisolated static func png(_ image: CGImage) -> Data? { NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) }
+
+    /// A drawing (SVG), which ImageIO doesn't read: some marks are only published as one.
+    nonisolated static func drawing(_ data: Data, pixels: Int) -> CGImage? {
+        guard data.count < 2_000_000, data.prefix(2048).range(of: Data("<svg".utf8)) != nil, let i = NSImage(data: data), i.size.width > 0, i.size.height > 0 else { return nil }
+        let k = CGFloat(pixels) / max(i.size.width, i.size.height)
+        var frame = CGRect(x: 0, y: 0, width: (i.size.width * k).rounded(.up), height: (i.size.height * k).rounded(.up))
+        guard let c = CGContext(data: nil, width: Int(frame.width), height: Int(frame.height), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let image = i.cgImage(forProposedRect: &frame, context: NSGraphicsContext(cgContext: c, flipped: false), hints: nil) else { return nil }
+        c.draw(image, in: frame)
+        return c.makeImage()
+    }
 }
 
 extension SystemPicture {

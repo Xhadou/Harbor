@@ -2,16 +2,6 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-struct ZoomedPicture: Identifiable, Equatable {
-    let id = UUID()
-    let address: String
-    let name: String
-}
-
-extension AppModel {
-    func viewLarge(_ address: String, name: String) { viewing = ZoomedPicture(address: address, name: name) }
-}
-
 /// One picture over the whole window, to look at closely (context-image-viewer.tsx): + and − or the wheel,
 /// the arrows or a drag to move about, 0 or a double click for all of it again.
 struct PictureZoom: View {

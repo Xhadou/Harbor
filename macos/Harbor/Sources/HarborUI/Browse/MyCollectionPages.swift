@@ -180,3 +180,8 @@ struct MyCollectionScreen: View {
         } catch { model.say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
 }
+
+extension AppModel {
+    /// Sends a friend a copy of it.
+    func send(_ c: TitleCollection) { desk.ask { close in SendCollectionDialog(model: self, collection: c, close: close) } }
+}

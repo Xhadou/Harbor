@@ -117,9 +117,6 @@ extension AppModel {
         } catch { say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
 
-    /// Sends a friend a copy of it.
-    func send(_ c: TitleCollection) { desk.ask { close in SendCollectionDialog(model: self, collection: c, close: close) } }
-
     func edit(_ c: TitleCollection) { open(.editCollection(CollectionDraft(c, pages: browse?.collectionRows.pages(with: c.id) ?? []))) }
 
     /// A new one, begun with a title or with none.
@@ -151,21 +148,9 @@ extension AppModel {
     }
 }
 
-struct SayingView: View {
-    let saying: Saying
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Label(saying.text, systemImage: saying.symbol)
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 11)
-            .fixedSize(horizontal: false, vertical: true)
-            .glassEffect(.regular, in: .capsule)
-            .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
-            .padding(.horizontal, Theme.pageInset)
-            .padding(.bottom, 28)
-            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 24)))
-    }
+/// A short word on what just happened, at the bottom of the window for a moment.
+public struct Saying: Hashable, Sendable {
+    var id = UUID()
+    var text: String
+    var symbol: String
 }

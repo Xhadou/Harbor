@@ -2,6 +2,8 @@ import HarborKit
 import Observation
 import SwiftUI
 
+enum LibraryTab: Hashable { case saved, history, local, servers, torbox, groups, trakt, aniList, mal, simkl, publicMeta, letterboxd }
+
 /// What a profile has with the services it is connected to: its Trakt and Simkl lists, its anime
 /// lists, which can be changed here, and the files in its TorBox.
 @MainActor
