@@ -45,8 +45,10 @@ struct DigitPad: View {
     }
 
     private var said: String? {
-        waits > 0 ? tr("Too many tries. Try again in {seconds}s.", ["seconds": waits]) : wrong > 0 && digits.isEmpty ? tr("Wrong PIN") : nil
+        waits > 0 ? tooMany(waits) : wrong > 0 && digits.isEmpty ? tr("Wrong PIN") : nil
     }
+
+    private func tooMany(_ seconds: Int) -> String { tr("Too many tries. Try again in {seconds}s.", ["seconds": seconds]) }
 
     @ViewBuilder private func key(_ k: String) -> some View {
         switch k {
@@ -71,7 +73,9 @@ struct DigitPad: View {
         Task {
             // The last dot is seen before the page answers.
             try? await Task.sleep(for: .milliseconds(140))
-            if check(pin) == .right { digits = "" } else { digits = ""; wrong += 1 }
+            let answer = check(pin)
+            digits = ""
+            if answer != .right { wrong += 1; System.announce(wait() > 0 ? tooMany((wait() + 999) / 1000) : tr("Wrong PIN")) }
         }
     }
 }
@@ -96,8 +100,8 @@ struct PinPad: View {
     let profile: Profile
     let title: String
     let text: String
-    /// Setting another PIN or taking this one off wants the PIN itself.
-    var faces = true
+    /// A face opens the profile it was set for. Whatever else asks for a PIN wants the PIN itself.
+    var faces = false
     let cancel: () -> Void
     /// `typed`: with the digits, not a face or the password.
     let done: (_ typed: Bool) -> Void

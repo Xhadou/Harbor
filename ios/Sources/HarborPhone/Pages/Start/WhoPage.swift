@@ -123,21 +123,19 @@ struct PinPage: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        PinPad(profile: profile, title: tr("Enter {name}'s PIN", ["name": profile.name]), text: tr("Profile is locked. Enter the 4-digit PIN to continue."), cancel: app.cancelPin) { typed in
+        PinPad(profile: profile, title: tr("Enter {name}'s PIN", ["name": profile.name]), text: tr("Profile is locked. Enter the 4-digit PIN to continue."), faces: true, cancel: app.cancelPin) { typed in
+            let door = FaceDoor.shared, stamp = door.stamp(app, profile)
             app.comeIn(profile)
             // Asked once, and never where the PIN is a parent's.
-            guard typed, !app.hasParentPin(profile), let kind = FaceDoor.kind, !FaceDoor.shared.isOn(app, profile), app.store.string(asked) == nil else { return }
-            app.store.set("1", for: asked)
+            guard typed, let stamp, let kind = FaceDoor.kind, !door.isOn(app, profile), door.asksFirst(app, profile) else { return }
             let app = app, profile = profile
             Task {
                 // Asked over its Home, in its language: both are there once its settings are read.
                 for _ in 0..<100 where app.browse == nil { try? await Task.sleep(for: .milliseconds(100)) }
                 guard app.active?.syncId == profile.syncId else { return }
                 app.desk.question = Question(title: tr("Open {name} with {face}?", ["name": profile.name, "face": kind.name]), text: tr("Everyone whose face or finger opens this device could open the profile too."),
-                                             action: tr("Use {face}", ["face": kind.name]), dismiss: tr("Not now")) { FaceDoor.shared.allow(app, profile) }
+                                             action: tr("Use {face}", ["face": kind.name]), dismiss: tr("Not now")) { door.allow(app, profile, typed: stamp) }
             }
         }
     }
-
-    private var asked: String { "faceAsked.\(profile.syncId)" }
 }

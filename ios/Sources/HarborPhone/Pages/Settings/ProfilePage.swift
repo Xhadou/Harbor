@@ -155,8 +155,8 @@ struct ProfilePage: View {
             Button { pin = PinAsk(what: .set) } label: { Line(has ? tr("Change PIN") : tr("Set PIN")) }
             if has {
                 if kid { Toggle(tr("Also ask before opening"), isOn: Binding { app.hasPin(p) } set: { on in Task { await app.setPinOpens(p, on) } }) }
-                if let face = FaceDoor.kind {
-                    Toggle(tr("Use {face}", ["face": face.name]), isOn: Binding { door.isOn(app, p) } set: { on in if on { pin = PinAsk(what: .face) } else { door.forbid(app, p) } })
+                if !kid, let face = FaceDoor.kind {
+                    Toggle(tr("Use {face}", ["face": face.name]), isOn: Binding { door.isOn(app, p) } set: { on in if on { pin = PinAsk(what: .face) } else { door.forbid(p) } })
                 }
                 Button { pin = PinAsk(what: .remove) } label: { Line(tr("Remove profile PIN"), danger: true) }
             }
@@ -242,7 +242,7 @@ private struct PinSheet: View {
             switch ask.what {
             case .set:
                 if app.hasAnyPin(p), !proved {
-                    PinPad(profile: p, title: tr("Enter current PIN"), text: tr("Confirm your current PIN, then pick a new one."), faces: false, cancel: { dismiss() }) { _ in withAnimation(Motion.quick) { proved = true } }.transition(.opacity)
+                    PinPad(profile: p, title: tr("Enter current PIN"), text: tr("Confirm your current PIN, then pick a new one."), cancel: { dismiss() }) { _ in withAnimation(Motion.quick) { proved = true } }.transition(.opacity)
                 } else {
                     NewPin(title: p.kid ? tr("Set a parent PIN") : tr("Set a PIN"), text: p.kid ? tr("Pick a 4-digit PIN only you know.") : tr("Pick a 4-digit PIN. You'll be asked for it before this profile opens."), cancel: { dismiss() }) { typed in
                         let app = app
@@ -252,20 +252,20 @@ private struct PinSheet: View {
                     .transition(.opacity)
                 }
             case .remove:
-                PinPad(profile: p, title: tr("Remove profile PIN"), text: tr("Confirm your current PIN to remove protection."), faces: false, cancel: { dismiss() }) { _ in
+                PinPad(profile: p, title: tr("Remove profile PIN"), text: tr("Confirm your current PIN to remove protection."), cancel: { dismiss() }) { _ in
                     let app = app
                     Task { if app.hasAnyPin(p) { await app.clearPin(p) } }
                     dismiss()
                 }
             case .delete:
-                PinPad(profile: p, title: tr("Enter PIN to delete"), text: name, faces: false, cancel: { dismiss() }) { _ in
+                PinPad(profile: p, title: tr("Enter PIN to delete"), text: name, cancel: { dismiss() }) { _ in
                     let app = app
                     dismiss()
                     Task { try? await Task.sleep(for: .milliseconds(450)); app.askToDelete(p) { SettingsWay.shared.path = [.page("profiles")] } }
                 }
             case .face:
-                PinPad(profile: p, title: tr("Enter {name}'s PIN", ["name": name]), text: tr("Everyone whose face or finger opens this device could open the profile too."), faces: false, cancel: { dismiss() }) { typed in
-                    if typed { FaceDoor.shared.allow(app, p) }
+                PinPad(profile: p, title: tr("Enter {name}'s PIN", ["name": name]), text: tr("Everyone whose face or finger opens this device could open the profile too."), cancel: { dismiss() }) { typed in
+                    if typed { FaceDoor.shared.allow(app, p, typed: FaceDoor.shared.stamp(app, p)) }
                     dismiss()
                 }
             }
