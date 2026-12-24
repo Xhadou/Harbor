@@ -66,7 +66,7 @@ struct FeedRows: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)
-        .pullsAnew(place, session) { anew = $0 }
+        .pullsAnew(place, session, art: art) { anew = $0 }
         .task {
             feed.start()
             if narrowed == nil {
@@ -102,6 +102,7 @@ extension BrowseSession {
     /// The place's rows asked for from the start. What is there stays until the new ones have answered, and also
     /// where they couldn't be had.
     func renew(_ place: Place, _ make: (() -> FeedModel)? = nil) async -> FeedModel {
+        await browsing.tmdb.forget()
         let next = make?() ?? made(place), old = feeds[place]
         next.start()
         for await state in Observations({ next.state }) where state != .loading { break }
@@ -114,11 +115,12 @@ extension BrowseSession {
 private struct PullsAnew: ViewModifier {
     let place: Place
     let session: BrowseSession
+    let art: Bool
     let take: (FeedModel) -> Void
     @Environment(AppModel.self) private var app
 
     func body(content: Content) -> some View {
-        content.refreshable {
+        content.pulls(art: art) {
             // In a task of its own: the page is drawn anew meanwhile, which would end this one.
             await Task {
                 async let home: Void = { @MainActor in if place == .kids { await app.homeAgain() } }()
@@ -131,7 +133,7 @@ private struct PullsAnew: ViewModifier {
 }
 extension View {
     /// Pulled down, a page of rows is asked for from the start.
-    func pullsAnew(_ place: Place, _ session: BrowseSession, _ take: @escaping (FeedModel) -> Void) -> some View { modifier(PullsAnew(place: place, session: session, take: take)) }
+    func pullsAnew(_ place: Place, _ session: BrowseSession, art: Bool = false, _ take: @escaping (FeedModel) -> Void) -> some View { modifier(PullsAnew(place: place, session: session, art: art, take: take)) }
 }
 
 /// Over the rows: that most of them, or all, didn't come.

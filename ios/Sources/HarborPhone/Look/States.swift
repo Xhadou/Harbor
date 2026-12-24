@@ -33,6 +33,34 @@ struct Failed: View {
     }
 }
 
+/// Pulled down, a page is asked for anew.
+struct Pulls: ViewModifier {
+    /// Its big picture goes up to the screen's edge, and the system's spinner with it, behind the camera: the page shows its own.
+    let art: Bool
+    let work: () async -> Void
+    @State private var asking = false
+    @State private var room: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.pullRoom, art ? room : 0)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { _, now in room = now }
+            .refreshable { asking = true; await work(); asking = false }
+            .overlay(alignment: .top) {
+                if art, asking { ProgressView().tint(.white).padding(9).glassEffect(.regular, in: .circle).padding(.top, 2).transition(.opacity.combined(with: .scale(scale: 0.6))) }
+            }
+            .animation(Motion.quick, value: asking)
+    }
+}
+extension EnvironmentValues {
+    /// What a page holds free at its top while it is asked for anew. Everything on it lies that much lower than any
+    /// measure says, a scroll view's own and the screen's alike.
+    @Entry var pullRoom: CGFloat = 0
+}
+extension View {
+    func pulls(art: Bool, _ work: @escaping () async -> Void) -> some View { modifier(Pulls(art: art, work: work)) }
+}
+
 /// Part of a page or a list didn't come: said on one line, with the way on.
 struct Missing: View {
     let words: String

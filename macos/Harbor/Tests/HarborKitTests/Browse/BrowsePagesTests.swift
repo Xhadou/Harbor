@@ -99,6 +99,19 @@ struct DailyRowsTests {
 }
 
 struct TmdbBrowseTests {
+    /// A page pulled down on the phone: what TMDB said a minute ago isn't what was asked for.
+    @Test func forgottenListsAreAskedForAgain() async throws {
+        let http = web { _ in results([film(1)]) }
+        let tmdb = TmdbBrowse(http: http, key: "k", clock: clock(), sleep: noWait)
+        _ = try await tmdb.trending("movie")
+        _ = try await tmdb.trending("movie")
+        #expect(http.sent.count == 1)
+        await tmdb.forget()
+        _ = try await tmdb.trending("movie")
+        _ = try await tmdb.trending("movie")
+        #expect(http.sent.count == 2)
+    }
+
     @Test func aListIsAskedOnceInFiveMinutesAndTheKeyStaysOut() async throws {
         let http = web { _ in results([film(1), film(2)]) }
         let c = TestClock(testNoon)

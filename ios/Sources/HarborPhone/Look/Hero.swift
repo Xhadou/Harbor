@@ -12,10 +12,11 @@ struct Banner<Words: View>: View {
     /// A standing picture, as wide as the page.
     var tall = false
     @Environment(\.pageWidth) private var width
+    @Environment(\.pullRoom) private var room
     @ViewBuilder let words: () -> Words
 
     var body: some View {
-        let height = height, stretches = stretches
+        let height = height, stretches = stretches, room = room
         Art(url: url, or: or, side: bannerSide(tall: tall, height: height, width: width), keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay {
@@ -23,7 +24,7 @@ struct Banner<Words: View>: View {
                                        .init(color: .black.opacity(0.55), location: 0.68), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom)
             }
             .visualEffect { c, g in
-                let y = stretches ? max(0, g.frame(in: .scrollView(axis: .vertical)).minY) : 0
+                let y = stretches ? max(0, g.frame(in: .scrollView(axis: .vertical)).minY + room) : 0
                 return c.scaleEffect((height + y) / height, anchor: .bottom)
             }
             .overlay(alignment: .bottom) { words() }
@@ -102,6 +103,8 @@ private struct HeroSlides: View {
                 ForEach(0..<titles.count * rounds, id: \.self) { i in
                     Group { if abs(i - (at ?? middle)) <= 1 { slide(title(i), at: i) } else { Color.clear } }
                         .frame(width: width, height: height).accessibilityHidden(i != (at ?? middle))
+                        // Grown by a pull it is wider than the page: the next one would lie over its edge.
+                        .zIndex(i == (at ?? middle) ? 1 : 0)
                 }
             }
             .scrollTargetLayout()
