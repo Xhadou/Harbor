@@ -8,6 +8,8 @@ struct ChannelDetails: View {
     /// The programme that was asked about, where it isn't the one that is on.
     var slot: GuideSlot?
     let close: () -> Void
+    /// What the channel shows all day, where its name says so.
+    @State private var title: Meta?
 
     var body: some View {
         let slots = live.guide?.slots(channel) ?? [], now = live.now
@@ -33,12 +35,15 @@ struct ChannelDetails: View {
                     if isNow { OnBar(done: on.progress(now)).clipShape(.capsule) }
                 }
             }
-            HStack(spacing: 10) {
+            FlowLine(spacing: 10) {
                 let again = slot.flatMap { live.canReplay(channel, $0) ? $0 : nil }
                 if let again { Button { close(); live.play(channel, again) } label: { Label(tr("Replay"), systemImage: "arrow.counterclockwise") }.buttonStyle(PillButton(on: true, large: true)).keyboardShortcut(.defaultAction) }
                 Button { close(); live.play(channel) } label: { Label(tr("Play"), systemImage: "play.fill") }.buttonStyle(PillButton(on: again == nil, large: true)).keyboardShortcut(again == nil ? .defaultAction : nil)
                 let kept = live.isFavorite(channel), pinned = live.isPinned(channel)
                 Button { live.toggleFavorite(channel) } label: { Label(kept ? tr("Remove from favorites") : tr("Add to favorites"), systemImage: kept ? "star.fill" : "star") }.buttonStyle(PillButton(large: true))
+                if let title {
+                    Button { close(); live.app.open(TitleRef(title)) } label: { Label(title.type == "movie" ? tr("Open in Movies") : tr("Open in TV Shows"), systemImage: "arrow.up.forward") }.buttonStyle(PillButton(large: true)).transition(.opacity)
+                }
                 Button { live.togglePin(channel) } label: { Label(pinned ? tr("Unpin channel") : tr("Pin to top"), systemImage: pinned ? "pin.fill" : "pin") }.buttonStyle(PillButton(large: true))
             }
             if coming.isEmpty {
@@ -64,5 +69,10 @@ struct ChannelDetails: View {
         .padding(28)
         .frame(width: 600)
         .background(Theme.surface)
+        .task {
+            // Under strict sources only the installed addons are asked.
+            guard let b = live.app.browse, !b.sources(live.app.addons).strict, let found = await ChannelTitle.find(channel, live.app.outside) else { return }
+            withAnimation(Motion.quick) { title = found }
+        }
     }
 }

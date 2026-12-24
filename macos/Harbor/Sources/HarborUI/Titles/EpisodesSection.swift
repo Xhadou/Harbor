@@ -9,6 +9,8 @@ struct EpisodesSection: View {
     let nav: CardNav
     let sizes: CardSizes
     let width: CGFloat
+    /// The page's height.
+    let page: CGFloat
     let proxy: ScrollViewProxy
     let play: (Video, Bool) -> Void
     /// A field has the keyboard, or has let go of it.
@@ -23,14 +25,20 @@ struct EpisodesSection: View {
 
     static func tools(_ title: TitleModel, _ desk: EpisodesModel, _ model: AppModel) -> [String] {
         let kid = model.active?.kid == true
-        return (kid ? [] : ["search"]) + (hasMenu(title, desk) ? ["season"] : []) + (model.canDownload ? ["download"] : []) + (kid ? [] : ["more"])
+        return (kid ? [] : ["search"]) + (hasMenu(title, desk) ? ["season"] : []) + (hides(desk, model) ? ["hidden"] : []) + (model.canDownload ? ["download"] : []) + (kid ? [] : ["more"])
     }
+    private static func hides(_ desk: EpisodesModel, _ model: AppModel) -> Bool { model.active?.kid != true && model.flag("episodeHiding") && !desk.hidden.isEmpty }
     private static func hasMenu(_ title: TitleModel, _ desk: EpisodesModel) -> Bool { !desk.arcs.isEmpty || !desk.kinds.isEmpty || desk.groups(title).count > 1 }
 
     var body: some View {
         let group = desk.group(title), finding = desk.finds
         let _ = (desk.columns = finding || layout == .list ? 1 : layout == .grid ? columns : nil)
+        let _ = (desk.inPages = layout == .grid && !finding)
+        let shelf = desk.shelf(title, model)
         VStack(alignment: .leading, spacing: 8) {
+            if shelf.count > 1 {
+                SeasonExplorer(model: model, title: title, desk: desk, nav: nav, seasons: shelf, width: width, proxy: proxy).id(SeasonExplorer.row).padding(.bottom, 36).transition(.opacity)
+            }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { heading; Spacer(minLength: 24); tools }
                 VStack(alignment: .leading, spacing: 14) { heading; tools }
@@ -44,12 +52,22 @@ struct EpisodesSection: View {
             }
             if finding { results.transition(.opacity) } else {
                 let items = desk.items(title, newest: newest)
-                Text(desk.groups(title).first { $0.id == group }?.note ?? episodeCount(items.count))
+                Text(desk.groups(title).first { $0.group == group }?.note ?? episodeCount(items.count))
                     .font(Typeface.small).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.pageInset).padding(.bottom, 8)
                     .contentTransition(.opacity)
-                list(items).id("\(group) \(layout) \(newest)").transition(.opacity)
+                let shown = desk.shown(items, title), page = desk.page(items, title)
+                list(shown).id("\(group) \(layout) \(newest) \(desk.inPages ? page : 0)").transition(.opacity)
+                if desk.inPages, items.count > EpisodePages.size {
+                    EpisodePager(page: page, total: items.count, last: items.map(\.video.episode).max() ?? 1, nav: nav, turn: { turn($0, items) }, find: { find($0, items) }, writing: writing)
+                        .padding(.horizontal, Theme.pageInset).padding(.top, 14).id(EpisodePager.row).transition(.opacity)
+                }
             }
         }
+        .overlay {
+            if !kid, layout != .list, !finding { EpisodePeekLayer(model: model, title: title, peek: desk.peek, page: page, deeds: deeds) }
+        }
+        .zIndex(1)
+        .onDisappear { desk.peek.close() }
         .task(id: title.season) {
             guard !kid else { return }
             desk.need(season: title.season, of: title)
@@ -70,6 +88,11 @@ struct EpisodesSection: View {
                 RoundButton(id: id, nav: nav, symbol: desk.searching ? "xmark" : "magnifyingglass", label: desk.searching ? tr("Clear search") : tr("Search episodes"), press: press)
             }
             if Self.hasMenu(title, desk) { stepper.transition(.opacity) }
+            if Self.hides(desk, model) {
+                let id = CardID(row: "episodeTools", item: "hidden"), on = desk.showsHidden, press = { withAnimation(Motion.quick) { desk.showsHidden.toggle() } }
+                let _ = nav.pressing(id, press)
+                HiddenButton(id: id, nav: nav, count: desk.hidden.count, on: on, press: press).transition(.opacity)
+            }
             if model.canDownload {
                 let auto = model.extras.autoDownloads[title.ref.id] != nil
                 RoundMenu(id: CardID(row: "episodeTools", item: "download"), nav: nav, symbol: auto ? "arrow.down.circle.fill" : "arrow.down.to.line", label: auto ? tr("Automatic downloads enabled") : tr("Download")) {
@@ -83,13 +106,13 @@ struct EpisodesSection: View {
 
     /// The season before, all of them in a menu, and the one after.
     private var stepper: some View {
-        let all = desk.groups(title), at = all.firstIndex { $0.id == desk.group(title) }, now = at.map { all[$0] }
+        let all = desk.groups(title), now = all.first { $0.group == desk.group(title) }
         let id = CardID(row: "episodeTools", item: "season"), open = { opener.open(seasons) }
         let _ = nav.pressing(id, open)
         let tall = CGFloat(38).fitted
         func arrow(_ symbol: String, _ by: Int, _ label: String) -> some View {
             Button { step(by) } label: { Image(systemName: symbol).font(.system(size: 11, weight: .bold)).frame(width: tall * 0.9, height: tall).contentShape(Rectangle()) }
-                .disabled(at.map { !all.indices.contains($0 + by) } ?? true).help(label).accessibilityLabel(label)
+                .disabled(desk.beside(by, title) == nil).help(label).accessibilityLabel(label)
         }
         return HStack(spacing: 0) {
             if all.count > 1 { arrow("chevron.backward", -1, tr("Previous season")) }
@@ -97,6 +120,7 @@ struct EpisodesSection: View {
                 HStack(spacing: 8) {
                     Text(now?.name ?? tr("Seasons")).lineLimit(1).frame(maxWidth: 220 * PageFit.shared.scale).fixedSize(horizontal: true, vertical: false).contentTransition(.opacity)
                     if let p = now?.pill { Text(p).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.inkMuted).padding(.horizontal, 6).frame(height: 18).background(Theme.fill, in: .rect(cornerRadius: 5)).fixedSize() }
+                    if now?.isNew == true { EpisodeTag(tr("New")) } else if all.contains(where: \.isNew) { Circle().fill(Theme.ink).frame(width: 6, height: 6).accessibilityLabel(tr("New")) }
                     Image(systemName: "chevron.down").font(.system(size: 9.5, weight: .bold)).foregroundStyle(Theme.inkMuted)
                 }
                 .font(.system(size: 13.5, weight: .medium)).padding(.horizontal, all.count > 1 ? 4 : 16).frame(height: tall).contentShape(Rectangle())
@@ -112,8 +136,7 @@ struct EpisodesSection: View {
     }
 
     private func step(_ by: Int) {
-        let all = desk.groups(title)
-        if let i = all.firstIndex(where: { $0.id == desk.group(title) }), all.indices.contains(i + by) { desk.pick(all[i + by].id, title) }
+        if let g = desk.beside(by, title) { desk.pick(g, title) }
     }
 
     private static func name(_ k: TvdbOrder.Kind) -> String {
@@ -138,9 +161,16 @@ struct EpisodesSection: View {
             out.append(.line)
         }
         let all = desk.groups(title), now = desk.group(title), extras = all.filter(\.special)
-        func line(_ g: EpisodesModel.GroupItem) -> MenuButton.MenuItem { .init(title: g.name, on: g.id == now, note: [g.pill, g.note].compactMap { $0 }.joined(separator: " · ")) { desk.pick(g.id, title) } }
+        func line(_ g: EpisodesModel.GroupItem) -> MenuButton.MenuItem { .init(title: g.name, on: g.group == now, note: [g.pill, g.note].compactMap { $0 }.joined(separator: " · "), tag: g.tag) { desk.pick(g.group, title) } }
         out += all.filter { !$0.special }.map(line)
-        if !extras.isEmpty { out += [.line] + extras.map(line) }
+        // What is announced has a page and no episodes yet.
+        let ahead = desk.byArc ? [] : FranchiseEntry.ahead(title.franchise)
+        out += ahead.map { e in .init(title: e.meta.name, note: e.meta.releaseInfo ?? tr("TBA"), tag: tr("Upcoming")) { model.open(TitleRef(e.meta)) } }
+        if !extras.isEmpty {
+            out.append(.line)
+            // TheTVDB's extras are many, and seldom what is looked for.
+            if desk.order != nil, !desk.byArc { out.append(.init(title: tr("Movies & Specials"), children: extras.map(line))) } else { out += extras.map(line) }
+        }
         return out
     }
 
@@ -156,9 +186,6 @@ struct EpisodesSection: View {
             if !season.isEmpty { out.append(.init(title: all ? tr("Mark season as unwatched") : tr("Mark season as watched")) { desk.mark(season, !all, title, model) }) }
         }
         out.append(.init(title: tr("Play a random episode")) { if let v = EpisodeRules.random(title.meta?.videos ?? [], now: nowMs()) { play(v, false) } })
-        if model.flag("episodeHiding"), !desk.hidden.isEmpty {
-            out.append(.init(title: desk.showsHidden ? tr("Hide hidden episodes") : tr("Show hidden episodes")) { withAnimation(Motion.quick) { desk.showsHidden.toggle() } })
-        }
         return out
     }
 
@@ -174,7 +201,7 @@ struct EpisodesSection: View {
             .padding(.horizontal, Theme.pageInset - 16) // the rows' own inset, so the stills line up with the heading
         case .strip:
             let cell = min(sizes.wide * scale, sizes.available * 0.86)
-            Strip(row: "episodes", items: items, nav: nav, cell: cell, height: EpisodeCard.height(cell), spacing: 16) { e, _ in play(e.video, false) } card: { e, _, lit in
+            Strip(row: "episodes", items: items, nav: nav, cell: cell, height: EpisodeCard.height(cell, model), spacing: 16) { e, _ in play(e.video, false) } card: { e, _, lit in
                 card(e, cell, lit, next: e.id == next)
             }
             .id("episodes")
@@ -188,22 +215,50 @@ struct EpisodesSection: View {
             let n = columns, across = max(width - Theme.pageInset * 2, 260), cell = ((across - CGFloat(n - 1) * CardSizes.gridGap) / CGFloat(n)).rounded(.down)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(cell), spacing: CardSizes.gridGap, alignment: .top), count: n), alignment: .leading, spacing: 22) {
                 ForEach(items) { e in
-                    CardButton(id: CardID(row: "episodes", item: e.id), nav: nav, press: { _ in play(e.video, false) }) { lit in card(e, cell, lit, next: e.id == next) }
+                    CardButton(id: CardID(row: "episodes", item: e.id), nav: nav, press: { _ in play(e.video, false) }) { lit in card(e, cell, lit, next: e.id == next, dims: true) }
                 }
             }
             .padding(.horizontal, Theme.pageInset)
         }
     }
 
-    private func card(_ e: EpisodeItem, _ cell: CGFloat, _ lit: Bool, next: Bool) -> some View {
-        EpisodeCard(model: model, title: title, item: e, width: cell, lit: lit, next: next, veiled: desk.hidden.contains(e.video.key))
+    private func card(_ e: EpisodeItem, _ cell: CGFloat, _ lit: Bool, next: Bool, dims: Bool = false) -> some View {
+        let id = CardID(row: "episodes", item: e.id), seen = title.watched.contains(e.video.key)
+        return EpisodeCard(model: model, title: title, item: e, width: cell, lit: lit, next: next, veiled: desk.hidden.contains(e.video.key), deeds: deeds(e), dims: dims)
             .panelMenu { menu(e) }
             .onAppear { desk.need(e.video) }
+            .onChange(of: lit) { _, on in
+                guard !kid, layout != .list else { return }
+                // The keys only lift a card: Return plays it, and what else there is stands on it.
+                guard on, !nav.justKeyed else { return desk.peek.leave() }
+                // Not over what is hidden for its spoilers: that is uncovered on the card itself first.
+                guard !model.mask(watched: seen, next: next).any else { return }
+                desk.peek.enter(e) { nav.focus == id ? nav.frames[id.key].map { CGRect(x: $0.minX, y: $0.minY, width: cell, height: $0.height) } : nil }
+            }
+    }
+
+    private func deeds(_ e: EpisodeItem) -> EpisodeDeeds {
+        EpisodeDeeds(play: { play(e.video, false) }, details: kid ? nil : { details(e) }, reviews: kid || !canReview ? nil : { reviews(e) })
+    }
+
+    private func turn(_ to: Int, _ items: [EpisodeItem]) {
+        desk.turn(to: to, items)
+        withAnimation(Motion.open) { proxy.scrollTo("episodeTools", anchor: UnitPoint(x: 0, y: 0.12)) }
+    }
+
+    private func find(_ number: Int, _ items: [EpisodeItem]) {
+        guard let i = items.firstIndex(where: { $0.video.episode == number }) else { return }
+        desk.turn(to: EpisodePages.page(at: i), items)
+        let id = CardID(row: "episodes", item: items[i].id)
+        Task {
+            try? await Task.sleep(for: .milliseconds(120))
+            nav.set(id)
+            withAnimation(Motion.open) { proxy.scrollTo(id.key, anchor: .center) }
+        }
     }
 
     private func row(_ e: EpisodeItem, next: Bool, found: Bool = false) -> some View {
-        EpisodeRow(model: model, title: title, item: e, nav: nav, width: width, next: next, veiled: desk.hidden.contains(e.video.key), play: { play(e.video, false) }, details: kid ? nil : { details(e) },
-                   reviews: kid || found ? nil : canReview ? { reviews(e) } : nil)
+        EpisodeListRow(model: model, title: title, item: e, nav: nav, width: width, next: next, veiled: desk.hidden.contains(e.video.key), deeds: { var d = deeds(e); if found { d.reviews = nil }; return d }())
             .panelMenu { menu(e) }
     }
 
@@ -274,6 +329,35 @@ struct EpisodesSection: View {
     }
 }
 
+/// How many are hidden, and whether they are shown all the same.
+private struct HiddenButton: View {
+    let id: CardID
+    let nav: CardNav
+    let count: Int
+    let on: Bool
+    let press: () -> Void
+
+    var body: some View {
+        let label = on ? tr("Hide hidden episodes") : tr("Show hidden episodes"), tall = CGFloat(38).fitted
+        Button(action: press) {
+            HStack(spacing: 7) {
+                Image(systemName: on ? "eye" : "eye.slash").font(.system(size: 13, weight: .semibold)).contentTransition(.symbolEffect(.replace))
+                Text(verbatim: "\(count)").font(.system(size: 13, weight: .semibold)).monospacedDigit().contentTransition(.numericText())
+            }
+            .foregroundStyle(on ? Theme.canvas : Theme.ink)
+            .padding(.horizontal, 13).frame(height: tall)
+            .background(Theme.ink.opacity(on ? 0.92 : 0), in: .capsule).contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .lift(nav.lit(id).on, width: 90)
+        .onHover { nav.hover(id, $0) }
+        .animation(Motion.quick, value: on)
+        .help(label).accessibilityLabel(label).accessibilityValue("\(count)").accessibilityAddTraits(on ? .isSelected : [])
+        .id(id.key)
+    }
+}
+
 /// A round button of glass the keys can stand on.
 struct RoundButton: View {
     let id: CardID
@@ -339,214 +423,4 @@ private struct EpisodeSearch: View {
     }
 
     private func leave() { on = false; writing(false) }
-}
-
-// MARK: What an episode says
-
-/// "8.4" with whose it is.
-private struct EpisodeScore: View {
-    let item: EpisodeItem
-
-    var body: some View {
-        if let s = item.score {
-            HStack(spacing: 4) {
-                if item.imdb { Text(verbatim: "IMDb").font(.system(size: 9.5, weight: .bold)).foregroundStyle(.white.opacity(0.75)) } else { Image(systemName: "star.fill").font(.system(size: 8.5)).foregroundStyle(.white.opacity(0.75)) }
-                Text(verbatim: s.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "en_US")))).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(.white)
-            }
-            .padding(.horizontal, 6).frame(height: 20).background(.black.opacity(0.55), in: .rect(cornerRadius: 6))
-            .accessibilityElement(children: .ignore).accessibilityLabel(item.imdb ? "IMDb" : "TMDB").accessibilityValue(s.formatted())
-            .transition(.opacity)
-        }
-    }
-}
-
-/// "Tomorrow", "In 3 days", "In 1d 4h 20m", kept up while it is in sight.
-struct EpisodeCountdown: View {
-    let date: String?
-    let clock: BrowseClock
-
-    var body: some View {
-        switch EpisodeDates.countdown(date, clock) {
-        case nil: EmptyView()
-        case .days(let n): Text(n == 1 ? tr("Tomorrow") : tr("In {n} days", ["n": n]))
-        case .time:
-            TimelineView(.periodic(from: .now, by: 30)) { _ in
-                if case .time(let d, let h, let m) = EpisodeDates.countdown(date, clock) {
-                    Text(d > 0 ? tr("In {d}d {h}h {m}m", ["d": d, "h": h, "m": m]) : h > 0 ? tr("In {h}h {m}m", ["h": h, "m": m]) : tr("In {n} min", ["n": m])).monospacedDigit()
-                }
-            }
-        }
-    }
-}
-
-@MainActor enum EpisodeText {
-    static func day(_ ms: Int) -> String {
-        Date(timeIntervalSince1970: Double(ms) / 1000).formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Locale(identifier: Words.current.language)))
-    }
-
-    static func date(_ s: String?) -> String? {
-        guard let s, let ms = Optional(isoMs(s)), ms > 0 else { return nil }
-        // Midnight in Greenwich stands for a day, which is the same everywhere.
-        let day = s.contains("T00:00:00")
-        return Date(timeIntervalSince1970: Double(ms) / 1000).formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Locale(identifier: Words.current.language), timeZone: day ? .gmt : .current))
-    }
-}
-
-/// The still with its number, score, how far it was watched, and what hides it.
-private struct EpisodeStill: View {
-    let model: AppModel
-    let title: TitleModel
-    let item: EpisodeItem
-    let size: CGSize
-    let lit: Bool
-    let hides: Bool
-    var minutes = false
-
-    var body: some View {
-        let v = item.video, seen = title.watched.contains(v.key), part = title.part(item)
-        ZStack {
-            CardPicture(episodeStill(v.thumbnail, sharp: model.flag("hdEpisodeImages")) ?? title.ref.backdrop, width: size.width, height: size.height)
-                .frame(width: size.width, height: size.height)
-                .hidden(hides, radius: 14)
-                .background(Theme.elevated)
-            VStack {
-                HStack { Text(verbatim: "\(v.episode)").font(.system(size: 11, weight: .semibold)).padding(.horizontal, 6).frame(height: 20).background(.black.opacity(0.5), in: .rect(cornerRadius: 6)); Spacer() }
-                Spacer()
-                HStack(alignment: .bottom) {
-                    if model.flag("showEpisodeRating") { EpisodeScore(item: item) }
-                    Spacer()
-                    if minutes, !seen, let m = item.runtime {
-                        Text(tr("{n}m", ["n": m])).font(.system(size: 11, weight: .medium)).foregroundStyle(.white.opacity(0.9)).padding(.horizontal, 6).frame(height: 20).background(.black.opacity(0.5), in: .rect(cornerRadius: 6))
-                    }
-                }
-            }
-            .padding(8)
-            if let p = part, p > 0, !seen { Rectangle().fill(Theme.accent).frame(width: size.width * CGFloat(p), height: 3).frame(width: size.width, height: size.height, alignment: .bottomLeading) }
-        }
-        .foregroundStyle(.white)
-        .frame(width: size.width, height: size.height)
-        .clipShape(.rect(cornerRadius: 10))
-    }
-}
-
-/// In a strip or a grid.
-private struct EpisodeCard: View {
-    let model: AppModel
-    let title: TitleModel
-    let item: EpisodeItem
-    let width: CGFloat
-    let lit: Bool
-    let next: Bool
-    let veiled: Bool
-
-    static func height(_ width: CGFloat) -> CGFloat { (width * 9 / 16).rounded() + 8 + CardSizes.words }
-
-    var body: some View {
-        let v = item.video, seen = title.watched.contains(v.key), mask = lit ? AppModel.Mask() : model.mask(watched: seen, next: next)
-        let height = (width * 9 / 16).rounded(), clock = model.browse?.browsing.clock ?? BrowseClock()
-        VStack(alignment: .leading, spacing: 8) {
-            EpisodeStill(model: model, title: title, item: item, size: CGSize(width: width, height: height), lit: lit, hides: mask.still, minutes: true).lift(lit, width: width)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(v.label).font(Typeface.cardTitle).foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92).hidden(mask.title, radius: 5)
-                HStack(spacing: 5) {
-                    Text(verbatim: "S\(v.season) E\(v.episode)")
-                    if seen { Text(verbatim: "·"); Label(tr("Watched"), systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(Theme.inkMuted) }
-                    else if EpisodeDates.isUpcoming(v.released, clock) { Text(verbatim: "·"); EpisodeCountdown(date: v.released, clock: clock).foregroundStyle(Theme.ink.opacity(0.86)) }
-                    else if let d = EpisodeText.date(v.released) { Text(verbatim: "·"); Text(d) }
-                    if !seen, EpisodeDates.isNew(v.released, clock) { Text(verbatim: "·"); Text(tr("New")).foregroundStyle(Theme.ink) }
-                }
-                .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-            }
-            .lineLimit(1)
-            .frame(width: width, height: CardSizes.words, alignment: .topLeading)
-            .belowLift(lit, width: width, height: height)
-        }
-        .opacity(veiled ? 0.45 : 1)
-    }
-}
-
-/// In a list, with its story (series-episode-row.tsx).
-private struct EpisodeRow: View {
-    let model: AppModel
-    let title: TitleModel
-    let item: EpisodeItem
-    let nav: CardNav
-    let width: CGFloat
-    let next: Bool
-    let veiled: Bool
-    let play: () -> Void
-    let details: (() -> Void)?
-    let reviews: (() -> Void)?
-
-    var body: some View {
-        let v = item.video, id = CardID(row: "episodes", item: v.id), lit = nav.lit(id).on
-        let seen = title.watched.contains(v.key), clock = model.browse?.browsing.clock ?? BrowseClock()
-        // Shown while the pointer or the keyboard is on it.
-        let mask = lit ? AppModel.Mask() : model.mask(watched: seen, next: next)
-        // Small enough beside the words in a narrow window, whatever size is asked for.
-        let still = (200 * min(max(CGFloat(model.setting("episodeCardScale")?.looseDouble ?? 1), 1), 1.45)).fitted.rounded(), size = CGSize(width: still, height: (still * 0.56).rounded())
-        let part = title.part(item)
-        let _ = nav.pressing(id, play)
-        Button(action: play) {
-            HStack(alignment: .top, spacing: CGFloat(20).fitted) {
-                EpisodeStill(model: model, title: title, item: item, size: size, lit: lit, hides: mask.still).lift(lit, width: still)
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 8) {
-                        Text(v.label).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1).hidden(mask.title, radius: 5)
-                        if EpisodeDates.isUpcoming(v.released, clock) { tag(tr("Upcoming")) } else if !seen, EpisodeDates.isNew(v.released, clock) { tag(tr("New")) }
-                    }
-                    FlowLine(spacing: 6) {
-                        Text([tr("S{s} E{e}", ["s": v.season, "e": v.episode]), item.runtime.map { tr("{n} min", ["n": $0]) }, EpisodeText.date(v.released)].compactMap { $0 }.joined(separator: " · "))
-                        if seen { Text(verbatim: "·"); Label(tr("Watched"), systemImage: "checkmark").labelStyle(.titleAndIcon).foregroundStyle(Theme.inkMuted) }
-                        else if let p = part, p > 0.01 { Text(verbatim: "·"); Text(tr("{pct}% watched", ["pct": Int((p * 100).rounded())])).foregroundStyle(Theme.inkMuted) }
-                    }
-                    .font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-                    EpisodeCountdown(date: v.released, clock: clock).font(Typeface.small.weight(.medium)).foregroundStyle(Theme.ink.opacity(0.86))
-                    if let o = v.overview, !o.isEmpty, model.flag("showEpisodeDescription") {
-                        Text(o).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).lineLimit(2).multilineTextAlignment(.leading).padding(.top, 2).hidden(mask.words, radius: 5)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 2) {
-                    // Too narrow for all of them: these two are in the right-click menu as well.
-                    if width >= 720 {
-                        if let reviews { Aside(symbol: "text.bubble", label: tr("Episode reviews"), shown: lit, press: reviews) }
-                        if let details { Aside(symbol: "info.circle", label: tr("Episode details"), shown: lit, press: details) }
-                    }
-                    DownloadButton(model: model, title: title.ref, videoId: v.id, video: v, shown: lit)
-                }
-                .padding(.top, 2)
-            }
-            .padding(.horizontal, 16).padding(.vertical, CGFloat(18).fitted)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Theme.raised.opacity(lit ? 0.6 : 0)))
-            .opacity(veiled ? 0.45 : 1)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { nav.hover(id, $0) }
-        .id(id.key)
-        .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
-    }
-
-    private func tag(_ s: String) -> some View {
-        Text(s).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Theme.ink).padding(.horizontal, 6).frame(height: 18).background(Theme.fill, in: .rect(cornerRadius: 5)).fixedSize()
-    }
-
-    private struct Aside: View {
-        let symbol: String
-        let label: String
-        let shown: Bool
-        let press: () -> Void
-        @State private var over = false
-
-        var body: some View {
-            Button(action: press) { Image(systemName: symbol).font(.system(size: 15, weight: .medium)).frame(width: 38, height: 38).contentShape(Circle()) }
-                .buttonStyle(.plain).foregroundStyle(Theme.ink)
-                .background { Circle().fill(over ? Theme.fill : .clear) }
-                .onHover { over = $0 }
-                .opacity(shown || over ? 1 : 0)
-                .animation(Motion.quick, value: shown).animation(Motion.quick, value: over)
-                .help(label).accessibilityLabel(label)
-        }
-    }
 }

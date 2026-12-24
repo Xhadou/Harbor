@@ -7964,5 +7964,22 @@
     "es": "{n} favoritos",
     "tr": "{n} favori",
     "vi": "{n} lượt yêu thích"
+  },
+  "TBA": {
+    "ar": "يُحدد لاحقًا",
+    "zh": "待定",
+    "fr": "À venir",
+    "de": "Offen",
+    "hi": "तय होना बाकी",
+    "id": "Belum ditentukan",
+    "it": "Da definire",
+    "ja": "未定",
+    "ko": "미정",
+    "pl": "Do ustalenia",
+    "pt": "A definir",
+    "ru": "Дата неизвестна",
+    "es": "Por anunciar",
+    "tr": "Belli değil",
+    "vi": "Chưa rõ"
   }
 }

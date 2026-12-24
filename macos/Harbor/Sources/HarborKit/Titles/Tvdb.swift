@@ -27,6 +27,8 @@ public struct TvdbOrder: Codable, Hashable, Sendable {
         public var season: Int
         public var episode: Int
         public var note: EpisodeNote
+        /// Its number through the whole show.
+        public var absolute: Int?
     }
 
     public struct Season: Codable, Hashable, Sendable, Identifiable {
@@ -113,7 +115,7 @@ public actor Tvdb {
         return t
     }
 
-    private func get(_ path: String) async -> JSON? {
+    func get(_ path: String) async -> JSON? {
         if let had = kept[path], clock() - had.at < 600_000 { return had.data }
         for attempt in 0..<2 {
             var headers = ["Accept": "application/json"], t: String?
@@ -134,7 +136,7 @@ public actor Tvdb {
     }
 
     /// Its number for a show, by the one IMDb or TMDB has.
-    private func series(_ remote: String) async -> Int? {
+    func series(_ remote: String) async -> Int? {
         guard remote.wholeMatch(of: /\w+/) != nil, let hits = await get("/search/remoteid/\(remote)")?.array else { return nil }
         let h = hits.first { $0["series"]?["id"]?.looseInt != nil } ?? hits.first { $0["type"]?.string == "series" } ?? hits.first
         return (h?["series"]?["id"]?.looseInt ?? h?["tvdb_id"]?.looseInt).flatMap { $0 > 0 ? $0 : nil }
@@ -154,9 +156,9 @@ public actor Tvdb {
         return TvdbOrder.Kind.allCases.compactMap { k in names[k].map { (k, $0) } }
     }
 
-    private static func picture(_ v: JSON?) -> String? { v.content.map { $0.startsWith("http") ? $0 : "https://artworks.thetvdb.com\($0.startsWith("/") ? "" : "/")\($0)" } }
+    static func picture(_ v: JSON?) -> String? { v.content.map { $0.startsWith("http") ? $0 : "https://artworks.thetvdb.com\($0.startsWith("/") ? "" : "/")\($0)" } }
 
-    private struct Row { var id: Int; var number: Int; var season: Int; var note: EpisodeNote }
+    private struct Row { var id: Int; var number: Int; var season: Int; var absolute: Int?; var note: EpisodeNote }
 
     /// All pages of it, or nil: a part of a list would put episodes in wrong places.
     private func rows(_ series: Int, _ slug: String, _ language: String? = nil) async -> [Row]? {
@@ -165,7 +167,7 @@ public actor Tvdb {
             guard let all = await get("/series/\(series)/episodes/\(slug)\(language.map { "/\($0)" } ?? "")?page=\(page)")?["episodes"]?.array else { return nil }
             out += all.compactMap { j in
                 guard let e = j.object, let id = e.int("id"), let n = e.int("number") else { return nil }
-                return Row(id: id, number: n, season: e.int("seasonNumber") ?? 0, note: EpisodeNote(name: e.content("name"), overview: e.content("overview"), still: Self.picture(e["image"]), aired: e.content("aired"), runtime: e.int("runtime")))
+                return Row(id: id, number: n, season: e.int("seasonNumber") ?? 0, absolute: e.int("absoluteNumber").flatMap { $0 > 0 ? $0 : nil }, note: EpisodeNote(name: e.content("name"), overview: e.content("overview"), still: Self.picture(e["image"]), aired: e.content("aired"), runtime: e.int("runtime")))
             }
             if all.count < 500 { return out }
         }
@@ -235,7 +237,7 @@ public actor Tvdb {
             var n = r.note
             n.name = EpisodeWords.first([inMine[r.id]?.name, inEnglish[r.id]?.name, r.note.name])
             n.overview = EpisodeWords.first([inMine[r.id]?.overview, inEnglish[r.id]?.overview, r.note.overview])
-            groups[one ? 1 : r.season, default: []].append((.init(id: r.id, season: at.0, episode: at.1, note: n), (r.season, r.number)))
+            groups[one ? 1 : r.season, default: []].append((.init(id: r.id, season: at.0, episode: at.1, note: n, absolute: r.absolute), (r.season, r.number)))
         }
         guard !groups.isEmpty else { return nil }
         // Where two would be the same episode, as in a part shown twice, they go by their place here.

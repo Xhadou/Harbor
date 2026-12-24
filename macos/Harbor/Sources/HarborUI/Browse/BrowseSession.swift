@@ -40,6 +40,7 @@ final class BrowseSession {
     @ObservationIgnored let ids: IdBook
     @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored let backgrounds: TitleBackgrounds
+    @ObservationIgnored let fillers: AnimeFillers
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
@@ -166,6 +167,7 @@ final class BrowseSession {
         tvdb = Tvdb(http: outside, key: nil, service: service, kept: FileStore("tvdb"))
         episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
+        fillers = AnimeFillers(http: outside, kept: FileStore("fillers"))
         wikidata = WikidataAwards(http: outside, kept: FileStore("awards"))
         backgrounds = TitleBackgrounds(http: outside, kept: FileStore("adaptations"), version: AppModel.version)
         ai = AiDesk(app: model, catalogue: http)
@@ -286,6 +288,8 @@ final class BrowseSession {
     var droppable: [String: TitleStanding] = [:]
     /// How far down each title's page was, for as long as Harbor runs.
     @ObservationIgnored var leftOff: [String: CGFloat] = [:]
+    /// The season last looked at of each show, for as long as Harbor runs (season-view-pref.ts).
+    @ObservationIgnored var viewedSeasons: [String: Int] = [:]
     @ObservationIgnored private var menuAsked: [String: ContinuousClock.Instant] = [:]
 
     /// Whether an open menu may ask about this now. It asks as it is drawn, and is drawn again with

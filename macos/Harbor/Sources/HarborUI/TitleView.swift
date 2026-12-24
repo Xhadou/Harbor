@@ -115,6 +115,13 @@ final class TitleModel {
     }
     @ObservationIgnored private var read = nowMs()
 
+    /// Nothing was said of its episodes the first time.
+    func askAgain(_ model: AppModel) async {
+        guard let m = try? await model.meta(ref), !m.videos.isEmpty else { return }
+        withAnimation(Motion.quick) { meta?.videos = m.videos }
+        await refresh(model)
+    }
+
     /// Ticks from Trakt, Simkl and PublicMetaDB, once they have answered.
     func readElsewhere(_ model: AppModel) async {
         guard let m = meta, await model.extras.lists.read(m) else { return }
@@ -136,7 +143,10 @@ final class TitleModel {
 
     private func open(_ model: AppModel, _ m: Meta) {
         opening = model.opening(m, ref, place: place, watched: watched)
-        if !seasonPicked { season = opening?.episode.season ?? seasons.first ?? 1 }
+        guard !seasonPicked else { return }
+        // Where somebody was looking when they left comes before where the show is at.
+        let viewed = model.browse?.viewedSeasons[m.id]
+        season = viewed.flatMap { seasons.contains($0) ? $0 : nil } ?? opening?.episode.season ?? seasons.first ?? 1
     }
 
     /// The cast, titles like it, its age rating and scores: what TMDB and the rating services add.
@@ -272,6 +282,12 @@ final class TitleModel {
         guard let m = meta, !watched.contains(e.video.key), let share = app?.watching.share(m, e.video, runtime: e.runtime), share > 0 else { return nil }
         return share
     }
+    /// When it was last watched, or left.
+    func seenAt(_ e: EpisodeItem) -> Int? {
+        guard let m = meta else { return nil }
+        let ids = Set([ref.id, m.id, m.imdbId].compactMap { $0 })
+        return app?.watching.left(Array(ids), SeasonEpisode(season: e.video.season, episode: e.video.episode), aired: e.video.place)?.t
+    }
     @ObservationIgnored private weak var app: AppModel?
 }
 
@@ -337,6 +353,8 @@ struct TitleView: View {
     /// A comment is being written, which has the keyboard then.
     @State private var writing = false
     @State private var pastHero = false
+    /// How much of the facts' line the prizes beside it take.
+    @State private var cornerWidth: CGFloat = 0
     @Environment(\.windowWidth) private var windowWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -386,7 +404,7 @@ struct TitleView: View {
         // A page opened from a link can be here before it is known which services the profile has.
         .onChange(of: [model.extras.sites.letterboxdOn, model.extras.sites.publicMetaState.connected]) { Task { await title.trackSites(model) } }
         .onChange(of: model.playback == nil) { _, closed in if closed && active { Task { await model.progressSaved(); await title.refresh(model) } } }
-        .onKeyPress(.escape) { if writing { return .ignored }; model.back(); return .handled }
+        .onKeyPress(.escape) { if writing { return .ignored }; if desk.peek.open != nil { desk.peek.close() } else { model.back() }; return .handled }
         .onKeyPress(.upArrow) { if writing { return .ignored }; nav.move(dx: 0, dy: -1); return .handled }
         .onKeyPress(.downArrow) { if writing { return .ignored }; nav.move(dx: 0, dy: 1); return .handled }
         .onSideKeys { writing ? .ignored : side($0) }
@@ -404,6 +422,7 @@ struct TitleView: View {
         }
         .task(id: title.extras?.makeup) { if let m = title.extras?.makeup { await model.extras.taste.reads(title.ref, as: title.asked, m) } }
         .onChange(of: title.isAnime && !title.ref.isMovie ? desk.began(title) : nil, initial: true) { _, day in title.look(at: day) }
+        .task(id: title.anime != nil && desk.ready) { await desk.markFillers(title) }
         .onChange(of: title.isAnime) { _, anime in if anime { Task { await desk.turnedOutAnime(title, model) } } }
         .task(id: active && title.meta != nil ? main?.videoId : nil) {
             // A page merely passed through asks for nothing.
@@ -427,8 +446,9 @@ struct TitleView: View {
         if !corner.isEmpty { top.append("awards") }
         return [.init(row: TitleLine.row, items: TitleLine.items(t, scores, model)), .init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
                 .init(row: StoryText.id.row, items: t.longStory ? [StoryText.id.item] : []),
+                .init(row: SeasonExplorer.row, items: t.ref.isMovie || t.meta == nil ? [] : { $0.count > 1 ? $0.map(\.id) : [] }(desk.shelf(t, model))),
                 .init(row: "episodeTools", items: t.ref.isMovie || t.meta == nil || t.seasons.isEmpty ? [] : EpisodesSection.tools(t, desk, model)),
-                .init(row: "episodes", items: t.ref.isMovie ? [] : listed(t).map(\.id), columns: desk.columns),
+                .init(row: "episodes", items: t.ref.isMovie ? [] : listed(t).map(\.id), columns: desk.columns), .init(row: EpisodePager.row, items: pages(t)),
                 .init(row: "crew", items: CrewSection.items(t.extras?.facts?.credits ?? [])),
                 .init(row: "cast", items: t.people.first?.number == 0 ? [] : t.people.map(\.id)),
                 .init(row: "characters", items: (t.anime?.characters ?? []).map(\.id)), .init(row: "series", items: seriesFilms.map(\.id)),
@@ -440,7 +460,15 @@ struct TitleView: View {
     }
 
     private func listed(_ t: TitleModel) -> [EpisodeItem] {
-        desk.finds ? desk.found(t) : desk.items(t, newest: !desk.isReordered && !kid && model.setting("episodeSort")?.string == "newest")
+        desk.finds ? desk.found(t) : desk.shown(everyone(t), t)
+    }
+
+    private func everyone(_ t: TitleModel) -> [EpisodeItem] { desk.items(t, newest: !desk.isReordered && !kid && model.setting("episodeSort")?.string == "newest") }
+
+    private func pages(_ t: TitleModel) -> [String] {
+        guard desk.inPages, !t.ref.isMovie else { return [] }
+        let all = everyone(t)
+        return all.count > EpisodePages.size ? EpisodePager.items(desk.page(all, t), all.count) : []
     }
 
     private func stops(_ t: TitleModel) -> [String] {
@@ -457,9 +485,8 @@ struct TitleView: View {
     /// Left and right step along a row; among episodes under each other, to the season before or after.
     private func side(_ by: Int) -> KeyPress.Result {
         guard nav.focus?.row == "episodes", desk.columns == 1, !desk.searching else { nav.move(dx: by, dy: 0); return .handled }
-        let all = desk.groups(title)
-        if let i = all.firstIndex(where: { $0.id == desk.group(title) }), all.indices.contains(i + by) {
-            desk.pick(all[i + by].id, title)
+        if let g = desk.beside(by, title) {
+            desk.pick(g, title)
             nav.set(listed(title).first.map { CardID(row: "episodes", item: $0.id) })
         }
         return .handled
@@ -501,12 +528,14 @@ struct TitleView: View {
                 }
                 TitlePlate(title: t)
                 TitleLine(model: model, title: title, nav: nav, scores: scores) { withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { proxy.scrollTo("episodes", anchor: .top) } }
+                    .padding(.trailing, viewport.width >= 860 && !corner.isEmpty ? cornerWidth + 24 : 0)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.top, CGFloat(24).fitted)
                     .overlay(alignment: .bottomTrailing) {
                         if viewport.width >= 860, let first = corner.first {
                             AwardsCorner(awards: corner, anime: first.prize.isAnime, id: CardID(row: "top", item: "awards"), nav: nav) {
                                 withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { proxy.scrollTo(AwardsSection.top(anime: first.prize.isAnime), anchor: UnitPoint(x: 0, y: 0.15)) }
                             }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { cornerWidth = $0 }
                             .offset(y: 14)
                             .transition(.opacity)
                         }
@@ -651,9 +680,10 @@ struct TitleView: View {
         return VStack(alignment: .leading, spacing: 44) {
             story
             if !title.ref.isMovie, title.meta != nil, !title.seasons.isEmpty {
-                EpisodesSection(model: model, title: title, desk: desk, nav: nav, sizes: sizes, width: viewport.width, proxy: proxy, play: { play($0, list: $1) }, writing: write)
+                EpisodesSection(model: model, title: title, desk: desk, nav: nav, sizes: sizes, width: viewport.width, page: viewport.height, proxy: proxy, play: { play($0, list: $1) }, writing: write)
             }
-            if let next = title.anime?.next { AiringBanner(next: next).transition(.opacity) }
+            if !title.ref.isMovie, title.arrived, title.seasons.isEmpty { NoEpisodes { await title.askAgain(model) }.transition(.opacity) }
+            if let next = title.anime?.next { AiringBanner(next: next, model: kid ? nil : model, title: title.ref).transition(.opacity) }
             if let c = title.extras?.facts?.credits, !c.isEmpty { CrewSection(model: model, credits: c, nav: nav).transition(.opacity) }
             cast(sizes)
             if let c = title.anime?.characters, !c.isEmpty { CharacterRow(characters: c, sizes: sizes, nav: nav).transition(.opacity) }

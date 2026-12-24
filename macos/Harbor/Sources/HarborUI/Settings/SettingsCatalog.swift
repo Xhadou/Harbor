@@ -587,6 +587,7 @@ enum SettingsCatalog {
                 toggle("spoilerHideThumbnails", trKey("Blur thumbnails"), trKey("Frosts the still image on each unwatched episode in the list."), shown: { $0.flag("hideSpoilers") }),
                 toggle("spoilerHideTitles", trKey("Blur titles"), trKey("Hides the episode name, which often gives the twist away on its own."), shown: { $0.flag("hideSpoilers") }),
                 toggle("spoilerHideDescriptions", trKey("Blur descriptions"), trKey("Hides the synopsis text under each unwatched episode."), shown: { $0.flag("hideSpoilers") }),
+                toggle("blurEpisodes", trKey("Blur episode images on detail page"), trKey("Blurs the hero image and stills on the episode detail page until you click reveal."), shown: { $0.flag("hideSpoilers") }),
                 toggle("spoilerSkipNext", trKey("Keep the next episode visible"), trKey("Leave the episode you are up to clear and only blur the ones after it."), shown: { $0.flag("hideSpoilers") }),
             ]),
             episodeCards, episodeBrowsing,
@@ -657,6 +658,12 @@ enum SettingsCatalog {
                             control: .segments([SettingsOption(value: "tvdb", label: "TVDB"), SettingsOption(value: "tmdb", label: "TMDB")]),
                             // The menu of orders beside a show's episodes comes and goes with it.
                             set: { m, v in m.change("tvdbOrderPanel", .bool(v.string == "tvdb")); m.change("episodeOrderProvider", v) }),
+                toggle("tvdbSeasonExplorer", trKey("Season explorer"), trKey("Shows a season shelf with posters, names, and synopses above the episode list. Anime uses Harbor's TVDB service without a key. Regular shows use your TVDB key when set, otherwise their TMDB metadata. Turn this off to hide the shelf and stop its metadata requests.")),
+                toggle("tvdbOrderPanel", trKey("Rich season and order panel"), trKey("Turns the season button into a full panel: order tabs (Aired, DVD, Absolute, and any the show has) plus a season table with air-date ranges and episode counts. On by default for anime through Harbor's TVDB service, no key needed. Add your own TVDB key to use it for regular shows too."), shown: { $0.setting("episodeOrderProvider")?.string != "tmdb" }),
+                SettingsRow(id: "tvdbSeasonType", label: trKey("Which order"), control: .segments([
+                    SettingsOption(value: "aired", label: trKey("Aired")), SettingsOption(value: "official", label: trKey("Official")), SettingsOption(value: "dvd", label: trKey("DVD")),
+                    SettingsOption(value: "absolute", label: trKey("Absolute")), SettingsOption(value: "alternate", label: trKey("Alternate")),
+                ]), shown: { $0.setting("episodeOrderProvider")?.string != "tmdb" && !$0.flag("tvdbOrderPanel") }),
             ]),
             SettingsSection(title: trKey("API budget"), rows: [toggle("omdb.budget", trKey("OMDB daily budget"))], view: .made { AnyView(OmdbBudgetPart(model: $0)) }),
         ] + sports + localLibrary),

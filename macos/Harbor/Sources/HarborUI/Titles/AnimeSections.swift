@@ -4,6 +4,10 @@ import SwiftUI
 /// "Episode 12 airs Friday, 2 Jan at 20:30", and how long until then (anime-airing-banner.tsx).
 struct AiringBanner: View {
     let next: AnimeDetails.Airing
+    /// Nil where nobody is to be reminded.
+    let model: AppModel?
+    let title: TitleRef
+    @State private var reminding = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { t in
@@ -14,6 +18,12 @@ struct AiringBanner: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(tr("Episode {n} airs {when}", ["n": next.episode, "when": Self.when(next.at)])).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                         Text(tr("in {time}", ["time": Self.span(left)])).font(Typeface.body).monospacedDigit().foregroundStyle(Theme.inkMuted)
+                    }
+                    if let model {
+                        let on = model.extras.reminders.all[title.id] != nil
+                        Button { reminding.toggle() } label: { Label(on ? tr("Reminder set") : tr("Remind me"), systemImage: on ? "bell.fill" : "bell").contentTransition(.symbolEffect(.replace)) }
+                            .buttonStyle(PillButton(on: on)).fixedSize().padding(.leading, 18)
+                            .panelPopover(isPresented: $reminding) { ReminderForm(desk: model.extras.reminders, title: title) { reminding = false } }
                     }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 14)
@@ -36,6 +46,22 @@ struct AiringBanner: View {
         f.unitsStyle = .abbreviated
         f.allowedUnits = seconds >= 86400 ? [.day, .hour] : [.hour, .minute]
         return f.string(from: max(seconds, 60)) ?? ""
+    }
+}
+
+/// In the episodes' place, where nobody knew any.
+struct NoEpisodes: View {
+    let again: () async -> Void
+    @State private var asking = false
+
+    var body: some View {
+        FlowLine(spacing: 16) {
+            Text(tr("Episode information is unavailable")).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
+            Button(tr("Retry")) { asking = true; Task { await again(); asking = false } }.buttonStyle(PillButton(on: true)).disabled(asking).opacity(asking ? 0.5 : 1).animation(Motion.quick, value: asking)
+        }
+        .padding(.horizontal, 18).padding(.vertical, 14)
+        .background(Theme.fillWell, in: .rect(cornerRadius: 14))
+        .padding(.horizontal, Theme.pageInset)
     }
 }
 

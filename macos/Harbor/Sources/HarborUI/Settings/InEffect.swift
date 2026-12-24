@@ -43,7 +43,7 @@ extension AppModel {
 
     // MARK: Spoilers (spoilers.ts)
 
-    struct Mask: Equatable { var still = false, title = false, words = false }
+    struct Mask: Equatable { var still = false, title = false, words = false; var any: Bool { still || title || words } }
 
     /// What stays hidden of an episode until it has been watched.
     func mask(watched: Bool, next: Bool) -> Mask {

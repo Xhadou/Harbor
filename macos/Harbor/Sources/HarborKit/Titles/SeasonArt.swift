@@ -7,13 +7,24 @@ public struct FranchiseEntry: Hashable, Sendable {
     public var start: String?
     public var format: String?
     public var isCurrent: Bool
+    /// How many episodes it has; nil while nobody says.
+    public var episodes: Int?
+    /// Announced, and not out yet.
+    public var isUpcoming = false
 
-    public init(meta: Meta, start: String?, format: String? = nil, isCurrent: Bool = false) { self.meta = meta; self.start = start; self.format = format; self.isCurrent = isCurrent }
+    public init(meta: Meta, start: String?, format: String? = nil, isCurrent: Bool = false, episodes: Int? = nil, isUpcoming: Bool = false) {
+        self.meta = meta; self.start = start; self.format = format; self.isCurrent = isCurrent; self.episodes = episodes; self.isUpcoming = isUpcoming
+    }
+
+    private static let side: Set = ["ova", "ona", "special", "music", "movie"]
+    /// The seasons still to come, soonest first and those without a date last.
+    public static func ahead(_ all: [FranchiseEntry]) -> [FranchiseEntry] {
+        all.filter { $0.isUpcoming && !$0.isCurrent && !side.contains(($0.format ?? "").lowercased()) }.stableSorted { ($0.start ?? "9") < ($1.start ?? "9") }
+    }
 
     /// The entry a chosen season is, by when both began (anime-season-art.ts): its picture and story stand on the page then.
     public static func of(season start: String?, in all: [FranchiseEntry], anchor: String) -> FranchiseEntry? {
         guard all.count > 1, let from = day(start) else { return nil }
-        let side: Set = ["ova", "ona", "special", "music", "movie"]
         var best: (entry: FranchiseEntry, off: Int)?
         for e in all where !e.isCurrent && !side.contains((e.format ?? "").lowercased()) && e.meta.background != nil {
             guard let at = day(e.start) else { continue }
@@ -36,7 +47,7 @@ public struct FranchiseEntry: Hashable, Sendable {
 
 extension Browsing {
     private static let franchise = """
-        query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { \(AniListBrowse.fields) startDate { year month day }
+        query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { \(AniListBrowse.fields) episodes startDate { year month day }
           relations { edges { relationType(version: 2) node { id type } } } } } }
         """
 
@@ -51,7 +62,8 @@ extension Browsing {
                 guard let o = j.object, let id = o.int("id"), let media = AniListBrowse.Media(j, options.animeNaming) else { continue }
                 let d = o.object("startDate"), year = d?.int("year")
                 let start = year.map { y in if let mo = d?.int("month"), let day = d?.int("day") { String(format: "%04d-%02d-%02d", y, mo, day) } else { String(y) } }
-                out.append(FranchiseEntry(meta: media.meta, start: start, format: media.format, isCurrent: id == root))
+                out.append(FranchiseEntry(meta: media.meta, start: start, format: media.format, isCurrent: id == root,
+                                          episodes: o.int("episodes").flatMap { $0 > 0 ? $0 : nil }, isUpcoming: o.content("status") == "NOT_YET_RELEASED"))
                 for e in o.object("relations")?.array("edges") ?? [] where ["SEQUEL", "PREQUEL", "PARENT"].contains(e["relationType"]?.text ?? "") && e["node"]?["type"]?.text == "ANIME" {
                     if let n = e["node"]?["id"]?.looseInt, seen.insert(n).inserted { next.append(n) }
                 }
