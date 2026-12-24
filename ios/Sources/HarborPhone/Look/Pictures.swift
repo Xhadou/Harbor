@@ -43,6 +43,8 @@ actor PictureStore {
 /// A picture that fills its place, over the card's own grey until it has arrived.
 struct Picture<Without: View>: View {
     let url: String?
+    /// Asked for where the first one isn't there: the art service lacks the larger size of many titles.
+    var or: String?
     /// The longer side it is shown at, in points.
     let side: CGFloat
     var fill = true
@@ -54,7 +56,7 @@ struct Picture<Without: View>: View {
     private var pixels: Int { Int((side * scale).rounded(.up)) }
 
     var body: some View {
-        let now = image ?? url.flatMap { PictureStore.ready($0, pixels) }
+        let now = image ?? [url, or].lazy.compactMap { $0 }.compactMap { PictureStore.ready($0, pixels) }.first
         ZStack {
             if let now {
                 Image(uiImage: now).resizable().aspectRatio(contentMode: fill ? .fill : .fit).transition(.opacity)
@@ -62,7 +64,8 @@ struct Picture<Without: View>: View {
         }
         .task(id: url) {
             guard let url, now == nil else { return }
-            let got = await PictureStore.shared.picture(url, side: pixels)
+            var got = await PictureStore.shared.picture(url, side: pixels)
+            if got == nil, let or, or != url, !Task.isCancelled { got = await PictureStore.shared.picture(or, side: pixels) }
             guard !Task.isCancelled else { return }
             withAnimation(Motion.quick) { image = got; failed = got == nil }
         }
@@ -70,7 +73,7 @@ struct Picture<Without: View>: View {
 }
 
 extension Picture where Without == EmptyView {
-    init(_ url: String?, side: CGFloat, fill: Bool = true) { self.init(url: url, side: side, fill: fill) { EmptyView() } }
+    init(_ url: String?, or: String? = nil, side: CGFloat, fill: Bool = true) { self.init(url: url, or: or, side: side, fill: fill) { EmptyView() } }
 }
 
 /// A profile's picture, or its letters on its colour.

@@ -77,6 +77,7 @@ public final class PhoneModel {
         if harbor.signedIn, !harbor.ended {
             profiles = harbor.cachedRoster()
             phase = .who
+            goStraight()
         } else { phase = .signIn }
         Task {
             await harbor.finishSignOut()
@@ -97,7 +98,7 @@ public final class PhoneModel {
         do {
             await vault.rememberPasswordKey(try await harbor.signIn(username: username, password: password))
             await refreshAccount()
-            withAnimation(Motion.screen) { phase = .who }
+            if !goStraight() { withAnimation(Motion.screen) { phase = .who } }
             return nil
         } catch { return Self.said(error) }
     }
@@ -157,6 +158,13 @@ public final class PhoneModel {
 
     /// A child's profile belongs on the Kids pages, which the phone doesn't have yet.
     func mayEnter(_ p: Profile) -> Bool { !p.kid }
+
+    /// Nobody is asked where there is nothing to choose.
+    @discardableResult private func goStraight() -> Bool {
+        guard let p = WhoPrompt(store).straightTo(profiles, locked: { pins.has($0.syncId) }), mayEnter(p) else { return false }
+        enter(p)
+        return true
+    }
 
     func enter(_ p: Profile) {
         guard mayEnter(p) else { return }

@@ -21,6 +21,18 @@ public enum Orientation {
 
 private extension UIViewController { var topmost: UIViewController { presentedViewController?.topmost ?? self } }
 
+/// The moment iOS gives an app that was put away, handed back once.
+@MainActor
+private final class Turn {
+    private var id = UIBackgroundTaskIdentifier.invalid
+    func begin() { id = UIApplication.shared.beginBackgroundTask { self.end() } }
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+
 struct PlayerPage: View {
     let model: PhoneModel
     @State var play: Playing
@@ -140,10 +152,9 @@ struct PlayerPage: View {
     /// Put away: iOS gives a moment to finish sending.
     private func saveAway() {
         save(resting: true)
-        let app = UIApplication.shared, saving = model.saving
-        var turn = UIBackgroundTaskIdentifier.invalid
-        turn = app.beginBackgroundTask { app.endBackgroundTask(turn) }
-        Task { await saving?.value; app.endBackgroundTask(turn) }
+        let turn = Turn(), saving = model.saving
+        turn.begin()
+        Task { await saving?.value; turn.end() }
     }
 
     private func close() {
@@ -157,7 +168,7 @@ struct PlayerPage: View {
 
     private var waiting: some View {
         ZStack {
-            Picture(play.title.wide, side: 900).ignoresSafeArea().opacity(0.35).blur(radius: 6)
+            Picture(play.title.wide, or: play.title.backdrop, side: 900).ignoresSafeArea().opacity(0.35).blur(radius: 6)
             VStack(spacing: 22) {
                 TitleMark(title: play.title, width: 280, height: 110)
                 if let l = play.line { Text(l).font(.system(size: 15)).foregroundStyle(.white.opacity(0.7)) }

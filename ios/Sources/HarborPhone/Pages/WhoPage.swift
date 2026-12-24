@@ -11,28 +11,32 @@ struct WhoPage: View {
             if let p = asking {
                 PinPage(model: model, profile: p, faces: faces) { withAnimation(Motion.screen) { asking = nil } }.transition(.opacity)
             } else {
-                VStack(spacing: 40) {
-                    Text(tr("Who's watching?")).font(.system(size: 30, weight: .bold))
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120, maximum: 150), spacing: 24)], spacing: 28) {
-                        ForEach(model.profiles, id: \.syncId) { p in
-                            Button { choose(p) } label: {
-                                VStack(spacing: 12) {
-                                    Face(profile: p, size: 104).matchedGeometryEffect(id: p.syncId, in: faces)
-                                    HStack(spacing: 5) {
-                                        Text(p.name).font(.system(size: 16, weight: .medium)).lineLimit(1)
-                                        if model.pins.has(p.syncId) { Image(systemName: "lock.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle) }
+                ScrollView {
+                    VStack(spacing: 40) {
+                        Text(tr("Who's watching?")).font(.system(size: 30, weight: .bold))
+                        CentredRows(cell: 132, gap: 24, lines: 28) {
+                            ForEach(model.profiles, id: \.syncId) { p in
+                                Button { choose(p) } label: {
+                                    VStack(spacing: 12) {
+                                        Face(profile: p, size: 104).matchedGeometryEffect(id: p.syncId, in: faces)
+                                        HStack(spacing: 5) {
+                                            Text(p.name).font(.system(size: 16, weight: .medium)).lineLimit(1)
+                                            if model.pins.has(p.syncId) { Image(systemName: "lock.fill").font(.system(size: 11)).foregroundStyle(Theme.inkSubtle) }
+                                        }
                                     }
+                                    .opacity(model.mayEnter(p) ? 1 : 0.35)
                                 }
-                                .opacity(model.mayEnter(p) ? 1 : 0.35)
+                                .buttonStyle(Pressed()).disabled(!model.mayEnter(p)).accessibilityLabel(p.name)
                             }
-                            .buttonStyle(Pressed()).disabled(!model.mayEnter(p)).accessibilityLabel(p.name)
+                        }
+                        .frame(maxWidth: 620)
+                        if model.profiles.contains(where: { !model.mayEnter($0) }) {
+                            Text(verbatim: "Kids profiles aren't on the phone yet.").font(.system(size: 14)).foregroundStyle(Theme.inkSubtle)
                         }
                     }
-                    .frame(maxWidth: 520)
-                    if model.profiles.contains(where: { !model.mayEnter($0) }) {
-                        Text(verbatim: "Kids profiles aren't on the phone yet.").font(.system(size: 14)).foregroundStyle(Theme.inkSubtle)
-                    }
+                    .padding(.vertical, 24).frame(maxWidth: .infinity)
                 }
+                .defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
                 .padding(.horizontal, 28)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom) {
@@ -45,6 +49,34 @@ struct WhoPage: View {
 
     private func choose(_ p: Profile) {
         if model.pins.has(p.syncId) { withAnimation(Motion.screen) { asking = p } } else { model.enter(p) }
+    }
+}
+
+/// Cells of one width in rows, each row in the middle: also the last one, which may not be full.
+private struct CentredRows: Layout {
+    let cell: CGFloat, gap: CGFloat, lines: CGFloat
+
+    private func rows(_ width: CGFloat, _ views: Subviews) -> [(cells: ArraySlice<LayoutSubview>, height: CGFloat)] {
+        let all = Array(views), n = max(1, Int((width + gap) / (cell + gap)))
+        return stride(from: 0, to: all.count, by: n).map { i in
+            let part = all[i..<min(i + n, all.count)]
+            return (part, part.map { $0.sizeThatFits(.init(width: cell, height: nil)).height }.max() ?? 0)
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: cell, height: 0)).width, r = rows(width, subviews)
+        return CGSize(width: width, height: r.map(\.height).reduce(0, +) + lines * CGFloat(max(0, r.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(bounds.width, subviews) {
+            let n = CGFloat(row.cells.count)
+            var x = bounds.midX - (n * cell + (n - 1) * gap) / 2
+            for v in row.cells { v.place(at: CGPoint(x: x, y: y), proposal: .init(width: cell, height: row.height)); x += cell + gap }
+            y += row.height + lines
+        }
     }
 }
 

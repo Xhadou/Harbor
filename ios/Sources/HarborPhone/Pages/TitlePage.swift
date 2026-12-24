@@ -55,7 +55,7 @@ struct TitlePage: View {
 
     private func top(_ wide: CGFloat) -> some View {
         let h = min(wide * 1.08, 560)
-        return Picture(title.wide, side: max(wide, h * 1.4))
+        return Picture(title.wide, or: title.backdrop, side: max(wide, h * 1.4))
             .frame(maxWidth: .infinity).frame(height: h).clipped()
             .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.3), location: 0), .init(color: .clear, location: 0.25), .init(color: Theme.canvas.opacity(0.2), location: 0.5), .init(color: Theme.canvas, location: 1)], startPoint: .top, endPoint: .bottom) }
             .overlay(alignment: .bottom) {

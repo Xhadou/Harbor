@@ -151,7 +151,7 @@ private struct Hero: View {
     }
 
     private func page(_ t: TitleRef) -> some View {
-        Picture(t.wide, side: height * 1.4)
+        Picture(t.wide, or: t.backdrop, side: height * 1.4)
             .frame(width: width, height: height).clipped()
             .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.45), .init(color: Theme.canvas, location: 1)], startPoint: .top, endPoint: .bottom) }
             .overlay(alignment: .bottom) {
