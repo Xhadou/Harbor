@@ -97,6 +97,7 @@ extension AppModel {
         await extras.liveDesk.forget(ids)
         await trackers.forget(ids)
         await servers.forget(ids)
+        await extras.downloads.forget(ids)
         for id in ids {
             pinGuard.forget(id)
             device.forget(id)

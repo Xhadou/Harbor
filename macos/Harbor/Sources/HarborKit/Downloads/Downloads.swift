@@ -75,6 +75,8 @@ public struct DownloadItem: Codable, Hashable, Sendable, Identifiable {
     public var canceledAt: Int?
     /// The release it is of, for the next episode's.
     public var release: ReleaseMark?
+    /// The profile that saved it, where a list isn't one for all of them (the phone).
+    public var owner: String?
 
     public init(id: String, titleId: String, type: String, name: String, videoId: String, source: DownloadSource, path: String, startedAt: Int) {
         self.id = id; self.titleId = titleId; self.type = type; self.name = name; self.videoId = videoId
@@ -180,6 +182,9 @@ public enum DownloadName {
         }
         return "mkv"
     }
+
+    /// An address that says by its name that it leads to a list of pieces (HLS, DASH): there is no file to save.
+    public static func isInPieces(_ address: URL) -> Bool { ["m3u8", "m3u", "mpd"].contains(address.pathExtension.lowercased()) }
 
     public static func file(title: String, releaseInfo: String?, season: Int?, episode: Int?, label: String?, ext: String) -> String {
         let name = clean(title).isEmpty ? "video" : clean(title)

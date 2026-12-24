@@ -93,6 +93,8 @@ public struct Downloads: Sendable {
         /// Not a folder and not a link.
         public let isFile: Bool
         public let canonicalPath: String?
+
+        public init(exists: Bool, isFile: Bool, canonicalPath: String?) { self.exists = exists; self.isFile = isFile; self.canonicalPath = canonicalPath }
     }
 
     public func info(_ file: URL) async throws -> FileInfo {
