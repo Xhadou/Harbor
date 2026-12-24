@@ -9,9 +9,14 @@ final class TitleDesk {
     let out = OutSoFar()
     /// The trailers on YouTube, best first; nil until it is known whether there are any.
     private(set) var trailers: [String]?
+    /// The Trailer button was pressed before that was known, and shows that it is at work.
+    private(set) var seeksTrailer = false
     @ObservationIgnored private var work: Task<Void, Never>?
+    @ObservationIgnored private var finding: Task<[String], Never>?
+    @ObservationIgnored private let finds: (@MainActor (TitleModel) async -> [String])?
 
-    init(_ ref: TitleRef) { title = TitleModel(ref: ref) }
+    /// `finds`: stands for asking the addons and TMDB for its trailers.
+    init(_ ref: TitleRef, finds: (@MainActor (TitleModel) async -> [String])? = nil) { title = TitleModel(ref: ref); self.finds = finds }
 
     func open(_ app: AppModel) {
         guard work == nil else { return again(app) }
@@ -20,16 +25,40 @@ final class TitleDesk {
             guard title.meta != nil else { return }
             episodes.hidesSome = app.flag("episodeHiding")
             Task { await episodes.load(title, app) }
-            // YouTube's own page leads anywhere: a child gets none.
-            let found = app.active?.kid == true ? [] : await TrailerFinder(app: app).candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
-            withAnimation(Motion.quick) { trailers = found }
         }
+        Task { _ = await trailerIds(app) }
+    }
+
+    /// Asked for with the page's first frame and not once all else of it is there: finding them takes a question or two.
+    private func trailerIds(_ app: AppModel) async -> [String] {
+        if let trailers { return trailers }
+        let task = finding ?? Task { [title, finds] in
+            if let finds { return await finds(title) }
+            // YouTube's own page leads anywhere: a child gets none.
+            guard app.active?.kid != true else { return [] }
+            let sources = app.browse?.sources(app.addons)
+            return await TrailerFinder(app: app).candidates(title.ref, meta: try? await app.meta(title.ref), addonFirst: sources?.strict == true && sources?.tmdbLeads(.trailers) == false)
+        }
+        finding = task
+        let found = await task.value
+        if trailers == nil { withAnimation(Motion.quick) { trailers = found } }
+        return found
+    }
+
+    /// The Trailer button: the trailers, as soon as they are known. Empty where there are none, or where it was pressed twice.
+    func pressTrailer(_ app: AppModel) async -> [String] {
+        if let trailers { return trailers }
+        guard !seeksTrailer else { return [] }
+        withAnimation(Motion.quick) { seeksTrailer = true }
+        let found = await trailerIds(app)
+        withAnimation(Motion.quick) { seeksTrailer = false }
+        return found
     }
 
     /// After it couldn't be loaded.
     func retry(_ app: AppModel) {
-        withAnimation(Motion.quick) { title.failed = false }
-        work = nil
+        withAnimation(Motion.quick) { title.failed = false; trailers = nil }
+        work = nil; finding = nil
         open(app)
     }
 

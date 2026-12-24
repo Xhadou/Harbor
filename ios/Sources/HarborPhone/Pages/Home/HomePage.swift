@@ -32,7 +32,7 @@ private struct OwnHome: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .bareTop(art, until: heroHeight(height) - 120)
         .pulls(art: art) { await app.homeAgain() }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
@@ -89,7 +89,7 @@ struct ContinueShelf: View {
 
     var body: some View {
         let items = app.continueWatching(kind)
-        Shelf(title, items: items, more: items.count > 3 ? { app.open(.list(.home(OwnList.again(kind), title: title))) } : nil) { ContinueCard(item: $0, width: CardSize.wide(page)) }
+        Shelf(title, items: items, more: items.count > 3 ? { app.open(.list(.home(OwnList.again(kind), title: title))) } : nil) { ContinueCard(item: $0, width: CardSize.again(page)) }
     }
 }
 
@@ -99,7 +99,7 @@ private struct EpisodesShelf: View {
 
     var body: some View {
         let title = tr("New Episodes")
-        Shelf(title, items: app.newEpisodes, more: app.newEpisodes.count > 3 ? { app.open(.list(.home(OwnList.episodes, title: title))) } : nil) { NewEpisodeCard(episode: $0, width: CardSize.wide(page)) }
+        Shelf(title, items: app.newEpisodes, more: app.newEpisodes.count > 3 ? { app.open(.list(.home(OwnList.episodes, title: title))) } : nil) { NewEpisodeCard(episode: $0, width: CardSize.again(page)) }
     }
 }
 

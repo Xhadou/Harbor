@@ -1,12 +1,17 @@
 import HarborKit
 import SwiftUI
 
+extension [RowSpec] {
+    /// Without the rows this app's Home doesn't have (`System.notOnHome`).
+    @MainActor var onHome: [RowSpec] { filter { !System.notOnHome.contains($0.key) } }
+}
+
 extension AppModel {
     var curatesHome: Bool { setting("homeMode")?.string != "classic" }
 
     func curatedRows() async -> [ShelfRow] {
         guard curatesHome, let b = browse, !b.isKid else { return [] }
-        let specs = b.browsing.homeRows(), hidden = homeArrangement.hidden
+        let specs = b.browsing.homeRows().onHome, hidden = homeArrangement.hidden
         let lists = await b.browsing.firstTitles(specs)
         return zip(specs, lists).compactMap { s, list in
             var seen = Set<String>()

@@ -194,3 +194,39 @@ struct OutlivedSessionTests {
         #expect(people.list.isEmpty && people.front.isEmpty)
     }
 }
+
+@MainActor
+struct TrailerButtonTests {
+    /// Answers when it is let.
+    @MainActor private final class Finder { var asked = 0; private var waits: [CheckedContinuation<[String], Never>] = []
+        func find() async -> [String] { asked += 1; return await withCheckedContinuation { waits.append($0) } }
+        func answer(_ ids: [String]) { waits.forEach { $0.resume(returning: ids) }; waits = [] }
+    }
+    private func desk(_ f: Finder) -> TitleDesk { TitleDesk(TitleRef(id: "tt1", type: "movie", name: "One")) { _ in await f.find() } }
+    private func until(_ yes: () -> Bool) async { for _ in 0..<200 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
+
+    @Test func pressedBeforeTheTrailersAreKnownItWorksUntilTheyAre() async {
+        let app = AppModel(), f = Finder(), d = desk(f)
+        #expect(d.trailers == nil && !d.seeksTrailer)
+        async let first = d.pressTrailer(app)
+        await until { f.asked == 1 }
+        #expect(d.seeksTrailer)
+        // Pressed again meanwhile: one trailer opens, and nothing is asked twice.
+        #expect(await d.pressTrailer(app) == [])
+        f.answer(["a", "b"])
+        #expect(await first == ["a", "b"])
+        #expect(!d.seeksTrailer && d.trailers == ["a", "b"] && f.asked == 1)
+        #expect(await d.pressTrailer(app) == ["a", "b"])
+        #expect(f.asked == 1)
+    }
+
+    @Test func itLeavesOnlyWhenThereIsKnownToBeNone() async {
+        let app = AppModel(), f = Finder(), d = desk(f)
+        async let pressed = d.pressTrailer(app)
+        await until { f.asked == 1 }
+        #expect(d.trailers == nil)
+        f.answer([])
+        #expect(await pressed == [])
+        #expect(d.trailers == [])
+    }
+}

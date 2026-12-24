@@ -13,11 +13,12 @@ struct Banner<Words: View>: View {
     var tall = false
     @Environment(\.pageWidth) private var width
     @Environment(\.pullRoom) private var room
+    @Environment(\.displayScale) private var scale
     @ViewBuilder let words: () -> Words
 
     var body: some View {
-        let height = height, stretches = stretches, room = room
-        Art(url: url, or: or, side: bannerSide(tall: tall, height: height, width: width), keeps: .top)
+        let height = height, stretches = stretches, room = room, side = bannerSide(tall: tall, height: height, width: width)
+        Art(url: bannerFile(url, tall: tall, side: side, scale), or: or, first: url, side: side, keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay {
                 LinearGradient(stops: [.init(color: .black.opacity(0.4), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.4),
@@ -33,6 +34,14 @@ struct Banner<Words: View>: View {
 
 /// The longer side a banner's picture is drawn at.
 private func bannerSide(tall: Bool, height: CGFloat, width: CGFloat) -> CGFloat { tall ? max(height, width * 1.5) : height * 16 / 9 }
+
+/// The file it is drawn from. A lying picture is cut to a tall frame: only its middle is seen, so it is drawn more than twice
+/// as wide as the page, and a card's file, or one made for the page's width, would be soft for good.
+func bannerFile(_ url: String?, tall: Bool, side: CGFloat, _ scale: CGFloat) -> String? {
+    guard !tall, let url, let wide = url.firstMatch(of: /\/t\/p\/w(\d+)\//).flatMap({ Int($0.1) }) else { return url }
+    // Posters come narrower, and stand in where a title has no other picture.
+    return wide < 780 ? tmdbSize(url, "w1280") : sharpBackdrop(url, side * scale)
+}
 
 /// Whether the big picture goes on by itself: only while it is seen, left alone, and nobody asked for less.
 struct HeroTurning: Equatable {
@@ -142,7 +151,10 @@ private struct HeroSlides: View {
         let n = titles.count
         for t in [titles[now], titles[(now + 1) % n], titles[(now + n - 1) % n]] {
             await Portraits.shared.look(for: t, app.browse, unseen: t.id == titles[(now + 1) % n].id)
-            if let p = Portraits.shared.picture(t, app.browse), let url = p.url { ImageCache.shared.prefetch([url], pixels: Art.pixels(bannerSide(tall: p.tall, height: height, width: width), scale)) }
+            if let p = Portraits.shared.picture(t, app.browse) {
+                let side = bannerSide(tall: p.tall, height: height, width: width)
+                if let url = bannerFile(p.url, tall: p.tall, side: side, scale) { ImageCache.shared.prefetch([url], pixels: Art.pixels(side, scale)) }
+            }
             guard !Task.isCancelled else { return }
         }
         await app.extras.hero.learn(titles[now])

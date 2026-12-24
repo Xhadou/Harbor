@@ -19,7 +19,7 @@ final class LaterHome {
         let now = "\(b.profile.syncId)|\(Words.current.language)|\(b.browsing.options.animeNaming)|\(b.browsing.options.language)|\(b.browsing.options.hideAdult)"
         guard now != of else { return }
         // The last visit's rows hold the place until they were asked for anew.
-        let names = Dictionary(b.browsing.homeAnime().map { ($0.key, tr($0.title)) }) { a, _ in a }
+        let names = Dictionary(b.browsing.homeAnime().onHome.map { ($0.key, tr($0.title)) }) { a, _ in a }
         anime = of.isEmpty && app.curatesHome ? app.home.rows.compactMap { r in names[r.id].map { var r = r; r.title = $0; r.ranked = nil; return r } } : []
         (of, animeAt, tongue) = (now, .distantPast, (.distantPast, []))
     }
@@ -51,7 +51,7 @@ final class LaterHome {
         guard let b = app.browse, !b.isKid else { return }
         enter(b)
         let hidden = app.homeArrangement.hidden
-        let specs = app.curatesHome ? b.browsing.homeAnime() : [], want = specs.filter { !hidden.contains($0.key) }
+        let specs = app.curatesHome ? b.browsing.homeAnime().onHome : [], want = specs.filter { !hidden.contains($0.key) }
         guard Date().timeIntervalSince(animeAt) > 21_600 || Set(want.map(\.key)) != Set(anime.map(\.id)) else { return }
         let who = of
         var next: [ShelfRow] = []
@@ -70,7 +70,7 @@ final class LaterHome {
     var hiddenChoices: [HomeChoice] {
         guard let b = app.browse, !b.isKid, app.curatesHome else { return [] }
         let hidden = app.homeArrangement.hidden
-        return b.browsing.homeAnime().filter { hidden.contains($0.key) }.map { HomeChoice(key: $0.key, name: tr($0.title), addon: nil) }
+        return b.browsing.homeAnime().onHome.filter { hidden.contains($0.key) }.map { HomeChoice(key: $0.key, name: tr($0.title), addon: nil) }
     }
 
     // MARK: My List

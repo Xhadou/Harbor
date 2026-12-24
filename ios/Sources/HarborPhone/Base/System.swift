@@ -26,6 +26,9 @@ enum System {
     }
     static var signInWindow: ASPresentationAnchor { window ?? ASPresentationAnchor() }
 
+    /// Lists that stand in Discover alone: Home is short enough to be looked through.
+    static let notOnHome: Set<String> = ["anime-new", "anime-upcoming", "tmdb-now-playing"]
+
     /// A phone's app has no window to keep over others.
     static func keepOnTop(_ on: Bool) {}
     /// A phone that wakes makes the app active again, which is heard already.

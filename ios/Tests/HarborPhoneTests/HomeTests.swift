@@ -46,6 +46,54 @@ struct HomeTests {
         #expect(ids(home([row("a"), row("empty", 0), row("b")], ["hidden": ["hero"]])) == ["a", "b"])
     }
 
+    /// They stand in Discover alone. The Mac's Home has them, and so may what was kept for the launch.
+    @Test func threeListsAreNotOnThePhonesHomeAndNothingAsksForThem() async throws {
+        let left = ["anime-new", "anime-upcoming", "tmdb-now-playing"]
+        #expect(ids(home([row("a")] + left.map { row($0) } + [row("b")], ["hidden": ["hero"]])) == ["a", "b"])
+        let me = Profile(syncId: "me", name: "Me", color: "#fff", isPrimary: true)
+        let all = Browsing(profile: me, settings: nil, tmdbKey: "k"), asked = (all.homeRows().onHome + all.homeAnime().onHome).map(\.key)
+        #expect(Set((all.homeRows() + all.homeAnime()).map(\.key)).subtracting(asked) == Set(left))
+        #expect(asked.contains("tmdb-popular-movies") && asked.contains("anime-airing"))
+    }
+
+    @Test func aCardGoesOverIntoADarkSoftBandAndStaysSharpAbove() throws {
+        let white = UIGraphicsImageRenderer(size: CGSize(width: 1280, height: 720), format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f }()).image { UIColor.white.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 1280, height: 720)) }
+        let picture = try #require(white.cgImage), band = try #require(SoftBand.make(picture))
+        #expect(abs(CGFloat(band.height) / CGFloat(band.width) - CardSize.againHeight) < 0.01)
+        var px = [UInt8](repeating: 0, count: band.width * band.height * 4)
+        px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: band.width, height: band.height, bitsPerComponent: 8, bytesPerRow: band.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.draw(band, in: CGRect(x: 0, y: 0, width: band.width, height: band.height)) }
+        func at(_ y: Double) -> (light: UInt8, there: UInt8) { let i = (Int(Double(band.height) * y) * band.width + band.width / 2) * 4; return (px[i], px[i + 3]) }
+        #expect(at(0.2).there == 0)
+        #expect(at(0.95).there > 250)
+        // White words are read even on a white picture.
+        #expect(at(0.9).light < 110)
+    }
+
+    @Test func aLyingPictureInATallFrameIsAskedForAsLargeAsItIsDrawn() {
+        let card = "https://image.tmdb.org/t/p/w780/a.jpg"
+        // A title's page at 402 points: 531 high, so 944 wide.
+        #expect(bannerFile(card, tall: false, side: 944, 3) == "https://image.tmdb.org/t/p/original/a.jpg")
+        #expect(bannerFile(card, tall: false, side: 400, 3) == "https://image.tmdb.org/t/p/w1280/a.jpg")
+        // A poster stands in where there is no other picture.
+        #expect(bannerFile("https://image.tmdb.org/t/p/w342/a.jpg", tall: false, side: 944, 3) == "https://image.tmdb.org/t/p/w1280/a.jpg")
+        #expect(bannerFile("https://image.tmdb.org/t/p/w1280/a.jpg", tall: true, side: 603, 3) == "https://image.tmdb.org/t/p/w1280/a.jpg")
+        #expect(bannerFile("https://pictures.example/a.jpg", tall: false, side: 944, 3) == "https://pictures.example/a.jpg")
+        #expect(Art.pixels(944, 3) >= 2560)
+    }
+
+    /// The first frame, drawn before anything could be fetched.
+    @Test func aNameStandsInTypeUntilItsLetteringIsThere() throws {
+        func ink(_ name: String) throws -> Int {
+            let t = TitleRef(id: "x", type: "movie", name: name, logo: "http://127.0.0.1:9/never.png")
+            let image = try #require(ImageRenderer(content: TitleMark(t).environment(AppModel()).frame(width: 300, height: 100).background(.black)).cgImage)
+            var px = [UInt8](repeating: 0, count: 300 * 100)
+            px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: 300, height: 100, bitsPerComponent: 8, bytesPerRow: 300, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)?.draw(image, in: CGRect(x: 0, y: 0, width: 300, height: 100)) }
+            return px.count { $0 > 150 }
+        }
+        #expect(try ink("MMMMMM") > 600)
+        #expect(try ink("") == 0)
+    }
+
     @Test func continueWatchingIsHiddenOrLeadsAsAsked() {
         let app = home([row("a")])
         app.home.continueWatching = [left("x")]
