@@ -120,7 +120,7 @@ enum SettingsCatalog {
 
     static let pages: [SettingsPage] = [
         general, account, trackers, playback, languages, subtitles, sources, appearance, shortcuts, advanced,
-        tuning, shaders, torrents, streamFilters, plugins, storage, playerLayout, badges, awardIconPage, webhooks, relay, bugReport, licences,
+        tuning, shaders, motion, torrents, streamFilters, plugins, storage, playerLayout, badges, awardIconPage, webhooks, relay, bugReport, licences,
     ]
 
     // MARK: Pieces
@@ -609,6 +609,7 @@ enum SettingsCatalog {
                 toggle("playerTitleLogo", trKey("Use title artwork in the player"),
                        trKey("Show the movie or show logo instead of its name at the top of the player when artwork is available.")),
             ]),
+            soundEffects,
         ]),
         iconTab,
     ])
@@ -707,32 +708,18 @@ enum SettingsCatalog {
     // MARK: Video tuning
 
     private static let tuning = SettingsPage(id: "mpv", label: trKey("Video tuning"), symbol: "slider.horizontal.3", more: true, tabs: [
-        SettingsTab(id: "quality", label: trKey("Quality"), sections: [
-            SettingsSection(rows: [
-                SettingsRow(id: "mpvQuality", label: trKey("Picture quality"), desc: trKey("Balance picture quality and performance. Changes apply to the next video you play."), control: .menu { _ in
-                    [("performance", trKey("Smooth on weak PCs")), ("balanced", trKey("Balanced")), ("quality", trKey("Maximum quality"))]
-                        .map { SettingsOption(value: $0.0, label: $0.1) }
-                }),
-                menu("mpvHwdec", trKey("Hardware acceleration"), nil, [("auto", trKey("Auto")), ("on", trKey("Force on")), ("off", trKey("Off (use CPU)"))]),
-                toggle("mpvForceYuv420p", trKey("Simple color mode"), trKey("Converts video to 8-bit color for compatibility with older graphics cards. This disables HDR.")),
-            ]),
-        ]),
+        quality,
         SettingsTab(id: "picture", label: trKey("Picture"), sections: [
             SettingsSection(title: trKey("Picture adjustments"), subtitle: trKey("Choose a look or adjust each setting. Reset picture restores the original values."),
                             rows: PictureDial.all.map { toggle("mpvTweaks.\($0.key)", $0.label) }, view: .dials),
             SettingsSection(title: trKey("Color & HDR"), subtitle: trKey("Adjust how HDR video appears on your screen. Auto is recommended."), rows: [
-                SettingsRow(id: "mpvTweaks.tone-mapping", label: trKey("Tone-mapping curve"), control: .menu { _ in
-                    [("", trKey("Auto (recommended)")), ("bt.2390", trKey("Reference (bt.2390)")), ("hable", trKey("Filmic (Hable)")), ("mobius", trKey("Balanced (Mobius)")),
-                     ("reinhard", trKey("Soft (Reinhard)")), ("spline", trKey("Modern (Spline)"))].map { SettingsOption(value: $0.0, label: $0.1) }
-                }, get: { .string($0.tweak("tone-mapping") ?? "") }, set: { $0.setTweaks(["tone-mapping": $1.text.flatMap { $0.isEmpty ? nil : $0 }]) }),
-            ]),
+                toggle("mpvTweaks.tone-mapping", trKey("Tone-mapping curve")),
+            ], view: .made { AnyView(ToneCurvePart(model: $0)) }),
         ]),
         SettingsTab(id: "network", label: trKey("Network"), sections: [
-            SettingsSection(rows: [
-                menu("mpvBufferSize", trKey("Buffer size"), trKey("Download more of a video ahead of playback to help prevent pauses on an unstable connection."), [
-                    ("auto", trKey("Auto")), ("small", trKey("Small")), ("medium", trKey("Medium")), ("large", trKey("Large")), ("max", trKey("Maximum")),
-                ]),
-            ]),
+            SettingsSection(title: trKey("Slow or unstable connection"),
+                            subtitle: trKey("Download more of a video ahead of playback to help prevent pauses on an unstable connection."),
+                            rows: [toggle("mpvBufferSize", trKey("Buffer size"))], view: .made { AnyView(BufferPart(model: $0)) }),
             diskCache,
         ]),
         SettingsTab(id: "advanced", label: trKey("mpv.conf"), sections: [

@@ -292,11 +292,11 @@ struct SpokenLabel<Shown: View>: View {
 
 // These take the place of SwiftUI's own for a plain String, so every menu written the usual way has its letters.
 extension Button where Label == SpokenLabel<Text> {
-    @MainActor init(_ title: String, role: ButtonRole? = nil, action: @escaping @MainActor () -> Void) { self.init(role: role, action: action) { SpokenLabel(title: title, shown: Text(title)) } }
+    @MainActor init(_ title: String, role: ButtonRole? = nil, action: @escaping () -> Void) { self.init(role: role, action: action) { SpokenLabel(title: title, shown: Text(title)) } }
 }
 
 extension Button where Label == SpokenLabel<SwiftUI.Label<Text, Image>> {
-    @MainActor init(_ title: String, systemImage: String, role: ButtonRole? = nil, action: @escaping @MainActor () -> Void) {
+    @MainActor init(_ title: String, systemImage: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
         self.init(role: role, action: action) { SpokenLabel(title: title, shown: SwiftUI.Label(title, systemImage: systemImage)) }
     }
 }

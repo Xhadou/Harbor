@@ -40,12 +40,15 @@ final class SettingsKeys {
         guard !order.isEmpty else { return }
         guard let now = lit.flatMap({ order.firstIndex(of: $0) }) else {
             lit = by > 0 ? order.first : order.last
+            SoundDesk.shared.play(.step)
             return
         }
-        lit = order[min(max(now + by, 0), order.count - 1)]
+        let to = order[min(max(now + by, 0), order.count - 1)]
+        if to != lit { SoundDesk.shared.play(.step) }
+        lit = to
     }
 
-    func press() { lit.flatMap { rows[$0] }?.press?() }
+    func press() { SoundDesk.shared.play(.open); lit.flatMap { rows[$0] }?.press?() }
     func step(_ by: Int) { lit.flatMap { rows[$0] }?.step?(by) }
 }
 
@@ -98,8 +101,8 @@ struct SettingLine<Lead: View, Control: View>: View {
         .frame(minHeight: 60)
         .background(RoundedRectangle(cornerRadius: 10).fill(Theme.elevated.opacity(lit || (hovered && press != nil) ? 1 : 0)))
         .contentShape(Rectangle())
-        .onTapGesture { press?() }
-        .onHover { hovered = $0 }
+        .onTapGesture { if let press { SoundDesk.shared.play(.open); press() } }
+        .onHover { hovered = $0; if $0, press != nil { SoundDesk.shared.play(.hover) } }
         .animation(.easeOut(duration: 0.15), value: hovered)
         .animation(.easeOut(duration: 0.15), value: lit)
         .id(id)
@@ -556,8 +559,9 @@ struct CatalogRow: View {
                 .animation(Motion.quick, value: own.isEmpty)
             }
         case .button(let label, let danger, let run):
-            SettingLine(id: row.id, title: title, desc: desc, press: { run(model) }) {
-                Button(tr(label)) { run(model) }.buttonStyle(SettingButtonStyle(danger: danger))
+            let rests = row.rests(model)
+            SettingLine(id: row.id, title: title, desc: desc, press: rests ? nil : { run(model) }) {
+                Button(tr(label)) { run(model) }.buttonStyle(SettingButtonStyle(danger: danger)).disabled(rests)
             }
         }
     }

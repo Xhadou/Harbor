@@ -20,6 +20,7 @@ struct PanelHost: View {
                 let room = high ? g.size.height - button.maxY - 26 : button.minY - 60
                 PanelBody(model: model, panel: panel)
                     .environment(\.panelRoom, min(room, 620))
+                    .sounds(.open)
                     .frame(width: width)
                     .frame(maxHeight: min(room, 620), alignment: high ? .top : .bottom)
                     .fixedSize(horizontal: false, vertical: true)
@@ -182,6 +183,7 @@ struct IconChip: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain).help(label).accessibilityLabel(label)
+        .sounds(icon == "xmark" ? .close : .open)
         .onHover { over = $0 }
         .animation(.easeOut(duration: 0.14), value: over)
     }

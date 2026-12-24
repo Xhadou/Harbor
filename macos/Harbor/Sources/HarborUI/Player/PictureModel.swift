@@ -15,7 +15,13 @@ final class PictureModel {
     private(set) var anime = false
     /// The files mpv draws with now.
     private(set) var running: [String] = []
+    var drawnWrong: Bool { player.state.shadersFailed }
     var fetching: Bool { app?.extras.shaders.busy.contains("smart") ?? false }
+
+    /// Whether a badge says that Anime4K runs.
+    var indicates: Bool { app?.flag("playerAnime4kIndicator") ?? true }
+    /// Told when Smart picture went a step down by itself.
+    @ObservationIgnored var lighter: () -> Void = {}
 
     @ObservationIgnored private let player: Player
     @ObservationIgnored private weak var app: AppModel?
@@ -125,6 +131,7 @@ final class PictureModel {
                 if under[k] == nil { under[k] = await player.property(k) }
                 player.set(k, v)
             }
+            player.state.shadersFailed = false
             if let refused = await player.run(["change-list", "glsl-shaders", files.isEmpty ? "clr" : "set", files.joined(separator: ":")]) {
                 log.warning("shaders not taken: \(refused, privacy: .public)")
             }
@@ -160,6 +167,7 @@ final class PictureModel {
                     for (k, v) in self.shaders.smartSteps { steps[k] = JSON(v) }
                     self.app?.change("playerSmartStepDown", .object(steps))
                     log.notice("smart picture: lighter for \(key, privacy: .public)")
+                    self.lighter()
                     self.draw(force: true)
                     return
                 }

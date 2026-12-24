@@ -12,6 +12,7 @@ struct PlayerOverlays: View {
 
     var body: some View {
         ZStack {
+            AnimeBadge(model: model)
             cards
             if model.canPrepareNext { NextAheadWatch(model: model); NextAskWatch(model: model) }
             AdvisoryLayer(model: model)
@@ -37,6 +38,7 @@ struct PlayerOverlays: View {
             if tools.askLeave { LeaveView(model: model).transition(.opacity) }
         }
         .modifier(RateKeeper(model: model))
+        .modifier(SmoothKeeper(model: model))
     }
 
     /// At the side the viewer chose for it; the left is the left in every language.

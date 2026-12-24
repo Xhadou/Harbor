@@ -3,7 +3,7 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 
-// HarborPlayerDemo <file> [--stats] [--quit-after <seconds>]
+// HarborPlayerDemo <file> [--stats] [--smooth] [--quit-after <seconds>]
 // Plays a file in a window so the picture can be checked by eye. --stats prints mpv's frame
 // counters every two seconds; --quit-after closes the window (mid-play) after that long.
 
@@ -52,6 +52,7 @@ final class Demo: NSObject, NSWindowDelegate {
         window.contentView = NSHostingView(rootView: Overlay(player: player))
         window.makeKeyAndOrderFront(nil)
         player.load(file)
+        if CommandLine.arguments.contains("--smooth") { player.smooth(true) }
         if stats {
             Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
                 Task { @MainActor in await self.printStats() }
@@ -64,7 +65,8 @@ final class Demo: NSObject, NSWindowDelegate {
 
     private func printStats() async {
         var line = "window \(window.windowNumber)"
-        for name in ["time-pos", "frame-drop-count", "vo-delayed-frame-count", "mistimed-frame-count", "hwdec-current", "estimated-vf-fps"] {
+        for name in ["time-pos", "frame-drop-count", "vo-delayed-frame-count", "mistimed-frame-count", "hwdec-current", "estimated-vf-fps",
+                     "display-sync-active", "display-fps", "estimated-display-fps", "vsync-jitter", "vsync-ratio", "avsync", "video-speed-correction", "audio-speed-correction"] {
             line += " \(name)=\(await player.property(name) ?? "-")"
         }
         print(line)
@@ -84,7 +86,7 @@ final class Demo: NSObject, NSWindowDelegate {
 
 let args = CommandLine.arguments
 guard args.count > 1 else {
-    FileHandle.standardError.write(Data("usage: HarborPlayerDemo <file> [--stats] [--quit-after <seconds>]\n".utf8))
+    FileHandle.standardError.write(Data("usage: HarborPlayerDemo <file> [--stats] [--smooth] [--quit-after <seconds>]\n".utf8))
     exit(2)
 }
 let quitAfter = args.firstIndex(of: "--quit-after").flatMap { args.indices.contains($0 + 1) ? Double(args[$0 + 1]) : nil }

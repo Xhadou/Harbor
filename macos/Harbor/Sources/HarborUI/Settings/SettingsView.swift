@@ -33,6 +33,7 @@ struct SettingsView: View {
         .coordinateSpace(.named("settings"))
         .overlay(alignment: .bottom) { note }
         .environment(\.settingsKeys, keys)
+        .sounds(.open)
         .holdsKeys($focused, when: center.isOpen && center.dialog == nil, model: model)
         .onKeyPress(.upArrow) { onPage { keys.move(-1) } }
         .onKeyPress(.downArrow) { onPage { keys.move(1) } }

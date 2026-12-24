@@ -124,6 +124,9 @@ public final class PlayerState {
 
     public var isHDR: Bool { gamma == "pq" || gamma == "hlg" }
 
+    /// mpv couldn't build one of the shaders it was given. Only its log says so: the names of what it
+    /// drew with (vo-passes) aren't told through the render interface.
+    public var shadersFailed = false
     /// mpv's own messages, for the playback console. Off the observed state: nothing redraws for them.
     @ObservationIgnored public var heard: ((_ level: String, _ from: String, _ text: String) -> Void)?
 
@@ -186,6 +189,7 @@ public final class PlayerState {
             }
         case .log(let level, let from, let text):
             heard?(level, from, text)
+            if level == "error", from == "libmpv_render", text.contains("shader"), !shadersFailed { shadersFailed = true }
             if let m = text.firstMatch(of: /HTTP error (\d{3})/) { refused = Int(m.1) }
         case .shutdown: closed = true
         }

@@ -62,7 +62,7 @@ final class SpotKeys {
         return true
     }
 
-    private func go(_ id: String) { (used, stepped, rested) = (true, true, NSEvent.mouseLocation); set(id); moved(id) }
+    private func go(_ id: String) { (used, stepped, rested) = (true, true, NSEvent.mouseLocation); SoundDesk.shared.play(.step); set(id); moved(id) }
 
     /// The nearest that way: how far along counts once, how far aside counts more, unless they face each other.
     nonisolated static func nearest(_ spots: [String: CGRect], from f: CGRect, dx: Int, dy: Int) -> String? {
@@ -85,6 +85,7 @@ final class SpotKeys {
     /// Presses the lit one; false when none is.
     func press() -> Bool {
         guard let spot = lit.flatMap({ spots[$0] }) else { return false }
+        SoundDesk.shared.play(.click)
         spot.press()
         return true
     }

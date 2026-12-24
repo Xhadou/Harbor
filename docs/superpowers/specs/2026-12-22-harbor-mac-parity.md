@@ -27,7 +27,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Without internet: a line that says so, places, marks and saves kept and sent later | yes    | Settings, Account says what still waits and can send it now                                                                          |
 | Closing the window during a film pauses it there                                   | yes    |                                                                                                                                      |
 | When something breaks: the page after a crash, Report a bug with logs              | yes    | In Settings, More settings. The same redaction as the released app; nothing goes out unless it is sent                               |
-| Interface scale, interface sounds, changing the app icon                           | yes    | The icon changes. The current Mac edition pins the scale to 1 and offers neither scale nor sounds, so there is nothing to carry over |
+| Interface scale, interface sounds, changing the app icon                           | yes    | The icon changes. Sounds: Appearance, Interface; off unless a style is chosen, as there. The released Mac app has the sounds but no page to switch them on. Scale: the released Mac app pins it to 1 |
 
 ## Pages
 
@@ -112,8 +112,10 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Skip intro, recap and credits, undo; next episode; still watching              | yes    | Asked for while the source opens. Anime also by its number at AniSkip and its episode at IMDb             |
 | Sources and episodes in the player, queue                                      | yes    | Episodes also from a tab at the picture's edge; sources by addon, with filters; anime parts in one list   |
 | Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                                                           |
-| Anime4K, more shaders, Smart picture                                           | yes    |                                                                                                           |
+| Anime4K, more shaders, Smart picture                                           | yes    | With the badge, the comparison pictures and the card when Smart picture goes lighter                      |
+| Motion smoothing                                                               | yes    | Really smooths here; the released Mac app's switch does nothing, as its player leaves early on a Mac      |
 | SVP motion smoothing                                                           | -      | The released Mac app always says it is unsupported                                                        |
+| Renderer (gpu-next), Boost SDR                                                 | -      | Neither does anything on a Mac: libmpv draws into Harbor's own surface with its one renderer, and boosting needs the other one |
 | Picture in picture                                                             | yes    | With volume, settings and full screen of its own                                                          |
 | "More like this" at the end of a film                                          | yes    | Prepared while the film plays; the old ending where it isn't ready                                        |
 | Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                                                                           |
@@ -147,7 +149,7 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Shortcuts        | Restart server. Keyboard and TV-style navigation switches                                                                                                                    |
 | Updates & backup | Nothing. The update row sits in Advanced, About; the back-up has a tab there                                                                                                 |
 | Advanced         | Nothing                                                                                                                                                                      |
-| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Badges, Award icons, Webhooks, Relay (partly: no deploying of an own relay). Missing: Anime (SVP) |
+| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Badges, Award icons, Webhooks, Relay (partly: no deploying of an own relay), Anime (motion smoothing; SVP doesn't exist on a Mac) |
 
 The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
 More settings, Licences.

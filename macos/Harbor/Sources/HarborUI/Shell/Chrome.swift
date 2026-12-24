@@ -153,6 +153,7 @@ struct ChromeButton: View {
         .buttonStyle(.plain).foregroundStyle(Theme.ink)
         .glassEffect(.regular.interactive(), in: .circle)
         .help(label).accessibilityLabel(label)
+        .sounds(symbol == "chevron.backward" ? .close : .click)
     }
 }
 

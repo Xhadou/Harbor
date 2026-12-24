@@ -108,7 +108,7 @@ final class PanelLevel: Identifiable {
         case .move(let by): light(PanelStep.next(now, by, of: all.count), all)
         case .first: light(all.isEmpty ? nil : 0, all)
         case .last: light(all.isEmpty ? nil : all.count - 1, all)
-        case .press: if let now { all[now].row.press() }
+        case .press: if let now { SoundDesk.shared.play(.open); all[now].row.press() }
         case .into: if let now, all[now].row.opens { all[now].row.press() }
         case .back: panel.leave()
         case .letter(let c):
@@ -121,6 +121,7 @@ final class PanelLevel: Identifiable {
     private func light(_ i: Int?, _ all: [(id: UUID, row: Row)]) {
         guard let i else { return }
         walkedAt = .now
+        if lit != all[i].id { SoundDesk.shared.play(.step) }
         lit = all[i].id
         walked += 1
     }
@@ -339,12 +340,14 @@ private struct PanelView: View {
                     let top = i == panel.levels.count - 1
                     if top {
                         MenuList(panel: panel, level: level, widest: min(PanelLook.widest, room.width - PanelPlace.edge * 2)) { s in measure(s) }
+                            .sounds(.open)
                             .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: i == 0 ? .leading : .trailing)))
                     }
                 }
             }
         } else {
             PanelFit(most: CGSize(width: room.width - PanelPlace.edge * 2, height: room.height - PanelPlace.edge * 2)) { panel.top.content() }
+                .sounds(.open)
                 .environment(\.panel, panel)
                 .onGeometryChange(for: CGSize.self, of: \.size) { measure($0) }
         }

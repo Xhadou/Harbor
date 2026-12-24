@@ -66,7 +66,7 @@ final class PlayerModel {
     @ObservationIgnored private var scrobblers: [Scrobbler] = []
     @ObservationIgnored private(set) var rules = TrackRules()
     /// mpv options typed under Settings › mpv.conf: nothing else sets these.
-    @ObservationIgnored private var ownOptions: Set<String> = []
+    @ObservationIgnored private(set) var ownOptions: Set<String> = []
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var lastSave = Date()
     @ObservationIgnored private var wasPaused = false
@@ -126,6 +126,7 @@ final class PlayerModel {
         player.keep(TroubleDesk.shared.playerLog())
         app?.leavePlayer = { [weak self] in self?.close() }
         app?.restPlayer = { [weak self] in self?.putAway() }
+        picture.lighter = { [weak self] in self?.tools.say("sparkles", tr("Smart picture"), tr("Running lighter")) }
         look = SubtitleLook(settings: app?.settings)
         // mpv asks the system for a font by its name.
         if look.font.hasPrefix("custom:") { app?.subtitleFonts.register() }
@@ -336,6 +337,7 @@ final class PlayerModel {
         } else {
             player.set("cache-on-disk", "no")
         }
+        smoothMotion()
         player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
         staysPaused = false
         app?.extras.opener.readWhole(source)

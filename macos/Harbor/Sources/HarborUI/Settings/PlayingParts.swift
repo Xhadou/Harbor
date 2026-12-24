@@ -140,7 +140,13 @@ struct MpvOptionsPart: View {
                 }
             }
             .font(.system(size: 13))
+            if case let risky = MpvTuning.risky(draft), !risky.isEmpty {
+                NotePart(text: tr("Heads up: {keys} can load outside scripts or open your player to the network. Only keep these if you know exactly what they do.", ["keys": risky.joined(separator: ", ")]))
+                    .transition(.opacity)
+            }
+            GeneratedOptions(model: model)
         }
+        .animation(Motion.quick, value: MpvTuning.risky(draft).isEmpty)
         .onAppear { draft = model.setting("mpvExtraOptions")?.text ?? "" }
         .onChange(of: draft) { _, d in if typing { model.change("mpvExtraOptions", .string(d)) } }
     }
