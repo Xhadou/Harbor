@@ -15,4 +15,5 @@ for f in "$from"/*.svg "$from"/hidive.png "$from"/kanopy.png; do
   [ "$name" = hidive ] && sips -c 124 480 "$to" > /dev/null
   rm "$copy"
 done
+for f in "$1"/*.png; do name=$(basename "$f" .png); [ -e "$from/$name.svg" ] || [ -e "$from/$name.png" ] || rm "$f"; done
 rsync -a --delete --exclude "part.*" "$1/" "$2/"
