@@ -5776,6 +5776,7 @@
  "This deletes those entries from your library. Playing them again re-adds them.": "Thao tác này xóa các mục đó khỏi thư viện của bạn. Phát lại chúng sẽ thêm lại.",
  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.": "Thao tác này xóa {username}, trang công khai, bạn bè và mọi thứ đã đồng bộ với tài khoản. Không thể hoàn tác. Các hồ sơ của tài khoản bị gỡ khỏi máy Mac này, còn các thiết bị khác sẽ bị đăng xuất. Video bạn đã tải xuống vẫn ở trong thư mục của chúng. Stremio và các dịch vụ khác của bạn vẫn giữ nguyên dữ liệu.",
  "This device": "Thiết bị này",
+ "This device is almost full. Delete something to make room.": "Thiết bị này sắp hết dung lượng. Hãy xóa bớt để có thêm chỗ trống.",
  "This device needs your key": "Thiết bị này cần khóa của bạn",
  "This does not look like a plugin repository.": "Đây có vẻ không phải kho plugin.",
  "This estimate matches subtitles embedded in the video. They may also be mistimed against speech.": "Ước tính này khớp với phụ đề nhúng trong video. Chúng cũng có thể lệch thời gian so với lời nói.",

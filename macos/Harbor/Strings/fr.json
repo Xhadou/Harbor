@@ -5783,6 +5783,7 @@
  "This deletes those entries from your library. Playing them again re-adds them.": "Cela supprime ces entrées de votre bibliothèque. Les relire les rajoute.",
  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.": "Cette action supprime {username}, sa page publique, ses amis et tout ce qui y est synchronisé. Elle est irréversible. Ses profils sont retirés de ce Mac et vos autres appareils sont déconnectés. Les vidéos téléchargées restent dans leur dossier. Stremio et vos autres services gardent leurs données.",
  "This device": "Cet appareil",
+ "This device is almost full. Delete something to make room.": "Cet appareil est presque plein. Supprimez quelque chose pour libérer de l'espace.",
  "This device needs your key": "Cet appareil a besoin de votre clé",
  "This does not look like a plugin repository.": "Cela ne ressemble pas à un dépôt de plugins.",
  "This estimate matches subtitles embedded in the video. They may also be mistimed against speech.": "Cette estimation correspond aux sous-titres intégrés à la vidéo. Ils peuvent aussi être décalés par rapport à la parole.",

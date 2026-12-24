@@ -26,7 +26,7 @@ struct DownloadRow: View {
     }
 
     private var content: some View {
-        let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+        let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: failed ? .top : .center, spacing: 14))
         return HStack(spacing: 10) {
             lay {
                 picture
@@ -50,7 +50,7 @@ struct DownloadRow: View {
             .contentTransition(.symbolEffect(.replace)).transition(.move(edge: .leading).combined(with: .opacity)).accessibilityHidden(true)
     }
 
-    private var failed: Bool { [.error, .interrupted].contains(item.status) }
+    private var failed: Bool { item.failed }
     private var line: String {
         DownloadWords.line(item, speed: center.speeds[item.id] ?? 0, waits: center.waits != nil, resumeMs: here ? app.resumeMs(TitleRef(item), videoId: item.videoId) : nil)
     }
@@ -108,4 +108,8 @@ struct DownloadRow: View {
         let video = item.season.flatMap { s in item.episode.map { Video(id: item.videoId, title: item.episodeName, season: s, episode: $0, thumbnail: item.thumbnail) } }
         app.showSources(SourcesRequest(title: TitleRef(item), videoId: item.videoId, episode: video, download: true))
     }
+}
+
+extension DownloadItem {
+    var failed: Bool { [.error, .interrupted].contains(status) }
 }

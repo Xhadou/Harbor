@@ -16,7 +16,7 @@ struct DownloadsPage: View {
         List {
             if let note = Self.note(waits: center.waits, coming: !list.coming.isEmpty, free: free) { DownloadNote(note: note, center: center) }
             if !list.coming.isEmpty {
-                Section { ForEach(list.coming) { d in row(d) } } header: { head(tr("Downloading")) }
+                Section { ForEach(list.coming, id: \.row) { d in row(d) } } header: { head(tr("Downloading")) }
             }
             if !list.films.isEmpty {
                 Section { ForEach(list.films) { d in row(d) } } header: { head(tr("Movies")) }
@@ -129,6 +129,11 @@ struct DownloadsList {
     var bytes: Int64 { here.reduce(0) { $0 + $1.bytes } + coming.reduce(0) { $0 + $1.received } }
 }
 
+private extension DownloadItem {
+    /// One that failed says more, and the list measures a row again only when it is another.
+    var row: String { failed ? id + "!" : id }
+}
+
 private struct DownloadNote: View {
     let note: DownloadsPage.Note
     let center: DownloadCenter
@@ -150,7 +155,7 @@ private struct DownloadNote: View {
         switch note {
         case .offline: tr("You're offline. Your downloads still play.")
         case .wifi: tr("Waiting for Wi-Fi")
-        case .full: FetchTrouble.noRoom.words
+        case .full: tr("This device is almost full. Delete something to make room.")
         }
     }
 }

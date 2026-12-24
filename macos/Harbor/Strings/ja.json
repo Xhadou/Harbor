@@ -5776,6 +5776,7 @@
  "This deletes those entries from your library. Playing them again re-adds them.": "これらの項目がライブラリから削除されます。もう一度再生すると再び追加されます。",
  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.": "{username}と、その公開ページ、フレンド、同期されたすべてのデータを削除します。この操作は取り消せません。プロフィールはこのMacから削除され、ほかのデバイスはサインアウトされます。ダウンロードした動画はフォルダに残ります。Stremioやほかのサービスのデータはそのまま残ります。",
  "This device": "このデバイス",
+ "This device is almost full. Delete something to make room.": "このデバイスの空き容量がほとんどありません。何かを削除して空きを増やしてください。",
  "This device needs your key": "このデバイスにはキーが必要です",
  "This does not look like a plugin repository.": "これはプラグインのリポジトリではないようです。",
  "This estimate matches subtitles embedded in the video. They may also be mistimed against speech.": "この推定は、動画に埋め込まれた字幕と照合したものです。それらも音声とずれている可能性があります。",

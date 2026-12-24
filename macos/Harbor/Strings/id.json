@@ -5776,6 +5776,7 @@
  "This deletes those entries from your library. Playing them again re-adds them.": "Ini menghapus entri tersebut dari pustaka Anda. Memutarnya lagi akan menambahkannya kembali.",
  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.": "Ini menghapus {username}, halaman publiknya, teman-temannya, dan semua yang disinkronkan ke akun itu. Tindakan ini tidak dapat dibatalkan. Profilnya dihapus dari Mac ini, dan perangkat Anda yang lain akan dikeluarkan. Video yang Anda unduh tetap ada di foldernya. Data di Stremio dan layanan Anda yang lain tidak berubah.",
  "This device": "Perangkat ini",
+ "This device is almost full. Delete something to make room.": "Perangkat ini hampir penuh. Hapus sesuatu untuk mengosongkan ruang.",
  "This device needs your key": "Perangkat ini memerlukan kunci Anda",
  "This does not look like a plugin repository.": "Ini tidak tampak seperti repositori plugin.",
  "This estimate matches subtitles embedded in the video. They may also be mistimed against speech.": "Perkiraan ini cocok dengan subtitle yang tertanam di video. Waktunya juga bisa tidak sesuai dengan ucapan.",

@@ -5748,6 +5748,7 @@
  "This deletes those entries from your library. Playing them again re-adds them.": "Bu, o girdileri kütüphanenizden siler. Yeniden oynatmak onları geri ekler.",
  "This deletes {username}, its public page, its friends and everything synced to it. It can't be undone. Its profiles are removed from this Mac, and your other devices are signed out. Videos you downloaded stay in their folder. Stremio and your other services keep what they have.": "Bu işlem {username} hesabını, herkese açık sayfasını, arkadaşlarını ve onunla eşitlenen her şeyi siler. Geri alınamaz. Profilleri bu Mac'ten kaldırılır, diğer cihazlarınızda oturum kapatılır. İndirdiğiniz videolar klasörlerinde kalır. Stremio ve diğer hizmetlerinizdeki veriler olduğu gibi kalır.",
  "This device": "Bu cihaz",
+ "This device is almost full. Delete something to make room.": "Bu cihaz neredeyse dolu. Yer açmak için bir şey sil.",
  "This device needs your key": "Bu cihazın anahtarına ihtiyacı var",
  "This does not look like a plugin repository.": "Bu bir eklenti deposuna benzemiyor.",
  "This estimate matches subtitles embedded in the video. They may also be mistimed against speech.": "Bu tahmin, videoya gömülü altyazılarla eşleşir. Bunların da konuşmaya göre zamanlaması kaymış olabilir.",

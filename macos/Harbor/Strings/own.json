@@ -10237,6 +10237,23 @@
     "tr": "Bu kaynak yalnızca yayınlanabilir, indirilemez. Başka bir tane seç.",
     "vi": "Nguồn này chỉ có thể phát trực tuyến, không tải xuống được. Hãy chọn nguồn khác."
   },
+  "This device is almost full. Delete something to make room.": {
+    "ar": "المساحة على هذا الجهاز على وشك النفاد. احذف شيئاً لتوفير مساحة.",
+    "zh": "此设备的存储空间即将用尽。请删除一些内容以腾出空间。",
+    "fr": "Cet appareil est presque plein. Supprimez quelque chose pour libérer de l'espace.",
+    "de": "Dieses Gerät ist fast voll. Lösche etwas, um Platz zu schaffen.",
+    "hi": "इस डिवाइस में जगह लगभग खत्म हो गई है। जगह बनाने के लिए कुछ हटाएँ।",
+    "id": "Perangkat ini hampir penuh. Hapus sesuatu untuk mengosongkan ruang.",
+    "it": "Questo dispositivo è quasi pieno. Elimina qualcosa per liberare spazio.",
+    "ja": "このデバイスの空き容量がほとんどありません。何かを削除して空きを増やしてください。",
+    "ko": "이 기기의 저장 공간이 거의 찼습니다. 일부 항목을 삭제해 공간을 확보하세요.",
+    "pl": "To urządzenie jest prawie pełne. Usuń coś, aby zwolnić miejsce.",
+    "pt": "Este dispositivo está quase cheio. Apague algo para liberar espaço.",
+    "ru": "На этом устройстве почти не осталось места. Удалите что-нибудь, чтобы освободить его.",
+    "es": "Este dispositivo está casi lleno. Elimina algo para liberar espacio.",
+    "tr": "Bu cihaz neredeyse dolu. Yer açmak için bir şey sil.",
+    "vi": "Thiết bị này sắp hết dung lượng. Hãy xóa bớt để có thêm chỗ trống."
+  },
   "There isn't enough space for this download. Delete something, then try again.": {
     "ar": "لا توجد مساحة كافية لهذا التنزيل. احذف شيئاً ثم حاول مرة أخرى.",
     "zh": "空间不足，无法下载。请删除一些内容后重试。",
