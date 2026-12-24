@@ -25,6 +25,8 @@ public final class PhoneModel {
     private(set) var loading = false
     private(set) var settings: JSON.Object?
     var playing: Playing?
+    /// What the pages are written in; a change writes them anew, from the other side where it reads that way.
+    private(set) var language = "en"
 
     @ObservationIgnored let environment: [String: String]
     @ObservationIgnored let store: any Store = DefaultsStore()
@@ -73,12 +75,13 @@ public final class PhoneModel {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         sessions = Sessions(store: store, harbor: harbor, device: DeviceDescription(
             name: UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone", app: "Harbor \(version)", os: "iOS \(v.majorVersion).\(v.minorVersion)"))
-        Self.speak(store.string("uiLanguage") ?? Locale.preferredLanguages.first)
-        if harbor.signedIn, !harbor.ended {
+        let known = harbor.signedIn && !harbor.ended
+        phase = known ? .who : .signIn
+        speak(store.string("uiLanguage") ?? Locale.preferredLanguages.first)
+        if known {
             profiles = harbor.cachedRoster()
-            phase = .who
             goStraight()
-        } else { phase = .signIn }
+        }
         Task {
             await harbor.finishSignOut()
             await devSignIn()
@@ -86,9 +89,12 @@ public final class PhoneModel {
         }
     }
 
-    static func speak(_ code: String?) {
+    private func speak(_ code: String?) {
         guard let folder = Bundle.main.resourceURL?.appending(path: "Strings") else { return }
-        Words.current = Words(language: Words.normalize(code), folder: folder)
+        let wanted = Words.normalize(code)
+        guard Words.current.language != wanted || language != wanted else { return }
+        Words.current = Words(language: wanted, folder: folder)
+        language = Words.current.language
     }
 
     // MARK: Account
@@ -203,7 +209,7 @@ public final class PhoneModel {
         let read = await readSettings(p.syncId)
         guard active?.syncId == p.syncId else { return }
         settings = read
-        if let l = read["uiLanguage"]?.string { store.set(l, for: "uiLanguage"); Self.speak(l) }
+        if let l = read["uiLanguage"]?.string { store.set(l, for: "uiLanguage"); speak(l) }
         let source = holder(p)
         let key = await vault.stremioKey(source)
         activeKey = key

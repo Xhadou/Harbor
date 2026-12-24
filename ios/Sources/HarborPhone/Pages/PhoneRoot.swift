@@ -15,8 +15,9 @@ public struct PhoneRoot: View {
             case .home: HomePage(model: model).transition(.opacity.combined(with: .scale(1.03)))
             }
         }
+        .id(model.language)
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
-        .environment(\.layoutDirection, Words.languages.first { $0.code == Words.current.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+        .environment(\.layoutDirection, Words.languages.first { $0.code == model.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
         .onChange(of: model.playing == nil) { _, over in if over { Task { await model.refreshContinue() } } }
         .fullScreenCover(item: $model.playing) { PlayerPage(model: model, play: $0) }
     }
