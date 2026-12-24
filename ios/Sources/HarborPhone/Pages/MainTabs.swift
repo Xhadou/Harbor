@@ -11,13 +11,14 @@ struct MainTabs: View {
 
     var body: some View {
         let places = Set(app.places)
-        TabView(selection: $way.tab) {
+        TabView(selection: Binding { way.tab } set: { way.press($0, shrunk: BarDesk.shared.shrunk); BarDesk.shared.opens() }) {
             Tab(tr("nav.home"), systemImage: "house.fill", value: PhoneTab.home) { TabPage(tab: .home) { HomePage() } }
             if places.contains(.discover) { Tab(tr("nav.discover"), systemImage: "safari.fill", value: PhoneTab.discover) { TabPage(tab: .discover) { DiscoverPage() } } }
             if places.contains(.library) { Tab(tr("Library"), systemImage: "square.stack.fill", value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } }
             Tab(tr("Search"), systemImage: "magnifyingglass", value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabBarMinimizeBehavior(BarDesk.shared.holds ? .never : .onScrollDown)
+        .onChange(of: way.tab) { BarDesk.shared.opens() }
         .says(app, above: 64)
         .sensoryFeedback(.impact(weight: .light), trigger: app.extras.downloads.asked)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
@@ -57,9 +58,9 @@ struct TabPage<First: View>: View {
 
     var body: some View {
         NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.steps[tab] = $0 }) {
-            first().toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
+            first().modifier(MovesBar()).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
                 .navigationDestination(for: Step.self) { s in
-                    StepPage(step: s).modifier(GrowsOut(from: s.from, zoom: zoom))
+                    StepPage(step: s).modifier(MovesBar()).modifier(GrowsOut(from: s.from, zoom: zoom))
                 }
         }
         .environment(\.zoom, zoom)
@@ -83,6 +84,7 @@ struct StepPage: View {
         case .page(let p): page(p)
         case .place(let p): place(p)
         case .list(let t): EntryList(tab: t)
+        case .kind(let k): KindPage(list: k)
         }
     }
 

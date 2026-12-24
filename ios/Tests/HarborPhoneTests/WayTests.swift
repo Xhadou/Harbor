@@ -136,5 +136,6 @@ struct CardSizeTests {
         #expect(shown - shown.rounded(.down) > 0.05)
         #expect(CardSize.wide(page) + Theme.inset + Theme.gap < page)
         #expect(CardSize.across(page) == 3)
+        #expect(CardSize.across(874) == 6)
     }
 }

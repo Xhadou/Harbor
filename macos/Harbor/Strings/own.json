@@ -11689,5 +11689,39 @@
     "es": "Bloqueado con el PIN de este perfil",
     "tr": "Bu profilin PIN'iyle kilitli",
     "vi": "Bị khóa bằng mã PIN của hồ sơ này"
+  },
+  "Bollywood": {
+    "ar": "بوليوود",
+    "zh": "宝莱坞",
+    "fr": "Bollywood",
+    "de": "Bollywood",
+    "hi": "बॉलीवुड",
+    "id": "Bollywood",
+    "it": "Bollywood",
+    "ja": "ボリウッド",
+    "ko": "발리우드",
+    "pl": "Bollywood",
+    "pt": "Bollywood",
+    "ru": "Болливуд",
+    "es": "Bollywood",
+    "tr": "Bollywood",
+    "vi": "Bollywood"
+  },
+  "Regional Indian": {
+    "ar": "أفلام الهند الإقليمية",
+    "zh": "印度地方电影",
+    "fr": "Inde régionale",
+    "de": "Indien regional",
+    "hi": "क्षेत्रीय भारतीय",
+    "id": "India Regional",
+    "it": "India regionale",
+    "ja": "インドの地方映画",
+    "ko": "인도 지역 영화",
+    "pl": "Regionalne indyjskie",
+    "pt": "Regional indiano",
+    "ru": "Региональное кино Индии",
+    "es": "India regional",
+    "tr": "Bölgesel Hint",
+    "vi": "Phim vùng miền Ấn Độ"
   }
 }

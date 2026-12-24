@@ -15,6 +15,9 @@ private struct SearchView: View {
     @Bindable var search: SearchModel
     @State private var scope = SearchScope.all
     @State private var sagas = SagaFinds()
+    @State private var pictures: KindPictures?
+    @State private var way = Way.shared
+    @FocusState private var writes: Bool
     @Environment(AppModel.self) private var app
 
     private var scopes: [SearchScope] { SearchScope.offered(Set(app.places), kid: session.isKid, people: session.hasKey) }
@@ -29,24 +32,35 @@ private struct SearchView: View {
 
     var body: some View {
         let list = list, asking = search.asking
-        List {
-            if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
-            else if asking { found(list) }
-            else { SearchStart(session: session, search: search) }
+        ScrollViewReader { reader in
+            List {
+                if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
+                else if asking { found(list) }
+                else { SearchStart(session: session, search: search, pictures: pictures) }
+            }
+            .pageList().scrollDismissesKeyboard(.immediately)
+            .overlay { if asking, search.links.link == nil, list.isEmpty { empty.transition(.opacity) } }
+            .animation(Motion.quick, value: list).animation(Motion.quick, value: scope)
+            .navigationTitle(tr("Search")).toolbarTitleDisplayMode(.inlineLarge)
+            // The large name stands in the bar's own line: under it, it is folded away the first time the tab is opened and there
+            // the next. The field is always there: left to iOS, it hides until the page is pulled down.
+            .searchable(text: $search.text, placement: .navigationBarDrawer(displayMode: .always), prompt: session.isKid ? tr("Search movies, shows…") : tr("Search movies, shows, people..."))
+            // Focus and not `isPresented`: that one brings the keyboard only once the field has arrived.
+            .searchFocused($writes).onChange(of: way.wantsKeys, initial: true) {
+                guard way.wantsKeys else { return }
+                way.wantsKeys = false
+                // Whoever is about to type begins at the top: the last searches are there.
+                if !asking { reader.scrollTo(SearchStart.top(search), anchor: .top) }
+                writes = true
+            }
+            .searchScopes($scope, activation: .onTextEntry) { ForEach(scopes) { Text($0.name).tag($0) } }
+            .autocorrectionDisabled().textInputAutocapitalization(.never)
+            .onSubmit(of: .search, remember)
+            .onChange(of: search.asking) { _, on in if !on { scope = .all } }
+            .task { if pictures == nil { pictures = KindPictures(session) } }
+            .task(id: search.text) { await sagas.look(search.text, session) }
+            .sensoryFeedback(.selection, trigger: scope)
         }
-        .pageList().scrollDismissesKeyboard(.immediately)
-        .overlay { if asking, search.links.link == nil, list.isEmpty { empty.transition(.opacity) } }
-        .animation(Motion.quick, value: list).animation(Motion.quick, value: scope)
-        .navigationTitle(tr("Search")).navigationBarTitleDisplayMode(.inline)
-        // Always there: left to iOS, it hides until the page is pulled down. A large title over it is folded away the first
-        // time the tab is opened and there the next, so it is a small one.
-        .searchable(text: $search.text, placement: .navigationBarDrawer(displayMode: .always), prompt: session.isKid ? tr("Search movies, shows…") : tr("Search movies, shows, people..."))
-        .searchScopes($scope, activation: .onTextEntry) { ForEach(scopes) { Text($0.name).tag($0) } }
-        .autocorrectionDisabled().textInputAutocapitalization(.never)
-        .onSubmit(of: .search, remember)
-        .onChange(of: search.asking) { _, on in if !on { scope = .all } }
-        .task(id: search.text) { await sagas.look(search.text, session) }
-        .sensoryFeedback(.selection, trigger: scope)
     }
 
     private func remember() { if app.keepsSearches { search.remember() } }
@@ -106,61 +120,6 @@ struct GoLine: View {
             Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
         }
         .frame(minHeight: 44).contentShape(.rect).accessibilityElement(children: .combine)
-    }
-}
-
-/// Before anything is typed: what was looked for last, and the genres.
-private struct SearchStart: View {
-    let session: BrowseSession
-    let search: SearchModel
-    @Environment(AppModel.self) private var app
-    @Environment(\.dynamicTypeSize) private var size
-
-    /// Animation is Anime's too, and goes with it.
-    private var genres: [TileList.Tile] {
-        guard session.hasKey, !session.isKid, !app.heldPlaces.contains(.movies) else { return [] }
-        return TileList.genres.filter { $0.id != "Animation" || app.places.contains(.anime) }
-    }
-
-    var body: some View {
-        if !search.recent.isEmpty {
-            Section {
-                ForEach(search.recent, id: \.self) { q in
-                    Button { search.text = q } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "clock").foregroundStyle(Theme.inkSubtle).frame(minWidth: 26)
-                            Text(verbatim: q).foregroundStyle(Theme.ink).lineLimit(2)
-                            Spacer(minLength: 0)
-                        }
-                        .font(.body).frame(minHeight: 44).contentShape(.rect)
-                    }
-                    .buttonStyle(.plain).plainLine(0, 0)
-                    .swipeActions { Button(tr("Remove"), systemImage: "trash", role: .destructive) { search.forget(q) }.tint(.red) }
-                }
-            } header: {
-                ListHead(title: tr("Recent searches")) { Button(tr("Clear")) { search.forget(nil) }.frame(minHeight: 44).buttonStyle(.plain) }
-            }
-        }
-        if !genres.isEmpty {
-            Section {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 1 : 2), spacing: Theme.gap) {
-                    ForEach(genres) { t in
-                        let from = "genres|\(t.id)"
-                        Button { Way.shared.open(.list(.filter(t.filter, kind: t.kind)), from: from) } label: { NameTile(name: t.name, art: session.tiles.known(t.id), source: from) }
-                            .buttonStyle(.sinks).task { await session.tiles.ask(t) }
-                    }
-                }
-                .plainLine(4, 24)
-            } header: { ListHead(tr("Try a genre")) }
-        } else if search.recent.isEmpty {
-            hint.frame(maxWidth: .infinity).frame(minHeight: 380).plainLine()
-        }
-    }
-
-    @ViewBuilder private var hint: some View {
-        if session.isKid { Nothing(symbol: "magnifyingglass", title: tr("What would you like to watch?")) }
-        else if session.hasKey { Nothing(symbol: "magnifyingglass", title: tr("Search movies, shows, people...")) }
-        else { Nothing(symbol: "magnifyingglass", title: tr("Search any show or movie"), text: tr("With a TMDB key, search also finds people, genres and titles your addons don't list."), action: app.canOpenSettings ? tr("Open Settings") : nil) { app.openSettings(page: "advanced", tab: "metadata") } }
     }
 }
 
