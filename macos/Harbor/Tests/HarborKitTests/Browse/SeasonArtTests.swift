@@ -16,4 +16,19 @@ struct SeasonArtTests {
         #expect(FranchiseEntry.of(season: "2017-04-01", in: all, anchor: "two") == nil)
         #expect(FranchiseEntry.of(season: "2017-04-01", in: [all[1]], anchor: "x") == nil)
     }
+
+    @Test func theWalkGoesSixStepsAndNamesAnAnnouncedSeasonsYear() async {
+        let http = StubHTTP { q in
+            if q.url.contains("ani.zip") { return HTTPResponse(status: 200, body: Data(#"{"mappings":{"anilist_id":1}}"#.utf8)) }
+            guard q.url.contains("anilist"), let ids = (try? JSON(parsing: String(decoding: q.body ?? Data(), as: UTF8.self)))?["variables"]?["ids"]?.array?.compactMap(\.looseInt) else { return HTTPResponse(status: 404, body: Data()) }
+            let media = ids.map { id in
+                #"{"id":\#(id),"format":"TV","title":{"romaji":"Part \#(id)"},"status":"\#(id == 7 ? "NOT_YET_RELEASED" : "FINISHED")","startDate":{"year":\#(2000 + id)},"relations":{"edges":[{"relationType":"\#(id == 2 ? "SIDE_STORY" : "SEQUEL")","node":{"id":\#(id + 1),"type":"ANIME"}},{"relationType":"CHARACTER","node":{"id":99,"type":"ANIME"}}]}}"#
+            }
+            return HTTPResponse(status: 200, body: Data(#"{"data":{"Page":{"media":[\#(media.joined(separator: ","))]}}}"#.utf8))
+        }
+        let b = browsing(http)
+        let all = await b.franchise(of: Meta(id: "tt1", type: "series", name: "Part 1"), facts: nil)
+        #expect(all.map(\.meta.name) == (1...7).map { "Part \($0)" } && all.first?.isCurrent == true)
+        #expect(FranchiseEntry.ahead(all).map(\.meta.releaseInfo) == ["2007"])
+    }
 }

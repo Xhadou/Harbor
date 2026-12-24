@@ -51,20 +51,21 @@ extension Browsing {
           relations { edges { relationType(version: 2) node { id type } } } } } }
         """
 
-    /// Its seasons before and after, three steps away at most; the entry itself among them.
+    /// Its seasons before and after and its side stories, six steps away at most (relations.ts `anilistFranchise`); the entry itself among them.
     public func franchise(of m: Meta, facts: TitleFacts?) async -> [FranchiseEntry] {
         guard !viewer.isKid, let root = await animeIds(m, facts)?.aniList else { return [] }
         var out: [FranchiseEntry] = [], seen: Set = [root], next = [root]
-        for _ in 0...3 where !next.isEmpty {
-            guard let list = try? await aniList.ask(Self.franchise, ["ids": .array(next.map { JSON($0) })])["Page"]?["media"]?.array else { break }
+        for _ in 0...6 where !next.isEmpty && out.count < 40 {
+            guard let list = try? await aniList.ask(Self.franchise, ["ids": .array(next.prefix(50).map { JSON($0) })])["Page"]?["media"]?.array else { break }
             next = []
             for j in list {
-                guard let o = j.object, let id = o.int("id"), let media = AniListBrowse.Media(j, options.animeNaming) else { continue }
+                guard let o = j.object, let id = o.int("id"), var media = AniListBrowse.Media(j, options.animeNaming) else { continue }
                 let d = o.object("startDate"), year = d?.int("year")
                 let start = year.map { y in if let mo = d?.int("month"), let day = d?.int("day") { String(format: "%04d-%02d-%02d", y, mo, day) } else { String(y) } }
+                if media.meta.releaseInfo == nil { media.meta.releaseInfo = year.map(String.init) }
                 out.append(FranchiseEntry(meta: media.meta, start: start, format: media.format, isCurrent: id == root,
                                           episodes: o.int("episodes").flatMap { $0 > 0 ? $0 : nil }, isUpcoming: o.content("status") == "NOT_YET_RELEASED"))
-                for e in o.object("relations")?.array("edges") ?? [] where ["SEQUEL", "PREQUEL", "PARENT"].contains(e["relationType"]?.text ?? "") && e["node"]?["type"]?.text == "ANIME" {
+                for e in o.object("relations")?.array("edges") ?? [] where ["SEQUEL", "PREQUEL", "PARENT", "SIDE_STORY"].contains(e["relationType"]?.text ?? "") && e["node"]?["type"]?.text == "ANIME" {
                     if let n = e["node"]?["id"]?.looseInt, seen.insert(n).inserted { next.append(n) }
                 }
             }
