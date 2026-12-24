@@ -52,6 +52,7 @@ struct FeedRows: View {
                     if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks).padding(.bottom, -8) }
                     if !going.isEmpty { ContinueShelf(items: going, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
                     if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
+                    if feed.state == .ready { RowGaps(feed: feed, height: height * 0.7) }
                     ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
                     foot
                 }
@@ -83,13 +84,26 @@ struct FeedRows: View {
         case .loading: ForEach(0..<4, id: \.self) { _ in ShelfWaiting(title: nil) }
         case .failed(let why): Failed(why: why, retry: feed.retry).frame(minHeight: height * 0.7)
         case .empty: Nothing(symbol: "film.stack", title: tr("Nothing to show yet"), text: session.isKid ? nil : tr("Install an addon with catalogs, or add a TMDB key in Settings.")).frame(minHeight: height * 0.7)
-        case .ready where feed.missing > 0: MissingRows(retry: feed.retry)
+        case .ready where feed.missing > 0 && FeedOrder.gaps(feed.rows) == .each: MissingRows(retry: feed.retry)
         case .ready: EmptyView()
         }
     }
 }
 
-/// Some of a page's rows didn't come: said once, at its end.
+/// Over the rows: that most of them, or all, didn't come.
+struct RowGaps: View {
+    let feed: FeedModel
+    let height: CGFloat
+    var body: some View {
+        switch FeedOrder.gaps(feed.rows) {
+        case .each: EmptyView()
+        case .once: MissingRows(retry: feed.retry)
+        case .all: Failed(why: .unreachable, retry: feed.retry).frame(minHeight: height)
+        }
+    }
+}
+
+/// Some of a page's rows didn't come: said once.
 struct MissingRows: View {
     let retry: () -> Void
     var body: some View {
@@ -131,9 +145,18 @@ struct FeedShelf: View {
 }
 
 enum FeedOrder {
+    /// Whether rows that didn't come say so each in its place, or, where most of them didn't, once for the page.
+    enum Gaps { case each, once, all }
+    static func gaps(failed: Int, came: Int) -> Gaps { failed <= came ? .each : came > 0 ? .once : .all }
+    static func gaps(_ rows: [FeedModel.Row]) -> Gaps { gaps(failed: rows.count(where: \.failed), came: rows.count { !$0.items.isEmpty }) }
+    static func there(_ rows: [FeedModel.Row]) -> [FeedModel.Row] {
+        let each = gaps(rows) == .each
+        return rows.filter { !$0.items.isEmpty || each && $0.failed }
+    }
+
     /// The page's rows as the profile arranged them; one that came back empty isn't there.
     static func shown(_ rows: [FeedModel.Row], _ look: PageRows) -> [FeedModel.Row] {
-        let rows = rows.filter { $0.failed || !$0.items.isEmpty }
+        let rows = there(rows)
         guard look.changed else { return rows }
         let by = Dictionary(rows.map { ($0.key, $0) }) { a, _ in a }
         return keys(rows.map(\.key), look).compactMap { by[$0] }

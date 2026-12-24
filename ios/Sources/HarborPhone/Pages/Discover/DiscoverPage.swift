@@ -67,11 +67,12 @@ private struct DiscoverRows: View {
     }
 
     var body: some View {
-        let look = app.pageRows(.discover), rows = feed.rows.filter { $0.failed || !$0.items.isEmpty }
+        let look = app.pageRows(.discover), rows = FeedOrder.there(feed.rows)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Theme.rows) {
                 PlaceTiles(session: session)
                 ServicesShelf(services: session.browsing.services)
+                if feed.state == .ready { RowGaps(feed: feed, height: 280) }
                 ForEach(DiscoverPart.order(rows.map(\.key), has: has, look)) { p in part(p, rows, look.renamed[p.id]) }
                 foot
             }
@@ -117,7 +118,7 @@ private struct DiscoverRows: View {
         case .loading: ForEach(0..<3, id: \.self) { _ in ShelfWaiting(title: nil) }
         case .failed(let why): Failed(why: why, retry: feed.retry).frame(minHeight: 300)
         case .empty: EmptyView()
-        case .ready where feed.missing > 0: MissingRows(retry: feed.retry)
+        case .ready where feed.missing > 0 && FeedOrder.gaps(feed.rows) == .each: MissingRows(retry: feed.retry)
         case .ready: EmptyView()
         }
         if feed.state != .loading, feed.state != .failed(.noKey), !session.hasKey {
