@@ -24,12 +24,13 @@ import Testing
         #expect(TitleWish(genre: "Horror").params("movie", of: nil, region: "") != nil)
     }
 
-    @Test func thePortraitIsTheBestVotedWithoutWords() throws {
-        let posters = try #require(try JSON(parsing: """
-        [{"file_path":"/words.jpg","iso_639_1":"en","width":2000,"vote_average":9},{"file_path":"/small.jpg","iso_639_1":null,"width":500,"vote_average":8},
-         {"file_path":"/good.jpg","iso_639_1":null,"width":2000,"vote_average":5.2},{"file_path":"/best.jpg","iso_639_1":null,"width":2000,"vote_average":5.6}]
-        """).array)
-        #expect(Browsing.portrait(among: posters) == "https://image.tmdb.org/t/p/w1280/best.jpg")
-        #expect(Browsing.portrait(among: []) == "")
+    @Test func aPictureUnderANameIsTheBestVotedWithoutWords() throws {
+        let images = try #require(try JSON(parsing: """
+        {"posters":[{"file_path":"/words.jpg","iso_639_1":"en","width":2000,"vote_average":9},{"file_path":"/small.jpg","iso_639_1":null,"width":500,"vote_average":8},
+         {"file_path":"/good.jpg","iso_639_1":null,"width":2000,"vote_average":5.2},{"file_path":"/best.jpg","iso_639_1":null,"width":2000,"vote_average":5.6}],
+         "backdrops":[{"file_path":"/lettered.jpg","iso_639_1":"en","width":3840,"vote_average":9},{"file_path":"/plain.jpg","iso_639_1":null,"width":3840,"vote_average":4}]}
+        """).object)
+        #expect(Textless(images) == Textless(tall: "https://image.tmdb.org/t/p/w1280/best.jpg", wide: "https://image.tmdb.org/t/p/w1280/plain.jpg"))
+        #expect(Textless(JSON.Object()).isEmpty)
     }
 }

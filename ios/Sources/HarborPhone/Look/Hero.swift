@@ -5,6 +5,8 @@ import SwiftUI
 /// on it lies at its lower edge.
 struct Banner<Words: View>: View {
     let url: String?
+    /// Where the first leads to nothing.
+    var or: String?
     let height: CGFloat
     var stretches = true
     /// A standing picture, as wide as the page.
@@ -14,7 +16,7 @@ struct Banner<Words: View>: View {
 
     var body: some View {
         let height = height, stretches = stretches
-        Art(url: url, side: bannerSide(tall: tall, height: height, width: width), keeps: .top)
+        Art(url: url, or: or, side: bannerSide(tall: tall, height: height, width: width), keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay {
                 LinearGradient(stops: [.init(color: .black.opacity(0.4), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.4),
@@ -42,7 +44,9 @@ struct HeroTurning: Equatable {
     var still = false
     /// The page is read out.
     var spoken = false
-    var goes: Bool { count > 1 && shown && !covered && !touched && !still && !spoken }
+    /// The app isn't in front.
+    var away = false
+    var goes: Bool { count > 1 && shown && !covered && !touched && !still && !spoken && !away }
 }
 
 /// The big picture of a page: a few titles, turned by hand and without an end, and by itself once it was left alone.
@@ -51,6 +55,21 @@ struct HeroPager: View {
     let height: CGFloat
     /// The page itself has something lying over it.
     var covered = false
+    @State private var front: String?
+
+    var body: some View {
+        // Other titles are another picture, which comes over this one and begins where this one was, if that is still among them.
+        ZStack { HeroSlides(titles: titles, height: height, covered: covered, front: $front).id(titles.map(\.id)).transition(.opacity) }
+            .animation(Motion.screen, value: titles.map(\.id))
+    }
+}
+
+private struct HeroSlides: View {
+    let titles: [TitleRef]
+    let height: CGFloat
+    let covered: Bool
+    /// The title in front.
+    @Binding var front: String?
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var spoken
@@ -58,6 +77,7 @@ struct HeroPager: View {
     @Environment(\.zoom) private var zoom
     @Environment(\.pageWidth) private var width
     @Environment(\.displayScale) private var scale
+    @Environment(\.scenePhase) private var scene
     /// The slide in front. Each title has many, so that the last is followed by the first.
     @State private var at: Int?
     @State private var touched = false
@@ -71,7 +91,7 @@ struct HeroPager: View {
 
     private var turning: HeroTurning {
         HeroTurning(count: titles.count, shown: here && seen, covered: covered || app.covered || !app.pages.isEmpty || app.playback != nil || Way.shared.settings != nil,
-                    touched: touched, still: reduceMotion, spoken: spoken)
+                    touched: touched, still: reduceMotion, spoken: spoken, away: scene != .active)
     }
 
     var body: some View {
@@ -92,9 +112,10 @@ struct HeroPager: View {
         .onScrollVisibilityChange(threshold: 0.3) { seen = $0 }
         .overlay(alignment: .bottom) { if titles.count > 1 { dots.padding(.bottom, 2) } }
         .onAppear { here = true }.onDisappear { here = false }
-        .onChange(of: "\(titles.map(\.id))\(rounds)", initial: true) { at = middle }
+        .onChange(of: rounds, initial: true) { at = middle + (titles.firstIndex { $0.id == front } ?? 0) }
+        .onChange(of: now, initial: true) { if titles.indices.contains(now) { front = titles[now].id } }
         // Again once there is a session: at launch the titles are there before it.
-        .task(id: Learnt(at: now, titles: titles.map(\.id), keyed: app.browse?.hasKey)) { await learn() }
+        .task(id: Learnt(at: now, keyed: app.browse?.hasKey)) { await learn() }
         .task(id: Turn(at: now, goes: turning.goes)) {
             guard turning.goes, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
             step(1)
@@ -102,7 +123,7 @@ struct HeroPager: View {
     }
 
     private struct Turn: Equatable { var at: Int, goes: Bool }
-    private struct Learnt: Equatable { var at: Int, titles: [String], keyed: Bool? }
+    private struct Learnt: Equatable { var at: Int, keyed: Bool? }
 
     private func step(_ by: Int) {
         let next = (at ?? middle) + by
@@ -116,7 +137,7 @@ struct HeroPager: View {
         guard !titles.isEmpty else { return }
         let n = titles.count
         for t in [titles[now], titles[(now + 1) % n], titles[(now + n - 1) % n]] {
-            await Portraits.shared.look(for: t, app.browse)
+            await Portraits.shared.look(for: t, app.browse, unseen: t.id == titles[(now + 1) % n].id)
             if let p = Portraits.shared.picture(t, app.browse), let url = p.url { ImageCache.shared.prefetch([url], pixels: Art.pixels(bannerSide(tall: p.tall, height: height, width: width), scale)) }
             guard !Task.isCancelled else { return }
         }
@@ -133,7 +154,7 @@ struct HeroPager: View {
 
     private func slide(_ t: TitleRef, at i: Int) -> some View {
         let source = "hero|\(i)", picture = Portraits.shared.picture(t, app.browse)
-        return Banner(url: picture?.url, height: height, tall: picture?.tall == true) {
+        return Banner(url: picture?.url, or: t.backdrop, height: height, tall: picture?.tall == true) {
             VStack(spacing: 14) {
                 TitleMark(t, width: 270, height: 100)
                     .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }

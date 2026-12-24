@@ -103,6 +103,8 @@ struct NameTile: View {
     let name: String
     var note: String?
     let art: String?
+    /// Where the first leads to nothing.
+    var or: String?
     /// Nil where the place around it says how wide.
     var width: CGFloat?
     var height: CGFloat?
@@ -115,7 +117,7 @@ struct NameTile: View {
 
     var body: some View {
         room
-            .overlay { Art(url: art, side: width ?? 200) }
+            .overlay { Art(url: art, or: or, side: width ?? 200) }
             .overlay { if names { LinearGradient(stops: [.init(color: .black.opacity(0.1), location: 0), .init(color: .black.opacity(0.25), location: 0.45), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) } }
             .overlay(alignment: .bottomLeading) {
                 if names {
@@ -147,9 +149,9 @@ struct ContinueCard: View {
     private var source: String { "continue|\(item.title.id)" }
 
     var body: some View {
-        let fact = app.extras.continued.fact(item), may = app.mayPlay(item)
+        let fact = app.extras.continued.fact(item), may = app.mayPlay(item), own = app.continuePicture(item)
         Button { if may { app.resume(item) } else { Way.shared.next(from: source); app.openContinued(item) } } label: {
-            WideCard(url: app.continuePicture(item) ?? item.title.backdrop, or: item.title.backdrop, logo: TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center), width: width, source: source) {
+            WideCard(url: own ?? Portraits.shared.wide(item.title, app.browse), or: item.title.backdrop, logo: TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center), width: width, source: source) {
                 TimelineView(.everyMinute) { foot(fact, $0.date) }
             }
         }
@@ -163,6 +165,7 @@ struct ContinueCard: View {
             Divider()
             Button(tr("Remove from Continue Watching"), systemImage: "minus.circle", role: .destructive) { app.removeFromContinue(item) }
         }
+        .seeksArt(of: own == nil ? item.title : nil)
         .accessibilityLabel(item.title.name).accessibilityValue(item.line(episode: fact?.episode, now: .now))
     }
 
@@ -191,8 +194,9 @@ struct NewEpisodeCard: View {
     private var line: String { tr("S{s} E{e}", ["s": episode.season, "e": episode.episode]) + (episode.title.isEmpty ? "" : " · \(episode.title)") }
 
     var body: some View {
+        let still = episodeStill(episode.still, sharp: true)
         Button { app.play(episode) } label: {
-            WideCard(url: episodeStill(episode.still, sharp: true) ?? episode.show.backdrop, or: episode.show.backdrop, width: width, source: source) {
+            WideCard(url: still ?? Portraits.shared.wide(episode.show, app.browse), or: episode.show.backdrop, width: width, source: source) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: episode.seriesName).font(.headline)
                     Text(verbatim: line).font(.footnote.weight(.medium)).opacity(0.8)
@@ -208,6 +212,7 @@ struct NewEpisodeCard: View {
             Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
             if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
         }
+        .seeksArt(of: still == nil ? episode.show : nil)
         .accessibilityLabel(episode.seriesName).accessibilityValue(line)
     }
 }

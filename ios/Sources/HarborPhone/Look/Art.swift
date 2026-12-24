@@ -49,6 +49,7 @@ struct Art: View {
             if let image = ImageCache.shared.cached(address, pixels: pixels) { got = Got(url: address, image: image); return }
             let image = await ImageCache.shared.image(address, pixels: pixels)
             guard !Task.isCancelled else { return }
+            if image == nil, address == url { Portraits.shared.gone(address) }
             if let image { return withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image) } }
         }
         withAnimation(Motion.quick) { missing = true }
@@ -64,8 +65,11 @@ struct TitleMark: View {
     var font = Font.largeTitle.bold()
     var side = Alignment.bottom
     @Environment(\.displayScale) private var scale
-    @State private var got: CGImage?
-    @State private var none = false
+    @State private var got: Got?
+    /// The lettering that couldn't be had.
+    @State private var none: String?
+
+    private struct Got { let name: String; let logo: String; let image: CGImage }
 
     init(_ t: TitleRef, logo: String? = nil, width: CGFloat = 260, height: CGFloat = 92, font: Font = .largeTitle.bold(), side: Alignment = .bottom) {
         name = t.name; self.logo = logo ?? t.logoArt; self.width = width; self.height = height; self.font = font; self.side = side
@@ -74,24 +78,26 @@ struct TitleMark: View {
     private var pixels: Int { ImageCache.bucket(width * scale) }
 
     var body: some View {
-        let image = got ?? logo.flatMap { ImageCache.shared.cached($0, pixels: pixels) }
+        // A better one of the same title takes the place of the one that is there, once it has come.
+        let here = got.flatMap { $0.name == name ? $0 : nil } ?? logo.flatMap { l in ImageCache.shared.cached(l, pixels: pixels).map { Got(name: name, logo: l, image: $0) } }
         ZStack(alignment: side) {
-            if let image, let logo {
-                Image(decorative: image, scale: 1).resizable().renderingMode(LogoTone.isBlack(image, at: logo) ? .template : .original)
+            if let here {
+                Image(decorative: here.image, scale: 1).resizable().renderingMode(LogoTone.isBlack(here.image, at: here.logo) ? .template : .original)
                     .scaledToFit().foregroundStyle(Theme.ink).shadow(color: .black.opacity(0.35), radius: 10, y: 3).transition(.opacity)
-            } else if none || logo == nil {
+            } else if logo == nil || none == logo {
                 Text(name).font(font).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.6).foregroundStyle(Theme.ink)
                     .shadow(color: .black.opacity(0.35), radius: 10, y: 3).transition(.opacity)
             }
         }
         .frame(maxWidth: width).frame(height: height, alignment: side)
         .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAddTraits(.isHeader)
-        .task(id: logo) {
-            guard let logo, got == nil else { return }
-            if let image = ImageCache.shared.cached(logo, pixels: pixels) { got = image; return }
-            let i = await ImageCache.shared.image(logo, pixels: pixels)
+        .task(id: [name, logo]) {
+            guard let logo, got?.name != name || got?.logo != logo else { return }
+            let name = name
+            if let image = ImageCache.shared.cached(logo, pixels: pixels) { got = Got(name: name, logo: logo, image: image); return }
+            let image = await ImageCache.shared.image(logo, pixels: pixels)
             guard !Task.isCancelled else { return }
-            withAnimation(Motion.quick) { got = i; none = i == nil }
+            withAnimation(Motion.quick) { if let image { got = Got(name: name, logo: logo, image: image) } else { none = logo } }
         }
     }
 }
