@@ -40,7 +40,7 @@ public struct PersonCredit: Hashable, Sendable, Identifiable {
     }
 
     /// Fewer votes than this say nothing about how good a title is.
-    static let filmVotes = 200, showVotes = 100
+    public static let filmVotes = 200, showVotes = 100
     var voteFloor: Int { isShow ? Self.showVotes : Self.filmVotes }
     var proven: Bool { title.score > 0 && title.votes >= voteFloor }
 

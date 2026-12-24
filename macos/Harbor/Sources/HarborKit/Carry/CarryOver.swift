@@ -464,6 +464,7 @@ public struct CarryOver {
         // The update that brought this app: it can say so.
         put("update.pending", old.local["harbor.update.pending"], as: "update")
         same(UpdateChannel.key, as: "update")
+        for key in [LibraryKept.hide, LibraryKept.view, LibraryKept.flatHistory, LibraryKept.flatSaved] { same(key, as: "how the library was left") }
         put("update.dismissed", old.local["harbor.update.dismissed"], as: "update")
     }
 

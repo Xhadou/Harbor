@@ -80,6 +80,8 @@ public struct LibraryEntry: Hashable, Sendable, Identifiable {
     public var id: String { item.id }
     public var isMovie: Bool { item.type == "movie" }
     public var started: Bool { watched || (item.state?.timeOffset ?? 0) > 0 }
+    /// What is left of it, where it was begun and not finished.
+    public var leftMs: Int? { watched ? nil : item.state.flatMap { $0.duration > 0 ? $0.duration - $0.timeOffset : nil } }
 
     init(_ item: LibItem, ids: [String]? = nil, date: Int?, watched: Bool? = nil, point: Double?) {
         self.item = item; self.ids = ids ?? [item.id]; self.date = date
@@ -102,7 +104,11 @@ public enum LibraryKind: String, CaseIterable, Sendable { case all, movie, serie
 public struct LibraryGroup: Hashable, Sendable, Identifiable {
     public let title: String
     public let items: [LibraryEntry]
-    public var id: String { title }
+    /// Which of the page's lists it is from, where there are two.
+    public let part: String
+    public var id: String { part + title }
+
+    public init(title: String, items: [LibraryEntry], part: String = "") { self.title = title; self.items = items; self.part = part }
 }
 
 /// What the page's controls are set to.
@@ -114,6 +120,8 @@ public struct LibraryView: Hashable, Sendable {
     public var hideWatched = false
     /// By when it was added: Today, This week, … Off, one list.
     public var byDate = true
+    /// The history as pictures of its episodes.
+    public var episodes = false
 
     public init(kind: LibraryKind = .all, text: String = "", sort: LibrarySort = .recent, hideWatched: Bool = false, byDate: Bool = true) {
         self.kind = kind; self.text = text; self.sort = sort; self.hideWatched = hideWatched; self.byDate = byDate

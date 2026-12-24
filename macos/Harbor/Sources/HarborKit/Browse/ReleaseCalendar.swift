@@ -15,9 +15,13 @@ public struct Release: Hashable, Sendable, Identifiable {
     public var premiere = false
     /// Its number counts on through the seasons, so only "E5" is said.
     var plainNumber = false
+    /// What the episode itself is given, out of ten.
+    var vote: Double?
 
     public var id: String { title.id + (episode.map { ":\($0.season):\($0.episode)" } ?? (premiere ? ":premiere" : "")) }
     public var isMovie: Bool { title.type == "movie" }
+    /// Out of ten, where anyone has given one.
+    public var score: Double? { (vote ?? title.imdbRating.flatMap(Double.init)).flatMap { $0 > 0 ? $0 : nil } }
 
     /// "S02E03", "E05".
     public var number: String? { episode.map { plainNumber ? "E\(pad($0.episode, 2))" : "S\(pad($0.season, 2))E\(pad($0.episode, 2))" } }
@@ -118,6 +122,8 @@ public struct CustomCalendar: Hashable, Sendable {
     public var people: [Int] = []
     public var movieGenres: [Int] = []
     public var showGenres: [Int] = []
+    /// Any one of the genres will do; the calendar page means all of them at once.
+    var anyGenre = false
     /// TMDB's numbers of streaming services.
     public var services: [Int] = []
     public var countries: [String] = []
@@ -160,8 +166,9 @@ public actor ReleaseCalendar {
     private static let most = 80
 
     /// `appVersion` is told to Simkl, which asks who is calling.
-    public init(browsing: Browsing, settings: JSON.Object?, trakt: TrackerSession? = nil, simkl: TrackerSession? = nil, appVersion: String = "1") {
-        self.browsing = browsing; clock = browsing.clock; custom = CustomCalendar(settings: settings)
+    /// `choices` stand in for the custom calendar the settings hold.
+    public init(browsing: Browsing, settings: JSON.Object?, choices: CustomCalendar? = nil, trakt: TrackerSession? = nil, simkl: TrackerSession? = nil, appVersion: String = "1") {
+        self.browsing = browsing; clock = browsing.clock; custom = choices ?? CustomCalendar(settings: settings)
         trackers = TrackerCalendar(browsing: browsing, trakt: trakt, simkl: simkl, version: appVersion)
     }
 
@@ -222,6 +229,7 @@ public actor ReleaseCalendar {
             var at: Int?
             var still: String?
             var overview: String?
+            var vote: Double?
         }
         var name: String
         var poster: String?
@@ -270,7 +278,7 @@ public actor ReleaseCalendar {
             for e in found.episodes where e.date.startsWith(prefix) && !(e.number.season == 0 && e.number.episode == 0) {
                 out.append(Release(
                     title: Meta(id: s.id, type: "series", name: name, poster: found.poster ?? e.still, description: e.overview, imdbId: s.id.startsWith("tt") ? s.id.substringBefore(":") : nil),
-                    episode: e.number, episodeTitle: e.name, date: e.date, at: e.at, isAnime: found.isAnime))
+                    episode: e.number, episodeTitle: e.name, date: e.date, at: e.at, isAnime: found.isAnime, vote: e.vote))
             }
         }
         out += films.compactMap { $0 }.filter { $0.date.startsWith(prefix) }
@@ -364,7 +372,7 @@ public actor ReleaseCalendar {
                 guard let e = e.object, let d = e.content("air_date")?.take(10), near(d), let n = e.int("episode_number") else { continue }
                 episodes.append(Show.Episode(
                     number: SeasonEpisode(season: e.int("season_number") ?? season, episode: n), name: e.content("name"), date: d,
-                    still: e.content("still_path").map { tmdbImage($0, "w780") }, overview: e.content("overview")))
+                    still: e.content("still_path").map { tmdbImage($0, "w780") }, overview: e.content("overview"), vote: e["vote_average"]?.double))
             }
         }
         return Show(name: name(o, "tv"), poster: o.content("poster_path").map { tmdbImage($0, "w342") }, isAnime: Self.animation(o), episodes: episodes)
@@ -495,7 +503,7 @@ public actor ReleaseCalendar {
         for (kind, genres, wanted) in [("movie", c.movieGenres, c.movies || c.anime), ("tv", c.showGenres, c.shows || c.anime)] {
             if !wanted || (genres.isEmpty && c.services.isEmpty && c.countries.isEmpty) { continue }
             var p = Self.params(kind, r, options.region)
-            if !genres.isEmpty { p["with_genres"] = genres.map(String.init).joined(separator: ",") }
+            if !genres.isEmpty { p["with_genres"] = genres.map(String.init).joined(separator: c.anyGenre ? "|" : ",") }
             if !c.services.isEmpty {
                 p["with_watch_providers"] = c.services.map(String.init).joined(separator: "|")
                 p["watch_region"] = options.region.nilIfBlank ?? "US"

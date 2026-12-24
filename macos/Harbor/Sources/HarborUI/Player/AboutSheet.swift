@@ -446,7 +446,7 @@ private struct AboutPerson: View {
                     .shadow(color: .black.opacity(0.5), radius: 18, y: 10)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(person.ref.name).font(.system(size: 30, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2)
-                    Text(person.facts).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                    Text(person.facts.map(\.text).joined(separator: " · ")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
                     if !bio.isEmpty {
                         Text(bio).font(Typeface.lead).lineSpacing(3).foregroundStyle(Theme.ink.opacity(0.82)).lineLimit(whole ? nil : 5).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                         if bio.count > 420 { SheetMore(on: $whole) }

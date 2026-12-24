@@ -12,6 +12,7 @@ final class PersonModel {
     private(set) var state = State.loading
     private(set) var page: PersonPage?
     private(set) var rank: Int?
+    private var imdb: [String: Double] = [:]
     private(set) var knownFor = Credits()
     private(set) var best = Credits()
     private(set) var others: [PersonRef] = []
@@ -45,15 +46,41 @@ final class PersonModel {
 
     init(_ ref: PersonRef) { self.ref = ref }
 
-    /// "3 March 1970 (56) · Berlin"
-    var facts: String {
-        guard let p = page else { return " " }
+    struct Fact: Identifiable { let id: String; let text: String; var hint: String?; var site: URL? }
+
+    /// "3 March 1970 (56)", "Berlin": the day and the place lead to others born then and there
+    /// (person-meta-links.tsx).
+    var facts: [Fact] {
+        guard let p = page else { return [] }
         func day(_ s: String?) -> String? { s.flatMap { Days.long($0) } }
-        var out: [String] = []
-        if let b = day(p.born) { out.append(p.died == nil ? (p.age().map { "\(b) (\($0))" } ?? b) : b) }
-        if let d = day(p.died) { out.append(tr("Died {date}", ["date": d]) + (p.age().map { " (\($0))" } ?? "")) }
-        if let place = p.place { out.append(place) }
-        return out.isEmpty ? " " : out.joined(separator: " · ")
+        var out: [Fact] = []
+        if let b = day(p.born) { out.append(Fact(id: "born", text: p.died == nil ? (p.age().map { "\(b) (\($0))" } ?? b) : b, hint: tr("See others born this day"), site: p.sameDay)) }
+        if let d = day(p.died) { out.append(Fact(id: "died", text: tr("Died {date}", ["date": d]) + (p.age().map { " (\($0))" } ?? ""))) }
+        if let place = p.place { out.append(Fact(id: "place", text: place, hint: tr("See others from this place"), site: p.samePlace)) }
+        return out
+    }
+
+    /// Said under each of their best: its score at IMDb, else TMDB's, and the part.
+    var bestWords: [String: String] {
+        best.roles.reduce(into: [:]) { out, r in
+            let score = imdb[r.key].map { CardScore(.imdb, $0).caption } ?? page?.topPerformances.first { $0.meta.id == r.key }?.listed.map { CardScore(.tmdb, $0).caption }
+            out[r.key] = [score, r.value].compactMap { $0?.nilIfBlank }.joined(separator: " · ")
+        }
+    }
+
+    /// Four at a time (use-credit-imdb-ratings.ts).
+    private func readScores(_ session: BrowseSession) async {
+        let browsing = session.browsing, key = session.omdbKey
+        var left = (page?.topPerformances.map(\.meta) ?? []).filter { imdb[$0.id] == nil }[...]
+        await withTaskGroup(of: (String, Double?).self) { group in
+            func next() { if let m = left.popFirst() { group.addTask { (m.id, await browsing.listedScore(m, omdbKey: key)) } } }
+            for _ in 0..<4 { next() }
+            for await (id, score) in group {
+                if Task.isCancelled { return }
+                if let score { withAnimation(Motion.quick) { imdb[id] = score } }
+                next()
+            }
+        }
     }
 
     func load(_ session: BrowseSession) async {
@@ -78,13 +105,15 @@ final class PersonModel {
                 arrange()
                 state = .ready
             }
+            async let scores: Void = readScores(session)
             async let place = session.people.place(p.id, p.department)
             async let found = try? session.people.collaborators(of: p)
             let (r, c) = await (place, found)
             withAnimation(Motion.quick) {
                 rank = r
-                others = (c ?? []).map { PersonRef(number: $0.id, name: $0.name, photo: $0.photo, note: tr("{n} titles together", ["n": $0.titles])) }
+                others = (c ?? []).map { PersonRef(number: $0.id, name: $0.name, photo: $0.photo, note: [$0.role.map { Words.current.text($0.rawValue) }, tr("{n} titles together", ["n": $0.titles])].compactMap { $0 }.joined(separator: " · ")) }
             }
+            await scores
         } catch is CancellationError {
         } catch { withAnimation(Motion.quick) { state = .failed((error as? BrowseFailure) ?? .unreachable) } }
     }
@@ -140,7 +169,7 @@ struct PersonScreen: View {
     }
 
     private func lines(_ p: PersonModel) -> [CardNav.Line] {
-        [.init(row: "awards", items: p.awards.map(\.id)), .init(row: "known", items: p.knownFor.items.map(\.id)), .init(row: "best", items: p.best.items.map(\.id)), .init(row: "others", items: p.others.map(\.id))]
+        [.init(row: "facts", items: (p.rank == nil ? [] : ["rank"]) + p.facts.filter { $0.site != nil }.map(\.id)), .init(row: "awards", items: p.awards.map(\.id)), .init(row: "known", items: p.knownFor.items.map(\.id)), .init(row: "best", items: p.best.items.map(\.id)), .init(row: "others", items: p.others.map(\.id))]
             + p.work.map { .init(row: $0.group.rawValue, items: $0.credits.items.map(\.id)) }
     }
 
@@ -155,11 +184,23 @@ struct PersonScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
                     Text(person.page?.department.map(Departments.shown) ?? person.ref.note ?? " ")
-                    if let r = person.rank { Text("·"); Text(tr("Top {n}", ["n": r])).foregroundStyle(Theme.ink).transition(.opacity) }
+                    if let r = person.rank {
+                        Text("·").transition(.opacity)
+                        PersonFactLink(id: CardID(row: "facts", item: "rank"), nav: nav, text: tr("Top {n}", ["n": r]), hint: tr("Open Top 100 {dept}", ["dept": person.page?.department.map(Departments.shown) ?? tr("Actors")]), bright: true, action: openRanks).transition(.opacity)
+                    }
                 }
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 Text(person.ref.name).font(.system(size: narrow ? 38 : 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 6)
-                Text(person.facts).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
+                FlowLine(spacing: 7) {
+                    ForEach(person.facts) { f in
+                        HStack(spacing: 7) {
+                            if f.id != person.facts.first?.id { Text(verbatim: "·") }
+                            if let site = f.site { PersonFactLink(id: CardID(row: "facts", item: f.id), nav: nav, text: f.text, hint: f.hint ?? "") { NSWorkspace.shared.open(site) } } else { Text(f.text) }
+                        }
+                    }
+                }
+                .font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.top, 8).frame(minHeight: 24, alignment: .top)
+                .id("facts")
                 if !person.awards.isEmpty { honours.padding(.top, 14).transition(.opacity) }
                 if !person.bio.isEmpty { story.padding(.top, 14) }
                 if person.state == .loading {
@@ -188,6 +229,14 @@ struct PersonScreen: View {
             .clipped()
             .underSidebar()
         }
+    }
+
+    /// The hundred most popular of their trade.
+    private func openRanks() {
+        let ranks = session.ranks
+        ranks.source = .tmdb; ranks.filter = PeopleFilter()
+        ranks.department = person.page?.department.flatMap(PeopleDepartment.init) ?? .acting
+        model.open(.people, from: nil)
     }
 
     /// What they won, by award (award-laurel-strip.tsx); one opens to its years.
@@ -241,7 +290,7 @@ struct PersonScreen: View {
     @ViewBuilder private func rows(_ sizes: CardSizes) -> some View {
         VStack(alignment: .leading, spacing: 40) {
             row("known", tr("Known For"), person.knownFor, sizes, first: true)
-            row("best", tr("Top Performances"), person.best, sizes)
+            row("best", tr("Top Performances"), person.best, sizes, captions: person.bestWords)
             if !person.others.isEmpty {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Often works with"))
@@ -266,9 +315,9 @@ struct PersonScreen: View {
         }
     }
 
-    @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits, _ sizes: CardSizes, first: Bool = false) -> some View {
+    @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits, _ sizes: CardSizes, first: Bool = false, captions: [String: String]? = nil) -> some View {
         if !c.items.isEmpty {
-            TitleRow(model: model, session: session, nav: nav, row: id, title: title, items: c.items, sizes: sizes, first: first, captions: c.roles)
+            TitleRow(model: model, session: session, nav: nav, row: id, title: title, items: c.items, sizes: sizes, first: first, captions: captions ?? c.roles)
         }
     }
 
@@ -277,6 +326,11 @@ struct PersonScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr("Filmography")).font(Typeface.title).foregroundStyle(Theme.ink)
                 if let s = person.seen { Text(tr("Seen {n} of {total} films", ["n": s.seen, "total": s.of])).font(Typeface.body).foregroundStyle(Theme.inkMuted) }
+                HStack(spacing: 8) {
+                    Text(tr("{n} of {total}", ["n": person.counts.shown, "total": person.counts.total])).monospacedDigit().contentTransition(.numericText())
+                    Text(tr("Ratings count from {movie}+ votes, {tv}+ for TV", ["movie": PersonCredit.filmVotes, "tv": PersonCredit.showVotes]))
+                }
+                .font(Typeface.small).foregroundStyle(Theme.inkSubtle).lineLimit(1)
             }
             Spacer()
             ChoiceMenu(title: tr("Any rating"), none: tr("Any rating"), options: [6.0, 7, 7.5, 8].map { ($0, tr("Rated {r}+", ["r": $0.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: Words.current.language)))])) },
@@ -287,6 +341,27 @@ struct PersonScreen: View {
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 12)
         .padding(.bottom, -14)
+    }
+}
+
+/// Words that lead somewhere, among others that don't.
+private struct PersonFactLink: View {
+    let id: CardID
+    let nav: CardNav
+    let text: String
+    let hint: String
+    var bright = false
+    let action: () -> Void
+
+    var body: some View {
+        let on = nav.lit(id).on
+        Button(action: action) {
+            Text(text).underline(on || !bright, color: on ? Theme.ink : Theme.inkSubtle.opacity(0.6)).foregroundStyle(on || bright ? Theme.ink : Theme.inkMuted).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(hint)
+        .reached(nav, id, action)
+        .animation(Motion.quick, value: on)
     }
 }
 

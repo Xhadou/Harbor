@@ -80,7 +80,10 @@ struct LocalTab: View {
         .animation(Motion.quick, value: page.selecting)
         .animation(Motion.quick, value: all.isEmpty)
         .onChange(of: searching) { _, on in shelves.typing = on }
-        .onAppear { shelves.lines[.local] = { [local, page] in lines(local, page) } }
+        .onAppear {
+            shelves.titles[.local] = { [local, page] in page.groups(local).map(\.ref) }
+            shelves.lines[.local] = { [local, page] in lines(local, page) }
+        }
         .onDisappear { shelves.typing = false; page.selecting = false }
         .background { if page.selecting { Button("") { page.selecting = false }.keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) } }
         .task(id: "\(local.revision)|\(model.playback == nil)") { if model.playback == nil { await model.progressSaved(); await page.readCarries(model) } }

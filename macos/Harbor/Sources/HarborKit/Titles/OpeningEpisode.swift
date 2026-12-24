@@ -13,14 +13,16 @@ private func isOut(_ v: Video, now: Int) -> Bool {
 }
 
 /// The episode a show's page opens on, of its `episodes` in order: the one `asked` for (a card or a
-/// link), then the one left part-way (`place`, the profile's saved place while it is in progress),
+/// link) or `pointed` at (a day in the history or the calendar), then the one left part-way (`place`, the profile's saved place while it is in progress),
 /// then the first unwatched one from the one `last` played on, then the first unwatched one there
 /// is. Episodes not out yet are passed over; caught up, it stays on the last one played.
 public func openingEpisode(
-    _ episodes: [Video], watched: Set<String>, asked: String?, place: LibItem?, last: LibItem?, now: Int
+    _ episodes: [Video], watched: Set<String>, asked: String?, pointed: SeasonEpisode? = nil, place: LibItem?, last: LibItem?, now: Int
 ) -> Opening? {
     guard !episodes.isEmpty else { return nil }
     let partWay = place.flatMap { episodeOf($0, in: episodes) }
+    // Gone to by its number: that one, seen or not.
+    if let pointed, let v = episodes.first(where: { $0.season == pointed.season && $0.episode == pointed.episode }) { return Opening(episode: v, resume: v == partWay) }
     let wanted = episodes.first { $0.id == asked }
     if let wanted, wanted == partWay || !watched.contains(wanted.key) { return Opening(episode: wanted, resume: wanted == partWay) }
     if let partWay { return Opening(episode: partWay, resume: true) }

@@ -18,7 +18,18 @@ final class AlertDesk {
     @ObservationIgnored private var saving: Task<Void, Never>?
     @ObservationIgnored private var others: [JSON] = []
 
-    init(app: AppModel) { self.app = app }
+    /// When the last look was, and whether one is going on.
+    @ObservationIgnored private var looked: Date?
+    @ObservationIgnored private var looking = false
+    /// So many titles are told one by one.
+    private static let most = 10
+
+    init(app: AppModel) {
+        self.app = app
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.back() } }
+        // The network takes a moment to be there again.
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.back(after: .seconds(5)) } }
+    }
 
     func turn(to p: Profile?) {
         guard p?.syncId != profile else { return }
@@ -26,16 +37,33 @@ final class AlertDesk {
         profile = p?.syncId
         settings = AlertSettings(nil); rules = []; tested = [:]
         guard let p, !p.kid else { return }
+        looked = nil
+        start(p, after: app.environment["HARBOR_DEV_ALERTS"].flatMap(Double.init).map { .seconds($0) } ?? .seconds(90))
+    }
+
+    private func start(_ p: Profile, after wait: Duration) {
+        round?.cancel()
         round = Task { [weak self] in
-            try? await Task.sleep(for: self?.app.environment["HARBOR_DEV_ALERTS"].flatMap(Double.init).map { .seconds($0) } ?? .seconds(90))
+            try? await Task.sleep(for: wait)
             while !Task.isCancelled {
                 guard let self, profile == p.syncId else { return }
+                looking = true
                 await read()
                 await look(p)
-                let live = rules.contains { $0.on && $0.event == .liveTvEvent }
-                try? await Task.sleep(for: .seconds(live ? 300 : 1800))
+                looking = false
+                looked = Date()
+                try? await Task.sleep(for: every)
             }
         }
+    }
+
+    private var every: Duration { .seconds(rules.contains { $0.on && $0.event == .liveTvEvent } ? 300 : 1800) }
+
+    /// Back in front, or the Mac awake again: a look that is overdue isn't waited for any longer
+    /// (webhook-loop-mount.tsx `onFocus`).
+    private func back(after wait: Duration = .zero) {
+        guard let looked, !looking, Duration.seconds(Date().timeIntervalSince(looked)) > every, let p = app.active, p.syncId == profile else { return }
+        start(p, after: wait)
     }
 
     /// As the account has them now.
@@ -98,8 +126,11 @@ final class AlertDesk {
         guard way == .desktop else { return await m.post(way, to: way == .discord ? settings.discord : settings.telegram, over: app.outside) }
         await app.notices.ask()
         guard !m.items.isEmpty else { app.notices.tell("Harbor", m.text, about: nil); return nil }
-        for i in m.items.prefix(3) { app.notices.tell(i.name, i.kind == "TV" && i.id.hasPrefix("iptv:") ? tr("Starting soon") : i.date, about: i.link) }
-        if m.items.count > 3 { app.notices.tell("Harbor", m.text, about: nil) }
+        for i in m.items.prefix(Self.most) {
+            let day = i.id.hasPrefix("iptv:") ? tr("Starting soon") : Days.long(i.date) ?? i.date
+            await app.notices.tell("\(i.mark) \(i.name)", [day, i.at.map(Days.time)].compactMap { $0 }.joined(separator: " · "), about: i.link, picture: i.picture)
+        }
+        if m.items.count > Self.most { app.notices.tell("Harbor", m.text, about: nil) }
         return nil
     }
 
@@ -114,7 +145,8 @@ final class AlertDesk {
         let calendar = ReleaseCalendar(browsing: b.browsing, settings: b.settings, trakt: await trakt, simkl: await simkl, appVersion: AppModel.version)
         if settings.sends(.library), b.libraryState == .loading { await b.loadLibrary() }
         let library = b.library
-        let sent = await AlertRound(settings: settings, rules: rules, today: today).run(&memory, releases: { source in
+        let sent = await AlertRound(settings: settings, rules: rules, today: today).run(&memory, releases: { source, choices in
+            let calendar = choices.map { ReleaseCalendar(browsing: b.browsing, settings: b.settings, choices: $0, appVersion: AppModel.version) } ?? calendar
             guard var list = try? await calendar.month(year, month, from: source, library: library) else { return nil }
             // The last days of a month look into the next.
             if day > 26, let more = try? await calendar.month(month == 12 ? year + 1 : year, month == 12 ? 1 : month + 1, from: source, library: library) { list += more }

@@ -59,6 +59,30 @@ struct TrackerListsTests {
         #expect(http.sent.contains { $0.url.contains("date_from=2024-01-01T00") })
     }
 
+    /// Sequels and films under another name, where Simkl says they belong together. The answers are anime-grouping.ts's.
+    @Test func simklsAnimeAreJoinedByWhatBelongsTogether() async throws {
+        let related = [10: [20, 30], 20: [10], 50: [60]]
+        func entry(_ id: Int, _ title: String, _ year: Int) -> String { #"{"status":"completed","show":{"title":"\#(title)","year":\#(year),"ids":{"simkl":\#(id),"mal":\#(id)}}}"# }
+        let anime = [entry(10, "Naruto", 2002), entry(20, "Boruto: Next Generations", 2017), entry(40, "Bleach", 2004), entry(41, "Bleach Season 2", 2006), entry(50, "Alpha", 2010), entry(60, "Beta", 2012)]
+        let (l, _, http) = await lists([.simkl]) { r in
+            if r.url.contains("/sync/activities") { return (200, #"{"all":"2024-01-01T00:00:00Z"}"#) }
+            if r.url.contains("/all-items/movies/") { return (200, #"{"movies":[{"status":"completed","movie":{"title":"The Last","year":2014,"ids":{"simkl":30,"mal":30}}}]}"#) }
+            if r.url.contains("/all-items/anime/") { return (200, #"{"anime":[\#(anime.joined(separator: ","))]}"#) }
+            guard let id = r.url.substringBefore("?").split(separator: "/").last.flatMap({ Int($0) }) else { return (200, "null") }
+            let list = (related[id] ?? []).map { #"{"is_direct":\#($0 != 60),"ids":{"simkl_id":\#($0)}}"# }
+            return (200, #"{"relations":[\#(list.joined(separator: ","))]}"#)
+        }
+        #expect(try await l.simkl().anime.map(\.meta.name) == ["Alpha", "Beta", "Bleach", "Boruto: Next Generations", "Naruto", "The Last"])
+        let joined = try #require(await l.simklJoined())
+        #expect(joined.map(\.meta.name) == ["Alpha", "Beta", "Bleach", "Naruto"])
+        #expect(joined.map(\.meta.releaseInfo) == ["2010", "2012", "2004-2006", "2002-2017"])
+        #expect(Set(http.sent.compactMap { $0.url.contains("/sync/") ? nil : $0.url.substringBefore("?").replacingOccurrences(of: "https://api.simkl.com", with: "") }) == ["/anime/50", "/anime/60", "/anime/40", "/anime/20", "/anime/10", "/movies/30"])
+        // Known from now on: nothing is asked again and the list opens joined.
+        let asked = http.sent.count
+        #expect(await l.simklKept()?.anime == joined)
+        #expect(await l.simklJoined() == nil && http.sent.count == asked)
+    }
+
     @Test func myAnimeListIsReadChangedAndCleared() async throws {
         let (l, _, http) = await lists([.mal]) { r in
             switch r.method {

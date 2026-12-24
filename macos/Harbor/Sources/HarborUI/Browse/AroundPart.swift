@@ -9,6 +9,7 @@ import SwiftUI
 final class AroundModel {
     let filter: TitleFilter
     let kind: String
+    private(set) var head: BrandHead?
     private(set) var details: AroundDetails?
     private(set) var facts: AroundFacts?
     /// The best title's score on IMDb.
@@ -30,6 +31,7 @@ final class AroundModel {
         let browsing = session.browsing, outside = session.outside, filter = filter, kind = kind
         if case .year(let y) = filter, kind == "movie" { readHonours(y) }
         guard filter.hasFacts else { return }
+        Task { let h = await browsing.head(of: filter, kind: kind); withAnimation(Motion.quick) { head = h } }
         Task { let d = await browsing.details(of: filter); withAnimation(Motion.quick) { details = d } }
         if case .country(let iso, _) = filter {
             Task { let c = await browsing.canon(of: iso, kind: kind, over: outside).map(TitleRef.init); withAnimation(Motion.quick) { canon = c } }

@@ -23,8 +23,9 @@ final class ListsModel {
     private(set) var cloud: [TorBoxCloud.Item] = []
     private(set) var cloudRefused = false
 
-    /// Which of Trakt's two lists is shown, and which of Simkl's.
-    var traktHistory = false
+    /// Trakt is being read for the library or the history.
+    private(set) var syncing = false
+    /// Which of Simkl's lists is shown.
     var simklKind = SimklKind.movies
     var simklStatus = TrackedStatus.planned
     /// The download whose files are listed.
@@ -62,6 +63,8 @@ final class ListsModel {
     func readSaved(again: Bool = false) async -> Bool {
         if !again, let savedAt, .now - savedAt < .seconds(600) { return false }
         savedAt = .now
+        syncing = connected.contains(.trakt)
+        defer { withAnimation(Motion.quick) { syncing = false } }
         async let a = connected.contains(.trakt) ? try? await lists.traktWatchlist() : []
         async let b = connected.contains(.simkl) ? try? await lists.simklPlanned() : []
         let (trakt, simkl) = await (a, b), before = elsewhere
@@ -91,7 +94,10 @@ final class ListsModel {
             case .saved, .local, .servers, .groups: return
             case .history:
                 await connect()
-                guard connected.contains(.trakt), let found = try? await lists.trakt() else { return }
+                guard connected.contains(.trakt) else { return }
+                withAnimation(Motion.quick) { syncing = true }
+                defer { withAnimation(Motion.quick) { syncing = false } }
+                guard let found = try? await lists.trakt() else { return }
                 withAnimation(Motion.quick) { watchlist = found.watchlist.map(\.saved); history = found.history.map(\.saved) }
             case .trakt:
                 let found = try await lists.trakt()
@@ -100,6 +106,8 @@ final class ListsModel {
                 if phase[tab] == nil, let kept = await lists.simklKept() { show(tab) { simkl = kept } }
                 let found = try await lists.simkl()
                 show(tab) { simkl = found }
+                // Seasons and films under another name, where Simkl says they belong together.
+                if let joined = await lists.simklJoined(), !Task.isCancelled { withAnimation(Motion.open) { simkl.anime = joined } }
             case .mal, .aniList:
                 let t: Tracker = tab == .mal ? .mal : .aniList
                 let found = try await lists.anime(t)
@@ -300,7 +308,7 @@ private struct AnimeCard: View {
         let t = TitleRef(title.meta)
         VStack(alignment: .leading, spacing: 8) {
             CardButton(id: id, nav: nav, press: { rect in model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }) { lit in
-                PosterCard(title: t, width: width, lit: lit, caption: title.status == .rewatching ? tr("Rewatching") : nil)
+                PosterCard(title: t, width: width, lit: lit, caption: caption, bin: CardBin.Does(label: takes) { remove() })
                     .frame(height: look.height(poster: width * 1.5), alignment: .top)
                     .overlay(alignment: .topLeading) {
                         if title.isPrivate {
@@ -314,23 +322,34 @@ private struct AnimeCard: View {
                 PanelRule()
                 changes
             }
+            status
             progress
         }
+    }
+
+    private var caption: String? { title.meta.releaseInfo.flatMap { $0.isEmpty ? nil : $0 } }
+    private var takes: String { tracker == .mal ? tr("Remove from MyAnimeList") : tr("Remove from AniList") }
+    private func remove() { session.lists.remove(title, from: tracker, failed: sorry) }
+
+    /// Where it stands on the list, and what else it could be.
+    private var status: some View {
+        PanelMenu { choices } label: {
+            HStack(spacing: 6) {
+                Text(AnimeLists.word((title.status ?? .planned).label)).lineLimit(1).contentTransition(.opacity)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.inkSubtle)
+            }
+            .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
+            .padding(.horizontal, 12).frame(width: width, height: 30).background(Theme.fillWell, in: .capsule).contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private var progress: some View {
         HStack(spacing: 0) {
             step("minus", tr("Decrease progress"), title.progress > 0) { set(title.progress - 1) }
-            PanelMenu { changes } label: {
-                HStack(spacing: 5) {
-                    Text(verbatim: title.total.map { "\(title.progress) / \($0)" } ?? "\(title.progress)").monospacedDigit().contentTransition(.numericText(value: Double(title.progress)))
-                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.inkSubtle)
-                }
-                .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
-                .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(AnimeLists.word((title.status ?? .planned).label))
+            Text(verbatim: title.total.map { "\(title.progress) / \($0)" } ?? "\(title.progress)").monospacedDigit().contentTransition(.numericText(value: Double(title.progress)))
+                .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).frame(maxWidth: .infinity)
             step("plus", tr("Increase progress"), title.total.map { title.progress < $0 } ?? true) { set(title.progress + 1) }
         }
         .frame(width: width, height: 30)
@@ -346,13 +365,18 @@ private struct AnimeCard: View {
     }
 
     @ViewBuilder private var changes: some View {
+        choices
+        PanelRule()
+        Button(takes, systemImage: "trash", role: .destructive) { remove() }
+    }
+
+    @ViewBuilder private var choices: some View {
         ForEach(TrackedStatus.choices(tracker), id: \.self) { s in
             Toggle(AnimeLists.word(s.label), isOn: Binding(get: { title.status == s }, set: { on in if on { change(status: s) } }))
         }
-        PanelRule()
-        if tracker == .aniList { Toggle(tr("Private"), isOn: Binding(get: { title.isPrivate }, set: { change(isPrivate: $0) })) }
-        Button(tracker == .mal ? tr("Remove from MyAnimeList") : tr("Remove from AniList"), systemImage: "trash", role: .destructive) {
-            session.lists.remove(title, from: tracker, failed: sorry)
+        if tracker == .aniList {
+            PanelRule()
+            Toggle(tr("Private"), isOn: Binding(get: { title.isPrivate }, set: { change(isPrivate: $0) }))
         }
     }
 

@@ -9,9 +9,9 @@ public struct AddonClient: Sendable {
 
     public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
 
-    public func catalog(_ base: String, type: String, id: String) async throws -> [Meta] {
+    public func catalog(_ base: String, type: String, id: String, name: String? = nil) async throws -> [Meta] {
         let o = try await http.getObject("\(base)/catalog/\(type)/\(id).json")
-        return (o["metas"]?.array ?? []).compactMap(Meta.init(json:)).from(base)
+        return (o["metas"]?.array ?? []).compactMap(Meta.init(json:)).from(base).collections(AddonCollections.isOne(type: type, id: id, name: name))
     }
 
     /// Meta from the addons that serve this id (TMDB-style library ids), anime-kitsu for a Kitsu

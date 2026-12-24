@@ -19,6 +19,8 @@ public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
     public var released: String?
     /// The addon whose own list it is from (`Addon.origin`).
     var origin: String?
+    /// An addon's own collection, with the titles its addon told of already (`Meta.members`).
+    var members: [TitleRef]?
 
     public init(id: String, type: String, name: String, poster: String? = nil, background: String? = nil, logo: String? = nil,
                 description: String? = nil, releaseInfo: String? = nil, imdbRating: String? = nil, genres: [String] = []) {
@@ -31,6 +33,7 @@ public struct TitleRef: Hashable, Sendable, Codable, Identifiable {
                   description: m.description, releaseInfo: m.releaseInfo, imdbRating: m.imdbRating, genres: m.genres)
         released = m.released
         origin = m.origin
+        members = m.members?.map(TitleRef.init)
         runtime = m.runtime
     }
 
@@ -175,6 +178,9 @@ public enum Page: Hashable, Sendable {
     case people
     case saga(Saga)
     case collection(String)
+    case editCollection(CollectionDraft)
+    /// One of an addon's own.
+    case addonCollection(TitleRef)
     case queue
     /// A child's facts about the sea.
     case facts

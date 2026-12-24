@@ -145,7 +145,7 @@ final class TitleModel {
         opening = model.opening(m, ref, place: place, watched: watched)
         guard !seasonPicked else { return }
         // Where somebody was looking when they left comes before where the show is at.
-        let viewed = model.browse?.viewedSeasons[m.id]
+        let viewed = model.pointed(at: ref) == nil ? model.browse?.viewedSeasons[m.id] : nil
         season = viewed.flatMap { seasons.contains($0) ? $0 : nil } ?? opening?.episode.season ?? seasons.first ?? 1
     }
 
@@ -294,7 +294,7 @@ final class TitleModel {
     @ObservationIgnored private weak var app: AppModel?
 }
 
-private extension TitleRef {
+extension TitleRef {
     /// Details that arrived win; what the card already had fills what they lack. The pictures stay
     /// the card's: the page has grown out of them.
     func merging(_ card: TitleRef) -> TitleRef {
@@ -382,13 +382,15 @@ struct TitleView: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
                 .task(id: title.arrived) {
                     // Someone who has been here before finds the page at the episode they are on; whoever scrolls first keeps the page.
-                    guard title.arrived, model.flag("episodeAutoScroll"), !model.flag("resumeDetailScroll") || session?.leftOff[title.ref.id] == nil, let e = title.opening?.episode, title.place != nil || !title.watched.isEmpty,
+                    let pointed = model.pointed(at: title.ref) != nil
+                    guard title.arrived, let e = title.opening?.episode,
+                          pointed || model.flag("episodeAutoScroll") && (!model.flag("resumeDetailScroll") || session?.leftOff[title.ref.id] == nil) && (title.place != nil || !title.watched.isEmpty),
                           (try? await Task.sleep(for: .milliseconds(650))) != nil, !pastHero, nav.focus == Self.play || nav.focus == nil else { return }
                     withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { proxy.scrollTo(CardID(row: "episodes", item: e.id).key, anchor: .center) }
                 }
             }
             .scrollIndicators(.automatic)
-            .modifier(KeepsPlace(page: title.ref.id, session: model.flag("resumeDetailScroll") ? session : nil, ready: title.arrived))
+            .modifier(KeepsPlace(page: title.ref.id, session: model.flag("resumeDetailScroll") && model.pointed(at: title.ref) == nil ? session : nil, ready: title.arrived))
             .quiets(nav)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.55 } action: { _, past in
                 withAnimation(Motion.quick) { pastHero = past }

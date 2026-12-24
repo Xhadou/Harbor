@@ -297,6 +297,31 @@ public actor Awards {
         }.stableSorted { ($0.wins, $0.nominations) > ($1.wins, $1.nominations) }
     }
 
+    /// What each of these people won a prize for, by the work's plain name: of its prizes the most
+    /// renowned (person-known-strip.tsx).
+    public func won(by names: [String]) async -> [String: [String: Award]] {
+        let wanted = Dictionary(names.map { (Self.plain($0), $0) }) { a, _ in a }
+        let exact = Set(names), catalogue = await lists.awards(), data = all()
+        var out: [String: [String: Award]] = [:]
+        for award in catalogue {
+            for bucket in (data[award.type] ?? [:]).values {
+                for e in bucket.entries where e.won != false {
+                    guard let work = e.title, let who = e.recipients else { continue }
+                    for r in who {
+                        // Only a name with marks on its letters can be another's spelling of it.
+                        guard let name = exact.contains(r) ? r : r.utf8.contains(where: { $0 > 127 }) ? wanted[Self.plain(r)] : nil else { continue }
+                        let key = Self.plain(work)
+                        if out[name]?[key] == nil { out[name, default: [:]][key] = award }
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /// As `won` keeps the works.
+    public static func key(_ work: String) -> String { plain(work) }
+
     // MARK: Names
 
     /// Letters and numbers only, without accents.
