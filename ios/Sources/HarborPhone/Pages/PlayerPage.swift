@@ -48,6 +48,8 @@ struct PlayerPage: View {
     @State private var held: Double?
     @State private var skipped: (by: Int, at: Date)?
     @State private var subtitles: [AddonSubtitle] = []
+    /// The page lies as the film will.
+    @State private var turned = UIDevice.current.userInterfaceIdiom != .phone
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scene
 
@@ -67,9 +69,10 @@ struct PlayerPage: View {
         .foregroundStyle(.white).tint(.white).environment(\.layoutDirection, .leftToRight)
         .animation(Motion.quick, value: controls).animation(Motion.quick, value: state.paused).animation(Motion.screen, value: up)
         .statusBarHidden(!controls && up).persistentSystemOverlays(controls ? .automatic : .hidden)
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { if $0 { turned = true } }
         .task { await begin() }
         .task(id: touched) {
-            try? await Task.sleep(for: .seconds(3.5))
+            try? await Task.sleep(for: .seconds(3.5 + max(0, touched.timeIntervalSinceNow)))
             if !Task.isCancelled, held == nil, up { controls = false }
         }
         .task {
@@ -79,6 +82,7 @@ struct PlayerPage: View {
                 if !Task.isCancelled, !state.paused { save(resting: false) }
             }
         }
+        .onChange(of: up) { _, up in if up { player.fit() } }
         .onChange(of: state.paused) { _, paused in if paused { save(resting: true) } }
         .onChange(of: state.error) { _, e in if e != nil { nextSource(e) } }
         .onChange(of: state.ended) { _, over in if over, up { close() } }
@@ -110,6 +114,9 @@ struct PlayerPage: View {
 
     /// Runs again when the page comes back from a turn: what is there already stays.
     private func begin() async {
+        // Opened only once the phone has turned, so the film is laid out for the page it gets.
+        for _ in 0..<90 where !turned { try? await Task.sleep(for: .milliseconds(16)) }
+        guard !Task.isCancelled else { return }
         if let s = play.source, on == nil { start(s) }
         let title = play.title
         guard !list.done else { return }
@@ -225,7 +232,8 @@ struct PlayerPage: View {
                     if !line.isEmpty { Text(line).font(.system(size: 13)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
                 }
                 Spacer(minLength: 8)
-                tracks
+                // Kept up long enough to choose something in it.
+                TrackMenu(player: player, subtitles: subtitles, sources: list.found, on: on?.link, add: add, change: change) { touched = .now + 12 }
             }
             Spacer()
             if up {
@@ -236,7 +244,7 @@ struct PlayerPage: View {
                 }
             }
             Spacer()
-            if up { line }
+            if up { FilmLine(player: player, held: $held) { touched = .now } }
         }
         .padding(.horizontal, 20).padding(.vertical, 14)
         .background { LinearGradient(stops: [.init(color: .black.opacity(0.6), location: 0), .init(color: .black.opacity(0.15), location: 0.35), .init(color: .black.opacity(0.15), location: 0.65), .init(color: .black.opacity(0.7), location: 1)], startPoint: .top, endPoint: .bottom).ignoresSafeArea().allowsHitTesting(false) }
@@ -248,62 +256,6 @@ struct PlayerPage: View {
         }
         .buttonStyle(Pressed(scale: 0.88)).accessibilityLabel(words)
     }
-
-    private var line: some View {
-        let of = state.duration ?? 0, at = held ?? state.position
-        return HStack(spacing: 14) {
-            Text(Self.clock(at)).frame(minWidth: 52, alignment: .leading)
-            GeometryReader { g in
-                let share = of > 0 ? min(1, max(0, at / of)) : 0, ahead = of > 0 ? min(1, (state.position + state.bufferedAhead) / of) : 0
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.22))
-                    Capsule().fill(.white.opacity(0.28)).frame(width: g.size.width * ahead)
-                    Capsule().fill(.white).frame(width: max(5, g.size.width * share))
-                }
-                .frame(height: held == nil ? 5 : 11).frame(maxHeight: .infinity).contentShape(Rectangle())
-                .animation(Motion.quick, value: held == nil)
-                .gesture(DragGesture(minimumDistance: 0).onChanged { v in
-                    guard of > 0 else { return }
-                    held = min(of, max(0, v.location.x / g.size.width * of))
-                }.onEnded { _ in
-                    if let held { player.seek(to: held) }
-                    touched = .now
-                    // The line stays at the finger until the film is there.
-                    Task { try? await Task.sleep(for: .milliseconds(350)); held = nil }
-                })
-            }
-            .frame(height: 40)
-            Text("-" + Self.clock(max(0, of - at))).frame(minWidth: 58, alignment: .trailing)
-        }
-        .font(.system(size: 14, weight: .medium)).monospacedDigit()
-        .accessibilityElement().accessibilityLabel(tr("Position")).accessibilityValue(Self.clock(at))
-        .accessibilityAdjustableAction { d in player.seek(by: d == .increment ? 10 : -10) }
-    }
-
-    private var tracks: some View {
-        Menu {
-            Menu(tr("Subtitles")) {
-                Button { player.select(.sub, number: nil) } label: { check(tr("Off"), !state.subtitleTracks.contains(where: \.selected)) }
-                ForEach(state.subtitleTracks) { t in Button { player.select(.sub, number: t.number) } label: { check(Self.name(t), t.selected) } }
-                let more = subtitles.filter { s in !state.subtitleTracks.contains { $0.externalFilename == s.url } }.prefix(40)
-                if !more.isEmpty { Divider() }
-                ForEach(Array(more), id: \.url) { s in Button("\(Self.language(s.lang)) · \(s.addon)") { add(s) } }
-            }
-            if state.audioTracks.count > 1 {
-                Menu(tr("Audio")) { ForEach(state.audioTracks) { t in Button { player.select(.audio, number: t.number) } label: { check(Self.name(t), t.selected) } } }
-            }
-            if list.found.count > 1 {
-                Menu(tr("Sources")) {
-                    ForEach(list.found.prefix(20), id: \.link) { s in Button { change(to: s) } label: { check([s.quality, s.facts].joined(separator: "\n"), s.link == on?.link) } }
-                }
-            }
-        } label: {
-            Image(systemName: "captions.bubble").font(.system(size: 19, weight: .semibold)).frame(width: 44, height: 44).contentShape(Circle())
-        }
-        .accessibilityLabel(tr("Subtitles")).simultaneousGesture(TapGesture().onEnded { touched = .now })
-    }
-
-    @ViewBuilder private func check(_ words: String, _ on: Bool) -> some View { if on { Label(words, systemImage: "checkmark") } else { Text(words) } }
 
     private func change(to s: ScoredStream) {
         if up { save(resting: true); play.startMs = Int(state.position * 1000) }
@@ -322,14 +274,91 @@ struct PlayerPage: View {
         }
     }
 
-    private static func name(_ t: Track) -> String {
+    fileprivate static func name(_ t: Track) -> String {
         let words = [t.lang.map(language), t.title].compactMap { $0 }.filter { !$0.isEmpty }
         return words.isEmpty ? "#\(t.number)" : words.joined(separator: " · ")
     }
-    private static func language(_ code: String) -> String { Locale(identifier: Words.current.language).localizedString(forIdentifier: code)?.localizedCapitalized ?? code }
+    fileprivate static func language(_ code: String) -> String { Locale(identifier: Words.current.language).localizedString(forIdentifier: code)?.localizedCapitalized ?? code }
 
     static func clock(_ s: Double) -> String {
         let t = Int(s.rounded(.down)), h = t / 3600
         return h > 0 ? String(format: "%d:%02d:%02d", h, t / 60 % 60, t % 60) : String(format: "%d:%02d", t / 60, t % 60)
     }
+}
+
+/// Where the film is, and moving it. By itself, so that its ticking draws nothing else anew: a menu
+/// being pressed would lose the finger.
+private struct FilmLine: View {
+    let player: PhonePlayer
+    @Binding var held: Double?
+    let touch: () -> Void
+    private var state: PlayerState { player.state }
+
+    var body: some View {
+        let of = state.duration ?? 0, at = held ?? state.position
+        return HStack(spacing: 14) {
+            Text(PlayerPage.clock(at)).frame(minWidth: 52, alignment: .leading)
+            GeometryReader { g in
+                let share = of > 0 ? min(1, max(0, at / of)) : 0, ahead = of > 0 ? min(1, (state.position + state.bufferedAhead) / of) : 0
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.22))
+                    Capsule().fill(.white.opacity(0.28)).frame(width: g.size.width * ahead)
+                    Capsule().fill(.white).frame(width: max(5, g.size.width * share))
+                }
+                .frame(height: held == nil ? 5 : 11).frame(maxHeight: .infinity).contentShape(Rectangle())
+                .animation(Motion.quick, value: held == nil)
+                .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                    guard of > 0 else { return }
+                    held = min(of, max(0, v.location.x / g.size.width * of))
+                }.onEnded { _ in
+                    if let held { player.seek(to: held) }
+                    touch()
+                    // The line stays at the finger until the film is there.
+                    Task { try? await Task.sleep(for: .milliseconds(350)); held = nil }
+                })
+            }
+            .frame(height: 40)
+            Text("-" + PlayerPage.clock(max(0, of - at))).frame(minWidth: 58, alignment: .trailing)
+        }
+        .font(.system(size: 14, weight: .medium)).monospacedDigit()
+        .accessibilityElement().accessibilityLabel(tr("Position")).accessibilityValue(PlayerPage.clock(at))
+        .accessibilityAdjustableAction { d in player.seek(by: d == .increment ? 10 : -10) }
+    }
+}
+
+/// Subtitles, sound and the other sources.
+private struct TrackMenu: View {
+    let player: PhonePlayer
+    let subtitles: [AddonSubtitle]
+    let sources: [ScoredStream]
+    let on: String?
+    let add: (AddonSubtitle) -> Void
+    let change: (ScoredStream) -> Void
+    let opened: () -> Void
+    private var state: PlayerState { player.state }
+
+    var body: some View {
+        Menu {
+            Menu(tr("Subtitles")) {
+                Button { player.select(.sub, number: nil) } label: { check(tr("Off"), !state.subtitleTracks.contains(where: \.selected)) }
+                ForEach(state.subtitleTracks) { t in Button { player.select(.sub, number: t.number) } label: { check(PlayerPage.name(t), t.selected) } }
+                let more = subtitles.filter { s in !state.subtitleTracks.contains { $0.externalFilename == s.url } }.prefix(40)
+                if !more.isEmpty { Divider() }
+                ForEach(Array(more), id: \.url) { s in Button("\(PlayerPage.language(s.lang)) · \(s.addon)") { add(s) } }
+            }
+            if state.audioTracks.count > 1 {
+                Menu(tr("Audio")) { ForEach(state.audioTracks) { t in Button { player.select(.audio, number: t.number) } label: { check(PlayerPage.name(t), t.selected) } } }
+            }
+            if sources.count > 1 {
+                Menu(tr("Sources")) {
+                    ForEach(sources.prefix(20), id: \.link) { s in Button { change(s) } label: { check([s.quality, s.facts].joined(separator: "\n"), s.link == on) } }
+                }
+            }
+        } label: {
+            Image(systemName: "captions.bubble").font(.system(size: 19, weight: .semibold)).frame(width: 44, height: 44).contentShape(Circle())
+        }
+        .accessibilityLabel(tr("Subtitles")).simultaneousGesture(TapGesture().onEnded(opened))
+    }
+
+    @ViewBuilder private func check(_ words: String, _ on: Bool) -> some View { if on { Label(words, systemImage: "checkmark") } else { Text(words) } }
 }

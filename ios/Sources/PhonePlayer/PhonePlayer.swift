@@ -11,6 +11,8 @@ public final class PhonePlayer {
     let layer = VideoLayer()
     private let core: MPVCore
     private var watches: [any NSObjectProtocol] = []
+    private var nudge: Task<Void, Never>?
+    private var usual: String?
 
     public init(sound: Bool = true) {
         layer.contentsScale = UITraitCollection.current.displayScale
@@ -42,6 +44,25 @@ public final class PhonePlayer {
         if let start, start > 0 { args += ["-1", "start=\(Self.number(start))"] }
         core.command(args)
         core.set("pause", "no")
+    }
+
+    /// mpv asks how large its surface is only when a picture of a new shape comes. Where it has the
+    /// size wrong, after a turn or one that wasn't over when the film began, it is given such a
+    /// picture: a hair wider, then as it was.
+    public func fit() {
+        guard state.started else { return }
+        nudge?.cancel()
+        nudge = Task { [core, layer] in
+            guard let w = await core.string("osd-width").flatMap(Double.init), let h = await core.string("osd-height").flatMap(Double.init) else { return }
+            let real = layer.drawableSize
+            guard abs(w - real.width) > 1 || abs(h - real.height) > 1, !Task.isCancelled, let wide = state.videoWidth, let high = state.videoHeight, wide > 0, high > 0 else { return }
+            if usual == nil { usual = await core.string("video-aspect-override") }
+            guard let usual, !Task.isCancelled else { return }
+            core.set("video-aspect-override", String(format: "%.5f", Double(wide) / Double(high) * 1.0004))
+            try? await Task.sleep(for: .milliseconds(120))
+            // Also when another change came in between: that one looks again.
+            core.set("video-aspect-override", usual)
+        }
     }
 
     public func addSubtitle(_ url: String, title: String, lang: String) { core.command(["sub-add", url, "auto", title, lang]) }
@@ -83,13 +104,15 @@ final class VideoRenderer: @unchecked Sendable {
 public struct PhoneVideo: UIViewRepresentable {
     let player: PhonePlayer
     public init(_ player: PhonePlayer) { self.player = player }
-    public func makeUIView(context: Context) -> Host { Host(player.layer) }
+    public func makeUIView(context: Context) -> Host { Host(player.layer) { [weak player] in player?.fit() } }
     public func updateUIView(_ view: Host, context: Context) {}
 
     public final class Host: UIView {
-        private let video: CALayer
-        init(_ video: CALayer) {
+        private let video: VideoLayer
+        private let resized: () -> Void
+        init(_ video: VideoLayer, resized: @escaping () -> Void) {
             self.video = video
+            self.resized = resized
             super.init(frame: .zero)
             backgroundColor = .black
             layer.addSublayer(video)
@@ -97,10 +120,14 @@ public struct PhoneVideo: UIViewRepresentable {
         required init?(coder: NSCoder) { fatalError("not from a nib") }
         public override func layoutSubviews() {
             super.layoutSubviews()
+            guard video.frame != bounds else { return }
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             video.frame = bounds
+            // Said outright: once a frame was drawn the layer no longer follows its own bounds.
+            video.drawableSize = CGSize(width: bounds.width * video.contentsScale, height: bounds.height * video.contentsScale)
             CATransaction.commit()
+            resized()
         }
     }
 }
