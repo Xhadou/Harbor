@@ -90,7 +90,8 @@ struct HeroPager: View {
         .overlay(alignment: .bottom) { if titles.count > 1 { dots.padding(.bottom, 2) } }
         .onAppear { here = true }.onDisappear { here = false }
         .onChange(of: "\(titles.map(\.id))\(rounds)", initial: true) { at = middle }
-        .task(id: "\(now) \(titles.map(\.id))") { await learn() }
+        // Again once there is a session: at launch the titles are there before it.
+        .task(id: Learnt(at: now, titles: titles.map(\.id), keyed: app.browse?.hasKey)) { await learn() }
         .task(id: Turn(at: now, goes: turning.goes)) {
             guard turning.goes, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
             step(1)
@@ -98,6 +99,7 @@ struct HeroPager: View {
     }
 
     private struct Turn: Equatable { var at: Int, goes: Bool }
+    private struct Learnt: Equatable { var at: Int, titles: [String], keyed: Bool? }
 
     private func step(_ by: Int) {
         let next = (at ?? middle) + by
