@@ -92,14 +92,18 @@ private struct FilmFailed: View {
 struct PlayerPills: View {
     let model: PlayerModel
     let app: AppModel
-    let raised: Bool
+    /// How far up the controls reach while they are up; nil without them.
+    let over: CGFloat?
+    /// How far up they reach while the controls are up; 0 where there are none.
+    @Binding var top: CGFloat
     @State private var height: CGFloat = 0
+    @State private var tall: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let hidden = model.panel != nil || model.prompt != nil || model.end.on || model.awaitingFrame || model.failure != nil
         let slide = AnyTransition.opacity.combined(with: reduceMotion ? .identity : .offset(x: 20))
+        let raised = over != nil, foot = over.map { $0 + BarsRoom.gap } ?? 30, any = !hidden && (model.activeSkip != nil || model.undo != nil || model.upNextLeftMs != nil && model.upcoming != nil)
         VStack(alignment: .trailing, spacing: 12) {
             if !hidden {
                 if let s = model.activeSkip { skip(s).transition(slide) }
@@ -108,13 +112,15 @@ struct PlayerPills: View {
             }
         }
         .font(.headline)
-        .padding(.trailing, 60).padding(.bottom, raised ? (size > .xLarge ? 146 : 122) : 30)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { tall = $0 }
+        .padding(.trailing, 60).padding(.bottom, foot)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: [model.activeSkip != nil, model.undo != nil, model.upNextLeftMs != nil, hidden, raised])
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        // The card is as wide as half the screen, and subtitles stand where it is.
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
-        .onChange(of: !hidden && model.upNextLeftMs != nil && height > 0, initial: true) { model.cardShare = $1 ? 128 / height : 0 }
+        .onChange(of: any && raised ? foot + tall : 0, initial: true) { top = $1 }
+        // The card is as wide as half the screen, and subtitles stand where it is; over the controls the narrow ones reach them too.
+        .onChange(of: height == 0 || !any ? 0 : raised ? (foot + tall + BarsRoom.gap) / height : model.upNextLeftMs != nil ? 128 / height : 0, initial: true) { model.cardShare = $1 }
     }
 
     private func skip(_ s: SkipSegment) -> some View {
@@ -204,8 +210,8 @@ struct PlayerWords: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .environment(\.layoutDirection, PanelWords.direction)
-        // Below the controls while they are up, and beside an open panel.
-        .padding(.top, model.controlsShown && model.panel == nil && !model.awaitingFrame ? 84 : 24).padding(.leading, 60).padding(.trailing, model.panel == nil ? 60 : PlayerPanel.width + 56)
+        // Below the controls while they are up, beside an open panel too.
+        .padding(.top, model.controlsShown && !model.awaitingFrame ? 84 : 24).padding(.leading, 60).padding(.trailing, model.panel == nil ? 60 : PlayerPanel.width + 56)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(Motion.quick, value: model.controlsShown)
         .onChange(of: model.tools.toast) { _, t in if let t { System.announce(t) } }

@@ -38,13 +38,32 @@ final class PlayerInput {
         })
     }
 
+    // MARK: How long the controls stay
+
+    /// Seconds after the last thing done with them.
+    static func controlsStay(paused: Bool) -> Double { 4 }
+
+    /// What is open on the controls or has a finger on it. They stay for as long, and the whole time again after it.
+    enum Hold: Hashable { case menu, line, volume }
+    private(set) var holds: Set<Hold> = []
+
+    func hold(_ what: Hold, _ on: Bool, _ model: PlayerModel) {
+        if on { holds.insert(what) } else if holds.remove(what) == nil { return }
+        if what == .menu, !on { menuGone = ProcessInfo.processInfo.systemUptime }
+        model.activity()
+    }
+
+    /// The tap that put a menu away is the menu's: it may reach the film under it too.
+    var tapIsMenus: Bool { holds.contains(.menu) || ProcessInfo.processInfo.systemUptime - menuGone < 0.4 }
+    private var menuGone = -1.0
+
     /// A film that rests has its controls up, whoever paused it, till they are tapped away. And controls that leave
-    /// by themselves would take what VoiceOver stands on.
+    /// by themselves would take what VoiceOver stands on, or an open panel or page of the system's leads back to.
     func tick(_ model: PlayerModel) {
         let rests = model.state.paused && !model.awaitingFrame
         if rests, !rested { model.activity() }
         rested = rests
-        if model.controlsShown, rests || UIAccessibility.isVoiceOverRunning { model.lastActivity = Date() }
+        if model.controlsShown, rests || !holds.isEmpty || model.panel != nil || !System.isActive || UIAccessibility.isVoiceOverRunning { model.lastActivity = Date() }
     }
     private var rested = false
 

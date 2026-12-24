@@ -685,7 +685,7 @@ final class PlayerModel {
         input.tick(self)
         // An open menu hangs from them.
         if PanelDesk.hasKeys { lastActivity = Date() }
-        if controlsShown, controlsMayGo, Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) { controlsShown = false }
+        if controlsShown, controlsMayGo, Date().timeIntervalSince(lastActivity) > PlayerInput.controlsStay(paused: state.paused) { controlsShown = false }
     }
 
     /// A film ended with the sleep timer on, or nothing follows it by itself; it stays on its last picture.
@@ -827,6 +827,8 @@ final class PlayerModel {
     private var subtitleRoom = (foot: 0.0, height: 1.0)
     /// How far up from the foot of the window the main line stands, 0 to 1.
     var mainLineFoot: Double { subtitleRoom.foot + max(0, 1 - footPos / 100) * subtitleRoom.height + look.marginY / 720 }
+    /// The same without the controls.
+    var lineFootAtRest: Double { subtitleRoom.foot + (styledSubtitle ? 0 : look.marginY / 100) * subtitleRoom.height + look.marginY / 720 }
     var secondOnTop: Bool { rules.secondOnTop }
     var secondScale: Double { rules.secondScale }
     /// mpv draws the second line only where this app can't: in the small window.

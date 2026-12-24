@@ -78,6 +78,11 @@ struct PlayerStage: View {
     @State private var pressed = false
     /// How much of the height the controls take from the subtitles while they are up.
     @State private var cover = 0.0
+    /// How far up from the foot what stands over them at the right reaches: Skip Intro, Up Next.
+    @State private var pills: CGFloat = 0
+    @State private var room = CGSize.zero
+    /// How far up the foot of the controls reaches; as good as always this.
+    @State private var foot: CGFloat = 118
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     struct Skipped: Equatable { var forward: Bool, seconds: Int, turn: Int }
@@ -86,7 +91,7 @@ struct PlayerStage: View {
     private var covered: Bool { model.awaitingFrame || model.failure != nil }
 
     var body: some View {
-        let bars = model.controlsShown && !covered && !model.end.on && model.panel == nil && model.prompt == nil
+        let bars = model.controlsShown && !covered && !model.end.on && model.prompt == nil
         ZStack {
             PhoneVideo(model.player)
                 .scaleEffect(1 - min(drawn, 300) / 1400).offset(y: drawn * 0.55)
@@ -97,9 +102,9 @@ struct PlayerStage: View {
             if !covered, model.state.buffering || model.state.seeking, !bars { ProgressView().controlSize(.large).tint(.white).allowsHitTesting(false).transition(.opacity) }
             if let skipped { SkipSign(skipped: skipped).transition(.opacity) }
             // Not only unseen: VoiceOver would find them, and iOS would show no volume of its own.
-            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, cover: $cover).transition(.opacity) } }
+            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, cover: $cover, pills: pills, room: room, foot: $foot).transition(.opacity) } }
                 .animation(Motion.pick(bars ? Motion.quick : .easeOut(duration: 0.35), reduce: reduceMotion), value: bars && drawn == 0)
-            PlayerPills(model: model, app: app, raised: bars)
+            PlayerPills(model: model, app: app, over: bars ? foot : nil, top: $pills)
             if model.tools.held != nil { FastSign(model: model).transition(.opacity) }
             PlayerCover(model: model, app: app)
             PlayerPanel(model: model, app: app)
@@ -108,6 +113,7 @@ struct PlayerStage: View {
             PlayerWords(model: model)
             NextAskWatch(model: model)
         }
+        .onGeometryChange(for: CGSize.self, of: \.size) { room = $0 }
         .modifier(RateKeeper(model: model))
         .onChange(of: bars ? cover : 0) { model.coverShare = $1 }
         .foregroundStyle(Theme.ink)
@@ -128,6 +134,7 @@ struct PlayerStage: View {
     private func tap(_ at: CGPoint, _ width: CGFloat) {
         guard !covered, model.prompt == nil else { return }
         if model.panel != nil { return model.closePanels() }
+        if model.input.tapIsMenus { return model.activity() }
         waiting?.cancel()
         switch taps.tap(TapSkips.side(at.x, of: width), at: ProcessInfo.processInfo.systemUptime) {
         case .waits:

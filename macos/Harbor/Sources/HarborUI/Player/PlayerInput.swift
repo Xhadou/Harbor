@@ -33,6 +33,9 @@ final class PlayerInput {
         on(NSApplication.didBecomeActiveNotification) { if NSApp.windows.allSatisfy({ !$0.isMiniaturized }) { $0.back() } }
     }
 
+    /// How many seconds the controls stay after the last thing done.
+    static func controlsStay(paused: Bool) -> Double { paused ? 4.5 : 1.8 }
+
     func tick(_ model: PlayerModel) { model.pointerLeft() }
 
     func stop() {
