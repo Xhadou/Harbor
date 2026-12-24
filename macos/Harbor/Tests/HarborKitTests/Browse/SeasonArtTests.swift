@@ -27,7 +27,7 @@ struct SeasonArtTests {
             return HTTPResponse(status: 200, body: Data(#"{"data":{"Page":{"media":[\#(media.joined(separator: ","))]}}}"#.utf8))
         }
         let b = browsing(http)
-        let all = await b.franchise(of: Meta(id: "tt1", type: "series", name: "Part 1"), facts: nil)
+        let all = await b.franchise(of: Meta(id: "anilist:1", type: "series", name: "Part 1"), facts: nil)
         #expect(all.map(\.meta.name) == (1...7).map { "Part \($0)" } && all.first?.isCurrent == true)
         #expect(FranchiseEntry.ahead(all).map(\.meta.releaseInfo) == ["2007"])
     }
