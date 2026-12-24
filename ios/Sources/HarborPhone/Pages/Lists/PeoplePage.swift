@@ -10,7 +10,6 @@ struct PeoplePage: View {
 
 private struct PeopleList: View {
     @Bindable var people: PeopleModel
-    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let bands = Self.bands(people.shown)

@@ -26,7 +26,6 @@ struct CastPart: View {
 struct PeopleShelf: View {
     let title: String
     let people: [PersonRef]
-    @Environment(\.zoom) private var zoom
 
     var body: some View {
         Shelf(title, items: people) { p in

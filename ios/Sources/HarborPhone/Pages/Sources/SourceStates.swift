@@ -73,7 +73,7 @@ struct SourcesNone: View {
             Nothing(symbol: "wifi.exclamationmark", title: tr("No source returned a stream"), text: SourceFailures.said(desk.failures), action: tr("Try again")) { finder.turn += 1 }
         } else if found.raw == 0 {
             Nothing(symbol: "magnifyingglass", title: tr("No sources found"),
-                    text: desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }
+                    text: desk.asked == 0 ? nil : desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }
         } else if SourcePick.stillInCinemas(daysOut: daysOut, reasons: found.dropped, found: found.raw) {
             Nothing(symbol: "calendar", title: tr("Not out yet"), text: tr("No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise."),
                     action: off ? nil : tr("Show everything anyway")) { finder.loosen(.off, app) }
