@@ -14,6 +14,7 @@ struct FileNotes: Hashable, Sendable {
 
     init() {}
 
+    #if os(macOS)
     /// Nothing of a file that isn't whole. What it points to elsewhere is never fetched.
     init(_ data: Data) {
         guard let doc = try? XMLDocument(data: data, options: [.nodeLoadExternalEntitiesNever]) else { return }
@@ -41,6 +42,10 @@ struct FileNotes: Hashable, Sendable {
         func thumb(_ aspect: String) -> XMLElement? { thumbs.first { $0.attribute(forName: "aspect")?.stringValue == aspect && $0.attribute(forName: "season")?.stringValue.map(\.isEmpty) ?? true } }
         art = .init(poster: said(thumb("poster")), logo: said(thumb("clearlogo") ?? thumb("logo") ?? thumb("clearart")), backdrop: said(all("//fanart//thumb").first) ?? said(thumb("landscape")))
     }
+    #else
+    /// The phone has no folders of films to scan, and no XMLDocument to read one with.
+    init(_ data: Data) {}
+    #endif
 
     private static func number(_ s: String) -> Int? { Int(s.prefix { $0.isNumber }) }
 }
