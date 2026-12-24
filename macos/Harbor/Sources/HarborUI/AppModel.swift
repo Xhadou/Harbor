@@ -36,10 +36,11 @@ public final class AppModel {
     var trailer: TrailerRequest?
     /// The film plays in a window of its own and Harbor is there to browse.
     var playingAside = false
+    let sideDock = PlayerDock()
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
     /// The player or a trailer covers the window: nothing under it goes elsewhere.
-    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil || adding != nil || picturing != nil || TroubleDesk.shared.crash != nil }
+    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil || adding != nil || picturing != nil || extras.layoutStage != nil || TroubleDesk.shared.crash != nil }
     /// A source was picked, and its subtitles are being chosen before it starts.
     var choosingSubtitles: PlaybackRequest?
     /// Brings the window forward, or back when it was closed.
@@ -531,7 +532,7 @@ public final class AppModel {
         if key == nil { await seedDevAddons(shelf) }
         if let key { await carryIntoStremio(source, key) }
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
-        async let readAddons = ((try? await shelf.read()) ?? []).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
+        async let readAddons = withThoseHere(shelf).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem]? = key != nil ? try? await stremio.library(key!) : await vault.titles(p.syncId).map(\.item)
         let descriptors = await readAddons
         let found = descriptors.compactMap(Stremio.addonOf)
@@ -1032,7 +1033,8 @@ public final class AppModel {
                          source: LastSource(videoId: req.videoId, url: req.kept, addon: req.addon, bingeGroup: req.bingeGroup))
     }
 
-    func start(_ req: PlaybackRequest) {
+    /// `docked`: small, over the page it was asked from.
+    func start(_ req: PlaybackRequest, docked: Bool = false) {
         pointed = nil
         var req = req
         req.queueId = extras.lineup.claim(req)
@@ -1041,7 +1043,7 @@ public final class AppModel {
         extras.continued.played(req)
         if playback == nil { extras.taste.began() }
         // Something else plays in its own window: this takes its place.
-        let open = { withAnimation(Motion.pick(Motion.open, reduce: self.reduceMotion)) { self.playback = asked } }
+        let open = { withAnimation(Motion.pick(Motion.film, reduce: self.reduceMotion)) { self.place(docked: docked); self.playback = asked } }
         guard playback != nil else { return open() }
         extras.party.movingOn { leavePlayer?() }
         nextFrame(open)
@@ -1069,7 +1071,7 @@ public final class AppModel {
     }
 
     public func closePlayer() {
-        withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { playback = nil }
+        withAnimation(Motion.pick(Motion.film, reduce: reduceMotion)) { playback = nil }
         if let why = leavesAfterFilm {
             Task { await signOut(why) }
             return

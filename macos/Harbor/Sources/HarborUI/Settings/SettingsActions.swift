@@ -301,9 +301,10 @@ extension AppModel {
         guard let shelf = await addonShelf() else { return }
         do {
             let list = try await shelf.read()
-            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date() }
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date(); center.here = addonsHere(besides: shelf.stremio ? list : nil) }
         } catch {
             if center.shelf == nil { center.shelf = [] }
+            center.here = addonsHere(besides: shelf.stremio ? center.shelf : nil)
             center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
         }
     }
@@ -312,7 +313,7 @@ extension AppModel {
     /// written is made of the list as it is now, which another device may have changed: one that can't be read
     /// is never written over. One change waits for the one before.
     @discardableResult
-    func changeAddons(_ change: @escaping ([JSON.Object]) -> [JSON.Object]?) async -> Bool {
+    func changeAddons(quietly: Bool = false, _ change: @escaping ([JSON.Object]) -> [JSON.Object]?) async -> Bool {
         let earlier = center.shelfTurn
         let me = Task {
             _ = await earlier?.value
@@ -325,11 +326,14 @@ extension AppModel {
                 guard let next = change(before), next != before else { show(before); return false }
                 show(next)
                 try await shelf.write(before: before, next: next)
+                // What was taken off doesn't come back from this Mac's own list.
+                let kept = Set(next.compactMap(AddonManager.urlOf))
+                for a in before where !kept.contains(AddonManager.urlOf(a) ?? "") { dropHere(a) }
                 refreshHome()
                 return true
             } catch {
                 show(shown)
-                center.say(tr("Couldn't save the change. Try again."), bad: true)
+                if !quietly { center.say(tr("Couldn't save the change. Try again."), bad: true) }
                 return false
             }
         }
@@ -344,7 +348,7 @@ extension AppModel {
               let found = AddonManager.descriptor(url: url, manifest: manifest) else { return tr("Couldn't read that addon URL.") }
         if center.shelf == nil { await readShelf() }
         if center.shelf?.contains(where: { AddonManager.urlOf($0) == url }) == true { return nil }
-        return await changeAddons { AddonManager.add($0, found) } ? nil : tr("Install failed.")
+        return await extras.addons.apply(found, managed: nil) == nil ? tr("Install failed.") : nil
     }
 
     // MARK: Home rows

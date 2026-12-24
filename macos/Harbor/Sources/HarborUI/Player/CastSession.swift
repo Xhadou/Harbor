@@ -182,7 +182,8 @@ final class CastSession {
         let subtitle = burnsIn && canBurnIn ? subtitle : nil
         var convert = live || subtitle != nil
         if !reasons.isEmpty {
-            if let other = CastFit.best(model.sourceList.streams ?? [], on: caps), let opened = await open(other) {
+            let others = await model.sourceList.all(for: model.sourcesRequest)
+            if let other = CastFit.best(others, on: caps), let opened = await open(other) {
                 source = opened
                 swapped = opened
             } else if (try? await casting.canConvert()) == true {
@@ -191,7 +192,8 @@ final class CastSession {
                 let why = reasons.map { tr($0.words.key, $0.words.values) }.joined(separator: ", ")
                 let known = CastHelp.converter(message: "")
                 throw Stop(help: Help(title: tr(known.title),
-                    message: tr("{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.", ["deviceLabel": caps.label, "reasons": why]),
+                    message: !others.isEmpty ? tr("{deviceLabel} can't play this stream ({reasons}) and none of the {count} available alternatives match its capabilities.", ["deviceLabel": caps.label, "reasons": why, "count": others.count])
+                        : tr("{deviceLabel} can't decode this stream natively ({reasons}). Harbor uses ffmpeg to convert it into a format your TV understands.", ["deviceLabel": caps.label, "reasons": why]),
                     steps: known.steps.map { tr($0) }, device: d.name))
             }
         } else if CastFit.needsRepacking(source.url, kind: d.kind.rawValue), (try? await casting.canConvert()) == true {
@@ -242,6 +244,10 @@ final class CastSession {
         let look = model.subtitleLook
         style.fontSize = Int(look.size)
         style.color = look.color
+        style.borderColor = look.borderColor
+        style.borderSize = Int(look.borderSize.rounded())
+        style.bottomMargin = Int(look.marginY.rounded())
+        style.alignment = .init(rawValue: look.alignX) ?? .center
         return style
     }
 

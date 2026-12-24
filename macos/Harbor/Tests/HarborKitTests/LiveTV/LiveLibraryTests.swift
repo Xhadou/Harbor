@@ -197,6 +197,36 @@ struct LiveLibraryTests {
         #expect(net.asked == ["http://host:9191/", "http://host:9191/iptv/m3u", "http://host:9191/m3u"])
     }
 
+    /// The form's own field: empty, the guide is the server's.
+    @Test func anXtreamSignInCanHaveAGuideOfItsOwn() throws {
+        var f = PlaylistForm()
+        f.kind = .xtream; f.server = "http://host/"; f.username = "u"; f.password = "p w"
+        let own = f.entry(id: "x")
+        #expect(own.guideUrls == ["http://host/xmltv.php?username=u&password=p%20w"])
+        #expect(PlaylistForm(own).epgUrl.isEmpty)
+        f.epgUrl = "https://guide.test/epg.xml"
+        let other = f.entry(id: "x")
+        #expect(other.guideUrls == ["https://guide.test/epg.xml"] && PlaylistForm(other).epgUrl == "https://guide.test/epg.xml")
+    }
+
+    @Test func aLargePlaylistsFilmsComeInParts() async throws {
+        let films = (0..<5000).map { #"{"stream_id":\#($0),"name":"Film \#($0), {x}","stream_type":"movie"}"# }.joined(separator: ",")
+        let net = FakeLive { url in
+            if url.contains("get_vod_streams") { return Data("[\(films)]".utf8) }
+            if url.contains("get_series") && !url.contains("categories") { return Data(#"[{"series_id":1,"name":"One"}]"#.utf8) }
+            return Data("[]".utf8)
+        }
+        var f = PlaylistForm()
+        f.kind = .xtream; f.server = "http://host"; f.username = "u"; f.password = "p"
+        let parts = Locked<[VodPart]>([])
+        let all = try await Folder().library(net).films(f.entry(id: "x"), container: .ts, arriving: { p in parts.withLock { $0.append(p) } })
+        #expect(all.films.count == 5000 && all.series.count == 1)
+        let first = try #require(parts.withLock { $0 }.first)
+        #expect(first.films && first.read == 2000 && first.total == 5000 && first.library.films.count == 2000 && first.library.films("film 12", first.names).count == 111)
+        // The same as all at once.
+        #expect(try await Folder().library(net).films(f.entry(id: "x"), container: .ts).films == all.films)
+    }
+
     @Test func aFileStaysOnThisMac() async throws {
         let folder = Folder(), secrets = MemoryStore(), net = FakeLive { _ in throw LiveFailure("asked") }
         let s = PlaylistForm.file(id: "pl-f", name: "From a file"), lib = folder.library(net, secrets: secrets)

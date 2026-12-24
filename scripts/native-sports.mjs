@@ -96,11 +96,18 @@ const data = {
   racingVenues: RACING_VENUES,
   circuits,
   esports: ESPORTS_GAMES,
-  /** The drawings a title's publisher or OpenDota shows. */
+  /** The drawings a title's publisher, OpenDota or the game's own files show, floor by floor where there are several. */
   esportsMaps: Object.fromEntries(
-    Object.entries({ dota2: "dota", lol: "lol", valorant: "valorant" }).map(([title, kind]) => [
+    Object.entries({ dota2: "dota", lol: "lol", valorant: "valorant", cs2: "cs2" }).map(([title, kind]) => [
       title,
-      ESPORTS_MAPS[kind].map(({ id, name, image, source }) => ({ id, name, image, source })),
+      ESPORTS_MAPS[kind].map(({ id, name, image, fallbackImage, source, layers }) => ({
+        id,
+        name,
+        image,
+        fallbackImage,
+        source,
+        layers,
+      })),
     ]),
   ),
   words: [

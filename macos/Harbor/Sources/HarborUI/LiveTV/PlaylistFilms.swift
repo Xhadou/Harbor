@@ -21,6 +21,9 @@ final class PlaylistFilms {
     private(set) var open: VodSeries?
     private(set) var opening = false
     private(set) var places: [String: VodPlace]
+    /// How much of a large playlist is here, while the rest comes in.
+    private var parts: [Bool: (read: Int, total: Int)] = [:]
+    var coming: (read: Int, total: Int)? { parts[tab == .films] }
     @ObservationIgnored private var names = VodLibrary.Names(VodLibrary())
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var asking: Task<Void, Never>?
@@ -68,10 +71,15 @@ final class PlaylistFilms {
         let had = !library.films.isEmpty || !library.series.isEmpty
         if had { refreshing = true } else { phase = .loading }
         let container = live.container, keeper = live.library
+        parts = [:]
+        // One that is here already stays as it is until the new one is whole.
+        let id = s.id
+        let took: @Sendable (VodPart) -> Void = { [weak self] p in Task { @MainActor in self?.take(p, of: id) } }
+        let arriving = had ? nil : took
         loading = Task {
-            defer { if !Task.isCancelled { refreshing = false } }
+            defer { if !Task.isCancelled { refreshing = false; parts = [:] } }
             do {
-                let l = try await keeper.films(s, container: container, force: force)
+                let l = try await keeper.films(s, container: container, force: force, arriving: arriving)
                 let n = await Task.detached(priority: .userInitiated) { VodLibrary.Names(l) }.value
                 guard !Task.isCancelled else { return }
                 library = l; names = n
@@ -85,6 +93,16 @@ final class PlaylistFilms {
                 else { phase = .failed((error as? LiveFailure) ?? LiveFailure(error.localizedDescription)) }
             }
         }
+    }
+
+    /// A part of a playlist that has nothing to show yet.
+    private func take(_ p: VodPart, of id: String) {
+        guard id == activeId, loading?.isCancelled == false, phase == .loading || !parts.isEmpty, p.read > (parts[p.films]?.read ?? 0) else { return }
+        parts[p.films] = (p.read, p.total)
+        if p.films { library.films = p.library.films } else { library.series = p.library.series }
+        names.take(p.names, films: p.films)
+        find()
+        phase = .ready
     }
 
     private func find() { films = library.films(query, names); series = library.series(query, names) }

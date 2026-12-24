@@ -37,6 +37,9 @@ public final class TroubleDesk {
         return l
     }
 
+    /// What the player that is on has said so far.
+    var heard: [PlayerLog.Said] { log?.heard ?? [] }
+
     /// Everything mpv said during the last film; nil before there was one.
     func playerLogText() async -> String? { await PlayerLog.text(of: Self.logFile, latest: log) }
     private static var logFile: URL { AppPaths.support.appending(path: PlayerLog.name) }

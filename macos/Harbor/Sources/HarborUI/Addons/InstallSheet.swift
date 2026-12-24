@@ -38,6 +38,7 @@ struct InstallSheet: View {
     @State var link: String
     let managed: JSON.Object?
     @State private var found: JSON.Object?
+    @State private var here = false
     @State private var match = AddonInstall.Match.new
     @State private var problem: String?
     @State private var phase = Phase.asking
@@ -136,8 +137,9 @@ struct InstallSheet: View {
 
     private var done: some View {
         VStack(spacing: 12) {
-            InstallDone(name: found.map(AddonManager.nameOf) ?? "", update: update)
+            InstallDone(name: found.map(AddonManager.nameOf) ?? "", update: update, here: here)
             Button(tr("Done")) { dismiss() }.buttonStyle(PillButton(on: true, large: true)).keyboardShortcut(.defaultAction).padding(.top, 8)
+                .background { Button("") { dismiss() }.keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
     }
@@ -154,7 +156,7 @@ struct InstallSheet: View {
         Task {
             if model.center.shelf == nil { await model.readShelf() }
             let a = await desk.read(url)
-            if let a { match = AddonInstall.match(a, in: model.center.shelf ?? [], managed: managed.flatMap(AddonManager.urlOf)) } else { problem = tr("Couldn't read that addon URL.") }
+            if let a { match = AddonInstall.match(a, in: desk.all, managed: managed.flatMap(AddonManager.urlOf)) } else { problem = tr("Couldn't read that addon URL.") }
             found = a
             phase = .asking
         }
@@ -166,9 +168,9 @@ struct InstallSheet: View {
         Task {
             // Long enough to be seen; most answers come at once.
             async let shown: Void? = try? Task.sleep(for: .milliseconds(500))
-            let ok = await desk.apply(found, managed: managed.flatMap(AddonManager.urlOf))
+            let kept = await desk.apply(found, managed: managed.flatMap(AddonManager.urlOf))
             _ = await shown
-            if ok { phase = .done } else { problem = tr("Install failed."); phase = .asking }
+            if let kept { here = kept == .here; phase = .done } else { problem = tr("Install failed."); phase = .asking }
         }
     }
 }
@@ -176,11 +178,13 @@ struct InstallSheet: View {
 struct InstallDone: View {
     let name: String
     let update: Bool
+    /// Only on this Mac: the account couldn't be written.
+    var here = false
 
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: "checkmark").font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.ink).frame(width: 64, height: 64).background(Theme.fill, in: .circle)
-            Text(update ? tr("Updated") : tr("Installed")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.ink)
+            Text(update ? tr("Updated") : here ? tr("Installed locally") : tr("Installed")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.ink)
             Text("\(name) \(update ? tr("is now using your new configuration.") : tr("is ready. Open Discover or hit Play on a title to use it."))")
                 .font(Typeface.lead).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
@@ -197,6 +201,7 @@ struct SetupSheet: View {
     let addon: DirectoryAddon
     let managed: String?
     @State private var link = ""
+    @State private var here = false
     @State private var phase = Phase.asking
     @State private var state = SetupState.loading
     @State private var turn = 0
@@ -253,7 +258,7 @@ struct SetupSheet: View {
         case .installing:
             VStack(spacing: 14) { ProgressView(); Text(tr("Installing {name}", ["name": addon.name])).font(Typeface.lead).foregroundStyle(Theme.ink) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.canvas.opacity(0.94)).transition(.opacity)
-        case .done(let name, let update): InstallDone(name: name, update: update).frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.canvas.opacity(0.94)).transition(.opacity)
+        case .done(let name, let update): InstallDone(name: name, update: update, here: here).frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.canvas.opacity(0.94)).transition(.opacity)
         }
     }
 
@@ -265,8 +270,9 @@ struct SetupSheet: View {
         Task {
             guard let a = await desk.read(url) else { phase = .failed(tr("Couldn't read that addon URL.")); return }
             if model.center.shelf == nil { await model.readShelf() }
-            let update = AddonInstall.match(a, in: model.center.shelf ?? [], managed: managed) != .new
-            guard await desk.apply(a, managed: managed) else { phase = .failed(tr("Install failed.")); return }
+            let update = AddonInstall.match(a, in: desk.all, managed: managed) != .new
+            guard let kept = await desk.apply(a, managed: managed) else { phase = .failed(tr("Install failed.")); return }
+            here = kept == .here
             phase = .done(AddonManager.nameOf(a), update: update)
             try? await Task.sleep(for: .seconds(2))
             dismiss()

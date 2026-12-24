@@ -559,7 +559,7 @@ struct TitleView: View {
             TrailerSoundButton(model: model, trailer: trailer, title: t, place: .title).padding(.trailing, Theme.pageInset).padding(.bottom, 56)
         }
         .runsTrailer(trailer, .title, model: model, title: t, meta: title.meta,
-                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && model.trailer == nil)
+                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && !model.docked && model.trailer == nil)
         .modifier(ScrollUpTrailer(on: model.settings?["scrollUpTrailer"]?.bool == true && active && !trailers.isEmpty && !model.playerCovers && model.trailer == nil, open: watchTrailer))
         .id("top")
     }

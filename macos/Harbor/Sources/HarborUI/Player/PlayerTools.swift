@@ -19,6 +19,13 @@ final class PlayerTools {
     var shortcuts = false
     var console = false
     var editing = false
+    /// What the editor makes believe is on, and how its buttons look then.
+    var scene = PlayerLayout.Scene.film { didSet { if scene != oldValue { poses = [:]; editedControl = nil; editedPanel = nil } } }
+    var poses: [PlayerLayout.Control: String] = [:]
+    /// The editor was closed with something not saved.
+    var askUnsaved = false
+    @ObservationIgnored var unsaved: () -> Bool = { false }
+    @ObservationIgnored var endEditing: () -> Void = {}
     /// The control picked in the layout editor.
     var editedControl: PlayerLayout.Control? { didSet { if editedControl != nil { editedPanel = nil } } }
     /// Or what floats over the film.
@@ -52,6 +59,8 @@ final class PlayerTools {
     private(set) var volumeShown = false
     private(set) var delayShown = false
     private(set) var toast: String?
+    /// What the line is about was saved, and can be shown in Finder.
+    private(set) var toastFile: URL?
 
     @ObservationIgnored private var hiding: [String: Task<Void, Never>] = [:]
 
@@ -98,7 +107,7 @@ final class PlayerTools {
             else if episodes { episodes = false }
             else if shortcuts { shortcuts = false }
             else if console { console = false }
-            else if editing { editing = false }
+            else if editing { closeEditor() }
             else if lookOptions { lookOptions = false }
             else if namingLook { namingLook = false }
             else if bar != nil { bar = nil }
@@ -106,6 +115,11 @@ final class PlayerTools {
             else { closed = false }
         }
         return closed
+    }
+
+    /// Asks first where something would be lost.
+    func closeEditor() {
+        if askUnsaved { askUnsaved = false } else if unsaved() { askUnsaved = true } else { endEditing() }
     }
 
     func say(_ icon: String, _ title: String, _ value: String) {
@@ -123,8 +137,8 @@ final class PlayerTools {
         hide("delay", after: 1.8) { $0.delayShown = false }
     }
 
-    func tell(_ text: String, for seconds: Double = 5.2) {
-        withAnimation(Motion.quick) { toast = text }
+    func tell(_ text: String, for seconds: Double = 5.2, file: URL? = nil) {
+        withAnimation(Motion.quick) { toast = text; toastFile = file }
         hide("toast", after: seconds) { $0.toast = nil }
     }
 

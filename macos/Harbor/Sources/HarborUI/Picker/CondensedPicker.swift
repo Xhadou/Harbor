@@ -251,7 +251,7 @@ private struct CondensedRow: View {
         let s = source.source.parsed, facts = SourceDescription.facts(s), failed = model.failedSources.has(s.stream)
         let actions = wide && SourceActions.has(s, model)
         return HStack(spacing: 16) {
-            PickerAddonLogo(logo: state.logos[s.stream.addonId], size: 34)
+            PickerAddonLogo(logo: state.logos[s.stream.addonId], id: s.stream.addonId, name: s.stream.addonName, size: 34)
             VStack(alignment: .leading, spacing: 4) {
                 Flow(spacing: 8) {
                     Text(Words.current.text(facts.quality)).font(.system(size: 14, weight: .semibold)).foregroundStyle(failed ? Theme.inkMuted : Theme.ink)

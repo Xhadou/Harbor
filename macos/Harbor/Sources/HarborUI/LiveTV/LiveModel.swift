@@ -16,6 +16,7 @@ final class LiveModel {
     @ObservationIgnored let library: LiveLibrary
     @ObservationIgnored let files: SealedFiles
     @ObservationIgnored let shelf: LiveShelf
+    @ObservationIgnored let titles: LiveTitleDesk
 
     private(set) var sources: [PlaylistSource] = []
     /// The list has been read once: before that an empty one says nothing.
@@ -81,8 +82,8 @@ final class LiveModel {
         var ready = false
     }
 
-    init(app: AppModel, profile: Profile, library: LiveLibrary, files: SealedFiles) {
-        self.app = app; self.profile = profile; self.library = library; self.files = files
+    init(app: AppModel, profile: Profile, library: LiveLibrary, files: SealedFiles, titles: LiveTitleDesk) {
+        self.app = app; self.profile = profile; self.library = library; self.files = files; self.titles = titles
         shelf = LiveShelf(store: files, profile: profile.syncId)
         activeId = shelf.choice("active")
         favorites = shelf.favorites
@@ -513,8 +514,11 @@ final class LiveModel {
     // MARK: Playing
 
     /// `slot`: a programme that is over, from the provider's archive where it has one.
-    func play(_ ch: LiveChannel, _ slot: GuideSlot? = nil) {
+    /// `docked`: small, over the page of the match it shows.
+    func play(_ ch: LiveChannel, _ slot: GuideSlot? = nil, docked: Bool = false) {
         let ch = home?.channel(ch.id) ?? ch
+        if seat == nil, app.extras.party.joined { return leaveParty(for: ch) { [weak self] in self?.play(ch, slot, docked: docked) } }
+        if seat != nil, !docked { app.expandPlayer() }
         if let slot, let g = guide?.guide, let url = Catchup.url(ch, startMs: slot.startMs, endMs: slot.endMs, nowMs: nowMs()) {
             var r = LiveModel.request(ch, now: g.programme(slot), url: url, name: g.title(slot))
             r.replay = true
@@ -525,7 +529,17 @@ final class LiveModel {
         if let seat { return seat.go(to: ch, from: seat.open ? neighbours(of: ch, in: seat.browse) : nil) }
         tuned = ch
         played(ch)
-        app.start(LiveModel.request(ch, now: guide?.now(ch, nowMs()).current))
+        app.start(LiveModel.request(ch, now: guide?.now(ch, nowMs()).current), docked: docked)
+    }
+
+    /// A room can't follow a channel: whoever wants one goes alone, if they say so (together-leave-for-live-modal.tsx).
+    private func leaveParty(for ch: LiveChannel, then go: @escaping () -> Void) {
+        app.desk.ask { [app] close in
+            ConfirmDialog(title: tr("Watch Live TV?"),
+                          text: tr("Live TV can't be synced in a watch party, so playing {name} will leave your party. Everyone else can keep watching together.", ["name": ch.name]),
+                          action: tr("Leave & watch live"), danger: false, dismiss: tr("Stay in party"),
+                          go: { app.extras.party.leave(); app.nextFrame(go) }, close: close)
+        }
     }
 
     /// The channel a playback is of.
@@ -587,12 +601,14 @@ final class LiveDesk {
     private(set) lazy var recorder = Recorder(app: app)
     private lazy var library = LiveLibrary(files: files, guides: AppPaths.caches.appending(path: "guides"))
 
+    private lazy var titles = LiveTitleDesk(app: app)
+
     init(app: AppModel) { self.app = app }
 
     /// Kids have no Live TV.
     var model: LiveModel? {
         guard let p = app.active, !p.kid else { return nil }
-        if current?.profile.syncId != p.syncId { current = LiveModel(app: app, profile: p, library: library, files: files) }
+        if current?.profile.syncId != p.syncId { current = LiveModel(app: app, profile: p, library: library, files: files, titles: titles) }
         return current
     }
 
@@ -608,6 +624,7 @@ final class LiveDesk {
     /// What can be fetched again; what somebody keeps, and playlists from files, stay.
     func clearCaches() async {
         await library.clear()
+        await titles.clear()
         if let c = current, c.known { c.reload() }
     }
 

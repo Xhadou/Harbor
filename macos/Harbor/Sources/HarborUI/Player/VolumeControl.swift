@@ -19,7 +19,7 @@ struct VolumeControl: View {
     var body: some View {
         HStack(spacing: 6) {
             Button { model.setMuted(!state.muted); model.sayVolume() } label: {
-                Image(systemName: Self.icon(state)).font(.system(size: 19, weight: .medium)).contentTransition(.symbolEffect(.replace))
+                Image(systemName: posed.map { $0 == "muted" ? "speaker.slash.fill" : "speaker.wave.2.fill" } ?? Self.icon(state)).font(.system(size: 19, weight: .medium)).contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(BarButton()).help(state.muted ? tr("Unmute") : tr("Mute"))
             .overlay(alignment: .bottom) {
@@ -66,7 +66,8 @@ struct VolumeControl: View {
             .buttonStyle(BarButton(size: 32)).help(label).accessibilityLabel(label)
     }
 
-    private var shown: Double { state.muted ? 0 : state.volume }
+    private var posed: String? { model.pose(.volume) }
+    private var shown: Double { posed == "muted" ? 0 : posed != nil ? max(state.volume, 70) : state.muted ? 0 : state.volume }
 
     private func slider(upright: Bool) -> some View {
         let most = model.extras.volumeMax, now = shown

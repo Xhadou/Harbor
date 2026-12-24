@@ -224,12 +224,24 @@ private struct CopyChooser: View {
     let online: (@MainActor () -> Void)?
     let close: () -> Void
     @State private var starting: String?
+    /// "Watch from the beginning" with several files: then which one.
+    @State private var fromStart = false
+    @State private var remember = false
+
+    /// Where the title was left, when that is worth a question.
+    private var left: Int? { saving ? nil : (request.startMs ?? model.resumeMs(request.title, videoId: request.videoId)).flatMap { $0 > 5000 ? $0 : nil } }
 
     private var files: [LocalFile] { copies.compactMap { if case .local(let f) = $0 { f } else { nil } } }
     private var servers: [ServerCopy] { copies.compactMap { if case .server(let c) = $0 { c } else { nil } } }
 
     var body: some View {
-        Chooser(title: heading, note: note, poster: poster, sections: sections, close: close) { EmptyView() }
+        VStack(alignment: .leading, spacing: 14) {
+            Chooser(title: heading, note: note, poster: poster, sections: sections, close: close) { EmptyView() }
+            // From now on Play goes there by itself.
+            if online != nil, !files.isEmpty, servers.isEmpty {
+                Toggle(tr("Remember my choice"), isOn: $remember).toggleStyle(.checkbox).font(Typeface.body).foregroundStyle(Theme.inkMuted).padding(.horizontal, 12)
+            }
+        }
             .task { await model.servers.watchHealth() }
     }
 
@@ -249,21 +261,23 @@ private struct CopyChooser: View {
     private var sections: [ChoiceSection] {
         var out: [ChoiceSection] = []
         if !files.isEmpty {
-            out.append(ChoiceSection(id: "files", title: tr("This device"), choices: files.map { f in
+            var lines = files.map { f in
                 Choice(id: f.path, menu: [.init(title: tr("Play this version")) { play(.local(f)) }, .init(title: tr("Show in folder")) { model.showInFinder(f) }], press: { play(.local(f)) }) { lit in
-                    HeldLine(copy: .local(f), lit: lit, busy: starting == f.path)
+                    HeldLine(copy: .local(f), title: files.count == 1 && online != nil ? left.map { "\(tr("Continue from last watched")) · \(clockText(Double($0) / 1000))" } ?? tr("Watch my local copy") : nil, lit: lit, busy: starting == f.path)
                 }
-            }))
+            }
+            if left != nil, online != nil, !fromStart {
+                lines.append(Choice(id: "again", press: { if files.count == 1 { fromStart = true; play(.local(files[0])) } else { withAnimation(Motion.quick) { fromStart = true } } }) { lit in
+                    PlainLine(symbol: "arrow.counterclockwise", title: tr("Watch from the beginning"), lit: lit)
+                })
+            }
+            out.append(ChoiceSection(id: "files", title: fromStart && files.count > 1 ? tr("Watch from the beginning") : tr("This device"), choices: lines))
         }
+        if fromStart, files.count > 1 { return out }
         if !servers.isEmpty { out.append(ChoiceSection(id: "servers", title: tr("Home servers"), choices: servers.map(line))) }
         if let online {
-            out.append(ChoiceSection(id: "online", title: tr("Streaming sources"), choices: [Choice(id: "online", press: { close(); online() }) { lit in
-                HStack(spacing: 14) {
-                    Image(systemName: "globe").font(.system(size: 16)).foregroundStyle(Theme.inkMuted).frame(width: 34, height: 34).background(Theme.elevated, in: .rect(cornerRadius: 8))
-                    Text(tr("Browse addon sources")).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
-                    Spacer(minLength: 0)
-                    PlayMark(lit: lit, symbol: "chevron.forward")
-                }
+            out.append(ChoiceSection(id: "online", title: tr("Streaming sources"), choices: [Choice(id: "online", press: { if remember { model.choose(.online) }; close(); online() }) { lit in
+                PlainLine(symbol: "globe", title: tr("Browse addon sources"), lit: lit, mark: "chevron.forward")
             }]))
         }
         return out
@@ -292,9 +306,28 @@ private struct CopyChooser: View {
     private func play(_ c: HeldCopy) {
         guard starting == nil else { return }
         starting = c.id
+        var r = request
+        if case .local = c { if fromStart { r.startMs = 0 }; if remember { model.choose(.local) } }
         Task {
-            await model.play(c, for: request)
+            await model.play(c, for: r)
             starting = nil
+        }
+    }
+}
+
+/// A line with a sign and a few words.
+private struct PlainLine: View {
+    let symbol: String
+    let title: String
+    let lit: Bool
+    var mark = "play.fill"
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Theme.inkMuted).frame(width: 34, height: 34).background(Theme.elevated, in: .rect(cornerRadius: 8))
+            Text(title).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
+            Spacer(minLength: 0)
+            PlayMark(lit: lit, symbol: mark)
         }
     }
 }
@@ -302,6 +335,8 @@ private struct CopyChooser: View {
 /// A file at home in one line: whose it is, its name, and what is known of it.
 struct HeldLine: View {
     let copy: HeldCopy
+    /// In place of the file's name, where there is only this one.
+    var title: String?
     var state = HomeServers.Health.active
     let lit: Bool
     var busy = false
@@ -317,12 +352,12 @@ struct HeldLine: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
+                    Text(title ?? name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
                     if playedLast {
                         Label(tr("Played last"), systemImage: "clock.arrow.circlepath").font(Typeface.caption.weight(.semibold)).foregroundStyle(Theme.accent).fixedSize()
                     }
                 }
-                Text(([place, Words.current.text(facts.quality)] + facts.facts).joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                Text(([title == nil ? place : name, Words.current.text(facts.quality)] + facts.facts).joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1)
             }
             Spacer(minLength: 0)
             if state != .active {

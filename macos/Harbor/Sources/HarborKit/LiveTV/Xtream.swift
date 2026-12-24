@@ -40,7 +40,10 @@ public struct Xtream: Sendable {
         try Self.rows(try await ask(action), make)
     }
 
-    static func rows<T>(_ b: [UInt8], _ make: (JSON, Int) -> T?) throws -> [T] {
+    /// `part` is handed what was made of each few thousand rows, how many were read and how many there are.
+    static func rows<T>(_ b: [UInt8], _ make: (JSON, Int) -> T?, part: (([T], Int, Int) -> Void)? = nil) throws -> [T] {
+        let total = part == nil ? 0 : count(b)
+        var told = 0
         guard let open = b.firstIndex(where: { $0 > 0x20 && $0 < 0x80 }), b[open] == UInt8(ascii: "[") else {
             guard (try? JSON(parsing: b)) != nil else { throw notJSON }
             return []
@@ -52,6 +55,7 @@ public struct Xtream: Sendable {
             guard let j = try? JSON(parsing: Array(b[r])) else { throw notJSON }
             if let t = make(j, n) { out.append(t) }
             n += 1
+            if let part, n % 2000 == 0, n < total { part(Array(out[told...]), n, total); told = out.count }
         }
         while i < b.count {
             let c = b[i]
@@ -74,6 +78,21 @@ public struct Xtream: Sendable {
             i += 1
         }
         throw notJSON
+    }
+
+    /// How many rows a list has, read without making anything of them.
+    private static func count(_ b: [UInt8]) -> Int {
+        var depth = 0, quoted = false, skip = false, n = 0
+        for c in b {
+            if skip { skip = false; continue }
+            if quoted {
+                if c == UInt8(ascii: "\\") { skip = true } else if c == UInt8(ascii: "\"") { quoted = false }
+            } else if c == UInt8(ascii: "\"") { quoted = true } else if c == UInt8(ascii: "{") || c == UInt8(ascii: "[") {
+                depth += 1
+                if depth == 2, c == UInt8(ascii: "{") { n += 1 }
+            } else if c == UInt8(ascii: "}") || c == UInt8(ascii: "]") { depth -= 1 }
+        }
+        return n
     }
 
     private func categories(_ action: String) async throws -> [String: String] {
@@ -160,28 +179,30 @@ public struct Xtream: Sendable {
 
     // MARK: Films and series
 
-    public func films(baseId: String) async throws -> [LiveChannel] {
+    public typealias Part = @Sendable ([LiveChannel], _ read: Int, _ total: Int) -> Void
+
+    public func films(baseId: String, part: Part? = nil) async throws -> [LiveChannel] {
         async let named = categories("get_vod_categories")
         let rows = try await ask("get_vod_streams")
         let names = try await named
-        return try Self.rows(rows) { r, _ in
+        return try Self.rows(rows, { r, _ in
             guard let id = r["stream_id"]?.text else { return nil }
             if let t = r["stream_type"]?.string.map({ JS.trim($0).lowercased() }), !t.isEmpty, t != "movie", t != "vod" { return nil }
             return LiveChannel(id: "\(baseId)::xtvod::\(id)", name: Self.name(r["name"]) ?? "Movie \(id)", logo: r["stream_icon"]?.string.map(JS.trim).given,
                                group: r["category_id"]?.text.given.flatMap { names[$0] }, url: file("movie", id, r["container_extension"]), attrs: ["tvg-type": "movie"])
-        }
+        }, part: part)
     }
 
-    public func series(baseId: String) async throws -> [LiveChannel] {
+    public func series(baseId: String, part: Part? = nil) async throws -> [LiveChannel] {
         async let named = categories("get_series_categories")
         let rows = try await ask("get_series")
         let names = try await named
-        return try Self.rows(rows) { r, _ in
+        return try Self.rows(rows, { r, _ in
             guard let id = r["series_id"]?.text else { return nil }
             if let t = r["stream_type"]?.string.map({ JS.trim($0).lowercased() }), !t.isEmpty, t != "series" { return nil }
             return LiveChannel(id: "\(baseId)::xtseries::\(id)", name: Self.name(r["name"]) ?? "Series \(id)", logo: r["cover"]?.string.map(JS.trim).given,
                                group: r["category_id"]?.text.given.flatMap { names[$0] }, url: "", attrs: ["tvg-type": "series", "xtream-series-id": id])
-        }
+        }, part: part)
     }
 
     /// The episodes of a series: asked for when it is opened.

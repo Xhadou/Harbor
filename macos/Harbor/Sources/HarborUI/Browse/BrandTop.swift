@@ -98,7 +98,7 @@ struct RowPersonCard: View {
         ZStack(alignment: .bottomLeading) {
             Theme.elevated
             if let photo = person.person.photo {
-                CardPicture(photo, width: width, height: width * 1.5, anchor: .top).frame(width: width, height: height, alignment: .top).transition(.opacity)
+                CardPicture(photo, width: width, height: width * 1.5, anchor: .face).frame(width: width, height: height, alignment: .top).transition(.opacity)
             }
             LinearGradient(stops: [.init(color: .black.opacity(0.85), location: 0), .init(color: .black.opacity(0.5), location: 0.3), .init(color: .clear, location: 0.72)], startPoint: .bottom, endPoint: .top)
             VStack(alignment: .leading, spacing: 3) {

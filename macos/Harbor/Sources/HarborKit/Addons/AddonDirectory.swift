@@ -85,6 +85,8 @@ public actor AddonDirectory {
     public struct Page: Sendable {
         public let addons: [DirectoryAddon]
         public let more: Bool
+        /// The directory answered; otherwise these are Stremio's own.
+        public var reached = true
     }
 
     public static let site = "https://stremio-addons.net"
@@ -121,7 +123,7 @@ public actor AddonDirectory {
         guard let body = try? await read("/addons?\(query)"), let found = Self.addons(body) else {
             let all = await stremios().filter { allowed($0) && (search.isEmpty || $0.says(search)) && category == nil }
             let start = min(all.count, (page - 1) * limit)
-            return Page(addons: Array(all[start...].prefix(limit)), more: start + limit < all.count)
+            return Page(addons: Array(all[start...].prefix(limit)), more: start + limit < all.count, reached: false)
         }
         let more = body["pagination"]?.object?.bool("hasNextPage") ?? false
         guard !more, category == nil else { return Page(addons: found.filter(allowed), more: more) }

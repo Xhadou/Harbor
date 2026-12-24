@@ -24,6 +24,17 @@ struct PluginRulesTests {
         #expect(PluginRepo.links(" a, b\nc,,a ") == ["a", "b", "c"])
     }
 
+    @Test func otherAppsListsAreNamed() throws {
+        func code(_ s: String) throws -> PluginError.Code? {
+            do { _ = try PluginRepo.read(JSON(parsing: s), at: "https://a.example/index.min.json"); return nil } catch let e as PluginError { return e.code }
+        }
+        #expect(try code(#"[{"name":"A","pkg":"eu.kanade.a","apk":"a.apk","version":"1"}]"#) == .tachiyomi)
+        #expect(try code(#"{"meta":{"name":"Repo","signingKeyFingerprint":"ab"}}"#) == .tachiyomi)
+        #expect(try code(#"{"buildTime":"2024","sources":[{"id":"A","version":"1.0"}]}"#) == .paperback)
+        #expect(try code(#"{"sources":[]}"#) == .notARepo)
+        #expect(try code("[]") == .notARepo)
+    }
+
     @Test func repositoriesReadTheSame() throws {
         let at = golden["at"]!.string!
         for (i, r) in golden["repos"]!.array!.enumerated() {

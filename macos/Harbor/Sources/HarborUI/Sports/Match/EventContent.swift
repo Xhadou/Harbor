@@ -14,7 +14,7 @@ struct EventContent: View {
         else if desk.game.source == "thesportsdb-hub" { if desk.asking { EventNote(text: tr("Loading event details…"), busy: true) } }
         else if let i = desk.info {
             if Nascar.Series(league: desk.game.league) != nil { NascarHub(sports: sports, game: desk.game, width: width) { competition(i) } } else {
-                if desk.group == "motorsport", desk.game.league != "F1" { VenuePart(game: desk.game, width: width) }
+                if desk.group == "motorsport", desk.game.league != "F1" { VenuePart(app: sports.app, game: desk.game, width: width) }
                 competition(i)
             }
         }

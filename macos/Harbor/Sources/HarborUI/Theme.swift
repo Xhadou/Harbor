@@ -79,6 +79,8 @@ public enum Motion {
     public static let close = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.44)
     /// The sources over a title, and away again (play-picker's own fade).
     public static let sources = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.34)
+    /// The page and the film, one into the other (the player's stage, index.css harbor-player-leave-page).
+    public static let film = Animation.timingCurve(0.4, 0, 0.6, 1, duration: 0.34)
     /// Screen to screen (sign-in, picker, Home).
     public static let screen = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.55)
     public static let quick = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.24)

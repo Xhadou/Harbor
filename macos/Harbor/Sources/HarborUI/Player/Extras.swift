@@ -45,6 +45,8 @@ final class Extras {
     @ObservationIgnored private(set) lazy var trackerRows = TrackerRows(app: app)
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
+    /// The layout editor out of Settings, and what it grew from.
+    var layoutStage: LayoutStage.Opened?
     @ObservationIgnored private var torrentsOn: Bool?
 
     init(app: AppModel) { self.app = app }

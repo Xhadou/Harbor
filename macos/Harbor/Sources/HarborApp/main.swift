@@ -44,7 +44,15 @@ private struct Reopens: ViewModifier {
 
 /// Closing the window leaves Harbor in the Dock, whose icon brings it back; only Quit ends it.
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
-    weak var model: AppModel?
+    weak var model: AppModel? {
+        didSet {
+            let kept = handed
+            handed = []
+            for u in kept { model?.open(link: u) }
+        }
+    }
+    /// Links and files that started Harbor, until its window is up.
+    private var handed: [URL] = []
     private let meter = FrameMeter()
     private let keeper = WindowKeeper()
 
@@ -59,6 +67,12 @@ private struct Reopens: ViewModifier {
 
     @MainActor @objc private func cameUp(_ note: Notification) {
         if let w = note.object as? NSWindow, w.identifier?.rawValue == "main" { keeper.keep(w, model) }
+    }
+
+    /// Taken here and not in the window: SwiftUI puts a window away whose delegate isn't its own (`WindowKeeper`) when it brings it a link.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let model else { return handed += urls }
+        for u in urls { model.open(link: u) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows visible: Bool) -> Bool {

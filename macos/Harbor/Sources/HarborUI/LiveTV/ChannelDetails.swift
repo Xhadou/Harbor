@@ -9,7 +9,7 @@ struct ChannelDetails: View {
     var slot: GuideSlot?
     let close: () -> Void
     /// What the channel shows all day, where its name says so.
-    @State private var title: Meta?
+    @State private var title: LiveTitle?
 
     var body: some View {
         let slots = live.guide?.slots(channel) ?? [], now = live.now
@@ -42,7 +42,7 @@ struct ChannelDetails: View {
                 let kept = live.isFavorite(channel), pinned = live.isPinned(channel)
                 Button { live.toggleFavorite(channel) } label: { Label(kept ? tr("Remove from favorites") : tr("Add to favorites"), systemImage: kept ? "star.fill" : "star") }.buttonStyle(PillButton(large: true))
                 if let title {
-                    Button { close(); live.app.open(TitleRef(title)) } label: { Label(title.type == "movie" ? tr("Open in Movies") : tr("Open in TV Shows"), systemImage: "arrow.up.forward") }.buttonStyle(PillButton(large: true)).transition(.opacity)
+                    Button { close(); live.app.open(TitleRef(title.meta)) } label: { Label(title.type == "movie" ? tr("Open in Movies") : tr("Open in TV Shows"), systemImage: "arrow.up.forward") }.buttonStyle(PillButton(large: true)).transition(.opacity)
                 }
                 Button { live.togglePin(channel) } label: { Label(pinned ? tr("Unpin channel") : tr("Pin to top"), systemImage: pinned ? "pin.fill" : "pin") }.buttonStyle(PillButton(large: true))
             }
@@ -70,9 +70,12 @@ struct ChannelDetails: View {
         .frame(width: 600)
         .background(Theme.surface)
         .task {
-            // Under strict sources only the installed addons are asked.
-            guard let b = live.app.browse, !b.sources(live.app.addons).strict, let found = await ChannelTitle.find(channel, live.app.outside) else { return }
-            withAnimation(Motion.quick) { title = found }
+            // The programme that was asked about, or is on, before what the channel is named after.
+            let programme = (slot ?? live.guide.flatMap { GuideMatch.at($0.slots(channel), live.now).current }).flatMap { live.guide?.guide.title($0) }
+            for key in [programme.flatMap { live.titles.key(channel, $0) }, live.titles.key(channel)].compactMap({ $0 }) {
+                guard let found = await live.titles.find(key), !Task.isCancelled else { continue }
+                return withAnimation(Motion.quick) { title = found }
+            }
         }
     }
 }

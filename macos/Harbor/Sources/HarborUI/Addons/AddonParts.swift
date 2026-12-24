@@ -1,21 +1,12 @@
 import HarborKit
 import SwiftUI
 
-/// An addon's own picture, or a puzzle piece.
+/// An addon's picture, or its letter.
 struct AddonMark: View {
     let addon: JSON.Object
     var size: CGFloat = 56
 
-    var body: some View {
-        ZStack {
-            Theme.elevated
-            Image(systemName: "puzzlepiece.extension").font(.system(size: size * 0.4)).foregroundStyle(Theme.inkSubtle)
-            if let logo = AddonManager.logo(addon) { RemoteImage(logo, width: size, height: size) }
-        }
-        .frame(width: size, height: size)
-        .clipShape(.rect(cornerRadius: size * 0.22, style: .continuous))
-        .accessibilityHidden(true)
-    }
+    var body: some View { AddonFace(id: AddonManager.idOf(addon) ?? "", name: AddonManager.nameOf(addon), logo: AddonManager.logo(addon), size: size) }
 }
 
 /// Install, or that it is there.

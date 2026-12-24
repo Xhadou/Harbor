@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import SwiftUI
 
@@ -38,15 +37,17 @@ struct AthletePage: View {
             }
             if askingClips || clips?.isEmpty == false || clips == nil {
                 EventPart(title: tr("Highlights & videos"), note: clips?.isEmpty == false ? tr("Playback and regional availability are managed by the publisher.") : nil) {
-                    if askingClips { EventNote(text: tr("Loading videos…"), busy: true) } else if let clips { ClipGrid(clips: clips) } else { EventNote(text: tr("Videos are unavailable right now.")) }
+                    if askingClips { EventNote(text: tr("Loading videos…"), busy: true) } else if let clips { ClipGrid(model: model, clips: clips) } else { EventNote(text: tr("Videos are unavailable right now.")) }
                 }
             }
         }
         .task { await load() }
         .task {
-            let c = await sports.people.clips(athlete.name, sport: l?.group ?? league)
+            async let theirs = sports.people.clips(athlete.name, sport: l?.group ?? league)
+            async let tube = sports.tube.clips(athlete.name, league: league)
+            let (a, b) = await (theirs, tube)
             guard !Task.isCancelled else { return }
-            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { clips = c; askingClips = false }
+            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { clips = a == nil && b == nil ? nil : AthleteClip.together(b ?? [], a ?? []); askingClips = false }
         }
     }
 
@@ -107,39 +108,4 @@ struct CareerTable: View {
 
     private func head(_ s: String) -> some View { Text(verbatim: s).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.inkSubtle).lineLimit(1).fixedSize().frame(height: 34) }
     private func cell(_ s: String) -> some View { Text(verbatim: s).font(.system(size: 13)).monospacedDigit().lineLimit(1).fixedSize().frame(height: 38) }
-}
-
-/// Clips, watched where they are published.
-private struct ClipGrid: View {
-    let clips: [AthleteClip]
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16, alignment: .top)], alignment: .leading, spacing: 20) {
-            ForEach(clips) { c in ClipCard(clip: c) }
-        }
-    }
-}
-
-private struct ClipCard: View {
-    let clip: AthleteClip
-    @State private var over = false
-
-    var body: some View {
-        let go = { if let u = URL(string: clip.url) { NSWorkspace.shared.open(u) } }
-        Button(action: go) {
-            VStack(alignment: .leading, spacing: 8) {
-                Color.clear.aspectRatio(16 / 9, contentMode: .fit)
-                    .overlay { GeometryReader { g in if let i = clip.image { CardPicture(i, width: g.size.width, height: g.size.height) } else { Theme.elevated } } }
-                    .overlay { Image(systemName: "play.fill").font(.system(size: 16)).foregroundStyle(.white).frame(width: 40, height: 40).background(.black.opacity(0.5), in: .circle) }
-                    .overlay(alignment: .bottomTrailing) { if let d = clip.duration, !d.isEmpty { Text(verbatim: d).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(.white).padding(.horizontal, 6).frame(height: 20).background(.black.opacity(0.65), in: .rect(cornerRadius: 5)).padding(8) } }
-                    .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                Text(verbatim: clip.title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(2).multilineTextAlignment(.leading)
-                Text(tr("Watch on ESPN")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).onHover { over = $0 }
-        .scaleEffect(over ? 1.02 : 1).animation(over ? Motion.liftIn : Motion.liftOut, value: over)
-        .spot("clip:\(clip.id)", radius: 16, press: go)
-    }
 }

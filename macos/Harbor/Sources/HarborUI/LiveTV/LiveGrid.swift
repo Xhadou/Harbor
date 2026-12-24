@@ -31,7 +31,7 @@ struct LiveGridView: View {
                     .frame(width: GroupsColumn.width).transition(.opacity)
             }
             if browse.mode == .guide, !browse.shown.isEmpty {
-                LiveGuideView(model: model, live: live, browse: browse, channels: browse.shown, hands: hands, playing: playing, leave: narrow ? nil : { inGroups = true }, play: live.play, details: details)
+                LiveGuideView(model: model, live: live, browse: browse, channels: browse.shown, hands: hands, playing: playing, leave: narrow ? nil : { inGroups = true }, play: { live.play($0, $1) }, details: details)
                     .padding(.leading, narrow ? Theme.pageInset - 14 : 6)
             } else { channels }
         }
@@ -63,8 +63,8 @@ struct LiveGridView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if !networks.isEmpty { NetworkRows(live: live, browse: browse, rows: networks, nav: nav) { details($0, nil) }.padding(.bottom, 18) }
                     let all = browse.shown, now = live.now, guide = live.guide
-                    SightGrid(row: Self.row, count: all.count, columns: fit.columns, tall: fit.row, nav: nav, position: $position, above: 14 + (networks.isEmpty ? 0 : NetworkRows.height(networks.count) + 18), id: { all[$0].id }) { i in
-                        LiveCell(live: live, browse: browse, nav: nav, row: Self.row, channel: all[i], on: guide?.now(all[i], now).current, width: fit.cell) { details($0, nil) }
+                    SightGrid(row: Self.row, count: all.count, columns: fit.columns, tall: fit.row(follows: guide != nil), nav: nav, position: $position, above: 14 + (networks.isEmpty ? 0 : NetworkRows.height(networks.count) + 18), id: { all[$0].id }) { i in
+                        LiveCell(live: live, browse: browse, nav: nav, row: Self.row, channel: all[i], on: guide?.now(all[i], now), width: fit.cell) { details($0, nil) }
                     }
                 }
                 .padding(.leading, narrow ? Theme.pageInset : 12).padding(.trailing, Theme.pageInset).padding(.top, 14).padding(.bottom, 60)
@@ -178,40 +178,41 @@ struct LiveCell: View {
     let nav: CardNav
     let row: String
     let channel: LiveChannel
-    let on: Programme?
+    let on: (current: Programme?, next: Programme?)?
     let width: CGFloat
     var programmeFirst = false
+    var onFirstPage = false
     let details: (LiveChannel) -> Void
 
     var body: some View {
         let id = CardID(row: row, item: channel.id)
-        CardButton(id: id, nav: nav, press: { _ in live.play(channel) }) { lit in
-            ChannelCard(channel: channel, on: on, now: live.now, width: width, lit: lit, favorite: live.favoriteIds.contains(channel.id), pinned: live.isPinned(channel), programmeFirst: programmeFirst)
+        LiveTitled(live: live, channel: channel, programme: onFirstPage ? on?.current?.title : nil) { title in
+            CardButton(id: id, nav: nav, press: { _ in live.play(channel) }) { lit in
+                ChannelCard(channel: channel, on: on?.current, next: on?.next, title: title, now: live.now, width: width, lit: lit, favorite: live.favoriteIds.contains(channel.id), pinned: live.isPinned(channel),
+                            programmeFirst: programmeFirst, onFirstPage: onFirstPage, follows: live.guide != nil, marksHidden: lit)
+            }
+            .overlay(alignment: .topTrailing) { CellButtons(live: live, nav: nav, id: id, channel: channel) { if let title { live.app.open(TitleRef(title.meta)) } else { details(channel) } } }
         }
-        .overlay(alignment: .topTrailing) { CellStar(live: live, nav: nav, id: id, channel: channel) }
         .panelMenu { ChannelMenu(live: live, browse: browse, channel: channel) { details(channel) } }
     }
 }
 
-private struct CellStar: View {
+/// What can be done with a channel without its menu, while its card is lifted.
+private struct CellButtons: View {
     let live: LiveModel
     let nav: CardNav
     let id: CardID
     let channel: LiveChannel
+    let details: () -> Void
 
     var body: some View {
         if nav.lit(id).on {
-            let kept = live.isFavorite(channel)
-            Button { live.toggleFavorite(channel) } label: {
-                Image(systemName: kept ? "star.fill" : "star").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 32, height: 32).background(.black.opacity(0.55), in: .circle).contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .onHover { nav.hover(id, $0) }
-            .padding(6)
-            .help(kept ? tr("Remove from favorites") : tr("Add to favorites"))
-            .accessibilityLabel(kept ? tr("Remove from favorites") : tr("Add to favorites"))
-            .transition(.opacity.animation(Motion.quick))
+            let kept = live.isFavorite(channel), pinned = live.isPinned(channel)
+            CardTools(nav: nav, id: id, axis: .horizontal, tools: [
+                CardTool("info", tr("View details"), go: details),
+                CardTool(pinned ? "pin.slash.fill" : "pin", pinned ? tr("Unpin channel") : tr("Pin to top")) { live.togglePin(channel) },
+                CardTool(kept ? "star.fill" : "star", kept ? tr("Remove from favorites") : tr("Add to favorites")) { live.toggleFavorite(channel) },
+            ])
         }
     }
 }
@@ -421,14 +422,27 @@ private struct GroupRow: View {
                 .frame(width: 24, height: 18)
                 Text(verbatim: title).font(.system(size: 13, weight: on ? .semibold : .regular)).foregroundStyle(on ? Theme.ink : Theme.inkMuted).lineLimit(1)
                 Spacer(minLength: 4)
-                if pinned { Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(Theme.inkSubtle) }
-                Text(verbatim: count.formatted()).font(Typeface.caption).monospacedDigit().foregroundStyle(Theme.inkSubtle)
+                Group {
+                    if pinned { Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(Theme.inkSubtle) }
+                    Text(verbatim: count.formatted()).font(Typeface.caption).monospacedDigit().foregroundStyle(Theme.inkSubtle)
+                }
+                .opacity(buttons ? 0 : 1)
             }
             .padding(.horizontal, 12).frame(height: 34)
             .background(on ? keys ? Theme.fillHover : Theme.fill : over ? Theme.fillWell : .clear, in: .rect(cornerRadius: Theme.controlRadius))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .trailing) {
+            if buttons, case .group(let g) = pick {
+                HStack(spacing: 0) {
+                    small(pinned ? "pin.slash" : "pin", pinned ? tr("Unpin from top") : tr("Pin category to top")) { live.change { $0.togglePin(g) } }
+                    small("eye.slash", tr("Hide category")) { live.change { $0.toggleHidden(g) } }
+                }
+                .padding(.trailing, 6)
+                .transition(.opacity)
+            }
+        }
         .id(pick)
         .onHover { over = $0 }
         .animation(Motion.quick, value: over)
@@ -440,5 +454,13 @@ private struct GroupRow: View {
             }
         }
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// In place of the count, under the pointer.
+    private var buttons: Bool { if over, case .group = pick { true } else { false } }
+
+    private func small(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: icon).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.inkMuted).frame(width: 28, height: 28).contentShape(Rectangle()) }
+            .buttonStyle(.plain).help(label).accessibilityLabel(label)
     }
 }

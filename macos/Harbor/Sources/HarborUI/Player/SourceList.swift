@@ -48,6 +48,14 @@ final class SourceList {
         }
     }
 
+    /// All there are, for a television that needs another one: looked for now where the list was never opened.
+    func all(for r: SourcesRequest) async -> [ScoredStream] {
+        load(r)
+        let until = Date().addingTimeInterval(12)
+        while busy, Date() < until { try? await Task.sleep(for: .milliseconds(100)) }
+        return streams ?? []
+    }
+
     /// Nobody waits for the rest any more.
     func stop() { work?.cancel(); work = nil }
 

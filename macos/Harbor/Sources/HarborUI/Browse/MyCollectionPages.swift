@@ -64,8 +64,8 @@ struct MineCard: View {
             .overlay(alignment: .topTrailing) {
                 if lit, let edit, let delete {
                     HStack(spacing: 6) {
-                        CardTool(symbol: "pencil", label: tr("Edit"), action: edit)
-                        CardTool(symbol: "trash", label: tr("Delete"), danger: true, action: delete)
+                        CollectionTool(symbol: "pencil", label: tr("Edit"), action: edit)
+                        CollectionTool(symbol: "trash", label: tr("Delete"), danger: true, action: delete)
                     }
                     .padding(8).transition(.opacity)
                 }
@@ -84,7 +84,7 @@ struct MineCard: View {
 }
 
 /// A round button on a lifted card's picture.
-struct CardTool: View {
+struct CollectionTool: View {
     let symbol: String
     let label: String
     var danger = false
