@@ -195,10 +195,11 @@ struct ProfileTests {
         app.play(ScoredStream(parsed: StreamParser.parse(film), score: 0, reasons: [], tier: .rough), for: SourcesRequest(title: TitleRef(id: "tt1", type: "movie", name: "Film"), videoId: "tt1"), meta: nil, others: [])
         #expect(app.playback != nil)
     }
-    private func used(_ seconds: Int, _ app: AppModel, daysAhead: Double = 0) { app.store.set(CurfewRecord(day: CurfewCount.today(Date() + daysAhead * 86_400), seconds: seconds, unlocked: false).write(), for: "curfew.\(limited.syncId)") }
-    private func isIn(_ app: AppModel) async {
-        app.takeProfiles([me, limited])
-        app.enter(limited)
+    private func used(_ seconds: Int, _ app: AppModel) { app.store.set(CurfewRecord(day: CurfewCount.today(), seconds: seconds, unlocked: false).write(), for: "curfew.\(limited.syncId)") }
+    private func isIn(_ app: AppModel, _ kid: Profile? = nil) async {
+        let kid = kid ?? limited
+        app.takeProfiles([me, kid])
+        app.enter(kid)
         await until { app.phase == .main }
     }
     private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
@@ -238,19 +239,90 @@ struct ProfileTests {
         #expect(app.playback == nil)
     }
 
+    /// The day as the test sets it, with a film open and a minute allowed.
+    private func counts(on day: String) async -> (CurfewCount, Profile, (String, Int) -> Void) {
+        var kid = limited
+        kid.curfewMinutes = 1
+        await isIn(app, kid)
+        plays(app)
+        var now = day
+        let count = CurfewCount(app) { now }
+        return (count, kid, { to, seconds in
+            now = to
+            for _ in 0..<seconds { count.tick(kid) }
+        })
+    }
+
     @Test func aClockSetBackBringsNoNewDay() async {
-        await isIn(app)
-        let count = CurfewCount(app)
-        used(1800, app, daysAhead: 1)
-        count.begin(limited)
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        goes("2026-12-25", 60)
+        #expect(count.over && count.record.seconds == 60)
+        goes("2026-12-26", 1)
+        #expect(!count.over && count.record.seconds == 1)
+        goes("2026-12-25", 1)
+        #expect(count.over && count.record.seconds == 61)
+        // Also to one who starts again there; and the second of the 26th is no longer there.
+        count.begin(kid)
+        #expect(count.over && count.record.seconds == 61)
+        goes("2026-12-26", 1)
+        #expect(!count.over && count.record.seconds == 1)
+    }
+
+    /// The same without touching the date: another time zone, where it is tomorrow already.
+    @Test func anotherTimeZoneBringsNoNewDay() async throws {
+        let late = Date(timeIntervalSince1970: 1_798_223_400) // 25 December 2026, 18:30 in London
+        let home = CurfewCount.today(late, in: try #require(TimeZone(identifier: "Europe/London"))), east = CurfewCount.today(late, in: try #require(TimeZone(identifier: "Asia/Tokyo")))
+        #expect(home == "2026-12-25" && east == "2026-12-26")
+        let (count, kid, goes) = await counts(on: home)
+        count.begin(kid)
+        goes(home, 60)
+        goes(east, 1)
+        #expect(!count.over)
+        goes(home, 1)
+        #expect(count.over && count.record.seconds == 61)
+    }
+
+    @Test func aClockOnceYearsAheadCostsOnlyToday() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        goes("2026-12-25", 20)
+        goes("2036-1-3", 60)
         #expect(count.over)
-        count.tick(limited)
-        #expect(count.over && count.record.seconds == 1800)
-        // The next day does.
-        used(1800, app, daysAhead: -1)
-        count.tick(limited)
-        count.begin(limited)
-        #expect(!count.over && count.record.seconds == 0)
+        goes("2026-12-25", 1)
+        #expect(count.over && count.record.seconds == 80)
+        goes("2026-12-26", 1)
+        #expect(!count.over && count.record.seconds == 1)
+    }
+
+    @Test func anUnlockingStaysWithItsDay() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        goes("2026-12-25", 60)
+        count.unlock(kid)
+        #expect(!count.over)
+        goes("2026-12-26", 60)
+        #expect(count.over)
+        goes("2026-12-25", 1)
+        #expect(!count.over && count.record.unlocked && count.record.seconds == 121)
+        // Unlocked on a day the clock has left again: nothing of it comes along.
+        goes("2026-12-27", 60)
+        count.unlock(kid)
+        goes("2026-12-26", 1)
+        #expect(count.over && !count.record.unlocked)
+    }
+
+    /// Kept before there were several days.
+    @Test func anOldValueIsOneDay() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        app.store.set("2026-12-25|59|false", for: "curfew.\(kid.syncId)")
+        count.begin(kid)
+        #expect(!count.over && count.record.seconds == 59)
+        goes("2026-12-25", 1)
+        #expect(count.over)
+        goes("2026-12-26", 1)
+        goes("2026-12-25", 1)
+        #expect(count.over)
     }
 
     /// Another account takes over: the model before is let go with its counting.

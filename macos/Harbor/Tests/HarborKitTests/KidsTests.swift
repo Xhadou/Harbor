@@ -48,6 +48,21 @@ struct KidsTests {
         #expect(CurfewRecord.read(nil, today: "2026-12-12") == CurfewRecord(day: "2026-12-12", seconds: 0, unlocked: false))
     }
 
+    /// Ten by number: a clock set years ahead drops none of the days before it.
+    @Test func theLastTenDaysCountedAreKept() {
+        var kept: String?
+        for day in 1...12 { kept = CurfewRecord(day: "2026-12-\(day)", seconds: day, unlocked: false).write(over: kept) }
+        #expect(kept?.split(on: ",").map { $0.split(on: "|")[0] } == (3...12).map { "2026-12-\($0)" })
+        kept = CurfewRecord(day: "2036-1-1", seconds: 60, unlocked: true).write(over: kept)
+        // Back again: the later day's time is today's, its unlocking isn't.
+        let back = CurfewRecord.read(kept, today: "2026-12-12")
+        #expect(back == CurfewRecord(day: "2026-12-12", seconds: 72, unlocked: false))
+        kept = back.write(over: kept)
+        #expect(kept?.contains("2036") == false && CurfewRecord.read(kept, today: "2026-12-13").seconds == 0)
+        // A day nothing was watched on takes no place.
+        #expect(CurfewRecord(day: "2026-12-13", seconds: 0, unlocked: false).write(over: kept) == kept)
+    }
+
     @Test func theLimitLocksUnlessAGrownUpUnlocked() {
         let day = "2026-12-11"
         #expect(!curfewReached(30, CurfewRecord(day: day, seconds: 1799, unlocked: false)))

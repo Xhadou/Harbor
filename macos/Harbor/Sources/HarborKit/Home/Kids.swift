@@ -19,12 +19,30 @@ public struct CurfewRecord: Hashable, Sendable {
 
     public init(day: String, seconds: Int, unlocked: Bool) { self.day = day; self.seconds = seconds; self.unlocked = unlocked }
 
-    public func write() -> String { "\(day)|\(seconds)|\(unlocked)" }
+    /// What is kept from now on: this day after those before it in `stored`, the last ten that were counted. By number
+    /// and not by age, so that a clock set years ahead doesn't drop yesterday.
+    public func write(over stored: String? = nil) -> String {
+        let before = Self.days(stored).filter { Self.isBefore($0.day, day) }.sorted { Self.isBefore($0.day, $1.day) }
+        return (before + (seconds > 0 || unlocked ? [self] : [])).suffix(10).map { "\($0.day)|\($0.seconds)|\($0.unlocked)" }.joined(separator: ",")
+    }
 
+    /// Days after `today` were counted before the clock was set back: their time is part of today's, a grown-up's
+    /// unlocking stays with its own day.
     public static func read(_ stored: String?, today: String) -> CurfewRecord {
-        let parts = stored?.split(on: "|")
-        guard let parts, parts.count == 3, parts[0] == today else { return CurfewRecord(day: today, seconds: 0, unlocked: false) }
-        return CurfewRecord(day: today, seconds: parts[1].toInt ?? 0, unlocked: parts[2] == "true")
+        let days = days(stored).filter { !isBefore($0.day, today) }
+        return CurfewRecord(day: today, seconds: days.reduce(0) { $0 + $1.seconds }, unlocked: days.contains { $0.unlocked && !isBefore(today, $0.day) })
+    }
+
+    public static func isBefore(_ a: String, _ b: String) -> Bool {
+        func parts(_ day: String) -> [Int] { day.split(on: "-").compactMap(\.toInt) }
+        return parts(a).lexicographicallyPrecedes(parts(b))
+    }
+
+    private static func days(_ stored: String?) -> [CurfewRecord] {
+        (stored ?? "").split(on: ",").compactMap {
+            let p = $0.split(on: "|")
+            return p.count == 3 ? CurfewRecord(day: p[0], seconds: p[1].toInt ?? 0, unlocked: p[2] == "true") : nil
+        }
     }
 }
 
