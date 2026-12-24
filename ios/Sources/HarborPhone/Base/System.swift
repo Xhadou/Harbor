@@ -1,6 +1,7 @@
 import AVFAudio
 import AuthenticationServices
 import HarborKit
+import HarborPlayer
 import SwiftUI
 import UIKit
 
@@ -42,6 +43,7 @@ enum System {
 
     private static var sound: AVAudioPlayer?
     static func play(_ wave: Data) {
+        guard !Quiet.on else { return }
         sound = try? AVAudioPlayer(data: wave)
         sound?.play()
     }

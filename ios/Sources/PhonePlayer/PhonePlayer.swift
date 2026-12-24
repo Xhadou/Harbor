@@ -25,7 +25,7 @@ public final class PhonePlayer {
         #if targetEnvironment(simulator)
         extra.append(("hwdec", "no")) // the simulator has no video decoder of its own
         #endif
-        core = MPVCore(PlayerConfiguration(audio: sound, extra: extra)) { [state] events in
+        core = MPVCore(PlayerConfiguration(audio: sound && !Quiet.on, extra: extra)) { [state] events in
             DispatchQueue.main.async { MainActor.assumeIsolated { state.apply(events) } }
         }
         // Nothing may draw while the app is away: iOS ends one that does. Sound goes on.
