@@ -17,7 +17,6 @@ final class ScrollGlide: NSObject {
 
     func take(_ s: NSScrollView) { scroll = s }
 
-    var isMoving: Bool { link != nil }
 
     private func raw(_ c: NSClipView) -> CGFloat { vertical ? c.bounds.minY : c.bounds.minX }
     private var ends: (low: CGFloat, high: CGFloat) {
