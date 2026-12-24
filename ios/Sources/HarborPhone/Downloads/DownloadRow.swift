@@ -60,10 +60,17 @@ struct DownloadRow: View {
         Art(url: item.thumbnail ?? item.background, or: item.poster, side: 104).frame(width: 104, height: 58).clipShape(.rect(cornerRadius: 10))
     }
 
+    /// The same source once more, or another: beside each other where there is room.
     private var again: some View {
-        Button(center.can(item).retry ? tr("Try again") : tr("Choose another source")) { center.can(item).retry ? center.retry(item.id) : choose() }
-            .buttonStyle(.plain).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect)
+        ViewThatFits(in: .horizontal) { HStack(spacing: 20) { ways }; VStack(alignment: .leading, spacing: 0) { ways } }
+            .buttonStyle(.plain).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
     }
+
+    @ViewBuilder private var ways: some View {
+        if center.can(item).retry { Button { center.retry(item.id) } label: { way(tr("Try again")) } }
+        Button(action: choose) { way(tr("Choose another source")) }
+    }
+    private func way(_ words: String) -> some View { Text(words).frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect) }
 
     /// How far it is, around what a press does.
     private var ring: some View {

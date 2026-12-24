@@ -64,7 +64,7 @@ struct DownloadsPage: View {
     }
 
     private func delete(_ d: DownloadItem) -> some View {
-        Button(tr("Delete"), systemImage: "trash", role: .destructive) { center.run(.delete, on: [d]) }
+        Button(tr("Delete"), systemImage: "trash", role: .destructive) { center.run(.delete, on: [d]) }.tint(Theme.danger)
     }
 
     private func room(_ bytes: Int64) -> some View {
