@@ -265,19 +265,10 @@ struct TitleView: View {
 
     private var today: String { session?.browsing.clock.today ?? "" }
     private var ahead: [ReleaseDates.Release]? { title.extras?.dates?.ahead(today: today) }
-    private var upcoming: Bool {
-        guard title.meta != nil else { return false }
-        return title.extras?.dates?.isUpcoming(today: today) ?? ReleaseDates.isUpcoming(year: title.meta?.releaseInfo ?? title.ref.releaseInfo, today: today)
-    }
+    private var upcoming: Bool { title.isUpcoming(today: today) }
     private var hasMore: Bool { session != nil && !kid && title.meta != nil }
 
-    /// The scores the profile shows on title pages, of those there are.
-    private var scores: [TitleScore] {
-        guard !kid else { return [] }
-        let id = title.meta?.id ?? title.ref.id, r = title.ratings
-        let head = headScores(id: id, listed: title.meta?.imdbRating ?? (id.hasPrefix("tt") && title.ref.id.hasPrefix("tt") ? title.ref.imdbRating : nil), anime: title.animeScores, omdbImdb: r?.imdb, rt: r?.rtCritics)
-        return TitleScore.line(head: head, ratings: r, tmdb: title.extras?.facts?.vote, imdb: title.meta?.imdbId ?? id, movie: title.ref.isMovie, anime: title.isAnime, settings: model.settings)
-    }
+    private var scores: [TitleScore] { title.scores(kid: kid, settings: model.settings) }
 
     /// With words on one line, else pictures alone but for Play, else on as many lines as it takes.
     private var actions: some View {
@@ -338,15 +329,7 @@ struct TitleView: View {
 
     private func watchTrailer() { model.showTrailer(TrailerRequest(title: title.ref, ids: trailers, origin: trailerPlace.frame)) }
 
-    private var playLabel: String {
-        if model.extras.party.shared { return tr("Play Together") }
-        if title.ref.isMovie {
-            return title.resumeMs(title.ref.id) != nil ? tr("Resume") : tr("Play")
-        }
-        guard let o = title.opening else { return tr("Play") }
-        let s = o.episode.season, e = o.episode.episode
-        return title.resumeMs(o.episode.id) != nil ? tr("Resume S{s}:E{e}", ["s": s, "e": e]) : tr("Play S{s}:E{e}", ["s": s, "e": e])
-    }
+    private var playLabel: String { model.extras.party.shared ? tr("Play Together") : title.playLabel }
 
     /// The list has a button of its own where Play doesn't open it.
     private var picksSources: Bool { model.flag("instantPlay") }
@@ -354,18 +337,10 @@ struct TitleView: View {
 
     private func playMain(list: Bool = false) { if let main { start(main, list: list) } }
 
-    /// What Play starts.
-    private var main: SourcesRequest? {
-        if title.ref.isMovie { return SourcesRequest(title: title.ref, videoId: title.meta?.id ?? title.ref.id, startMs: title.resumeMs(title.ref.id)) }
-        if let o = title.opening { return request(o.episode) }
-        // Not out yet, and no episode listed: its first one, should it be early.
-        return title.meta.map { m in m.videos.first.map(request) ?? SourcesRequest(title: title.ref, videoId: "\(m.id):1:1") }
-    }
-
-    private func request(_ v: Video) -> SourcesRequest { SourcesRequest(title: title.ref, videoId: v.id, episode: v, startMs: title.resumeMs(v.id)) }
+    private var main: SourcesRequest? { title.main }
 
     private func play(_ v: Video, list: Bool = false) {
-        start(request(v), list: list)
+        start(title.request(v), list: list)
     }
 
     private func start(_ r: SourcesRequest, list: Bool) {
@@ -448,12 +423,7 @@ struct TitleView: View {
         title.reasons.mapValues { r in switch r.why { case .source: tr("Same source"); case .crew(let n): tr("Shares {n} crew", ["n": n]) } }
     }
 
-    /// The others of its series: the page's own film is left out.
-    private var seriesFilms: [TitleRef] { title.series?.parts.filter { !own($0) }.map(TitleRef.init) ?? [] }
-    private func own(_ m: Meta) -> Bool {
-        let ids = Set([title.asked, title.ref.id, title.meta?.id, title.meta?.imdbId, title.extras?.tmdbId].compactMap { $0 })
-        return ids.contains(m.id) || m.imdbId.map(ids.contains) == true
-    }
+    private var seriesFilms: [TitleRef] { title.seriesFilms }
 
     /// Who is in it. Without TMDB they are names alone, and lead nowhere.
     @ViewBuilder private func cast(_ sizes: CardSizes) -> some View {

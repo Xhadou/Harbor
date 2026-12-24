@@ -105,3 +105,7 @@ Watching/Saving.swift
 Watching/TrackerLists.swift
 Watching/WatchingDesk.swift
 Player/TorrentFiles.swift
+Titles/TitlePlay.swift
+Picker/SourceNotes.swift
+Trailers/TrailerFinder.swift
+Browse/Dropping.swift

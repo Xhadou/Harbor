@@ -18,12 +18,10 @@ struct TrailerFeed: Equatable, Sendable {
 final class TrailerDesk {
     unowned let app: AppModel
     let sound: HeroSound
-    private let tmdb = Tmdb()
-    private var ids: [String: [String]] = [:]
+    private let finder: TrailerFinder
     private var feeds: [String: (until: Date, feed: TrailerFeed)] = [:]
     private var saved: [String: TrailerFeed] = [:]
     private var making: [String: Task<TrailerFeed?, Never>] = [:]
-    private var gate: (profile: String, gate: KidsGate)?
     /// Where Home's trailer of a title stopped, and the ones seen to their end.
     var places: [String: Double] = [:]
     var ended: Set<String> = []
@@ -31,6 +29,7 @@ final class TrailerDesk {
     init(app: AppModel) {
         self.app = app
         sound = HeroSound(app.store)
+        finder = TrailerFinder(app: app)
     }
 
     /// `HARBOR_DEV_TRAILER`: a file that stands for every trailer. A test run without it has none:
@@ -38,26 +37,11 @@ final class TrailerDesk {
     private var stand: String? { app.environment["HARBOR_DEV_TRAILER"] }
     private var isolated: Bool { app.environment["HARBOR_DEV_ISOLATED"] != nil }
 
-    /// The title's trailers on YouTube, best first (the addon's own before TMDB's with `addonFirst`); none for a kid whose age the title isn't for.
+    /// The title's trailers, where there is an engine to play them.
     func candidates(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String] {
         guard let p = app.active, Engine.isBuilt else { return [] }
-        let key = "\(p.syncId)|\(ref.id)|\(addonFirst)"
-        if let hit = ids[key] { return hit }
         if stand != nil, !p.kid { return ["test"] }
-        let tmdbKey = await app.tmdbKey()
-        if p.kid {
-            guard let tmdbKey else { return [] }
-            if gate?.profile != p.syncId { gate = (p.syncId, KidsGate(tmdb: TmdbBrowse(key: tmdbKey), viewer: Viewer(p))) }
-            guard let gate, await gate.gate.allows(id: ref.id, type: ref.type) else { return [] }
-        }
-        var meta = known
-        if meta == nil { meta = try? await app.meta(ref) }
-        let own = meta?.trailerStreams.map(\.ytId) ?? []
-        var clips: [String] = []
-        if let tmdbKey { clips = TrailerRules.ids(await tmdb.videos(tmdbKey, meta ?? Meta(id: ref.id, type: ref.type))) }
-        let found = !addonFirst && (ref.id.hasPrefix("tmdb:") || known != nil) ? TrailerRules.merge(clips, own) : TrailerRules.merge(own, clips)
-        if meta != nil || !found.isEmpty { ids[key] = found }
-        return found
+        return await finder.candidates(ref, meta: known, addonFirst: addonFirst)
     }
 
     /// The first of these that plays, as a live address; a saved file when there is none.
@@ -114,16 +98,6 @@ final class TrailerDesk {
     }
 
     func watchOnline(_ id: String) -> URL? { URL(string: "https://www.youtube.com/watch?v=\(id)") }
-}
-
-extension AppModel {
-    /// The profile's own TMDB key, else the primary's.
-    func tmdbKey() async -> String? {
-        guard let p = active else { return nil }
-        if let own = await vault.sealedSetting(p.syncId, "tmdbKey"), !own.isEmpty { return own }
-        guard let first = profiles.first(where: \.isPrimary), first.syncId != p.syncId else { return nil }
-        return await vault.sealedSetting(first.syncId, "tmdbKey").flatMap { $0.isEmpty ? nil : $0 }
-    }
 }
 
 /// One trailer playing: a small mpv of its own, made when there is something to play and gone when

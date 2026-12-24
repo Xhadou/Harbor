@@ -110,7 +110,7 @@ struct PickerNotes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let fault = told.debrid {
-                note(DebridTroubleNote.title(fault), tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."))
+                note(fault.words, tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."))
             }
             if !told.failures.isEmpty {
                 note(told.failures.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": told.failures.count]),

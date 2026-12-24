@@ -2,9 +2,6 @@ import HarborKit
 import SwiftUI
 
 extension AppModel {
-    /// A card has faded out where it stood by the time the ones after it move.
-    private var closesUp: Animation { Motion.pick(.timingCurve(0.4, 0, 0.2, 1, duration: 0.52).delay(0.42), reduce: reduceMotion) }
-
     /// The page of what was left part-way, at its episode.
     func openContinued(_ item: ContinueItem, from: PageOrigin? = nil) {
         if !item.title.isMovie { asked = (item.title.id, item.videoId) }
@@ -57,23 +54,6 @@ extension AppModel {
     func askToDrop(_ t: TitleRef, _ standing: TitleStanding, done: @escaping () -> Void = {}) {
         desk.ask { close in DropDialog(model: self, title: t, standing: standing, done: done, close: close) }
     }
-
-    /// Nil when all of it was done, else what was and the lines that say what wasn't.
-    fileprivate func drop(_ t: TitleRef, _ standing: TitleStanding) async -> DropDialog.Left? {
-        guard let p = active, let lists = browse?.lists.lists else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
-        var ids = names(t.id)
-        for id in [standing.ids.imdb, standing.ids.kitsu.map { "kitsu:\($0)" }, standing.ids.mal.map { "mal:\($0)" }, standing.ids.aniList.map { "anilist:\($0)" }] { if let id, !ids.contains(id) { ids.append(id) } }
-        guard await forgetPlace(ids, dropped: true) != nil else { return .init(wrong: [tr("Couldn't save. Check your internet connection and try again.")]) }
-        withAnimation(closesUp) { home.continueWatching.removeAll { ids.contains($0.title.id) } }
-        home.keep(p.syncId)
-        let outcomes = await lists.drop(standing)
-        let wrong = outcomes.filter { $0.result != .dropped }
-        guard !wrong.isEmpty else { return nil }
-        let did = outcomes.filter { $0.result == .dropped }.map(\.tracker.label)
-        return .init(done: did.isEmpty ? nil : tr("Dropped on: {services}", ["services": did.joined(separator: ", ")]), wrong: wrong.map { o in
-            o.result == .failed ? tr("{service} didn't confirm the change.", ["service": o.tracker.label]) : tr("{service} doesn't have this title.", ["service": o.tracker.label])
-        })
-    }
 }
 
 private struct DropDialog: View {
@@ -83,12 +63,7 @@ private struct DropDialog: View {
     let done: () -> Void
     let close: () -> Void
     @State private var busy = false
-    @State private var left: Left?
-
-    struct Left {
-        var done: String?
-        var wrong: [String]
-    }
+    @State private var left: DropLeft?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
