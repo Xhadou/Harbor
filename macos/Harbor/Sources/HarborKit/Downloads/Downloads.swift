@@ -165,15 +165,19 @@ public struct DownloadProgress: Equatable, Sendable {
     }
 }
 
-/// The name a download is saved under (filename.ts).
+/// The name a download is saved under (filename.ts). Files are named in 255 UTF-16 units at the most, with every
+/// letter taken apart into its marks: 180 letters of Latin are 180, of Korean up to 540.
 public enum DownloadName {
     static let videos: Set<String> = ["mkv", "mp4", "webm", "avi", "mov", "ts", "m4v"]
 
     public static func clean(_ name: String) -> String {
         var s = String(name.unicodeScalars.filter { $0.value >= 0x20 && !"<>:\"/\\|?*".unicodeScalars.contains($0) })
         while let last = s.last, last == "." || last == " " { s.removeLast() }
-        return String(s.trimmingCharacters(in: .whitespacesAndNewlines).prefix(180))
+        return String(s.trimmingCharacters(in: .whitespacesAndNewlines).prefix(180)).cut(to: longest)
     }
+    static let longest = 255
+    /// What is added to a name while its file comes.
+    private static let part = ".part".utf16.count
 
     public static func ext(of source: DownloadSource) -> String {
         for name in [source.url.flatMap { URL(string: $0)?.path }, source.filename].compactMap(\.self) {
@@ -187,11 +191,12 @@ public enum DownloadName {
     public static func isInPieces(_ address: URL) -> Bool { ["m3u8", "m3u", "mpd"].contains(address.pathExtension.lowercased()) }
 
     public static func file(title: String, releaseInfo: String?, season: Int?, episode: Int?, label: String?, ext: String) -> String {
-        let name = clean(title).isEmpty ? "video" : clean(title)
+        let whole = clean(title).isEmpty ? "video" : clean(title)
         let quality = label.map { clean($0).split(whereSeparator: \.isWhitespace).joined(separator: " ").prefix(40) }.flatMap { $0.isEmpty ? nil : " [\($0)]" } ?? ""
-        if let season, let episode { return "\(name) - S\(two(season))E\(two(episode))\(quality).\(ext)" }
-        if let year = releaseInfo.map(clean), !year.isEmpty { return "\(name) (\(year))\(quality).\(ext)" }
-        return "\(name)\(quality).\(ext)"
+        let rest = if let season, let episode { " - S\(two(season))E\(two(episode))\(quality).\(ext)" }
+            else if let year = releaseInfo.map(clean), !year.isEmpty { " (\(year))\(quality).\(ext)" }
+            else { "\(quality).\(ext)" }
+        return whole.cut(to: longest - part - rest.units) + rest
     }
 
     private static func two(_ n: Int) -> String { n < 10 ? "0\(n)" : String(n) }
@@ -201,10 +206,24 @@ public enum DownloadName {
         guard taken(file) else { return file }
         let ext = file.pathExtension, stem = file.deletingPathExtension().lastPathComponent, folder = file.deletingLastPathComponent()
         for i in 2..<1000 {
-            let next = folder.appending(path: ext.isEmpty ? "\(stem) (\(i))" : "\(stem) (\(i)).\(ext)")
+            let rest = ext.isEmpty ? " (\(i))" : " (\(i)).\(ext)"
+            let next = folder.appending(path: stem.cut(to: longest - part - rest.units) + rest)
             if !taken(next) { return next }
         }
         return file
+    }
+}
+
+private extension String {
+    /// As the file system counts it.
+    var units: Int { decomposedStringWithCanonicalMapping.utf16.count }
+
+    func cut(to most: Int) -> String {
+        guard units > most else { return self }
+        var s = self
+        while s.units > most, !s.isEmpty { s.removeLast() }
+        while s.last == " " || s.last == "." { s.removeLast() }
+        return s
     }
 }
 
