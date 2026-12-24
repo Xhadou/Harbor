@@ -106,7 +106,7 @@ extension BrowseSession {
         let next = make?() ?? made(place), old = feeds[place]
         if let old { await next.follows(old) }
         next.start()
-        for await state in Observations({ next.state }) where state != .loading { break }
+        for await whole in Observations({ next.settled }) where whole { break }
         if next.gotNothing, let old, old.state == .ready { next.stop(); return old }
         old?.stop()
         feeds[place] = next

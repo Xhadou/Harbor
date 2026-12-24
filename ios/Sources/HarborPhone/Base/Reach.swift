@@ -1,3 +1,4 @@
+import HarborKit
 import Network
 import Observation
 
@@ -10,6 +11,8 @@ final class Reach {
     @ObservationIgnored private let monitor = NWPathMonitor()
 
     private init() {
+        // For looking at the pages without internet, which the simulator can't be made to be.
+        if HarborEnvironment.current["HARBOR_DEV_OFFLINE"] != nil { on = false; return }
         monitor.pathUpdateHandler = { [weak self] path in
             let on = path.status == .satisfied
             Task { @MainActor in if self?.on != on { self?.on = on } }

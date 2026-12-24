@@ -63,6 +63,7 @@ public struct PhoneRoot: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.pageWidth, width)
         .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
+        .onChange(of: app.profiles.map(\.syncId)) { app.extras.ahead.profilesChanged() }
         .onOpenURL { app.open(link: $0) }
     }
 

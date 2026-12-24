@@ -13,16 +13,17 @@ final class LinkDesk {
     private(set) var match: MagnetMatch?
     private(set) var episodeName: String?
     @ObservationIgnored let nav = CardNav()
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weakly, as `SearchModel` has it: the field may outlast the session.
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private var naming: Task<Void, Never>?
     @ObservationIgnored private var starting: Task<Void, Never>?
     /// The torrent that was asked for what it holds.
     @ObservationIgnored private var listed: String?
     static let row = "link"
 
-    init(_ session: BrowseSession) { self.session = session }
+    init(_ session: BrowseSession?) { self.session = session }
 
-    private var app: AppModel { session.app }
+    private var app: AppModel? { session?.app }
 
     func take(_ new: PastedLink?) {
         guard new != link else { return }
@@ -30,11 +31,11 @@ final class LinkDesk {
         starting?.cancel()
         letGo()
         link = new; phase = .idle; match = nil; episodeName = nil
-        guard case .magnet(let m?)? = new else { return }
+        guard case .magnet(let m?)? = new, let session else { return }
         naming = Task { [weak self, browsing = session.browsing] in
             guard (try? await Task.sleep(for: .milliseconds(150))) != nil, let hit = await browsing.title(of: m), !Task.isCancelled else { return }
             withAnimation(Motion.quick) { self?.match = hit }
-            guard let s = hit.season, let e = hit.episode, let meta = try? await self?.app.meta(TitleRef(hit.meta)), !Task.isCancelled,
+            guard let s = hit.season, let e = hit.episode, let meta = try? await self?.app?.meta(TitleRef(hit.meta)), !Task.isCancelled,
                   let v = meta.videos.first(where: { $0.season == s && $0.episode == e }), let name = v.name, !name.isEmpty else { return }
             withAnimation(Motion.quick) { self?.episodeName = name }
         }
@@ -57,14 +58,14 @@ final class LinkDesk {
 
     func play() {
         switch link {
-        case .video(let address)?: app.start(PlaybackRequest(cloud: own(PastedLink.fileName(address) ?? tr("Direct stream")), url: address, addon: tr("Direct link"), file: PastedLink.fileName(address) ?? "", startMs: nil))
+        case .video(let address)?: app?.start(PlaybackRequest(cloud: own(PastedLink.fileName(address) ?? tr("Direct stream")), url: address, addon: tr("Direct link"), file: PastedLink.fileName(address) ?? "", startMs: nil))
         case .magnet(let m?)?: play(m)
         default: break
         }
     }
 
     private func play(_ m: MagnetLink) {
-        guard phase != .starting else { return }
+        guard phase != .starting, let app else { return }
         let source = StreamParser.parse(m.stream(file: nil)), debrids = app.extras.debrids
         if let code = PickTrouble.code(source.stream, services: !debrids.desk.services.isEmpty, peers: debrids.torrents.enabled) { return fail(tr(PickTrouble.key(code))) }
         // A service is only told the torrent; it picks the file itself.
@@ -73,6 +74,7 @@ final class LinkDesk {
     }
 
     private func list(_ m: MagnetLink) {
+        guard let app else { return }
         withAnimation(Motion.quick) { phase = .starting }
         starting?.cancel()
         starting = Task { [weak self, opener = app.extras.opener] in
@@ -96,6 +98,7 @@ final class LinkDesk {
     func play(_ file: TorrentSource.File) { if case .magnet(let m?)? = link { start(m, file) } }
 
     private func start(_ m: MagnetLink, _ file: TorrentSource.File?) {
+        guard let app else { return }
         let stream = StreamParser.parse(m.stream(file: file))
         if let listed, app.extras.debrids.torrents.enabled { self.listed = nil; watch(listed) }
         withAnimation(Motion.quick) { phase = match == nil ? .idle : .starting }
@@ -131,12 +134,14 @@ final class LinkDesk {
     private func letGo() {
         guard let hash = listed else { return }
         listed = nil
+        guard let app else { return }
         Task { [opener = app.extras.opener] in await opener.finished(hash) }
     }
 
     /// The player takes the torrent over, and lets go of it itself. Where a service plays it instead,
     /// nobody does: it goes once the film is closed.
     private func watch(_ hash: String) {
+        guard let app else { return }
         Task { [weak app, opener = app.extras.opener] in
             repeat {
                 try? await Task.sleep(for: .milliseconds(700))

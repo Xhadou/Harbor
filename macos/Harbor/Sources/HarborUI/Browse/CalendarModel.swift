@@ -18,7 +18,9 @@ final class CalendarModel {
     var kind = ReleaseFilter.Kind.all
     var onlySaved = false
     var dubbed = false
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weakly, as `PeopleModel` has it: whatever waits for an answer keeps the session until it is done.
+    @ObservationIgnored private weak var session: BrowseSession?
+    @ObservationIgnored private let clock: BrowseClock
     @ObservationIgnored private var calendar: ReleaseCalendar?
     @ObservationIgnored private var kept: [String: [Release]] = [:]
     @ObservationIgnored private var asked = ""
@@ -29,12 +31,13 @@ final class CalendarModel {
         self.session = session
         settings = session.settings
         source = CalendarSource(settings: session.settings)
-        let now = session.browsing.clock.wall()
+        clock = session.browsing.clock
+        let now = clock.wall()
         (year, month) = (now.year, now.month)
     }
 
     var key: String { "\(source)|\(year)-\(month)|\(dubbed && source == .anime)" }
-    var isNow: Bool { let n = session.browsing.clock.wall(); return n.year == year && n.month == month }
+    var isNow: Bool { let n = clock.wall(); return n.year == year && n.month == month }
 
     func go(_ by: Int) {
         forward = by > 0
@@ -45,7 +48,7 @@ final class CalendarModel {
         }
     }
 
-    func today() { let n = session.browsing.clock.wall(); let by = (n.year * 12 + n.month) - (year * 12 + month); if by != 0 { go(by) } }
+    func today() { let n = clock.wall(); let by = (n.year * 12 + n.month) - (year * 12 + month); if by != 0 { go(by) } }
 
     /// What is known of the month already stands at once.
     private func settle() {
@@ -54,6 +57,7 @@ final class CalendarModel {
     }
 
     func load(again: Bool = false) async {
+        guard let session else { return }
         let key = key
         if asked != key { withAnimation(Motion.quick) { settle() } }
         asked = key
@@ -99,8 +103,9 @@ final class CalendarModel {
     /// The library changed: its calendar is made again.
     func libraryChanged() { kept = kept.filter { !$0.key.hasPrefix("library|") } }
 
-    var shown: [Release] { ReleaseFilter(kind, onlySaved: onlySaved && source != .library ? session.library.saved : nil)(releases) }
-    func count(_ k: ReleaseFilter.Kind) -> Int { ReleaseFilter(k, onlySaved: onlySaved && source != .library ? session.library.saved : nil)(releases).count }
+    var shown: [Release] { ReleaseFilter(kind, onlySaved: saved)(releases) }
+    func count(_ k: ReleaseFilter.Kind) -> Int { ReleaseFilter(k, onlySaved: saved)(releases).count }
+    private var saved: [LibraryEntry]? { onlySaved && source != .library ? session?.library.saved ?? [] : nil }
 }
 
 enum CalendarNames {

@@ -44,8 +44,13 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        #if os(iOS)
+        // Planned ahead, so nothing else says it.
+        return [.banner, .list, .sound]
+        #else
         // In front, Harbor has said it itself.
         await MainActor.run { app.inView ? [.list] : [.banner, .list] }
+        #endif
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {

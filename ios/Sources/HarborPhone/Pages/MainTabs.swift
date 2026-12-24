@@ -7,6 +7,7 @@ struct MainTabs: View {
     @State private var way = Way.shared
     /// The film whose page is up. One in the small window has none, and runs on: only the player ends it.
     @State private var film: PlaybackRequest?
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         let places = Set(app.places)
@@ -21,9 +22,11 @@ struct MainTabs: View {
         .sensoryFeedback(.impact(weight: .light), trigger: app.extras.downloads.asked)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
         .modifier(SettingsLayer(app: app))
+        .sheet(item: $way.editing) { CollectionEditor(draft: $0).environment(app).says(app) }
         .fullScreenCover(isPresented: Binding { film != nil } set: { _ in }) {
             if let film { PlayerPage(request: film, leaves: !app.playerCovers) { still { self.film = nil } }.environment(app) }
         }
+        .onChange(of: phase) { _, now in if now == .active { Task { await app.extras.ahead.returned() } } }
         .onChange(of: app.playerCovers ? app.playback : nil, initial: true) { _, r in if let r { still { film = r } } }
     }
 
@@ -79,6 +82,7 @@ struct StepPage: View {
         switch step.what {
         case .page(let p): page(p)
         case .place(let p): place(p)
+        case .list(let t): EntryList(tab: t)
         }
     }
 
@@ -91,7 +95,6 @@ struct StepPage: View {
         case .people: PeoplePage()
         case .saga(let s): SagaPage(saga: s)
         case .collection(let id): CollectionPage(id: id)
-        case .editCollection(let d): CollectionEditor(draft: d)
         case .addonCollection(let t): AddonCollectionPage(title: t)
         case .curated(let n): CuratedPage(name: n)
         case .award(let a): AwardPage(award: a)
@@ -101,8 +104,8 @@ struct StepPage: View {
         case .folderList(let r, let f, let l): FolderPage(row: r, folder: f, list: l)
         case .addon(let a): StopPage(stop: .listed(a))
         case .addonOrder: StopPage(stop: .addonOrder)
-        // The Mac's alone, or the second round's: nothing on the phone opens them. Sources and search aren't steps (`Way`).
-        case .sources, .search, .queue, .facts, .stats, .sports, .group, .groupList, .profile, .editProfile: EmptyView()
+        // The Mac's alone, or the second round's: nothing on the phone opens them. Sources, search and the editor aren't steps (`Way`).
+        case .sources, .search, .editCollection, .queue, .facts, .stats, .sports, .group, .groupList, .profile, .editProfile: EmptyView()
         }
     }
 

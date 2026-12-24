@@ -227,7 +227,7 @@ struct TitleMenu: View {
         if plays { Button(app.playWord(title), systemImage: "play") { app.playTitle(title) } }
         if let b = app.browse, !b.isKid {
             let saved = b.isSaved(title)
-            Button(saved ? tr("Remove from watchlist") : tr("Add to watchlist"), systemImage: saved ? "bookmark.slash" : "bookmark") { app.save(title, !saved) }
+            Button(saved ? tr("Remove from watchlist") : tr("Add to watchlist"), systemImage: saved ? "bookmark.slash" : "bookmark") { if saved { app.takeOff(title) } else { app.save(title, true) } }
             if title.isMovie {
                 let seen = b.isWatched(title)
                 Button(seen ? tr("Mark as unwatched") : tr("Mark as watched"), systemImage: seen ? "eye.slash" : "eye") { app.markFilm(title, !seen) }
@@ -240,7 +240,7 @@ struct TitleMenu: View {
                 Button(tr("New collection"), systemImage: "plus") { app.make(adding: title) }
                 ForEach(b.mine) { c in
                     let there = c.contains(title.id)
-                    Toggle(c.name, isOn: Binding { there } set: { app.put(title, in: c, $0) })
+                    Toggle(c.name, isOn: Binding { there } set: { if $0 { app.put(title, in: c, true) } else { app.takeOut(title.id, of: c) } })
                 }
             }
             ShareLink(item: SharedTitle(type: title.type, id: title.id).address) { Label(tr("Share"), systemImage: "square.and.arrow.up") }

@@ -68,15 +68,18 @@ final class BrowseSession {
     @ObservationIgnored let libraryKept: LibraryKept
     @ObservationIgnored var libraryFeatured = LibraryFeatured()
     /// What My Library's open tab is showing, kept while the profile is in use. The sort is one for all of them.
-    var libraryView: LibraryView {
+    var libraryView: LibraryView { get { self[libraryTab] } set { self[libraryTab] = newValue } }
+
+    /// The same of any tab, open or not.
+    subscript(tab: LibraryTab) -> LibraryView {
         get {
-            var v = libraryViews[libraryTab] ?? LibraryView()
+            var v = libraryViews[tab] ?? LibraryView()
             v.sort = librarySort
             return v
         }
         set {
-            if (libraryTab == .saved || libraryTab == .history), newValue != libraryView { libraryKept.keep(newValue, history: libraryTab == .history) }
-            libraryViews[libraryTab] = newValue
+            if (tab == .saved || tab == .history), newValue != self[tab] { libraryKept.keep(newValue, history: tab == .history) }
+            libraryViews[tab] = newValue
             if librarySort != newValue.sort { librarySort = newValue.sort }
         }
     }
@@ -280,6 +283,9 @@ final class BrowseSession {
         } catch { if libraryState != .ready { libraryState = .failed } }
         await learnIds()
     }
+
+    /// What was kept of the library stands there until it is read, or for as long as it can't be.
+    func stand(in kept: ProfileLibrary) { if libraryState != .ready, library == ProfileLibrary() { take(kept) } }
 
     private func take(_ next: ProfileLibrary) {
         library = next

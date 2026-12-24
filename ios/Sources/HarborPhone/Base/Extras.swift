@@ -19,7 +19,12 @@ final class Extras {
     @ObservationIgnored private(set) lazy var homeMore = HomeMore(app: app)
     @ObservationIgnored private(set) lazy var hero = HeroDesk(app: app)
     @ObservationIgnored lazy var debrids = DebridCenter(app: app)
-    @ObservationIgnored private(set) lazy var reminders = ReminderDesk(app: app)
+    @ObservationIgnored private(set) lazy var reminders = {
+        let d = ReminderDesk(app: app)
+        d.changed = { [weak self] in self?.ahead.plan() }
+        return d
+    }()
+    @ObservationIgnored private(set) lazy var ahead = RemindersAhead(app: app, box: SystemNotices())
     @ObservationIgnored private(set) lazy var alerts = AlertDesk(app: app)
     @ObservationIgnored private(set) lazy var notices = NoticeDesk(app: app)
     @ObservationIgnored private(set) lazy var greetings = GreetingDesk()

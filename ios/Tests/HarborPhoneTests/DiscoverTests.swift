@@ -132,6 +132,57 @@ struct DiscoverTests {
         #expect(loader == nil)
     }
 
+    /// A pull on a slow line: three rows are there after a while, the rest later. The full page stays until then.
+    @Test func aFullPageIsNotReplacedByAPartOfOne() async {
+        let let4 = Counter()
+        func feed(_ waits: Bool) -> FeedModel {
+            FeedModel(RowsLoader(["a", "b", "c", "d"].map { k in
+                RowSpec(k, k) { _ in while waits, k == "d", await let4.n == 0 { try await Task.sleep(for: .milliseconds(5)) }; return [Meta(id: k, type: "movie", name: k, poster: "p")] }
+            }, rules: RowRules(least: 1, fullPage: 1)), patience: 0)
+        }
+        let s = session(), old = feed(false), new = feed(true)
+        s.feeds[.movies] = old
+        old.start()
+        for _ in 0..<200 where !old.settled { try? await Task.sleep(for: .milliseconds(10)) }
+        let pull = Task { await s.renew(.movies) { new } }
+        for _ in 0..<200 where new.rows.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(new.state == .ready && !new.settled && s.feed(.movies) === old)
+        await let4.up()
+        #expect(await pull.value === new && new.rows.count == 4 && s.feed(.movies) === new)
+    }
+
+    /// "See all" opened during a pull shows the feed that was there, and its next titles still come.
+    @Test func aReplacedFeedGoesOnWhileAPageShowsIt() async {
+        let s = session(), asked = Counter(), all = (0..<80).map { film("tt\($0)") }
+        let old = page(asked) { p in Array(all[(p - 1) * 20..<p * 20]) }
+        s.feeds[.kids] = old
+        old.start()
+        await settled(old)
+        old.shows(true)
+        _ = await s.renew(.kids) { page(asked) { _ in all } }
+        #expect(await old.next("one") == .came(10))
+        for _ in 0..<200 where old.rows.first?.items.count != 30 { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(old.rows.first?.items.count == 30)
+    }
+
+    /// Left for a title and come back to, it listens again.
+    @Test func aReplacedFeedIsTakenUpAgain() async {
+        let s = session(), asked = Counter(), all = (0..<80).map { film("tt\($0)") }
+        let old = page(asked) { p in Array(all[(p - 1) * 20..<p * 20]) }
+        s.feeds[.kids] = old
+        old.shows(true)
+        for _ in 0..<200 where !old.settled { try? await Task.sleep(for: .milliseconds(10)) }
+        old.shows(false)
+        _ = await s.renew(.kids) { page(asked) { _ in all } }
+        let before = await asked.n
+        old.shows(true)
+        #expect(await old.next("one") == .came(10))
+        for _ in 0..<200 where old.rows.first?.items.count != 30 { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(old.rows.first?.items.count == 30)
+        // The next page only, not the first again.
+        #expect(await asked.n == before + 1)
+    }
+
     /// The page and its last card ask together, and the row's own shelf may have before them.
     @Test func aRowIsAskedForItsNextPageOnce() async {
         for shelfFirst in [false, true] {

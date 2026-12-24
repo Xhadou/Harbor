@@ -11,7 +11,7 @@ struct GridPage: View {
             switch list {
             // Another session is another page: its rows are asked for again.
             case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind).id(ObjectIdentifier(b))
-            case .row(let place, let key, let title): let feed = b.feed(place); RowPage(feed: feed, key: key, title: title).id(ObjectIdentifier(feed))
+            case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title).id(ObjectIdentifier(b))
             case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
             case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }
             case .home(OwnList.services, let title): ServicesPage(title: title, services: b.browsing.services)
@@ -60,13 +60,14 @@ struct GridScroll<Content: View>: View {
 
 /// A row in full. Its titles are the row's own, so what it has loaded is there at once.
 private struct RowPage: View {
-    let feed: FeedModel
+    /// The one it was opened with, also where the place's rows are asked for anew meanwhile.
+    @State private var feed: FeedModel
     let key: String
     let title: String
     @State private var end: RowEnd
 
     init(feed: FeedModel, key: String, title: String) {
-        self.feed = feed; self.key = key; self.title = title
+        _feed = State(initialValue: feed); self.key = key; self.title = title
         _end = State(initialValue: RowEnd { await feed.next(key) })
     }
 
@@ -76,11 +77,14 @@ private struct RowPage: View {
             if row == nil, feed.state != .loading { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) }
             else { TitleWall(id: "grid", items: row?.items ?? [], going: row?.hasMore ?? true, stuck: end.stuck) { end.more() }.animation(Motion.quick, value: end.stuck) }
         }
-        .task {
-            feed.start()
+        .onAppear {
+            feed.shows(true)
             end.more()
         }
-        .onDisappear { end.stop() }
+        .onDisappear {
+            feed.shows(false)
+            end.stop()
+        }
     }
 }
 

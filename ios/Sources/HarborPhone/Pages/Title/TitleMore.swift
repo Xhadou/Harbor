@@ -52,10 +52,7 @@ struct TitleMore: View {
     }
 
     private var reminder: some View {
-        let desk = app.extras.reminders, t = title.ref, on = desk.all[t.id] != nil
-        return Button(on ? tr("Reminder on") : tr("Remind me"), systemImage: on ? "bell.fill" : "bell") {
-            if on { desk.remove(t.id); app.say(tr("Reminder removed"), "bell.slash") } else { desk.set(Reminder(id: t.id, name: t.name, poster: t.poster)); app.say(tr("Reminder set"), "bell") }
-        }
+        ReminderItem(title: title.ref)
     }
 
     // MARK: Trackers

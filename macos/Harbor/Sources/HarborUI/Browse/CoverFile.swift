@@ -17,7 +17,13 @@ enum CoverFile {
     @concurrent static func address(_ file: URL, _ size: Size) async -> String? {
         let held = file.startAccessingSecurityScopedResource()
         defer { if held { file.stopAccessingSecurityScopedResource() } }
-        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
+        return CGImageSourceCreateWithURL(file as CFURL, nil).flatMap { made($0, size) }
+    }
+
+    /// The same of a picture that is no file, as the phone's photos give it.
+    @concurrent static func address(_ picture: Data, _ size: Size) async -> String? { CGImageSourceCreateWithData(picture as CFData, nil).flatMap { made($0, size) } }
+
+    private static func made(_ source: CGImageSource, _ size: Size) -> String? {
         let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
                                         kCGImageSourceThumbnailMaxPixelSize: 2400]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary), let made = cut(image, size.width, size.height) else { return nil }
