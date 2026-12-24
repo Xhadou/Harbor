@@ -95,6 +95,9 @@ struct CollectionEditorPage: View {
                 .padding(.top, 76)
                 .animation(quick, value: problem)
                 .animation(quick, value: dirty)
+                // The pointer says nothing while it drags: once it does again, the drag is over, wherever it ended.
+                .contentShape(.rect)
+                .onContinuousHover { _ in if dragging != nil { withAnimation(quick) { dragging = nil } } }
             }
         }
         .onAppear {
@@ -351,8 +354,6 @@ struct CollectionEditorPage: View {
                         }
                 }
             }
-            // The pointer says nothing while it drags: once it does again, the drag is over, wherever it ended.
-            .onContinuousHover { _ in if dragging != nil { withAnimation(quick) { dragging = nil } } }
         }
     }
 

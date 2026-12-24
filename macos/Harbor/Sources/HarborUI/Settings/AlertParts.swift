@@ -159,7 +159,8 @@ private struct AlertRuleForm: View {
                 Button(tr("common.save"), action: save).buttonStyle(.setting).keyboardShortcut(.defaultAction).disabled(rule.ways.isEmpty)
             }
         }
-        .frame(width: 400)
+        // Narrower than that only where the window is.
+        .frame(maxWidth: 400)
         .animation(Motion.quick, value: event)
         .onAppear { naming = isNew }
     }
