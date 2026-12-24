@@ -75,7 +75,7 @@ struct EpisodeScreen: View {
                 VStack(alignment: .leading, spacing: 44) {
                     hero
                     if let o = it.note?.overview ?? it.ref.video.overview, !o.isEmpty {
-                        Text(o).font(.system(size: 15)).foregroundStyle(Theme.ink.opacity(0.86)).lineSpacing(3).frame(maxWidth: 720, alignment: .leading).padding(.horizontal, Theme.pageInset)
+                        Text(o).font(.system(size: 15)).foregroundStyle(Theme.ink.opacity(0.86)).lineSpacing(3).textSelection(.enabled).frame(maxWidth: 720, alignment: .leading).padding(.horizontal, Theme.pageInset)
                     }
                     if let p = it.page {
                         if !p.people.isEmpty { cast(p.people, sizes).transition(.opacity) }

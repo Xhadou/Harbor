@@ -67,7 +67,7 @@ struct VenuePart: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let picture {
                     let tall: CGFloat = width < 640 ? 220 : 340, name = "\(v.name) · \(isMap ? tr("Circuit map") : tr("Venue photo"))"
-                    let whole = { app.desk.ask { close in WholePicture(address: picture, name: name, drawn: isMap, room: PlayerModel.window?.contentView?.bounds.size ?? CGSize(width: 1000, height: 700), close: close) } }
+                    let whole = { app.desk.ask { close in WholePicture(address: picture, name: name, drawn: isMap, room: PlayerModel.window?.pageSize ?? CGSize(width: 1000, height: 700), close: close) } }
                     Button(action: whole) { Group {
                         // Drawn dark on nothing or on white: turned over, only its lines stay.
                         if isMap { RemoteImage(picture, width: min(width, 1000) - 48, height: tall - 48, contentMode: .fit).frame(width: min(width, 1000) - 48, height: tall - 48).colorInvert().hueRotation(.degrees(180)).blendMode(.screen) }

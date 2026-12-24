@@ -361,9 +361,7 @@ struct WindowFrame: NSViewRepresentable {
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
         func tell() {
-            guard let content = window?.contentView else { return }
-            let r = convert(bounds, to: nil)
-            let now = CGRect(x: r.minX, y: content.bounds.height - r.maxY, width: r.width, height: r.height)
+            guard let now = placeInWindow else { return }
             guard now != last, now.width > 0 else { return }
             last = now
             Task { @MainActor in changed?(now) }
@@ -385,6 +383,7 @@ struct GrowFromButton: ViewModifier, Animatable {
     var progress: Double
     let button: CGRect
     let container: CGRect
+    var sign = "gearshape"
     @Environment(\.layoutDirection) private var direction
 
     nonisolated var animatableData: Double {
@@ -405,7 +404,7 @@ struct GrowFromButton: ViewModifier, Animatable {
             .scaleEffect(max(width / max(full.width, 1), 0.01), anchor: .topLeading)
             .background(pane.fill(p < 1 ? Theme.elevated.mix(with: Theme.canvas, by: min(1, p * 1.6)) : Theme.canvas))
             .overlay(alignment: .topLeading) {
-                Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.ink)
+                Image(systemName: sign).font(.system(size: 15)).foregroundStyle(Theme.ink)
                     .frame(width: start.width, height: start.height)
                     .offset(x: (width - start.width) / 2, y: (height - start.height) / 2)
                     .opacity(max(0, 1 - p * 5)).allowsHitTesting(false)
@@ -434,7 +433,7 @@ struct SettingsLayer: View {
 
     var body: some View {
         GeometryReader { geo in
-            let own = geo.frame(in: .global)
+            let own = geo.frame(in: .pages)
             ZStack(alignment: .topLeading) {
                 if model.center.isOpen, own.width > 0 {
                     let place = CGRect(origin: .zero, size: own.size), button = model.center.button.offsetBy(dx: -own.minX, dy: -own.minY)
@@ -447,8 +446,8 @@ struct SettingsLayer: View {
                         page.offset(x: place.minX, y: place.minY).transition(.opacity)
                     } else {
                         page.transition(.modifier(
-                            active: GrowFromButton(progress: 0, button: button, container: place),
-                            identity: GrowFromButton(progress: 1, button: button, container: place)))
+                            active: GrowFromButton(progress: 0, button: button, container: place, sign: model.settingsSign),
+                            identity: GrowFromButton(progress: 1, button: button, container: place, sign: model.settingsSign)))
                     }
                 }
             }

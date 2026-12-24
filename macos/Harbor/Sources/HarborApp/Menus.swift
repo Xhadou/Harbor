@@ -20,12 +20,16 @@ struct Menus: Commands {
         CommandGroup(replacing: .sidebar) {
             item(tr("Toggle sidebar"), "s", [.command, .control]) { model.toggleSidebar() }
                 .disabled(!inside)
-            item(tr("Reload"), "r") { model.refreshHome() }.disabled(!inside)
+            item(tr("Reload"), "r") { model.reload() }.disabled(!inside)
+            item(tr("Increase interface scale"), "+") { model.scaleInterface(1) }
+            item(tr("Decrease interface scale"), "-") { model.scaleInterface(-1) }
+            item(tr("Reset interface scale"), "0") { model.scaleInterface(nil) }
             item(tr("Watch Together") + "…", "t", [.command, .shift]) { model.showParty() }.disabled(!model.canWatchTogether)
             Divider()
         }
         CommandMenu(tr("Go")) {
             item(tr("common.back"), "[") { model.goBack() }.disabled(!inside || !model.canGoBack)
+            item(tr("Forward"), "]") { model.goForward() }.disabled(!model.canGoForward)
             Divider()
             ForEach(Array(model.menuPlaces.enumerated()), id: \.element) { i, place in
                 item(place.title, KeyEquivalent(Character("\(i + 1)"))) { model.goTo(place) }

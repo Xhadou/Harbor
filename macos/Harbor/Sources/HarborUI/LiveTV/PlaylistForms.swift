@@ -159,7 +159,7 @@ struct PlaylistWelcome: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(tr("Connect your provider.")).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink)
+                    Text(tr("Connect your provider.")).pageTitle().foregroundStyle(Theme.ink)
                     Text(tr("Live TV shows the channels of a playlist you bring: from your provider, your own server, or a file.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
                 }
                 if live.app.active?.isPrimary == false { SharedChoice(model: live.app, live: live) }

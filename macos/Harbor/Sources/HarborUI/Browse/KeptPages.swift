@@ -4,12 +4,13 @@ import SwiftUI
 
 /// A page that began with nothing on it keeps its heading's place.
 private struct WebLink: View {
+    let model: AppModel
     let title: String
     let url: String
 
     var body: some View {
         if let to = URL(string: url), to.scheme == "https" {
-            Button { NSWorkspace.shared.open(to) } label: { Label(title, systemImage: "arrow.up.forward.square") }.buttonStyle(PillButton())
+            Button { NSWorkspace.shared.open(to) } label: { Label(title, systemImage: "arrow.up.forward.square") }.buttonStyle(PillButton()).linkMenu(model, to)
         }
     }
 }
@@ -88,7 +89,7 @@ struct CuratedScreen: View {
                 HStack(spacing: 14) {
                     Text([list.published.map(String.init), tr("{n} titles", ["n": counted(list.count)]), tr("Snapshot {date}", ["date": Self.day(list.snapshot)])].compactMap { $0 }.joined(separator: " · "))
                         .font(Typeface.body).foregroundStyle(Theme.inkMuted)
-                    if let s = list.source { WebLink(title: s.name, url: s.url) }
+                    if let s = list.source { WebLink(model: model, title: s.name, url: s.url) }
                 }
                 .padding(.top, 4)
             }
@@ -132,7 +133,7 @@ struct CuratedScreen: View {
                     }
                     .padding(.top, 6)
                 }
-                if let e = n?.essay { WebLink(title: e.by.map { tr("Essay by {name}", ["name": $0]) } ?? tr("Essay from the Library"), url: e.url).padding(.top, 4) }
+                if let e = n?.essay { WebLink(model: model, title: e.by.map { tr("Essay by {name}", ["name": $0]) } ?? tr("Essay from the Library"), url: e.url).padding(.top, 4) }
             }
             .frame(maxWidth: 720, alignment: .leading)
             Spacer(minLength: 0)

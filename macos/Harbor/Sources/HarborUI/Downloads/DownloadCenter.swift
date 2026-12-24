@@ -116,8 +116,10 @@ final class DownloadCenter {
             } else if TorrentSource(d.source.stream) != nil {
                 let numbers = d.season.flatMap { s in d.episode.map { EpisodeHint(season: s, episode: $0) } }
                 let (torrent, url) = try await extras.opener.download(d.source.stream, episode: numbers)
-                torrents[id] = torrent
-                await extras.opener.chooseFiles(of: torrent.infoHash)
+                if let torrent {
+                    torrents[id] = torrent
+                    await extras.opener.chooseFiles(of: torrent.infoHash)
+                }
                 link = url
             } else if let url = d.source.url {
                 link = url

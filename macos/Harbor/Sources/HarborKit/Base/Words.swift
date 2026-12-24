@@ -18,22 +18,22 @@ public struct Words: Sendable {
 
     /// Every language, in the order the current app lists them.
     public static let languages: [Language] = [
-        .init(code: "en", label: "English", nativeLabel: "English"),
-        .init(code: "ar", label: "Arabic", nativeLabel: "العربية"),
-        .init(code: "zh", label: "Chinese (Simplified)", nativeLabel: "简体中文"),
-        .init(code: "fr", label: "French", nativeLabel: "Français"),
-        .init(code: "de", label: "German", nativeLabel: "Deutsch"),
-        .init(code: "hi", label: "Hindi", nativeLabel: "हिन्दी"),
-        .init(code: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia"),
-        .init(code: "it", label: "Italian", nativeLabel: "Italiano"),
-        .init(code: "ja", label: "Japanese", nativeLabel: "日本語"),
-        .init(code: "ko", label: "Korean", nativeLabel: "한국어"),
-        .init(code: "pl", label: "Polish", nativeLabel: "Polski"),
-        .init(code: "pt", label: "Portuguese (Brazil)", nativeLabel: "Português"),
-        .init(code: "ru", label: "Russian", nativeLabel: "Русский"),
-        .init(code: "es", label: "Spanish", nativeLabel: "Español"),
-        .init(code: "tr", label: "Turkish", nativeLabel: "Türkçe"),
-        .init(code: "vi", label: "Vietnamese", nativeLabel: "Tiếng Việt"),
+        .init(code: "en", label: trKey("English"), nativeLabel: "English"),
+        .init(code: "ar", label: trKey("Arabic"), nativeLabel: "العربية"),
+        .init(code: "zh", label: trKey("Chinese (Simplified)"), nativeLabel: "简体中文"),
+        .init(code: "fr", label: trKey("French"), nativeLabel: "Français"),
+        .init(code: "de", label: trKey("German"), nativeLabel: "Deutsch"),
+        .init(code: "hi", label: trKey("Hindi"), nativeLabel: "हिन्दी"),
+        .init(code: "id", label: trKey("Indonesian"), nativeLabel: "Bahasa Indonesia"),
+        .init(code: "it", label: trKey("Italian"), nativeLabel: "Italiano"),
+        .init(code: "ja", label: trKey("Japanese"), nativeLabel: "日本語"),
+        .init(code: "ko", label: trKey("Korean"), nativeLabel: "한국어"),
+        .init(code: "pl", label: trKey("Polish"), nativeLabel: "Polski"),
+        .init(code: "pt", label: trKey("Portuguese (Brazil)"), nativeLabel: "Português"),
+        .init(code: "ru", label: trKey("Russian"), nativeLabel: "Русский"),
+        .init(code: "es", label: trKey("Spanish"), nativeLabel: "Español"),
+        .init(code: "tr", label: trKey("Turkish"), nativeLabel: "Türkçe"),
+        .init(code: "vi", label: trKey("Vietnamese"), nativeLabel: "Tiếng Việt"),
     ]
 
     /// `pt-BR` and `PT_br` are `pt`; anything Harbor has no words for is English.

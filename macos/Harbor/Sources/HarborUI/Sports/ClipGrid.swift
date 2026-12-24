@@ -31,7 +31,7 @@ private struct ClipCard: View {
                     .overlay { Image(systemName: "play.fill").font(.system(size: 16)).foregroundStyle(.white).frame(width: 40, height: 40).background(.black.opacity(0.5), in: .circle) }
                     .overlay(alignment: .bottomTrailing) { if let d = clip.duration, !d.isEmpty { Text(verbatim: d).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(.white).padding(.horizontal, 6).frame(height: 20).background(.black.opacity(0.7), in: .rect(cornerRadius: 5)).padding(8) } }
                     .clipShape(.rect(cornerRadius: Theme.cardRadius))
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [place] in place.frame = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { [place] in place.frame = $0 }
                 Text(verbatim: clip.title).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(2).multilineTextAlignment(.leading)
                 Text(verbatim: clip.publisher ?? "ESPN").font(Typeface.small).foregroundStyle(Theme.inkSubtle).lineLimit(1)
             }

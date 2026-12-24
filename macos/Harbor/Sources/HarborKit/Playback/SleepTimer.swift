@@ -23,6 +23,16 @@ public enum SleepTimer: Hashable, Sendable {
         }
     }
 
+    /// The same in words, as the button beside Downloads says it.
+    public func status(_ now: Date) -> String? {
+        switch self {
+        case .off: nil
+        case .at:
+            left(now).map { s in tr("Pausing in {time}", ["time": s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)]) }
+        case .episodes(let n): n > 1 ? tr("Pausing after {n} more", ["n": n]) : tr("Pausing when this one ends")
+        }
+    }
+
     /// Seconds left of a timer in minutes.
     public func left(_ now: Date) -> Int? {
         guard case .at(let end, _) = self else { return nil }

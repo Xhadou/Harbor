@@ -94,6 +94,8 @@ public struct PageEntry: Identifiable, Hashable, Sendable {
     public var page: Page
     /// The card the page grew out of: where it shrinks back to.
     public var origin: PageOrigin?
+    /// Goes up when the page is asked for anew: it is built again then.
+    var turn = 0
     var isSources: Bool { if case .sources = page { true } else { false } }
 }
 

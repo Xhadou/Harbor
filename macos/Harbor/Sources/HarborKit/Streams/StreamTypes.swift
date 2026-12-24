@@ -96,7 +96,7 @@ public struct AddonStream: Sendable, Hashable {
     }
 
     /// The hint a file name may be under, in the order the app reads them.
-    var hintedFilename: String? { behaviorHints?.filename ?? behaviorHints?.fileName }
+    public var hintedFilename: String? { behaviorHints?.filename ?? behaviorHints?.fileName }
 }
 
 extension AddonStream {

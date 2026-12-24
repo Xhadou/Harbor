@@ -55,6 +55,7 @@ public enum PlayerAction: String, CaseIterable, Sendable {
     case shortcuts = "playerShortcuts"
     case sleepAtEnd = "playerSleep"
     case reload = "playerReloadSource"
+    case restartServer = "playerRestartServer"
     case previousChannel = "playerPrevChannel"
     case guide = "playerTvGuide"
     case record = "playerDvr"

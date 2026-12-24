@@ -21,7 +21,8 @@ public final class Chrome {
     nonisolated static let header: CGFloat = 44
     nonisolated static let button: CGFloat = 36
     /// Where a button stands that has the window's own to its left.
-    nonisolated static let afterLights: CGFloat = 92
+    /// The window's own keep their size when the pages are scaled; their place goes along (TrafficLights).
+    static var afterLights: CGFloat { TrafficLights.x + 70 / shared.scale }
     nonisolated static let seconds = 0.38
 
     /// The person keeps it open.
@@ -32,7 +33,10 @@ public final class Chrome {
     /// How much of the pane is in the window: 1 at its place, 0 away.
     private(set) var slide: CGFloat = 0
     /// Points of the full-screen title bar over the window's top.
-    private(set) var bar: CGFloat = 0
+    var bar: CGFloat { barHeight / scale }
+    private var barHeight: CGFloat = 0
+    /// How much larger than usual the pages are drawn.
+    private(set) var scale: CGFloat = 1
     /// The window has no room for both; the pane is over the page then while the person wants it.
     var narrow = false { didSet { if !narrow { peeks = false } } }
     var peeks = false
@@ -88,9 +92,11 @@ public final class Chrome {
     }
 
     func set(bar height: CGFloat) {
-        guard height != bar else { return }
-        withAnimation(.easeOut(duration: 0.25)) { bar = height }
+        guard height != barHeight else { return }
+        withAnimation(.easeOut(duration: 0.25)) { barHeight = height }
     }
+
+    func set(scale k: CGFloat) { if k != scale { scale = k } }
 }
 
 /// cubic-bezier(0.3, 0, 0.1, 1): off without a pause, and most of the time to settle.

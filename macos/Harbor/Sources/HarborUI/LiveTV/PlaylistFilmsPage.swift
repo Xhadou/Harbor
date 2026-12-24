@@ -127,6 +127,7 @@ struct PlaylistFilmsPage: View {
                 }
             }
             .padding(.horizontal, Theme.pageInset).padding(.top, 14).padding(.bottom, 60)
+            .background(alignment: .top) { PlaceTop() }
         }
         .scrollPosition($position)
         .quiets(nav)
@@ -288,7 +289,7 @@ private struct SeriesPage: View {
             .frame(width: 150, height: 225).clipShape(.rect(cornerRadius: Theme.cardRadius))
             VStack(alignment: .leading, spacing: 10) {
                 Button { shelf.closeSeries() } label: { Label(tr("Back to library"), systemImage: "chevron.backward") }.buttonStyle(PillButton())
-                Text(verbatim: series.title).font(.system(size: 32, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(verbatim: series.title).pageTitle().foregroundStyle(Theme.ink).lineLimit(2)
                 Text(verbatim: [shelf.opening ? nil : VodWords.episodes(series.episodes.count), seasons > 1 ? tr("{n} seasons", ["n": "\(seasons)"]) : nil, series.group].compactMap { $0 }.joined(separator: " · "))
                     .font(Typeface.lead).foregroundStyle(Theme.inkMuted)
                 if let e = shelf.following(series), !shelf.opening {

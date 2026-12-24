@@ -38,8 +38,8 @@ struct SourceTroubleTests {
 
     @Test func aHostsPlaceNamesWhosePage() throws {
         func place(_ s: String) throws -> RoomPlace? { RoomPlace(try JSON(parsing: s)) }
-        #expect(try place(#"{"kind":"person","personId":287}"#)?.what == "287")
-        #expect(try place(#"{"kind":"service","service":"netflix"}"#)?.what == "netflix")
-        #expect(try place(#"{"kind":"home"}"#)?.what == nil)
+        #expect(try place(#"{"kind":"person","personId":287}"#)?.about == "287")
+        #expect(try place(#"{"kind":"service","service":"netflix"}"#)?.about == "netflix")
+        #expect(try place(#"{"kind":"home"}"#)?.about == nil)
     }
 }

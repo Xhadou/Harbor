@@ -57,6 +57,7 @@ struct ControlsOverlay: View {
             bottom.environment(\.layoutDirection, .leftToRight)
         }
         .foregroundStyle(.white)
+        .environment(\.spotKeys, model.steersPlayer ? model.spots : nil)
         .onGeometryChange(for: CGSize.self, of: \.size) { height = $0.height; width = $0.width; measure() }
     }
 
@@ -204,6 +205,35 @@ struct ControlView: View {
 
     var body: some View {
         content.anchorPreference(key: ControlPlaces.self, value: .bounds) { [control: $0] }
+            .spot(control.rawValue, on: control.steered && !tools.editing, radius: 24) { press() }
+    }
+
+    /// Return on it, where the arrow keys move from control to control.
+    private func press() {
+        switch control {
+        case .back: model.askToLeave()
+        case .volume: model.perform(.mute)
+        case .previous: if model.canStep(-1) { model.step(-1) }
+        case .next: if model.canStep(1) { model.step(1) }
+        case .seekBack: model.perform(.seekBack)
+        case .seekForward: model.perform(.seekForward)
+        case .play: model.togglePause()
+        case .sources: tools.toggle(.sources, from: control)
+        case .audio: tools.toggle(.audio, from: control)
+        case .subtitles: tools.toggle(.subtitles, from: control)
+        case .speed: tools.toggle(.speed, from: control)
+        case .chapters: tools.toggle(.chapters, from: control)
+        case .picture: tools.toggle(.picture, from: control)
+        case .shaders: tools.toggle(.shaders, from: control)
+        case .cast: tools.toggle(.cast, from: control)
+        case .more: tools.toggle(.more, from: control)
+        case .hdr: model.toggleHDR()
+        case .screenshot: model.screenshot()
+        case .download: model.downloadPressed()
+        case .pip: model.togglePictureInPicture()
+        case .fullScreen: FullScreen.shared.toggle()
+        case .title, .clock, .elapsed, .remaining: break
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -248,7 +278,7 @@ struct ControlView: View {
         case .fullScreen:
             let full = model.pose(.fullScreen).map { $0 == "fullscreen" } ?? PlayerModel.isFullScreen
             button(full ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", full ? tr("Exit fullscreen") : tr("Fullscreen"), size: 17, state: full ? "fullscreen" : "windowed") {
-                PlayerModel.window?.toggleFullScreen(nil)
+                FullScreen.shared.toggle()
             }
         }
     }

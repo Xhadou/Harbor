@@ -69,6 +69,11 @@ public enum Typeface {
     public static let cardCaption = Font.system(size: 13)
 }
 
+extension Text {
+    /// A page's own name, the same size on every page.
+    func pageTitle() -> Text { font(Typeface.title).tracking(-0.4) }
+}
+
 /// The current app's motion: 520 ms in on cubic-bezier(.4,0,.15,1), 420 ms back on
 /// cubic-bezier(.3,0,.1,1). Every change goes through these, or none when Reduce Motion is on.
 public enum Motion {

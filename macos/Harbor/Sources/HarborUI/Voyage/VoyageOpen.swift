@@ -130,7 +130,7 @@ struct VoyageOpen: View {
                     VStack(alignment: .leading, spacing: 8) {
                         PosterPicture(title: TitleRef(m), width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated).clipShape(.rect(cornerRadius: Theme.controlRadius))
                             .opacity(desk.launch == nil ? 1 : 0)
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { desk.quay.set(m.id, $0) }
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { desk.quay.set(m.id, $0) }
                         Text(verbatim: m.name).font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted).lineLimit(2).frame(width: w, alignment: .topLeading)
                     }
                     .modifier(VoyageArrives(after: Double(i) * 0.06))
@@ -354,7 +354,7 @@ private struct VoyageRail: View {
             .overlay(alignment: .bottomLeading) {
                 if share > 0 { ZStack(alignment: .leading) { Color.black.opacity(0.6); colour.frame(width: w * share) }.frame(height: 3) }
             }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { desk.quay.set("slot \(m.id)", $0) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { desk.quay.set("slot \(m.id)", $0) }
         if sails {
             CardButton(id: CardID(row: VoyageOpen.side, item: m.id), nav: nav, press: { _ in desk.play(m) }) { _ in picture }.help(m.name).accessibilityLabel("\(tr("Play")) \(m.name)")
         } else {

@@ -44,6 +44,7 @@ struct SettingsSidebar: View {
             .scrollContentBackground(.hidden)
         }
         .background { Button("") { searching = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true) }
+        .onChange(of: center.searchAsked) { searching = true }
         .task(id: model.language) {
             hits = SettingsCatalog.hits(model)
             index = SettingsCatalog.search(hits)

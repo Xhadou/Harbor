@@ -31,6 +31,9 @@ struct TitleMenu: View {
             PanelRule()
             Button(tr("Share as link"), systemImage: "link") { model.copyLink(title) }
             if model.extras.party.joined { Button(tr("Bring friends here"), systemImage: "person.badge.plus") { model.extras.party.bring(title) } }
+            if title.poster != nil {
+                PanelMenu(tr("Poster"), systemImage: "photo") { PictureMenuItems(model: model, picture: title.poster, name: title.name) }
+            }
             if !title.isMovie {
                 let _ = model.askDroppable(title)
                 if let s = session.droppable[title.id] {

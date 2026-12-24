@@ -19,6 +19,7 @@ struct PanelHost: View {
                 let left = panel == .seekBack || panel == .seekForward ? min(button.midX - width / 2, g.size.width - width - 16) : start ? min(button.minX, g.size.width - width - 16) : max(16, button.maxX - width)
                 let room = high ? g.size.height - button.maxY - 26 : button.minY - 60
                 PanelBody(model: model, panel: panel)
+                    .environment(\.spotKeys, model.steersPlayer ? model.panelSpots : nil)
                     .environment(\.panelRoom, min(room, 620))
                     .sounds(.open)
                     .frame(width: width)
@@ -134,6 +135,7 @@ struct PanelRow<Trailing: View>: View {
         .opacity(dim ? 0.5 : 1)
         .onHover { over = $0 }
         .animation(.easeOut(duration: 0.14), value: over)
+        .spot("\(title)|\(detail ?? "")", radius: 9, press: action)
     }
 }
 

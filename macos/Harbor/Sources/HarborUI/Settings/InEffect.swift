@@ -54,6 +54,8 @@ extension AppModel {
     func scale(_ key: String) -> CGFloat { CGFloat(min(max(setting(key)?.looseDouble ?? 1, 0.8), 1.6)) }
 }
 
+enum ArrivalEffect: String { case blur, fade, off }
+
 /// How cards and rows are written, as the profile's settings have it.
 struct CardLook: Equatable {
     var words = true
@@ -73,6 +75,8 @@ struct CardLook: Equatable {
     var heroShadow = 1.0
     var fullHero = true
     var quality = PosterQuality.high
+    /// How a poster that had to be fetched comes in.
+    var arrives = ArrivalEffect.fade
 
     enum LogoPlace: String { case center, bottomStart, bottomEnd }
 
@@ -90,7 +94,8 @@ extension AppModel {
                         logo: s?["tvCardLogoPos"]?.string.map { CardLook.LogoPlace(rawValue: $0) } ?? .bottomStart, previews: flag("cardPreviews") || flag("posterBackdropExpansion"),
                         effects: CardEffects(dims: flag("posterFocusedCard"), dock: flag("posterDockMagnification"), dockSeconds: PosterDock.seconds(s?["posterDockTransitionMs"]?.looseDouble)),
                         heroShadow: min(1, max(0, (setting("heroShadow")?.looseDouble ?? 100) / 100)), fullHero: flag("heroFullQuality"),
-                        quality: s?["posterQuality"]?.string.flatMap(PosterQuality.init) ?? .high)
+                        quality: s?["posterQuality"]?.string.flatMap(PosterQuality.init) ?? .high,
+                        arrives: setting("posterEffect")?.string.flatMap(ArrivalEffect.init) ?? .fade)
     }
 }
 

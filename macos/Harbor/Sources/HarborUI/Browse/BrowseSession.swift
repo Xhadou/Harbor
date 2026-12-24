@@ -24,6 +24,9 @@ final class BrowseSession {
     @ObservationIgnored var tbKey: String?
     @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, service: service, kept: FileStore("tvdb")) } } }
     @ObservationIgnored private(set) var tvdb: Tvdb
+    @ObservationIgnored var fanartKey: String? { didSet { if fanartKey != oldValue { fanart = Fanart(http: outside, key: fanartKey) } } }
+    /// Nil without a key.
+    @ObservationIgnored private(set) var fanart: Fanart?
     @ObservationIgnored private let service: String
     @ObservationIgnored let episodes: EpisodeBook
     @ObservationIgnored let http: HTTPClient
@@ -46,7 +49,7 @@ final class BrowseSession {
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
-    @ObservationIgnored private(set) lazy var search = SearchModel(self)
+    @ObservationIgnored private(set) lazy var search = SearchModel(self, whole: true)
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
@@ -120,7 +123,7 @@ final class BrowseSession {
         return a
     }
 
-    @ObservationIgnored private unowned let app: AppModel
+    @ObservationIgnored unowned let app: AppModel
     /// How much was learnt when Discover was last drawn, its rows by name, and what its big picture is chosen from.
     @ObservationIgnored private var drawn: (turn: Int, keys: [String]) = (0, [])
     @ObservationIgnored private var picture = FeaturedPool()
@@ -428,7 +431,14 @@ final class BrowseSession {
     }
 
     /// Who says what on a title's page.
-    func sources(_ addons: [Addon]) -> MetaSources { MetaSources(settings, addons: addons, tmdb: hasKey) }
+    func sources(_ addons: [Addon]) -> MetaSources { MetaSources(settings, addons: addons, tmdb: hasKey, fanart: fanart != nil) }
+
+    /// Who is in a title and who made it, where there is no TMDB key to ask with and the profile allows it.
+    func freeCredits(_ m: Meta) async -> TitleExtras? {
+        let id = String((m.imdbId ?? m.id).prefix { $0 != ":" })
+        guard !hasKey, !isKid, app.flag("imdbApiFallback"), !app.flag("addonOnlyMetadata"), !m.id.hasPrefix("kitsu:"), id.hasPrefix("tt") else { return nil }
+        return await ImdbFree.details(outside, imdb: id)
+    }
 
     // MARK: Collections
 

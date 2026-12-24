@@ -38,7 +38,10 @@ struct EngineTestLines: View {
     }
 
     private var testing: Bool { busy == "test" }
-    private var locked: String? { model.flag("torrentsDisabled") ? tr("Enable P2P streaming to run the local engine self-test.") : nil }
+    private var locked: String? {
+        if model.flag("torrentsDisabled") { return tr("Enable P2P streaming to run the local engine self-test.") }
+        return SettingsCatalog.isStrictRemote(model) ? tr("Self-test is disabled while strict remote streaming is on. It downloads a small test file over peer-to-peer on this machine.") : nil
+    }
 
     private func test() {
         guard busy == nil, locked == nil else { return }

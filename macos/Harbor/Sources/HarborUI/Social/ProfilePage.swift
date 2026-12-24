@@ -92,7 +92,7 @@ struct ProfileScreen: View {
     private var ordered: [Friend] { data.friends.filter { $0.presence != .offline } + data.friends.filter { $0.presence == .offline } }
 
     var body: some View {
-        UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: {
+        UnderPage(model: model, nav: nav, active: active, focused: $focused, toTop: true, lines: {
             [.init(row: "watched", items: data.activity.prefix(titles).map(\.id)), .init(row: "friends", items: ordered.prefix(shown).map(\.id), columns: 1)]
         }) { sizes in
             switch data.state {
@@ -359,7 +359,7 @@ private struct ProfileHead: View {
     private func words(_ p: SocialProfile, _ presence: Presence) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             StatusBubble(model: model, page: $page)
-            Text(p.alias).font(.system(size: 32, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).accessibilityAddTraits(.isHeader)
+            Text(p.alias).pageTitle().foregroundStyle(Theme.ink).lineLimit(2).accessibilityAddTraits(.isHeader)
             FlowLine(spacing: 14) {
                 Text("@\(p.handle)").foregroundStyle(Theme.inkMuted)
                     .panelMenu { Button(tr("Copy username"), systemImage: "doc.on.doc") { model.copy("@\(p.handle)") } }

@@ -53,7 +53,7 @@ struct KnownPeekLayer: View {
     var body: some View {
         GeometryReader { g in
             if let open = peek.open {
-                let at = g.frame(in: .global), w: CGFloat = 300, above = open.rect.minY - tall - 12 - at.minY
+                let at = g.frame(in: .pages), w: CGFloat = 300, above = open.rect.minY - tall - 12 - at.minY
                 KnownCard(title: open.title, told: peek.told[open.title.id])
                     .environment(\.layoutDirection, direction)
                     .frame(width: w)
@@ -151,7 +151,7 @@ private struct KnownPoster: View {
             }
             .clipShape(.rect(cornerRadius: 6))
             .lift(lit, width: width)
-            .onGeometryChange(for: CGRect?.self) { lit ? $0.frame(in: .global) : nil } action: { if let r = $0 { place.rect = r } }
+            .onGeometryChange(for: CGRect?.self) { lit ? $0.frame(in: .pages) : nil } action: { if let r = $0 { place.rect = r } }
             .onChange(of: lit) { _, on in if on { peek.enter(title, of: id, now: nav.justKeyed, model: model) { place.rect } } else { peek.leave(id) } }
             .onDisappear { peek.leave(id) }
     }

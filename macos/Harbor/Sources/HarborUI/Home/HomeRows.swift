@@ -380,7 +380,7 @@ struct ArrangeHome: View {
         let at = model.seriesPlace
         for (i, r) in rows.enumerated() {
             if i == at { out += series }
-            out += (on ? [ArrangeTools.line(r.id, RowTools.all(r))] : []) + [.init(row: r.id, items: r.items.map(\.id))]
+            out += (on ? [ArrangeTools.line(r.id, RowTools.all(r))] : []) + [.init(row: r.id, items: model.extras.homeMore.items(r).map(\.id))]
         }
         if at >= rows.count { out += series }
         guard !model.homeLoading else { return out }

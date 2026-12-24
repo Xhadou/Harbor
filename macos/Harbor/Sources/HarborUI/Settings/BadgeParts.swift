@@ -85,7 +85,7 @@ private struct BadgeTile: View {
 }
 
 /// How a badge looks now: its own picture, else what the app says in words.
-private struct BadgeFace: View {
+struct BadgeFace: View {
     let desk: StreamBadgeDesk
     let kind: String
     var height: CGFloat = 20
@@ -169,12 +169,18 @@ private struct BadgeRulesPart: View {
         let b = desk.badges, q = query.trimmingCharacters(in: .whitespaces)
         let shown = q.isEmpty ? b.rules : b.rules.filter { $0.name.localizedCaseInsensitiveContains(q) || $0.pattern.localizedCaseInsensitiveContains(q) }
         VStack(alignment: .leading, spacing: 16) {
-            if b.rules.count > 8 {
-                HStack(spacing: 10) {
-                    SettingField(placeholder: tr("Name or pattern"), text: $query, focus: $searching).layoutPriority(1)
-                    Spacer(minLength: 0)
-                    Button(tr("Enable all")) { turn(shown, on: true) }.buttonStyle(.setting)
-                    Button(tr("Disable all")) { turn(shown, on: false) }.buttonStyle(.setting)
+            if !b.rules.isEmpty {
+                SettingLines {
+                    SettingLine(id: "badges.search", title: tr("Search rules"), desc: tr("Narrow the list below by rule name or by the pattern text."), press: { searching = true }) {
+                        SettingField(placeholder: tr("Name or pattern"), text: $query, focus: $searching)
+                    }
+                    SettingLine(id: "badges.all", title: tr("All listed rules"), desc: tr("{m} of {n} on", ["m": b.rules.count(where: \.on), "n": b.rules.count]) + "\n"
+                                + tr("Switch every rule the list currently shows. With a search active this only touches the matches.")) {
+                        HStack(spacing: 8) {
+                            Button(tr("Enable all")) { turn(shown, on: true) }.buttonStyle(.setting)
+                            Button(tr("Disable all")) { turn(shown, on: false) }.buttonStyle(.setting)
+                        }
+                    }
                 }
             }
             if b.rules.isEmpty {
@@ -195,8 +201,19 @@ private struct BadgeRulesPart: View {
                     }
                 }
             }
+            if !b.changed.isEmpty { remaps(b.changed).transition(.opacity) }
+            BadgeSample(desk: desk)
             Flow(spacing: 10) {
                 Button(tr("Add a rule"), systemImage: "plus") { model.center.ask { close in BadgeRuleForm(desk: desk, close: close) } }.buttonStyle(.setting)
+                if !b.rules.isEmpty {
+                    Button(tr("Delete every rule")) {
+                        model.center.confirm(tr("Delete every rule"), tr("There is no undo for this."), tr("Delete")) {
+                            desk.change { $0.rules = [] }
+                            model.center.say(tr("All custom rules removed"))
+                        }
+                    }
+                    .buttonStyle(.settingDanger)
+                }
                 if !b.rules.isEmpty || !b.changed.isEmpty {
                     Button(tr("Reset to defaults")) {
                         model.center.confirm(tr("Reset to defaults"), tr("Every badge goes back to Harbor's art and every custom rule is removed. There is no undo."), tr("Reset")) {
@@ -209,6 +226,32 @@ private struct BadgeRulesPart: View {
             }
         }
     }
+
+    /// The built-in badges that look different now, each with a way back.
+    private func remaps(_ kinds: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                SettingHeading(group: tr("Badge remaps"))
+                Spacer()
+                Button(tr("Reset every remap")) {
+                    model.center.confirm(tr("Badge art back to default"), tr("There is no undo for this."), tr("Reset")) { desk.change { b in for k in b.changed { b.putBack(k) } } }
+                }
+                .buttonStyle(.setting)
+            }
+            SettingLines {
+                ForEach(kinds, id: \.self) { k in
+                    SettingLine(id: "remap.\(k)", title: tr(StreamBadges.label(k)), desc: desk.badges.hides(k) ? tr("Hidden") : tr("Custom art"), press: { edit(k) }) {
+                        HStack(spacing: 10) {
+                            BadgeFace(desk: desk, kind: k)
+                            SettingIcon(symbol: "arrow.counterclockwise", label: tr("Reset")) { desk.change { $0.putBack(k) } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func edit(_ k: String) { model.center.ask { close in BadgeArtForm(model: model, desk: desk, kind: k, close: close) } }
 
     private func note(_ t: String) -> some View { Text(t).font(.system(size: 14)).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true) }
     private func flip(_ r: StreamBadges.Rule) { desk.change { b in if let i = b.rules.firstIndex(where: { $0.id == r.id }) { b.rules[i].on.toggle() } } }

@@ -21,12 +21,17 @@ struct DebridKeysPart: View {
                 .padding(.horizontal, -14)
                 .transition(.opacity)
             }
-            KeysPart(model: model, rows: rows)
+            KeysPart(model: model, rows: rows).environment(\.keyHealth, standing)
         }
         .task(id: model.addons) {
             let found = await ServiceHealth.read(model.addons, http: URLSessionHTTP())
             withAnimation(Motion.quick) { health = found }
         }
+    }
+
+    private var standing: [String: ServiceHealth.Service] {
+        let slugs: [(String, DebridSlug)] = [("rdKey", .rd), ("tbKey", .tb), ("adKey", .ad), ("pmKey", .pm), ("dlKey", .dl)]
+        return slugs.reduce(into: [:]) { out, k in out[k.0] = health?[k.1] }
     }
 
     private func show(_ h: ServiceHealth) { model.center.ask { close in HealthDialog(health: h, close: close) } }
@@ -48,10 +53,7 @@ private struct HealthDialog: View {
                                 Text(s.line).font(.system(size: 12.5)).foregroundStyle(Theme.inkSubtle).lineLimit(1)
                             }
                             Spacer(minLength: 0)
-                            HStack(spacing: 7) {
-                                Circle().fill(colour(s)).frame(width: 7, height: 7)
-                                Text(([label(s)] + (s.quotaUsedPercent.map { ["\($0)%"] } ?? [])).joined(separator: " · ")).font(.system(size: 13, weight: .semibold)).foregroundStyle(colour(s))
-                            }
+                            HealthMark(service: s, quota: true)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 11)
                         .background(Theme.canvas, in: .rect(cornerRadius: 10))
@@ -62,25 +64,6 @@ private struct HealthDialog: View {
             HStack { Spacer(); Button(tr("Close"), action: close).buttonStyle(.settingMain).keyboardShortcut(.cancelAction) }
         }
         .frame(width: 480)
-    }
-
-    private func label(_ s: ServiceHealth.Service) -> String {
-        if s.status == .expired { return tr("Expired") }
-        if let d = s.daysLeft { return tr("{n}d left", ["n": d]) }
-        return switch s.status {
-        case .active: tr("Active")
-        case .expiring: tr("Expiring")
-        default: tr("Unknown")
-        }
-    }
-
-    private func colour(_ s: ServiceHealth.Service) -> Color {
-        switch s.status {
-        case .expired: Theme.danger
-        case .expiring: .orange
-        case .active: .green
-        case .unknown: Theme.inkSubtle
-        }
     }
 }
 

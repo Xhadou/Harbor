@@ -3,6 +3,7 @@ import SwiftUI
 
 /// "Watch on": the services that stream a title in the profile's country (watch-on.tsx).
 struct WatchOnRow: View {
+    let model: AppModel
     let services: [TitleFacts.Service]
     let nav: CardNav
 
@@ -31,6 +32,7 @@ struct WatchOnRow: View {
                     .onHover { nav.hover(id, $0) }
                     .animation(Motion.quick, value: lit)
                     .accessibilityLabel(s.name)
+                    .linkMenu(model, s.link.flatMap(URL.init(string:)))
                     .id(id.key)
                 }
             }

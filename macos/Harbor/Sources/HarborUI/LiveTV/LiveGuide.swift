@@ -187,7 +187,7 @@ struct LiveGuideView: View {
             .frame(width: 10).frame(maxHeight: .infinity).contentShape(Rectangle())
             .pointerStyle(.columnResize)
             .onHover { overEdge = $0 }
-            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .pages)
                 .onChanged { dragged = min(max((dragged ?? column) + $0.translation.width - (pulled ?? 0), Self.columns.lowerBound), Self.columns.upperBound); pulled = $0.translation.width }
                 .onEnded { _ in live.shelf.choose("guideColumn", "\(Int(column))"); pulled = nil })
             .simultaneousGesture(TapGesture(count: 2).onEnded { withAnimation(Motion.quick) { dragged = Self.usual }; live.shelf.choose("guideColumn", nil) })

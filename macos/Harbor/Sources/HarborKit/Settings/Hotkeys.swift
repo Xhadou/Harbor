@@ -78,6 +78,7 @@ public enum Hotkeys {
         .init(id: "playerShortcuts", group: trKey("Panels"), label: trKey("Show keyboard shortcuts"), desc: trKey("Show or hide the list of player shortcuts."), standard: "shift+?"),
         .init(id: "playerSleep", group: trKey("Panels"), label: trKey("Sleep at end of episode"), desc: trKey("Toggle a sleep timer that pauses when this episode ends."), standard: "l"),
         .init(id: "playerReloadSource", group: trKey("Recovery"), label: trKey("Reload source"), desc: trKey("Re-open the stream you are watching and pick it back up where you left off."), standard: "ctrl+alt+r"),
+        .init(id: "playerRestartServer", group: trKey("Recovery"), label: trKey("Restart streaming server"), desc: trKey("Restart Harbor's own streaming server, then reload the stream once it is back. Desktop only."), standard: "ctrl+alt+s"),
     ]
 
     public static func picked(_ settings: JSON.Object?) -> [String: String] {

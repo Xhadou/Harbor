@@ -156,7 +156,7 @@ public struct TorrentSource: Hashable, Sendable {
         public init(index: Int, path: String, length: Int64) { self.index = index; self.path = path; self.length = length }
     }
 
-    private static let video = JSRegex(#"\.(mkv|mp4|m4v|avi|mov|webm|ts|wmv|flv|mpg|mpeg|m2ts)$"#, "i")
+    static let video = JSRegex(#"\.(mkv|mp4|m4v|avi|mov|webm|ts|wmv|flv|mpg|mpeg|m2ts)$"#, "i")
 
     /// The file to play: the one the addon named unless it is another episode's, else the episode
     /// asked for, else (a film) the largest video. Nil when no file is surely the episode.
@@ -174,11 +174,15 @@ public struct TorrentSource: Hashable, Sendable {
 /// Whether the profile lets torrents play from this Mac.
 public struct TorrentRules: Hashable, Sendable {
     public var enabled: Bool
-    public init(enabled: Bool) { self.enabled = enabled }
+    /// By this Mac's own engine, and not only by a server elsewhere.
+    public var local: Bool
+    public init(enabled: Bool) { self.enabled = enabled; local = enabled }
 
     /// Off until they are switched on in Settings, as on a fresh install of the released app.
     public init(settings: JSON.Object?) {
-        enabled = !(settings?.bool("torrentsDisabled") ?? true) && (settings?.bool("directTorrentStream") ?? true)
+        let on = !(settings?.bool("torrentsDisabled") ?? true), remote = RemoteServer(settings: settings)
+        local = on && (settings?.bool("directTorrentStream") ?? true) && remote?.strict != true
+        enabled = local || on && remote != nil
     }
 
     /// One seeder or none never gets a film started.

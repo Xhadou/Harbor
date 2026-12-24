@@ -84,7 +84,7 @@ struct LiveSportsRow: View {
         }
         .zIndex(1)
         .sheet(item: $sheet) { s in
-            let room = CGSize(width: windowWidth, height: PlayerModel.window?.contentView?.bounds.height ?? 760)
+            let room = CGSize(width: windowWidth, height: PlayerModel.window?.pageSize?.height ?? 760)
             Group { switch s { case .leagues: LiveSportsPick(sports: sports, room: room); case .tennis: TennisCupsView(sports: sports, room: room) } }.panelHost()
         }
         .onDisappear { rest.hide() }

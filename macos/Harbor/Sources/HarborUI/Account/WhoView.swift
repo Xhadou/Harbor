@@ -21,6 +21,8 @@ struct WhoView: View {
     /// The form for a new profile: out of the "+", there, or on its way back.
     @State private var creating = false
     @State private var open: CGFloat = 0
+    /// Picked while a grown-up's PIN holds the child who was on.
+    @State private var asking: Profile?
 
     private static let fly = Animation.timingCurve(0.32, 0.72, 0, 1, duration: 0.56)
     private var still: Bool { model.reduceMotion }
@@ -33,7 +35,8 @@ struct WhoView: View {
                     .animation(.easeOut(duration: 0.36), value: model.entering)
                     .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.22))))
             } else if !creating {
-                WhoList(model: model, places: places, flying: flying?.syncId, pick: pick, add: startCreate, landed: land)
+                WhoList(model: model, places: places, flying: flying?.syncId, waits: asking != nil, pick: pick, add: startCreate, landed: land)
+                    .opacity(asking == nil ? 1 : 0)
                     .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.22))))
             }
             if creating {
@@ -45,12 +48,19 @@ struct WhoView: View {
             }
             if let flying {
                 GeometryReader { g in
-                    let o = g.frame(in: .global).origin
+                    let o = g.frame(in: .pages).origin
                     WhoFace(profile: flying).position(x: spot.x - o.x, y: spot.y - o.y)
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 .transition(.identity)
+            }
+            if let next = asking, let child = model.heldChild {
+                Color.clear.contentShape(Rectangle()).ignoresSafeArea().onTapGesture { ask(nil) }
+                PinPad(model: model, profile: child, title: tr("Grown-ups only"), note: tr("Ask a grown-up to enter the parent PIN."), done: { ask(nil); go(next, allowed: true) }, cancel: { ask(nil) })
+                    .padding(36)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+                    .transition(still ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -62,10 +72,17 @@ struct WhoView: View {
     }
 
     private func pick(_ p: Profile) {
-        guard model.entering == nil, flying == nil else { return }
+        guard model.entering == nil, flying == nil, asking == nil else { return }
+        if model.asksParent(before: p) { return ask(p) }
+        go(p, allowed: false)
+    }
+
+    private func ask(_ p: Profile?) { withAnimation(Motion.pick(Motion.quick, reduce: still)) { asking = p } }
+
+    private func go(_ p: Profile, allowed: Bool) {
         let at = places.at[p.syncId]
-        guard model.hasPin(p), let at, !still else { return model.choose(p, from: at) }
-        takeOff(p, at) { model.choose(p) }
+        guard model.hasPin(p), let at, !still else { return model.choose(p, from: at, parentAllowed: allowed) }
+        takeOff(p, at) { model.choose(p, parentAllowed: allowed) }
     }
 
     private func leavePin(_ p: Profile) {
@@ -113,7 +130,7 @@ struct GrowsOut: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(from == nil ? 1 : min(1, open * 2.2))
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { frame = $0 }
             .clipShape(Opening(circle: from.map { $0.offsetBy(dx: -frame.minX, dy: -frame.minY) }, open: open))
     }
 
@@ -160,6 +177,8 @@ private struct WhoList: View {
     let model: AppModel
     let places: WhoPlaces
     let flying: String?
+    /// A question stands over it and has the keyboard.
+    let waits: Bool
     let pick: (Profile) -> Void
     let add: () -> Void
     let landed: (String, CGRect) -> Void
@@ -172,7 +191,7 @@ private struct WhoList: View {
     @State private var coming: String?
     @FocusState private var focused: Bool
 
-    private var canAdd: Bool { !model.profiles.isEmpty && model.allows(.addProfiles) }
+    private var canAdd: Bool { !model.profiles.isEmpty && model.canAddHere }
     private var count: Int { model.profiles.count + (canAdd ? 1 : 0) }
     private var going: Bool { model.entering != nil }
 
@@ -214,6 +233,7 @@ private struct WhoList: View {
             Timing.mark("who's watching shown")
         }
         .task { for ms in [0, 60, 300] { try? await Task.sleep(for: .milliseconds(ms)); focused = true } }
+        .onChange(of: waits) { _, on in if !on { Task { focused = true } } }
         .onSideKeys { step($0) }
         .onKeyPress(.upArrow) { row(-1) }
         .onKeyPress(.downArrow) { row(1) }
@@ -260,7 +280,7 @@ private struct WhoList: View {
         return Button { focus = i; pick(p) } label: {
             VStack(spacing: 11) {
                 WhoFace(profile: p)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { r in
                         let first = places.at[p.syncId] == nil
                         places.at[p.syncId] = r
                         if first { landed(p.syncId, r) }
@@ -292,7 +312,7 @@ private struct WhoList: View {
                 Image(systemName: "plus").font(.system(size: 25, weight: .medium)).foregroundStyle(lit ? Theme.ink : Theme.inkSubtle)
                     .frame(width: WhoFace.size, height: WhoFace.size)
                     .background(Circle().strokeBorder(lit ? Theme.ink : Theme.edge, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { places.at[WhoPlaces.add] = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { places.at[WhoPlaces.add] = $0 }
                     .scaleEffect(lit ? 1.04 : 1)
                 Text(tr("Add profile")).font(.system(size: 14, weight: .medium)).foregroundStyle(lit ? Theme.ink : Theme.inkMuted)
             }
@@ -412,7 +432,7 @@ struct PinView: View {
     var body: some View {
         VStack(spacing: 28) {
             WhoFace(profile: profile)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { r in
                     places.at[WhoPlaces.pin] = r
                     landed(profile.syncId, r)
                 }

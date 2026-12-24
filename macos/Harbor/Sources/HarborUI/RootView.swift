@@ -1,15 +1,27 @@
 import HarborKit
 import SwiftUI
 
-/// The window's content: whichever screen the account is at, and the player over all of it.
+/// The window's content, in a room that can be drawn larger or smaller.
 public struct RootView: View {
     let model: AppModel
-    @State private var width: CGFloat = 1280
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(model: AppModel) { self.model = model }
 
     public var body: some View {
+        ScaledPages(pages: RootPages(model: model))
+            .ignoresSafeArea()
+            .preferredColorScheme(.dark)
+            .frame(minWidth: 640, minHeight: 480)
+    }
+}
+
+/// Whichever screen the account is at, and the player over all of it.
+private struct RootPages: View {
+    let model: AppModel
+    @State private var width: CGFloat = 1280
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
         ZStack {
             Theme.canvas.ignoresSafeArea().background(WindowFit())
             // Built still and unseen first, then shown: building it takes longer than a frame, and
@@ -73,9 +85,10 @@ public struct RootView: View {
         .modifier(ComesBack(model: model))
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))
-        .disabled(model.adding != nil || model.picturing != nil && model.phase == .main)
+        .disabled(model.adding != nil || model.viewing != nil || model.picturing != nil && model.phase == .main)
         .modifier(OverApp(model: model))
         .modifier(AppKeys(model: model))
+        .modifier(MouseButtons(model: model))
         .panelHost(closesOn: [model.place.rawValue, model.pages.last?.id.description, model.playback?.id.description, model.searching ? "search" : nil, model.trailer == nil ? nil : "trailer", model.center.isOpen ? "settings" : nil, model.desk.dialog?.id.description])
         .overlay { if let c = TroubleDesk.shared.crash { CrashPage(model: model, crash: c).id(model.language).transition(.opacity) } }
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }
@@ -86,7 +99,6 @@ public struct RootView: View {
         .environment(\.locale, Locale(identifier: model.language))
         .preferredColorScheme(.dark)
         .tint(Theme.accent)
-        .frame(minWidth: 640, minHeight: 480)
     }
 
     @ViewBuilder private var screen: some View {

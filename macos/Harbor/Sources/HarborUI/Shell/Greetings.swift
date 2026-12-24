@@ -21,7 +21,10 @@ final class GreetingDesk {
     /// A profile came in.
     func greet(_ p: Profile) {
         guard !p.kid else { return }
-        if !tips.setUp, app.environment["HARBOR_DEV_OPEN"] == nil { withAnimation(Motion.open) { step = .language } }
+        if !tips.setUp, app.environment["HARBOR_DEV_OPEN"] == nil {
+            withAnimation(Motion.open) { step = .language }
+            Task { await guess(p) }
+        }
         guard !asked else { return }
         asked = true
         Task {
@@ -32,6 +35,28 @@ final class GreetingDesk {
             while step != nil || app.covered { try? await Task.sleep(for: .seconds(1)) }
             showNews()
         }
+    }
+
+    /// The Mac's own language and region, for an account nobody has set anything up in.
+    private func guess(_ p: Profile) async {
+        let known = FirstGuess(preferred: Locale.preferredLanguages, region: Locale.current.region?.identifier, regions: Region.all)
+        guard !known.isEmpty, await app.vault.settings(app.primary?.syncId ?? p.syncId) == nil, await app.vault.settings(p.syncId) == nil else { return }
+        for _ in 0..<40 where app.settings == nil { try? await Task.sleep(for: .milliseconds(100)) }
+        guard step != nil, app.active?.syncId == p.syncId, app.settings != nil, app.setting("uiLanguage")?.text == "en", app.setting("region")?.text == "US" else { return }
+        var changes: [String: JSON] = [:]
+        if let r = known.region { changes["region"] = .string(r) }
+        if let l = known.language {
+            changes["uiLanguage"] = .string(l)
+            // Titles and sound follow where the country speaks it; elsewhere only the titles do.
+            let there = known.region.flatMap(Region.languages).flatMap { $0.app == l ? $0 : nil }
+            changes["tmdbLanguage"] = .string(there?.titles ?? l)
+            if let there {
+                changes["preferredLanguages"] = [.string(there.audio), "English"]
+                changes["preferredAudioLangs"] = [.string(there.audio), "English"]
+                changes["preferredSubLangs"] = [.string(there.subtitles), "English"]
+            }
+        }
+        withAnimation(Motion.quick) { app.change(changes) }
     }
 
     var isUp: Bool { step != nil || showsNews }

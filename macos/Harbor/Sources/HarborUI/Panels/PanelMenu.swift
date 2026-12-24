@@ -108,7 +108,7 @@ private struct SecondClick: NSGestureRecognizerRepresentable {
         private func take(_ e: NSEvent) {
             // A field being typed in has the system's own menu.
             if let w = view?.window, let words = w.firstResponder as? NSTextView, words.bounds.contains(words.convert(e.locationInWindow, from: nil)) { state = .failed; return }
-            at = CGPoint(x: e.locationInWindow.x, y: (view?.window?.contentView?.bounds.height ?? 0) - e.locationInWindow.y)
+            at = view?.window?.onPage(e.locationInWindow) ?? .zero
             state = .recognized
         }
     }
@@ -205,8 +205,6 @@ private struct PanelSpot: NSViewRepresentable {
 extension NSView {
     /// Where it is, from the window's top left.
     var placeInWindow: CGRect? {
-        guard let content = window?.contentView else { return nil }
-        let r = convert(bounds, to: nil)
-        return CGRect(x: r.minX, y: content.bounds.height - r.maxY, width: r.width, height: r.height)
+        window?.onPage(convert(bounds, to: nil))
     }
 }

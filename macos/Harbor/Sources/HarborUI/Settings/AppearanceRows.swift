@@ -59,7 +59,21 @@ extension SettingsCatalog {
 
     static let cardTitles = SettingsSection(title: trKey("Titles"), rows: [
         toggle("hidePosterTitles", trKey("Hide titles under posters"), trKey("Cleaner grid when your poster service already prints the title on the artwork.")),
-    ])
+    ] + pictureScores)
+
+    /// Under a name one score is said, as on a title's row; on the picture there may be several.
+    private static let pictureScores: [SettingsRow] = {
+        let bare: @MainActor (AppModel) -> Bool = { $0.flag("hidePosterTitles") }
+        var most = segments("cardBadgeLimit", trKey("Max scores per card"), trKey("Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on."),
+                            [(1, "1"), (2, "2"), (3, "3"), (4, "4"), (5, "5"), (6, "6")])
+        most.shown = { bare($0) && !isWide($0) }
+        most.says = { m in tr("Caps how many score chips a poster shows. Extras drop off the end of the chip. You have {n} turned on.", ["n": CardRules(m.settings).scores.count]) }
+        return [
+            card(segments("badgePlacement", trKey("Score position"), trKey("Which end of the poster the score chip rides on."), [("top", trKey("Top")), ("bottom", trKey("Bottom"))]), shown: bare),
+            most,
+            card(toggle("scaleScoreStack", trKey("Scale TV score badges"), trKey("Shrink the score stack when several ratings are enabled.")), shown: { bare($0) && isWide($0) }),
+        ]
+    }()
 
     static let cardPreviews = SettingsSection(title: trKey("Card previews"), rows: [
         toggle("cardPreviews", trKey("Card previews"), trKey("Rest the pointer on a poster and it opens in its row, with its trailer, Play and More info.")),
@@ -75,6 +89,8 @@ extension SettingsCatalog {
         segments("posterQuality", trKey("Quality"),
                  trKey("High is sized to your screen and looks identical to full res on far less memory. Balanced saves the most. Maximum keeps original resolution."),
                  [("balanced", trKey("Balanced")), ("high", trKey("High")), ("max", trKey("Maximum"))]),
+        segments("posterEffect", trKey("Load effect"), trKey("Blur up looks smoothest. Fade is lighter on older devices. Instant turns it off."),
+                 [("blur", trKey("Blur up")), ("fade", trKey("Fade")), ("off", trKey("Instant"))]),
     ])
 
     static let cardBehaviour = SettingsSection(title: trKey("Card behaviour"), rows: [

@@ -21,6 +21,12 @@ public struct CardRules: Equatable, Sendable {
     /// An anime's score is IMDb's rather than MyAnimeList's.
     public var animeByImdb = false
     public var animeScore = true
+    /// Where the scores stand on the picture, how many of them, and whether many are drawn smaller.
+    public var scoresOnTop = false
+    public var most = 3
+    public var shrinks = true
+    /// Cards without words say more than one score.
+    public var bare = false
 
     public init() {}
 
@@ -39,6 +45,11 @@ public struct CardRules: Equatable, Sendable {
         scores = CardScore.Source.allCases.filter { $0.field.map { on($0, Self.shown.contains($0)) } ?? false }
         animeByImdb = s["animeCardRating"]?.string == "imdb"
         animeScore = on("showMalBadge", true)
+        scoresOnTop = s["badgePlacement"]?.string == "top"
+        // A wide card has room for all of them.
+        most = wide ? 10 : min(10, max(1, s["cardBadgeLimit"]?.looseInt ?? 3))
+        shrinks = on("scaleScoreStack", true)
+        bare = settings?["hidePosterTitles"]?.bool ?? false
     }
 
     private static let shown: Set<String> = ["showImdbBadge", "showRtBadge", "showSimklBadge"]
@@ -166,7 +177,26 @@ public struct CardScore: Hashable, Sendable, Codable {
         }
     }
 
+    /// The number alone, beside the service's mark.
+    public var number: String {
+        switch source {
+        case .mal, .imdb, .tmdb: one(value)
+        case .letterboxd: one(value / 2)
+        case .rt, .audience, .trakt: "\(Int(value.rounded()))%"
+        case .simkl, .metacritic, .mdblist: "\(Int(value.rounded()))"
+        }
+    }
+
     private func one(_ v: Double) -> String { String(format: "%.1f", v) }
+
+    /// As many of those shown as the card may carry, the first of them first.
+    public static func several(_ found: [CardScore], rules: CardRules, anime: Bool) -> [CardScore] {
+        if anime { return first(found, rules: rules, anime: true).map { [$0] } ?? [] }
+        return Array(rules.scores.compactMap { s in found.first { $0.source == s } }.prefix(rules.most))
+    }
+
+    /// How much smaller a row of `n` scores is drawn (card-score-stack.tsx).
+    public static func shrink(_ n: Int) -> Double { n <= 3 ? 1 : n == 4 ? 0.88 : n == 5 ? 0.78 : 0.7 }
 
     /// The first there is of those shown.
     public static func first(_ found: [CardScore], rules: CardRules, anime: Bool) -> CardScore? {

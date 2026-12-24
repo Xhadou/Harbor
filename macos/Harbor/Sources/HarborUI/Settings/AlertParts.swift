@@ -12,17 +12,19 @@ extension SettingsCatalog {
         alert("source.\(s.rawValue)", label, desc, get: { $0.sends(s) }, set: { $0.turn(s, $1) })
     }
 
+    private static let noTmdb: @MainActor (AppModel) -> Bool = { $0.browse?.hasKey != true }
+
     static let webhooks = SettingsPage(id: "webhooks", label: trKey("Webhooks"), symbol: "bell.badge", more: true, tabs: [
         SettingsTab(id: "webhooks", label: trKey("Webhooks"), sections: [
             SettingsSection(title: trKey("Where alerts go"), subtitle: trKey("Connect Discord or Telegram, or turn on desktop notifications, and Harbor alerts you when something you follow is about to drop. Hit Send test to send yourself a sample first."),
                             rows: [toggle("webhooks.desktop", trKey("Desktop notifications")), toggle("webhooks.discord", trKey("Discord webhook URL")), toggle("webhooks.telegram", "Telegram")],
-                            view: .made { AnyView(AlertWaysPart(desk: $0.extras.alerts)) }),
+                            view: .made { AnyView(AlertWaysPart(model: $0, desk: $0.extras.alerts)) }),
             SettingsSection(title: trKey("What to send"), subtitle: trKey("Choose the calendars to follow. A release appears once in your alerts, even if several calendars list it."), rows: [
                 source(.library, trKey("My library"), trKey("Episodes and movies from shows you've saved on Stremio.")),
-                source(.all, trKey("All upcoming"), trKey("Everything releasing in the current month from TMDB.")),
-                source(.trakt, trKey("My Trakt"), trKey("Upcoming episodes and movies from your Trakt watchlist.")),
+                locked(source(.all, trKey("All upcoming"), trKey("Everything releasing in the current month from TMDB.")), trKey("Add a TMDB key first."), noTmdb),
+                locked(source(.trakt, trKey("My Trakt"), trKey("Upcoming episodes and movies from your Trakt watchlist.")), trKey("Connect Trakt first.")) { $0.browse?.lists.connected.contains(.trakt) != true },
                 source(.anticipated, trKey("Anticipated"), trKey("The most anticipated upcoming releases on Trakt. No login needed.")),
-                source(.custom, trKey("Custom calendar"), trKey("Anything matching your Custom calendar: tracked people, genres, providers, countries.")),
+                locked(source(.custom, trKey("Custom calendar"), trKey("Anything matching your Custom calendar: tracked people, genres, providers, countries.")), trKey("Add a TMDB key first."), noTmdb),
             ]),
             SettingsSection(title: trKey("Media types"), subtitle: trKey("Choose which types of releases to include in calendar alerts."), rows: [
                 alert("movies", trKey("Movies"), trKey("Include film releases from every source you turned on above."), get: { $0.takes("notifyMovies") }, set: { $0.turn("notifyMovies", $1) }),
@@ -36,7 +38,10 @@ extension SettingsCatalog {
 }
 
 private struct AlertWaysPart: View {
+    let model: AppModel
     let desk: AlertDesk
+    /// macOS said no when alerts on this Mac were asked for.
+    @State private var blocked = false
     @State private var discord = ""
     @State private var token = ""
     @State private var chat = ""
@@ -47,11 +52,11 @@ private struct AlertWaysPart: View {
     var body: some View {
         let s = desk.settings
         SettingLines {
-            SettingLine(id: "webhooks.desktop", title: tr("Desktop notifications"), desc: desk.tested[.desktop] ?? tr("Shows alerts as system notifications while Harbor is open."),
-                        press: { desk.change { $0.turn("desktopEnabled", !s.desktop) } }) {
+            SettingLine(id: "webhooks.desktop", title: tr("Desktop notifications"), desc: blocked ? tr("Notifications are blocked for Harbor. Enable them in your system settings, then turn this back on.")
+                            : desk.tested[.desktop] ?? tr("Shows alerts as system notifications while Harbor is open."), danger: blocked, press: turnDesktop) {
                 HStack(spacing: 12) {
                     test(.desktop)
-                    WhiteSwitch(on: s.desktop) { desk.change { $0.turn("desktopEnabled", !s.desktop) } }
+                    WhiteSwitch(on: s.desktop, flip: turnDesktop)
                 }
             }
             SettingLine(id: "webhooks.discord", title: tr("Discord webhook URL"), desc: desk.tested[.discord] ?? tr("In the channel's settings, under Integrations, make a new webhook and copy its URL."), press: { onDiscord = true }) {
@@ -60,6 +65,7 @@ private struct AlertWaysPart: View {
                     SettingField(placeholder: "https://discord.com/api/webhooks/…", text: $discord, secure: true, focus: $onDiscord) { onDiscord = false }
                 }
             }
+            AlertGuide(way: .discord)
             SettingLine(id: "webhooks.telegram", title: "Telegram", desc: desk.tested[.telegram] ?? tr("Message @BotFather to make a bot and get its token, and @userinfobot for your chat ID."), press: { onToken = true }) {
                 HStack(spacing: 12) {
                     test(.telegram)
@@ -69,12 +75,23 @@ private struct AlertWaysPart: View {
                     }
                 }
             }
+            AlertGuide(way: .telegram)
         }
+        .animation(Motion.quick, value: blocked)
         .task { await desk.read(); fill() }
         .onChange(of: onDiscord) { if !onDiscord, discord != s.discord { desk.change { $0.put(.discord, discord) } } }
         .onChange(of: onToken || onChat) { _, on in
             let now = AlertSettings.telegramAddress(token: token, chat: chat)
             if !on, now != s.telegram { desk.change { $0.put(.telegram, now) } }
+        }
+    }
+
+    private func turnDesktop() {
+        guard !desk.settings.desktop else { blocked = false; return desk.change { $0.turn("desktopEnabled", false) } }
+        Task {
+            let may = await model.notices.ask()
+            blocked = !may
+            if may { desk.change { $0.turn("desktopEnabled", true) } }
         }
     }
 
@@ -120,8 +137,11 @@ private struct AlertRulesPart: View {
     }
 
     private func says(_ r: AlertRule) -> String {
-        let ways = AlertWay.allCases.filter { r.ways.contains($0) }.map { $0 == .desktop ? tr("Desktop") : $0.rawValue.capitalized }
-        return ([r.event.map { tr($0.label) }] + [AlertTicks.said(r, people: CalendarChoices(settings: model.settings).people)] + [ways.joined(separator: ", ")] + [r.on ? nil : tr("Paused")]).compactMap { $0 }.joined(separator: " · ")
+        ([r.event.map { tr($0.label) }] + [AlertTicks.said(r, people: CalendarChoices(settings: model.settings).people)] + [Self.names(r.ways)] + [r.on ? nil : tr("Paused")]).compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func names(_ ways: Set<AlertWay>) -> String {
+        AlertWay.allCases.filter(ways.contains).map { $0 == .desktop ? tr("Desktop") : $0.rawValue.capitalized }.joined(separator: ", ")
     }
 
     private func edit(_ r: AlertRule?) {
@@ -181,6 +201,9 @@ private struct AlertRuleForm: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 Text(tr("Send it to")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+                if ready.count < AlertWay.allCases.count {
+                    Text(tr("One that is dimmed has to be set up first, under Where alerts go.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(AlertWay.allCases, id: \.self) { w in
                     line(w == .desktop ? tr("Desktop") : w.rawValue.capitalized) {
                         WhiteSwitch(on: rule.ways.contains(w)) { if rule.ways.contains(w) { rule.ways.remove(w) } else { rule.ways.insert(w) } }.disabled(!ready.contains(w))
@@ -188,6 +211,10 @@ private struct AlertRuleForm: View {
                     .opacity(ready.contains(w) ? 1 : 0.45)
                 }
             }
+            // What the rule does, in a sentence; or what it still lacks.
+            Text(rule.ways.isEmpty ? tr("Pick at least one channel to notify.")
+                 : tr("{trigger}. Sends to {channels}.", ["trigger": tr(event.label), "channels": AlertRulesPart.names(rule.ways)]))
+                .font(.system(size: 13)).foregroundStyle(rule.ways.isEmpty ? Theme.danger : Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

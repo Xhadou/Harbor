@@ -114,7 +114,7 @@ struct VoyagePeekLayer: View {
         let below = after + Self.width > wide && before < 0
         let x = below ? min(left, max(wide - Self.width, 0)) : after + Self.width <= wide ? after : before
         // Kept inside the window, where the poster is near its foot.
-        guard let poster = nav.frames[CardID(row: VoyageOpen.main, item: m.id).key], let window = NSApp.keyWindow?.contentView?.bounds.height ?? NSApp.windows.first(where: \.isVisible)?.contentView?.bounds.height else { return CGPoint(x: x, y: peek.top) }
+        guard let poster = nav.frames[CardID(row: VoyageOpen.main, item: m.id).key], let window = NSApp.keyWindow?.pageSize?.height ?? NSApp.windows.first(where: \.isVisible)?.pageSize?.height else { return CGPoint(x: x, y: peek.top) }
         let top = 12 - poster.minY
         if !below { return CGPoint(x: x, y: peek.top + min(0, max(window - 12 - height - poster.minY, top))) }
         let under = fit.pick * 1.5 + 44 + Self.gap

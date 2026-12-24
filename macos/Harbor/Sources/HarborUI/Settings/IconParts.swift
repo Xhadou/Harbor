@@ -38,6 +38,7 @@ extension AppModel {
 
 struct AppIconPart: View {
     let model: AppModel
+    @State private var applied: Bool?
     @State private var chosen: String?
 
     var body: some View {
@@ -50,10 +51,17 @@ struct AppIconPart: View {
                 }
                 if !now.isEmpty, chosen == nil { tile(tr("Your picture"), AppIconPresets.image(now), on: true) {} }
             }
-            Button(tr("Upload"), systemImage: "square.and.arrow.up") {
-                pickFiles([.png, .svg, .webP, .ico, .jpeg]) { urls in
-                    guard let data = urls.first.flatMap({ try? Data(contentsOf: $0) }), let png = Pictures.png(data, most: 256) else { return model.center.say(tr("Could not upload image."), bad: true) }
-                    put(png)
+            HStack(spacing: 8) {
+                Button(now.isEmpty ? tr("Upload") : tr("Replace"), systemImage: "square.and.arrow.up") {
+                    pickFiles([.png, .svg, .webP, .ico, .jpeg]) { urls in
+                        guard let data = urls.first.flatMap({ try? Data(contentsOf: $0) }), let png = Pictures.png(data, most: 256) else { return model.center.say(tr("Could not upload image."), bad: true) }
+                        put(png)
+                    }
+                }
+                if !now.isEmpty {
+                    Button(applied == nil ? tr("Apply now") : applied == true ? tr("Applied") : tr("Could not apply"), systemImage: applied == nil ? "arrow.clockwise" : applied == true ? "checkmark" : "exclamationmark.triangle", action: applyAgain)
+                        .help(tr("Re-apply to the Dock now")).transition(.opacity)
+                    Button(tr("Reset")) { put(nil) }.transition(.opacity)
                 }
             }
             .buttonStyle(.setting)
@@ -63,6 +71,14 @@ struct AppIconPart: View {
             let presets = AppIconPresets.all.map(\.id)
             chosen = now.isEmpty ? nil : await Task.detached { presets.first { AppIconPresets.data($0).map(AppIconPresets.setting) == now } }.value
         }
+    }
+
+    /// The Dock can keep an old picture; put on once more, it takes this one.
+    private func applyAgain() {
+        let there = AppIconPresets.image(model.setting("customAppIcon")?.string) != nil
+        if there { NSApp.applicationIconImage = nil; model.wearIcon(); NSApp.dockTile.display() }
+        withAnimation(Motion.quick) { applied = there }
+        Task { try? await Task.sleep(for: .seconds(1.8)); withAnimation(Motion.quick) { applied = nil } }
     }
 
     private func put(_ png: Data?, _ id: String? = nil) {

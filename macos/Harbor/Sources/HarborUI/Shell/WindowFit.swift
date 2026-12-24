@@ -15,6 +15,7 @@ struct WindowFit: NSViewRepresentable {
             super.viewDidMoveToWindow()
             guard let window, lights == nil else { return }
             lights = TrafficLights(window: window)
+            InterfaceScale.shared.changed = { [weak self] in self?.lights?.restore() }
             bar = FullScreenBar(window: window) { Chrome.shared.set(bar: $0) }
         }
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -92,13 +93,16 @@ final class TrafficLights {
         guard let window, let close = window.standardWindowButton(.closeButton),
             let container = close.superview?.superview
         else { return false }
-        return abs(close.frame.origin.x - Self.x) > 0.5
-            || abs(close.frame.origin.y - Self.bottom(close)) > 0.5
-            || abs(container.frame.height - (close.frame.height + Self.y)) > 0.5
+        return abs(close.frame.origin.x - Self.x * k) > 0.5
+            || abs(close.frame.origin.y - Self.bottom(close, k)) > 0.5
+            || abs(container.frame.height - (close.frame.height + Self.y * k)) > 0.5
     }
 
     /// Their height in a title bar of ours. The system, laying a bar this tall out itself, puts them at its top.
-    private static func bottom(_ button: NSButton) -> CGFloat { button.frame.height / 2 + y - center }
+    private static func bottom(_ button: NSButton, _ k: CGFloat) -> CGFloat { button.frame.height / 2 + (y - center) * k }
+
+    /// They stand in the middle of the pages' own first line, at whatever scale that is drawn.
+    private var k: CGFloat { Chrome.shared.scale }
 
     func restore() {
         guard let window, !window.styleMask.contains(.fullScreen), isDisplaced,
@@ -116,7 +120,7 @@ final class TrafficLights {
         }
         recent.append(now)
 
-        let height = close.frame.height + Self.y
+        let height = close.frame.height + Self.y * k
         var frame = container.frame
         frame.size.height = height
         frame.origin.y = window.frame.height - height
@@ -124,7 +128,7 @@ final class TrafficLights {
         let spacing = miniaturize.frame.origin.x - close.frame.origin.x
         for (index, button) in [close, miniaturize, zoom].enumerated() {
             button.setFrameOrigin(
-                NSPoint(x: Self.x + CGFloat(index) * spacing, y: Self.bottom(button)))
+                NSPoint(x: Self.x * k + CGFloat(index) * spacing, y: Self.bottom(button, k)))
         }
     }
 

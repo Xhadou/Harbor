@@ -313,7 +313,7 @@ struct LayoutPart: View {
             SettingLine(id: "layout.edit", title: tr("Edit player layout"), desc: tr("A live preview of your player. Open the editor to move, hide, or reorder any control."), press: open) {
                 Button(tr("Edit layout"), action: open).buttonStyle(.setting)
             }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { place = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { place = $0 }
             SettingLine(id: "layout.profiles", title: tr("Profiles"), desc: tr("Each style keeps its own arrangement, icons and profiles, so switching back and forth never loses work.")) {
                 LayoutPicker(model: model, say: { model.center.say($0, bad: true) }, inSettings: true)
             }

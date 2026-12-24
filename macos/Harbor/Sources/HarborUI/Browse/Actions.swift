@@ -105,10 +105,14 @@ extension AppModel {
     func copyLink(_ t: TitleRef) {
         Task {
             let known = await browse?.resolved(t) ?? t
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(SharedTitle(type: known.type, id: known.id).address, forType: .string)
-            say(tr("Link copied"), "link")
+            copy(link: SharedTitle(type: known.type, id: known.id).address)
         }
+    }
+
+    func copy(link: String) {
+        NSPasteboard.general.clearContents()
+        let went = NSPasteboard.general.setString(link, forType: .string)
+        went ? say(tr("Link copied"), "link") : say(tr("Could not copy to the clipboard."), "exclamationmark.triangle")
     }
 
     // MARK: Collections

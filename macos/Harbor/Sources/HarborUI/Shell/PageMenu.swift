@@ -6,8 +6,12 @@ struct PageMenu: View {
     let model: AppModel
 
     var body: some View {
+        if model.extras.party.joined { PartyPageItems(party: model.extras.party) }
         Button(tr("common.back"), systemImage: "arrow.left") { model.goBack() }.disabled(!model.canGoBack)
-        Button(tr("Refresh"), systemImage: "arrow.clockwise") { model.refreshHome() }
+        if case .person(let p)? = model.pages.last?.page, let number = p.number > 0 ? p.number : model.browse?.met?.number {
+            Button(tr("Share as link"), systemImage: "link") { model.copy(link: SharedTitle(type: "person", id: String(number)).address) }
+        }
+        Button(tr("Refresh"), systemImage: "arrow.clockwise") { model.reload() }
         PanelRule()
         let last = model.home.continueWatching.first
         Button(tr("Resume last watched"), systemImage: "play") { if let last { model.resume(last) } }.disabled(last == nil)

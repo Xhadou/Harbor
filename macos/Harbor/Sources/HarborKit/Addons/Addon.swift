@@ -178,9 +178,14 @@ public enum Stremio {
 
     /// Where a title's meta is asked, in order: the installed addons that serve it, anime-kitsu for
     /// a Kitsu id, then Cinemeta.
-    /// `strict` leaves the built-in ones out: only what is installed answers.
-    public static func metaBases(_ addons: [Addon], type: String, id: String, strict: Bool = false) -> [String] {
-        let installed = addons.filter { $0.serves("meta", type: type, id: id) }.map(\.base)
+    /// `strict` leaves the built-in ones out: only what is installed answers. `cinemeta` is where the
+    /// profile wants that one asked (`cinemetaEnabled`): ahead of the others, or after them all.
+    public static func metaBases(_ addons: [Addon], type: String, id: String, strict: Bool = false, cinemeta wanted: Bool? = nil) -> [String] {
+        var installed = addons.filter { $0.serves("meta", type: type, id: id) }.map(\.base)
+        if let wanted, !strict, id.startsWith("tt") {
+            installed.removeAll { $0 == cinemeta }
+            return wanted ? [cinemeta] + installed : installed + [cinemeta]
+        }
         return strict ? installed : installed + (id.startsWith("kitsu:") ? [Anime.kitsuMeta] : []) + [cinemeta]
     }
 

@@ -16,6 +16,8 @@ final class SettingsCenter {
     /// Whether the last change went further in, or back out: the way the pages slide.
     private(set) var forward = true
     var query = ""
+    /// Bumped to put the cursor in the search field.
+    var searchAsked = 0
     var showMore: Bool { didSet { store.set(showMore ? "1" : "0", for: "settings.showMore") } }
     /// The row a search result opened, lit for a moment.
     var found: String?
@@ -205,12 +207,17 @@ extension AppModel {
         return center.unlocked != p.syncId
     }
 
+    /// The button that opens Settings: a lock where that asks for the PIN first.
+    var settingsSign: String { locksHold ? "lock" : "gearshape" }
+
     // MARK: Values
 
     /// A setting as the profile (or this Mac) has it, else the current app's default.
     func setting(_ key: String) -> JSON? {
         // On, it only counts when it was switched on on a Mac: a title page opens at its top (mac-chrome.ts).
         if key == "resumeDetailScroll", settings?["_macDetailTopV1"]?.looseBool != true { return false }
+        // Off is only what the setting began as, unless it was picked here: a picture doesn't pop in by itself.
+        if key == "posterEffect", settings?["_macPosterEffectV1"]?.looseBool != true, settings?[key]?.string ?? "off" == "off" { return "fade" }
         return settings?[key] ?? macDefaultSettings[key] ?? deviceDefaults[key]
     }
 
@@ -223,6 +230,7 @@ extension AppModel {
         guard let p = active, !changes.isEmpty else { return }
         var changes = changes
         if changes["resumeDetailScroll"] != nil { changes["_macDetailTopV1"] = true }
+        if changes["posterEffect"] != nil { changes["_macPosterEffectV1"] = true }
         if center.waitingFor != p.syncId, center.waitingFor != nil { Task { await flushSettings() } }
         settings = applied(settings ?? macDefaultSettings, changes)
         center.waiting.merge(changes) { $1 }
@@ -297,10 +305,12 @@ let deviceDefaults: JSON.Object = [
     "localPlaybackMode": "ask", "pipBehavior": "resize", "downloadDir": "", "downloadCreateFolders": false, "localSubtitleFolder": "",
     "playerDiskCache": false, "playerDiskCacheDir": "", "playerDiskCacheMaxGb": 5,
     "torrentsDisabled": true, "directTorrentStream": true, "p2pAutoConsent": false,
+    "keepStreamDownloadsInBackground": false, "deferTorrentEngine": false, "remoteStreamServerUrl": "", "remoteStreamServerStrict": false,
     "streamCacheDir": "", "streamCacheRetentionHours": 12, "streamCacheMaxGb": 20, "deleteWatchedDownloads": false, "torrentFullDownload": false,
     "playerAnime4k": false, "playerAnime4kAnimeOnly": true, "playerAnime4kMode": "A", "playerAnime4kTier": "hq", "playerAnime4kFolder": "",
     "playerAnime4kIndicator": true, "playerMotionInterp": false,
     "playerShaders": .object([:]), "playerSmartPicture": false, "playerSmartLook": "faithful", "playerSmartStrength": "balanced",
     "playerSmartSharpen": true, "playerSmartLineThinner": true, "playerSmartStepDown": .object([:]),
+    "fullscreenMode": "fullscreen", "keepFullscreenOnExit": true, "fullscreenRestorePosition": true, "tvNavigation": true, "playerTvNavigation": false,
     "localAutoScan": true, "localMinFileSizeMb": 50, "episodeAutoScroll": true, "customAppIcon": "", "betaUpdates": false,
 ]

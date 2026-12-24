@@ -248,7 +248,7 @@ private struct CardPress: ButtonStyle {
         let live = lit || configuration.isPressed
         configuration.label
             .contentShape(Rectangle())
-            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .global) : nil } action: { rect in
+            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .pages) : nil } action: { rect in
                 if let rect { nav.frames.set(id.key, rect) }
             }
     }
@@ -261,7 +261,7 @@ struct KeyScroller: View {
     let proxy: ScrollViewProxy
 
     var body: some View {
-        Color.clear.frame(width: 0, height: 0)
+        PlaceTop()
             .onChange(of: nav.jump?.turn) {
                 guard let j = nav.jump else { return }
                 withAnimation(Motion.open) { j.scroll(proxy) }

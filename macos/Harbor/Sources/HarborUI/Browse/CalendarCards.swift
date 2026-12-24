@@ -90,7 +90,7 @@ struct CalendarPeekLayer: View {
     var body: some View {
         GeometryReader { g in
             if let open = peek.open {
-                let at = g.frame(in: .global), w: CGFloat = large ? 380 : 320
+                let at = g.frame(in: .pages), w: CGFloat = large ? 380 : 320
                 let after = open.rect.maxX + 10 - at.minX, before = open.rect.minX - w - 10 - at.minX
                 let fits = direction == .leftToRight ? after + w <= at.width - 12 : before < 12
                 PeekedRelease(release: open.release, large: large, marks: marks)

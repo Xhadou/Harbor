@@ -37,6 +37,14 @@ struct OverApp: ViewModifier {
                 }
                 .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: model.picturing?.id)
             }
+            .overlay {
+                ZStack {
+                    if let p = model.viewing {
+                        PictureZoom(model: model, picture: p) { model.viewing = nil }.id(p.id).transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+                    }
+                }
+                .animation(Motion.pick(Motion.open, reduce: reduceMotion), value: model.viewing)
+            }
             .onChange(of: model.adding) { _, now in
                 let how = Motion.pick(Motion.open, reduce: reduceMotion)
                 if let now {

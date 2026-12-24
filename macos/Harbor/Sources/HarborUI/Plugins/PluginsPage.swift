@@ -7,6 +7,8 @@ extension SettingsCatalog {
                 toggle("pluginsEnabled", trKey("Use plugins"), trKey("Pause or resume every plugin at once, without removing anything.")),
                 toggle("pluginsGroupByRepo", trKey("Group by repository"),
                        trKey("Show one source per repository in the picker instead of one per plugin. Useful when a repository ships many small providers.")),
+                toggle("pluginsBackground", trKey("Also use plugins for background checks"),
+                       trKey("Let auto-download and the next-episode prefetch ask plugins too. Off keeps plugins out of background work.")),
             ]),
             SettingsSection(title: trKey("Installed plugins"), rows: [toggle("plugins.installed", trKey("Installed plugins"))], view: .plugins),
         ]),

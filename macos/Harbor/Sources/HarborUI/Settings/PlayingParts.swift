@@ -167,9 +167,15 @@ struct ShortcutsPart: View {
                 Spacer()
                 if own > 0 { Button(tr("Reset all ({n})", ["n": own])) { reset(own) }.buttonStyle(.setting) }
             }
+            // Those that work everywhere, then the player's by what they are about.
+            let wide = Set(Hotkeys.app.map(\.group))
             ForEach(groups, id: \.self) { g in
                 VStack(alignment: .leading, spacing: 10) {
-                    SettingHeading(group: tr(g))
+                    if wide.contains(g) { SettingHeading(title: tr(g), subtitle: tr("Anywhere in Harbor.")) }
+                    else {
+                        if g == groups.first(where: { !wide.contains($0) }) { SettingHeading(title: tr("During playback"), subtitle: tr("Inside the playback view.")).padding(.bottom, 8) }
+                        SettingHeading(group: tr(g))
+                    }
                     SettingLines { ForEach(Hotkeys.everything.filter { $0.group == g }) { line($0, picked) } }
                 }
             }
@@ -217,7 +223,7 @@ struct ShortcutsPart: View {
 
     private func reset(_ n: Int) {
         let model = model
-        model.center.confirm(tr("Reset keyboard shortcuts?"), tr("Your {n} custom shortcuts will return to their defaults.", ["n": n]), tr("Reset shortcuts")) {
+        model.center.confirm(tr("Reset keyboard shortcuts?"), tr("Your {n} custom shortcuts will return to their defaults.", ["n": n]) + "\n\n" + tr("Playback and navigation preferences stay as they are."), tr("Reset shortcuts")) {
             var map = model.settings?[Hotkeys.field]?.object ?? JSON.Object()
             for k in Hotkeys.everything { map[k.id] = nil }
             model.change(Hotkeys.field, .object(map))

@@ -299,8 +299,8 @@ public actor TmdbBrowse {
         try await titles("discover/\(kind)", kind: kind, params.merging(["page": String(page)]) { $1 })
     }
 
-    public func trending(_ kind: String, page: Int = 1) async throws -> [BrowseTitle] {
-        try await titles("trending/\(kind)/week", kind: kind, ["page": String(page)])
+    public func trending(_ kind: String, page: Int = 1, today: Bool = false) async throws -> [BrowseTitle] {
+        try await titles("trending/\(kind)/\(today ? "day" : "week")", kind: kind, ["page": String(page)])
     }
 
     /// `now_playing` is asked as the Mac asks it: in cinemas in this region, not only TMDB's own list.

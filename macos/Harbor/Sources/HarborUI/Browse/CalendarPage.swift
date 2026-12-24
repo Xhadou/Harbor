@@ -457,7 +457,7 @@ private struct DayEntry<Label: View>: View {
         Button(action: open) { label().contentShape(Rectangle()) }
             .buttonStyle(.plain)
             .background { RoundedRectangle(cornerRadius: 7).fill(Theme.fillHover.opacity(over ? 1 : 0)).padding(-reach) }
-            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .global) : nil } action: { place.rect = $0 }
+            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .pages) : nil } action: { place.rect = $0 }
             .onHover { on in
                 over = on
                 if on { peek.enter(release) { place.rect } } else { peek.leave() }

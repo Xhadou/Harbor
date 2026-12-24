@@ -33,7 +33,9 @@ struct AddonPage: View {
                     rail(tr("Recommended for you"), others.recommended, "for")
                 }
                 .padding(.bottom, 72)
+                .background(alignment: .top) { PlaceTop() }
             }
+            .topButton()
             .onAppear { keys.moved = { id in withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { proxy.scrollTo(id) } } }
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
@@ -62,7 +64,7 @@ struct AddonPage: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text([tr("Community"), AddonWords.kind(AddonKind(descriptor))].joined(separator: " · ")).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(AddonManager.nameOf(descriptor)).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink)
+                    Text(AddonManager.nameOf(descriptor)).pageTitle().foregroundStyle(Theme.ink)
                     if let l = listed, l.stars > 0 { StarCount(stars: l.stars).scaleEffect(1.15) }
                 }
                 if let up = addon.manifestId.flatMap({ desk.rose[$0] }) {

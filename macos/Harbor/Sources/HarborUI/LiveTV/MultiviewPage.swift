@@ -51,7 +51,7 @@ struct MultiviewPage: View {
         .onDisappear {
             desk.leave()
             model.wide = false
-            if wentFull, PlayerModel.isFullScreen { PlayerModel.window?.toggleFullScreen(nil) }
+            if wentFull, PlayerModel.isFullScreen { FullScreen.shared.toggle() }
         }
         .sheet(item: Binding { desk.picking.map(Slot.init) } set: { desk.picking = $0?.id }) { slot in
             TilePicker(desk: desk, slot: slot.id) { ch in
@@ -74,7 +74,7 @@ struct MultiviewPage: View {
 
     private func fullScreen() {
         wentFull = !PlayerModel.isFullScreen
-        PlayerModel.window?.toggleFullScreen(nil)
+        FullScreen.shared.toggle()
     }
 
     // MARK: Over the tiles
@@ -318,7 +318,7 @@ private struct LineHandle: View {
         }
         .onHover { over = $0 }
         .pointerStyle(up ? .columnResize : .rowResize)
-        .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global).onChanged { drag($0.translation, false) }.onEnded { drag($0.translation, true) })
+        .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .pages).onChanged { drag($0.translation, false) }.onEnded { drag($0.translation, true) })
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -345,7 +345,7 @@ private struct CornerHandle: View {
             .onHover { over = $0 }
             .pointerStyle(.grabIdle)
             .onTapGesture(count: 2, perform: align)
-            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global).onChanged { drag($0.translation, false) }.onEnded { drag($0.translation, true) })
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .pages).onChanged { drag($0.translation, false) }.onEnded { drag($0.translation, true) })
             .animation(Motion.quick, value: over)
             .help(tr("Drag to resize all four panels · Double-click to align rows"))
             .accessibilityHidden(true)

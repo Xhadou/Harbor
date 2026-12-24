@@ -18,7 +18,7 @@ struct PictureViewer: View {
     }
 
     var body: some View {
-        let height = (NSApp.keyWindow ?? NSApp.mainWindow)?.contentView?.bounds.height ?? 800, width = min(windowWidth - 120, 1280, (height - 190) * 16 / 9)
+        let height = (NSApp.keyWindow ?? NSApp.mainWindow)?.pageSize?.height ?? 800, width = min(windowWidth - 120, 1280, (height - 190) * 16 / 9)
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
                 Text(verbatim: title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)

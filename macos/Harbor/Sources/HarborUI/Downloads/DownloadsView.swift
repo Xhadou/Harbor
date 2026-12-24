@@ -48,6 +48,7 @@ struct DownloadsView: View {
                 .padding(.horizontal, Theme.pageInset)
                 .padding(.top, 64)
                 .padding(.bottom, 96)
+                .background(alignment: .top) { PlaceTop() }
             }
             .onChange(of: focus) { _, f in if let f { withAnimation(Motion.quick) { proxy.scrollTo(f, anchor: .center) } } }
         }
@@ -69,7 +70,7 @@ struct DownloadsView: View {
     private var header: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(tr("Downloads")).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink)
+                Text(tr("Downloads")).pageTitle().foregroundStyle(Theme.ink)
                 Text(summary).font(.system(size: 13.5).monospacedDigit()).foregroundStyle(Theme.inkSubtle).contentTransition(.numericText())
             }
             Spacer(minLength: 16)

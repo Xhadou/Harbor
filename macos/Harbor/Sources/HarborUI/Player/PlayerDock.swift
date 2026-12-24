@@ -55,7 +55,7 @@ extension AppModel {
         withAnimation(Motion.pick(.easeInOut(duration: 0.42), reduce: reduceMotion)) { sideDock.on = false; sideDock.small = false; playingAside = false }
         guard fullScreen, !PlayerModel.isFullScreen else { return }
         // A window that goes full screen while its content still grows would tear.
-        Task { try? await Task.sleep(for: .milliseconds(460)); PlayerModel.window?.toggleFullScreen(nil) }
+        Task { try? await Task.sleep(for: .milliseconds(460)); FullScreen.shared.toggle() }
     }
 }
 
@@ -112,7 +112,7 @@ struct DockHead: View {
         .padding(.leading, 14).padding(.trailing, 8)
         .frame(height: DockFit.head)
         .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .global)
+        .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .pages)
             .onChanged { v in
                 let start = from ?? app.sideDock.moved
                 from = start
@@ -120,7 +120,7 @@ struct DockHead: View {
             }
             .onEnded { _ in
                 from = nil
-                guard let room = PlayerModel.window?.contentView?.bounds.size else { return }
+                guard let room = PlayerModel.window?.pageSize else { return }
                 app.sideDock.moved = DockFit.held(in: room, DockFit.size(in: room, small: app.sideDock.small), moved: app.sideDock.moved)
             })
         .onTapGesture(count: 2) { app.expandPlayer() }

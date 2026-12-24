@@ -224,7 +224,7 @@ struct SetupSheet: View {
             .padding(.horizontal, 20).frame(height: 56)
             ZStack {
                 Theme.canvas
-                if let page { SetupWeb(page: page, turn: turn, state: $state, caught: install).opacity(state == .ready ? 1 : 0) }
+                if let page { SetupWeb(page: page, turn: turn, blocks: model.flag("blockTrackers"), state: $state, caught: install).opacity(state == .ready ? 1 : 0) }
                 if state == .loading {
                     VStack(spacing: 14) { ProgressView(); Text(tr("Loading {title}", ["title": addon.name])).font(Typeface.body).foregroundStyle(Theme.inkMuted) }.transition(.opacity)
                 }
@@ -285,6 +285,8 @@ enum SetupState { case loading, ready, failed }
 private struct SetupWeb: NSViewRepresentable {
     let page: URL
     let turn: Int
+    /// Requests for ads and trackers don't leave the page.
+    let blocks: Bool
     @Binding var state: SetupState
     let caught: (String) -> Void
 
@@ -304,7 +306,12 @@ private struct SetupWeb: NSViewRepresentable {
         let v = WKWebView(frame: .zero, configuration: c)
         v.navigationDelegate = context.coordinator
         v.uiDelegate = context.coordinator
-        v.load(URLRequest(url: page))
+        if blocks {
+            Task {
+                await c.userContentController.stopAds()
+                v.load(URLRequest(url: page))
+            }
+        } else { v.load(URLRequest(url: page)) }
         context.coordinator.turn = turn
         return v
     }

@@ -33,7 +33,7 @@ struct ProfilesGrid: View {
                 Cell(id: "add", all: all, on: false, label: tr("Add profile"), edit: nil, name: tr("Add")) { model.newProfile(from: plus) } face: { over in
                     Image(systemName: "plus").font(.system(size: 24, weight: .medium)).foregroundStyle(over ? Theme.ink : Theme.inkSubtle)
                         .frame(width: 78, height: 78).background(Theme.elevated, in: .circle)
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { plus = $0 }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { plus = $0 }
                         .padding(-3)
                 } mark: { EmptyView() }
             }

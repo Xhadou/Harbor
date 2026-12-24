@@ -22,6 +22,10 @@ final class PlayerModel {
     let console = ConsoleLog()
     let connecting = ConnectDesk()
     let end = EndDesk()
+    /// The arrow keys on the bars, and in the panel over them, where Settings has them there.
+    @ObservationIgnored let spots = SpotKeys()
+    @ObservationIgnored let panelSpots = SpotKeys()
+    @ObservationIgnored var restarting = false
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private let wheel = WheelWatch()
@@ -33,7 +37,11 @@ final class PlayerModel {
     var scrubbing: Double?
     /// A tap on the time is kept at once; in the editor it is a draft until it is saved.
     var layout: PlayerLayout { didSet { if !tools.editing { keepLayout() } } }
-    var sleep = SleepTimer.off
+    /// The app's own: it outlives this film, and is set beside Downloads too.
+    var sleep: SleepTimer {
+        get { app?.extras.sleep.timer ?? .off }
+        set { app?.extras.sleep.timer = newValue }
+    }
     /// The episode or queued title that is being started, by its id.
     var starting: String?
     var startingVideo: Video?
@@ -139,6 +147,7 @@ final class PlayerModel {
     func start() {
         player.keep(TroubleDesk.shared.playerLog())
         app?.leavePlayer = { [weak self] in self?.close() }
+        app?.playerBack = { [weak self] in if self?.tools.closeTop() == false { self?.askToLeave() } }
         app?.restPlayer = { [weak self] in self?.putAway() }
         picture.lighter = { [weak self] in self?.tools.say("sparkles", tr("Smart picture"), tr("Running lighter")) }
         look = SubtitleLook(settings: app?.settings)
@@ -1221,6 +1230,7 @@ final class PlayerModel {
             if let source { opener?.release(source) }
         }
         app?.leavePlayer = nil
+        app?.playerBack = nil
         app?.restPlayer = nil
         app?.watching.ended()
         app?.closePlayer()

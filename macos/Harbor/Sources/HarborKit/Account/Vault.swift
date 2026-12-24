@@ -95,13 +95,17 @@ public actor Vault {
     }
 
     private func keyName(_ account: String) -> String { "vaultKey.\(account)" }
-    func passwordKeyName(_ account: String) -> String { "passwordKey.\(account)" }
+    static func passwordKeyName(_ account: String) -> String { "passwordKey.\(account)" }
+    func passwordKeyName(_ account: String) -> String { Self.passwordKeyName(account) }
 
     /// From sign-in: what the password unlocks the vault key with, used after the next pull.
     public func rememberPasswordKey(_ wrapKey: Data) {
         guard let account = harbor.accountId else { return }
         secrets.set(wrapKey.base64EncodedString(), for: passwordKeyName(account))
     }
+
+    /// What the password of the account that is on unlocks the vault with.
+    public var passwordKey: Data? { harbor.accountId.flatMap(passwordKey) }
 
     private func passwordKey(_ account: String) -> Data? { secrets.string(passwordKeyName(account)).flatMap { Data(base64Encoded: $0) } }
 

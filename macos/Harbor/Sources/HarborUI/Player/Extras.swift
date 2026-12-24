@@ -17,6 +17,8 @@ final class Extras {
     @ObservationIgnored private(set) lazy var continued = ContinueFacts(app: app)
     @ObservationIgnored private(set) lazy var taste = TasteDesk(app: app)
     @ObservationIgnored private(set) lazy var later = LaterHome(app: app)
+    @ObservationIgnored private(set) lazy var homeMore = HomeMore(app: app)
+    @ObservationIgnored private(set) lazy var hero = HeroDesk(app: app)
     @ObservationIgnored private(set) lazy var voyage = VoyageDesk(app: app)
     @ObservationIgnored private(set) lazy var ahead = NextAheadDesk(app: app)
     @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
@@ -43,11 +45,13 @@ final class Extras {
     /// What the trackers have as watched, and the anime lists kept at what is watched here.
     @ObservationIgnored private(set) lazy var lists = ListsDesk(app: app)
     @ObservationIgnored private(set) lazy var trackerRows = TrackerRows(app: app)
+    let sleep = SleepDesk()
     /// Bumped when the player's layout was changed outside the player.
     var layoutChanged = 0
     /// The layout editor out of Settings, and what it grew from.
     var layoutStage: LayoutStage.Opened?
     @ObservationIgnored private var torrentsOn: Bool?
+    @ObservationIgnored private var warmed = false
 
     init(app: AppModel) { self.app = app }
 
@@ -61,13 +65,13 @@ final class Extras {
             dataDirectory: AppPaths.support.appending(path: "engine"),
             cacheDirectory: AppPaths.caches.appending(path: "engine"),
             downloadDirectory: AppPaths.downloads)
-        c.torrentsEnabled = rules.enabled
+        c.torrentsEnabled = rules.local
         c.deferTorrents = true
         // Test runs stay on this Mac: no tracker, DHT, port mapping or fetch of the engine's own.
         c.isolated = app.environment["HARBOR_DEV_ISOLATED"] != nil
         do {
             try engine.start(c)
-            torrentsOn = rules.enabled
+            torrentsOn = rules.local
             log.info("engine started")
             Self.clearLeftovers()
             return engine
@@ -90,6 +94,19 @@ final class Extras {
         }
     }
 
+    /// The engine up a moment after launch, so the first film from peers finds them sooner; only for
+    /// a profile that has them on and didn't ask for it to wait (deferTorrentEngine).
+    func warmTorrents() {
+        guard !warmed else { return }
+        warmed = true
+        Task {
+            try? await Task.sleep(for: .seconds(8))
+            guard app.phase == .main, TorrentRules(settings: app.settings).local, !app.flag("deferTorrentEngine"),
+                  let torrents = try? await torrents(), (try? await torrents.status())?.ready == false else { return }
+            _ = try? await torrents.restart()
+        }
+    }
+
     /// The torrent engine set as the profile's settings have it now.
     func torrents(evenIfOff: Bool = false) async throws -> TorrentEngine {
         guard let engine = engine() else { throw EngineError.notBuilt }
@@ -109,8 +126,8 @@ final class Extras {
         sports.leave()
         guard Engine.shared.isRunning, torrentsOn != nil else { return }
         if keys.contains("torrentFullDownload"), !app.flag("torrentFullDownload") { opener.stopReadingWhole() }
-        let on = TorrentRules(settings: app.settings).enabled
-        if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream"]), on != torrentsOn {
+        let on = TorrentRules(settings: app.settings).local
+        if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream", "remoteStreamServerUrl", "remoteStreamServerStrict"]), on != torrentsOn {
             torrentsOn = on
             Task { _ = try? await Engine.shared.torrents.setEnabled(on) }
         }

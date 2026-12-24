@@ -146,7 +146,7 @@ struct TitleLine: View {
                 }
                 .transition(.opacity)
             }
-            if !scores.isEmpty { ScoreRow(scores: scores, nav: nav).transition(.opacity) }
+            if !scores.isEmpty { ScoreRow(model: model, scores: scores, nav: nav).transition(.opacity) }
             ForEach(title.accolades) { a in AccoladePill(accolade: a, nav: nav) { model.open(.curated(a.list), from: nil) }.transition(.opacity) }
         }
         .font(.system(size: 13, weight: .medium))
@@ -165,6 +165,7 @@ struct TitleLine: View {
 
 /// The scores, with a hairline between them; they stay together on one line.
 private struct ScoreRow: View {
+    let model: AppModel
     let scores: [TitleScore]
     let nav: CardNav
 
@@ -175,7 +176,7 @@ private struct ScoreRow: View {
                 HStack(spacing: 12) {
                     if s.id != scores.first?.id { Theme.ink.opacity(0.16).frame(width: 1, height: 13) }
                     if let url = s.opens.flatMap(URL.init(string:)) {
-                        LineLink(id: CardID(row: TitleLine.row, item: "s\(s.id)"), nav: nav, help: help, action: { NSWorkspace.shared.open(url) }) { words(s) }
+                        LineLink(id: CardID(row: TitleLine.row, item: "s\(s.id)"), nav: nav, help: help, action: { NSWorkspace.shared.open(url) }) { words(s) }.linkMenu(model, url)
                     } else { words(s).help(help) }
                 }
                 .accessibilityElement(children: .combine)
