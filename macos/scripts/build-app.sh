@@ -77,6 +77,10 @@ done
   echo '</g></svg>'
 } > "$lists/laurel.svg"
 
+# What Settings compares: a frame with each shader and without, and the pan motion smoothing is shown on.
+cp -R "$repo/public/shader-demos" "$app/Contents/Resources/shader-demos"
+sips -s format jpeg -s formatOptions 82 "$repo/src/assets/settings-preview/harbor-coast-anime.png" --out "$app/Contents/Resources/shader-demos/harbor-coast-anime.jpg" > /dev/null
+
 # A voyage's boat, and the course it draws.
 mkdir "$lists/voyage"
 cp "$repo/src/assets/lottie/voyage-boat.json" "$repo/src/assets/voyage/course.svg" "$lists/voyage/"

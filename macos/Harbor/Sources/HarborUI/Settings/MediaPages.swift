@@ -99,6 +99,7 @@ extension SettingsCatalog {
     // MARK: Shaders
 
     private static let smart: @MainActor (AppModel) -> Bool = { $0.flag("playerSmartPicture") }
+    private static let stepped: @MainActor (AppModel) -> Bool = { $0.setting("playerSmartStepDown")?.object?.contains { ($0.1.int ?? 0) > 0 } ?? false }
     private static let restNote = trKey("Smart picture is on and picks the shaders. The choices here rest until you switch it off.")
 
     static let shaders = SettingsPage(id: "shaders", label: trKey("Shaders"), symbol: "wand.and.stars", more: true, tabs: [
@@ -130,13 +131,16 @@ extension SettingsCatalog {
             ]), shown: smart),
             SettingsSection(rows: [
                 SettingsRow(id: "playerSmartStepDown", label: trKey("Automatic step-down"),
-                            desc: trKey("Playback stuttered before, so Smart picture now runs lighter for that kind of video on this computer."),
-                            control: .button(trKey("Reset")) { $0.change("playerSmartStepDown", .object([:])) }),
-            ], shown: { model in smart(model) && (model.setting("playerSmartStepDown")?.object?.contains { ($0.1.int ?? 0) > 0 } ?? false) }),
+                            control: .button(trKey("Reset")) { $0.change("playerSmartStepDown", .object([:])) },
+                            says: { stepped($0) ? tr("Playback stuttered before, so Smart picture now runs lighter for that kind of video on this computer.")
+                                : tr("If a video stutters, Smart picture runs lighter for that kind of video and remembers it.") },
+                            rests: { !stepped($0) }),
+            ], shown: smart),
             SettingsSection(group: trKey("Finishing"), rows: [
                 toggle("playerSmartSharpen", trKey("Sharpen"), trKey("Adaptive sharpening, tuned for each resolution.")),
                 toggle("playerSmartLineThinner", trKey("Thinner anime lines"), trKey("Makes line art finer after upscaling. Anime only, with the faithful look.")),
             ], shown: smart),
+            SettingsSection(rows: [], view: .made { _ in AnyView(SmartCreditPart()) }),
         ]),
         SettingsTab(id: "anime4k", label: trKey("Anime Shaders"), sections: [
             SettingsSection(view: .note(restNote), shown: smart),
@@ -149,6 +153,7 @@ extension SettingsCatalog {
                                     if v == true, model.setting("playerAnime4kFolder")?.string?.isEmpty != false { model.fetchAnime4K() }
                                 }),
                     toggle("playerAnime4kAnimeOnly", trKey("Only on anime"), trKey("Skip live-action video. Turn this off to apply Anime4K to all videos."), shown: { $0.flag("playerAnime4k") }),
+                    toggle("playerAnime4kIndicator", trKey("Show Anime4K indicator"), trKey("Show a badge and frame rate while Anime4K is running."), shown: { $0.flag("playerAnime4k") }),
                 ]),
             SettingsSection(group: trKey("Anime4K presets"), rows: [toggle("playerAnime4kMode", trKey("Anime4K presets"))], view: .anime4k, shown: { $0.flag("playerAnime4k") }),
             SettingsSection(title: trKey("Anime upscalers"), rows: packRows(["fsrcnnx", "ravu", "nnedi3"]), view: .shaderPacks(["fsrcnnx", "ravu", "nnedi3"])),

@@ -90,6 +90,7 @@ struct ShaderPacksPart: View {
                     }
                 }
                 .disabled(busy)
+                if DemoPictures.has(pack.id) { BeforeAfter(pack: pack.id) }
                 if on, let variants = ShaderText.variants[pack.id] {
                     let now = variants.first { $0.id == state?["variant"]?.string } ?? variants[0]
                     SettingLine(id: "shader.\(pack.id).variant", title: tr("Variant"), desc: tr(now.sub)) {
@@ -106,7 +107,8 @@ struct ShaderPacksPart: View {
         if desk.busy.contains(id) { return tr("Downloading…") }
         if desk.failed.contains(id) { return tr("Download failed. Check your connection and try again.") }
         if rests { return tr("Harbor's built-in HDR to SDR conversion is on. Turn it off in Video tuning to use this instead. Running both double-processes the picture.") }
-        return ShaderText.load(id) + " " + ShaderText.applies(id)
+        let words = ShaderText.load(id) + " " + ShaderText.applies(id)
+        return id == "hdr-toys" ? words + "\n" + tr("Not verified on macOS yet. It needs the gpu-next renderer, which is reliable on Windows.") : words
     }
 
     private func turn(_ id: String, _ on: Bool) {
@@ -132,6 +134,7 @@ struct Anime4KPart: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(tr("GPU shaders that sharpen lines and clean up gradients on anime as it plays. Pick a mode, Harbor handles the shaders."))
                 .font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted)
+            BeforeAfter(pack: "anime4k").padding(.horizontal, -14)
             if desk.failed.contains("anime4k") {
                 Text(tr("Download failed. Check your connection and try again.")).font(.system(size: 13.5)).foregroundStyle(Theme.danger)
             }

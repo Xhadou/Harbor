@@ -53,7 +53,11 @@ final class WheelWatch {
         let line = e.hasPreciseScrollingDeltas ? 1.0 : 40
         let next = wheel.feed(dx: -e.scrollingDeltaX * line, dy: -e.scrollingDeltaY * line, inverted: e.isDirectionInvertedFromDevice, fine: e.modifierFlags.contains(.shift),
                               at: e.timestamp, current: model.state.volume / 100, max: model.kid ? 1 : model.extras.volumeMax / 100)
-        if let next { model.setVolume(next * 100); model.sayVolume() }
+        if let next {
+            SoundDesk.shared.volume(up: next * 100 > model.state.volume, model.appModel?.settings)
+            model.setVolume(next * 100)
+            model.sayVolume()
+        }
         return true
     }
 }
@@ -204,11 +208,7 @@ extension PlayerModel {
         case .screenshot: screenshot()
         case .gif: capture.toggleGif()
         case .clip: capture.choose()
-        case .anime4kToggle, .anime4kOn, .anime4kOff:
-            guard picture.shaders.anime4kReady(anime: picture.anime) else { return }
-            let on = a == .anime4kOn || (a == .anime4kToggle && picture.shaders.anime4kPick == "off")
-            picture.pick(anime4k: on ? "auto" : "off")
-            tools.say("sparkles", tr("Anime4K"), on ? tr("On") : tr("Off"))
+        case .anime4kToggle, .anime4kOn, .anime4kOff: anime4K(a)
         case .seekBack: seekSaid(-seekBack)
         case .seekForward: seekSaid(seekForward)
         case .seekBackShort: seekSaid(-seekShort)
@@ -234,9 +234,12 @@ extension PlayerModel {
             player.set("ab-loop-a", "no")
             player.set("ab-loop-b", "no")
             tools.say("repeat", tr("A-B loop"), tr("Off"))
-        case .volumeUp: volume(by: shift ? 50 : 5)
-        case .volumeDown: volume(by: shift ? -50 : -5)
+        case .volumeUp, .volumeDown:
+            let up = a == .volumeUp
+            volume(by: (shift ? 50 : 5) * (up ? 1 : -1))
+            SoundDesk.shared.volume(up: up, app?.settings)
         case .mute:
+            SoundDesk.shared.volume(up: true, app?.settings)
             setMuted(!state.muted)
             sayVolume()
         case .subtitles, .subtitlesAlt: cycleSaid(.sub)

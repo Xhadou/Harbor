@@ -138,7 +138,7 @@ public final class AppModel {
     /// The window is covered while it is built the other way round.
     private(set) var turning = false
     /// The active profile's settings, with this Mac's own beside them.
-    var settings: JSON.Object?
+    var settings: JSON.Object? { didSet { SoundDesk.shared.follow(settings) } }
     @ObservationIgnored private var homeTask: Task<Void, Never>?
 
     public init(environment: [String: String] = HarborEnvironment.current) {
@@ -207,6 +207,7 @@ public final class AppModel {
         extras.discord.start()
         DevRun.begin(self)
         if let p = straightIn, environment["HARBOR_DEV_OPEN"] == nil { enter(p) }
+        SoundDesk.shared.inPlayer = { [weak self] in self?.playerCovers ?? false }
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1" }

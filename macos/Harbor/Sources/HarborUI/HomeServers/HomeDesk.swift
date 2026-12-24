@@ -51,6 +51,7 @@ struct DeskLayer: View {
                     .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
                     .id(d.id)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: desk.corner ? .scale(scale: 0.3, anchor: .bottomTrailing) : .scale(scale: 0.95)))
+                    .sounds(.open)
                     .background { Button("", action: desk.close).keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
                     .padding(desk.corner ? 24 : 16)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: desk.corner ? .bottomTrailing : .center)

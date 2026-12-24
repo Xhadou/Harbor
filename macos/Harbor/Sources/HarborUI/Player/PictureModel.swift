@@ -17,6 +17,11 @@ final class PictureModel {
     private(set) var running: [String] = []
     var fetching: Bool { app?.extras.shaders.busy.contains("smart") ?? false }
 
+    /// Whether a badge says that Anime4K runs.
+    var indicates: Bool { app?.flag("playerAnime4kIndicator") ?? true }
+    /// Told when Smart picture went a step down by itself.
+    @ObservationIgnored var lighter: () -> Void = {}
+
     @ObservationIgnored private let player: Player
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private var drawn: Drawn?
@@ -160,6 +165,7 @@ final class PictureModel {
                     for (k, v) in self.shaders.smartSteps { steps[k] = JSON(v) }
                     self.app?.change("playerSmartStepDown", .object(steps))
                     log.notice("smart picture: lighter for \(key, privacy: .public)")
+                    self.lighter()
                     self.draw(force: true)
                     return
                 }

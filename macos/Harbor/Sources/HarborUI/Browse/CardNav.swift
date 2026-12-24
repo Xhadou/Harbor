@@ -58,6 +58,8 @@ final class CardNav {
     /// The card the pointer is over, lifted or not.
     @ObservationIgnored private var under: CardID?
     @ObservationIgnored private var rolling = false
+    /// The last step went up or left.
+    @ObservationIgnored private var way = false
     /// When a page of cards was last scrolled.
     private(set) static var lastMove = Date.distantPast
     @ObservationIgnored private var dwelling: Task<Void, Never>?
@@ -125,6 +127,7 @@ final class CardNav {
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
         keyed()
+        way = dx < 0 || dy < 0
         guard let f = focus ?? home, let r = all.firstIndex(where: { $0.row == f.row }), let c = place(f, in: all[r]) else {
             // What it stood on has gone: on from the same row, where that is still there.
             let near = focus.flatMap { f in all.first { $0.row == f.row } } ?? top
@@ -177,6 +180,7 @@ final class CardNav {
     }
 
     private func go(_ id: CardID, row: Bool) {
+        SoundDesk.shared.play(id.item == Self.end ? .step : .card(up: way))
         set(id)
         target = Target(id: id, row: row, grid: lines().first { $0.row == id.row }?.columns != nil, turn: (target?.turn ?? 0) + 1)
     }
@@ -198,6 +202,7 @@ final class CardNav {
     func press() -> Bool {
         guard let f = focus, let action = presses[f] else { return false }
         keyed()
+        SoundDesk.shared.play(.open)
         action()
         return true
     }
@@ -218,6 +223,7 @@ struct CardButton<Content: View>: View {
         let _ = nav.pressing(id, act)
         Button(action: act) { content(on) }
             .buttonStyle(CardPress(id: id, nav: nav, lit: on))
+            .sounds(.open)
             .onHover { nav.hover(id, $0) }
             .id(id.key)
     }
