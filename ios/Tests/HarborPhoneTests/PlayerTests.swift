@@ -395,7 +395,8 @@ struct AwayAndBackTests {
     }
 
     @Test func aPhoneReadsOnlySoFarAhead() async throws {
-        let p = PhonePlayer()
+        // A sound of its own: a film in another test would hold the load back.
+        let p = PhonePlayer(PlayerConfiguration(), sound: FilmSound {})
         func kept() async -> [Int?] { [await p.property("demuxer-max-bytes").flatMap(Int.init), await p.property("demuxer-max-back-bytes").flatMap(Int.init)].map { $0.map { $0 >> 20 } } }
         p.set("demuxer-max-bytes", "1GiB"); p.set("demuxer-max-back-bytes", "256MiB")
         #expect(await kept() == [128, 32])

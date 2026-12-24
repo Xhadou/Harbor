@@ -210,6 +210,16 @@ struct SettingsTests {
         #expect(forgot.withLock(\.self) > again)
     }
 
+    @Test func aPageToSignInOnComesOnceTheLastSignInIsForgotten() async throws {
+        let url = try #require(URL(string: "https://a.example/sign-in"))
+        var forgotten = false
+        let page = await OpenPage.signIn(url) {
+            try? await Task.sleep(for: .milliseconds(20))
+            forgotten = true
+        }
+        #expect(forgotten && page?.url == url)
+    }
+
     // MARK: An addon by its address
 
     @Test func whatIsNoAddressKeepsItsWords() async {

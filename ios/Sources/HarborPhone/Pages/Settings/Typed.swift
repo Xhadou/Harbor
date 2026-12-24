@@ -70,7 +70,7 @@ private struct AskSheet: View {
 extension View {
     func asks(for ask: Binding<Ask?>) -> some View { sheet(item: ask) { AskSheet(ask: $0) } }
     /// A page that has to be read while Harbor waits for its answer: over the app, not in the browser.
-    func shows(page: Binding<OpenPage?>) -> some View { sheet(item: page) { SafariView(page: $0.url).ignoresSafeArea() } }
+    func shows(page: Binding<OpenPage?>) -> some View { sheet(item: page) { page in SafariOnly(url: page.url) { SafariView(page: page.url).ignoresSafeArea() } } }
 }
 
 struct OpenPage: Identifiable {
@@ -84,8 +84,8 @@ struct OpenPage: Identifiable {
     }
 
     /// A page to sign in on, with nobody signed in there yet: the last one may have been another profile.
-    @MainActor static func signIn(_ url: URL?) async -> OpenPage? {
-        await SignInPages.forget()
+    @MainActor static func signIn(_ url: URL?, forgets: @MainActor () async -> Void = SignInPages.forget) async -> OpenPage? {
+        await forgets()
         return OpenPage(url)
     }
 }
@@ -93,7 +93,25 @@ struct OpenPage: Identifiable {
 /// The pages of others shown over the app keep who signed in there, for the whole app.
 @MainActor
 enum SignInPages {
-    static func forget() async { await SFSafariViewController.DataStore.default.clearWebsiteData() }
+    static func forget() async {
+        #if !targetEnvironment(simulator)
+        await SFSafariViewController.DataStore.default.clearWebsiteData()
+        #endif
+    }
+}
+
+/// Safari over the app, on a phone only. In the simulator SafariViewService crashes as it comes, also for the clearing
+/// above, and says so over whatever the Mac is showing: there the address stands for the page.
+struct SafariOnly<Page: View>: View {
+    let url: URL
+    @ViewBuilder let page: Page
+    var body: some View {
+        #if targetEnvironment(simulator)
+        Text(verbatim: url.absoluteString).font(.footnote).padding(24)
+        #else
+        page
+        #endif
+    }
 }
 
 private struct SafariView: UIViewControllerRepresentable {
