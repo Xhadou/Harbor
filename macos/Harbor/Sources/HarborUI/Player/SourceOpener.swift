@@ -119,12 +119,36 @@ final class SourceOpener {
     }
 
     func open(_ t: TorrentSource, for r: PlaybackRequest, highBitrate: Bool) async throws -> OpenedSource {
+        let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
+        var away: OpenFailure?
+        switch try await remotely(t, episode: hint, name: r.source?.stream.hintedFilename) {
+        case .link(let url): return OpenedSource(url: url, highBitrate: highBitrate)
+        case .here(let why): away = why
+        }
+        do { return try await locally(t, hint, highBitrate: highBitrate) } catch let e as OpenFailure where e != .wrongEpisode { throw away ?? e }
+    }
+
+    private enum Elsewhere { case link(String), here(OpenFailure?) }
+
+    /// From the server on another machine, where there is one; with why it couldn't, where this Mac may do it instead.
+    private func remotely(_ t: TorrentSource, episode: EpisodeHint?, name: String?) async throws -> Elsewhere {
+        let settings = extras.app.settings
+        guard let server = RemoteServer(settings: settings) else { return .here(nil) }
+        do { return .link(try await server.open(t, episode: episode, name: name, http: extras.app.outside)) } catch let e as RemoteServer.Trouble {
+            // The files are the torrent's own: here there would be no surer one.
+            guard e != .wrongEpisode else { throw OpenFailure.wrongEpisode }
+            let why = OpenFailure.failed(server.code(e))
+            guard TorrentRules(settings: settings).local else { throw why }
+            return .here(e == .unreachable ? why : nil)
+        }
+    }
+
+    private func locally(_ t: TorrentSource, _ hint: EpisodeHint?, highBitrate: Bool) async throws -> OpenedSource {
         leaving.removeValue(forKey: t.infoHash)?.cancel()
         let engine: TorrentEngine
         do { engine = try await extras.torrents() } catch is CancellationError { throw CancellationError() } catch { throw OpenFailure.failed("engine-not-ready") }
         let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)
         held.insert(added.infoHash)
-        let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
         let files = added.files.map { TorrentSource.File(index: $0.index, path: $0.path, length: $0.length) }
         guard let file = t.pick(files, episode: hint) else {
             release(OpenTorrent(infoHash: added.infoHash, file: -1))
@@ -138,8 +162,9 @@ final class SourceOpener {
     }
 
     /// A torrent's file for a download, which the player may be reading from as well.
-    func download(_ stream: AddonStream, episode: EpisodeHint?) async throws -> (OpenTorrent, String) {
+    func download(_ stream: AddonStream, episode: EpisodeHint?) async throws -> (OpenTorrent?, String) {
         guard let t = TorrentSource(stream) else { throw OpenFailure.failed("not a torrent") }
+        if case .link(let url) = try await remotely(t, episode: episode, name: stream.hintedFilename) { return (nil, url) }
         let engine = try await extras.torrents()
         let added = try await engine.add(magnet: t.magnet, trackers: t.trackers, file: t.fileIdx)
         let files = added.files.map { TorrentSource.File(index: $0.index, path: $0.path, length: $0.length) }
@@ -190,6 +215,8 @@ final class SourceOpener {
             seen.remove(t.infoHash)
             let purge = going.remove(t.infoHash) != nil
             guard Engine.shared.isRunning else { return }
+            // Left to fetch the rest; the Downloads tab lists it, and it goes when Harbor quits.
+            if !purge, extras.app.flag("keepStreamDownloadsInBackground") { return }
             // A download goes on with its own files only.
             if extras.keepsTorrent(t.infoHash) { return await chooseFiles(of: t.infoHash) }
             try? await Engine.shared.torrents.remove(t.infoHash, deleteFiles: purge)
