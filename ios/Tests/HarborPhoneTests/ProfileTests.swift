@@ -262,11 +262,55 @@ struct ProfileTests {
         #expect(!count.over && count.record.seconds == 1)
         goes("2026-12-25", 1)
         #expect(count.over && count.record.seconds == 61)
-        // Also to one who starts again there; and the second of the 26th is no longer there.
+        // Also to one who starts again there.
         count.begin(kid)
         #expect(count.over && count.record.seconds == 61)
+        // The later day goes on from what it had.
         goes("2026-12-26", 1)
-        #expect(!count.over && count.record.seconds == 1)
+        #expect(!count.over && count.record.seconds == 2)
+    }
+
+    @Test func aDayUsedUpStaysSoHoweverOftenTheClockIsSetBack() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        goes("2026-12-25", 60)
+        for _ in 0..<3 {
+            goes("2026-12-24", 1)
+            #expect(count.over && count.record.seconds == 60)
+            goes("2026-12-25", 1)
+            #expect(count.over && count.record.seconds == 60)
+        }
+    }
+
+    @Test func startedAgainWithTheClockBackNothingIsTakenTwice() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        goes("2026-12-25", 20)
+        goes("2026-12-24", 1)
+        #expect(count.record.seconds == 21)
+        for _ in 0..<2 {
+            let again = CurfewCount(app) { "2026-12-24" }
+            again.begin(kid)
+            #expect(again.record.seconds == 21)
+        }
+        goes("2026-12-25", 1)
+        #expect(count.record.seconds == 21)
+        // Only what came since.
+        goes("2026-12-24", 1)
+        #expect(count.record.seconds == 23)
+    }
+
+    /// Ten days are kept: far ones, counted before, don't push out the one just used up.
+    @Test func daysCountedFarAheadDropNoneOfTheLast() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        for year in 2027...2036 { goes("\(year)-1-1", 1) }
+        goes("2026-12-25", 60)
+        #expect(count.over)
+        goes("2026-12-26", 1)
+        #expect(!count.over)
+        goes("2026-12-25", 1)
+        #expect(count.over && count.record.seconds == 61)
     }
 
     /// The same without touching the date: another time zone, where it is tomorrow already.
@@ -293,6 +337,8 @@ struct ProfileTests {
         #expect(count.over && count.record.seconds == 80)
         goes("2026-12-26", 1)
         #expect(!count.over && count.record.seconds == 1)
+        goes("2036-1-3", 1)
+        #expect(count.over && count.record.seconds == 60)
     }
 
     @Test func anUnlockingStaysWithItsDay() async {
@@ -312,10 +358,10 @@ struct ProfileTests {
         #expect(count.over && !count.record.unlocked)
     }
 
-    /// Kept before there were several days.
-    @Test func anOldValueIsOneDay() async {
+    /// Kept before there were several days, or before it was known what an earlier one had taken along.
+    @Test(arguments: ["2026-12-25|59", "2026-12-25|59|false", "2026-12-24|60|true,2026-12-25|59|false"]) func anOldValueIsRead(old: String) async {
         let (count, kid, goes) = await counts(on: "2026-12-25")
-        app.store.set("2026-12-25|59|false", for: "curfew.\(kid.syncId)")
+        app.store.set(old, for: "curfew.\(kid.syncId)")
         count.begin(kid)
         #expect(!count.over && count.record.seconds == 59)
         goes("2026-12-25", 1)

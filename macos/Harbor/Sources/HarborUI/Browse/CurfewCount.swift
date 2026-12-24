@@ -20,7 +20,7 @@ final class CurfewCount {
         while (try? await Task.sleep(for: .seconds(1))) != nil { tick(kid) }
     }
 
-    /// Kept too: what was counted on days the clock has left again belongs to today once and for all.
+    /// Kept too: what later days had, with the clock set back, is taken along once.
     func begin(_ kid: Profile) { keep(kid) { _ in } }
 
     /// One second has gone.
