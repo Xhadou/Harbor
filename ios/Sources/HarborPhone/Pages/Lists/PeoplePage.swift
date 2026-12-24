@@ -15,8 +15,11 @@ private struct PeopleList: View {
     var body: some View {
         let bands = Self.bands(people.shown)
         List {
-            Section { trades.listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)) } footer: { Text(Words.current.text(people.source.about)).font(.footnote).foregroundStyle(Theme.inkMuted) }
-                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            VStack(alignment: .leading, spacing: 10) {
+                trades
+                Text(Words.current.text(people.source.about)).font(.footnote).foregroundStyle(Theme.inkMuted)
+            }
+            .modifier(Plain())
             if people.state == .loading { ForEach(0..<8, id: \.self) { _ in PersonLineWaiting() }.modifier(Plain()) }
             if people.state == .ready {
                 ForEach(bands, id: \.band) { b in
@@ -38,7 +41,7 @@ private struct PeopleList: View {
             }
         }
         .navigationTitle(tr("Top People")).navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $people.filter.text, prompt: tr("Search people")).autocorrectionDisabled()
+        .searchable(text: $people.filter.text, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search people")).autocorrectionDisabled()
         .toolbar { ToolbarItem(placement: .topBarTrailing) { choices } }
         .refreshable { await people.load(again: true) }
         .task(id: "\(people.source)|\(people.department)|\(ObjectIdentifier(people))") { await people.load() }
@@ -88,11 +91,13 @@ private struct PersonLine: View {
     let person: RankedPerson
     let from: String
     @Environment(\.zoom) private var zoom
+    @Environment(\.dynamicTypeSize) private var type
     @ScaledMetric(relativeTo: .title3) private var numeral: CGFloat = 34
 
     var body: some View {
-        HStack(spacing: 14) {
-            Text(verbatim: "\(person.rank)").font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(person.rank <= 3 ? Theme.ink : Theme.inkMuted).frame(width: numeral, alignment: .leading)
+        let shape = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        shape {
+            Text(verbatim: "\(person.rank)").font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(person.rank <= 3 ? Theme.ink : Theme.inkMuted).frame(minWidth: type.isAccessibilitySize ? 0 : numeral, alignment: .leading)
             PortraitArt(name: person.name, photo: person.photo, width: 60).growsPage(from, zoom)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
@@ -104,9 +109,8 @@ private struct PersonLine: View {
                 }
                 Text(person.knownFor.isEmpty ? Words.current.text(person.department.one) : person.knownFor.prefix(3).map(\.name).joined(separator: ", ")).font(.subheadline).foregroundStyle(Theme.inkMuted).lineLimit(2)
             }
-            Spacer(minLength: 0)
         }
-        .contentShape(.rect).accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect).accessibilityElement(children: .combine)
     }
 }
 

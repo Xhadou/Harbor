@@ -9,7 +9,9 @@ struct TitleSheetPage: View {
 
     var body: some View {
         switch sheet {
-        case .trailer(let id): if let u = URL(string: "https://www.youtube.com/watch?v=\(id)") { WebPage(url: u).ignoresSafeArea() }
+        case .trailer(let id):
+            // YouTube's own page can't be muted from here; the one for other sites starts muted, and only when it is pressed.
+            if let u = URL(string: Quiet.on ? "https://www.youtube.com/embed/\(id)?mute=1&autoplay=0" : "https://www.youtube.com/watch?v=\(id)") { WebPage(url: u).ignoresSafeArea() }
         case .episodes: EpisodesSheet(desk: desk)
         case .comments: if let t = desk.title.talk { CommentsSheet(talk: t) }
         case .threads: if let t = desk.title.threads { ThreadsSheet(talk: t) }

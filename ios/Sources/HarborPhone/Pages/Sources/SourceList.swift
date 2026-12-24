@@ -40,6 +40,7 @@ private struct SourceRows: View {
                 if !finder.rows.isEmpty {
                     Section { ForEach(finder.rows) { s in row(s) } } footer: { if !desk.done { waiting } }
                         .listRowBackground(Color.white.opacity(0.07))
+                    SourceFailures(finder: finder)
                 } else if !desk.done, finder.state.all.isEmpty { SourcesWaiting() }
             }
         }
@@ -123,12 +124,16 @@ private struct SourceRow: View {
     let words: SourceWords
     let note: String?
     let failed: Bool
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         // Side by side, or under each other where the text is large.
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 14) { quality.frame(minWidth: 58, alignment: .leading); facts; Spacer(minLength: 8); mark }
-            VStack(alignment: .leading, spacing: 4) { HStack(alignment: .firstTextBaseline) { quality; Spacer(minLength: 8); mark }; facts }
+        Group {
+            if type.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) { quality; facts(beside: false); mark }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 14) { quality.frame(minWidth: 58, alignment: .leading); facts(beside: true) }
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
         .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
@@ -137,10 +142,13 @@ private struct SourceRow: View {
     private var quality: some View { Text(words.quality).font(.headline).foregroundStyle(failed ? Theme.inkMuted : Theme.ink) }
     @ViewBuilder private var mark: some View { if let note { Text(note).font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(1).fixedSize() } }
 
-    private var facts: some View {
+    /// `beside`: the mark stands at the end of the first line, so the others have the whole width.
+    private func facts(beside: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            if !words.picture.isEmpty { Text(words.picture).font(.subheadline).foregroundStyle(Theme.ink.opacity(failed ? 0.6 : 0.9)) }
-            Text(words.origin).font(.footnote).foregroundStyle(Theme.inkMuted)
+            if !words.picture.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: 8) { Text(words.picture).font(.subheadline).foregroundStyle(Theme.ink.opacity(failed ? 0.6 : 0.9)); if beside { Spacer(minLength: 0); mark } }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) { Text(words.origin).font(.footnote).foregroundStyle(Theme.inkMuted); if beside, words.picture.isEmpty { Spacer(minLength: 0); mark } }
             if failed { Text(tr("Unavailable, try another.")).font(.footnote).foregroundStyle(Theme.danger) }
         }
         .multilineTextAlignment(.leading)

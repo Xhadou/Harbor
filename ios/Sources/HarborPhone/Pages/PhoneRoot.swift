@@ -40,7 +40,8 @@ public struct PhoneRoot: View {
         .id(ObjectIdentifier(app)).id(app.language)
         .environment(app)
         .environment(\.cardLook, app.cardLook)
-        .environment(\.layoutDirection, Words.languages.first { $0.code == app.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+        .environment(\.layoutDirection, mirrored ? .rightToLeft : .leftToRight)
+        .onChange(of: mirrored, initial: true) { System.mirror(mirrored) }
         .environment(\.locale, Locale(identifier: app.language))
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
@@ -51,4 +52,5 @@ public struct PhoneRoot: View {
     }
 
     @State private var width: CGFloat = 402
+    private var mirrored: Bool { Words.languages.first { $0.code == Running.shared.app.language }?.isRightToLeft == true }
 }

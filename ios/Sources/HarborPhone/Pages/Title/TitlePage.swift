@@ -21,13 +21,15 @@ struct TitlePage: View {
     let title: TitleRef
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var width
+    @Environment(\.dynamicTypeSize) private var type
     @State private var desk: TitleDesk?
     @State private var sheet: TitleSheet?
 
     private var kid: Bool { app.active?.kid == true }
     /// The names and pictures as far as they are known: the card's own at first, so the page has them from its first frame.
     private var ref: TitleRef { desk?.title.ref ?? title }
-    private var tall: CGFloat { failed ? 320 : min(600, width * 1.32) }
+    private var tall: CGFloat { failed ? 320 : art == nil && desk?.title.meta != nil ? 440 : min(600, width * 1.32) }
+    private var art: String? { desk?.title.seasonEntry?.meta.background ?? ref.backdrop }
     private var failed: Bool { desk?.title.failed == true && desk?.title.meta == nil }
 
     var body: some View {
@@ -66,11 +68,12 @@ struct TitlePage: View {
     }
 
     private var hero: some View {
-        Banner(url: desk?.title.seasonEntry?.meta.background ?? ref.backdrop, height: tall) {
+        Banner(url: art, height: tall) {
             VStack(spacing: 14) {
-                TitleMark(ref, width: 270, height: 100)
+                let long = ref.logoArt == nil && ref.name.count > 40
+                TitleMark(ref, width: long ? 340 : 270, height: 100, font: long ? .title2.bold() : .largeTitle.bold())
                 Text(desk?.facts(kid: kid) ?? TitleLine.words(kind: title.isMovie ? tr("Movie") : tr("TV show"), genres: title.genres.map(GenreNames.shown), year: title.releaseInfo, length: nil, rated: nil, seen: nil))
-                    .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(2).contentTransition(.opacity)
+                    .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(type.isAccessibilitySize ? 4 : 1).minimumScaleFactor(0.75).contentTransition(.opacity)
                 if !failed { main }
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)

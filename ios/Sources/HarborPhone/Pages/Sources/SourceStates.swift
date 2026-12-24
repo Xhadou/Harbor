@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Over the list: why the source pressed last can't be opened, a service in trouble, addons that didn't answer.
+/// Over the list: why the source pressed last can't be opened, a service in trouble.
 struct SourceNotices: View {
     let finder: SourceFinder
     @Environment(AppModel.self) private var app
@@ -9,20 +9,34 @@ struct SourceNotices: View {
     var body: some View {
         if let t = finder.trouble {
             // The Mac's words lead to its own engine, which a phone doesn't have.
-            t == "direct-torrent-disabled" ? note(tr("Add a debrid provider in Settings first."), nil, app.canOpenSettings ? tr("Set up a debrid") : nil) { app.leaveSources(to: "streaming") }
-                : note(tr(PickTrouble.key(t)), nil, nil) {}
+            t == "direct-torrent-disabled" ? SourceNote(title: tr("Add a debrid provider in Settings first."), action: app.canOpenSettings ? tr("Set up a debrid") : nil) { app.leaveSources(to: "streaming") }
+                : SourceNote(title: tr(PickTrouble.key(t)))
         }
-        if let fault = app.extras.debrids.troubles.first { note(fault.words, tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."), nil) {} }
-        if finder.desk.done, let first = finder.desk.failures.first {
-            let all = finder.desk.failures
-            note(all.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": all.count]),
-                 all.count == 1 ? said(first) : all.map(said).joined(separator: "\n"), tr("Try again")) { finder.turn += 1 }
+        if let fault = app.extras.debrids.troubles.first { SourceNote(title: fault.words, text: tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription.")) }
+    }
+}
+
+/// Under the list: the addons that didn't answer.
+struct SourceFailures: View {
+    let finder: SourceFinder
+
+    var body: some View {
+        let all = finder.desk.failures
+        if finder.desk.done, !all.isEmpty {
+            SourceNote(title: all.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": all.count]), text: Self.said(all), action: tr("Try again")) { finder.turn += 1 }
         }
     }
 
-    private func said(_ f: AddonAnswer) -> String { "\(f.name.isEmpty ? tr("Addon") : f.name): \(f.failure.map(PickerWords.failure) ?? "")" }
+    static func said(_ all: [AddonAnswer]) -> String { all.map { f in "\(f.name.isEmpty ? tr("Addon") : f.name): \(f.failure.map(PickerWords.failure) ?? "")" }.joined(separator: "\n") }
+}
 
-    private func note(_ title: String, _ text: String?, _ action: String?, _ go: @escaping () -> Void) -> some View {
+private struct SourceNote: View {
+    let title: String
+    var text: String?
+    var action: String?
+    var go: () -> Void = {}
+
+    var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
@@ -56,7 +70,7 @@ struct SourcesNone: View {
                 finder.change(app, asked: true)
             }
         } else if desk.failures.count == desk.asked, desk.asked > 0 {
-            Nothing(symbol: "wifi.exclamationmark", title: tr("No source returned a stream"), action: tr("Try again")) { finder.turn += 1 }
+            Nothing(symbol: "wifi.exclamationmark", title: tr("No source returned a stream"), text: SourceFailures.said(desk.failures), action: tr("Try again")) { finder.turn += 1 }
         } else if found.raw == 0 {
             Nothing(symbol: "magnifyingglass", title: tr("No sources found"),
                     text: desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }

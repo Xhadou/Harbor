@@ -53,6 +53,7 @@ struct EpisodeStill: View {
 
     var body: some View {
         Art(url: facts.still, side: width).blur(radius: facts.veiled ? 22 : 0, opaque: true)
+            .overlay { if facts.still == nil { Theme.elevated.overlay { Image(systemName: "play.rectangle").font(.title2).foregroundStyle(Theme.inkSubtle) } } }
             .overlay(alignment: .bottom) {
                 if let p = facts.part {
                     Capsule().fill(.white.opacity(0.35)).frame(height: 4)

@@ -47,7 +47,7 @@ final class TitleDesk {
     func act(_ app: AppModel) -> MainAct {
         let today = app.browse?.browsing.clock.today ?? ""
         return MainAct(film: title.ref.isMovie, episode: title.opening?.episode, begun: title.begun,
-                       upcoming: title.isUpcoming(today: today), soon: ReleaseWords.soon(title.extras?.dates?.date, today: today))
+                       upcoming: title.isUpcoming(today: today), soon: ReleaseWords.soon(title.extras?.dates?.date ?? title.meta?.released.map { String($0.prefix(10)) }, today: today))
     }
 
     /// `list`: to pick from, whatever the settings say of Play.

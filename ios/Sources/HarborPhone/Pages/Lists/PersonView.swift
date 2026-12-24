@@ -6,13 +6,14 @@ struct PersonView: View {
     let person: PersonRef
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var width
+    @Environment(\.dynamicTypeSize) private var type
     @State private var it: PersonModel?
     @State private var honour: PersonAward?
 
     private var ref: PersonRef { it?.ref ?? person }
     private var photo: String? { it?.page?.photo ?? ref.photo }
     /// Tall enough for the whole face over the name.
-    private var tall: CGFloat { photo == nil ? 300 : min(620, width * 1.4) }
+    private var tall: CGFloat { photo == nil ? (type.isAccessibilitySize ? 520 : 300) : min(620, width * 1.4) }
 
     var body: some View {
         ScrollView {

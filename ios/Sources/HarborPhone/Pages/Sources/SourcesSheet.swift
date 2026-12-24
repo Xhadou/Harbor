@@ -19,8 +19,8 @@ struct SourcesSheet: View {
                     SourcesLooking(request: finder?.filled ?? request, desk: finder?.desk) { finder?.leaveToViewer(app) }.transition(.opacity)
                 } else if let finder { SourceList(request: request, finder: finder, onPick: pick).transition(.opacity) }
             }
-            .navigationTitle(looks ? "" : tr("Sources")).navigationBarTitleDisplayMode(.inline)
-            .toolbar { if let finder, !looks, finder.stage == .list, request.season.isEmpty { ToolbarItem(placement: .topBarTrailing) { SourceFilterMenu(finder: finder) } } }
+            .navigationTitle(looks ? "" : request.download ? tr("Download") : tr("Sources")).navigationBarTitleDisplayMode(.inline)
+            .toolbar { if let finder, !looks, finder.stage == .list, !finder.state.all.isEmpty, request.season.isEmpty { ToolbarItem(placement: .topBarTrailing) { SourceFilterMenu(finder: finder) } } }
             .toolbarVisibility(looks ? .hidden : .visible, for: .navigationBar)
         }
         .presentationDetents(looks ? [Self.low] : [.medium, .large], selection: $height)
@@ -39,7 +39,7 @@ struct SourcesSheet: View {
 
     private func pick(_ s: ScoredStream) {
         guard let finder else { return }
-        if request.download { app.download(s, for: finder.filled) } else { app.play(s, for: finder.filled, meta: finder.meta) }
+        if request.download { app.download(s, for: finder.filled); app.back() } else { app.play(s, for: finder.filled, meta: finder.meta) }
     }
 }
 
