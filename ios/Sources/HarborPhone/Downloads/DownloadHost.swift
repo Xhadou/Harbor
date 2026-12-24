@@ -14,7 +14,11 @@ final class DownloadHost {
     init(extras: Extras, place: DownloadPlace = .own, fetcher: PhoneFetcher = .shared) {
         self.extras = extras; self.place = place; phone = fetcher
         mobile = Self.mayUseMobileData(extras.app.store)
+        fetcher.silent = { [weak self] in self?.silent = $0 }
     }
+
+    /// Those whose source doesn't answer.
+    fileprivate(set) var silent: Set<String> = []
 
     /// Many addons give links and no torrents.
     static let savesLinks = true
@@ -34,10 +38,10 @@ final class DownloadHost {
     /// Asked with its owner's addons and services, so only while that profile is on, and once there is a connection.
     func mayAsk(_ d: DownloadItem) async throws -> Bool {
         while DownloadNet.shared.way == .none {
-            guard extras.downloads[d.id]?.status == .downloading else { return false }
+            guard extras.downloads[d.id]?.status == .downloading, !extras.downloads.resting else { return false }
             try await Task.sleep(for: .milliseconds(300))
         }
-        guard d.owner == owner else { return false }
+        guard let owner, d.owner == owner else { return false }
         if let a = d.source.url, FetchTrouble.isInPieces(a) { throw FetchTrouble.pieces }
         if let size = d.source.size, !fits(Int64(size), besides: d.id) { throw FetchTrouble.noRoom }
         return true
@@ -95,8 +99,12 @@ final class DownloadHost {
     }
 
     func show(_ p: DownloadProgress?) {}
-    func kept() -> [DownloadItem] { place.kept() }
-    func keep(_ all: [DownloadItem]) { place.keep(all) }
+    /// The list couldn't be read yet: nothing is written over it.
+    @ObservationIgnored private(set) var shut = false
+    func kept() -> [DownloadItem] {
+        do { let all = try place.kept(); shut = false; return all } catch { shut = true; return [] }
+    }
+    func keep(_ all: [DownloadItem]) { if !shut { place.keep(all) } }
 
     /// Counts what was asked for, for the tap that is felt.
     fileprivate(set) var asked = 0
@@ -120,6 +128,9 @@ extension DownloadCenter {
         set { if newValue != host.mobile { host.allow(mobile: newValue) } }
     }
 
+    /// Its source took the question and says nothing.
+    func isSilent(_ d: DownloadItem) -> Bool { d.status == .downloading && host.silent.contains(d.id) }
+
     /// Why what is under way doesn't come for now.
     var waits: DownloadNet.Wait? { DownloadNet.wait(DownloadNet.shared.way, mobile: usesMobileData) }
 
@@ -138,17 +149,25 @@ extension DownloadCenter {
 
     private struct Standing: Equatable, Sendable { var signedIn: Bool, who: String?, roster: Set<String> }
 
+    /// The list, once the phone lets it be read.
+    func readAgain() {
+        let late = host.kept()
+        if !host.shut { take(late) }
+    }
+
     /// Goes on with what was under way, rests while nobody is signed in, and drops what belonged to a profile that is gone.
     func follow(_ app: AppModel) {
         host.phone.allow(mobile: host.mobile)
         host.following?.cancel()
         host.following = Task { [weak self, weak app] in
-            var resting: Task<Void, Never>?
+            while let self, host.shut { try? await Task.sleep(for: .seconds(1)); guard !Task.isCancelled else { return }; readAgain() }
+            var stopping: Task<Void, Never>?
             for await now in Observations({ app.map { Standing(signedIn: $0.phase != .signIn, who: $0.active?.syncId, roster: Set($0.profiles.map(\.syncId))) } }) {
                 guard let self, let now else { return }
-                guard now.signedIn else { resting = Task { await stopAll() }; continue }
-                await resting?.value
-                resting = nil
+                guard now.signedIn else { stopping = Task { await stopAll() }; continue }
+                await stopping?.value
+                stopping = nil
+                resting = false
                 if !now.roster.isEmpty { await forget(Set(all.compactMap(\.owner)).subtracting(now.roster)) }
                 for d in all where d.status == .downloading && !isRunning(d.id) { begin(d.id) }
             }
@@ -167,10 +186,10 @@ extension AppModel {
     func save(_ s: ScoredStream, for r: SourcesRequest) -> String? {
         let center = extras.downloads
         if let why = center.host.refuses(s.parsed) { return why }
-        let failed = center.items.filter { $0.titleId == r.title.id && $0.videoId == r.videoId && $0.status == .error }
-        guard center.add(r.title, video: r.episode, videoId: r.videoId, source: s.parsed) != nil else { return FetchTrouble.noFilm.words }
+        let stuck = center.items.filter { $0.titleId == r.title.id && $0.videoId == r.videoId && ($0.status == .error || center.isSilent($0)) }
+        guard let id = center.add(r.title, video: r.episode, videoId: r.videoId, source: s.parsed) else { return FetchTrouble.noFilm.words }
         // The new source is in the old one's place.
-        for d in failed { Task { try? await center.delete(d.id) } }
+        for d in stuck where d.id != id { Task { try? await center.delete(d.id) } }
         center.feel()
         say(tr("Added to downloads"), "arrow.down")
         return nil

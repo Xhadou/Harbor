@@ -25,6 +25,8 @@ final class DownloadCenter {
     /// The film that was asked for last, on its way to the player.
     @ObservationIgnored private(set) var opening: Task<Void, Never>?
     @ObservationIgnored let host: DownloadHost
+    /// The app is quitting, or nobody is signed in: nothing may begin.
+    @ObservationIgnored var resting = false
 
     enum Trouble: LocalizedError {
         case missing, shared, folder, noSource, settled
@@ -70,7 +72,7 @@ final class DownloadCenter {
     func add(_ title: TitleRef, video: Video?, videoId: String, source: ParsedStream, label said: String? = nil, to place: URL? = nil) -> String? {
         var from = DownloadSource(source.stream)
         if source.cached.values.contains(true) || source.inLibrary.values.contains(true) { from.held = true }
-        guard from.url != nil || from.infoHash != nil else { return nil }
+        guard from.url != nil || from.infoHash != nil, host.isShared || host.owner != nil else { return nil }
         if let same = items.first(where: { $0.active && $0.videoId == videoId && $0.source.key == from.key }) { return same.id }
         let label = said ?? SourceDescription.facts(source).quality
         let numbers = video.map { ($0.season, $0.episode) } ?? (title.isMovie ? nil : seasonEpisode(title.id, videoId).map { ($0.season, $0.episode) })
@@ -96,8 +98,15 @@ final class DownloadCenter {
 
     func isRunning(_ id: String) -> Bool { running[id] != nil }
 
+    /// What was asked for still stands: nobody stopped it meanwhile, and nobody else is in.
+    private func goes(_ id: String) -> Bool {
+        guard wanted(id), let d = self[id] else { return false }
+        return host.isShared || d.owner != nil && d.owner == host.owner
+    }
+    private func wanted(_ id: String) -> Bool { !resting && self[id]?.status == .downloading }
+
     func begin(_ id: String) {
-        guard running[id] == nil else { return }
+        guard running[id] == nil, !resting else { return }
         change(id) { $0.status = .downloading; $0.error = nil }
         running[id] = Task { [weak self] in
             await self?.run(id)
@@ -112,8 +121,8 @@ final class DownloadCenter {
         guard let d = self[id], let fetcher = host.fetcher else { return change(id) { $0.status = .error; $0.error = tr("Download is unavailable.") } }
         do {
             try? FileManager.default.createDirectory(at: d.file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if let going = await fetcher.resume(id, d.file) { return try await follow(id, going) }
-            guard try await host.mayAsk(d), self[id]?.status == .downloading else { return }
+            if let going = await fetcher.resume(id, d.file, if: { [weak self] in self?.wanted(id) == true }) { return try await follow(id, going) }
+            guard goes(id), try await host.mayAsk(d), goes(id) else { return }
             // Its headers were in memory only.
             if host.renews, d.source.needsHeaders, headers[id] == nil { throw AddressGone(status: 0) }
             try await fetch(id, d, by: fetcher)
@@ -121,38 +130,44 @@ final class DownloadCenter {
             // It was given for a while only.
             do {
                 guard host.renews else { throw gone }
-                guard try await host.mayAsk(d), self[id]?.status == .downloading else { return }
-                guard let now = try await host.renewed(d) else { throw gone }
+                guard goes(id), try await host.mayAsk(d), goes(id) else { return }
+                let found = try await host.renewed(d)
+                guard goes(id) else { return }
+                guard let now = found else { throw gone }
                 change(id) { $0.source = now.source }
                 headers[id] = now.headers
-                guard let d = self[id], d.status == .downloading, let fetcher = host.fetcher else { return }
+                guard let d = self[id], let fetcher = host.fetcher else { return }
                 try await fetch(id, d, by: fetcher)
             } catch { failed(id, error) }
         } catch { failed(id, error) }
     }
 
     private func fetch(_ id: String, _ d: DownloadItem, by fetcher: any FetchesFiles) async throws {
-        let link: String
-        var asked = headers[id] ?? [:]
+        let from: (link: String, headers: [String: String])
+        // Whoever came in meanwhile has other services: what those say is no word on this one.
+        do { from = try await address(id, d) } catch { if goes(id) { throw error }; return }
+        guard goes(id) else { return }
+        try await follow(id, fetcher.start(.init(id: id, url: from.link, destination: d.file, headers: from.headers)))
+    }
+
+    private func address(_ id: String, _ d: DownloadItem) async throws -> (link: String, headers: [String: String]) {
+        let asked = headers[id] ?? [:]
         if let address = d.source.url, ServerCopy.isAddress(address) {
             let file = try await extras.app.servers.file(at: address)
-            (link, asked) = (file.url, file.headers)
-        } else if TorrentSource(d.source.stream) != nil, let held = try await extras.debrids.link(d) {
-            link = held
-        } else if TorrentSource(d.source.stream) != nil {
+            return (file.url, file.headers)
+        }
+        if TorrentSource(d.source.stream) != nil, let held = try await extras.debrids.link(d) { return (held, asked) }
+        if TorrentSource(d.source.stream) != nil {
             let numbers = d.season.flatMap { s in d.episode.map { EpisodeHint(season: s, episode: $0) } }
             let (torrent, url) = try await extras.opener.download(d.source.stream, episode: numbers)
             if let torrent {
                 torrents[id] = torrent
                 await extras.opener.chooseFiles(of: torrent.infoHash)
             }
-            link = url
-        } else if let url = d.source.url {
-            link = url
-        } else { throw Trouble.noSource }
-        // Stopped while the source was being asked.
-        guard self[id]?.status == .downloading else { return }
-        try await follow(id, fetcher.start(.init(id: id, url: link, destination: d.file, headers: asked)))
+            return (url, asked)
+        }
+        guard let url = d.source.url else { throw Trouble.noSource }
+        return (url, asked)
     }
 
     private func follow(_ id: String, _ steps: AsyncThrowingStream<Downloads.Progress, any Error>) async throws {
@@ -344,6 +359,12 @@ final class DownloadCenter {
 
     // MARK: Keeping
 
+    /// Those that couldn't be read when the app started.
+    func take(_ late: [DownloadItem]) {
+        all = (all + late.filter { self[$0.id] == nil }).sorted { $0.startedAt > $1.startedAt }
+        keep()
+    }
+
     private func change(_ id: String, soon: Bool = false, _ edit: (inout DownloadItem) -> Void) {
         guard let i = all.firstIndex(where: { $0.id == id }) else { return }
         var d = all[i]
@@ -372,6 +393,7 @@ final class DownloadCenter {
 
     /// Before quitting: what is there of each is kept for the next time.
     func stopAll() async {
+        resting = true
         for d in all where d.status == .downloading { stop(d.id) }
         for task in running.values { await task.value }
         keep()

@@ -16,7 +16,7 @@ struct DownloadsPage: View {
         List {
             if let note = Self.note(waits: center.waits, coming: !list.coming.isEmpty, free: free) { DownloadNote(note: note, center: center) }
             if !list.coming.isEmpty {
-                Section { ForEach(list.coming, id: \.row) { d in row(d) } } header: { head(tr("Downloading")) }
+                Section { ForEach(list.coming.map { Coming(item: $0, stuck: $0.failed || center.isSilent($0)) }) { c in row(c.item) } } header: { head(tr("Downloading")) }
             }
             if !list.films.isEmpty {
                 Section { ForEach(list.films) { d in row(d) } } header: { head(tr("Movies")) }
@@ -129,9 +129,10 @@ struct DownloadsList {
     var bytes: Int64 { here.reduce(0) { $0 + $1.bytes } + coming.reduce(0) { $0 + $1.received } }
 }
 
-private extension DownloadItem {
-    /// One that failed says more, and the list measures a row again only when it is another.
-    var row: String { failed ? id + "!" : id }
+/// One that is stuck says more, and the list measures a row again only when it is another.
+private struct Coming: Identifiable {
+    let item: DownloadItem, stuck: Bool
+    var id: String { stuck ? item.id + "!" : item.id }
 }
 
 private struct DownloadNote: View {

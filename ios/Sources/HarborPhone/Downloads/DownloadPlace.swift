@@ -9,6 +9,11 @@ struct DownloadPlace: Sendable {
     static let own = DownloadPlace(folder: AppPaths.support.appending(path: "Downloads", directoryHint: .isDirectory))
 
     private var list: URL { folder.appending(path: "list.json") }
+    /// A list that made no sense, kept for whoever can read it.
+    private var aside: URL { folder.appending(path: "list-unread.json") }
+
+    /// The list is there and can't be read for now: the phone hasn't been unlocked since it was switched on.
+    struct Shut: Error {}
 
     /// Made where it isn't there, and marked: whatever comes to lie in it is left out of backups with it.
     func make() {
@@ -19,8 +24,12 @@ struct DownloadPlace: Sendable {
     }
 
     /// iOS moves an app's folder with every update, so a file is written down by its name alone.
-    func kept() -> [DownloadItem] {
-        guard let data = try? Data(contentsOf: list), let all = try? JSONDecoder().decode([DownloadItem].self, from: data) else { return [] }
+    func kept() throws(Shut) -> [DownloadItem] {
+        guard FileManager.default.fileExists(atPath: list.path) else { return [] }
+        guard let data = try? Data(contentsOf: list) else { throw Shut() }
+        guard var all = try? JSONDecoder().decode([DownloadItem].self, from: data) else { putAside(); return [] }
+        // One of nobody's could be neither seen nor deleted.
+        all.removeAll { $0.owner == nil }
         sweep(all)
         return all.map { var d = $0; d.path = folder.appending(path: $0.path).path(percentEncoded: false); return d }
     }
@@ -32,10 +41,20 @@ struct DownloadPlace: Sendable {
         try? JSONEncoder().encode(short).write(to: list, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
-    /// Files no download stands for any more: the app was ended between the two.
+    private func putAside() {
+        try? FileManager.default.removeItem(at: aside)
+        try? FileManager.default.moveItem(at: list, to: aside)
+        try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: aside.path)
+    }
+
+    /// Files no download stands for any more: the app was ended between the two. What lay here before a list that
+    /// made no sense may be somebody's film, and stays.
     private func sweep(_ all: [DownloadItem]) {
-        let known = Set(all.flatMap { [$0.path, $0.partPath] } + [list.lastPathComponent])
-        for f in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where !known.contains(f.lastPathComponent) { try? FileManager.default.removeItem(at: f) }
+        let known = Set(all.flatMap { [$0.path, $0.partPath] } + [list, aside].map(\.lastPathComponent))
+        let since = (try? FileManager.default.attributesOfItem(atPath: aside.path))?[.modificationDate] as? Date ?? .distantPast
+        for f in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey])) ?? [] where !known.contains(f.lastPathComponent) {
+            if let made = try? f.resourceValues(forKeys: [.creationDateKey]).creationDate, made > since { try? FileManager.default.removeItem(at: f) }
+        }
     }
 }
 
@@ -67,6 +86,8 @@ enum FetchTrouble: Error, Equatable {
     case pieces
     /// A page or a note in the film's place.
     case noFilm
+    /// It ends early time after time, and can't go on from there.
+    case breaksOff
     case refused(Int)
     case noRoom
     case network
@@ -76,6 +97,7 @@ enum FetchTrouble: Error, Equatable {
         switch self {
         case .pieces: tr("This source can only be streamed, not downloaded. Pick another one.")
         case .noFilm, .refused: tr("Couldn't start this download. Try another source.")
+        case .breaksOff: tr("This source keeps breaking off. Try another source.")
         case .noRoom: tr("There isn't enough space for this download. Delete something, then try again.")
         case .network: tr("Download failed. Check your connection and try again.")
         case .disk: tr("Something went wrong. Try again.")

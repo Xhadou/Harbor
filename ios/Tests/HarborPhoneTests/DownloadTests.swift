@@ -29,7 +29,7 @@ struct DownloadRuleTests {
         try Data(count: 10).write(to: d.file)
         let now = DownloadPlace(folder: folder())
         try FileManager.default.moveItem(at: old.folder, to: now.folder)
-        let kept = try #require(now.kept().first)
+        let kept = try #require(try now.kept().first)
         #expect(kept.path == now.folder.appending(path: "film.mkv").path)
         #expect(FileManager.default.fileExists(atPath: kept.path))
         #expect(kept.owner == "me")
@@ -52,21 +52,47 @@ struct DownloadRuleTests {
         for who in ["bob", "ann"] {
             owner.hold(SignedSession(token: who, refresh: who, id: who, username: who, wrapKey: who))
             settle()
-            #expect(p.kept().map(\.id) == (who == "ann" ? ["film"] : []))
+            #expect(try p.kept().map(\.id) == (who == "ann" ? ["film"] : []))
             #expect(FileManager.default.fileExists(atPath: d.path) == (who == "ann"))
         }
         #expect(try p.folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
         owner.erase("ann")
         settle()
-        #expect(p.kept().isEmpty && !FileManager.default.fileExists(atPath: d.path))
+        #expect(try p.kept().isEmpty && !FileManager.default.fileExists(atPath: d.path))
     }
 
     @Test func aFileNoDownloadStandsForIsRemoved() throws {
         let p = DownloadPlace(folder: folder()), d = item("film", in: p.folder), half = item("half", in: p.folder, status: .paused)
         p.keep([d, half])
         for f in ["film.mkv", "half.mkv.part", "left.mkv", "left.mkv.part"] { try Data(count: 10).write(to: p.folder.appending(path: f)) }
-        _ = p.kept()
+        _ = try p.kept()
         #expect(try Set(FileManager.default.contentsOfDirectory(atPath: p.folder.path)) == ["film.mkv", "half.mkv.part", "list.json"])
+    }
+
+    /// A list that makes no sense takes no film with it, not at that start and not at the next.
+    @Test func filmsOutliveAListThatCannotBeRead() async throws {
+        let p = DownloadPlace(folder: folder())
+        p.keep([item("film", in: p.folder)])
+        func lay(_ name: String) throws { try Data(count: 10).write(to: p.folder.appending(path: name)) }
+        try lay("film.mkv"); try lay("half.mkv.part")
+        try Data("[{".utf8).write(to: p.folder.appending(path: "list.json"))
+        #expect(try p.kept().isEmpty)
+        p.keep([])
+        try await Task.sleep(for: .milliseconds(20))
+        try lay("left.mkv")
+        #expect(try p.kept().isEmpty)
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: p.folder.path)) == ["film.mkv", "half.mkv.part", "list.json", "list-unread.json"])
+        #expect(try Data(contentsOf: p.folder.appending(path: "list-unread.json")) == Data("[{".utf8))
+    }
+
+    @Test func whatIsNobodysGoesWithItsFile() throws {
+        let p = DownloadPlace(folder: folder())
+        var lost = item("lost", in: p.folder)
+        lost.owner = nil
+        p.keep([item("film", in: p.folder), lost])
+        for f in ["film.mkv", "lost.mkv"] { try Data(count: 10).write(to: p.folder.appending(path: f)) }
+        #expect(try p.kept().map(\.id) == ["film"])
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: p.folder.path)) == ["film.mkv", "list.json"])
     }
 
     @Test func aListOfPiecesIsRefusedAndSaysWhy() {
@@ -225,6 +251,31 @@ final class PhoneFetcherTests {
         #expect(try Data(contentsOf: file) == SlowFilm.bytes(0, 4 << 20))
     }
 
+    /// It sends the same first part for ever.
+    @Test func aServerThatOnlyKnowsTheBeginningIsGivenUp() async throws {
+        let film = try await SlowFilm(.init(pause: .milliseconds(5), breaks: Array(repeating: 1 << 20, count: 7), plain: true)), folder = place()
+        await #expect(throws: FetchTrouble.breaksOff) { try await finish(fetcher(folder).start(.init(id: "1", url: film.address, destination: folder.appending(path: "film.mkv")))) }
+        #expect(film.requests == [0, 0, 0, 0])
+    }
+
+    /// Four from one server, which is asked for three at a time: the fourth waits for its turn, the others for the server.
+    @Test func aServerThatSaysNothingIsNoticed() async throws {
+        let film = try await SlowFilm(.init(mute: true)), folder = place()
+        let f = PhoneFetcher(folder, patience: .seconds(1)) { _ in let c = URLSessionConfiguration.ephemeral; c.httpMaximumConnectionsPerHost = 3; return c }
+        kept.append(f)
+        var silent: Set<String> = []
+        f.silent = { silent = $0 }
+        let all = (1...4).map { f.start(.init(id: "\($0)", url: film.address, destination: folder.appending(path: "\($0).mkv"))) }
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(silent.isEmpty)
+        for _ in 0..<100 where silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(silent == ["1", "2", "3"])
+        film.change { $0.mute = false }
+        for s in all { #expect(try await finish(s) == 4 << 20) }
+        for _ in 0..<100 where !silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(silent.isEmpty)
+    }
+
     @Test func anAddressThatRanOutSaysSo() async throws {
         let film = try await SlowFilm(.init(status: 410)), folder = place()
         await #expect(throws: AddressGone.self) { try await finish(fetcher(folder).start(.init(id: "1", url: film.address, destination: folder.appending(path: "film.mkv")))) }
@@ -338,6 +389,165 @@ final class DownloadOwnerTests {
         let id = try #require(c.add(TitleRef(id: "tt3", type: "movie", name: "Film"), video: nil, videoId: "tt3", source: StreamParser.parse(s)))
         try await until { c[id]?.status == .error }
         #expect(c[id]?.error == "Add a debrid provider in Settings first.")
+    }
+
+    private func stream(_ url: String, _ name: String) -> String { #"{"name":"Ember 1080p","title":"\#(name) 1080p WEB-DL","url":"\#(url)","behaviorHints":{"filename":"\#(name).1080p.mkv"}}"# }
+
+    /// An addon that answers once `gate` lets it.
+    private func addon(_ streams: String, gate: DispatchSemaphore? = nil) async throws -> Loopback {
+        let web = try await Loopback { _ in gate?.wait(); return .text(#"{"streams":[\#(streams)]}"#, type: "application/json") }
+        app.addons = [Addon(base: "\(web.origin)/ember", name: "Ember", resources: [.init(name: "stream", types: nil, prefixes: nil)], id: "ember")]
+        return web
+    }
+
+    // MARK: A season, and who asked for it
+
+    private func season() -> SeasonDownload {
+        let all = (1...5).map { Video(id: "tt5:1:\($0)", season: 1, episode: $0, released: "2020-01-01") }
+        return SeasonDownload(app: app, request: SourcesRequest(title: TitleRef(id: "tt5", type: "series", name: "Show"), videoId: all[0].id, episode: all[0], download: true, season: all))
+    }
+
+    @Test func aSeasonIsSavedForWhoeverAsked() async throws {
+        let film = try await SlowFilm(.init(pause: .zero)), web = try await addon(stream(film.address, "Show.S01")), c = center(), s = season()
+        app.active = person("p1")
+        s.takeEach()
+        try await until { !s.each }
+        #expect(c.items.count == 5 && s.note != nil)
+        try await until { c.items.allSatisfy { $0.status == .done } }
+        _ = web
+    }
+
+    @Test(arguments: [false, true]) func aSeasonEndsWhenSomebodyElseComesIn(kid: Bool) async throws {
+        let gate = DispatchSemaphore(value: 0), film = try await SlowFilm(), web = try await addon(stream(film.address, "Show.S01"), gate: gate), c = center(), s = season()
+        app.active = person("p1")
+        s.takeEach()
+        try await until { web.requests.count == 2 }
+        app.active = person("p2", kid: kid)
+        for _ in 0..<20 { gate.signal() }
+        try await until { !s.each }
+        #expect(c.all.isEmpty && s.note == nil)
+        #expect(web.requests.count == 2)
+    }
+
+    @Test func nothingIsSavedForAChildOrNobody() {
+        let c = center()
+        for who in [person("p1", kid: true), nil] {
+            app.active = who
+            #expect(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: source("https://example.com/film.mkv")) == nil)
+        }
+        #expect(c.all.isEmpty)
+    }
+
+    // MARK: Stopped before it began
+
+    /// Holds a torrent, and gives its link once it is let.
+    private actor Service: DebridService {
+        nonisolated let slug = DebridSlug.tb
+        let url: String
+        private(set) var asked = 0
+        private var open = false
+        init(_ url: String) { self.url = url }
+        func letGo() { open = true }
+        func account() throws -> DebridAccount { throw DebridFailure("none") }
+        func cached(_ hashes: [String]) -> Set<String> { Set(hashes) }
+        func library() -> [DebridEntry] { [] }
+        func link(hash: String, fileIdx: Int?, episode: EpisodeHint?) async -> DebridLink {
+            asked += 1
+            while !open { try? await Task.sleep(for: .milliseconds(10)) }
+            return DebridLink(url: url)
+        }
+    }
+
+    @Test func signedOutWhileALinkIsAskedForNothingBegins() async throws {
+        let film = try await SlowFilm(.init(pause: .zero)), service = Service(film.address), c = center()
+        app.extras.debrids = DebridCenter(app: app, desk: DebridDesk([service]))
+        app.active = person("p1")
+        var s = AddonStream(addonId: "a", addonName: "Ember")
+        s.infoHash = String(repeating: "a", count: 40); s.title = "Film 1080p"
+        var held = StreamParser.parse(s)
+        held.cached[.tb] = true
+        let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: held))
+        for _ in 0..<100 where await service.asked == 0 { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(await service.asked == 1)
+        let out = Task { await c.stopAll() }
+        try await Task.sleep(for: .milliseconds(50))
+        await service.letGo()
+        await out.value
+        #expect(film.requests.isEmpty && c[id]?.status == .downloading && !c.isRunning(id))
+        // The same one signs in again.
+        c.resting = false
+        c.begin(id)
+        try await until { c[id]?.status == .done }
+    }
+
+    @Test func signingOutDoesNotWaitForTheNetwork() async throws {
+        let c = center()
+        app.active = person("p1")
+        DownloadNet.shared.way = .none
+        defer { DownloadNet.shared.way = .wifi }
+        let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: source("http://127.0.0.1:1/film.mkv")))
+        try await Task.sleep(for: .milliseconds(1700))
+        #expect(c.isRunning(id))
+        let out = Task { await c.stopAll() }
+        try await until { !c.isRunning(id) }
+        if c.isRunning(id) { c.cancel(id) }
+        await out.value
+    }
+
+    /// Between "go on" and the first byte there is a wait of up to a second and a half.
+    @Test(arguments: [false, true]) func stoppedWhileItIsLookedForItStaysStopped(deletes: Bool) async throws {
+        let film = try await SlowFilm(), c = center()
+        app.active = person("p1")
+        let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: source(film.address)))
+        try await until { (c[id]?.received ?? 0) > 0 }
+        c.pause(id)
+        try await until { !c.isRunning(id) }
+        let got = try #require(c[id]?.received)
+        c.usesMobileData = true
+        defer { c.usesMobileData = false }
+        c.begin(id)
+        if deletes { try await c.delete(id) } else { c.pause(id) }
+        try await until { !c.isRunning(id) }
+        #expect(film.requests.count == 1)
+        if deletes { #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["list.json"]) } else {
+            #expect(c[id]?.status == .paused && c[id]?.received == got)
+            c.resume(id)
+            try await until { c[id]?.status == .done }
+            #expect(film.requests.count == 2 && film.requests[1] > 0)
+        }
+    }
+
+    // MARK: A new address, a list that comes late
+
+    @Test func anAddressThatRanOutIsAskedForAnewAndTheFilmIsWhole() async throws {
+        let old = try await SlowFilm(.init(status: 410)), new = try await SlowFilm(.init(pause: .zero)), web = try await addon(stream(new.address, "Film")), c = center()
+        app.active = person("p1")
+        var s = AddonStream(addonId: "ember", addonName: "Ember"), h = AddonStream.BehaviorHints()
+        h.filename = "Film.1080p.mkv"
+        s.url = old.address; s.title = "Film 1080p"; s.behaviorHints = h
+        let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: StreamParser.parse(s)))
+        try await until { c[id]?.status == .done || c[id]?.status == .error }
+        #expect(c[id]?.status == .done && c[id]?.source.url == new.address)
+        #expect(old.requests.count == 1 && new.requests == [0] && !web.requests.isEmpty)
+        #expect(try Data(contentsOf: try #require(c[id]).file) == SlowFilm.bytes(0, 4 << 20))
+    }
+
+    /// Started by the system before the phone was unlocked: the list is there, but not to be read.
+    @Test func aListThatIsLockedIsNotWrittenOver() async throws {
+        let film = try await SlowFilm(.init(pause: .zero)), first = center()
+        app.active = person("p1")
+        let id = try #require(first.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: source(film.address)))
+        try await until { first[id]?.status == .done }
+        let list = folder.appending(path: "list.json").path
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: list)
+        let c = center()
+        #expect(c.all.isEmpty && c.host.shut)
+        let other = try #require(c.add(TitleRef(id: "tt2", type: "movie", name: "Other"), video: nil, videoId: "tt2", source: source(film.address)))
+        try await until { c[other]?.status == .done }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: list)
+        c.readAgain()
+        #expect(Set(c.items.map(\.id)) == [id, other])
+        #expect(Set(center().items.map(\.id)) == [id, other])
     }
 
     // MARK: Whoever is there when a film is ready

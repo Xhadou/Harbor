@@ -9,6 +9,10 @@ final class SlowFilm: Sendable {
         var status = 200, kind = "video/x-matroska"
         /// The first answers end after so many bytes.
         var breaks: [Int] = []
+        /// Knows no place in the film but its beginning.
+        var plain = false
+        /// Takes the question and says nothing.
+        var mute = false
     }
 
     private let listener: NWListener
@@ -47,12 +51,13 @@ final class SlowFilm: Sendable {
             guard let more = await withCheckedContinuation({ f in c.receive(minimumIncompleteLength: 1, maximumLength: 1 << 16) { d, _, _, _ in f.resume(returning: d) } }) else { return }
             head += more
         }
-        let from = String(decoding: head, as: UTF8.self).firstMatch(of: /(?i)range: bytes=(\d+)-/).flatMap { Int($0.1) } ?? 0
-        asked.withLock { $0.append(from) }
         let (w, until) = way.withLock { w in (w, w.breaks.isEmpty ? w.size : w.breaks.removeFirst()) }
+        let from = w.plain ? 0 : String(decoding: head, as: UTF8.self).firstMatch(of: /(?i)range: bytes=(\d+)-/).flatMap { Int($0.1) } ?? 0
+        asked.withLock { $0.append(from) }
+        while way.withLock(\.mute), c.state == .ready { try? await Task.sleep(for: .milliseconds(20)) }
         guard w.status == 200 else { return await send(c, "HTTP/1.1 \(w.status) No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n") }
         let part = from > 0 ? "206 Partial Content\r\nContent-Range: bytes \(from)-\(w.size - 1)/\(w.size)" : "200 OK"
-        await send(c, "HTTP/1.1 \(part)\r\nContent-Type: \(w.kind)\r\nContent-Length: \(w.size - from)\r\nAccept-Ranges: bytes\r\nETag: \"one\"\r\nLast-Modified: Wed, 01 Jan 2025 00:00:00 GMT\r\nConnection: close\r\n\r\n")
+        await send(c, "HTTP/1.1 \(part)\r\nContent-Type: \(w.kind)\r\nContent-Length: \(w.size - from)\r\n\(w.plain ? "" : "Accept-Ranges: bytes\r\nETag: \"one\"\r\nLast-Modified: Wed, 01 Jan 2025 00:00:00 GMT\r\n")Connection: close\r\n\r\n")
         var at = from
         while at < until, c.state == .ready {
             let next = min(at + w.piece, until)

@@ -23,12 +23,13 @@ import HarborKit
         mirrored ? "\u{200F}" + TitleLine.joined(parts.map { $0?.nilIfBlank.map { "\u{2068}\($0)\u{2069}" } }) : TitleLine.joined(parts)
     }
 
-    /// `waits`: nothing comes for now, and why is said over all of them.
-    static func line(_ d: DownloadItem, speed: Double = 0, waits: Bool = false, resumeMs: Int? = nil) -> String {
+    /// `waits`: nothing comes for now, and why is said over all of them. `silent`: its source doesn't answer.
+    static func line(_ d: DownloadItem, speed: Double = 0, waits: Bool = false, silent: Bool = false, resumeMs: Int? = nil) -> String {
         switch d.status {
         case .done: joined([d.label?.components(separatedBy: " · ").first, size(d.bytes), resumeMs.map { tr("Resume from {time}", ["time": clockText(Double($0) / 1000)]) }])
         case .error, .interrupted, .canceled: d.error ?? FetchTrouble.network.words
         case .paused: joined([tr("Paused"), so(d)])
+        case .downloading where silent: tr("This source isn't answering. Try another source.")
         case .downloading:
             d.received == 0 ? tr("Queued") : joined([so(d), waits ? nil : DownloadText.left(d, speed: speed)])
         }

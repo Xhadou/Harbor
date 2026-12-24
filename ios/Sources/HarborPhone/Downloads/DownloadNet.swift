@@ -10,7 +10,7 @@ final class DownloadNet {
     /// Why nothing comes for now.
     enum Wait: Equatable { case offline, wifi }
 
-    private(set) var way = Way.wifi
+    var way = Way.wifi
     @ObservationIgnored private let monitor = NWPathMonitor()
 
     private init() {

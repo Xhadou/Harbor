@@ -11,7 +11,7 @@ final class PhoneFetcher: FetchesFiles {
         c.sessionSendsLaunchEvents = true
         c.isDiscretionary = false
         c.allowsCellularAccess = mobile
-        c.httpMaximumConnectionsPerHost = 3
+        c.httpMaximumConnectionsPerHost = perHost
         return c
     }
     static let name = "\(AppPaths.bundleId).downloads"
@@ -25,8 +25,15 @@ final class PhoneFetcher: FetchesFiles {
         /// Whoever watches it here. Nobody does after a start in the background.
         var line: Steps.Continuation?
         var received: Int64 = 0
-        /// Broken off so often without a byte in between.
+        /// The furthest it ever was.
+        var furthest: Int64 = 0
+        /// Broken off so often without getting any further.
         var breaks = 0
+        /// Begun again from nothing so often, because the server knows no other way.
+        var starts = 0
+        /// The server has sent something, and how long it could have but didn't.
+        var heard = false
+        var quiet = Duration.zero
         var stage = Stage.on
     }
     /// `stops`: what the system says of it from now on isn't news. `moves`: to the next session, and `leaves`: stopped meanwhile.
@@ -44,9 +51,15 @@ final class PhoneFetcher: FetchesFiles {
     private var turning: Task<Void, Never>?
     private var said: (() -> Void)?
     private let born = ContinuousClock.now
+    /// Those whose server took the question and says nothing, told whenever they change.
+    var silent: ((Set<String>) -> Void)?
+    private var told: Set<String> = []
+    private var listening: Task<Void, Never>?
+    private let patience: Duration
+    private static let perHost = 3
 
-    init(_ folder: URL, mobile: Bool = false, free: @escaping @Sendable () -> Int64 = { DownloadRoom.free() }, _ make: @escaping (Bool) -> URLSessionConfiguration) {
-        self.folder = folder; self.mobile = mobile; self.make = make
+    init(_ folder: URL, mobile: Bool = false, patience: Duration = .seconds(60), free: @escaping @Sendable () -> Int64 = { DownloadRoom.free() }, _ make: @escaping (Bool) -> URLSessionConfiguration) {
+        self.folder = folder; self.mobile = mobile; self.make = make; self.patience = patience
         hands = Hands(folder: folder, free: free)
         // The system may have news at once, and nobody could hear it yet.
         hands.queue.isSuspended = true
@@ -64,8 +77,10 @@ final class PhoneFetcher: FetchesFiles {
     private func find() async {
         for t in await session.allTasks {
             guard let t = t as? URLSessionDownloadTask, let id = Hands.id(t), let name = Hands.file(t), running[id] == nil, t.state == .running || t.state == .suspended else { continue }
-            running[id] = Running(task: t, file: folder.appending(path: name), received: t.countOfBytesReceived)
+            let (breaks, starts) = Hands.tally(t), got = t.countOfBytesReceived
+            running[id] = Running(task: t, file: folder.appending(path: name), received: got, furthest: got, breaks: breaks, starts: starts, heard: got > 0)
         }
+        listen()
     }
 
     // MARK: Asked for
@@ -81,20 +96,23 @@ final class PhoneFetcher: FetchesFiles {
     /// Some servers answer nobody else; the Mac's engine says the same.
     private static let browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
-    func resume(_ id: String, _ file: URL) async -> Steps? {
+    func resume(_ id: String, _ file: URL, if wanted: @escaping @MainActor () -> Bool = { true }) async -> Steps? {
         await found?.value
         await turning?.value
         // Ended while the app was closed: the system says so in its first moments, if there is no trace of it yet.
-        while running[id] == nil, ended[id] == nil, !there(file), !there(Self.note(file)), .now - born < .milliseconds(1500) { try? await Task.sleep(for: .milliseconds(50)) }
+        while wanted(), running[id] == nil, ended[id] == nil, !there(file), !there(Self.note(file)), .now - born < .milliseconds(1500) { try? await Task.sleep(for: .milliseconds(50)) }
         if let r = running[id] {
-            return Steps { line in
+            let steps = Steps { line in
                 running[id]?.line = line
                 let size = r.task?.countOfBytesExpectedToReceive ?? 0
                 // One that waits for its turn doesn't know how far it was.
                 if r.received > 0 { line.yield(.started(resumed: r.received, total: size > 0 ? size : nil)) }
             }
+            if !wanted() { stop(id) }
+            return steps
         }
         if there(file) { return Steps { $0.yield(.finished(Self.size(file))); $0.finish() } }
+        guard wanted() else { return Steps { $0.finish() } }
         let why = ended.removeValue(forKey: id)
         guard let note = try? Data(contentsOf: Self.note(file)) else { return why.map { why in Steps { $0.finish(throwing: why) } } }
         try? FileManager.default.removeItem(at: Self.note(file))
@@ -113,9 +131,12 @@ final class PhoneFetcher: FetchesFiles {
 
     private func put(_ id: String, _ task: URLSessionDownloadTask) {
         guard let r = running[id] else { return task.cancel() }
-        Hands.mark(task, id, r.file)
+        Hands.mark(task, id, r.file, breaks: r.breaks, starts: r.starts)
         running[id]?.task = task
+        running[id]?.heard = false
+        running[id]?.quiet = .zero
         task.resume()
+        listen()
     }
 
     func stop(_ id: String) {
@@ -217,17 +238,26 @@ final class PhoneFetcher: FetchesFiles {
         switch news {
         case .goesOn(let from, let total):
             running[id]?.received = from
+            running[id]?.heard = true
             r.line?.yield(.started(resumed: from, total: total))
         case .got(let bytes, let total):
-            if bytes > r.received { running[id]?.breaks = 0 }
+            if bytes > r.furthest {
+                running[id]?.furthest = bytes
+                running[id]?.breaks = 0
+                if r.breaks > 0, let task = r.task { Hands.mark(task, id, r.file, breaks: 0, starts: r.starts) }
+            }
             running[id]?.received = bytes
+            running[id]?.heard = true
             r.line?.yield(.received(bytes, total: total))
         case .done(let bytes):
             running[id] = nil
             r.line?.yield(.finished(bytes))
             r.line?.finish()
         case .failed(FetchTrouble.network) where r.breaks < 4:
+            let anew = r.heard && !there(Self.note(r.file))
+            guard !anew || r.starts < 3 else { return end(id, FetchTrouble.breaksOff) }
             running[id]?.breaks += 1
+            if anew { running[id]?.starts += 1 }
             again(id, after: Double(r.breaks) * 5 + 1)
         case .failed(let why): end(id, why)
         }
@@ -237,6 +267,33 @@ final class PhoneFetcher: FetchesFiles {
         let r = running.removeValue(forKey: id)
         if r?.line == nil { ended[id] = why }
         r?.line?.finish(throwing: why)
+    }
+
+    // MARK: Silence
+
+    /// Looks every few seconds whether somebody was asked and says nothing. Time the app isn't awake for doesn't count.
+    private func listen() {
+        guard listening == nil, !running.isEmpty else { return }
+        let beat = min(.seconds(5), patience / 4)
+        listening = Task { [weak self] in
+            repeat { try? await Task.sleep(for: beat) } while self?.count(beat) == true
+            self?.listening = nil
+        }
+    }
+
+    private func count(_ beat: Duration) -> Bool {
+        var asked: [String: Int] = [:]
+        let waits = DownloadNet.wait(DownloadNet.shared.way, mobile: mobile) != nil
+        for (id, r) in running.sorted(by: { $0.value.task?.taskIdentifier ?? 0 < $1.value.task?.taskIdentifier ?? 0 }) {
+            guard let task = r.task, r.stage == .on, task.earliestBeginDate.map({ $0 <= .now }) ?? true else { continue }
+            let host = task.originalRequest?.url?.host() ?? ""
+            asked[host, default: 0] += 1
+            // The system asks a server for so many at a time; the others wait for their turn.
+            running[id]?.quiet = r.heard || waits || asked[host]! > Self.perHost ? .zero : r.quiet + beat
+        }
+        let now = Set(running.filter { $0.value.quiet >= patience }.keys)
+        if now != told { told = now; silent?(now) }
+        return !running.isEmpty
     }
 
     // MARK: Files
@@ -268,10 +325,15 @@ private final class Hands: NSObject, URLSessionDownloadDelegate, @unchecked Send
 
     init(folder: URL, free: @escaping @Sendable () -> Int64) { self.folder = folder; self.free = free }
 
-    /// A task's name goes with it through every start of the app: whose it is, and the file's name.
-    static func mark(_ t: URLSessionTask, _ id: String, _ file: URL) { t.taskDescription = "\(id)\n\(file.lastPathComponent)" }
-    static func id(_ t: URLSessionTask) -> String? { t.taskDescription?.split(separator: "\n").first.map(String.init) }
-    static func file(_ t: URLSessionTask) -> String? { t.taskDescription?.split(separator: "\n", maxSplits: 1).last.map(String.init) }
+    /// A task's name goes with it through every start of the app: whose it is, the file's name, and how often it broke off.
+    static func mark(_ t: URLSessionTask, _ id: String, _ file: URL, breaks: Int, starts: Int) { t.taskDescription = "\(id)\n\(file.lastPathComponent)\n\(breaks)\n\(starts)" }
+    private static func part(_ t: URLSessionTask, _ i: Int) -> String? {
+        let all = t.taskDescription?.split(separator: "\n") ?? []
+        return all.indices.contains(i) ? String(all[i]) : nil
+    }
+    static func id(_ t: URLSessionTask) -> String? { part(t, 0) }
+    static func file(_ t: URLSessionTask) -> String? { part(t, 1) }
+    static func tally(_ t: URLSessionTask) -> (breaks: Int, starts: Int) { (part(t, 2).flatMap { Int($0) } ?? 0, part(t, 3).flatMap { Int($0) } ?? 0) }
 
     private func say(_ t: URLSessionTask, _ news: News) { if let id = Self.id(t) { says?(id, t.taskIdentifier, news) } }
 
@@ -327,7 +389,12 @@ private final class Hands: NSObject, URLSessionDownloadDelegate, @unchecked Send
         }
     }
 
-    func urlSession(_ s: URLSession, didBecomeInvalidWithError error: (any Error)?) { whenOver?(); whenOver = nil }
+    func urlSession(_ s: URLSession, didBecomeInvalidWithError error: (any Error)?) {
+        // What it leads to may wait for the next one already.
+        let over = whenOver
+        whenOver = nil
+        over?()
+    }
     func urlSessionDidFinishEvents(forBackgroundURLSession s: URLSession) { isThrough?() }
 }
 

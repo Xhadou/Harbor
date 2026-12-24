@@ -26,7 +26,7 @@ struct DownloadRow: View {
     }
 
     private var content: some View {
-        let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: failed ? .top : .center, spacing: 14))
+        let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: stuck ? .top : .center, spacing: 14))
         return HStack(spacing: 10) {
             lay {
                 picture
@@ -34,8 +34,8 @@ struct DownloadRow: View {
                     Text(DownloadWords.name(item, alone: !here)).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
                     if !here, let e = DownloadWords.episode(item) { Text(DownloadWords.joined([e, item.episodeName])).font(.subheadline).foregroundStyle(Theme.inkMuted).lineLimit(type.isAccessibilitySize ? nil : 1) }
                     Text(line).font(.footnote).monospacedDigit().foregroundStyle(item.status == .error ? Theme.danger : Theme.inkMuted).contentTransition(.opacity)
-                        .lineLimit(failed || type.isAccessibilitySize ? nil : 1).minimumScaleFactor(failed ? 1 : 0.8)
-                    if failed, !edits { again }
+                        .lineLimit(stuck || type.isAccessibilitySize ? nil : 1).minimumScaleFactor(stuck ? 1 : 0.8)
+                    if stuck, !edits { again }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -51,8 +51,11 @@ struct DownloadRow: View {
     }
 
     private var failed: Bool { item.failed }
+    private var silent: Bool { center.isSilent(item) }
+    /// It needs somebody to do something.
+    private var stuck: Bool { failed || silent }
     private var line: String {
-        DownloadWords.line(item, speed: center.speeds[item.id] ?? 0, waits: center.waits != nil, resumeMs: here ? app.resumeMs(TitleRef(item), videoId: item.videoId) : nil)
+        DownloadWords.line(item, speed: center.speeds[item.id] ?? 0, waits: center.waits != nil, silent: silent, resumeMs: here ? app.resumeMs(TitleRef(item), videoId: item.videoId) : nil)
     }
 
     private var picture: some View {
@@ -96,10 +99,8 @@ struct DownloadRow: View {
         }
         if can.pause { Button(tr("Pause"), systemImage: "pause") { center.pause(item.id) } }
         if can.resume { Button(tr("Resume"), systemImage: "arrow.down") { center.resume(item.id) } }
-        if failed {
-            if can.retry { Button(tr("Try again"), systemImage: "arrow.clockwise") { center.retry(item.id) } }
-            Button(tr("Choose another source"), systemImage: "list.bullet", action: choose)
-        }
+        if failed, can.retry { Button(tr("Try again"), systemImage: "arrow.clockwise") { center.retry(item.id) } }
+        if stuck { Button(tr("Choose another source"), systemImage: "list.bullet", action: choose) }
         Button(tr("Details"), systemImage: "info.circle") { app.open(TitleRef(item)) }
         Button(tr("Delete"), systemImage: "trash", role: .destructive) { center.run(.delete, on: [item]) }
     }

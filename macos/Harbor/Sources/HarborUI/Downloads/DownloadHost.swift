@@ -56,7 +56,7 @@ struct EngineFetcher: FetchesFiles {
     let engine: Engine
 
     func start(_ r: Downloads.Request) -> AsyncThrowingStream<Downloads.Progress, any Error> { engine.downloads.start(r) }
-    func resume(_ id: String, _ file: URL) async -> AsyncThrowingStream<Downloads.Progress, any Error>? { nil }
+    func resume(_ id: String, _ file: URL, if wanted: @escaping @MainActor () -> Bool) async -> AsyncThrowingStream<Downloads.Progress, any Error>? { nil }
     func stop(_ id: String) { Task { try? await engine.downloads.cancel(id) } }
     func info(_ file: URL) async throws -> Downloads.FileInfo { try await engine.downloads.info(file) }
     func delete(_ file: URL, playing: URL?, inUse: [URL], expected: Downloads.FileInfo?) async throws {
