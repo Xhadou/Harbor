@@ -89,7 +89,8 @@ public enum SportsScreen: Hashable, Sendable {}
 @MainActor @Observable final class LocalFiles {
     struct Group { let ref: TitleRef }
     struct Places { let places: [String: LocalPlaces.Place] = [:] }
-    let library = LocalLibrary(), groups: [Group] = [], revision = 0, places = Places()
+    var library = LocalLibrary()
+    let groups: [Group] = [], revision = 0, places = Places()
     @ObservationIgnored let saving: Task<Void, Never>? = nil
     init(store: any Store, file: URL) {}
     func use(_ profile: String?) {}

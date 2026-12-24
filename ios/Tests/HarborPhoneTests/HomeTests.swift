@@ -25,6 +25,23 @@ struct HomeTests {
         #expect(ids(app) == ["c", "a"])
     }
 
+    /// Trakt's rows, come late, arrange Home once more: under who is in by then, whose own rows aren't there yet.
+    @Test func oneProfilesRowsAreNeverArrangedUnderAnother() async {
+        func who(_ id: String) -> Profile { Profile(syncId: id, name: id, color: "#fff", isPrimary: false) }
+        let app = AppModel(), b = "b\(UUID())"
+        app.comeIn(who("a\(UUID())"))
+        app.stepOut()
+        app.allRows = [row("trakt-watchlist"), row("films")]
+        let late = Task { await app.trackersOnHome() }
+        app.comeIn(who(b))
+        app.stepOut()
+        await late.value
+        app.arrangeRows()
+        #expect(app.home.rows.isEmpty && app.home.hero.isEmpty && app.allRows.isEmpty)
+        #expect(HomeContent.cached(b)?.rows.isEmpty != false)
+        app.stepOut()
+    }
+
     @Test func anEmptyRowIsNotShown() {
         #expect(ids(home([row("a"), row("empty", 0), row("b")], ["hidden": ["hero"]])) == ["a", "b"])
     }

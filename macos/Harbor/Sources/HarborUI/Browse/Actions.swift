@@ -22,9 +22,11 @@ extension AppModel {
     func playTitle(_ t: TitleRef) {
         guard let b = browse else { return }
         if t.members != nil { return open(t) }
+        let who = active?.syncId
         Task {
-            let known = await b.resolved(t), who = active?.syncId
-            guard let r = await whatPlays(known), who == active?.syncId else { return open(t) }
+            let r = await whatPlays(await b.resolved(t))
+            guard isStillIn(who) else { return }
+            guard let r else { return open(t) }
             launch(r)
         }
     }
@@ -36,6 +38,10 @@ extension AppModel {
         guard let v = opening(m, t, place: place, watched: await watched(m, place: place).episodes)?.episode else { return nil }
         return SourcesRequest(title: t, videoId: v.id, episode: v, startMs: resumeMs(t, videoId: v.id))
     }
+
+    /// Whoever asked for something is in still: what was looked up meanwhile opens nothing under another profile,
+    /// nor behind the picker.
+    func isStillIn(_ who: String?) -> Bool { who == active?.syncId && phase == .main }
 
     /// Play's word on a card: whether it carries on from a place.
     func playWord(_ t: TitleRef) -> String { isPartWay(t) ? tr("Resume") : tr("Play") }
