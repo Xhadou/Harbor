@@ -114,7 +114,7 @@ struct CodeSheet: View {
                 VStack(spacing: 26) {
                     GateHead(symbol: "iphone", title: trakt ? tr("Authorize Harbor on Trakt") : tr("Authorize Harbor on Simkl"), text: tr("Open {site} and enter this code there.", ["site": c.url]))
                     VStack(spacing: 8) { GateCodeBox(code: c.userCode); CopyButton(text: c.userCode).buttonStyle(QuietWords()) }
-                    MainButton(tr("Open {site}", ["site": trakt ? "trakt.tv" : "simkl.com"])) { System.copy(c.userCode); page = OpenPage(URL(string: "https://" + c.url)) }
+                    MainButton(tr("Open {site}", ["site": trakt ? "trakt.tv" : "simkl.com"])) { System.copy(c.userCode); Task { page = await .signIn(URL(string: "https://" + c.url)) } }
                     Waiting(text: trakt ? tr("Waiting for you to authorize on trakt.tv…") : tr("Waiting for you to authorize on simkl.com…"))
                 }
                 .transition(.opacity)
@@ -212,7 +212,7 @@ struct AniListSheet: View {
     var body: some View {
         ConnectSheet(title: tr("Connect {service}", ["service": "AniList"])) {
             GateHead(symbol: "person.badge.key", title: tr("Authorize Harbor on AniList"), text: tr("Approve Harbor on AniList's page, copy the token it shows, or the page's address, and paste it below."))
-            MainButton(tr("Open {site}", ["site": "anilist.co"])) { page = OpenPage(BrowserSignIn.aniListPage) }
+            MainButton(tr("Open {site}", ["site": "anilist.co"])) { Task { page = await .signIn(BrowserSignIn.aniListPage) } }
             GateBox { SecureField(tr("Paste the address or token from AniList"), text: $draft).submitLabel(.go).onSubmit(send) }
             if let error { GateWhy(error) }
             MainButton(tr("Connect"), busy: busy, go: send).opacity(draft.isEmpty ? 0.45 : 1).disabled(draft.isEmpty)
@@ -241,8 +241,8 @@ struct MoverRows: View {
     var body: some View {
         if let mover = app.browse?.mover {
             Section {
-                Button { mover.export(app.center) } label: { HStack { Line(tr("Export to Trakt")); if mover.now == .reading(.out) { ProgressView() } } }.disabled(mover.busy).lights("trakt#export")
-                Button { mover.bring(app.center) } label: { HStack { Line(tr("Import from Trakt")); if mover.now == .reading(.back) { ProgressView() } } }.disabled(mover.busy).lights("trakt#import")
+                Button { mover.export(app.center, asks: stays) } label: { HStack { Line(tr("Export to Trakt")); if mover.now == .reading(.out) { ProgressView() } } }.disabled(mover.busy).lights("trakt#export")
+                Button { mover.bring(app.center, asks: stays) } label: { HStack { Line(tr("Import from Trakt")); if mover.now == .reading(.back) { ProgressView() } } }.disabled(mover.busy).lights("trakt#import")
                 switch mover.now {
                 case .idle, .reading: EmptyView()
                 case .moving(let text): HStack(spacing: 12) { ProgressView(); Text(text).foregroundStyle(Theme.inkMuted).monospacedDigit() }
@@ -252,6 +252,9 @@ struct MoverRows: View {
                 .onDisappear { if !mover.busy { mover.dismiss() } }
         }
     }
+
+    /// Settings may be closed and another profile opened while the list is read: that one isn't asked.
+    private var stays: () -> Bool { { [app, id = app.active?.syncId] in app.center.isOpen && app.active?.syncId == id } }
 }
 
 // MARK: Letterboxd

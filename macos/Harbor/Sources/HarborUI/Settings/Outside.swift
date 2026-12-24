@@ -142,6 +142,7 @@ enum BrowserSignIn {
                 }
             }
             session.presentationContextProvider = anchor
+            session.prefersEphemeralWebBrowserSession = System.signsInAnew
             anchor.session = session
             session.start()
         }

@@ -9,6 +9,8 @@ struct Sinks: ButtonStyle {
 }
 extension ButtonStyle where Self == Sinks { static var sinks: Sinks { Sinks() } }
 
+extension ToggleStyle where Self == SwitchToggleStyle { static var ink: SwitchToggleStyle { SwitchToggleStyle(tint: Theme.on) } }
+
 /// The page's one main button: white, black words.
 struct MainButton: View {
     let words: String

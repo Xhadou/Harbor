@@ -106,6 +106,8 @@ struct AddonOrderPage: View {
     @Environment(AppModel.self) private var app
     /// The order just made, until the shelf has it: a row let go must not jump back first.
     @State private var made: [JSON.Object]?
+    /// How often one was dragged: the order made last stands until its own save is through.
+    @State private var drags = 0
 
     var body: some View {
         let shelf = made ?? app.center.shelf ?? []
@@ -117,7 +119,9 @@ struct AddonOrderPage: View {
                         let by = (to > at ? to - 1 : to) - at
                         guard by != 0 else { return }
                         made = AddonManager.drag(shelf, url: url, by: by)
-                        Task { _ = await app.changeAddons { AddonManager.drag($0, url: url, by: by) }; made = nil }
+                        drags += 1
+                        let mine = drags
+                        Task { _ = await app.changeAddons { AddonManager.drag($0, url: url, by: by) }; if mine == drags { made = nil } }
                     }
             } footer: { Foot(tr("Addons are asked in this order.")) }
         }
@@ -162,7 +166,7 @@ struct AddonPage: View {
                 if !gives.isEmpty { fact(tr("Resources"), gives.joined(separator: ", ")) }
                 if !types.isEmpty { fact(tr("Types"), types.joined(separator: ", ")) }
                 Button { withAnimation(Motion.quick) { shown.toggle() } } label: { Line(shown ? url : AddonManager.maskedUrl(url), shown ? tr("Hide") : tr("Reveal")) }.environment(\.layoutDirection, .leftToRight)
-                Button { if System.copy(url) { app.say(tr("Manifest URL copied"), "checkmark") } } label: { Line(tr("Copy URL")) }
+                Button { System.copy(secret: url); app.say(tr("Manifest URL copied"), "checkmark") } label: { Line(tr("Copy URL")) }
             } footer: { Foot(tr("Hidden by default. Manifest paths often carry API keys (debrid tokens, OMDB keys, etc.) you don't want over a shoulder.")) }
         }
         .settingsList().navigationTitle("").animation(Motion.quick, value: own == nil)
@@ -215,24 +219,51 @@ struct DirectoryPage: View {
 
 // MARK: Installing
 
+/// An addon by its address: what was typed, and what was found there. Another address begins anew.
+@MainActor
+@Observable
+final class AddonEntry {
+    var link: String { didSet { if link != oldValue { found = nil; problem = nil } } }
+    private(set) var found: JSON.Object?
+    private(set) var match = AddonInstall.Match.new
+    var problem: String?
+    var busy = false
+    init(_ link: String) { self.link = link }
+
+    func read(_ app: AppModel) async {
+        guard !busy else { return }
+        guard let url = AddonManager.normalise(link) else { return problem = tr("Couldn't read that addon URL.") }
+        busy = true; problem = nil
+        if app.center.shelf == nil { await app.readShelf() }
+        let a = await app.extras.addons.read(url, limit: AddonDesk.most)
+        if let a { match = AddonInstall.match(a, in: app.extras.addons.all, managed: nil) } else { problem = tr("Couldn't read that addon URL.") }
+        found = a
+        busy = false
+    }
+}
+
+extension AddonDesk {
+    /// No addon says of itself what takes more bytes than this.
+    static let most = 4 << 20
+}
+
 /// An addon by its address: read, shown, and installed only when asked to.
 struct InstallSheet: View {
-    @State var link: String
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var found: JSON.Object?
-    @State private var match = AddonInstall.Match.new
-    @State private var problem: String?
-    @State private var busy = false
+    @State private var entry: AddonEntry
     @State private var setup: AddonDesk.Sheet?
     @FocusState private var typing: Bool
 
+    init(link: String) { _entry = State(initialValue: AddonEntry(link)) }
+
     var body: some View {
+        let found = entry.found, problem = entry.problem, busy = entry.busy
         NavigationStack {
             List {
                 Section {
-                    TextField("https://…/manifest.json", text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go).focused($typing).onSubmit(read).environment(\.layoutDirection, .leftToRight).disabled(busy)
-                    if found == nil { PasteButton(payloadType: String.self) { s in Task { @MainActor in if let s = s.first { link = s; read() } } }.buttonBorderShape(.capsule).tint(Theme.elevated) }
+                    TextField("https://…/manifest.json", text: $entry.link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go).focused($typing).onSubmit(read).environment(\.layoutDirection, .leftToRight).disabled(busy)
+                    if found == nil { PasteButton(payloadType: String.self) { s in Task { @MainActor in if let s = s.first { entry.link = s; read() } } }.buttonBorderShape(.capsule).tint(Theme.elevated) }
                 } footer: { if let problem { Text(problem).foregroundStyle(Theme.danger) } else if found == nil { Foot(tr("Paste manifest URL or stremio:// link")) } }
                 if let found { preview(found) }
             }
@@ -240,12 +271,11 @@ struct InstallSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy { ProgressView() } else if found == nil { Button(tr("Continue"), action: read).disabled(link.trimmingCharacters(in: .whitespaces).isEmpty) }
+                    if busy { ProgressView() } else if found == nil { Button(tr("Continue"), action: read).disabled(entry.link.trimmingCharacters(in: .whitespaces).isEmpty) }
                 }
             }
         }
-        .task { if link.isEmpty { typing = true } else { read() } }
-        .onChange(of: link) { found = nil; problem = nil }
+        .task { if entry.link.isEmpty { typing = true } else { read() } }
         .sheet(item: $setup, onDismiss: { dismiss() }) { if case .setup(let a, let managed) = $0 { SetupSheet(addon: a, managed: managed).environment(app) } }
         .interactiveDismissDisabled(busy)
     }
@@ -260,35 +290,28 @@ struct InstallSheet: View {
                 }
             }
             .padding(.vertical, 4)
-        } footer: { if case .replace(_, let name) = match { Foot(tr("Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.", ["name": name])) } }
+        } footer: { if case .replace(_, let name) = entry.match { Foot(tr("Looks like a re-configure of {name}. We'll replace the existing entry so you don't end up with two copies.", ["name": name])) } }
         Section {
-            if match == .there { Text(tr("Installed")).foregroundStyle(Theme.inkMuted) } else {
+            if entry.match == .there { Text(tr("Installed")).foregroundStyle(Theme.inkMuted) } else {
                 if AddonManager.needsSetup(a) { Button { setup = .setup(DirectoryAddon(descriptor: a), managed: nil) } label: { Line(tr("Configure & install")) } } else {
-                    Button { install(a) } label: { Line(match == .new ? tr("Install") : tr("Update")) }.disabled(busy)
+                    Button { install(a) } label: { Line(entry.match == .new ? tr("Install") : tr("Update")) }.disabled(entry.busy)
                 }
             }
         }
     }
 
     private func read() {
-        guard !busy, let url = AddonManager.normalise(link) else { return problem = tr("Couldn't read that addon URL.") }
-        busy = true; typing = false; problem = nil
-        Task {
-            if app.center.shelf == nil { await app.readShelf() }
-            let a = await app.extras.addons.read(url)
-            if let a { match = AddonInstall.match(a, in: app.extras.addons.all, managed: nil) } else { problem = tr("Couldn't read that addon URL.") }
-            found = a
-            busy = false
-        }
+        if AddonManager.normalise(entry.link) != nil { typing = false }
+        Task { await entry.read(app) }
     }
 
     private func install(_ a: JSON.Object) {
-        guard !busy else { return }
-        busy = true
+        guard !entry.busy else { return }
+        entry.busy = true
         Task {
             let kept = await app.extras.addons.apply(a, managed: nil)
-            busy = false
-            guard let kept else { return problem = tr("Install failed.") }
+            entry.busy = false
+            guard let kept else { return entry.problem = tr("Install failed.") }
             app.say("\(AddonDesk.words(kept)) · \(AddonManager.nameOf(a))", "checkmark")
             dismiss()
         }
@@ -330,7 +353,7 @@ struct SetupSheet: View {
         Task {
             let desk = app.extras.addons
             if app.center.shelf == nil { await app.readShelf() }
-            guard let a = await desk.read(url) else { busy = false; return app.say(tr("Couldn't read that addon URL."), "exclamationmark.triangle") }
+            guard let a = await desk.read(url, limit: AddonDesk.most) else { busy = false; return app.say(tr("Couldn't read that addon URL."), "exclamationmark.triangle") }
             guard let kept = await desk.apply(a, managed: managed) else { busy = false; return app.say(tr("Install failed."), "exclamationmark.triangle") }
             app.say("\(managed == nil ? AddonDesk.words(kept) : tr("Updated")) · \(AddonManager.nameOf(a))", "checkmark")
             dismiss()

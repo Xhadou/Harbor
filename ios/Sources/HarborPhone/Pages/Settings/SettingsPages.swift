@@ -82,11 +82,13 @@ private struct Found: View {
 }
 
 /// The page a stop stands for.
-private struct StopPage: View {
+struct StopPage: View {
     let stop: Stop
     @Environment(AppModel.self) private var app
 
-    var body: some View {
+    var body: some View { if let why = stop.refused(app) { RestrictedPage(title: tr("Addons"), text: why) } else { page } }
+
+    @ViewBuilder private var page: some View {
         switch stop {
         case .page("profiles"): ProfilesPage()
         case .page("harbor"): HarborPage()
@@ -115,6 +117,7 @@ private struct StopPage: View {
         case .addonOrder: AddonOrderPage()
         case .directory: DirectoryPage()
         case .credits: CreditsPage()
+        case .licence(let name): LicencePage(name: name)
         }
     }
 }

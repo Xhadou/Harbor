@@ -60,7 +60,8 @@ final class WatchlistMover {
         turn(.done(tr(w.text, ["n": w.n]), good: false))
     }
 
-    func export(_ center: SettingsCenter) {
+    /// `asks`: whether whoever pressed it is still there to be asked, once the list is read.
+    func export(_ center: SettingsCenter, asks: @escaping () -> Bool = { true }) {
         guard !busy else { return }
         turn(.reading(.out))
         Task { [browse] in
@@ -71,6 +72,7 @@ final class WatchlistMover {
                     : tr("Your watchlist is empty, nothing to send."), good: false))
             }
             turn(.idle)
+            guard asks() else { return }
             var text = tr("Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.", ["n": plan.count])
             if plan.anime > 0 { text += "\n" + tr("{n} anime titles will be left out (Trakt has no IDs for them).", ["n": plan.anime]) }
             center.confirm(tr("Export to Trakt"), text, tr("Continue"), danger: false) { [self] in Task { await send(plan, browse) } }
@@ -89,7 +91,7 @@ final class WatchlistMover {
         } catch { failed(error) }
     }
 
-    func bring(_ center: SettingsCenter) {
+    func bring(_ center: SettingsCenter, asks: @escaping () -> Bool = { true }) {
         guard !busy else { return }
         turn(.reading(.back))
         Task { [browse] in
@@ -97,6 +99,7 @@ final class WatchlistMover {
                 let found = try await browse.lists.lists.traktWatchlist().compactMap(\.meta)
                 if found.isEmpty { return turn(.done(tr("Your Trakt watchlist is empty, nothing to import."), good: false)) }
                 turn(.idle)
+                guard asks() else { return }
                 center.confirm(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Harbor?", ["n": found.count]), tr("Continue"), danger: false) { [self] in Task { await keep(found, browse) } }
             } catch { failed(error) }
         }

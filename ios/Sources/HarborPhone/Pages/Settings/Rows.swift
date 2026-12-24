@@ -168,19 +168,45 @@ struct KeyRowView: View {
     }
 }
 
+/// What is typed for a key. Only Save keeps it, and only where the profile uses a key of its own: left without, it is gone.
+@MainActor
+@Observable
+final class KeyDraft {
+    let field: String
+    var text = ""
+    private(set) var busy = false
+    private(set) var failed = false
+    init(_ field: String) { self.field = field }
+
+    func state(_ app: AppModel) -> KeyState { app.center.keys[field] ?? KeyState(own: true, value: nil, primaryHas: false) }
+    /// Back to what is kept.
+    func start(_ app: AppModel) { text = state(app).value ?? "" }
+    private var tidy: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    func ready(_ app: AppModel) -> Bool { let s = state(app); return s.own && !busy && !tidy.isEmpty && tidy != (s.value ?? "") }
+
+    /// Whether it was kept.
+    func save(_ app: AppModel) async -> Bool {
+        guard ready(app) else { return false }
+        busy = true
+        let kept = await app.saveKey(field, tidy)
+        busy = false
+        withAnimation(Motion.quick) { failed = !kept }
+        return kept
+    }
+}
+
 struct KeyPage: View {
     let row: KeyRow
+    @State private var draft: KeyDraft
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var draft = ""
     @State private var shown = false
-    @State private var busy = false
-    @State private var failed = false
-    @State private var whose: String?
     @FocusState private var typing: Bool
 
+    init(row: KeyRow, draft: KeyDraft? = nil) { self.row = row; _draft = State(initialValue: draft ?? KeyDraft(row.field)) }
+
     var body: some View {
-        let state = app.center.keys[row.field] ?? KeyState(own: true, value: nil, primaryHas: false), help = KeyHelp.of(row.field)
+        let state = draft.state(app), help = KeyHelp.of(row.field)
         List {
             if !app.isMain {
                 Section { WhosePicker(own: state.own, title: tr(row.label)) { own in Task { await app.useOwn(row.field, own) } } }
@@ -188,44 +214,37 @@ struct KeyPage: View {
             if state.own {
                 Section {
                     HStack(spacing: 8) {
-                        Group { if shown { TextField(tr(row.placeholder), text: $draft) } else { SecureField(tr(row.placeholder), text: $draft) } }
+                        Group { if shown { TextField(tr(row.placeholder), text: $draft.text) } else { SecureField(tr(row.placeholder), text: $draft.text) } }
                             .textInputAutocapitalization(.never).autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit(save).fieldSide()
                         Button { shown.toggle(); typing = true } label: { Image(systemName: shown ? "eye.slash" : "eye").foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect) }
                             .buttonStyle(.plain).padding(.vertical, -8).accessibilityLabel(shown ? tr("Hide") : tr("Reveal"))
                     }
                 } footer: {
-                    if failed { Text(tr("Couldn't save the change. Try again.")).foregroundStyle(Theme.danger) } else if let help { Text(help.words).foregroundStyle(Theme.inkMuted) } else if !row.desc.isEmpty { Foot(tr(row.desc)) }
+                    if draft.failed { Text(tr("Couldn't save the change. Try again.")).foregroundStyle(Theme.danger) } else if let help { Text(help.words).foregroundStyle(Theme.inkMuted) } else if !row.desc.isEmpty { Foot(tr(row.desc)) }
                 }
                 Section {
                     if let g = help?.guide { NavigationLink(value: Stop.guide(row.field)) { Text(tr(g.title)) } }
                     else if let page = row.page { WebRow(title: tr(page.words), page: page.address) } else if let help { WebRow(title: help.site, page: help.address) }
                 }
-                if state.value != nil { Section { WorkRow(title: tr(row.clear), danger: true) { draft = ""; _ = await app.saveKey(row.field, "") } } }
+                if state.value != nil { Section { WorkRow(title: tr(row.clear), danger: true) { draft.text = ""; _ = await app.saveKey(row.field, "") } } }
             }
         }
         .settingsList().navigationTitle(tr(row.label))
         .toolbar {
-            if state.own {
-                ToolbarItem(placement: .confirmationAction) { Button(tr("common.save"), role: .confirm, action: save).disabled(busy || tidy == (state.value ?? "") || tidy.isEmpty) }
-            }
+            if state.own { ToolbarItem(placement: .confirmationAction) { Button(tr("common.save"), role: .confirm, action: save).disabled(!draft.ready(app)) } }
         }
-        .onChange(of: state.value, initial: true) { draft = state.value ?? "" }
-        .onAppear { whose = app.active?.syncId }
-        // Typed and left without Save is kept too, as the guides promise; never in the profile switched to.
-        .onDisappear { if !busy, !tidy.isEmpty, tidy != (state.value ?? ""), whose == app.active?.syncId { let typed = tidy; Task { [app] in _ = await app.saveKey(row.field, typed) } } }
+        .onChange(of: state, initial: true) { draft.start(app) }
     }
 
-    private var tidy: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private func save() { Task { if await draft.save(app) { dismiss() } } }
+}
 
-    private func save() {
-        guard !busy, !tidy.isEmpty else { return }
-        busy = true
-        Task {
-            let kept = await app.saveKey(row.field, tidy)
-            busy = false
-            if kept { dismiss() } else { withAnimation(Motion.quick) { failed = true } }
-        }
-    }
+extension KeyGuide {
+    /// A key typed on the phone is kept by Save alone.
+    static let onPhone = [
+        "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
+            trKey("Back on the API page, scroll to the bottom. Copy the value under API Key, paste it into Harbor and press Save."),
+    ]
 }
 
 /// How to get a key, step by step.
@@ -240,7 +259,7 @@ struct GuidePage: View {
                         Text(verbatim: "\(n + 1)").font(.headline.monospacedDigit()).foregroundStyle(Theme.inkMuted).frame(minWidth: 22)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(tr(s.title)).font(.headline)
-                            Text(tr(s.body)).font(.subheadline).foregroundStyle(Theme.inkMuted)
+                            Text(tr(KeyGuide.onPhone[s.body] ?? s.body)).font(.subheadline).foregroundStyle(Theme.inkMuted)
                             if let n = s.note { Text(tr(n)).font(.footnote).foregroundStyle(Theme.inkMuted) }
                         }
                     }

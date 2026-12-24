@@ -32,12 +32,12 @@ struct HarborPage: View {
             PadPage {
                 VStack(spacing: 24) {
                     GateHead(symbol: "key.fill", title: tr("Your recovery key"), text: tr("Save it in a password manager or write it down. Harbor can't show it again, and it's the way back in if none of your devices are around."))
-                    GateCodeBox(code: c.code)
-                    CopyButton(text: c.code).buttonStyle(QuietWords())
+                    GateCodeBox(code: c.code, secret: true)
+                    CopyButton(text: c.code, secret: true).buttonStyle(QuietWords())
                     MainButton(tr("I've saved it")) { code = nil }
                 }
             }
-            .interactiveDismissDisabled()
+            .hiddenAway().interactiveDismissDisabled()
         }
     }
 
@@ -218,6 +218,8 @@ struct StremioSheet: View {
     @State private var password = ""
     @State private var busy = false
     @State private var browsing: Task<Void, Never>?
+    /// Which try `browsing` is: one that was called off ends later, and must not end the next.
+    @State private var turn = 0
     @State private var page: OpenPage?
     @State private var error: String?
     @FocusState private var at: Field?
@@ -259,13 +261,18 @@ struct StremioSheet: View {
     private func browse() {
         guard browsing == nil else { return }
         error = nil
+        turn += 1
+        let mine = turn
         browsing = Task {
             do {
-                let key = try await StremioBrowser.key { page = OpenPage($0); if page == nil { browsing?.cancel() } }
+                // Whatever else on this device asks for the usual address isn't Stremio's page.
+                let key = try await StremioBrowser.key(path: "/cb/" + UUID().uuidString.lowercased()) { url in
+                    Task { page = await .signIn(url); if page == nil, mine == turn { browsing?.cancel() } }
+                }
                 browsing = nil; page = nil; busy = true
                 finish(await app.signInStremio(profile, key: key))
             } catch is CancellationError {} catch StremioBrowser.Failed.tookTooLong { page = nil; error = tr("Timed out waiting for the browser. Try again.") } catch { page = nil; self.error = tr("Something went wrong. Try again.") }
-            browsing = nil
+            if mine == turn { browsing = nil }
         }
     }
 }

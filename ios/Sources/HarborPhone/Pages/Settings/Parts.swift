@@ -1,31 +1,6 @@
 import HarborKit
 import SwiftUI
 
-/// The system's switch in Harbor's two colours: it has no accent, and the system's own shows none in white.
-struct InkSwitch: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View { Drawn(it: configuration) }
-
-    private struct Drawn: View {
-        let it: Configuration
-        @Environment(\.labelsVisibility) private var labels
-
-        var body: some View {
-            HStack(spacing: 12) {
-                if labels != .hidden { it.label.frame(maxWidth: .infinity, alignment: .leading) }
-                Button { withAnimation(Motion.press) { it.isOn.toggle() } } label: {
-                    Capsule().fill(it.isOn ? Theme.ink : Theme.ink.opacity(0.18)).frame(width: 62, height: 28)
-                        .overlay(alignment: it.isOn ? .trailing : .leading) { Capsule().fill(it.isOn ? .black : .white).frame(width: 37, height: 24).padding(2) }
-                        .frame(minHeight: 44).contentShape(.rect).padding(.vertical, -8)
-                }
-                .buttonStyle(.plain)
-            }
-            .sensoryFeedback(.selection, trigger: it.isOn)
-            .accessibilityRepresentation { Toggle(isOn: it.$isOn) { it.label } }
-        }
-    }
-}
-extension ToggleStyle where Self == InkSwitch { static var ink: InkSwitch { InkSwitch() } }
-
 /// A line's name with a quiet one under it.
 struct Line: View {
     let title: String

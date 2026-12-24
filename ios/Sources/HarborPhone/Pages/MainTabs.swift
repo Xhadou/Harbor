@@ -98,8 +98,8 @@ struct StepPage: View {
         case .service(let s): ServicePage(service: s)
         case .folder(let r, let f): FolderPage(row: r, folder: f, list: nil)
         case .folderList(let r, let f, let l): FolderPage(row: r, folder: f, list: l)
-        case .addon(let a): AddonPage(addon: a)
-        case .addonOrder: AddonOrderPage()
+        case .addon(let a): StopPage(stop: .listed(a))
+        case .addonOrder: StopPage(stop: .addonOrder)
         // The Mac's alone, or the second round's: nothing on the phone opens them. Sources and search aren't steps (`Way`).
         case .sources, .search, .queue, .facts, .stats, .sports, .group, .groupList, .profile, .editProfile: EmptyView()
         }

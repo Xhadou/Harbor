@@ -1,5 +1,7 @@
 import Foundation
 import HarborKit
+import SwiftUI
+import Synchronization
 import Testing
 @testable import HarborPhone
 
@@ -8,6 +10,8 @@ struct SettingsTests {
     private let app = AppModel(), way = Way(), door = SettingsWay()
     private let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true, lockedTabs: ["library"])
     private let child = Profile(syncId: "t_\(UUID().uuidString)", name: "Child", color: "#60a5fa", isPrimary: false, kid: true)
+    /// On the primary's Stremio account, which it may not manage.
+    private let guest = Profile(syncId: "t_\(UUID().uuidString)", name: "Guest", color: "#60a5fa", isPrimary: false, shareWith: "primary")
 
     private var rows: [SettingsRow] { SettingsCatalog.pages.flatMap(\.tabs).flatMap(\.sections).flatMap(\.rows) }
     /// A row's setting. Names with "#", and the ways to other pages, aren't settings.
@@ -17,7 +21,7 @@ struct SettingsTests {
     }
 
     private func enter(_ p: Profile) async {
-        app.takeProfiles([me, child])
+        app.takeProfiles([me, child, guest])
         app.enter(p)
         // The first page comes in a moment later; until then there are no Settings to open.
         for _ in 0..<600 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
@@ -34,23 +38,38 @@ struct SettingsTests {
         #expect(rows.compactMap(field).filter { !known.contains($0) } == [])
     }
 
-    /// Each does something on a phone: a file of the phone app or of the rules it shares reads it.
-    @Test func everyRowIsReadOnAPhone() throws {
+    /// What the phone app and the rules it shares are written in, without the files that only list settings.
+    private nonisolated static func written() throws -> Data {
         let ios = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        var text = ""
+        var text = Data()
         for dir in ["Sources/HarborPhone", "Sources/HarborKit", "Sources/PhonePlayer"] {
             let root = ios.appending(path: dir).resolvingSymlinksInPath()
             for case let f as URL in FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) ?? .init() where f.pathExtension == "swift" {
                 // Files that only list settings.
                 guard !["SettingsList.swift", "BrowseRows.swift", "ContinueRows.swift", "SettingsCenter.swift", "SettingFields.swift", "ProfileSettings.swift"].contains(f.lastPathComponent) else { continue }
-                text += try String(contentsOf: f, encoding: .utf8)
+                text += try Data(contentsOf: f)
             }
         }
         #expect(text.count > 100_000)
-        let scores = Set(TitleScore.Source.allCases.map(\.pageField))
-        // The player's search for subtitles reads these three.
-        let player: Set = ["opensubtitlesApiKey", "subdlApiKey", "subsourceApiKey"]
-        #expect(Set(rows.compactMap(field)).subtracting(player).filter { !scores.contains($0) && !text.contains("\"\($0)\"") }.sorted() == [])
+        return text
+    }
+
+    /// Read away from the main actor, which the other suites wait for.
+    private static func source() async throws -> Data { try await Task.detached { try written() }.value }
+
+    /// Each does something on a phone: a file of the phone app or of the rules it shares reads it.
+    @Test func everyRowIsReadOnAPhone() async throws {
+        let named = Set(try await Self.source().split(separator: UInt8(ascii: "\"")).map { String(decoding: $0, as: UTF8.self) }), scores = Set(TitleScore.Source.allCases.map(\.pageField))
+        #expect(Set(rows.compactMap(field)).filter { !scores.contains($0) && !named.contains($0) }.sorted() == [])
+    }
+
+    /// The rows of a profile's own page, which no catalogue lists: each by the words that act on it.
+    @Test func whatAProfilesPageSetsIsReadOnAPhone() async throws {
+        let text = try await Self.source()
+        let acts = ["age": ".kid(age: profile.age", "daily limit": "curfewReached($0.curfewMinutes", "locked tabs": "profile?.lockedTabs.contains", "shared settings": "?.settingsLinked == false",
+                    "asks before opening": "pins.has(next.syncId)", "whose Stremio": "profile.shareWith == nil || allows", "adding profiles": "allows(.addProfiles)", "Harbor account": "allows(.harborAccount)", "Stremio account": "allows(profile, privileges, .stremioAccount)"]
+        #expect(acts.filter { text.range(of: Data($0.value.utf8)) == nil }.keys.sorted() == [])
+        #expect(text.range(of: Data("CurfewDoor(app: app)".utf8)) != nil)
     }
 
     @Test func aRowsChangeIsReadBack() async {
@@ -96,6 +115,139 @@ struct SettingsTests {
         #expect(found.first?.row.id == "autoPlayNextEpisode")
         #expect(found.first?.page.id == "playback")
         #expect(SettingsCatalog.search(hits).matches("zzzz").isEmpty)
+    }
+
+    // MARK: What a profile may not see
+
+    private nonisolated static let addonStops: [Stop] = [.page("addons"), .addon([:]), .listed(DirectoryAddon(descriptor: [:])), .addonOrder, .directory]
+
+    @Test(arguments: addonStops) func addonsAreClosedToWhoMayNotManageThem(stop: Stop) async {
+        await enter(guest)
+        #expect(stop.refused(app) == tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile."))
+        #expect(!SettingsCatalog.hits(app).contains { $0.page.id == "addons" })
+        // By the model's own way there, too: a link, or a page that sends to Addons.
+        door.asked(.init(page: "addons"), app, way)
+        settle()
+        #expect(door.path.last?.refused(app) != nil)
+    }
+
+    @Test(arguments: addonStops) func addonsAreOpenToThePrimary(stop: Stop) async {
+        await enter(me)
+        #expect(stop.refused(app) == nil)
+        #expect(SettingsCatalog.hits(app).contains { $0.page.id == "addons" })
+    }
+
+    // MARK: A key
+
+    /// The page of a key, on screen.
+    private func shows(_ draft: KeyDraft, _ field: String) throws -> Drawn {
+        let row = try #require(SettingsCatalog.keyRow(field))
+        return Drawn(NavigationStack { KeyPage(row: row, draft: draft) }.environment(app), CGSize(width: 402, height: 874))
+    }
+
+    @Test func aKeyLeftUnsavedIsThrownAway() async throws {
+        await enter(me)
+        app.center.keys["tmdbKey"] = KeyState(own: true, value: "kept", primaryHas: false)
+        let draft = KeyDraft("tmdbKey"), page = try shows(draft, "tmdbKey")
+        await until { draft.text == "kept" }
+        draft.text = "typed"
+        #expect(draft.ready(app))
+        page.show(Color.black)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(!draft.busy && !draft.failed)
+        #expect(app.center.keys["tmdbKey"]?.value == "kept")
+        // The page opened again begins with what is kept.
+        let next = KeyDraft("tmdbKey")
+        next.start(app)
+        #expect(next.text == "kept")
+    }
+
+    @Test func whileThePrimarysIsUsedNothingIsSaved() async throws {
+        await enter(guest)
+        app.center.keys["tmdbKey"] = KeyState(own: true, value: nil, primaryHas: true)
+        let draft = KeyDraft("tmdbKey"), page = try shows(draft, "tmdbKey")
+        defer { _ = page }
+        try await Task.sleep(for: .milliseconds(200))
+        draft.text = "typed"
+        #expect(draft.ready(app))
+        app.center.keys["tmdbKey"] = KeyState(own: false, value: nil, primaryHas: true)
+        await until { draft.text.isEmpty }
+        #expect(draft.text.isEmpty && !draft.ready(app))
+        draft.text = "typed"
+        #expect(await !draft.save(app))
+        #expect(!draft.failed && app.center.keys["tmdbKey"]?.own == false)
+    }
+
+    private func until(_ so: () -> Bool) async { for _ in 0..<150 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
+
+    // MARK: Who was signed in on other pages
+
+    @Test func theNextProfileFindsNoSignInOfTheLast() async {
+        let forgot = Mutex(0), way = Way(door: door) { forgot.withLock { $0 += 1 } }
+        way.app = app
+        way.follow(app)
+        await enter(me)
+        await until { forgot.withLock(\.self) > 0 }
+        door.path = [.page("trackers")]; door.connects = .trakt
+        app.extras.addons.sheet = .install("https://a.example/manifest.json")
+        let before = forgot.withLock(\.self)
+        app.switchProfile()
+        await until { forgot.withLock(\.self) > before }
+        #expect(forgot.withLock(\.self) > before)
+        #expect(door.path.isEmpty && door.connects == nil && app.extras.addons.sheet == nil)
+        app.enter(guest)
+        let again = forgot.withLock(\.self)
+        await app.signOut(.deleted)
+        await until { forgot.withLock(\.self) > again }
+        #expect(forgot.withLock(\.self) > again)
+    }
+
+    // MARK: An addon by its address
+
+    @Test func whatIsNoAddressKeepsItsWords() async {
+        let entry = AddonEntry("")
+        entry.link = "no address"
+        await entry.read(app)
+        #expect(entry.problem == tr("Couldn't read that addon URL.") && entry.found == nil && !entry.busy)
+        // Said until something else is typed.
+        entry.link = "no address"
+        #expect(entry.problem != nil)
+        entry.link = "no address."
+        #expect(entry.problem == nil)
+    }
+
+    @Test func anAnswerTooLongForAnAddonIsNone() async throws {
+        await enter(me)
+        func manifest(_ name: String, _ bytes: Int) -> Data { Data(#"{"id":"\#(name)","name":"\#(name)","version":"1.0.0","resources":[],"types":[],"catalogs":[],"description":""#.utf8) + Data(repeating: 97, count: bytes) + Data(#""}"#.utf8) }
+        let small = manifest("small", 1000), large = manifest("large", AddonDesk.most)
+        let web = try await Loopback { r in .init(headers: ["Content-Type": "application/json"], body: r.path.hasPrefix("/large") ? large : small) }
+        let entry = AddonEntry("\(web.origin)/small/manifest.json")
+        await entry.read(app)
+        #expect(entry.problem == nil && entry.found.map(AddonManager.nameOf) == "small")
+        entry.link = "\(web.origin)/large/manifest.json"
+        #expect(entry.found == nil)
+        await entry.read(app)
+        #expect(entry.found == nil && entry.problem == tr("Couldn't read that addon URL."))
+    }
+
+    // MARK: What is said about others' work
+
+    @Test func thePhoneNamesOnlyWhatItUses() {
+        let named = Set(Credits.shelves(.phone).flatMap(\.all).map(\.name)), mac = Set(Credits.groups.flatMap(\.all).map(\.name))
+        #expect(named.isDisjoint(with: ["Plex", "Jellyfin", "Emby", "Google Cast", "Roku", "DLNA", "ESPN", "Discord", "OpenRouter", "librqbit", "yt-dlp"]))
+        #expect(named.isSuperset(of: ["mpv", "FFmpeg", "Stremio", "Trakt", "The Movie Database"]) && mac.contains("yt-dlp") && !mac.contains("dav1d"))
+        #expect(Credits.shelves(.phone).allSatisfy { !$0.all.isEmpty })
+    }
+
+    @Test func everyLibrarysLicenceCanBeRead() {
+        let parts = Credits.shelves(.phone).flatMap(\.all).filter { !$0.licence.isEmpty }
+        let texts = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appending(path: "App/Harbor/Licences")
+        #expect(parts.count > 15)
+        for name in parts.map(\.name) + [LicencePage.own] {
+            let p = LicencePage.part(name)
+            #expect(URL(string: p.page)?.scheme == "https", "\(name)")
+            for t in p.texts { #expect(LicencePage.read(t, in: texts).joined().count > 400, "\(name): \(t)") }
+        }
     }
 
     // MARK: The way in

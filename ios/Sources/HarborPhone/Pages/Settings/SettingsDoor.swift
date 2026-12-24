@@ -51,9 +51,11 @@ final class SettingsWay {
     /// Once the sheet is gone: whoever opens Settings next, maybe in another profile, begins with nothing of this.
     func forget(_ app: AppModel) {
         guard Self.front(app) == nil else { return }
-        path = []; found = nil; connects = nil; wanted = nil
+        startOver()
         app.extras.addons.sheet = nil
     }
+
+    func startOver() { path = []; found = nil; connects = nil; wanted = nil }
 }
 
 /// Settings over the tabs, or the PIN that guards it, in one sheet: the one fades into the other.

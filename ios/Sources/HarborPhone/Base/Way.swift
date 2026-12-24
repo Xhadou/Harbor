@@ -23,6 +23,10 @@ final class Way {
     /// Settings, over whatever is open, and the page to begin on.
     var settings: SettingsOpening?
     @ObservationIgnored private var from: String?
+    @ObservationIgnored private let door: SettingsWay
+    @ObservationIgnored private let forgets: @MainActor () async -> Void
+
+    init(door: SettingsWay = .shared, forgets: @escaping @MainActor () async -> Void = SignInPages.forget) { self.door = door; self.forgets = forgets }
 
     struct SettingsOpening: Identifiable, Equatable { let id = UUID(); var page: String? }
 
@@ -36,7 +40,11 @@ final class Way {
     /// Home, with nothing open: what one profile had open is never another's.
     func startOver() {
         tab = .home; steps = [:]; settings = nil; from = nil
+        door.startOver()
+        app?.extras.addons.sheet = nil
         app?.desk.close()
+        // Nor is who was signed in on the pages of Trakt, Stremio and the others.
+        Task { [forgets] in await forgets() }
     }
 
     /// A title's page out of the card it was pressed on. A child's may have to be asked about first.

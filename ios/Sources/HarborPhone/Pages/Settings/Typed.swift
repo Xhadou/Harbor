@@ -82,6 +82,18 @@ struct OpenPage: Identifiable {
         guard let url, HarborEnvironment.current["HARBOR_DEV_OUTSIDE"]?.isEmpty != false else { return nil }
         self.url = url
     }
+
+    /// A page to sign in on, with nobody signed in there yet: the last one may have been another profile.
+    @MainActor static func signIn(_ url: URL?) async -> OpenPage? {
+        await SignInPages.forget()
+        return OpenPage(url)
+    }
+}
+
+/// The pages of others shown over the app keep who signed in there, for the whole app.
+@MainActor
+enum SignInPages {
+    static func forget() async { await SFSafariViewController.DataStore.default.clearWebsiteData() }
 }
 
 private struct SafariView: UIViewControllerRepresentable {
@@ -101,4 +113,11 @@ struct Restricted: View {
     var body: some View {
         Section { Button { app.switchProfile() } label: { Line(tr("Switch profile")) } } header: { Text(tr("Accessible for primary profile")) } footer: { Foot(text) }
     }
+}
+
+/// A page's whole content where the profile may not see it.
+struct RestrictedPage: View {
+    let title: String
+    let text: String
+    var body: some View { List { Restricted(text: text) }.settingsList().navigationTitle(title) }
 }

@@ -8,6 +8,8 @@ public struct HTTPRequest: Sendable {
     public var body: Data?
     /// Seconds the server may take, where that is more than usual.
     public var patience: Double?
+    /// The most bytes taken of an answer. One that is longer is cut off and counts as none.
+    public var most: Int?
 
     public init(_ method: String = "GET", _ url: String, headers: [String: String] = [:], body: Data? = nil) {
         self.method = method; self.url = url; self.headers = headers; self.body = body
@@ -88,7 +90,17 @@ public struct URLSessionHTTP: HTTPClient {
         do {
             if let p = request.patience { r.timeoutInterval = p }
             let ready = r
-            let (data, response) = try await RequestLog.shared.timing(request.url, kind: request.method) { try await (request.patience == nil ? session : Self.patient).data(for: ready) }
+            let (data, response) = try await RequestLog.shared.timing(request.url, kind: request.method) {
+                let session = request.patience == nil ? session : Self.patient
+                guard let most = request.most else { return try await session.data(for: ready) }
+                let (bytes, response) = try await session.bytes(for: ready)
+                var data = Data()
+                for try await b in bytes {
+                    guard data.count < most, response.expectedContentLength <= most else { bytes.task.cancel(); throw URLError(.dataLengthExceedsMaximum) }
+                    data.append(b)
+                }
+                return (data, response)
+            }
             let r = response as? HTTPURLResponse
             return HTTPResponse(status: r?.statusCode ?? 0, body: data, retryAfter: r?.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) })
         } catch is CancellationError {

@@ -20,7 +20,7 @@ enum SettingsCatalog {
     ] + trackerTabs.map { SettingsPage(id: "trackers.\($0.id)", label: $0.label, symbol: "", tabs: [$0]) }
 
     static func page(_ id: String) -> SettingsPage? { pages.first { $0.id == id } }
-    static func keyRow(_ field: String) -> KeyRow? { (debridKeys + metadataKeys + subtitleKeys).first { $0.field == field } }
+    static func keyRow(_ field: String) -> KeyRow? { (debridKeys + metadataKeys + subtitleKeys + skipKeys).first { $0.field == field } }
     static func row(_ id: String) -> SettingsRow? { pages.lazy.flatMap(\.tabs).flatMap(\.sections).flatMap(\.rows).first { $0.id == id } }
 
     private static func one(_ id: String, _ label: String, _ symbol: String, says: (@MainActor (AppModel) -> String?)? = nil, _ sections: [SettingsSection]) -> SettingsPage {
@@ -94,6 +94,7 @@ enum SettingsCatalog {
         ]),
         SettingsSection(rows: [
             toggle("resumePlayback", trKey("Resume where you left off")),
+            toggle("resumePrompt", trKey("Ask to resume or start over"), shown: { $0.flag("resumePlayback") }),
             toggle("rememberLastStream", trKey("Remember last stream")),
             toggle("seasonSourceLock", trKey("Stay on one source for a season")),
         ]),
@@ -102,6 +103,9 @@ enum SettingsCatalog {
                 (-1, trKey("Auto")), (0, trKey("Off")), (30, trKey("30s")), (45, trKey("45s")), (60, trKey("1 min")), (90, trKey("1.5 min")), (120, trKey("2 min")),
             ]),
             toggle("autoPlayNextEpisode", trKey("Auto-play next episode")),
+            toggle("stillWatching", trKey("Ask if you're still watching"), shown: { $0.flag("autoPlayNextEpisode") }),
+            menu("stillWatchingAfter", trKey("Still watching check-in"), nil, [(2, trKey("After 2")), (3, trKey("After 3")), (4, trKey("After 4")), (5, trKey("After 5"))],
+                 shown: { $0.flag("autoPlayNextEpisode") && $0.flag("stillWatching") }),
             toggle("keepSourceNextEpisode", trKey("Keep same source on next episode")),
         ]),
         SettingsSection(title: trKey("Skip intros & credits"), rows: [
@@ -109,6 +113,7 @@ enum SettingsCatalog {
             menu("skipButtonHideSec", trKey("Auto-hide the Skip button after"), nil, [(0, trKey("Off")), (5, trKey("5s")), (10, trKey("10s")), (15, trKey("15s")), (30, trKey("30s"))], shown: { $0.flag("showSkipButton") }),
             toggle("autoSkipIntro", trKey("Auto-skip intros")), toggle("autoSkipRecap", trKey("Auto-skip recaps")), toggle("autoSkipOutro", trKey("Auto-skip credit outros")),
         ]),
+        SettingsSection(rows: skipKeys.map { SettingsRow(id: $0.field, label: $0.label) }, view: .keys(skipKeys)),
         SettingsSection(title: trKey("Seek step"), rows: [jump("seekBackStepSec", trKey("Back")), jump("seekForwardStepSec", trKey("Forward"))]),
         SettingsSection(title: trKey("Audio"), rows: [
             menu("audioProfile", trKey("Sound profile"), nil, [
@@ -116,7 +121,12 @@ enum SettingsCatalog {
             ]),
             toggle("audioNormalize", trKey("Normalize loudness"), trKey("Evens out quiet dialogue and loud action scenes with a dynamic normalizer.")),
         ]),
+        SettingsSection(title: trKey("Picture"), rows: [toggle("showQualityInfo", trKey("Show stream quality under the title"), trKey("See the resolution, HDR format and audio while you watch."))]),
     ])
+
+    static let skipKeys = [
+        KeyRow(field: "theIntroDbKey", label: trKey("TheIntroDB · intro and credits timing"), desc: "theintrodb.org", placeholder: trKey("Paste your TheIntroDB API key")),
+    ]
 
     private static func jump(_ id: String, _ label: String) -> SettingsRow { SettingsRow(id: id, label: label, control: .menu { _ in [5, 10, 15, 30, 60, 90].map(seconds) }) }
 
@@ -133,6 +143,7 @@ enum SettingsCatalog {
             toggle("subtitleAutoUpgrade", trKey("Upgrade subtitles when better ones load"), trKey("Switch to a better language match if it arrives after playback starts. Leave off to keep the current track.")),
             toggle("forcedSubsWhenNativeAudio", trKey("Forced subs with native audio")),
             toggle("subHideSdh", trKey("Hide sound effects and speaker names")),
+            toggle("subShowInPip", trKey("Show subtitles in Picture-in-Picture")),
         ]),
         SettingsSection(title: trKey("Dual subtitles"), subtitle: trKey("Show two subtitle languages at once. Useful for learning a language or watching together."), rows: [
             SettingsRow(id: "secondarySubLang", label: trKey("Second subtitle language"), control: .pick(trKey("Search languages")) { m in
@@ -306,6 +317,9 @@ enum SettingsCatalog {
             toggle("instantPlaybackPreparation", trKey("Instant playback preparation"),
                    trKey("Prepares cached debrid sources while you browse the picker so Play can start sooner. May create or update transfers on your debrid account before you press Play. P2P sources are excluded.")),
             toggle("animePreferImdbStreams", trKey("Prefer IMDb IDs for anime")),
+            toggle("autoNextStreamOnStall", trKey("Auto-skip stalled streams"),
+                   trKey("If a stream hasn't started playing in time (a dead source or an addon that's down), automatically try the next available stream. Off by default.")),
+            SettingsRow(id: "autoNextStreamOnStallSec", label: trKey("How long to wait first"), control: .menu { _ in [10, 20, 30, 45, 60].map(seconds) }, shown: { $0.flag("autoNextStreamOnStall") }),
         ]),
         SettingsSection(title: trKey("Counts as watched"), rows: [point("nonAnimeWatchedThreshold", trKey("Movies and series"), ""), point("animeWatchedThreshold", trKey("Anime series and films"), "")]),
         SettingsSection(title: trKey("Audio"), rows: [
@@ -394,7 +408,7 @@ enum SettingsCatalog {
     }
 
     static func hits(_ m: AppModel) -> [Hit] {
-        pages.flatMap { p in p.tabs.filter { $0.shown(m) }.flatMap(\.sections).filter { $0.shown(m) }.flatMap(\.rows).filter { $0.shown(m) }.map { Hit(page: p, row: $0) } }
+        pages.filter { Stop.page($0.id).refused(m) == nil }.flatMap { p in p.tabs.filter { $0.shown(m) }.flatMap(\.sections).filter { $0.shown(m) }.flatMap(\.rows).filter { $0.shown(m) }.map { Hit(page: p, row: $0) } }
     }
 
     /// By their names and the words the Mac has for them, in the picked language and in English.
@@ -431,5 +445,14 @@ enum Stop: Hashable {
     case pick(String), order(String), homeLanguages, adult
     case key(String), guide(String)
     case addon(JSON.Object), listed(DirectoryAddon), addonOrder, directory
-    case bring(String), heir, credits
+    case bring(String), heir, credits, licence(String)
+
+    /// Why the profile may not see it, in the released app's words: the addons it watches from are the primary's, their
+    /// addresses with them.
+    @MainActor func refused(_ m: AppModel) -> String? {
+        switch self {
+        case .page("addons"), .addon, .listed, .addonOrder, .directory: m.seesStremio ? nil : tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.")
+        default: nil
+        }
+    }
 }
