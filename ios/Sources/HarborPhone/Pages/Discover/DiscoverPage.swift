@@ -193,7 +193,7 @@ struct ServiceTile: View {
     var body: some View {
         let from = "service|\(service.key)"
         Button { Way.shared.open(.service(service), from: from) } label: {
-            Text(verbatim: service.name).font(.headline).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+            Text(verbatim: service.name).font(.headline).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(service.name.contains(" ") ? 2 : 1).minimumScaleFactor(0.5).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 10).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 76)
                 .background(LinearGradient(colors: [Color(css: service.tint).mix(with: .black, by: 0.62), Theme.surface], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: Theme.card))
                 .clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
@@ -251,7 +251,7 @@ struct BrandTile: View {
     var body: some View {
         let from = "\(row)|\(brand.id)"
         Button { Way.shared.open(.list(.brand(brand)), from: from) } label: {
-            TitleMark(TitleRef(id: brand.id, type: "brand", name: brand.name, logo: brand.logo), width: 104, height: 40, font: .subheadline.weight(.semibold), side: .center)
+            TitleMark(TitleRef(id: brand.id, type: "brand", name: brand.name, logo: brand.logo), width: 104, height: 40, font: .subheadline.weight(.semibold), side: .center).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 12).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 84)
                 .background(Theme.elevated, in: .rect(cornerRadius: Theme.card)).clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
         }

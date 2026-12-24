@@ -19,7 +19,9 @@ struct Art: View {
     @State private var missing = false
 
     private struct Got { let url: String; let image: CGImage }
-    private var pixels: Int { ImageCache.bucket(min(side * scale, 1920)) }
+    private var pixels: Int { Self.pixels(side, scale) }
+    /// What a picture of this size is kept as: asked for ahead at another one, it would be decoded twice.
+    static func pixels(_ side: CGFloat, _ scale: CGFloat) -> Int { ImageCache.bucket(min(side * scale, 1920)) }
     private var here: CGImage? {
         if let got, got.url == url || got.url == or { return got.image }
         return [url, or].lazy.compactMap { $0 }.compactMap { ImageCache.shared.cached($0, pixels: pixels) }.first

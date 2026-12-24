@@ -21,6 +21,7 @@ struct ShelfHead: View {
     let title: String
     var note: String?
     var more: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         Group {
@@ -32,7 +33,7 @@ struct ShelfHead: View {
     private func line(_ on: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 5) {
-                Text(title).font(.title3.bold()).foregroundStyle(Theme.ink).lineLimit(2).multilineTextAlignment(.leading)
+                Text(title).font(.title3.bold()).foregroundStyle(Theme.ink).lineLimit(size.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)
                 if on { Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle) }
             }
             if let note { Text(note).font(.footnote).foregroundStyle(Theme.inkMuted) }

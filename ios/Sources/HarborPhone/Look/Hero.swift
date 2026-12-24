@@ -14,7 +14,7 @@ struct Banner<Words: View>: View {
 
     var body: some View {
         let height = height, stretches = stretches
-        Art(url: url, side: tall ? max(height, width * 1.5) : height * 16 / 9, keeps: .top)
+        Art(url: url, side: bannerSide(tall: tall, height: height, width: width), keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay {
                 LinearGradient(stops: [.init(color: .black.opacity(0.4), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.4),
@@ -27,6 +27,9 @@ struct Banner<Words: View>: View {
             .overlay(alignment: .bottom) { words() }
     }
 }
+
+/// The longer side a banner's picture is drawn at.
+private func bannerSide(tall: Bool, height: CGFloat, width: CGFloat) -> CGFloat { tall ? max(height, width * 1.5) : height * 16 / 9 }
 
 /// Whether the big picture goes on by itself: only while it is seen, left alone, and nobody asked for less.
 struct HeroTurning: Equatable {
@@ -53,6 +56,8 @@ struct HeroPager: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var spoken
     @Environment(\.dynamicTypeSize) private var size
     @Environment(\.zoom) private var zoom
+    @Environment(\.pageWidth) private var width
+    @Environment(\.displayScale) private var scale
     /// The slide in front. Each title has many, so that the last is followed by the first.
     @State private var at: Int?
     @State private var touched = false
@@ -106,7 +111,7 @@ struct HeroPager: View {
         let n = titles.count
         for t in [titles[now], titles[(now + 1) % n], titles[(now + n - 1) % n]] {
             await Portraits.shared.look(for: t, app.browse)
-            if let p = Portraits.shared.picture(t, app.browse), let url = p.url { ImageCache.shared.prefetch([url], pixels: 1920) }
+            if let p = Portraits.shared.picture(t, app.browse), let url = p.url { ImageCache.shared.prefetch([url], pixels: Art.pixels(bannerSide(tall: p.tall, height: height, width: width), scale)) }
             guard !Task.isCancelled else { return }
         }
         await app.extras.hero.learn(titles[now])

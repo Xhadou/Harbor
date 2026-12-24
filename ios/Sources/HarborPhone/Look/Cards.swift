@@ -28,7 +28,7 @@ struct PosterCard: View {
                     .aspectRatio(2 / 3, contentMode: .fit).frame(width: width, height: width.map { $0 * 1.5 })
                     .clipShape(.rect(cornerRadius: Theme.poster)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.poster))
                     .growsPage(source, zoom)
-                if place == nil, lined || !under.isEmpty { Text(verbatim: under.isEmpty ? " " : under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                if place == nil, lined || !under.isEmpty { Text(verbatim: under.isEmpty ? " " : under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.5).frame(width: width, alignment: .leading) }
             }
         }
         .buttonStyle(.sinks)
@@ -123,6 +123,7 @@ struct NameTile: View {
                         if let note, !size.isAccessibilitySize { Text(verbatim: note).font(.caption.weight(.medium)).opacity(0.75).lineLimit(1) }
                         Text(verbatim: name).font(font).lineLimit(2).minimumScaleFactor(0.6)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .foregroundStyle(.white).multilineTextAlignment(.leading).padding(12)
                 }
             }
@@ -132,7 +133,7 @@ struct NameTile: View {
 
     /// In a row the height is said outright: a sideways row offers none, and a shape that only fits what it is offered comes to nothing.
     @ViewBuilder private var room: some View {
-        if let width { Color.clear.frame(width: width, height: height ?? (width * 9 / 16).rounded()) } else { Color.clear.aspectRatio(16 / 9, contentMode: .fit) }
+        if let width { let by = size.isAccessibilitySize ? 1.4 : 1; Color.clear.frame(width: width * by, height: (height ?? (width * 9 / 16).rounded()) * by) } else { Color.clear.aspectRatio(16 / 9, contentMode: .fit) }
     }
 }
 
@@ -141,6 +142,7 @@ struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
 
     private var source: String { "continue|\(item.title.id)" }
 
@@ -165,13 +167,16 @@ struct ContinueCard: View {
     }
 
     private func foot(_ fact: ContinueFacts.Fact?, _ now: Date) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: item.airs == nil ? "play.fill" : "clock").font(.footnote)
-            if item.progress > 0, item.upNext != true, item.airs == nil {
-                Capsule().fill(.white.opacity(0.3)).frame(width: 54, height: 4)
-                    .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 54 * item.progress) }.clipShape(.capsule)
+        let big = size.isAccessibilitySize
+        return (big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))) {
+            HStack(spacing: 8) {
+                Image(systemName: item.airs == nil ? "play.fill" : "clock").font(.footnote)
+                if item.progress > 0, item.upNext != true, item.airs == nil {
+                    Capsule().fill(.white.opacity(0.3)).frame(width: 54, height: 4)
+                        .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 54 * item.progress) }.clipShape(.capsule)
+                }
             }
-            Text(item.line(episode: item.upNext == true ? nil : fact?.episode, now: now)).font(.footnote.weight(.semibold)).lineLimit(1)
+            Text(item.line(episode: item.upNext == true ? nil : fact?.episode, now: now)).font(.footnote.weight(.semibold)).lineLimit(big ? 2 : 1, reservesSpace: big)
         }
     }
 }
