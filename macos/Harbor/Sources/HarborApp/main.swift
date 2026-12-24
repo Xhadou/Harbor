@@ -87,6 +87,7 @@ private struct Reopens: ViewModifier {
 
 PackageCheck.runIfAsked()
 TakeOver.ifFirst()
+Handover.settle()
 TroubleDesk.begin()
 Timing.mark("main")
 HarborApp.main()

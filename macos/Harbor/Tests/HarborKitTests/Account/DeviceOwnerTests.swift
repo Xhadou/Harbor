@@ -7,59 +7,37 @@ struct DeviceOwnerTests {
     let store = MemoryStore()
     let secrets = MemoryStore()
     var owner: DeviceOwner { DeviceOwner(store: store, secrets: secrets) }
-    var stremio: String? { secrets.string(DeviceOwner.stremio) }
 
-    @Test func signingOutHidesTheStremioLoginUntilTheSameAccountIsBack() {
-        owner.arrive("ann")
-        secrets.set("ann's", for: DeviceOwner.stremio)
-        store.set("what ann watches", for: DeviceOwner.posters)
-        owner.leave()
-        #expect(stremio == nil)
-        #expect(store.string(DeviceOwner.posters) == nil)
-        owner.arrive("bob")
-        #expect(stremio == nil, "bob doesn't get ann's")
-        secrets.set("bob's", for: DeviceOwner.stremio)
-        owner.leave()
-        owner.arrive("ann")
-        #expect(stremio == "ann's")
-    }
-
-    @Test func anotherAccountSigningInWithoutASignOutPutsTheFirstAway() {
-        owner.arrive("ann")
-        secrets.set("ann's", for: DeviceOwner.stremio)
-        #expect(!owner.arrive("ann"), "the same one again changes nothing")
-        #expect(stremio == "ann's")
-        #expect(owner.arrive("bob"))
-        #expect(stremio == nil)
-        #expect(owner.arrive("ann"))
-        #expect(stremio == "ann's")
-    }
-
-    @Test func aMacWithStremioAloneBringsItIntoTheFirstAccount() {
-        secrets.set("typed", for: DeviceOwner.stremio)
+    @Test func theFirstAccountTakesUpWhatNobodyClaimed() {
         owner.settle(nil)
         #expect(owner.current == nil)
-        #expect(!owner.arrive("ann"), "nobody was put away")
-        #expect(stremio == "typed")
-        owner.leave()
-        owner.arrive("bob")
-        #expect(stremio == nil)
+        #expect(!owner.belongsToAnother("ann"))
+        owner.claim("ann")
+        #expect(!owner.belongsToAnother("ann"))
+        #expect(owner.belongsToAnother("bob"))
     }
 
-    @Test func aMacSignedInBeforeTheUpdateBelongsToThatAccount() {
-        secrets.set("ann's", for: DeviceOwner.stremio)
+    @Test func aMacSignedInBeforeOwnersWereWrittenDownBelongsToThatAccount() {
         owner.settle("ann")
-        owner.arrive("bob")
-        #expect(stremio == nil)
+        owner.settle("bob")
+        #expect(owner.current == "ann")
     }
 
-    @Test func aDeletedAccountLeavesNothing() {
-        owner.arrive("ann")
-        secrets.set("ann's", for: DeviceOwner.stremio)
-        store.set("hers", for: DeviceOwner.lastProfile)
-        owner.leave(erase: true)
-        #expect(store.keys.isEmpty)
-        #expect(secrets.keys.isEmpty)
+    @Test func aMacSignedOutByThenBelongsToWhoeverWasLastHere() {
+        store.set(#"{"id":"1","signedInAt":1,"lastActive":50}"#, for: "session.ann")
+        store.set(#"{"id":"2","signedInAt":9,"lastActive":20}"#, for: "session.bob")
+        owner.settle(nil)
+        #expect(owner.current == "ann")
+    }
+
+    @Test func aSignInOverAnotherAccountIsHeldBack() {
+        owner.claim("ann")
+        owner.hold(SignedSession(token: "t", refresh: nil, id: "bob", username: "bob"))
+        #expect(store.string("harborUserId") == nil)
+        #expect(owner.current == "ann", "until the next launch")
+        #expect(owner.pending == .init(from: "ann", to: "bob"))
+        // Even the owner has to wait now: not everything may be in its place.
+        #expect(owner.belongsToAnother("ann"))
     }
 
     @Test func choicesMadeWithoutAProfileBecomeTheMainOnes() {

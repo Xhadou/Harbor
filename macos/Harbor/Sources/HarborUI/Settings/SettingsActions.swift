@@ -394,6 +394,8 @@ extension AppModel {
             if let account {
                 await sessions.forget(account)
                 await edits.forgetPrivileges(account)
+                owner.erase(account)
+                gate?.restart()
             }
             return nil
         case .refused(let why): return tr(why)

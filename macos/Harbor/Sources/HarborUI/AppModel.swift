@@ -188,7 +188,8 @@ public final class AppModel {
         awardIcons = AwardIcons(http: http)
         streamBadges = StreamBadgeDesk(http: http)
         var straightIn: Profile?
-        if harbor.signedIn && !harbor.ended {
+        let arrived = Handover.takeArrived()
+        if harbor.signedIn && !harbor.ended && !arrived {
             profiles = harbor.cachedRoster()
             phase = .who
             straightIn = WhoPrompt(store).straightTo(profiles) { pins.has($0.syncId) }
@@ -200,13 +201,14 @@ public final class AppModel {
             await harbor.finishSignOut()
             vaultStatus = await vault.status()
             if harbor.signedIn { await refreshAccount() }
+            if gate?.step == .checking { return gate?.proceed() ?? () }
             // The session it was thought to have lost still holds.
             if phase == .signIn, harbor.signedIn, !harbor.ended, !profiles.isEmpty { arrive() }
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Task.detached(priority: .utility) { EntryLight.prepare() }
         Timing.mark("model ready")
-        if phase == .signIn { gate = GateDesk(app: self) }
+        if phase == .signIn { gate = GateDesk(app: self, arriving: arrived && harbor.signedIn) }
         _ = notices
         dock.start()
         watching.start()
@@ -267,8 +269,9 @@ public final class AppModel {
 
     func signIn(username: String, password: String) async -> GateAnswer {
         do {
-            await vault.rememberPasswordKey(try await harbor.signIn(username: username, password: password))
-            await refreshAccount()
+            let a = Arrival(api: harbor.api)
+            let key = try await a.harbor.signIn(username: username, password: password)
+            await land(a.signed(key))
             return .signedIn(code: nil)
         } catch {
             return .refused(Self.said(error))
@@ -276,10 +279,11 @@ public final class AppModel {
     }
 
     func signUp(username: String, password: String, again: String) async -> GateAnswer {
-        switch await edits.createAccount(username: username, password: password, again: again) {
+        let a = Arrival(api: harbor.api)
+        switch await a.edits.createAccount(username: username, password: password, again: again) {
         case .made(let code, let list):
-            if let list { profiles = list }
-            await refreshAccount()
+            if let list, !owner.belongsToAnother(a.harbor.accountId) { profiles = list }
+            await land(a.signed(await a.vault.passwordKey))
             return .signedIn(code: code.isEmpty ? nil : code)
         case .refused(let why): return .refused(tr(why))
         case .ignored: return .ignored
@@ -289,9 +293,9 @@ public final class AppModel {
     /// A new password for a forgotten one; the answer brings the account's next recovery key.
     func recover(username: String, key: String, password: String) async -> GateAnswer {
         do {
-            let made = try await harbor.recover(username: username, recoveryKey: key, password: password)
-            await vault.rememberPasswordKey(made.wrapKey)
-            await refreshAccount()
+            let a = Arrival(api: harbor.api)
+            let made = try await a.harbor.recover(username: username, recoveryKey: key, password: password)
+            await land(a.signed(made.wrapKey))
             return .signedIn(code: made.recoveryCode)
         } catch {
             return .refused(Self.said(error))
@@ -402,8 +406,22 @@ public final class AppModel {
 
     public func hasPin(_ p: Profile) -> Bool { pins.has(p.syncId) }
 
-    /// `from`: where its picture is on screen.
-    func choose(_ p: Profile, from: CGRect? = nil) {
+    /// A child's profile a grown-up's PIN holds, on when Harbor was quit: it is still on for whoever opens Harbor again.
+    var heldChild: Profile? {
+        guard active == nil, let p = WhoPrompt(store).last(profiles), hasParentPin(p) else { return nil }
+        return p
+    }
+
+    /// "Add profile" at the picker, which goes by who was on last. Never for a child.
+    var canAddHere: Bool { (active ?? WhoPrompt(store).last(profiles)).map { Permissions.allows($0, center.privileges, .addProfiles) } ?? true }
+
+    /// Whether the parent PIN stands between who was on and `p`.
+    func asksParent(before p: Profile) -> Bool { needsParentPin(from: heldChild, to: p, held: true) }
+
+    /// `from`: where its picture is on screen. `parentAllowed`: the PIN that holds a child's profile was just
+    /// given, which says nothing about a PIN of `p`'s own.
+    func choose(_ p: Profile, from: CGRect? = nil, parentAllowed: Bool = false) {
+        guard parentAllowed || !asksParent(before: p) else { return }
         if pins.has(p.syncId) { go(.pin(p)) } else { comeIn(p, from: from) }
     }
 

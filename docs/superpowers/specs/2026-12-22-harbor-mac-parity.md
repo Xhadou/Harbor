@@ -10,8 +10,8 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 
 | Current app                                                                        | Native |                                                                                                                                      |
 | ---------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Sign in, make an account, recovery key, sign out, delete account                   | yes    |                                                                                                                                      |
-| Who's watching, profile PINs, kids PIN, forgotten PIN                              | yes    |                                                                                                                                      |
+| Sign in, make an account, recovery key, sign out, delete account                   | yes    | another account's things are put away and brought back; the key is asked for where the password can't open it                        |
+| Who's watching, profile PINs, kids PIN, forgotten PIN                              | yes    | a child's PIN holds over a restart too                                                                                               |
 | Using it without Stremio, and signing in to Stremio later                          | yes    | The titles, addons and places kept until then go into the Stremio account                                                            |
 | 15 display languages                                                               | yes    |                                                                                                                                      |
 | Sidebar, Home, title page grown from the card, Reduce Motion                       | yes    |                                                                                                                                      |
