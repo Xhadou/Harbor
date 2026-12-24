@@ -110,6 +110,8 @@ struct SettingsView: View {
                     .padding(28)
                     .background(Theme.surface, in: .rect(cornerRadius: 22))
                     .shadow(color: .black.opacity(0.5), radius: 40, y: 20)
+                    // Clear of the button back in a low window.
+                    .padding(.vertical, 54)
                     .environment(\.settingsKeys, nil)
                     .id(d.id)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))

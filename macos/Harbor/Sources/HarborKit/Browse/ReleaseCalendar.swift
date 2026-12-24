@@ -122,6 +122,8 @@ public struct CustomCalendar: Hashable, Sendable {
     public var people: [Int] = []
     public var movieGenres: [Int] = []
     public var showGenres: [Int] = []
+    /// Any one of the genres will do; the calendar page means all of them at once.
+    var anyGenre = false
     /// TMDB's numbers of streaming services.
     public var services: [Int] = []
     public var countries: [String] = []
@@ -164,8 +166,9 @@ public actor ReleaseCalendar {
     private static let most = 80
 
     /// `appVersion` is told to Simkl, which asks who is calling.
-    public init(browsing: Browsing, settings: JSON.Object?, trakt: TrackerSession? = nil, simkl: TrackerSession? = nil, appVersion: String = "1") {
-        self.browsing = browsing; clock = browsing.clock; custom = CustomCalendar(settings: settings)
+    /// `choices` stand in for the custom calendar the settings hold.
+    public init(browsing: Browsing, settings: JSON.Object?, choices: CustomCalendar? = nil, trakt: TrackerSession? = nil, simkl: TrackerSession? = nil, appVersion: String = "1") {
+        self.browsing = browsing; clock = browsing.clock; custom = choices ?? CustomCalendar(settings: settings)
         trackers = TrackerCalendar(browsing: browsing, trakt: trakt, simkl: simkl, version: appVersion)
     }
 
@@ -500,7 +503,7 @@ public actor ReleaseCalendar {
         for (kind, genres, wanted) in [("movie", c.movieGenres, c.movies || c.anime), ("tv", c.showGenres, c.shows || c.anime)] {
             if !wanted || (genres.isEmpty && c.services.isEmpty && c.countries.isEmpty) { continue }
             var p = Self.params(kind, r, options.region)
-            if !genres.isEmpty { p["with_genres"] = genres.map(String.init).joined(separator: ",") }
+            if !genres.isEmpty { p["with_genres"] = genres.map(String.init).joined(separator: c.anyGenre ? "|" : ",") }
             if !c.services.isEmpty {
                 p["with_watch_providers"] = c.services.map(String.init).joined(separator: "|")
                 p["watch_region"] = options.region.nilIfBlank ?? "US"

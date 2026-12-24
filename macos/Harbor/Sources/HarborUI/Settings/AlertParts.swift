@@ -121,40 +121,62 @@ private struct AlertRulesPart: View {
 
     private func says(_ r: AlertRule) -> String {
         let ways = AlertWay.allCases.filter { r.ways.contains($0) }.map { $0 == .desktop ? tr("Desktop") : $0.rawValue.capitalized }
-        return ([r.event.map { tr($0.label) }] + [ways.joined(separator: ", ")] + [r.on ? nil : tr("Paused")]).compactMap { $0 }.joined(separator: " · ")
+        return ([r.event.map { tr($0.label) }] + [AlertTicks.said(r, people: CalendarChoices(settings: model.settings).people)] + [ways.joined(separator: ", ")] + [r.on ? nil : tr("Paused")]).compactMap { $0 }.joined(separator: " · ")
     }
 
     private func edit(_ r: AlertRule?) {
         let ways = Set(AlertWay.allCases.filter(desk.settings.ready))
         model.center.ask { close in
-            AlertRuleForm(desk: desk, rule: r ?? AlertRule(id: UUID().uuidString.lowercased(), name: "", event: .newMovie, ways: ways), isNew: r == nil, ready: ways, close: close)
+            AlertRuleForm(desk: desk, people: CalendarChoices(settings: model.settings).people, rule: r ?? AlertRule(id: UUID().uuidString.lowercased(), name: "", event: .newMovie, ways: ways), isNew: r == nil, ready: ways, close: close)
         }
     }
 }
 
 private struct AlertRuleForm: View {
     let desk: AlertDesk
+    /// Those the custom calendar follows.
+    let people: [CalendarChoices.Named]
     @State var rule: AlertRule
     let isNew: Bool
     let ready: Set<AlertWay>
     let close: () -> Void
-    @State private var event = AlertRule.Event.newMovie
     @FocusState private var naming: Bool
+
+    /// A rule a newer build made reads as the first kind until another is chosen.
+    private var event: AlertRule.Event { rule.event ?? .newMovie }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text(isNew ? tr("New rule") : tr("Edit rule")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.ink)
+            // The buttons under it stay in reach in a low window.
+            ViewThatFits(in: .vertical) {
+                fields
+                ScrollView { fields }.scrollBounceBehavior(.basedOnSize)
+            }
+            HStack(spacing: 10) {
+                Spacer()
+                Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
+                Button(tr("common.save"), action: save).buttonStyle(.setting).keyboardShortcut(.defaultAction).disabled(rule.ways.isEmpty)
+            }
+        }
+        .frame(width: 400)
+        .animation(Motion.quick, value: event)
+        .onAppear { naming = isNew }
+    }
+
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: 20) {
             SettingField(placeholder: tr("Rule name"), text: Binding(get: { rule.name }, set: { rule.name = $0 }), width: 400, focus: $naming, submit: save)
             line(tr("When this happens")) {
-                PanelMenu { ForEach(AlertRule.Event.allCases, id: \.self) { e in PanelChoice(tr(e.label), on: e == event) { event = e } } } label: { MenuButtonLabel(text: tr(event.label)) }.buttonStyle(.plain).fixedSize()
+                PanelMenu { ForEach(AlertRule.Event.allCases, id: \.self) { e in PanelChoice(tr(e.label), on: e == event) { turn(to: e) } } } label: { MenuButtonLabel(text: tr(event.label)) }.buttonStyle(.plain).fixedSize()
             }
             if event == .liveTvEvent {
                 line(tr("Heads-up time")) {
-                    PanelMenu { ForEach([5, 10, 15, 30, 60], id: \.self) { n in PanelChoice(tr("{n} min", ["n": n]), on: rule.leadMinutes == n) { rule.leadMinutes = n } } } label: { MenuButtonLabel(text: tr("{n} min", ["n": rule.leadMinutes])) }.buttonStyle(.plain).fixedSize()
+                    PanelMenu { ForEach(AlertRule.leads, id: \.self) { n in PanelChoice(AlertTicks.lead(n), on: rule.leadMinutes == n) { rule.leadMinutes = n } } } label: { MenuButtonLabel(text: AlertTicks.lead(rule.leadMinutes)) }.buttonStyle(.plain).fixedSize()
                 }
                 line(tr("Only my favorited channels")) { WhiteSwitch(on: rule.favoritesOnly) { rule.favoritesOnly.toggle() } }
             } else if [.fromTrackedPerson, .fromGenre, .fromProvider, .fromCountry].contains(event) {
-                Text(tr("Anything matching your Custom calendar: tracked people, genres, providers, countries.")).font(.system(size: 13)).foregroundStyle(Theme.inkMuted)
+                AlertTicks(rule: $rule, event: event, people: people)
             }
             VStack(alignment: .leading, spacing: 10) {
                 Text(tr("Send it to")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
@@ -165,24 +187,22 @@ private struct AlertRuleForm: View {
                     .opacity(ready.contains(w) ? 1 : 0.45)
                 }
             }
-            HStack(spacing: 10) {
-                Spacer()
-                Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
-                Button(tr("common.save"), action: save).buttonStyle(.setting).keyboardShortcut(.defaultAction).disabled(rule.ways.isEmpty)
-            }
         }
-        .frame(width: 400)
-        .animation(Motion.quick, value: event)
-        .onAppear { event = rule.event ?? .newMovie; naming = isNew }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func line(_ title: String, @ViewBuilder _ control: () -> some View) -> some View {
         HStack { Text(title).font(.system(size: 14)).foregroundStyle(Theme.ink); Spacer(minLength: 16); control() }
     }
 
+    private func turn(to e: AlertRule.Event) {
+        // A name it was given for want of one goes with what it said.
+        if rule.name == tr(event.label) { rule.name = "" }
+        rule.become(e)
+    }
+
     private func save() {
         guard !rule.ways.isEmpty else { return }
-        rule.become(event)
         if rule.name.trimmingCharacters(in: .whitespaces).isEmpty { rule.name = tr(event.label) }
         desk.put(rule)
         close()
