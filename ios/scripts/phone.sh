@@ -26,4 +26,7 @@ xcodebuild -project HarborPhone.xcodeproj -scheme Harbor -configuration Release 
 xcrun devicectl device install app --device "$device" DerivedData/Build/Products/Release-iphoneos/Harbor.app > /dev/null
 echo "installed"
 if [ "$1" = --logs ]; then console=--console; fi
-xcrun devicectl device process launch --terminate-existing $console --device "$device" app.harbor.phone
+xcrun devicectl device process launch --terminate-existing $console --device "$device" app.harbor.phone 2> "$list.log" || {
+  if grep -q "explicitly trusted" "$list.log"; then echo "The phone doesn't trust this Apple ID yet: Settings > General > VPN & Device Management, tap it, Trust. Then open Harbor." >&2; else cat "$list.log" >&2; fi
+  exit 1
+}
