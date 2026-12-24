@@ -43,6 +43,9 @@ final class Way {
         app?.open(page)
     }
 
+    /// The page the model is about to open grows out of this card.
+    func next(from card: String?) { from = card }
+
     /// One of the model's places, inside the tab that is open.
     func open(_ place: Place, from card: String? = nil) { steps[tab, default: []].append(Step(what: .place(place), from: card)) }
 

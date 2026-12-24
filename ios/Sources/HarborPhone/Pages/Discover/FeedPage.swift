@@ -1,7 +1,146 @@
 import HarborKit
 import SwiftUI
 
+/// Movies, Shows and Anime: the big picture, then rows; narrowed, one grid.
 struct FeedPage: View {
     let place: Place
-    var body: some View { SoonPage(name: place.title) }
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Group {
+            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place)) } else { WaitingPage() }
+        }
+        .navigationTitle(app.sidebar.all.first { $0.place == place }?.title ?? place.title).navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A place's rows in the profile's order. A child's Home is one as well.
+struct FeedRows: View {
+    let session: BrowseSession
+    let place: Place
+    let feed: FeedModel
+    @Environment(AppModel.self) private var app
+    @State private var height: CGFloat = 860
+    @State private var state = FilterState()
+    @State private var asks = false
+    @State private var narrowed: Narrowed?
+
+    private var kinds: [String] { switch place { case .movies: ["movie"]; case .shows: ["tv"]; default: ["tv", "movie"] } }
+    private var offer: FilterOffer? {
+        guard place != .kids, !session.isKid, session.hasKey else { return nil }
+        // Every anime is filed under animation.
+        return FilterOffer(kinds: kinds, genres: FilterOffer.genres(kinds).filter { place != .anime || $0 != "Animation" }, years: true, services: session.browsing.services)
+    }
+
+    /// What was left part-way of this kind, over the page's own rows.
+    private var going: [ContinueItem] {
+        switch place {
+        case .kids: app.continueWatching(.all)
+        case .shows: app.continueWatching(.shows)
+        case .anime: app.continueWatching(.anime)
+        default: []
+        }
+    }
+
+    var body: some View {
+        let look = place == .kids ? PageRows() : app.pageRows(place)
+        let grid = narrowed.flatMap { $0.grid != nil || $0.waits ? $0 : nil }
+        let art = grid == nil && !feed.hero.isEmpty && feed.state == .ready
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Theme.rows) {
+                if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
+                    if art { HeroPager(titles: feed.hero, height: heroHeight(height)).padding(.bottom, -8) }
+                    if !going.isEmpty { ContinueShelf(items: going, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
+                    if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
+                    ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
+                    foot
+                }
+            }
+            .padding(.top, art ? 0 : 8).padding(.bottom, 40)
+        }
+        .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
+        .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
+        .animation(Motion.quick, value: feed.state)
+        .refreshable { if place == .kids { await app.homeAgain() } else { feed.retry(); try? await Task.sleep(for: .seconds(1)) } }
+        .task {
+            feed.start()
+            if narrowed == nil {
+                let browsing = session.browsing, kinds = kinds, anime = place == .anime
+                narrowed = Narrowed { GridModel(browsing.grid($0.wish(kinds, anime: anime))) }
+            }
+        }
+        .task(id: going.map(\.videoId)) { await app.extras.continued.learn(going) }
+        .onChange(of: state) { narrowed?.follow(state) }
+        .onChange(of: feed.rows.count, initial: true) { session.cards.take(feed.rows) }
+        .onChange(of: feed.state == .ready, initial: true) { _, ready in if ready, place == .anime { session.picks.load(app, hero: feed.hero) } }
+        .onChange(of: Reach.shared.on) { _, on in if on, feed.state != .ready || feed.missing > 0 { feed.retry() } }
+    }
+
+    @ViewBuilder private var foot: some View {
+        switch feed.state {
+        case .loading: ForEach(0..<4, id: \.self) { _ in ShelfWaiting(title: nil) }
+        case .failed(let why): Failed(why: why, retry: feed.retry).frame(minHeight: height * 0.7)
+        case .empty: Nothing(symbol: "film.stack", title: tr("Nothing to show yet"), text: session.isKid ? nil : tr("Install an addon with catalogs, or add a TMDB key in Settings.")).frame(minHeight: height * 0.7)
+        case .ready where feed.missing > 0: MissingRows(retry: feed.retry)
+        case .ready: EmptyView()
+        }
+    }
+}
+
+/// Some of a page's rows didn't come: said once, at its end.
+struct MissingRows: View {
+    let retry: () -> Void
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(tr("Some rows couldn't be loaded.")).font(.subheadline).foregroundStyle(Theme.inkMuted)
+            Spacer(minLength: 0)
+            Button(tr("Try again"), action: retry).buttonStyle(.glass)
+        }
+        .padding(.horizontal, Theme.inset)
+    }
+}
+
+/// A page's row, or in its place that it couldn't be had.
+struct FeedShelf: View {
+    let row: FeedModel.Row
+    /// What the profile calls it.
+    var name: String?
+    let place: Place
+    let feed: FeedModel
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let title = row.called(name ?? row.title)
+        if row.failed {
+            VStack(alignment: .leading, spacing: 10) {
+                ShelfHead(title: title)
+                HStack(spacing: 12) {
+                    Text(tr("Could not load {name}. Try again.", ["name": name ?? row.title])).font(.subheadline).foregroundStyle(Theme.inkMuted)
+                    Spacer(minLength: 0)
+                    if row.retrying { ProgressView().frame(minHeight: 44) } else { Button(tr("common.retry")) { feed.retry(row.key) }.buttonStyle(.glass) }
+                }
+                .padding(.horizontal, Theme.inset)
+            }
+        } else {
+            TitleShelf(id: row.key, title: title, note: row.addon, items: row.shown, ranked: row.isTen,
+                       more: row.key != "awards" && (row.hasMore || row.items.count > 6) ? { app.open(.list(.row(place, key: row.key, title: name ?? row.title))) } : nil, goesOn: row.isTen ? nil : { feed.more(row.key) })
+        }
+    }
+}
+
+enum FeedOrder {
+    /// The page's rows as the profile arranged them; one that came back empty isn't there.
+    static func shown(_ rows: [FeedModel.Row], _ look: PageRows) -> [FeedModel.Row] {
+        let rows = rows.filter { $0.failed || !$0.items.isEmpty }
+        guard look.changed else { return rows }
+        let by = Dictionary(rows.map { ($0.key, $0) }) { a, _ in a }
+        return keys(rows.map(\.key), look).compactMap { by[$0] }
+    }
+
+    static func keys(_ all: [String], _ look: PageRows) -> [String] {
+        let mine = look.splitting(among: all), hidden = Set(mine.hidden)
+        return mine.ordered(all).filter { !hidden.contains($0) }
+    }
 }

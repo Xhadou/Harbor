@@ -18,13 +18,31 @@ struct Nothing: View {
     }
 }
 
+/// Why a page has nothing on it, and the way on from there.
+struct Failed: View {
+    let why: BrowseFailure
+    let retry: () -> Void
+
+    var body: some View {
+        switch why {
+        case .noKey: Nothing(symbol: "key", title: tr("This page needs a TMDB key"), text: tr("It is free. Add one in Settings."), action: tr("Open Settings")) { Way.shared.settings = .init(page: "advanced") }
+        case .refused(401): Nothing(symbol: "key.slash", title: tr("TMDB didn't accept the key"), text: tr("Check it in Settings."), action: tr("Open Settings")) { Way.shared.settings = .init(page: "advanced") }
+        case _ where !Reach.shared.on: Nothing(symbol: "wifi.slash", title: tr("You're offline"), text: tr("Check your connection and try again."), action: tr("Try again"), go: retry)
+        default: Nothing(symbol: "wifi.exclamationmark", title: tr("Couldn't load this page"), text: tr("Check your connection and try again."), action: tr("Try again"), go: retry)
+        }
+    }
+}
+
 /// The shape of a row of posters while it is on its way.
 struct ShelfWaiting: View {
     let title: String?
-    let card: CGSize
+    /// A poster's, unless said.
+    var card: CGSize?
+    @Environment(\.pageWidth) private var page
     @State private var dim = false
 
     var body: some View {
+        let w = CardSize.poster(page), card = card ?? CGSize(width: w, height: w * 1.5)
         VStack(alignment: .leading, spacing: 12) {
             if let title { ShelfHead(title: title) } else { RoundedRectangle(cornerRadius: 6).fill(Theme.surface).frame(width: 150, height: 18).padding(.horizontal, Theme.inset) }
             HStack(spacing: Theme.gap) { ForEach(0..<5, id: \.self) { _ in RoundedRectangle(cornerRadius: Theme.poster).fill(Theme.surface).frame(width: card.width, height: card.height) } }
@@ -33,6 +51,14 @@ struct ShelfWaiting: View {
         .frame(width: 0, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading)
         .opacity(dim ? 0.5 : 1).animation(.easeInOut(duration: 0.9).repeatForever(), value: dim).onAppear { dim = true }
         .accessibilityHidden(true)
+    }
+}
+
+/// A page of rows before anything of it is known.
+struct WaitingPage: View {
+    var body: some View {
+        ScrollView { VStack(alignment: .leading, spacing: Theme.rows) { ForEach(0..<4, id: \.self) { _ in ShelfWaiting(title: nil) } }.padding(.top, 8) }
+            .scrollDisabled(true).background(Theme.canvas)
     }
 }
 

@@ -8,6 +8,10 @@ struct PosterCard: View {
     let row: String
     /// Nil where the place around it says how wide.
     var width: CGFloat?
+    /// Its number in a row that counts, which is read out before the name.
+    var place: Int?
+    /// A line under it: the year of a prize, its place in a long list.
+    var note: String?
     @Environment(AppModel.self) private var app
     @Environment(\.zoom) private var zoom
     @Environment(\.cardLook) private var look
@@ -15,18 +19,19 @@ struct PosterCard: View {
     private var source: String { "\(row)|\(title.id)" }
 
     var body: some View {
+        let under = [note, look.tick && app.browse?.isWatched(title) == true ? tr("Watched") : nil].compactMap { $0 }
         Button { Way.shared.open(title, from: source) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 PosterArt(title: title, side: (width ?? 130) * 1.5)
                     .aspectRatio(2 / 3, contentMode: .fit).frame(width: width)
                     .clipShape(.rect(cornerRadius: Theme.poster)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.poster))
                     .growsPage(source, zoom)
-                if look.tick, app.browse?.isWatched(title) == true { Text(tr("Watched")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                if !under.isEmpty { Text(verbatim: under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
             }
         }
         .buttonStyle(.sinks)
         .contextMenu { TitleMenu(title: title) }
-        .accessibilityLabel(title.name)
+        .accessibilityLabel(place.map { "\($0). \(title.name)" } ?? title.name).accessibilityValue(under.joined(separator: ", "))
     }
 }
 
@@ -59,10 +64,68 @@ struct RankedCard: View {
             Text(verbatim: "\(place)").font(.system(size: width * 0.8, weight: .black)).tracking(-width * 0.05).monospacedDigit()
                 .foregroundStyle(LinearGradient(colors: [.white.opacity(0.8), .white.opacity(0.16)], startPoint: .top, endPoint: .bottom))
                 .frame(height: width * 0.62).accessibilityHidden(true)
-            PosterCard(title: title, row: row, width: width)
+            PosterCard(title: title, row: row, width: width, place: place)
         }
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A lying picture with words on its lower edge, or under it where the words are set very large.
+struct WideCard<Words: View>: View {
+    let url: String?
+    var or: String?
+    var logo: TitleMark?
+    let width: CGFloat
+    let source: String
+    @ViewBuilder let words: () -> Words
+    @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        let under = size.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 8) {
+            Art(url: url, or: or, side: width)
+                .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.12), location: 0), .init(color: .black.opacity(0.2), location: 0.5), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) }
+                .overlay { logo }
+                .overlay(alignment: .bottomLeading) { if !under { words().foregroundStyle(.white).padding(12) } }
+                .frame(width: width, height: (width * 9 / 16).rounded())
+                .clipShape(.rect(cornerRadius: Theme.card)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card))
+                .growsPage(source, zoom)
+            if under { words().foregroundStyle(Theme.ink) }
+        }
+        .frame(width: width, alignment: .leading)
+    }
+}
+
+/// Somewhere to go, as a picture with its name in type on it: a kind of title, a prize, a list, a film series.
+struct NameTile: View {
+    let name: String
+    var note: String?
+    let art: String?
+    /// Nil where the place around it says how wide.
+    var width: CGFloat?
+    var height: CGFloat?
+    let source: String
+    /// The picture says it already.
+    var names = true
+    var font = Font.headline
+    @Environment(\.zoom) private var zoom
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        Color.clear.aspectRatio(height.flatMap { h in width.map { $0 / h } } ?? 16 / 9, contentMode: .fit).frame(width: width)
+            .overlay { Art(url: art, side: width ?? 200) }
+            .overlay { if names { LinearGradient(stops: [.init(color: .black.opacity(0.1), location: 0), .init(color: .black.opacity(0.25), location: 0.45), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) } }
+            .overlay(alignment: .bottomLeading) {
+                if names {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let note, !size.isAccessibilitySize { Text(verbatim: note).font(.caption.weight(.medium)).opacity(0.75).lineLimit(1) }
+                        Text(verbatim: name).font(font).lineLimit(2).minimumScaleFactor(0.6)
+                    }
+                    .foregroundStyle(.white).multilineTextAlignment(.leading).padding(12)
+                }
+            }
+            .clipShape(.rect(cornerRadius: Theme.card)).growsPage(source, zoom)
+            .accessibilityElement(children: .ignore).accessibilityLabel([name, note].compactMap { $0 }.joined(separator: ", "))
     }
 }
 
@@ -71,32 +134,28 @@ struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     @Environment(AppModel.self) private var app
-    @Environment(\.zoom) private var zoom
 
     private var source: String { "continue|\(item.title.id)" }
 
     var body: some View {
-        let fact = app.extras.continued.fact(item)
-        Button { app.resume(item) } label: {
-            Art(url: picture, or: item.title.backdrop, side: width)
-                .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.12), location: 0), .init(color: .black.opacity(0.2), location: 0.5), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) }
-                .overlay { TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center) }
-                .overlay(alignment: .bottomLeading) { TimelineView(.everyMinute) { foot(fact, $0.date) } }
-                .frame(width: width, height: width * 9 / 16)
-                .clipShape(.rect(cornerRadius: Theme.card)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card))
-                .growsPage(source, zoom)
+        let fact = app.extras.continued.fact(item), may = app.mayPlay(item)
+        Button { if may { app.resume(item) } else { Way.shared.next(from: source); app.openContinued(item) } } label: {
+            WideCard(url: app.continuePicture(item) ?? item.title.backdrop, or: item.title.backdrop, logo: TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center), width: width, source: source) {
+                TimelineView(.everyMinute) { foot(fact, $0.date) }
+            }
         }
         .buttonStyle(.sinks)
         .contextMenu {
-            Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }
-            Button(tr("View details"), systemImage: "info.circle") { Way.shared.open(item.title, from: source) }
+            Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }.disabled(!may)
+            Button(tr("Choose another source"), systemImage: "list.bullet") { app.chooseSource(item) }.disabled(!may)
+            Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openContinued(item) }
             Divider()
             TitleMenu(title: item.title, plays: false)
+            Divider()
+            Button(tr("Remove from Continue Watching"), systemImage: "minus.circle", role: .destructive) { app.removeFromContinue(item) }
         }
         .accessibilityLabel(item.title.name).accessibilityValue(item.line(episode: fact?.episode, now: .now))
     }
-
-    private var picture: String? { item.title.backdrop }
 
     private func foot(_ fact: ContinueFacts.Fact?, _ now: Date) -> some View {
         HStack(spacing: 8) {
@@ -107,7 +166,37 @@ struct ContinueCard: View {
             }
             Text(item.line(episode: item.upNext == true ? nil : fact?.episode, now: now)).font(.footnote.weight(.semibold)).lineLimit(1)
         }
-        .foregroundStyle(.white).padding(12)
+    }
+}
+
+/// An episode that came out since its show was last watched: plays it.
+struct NewEpisodeCard: View {
+    let episode: NewEpisode
+    let width: CGFloat
+    @Environment(AppModel.self) private var app
+
+    private var source: String { "new-episodes|\(episode.key)" }
+    private var line: String { tr("S{s} E{e}", ["s": episode.season, "e": episode.episode]) + (episode.title.isEmpty ? "" : " · \(episode.title)") }
+
+    var body: some View {
+        Button { app.play(episode) } label: {
+            WideCard(url: episodeStill(episode.still, sharp: true) ?? episode.show.backdrop, or: episode.show.backdrop, width: width, source: source) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: episode.seriesName).font(.headline)
+                    Text(verbatim: line).font(.footnote.weight(.medium)).opacity(0.8)
+                }
+                .lineLimit(1)
+            }
+        }
+        .buttonStyle(.sinks)
+        .contextMenu {
+            Button(tr("Play"), systemImage: "play") { app.play(episode) }
+            Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openEpisode(episode, from: nil) }
+            Divider()
+            Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
+            if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
+        }
+        .accessibilityLabel(episode.seriesName).accessibilityValue(line)
     }
 }
 

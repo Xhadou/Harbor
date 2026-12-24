@@ -66,3 +66,52 @@ struct Shelf<Items: RandomAccessCollection, Card: View>: View where Items.Elemen
         }
     }
 }
+
+/// A row of titles as every page has it: posters, or the ten most watched with their numbers.
+struct TitleShelf: View {
+    let id: String
+    let title: String
+    var note: String?
+    let items: [TitleRef]
+    var ranked = false
+    /// Opens all of it.
+    var more: (() -> Void)?
+    /// Asks for what comes after, as the row's end comes near.
+    var goesOn: (() -> Void)?
+    @Environment(\.pageWidth) private var page
+
+    private struct Placed: Identifiable { let n: Int; let title: TitleRef; var id: String { title.id } }
+
+    var body: some View {
+        let width = CardSize.poster(page), last = items.dropLast(5).last?.id
+        Shelf(title, note: note, items: items.enumerated().map { Placed(n: $0 + 1, title: $1) }, gap: ranked ? 4 : Theme.gap, more: more) { t in
+            Group {
+                if ranked { RankedCard(title: t.title, place: t.n, row: id, width: width) } else { PosterCard(title: t.title, row: id, width: width) }
+            }
+            .onAppear { if t.id == last { goesOn?() } }
+        }
+    }
+}
+
+/// Titles side by side down a page, and what comes after them as the end comes near.
+struct TitleWall: View {
+    let id: String
+    let items: [TitleRef]
+    /// More is on its way.
+    var going = false
+    var notes: [String: String] = [:]
+    var goesOn: (() -> Void)?
+    @Environment(\.pageWidth) private var page
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        let across = size.isAccessibilitySize ? 2 : CardSize.across(page), last = items.dropLast(across * 3).last?.id ?? items.last?.id
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap, alignment: .top), count: across), spacing: 18) {
+            ForEach(items) { t in PosterCard(title: t, row: id, note: notes[t.id]).onAppear { if t.id == last { goesOn?() } } }
+            if going {
+                ForEach(0..<(items.isEmpty ? across * 4 : across), id: \.self) { _ in RoundedRectangle(cornerRadius: Theme.poster).fill(Theme.surface).aspectRatio(2 / 3, contentMode: .fit) }.accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, Theme.inset)
+    }
+}

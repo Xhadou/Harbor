@@ -1,7 +1,214 @@
 import HarborKit
 import SwiftUI
 
+/// All of one thing: a genre, a studio, a country, or a row of another page in full.
 struct GridPage: View {
     let list: ListPage
-    var body: some View { SoonPage(name: String()) }
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        if let b = app.browse {
+            switch list {
+            case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind)
+            case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title)
+            case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
+            case .home(OwnList.again, let title): OwnListPage(title: title, empty: app.continueWatching(.titles).isEmpty) { w in ForEach(app.continueWatching(.titles)) { ContinueCard(item: $0, width: w) } }
+            case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }
+            case .home(OwnList.services, let title): ServicesPage(title: title, services: b.browsing.services)
+            case .home(let key, let title): HomeRowPage(key: key, title: title)
+            }
+        } else { WaitingPage() }
+    }
+}
+
+/// A list down a page, however it is got: its titles, or why there are none.
+struct GridView: View {
+    let id: String
+    let grid: GridModel?
+    var notes: [String: String] = [:]
+
+    var body: some View {
+        if let grid {
+            if let why = grid.failure, grid.items.isEmpty { Failed(why: why, retry: grid.more).frame(minHeight: 420) }
+            else if grid.done, grid.items.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else.")).frame(minHeight: 420) }
+            else { TitleWall(id: id, items: grid.items, going: !grid.done, notes: notes, goesOn: grid.more).task { if grid.items.isEmpty { grid.more() } } }
+        } else { TitleWall(id: id, items: [], going: true) }
+    }
+}
+
+/// A page that is one grid under its name.
+struct GridScroll<Content: View>: View {
+    let title: String
+    var note = ""
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView { content().padding(.top, 8).padding(.bottom, 40) }
+            .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(.large).navigationSubtitle(note)
+    }
+}
+
+/// A row in full. Its titles are the row's own, so what it has loaded is there at once.
+private struct RowPage: View {
+    let feed: FeedModel
+    let key: String
+    let title: String
+
+    var body: some View {
+        let row = feed.rows.first { $0.key == key }
+        GridScroll(title: row?.called(title) ?? title, note: row?.kicker ?? "") {
+            if row == nil, feed.state != .loading { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) }
+            else { TitleWall(id: "grid", items: row?.items ?? [], going: row?.hasMore ?? true) { feed.more(key) } }
+        }
+        .task { feed.start(); feed.more(key) }
+    }
+}
+
+/// One of Home's rows: the list it is cut from where that is known, else what the row has.
+private struct HomeRowPage: View {
+    let key: String
+    let title: String
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        GridScroll(title: title) {
+            if let grid = app.extras.homeMore.grid(key) { GridView(id: "grid", grid: grid) } else {
+                let items = (app.home.rows.first { $0.id == key } ?? app.allRows.first { $0.id == key })?.items ?? []
+                if items.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) } else { TitleWall(id: "grid", items: items) }
+            }
+        }
+    }
+}
+
+/// Continue Watching or the new episodes in full, each card as wide as the page.
+private struct OwnListPage<Cards: View>: View {
+    let title: String
+    let empty: Bool
+    @ViewBuilder let cards: (CGFloat) -> Cards
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        GridScroll(title: title) {
+            if empty { Nothing(symbol: "play.circle", title: tr("Nothing here yet."), text: tr("Nothing in progress yet. Press Play on something.")).frame(minHeight: 420) }
+            else { LazyVStack(spacing: 16) { cards(page - Theme.inset * 2) } }
+        }
+        .animation(Motion.open, value: empty)
+    }
+}
+
+/// An addon's catalogue, all of it or a genre of it.
+private struct CataloguePage: View {
+    let catalogue: AddonCatalogue
+    @State private var genre: String?
+    @State private var asks = false
+    @Environment(AppModel.self) private var app
+
+    init(catalogue: AddonCatalogue, genre: String?) { self.catalogue = catalogue; _genre = State(initialValue: genre) }
+
+    var body: some View {
+        GridScroll(title: catalogue.name, note: genre.map(GenreNames.shown) ?? catalogue.addon) { GridView(id: "grid", grid: app.extras.catalogues.grid(catalogue, genre: genre)).id(genre) }
+            .toolbar { if !catalogue.genres.isEmpty { ToolbarItem(placement: .topBarTrailing) { FilterButton(on: genre != nil) { asks = true } } } }
+            .sheet(isPresented: $asks) {
+                FilterSheet(parts: [FilterPart(title: tr("Genre"), none: tr("Any genre"), choices: catalogue.genres.map { .init(value: $0, words: GenreNames.shown($0)) }, chosen: $genre)],
+                            clear: genre == nil ? nil : { genre = nil })
+            }
+            .animation(Motion.quick, value: genre)
+    }
+}
+
+/// Everything of a genre, a language, a studio: what stands out in it, in rows, or narrowed to one grid.
+private struct FilterPage: View {
+    let session: BrowseSession
+    let filter: TitleFilter
+    @State private var kind: String
+    @State private var feeds: [String: FeedModel] = [:]
+    @State private var state = FilterState()
+    @State private var asks = false
+    @State private var narrowed: Narrowed?
+    @Environment(AppModel.self) private var app
+
+    init(session: BrowseSession, filter: TitleFilter, kind: String) { self.session = session; self.filter = filter; _kind = State(initialValue: kind) }
+
+    /// Shows have genres of their own, by other numbers.
+    private var asked: TitleFilter {
+        guard case .genre(_, let name) = filter else { return filter }
+        return (kind == "movie" ? Genres.movieId(name) : Genres.tvId(name)).map { .genre(id: $0, name: name) } ?? filter
+    }
+
+    private var kinds: [String] {
+        switch filter {
+        case .genre(_, let name): [Genres.movieId(name) != nil ? "movie" : nil, Genres.tvId(name) != nil ? "tv" : nil].compactMap { $0 }
+        case .runtime: ["movie"]
+        case .network: ["tv"]
+        case .studio, .year, .country, .language: ["movie", "tv"]
+        }
+    }
+
+    private var offer: FilterOffer {
+        var o = FilterOffer(genres: FilterOffer.genres([kind]), years: true, services: session.browsing.services)
+        if case .genre = filter { o.genres = [] }
+        if case .year = filter { o.years = false }
+        return o
+    }
+
+    private var name: String {
+        switch filter {
+        case .genre(_, let n): GenreNames.shown(n)
+        case .year(let y): String(y)
+        case .runtime(let m): tr("{n} min", ["n": m])
+        case .studio(_, let n), .network(_, let n): n
+        case .country(let iso, let n): TileList.countryName(iso, n)
+        case .language(let iso, let n): Locale(identifier: Words.current.language).localizedString(forLanguageCode: iso).map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? n
+        }
+    }
+
+    var body: some View {
+        let around = session.around(asked, kind), feed = feeds[kind]
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text(ListWords.line(asked, kind: kind, name: name)).font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset)
+                if kinds.count > 1 {
+                    Picker(tr("Type"), selection: $kind) { ForEach(kinds, id: \.self) { Text(FilterState.kind($0)).tag($0) } }.pickerStyle(.segmented).padding(.horizontal, Theme.inset)
+                }
+                if let narrowed, narrowed.grid != nil || narrowed.waits { GridView(id: "grid", grid: narrowed.waits ? nil : narrowed.grid) } else if let feed { rows(feed).id(kind) }
+            }
+            .padding(.top, 4).padding(.bottom, 40)
+        }
+        .background(alignment: .top) {
+            if let art = around.head?.backdrop { Banner(url: art, height: 420, stretches: false) { EmptyView() }.opacity(0.7).ignoresSafeArea(edges: .top).transition(.opacity) }
+        }
+        .background(Theme.canvas).navigationTitle(name).navigationBarTitleDisplayMode(.large)
+        .modifier(OffersFilter(state: $state, offer: session.hasKey ? offer : nil, open: $asks))
+        .onChange(of: kind, initial: true) {
+            around.start(app)
+            if feeds[kind] == nil { feeds[kind] = FeedModel(session.browsing.titles(by: asked, kind: kind)) }
+            feeds[kind]?.start()
+            if state.genre.map({ !offer.genres.contains($0) }) == true { state.genre = nil }
+            let filter = asked, browsing = session.browsing, kind = kind
+            let next = Narrowed { GridModel(browsing.grid($0.wish([kind]), of: filter)) }
+            next.follow(state)
+            narrowed = next
+        }
+        .onChange(of: state) { narrowed?.follow(state) }
+    }
+
+    @ViewBuilder private func rows(_ feed: FeedModel) -> some View {
+        switch feed.state {
+        case .loading: ForEach(0..<3, id: \.self) { _ in ShelfWaiting(title: nil) }
+        case .failed(let why): Failed(why: why, retry: feed.retry).frame(minHeight: 380)
+        case .empty: Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 380)
+        case .ready:
+            LazyVStack(alignment: .leading, spacing: Theme.rows) {
+                ForEach(feed.rows) { r in TitleShelf(id: r.key, title: r.called(r.title), items: r.shown, ranked: r.isTen, goesOn: r.isTen ? nil : { feed.more(r.key) }) }
+            }
+        }
+    }
+}
+
+/// A filter where there is something to filter with: without a TMDB key there isn't.
+struct OffersFilter: ViewModifier {
+    @Binding var state: FilterState
+    let offer: FilterOffer?
+    @Binding var open: Bool
+    func body(content: Content) -> some View { if let offer { content.filters($state, offer, $open) } else { content } }
 }

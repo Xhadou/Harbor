@@ -1,4 +1,284 @@
 import HarborKit
 import SwiftUI
 
-struct DiscoverPage: View { var body: some View { SoonPage(name: tr("nav.discover")) } }
+/// What stands between Discover's rows of titles, by the names an arrangement knows them by.
+enum DiscoverPart: Hashable, Identifiable {
+    case row(String)
+    /// A newspaper's best shows, the registry's newest films: lists that are rows.
+    case nyt, registry
+    case awards, lists, studios, networks, people
+
+    var id: String {
+        switch self {
+        case .row(let k): k
+        case .nyt: "special:nyt-tv"
+        case .registry: "special:film-registry"
+        case .awards: "special:awards"
+        case .lists: "special:canon"
+        case .studios: "special:studios"
+        case .networks: "special:networks"
+        case .people: "special:people"
+        }
+    }
+
+    /// Rows by taste come first and between; each of the others after so many of them.
+    static func order(_ rows: [String], has: Set<DiscoverPart>, _ look: PageRows) -> [DiscoverPart] {
+        var out = rows.map(DiscoverPart.row)
+        let places: [(Int, DiscoverPart)] = [(2, .awards), (3, .nyt), (4, .lists), (5, .people), (6, .studios), (7, .registry), (8, .networks)]
+        // From the last one up, so each place still counts rows of titles.
+        for (at, p) in places.reversed() where has.contains(p) { out.insert(p, at: min(at, out.count)) }
+        guard look.changed else { return out }
+        let by = Dictionary(out.map { ($0.id, $0) }) { a, _ in a }
+        return FeedOrder.keys(out.map(\.id), look).compactMap { by[$0] }
+    }
+}
+
+/// Where someone goes who doesn't know yet what to watch: the kinds of title, the services, rows by taste, and
+/// what others chose.
+struct DiscoverPage: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Group {
+            if let b = app.browse, !b.isKid { DiscoverRows(session: b, feed: b.feed(.discover)) } else { WaitingPage() }
+        }
+        .navigationTitle(app.sidebar.all.first { $0.place == .discover }?.title ?? tr("nav.discover")).navigationBarTitleDisplayMode(.large)
+    }
+}
+
+private struct DiscoverRows: View {
+    let session: BrowseSession
+    let feed: FeedModel
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    private var extras: DiscoverModel { session.extras }
+    private var has: Set<DiscoverPart> {
+        var out = Set<DiscoverPart>()
+        if !extras.awards.isEmpty { out.insert(.awards) }
+        if !extras.shelf.isEmpty { out.insert(.lists) }
+        if let first = extras.rows.first, !first.head.isEmpty { out.insert(.nyt) }
+        if extras.rows.count > 1 { out.insert(.registry) }
+        guard session.hasKey else { return out }
+        if !extras.studios.isEmpty { out.insert(.studios) }
+        if !extras.networks.isEmpty { out.insert(.networks) }
+        if !session.ranks.front.isEmpty { out.insert(.people) }
+        return out
+    }
+
+    var body: some View {
+        let look = app.pageRows(.discover), rows = feed.rows.filter { $0.failed || !$0.items.isEmpty }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Theme.rows) {
+                PlaceTiles(session: session)
+                ServicesShelf(services: session.browsing.services)
+                ForEach(DiscoverPart.order(rows.map(\.key), has: has, look)) { p in part(p, rows, look.renamed[p.id]) }
+                foot
+            }
+            .padding(.top, 8).padding(.bottom, 40)
+        }
+        .scrollIndicators(.hidden).background(Theme.canvas)
+        .refreshable { feed.retry(); try? await Task.sleep(for: .seconds(1)) }
+        .animation(Motion.quick, value: feed.state)
+        .task {
+            feed.start()
+            if session.hasKey { await session.ranks.loadFront() }
+        }
+        .onChange(of: feed.rows.count, initial: true) { session.cards.take(feed.rows) }
+        .onChange(of: Reach.shared.on) { _, on in if on, feed.state != .ready || feed.missing > 0 { feed.retry() } }
+    }
+
+    @ViewBuilder private func part(_ p: DiscoverPart, _ rows: [FeedModel.Row], _ name: String?) -> some View {
+        let small = CardSize.poster(page) * 1.32
+        switch p {
+        case .row(let key): if let r = rows.first(where: { $0.key == key }) { FeedShelf(row: r, name: name, place: .discover, feed: feed) }
+        case .nyt: if let l = extras.rows.first { list(l, name) }
+        case .registry: if let l = extras.rows.last { list(l, name) }
+        case .awards:
+            Shelf(name ?? tr("Browse by Award"), items: extras.awards) { a in AwardTile(award: a, awards: extras.history, width: small) }
+        case .lists:
+            Shelf(name ?? tr("The canon"), items: extras.shelf) { l in
+                let from = "canon|\(l.id)"
+                Button { Way.shared.open(.curated(l.id), from: from) } label: { NameTile(name: l.shownTitle, note: Words.current.text(l.curator), art: l.backdrops.first, width: small * 1.3, source: from) }.buttonStyle(.sinks)
+            }
+        case .studios: BrandShelf(title: name ?? tr("Top studios"), brands: extras.studios, kind: .studio)
+        case .networks: BrandShelf(title: name ?? tr("Top networks"), brands: extras.networks, kind: .network)
+        case .people:
+            Shelf(name ?? tr("Top People"), items: session.ranks.front, more: { app.open(.people) }) { p in FaceTile(person: p, row: "people") }
+        }
+    }
+
+    private func list(_ l: CuratedList, _ name: String?) -> some View {
+        TitleShelf(id: "list-\(l.id)", title: name ?? l.shownTitle, note: Words.current.text(l.curator), items: l.head.map { TitleRef(l.meta($0)) }, more: { app.open(.curated(l.id)) })
+    }
+
+    @ViewBuilder private var foot: some View {
+        switch feed.state {
+        case .loading: ForEach(0..<3, id: \.self) { _ in ShelfWaiting(title: nil) }
+        case .failed(let why): Failed(why: why, retry: feed.retry).frame(minHeight: 300)
+        case .empty: EmptyView()
+        case .ready where feed.missing > 0: MissingRows(retry: feed.retry)
+        case .ready: EmptyView()
+        }
+        if feed.state != .loading, feed.state != .failed(.noKey), !session.hasKey {
+            Nothing(symbol: "key", title: tr("Add a TMDB key for the full Harbor"), text: tr("It is free. Add one in Settings."), action: tr("Open Settings")) { Way.shared.settings = .init(page: "advanced") }
+        }
+        if app.places.contains(.catalogs) {
+            Button { Way.shared.open(.catalogs) } label: {
+                HStack {
+                    Label(app.sidebar.all.first { $0.place == .catalogs }?.title ?? tr("nav.catalogs"), systemImage: "square.grid.2x2")
+                    Spacer()
+                    Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
+                }
+                .font(.headline).foregroundStyle(Theme.ink).padding(.horizontal, 18).frame(minHeight: 56).background(Theme.surface, in: .rect(cornerRadius: Theme.card)).contentShape(.rect)
+            }
+            .buttonStyle(.sinks).padding(.horizontal, Theme.inset)
+        }
+    }
+}
+
+/// Movies, Shows, Anime and the collections, two by two, each with a picture from inside.
+private struct PlaceTiles: View {
+    let session: BrowseSession
+    @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
+    @State private var saga: String?
+
+    var body: some View {
+        let places = [Place.movies, .shows, .anime, .collections].filter(app.places.contains), names = app.sidebar.all, arts = arts(places)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 1 : 2), spacing: Theme.gap) {
+            ForEach(places, id: \.self) { p in
+                let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title
+                Button { Way.shared.open(p, from: from) } label: { NameTile(name: name, art: arts[p], source: from, font: .title3.bold()) }.buttonStyle(.sinks)
+            }
+        }
+        .padding(.horizontal, Theme.inset)
+        .task { for p in places where p != .collections { session.feed(p).start() } }
+        .task { if let first = session.sagas.front.first, session.hasKey { let a = await session.sagas.ask(first.saga)?.backdrop; withAnimation(Motion.quick) { saga = a } } }
+    }
+
+    /// Each place's best known title that no tile before it shows.
+    private func arts(_ places: [Place]) -> [Place: String] {
+        var taken = Set<String>(), out: [Place: String] = [:]
+        for p in places {
+            if p == .collections { out[p] = saga; continue }
+            let f = session.feed(p)
+            guard let t = (f.rows.first?.items ?? f.hero).first(where: { $0.background != nil && !taken.contains($0.name) }) ?? f.hero.first(where: { !taken.contains($0.name) }) else { continue }
+            taken.insert(t.name)
+            out[p] = t.backdrop
+        }
+        return out
+    }
+}
+
+/// The services the profile ticked, by name: their marks are theirs.
+struct ServicesShelf: View {
+    let services: [StreamingService]
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        if !services.isEmpty {
+            let title = tr("Your Streaming")
+            Shelf(title, items: services, more: { app.open(.list(.home(OwnList.services, title: title))) }) { ServiceTile(service: $0, width: CardSize.poster(page) * 1.24) }
+        }
+    }
+}
+
+struct ServiceTile: View {
+    let service: StreamingService
+    var width: CGFloat?
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        let from = "service|\(service.key)"
+        Button { Way.shared.open(.service(service), from: from) } label: {
+            Text(verbatim: service.name).font(.headline).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+                .padding(.horizontal, 10).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 76)
+                .background(LinearGradient(colors: [Color(css: service.tint).mix(with: .black, by: 0.62), Theme.surface], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: Theme.card))
+                .clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
+        }
+        .buttonStyle(.sinks)
+    }
+}
+
+/// All of them on one page.
+struct ServicesPage: View {
+    let title: String
+    let services: [StreamingService]
+
+    var body: some View {
+        GridScroll(title: title) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Theme.gap), GridItem(.flexible(), spacing: Theme.gap)], spacing: Theme.gap) { ForEach(services) { ServiceTile(service: $0) } }.padding(.horizontal, Theme.inset)
+        }
+    }
+}
+
+/// A prize, over a film that won it.
+private struct AwardTile: View {
+    let award: Award
+    let awards: Awards
+    let width: CGFloat
+    @State private var art: String?
+
+    var body: some View {
+        let from = "award|\(award.id)"
+        Button { Way.shared.open(.award(award), from: from) } label: { NameTile(name: Words.current.text(award.name), art: art, width: width, source: from) }
+            .buttonStyle(.sinks)
+            .task(id: award.id) { if art == nil { art = await awards.summary(award).films.first?.background } }
+    }
+}
+
+/// Studios or networks by their marks, on dark tiles.
+private struct BrandShelf: View {
+    let title: String
+    let brands: [Brand]
+    let kind: Brand.Kind
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        Shelf(title, items: brands, more: { app.open(.brands(kind)) }) { BrandTile(brand: $0, width: CardSize.poster(page) * 1.24, row: "brands") }
+    }
+}
+
+struct BrandTile: View {
+    let brand: Brand
+    var width: CGFloat?
+    let row: String
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        let from = "\(row)|\(brand.id)"
+        Button { Way.shared.open(.list(.brand(brand)), from: from) } label: {
+            TitleMark(TitleRef(id: brand.id, type: "brand", name: brand.name, logo: brand.logo), width: 104, height: 40, font: .headline, side: .center)
+                .padding(.horizontal, 12).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 84)
+                .background(Theme.elevated, in: .rect(cornerRadius: Theme.card)).clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
+        }
+        .buttonStyle(.sinks).accessibilityLabel(brand.name)
+    }
+}
+
+/// Someone, round, with their name under it.
+struct FaceTile: View {
+    let person: PersonRef
+    let row: String
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        let from = "\(row)|\(person.id)"
+        Button { Way.shared.open(.person(person), from: from) } label: {
+            VStack(spacing: 8) {
+                Art(url: person.photo, side: 144, keeps: .top, without: person.name.split(separator: " ").compactMap(\.first).prefix(2).map(String.init).joined())
+                    .frame(width: 96, height: 96).clipShape(.circle).growsPage(from, zoom)
+                VStack(spacing: 2) {
+                    Text(verbatim: person.name).font(.caption.weight(.medium)).foregroundStyle(Theme.ink)
+                    if let n = person.note { Text(verbatim: n).font(.caption2).foregroundStyle(Theme.inkMuted) }
+                }
+                .multilineTextAlignment(.center).lineLimit(2)
+            }
+            .frame(width: 104)
+        }
+        .buttonStyle(.sinks).accessibilityElement(children: .combine)
+    }
+}
