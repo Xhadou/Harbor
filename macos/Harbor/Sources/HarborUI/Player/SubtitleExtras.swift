@@ -8,19 +8,6 @@ import UniformTypeIdentifiers
 // What else can be done with the subtitle on screen: another frame rate, a file of it, and beside
 // the small window, a window of its own.
 
-/// Puts the frame rate back when what it was set for goes.
-struct RateKeeper: ViewModifier {
-    let model: PlayerModel
-
-    func body(content: Content) -> some View {
-        let s = model.state.subtitleTracks
-        content
-            .onChange(of: "\(model.request.id)|\(s.first(where: \.selected)?.number ?? 0)|\(s.contains(where: \.second))") { model.rate.reset() }
-            .onChange(of: model.sync.isBusy || model.sync.isApplied) { _, on in if on { model.rate.reset() } }
-            .onChange(of: "\(model.request.id)|\(Int(model.state.duration ?? 0))", initial: true) { model.askSeekr() }
-    }
-}
-
 struct RateMenu: View {
     let model: PlayerModel
     @State private var over = false

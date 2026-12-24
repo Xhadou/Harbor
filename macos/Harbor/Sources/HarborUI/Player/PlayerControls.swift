@@ -412,23 +412,11 @@ struct SeekBar: View {
                 }
                 .onEnded { v in
                     scrub = nil
-                    letGo(Double(min(max(v.location.x / w, 0), 1)) * duration, duration)
+                    if duration > 0 { model.settle(at: Double(min(max(v.location.x / w, 0), 1)) * duration) { scrub == nil } } else { model.scrubbing = nil }
                 })
             .animation(Motion.quick, value: hover == nil)
         }
         .frame(height: 24)
-    }
-
-    /// The bar stays where it was let go until the picture has come after it.
-    private func letGo(_ seconds: Double, _ duration: Double) {
-        guard duration > 0, model.go(to: seconds) else { return model.scrubbing = nil }
-        let hold = SeekHold(target: seconds, since: Date())
-        model.scrubbing = seconds
-        Task {
-            // What mpv says in the first moment is still about the place before.
-            repeat { try? await Task.sleep(for: .milliseconds(60)) } while scrub == nil && model.scrubbing == seconds && !hold.over(at: model.at, now: Date())
-            if scrub == nil, model.scrubbing == seconds { model.scrubbing = nil }
-        }
     }
 
     private func preview(_ at: CGFloat?, _ duration: Double) { if let at, duration > 0 { model.seekPictures.look(Double(at) * duration) } }

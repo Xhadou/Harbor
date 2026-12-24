@@ -819,7 +819,7 @@ final class PlayerModel {
     /// mpv draws the second line only where this app can't: in the small window.
     func showSecondByPlayer() {
         guard !ownOptions.contains("secondary-sub-visibility") else { return }
-        player.set("secondary-sub-visibility", pip.on && app?.settings?["subShowInPip"]?.bool != false ? "yes" : "no")
+        player.set("secondary-sub-visibility", pip.drawsSecond && (!pip.on || app?.settings?["subShowInPip"]?.bool != false) ? "yes" : "no")
     }
 
     /// It keeps a layout of its own, which "Use my style" puts aside.

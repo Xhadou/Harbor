@@ -60,3 +60,9 @@ extension PlayerModel {
         }
     }
 }
+
+extension AppModel {
+    /// How films fill the window: the profile's, on every Mac.
+    var keptFit: PictureFill { PictureFill(settings: settings) }
+    func keepFit(_ id: String) { change("cropMode", .string(id)) }
+}

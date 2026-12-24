@@ -36,7 +36,7 @@ final class PictureModel {
     init(player: Player, app: AppModel) {
         self.player = player
         self.app = app
-        fill = PictureFill(settings: app.settings)
+        fill = app.keptFit
         dials = PictureDials(settings: app.settings)
         shaders = ShaderChoice(settings: app.settings)
     }
@@ -61,7 +61,7 @@ final class PictureModel {
     private func fitted() {
         for (k, v) in fill.options { player.set(k, v) }
         // Zoom is for this film; a mode is for the next one too.
-        app?.change("cropMode", .string(fill.mode.id == "zoom" ? "fit" : fill.mode.id))
+        app?.keepFit(fill.mode.id == "zoom" ? "fit" : fill.mode.id)
     }
 
     // MARK: Dials

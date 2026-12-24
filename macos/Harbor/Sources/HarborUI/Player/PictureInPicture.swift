@@ -23,6 +23,8 @@ final class PictureInPicture {
     /// Where the viewer put it last, while Harbor runs.
     private static var kept: NSRect?
 
+    /// Whether mpv draws the second subtitle line: the small window has only mpv's picture.
+    var drawsSecond: Bool { on }
     init(model: PlayerModel) { self.model = model }
 
     /// The keyboard is on the small window.
