@@ -36,15 +36,16 @@ struct GridView: View {
     }
 }
 
-/// A page that is one grid under its name.
+/// A page that is one grid under its name. A row's name can be a sentence, so it stands in the bar.
 struct GridScroll<Content: View>: View {
     let title: String
     var note = ""
+    var large = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         ScrollView { content().padding(.top, 8).padding(.bottom, 40) }
-            .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(.large).navigationSubtitle(note)
+            .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(large ? .large : .inline).navigationSubtitle(note)
     }
 }
 
@@ -125,6 +126,8 @@ private struct FilterPage: View {
     @State private var state = FilterState()
     @State private var asks = false
     @State private var narrowed: Narrowed?
+    /// Scrolled into: the picture makes way for the rows.
+    @State private var into = false
     @Environment(AppModel.self) private var app
 
     init(session: BrowseSession, filter: TitleFilter, kind: String) { self.session = session; self.filter = filter; _kind = State(initialValue: kind) }
@@ -175,8 +178,9 @@ private struct FilterPage: View {
             .padding(.top, 4).padding(.bottom, 40)
         }
         .background(alignment: .top) {
-            if let art = around.head?.backdrop { Banner(url: art, height: 420, stretches: false) { EmptyView() }.opacity(0.7).ignoresSafeArea(edges: .top).transition(.opacity) }
+            if let art = around.head?.backdrop { Banner(url: art, height: 420, stretches: false) { EmptyView() }.opacity(into ? 0 : 0.7).ignoresSafeArea(edges: .top).transition(.opacity) }
         }
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 90 } action: { _, now in withAnimation(Motion.quick) { into = now } }
         .background(Theme.canvas).navigationTitle(name).navigationBarTitleDisplayMode(.large)
         .modifier(OffersFilter(state: $state, offer: session.hasKey ? offer : nil, open: $asks))
         .onChange(of: kind, initial: true) {

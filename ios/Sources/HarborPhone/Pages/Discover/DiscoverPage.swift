@@ -209,7 +209,7 @@ struct ServicesPage: View {
     let services: [StreamingService]
 
     var body: some View {
-        GridScroll(title: title) {
+        GridScroll(title: title, large: true) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Theme.gap), GridItem(.flexible(), spacing: Theme.gap)], spacing: Theme.gap) { ForEach(services) { ServiceTile(service: $0) } }.padding(.horizontal, Theme.inset)
         }
     }
