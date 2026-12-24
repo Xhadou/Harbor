@@ -7,7 +7,6 @@ struct PersonView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var width
     @State private var it: PersonModel?
-    @State private var past = false
     @State private var honour: PersonAward?
 
     private var ref: PersonRef { it?.ref ?? person }
@@ -28,10 +27,7 @@ struct PersonView: View {
             }
             .padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: .top).background(Theme.canvas).scrollIndicators(.hidden)
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > tall - 190 } action: { _, now in withAnimation(Motion.quick) { past = now } }
-        .navigationTitle(ref.name).navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text(ref.name).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) } }
+        .artPage(ref.name, until: tall - 190)
         .sheet(item: $honour) { HonourSheet(award: $0, person: ref.name).environment(app) }
         .onAppear { if it == nil { it = PersonModel(person); load() } }
     }
@@ -92,7 +88,7 @@ private struct PersonWork: View {
             if it.work.allSatisfy(\.credits.items.isEmpty) {
                 Nothing(symbol: "star", title: tr("No titles clear that rating."), text: tr("Pick a lower one to see more."), action: tr("Any rating")) { withAnimation(Motion.quick) { it.minRating = 0 } }
             }
-            ForEach(it.work, id: \.group) { g in row(g.group.rawValue, Words.current.text(g.group.title), g.credits, g.credits.roles, count: true) }
+            ForEach(it.work, id: \.group) { g in row(g.group.rawValue, "\(Words.current.text(g.group.title)) · \(g.credits.items.count)", g.credits, g.credits.roles) }
         } else if it.knownFor.items.isEmpty {
             Nothing(symbol: "film.stack", title: tr("No filmography on record."), text: tr("TMDB lists nothing for them yet."))
         }
@@ -103,7 +99,7 @@ private struct PersonWork: View {
     }
 
     private var head: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tr("Filmography")).font(.title2.bold()).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
                 if let s = it.seen { Text(tr("Seen {n} of {total} films", ["n": s.seen, "total": s.of])).font(.footnote).foregroundStyle(Theme.inkMuted) }
@@ -121,12 +117,12 @@ private struct PersonWork: View {
         .padding(.horizontal, Theme.inset).padding(.top, 8).padding(.bottom, -8)
     }
 
-    @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits, _ words: [String: String], count: Bool = false) -> some View {
+    @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits, _ words: [String: String]) -> some View {
         if !c.items.isEmpty {
-            Shelf(title, note: count ? "\(c.items.count)" : nil, items: c.items) { t in
+            Shelf(title, items: c.items) { t in
                 VStack(alignment: .leading, spacing: 6) {
                     PosterCard(title: t, row: "\(id) \(it.ref.id)", width: card)
-                    Text(words[t.id]?.nilIfBlank ?? " ").font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(2, reservesSpace: true).frame(width: card, alignment: .leading)
+                    Text(words[t.id]?.nilIfBlank ?? " ").font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1).frame(width: card, alignment: .leading)
                 }
             }
         }

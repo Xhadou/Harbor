@@ -12,9 +12,9 @@ private struct EpisodePage: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var width
     @State private var it: EpisodeModel?
-    @State private var past = false
     @State private var comments = false
 
+    private var tall: CGFloat { min(520, width * 1.1) }
     private var veiled: Bool { app.flag("hideSpoilers") && app.flag("blurEpisodes") && it?.revealed != true && it?.watched != true }
 
     var body: some View {
@@ -33,16 +33,13 @@ private struct EpisodePage: View {
             }
             .padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: .top).background(Theme.canvas).scrollIndicators(.hidden)
+        .artPage(it?.name ?? ref.video.label, until: tall - 210)
         .overlay {
             if it?.missing == true {
                 Nothing(symbol: "rectangle.slash", title: tr("Episode Not Found"), text: tr("Episode information is not available"), action: tr("View Series")) { app.open(ref.title) }
                     .background(Theme.canvas).transition(.opacity)
             }
         }
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > width * 0.9 } action: { _, now in withAnimation(Motion.quick) { past = now } }
-        .navigationTitle(ref.title.name).navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text(it?.name ?? ref.video.label).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) } }
         .sheet(isPresented: $comments) { if let t = it?.talk { CommentsSheet(talk: t).environment(app) } }
         .onAppear { if it == nil { it = EpisodeModel(ref) } else { Task { await it?.refresh(app) } } }
         .onChange(of: app.playback == nil) { _, closed in if closed { Task { await app.progressSaved(); await it?.refresh(app) } } }
@@ -50,7 +47,7 @@ private struct EpisodePage: View {
     }
 
     private var hero: some View {
-        let v = ref.video, tall = min(520, width * 1.1)
+        let v = ref.video
         return Banner(url: veiled ? ref.title.backdrop : it?.art ?? v.thumbnail ?? ref.title.backdrop, height: tall) {
             VStack(spacing: 12) {
                 Button { app.open(ref.title) } label: { Text(ref.title.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).frame(minHeight: 30).contentShape(.rect) }.buttonStyle(.sinks)

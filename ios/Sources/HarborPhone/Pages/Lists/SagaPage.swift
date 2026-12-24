@@ -9,7 +9,6 @@ struct SagaPage: View {
     @State private var found: TmdbCollection?
     @State private var failure: BrowseFailure?
     @State private var nothing = false
-    @State private var past = false
 
     private var films: [TitleRef] { found?.parts.map(TitleRef.init) ?? [] }
     private var tall: CGFloat { min(480, width * 1.05) }
@@ -26,11 +25,8 @@ struct SagaPage: View {
             }
             .padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: .top).background(Theme.canvas).scrollIndicators(.hidden)
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > tall - 210 } action: { _, now in withAnimation(Motion.quick) { past = now } }
-        .navigationTitle(saga.name).navigationBarTitleDisplayMode(.inline)
+        .artPage(saga.name, until: tall - 210)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text(saga.name).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) }
             if let b = app.browse, !b.isKid, !films.isEmpty, !b.mine.contains(where: { $0.name == saga.name }) {
                 ToolbarItem(placement: .topBarTrailing) { Button(tr("Add to my collections"), systemImage: "plus") { keep(b) } }
             }

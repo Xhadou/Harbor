@@ -23,33 +23,30 @@ struct TitlePage: View {
     @Environment(\.pageWidth) private var width
     @State private var desk: TitleDesk?
     @State private var sheet: TitleSheet?
-    @State private var past = false
 
     private var kid: Bool { app.active?.kid == true }
     /// The names and pictures as far as they are known: the card's own at first, so the page has them from its first frame.
     private var ref: TitleRef { desk?.title.ref ?? title }
-    private var tall: CGFloat { min(600, width * 1.32) }
+    private var tall: CGFloat { failed ? 320 : min(600, width * 1.32) }
+    private var failed: Bool { desk?.title.failed == true && desk?.title.meta == nil }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.rows) {
                 VStack(spacing: 20) {
                     hero
-                    if let desk { TitleButtons(desk: desk, sheet: $sheet) } else { TitleButtons.room }
+                    if failed { EmptyView() } else if let desk { TitleButtons(desk: desk, sheet: $sheet) } else { TitleButtons.room }
                 }
                 if let desk {
-                    if desk.title.failed, desk.title.meta == nil { failed(desk) } else { TitleBody(desk: desk, sheet: $sheet) }
+                    if failed { retry(desk) } else { TitleBody(desk: desk, sheet: $sheet) }
                 } else { StoryWaiting() }
             }
             .padding(.bottom, 40)
-            .animation(Motion.quick, value: desk?.title.meta == nil)
+            .animation(Motion.quick, value: desk?.title.meta == nil).animation(Motion.quick, value: failed)
         }
-        .ignoresSafeArea(edges: .top).background(Theme.canvas).scrollIndicators(.hidden)
-        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > width * 1.32 - 210 } action: { _, now in withAnimation(Motion.quick) { past = now } }
-        .navigationTitle(ref.name).navigationBarTitleDisplayMode(.inline)
+        .artPage(ref.name, until: tall - 210)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text(ref.name).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) }
-            if let desk, !kid { ToolbarItemGroup(placement: .topBarTrailing) { TitleShare(desk: desk); TitleMore(desk: desk) } }
+            if let desk, !kid, !failed { ToolbarItemGroup(placement: .topBarTrailing) { TitleShare(desk: desk); TitleMore(desk: desk) } }
         }
         .sheet(item: $sheet) { s in if let desk { TitleSheetPage(sheet: s, desk: desk).environment(app).says(app) } }
         .onAppear {
@@ -74,7 +71,7 @@ struct TitlePage: View {
                 TitleMark(ref, width: 270, height: 100)
                 Text(desk?.facts(kid: kid) ?? TitleLine.words(kind: title.isMovie ? tr("Movie") : tr("TV show"), genres: title.genres.map(GenreNames.shown), year: title.releaseInfo, length: nil, rated: nil, seen: nil))
                     .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(2).contentTransition(.opacity)
-                main
+                if !failed { main }
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }
@@ -84,13 +81,12 @@ struct TitlePage: View {
         let act = desk?.act(app) ?? MainAct(film: true, episode: nil, begun: false)
         // Which episode it is isn't known before the details are there.
         let waits = desk?.title.meta == nil && !title.isMovie
-        return MainButton(act.words, symbol: act.symbol, busy: waits && desk?.title.failed != true) { desk?.play(app) }
-            .disabled(waits).opacity(waits && desk?.title.failed == true ? 0.4 : 1)
+        return MainButton(act.words, symbol: act.symbol, busy: waits) { desk?.play(app) }
             .contextMenu { Button(tr("Sources"), systemImage: "list.bullet") { desk?.play(app, list: true) } }
             .animation(Motion.quick, value: act)
     }
 
-    private func failed(_ desk: TitleDesk) -> some View {
+    private func retry(_ desk: TitleDesk) -> some View {
         Nothing(symbol: "wifi.exclamationmark", title: tr("Couldn't load this title."), action: tr("Try again")) { desk.retry(app) }.padding(.top, 20)
     }
 }
@@ -168,7 +164,7 @@ struct StoryPart: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
         }
-        .buttonStyle(.plain).disabled(!cut && !whole).padding(.horizontal, Theme.inset)
+        .buttonStyle(.plain).allowsHitTesting(cut || whole).padding(.horizontal, Theme.inset)
         .accessibilityLabel(words)
     }
 }

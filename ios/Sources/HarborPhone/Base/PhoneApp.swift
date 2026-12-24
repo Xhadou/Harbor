@@ -49,7 +49,7 @@ enum EntryLight { nonisolated static func prepare() {} }
 }
 
 /// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
-/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747").
+/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747", "people", "person/6384/Keanu Reeves", "saga/2344/The Matrix").
 @MainActor
 enum DevRun {
     static func begin(_ app: AppModel) {
@@ -64,11 +64,15 @@ enum DevRun {
             guard let path = e["HARBOR_DEV_OPEN"] else { return }
             for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
             let parts = path.split(separator: "/").map(String.init)
+            if path == "people" { return app.open(.people) }
             if parts.count == 1 { Way.shared.tab = PhoneTab(rawValue: parts[0]) ?? .home; return }
+            if parts[0] == "person" { return app.open(.person(PersonRef(number: Int(parts[1]) ?? 0, name: parts.last ?? "", photo: nil))) }
+            if parts[0] == "saga" { return app.open(.saga(Saga(id: Int(parts[1]) ?? 0, name: parts.last ?? ""))) }
             var title = TitleRef(id: parts[1], type: parts[0], name: "")
-            if let m = try? await app.meta(title) { title = TitleRef(m) }
+            let meta = try? await app.meta(title)
+            if let meta { title = TitleRef(meta) }
             guard parts.count > 2 else { return app.open(title) }
-            app.showSources(SourcesRequest(title: title, videoId: parts[2]))
+            app.showSources(SourcesRequest(title: title, videoId: parts[2], episode: meta?.videos.first { $0.id == parts[2] }))
         }
     }
 }

@@ -41,7 +41,7 @@ private struct PeopleList: View {
         .searchable(text: $people.filter.text, prompt: tr("Search people")).autocorrectionDisabled()
         .toolbar { ToolbarItem(placement: .topBarTrailing) { choices } }
         .refreshable { await people.load(again: true) }
-        .task(id: "\(people.source)|\(people.department)") { await people.load() }
+        .task(id: "\(people.source)|\(people.department)|\(ObjectIdentifier(people))") { await people.load() }
         .onDisappear { people.filter.text = "" }
     }
 

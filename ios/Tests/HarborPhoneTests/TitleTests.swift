@@ -117,3 +117,36 @@ struct ChildTests {
         app.stepOut()
     }
 }
+
+/// A session is made anew when a key or a setting changes, under a page that is open and still reading.
+@MainActor
+struct OutlivedSessionTests {
+    private func session(_ app: AppModel) -> BrowseSession {
+        BrowseSession(profile: Profile(syncId: "p", name: "Ada", avatar: nil, color: "#fff", isPrimary: true, shareWith: nil, kid: false, age: nil),
+                      profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: app, service: "http://127.0.0.1:1")
+    }
+
+    @Test func peopleBeingReadKeepTheirSessionUntilTheyAreRead() async {
+        let app = AppModel()
+        var s: BrowseSession? = session(app)
+        weak let gone = s
+        let people = s!.ranks, reading = Task { await people.load() }
+        await Task.yield()
+        s = nil
+        #expect(gone != nil)
+        await reading.value
+        #expect(people.state != .loading)
+    }
+
+    @Test func peopleWhoseSessionIsGoneAskNothing() async {
+        let app = AppModel()
+        var s: BrowseSession? = session(app)
+        weak let gone = s
+        let people = s!.ranks
+        s = nil
+        #expect(gone == nil)
+        await people.load(again: true)
+        await people.loadFront()
+        #expect(people.list.isEmpty && people.front.isEmpty)
+    }
+}
