@@ -19,7 +19,7 @@ struct SagaPage: View {
                 head.padding(.bottom, 4)
                 if let o = found?.overview?.nilIfBlank { StoryPart(words: o).transition(.opacity) }
                 if let failure { ListFailure(why: failure) { Task { await load() } } }
-                else if nothing { Nothing(symbol: "rectangle.stack", title: tr("Nothing here yet."), text: saga.name, action: tr("Collections")) { Way.shared.open(.collections) } }
+                else if nothing { Nothing(symbol: "rectangle.stack", title: tr("Nothing here yet."), action: tr("Collections")) { Way.shared.open(.collections) } }
                 else if found == nil { ForEach(0..<4, id: \.self) { _ in FilmLineWaiting() } }
                 else { ForEach(found?.parts ?? [], id: \.id) { FilmLine(film: $0, row: "saga \(saga.id)") } }
             }

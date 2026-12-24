@@ -54,7 +54,10 @@ private struct EpisodePage: View {
                 Text(it?.name ?? v.label).font(.title.bold()).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
                 Text(facts).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(2).contentTransition(.opacity)
                 HStack(spacing: 12) {
-                    MainButton(it?.resumeMs(app) != nil ? tr("Resume") : tr("Play Episode"), symbol: "play.fill") { start(list: false) }
+                    if ahead {
+                        let act = MainAct(film: false, episode: v, begun: false, upcoming: true, soon: ReleaseWords.soon(v.released.map { String($0.prefix(10)) }, today: app.browse?.browsing.clock.today ?? ""))
+                        MainButton(act.words, symbol: act.symbol) { start(list: act.asks) }
+                    } else { MainButton(it?.resumeMs(app) != nil ? tr("Resume") : tr("Play Episode"), symbol: "play.fill") { start(list: false) } }
                     RoundButton("list.bullet", tr("Sources")) { start(list: true) }
                     if veiled { RoundButton("eye", tr("Reveal episode artwork")) { withAnimation(Motion.open) { it?.revealed = true } }.transition(.opacity) }
                 }
@@ -64,9 +67,12 @@ private struct EpisodePage: View {
         }
     }
 
+    /// It isn't out yet.
+    private var ahead: Bool { app.browse.map { EpisodeDates.isUpcoming(ref.video.released, $0.browsing.clock) } ?? false }
+
     private var facts: String {
         let v = ref.video, score = it?.score ?? it?.note?.vote
-        return TitleLine.joined([EpisodeWords.number(v), it?.watched == true ? tr("Watched") : nil, EpisodeText.date(v.released).map { tr("Aired {date}", ["date": $0]) }, it?.note?.runtime.map { tr("{n} min", ["n": $0]) },
+        return TitleLine.joined([EpisodeWords.number(v), it?.watched == true ? tr("Watched") : nil, EpisodeText.date(v.released).map { ahead ? $0 : tr("Aired {date}", ["date": $0]) }, it?.note?.runtime.map { tr("{n} min", ["n": $0]) },
                                  score.map { "\(it?.score != nil ? "IMDb" : "TMDB") \($0.formatted(.number.precision(.fractionLength(1))))" }])
     }
 
