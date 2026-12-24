@@ -9,12 +9,13 @@ extension AppModel {
 
     /// In as `p`, from the picker or straight from another profile.
     func comeIn(_ p: Profile, from: CGRect? = nil, _ entry: ProfileEntry? = nil) {
-        if phase == .main {
+        guard phase == .main else { return enter(p) }
+        dropFilm()
+        searching = false
+        withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) {
             stepOut()
-            dropFilm()
-            searching = false
+            enter(p)
         }
-        enter(p)
     }
 
     /// The account changed hands: what was the other person's is put away, and the app begins anew without

@@ -34,7 +34,8 @@ public struct PhoneRoot: View {
             case .signIn: if let gate = app.gate { SignInPage(gate: gate).transition(.opacity) }
             case .who: WhoPage().transition(.opacity)
             case .pin(let p): PinPage(profile: p).transition(.opacity)
-            case .main: MainTabs().transition(.opacity)
+            // Another profile's are other pages: what was typed, scrolled to and laid open goes with the one who did.
+            case .main: MainTabs().id(app.active?.syncId).transition(.opacity)
             }
         }
         .id(ObjectIdentifier(app)).id(app.language)
