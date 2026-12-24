@@ -52,7 +52,7 @@ extension AppModel {
     /// From the sheet of sources to a page of Settings, which is a sheet as well: one goes before the other comes.
     func leaveSources(to page: String) {
         back()
-        Task { try? await Task.sleep(for: .milliseconds(450)); openSettings(page: page) }
+        Task { try? await Task.sleep(for: .milliseconds(450)); Way.shared.settings = .init(page: page) }
     }
 }
 

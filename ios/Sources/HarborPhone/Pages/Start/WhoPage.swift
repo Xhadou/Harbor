@@ -1,16 +1,29 @@
 import HarborKit
 import SwiftUI
 
+/// Who is watching: at every start, except with one profile without a PIN.
 struct WhoPage: View {
     @Environment(AppModel.self) private var app
+    /// Chosen while a child's profile is held by its parent's PIN.
+    @State private var asking: Profile?
+    @State private var adds = false
 
     var body: some View {
+        ZStack {
+            if let next = asking, let child = app.heldChild {
+                PinPad(profile: child, title: tr("Grown-ups only"), text: tr("Ask a grown-up to enter the parent PIN."), cancel: { ask(nil) }) { _ in app.choose(next, parentAllowed: true) }.transition(.opacity)
+            } else { all.transition(.opacity) }
+        }
+        .sheet(isPresented: $adds) { NewProfileSheet { app.choose($0, parentAllowed: true) }.environment(app) }
+    }
+
+    private var all: some View {
         ScrollView {
             VStack(spacing: 40) {
-                Text(tr("Who's watching?")).font(.largeTitle.bold()).multilineTextAlignment(.center)
+                Text(tr("Who's watching?")).font(.largeTitle.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                 CentredRows(cell: 132, gap: 24, lines: 28) {
                     ForEach(app.profiles, id: \.syncId) { p in
-                        Button { app.choose(p) } label: {
+                        Button { app.asksParent(before: p) ? ask(p) : app.choose(p) } label: {
                             VStack(spacing: 12) {
                                 Face(profile: p, size: 104)
                                 HStack(spacing: 5) {
@@ -21,6 +34,15 @@ struct WhoPage: View {
                         }
                         .buttonStyle(.sinks).accessibilityLabel(p.name)
                     }
+                    if app.canAddHere, !app.profiles.isEmpty {
+                        Button { adds = true } label: {
+                            VStack(spacing: 12) {
+                                Image(systemName: "plus").font(.largeTitle).foregroundStyle(Theme.inkMuted).frame(width: 104, height: 104).background(Theme.surface, in: .circle)
+                                Text(tr("Add profile")).font(.callout.weight(.medium)).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                            }
+                        }
+                        .buttonStyle(.sinks)
+                    }
                 }
                 .frame(maxWidth: 620)
             }
@@ -28,6 +50,8 @@ struct WhoPage: View {
         }
         .defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden).padding(.horizontal, 28)
     }
+
+    private func ask(_ p: Profile?) { withAnimation(Motion.quick) { asking = p } }
 }
 
 /// Cells of one width in rows, each row in the middle: also the last one, which may not be full.
@@ -58,69 +82,27 @@ struct CentredRows: Layout {
     }
 }
 
+/// A profile that opens only with its PIN.
 struct PinPage: View {
     let profile: Profile
     @Environment(AppModel.self) private var app
-    @State private var digits = ""
-    @State private var wrong = 0
-    @State private var waits = 0
 
     var body: some View {
-        VStack(spacing: 26) {
-            Face(profile: profile, size: 88)
-            Text(waits > 0 ? tr("Too many tries. Try again in {seconds}s.", ["seconds": waits]) : wrong > 0 && digits.isEmpty ? tr("Wrong PIN") : tr("Enter your PIN")).font(.headline).contentTransition(.opacity)
-            HStack(spacing: 18) { ForEach(0..<4, id: \.self) { i in Circle().fill(i < digits.count ? Theme.ink : .clear).stroke(Theme.ink.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14) } }
-                .modifier(Shake(turns: CGFloat(wrong))).animation(.linear(duration: 0.4), value: wrong).accessibilityElement().accessibilityValue("\(digits.count)")
-            VStack(spacing: 16) {
-                ForEach([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["<", "0", "x"]], id: \.self) { row in HStack(spacing: 24) { ForEach(row, id: \.self) { key($0) } } }
-            }
-            .environment(\.layoutDirection, .leftToRight).disabled(waits > 0).opacity(waits > 0 ? 0.4 : 1)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .sensoryFeedback(.error, trigger: wrong)
-        .task(id: wrong) {
-            while !Task.isCancelled {
-                waits = (app.pinWaitMs(profile) + 999) / 1000
-                if waits == 0 { break }
-                try? await Task.sleep(for: .seconds(1))
+        PinPad(profile: profile, title: tr("Enter {name}'s PIN", ["name": profile.name]), text: tr("Profile is locked. Enter the 4-digit PIN to continue."), cancel: app.cancelPin) { typed in
+            app.comeIn(profile)
+            // Asked once, and never where the PIN is a parent's.
+            guard typed, !app.hasParentPin(profile), let kind = FaceDoor.kind, !FaceDoor.shared.isOn(app, profile), app.store.string(asked) == nil else { return }
+            app.store.set("1", for: asked)
+            let app = app, profile = profile
+            Task {
+                // Asked over its Home, in its language: both are there once its settings are read.
+                for _ in 0..<100 where app.browse == nil { try? await Task.sleep(for: .milliseconds(100)) }
+                guard app.active?.syncId == profile.syncId else { return }
+                app.desk.question = Question(title: tr("Open {name} with {face}?", ["name": profile.name, "face": kind.name]), text: tr("Everyone whose face or finger opens this device could open the profile too."),
+                                             action: tr("Use {face}", ["face": kind.name]), dismiss: tr("Not now")) { FaceDoor.shared.allow(app, profile) }
             }
         }
     }
 
-    private func key(_ k: String) -> some View {
-        Button {
-            switch k {
-            case "<": app.cancelPin()
-            case "x": if !digits.isEmpty { digits.removeLast() }
-            default: type(k)
-            }
-        } label: {
-            Group {
-                switch k {
-                case "<": Image(systemName: "chevron.backward").font(.title3.weight(.semibold))
-                case "x": Image(systemName: "delete.backward").font(.title3)
-                default: Text(verbatim: k).font(.title)
-                }
-            }
-            .frame(width: 76, height: 76).background(k == "<" || k == "x" ? .clear : Theme.elevated, in: .circle).contentShape(.circle)
-        }
-        .buttonStyle(Sinks(to: 0.9)).accessibilityLabel(k == "<" ? tr("Back") : k == "x" ? tr("Delete") : k)
-    }
-
-    private func type(_ k: String) {
-        guard digits.count < 4 else { return }
-        digits += k
-        guard digits.count == 4 else { return }
-        let pin = digits
-        Task {
-            try? await Task.sleep(for: .milliseconds(140))
-            if app.tryPin(profile, pin) != .right { digits = ""; wrong += 1 }
-        }
-    }
-}
-
-private struct Shake: GeometryEffect {
-    var turns: CGFloat
-    var animatableData: CGFloat { get { turns } set { turns = newValue } }
-    func effectValue(size: CGSize) -> ProjectionTransform { ProjectionTransform(CGAffineTransform(translationX: sin(turns * .pi * 6) * 9, y: 0)) }
+    private var asked: String { "faceAsked.\(profile.syncId)" }
 }

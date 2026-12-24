@@ -17,7 +17,7 @@ struct MainTabs: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .says(app, above: 64)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
-        .sheet(item: $way.settings) { SettingsSheet(opening: $0).environment(app).says(app) }
+        .modifier(SettingsLayer(app: app))
         .fullScreenCover(item: Binding { app.playback } set: { if $0 == nil { app.closePlayer() } }) { PlayerPage(request: $0).environment(app) }
     }
 
@@ -105,12 +105,16 @@ struct StepPage: View {
     }
 }
 
-/// The profile that is on: Settings, and who is watching.
+/// The profile that is on: Settings, and who is watching. A child has only the way out.
 struct MeButton: View {
     @Environment(AppModel.self) private var app
     var body: some View {
         if let p = app.active {
-            Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
+            if p.kid {
+                Menu { Button(tr("Switch profile"), systemImage: "arrow.left.arrow.right") { app.switchProfile() } } label: { Face(profile: p, size: 34) }.accessibilityLabel(p.name)
+            } else {
+                Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
+            }
         }
     }
 }
