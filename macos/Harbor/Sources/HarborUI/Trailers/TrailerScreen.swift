@@ -274,6 +274,8 @@ private struct TrailerLine: View {
     /// Where along it the pointer is.
     @State private var at: CGFloat?
     @State private var asked = Date.distantPast
+    /// Where the pointer came to rest.
+    @State private var last: Task<Void, Never>?
 
     var body: some View {
         GeometryReader { g in
@@ -306,9 +308,13 @@ private struct TrailerLine: View {
                     guard to != held else { return }
                     held = to
                     // The picture goes along, a step at a time.
-                    if Date().timeIntervalSince(asked) > 0.08 { asked = Date(); go(to) }
+                    last?.cancel()
+                    if Date().timeIntervalSince(asked) > 0.08 { asked = Date(); go(to) } else {
+                        last = Task { if (try? await Task.sleep(for: .milliseconds(80))) != nil { asked = Date(); go(to) } }
+                    }
                 }
                 .onEnded { _ in
+                    last?.cancel()
                     if let held { go(held) }
                     Task { try? await Task.sleep(for: .milliseconds(250)); held = nil }
                 })
