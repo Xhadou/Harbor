@@ -154,5 +154,6 @@ Player/SubtitleLines.swift
 Player/TrackWords.swift
 Player/EpisodeBrowser.swift
 Browse/ContinueMenu.swift
+Browse/CurfewCount.swift
 Browse/PageLooks.swift
 Browse/ListWords.swift
