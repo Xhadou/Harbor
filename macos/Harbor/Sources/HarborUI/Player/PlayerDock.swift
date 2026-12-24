@@ -61,25 +61,25 @@ extension AppModel {
 
 /// Puts the player where it belongs: over the whole window, or small in its corner.
 struct PlayerPlace<Content: View>: View {
-    let app: AppModel
+    let dock: PlayerDock
     /// Given the height of the small picture; nil where it fills the window.
     @ViewBuilder let content: (CGFloat?) -> Content
-    @State private var room = CGSize.zero
     @Environment(\.layoutDirection) private var words
 
     var body: some View {
-        let dock = app.sideDock, size = dock.on ? DockFit.size(in: room, small: dock.small) : room, at = dock.on ? DockFit.origin(in: room, size, moved: dock.moved) : .zero
-        content(dock.on && room.width > 0 ? DockFit.film(in: room) : nil)
-            .environment(\.layoutDirection, words)
-            .clipShape(.rect(cornerRadius: dock.on ? DockFit.radius : 0))
-            .frame(width: room.width > 0 ? size.width : nil, height: room.width > 0 ? size.height : nil)
-            .background { if dock.on { RoundedRectangle(cornerRadius: DockFit.radius).fill(Theme.surface).shadow(color: .black.opacity(0.5), radius: 24, y: 12).transition(.opacity) } }
-            .offset(x: at.x, y: at.y)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
-            .ignoresSafeArea()
-            // The corner is the window's, whichever way the words run.
-            .environment(\.layoutDirection, .leftToRight)
+        // Read, not kept: a frame of the size the window had can grow with it, but never lets it shrink again.
+        GeometryReader { g in
+            let room = g.size, size = dock.on ? DockFit.size(in: room, small: dock.small) : room, at = dock.on ? DockFit.origin(in: room, size, moved: dock.moved) : .zero
+            content(dock.on ? DockFit.film(in: room) : nil)
+                .environment(\.layoutDirection, words)
+                .clipShape(.rect(cornerRadius: dock.on ? DockFit.radius : 0))
+                .frame(width: size.width, height: size.height)
+                .background { if dock.on { RoundedRectangle(cornerRadius: DockFit.radius).fill(Theme.surface).shadow(color: .black.opacity(0.5), radius: 24, y: 12).transition(.opacity) } }
+                .offset(x: at.x, y: at.y)
+        }
+        .ignoresSafeArea()
+        // The corner is the window's, whichever way the words run.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 

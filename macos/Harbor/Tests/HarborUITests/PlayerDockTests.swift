@@ -1,4 +1,5 @@
-import CoreGraphics
+import AppKit
+import SwiftUI
 import Testing
 @testable import HarborUI
 
@@ -30,4 +31,23 @@ struct PlayerDockTests {
     }
 
     @Test func foldedAwayItIsOnlyItsBars() { #expect(DockFit.size(in: room, small: true).height == DockFit.head + DockFit.foot) }
+
+    /// A film that kept the size of full screen was cut off on every side in its window.
+    @MainActor @Test func theFilmShrinksWithItsWindowAsItGrows() {
+        final class Seen { var size = CGSize.zero }
+        let seen = Seen(), dock = PlayerDock()
+        let host = NSHostingView(rootView: PlayerPlace(dock: dock) { _ in Color.black.onGeometryChange(for: CGSize.self) { $0.size } action: { seen.size = $0 } }.frame(minWidth: 640, minHeight: 480))
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1100, height: 700), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        host.sizingOptions = []
+        window.contentView = host
+        for size in [CGSize(width: 1100, height: 700), CGSize(width: 1470, height: 923), CGSize(width: 1100, height: 700), CGSize(width: 700, height: 600)] {
+            window.setContentSize(size)
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: .now + 0.1)
+            #expect(seen.size == size)
+        }
+        window.contentView = nil
+        window.close()
+    }
 }

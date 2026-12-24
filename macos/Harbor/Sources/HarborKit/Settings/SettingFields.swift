@@ -37,7 +37,7 @@ public enum SettingScope: Sendable {
         "controllerCursorSpeed", "controllerCursor", "controllerCursorImage", "controllerCursorSize", "controllerCursorEnabled",
         "controllerCursorHideMs", "controllerKeyboardSize", "controllerRepeatMs", "controllerInitialDelayMs", "keepFullscreenOnExit",
         "fullscreenRestorePosition", "fullscreenMode", "playerEngine", "playerExternalMpv", "playerExternalMpvPath", "playerExternalMpvArgs",
-        "pipBehavior", "playerHdrToSdr", "playerMacEdr", "playerDisplayPanel", "playerMotionInterp", "playerAnime4k", "playerAnime4kAnimeOnly",
+        "pipBehavior", "pipOnLeave", "playerHdrToSdr", "playerMacEdr", "playerDisplayPanel", "playerMotionInterp", "playerAnime4k", "playerAnime4kAnimeOnly",
         "playerAnime4kIndicator", "playerAnime4kShaders", "playerAnime4kMode", "playerAnime4kTier", "playerAnime4kFolder", "playerAnime4kOverride",
         "playerShaders", "playerMpvEmbed", "mpvExtraOptions", "mpvQuality", "mpvHwdec", "mpvRenderer", "uiGraphicsBackend", "mpvForceYuv420p",
         "mpvBufferBoost", "mpvBufferSize", "mpvTweaks", "playerSvp", "svpVpyPath", "svpScope", "svpTargetFps", "audioDevice", "bandwidthMbps",

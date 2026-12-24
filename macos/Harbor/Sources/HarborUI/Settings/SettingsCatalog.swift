@@ -194,7 +194,7 @@ enum SettingsCatalog {
 
     private static let general = SettingsPage(id: "general", label: trKey("General"), symbol: "gearshape", tabs: [
         SettingsTab(id: "playing", label: trKey("Playing"), sections: [
-            SettingsSection(group: trKey("Picture in picture"), rows: [pipStyle]),
+            SettingsSection(group: trKey("Picture in picture"), rows: [pipStyle, pipOnLeave]),
             SettingsSection(title: trKey("Play button behavior"),
                             subtitle: trKey("Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source."), rows: playFrom + [
                 segments("instantPlay", trKey("When you press Play"),

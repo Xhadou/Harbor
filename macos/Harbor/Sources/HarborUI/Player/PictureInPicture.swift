@@ -16,10 +16,17 @@ final class PictureInPicture {
     let captions = SubtitleWindow()
     @ObservationIgnored private weak var model: PlayerModel?
     @ObservationIgnored private var panel: PipPanel?
+    @ObservationIgnored private var flight: FilmFlight?
     @ObservationIgnored private var resting: Task<Void, Never>?
     @ObservationIgnored private var shape: CGFloat = 16 / 9
     /// Where it stood before it covered the screen.
     @ObservationIgnored private var small: NSRect?
+    /// It came by itself as Harbor was left, and goes by itself on the way back.
+    @ObservationIgnored private var alone = false
+    /// Harbor's window was put away for it.
+    @ObservationIgnored private var hid = false
+    /// macOS is taking the window out of full screen.
+    @ObservationIgnored private var shrinking: Task<Void, Never>?
     /// Where the viewer put it last, while Harbor runs.
     private static var kept: NSRect?
 
@@ -30,116 +37,171 @@ final class PictureInPicture {
     private var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     private var detached: Bool { model?.appModel?.settings?["pipBehavior"]?.string == "native" }
 
+    /// Harbor has been left for `app`, or for another desktop.
+    func harborLeft(for app: NSRunningApplication? = nil) {
+        Task {
+            // Not for what only comes up for a moment.
+            try? await Task.sleep(for: .milliseconds(250))
+            guard let model, let window = PlayerModel.window else { return }
+            let now = PipOnLeaving(wanted: model.appModel?.flag("pipOnLeave") == true, plays: model.playsHere && !on && panel == nil,
+                                   otherApp: !NSRunningApplication.current.isActive && app?.activationPolicy == .regular,
+                                   otherDesktop: window.isVisible && !window.isOnActiveSpace, hidden: window.isMiniaturized || !window.isVisible,
+                                   seenBeside: window.isOnActiveSpace && NSScreen.main != nil && NSScreen.main != window.screen)
+            if now.comes { alone = true; enter() }
+        }
+    }
+
+    /// Harbor is come back to.
+    func harborBack() {
+        guard on, alone else { return }
+        Task {
+            // Its desktop slides in first.
+            for _ in 0..<30 where !hid && PlayerModel.window?.isOnActiveSpace == false { try? await Task.sleep(for: .milliseconds(50)) }
+            if on, alone, hid || PlayerModel.window?.isOnActiveSpace == true { leave() }
+        }
+    }
+
     func enter() {
         guard !on, let model, !model.awaitingFrame, let window = PlayerModel.window else { return }
-        if window.styleMask.contains(.fullScreen) {
-            // A full-screen window can't be put aside; the film leaves once it is an ordinary one again.
-            Task { [weak self] in
-                for await _ in NotificationCenter.default.notifications(named: NSWindow.didExitFullScreenNotification) { break }
-                self?.enter()
-            }
-            window.toggleFullScreen(nil)
-            return
-        }
         on = true
+        if panel != nil { return lift(window) } // on its way back: it turns round
         let s = model.state
         shape = CGFloat(s.sourceWidth ?? 16) / CGFloat(max(s.sourceHeight ?? 9, 1))
-        let start = Self.fitted(shape, in: window.convertToScreen(window.contentLayoutRect.union(window.contentView?.bounds ?? .zero)))
+        let start = FilmFlight.fitted(shape, in: window.convertToScreen(window.contentLayoutRect.union(window.contentView?.bounds ?? .zero)))
         let panel = PipPanel(contentRect: start, shape: shape)
         self.panel = panel
         let content = PipContent()
-        content.wantsLayer = true
-        content.layer?.backgroundColor = NSColor.black.cgColor
-        content.layer?.cornerRadius = 12
-        content.layer?.masksToBounds = true
         content.moved = { [weak self] in self?.activity() }
         content.left = { [weak self] in self?.rest(after: 0.2) }
-        panel.contentView = content
         panel.twice = { [weak self] in self?.toggleFull() }
-        model.player.showVideo(in: content)
         let chrome = NSHostingView(rootView: PipControls(pip: self, model: model).panelHost(closesOn: model.request.id)
             .environment(\.layoutDirection, Words.current.language == "ar" ? .rightToLeft : .leftToRight).preferredColorScheme(.dark))
-        chrome.frame = content.bounds
-        chrome.autoresizingMask = [.width, .height]
-        content.addSubview(chrome)
-        panel.setFrame(start, display: true)
+        let flight = FilmFlight(panel, content: content, chrome: chrome, shape: shape)
+        self.flight = flight
+        // Seen from another desktop it doesn't fly: it comes up where it will stand.
+        let there = Self.kept ?? Self.corner(shape, on: NSScreen.main), flies = window.isOnActiveSpace
+        panel.setFrame(flies ? start : there, display: true)
+        if !flies { panel.alphaValue = 0 }
+        let left = model.player.handVideo(to: flight.film)
         panel.orderFrontRegardless()
         model.tools.closePanel()
         model.controlsShown = false
         if model.appModel?.settings?["subShowInPip"]?.bool == false { model.player.set("sub-visibility", "no") }
-        if detached {
-            withAnimation(Motion.pick(.easeOut(duration: 0.3), reduce: reduceMotion)) { model.appModel?.playingAside = true }
-            WindowButtons.show(true)
-        } else {
-            fade(window, to: 0) { window.orderOut(nil) }
+        Task {
+            // The same picture stands over the player's before that goes, and the film sets off.
+            try? await Task.sleep(for: .milliseconds(34))
+            left?.removeFromSuperview()
+            if on { lift(window) }
         }
-        move(panel, to: Self.kept ?? Self.corner(shape, on: window.screen))
-        activity()
+    }
+
+    private func lift(_ window: NSWindow) {
+        guard let model, let flight else { return }
+        // One that is on a desktop of its own, or was only left, stays as it is there.
+        let stays = !window.isOnActiveSpace || (alone && window.styleMask.contains(.fullScreen))
+        hid = !stays && !detached
+        let whole = !stays && window.styleMask.contains(.fullScreen)
+        if whole || hid { fade(window, to: 0) { [weak self] in if let self, self.on, self.hid, !whole { window.orderOut(nil) } } }
+        guard window.isOnActiveSpace else { return flight.appear() }
+        flight.fly(to: Self.kept ?? Self.corner(shape, on: window.screen)) { [weak self] in
+            guard let self else { return }
+            if !alone { activity() }
+            if whole { shrink(window) }
+        }
+        // Only now: drawing a whole page would hold the film's first steps up.
+        if detached, !stays {
+            withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { model.appModel?.playingAside = true }
+            WindowButtons.show(true)
+        }
+    }
+
+    /// Out of full screen once the film has landed: macOS moves whole desktops for it, and the film would be shaken on its way.
+    private func shrink(_ window: NSWindow) {
+        guard on, window.styleMask.contains(.fullScreen) else { return }
+        var out = false
+        let told = NotificationCenter.default.addObserver(forName: NSWindow.didExitFullScreenNotification, object: window, queue: .main) { _ in MainActor.assumeIsolated { out = true } }
+        shrinking = Task { [weak self] in
+            // Not for ever, should macOS keep it as it is.
+            for _ in 0..<80 where !out { try? await Task.sleep(for: .milliseconds(50)) }
+            NotificationCenter.default.removeObserver(told)
+            guard let self else { return }
+            shrinking = nil
+            guard !window.styleMask.contains(.fullScreen) else { return fade(window, to: 1) {} }
+            // It can't be put aside before it is an ordinary one again.
+            if on, hid { window.orderOut(nil) } else { fade(window, to: 1) {} }
+        }
+        window.toggleFullScreen(nil)
     }
 
     /// The film goes back into Harbor.
     func leave() {
-        guard on, let model, let panel else { return }
-        on = false
+        guard on, let model, let panel, let flight else { return }
+        // The window has no place of its own until macOS is done with it.
+        if let shrinking { Task { await shrinking.value; if self.shrinking == nil { leave() } }; return }
+        on = false; alone = false
         captions.close()
         resting?.cancel()
         controls = false
-        Self.kept = small ?? panel.frame
+        Self.kept = small ?? flight.place
         settle(panel)
         guard let window = PlayerModel.window else { return finish() }
         if window.isMiniaturized { window.deminiaturize(nil) }
-        if !detached || !window.isVisible { window.alphaValue = 0; window.orderFront(nil); fade(window, to: 1) {} }
-        move(panel, to: Self.fitted(shape, in: window.convertToScreen(window.contentView?.bounds ?? .zero))) { [weak self] in
-            // The player is there again behind the picture before the picture goes into it.
-            model.appModel?.playingAside = false
-            Task {
-                try? await Task.sleep(for: .milliseconds(60))
-                window.makeKeyAndOrderFront(nil)
-                NSApp.activate()
-                panel.orderFrontRegardless()
-                self?.finish()
-                model.activity()
-            }
+        if !window.isVisible { window.alphaValue = 0; window.orderFront(nil) }
+        if window.alphaValue < 1 || hid { fade(window, to: 1) {} }
+        flight.fly(to: FilmFlight.fitted(shape, in: window.convertToScreen(window.contentView?.bounds ?? .zero)), square: true) { [weak self] in
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            panel.orderFrontRegardless()
+            self?.finish()
+            model.activity()
         }
+        // The player's black comes in under the film while it grows.
+        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { model.appModel?.playingAside = false }
     }
 
+    /// The player shows the film again behind the small window before that goes.
     private func finish() {
         model?.player.set("sub-visibility", "yes")
-        model?.player.returnVideo()
-        panel?.orderOut(nil)
-        panel = nil
+        _ = model?.player.returnVideo()
+        let last = panel
+        panel = nil; flight = nil
+        Task {
+            try? await Task.sleep(for: .milliseconds(50))
+            last?.orderOut(nil)
+        }
     }
 
     /// Playback ended or was closed from the small window: Harbor comes back without it.
     func end() {
         resting?.cancel()
         guard let panel else { return }
-        on = false
+        on = false; alone = false
         captions.close()
-        Self.kept = small ?? panel.frame
+        Self.kept = small ?? flight?.place ?? panel.frame
         full = false; small = nil
-        self.panel = nil
+        self.panel = nil; flight = nil
         model?.appModel?.playingAside = false
         fade(panel, to: 0) { panel.orderOut(nil) }
-        if let window = PlayerModel.window, !window.isVisible { window.alphaValue = 0; window.makeKeyAndOrderFront(nil); fade(window, to: 1) {} }
+        guard let window = PlayerModel.window else { return }
+        if !window.isVisible { window.alphaValue = 0; window.makeKeyAndOrderFront(nil) }
+        if window.alphaValue < 1 || hid { fade(window, to: 1) {} }
     }
 
     // MARK: The whole screen
 
     /// Over the menu bar and the Dock, and back to where it was (pip-chrome.tsx "Fullscreen").
     func toggleFull() {
-        guard on, let panel, let screen = panel.screen ?? NSScreen.main else { return }
+        guard on, let panel, let flight, let screen = panel.screen ?? NSScreen.main else { return }
         PanelDesk.of(panel)?.closeAll()
         if full {
             let back = small ?? Self.corner(shape, on: screen)
             settle(panel)
-            move(panel, to: back)
+            flight.fly(to: back)
         } else {
-            small = panel.frame
+            small = flight.place
             withAnimation(Motion.quick) { full = true }
             panel.fills(true)
-            panel.contentView?.layer?.cornerRadius = 0
-            move(panel, to: screen.frame)
+            flight.fly(to: screen.frame, whole: true)
         }
         activity()
     }
@@ -150,7 +212,6 @@ final class PictureInPicture {
         withAnimation(Motion.quick) { full = false }
         small = nil
         panel.fills(false)
-        panel.contentView?.layer?.cornerRadius = 12
     }
 
     /// Escape: out of the whole screen first, then back into Harbor.
@@ -179,19 +240,6 @@ final class PictureInPicture {
 
     // MARK: Moving
 
-    private func move(_ panel: NSWindow, to frame: NSRect, then: (@MainActor () -> Void)? = nil) {
-        guard !reduceMotion else {
-            panel.setFrame(frame, display: true)
-            then?()
-            return
-        }
-        NSAnimationContext.runAnimationGroup { c in
-            c.duration = 0.42
-            c.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.2, 1)
-            panel.animator().setFrame(frame, display: true)
-        } completionHandler: { MainActor.assumeIsolated { then?() } }
-    }
-
     private func fade(_ window: NSWindow, to alpha: CGFloat, then: @escaping @MainActor () -> Void) {
         NSAnimationContext.runAnimationGroup { c in
             c.duration = reduceMotion ? 0.12 : 0.28
@@ -204,14 +252,26 @@ final class PictureInPicture {
         let width: CGFloat = 480, height = width / shape
         return NSRect(x: v.maxX - width - 24, y: v.minY + 24, width: width, height: height)
     }
+}
 
-    private static func fitted(_ shape: CGFloat, in r: NSRect) -> NSRect {
-        let width = min(r.width, r.height * shape), height = width / shape
-        return NSRect(x: r.midX - width / 2, y: r.midY - height / 2, width: width, height: height)
-    }
+/// Whether the film goes into its small window by itself as Harbor is left.
+struct PipOnLeaving {
+    var wanted: Bool
+    /// The film runs in Harbor's window: not paused, not on a television, not docked, not over.
+    var plays: Bool
+    var otherApp = false, otherDesktop = false
+    /// In the Dock or closed: that rests the film.
+    var hidden = false
+    /// Still whole on another display than the one that is used now.
+    var seenBeside = false
+
+    var comes: Bool { wanted && plays && !hidden && (otherDesktop || (otherApp && !seenBeside)) }
 }
 
 extension PlayerModel {
+    /// The film runs, and in this window.
+    var playsHere: Bool { !closed && !resting && !awaitingFrame && !state.paused && !state.ended && !cast.active && prompt == nil && appModel?.playerCovers == true && appModel?.sideDock.on != true }
+
     func togglePictureInPicture() { if pip.on { pip.leave() } else if !cast.onScreen { pip.enter() } }
 }
 

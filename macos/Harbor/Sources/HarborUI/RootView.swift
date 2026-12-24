@@ -43,7 +43,7 @@ private struct RootPages: View {
             }
             if let request = model.playback {
                 let away = model.playingAside && !model.sideDock.on
-                PlayerPlace(app: model) { PlayerScreen(app: model, request: request, film: $0) }
+                PlayerPlace(dock: model.sideDock) { PlayerScreen(app: model, request: request, film: $0) }
                     .opacity(away ? 0 : 1)
                     .allowsHitTesting(!away)
                     .accessibilityHidden(away)

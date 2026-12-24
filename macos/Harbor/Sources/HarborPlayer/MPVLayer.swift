@@ -139,8 +139,22 @@ extension Player {
         videoView?.layer?.masksToBounds = radius > 0
     }
 
+    /// Shows the film in another view, on a surface of its own that has the picture already. The old one keeps its
+    /// last picture until what is handed back is taken away, so nothing is black in between.
+    public func handVideo(to place: NSView) -> NSView? {
+        guard let renderer, let old = videoLayer, let was = videoView else { showVideo(in: place); return nil }
+        let layer = MPVLayer(renderer: renderer, hdr: old.hdr)
+        layer.contentsScale = old.contentsScale
+        videoView = nil
+        videoLayer = layer
+        showVideo(in: place)
+        layer.display()
+        renderer.show(in: layer)
+        return was
+    }
+
     /// Back to the view SwiftUI shows it in.
-    public func returnVideo() { if let home { showVideo(in: home) } }
+    public func returnVideo() -> NSView? { home.flatMap { handVideo(to: $0) } }
 }
 
 /// Keeps the layer's pixel scale in step with the screen the window is on.

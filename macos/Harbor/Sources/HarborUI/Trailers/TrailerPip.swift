@@ -13,6 +13,7 @@ final class TrailerPip {
     /// Where the picture stands on the screen, in its window.
     @ObservationIgnored var place = CGRect.zero
     @ObservationIgnored private var panel: TrailerPanel?
+    @ObservationIgnored private var flight: FilmFlight?
     @ObservationIgnored private weak var player: Player?
     @ObservationIgnored private weak var window: NSWindow?
     @ObservationIgnored private var resting: Task<Void, Never>?
@@ -21,7 +22,7 @@ final class TrailerPip {
 
     /// `press` plays, rests or starts it again; `exit` is asked for from the small window.
     func enter(_ player: Player, name: String, press: @escaping () -> Void) {
-        guard !on, let window = NSApp.keyWindow ?? NSApp.mainWindow, let content = window.contentView else { return }
+        guard !on, panel == nil, let window = NSApp.keyWindow ?? NSApp.mainWindow, let content = window.contentView else { return }
         self.player = player
         self.window = window
         let s = player.state, shape = CGFloat(s.sourceWidth ?? 16) / CGFloat(max(s.sourceHeight ?? 9, 1))
@@ -29,38 +30,39 @@ final class TrailerPip {
         let panel = TrailerPanel(contentRect: start, shape: shape)
         self.panel = panel
         let view = TrailerPanelView()
-        view.wantsLayer = true
-        view.layer?.backgroundColor = NSColor.black.cgColor
-        view.layer?.cornerRadius = 12
-        view.layer?.masksToBounds = true
         view.moved = { [weak self] in self?.activity() }
         view.left = { [weak self] in self?.rest(after: 0.2) }
         view.key = { [weak self] in self?.key($0, press) ?? false }
-        panel.contentView = view
-        player.showVideo(in: view)
         let chrome = NSHostingView(rootView: TrailerPipControls(pip: self, state: player.state, name: name, press: press))
-        chrome.frame = view.bounds
-        chrome.autoresizingMask = [.width, .height]
-        view.addSubview(chrome)
+        let flight = FilmFlight(panel, content: view, chrome: chrome, shape: shape)
+        self.flight = flight
         panel.setFrame(start, display: true)
+        let left = player.handVideo(to: flight.film)
         panel.orderFrontRegardless()
-        withAnimation(Motion.quick) { on = true }
+        on = true
         let v = (window.screen ?? NSScreen.main)?.visibleFrame ?? content.bounds, width: CGFloat = 420
-        move(panel, to: Self.kept ?? NSRect(x: v.maxX - width - 24, y: v.minY + 24, width: width, height: width / shape))
-        activity()
+        let there = Self.kept ?? NSRect(x: v.maxX - width - 24, y: v.minY + 24, width: width, height: width / shape)
+        Task { [self] in
+            try? await Task.sleep(for: .milliseconds(34))
+            left?.removeFromSuperview()
+            if on { flight.fly(to: there) { [weak self] in self?.activity() } }
+        }
     }
 
     func leave() {
-        guard on, let panel else { return }
+        guard on, let panel, let flight else { return }
         withAnimation(Motion.quick) { on = false; controls = false }
         resting?.cancel()
-        Self.kept = panel.frame
+        Self.kept = flight.place
         window?.makeKeyAndOrderFront(nil)
         panel.orderFrontRegardless()
-        move(panel, to: here(panel.frame.width / max(panel.frame.height, 1)) ?? panel.frame) { [weak self] in
-            self?.player?.returnVideo()
-            panel.orderOut(nil)
-            self?.panel = nil
+        flight.fly(to: here(flight.place.width / max(flight.place.height, 1)) ?? flight.place, square: true) { [weak self] in
+            _ = self?.player?.returnVideo()
+            self?.panel = nil; self?.flight = nil
+            Task {
+                try? await Task.sleep(for: .milliseconds(50))
+                panel.orderOut(nil)
+            }
         }
     }
 
@@ -69,8 +71,8 @@ final class TrailerPip {
         resting?.cancel()
         on = false
         guard let panel else { return }
-        Self.kept = panel.frame
-        self.panel = nil
+        Self.kept = flight?.place ?? panel.frame
+        self.panel = nil; flight = nil
         NSAnimationContext.runAnimationGroup { c in
             c.duration = reduceMotion ? 0.12 : 0.28
             panel.animator().alphaValue = 0
@@ -106,15 +108,6 @@ final class TrailerPip {
             guard !Task.isCancelled, let self, player?.state.paused == false else { return }
             withAnimation(.easeOut(duration: 0.3)) { self.controls = false }
         }
-    }
-
-    private func move(_ panel: NSWindow, to frame: NSRect, then: (@MainActor () -> Void)? = nil) {
-        guard !reduceMotion else { panel.setFrame(frame, display: true); then?(); return }
-        NSAnimationContext.runAnimationGroup { c in
-            c.duration = 0.42
-            c.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.2, 1)
-            panel.animator().setFrame(frame, display: true)
-        } completionHandler: { MainActor.assumeIsolated { then?() } }
     }
 }
 

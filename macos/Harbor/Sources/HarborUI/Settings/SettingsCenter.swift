@@ -302,7 +302,7 @@ let deviceDefaults: JSON.Object = [
     "mpvQuality": "balanced", "mpvHwdec": "auto", "mpvForceYuv420p": false, "mpvBufferSize": "auto", "mpvTweaks": .object([:]),
     "mpvExtraOptions": "", "trayAlwaysOnTop": false, "pauseMinimized": true, "pauseUnfocused": false, "audioDevice": "",
     "playerHdrToSdr": true, "playerDisplayPanel": "auto",
-    "localPlaybackMode": "ask", "pipBehavior": "resize", "downloadDir": "", "downloadCreateFolders": false, "localSubtitleFolder": "",
+    "localPlaybackMode": "ask", "pipBehavior": "resize", "pipOnLeave": true, "downloadDir": "", "downloadCreateFolders": false, "localSubtitleFolder": "",
     "playerDiskCache": false, "playerDiskCacheDir": "", "playerDiskCacheMaxGb": 5,
     "torrentsDisabled": true, "directTorrentStream": true, "p2pAutoConsent": false,
     "keepStreamDownloadsInBackground": false, "deferTorrentEngine": false, "remoteStreamServerUrl": "", "remoteStreamServerStrict": false,

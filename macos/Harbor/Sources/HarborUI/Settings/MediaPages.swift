@@ -12,6 +12,10 @@ extension SettingsCatalog {
         trKey("Resize shrinks the Harbor window itself, so the app goes with it. Detached moves the video into its own floating window and hands Harbor back to you, so you can keep browsing while it plays."),
         [("resize", trKey("Resize")), ("native", trKey("Detached"))])
 
+    static let pipOnLeave = toggle(
+        "pipOnLeave", trKey("Start when you leave Harbor"),
+        trKey("Switch to another app or desktop and the film goes on in the small window. Come back and it returns to Harbor."))
+
     static let downloads = SettingsSection(
         title: trKey("Downloads"), subtitle: trKey("Choose where videos are saved, and how their folders are organized."), rows: [
             SettingsRow(id: "downloadDir", label: trKey("Download folder"), control: .folder { AppPaths.downloads.path(percentEncoded: false).withoutEndSlash }),

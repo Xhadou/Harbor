@@ -72,6 +72,8 @@ final class PlayerModel {
     /// Paused because the window was put away, so it goes on when it is back.
     @ObservationIgnored private var pausedAway = false
     @ObservationIgnored private var watchers: [NSObjectProtocol] = []
+    @ObservationIgnored private var spaceWatch: NSObjectProtocol?
+    @ObservationIgnored private var frontWatch: NSObjectProtocol?
     @ObservationIgnored private var scrobblers: [Scrobbler] = []
     @ObservationIgnored private(set) var rules = TrackRules()
     /// mpv options typed under Settings › mpv.conf: nothing else sets these.
@@ -743,7 +745,8 @@ final class PlayerModel {
     func activity() {
         lastActivity = Date()
         unattended = 0
-        if !controlsShown, !end.on { controlsShown = true }
+        // The small window has its own.
+        if !controlsShown, !end.on, !pip.on { controlsShown = true }
     }
 
     private var controlsMayGo: Bool {
@@ -959,6 +962,18 @@ final class PlayerModel {
             // Behind another app the film stands alone, and still does on the way back.
             if !m.awaitingFrame, m.controlsMayGo { m.controlsShown = false }
         }
+        let spaces = NSWorkspace.shared.notificationCenter
+        spaceWatch = spaces.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let window = Self.window else { return }
+                if window.isOnActiveSpace { if NSApp.isActive { self.pip.harborBack() } } else { self.pip.harborLeft() }
+            }
+        }
+        frontWatch = spaces.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] n in
+            let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            MainActor.assumeIsolated { if let self, let app, app != .current { self.pip.harborLeft(for: app) } }
+        }
+        on(NSApplication.didBecomeActiveNotification) { $0.pip.harborBack() }
         on(NSApplication.didBecomeActiveNotification) { m in if !m.controlsShown, !m.state.paused { Self.hidePointer() } }
         on(NSWindow.didDeminiaturizeNotification) { $0.back() }
         on(NSApplication.didBecomeActiveNotification) { if NSApp.windows.allSatisfy({ !$0.isMiniaturized }) { $0.back() } }
@@ -1199,6 +1214,7 @@ final class PlayerModel {
         let left = state.ended || cast.active || PlaceholderClip.tooShort(state.duration) ? nil : state.durationMs.map { (atMs, $0) }
         endScrobbles()
         watchers.forEach { NotificationCenter.default.removeObserver($0) }
+        for w in [spaceWatch, frontWatch] { if let w { NSWorkspace.shared.notificationCenter.removeObserver(w) } }
         live?.end()
         room?.end(movingOn: party?.isMovingOn ?? false)
         party?.closed()

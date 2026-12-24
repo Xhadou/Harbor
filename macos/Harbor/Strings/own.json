@@ -10202,5 +10202,39 @@
     "es": "Abrir la colección",
     "tr": "Koleksiyonu aç",
     "vi": "Mở bộ sưu tập"
+  },
+  "Start when you leave Harbor": {
+    "ar": "ابدأ عند مغادرة Harbor",
+    "zh": "离开 Harbor 时启动",
+    "fr": "Démarrer quand vous quittez Harbor",
+    "de": "Starten, wenn du Harbor verlässt",
+    "hi": "Harbor से बाहर जाने पर शुरू करें",
+    "id": "Mulai saat Anda meninggalkan Harbor",
+    "it": "Avvia quando lasci Harbor",
+    "ja": "Harborを離れたときに開始",
+    "ko": "Harbor를 벗어나면 시작",
+    "pl": "Uruchamiaj po wyjściu z Harbor",
+    "pt": "Iniciar quando você sair do Harbor",
+    "ru": "Запускать при уходе из Harbor",
+    "es": "Iniciar al salir de Harbor",
+    "tr": "Harbor'dan ayrılınca başlat",
+    "vi": "Bắt đầu khi bạn rời Harbor"
+  },
+  "Switch to another app or desktop and the film goes on in the small window. Come back and it returns to Harbor.": {
+    "ar": "انتقل إلى تطبيق أو سطح مكتب آخر ويستمر الفيلم في النافذة الصغيرة. ارجع فيعود إلى Harbor.",
+    "zh": "切换到其他应用或桌面时，影片会在小窗口中继续播放。回来后，它会回到 Harbor。",
+    "fr": "Passez à une autre app ou un autre bureau et le film continue dans la petite fenêtre. Revenez et il retourne dans Harbor.",
+    "de": "Wechsle zu einer anderen App oder einem anderen Schreibtisch und der Film läuft im kleinen Fenster weiter. Kommst du zurück, kehrt er zu Harbor zurück.",
+    "hi": "किसी दूसरे ऐप या डेस्कटॉप पर जाएँ और फ़िल्म छोटी विंडो में चलती रहेगी। वापस आने पर वह Harbor में लौट आएगी।",
+    "id": "Beralihlah ke aplikasi atau desktop lain dan film berlanjut di jendela kecil. Kembalilah dan film kembali ke Harbor.",
+    "it": "Passa a un'altra app o a un'altra scrivania e il film continua nella finestra piccola. Torna e il film rientra in Harbor.",
+    "ja": "別のアプリやデスクトップに切り替えると、映画は小さなウインドウで続きます。戻ると、Harborに戻ります。",
+    "ko": "다른 앱이나 데스크탑으로 전환하면 영화가 작은 창에서 계속 재생됩니다. 돌아오면 Harbor로 되돌아갑니다.",
+    "pl": "Przełącz się na inną aplikację lub biurko, a film będzie dalej grał w małym oknie. Gdy wrócisz, film wróci do Harbor.",
+    "pt": "Mude para outro app ou outra mesa e o filme continua na janela pequena. Volte e ele retorna ao Harbor.",
+    "ru": "Перейдите в другое приложение или на другой рабочий стол, и фильм продолжится в маленьком окне. Вернитесь, и он вернётся в Harbor.",
+    "es": "Cambia a otra app u otro escritorio y la película sigue en la ventana pequeña. Al volver, regresa a Harbor.",
+    "tr": "Başka bir uygulamaya veya masaüstüne geçtiğinizde film küçük pencerede devam eder. Geri döndüğünüzde Harbor'a döner.",
+    "vi": "Chuyển sang ứng dụng hoặc màn hình nền khác và phim tiếp tục trong cửa sổ nhỏ. Quay lại thì phim trở về Harbor."
   }
 }
