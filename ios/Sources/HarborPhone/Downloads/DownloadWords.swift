@@ -16,17 +16,14 @@ import HarborKit
         return alone ? d.name : d.episodeName.map { "\(e) · \($0)" } ?? e
     }
 
-    static func line(_ d: DownloadItem, speed: Double = 0, waits: DownloadNet.Wait? = nil, resumeMs: Int? = nil) -> String {
+    /// `waits`: nothing comes for now, and why is said over all of them.
+    static func line(_ d: DownloadItem, speed: Double = 0, waits: Bool = false, resumeMs: Int? = nil) -> String {
         switch d.status {
-        case .done: TitleLine.joined([d.label, size(d.bytes), resumeMs.map { tr("Resume from {time}", ["time": clockText(Double($0) / 1000)]) }])
+        case .done: TitleLine.joined([d.label?.components(separatedBy: " · ").first, size(d.bytes), resumeMs.map { tr("Resume from {time}", ["time": clockText(Double($0) / 1000)]) }])
         case .error, .interrupted, .canceled: d.error ?? FetchTrouble.network.words
         case .paused: TitleLine.joined([tr("Paused"), so(d)])
         case .downloading:
-            switch waits {
-            case .offline: TitleLine.joined([tr("You're offline"), so(d)])
-            case .wifi: TitleLine.joined([tr("Waiting for Wi-Fi"), so(d)])
-            case nil: d.received == 0 ? tr("Queued") : TitleLine.joined([so(d), DownloadText.left(d, speed: speed)])
-            }
+            d.received == 0 ? tr("Queued") : TitleLine.joined([so(d), waits ? nil : DownloadText.left(d, speed: speed)])
         }
     }
 

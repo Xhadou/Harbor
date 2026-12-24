@@ -31,6 +31,7 @@ struct DownloadRow: View {
                     Text(DownloadWords.name(item, alone: !here)).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
                     if !here, let e = DownloadWords.episode(item) { Text(TitleLine.joined([e, item.episodeName])).font(.subheadline).foregroundStyle(Theme.inkMuted).lineLimit(1) }
                     Text(line).font(.footnote).monospacedDigit().foregroundStyle(item.status == .error ? Theme.danger : Theme.inkMuted).contentTransition(.opacity)
+                        .lineLimit(failed || type.isAccessibilitySize ? nil : 1).minimumScaleFactor(failed ? 1 : 0.8)
                     if failed, !edits { again }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -42,15 +43,12 @@ struct DownloadRow: View {
 
     private var failed: Bool { [.error, .interrupted].contains(item.status) }
     private var line: String {
-        DownloadWords.line(item, speed: center.speeds[item.id] ?? 0, waits: center.waits, resumeMs: here ? app.resumeMs(TitleRef(item), videoId: item.videoId) : nil)
+        DownloadWords.line(item, speed: center.speeds[item.id] ?? 0, waits: center.waits != nil, resumeMs: here ? app.resumeMs(TitleRef(item), videoId: item.videoId) : nil)
     }
 
-    @ViewBuilder private var picture: some View {
-        if item.season != nil {
-            Art(url: item.thumbnail, or: item.background, side: 116).frame(width: 116, height: 65).clipShape(.rect(cornerRadius: 10))
-        } else {
-            Art(url: item.poster, side: 87).frame(width: 58, height: 87).clipShape(.rect(cornerRadius: 8))
-        }
+    private var picture: some View {
+        // All of one shape, so that the words beside them stand in one line.
+        Art(url: item.thumbnail ?? item.background, or: item.poster, side: 104).frame(width: 104, height: 58).clipShape(.rect(cornerRadius: 10))
     }
 
     private var again: some View {

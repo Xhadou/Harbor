@@ -17,7 +17,7 @@ struct SeasonDownloadSheet: View {
                         Text(request.title.name).font(.title2.bold())
                         Text("\(name) · \(episodeCount(request.season.count))").font(.subheadline).foregroundStyle(Theme.inkMuted)
                     }
-                    MainButton(tr("Download episode by episode"), symbol: "arrow.down") { go { $0.takeEach() } }
+                    MainButton(tr("Download this season"), symbol: "arrow.down") { go { $0.takeEach() } }
                 }
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
             }
@@ -34,7 +34,7 @@ struct SeasonDownloadSheet: View {
                     .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
         }
-        .listStyle(.insetGrouped).scrollContentBackground(.hidden).contentMargins(.top, 6, for: .scrollContent)
+        .listStyle(.insetGrouped).scrollContentBackground(.hidden).contentMargins(.top, 6, for: .scrollContent).scrollEdgeEffectHidden(true, for: .top)
         .task {
             let s = season ?? SeasonDownload(app: app, request: request)
             season = s

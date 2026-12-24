@@ -36,6 +36,26 @@ struct DownloadRuleTests {
         #expect(try p.folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
     }
 
+    /// Somebody else signs in here, then the first one again; at last the account is deleted.
+    @Test func savedFilesGoAndComeWithTheirAccount() throws {
+        let base = folder(), store = MemoryStore(), secrets = MemoryStore(), owner = DeviceOwner(store: store, secrets: secrets)
+        let p = DownloadPlace(folder: base.appending(path: "Downloads", directoryHint: .isDirectory)), d = item("film", in: p.folder)
+        func settle() { _ = ParkedAccounts(store: store, secrets: secrets, folder: base).settle() }
+        owner.claim("ann")
+        p.keep([d])
+        try Data(count: 10).write(to: d.file)
+        for who in ["bob", "ann"] {
+            owner.hold(SignedSession(token: who, refresh: who, id: who, username: who, wrapKey: who))
+            settle()
+            #expect(p.kept().map(\.id) == (who == "ann" ? ["film"] : []))
+            #expect(FileManager.default.fileExists(atPath: d.path) == (who == "ann"))
+        }
+        #expect(try p.folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        owner.erase("ann")
+        settle()
+        #expect(p.kept().isEmpty && !FileManager.default.fileExists(atPath: d.path))
+    }
+
     @Test func aFileNoDownloadStandsForIsRemoved() throws {
         let p = DownloadPlace(folder: folder()), d = item("film", in: p.folder), half = item("half", in: p.folder, status: .paused)
         p.keep([d, half])
