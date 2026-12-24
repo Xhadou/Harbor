@@ -82,7 +82,7 @@ import Testing
         let http = StubHTTP { r in
             r.url.contains("kitsu_id=20") ? Self.ok(#"{"mappings":{"imdb_id":"tt1"},"episodes":{"2":{"seasonNumber":2,"episodeNumber":14},"3":{}}}"#) : HTTPResponse(404, "")
         }
-        let entries = AnimeEntries(http: http, store: MemoryStore())
+        let entries = AnimeSourceNames(http: http, store: MemoryStore())
         let two = await entries.imdb(kitsu: 20, episode: 2), film = await entries.imdb(kitsu: 20, episode: nil)
         #expect(two?.id == "tt1" && two?.at == SeasonEpisode(season: 2, episode: 14) && film?.id == "tt1" && film?.at == nil)
         let unnumbered = await entries.imdb(kitsu: 20, episode: 3), unknown = await entries.imdb(kitsu: 21, episode: 1)

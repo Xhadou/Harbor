@@ -7,15 +7,18 @@ public struct TitleRatings: Hashable, Sendable {
     public var letterboxd: Double?
     public var metacritic: Int?
     public var trakt: Int?
+    /// Simkl's out of ten, and MDBList's own out of a hundred.
+    public var simkl: Double?
+    public var mdblist: Double?
     /// IMDb's score as OMDb has it: the one shown, when there is a key.
     public var imdb: String?
 
-    public init(rtCritics: Int? = nil, rtAudience: Int? = nil, letterboxd: Double? = nil, metacritic: Int? = nil, trakt: Int? = nil, imdb: String? = nil) {
+    public init(rtCritics: Int? = nil, rtAudience: Int? = nil, letterboxd: Double? = nil, metacritic: Int? = nil, trakt: Int? = nil, simkl: Double? = nil, mdblist: Double? = nil, imdb: String? = nil) {
         self.rtCritics = rtCritics; self.rtAudience = rtAudience; self.letterboxd = letterboxd
-        self.metacritic = metacritic; self.trakt = trakt; self.imdb = imdb
+        self.metacritic = metacritic; self.trakt = trakt; self.simkl = simkl; self.mdblist = mdblist; self.imdb = imdb
     }
 
-    public var isEmpty: Bool { rtCritics == nil && rtAudience == nil && letterboxd == nil && metacritic == nil && trakt == nil && imdb == nil }
+    public var isEmpty: Bool { rtCritics == nil && rtAudience == nil && letterboxd == nil && metacritic == nil && trakt == nil && simkl == nil && mdblist == nil && imdb == nil }
 }
 
 /// An anime's own two numbers: MyAnimeList's score, and IMDb's (OMDb's, else the backup's).
@@ -73,6 +76,8 @@ public enum Ratings {
             letterboxd: mdbScore("letterboxd"),
             metacritic: mdbScore("metacritic").map(Num.javaRound) ?? metascore,
             trakt: mdbScore("trakt").map(Num.javaRound),
+            simkl: mdbScore("simkl").map { $0 > 10 ? $0 / 10 : $0 },
+            mdblist: ["score_average", "scoreaverage", "score"].lazy.compactMap { mdb?[$0]?.double.flatMap { $0 > 0 ? $0 : nil } }.first,
             imdb: omdb?["imdbRating"]?.text.flatMap { Num.double($0) != nil ? $0 : nil }
         )
     }

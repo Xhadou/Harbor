@@ -20,10 +20,21 @@ final class TitleModel {
     var arrived = false
     var extras: TitleExtras?
     var ratings: TitleRatings?
+    /// MyAnimeList's score of an anime, and IMDb's where OMDb has none.
+    var animeScores: AnimeScores?
     /// The film series it is part of.
     var series: TmdbCollection?
     var people: [PersonRef] = []
     var related: [TitleRef] = []
+    /// An anime's seasons as entries of their own, and the one that is looked at: its picture and story stand on the page.
+    @ObservationIgnored var franchise: [FranchiseEntry] = []
+    private(set) var seasonEntry: FranchiseEntry?
+    @ObservationIgnored private var tellsStory = true
+    /// Why some of those are there, by their ids.
+    var reasons: [String: TitleReason] = [:]
+    @ObservationIgnored private var like: (all: [Meta], first: Int) = ([], 0)
+    /// The story is cut, with a button for the rest.
+    var longStory = false
     /// What it won, where critics' lists have it, and an anime's own prizes.
     var awards: [TitleAward] = []
     var places: [CanonPlace] = []
@@ -150,17 +161,18 @@ final class TitleModel {
                 if let l = x.logo { ref.logo = l } else if x.translatesName, b.browsing.options.art.differs { ref.logo = nil }
             }
         }
-        let like = await b.browsing.gate.allowed(x?.related ?? []).map(TitleRef.init)
+        let like = await b.browsing.gate.allowed(x?.related ?? []), recommended = Set((x?.related ?? []).prefix(x?.recommended ?? 0).map(\.id))
+        self.like = (like, like.filter { recommended.contains($0.id) }.count)
         withAnimation(Motion.quick) {
             extras = x
             if !kid { people = (x?.cast ?? []).prefix(30).compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } } }
             if !kid, people.isEmpty || (chosen.strict && !chosen.tmdbLeads(.cast) && !m.cast.isEmpty) { people = m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
             var seen = Set(people.map(\.id))
             if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
-            related = like
+            related = like.map(TitleRef.init)
         }
         async let rest: Void = kid ? () : honours(m, b)
-        if !kid { Task { await backgrounds(m, b) } }
+        if !kid { Task { await backgrounds(m, b) }; Task { await explain(m, b) } }
         let s = await part
         if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
         await rest
@@ -180,6 +192,17 @@ final class TitleModel {
         withAnimation(Motion.quick) { background.adaptation = all.0; background.production = all.1; background.talks = all.2 }
     }
 
+    /// The ones by the same people or from the same work come first in the titles like it, and say so (use-graph-reasons.ts).
+    private func explain(_ m: Meta, _ b: BrowseSession) async {
+        guard !isAnime, !like.all.isEmpty, (m.imdbId ?? m.id).hasPrefix("tt") else { return }
+        let imdb = String((m.imdbId ?? m.id).prefix { $0 != ":" })
+        async let work = b.backgrounds.adaptation(of: imdb)
+        async let crew = b.backgrounds.sharedCrew(of: imdb)
+        let found = await TitleReason.of(work, crew)
+        guard like.all.contains(where: { found[$0.id] != nil }) else { return }
+        withAnimation(Motion.quick) { reasons = found; related = TitleReason.ordered(like.all, first: like.first, by: found).map(TitleRef.init) }
+    }
+
     /// Its prizes and, for an anime, what AniList and Kitsu add.
     private func honours(_ m: Meta, _ b: BrowseSession) async {
         let imdb = (m.imdbId ?? m.id).hasPrefix("tt") ? String((m.imdbId ?? m.id).prefix { $0 != ":" }) : nil
@@ -190,6 +213,11 @@ final class TitleModel {
         let said = await lists.accolades(imdb: imdb ?? "")
         withAnimation(Motion.quick) { accolades = said }
         if isAnime {
+            if series {
+                tellsStory = !b.browsing.options.translateOverviews
+                Task { let all = await b.browsing.franchise(of: m, facts: extras?.facts); franchise = all; look(at: seasonStart) }
+            }
+            Task { let s = await b.animeScores(m, facts: extras?.facts); withAnimation(Motion.quick) { animeScores = s } }
             let a = await b.browsing.animeDetails(of: m, facts: extras?.facts)
             let theirs = await history.ofAnime([m.name, a?.english, a?.romaji].compactMap { $0 } + (a?.synonyms ?? []), year: year)
             withAnimation(Motion.quick) { anime = a; animeAsked = true; animeAwards = theirs }
@@ -197,6 +225,16 @@ final class TitleModel {
         let (w, l) = await (won, listed)
         withAnimation(Motion.quick) { awards = w; places = l }
     }
+
+    @ObservationIgnored private var seasonStart: String?
+    /// The season that is chosen began on this day.
+    func look(at start: String?) {
+        seasonStart = start
+        let now = FranchiseEntry.of(season: start, in: franchise, anchor: ref.id)
+        if now != seasonEntry { withAnimation(Motion.screen) { seasonEntry = now } }
+    }
+    /// A translated story stays: the season's own is in English.
+    var story: String { (tellsStory ? seasonEntry?.meta.description?.nilIfBlank : nil) ?? meta?.description ?? ref.description ?? "" }
 
     /// The page's words and pictures from the sources the profile put first.
     private func sourced(_ model: AppModel) async {
@@ -365,6 +403,7 @@ struct TitleView: View {
             trailers = await model.extras.trailers.candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
         }
         .task(id: title.extras?.makeup) { if let m = title.extras?.makeup { await model.extras.taste.reads(title.ref, as: title.asked, m) } }
+        .onChange(of: title.isAnime && !title.ref.isMovie ? desk.began(title) : nil, initial: true) { _, day in title.look(at: day) }
         .onChange(of: title.isAnime) { _, anime in if anime { Task { await desk.turnedOutAnime(title, model) } } }
         .task(id: active && title.meta != nil ? main?.videoId : nil) {
             // A page merely passed through asks for nothing.
@@ -386,7 +425,8 @@ struct TitleView: View {
         if t.standing?.on[.mal] != nil { top.append("mal") }
         if hasMore { top.append("more") }
         if !corner.isEmpty { top.append("awards") }
-        return [.init(row: "accolades", items: t.accolades.map(\.id)), .init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
+        return [.init(row: TitleLine.row, items: TitleLine.items(t, scores, model)), .init(row: "top", items: top), .init(row: "services", items: t.services.map { String($0.id) }),
+                .init(row: StoryText.id.row, items: t.longStory ? [StoryText.id.item] : []),
                 .init(row: "episodeTools", items: t.ref.isMovie || t.meta == nil || t.seasons.isEmpty ? [] : EpisodesSection.tools(t, desk, model)),
                 .init(row: "episodes", items: t.ref.isMovie ? [] : listed(t).map(\.id), columns: desk.columns),
                 .init(row: "crew", items: CrewSection.items(t.extras?.facts?.credits ?? [])),
@@ -440,10 +480,10 @@ struct TitleView: View {
                         .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
                         .blur(radius: 48).opacity(0.6).clipped()
                 }
-                RemoteImage(heroArt(pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: height) { Task { try? await Task.sleep(for: .milliseconds(400)); painted = true } }
+                RemoteImage(heroArt(seasonArt ?? pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: height) { Task { try? await Task.sleep(for: .milliseconds(400)); painted = true } }
                     .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
-                    .id(pictures.now ?? "").transition(.opacity)
-                    .task(id: active && !trailer.showing && !reduceMotion ? pictures.all : []) { if active, !trailer.showing, !reduceMotion { await pictures.turn() } }
+                    .id(seasonArt ?? pictures.now ?? "").transition(.opacity)
+                    .task(id: active && !trailer.showing && !reduceMotion && seasonArt == nil ? pictures.all : []) { if active, !trailer.showing, !reduceMotion, seasonArt == nil { await pictures.turn() } }
                 BackdropReel(trailer: trailer).frame(height: height)
                 HeroShade()
             }
@@ -452,6 +492,7 @@ struct TitleView: View {
             .underSidebar()
             LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
                            startPoint: .leading, endPoint: .trailing)
+                .modifier(FilmMenu(model: model, session: title.ref.isMovie ? session : nil, title: t))
                 .underSidebar()
             VStack(alignment: .leading, spacing: 0) {
                 if let line = title.extras?.tagline {
@@ -459,7 +500,8 @@ struct TitleView: View {
                         .lineLimit(2).frame(maxWidth: 720, alignment: .leading).padding(.bottom, 16).transition(.opacity)
                 }
                 TitlePlate(title: t)
-                facts.frame(maxWidth: .infinity, alignment: .leading).padding(.top, CGFloat(24).fitted)
+                TitleLine(model: model, title: title, nav: nav, scores: scores) { withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { proxy.scrollTo("episodes", anchor: .top) } }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.top, CGFloat(24).fitted)
                     .overlay(alignment: .bottomTrailing) {
                         if viewport.width >= 860, let first = corner.first {
                             AwardsCorner(awards: corner, anime: first.prize.isAnime, id: CardID(row: "top", item: "awards"), nav: nav) {
@@ -488,27 +530,10 @@ struct TitleView: View {
         .id("top")
     }
 
+    private var seasonArt: String? { title.seasonEntry?.meta.background }
+
     /// An anime's own prizes come before the others.
     private var corner: [TitleAward] { title.animeAwards.isEmpty ? TitleAward.forCorner(title.awards) : title.animeAwards }
-
-    private var facts: some View {
-        let m = title.meta
-        let year = m?.releaseInfo ?? title.ref.releaseInfo
-        let parts: [String] = [year, (m?.genres ?? title.ref.genres).prefix(3).map(GenreNames.shown).joined(separator: ", "), m?.runtime]
-            .compactMap { $0 }.filter { !$0.isEmpty }
-        return FlowLine(spacing: 12) {
-            if let r = title.extras?.rating {
-                Text(r).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 6).frame(height: 19).background(Theme.fill, in: .rect(cornerRadius: 5)).transition(.opacity)
-            }
-            ForEach(parts, id: \.self) { Text($0) }
-            if !kid { ForEach(scores, id: \.name) { s in Text("\(s.name) \(s.value)").foregroundStyle(Theme.ink.opacity(0.86)).transition(.opacity) } }
-            ForEach(title.accolades) { a in AccoladePill(accolade: a, nav: nav) { model.open(.curated(a.list), from: nil) }.transition(.opacity) }
-        }
-        .font(.system(size: 13, weight: .medium))
-        .foregroundStyle(Theme.inkMuted)
-        .lineLimit(1)
-        .id("accolades")
-    }
 
     private var today: String { session?.browsing.clock.today ?? "" }
     private var ahead: [ReleaseDates.Release]? { title.extras?.dates?.ahead(today: today) }
@@ -518,14 +543,12 @@ struct TitleView: View {
     }
     private var hasMore: Bool { session != nil && !kid && title.meta != nil }
 
-    /// The two scores the Mac's title page shows (detail.tsx MAC_TITLE_SCORES).
-    private var scores: [(name: String, value: String)] {
+    /// The scores the profile shows on title pages, of those there are.
+    private var scores: [TitleScore] {
+        guard !kid else { return [] }
         let id = title.meta?.id ?? title.ref.id, r = title.ratings
-        let head = headScores(id: id, listed: title.meta?.imdbRating ?? (id.hasPrefix("tt") && title.ref.id.hasPrefix("tt") ? title.ref.imdbRating : nil), anime: nil, omdbImdb: r?.imdb, rt: r?.rtCritics)
-        var out: [(String, String)] = []
-        if let v = head.imdb { out.append(("IMDb", v)) }
-        if let v = head.rt { out.append(("Rotten Tomatoes", "\(v)%")) }
-        return out
+        let head = headScores(id: id, listed: title.meta?.imdbRating ?? (id.hasPrefix("tt") && title.ref.id.hasPrefix("tt") ? title.ref.imdbRating : nil), anime: title.animeScores, omdbImdb: r?.imdb, rt: r?.rtCritics)
+        return TitleScore.line(head: head, ratings: r, tmdb: title.extras?.facts?.vote, imdb: title.meta?.imdbId ?? id, movie: title.ref.isMovie, anime: title.isAnime, settings: model.settings)
     }
 
     /// With words on one line, else pictures alone but for Play, else on as many lines as it takes.
@@ -544,10 +567,12 @@ struct TitleView: View {
     @ViewBuilder private var buttons: some View {
         if upcoming {
             ArtAction(id: Self.play, nav: nav, title: ([tr("Upcoming")] + [ReleaseWords.soon(title.extras?.dates?.date, today: today)].compactMap { $0 }).joined(separator: " · "), symbol: "calendar.badge.clock") { playMain() }
+                .secondClick { _ in playMain(list: true) }
                 .help(tr("Not officially released yet. Click to search anyway in case of an early release."))
                 .transition(.opacity)
         } else {
             ArtAction(id: Self.play, nav: nav, primary: true, title: playLabel, symbol: "play.fill") { playMain() }.modifier(PlayModeTip(model: model))
+                .secondClick { _ in playMain(list: true) }
                 .disabled(title.meta == nil && !title.ref.isMovie)
                 .transition(.opacity)
         }
@@ -566,7 +591,9 @@ struct TitleView: View {
                 .transition(.opacity)
         }
         if !trailers.isEmpty {
-            ArtAction(id: CardID(row: "top", item: "trailer"), nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
+            let id = CardID(row: "top", item: "trailer")
+            ArtAction(id: id, nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
+                .modifier(WhenLit(lit: nav.lit(id)) { model.extras.trailers.warm(trailers) })
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [trailerPlace] in trailerPlace.frame = $0 }
                 .transition(.opacity)
         }
@@ -630,16 +657,16 @@ struct TitleView: View {
             if let c = title.extras?.facts?.credits, !c.isEmpty { CrewSection(model: model, credits: c, nav: nav).transition(.opacity) }
             cast(sizes)
             if let c = title.anime?.characters, !c.isEmpty { CharacterRow(characters: c, sizes: sizes, nav: nav).transition(.opacity) }
-            if seriesFilms.count > 1, let s = title.series {
+            if !seriesFilms.isEmpty, let s = title.series {
                 TitleRow(model: model, session: session, nav: nav, row: "series", title: s.name, items: seriesFilms, sizes: sizes,
                          all: kid ? nil : { model.open(.saga(Saga(id: s.id, name: s.name, backdrop: s.backdrop, count: s.parts.count)), from: nil) })
                     .transition(.opacity)
             }
             if !title.related.isEmpty {
-                TitleRow(model: model, session: session, nav: nav, row: "related", title: kid ? tr("More to explore") : tr("More like this"), items: title.related, sizes: sizes).transition(.opacity)
+                TitleRow(model: model, session: session, nav: nav, row: "related", title: kid ? tr("More to explore") : tr("More like this"), items: title.related, sizes: sizes, captions: whys, hints: title.reasons.compactMapValues(\.detail)).transition(.opacity)
             }
             if !relatedAnime.isEmpty {
-                TitleRow(model: model, session: session, nav: nav, row: "relatedAnime", title: tr("Related Anime"), items: relatedAnime, sizes: sizes, captions: relations).transition(.opacity)
+                TitleRow(model: model, session: session, nav: nav, row: "relatedAnime", title: tr("Related Anime"), items: relatedAnime, sizes: sizes, captions: relatedWords, badges: relations, corners: upcomingRelated).transition(.opacity)
             }
             if !title.animeAwards.isEmpty {
                 AwardsSection(model: model, title: tr("Anime Awards & Recognition"), awards: title.animeAwards, anime: true, wide: viewport.width >= 1040, nav: nav).transition(.opacity)
@@ -664,15 +691,11 @@ struct TitleView: View {
 
     /// What it is about, with where it streams beside it, or under it in a narrow window.
     @ViewBuilder private var story: some View {
-        let words = title.meta?.description ?? title.ref.description ?? "", wide = viewport.width >= 1040 && !words.isEmpty
+        let words = title.story, wide = viewport.width >= 1040 && !words.isEmpty
         if !words.isEmpty || !title.services.isEmpty {
             (wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 56)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 28))) {
                 if !words.isEmpty {
-                    Text(words)
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.ink.opacity(0.86))
-                        .lineSpacing(3)
-                        .frame(maxWidth: 720, alignment: .leading)
+                    StoryText(words: words, nav: nav) { [title] in title.longStory = $0 }.frame(maxWidth: 720, alignment: .leading)
                 }
                 if !title.services.isEmpty { WatchOnRow(services: title.services, nav: nav).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
             }
@@ -681,12 +704,27 @@ struct TitleView: View {
     }
 
     private var relatedAnime: [TitleRef] { (title.anime?.related ?? []).map { TitleRef($0.meta) } }
-    /// "Sequel · Movie · 2020"
-    private var relations: [String: String] {
-        Dictionary((title.anime?.related ?? []).map { r in (r.id, [Words.current.text(r.relation), r.format.map { Words.current.text($0) }, r.meta.releaseInfo].compactMap { $0 }.joined(separator: " · ")) }) { a, _ in a }
+    private func ofRelated(_ words: (AnimeDetails.Related) -> String?) -> [String: String] {
+        Dictionary((title.anime?.related ?? []).compactMap { r in words(r).map { (r.id, $0) } }) { a, _ in a }
+    }
+    /// "Sequel" on the poster, "Upcoming" beside it, "Movie · 2020 · ★ 8.1" under it.
+    private var relations: [String: String] { ofRelated { Words.current.text($0.relation) } }
+    private var upcomingRelated: [String: String] { ofRelated { $0.upcoming ? tr("Upcoming") : nil } }
+    private var relatedWords: [String: String] {
+        ofRelated { r in [r.format.map { Words.current.text($0) }, r.meta.releaseInfo, r.meta.imdbRating.map { "★ \($0)" }].compactMap { $0 }.joined(separator: " · ") }
     }
 
-    private var seriesFilms: [TitleRef] { title.series?.parts.map(TitleRef.init) ?? [] }
+    /// "Shares 5 crew", "Same source"
+    private var whys: [String: String] {
+        title.reasons.mapValues { r in switch r.why { case .source: tr("Same source"); case .crew(let n): tr("Shares {n} crew", ["n": n]) } }
+    }
+
+    /// The others of its series: the page's own film is left out.
+    private var seriesFilms: [TitleRef] { title.series?.parts.filter { !own($0) }.map(TitleRef.init) ?? [] }
+    private func own(_ m: Meta) -> Bool {
+        let ids = Set([title.asked, title.ref.id, title.meta?.id, title.meta?.imdbId, title.extras?.tmdbId].compactMap { $0 })
+        return ids.contains(m.id) || m.imdbId.map(ids.contains) == true
+    }
 
     /// Who is in it. Without TMDB they are names alone, and lead nowhere.
     @ViewBuilder private func cast(_ sizes: CardSizes) -> some View {
@@ -698,7 +736,9 @@ struct TitleView: View {
                 } else {
                     Strip(row: "cast", items: title.people, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
                         model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
-                    } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
+                    } card: { p, _, lit in
+                        PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit).panelMenu { PersonMenu(model: model, person: p) { model.open(.person(p)) } }
+                    }
                 }
             }
             .id("cast")
@@ -712,6 +752,24 @@ struct TitleView: View {
             if await model.setWatched(m, video: nil, on: on) { withAnimation(Motion.quick) { title.filmWatched = on } }
         }
     }
+}
+
+/// A film's own menu under the right button on its picture; an ordinary page's has the page's.
+private struct FilmMenu: ViewModifier {
+    let model: AppModel
+    let session: BrowseSession?
+    let title: TitleRef
+    func body(content: Content) -> some View {
+        if let session { content.panelMenu { TitleMenu(model: model, session: session, title: title) } } else { content }
+    }
+}
+
+/// Does something each time the pointer or the keys come to a button.
+private struct WhenLit: ViewModifier {
+    let lit: Lit
+    let act: () -> Void
+    init(lit: Lit, _ act: @escaping () -> Void) { self.lit = lit; self.act = act }
+    func body(content: Content) -> some View { content.onChange(of: lit.on) { _, on in if on { act() } } }
 }
 
 /// The way back where there is no sidebar: over a film that failed, and in a room.

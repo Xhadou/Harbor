@@ -454,6 +454,10 @@ struct TitleRow: View {
     var captions: [String: String] = [:]
     /// Said on a card's picture: its place in a list.
     var badges: [String: String] = [:]
+    /// The same at the picture's other corner: "Upcoming".
+    var corners: [String: String] = [:]
+    /// Said while the pointer rests on a card.
+    var hints: [String: String] = [:]
     var all: (() -> Void)?
     var more: (() -> Void)?
     @Environment(\.cardLook) private var look
@@ -472,13 +476,14 @@ struct TitleRow: View {
                         if ranked {
                             RankCard(title: t, rank: i + 1, width: sizes.poster, lit: lit, watched: seen(t))
                         } else if wide {
-                            WideTitleCard(title: t, width: sizes.wide, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id])
+                            WideTitleCard(title: t, width: sizes.wide, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id], corner: corners[t.id])
                         } else {
-                            PosterCard(title: t, width: sizes.poster, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id],
+                            PosterCard(title: t, width: sizes.poster, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id], corner: corners[t.id],
                                        preview: opened.flatMap { nav.previews.open == CardID(row: row, item: t.id) ? .init(nav.previews, width: $0) : nil })
                         }
                     }
                     .panelMenu { if let session { TitleMenu(model: model, session: session, title: t) } }
+                    .modifier(Hint(text: hints[t.id]))
                 }
                 .onChange(of: opened == nil ? [] : items, initial: true) { _, list in nav.previews.model = model; nav.previews.rows[row] = list }
                 .onDisappear { if nav.previews.open?.row == row { nav.previews.stop() } }
@@ -497,12 +502,17 @@ struct TitleRow: View {
     }
 }
 
+private struct Hint: ViewModifier {
+    let text: String?
+    func body(content: Content) -> some View { if let text { content.help(text) } else { content } }
+}
+
 /// The actions only ever differ in what these already say, so a row stays as it is when another
 /// row of its page gets more titles.
 extension TitleRow: @MainActor Equatable {
     static func == (a: TitleRow, b: TitleRow) -> Bool {
         a.row == b.row && a.items == b.items && a.title == b.title && a.kicker == b.kicker && a.addon == b.addon && a.ranked == b.ranked
-            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && a.badges == b.badges && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
+            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && a.badges == b.badges && a.corners == b.corners && a.hints == b.hints && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
             && a.nav === b.nav && a.session === b.session
     }
 }

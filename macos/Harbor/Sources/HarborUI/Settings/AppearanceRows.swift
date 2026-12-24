@@ -47,13 +47,15 @@ extension SettingsCatalog {
         card(toggle("showDubBadge", trKey("Show DUB badge on anime cards"), trKey("Flags anime with an English dub. Also tags dub / sub / dual on stream sources."))),
     ])
 
-    static let cardScores = SettingsSection(title: trKey("Scores"), subtitle: trKey("The first score a title has, from the top of this list, is shown under its name."), rows: [
+    private static let scoreRows = [
         ("showImdbBadge", "IMDb"), ("showTmdbBadge", "TMDB"), ("showSimklBadge", "Simkl"), ("showRtBadge", "Rotten Tomatoes"), ("showPopcornBadge", trKey("Rotten Tomatoes Audience")),
         ("showMetacriticBadge", "Metacritic"), ("showLetterboxdBadge", "Letterboxd"), ("showMdblistBadge", "MDBList"), ("showTraktBadge", "Trakt"), ("showMalBadge", "MyAnimeList"),
-    ].map { card(toggle($0.0, $0.1)) } + [
-        card(segments("animeCardRating", trKey("Anime card rating source"), trKey("Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet."),
-                      [("mal", trKey("MAL")), ("imdb", "IMDb")]), shown: { cardValue($0, "showMalBadge")?.bool != false }),
-    ])
+    ].map { card(toggle($0.0, $0.1)) }
+    private static let animeScore = card(segments("animeCardRating", trKey("Anime card rating source"), trKey("Pick which score anime cards show. IMDb falls back to MAL when a title has no IMDb rating yet."),
+                                                  [("mal", trKey("MAL")), ("imdb", "IMDb")]), shown: { cardValue($0, "showMalBadge")?.bool != false })
+
+    static let cardScores = SettingsSection(title: trKey("Scores"), subtitle: trKey("Choose which ratings appear on cards and detail pages. Locked card ratings need a provider key in Metadata."),
+                                            rows: scoreRows + [animeScore], view: .made { AnyView(ScoresPart(model: $0, rows: scoreRows, anime: animeScore)) })
 
     static let cardTitles = SettingsSection(title: trKey("Titles"), rows: [
         toggle("hidePosterTitles", trKey("Hide titles under posters"), trKey("Cleaner grid when your poster service already prints the title on the artwork.")),

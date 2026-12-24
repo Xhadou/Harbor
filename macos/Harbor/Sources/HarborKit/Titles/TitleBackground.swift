@@ -52,10 +52,10 @@ public struct PodcastTalk: Hashable, Sendable, Identifiable {
 public actor TitleBackgrounds {
     private struct Kept: Codable { var at: Int; var family: Adaptation? }
     private let http: HTTPClient
-    private let store: Store
+    let store: Store
     private let agent: String
-    private let clock: @Sendable () -> Int
-    private static let month = 30 * 24 * 3_600_000
+    let clock: @Sendable () -> Int
+    static let month = 30 * 24 * 3_600_000
     private var production: [String: ProductionFacts?] = [:]
     private var talks: [String: [PodcastTalk]] = [:]
 
@@ -76,7 +76,7 @@ public actor TitleBackgrounds {
         return family
     }
 
-    private func ask(_ query: String) async -> [JSON.Object]? {
+    func ask(_ query: String) async -> [JSON.Object]? {
         let r = await within(12_000) { [http, agent] in try await http.send(HTTPRequest("GET", "https://query.wikidata.org/sparql?format=json&query=\(query.queryEncoded)", headers: ["Accept": "application/sparql-results+json", "User-Agent": agent])) }
         guard let r, r.ok else { return nil }
         return r.json?["results"]?["bindings"]?.array?.compactMap(\.object)

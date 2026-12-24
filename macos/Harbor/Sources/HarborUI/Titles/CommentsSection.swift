@@ -133,6 +133,8 @@ struct TraktSection: View {
     @State var reader: CommentReader
     let nav: CardNav
     let writing: (Bool) -> Void
+    /// The profile's own picture there.
+    @State private var face: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -147,6 +149,7 @@ struct TraktSection: View {
         }
         .padding(.horizontal, Theme.pageInset)
         .task(id: model.center.connections[.trakt]) { await talk.load() }
+        .task(id: TrackerFaces.key(model, .trakt)) { face = await TrackerFaces.find(model, .trakt) }
     }
 
     private var heading: some View { FoldHeading(title: tr("Trakt Comments"), folded: $talk.folded, nav: nav) }
@@ -171,7 +174,7 @@ struct TraktSection: View {
                         Button(tr("Remove")) { Task { await talk.rate(nil) } }.buttonStyle(.plain).font(Typeface.small).foregroundStyle(Theme.inkSubtle).transition(.opacity)
                     }
                 }
-                CommentForm(name: me, picture: nil, spoilers: true, note: tr("Comments may take a moment to appear on Trakt"), writing: writing) { words, spoiler in try await talk.write(words, spoiler: spoiler) }
+                CommentForm(name: me, picture: face, spoilers: true, note: tr("Comments may take a moment to appear on Trakt"), writing: writing) { words, spoiler in try await talk.write(words, spoiler: spoiler) }
             } else {
                 ConnectLine(title: tr("Connect Trakt"), text: tr("Connect your Trakt account to leave comments and reviews."), model: model)
             }
@@ -277,6 +280,7 @@ struct AniListSection: View {
     let nav: CardNav
     let writing: (Bool) -> Void
     @State private var introShown = false
+    @State private var face: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -303,6 +307,7 @@ struct AniListSection: View {
             }
         }
         .padding(.horizontal, Theme.pageInset)
+        .task(id: TrackerFaces.key(model, .aniList)) { face = await TrackerFaces.find(model, .aniList) }
         .task(id: model.center.connections[.aniList]) { await talk.load() }
     }
 
@@ -343,7 +348,7 @@ struct AniListSection: View {
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Theme.surface, in: .rect(cornerRadius: Theme.cardRadius))
             if t.locked { Label(tr("This thread is locked."), systemImage: "lock.fill").font(Typeface.body).foregroundStyle(Theme.inkMuted) } else {
-                CommentForm(name: model.center.connections[.aniList]?.name ?? "?", picture: nil, spoilers: false, note: nil, writing: writing) { words, _ in try await talk.write(words) }
+                CommentForm(name: model.center.connections[.aniList]?.name ?? "?", picture: face, spoilers: false, note: nil, writing: writing) { words, _ in try await talk.write(words) }
             }
             if let comments = talk.comments {
                 if comments.isEmpty { Quiet(talk.missed ? tr("Something went wrong. Try again.") : tr("No comments yet")) }

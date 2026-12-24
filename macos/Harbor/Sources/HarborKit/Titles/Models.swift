@@ -274,6 +274,10 @@ public struct Clip: Hashable, Sendable {
 public struct TitleExtras: Hashable, Sendable {
     public var cast: [CastMember]
     public var related: [Meta]
+    /// How many of those are recommendations; the rest are the ones TMDB finds similar.
+    public var recommended = 0
+    /// "tmdb:movie:603"
+    public var tmdbId: String?
     public var clips: [Clip]
     public var rating: String?
     /// The title in TMDB's words, in the profile's language where that was asked for.

@@ -372,7 +372,15 @@ final class BrowseSession {
     }
 
     func ratings(_ m: Meta) async -> TitleRatings? {
-        await Ratings.fetch(http, imdb: m.imdbId ?? m.id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
+        let id = String((m.imdbId ?? m.id).prefix { $0 != ":" })
+        async let own = Ratings.simkl(http, imdb: id, service: service)
+        var r = await Ratings.fetch(http, imdb: id, movie: m.type == "movie", omdbKey: omdbKey, mdblistKey: mdblistKey)
+        if let s = await own { r = r ?? TitleRatings(); r?.simkl = s }
+        return r
+    }
+
+    func animeScores(_ m: Meta, facts: TitleFacts?) async -> AnimeScores {
+        await browsing.animeScores(of: m, facts: facts, imdb: String((m.imdbId ?? m.id).prefix { $0 != ":" }), service: service)
     }
 
     /// Asked once for each title, for the lists that are narrowed by it.

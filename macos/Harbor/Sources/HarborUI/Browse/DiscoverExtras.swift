@@ -19,6 +19,8 @@ final class DiscoverModel {
     /// Which of its reviews is shown, and its words.
     private(set) var review = 0
     private(set) var words: CriticWords?
+    /// What other critics gave it.
+    private(set) var ratings: TitleRatings?
     let queue: QueueModel
     let lists = BundledLists()
     let history: Awards
@@ -70,11 +72,17 @@ final class DiscoverModel {
 
     private func showPick() async {
         let found = picks.first
-        withAnimation(Motion.quick) { facts = nil; pick = .some(found.map(TitleRef.init)) }
+        withAnimation(Motion.quick) { facts = nil; ratings = nil; pick = .some(found.map(TitleRef.init)) }
         guard let found else { return }
         let f = await session.browsing.criticFacts(found)
         guard picks.first?.id == found.id else { return }
         withAnimation(Motion.quick) { facts = f }
+        Task {
+            var m = found
+            m.id = await session.resolved(TitleRef(found)).id
+            guard m.id.hasPrefix("tt"), let r = await session.ratings(m), picks.first?.id == found.id else { return }
+            withAnimation(Motion.quick) { ratings = r }
+        }
         if let known = pick.flatMap({ $0 }), known.logoArt == nil, let logo = await session.resolved(known).logoArt, picks.first?.id == found.id { withAnimation(Motion.quick) { pick = .some(known.with(logo: logo)) } }
     }
 
@@ -173,10 +181,10 @@ struct CriticsPickRow: View {
     @Environment(\.layoutDirection) private var direction
 
     static let row = "extra-critics"
-    static let height: CGFloat = 420
+    static let height: CGFloat = 484
     private var pick: TitleRef? { extras.pick.flatMap { $0 } }
 
-    @MainActor static func items(_ extras: DiscoverModel) -> [String] { ["open"] + (extras.words?.named.indices.map(CriticReview.item) ?? []) + (extras.facts?.cast.prefix(12).map { "p\($0.id)" } ?? []) + ["play"] }
+    @MainActor static func items(_ extras: DiscoverModel) -> [String] { ["open"] + (extras.words?.named.indices.map(CriticReview.item) ?? []) + (extras.facts?.stills.prefix(4).indices.map { "s\($0)" } ?? []) + (extras.facts?.cast.prefix(12).map { "p\($0.id)" } ?? []) + ["play"] }
 
     var body: some View {
         let wide = width - Theme.pageInset * 2, side = min(max(wide * 0.34, 260), 400), art = wide - side - 16
@@ -206,6 +214,27 @@ struct CriticsPickRow: View {
         }
     }
 
+    private var critics: [TitleScore] {
+        [model.flag("showRtBadge") ? extras.ratings?.rtCritics.map { TitleScore(.rt, "\($0)%", number: Double($0)) } : nil,
+         extras.ratings?.metacritic.map { TitleScore(.metacritic, "\($0)", number: Double($0)) }].compactMap { $0 }
+    }
+
+    private func readAll(_ t: TitleRef, _ f: CriticFacts) { model.desk.ask { close in WholeReview(model: model, title: t, facts: f, at: extras.review, close: close) } }
+
+    private func stills(_ t: TitleRef, _ f: CriticFacts, _ width: CGFloat) -> some View {
+        let gap: CGFloat = 8, wide = ((width - 44 - gap * 3) / 4).rounded(.down), tall = (wide * 9 / 16).rounded()
+        return HStack(spacing: gap) {
+            ForEach(Array(f.stills.prefix(4).enumerated()), id: \.element) { i, still in
+                CardButton(id: CardID(row: Self.row, item: "s\(i)"), nav: nav, press: { _ in
+                    model.desk.ask { close in PictureViewer(model: model, title: t.name, pictures: f.stills, at: i, close: close) }
+                }) { lit in
+                    CardPicture(still, width: wide, height: tall).frame(width: wide, height: tall).background(Theme.elevated).clipShape(.rect(cornerRadius: 8)).lift(lit, width: 120)
+                }
+                .accessibilityLabel(tr("{title} image viewer", ["title": t.name]))
+            }
+        }
+    }
+
     private func picture(_ t: TitleRef, _ width: CGFloat) -> some View {
         CardButton(id: CardID(row: Self.row, item: "open"), nav: nav, press: { rect in
             model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.background, aspect: Self.height / width) })
@@ -215,8 +244,11 @@ struct CriticsPickRow: View {
                 LinearGradient(stops: [.init(color: .black.opacity(0.85), location: 0), .init(color: .black.opacity(0.3), location: 0.4), .init(color: .clear, location: 0.7)], startPoint: .bottom, endPoint: .top)
                 VStack(alignment: .leading, spacing: 10) {
                     TitlePlate(title: t, logoHeight: 76, logoWidth: min(300, width * 0.6), fontSize: 32)
-                    Text([t.releaseInfo, t.imdbRating.map { t.id.hasPrefix("tt") ? "IMDb \($0)" : "★ \($0)" }].compactMap { $0 }.joined(separator: " · "))
-                        .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink.opacity(0.8))
+                    HStack(spacing: 12) {
+                        Text([t.releaseInfo, t.imdbRating.map { t.id.hasPrefix("tt") ? "IMDb \($0)" : "★ \($0)" }].compactMap { $0 }.joined(separator: " · "))
+                        ForEach(critics) { s in HStack(spacing: 5) { ScoreMark(source: s.source, score: s, height: 15); Text(verbatim: s.text) }.transition(.opacity) }
+                    }
+                    .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink.opacity(0.8))
                 }
                 .padding(24)
             }
@@ -239,15 +271,18 @@ struct CriticsPickRow: View {
                         if let n = r.rating { Text(verbatim: "· \(n.formatted(.number.precision(.fractionLength(0...1))))/10") }
                         if let url = r.url.flatMap(URL.init(string:)), url.scheme == "https" {
                             Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.forward.square").contentShape(Rectangle()) }
-                                .buttonStyle(.plain).help(tr("Read full")).accessibilityLabel(tr("Open review source"))
+                                .buttonStyle(.plain).help(tr("Open review source")).accessibilityLabel(tr("Open review source"))
                         }
+                        Spacer(minLength: 4)
+                        if let f { full(t, f) }
                     }
                     .font(Typeface.small).foregroundStyle(Theme.inkSubtle).padding(.top, 12)
-                }
+                } else if let f, f.overview != nil { full(t, f).font(Typeface.small).padding(.top, 12) }
             }
             .id(at)
             .transition(.opacity)
             Spacer(minLength: 12)
+            if let f, !f.stills.isEmpty { stills(t, f, width).padding(.bottom, 14).transition(.opacity) }
             if let f, !f.cast.isEmpty { faces(f, width).transition(.opacity) }
             if let d = f?.director {
                 HStack {
@@ -289,6 +324,10 @@ struct CriticsPickRow: View {
                 }
             }
         }
+    }
+
+    private func full(_ t: TitleRef, _ f: CriticFacts) -> some View {
+        Button(tr("Read full")) { readAll(t, f) }.buttonStyle(.plain).fontWeight(.semibold).foregroundStyle(Theme.ink)
     }
 
     private func turn(_ by: Int) { withAnimation(Motion.quick) { extras.turn(by) } }

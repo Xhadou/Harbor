@@ -54,7 +54,6 @@ struct TrackerPart: View {
     let model: AppModel
     let tracker: Tracker
     /// Pictures already asked for, for as long as the app runs.
-    private static var faces: [String: String] = [:]
     @State private var face: String?
 
     private static let about: [Tracker: String] = [
@@ -134,13 +133,10 @@ struct TrackerPart: View {
     }
 
     private func look(_ state: Connection) async {
-        guard state.connected, let p = model.active else { face = nil; return }
-        let key = "\(p.syncId).\(state.own).\(tracker.name).\(state.name ?? "")"
-        if let known = Self.faces[key] { face = known; return }
-        face = nil
-        guard let found = await model.trackers.face(p.syncId, tracker), !Task.isCancelled else { return }
-        Self.faces[key] = found
-        face = found
+        face = TrackerFaces.key(model, tracker).flatMap(TrackerFaces.had)
+        guard state.connected, face == nil else { return }
+        let found = await TrackerFaces.find(model, tracker)
+        if !Task.isCancelled { face = found }
     }
 
     private func open(_ page: URL?) { if let page { NSWorkspace.shared.open(page) } }

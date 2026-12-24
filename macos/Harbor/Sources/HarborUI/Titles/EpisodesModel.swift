@@ -300,6 +300,13 @@ final class EpisodesModel {
         }
     }
 
+    /// The day the season that is looked at began.
+    func began(_ title: TitleModel) -> String? {
+        if arcNow != nil { return nil }
+        if let s = seasonNow { return s.dates?.from }
+        return title.episodes.compactMap(\.released).min()
+    }
+
     func pick(_ g: Group, _ title: TitleModel) {
         title.seasonPicked = true
         withAnimation(Motion.quick) {

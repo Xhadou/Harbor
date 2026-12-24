@@ -1,4 +1,5 @@
 import AppKit
+import HarborEngine
 import HarborKit
 import HarborPlayer
 import SwiftUI
@@ -22,6 +23,9 @@ struct TrailerScreen: View {
     @State private var quiet: Task<Void, Never>?
     @State private var remaining = false
     @State private var overBars = false
+    @State private var pip = TrailerPip()
+    @State private var cast: TrailerCast?
+    @State private var file: String?
     @FocusState private var focused: Bool
     private static let speeds = [1, 1.25, 1.5, 2.0]
 
@@ -37,15 +41,17 @@ struct TrailerScreen: View {
                             .contentShape(Rectangle())
                             .onTapGesture(perform: toggle)
                     }
+                    if pip.on || cast?.device != nil { elsewhere.transition(.opacity) }
                     if failed { fallback.transition(.opacity) } else if !reel.ready { loader.transition(.opacity) }
                     if reel.ready, let state = reel.state {
                         if state.waiting && !reel.ended { ProgressView().controlSize(.large).tint(.white).transition(.opacity) }
-                        bars(state).opacity(chrome || state.paused || reel.ended ? 1 : 0)
+                        if cast?.device == nil { bars(state).opacity(chrome || state.paused || reel.ended || pip.on ? 1 : 0) }
                     }
                 }
                 .frame(width: w, height: w * 9 / 16)
                 .clipShape(.rect(cornerRadius: 22, style: .continuous))
                 .onContinuousHover { if case .active = $0 { wake() } }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [pip] in pip.place = $0 }
                 .animation(.easeInOut(duration: 0.35), value: reel.ready)
                 .animation(Motion.quick, value: failed)
                 .animation(Motion.quick, value: chrome)
@@ -56,10 +62,13 @@ struct TrailerScreen: View {
                     .allowsHitTesting(false)
             }
             .overlay(alignment: .topTrailing) {
-                Button(action: close) { Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).frame(width: 40, height: 40).contentShape(Circle()) }
-                    .buttonStyle(.plain).foregroundStyle(Theme.ink).glassEffect(.regular.interactive(), in: .circle)
-                    .help(tr("Close trailer")).accessibilityLabel(tr("Close trailer"))
-                    .padding(.trailing, 28).padding(.top, 52)
+                HStack(spacing: 12) {
+                    if let cast, !cast.devices.isEmpty, !failed, file != nil { TrailerCastButton(cast: cast, pick: send, stop: comeBack).transition(.opacity) }
+                    Button(action: close) { Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).frame(width: 40, height: 40).contentShape(Circle()) }
+                        .buttonStyle(.plain).foregroundStyle(Theme.ink).glassEffect(.regular.interactive(), in: .circle)
+                        .help(tr("Close trailer")).accessibilityLabel(tr("Close trailer"))
+                }
+                .padding(.trailing, 28).padding(.top, 52)
             }
         }
         .ignoresSafeArea()
@@ -68,7 +77,11 @@ struct TrailerScreen: View {
         .onKeyPress(.escape) { close(); return .handled }
         .onKeyPress(phases: [.down, .repeat], action: key)
         .task { await start() }
-        .onDisappear { quiet?.cancel(); reel.close() }
+        .task { let c = TrailerCast(app: model); cast = c; await c.look() }
+        .onDisappear {
+            quiet?.cancel(); pip.end(); reel.close()
+            if let cast, cast.device != nil { Task { _ = await cast.stop() } }
+        }
     }
 
     private func start() async {
@@ -80,6 +93,7 @@ struct TrailerScreen: View {
             return
         }
         guard !Task.isCancelled else { return }
+        file = feed.url
         reel.play(feed, start: 0, loop: false, muted: false, fill: false)
         wake()
         // A file that can't be played says so rather than loading for ever.
@@ -102,6 +116,7 @@ struct TrailerScreen: View {
 
     private func toggle() {
         guard reel.ready else { return }
+        if let cast, cast.device != nil { return cast.toggle() }
         if reel.ended { reel.again() } else { reel.player?.togglePause() }
         wake()
     }
@@ -115,8 +130,11 @@ struct TrailerScreen: View {
         case .upArrow: volume(state.volume + 5)
         case .downArrow: volume(state.volume - 5)
         default:
-            guard press.characters.lowercased() == "m" else { return .ignored }
-            player.setMuted(!state.muted)
+            switch press.characters.lowercased() {
+            case "m": player.setMuted(!state.muted)
+            case "p": if press.phase == .down { float() }
+            default: return .ignored
+            }
         }
         wake()
         return .handled
@@ -137,7 +155,46 @@ struct TrailerScreen: View {
         if v > 0 { reel.player?.setMuted(false) }
     }
 
+    private func float() {
+        guard reel.ready, cast?.device == nil, let player = reel.player else { return }
+        if pip.on { pip.leave() } else { pip.enter(player, name: request.title.name, press: toggle) }
+    }
+
+    private func send(_ d: Casting.Device) {
+        guard let cast, let file, let state = reel.state else { return }
+        if pip.on { pip.leave() }
+        let ran = !state.paused
+        reel.player?.pause()
+        Task { if await !cast.start(file, title: request.title.name, poster: request.title.poster, at: reel.ended ? 0 : state.position, on: d), ran { reel.player?.play() } }
+    }
+
+    private func comeBack() {
+        Task {
+            if let at = await cast?.stop(), at > 1 { go(at) }
+            reel.player?.play()
+        }
+    }
+
     // MARK: Parts
+
+    /// What stands where the picture was while it is in the small window or on a television.
+    private var elsewhere: some View {
+        VStack(spacing: 18) {
+            if let cast, let d = cast.device {
+                Image(systemName: "tv").font(.system(size: 34, weight: .light)).foregroundStyle(Theme.inkMuted)
+                Text(cast.joining ? tr("Connecting to {name}…", ["name": d.name]) : tr("Playing on {name}", ["name": d.name])).font(Typeface.lead).foregroundStyle(Theme.ink)
+                HStack(spacing: 10) {
+                    Button(cast.playing ? tr("Pause") : tr("Play"), systemImage: cast.playing ? "pause.fill" : "play.fill") { cast.toggle() }.buttonStyle(OnArtButton(primary: true)).disabled(cast.joining)
+                    Button(tr("Stop casting"), systemImage: "xmark") { comeBack() }.buttonStyle(OnArtButton())
+                }
+            } else {
+                Image(systemName: "pip").font(.system(size: 34, weight: .light)).foregroundStyle(Theme.inkMuted)
+                Text(tr("Picture in Picture")).font(Typeface.lead).foregroundStyle(Theme.ink)
+                Button(tr("Exit Picture in Picture"), systemImage: "pip.exit") { pip.leave() }.buttonStyle(OnArtButton())
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity).background(.black)
+    }
 
     private var loader: some View {
         VStack(spacing: 26) {
@@ -185,6 +242,8 @@ struct TrailerScreen: View {
                         Text("\(state.speed.formatted(.number.precision(.fractionLength(0...2))))×").font(.system(size: 14, weight: .semibold).monospacedDigit())
                     }
                     .buttonStyle(BarButton()).help(tr("Playback speed"))
+                    Button(action: float) { Image(systemName: pip.on ? "pip.exit" : "pip.enter").font(.system(size: 17, weight: .medium)).contentTransition(.symbolEffect(.replace)) }
+                        .buttonStyle(BarButton()).help(tr("PiP")).accessibilityLabel(pip.on ? tr("Exit Picture in Picture") : tr("Picture in Picture"))
                     Button { reel.player?.setMuted(!state.muted) } label: {
                         Image(systemName: VolumeControl.icon(state)).font(.system(size: 17, weight: .medium)).contentTransition(.symbolEffect(.replace))
                     }
@@ -212,6 +271,9 @@ private struct TrailerLine: View {
     let go: (Double) -> Void
     @State private var over = false
     @State private var held: Double?
+    /// Where along it the pointer is.
+    @State private var at: CGFloat?
+    @State private var asked = Date.distantPast
 
     var body: some View {
         GeometryReader { g in
@@ -226,10 +288,26 @@ private struct TrailerLine: View {
                 Circle().fill(.white).frame(width: 14, height: 14).offset(x: w * share - 7).opacity(over || held != nil ? 1 : 0)
             }
             .frame(maxHeight: .infinity)
+            .overlay(alignment: .topLeading) {
+                if let x = held.map({ w * $0 / d }) ?? at, state.duration != nil {
+                    Text(verbatim: clockText(min(max(x / w, 0), 1) * d)).font(.system(size: 12.5, weight: .medium).monospacedDigit()).foregroundStyle(.white)
+                        .padding(.horizontal, 9).frame(height: 26).background(.black.opacity(0.88), in: .rect(cornerRadius: 7)).fixedSize()
+                        .frame(width: 0).offset(x: min(max(x, 26), w - 26), y: -26)
+                        .transition(.opacity).allowsHitTesting(false)
+                }
+            }
             .contentShape(Rectangle())
-            .onHover { over = $0 }
+            .onContinuousHover { p in
+                if case .active(let to) = p { if at == nil { withAnimation(Motion.quick) { at = to.x } } else { at = to.x }; over = true } else { withAnimation(Motion.quick) { at = nil }; over = false }
+            }
             .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { held = min(max($0.location.x / w, 0), 1) * d }
+                .onChanged {
+                    let to = min(max($0.location.x / w, 0), 1) * d
+                    guard to != held else { return }
+                    held = to
+                    // The picture goes along, a step at a time.
+                    if Date().timeIntervalSince(asked) > 0.08 { asked = Date(); go(to) }
+                }
                 .onEnded { _ in
                     if let held { go(held) }
                     Task { try? await Task.sleep(for: .milliseconds(250)); held = nil }
