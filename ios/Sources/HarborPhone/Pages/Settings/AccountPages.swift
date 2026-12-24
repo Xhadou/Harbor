@@ -100,6 +100,7 @@ struct HarborPage: View {
                 }) {
                     ForEach(Self.spans.contains { $0.days == s.autoEndDays } ? Self.spans : Self.spans + [(s.autoEndDays, "\(s.autoEndDays)")], id: \.days) { Text(tr($0.label)).tag($0.days) }
                 }
+                .beside(tr("Automatically sign out old sessions"))
             } else if lost { Button { Task { await read() } } label: { Line(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) } } else { ProgressView().frame(maxWidth: .infinity) }
         } header: { Text(tr("Active sessions")) }
         if let newer = sessions.map({ Set($0.sessions.filter(\.endable).map(\.id)) }), newer.count > 1 {
@@ -231,7 +232,7 @@ struct StremioSheet: View {
                     SecureField(tr("Password"), text: $password).textContentType(.password).submitLabel(.go).focused($at, equals: .password).onSubmit(send)
                     Button(action: send) { HStack { Line(tr("Sign in")); if busy { ProgressView() } } }.disabled(email.isEmpty || password.isEmpty || busy)
                 } header: { Text(tr("or use email")) } footer: { if let error { Text(error).foregroundStyle(Theme.danger) } }
-                Section { WebRow(title: tr("Create one"), text: tr("Don't have an account?"), page: StremioReturn.register.absoluteString) }
+                Section { WebRow(title: tr("Don't have an account?"), text: tr("Create one"), page: StremioReturn.register.absoluteString) }
             }
             .settingsList().navigationTitle(tr("Sign in to Stremio"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }

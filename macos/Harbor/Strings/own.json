@@ -10712,5 +10712,217 @@
     "es": "Toca una fila para cambiarle el nombre. Los cambios se ven en todos los dispositivos con este perfil.",
     "tr": "Yeniden adlandırmak için bir satıra dokun. Değişiklikler bu profilin olduğu her cihazda görünür.",
     "vi": "Chạm vào một hàng để đổi tên. Thay đổi sẽ hiển thị trên mọi thiết bị có hồ sơ này."
+  },
+  "Allow playing unreleased episodes": {
+    "ar": "السماح بتشغيل الحلقات التي لم تصدر بعد",
+    "ru": "Разрешить воспроизведение невышедших серий"
+  },
+  "Also clear provider playback progress": {
+    "ar": "مسح تقدّم المشاهدة لدى الخدمات أيضًا",
+    "ru": "Удалять прогресс и в подключённых сервисах"
+  },
+  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor through the Stremboxd bridge.": {
+    "ar": "انقل قائمة المشاهدة واليوميات والأفلام التي أعجبتك وقوائمك من Letterboxd إلى Harbor عبر جسر Stremboxd.",
+    "ru": "Перенесите список просмотра, дневник, понравившиеся фильмы и списки из Letterboxd в Harbor через мост Stremboxd."
+  },
+  "Built on": {
+    "ar": "مبني على",
+    "ru": "Создано на основе"
+  },
+  "Connected. {n} catalogs are available.": {
+    "ar": "تم الاتصال. يتوفر {n} من الكتالوجات.",
+    "ru": "Подключено. Доступно каталогов: {n}."
+  },
+  "Connection failed": {
+    "ar": "فشل الاتصال",
+    "ru": "Не удалось подключиться"
+  },
+  "Connection verified": {
+    "ar": "تم التحقق من الاتصال",
+    "ru": "Подключение проверено"
+  },
+  "Continue Watching sources": {
+    "ar": "مصادر متابعة المشاهدة",
+    "ru": "Источники «Продолжить просмотр»"
+  },
+  "Copy your Harbor watchlist over to Trakt, or pull your Trakt watchlist into Harbor.": {
+    "ar": "انسخ قائمة المشاهدة من Harbor إلى Trakt، أو اجلب قائمتك من Trakt إلى Harbor.",
+    "ru": "Скопируйте список просмотра из Harbor в Trakt или загрузите список из Trakt в Harbor."
+  },
+  "Count AniList rewatches": {
+    "ar": "احتساب إعادات المشاهدة في AniList",
+    "ru": "Учитывать повторные просмотры в AniList"
+  },
+  "Count MyAnimeList rewatches": {
+    "ar": "احتساب إعادات المشاهدة في MyAnimeList",
+    "ru": "Учитывать повторные просмотры в MyAnimeList"
+  },
+  "Disable built-in metadata": {
+    "ar": "إيقاف البيانات الوصفية المدمجة",
+    "ru": "Отключить встроенные метаданные"
+  },
+  "Disconnect PublicMetaDB?": {
+    "ar": "قطع الاتصال بـ PublicMetaDB؟",
+    "ru": "Отключить PublicMetaDB?"
+  },
+  "Force your size, font, and color onto styled subs so every file looks consistent. Best for Arabic or subs showing boxes.": {
+    "ar": "يفرض الحجم والخط واللون الذي اخترته على الترجمات المنسّقة لتظهر كل الملفات بالشكل نفسه. الأفضل للعربية أو للترجمات التي تظهر كمربعات.",
+    "ru": "Применяет ваш размер, шрифт и цвет к оформленным субтитрам, чтобы все файлы выглядели одинаково. Лучше всего для арабского языка и субтитров, где видны квадратики."
+  },
+  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Harbor never stores it.": {
+    "ar": "يسجّل الوضع الكامل الدخول بكلمة مرور Letterboxd لتعمل اليوميات ونشاط الأصدقاء وتقييماتك أيضًا. تُرسل كلمة المرور إلى Stremboxd فقط للحصول على رمز، ولا يحفظها Harbor أبدًا.",
+    "ru": "В полном режиме вход выполняется с паролем Letterboxd, поэтому работают дневник, активность друзей и личные оценки. Пароль отправляется только в Stremboxd для получения токена, Harbor его не хранит."
+  },
+  "Get an API key": {
+    "ar": "احصل على مفتاح API",
+    "ru": "Получить ключ API"
+  },
+  "Harbor hosts no media and indexes no media. The sources and addons available to you are the ones you choose to configure, and their use is subject to the laws of your jurisdiction and the terms of the services concerned.": {
+    "ar": "لا يستضيف Harbor أي وسائط ولا يفهرسها. المصادر والإضافات المتاحة لك هي التي تختار إعدادها، ويخضع استخدامها لقوانين بلدك ولشروط الخدمات المعنية.",
+    "ru": "Harbor не хранит и не индексирует медиафайлы. Вам доступны те источники и дополнения, которые вы сами настроили; их использование регулируется законами вашей страны и условиями соответствующих сервисов."
+  },
+  "Harbor is an independent client. It is not affiliated with, endorsed by, or sponsored by Stremio, or by any company, addon author, or trademark holder referenced in this application. All trademarks are the property of their respective owners.": {
+    "ar": "Harbor تطبيق مستقل. وهو غير تابع لـ Stremio ولا لأي شركة أو مطوّر إضافات أو مالك علامة تجارية مذكور في هذا التطبيق، ولا يحظى بتأييدهم أو رعايتهم. جميع العلامات التجارية ملك لأصحابها.",
+    "ru": "Harbor — независимый клиент. Он не связан со Stremio или с какими-либо компаниями, авторами дополнений и правообладателями, упомянутыми в приложении, не одобрен и не спонсируется ими. Все товарные знаки принадлежат их владельцам."
+  },
+  "Harbor library": {
+    "ar": "مكتبة Harbor",
+    "ru": "Библиотека Harbor"
+  },
+  "Harbor scrobbles your playback to Trakt and keeps your watchlist in sync.": {
+    "ar": "يسجّل Harbor ما تشاهده في Trakt ويبقي قائمة المشاهدة متزامنة.",
+    "ru": "Harbor отмечает просмотренное в Trakt и синхронизирует список просмотра."
+  },
+  "Harbor will scrobble your playback progress and sync watch history with PublicMetaDB.": {
+    "ar": "سيسجّل Harbor تقدّم مشاهدتك ويزامن سجل المشاهدة مع PublicMetaDB.",
+    "ru": "Harbor будет отправлять прогресс просмотра и синхронизировать историю с PublicMetaDB."
+  },
+  "Hide watched titles in the featured hero": {
+    "ar": "إخفاء العناوين المُشاهدة من الواجهة المميّزة",
+    "ru": "Скрывать просмотренное в главном баннере"
+  },
+  "Invalid API key or unable to reach PublicMetaDB": {
+    "ar": "مفتاح API غير صالح أو يتعذّر الوصول إلى PublicMetaDB",
+    "ru": "Неверный ключ API или PublicMetaDB недоступен"
+  },
+  "Letterboxd asked for a second step. Enter the six digit code, then connect again.": {
+    "ar": "يطلب Letterboxd خطوة ثانية. أدخل الرمز المكوّن من ستة أرقام ثم اتصل مجددًا.",
+    "ru": "Letterboxd запрашивает второй шаг. Введите шестизначный код и подключитесь снова."
+  },
+  "Paste the address of any public Letterboxd list to add it as its own row.": {
+    "ar": "ألصق عنوان أي قائمة عامة في Letterboxd لإضافتها كصفّ مستقل.",
+    "ru": "Вставьте адрес любого публичного списка Letterboxd, чтобы добавить его отдельным рядом."
+  },
+  "Playback scrobbling and resume point sync with PublicMetaDB will stop for this profile.": {
+    "ar": "سيتوقف تسجيل المشاهدة ومزامنة مواضع المتابعة مع PublicMetaDB لهذا الملف الشخصي.",
+    "ru": "Отправка просмотров и синхронизация позиций с PublicMetaDB прекратятся для этого профиля."
+  },
+  "Poster thumbnails": {
+    "ar": "صور الملصقات المصغّرة",
+    "ru": "Миниатюры постеров"
+  },
+  "Prefer episode still artwork": {
+    "ar": "تفضيل صور الحلقات",
+    "ru": "Предпочитать кадры из серий"
+  },
+  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.": {
+    "ar": "يقرأ الوضع العام حسابك باسم المستخدم فقط. تحصل على قائمة المشاهدة والأفلام التي أعجبتك والأكثر رواجًا هذا الأسبوع وأفضل 250 فيلمًا، دون الحاجة إلى كلمة مرور.",
+    "ru": "В публичном режиме нужен только ваш логин. Доступны список просмотра, понравившиеся фильмы, популярное за неделю и Топ-250; пароль не требуется."
+  },
+  "PublicMetaDB progress": {
+    "ar": "تقدّم PublicMetaDB",
+    "ru": "Прогресс PublicMetaDB"
+  },
+  "SUBDL API key": {
+    "ar": "مفتاح API لـ SUBDL",
+    "ru": "Ключ API SUBDL"
+  },
+  "SUBDL returns nothing until a key is saved here.": {
+    "ar": "لا يعرض SUBDL أي نتائج حتى تحفظ مفتاحًا هنا.",
+    "ru": "SUBDL ничего не находит, пока здесь не сохранён ключ."
+  },
+  "Scrobble playback progress": {
+    "ar": "تسجيل تقدّم المشاهدة",
+    "ru": "Отправлять прогресс просмотра"
+  },
+  "Searching works without a key. Adding one lets Harbor line subtitles up with the audio on its own.": {
+    "ar": "يعمل البحث دون مفتاح. وبإضافة مفتاح يستطيع Harbor مواءمة الترجمة مع الصوت تلقائيًا.",
+    "ru": "Поиск работает и без ключа. С ключом Harbor может сам подгонять субтитры под звук."
+  },
+  "Sent once to Stremboxd to obtain a sign-in token. Harbor never keeps it.": {
+    "ar": "تُرسل مرة واحدة إلى Stremboxd للحصول على رمز دخول. ولا يحتفظ بها Harbor أبدًا.",
+    "ru": "Отправляется один раз в Stremboxd для получения токена входа. Harbor его не хранит."
+  },
+  "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.": {
+    "ar": "عرض نتائج كل إضافة بالترتيب الذي أعادتها به، مجمّعة حسب قائمة إضافاتك، كما يفعل Stremio.",
+    "ru": "Показывать результаты каждого дополнения в том порядке, в котором оно их вернуло, по списку дополнений, как в Stremio."
+  },
+  "Simkl progress": {
+    "ar": "تقدّم Simkl",
+    "ru": "Прогресс Simkl"
+  },
+  "Subsource API key": {
+    "ar": "مفتاح API لـ Subsource",
+    "ru": "Ключ API Subsource"
+  },
+  "Subsource returns nothing until a key is saved here.": {
+    "ar": "لا يعرض Subsource أي نتائج حتى تحفظ مفتاحًا هنا.",
+    "ru": "Subsource ничего не находит, пока здесь не сохранён ключ."
+  },
+  "Sync watch progress with AniList": {
+    "ar": "مزامنة تقدّم المشاهدة مع AniList",
+    "ru": "Синхронизировать прогресс с AniList"
+  },
+  "Sync watch progress with MyAnimeList": {
+    "ar": "مزامنة تقدّم المشاهدة مع MyAnimeList",
+    "ru": "Синхронизировать прогресс с MyAnimeList"
+  },
+  "The handle in your profile address, letterboxd.com/your-name.": {
+    "ar": "الاسم الظاهر في عنوان ملفك، letterboxd.com/your-name.",
+    "ru": "Имя из адреса вашего профиля, letterboxd.com/your-name."
+  },
+  "These organisations provide their services to Harbor at no cost.": {
+    "ar": "تقدّم هذه الجهات خدماتها لـ Harbor دون مقابل.",
+    "ru": "Эти организации бесплатно предоставляют Harbor свои услуги."
+  },
+  "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Harbor's own code is under the MIT License.": {
+    "ar": "يتضمّن هذا التطبيق برمجيات GPL، ولذلك يُوزَّع بموجب رخصة GNU GPL، الإصدار 3 أو أحدث، دون أي ضمان. أما شيفرة Harbor نفسها فهي بموجب رخصة MIT.",
+    "ru": "Приложение содержит ПО под лицензией GPL, поэтому распространяется на условиях GNU GPL версии 3 или новее, без гарантий. Собственный код Harbor доступен по лицензии MIT."
+  },
+  "Track your watch history and sync playback resume points with PublicMetaDB. Generate an API key from your PublicMetaDB profile settings to connect.": {
+    "ar": "تتبّع سجل المشاهدة وزامن مواضع المتابعة مع PublicMetaDB. أنشئ مفتاح API من إعدادات ملفك في PublicMetaDB للاتصال.",
+    "ru": "Отслеживайте историю просмотра и синхронизируйте позиции с PublicMetaDB. Чтобы подключиться, создайте ключ API в настройках профиля PublicMetaDB."
+  },
+  "Trakt progress": {
+    "ar": "تقدّم Trakt",
+    "ru": "Прогресс Trakt"
+  },
+  "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.": {
+    "ar": "غير متاح ما دامت متابعة المشاهدة خاصة بكل ملف شخصي، لأن تقدّم Simkl مشترك بين كل الملفات في هذا الحساب.",
+    "ru": "Недоступно, пока «Продолжить просмотр» отдельно для каждого профиля: прогресс Simkl общий для всех профилей этого аккаунта."
+  },
+  "Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.": {
+    "ar": "غير متاح ما دامت متابعة المشاهدة خاصة بكل ملف شخصي، لأن تقدّم Trakt مشترك بين كل الملفات في هذا الحساب.",
+    "ru": "Недоступно, пока «Продолжить просмотр» отдельно для каждого профиля: прогресс Trakt общий для всех профилей этого аккаунта."
+  },
+  "Unavailable while Continue Watching is kept private to each profile.": {
+    "ar": "غير متاح ما دامت متابعة المشاهدة خاصة بكل ملف شخصي.",
+    "ru": "Недоступно, пока «Продолжить просмотр» отдельно для каждого профиля."
+  },
+  "Verify connection": {
+    "ar": "التحقق من الاتصال",
+    "ru": "Проверить подключение"
+  },
+  "Watching an anime you already finished marks it as Rewatching and counts the rewatch, instead of resetting your progress.": {
+    "ar": "مشاهدة أنمي أنهيته من قبل تضعه في حالة إعادة المشاهدة وتحتسبها، بدل تصفير تقدّمك.",
+    "ru": "Если вы смотрите уже законченное аниме, оно отмечается как пересматриваемое и повтор учитывается, а прогресс не сбрасывается."
+  },
+  "Acknowledgements": {
+    "ar": "شكر وتقدير",
+    "ru": "Благодарности"
+  },
+  "Independence": {
+    "ar": "الاستقلالية",
+    "ru": "Независимость"
   }
 }

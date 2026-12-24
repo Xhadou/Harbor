@@ -60,7 +60,7 @@ private struct Found: View {
 
     var body: some View {
         let all = SettingsCatalog.hits(app), hits = SettingsCatalog.search(all).matches(query).prefix(40).map { all[$0] }
-        if hits.isEmpty { ContentUnavailableView.search(text: query).listRowBackground(Color.clear) } else {
+        if hits.isEmpty { Unfound(query: query).listRowBackground(Color.clear) } else {
             ForEach(hits) { h in
                 Button { go(h) } label: { Line(tr(h.row.label), tr(h.page.label) == tr(h.row.label) ? nil : tr(h.page.label)) }
             }

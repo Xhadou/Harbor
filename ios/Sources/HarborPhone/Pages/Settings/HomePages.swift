@@ -26,7 +26,7 @@ struct HomeRowsPage: View {
         HStack(spacing: 12) {
             Button { rename(r, name) } label: { Line(name ?? r.name, r.addon).opacity(hidden ? 0.45 : 1) }.buttonStyle(.plain).accessibilityHint(tr("Rename"))
             Button { app.arrangeHome { $0 = HomeArrangement.hide($0, r.key, !hidden) } } label: {
-                Image(systemName: hidden ? "eye.slash" : "eye").foregroundStyle(hidden ? Theme.inkSubtle : Theme.ink).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: hidden ? "eye.slash" : "eye").foregroundStyle(hidden ? Theme.inkSubtle : Theme.ink).contentTransition(.symbolEffect(.replace)).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44).contentShape(.rect)
             }
             .buttonStyle(.plain).padding(.vertical, -6).accessibilityLabel(hidden ? tr("Show row") : tr("Hide row"))
         }

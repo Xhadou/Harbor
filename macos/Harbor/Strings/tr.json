@@ -6061,6 +6061,7 @@
  "Turn Anime4K upscaling off.": "Anime4K yükseltmesini kapatın.",
  "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.": "Anime4K yükseltmesini açın (otomatik) veya kapatın. Yalnızca gölgelendiriciler kullanılabildiğinde etkindir.",
  "Turn Anime4K upscaling on. Only active when shaders are available.": "Anime4K yükseltmesini açın. Yalnızca gölgelendiriciler kullanılabildiğinde etkindir.",
+ "Turn off": "Kapat",
  "Turn off Auto Sync before changing subtitle FPS.": "Altyazı FPS'sini değiştirmeden önce Otomatik Eşzamanlama'yı kapatın.",
  "Turn off auto-sync": "Otomatik senkronizasyonu kapat",
  "Turn off pre-download notifications": "Önceden indirme bildirimlerini kapat",

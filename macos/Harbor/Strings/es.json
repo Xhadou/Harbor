@@ -6101,6 +6101,7 @@
  "Turn Anime4K upscaling off.": "Desactiva el escalado Anime4K.",
  "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.": "Activa (automático) o desactiva el escalado Anime4K. Solo está activo cuando hay shaders disponibles.",
  "Turn Anime4K upscaling on. Only active when shaders are available.": "Activa el escalado Anime4K. Solo está activo cuando hay shaders disponibles.",
+ "Turn off": "Desactivar",
  "Turn off Auto Sync before changing subtitle FPS.": "Desactiva Sincronización automática antes de cambiar los FPS de los subtítulos.",
  "Turn off auto-sync": "Desactivar la sincronización automática",
  "Turn off pre-download notifications": "Desactivar las notificaciones de predescarga",

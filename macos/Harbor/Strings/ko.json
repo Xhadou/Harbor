@@ -6089,6 +6089,7 @@
  "Turn Anime4K upscaling off.": "Anime4K 업스케일링을 끕니다.",
  "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.": "Anime4K 업스케일링을 켜거나(자동) 끕니다. 셰이더를 사용할 수 있을 때만 활성화됩니다.",
  "Turn Anime4K upscaling on. Only active when shaders are available.": "Anime4K 업스케일링을 켭니다. 셰이더를 사용할 수 있을 때만 활성화됩니다.",
+ "Turn off": "끄기",
  "Turn off Auto Sync before changing subtitle FPS.": "자막 FPS를 변경하기 전에 자동 동기화를 끄세요.",
  "Turn off auto-sync": "자동 동기화 끄기",
  "Turn off pre-download notifications": "사전 다운로드 알림 끄기",

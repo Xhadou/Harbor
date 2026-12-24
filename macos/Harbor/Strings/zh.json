@@ -6089,6 +6089,7 @@
  "Turn Anime4K upscaling off.": "关闭 Anime4K 超分辨率放大。",
  "Turn Anime4K upscaling on (auto) or off. Only active when shaders are available.": "自动开启或关闭 Anime4K 超分辨率放大。仅在着色器可用时生效。",
  "Turn Anime4K upscaling on. Only active when shaders are available.": "开启 Anime4K 超分辨率放大。仅在着色器可用时生效。",
+ "Turn off": "关闭",
  "Turn off Auto Sync before changing subtitle FPS.": "更改字幕 FPS 前请关闭自动同步。",
  "Turn off auto-sync": "关闭自动同步",
  "Turn off pre-download notifications": "关闭预下载通知",

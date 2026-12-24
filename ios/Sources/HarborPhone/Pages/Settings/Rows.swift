@@ -43,7 +43,6 @@ struct SectionView: View {
 struct RowView: View {
     let row: SettingsRow
     @Environment(AppModel.self) private var app
-    @Environment(\.dynamicTypeSize) private var type
 
     private var now: JSON? { row.get.map { $0(app) } ?? app.setting(row.id) }
     private var desc: String? { row.says?(app) ?? row.desc.flatMap { $0.isEmpty ? nil : tr($0) } }
@@ -78,10 +77,7 @@ struct RowView: View {
         let menu = Picker(selection: Binding { at } set: { if $0 != at { put($0) } }) {
             ForEach(list, id: \.value) { Text($0.plain ? $0.label : tr($0.label)).tag($0.value) }
         } label: { Line(tr(row.label), desc) }
-        // Beside more than a name the system would put the choice under it.
-        return Group {
-            if desc == nil || type.isAccessibilitySize { menu } else { HStack(spacing: 8) { Line(tr(row.label), desc); menu.labelsHidden().fixedSize() } }
-        }
+        return Group { if desc == nil { menu } else { menu.beside(tr(row.label), desc) } }
     }
 }
 
@@ -193,7 +189,7 @@ struct KeyPage: View {
                     HStack(spacing: 8) {
                         Group { if shown { TextField(tr(row.placeholder), text: $draft) } else { SecureField(tr(row.placeholder), text: $draft) } }
                             .textInputAutocapitalization(.never).autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit(save).environment(\.layoutDirection, .leftToRight)
-                        Button { shown.toggle(); typing = true } label: { Image(systemName: shown ? "eye.slash" : "eye").foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44) }
+                        Button { shown.toggle(); typing = true } label: { Image(systemName: shown ? "eye.slash" : "eye").foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect) }
                             .buttonStyle(.plain).padding(.vertical, -8).accessibilityLabel(shown ? tr("Hide") : tr("Reveal"))
                     }
                 } footer: {
@@ -234,7 +230,6 @@ struct GuidePage: View {
 
     var body: some View {
         List {
-            Section { WebRow(title: tr(guide.open), page: guide.address) } footer: { Foot(tr(guide.about)) }
             Section {
                 ForEach(Array(guide.steps.enumerated()), id: \.offset) { n, s in
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
@@ -248,6 +243,8 @@ struct GuidePage: View {
                     .padding(.vertical, 4).accessibilityElement(children: .combine)
                 }
             }
+            // The first step speaks of the button below.
+            Section { WebRow(title: tr(guide.open), page: guide.address) } footer: { Foot(tr(guide.about)) }
         }
         .settingsList().navigationTitle(tr(guide.title))
     }
@@ -328,7 +325,7 @@ struct PickList: View {
             }
             .accessibilityAddTraits(o.value == picked ? .isSelected : [])
         }
-        .overlay { if shown.isEmpty { ContentUnavailableView.search(text: query) } }
+        .overlay { if shown.isEmpty { Unfound(query: query) } }
         .settingsList().navigationTitle(title).searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search"))
     }
 }

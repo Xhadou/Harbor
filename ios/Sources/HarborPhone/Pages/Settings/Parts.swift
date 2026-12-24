@@ -100,6 +100,22 @@ struct WorkRow: View {
     }
 }
 
+/// A picker's words with its value beside them: next to more than a few the system puts the value under them, further in.
+private struct Beside<Menu: View>: View {
+    let title: String
+    let text: String?
+    let menu: Menu
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View { if type.isAccessibilitySize { menu } else { HStack(spacing: 8) { Line(title, text); menu.labelsHidden().fixedSize() } } }
+}
+
+/// A search without results, in the app's language: the system's own page has the phone's.
+struct Unfound: View {
+    let query: String
+    var body: some View { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": query])) }
+}
+
 /// How one of a profile's things stands: its own, or the primary's.
 struct WhosePicker: View {
     let own: Bool
@@ -118,6 +134,8 @@ struct WhosePicker: View {
 }
 
 extension View {
+    func beside(_ title: String, _ text: String? = nil) -> some View { Beside(title: title, text: text, menu: self) }
+
     /// The system's grouped list, as every page of Settings has it.
     func settingsList() -> some View { listStyle(.insetGrouped).toggleStyle(.ink).pickerStyle(.menu).navigationBarTitleDisplayMode(.inline) }
 

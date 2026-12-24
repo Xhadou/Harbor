@@ -64,18 +64,32 @@ private struct InstalledRow: View {
         NavigationLink(value: Stop.addon(addon)) {
             HStack(spacing: 14) {
                 AddonMark(addon: addon).opacity(on ? 1 : 0.45)
-                Line(name, on ? (desk.isHere(url) ? tr("On this device only") : AddonWords.capital(AddonWords.about(addon))) : tr("Off · catalogs and streams hidden")).lineLimit(2).opacity(on ? 1 : 0.7)
-                Toggle(name, isOn: Binding { on } set: { desk.turn(url, on: $0) }).labelsHidden().fixedSize()
+                Line(name, on ? (desk.isHere(url) ? tr("On this device only") : AddonWords.line(addon)) : tr("Off · catalogs and streams hidden")).lineLimit(2).opacity(on ? 1 : 0.7)
+                Toggle(name, isOn: Binding { on } set: { desk.turn(url, on: $0) }).labelsHidden().fixedSize().accessibilityHidden(true)
             }
         }
+        .accessibilityValue(on ? tr("On") : tr("Off")).accessibilityAction(named: on ? tr("Turn off") : tr("Turn on")) { desk.turn(url, on: !on) }
         .opacity(desk.busy.contains(url) ? 0.5 : 1).animation(Motion.quick, value: on)
         .swipeActions { if !AddonManager.isProtected(addon) { Button(tr("common.remove"), role: .destructive) { app.askToRemove(addon) } } }
     }
 }
 
 extension AppModel {
-    func askToRemove(_ a: JSON.Object, then done: @escaping () -> Void = {}) {
-        center.confirm(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), "", tr("common.remove")) { [self] in extras.addons.remove(a); done() }
+    func askToRemove(_ a: JSON.Object, _ then: ((JSON.Object) -> Void)? = nil) {
+        center.confirm(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), "", tr("common.remove")) { [self] in then?(a) ?? extras.addons.remove(a) }
+    }
+}
+
+extension AddonWords {
+    /// What the protocol calls the things an addon gives, in the app's words.
+    private static let names = ["catalog": trKey("Catalogs"), "addon_catalog": trKey("Addons"), "meta": trKey("Metadata"), "stream": trKey("Streams"), "subtitles": trKey("Subtitles"), "movie": trKey("Movies"), "series": trKey("Series"), "anime": trKey("Anime"), "channel": trKey("Channel"), "tv": trKey("Live TV")]
+
+    static func known(_ s: String) -> String { names[s].map { tr($0) } ?? capital(s) }
+
+    /// Under its name: what it says of itself, or what it gives.
+    static func line(_ a: JSON.Object) -> String {
+        if a["manifest"]?.object?["description"]?.text?.isEmpty == false { return capital(about(a)) }
+        return AddonManager.resources(a).map(known).joined(separator: " · ")
     }
 }
 
@@ -118,6 +132,8 @@ struct AddonPage: View {
     @Environment(\.dismiss) private var dismiss
     @State private var shown = false
     @State private var setup: AddonDesk.Sheet?
+    /// Removed once the page is gone: the list behind misses a row that goes while it slides back in.
+    @State private var leaves: JSON.Object?
     private var desk: AddonDesk { app.extras.addons }
 
     var body: some View {
@@ -137,11 +153,11 @@ struct AddonPage: View {
                 if own != nil { Toggle(tr("On"), isOn: Binding { desk.isOn(url) } set: { desk.turn(url, on: $0) }) }
                 if options { Button { setup = .setup(DirectoryAddon(descriptor: a), managed: own.flatMap(AddonManager.urlOf)) } label: { Line(own == nil ? tr("Configure & install") : tr("Reconfigure")) } }
                 if own == nil, !AddonManager.needsSetup(a) { Button { desk.installAsIs(addon) } label: { HStack { Line(options ? tr("Install default") : tr("Install")); if busy { ProgressView() } } }.disabled(busy) }
-                if let own, !AddonManager.isProtected(own) { Button { app.askToRemove(own) { dismiss() } } label: { Line(tr("common.remove"), danger: true) }.disabled(busy) }
+                if let own, !AddonManager.isProtected(own) { Button { app.askToRemove(own) { leaves = $0; dismiss() } } label: { Line(tr("common.remove"), danger: true) }.disabled(busy) }
             }
             Section {
                 if let v = m?["version"]?.text, !v.isEmpty { fact(tr("Version"), v) }
-                let gives = AddonManager.resources(a).map(AddonWords.capital), types = (m?.strings("types") ?? []).map(AddonWords.capital)
+                let gives = AddonManager.resources(a).map(AddonWords.known), types = (m?.strings("types") ?? []).map(AddonWords.known)
                 if !gives.isEmpty { fact(tr("Resources"), gives.joined(separator: ", ")) }
                 if !types.isEmpty { fact(tr("Types"), types.joined(separator: ", ")) }
                 Button { withAnimation(Motion.quick) { shown.toggle() } } label: { Line(shown ? url : AddonManager.maskedUrl(url), shown ? tr("Hide") : tr("Reveal")) }.environment(\.layoutDirection, .leftToRight)
@@ -149,6 +165,7 @@ struct AddonPage: View {
             } footer: { Foot(tr("Hidden by default. Manifest paths often carry API keys (debrid tokens, OMDB keys, etc.) you don't want over a shoulder.")) }
         }
         .settingsList().navigationTitle("").animation(Motion.quick, value: own == nil)
+        .onDisappear { if let leaves { desk.remove(leaves) } }
         .sheet(item: $setup) { if case .setup(let a, let managed) = $0 { SetupSheet(addon: a, managed: managed).environment(app).says(app) } }
     }
 
@@ -167,7 +184,7 @@ struct DirectoryPage: View {
             Section {
                 ForEach(desk.rows) { a in
                     NavigationLink(value: Stop.listed(a)) {
-                        HStack(spacing: 14) { AddonMark(addon: a.descriptor); Line(a.name, desk.own(a.manifestId) == nil ? AddonWords.capital(AddonWords.about(a.descriptor)) : tr("Installed")).lineLimit(2) }
+                        HStack(spacing: 14) { AddonMark(addon: a.descriptor); Line(a.name, desk.own(a.manifestId) == nil ? AddonWords.line(a.descriptor) : tr("Installed")).lineLimit(2) }
                     }
                     .onAppear { if a.id == desk.rows.last?.id { desk.more() } }
                 }
@@ -177,7 +194,7 @@ struct DirectoryPage: View {
         .overlay {
             if !desk.loading, desk.rows.isEmpty {
                 if desk.unreached { Nothing(symbol: "wifi.slash", title: tr("Couldn't load this page"), action: tr("Try again")) { desk.restart() } }
-                else if desk.ended { ContentUnavailableView.search(text: desk.query) }
+                else if desk.ended { Unfound(query: desk.query) }
             }
         }
         .settingsList().navigationTitle(tr("Browse addons"))

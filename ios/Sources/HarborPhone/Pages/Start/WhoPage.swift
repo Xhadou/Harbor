@@ -7,6 +7,7 @@ struct WhoPage: View {
     /// Chosen while a child's profile is held by its parent's PIN.
     @State private var asking: Profile?
     @State private var adds = false
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         ZStack {
@@ -21,25 +22,18 @@ struct WhoPage: View {
         ScrollView {
             VStack(spacing: 40) {
                 Text(tr("Who's watching?")).font(.largeTitle.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                CentredRows(cell: 132, gap: 24, lines: 28) {
+                let big = type.isAccessibilitySize, cells = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(CentredRows(cell: 132, gap: 24, lines: 28))
+                cells {
                     ForEach(app.profiles, id: \.syncId) { p in
                         Button { app.asksParent(before: p) ? ask(p) : app.choose(p) } label: {
-                            VStack(spacing: 12) {
-                                Face(profile: p, size: 104)
-                                HStack(spacing: 5) {
-                                    Text(p.name).font(.callout.weight(.medium)).lineLimit(1)
-                                    if app.hasPin(p) { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(Theme.inkSubtle) }
-                                }
-                            }
+                            Cell(name: p.name, locked: app.hasPin(p)) { Face(profile: p, size: big ? 76 : 104) }
                         }
                         .buttonStyle(.sinks).accessibilityLabel(p.name)
                     }
                     if app.canAddHere, !app.profiles.isEmpty {
                         Button { adds = true } label: {
-                            VStack(spacing: 12) {
-                                Image(systemName: "plus").font(.largeTitle).foregroundStyle(Theme.inkMuted).frame(width: 104, height: 104).background(Theme.surface, in: .circle)
-                                Text(tr("Add profile")).font(.callout.weight(.medium)).foregroundStyle(Theme.inkMuted).lineLimit(1)
-                            }
+                            Cell(name: tr("Add profile")) { Image(systemName: "plus").font(.largeTitle).foregroundStyle(Theme.inkMuted).frame(width: big ? 76 : 104, height: big ? 76 : 104).background(Theme.surface, in: .circle) }
+                                .foregroundStyle(Theme.inkMuted)
                         }
                         .buttonStyle(.sinks)
                     }
@@ -52,6 +46,26 @@ struct WhoPage: View {
     }
 
     private func ask(_ p: Profile?) { withAnimation(Motion.quick) { asking = p } }
+}
+
+/// A picture with its name under it; beside it where the words are largest and would be cut.
+private struct Cell<Picture: View>: View {
+    let name: String
+    var locked = false
+    @ViewBuilder let picture: Picture
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        let big = type.isAccessibilitySize, stack = big ? AnyLayout(HStackLayout(spacing: 18)) : AnyLayout(VStackLayout(spacing: 12))
+        stack {
+            picture
+            HStack(spacing: 5) {
+                Text(name).font(.callout.weight(.medium)).lineLimit(big ? 2 : 1).multilineTextAlignment(big ? .leading : .center)
+                if locked { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(Theme.inkSubtle) }
+            }
+        }
+        .frame(maxWidth: big ? .infinity : nil, alignment: .leading).contentShape(.rect)
+    }
 }
 
 /// Cells of one width in rows, each row in the middle: also the last one, which may not be full.

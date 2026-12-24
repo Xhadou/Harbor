@@ -105,6 +105,7 @@ struct ProfilePage: View {
                         Text(tr("Shared")).tag(true)
                         Text(tr("Independent")).tag(false)
                     }
+                    .beside(tr("Settings for this profile"))
                 } footer: { Foot(p.settingsLinked ? tr("One set of preferences everyone on this Harbor uses.") : tr("This profile keeps its own preferences, separate from everyone else.")) }
             }
         }

@@ -14,14 +14,15 @@ struct DigitPad: View {
     @State private var digits = ""
     @State private var wrong = 0
     @State private var waits = 0
+    @Environment(\.dynamicTypeSize) private var size
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 24) {
-            if let face { Face(profile: face, size: 76) }
+            if let face, !size.isAccessibilitySize { Face(profile: face, size: 76) }
             VStack(spacing: 8) {
                 Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text(said ?? text).font(.subheadline).lineLimit(2, reservesSpace: true).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
+                Text(said ?? text).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2, reservesSpace: true).foregroundStyle(said == nil ? Theme.inkMuted : Theme.danger).contentTransition(.opacity)
             }
             .multilineTextAlignment(.center).animation(Motion.quick, value: said)
             HStack(spacing: 20) { ForEach(0..<4, id: \.self) { i in Circle().fill(i < digits.count ? Theme.ink : .clear).stroke(Theme.ink.opacity(0.5), lineWidth: 1.5).frame(width: 14, height: 14) } }
@@ -121,6 +122,8 @@ struct PinPad: View {
                     }
                     .buttonStyle(QuietWords()).frame(maxWidth: 320)
                 }
+                // Larger words would push the keys off the screen.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .transition(.opacity)
             }
         }
@@ -198,7 +201,7 @@ struct NewPin: View {
             VStack(spacing: 18) {
                 DigitPad(title: first == nil ? title : tr("Confirm your PIN"), text: missed ? tr("PINs didn't match. Start over.") : first == nil ? text : tr("Type the same 4-digit PIN again."), check: take)
                 Button(tr("common.cancel"), action: cancel).buttonStyle(QuietWords())
-            }
+            }.dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .animation(Motion.quick, value: first)
     }
