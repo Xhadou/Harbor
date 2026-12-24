@@ -338,8 +338,9 @@ final class DownloadOwnerTests {
         return StreamParser.parse(s)
     }
 
+    /// Long: a test that gives up lets its app go with files still coming, and that ends the whole run.
     private func until(_ done: () -> Bool) async throws {
-        for _ in 0..<400 where !done() { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
         #expect(done())
     }
 

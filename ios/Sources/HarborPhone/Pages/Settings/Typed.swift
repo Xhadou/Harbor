@@ -154,9 +154,11 @@ final class SignInPages {
 /// above, and says so over whatever the Mac is showing: there the address stands for the page.
 struct SafariOnly<Page: View>: View {
     let url: URL
+    var pages = SignInPages.shared
     @ViewBuilder let page: Page
     var body: some View {
-        shown.onAppear { SignInPages.shared.opens() }
+        // Again as it goes: one still open while a session ends leaves something after the clearing.
+        shown.onAppear { pages.opens() }.onDisappear { pages.opens() }
     }
 
     @ViewBuilder private var shown: some View {

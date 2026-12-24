@@ -269,6 +269,20 @@ struct SettingsTests {
         #expect(forgotten == 2)
     }
 
+    /// The session ends under a page of Safari's: it goes after the clearing, and leaves something again.
+    @Test func aPageStillOpenAsASessionEndsIsForgottenNextTime() async throws {
+        var forgotten = 0
+        let store = MemoryStore(), pages = SignInPages(store: store) { forgotten += 1 }
+        let drawn = Drawn(SafariOnly(url: try #require(signIn), pages: pages) { EmptyView() }, CGSize(width: 160, height: 240))
+        await until { store.string("opened") != nil }
+        await pages.forget()
+        #expect(forgotten == 1 && store.string("opened") == nil)
+        drawn.show(EmptyView())
+        await until { store.string("opened") != nil }
+        await pages.forget()
+        #expect(forgotten == 2)
+    }
+
     // MARK: An addon by its address
 
     @Test func whatIsNoAddressKeepsItsWords() async {
