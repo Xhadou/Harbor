@@ -17,6 +17,11 @@ struct DownloadRuleTests {
         return d
     }
 
+    @Test func aLineFromTheRightKeepsEachOfItsPartsWhole() {
+        #expect(DownloadWords.joined(["1080p", nil, "1:14"], mirrored: false) == "1080p · 1:14")
+        #expect(DownloadWords.joined(["1080p", nil, "1:14"], mirrored: true) == "\u{200F}\u{2068}1080p\u{2069} · \u{2068}1:14\u{2069}")
+    }
+
     /// iOS gives the app's folder another path with every update.
     @Test func savedFilesAreFoundInTheFolderAsItIsNow() throws {
         let old = DownloadPlace(folder: folder()), d = item("film", in: old.folder)

@@ -32,7 +32,7 @@ struct DownloadRow: View {
                 picture
                 VStack(alignment: .leading, spacing: 3) {
                     Text(DownloadWords.name(item, alone: !here)).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
-                    if !here, let e = DownloadWords.episode(item) { Text(TitleLine.joined([e, item.episodeName])).font(.subheadline).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                    if !here, let e = DownloadWords.episode(item) { Text(DownloadWords.joined([e, item.episodeName])).font(.subheadline).foregroundStyle(Theme.inkMuted).lineLimit(type.isAccessibilitySize ? nil : 1) }
                     Text(line).font(.footnote).monospacedDigit().foregroundStyle(item.status == .error ? Theme.danger : Theme.inkMuted).contentTransition(.opacity)
                         .lineLimit(failed || type.isAccessibilitySize ? nil : 1).minimumScaleFactor(failed ? 1 : 0.8)
                     if failed, !edits { again }
