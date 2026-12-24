@@ -8,14 +8,17 @@ struct SourcesSheet: View {
     @Environment(AppModel.self) private var app
     @State private var finder: SourceFinder?
     @State private var height = PresentationDetent.medium
+    /// What a season's sheet needs.
+    @State private var tall: CGFloat = 260
 
     private static let low = PresentationDetent.height(230)
+    private var heights: Set<PresentationDetent> { looks ? [Self.low] : request.season.isEmpty ? [.medium, .large] : [.height(tall)] }
     private var looks: Bool { request.auto != nil && (finder?.stage ?? .looking) == .looking }
 
     var body: some View {
         NavigationStack {
             Group {
-                if !request.season.isEmpty { SeasonDownloadSheet(request: request) } else if looks {
+                if !request.season.isEmpty { SeasonDownloadSheet(request: request, tall: $tall) } else if looks {
                     SourcesLooking(request: finder?.filled ?? request, desk: finder?.desk) { finder?.leaveToViewer() }.transition(.opacity)
                 } else if let finder { SourceChoices(request: request, finder: finder, onPick: pick).transition(.opacity) }
             }
@@ -23,9 +26,9 @@ struct SourcesSheet: View {
             .toolbar { if let finder, !looks, finder.stage == .list, !finder.state.all.isEmpty, request.season.isEmpty { ToolbarItem(placement: .topBarTrailing) { SourceFilterMenu(finder: finder) } } }
             .toolbarVisibility(looks ? .hidden : .visible, for: .navigationBar)
         }
-        .presentationDetents(looks ? [Self.low] : [.medium, .large], selection: $height)
+        .presentationDetents(heights, selection: $height)
         .presentationDragIndicator(.visible)
-        .onChange(of: looks, initial: true) { _, on in height = on ? Self.low : .medium }
+        .onChange(of: heights, initial: true) { height = looks ? Self.low : request.season.isEmpty ? .medium : .height(tall) }
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
         .task(id: finder?.turn) {
             guard request.season.isEmpty else { return }
