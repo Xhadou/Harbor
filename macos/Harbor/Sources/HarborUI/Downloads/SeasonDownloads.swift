@@ -37,6 +37,15 @@ final class SeasonDownload {
 
     func stop() { work?.cancel() }
 
+    /// The addons and services asked are those of the profile that is on: with another one the rest is left.
+    private func isStill(_ who: String?) -> Bool {
+        if app.active?.syncId != who { work?.cancel() }
+        return !Task.isCancelled
+    }
+
+    /// Nothing more is said of one that was left.
+    private func rest() { working = nil; each = false; note = nil }
+
     private func say(_ s: String?) { withAnimation(Motion.quick) { note = s } }
 
     private var left: [Video] {
@@ -48,9 +57,10 @@ final class SeasonDownload {
         let episodes = left
         guard !episodes.isEmpty else { return say(tr("These episodes are already downloading.")) }
         withAnimation(Motion.quick) { working = s; note = nil }
+        let who = app.active?.syncId
         work = Task {
-            let r = await fetch(s, episodes)
-            guard !Task.isCancelled else { return }
+            let r = await fetch(s, episodes, for: who)
+            guard isStill(who) else { return rest() }
             withAnimation(Motion.quick) {
                 working = nil
                 if r.queued > 0 { taken.insert(s) }
@@ -61,24 +71,24 @@ final class SeasonDownload {
         }
     }
 
-    private func fetch(_ s: ParsedStream, _ episodes: [Video]) async -> SeasonResult {
+    private func fetch(_ s: ParsedStream, _ episodes: [Video], for who: String?) async -> SeasonResult {
         var r = SeasonResult(total: episodes.count)
         let desk = await app.extras.debrids.current(), torrents = app.extras.debrids.torrents, center = app.extras.downloads, opener = app.extras.opener
         // What a service has comes from there, as with a single episode; else from peers, all by one torrent.
         if !SourceRoute.isHeld(s, by: desk.slugs), torrents.allows(s), let found = try? await opener.files(of: s.stream) {
             let files = SeasonPack.files(found.files, for: episodes)
-            for f in files where !Task.isCancelled {
+            for f in files where isStill(who) {
                 if center.add(request.title, video: f.video, videoId: f.video.id, source: SeasonPack.source(s, file: f.file)) != nil { r.queued += 1 }
             }
             if r.queued == 0 { await opener.finished(found.hash) }
             r.failed = r.total - r.queued
             if r.queued > 0 || desk.isEmpty { return r }
         }
-        guard !desk.isEmpty else { r.failed = r.total; return r }
+        guard !desk.isEmpty, isStill(who) else { r.failed = r.total; return r }
         let pack = SeasonPack.source(s)
         var queued = 0
-        await inPairs(episodes) { [request] v in
-            guard let link = try? await desk.link(pack, episode: EpisodeHint(season: v.season, episode: v.episode)).link, !Task.isCancelled,
+        await inPairs(episodes) { [self] v in
+            guard isStill(who), let link = try? await desk.link(pack, episode: EpisodeHint(season: v.season, episode: v.episode)).link, isStill(who),
                   SeasonPack.matches(link.filename, v), center.add(request.title, video: v, videoId: v.id, source: pack) != nil else { return }
             queued += 1
         }
@@ -93,15 +103,17 @@ final class SeasonDownload {
         let episodes = left
         guard !episodes.isEmpty else { return say(tr("These episodes are already downloading.")) }
         withAnimation(Motion.quick) { each = true; note = tr("Checking {total} episodes for sources.", ["total": episodes.count]) }
+        let who = app.active?.syncId
         work = Task {
             var done = 0, queued = 0
             await inPairs(episodes) { [self] v in
-                if let s = await app.bestDownload(request.title, v, peers: app.extras.debrids.torrents.enabled), !Task.isCancelled,
+                guard isStill(who) else { return }
+                if let s = await app.bestDownload(request.title, v, peers: app.extras.debrids.torrents.enabled), isStill(who),
                    app.extras.downloads.add(request.title, video: v, videoId: v.id, source: s.parsed, label: BestDownload.label(s.parsed)) != nil { queued += 1 }
                 done += 1
-                if !Task.isCancelled { say(tr("Checked {done} of {total} episodes.", ["done": done, "total": episodes.count])) }
+                if isStill(who) { say(tr("Checked {done} of {total} episodes.", ["done": done, "total": episodes.count])) }
             }
-            guard !Task.isCancelled else { return }
+            guard isStill(who) else { return rest() }
             withAnimation(Motion.quick) { each = false }
             say(queued == 0 ? tr("No source was found for any of these episodes. Try refreshing or another addon.") : tr("Queued {queued} of {total} episodes.", ["queued": queued, "total": episodes.count]))
         }

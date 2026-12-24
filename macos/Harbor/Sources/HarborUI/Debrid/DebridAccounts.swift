@@ -9,7 +9,7 @@ import SwiftUI
 final class DebridCenter {
     @ObservationIgnored private unowned let app: AppModel
     /// By the keys as they stood when something last asked; `current()` looks again.
-    private(set) var desk = DebridDesk()
+    private(set) var desk: DebridDesk
     @ObservationIgnored private var keys: [DebridSlug: String] = [:]
     /// The services that couldn't be asked what they hold, the last time a list was made.
     private(set) var troubles: [DebridDesk.Trouble] = []
@@ -19,7 +19,7 @@ final class DebridCenter {
     /// The services' own failures in a row: two, and it is said that they are down.
     @ObservationIgnored var failures = 0
 
-    init(app: AppModel) { self.app = app }
+    init(app: AppModel, desk: DebridDesk = DebridDesk()) { self.app = app; self.desk = desk }
 
     func current() async -> DebridDesk {
         guard let profile = app.active?.syncId else { return DebridDesk() }

@@ -119,23 +119,31 @@ public final class PhonePlayer {
 
     /// Replaces whatever is playing. `start` is in seconds from the beginning.
     public func load(_ url: String, start: Double? = nil, paused: Bool = false) {
-        waiting?.cancel()
+        dropNext()
         let me = ObjectIdentifier(self)
         if draws { sound.comes(me) }
         guard draws, !sound.isFree(for: me) else { return begin(url, start: start, paused: paused) }
+        nextPaused = paused
+        core.set("pause", paused ? "yes" : "no")
         waiting = Task { [weak self, sound] in
             // A film that can't let go doesn't hold the next one for good.
             for _ in 0..<200 where !sound.isFree(for: me) && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
-            if !Task.isCancelled { self?.begin(url, start: start, paused: paused) }
+            if !Task.isCancelled, let self { begin(url, start: start, paused: nextPaused ?? paused) }
         }
     }
 
+    /// Whether the film that waits for the one before begins paused: play and pause may still change it.
+    private var nextPaused: Bool?
+    private func dropNext() { waiting?.cancel(); nextPaused = nil }
+
     private func begin(_ url: String, start: Double?, paused: Bool) {
+        nextPaused = nil
         let paused = audience.loads(paused: paused)
         if readAhead.scarce { fits(scarce: false) }
         var options: [String] = []
         if let start, start > 0 { options.append("start=\(Self.number(start))") }
-        if paused { options.append("pause=yes") }
+        // Not as the file's own option: mpv would put back what was before once that file goes, and pause the next.
+        if paused { core.set("pause", "yes") }
         core.command(["loadfile", url, "replace"] + (options.isEmpty ? [] : ["-1", options.joined(separator: ",")]))
         if !paused { core.set("pause", "no") }
         // The window's layer has the first picture, so that iOS knows there is a film; then the screen takes over.
@@ -146,10 +154,10 @@ public final class PhonePlayer {
     private func showFirst() { pictures.route(toWindow: true) { [weak self] in DispatchQueue.main.async { self?.firstShown() } } }
     private func firstShown() { first = false; if !windowOn, UIApplication.shared.applicationState != .background { toScreen() } }
 
-    public func play() { obey(audience.hear(.play, playing: !state.paused)) }
-    public func pause() { obey(audience.hear(.pause, playing: !state.paused)) }
+    public func play() { if nextPaused != nil { nextPaused = false }; obey(audience.hear(.play, playing: !state.paused)) }
+    public func pause() { if nextPaused != nil { nextPaused = true }; obey(audience.hear(.pause, playing: !state.paused)) }
     public func togglePause() { state.paused ? play() : pause() }
-    public func stop() { waiting?.cancel(); core.command(["stop"]) }
+    public func stop() { dropNext(); core.command(["stop"]) }
 
     /// Seconds from the start; lands on the exact frame, not the nearest keyframe.
     public func seek(to seconds: Double) { core.command(["seek", Self.number(seconds), "absolute+exact"]) }
@@ -202,7 +210,6 @@ public final class PhonePlayer {
     public func shutdown() async {
         goes()
         closing = true
-        waiting?.cancel()
         mending?.cancel()
         window?.end()
         window = nil
@@ -220,7 +227,7 @@ public final class PhonePlayer {
     private static func number(_ v: Double) -> String { String(format: "%.3f", v) }
 
     /// The page is closing: `shutdown` follows once it has faded, and the next film waits for that.
-    public func goes() { if draws { sound.goes(ObjectIdentifier(self)) } }
+    public func goes() { dropNext(); if draws { sound.goes(ObjectIdentifier(self)) } }
 
     // MARK: Away and back
 

@@ -92,13 +92,15 @@ extension AppModel {
         }
         do {
             let request = try await opened(copy, for: r, meta: known)
-            guard active?.syncId == p.syncId else { return false }
+            guard isStillIn(p.syncId) else { return false }
             desk.drop()
             // On a turn of its own, or the window's bar stays over the player.
             try? await Task.sleep(for: .milliseconds(30))
+            guard isStillIn(p.syncId) else { return false }
             if byHand, asksSubtitles(request) { chooseSubtitles(for: request) } else { start(request) }
             return true
         } catch {
+            guard isStillIn(p.syncId) else { return false }
             let e = error as? ServerError ?? .unreachable
             say(e == .unreachable ? tr("Server unavailable") : e.text, "exclamationmark.triangle")
             return false

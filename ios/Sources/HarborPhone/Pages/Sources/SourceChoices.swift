@@ -82,7 +82,7 @@ private struct SourceRows: View {
         .contextMenu {
             if !finder.request.download, !s.opensPage {
                 Button(tr("Play"), systemImage: "play") { press(s) }
-                if app.canDownload { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { app.download(s.source, for: finder.filled) } }
+                if app.canDownload { Button(tr("Download this version"), systemImage: "arrow.down.to.line") { if finder.allows(s, app) { _ = finder.saves(s.source, app) } } }
             }
             if app.active?.kid != true { SourceDeeds(source: s.source.parsed) }
         }

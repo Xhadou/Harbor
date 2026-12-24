@@ -9,7 +9,7 @@ import SwiftUI
 @Observable
 final class Extras {
     @ObservationIgnored unowned let app: AppModel
-    @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
+    @ObservationIgnored lazy var downloads = DownloadCenter(extras: self)
     @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
     @ObservationIgnored private(set) lazy var autoDownloads = AutoDownloadDesk(app: app)
     @ObservationIgnored private(set) lazy var lineup = QueueDesk(app: app)
@@ -18,7 +18,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var later = LaterHome(app: app)
     @ObservationIgnored private(set) lazy var homeMore = HomeMore(app: app)
     @ObservationIgnored private(set) lazy var hero = HeroDesk(app: app)
-    @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
+    @ObservationIgnored lazy var debrids = DebridCenter(app: app)
     @ObservationIgnored private(set) lazy var reminders = ReminderDesk(app: app)
     @ObservationIgnored private(set) lazy var alerts = AlertDesk(app: app)
     @ObservationIgnored private(set) lazy var notices = NoticeDesk(app: app)

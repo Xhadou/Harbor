@@ -25,6 +25,8 @@ final class SourceFinder {
     private(set) var best: String?
     /// Why the source pressed last can't be opened.
     var trouble: String?
+    /// The same in words, of one that was to be saved.
+    var refused: String?
     /// Turned to search once more, with every addon asked anew.
     var turn = 0
 
@@ -80,8 +82,15 @@ final class SourceFinder {
     /// Whether it may be opened; what is wrong with it stands over the list otherwise.
     func allows(_ s: TableSource, _ app: AppModel) -> Bool {
         let code = PickTrouble.code(s.source.parsed.stream, services: !app.pickDebrids.isEmpty, peers: false)
-        withAnimation(Motion.quick) { trouble = code }
+        withAnimation(Motion.quick) { trouble = code; refused = nil }
         return code == nil
+    }
+
+    /// Whether it is being saved; the list says why where it isn't.
+    func saves(_ s: ScoredStream, _ app: AppModel) -> Bool {
+        let why = app.save(s, for: filled)
+        withAnimation(Motion.quick) { refused = why }
+        return why == nil
     }
 
     private func show(_ s: Stage) { withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion)) { stage = s } }

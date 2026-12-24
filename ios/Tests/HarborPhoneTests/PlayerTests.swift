@@ -425,6 +425,54 @@ struct AwayAndBackTests {
         #expect(off == 1)
     }
 
+    /// The film before still has the sound, for as long as `meanwhile` takes.
+    private func held(_ load: (PhonePlayer) -> Void, meanwhile: (PhonePlayer) -> Void) async throws -> PhonePlayer {
+        let sound = FilmSound {}, a = PhonePlayer(PlayerConfiguration(), sound: sound), b = PhonePlayer(PlayerConfiguration(), sound: sound)
+        a.load(try Self.file())
+        try await until { a.state.started }
+        a.goes()
+        load(b)
+        meanwhile(b)
+        await a.shutdown()
+        return b
+    }
+
+    @Test func pauseAndPlayReachAFilmThatStillWaits() async throws {
+        let file = try Self.file()
+        let b = try await held { $0.load(file) } meanwhile: { $0.pause() }
+        try await until { b.state.started }
+        try await settled(b, paused: true)
+        await b.shutdown()
+        let c = try await held { $0.load(file, paused: true) } meanwhile: { $0.play() }
+        try await until { c.state.started }
+        try await settled(c, paused: false)
+        await c.shutdown()
+    }
+
+    @Test func aFilmClosedWhileItWaitsIsNeverLoaded() async throws {
+        let file = try Self.file()
+        let b = try await held { $0.load(file) } meanwhile: { $0.goes() }
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(b.state.files == 0)
+        await b.shutdown()
+    }
+
+    /// mpv puts back what a file changed for itself alone, once that file goes.
+    @Test func aFilmBegunPausedLeavesNoPauseToTheNext() async throws {
+        let p = PhonePlayer(.headless), file = try Self.file()
+        p.pause()
+        try await settled(p, paused: true)
+        p.load(file, paused: true)
+        try await until { p.state.started }
+        p.play()
+        try await settled(p, paused: false)
+        p.load(file)
+        try await until { p.state.files == 2 && p.state.started }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(!p.state.paused)
+        await p.shutdown()
+    }
+
     @Test func thePlaceIsKeptAsItGoesOutOfSight() async throws {
         let p = try await playing()
         var kept = 0

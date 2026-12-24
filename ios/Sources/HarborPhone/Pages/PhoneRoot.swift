@@ -13,13 +13,19 @@ final class Running {
         Handover.settle()
         let app = AppModel()
         Way.shared.app = app; Way.shared.follow(app)
+        app.extras.downloads.follow(app)
         return app
     }
 
     /// What was the other account's is put away, and everything is read anew.
     func afresh() {
-        let next = Running.made()
-        withAnimation(Motion.screen) { app = next }
+        let before = app
+        Task {
+            // Before what it holds is put away under its owner.
+            await before.extras.downloads.leave()
+            let next = Running.made()
+            withAnimation(Motion.screen) { app = next }
+        }
     }
 }
 
