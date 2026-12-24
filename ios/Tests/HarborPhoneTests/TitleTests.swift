@@ -136,6 +136,7 @@ struct ChildTests {
         let b = session(app, kid: true, rating: rating)
         app.active = b.profile
         app.browse = b
+        app.go(.main)
         way.open(rated, from: nil)
         app.showSources(SourcesRequest(title: rated, videoId: rated.id))
         for _ in 0..<250 where app.saying == nil && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
