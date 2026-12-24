@@ -36,12 +36,6 @@ struct DownloadsPage: View {
         .toolbar { tools(list) }
         // Its place is what is done with those picked.
         .toolbarVisibility(editing ? .hidden : .automatic, for: .tabBar)
-        .confirmationDialog(tr("Delete {count} downloads", ["count": chosen.count]), isPresented: $asks, titleVisibility: .hidden) {
-            Button(chosen.count == 1 ? tr("Delete") : tr("Delete {count} downloads", ["count": chosen.count]), role: .destructive) {
-                center.run(.delete, on: center.items.filter { chosen.contains($0.id) })
-                edit(false)
-            }
-        }
         .animation(Motion.pick(Motion.quick, reduce: app.reduceMotion), value: center.items.map(\.id))
         .onChange(of: list.isEmpty) { if list.isEmpty { edit(false) } }
         .task(id: center.items.count { $0.status == .done }) { free = DownloadRoom.free() }
@@ -88,7 +82,15 @@ struct DownloadsPage: View {
                 Button(chosen.count == all.count ? tr("Clear") : tr("Select all")) { chosen = chosen.count == all.count ? [] : all }
             }
             ToolbarSpacer(.flexible, placement: .bottomBar)
-            ToolbarItem(placement: .bottomBar) { Button(tr("Delete"), systemImage: "trash", role: .destructive) { asks = true }.disabled(chosen.isEmpty) }
+            ToolbarItem(placement: .bottomBar) {
+                Button(tr("Delete"), systemImage: "trash", role: .destructive) { asks = true }.disabled(chosen.isEmpty)
+                .confirmationDialog(tr("Delete {count} downloads", ["count": chosen.count]), isPresented: $asks, titleVisibility: .hidden) {
+                    Button(chosen.count == 1 ? tr("Delete") : tr("Delete {count} downloads", ["count": chosen.count]), role: .destructive) {
+                        center.run(.delete, on: center.items.filter { chosen.contains($0.id) })
+                        edit(false)
+                    }
+                }
+            }
         }
     }
 

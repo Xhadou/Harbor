@@ -90,7 +90,8 @@ final class PhoneFetcher: FetchesFiles {
             return Steps { line in
                 running[id]?.line = line
                 let size = r.task?.countOfBytesExpectedToReceive ?? 0
-                line.yield(.started(resumed: r.received, total: size > 0 ? size : nil))
+                // One that waits for its turn doesn't know how far it was.
+                if r.received > 0 { line.yield(.started(resumed: r.received, total: size > 0 ? size : nil)) }
             }
         }
         if there(file) { return Steps { $0.yield(.finished(Self.size(file))); $0.finish() } }
