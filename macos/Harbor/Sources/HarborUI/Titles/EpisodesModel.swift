@@ -49,7 +49,10 @@ final class EpisodesModel {
     private(set) var arcs: [StoryArc] = []
     private(set) var kinds: [(kind: TvdbOrder.Kind, name: String)] = []
     private(set) var order: TvdbOrder?
-    private(set) var hidden: Set<String> = []
+    private var putAside: Set<String> = []
+    /// "Hide and skip episodes" is on; without it what was hidden before is simply there again.
+    var hidesSome = false
+    var hidden: Set<String> { hidesSome ? putAside : [] }
     var showsHidden = false
     var byArc = false
     private(set) var arc: String?
@@ -109,7 +112,7 @@ final class EpisodesModel {
         guard let b = model.browse, !b.isKid, let m = title.meta, !title.ref.isMovie, session == nil else { return }
         session = b
         hiding = model.active.map { HiddenEpisodes(model.store, profile: $0.syncId) }
-        hidden = hiding?.of(m.id) ?? []
+        putAside = hiding?.of(m.id) ?? []
         let tt = m.imdbId ?? m.id
         imdb = tt.hasPrefix("tt") ? String(tt.prefix { $0 != ":" }) : nil
         strict = b.sources(model.addons).strict
@@ -372,8 +375,8 @@ final class EpisodesModel {
     func hide(_ v: Video, of title: TitleModel, _ on: Bool) {
         hiding?.set(title.meta?.id ?? title.ref.id, v, on)
         withAnimation(Motion.pick(Motion.open, reduce: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
-            if on { hidden.insert(v.key) } else { hidden.remove(v.key) }
-            if hidden.isEmpty { showsHidden = false }
+            if on { putAside.insert(v.key) } else { putAside.remove(v.key) }
+            if putAside.isEmpty { showsHidden = false }
         }
     }
 

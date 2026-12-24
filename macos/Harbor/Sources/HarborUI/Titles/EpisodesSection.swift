@@ -27,7 +27,7 @@ struct EpisodesSection: View {
         let kid = model.active?.kid == true
         return (kid ? [] : ["search"]) + (hasMenu(title, desk) ? ["season"] : []) + (hides(desk, model) ? ["hidden"] : []) + (model.canDownload ? ["download"] : []) + (kid ? [] : ["more"])
     }
-    private static func hides(_ desk: EpisodesModel, _ model: AppModel) -> Bool { model.active?.kid != true && model.flag("episodeHiding") && !desk.hidden.isEmpty }
+    private static func hides(_ desk: EpisodesModel, _ model: AppModel) -> Bool { model.active?.kid != true && !desk.hidden.isEmpty }
     private static func hasMenu(_ title: TitleModel, _ desk: EpisodesModel) -> Bool { !desk.arcs.isEmpty || !desk.kinds.isEmpty || desk.groups(title).count > 1 }
 
     var body: some View {
@@ -67,6 +67,7 @@ struct EpisodesSection: View {
             if !kid, layout != .list, !finding { EpisodePeekLayer(model: model, title: title, peek: desk.peek, page: page, deeds: deeds) }
         }
         .zIndex(1)
+        .onChange(of: model.flag("episodeHiding"), initial: true) { _, on in desk.hidesSome = on }
         .onDisappear { desk.peek.close() }
         .task(id: title.season) {
             guard !kid else { return }

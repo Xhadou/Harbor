@@ -197,6 +197,7 @@ struct ControlView: View {
     let control: PlayerLayout.Control
     /// Of the bars: a wide one has room for words.
     var width: CGFloat = 0
+    @Environment(\.barTight) private var tight
     private var state: PlayerState { model.state }
     private var tools: PlayerTools { model.tools }
 
@@ -249,7 +250,7 @@ struct ControlView: View {
 
     private func button(_ icon: String, _ label: String, size points: CGFloat, on: Bool = true, state: String? = nil, word: String? = nil, action: @escaping () -> Void) -> some View {
         let size = model.layout.sizes[control] ?? .auto
-        let said = model.live == nil && (size == .full || (size == .auto && width >= 1300)) ? word : nil
+        let said = !tight && model.live == nil && (size == .full || (size == .auto && width >= 1300)) ? word : nil
         return Button(action: action) {
             HStack(spacing: 7) {
                 if control == .next, let said { Text(said) }
