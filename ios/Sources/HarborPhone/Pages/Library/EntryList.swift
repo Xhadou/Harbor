@@ -59,9 +59,9 @@ private struct Entries: View {
             if let kept { Divider(); Button(tr("Remove from history"), systemImage: "clock.badge.xmark", role: .destructive) { app.clearHistory(e, at: kept) } }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: !history) {
-            // The question comes first in the history, so its line doesn't leave before the answer.
+            // Neither by the role iOS has for it: the line would leave before the answer, or before the save.
             if let kept { Button(tr("Remove"), systemImage: "trash") { app.clearHistory(e, at: kept) }.tint(.red) }
-            if !history, session.isSaved(t) { Button(tr("Remove"), systemImage: "bookmark.slash", role: .destructive) { app.takeOff(t) }.tint(.red) }
+            if !history, session.isSaved(t) { Button(tr("Remove"), systemImage: "bookmark.slash") { app.takeOff(t) }.tint(.red) }
         }
         .swipeActions(edge: .leading) {
             if t.isMovie {

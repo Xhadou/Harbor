@@ -640,6 +640,7 @@ public final class AppModel {
 
     /// Opened from outside, and still to be shown: before there was anyone to open it for, or over a film.
     @ObservationIgnored var linked: OpenedLink?
+    @ObservationIgnored var linkedFor: String?
     /// The episode a link was to: its show's page opens on it.
     @ObservationIgnored var asked: (title: String, video: String)?
     /// The episode a show's page was opened at from the history or the calendar, seen or not: for as

@@ -130,7 +130,14 @@ struct CollectionMenu: View {
         Button(tr("Edit"), systemImage: "pencil") { app.edit(collection) }
         Menu(tr("Show as a row on"), systemImage: "rectangle.grid.1x2") {
             let on = app.browse?.collectionRows.pages(with: collection.id) ?? []
-            ForEach(CollectionPages.offered(Set(app.places)), id: \.self) { p in Toggle(CollectionWords.page(p), isOn: Binding { on.contains(p) } set: { app.show(collection, on: p, $0) }) }
+            ForEach(CollectionPages.offered(Set(app.places)), id: \.self) { p in
+                let full = !on.contains(p) && app.isFull(p, for: collection.id)
+                Toggle(isOn: Binding { on.contains(p) } set: { app.show(collection, on: p, $0) }) {
+                    Text(CollectionWords.page(p))
+                    if full { Text(CollectionWords.why(.pageFull)) }
+                }
+                .disabled(full)
+            }
         }
         Divider()
         Button(tr("Delete collection"), systemImage: "trash", role: .destructive) { closes(); app.takeAway(collection) }

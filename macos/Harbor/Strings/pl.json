@@ -5877,6 +5877,7 @@
  "This order syncs to every Stremio app signed into this account.": "Ta kolejność jest synchronizowana ze wszystkimi aplikacjami Stremio, w których zalogowano się na to konto.",
  "This pack has no images in it.": "Ten pakiet nie zawiera obrazów.",
  "This pack needs a newer version of Harbor.": "Ten pakiet wymaga nowszej wersji Harbor.",
+ "This page already has {n} collections as rows.": "Na tej stronie jest już {n} kolekcji jako wiersze.",
  "This page needs a TMDB key": "Ta strona wymaga klucza TMDB",
  "This playlist has no movies. It may be live channels only, or an Xtream login that exposes movies separately.": "Ta playlista nie zawiera filmów. Może obejmować tylko kanały na żywo albo korzystać z danych logowania Xtream, które udostępniają filmy osobno.",
  "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.": "Ta playlista nie zawiera seriali. Może obejmować tylko kanały na żywo albo korzystać z danych logowania Xtream, które udostępniają seriale osobno.",

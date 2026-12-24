@@ -187,7 +187,11 @@ final class BrowseSession {
         let points = WatchedPoints(settings: settings)
         titles = TitleLibrary(profile: profile, profiles: profiles, settings: settings, vault: model.vault, stremio: model.stremio,
                               gate: browsing.gate, point: { points.of(anime: animeId($0)) })
+        #if os(iOS)
+        collections = MyCollections(model.store, profile: profile.syncId, pictures: AppPaths.collectionPictures)
+        #else
         collections = MyCollections(model.store, profile: profile.syncId)
+        #endif
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
         sites = model.extras.sites

@@ -133,9 +133,28 @@ struct VaultEditTests {
         #expect(await flakyVault(store, secrets, service, clock).waiting("me") == 1)
     }
 
+    /// "Where you were is forgotten too": the card, and the place in every episode, under each of the title's ids.
+    @Test func outOfTheHistoryEveryPlaceGoes() async {
+        let service = FlakyService(), store = MemoryStore(), secrets = MemoryStore(), clock = TestClock(500), vault = flakyVault(store, secrets, service, clock)
+        func at(_ e: Int, t: Int, _ id: String = "tt1") -> VaultEdit {
+            VaultEdit.of(OwnProgress.make(id: id, type: "series", name: "S", poster: nil, videoId: "\(id):1:\(e)", offsetMs: 600_000, durationMs: 3_000_000, point: nil, now: t), now: t)[0]
+        }
+        _ = await vault.keep("me", [at(3, t: 100), at(4, t: 200), at(1, t: 210, "tt10"), at(5, t: 900)])
+        _ = await vault.keep("me", [.cleared(ids: ["tt1", "tmdb:7"], t: 500)])
+        let places = await vault.keptPlaces("me")
+        #expect(places.place(["tt1"], .init(season: 1, episode: 3)) == nil && places.place(["tt1"], .init(season: 1, episode: 4)) == nil)
+        // Another title's stay, and one from another device since.
+        #expect(places.place(["tt10"], .init(season: 1, episode: 1))?.ms == 600_000 && places.place(["tt1"], .init(season: 1, episode: 5))?.ms == 600_000)
+        _ = await vault.keep("me", [.cleared(ids: ["tt1"], t: 1000)])
+        #expect(await vault.privatePlaces("me").map(\.id) == ["tt10"])
+        // Seen again it is back, and nothing hides it.
+        _ = await vault.keep("me", [at(3, t: 1100)])
+        #expect(await vault.privateContinue("me", point: { _ in nil }).map(\.id) == ["tt1", "tt10"])
+    }
+
     @Test func everyEditReadsBackAsItWas() {
         let all = progress(950_000, t: 9) + [.marks(id: "a", episodes: [.init(season: 1, episode: 2)], on: false, t: 1), .forgotten(ids: ["a", "b"], at: nil, t: 2),
-                                             .forgotten(ids: ["a"], at: .init(season: 0, episode: 1), t: 2), .dismissed(ids: ["a"], videoId: "a:1:2", t: 3), .dropped(ids: ["a"], t: 4)]
+                                             .forgotten(ids: ["a"], at: .init(season: 0, episode: 1), t: 2), .dismissed(ids: ["a"], videoId: "a:1:2", t: 3), .dropped(ids: ["a"], t: 4), .cleared(ids: ["a", "b"], t: 5)]
         #expect(VaultEdit.read(VaultEdit.text(["p": all])) == ["p": all])
     }
 

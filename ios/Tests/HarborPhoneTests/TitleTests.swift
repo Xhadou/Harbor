@@ -1,5 +1,6 @@
 import HarborKit
 import SwiftUI
+import os
 import Testing
 @testable import HarborPhone
 
@@ -137,13 +138,16 @@ struct ChildTests {
         app.active = b.profile
         app.browse = b
         app.go(.main)
+        // What is said goes again after a moment, on a busy Mac before anybody has looked.
+        let said = OSAllocatedUnfairLock(initialState: false)
+        withObservationTracking { _ = app.saying } onChange: { said.withLock { $0 = true } }
         way.open(rated, from: nil)
         app.showSources(SourcesRequest(title: rated, videoId: rated.id))
-        for _ in 0..<250 where app.saying == nil && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<250 where !said.withLock({ $0 }) && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
         for _ in 0..<20 { await Task.yield() }
         #expect((way.steps[.home]?.count ?? 0) == (opens ? 1 : 0))
         #expect(app.pages.count == (opens ? 1 : 0))
-        #expect((app.saying == nil) == opens)
+        #expect(said.withLock { $0 } != opens)
     }
 }
 

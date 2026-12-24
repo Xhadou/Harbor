@@ -472,7 +472,7 @@ struct LibraryPage: View {
 
     private func clear(_ t: TitleRef) {
         Task {
-            if (try? await session.titles.clearHistory(t.id)) == true {
+            if await model.forgetHistory(t) {
                 await session.loadLibrary()
                 model.say(tr("History cleared"), "clock.badge.xmark")
             } else { model.say(tr("Couldn't clear it. Its history isn't kept in Stremio, or Stremio didn't answer."), "exclamationmark.triangle") }

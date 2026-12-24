@@ -122,10 +122,12 @@ struct HomeTests {
 
     @Test func aLateAnswerIsForTheTitlesNextTime() async throws {
         let store = MemoryStore(), p = Portraits(store), tall = Portraits.Picture(url: "https://pictures.example/tall.jpg", tall: true)
-        await p.look(for: "tt1", within: .milliseconds(20)) { try? await Task.sleep(for: .seconds(2)); return Textless(tall: "https://pictures.example/tall.jpg") }
+        let (held, answer) = AsyncStream.makeStream(of: Never.self)
+        await p.look(for: "tt1", within: .milliseconds(20)) { for await _ in held {}; return Textless(tall: "https://pictures.example/tall.jpg") }
         // One that is slow doesn't hold up the next.
         #expect(Portraits(store).picture(film("tt1"), nil) == nil)
         #expect(p.picture(film("tt1"), nil)?.tall == false)
+        answer.finish()
         for _ in 0..<400 where Portraits(store).picture(film("tt1"), nil) == nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(Portraits(store).picture(film("tt1"), nil) == tall)
         // Not under somebody's eyes, but as soon as it is off the screen.

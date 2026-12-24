@@ -76,7 +76,13 @@ struct SearchList: Equatable {
         func group(_ k: SearchModel.Kind) -> [TitleRef] { f.groups.filter { $0.kind == k }.flatMap(\.items).filter(may) }
         let addons = f.groups.filter { if case .addon = $0.kind { true } else { false } }
         let anime = locked.contains(.anime) ? [] : group(.anime)
-        let collections = f.own.map(Item.own) + f.sagas.map(Item.saga)
+        // One's own shows what isn't held of it, and isn't there where that is nothing; a series is films.
+        let own = f.own.compactMap { c -> TitleCollection? in
+            var open = c
+            open.items = c.items.filter { i in i.meta.map { may(TitleRef($0)) } ?? true }
+            return open.items.isEmpty && !c.items.isEmpty ? nil : open
+        }
+        let collections = own.map(Item.own) + (locked.contains(.movies) ? [] : f.sagas.map(Item.saga))
 
         guard scope == .all else {
             var seen = Set<String>()

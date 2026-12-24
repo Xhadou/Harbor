@@ -64,7 +64,65 @@ struct LibraryTests {
         #expect(HistoryPlace.of(theirs, in: here, stremio: true) == nil && HistoryPlace.of(theirs, in: here, stremio: false) == nil)
     }
 
+    /// Everything the question says is forgotten is, however the profile watches.
+    private func forgets(inStremio: Bool, answers: Bool = true, writes: Bool = true, film: Bool = false) async throws -> (app: AppModel, asked: [String], edits: [VaultEdit], done: Bool) {
+        let app = AppModel(), id = UUID().uuidString, e3 = SeasonEpisode(season: 1, episode: 3), t = nowMs() - 60_000
+        app.comeIn(Profile(syncId: id, name: id, color: "#fff", isPrimary: false)); app.stepOut()
+        let p = try #require(app.active), title = TitleRef(id: "tt1", type: film ? "movie" : "series", name: "Title")
+        app.watching.turn(to: p)
+        app.watching.saved(PlaceNow(id: "tt1", type: title.type, name: "Title", poster: nil, videoId: film ? "tt1" : "tt1:1:3", offsetMs: 2_400_000, durationMs: 7_200_000, t: t), finished: false, resting: true)
+        app.watching.saved(PlaceNow(id: "tt2", type: "movie", name: "Other", poster: nil, videoId: "tt2", offsetMs: 2_400_000, durationMs: 7_200_000, t: t), finished: false, resting: true)
+        // The login's: another's where it is shared.
+        app.library = [LibItem(id: "tt1", name: "Title", type: title.type, mtime: isoOf(t), state: LibState(timeOffset: 2_400_000, duration: 7_200_000, videoId: film ? "tt1" : "tt1:1:3", flaggedWatched: 1, timesWatched: 1))]
+        app.home.continueWatching = [ContinueItem(title: title, videoId: film ? "tt1" : "tt1:1:3", offsetMs: 2_400_000, durationMs: 7_200_000), ContinueItem(title: TitleRef(id: "tt2", type: "movie", name: "Other"), videoId: "tt2", offsetMs: 1, durationMs: 2)]
+        #expect(app.leftMs(title, videoId: film ? "tt1" : "tt1:1:3") == 2_400_000)
+        var asked: [String] = [], edits: [VaultEdit] = []
+        let done = await app.forgetHistory(title, ["tt1", "tmdb:movie:1"], of: p, inStremio: inStremio ? { asked.append($0); return answers } : nil) { edits += $0; return writes }
+        #expect(app.watching.left(["tt2"], nil) != nil && app.home.continueWatching.contains { $0.title.id == "tt2" })
+        #expect((app.watching.left(["tt1"], film ? nil : e3) == nil) == done && (app.leftMs(title, videoId: film ? "tt1" : "tt1:1:3") == nil) == done)
+        #expect(app.home.continueWatching.contains { $0.title.id == "tt1" } != done)
+        return (app, asked, edits, done)
+    }
+
+    @Test(arguments: [true, false]) func aLoginsHistoryIsForgottenInStremioAndHere(_ film: Bool) async throws {
+        // The account can't be written to just now: Stremio's copy is gone all the same.
+        for writes in [true, false] {
+            let r = try await forgets(inStremio: true, writes: writes, film: film)
+            #expect(r.done && r.asked == ["tt1"])
+            guard case .cleared(let ids, _)? = r.edits.first else { Issue.record("the episodes' places stay on the account"); return }
+            #expect(ids.contains("tt1"))
+            #expect(r.app.library[0].state?.timeOffset == 0 && r.app.library[0].state?.flaggedWatched == 0)
+            // Read again, the library doesn't bring it back.
+            #expect(KeptPlaces(library: r.app.library).all.isEmpty)
+        }
+        let failed = try await forgets(inStremio: true, answers: false, film: film)
+        #expect(!failed.done && failed.edits.isEmpty && failed.app.library[0].state?.timeOffset == 2_400_000)
+    }
+
+    /// Without a login, and on one it shares: what it watched is its own record, and the login's library is not touched.
+    @Test(arguments: [true, false]) func aProfilesOwnHistoryIsForgottenInHarbor(_ film: Bool) async throws {
+        let r = try await forgets(inStremio: false, film: film)
+        guard case .cleared? = r.edits.first else { Issue.record("not every place"); return }
+        #expect(r.done && r.asked.isEmpty && r.app.library[0].state?.timeOffset == 2_400_000)
+        #expect(try await !forgets(inStremio: false, writes: false, film: film).done)
+    }
+
     // MARK: Taken back
+
+    @Test func aTitleBroughtBackLeavesWhatWasAddedSince() async throws {
+        let app = AppModel(), who = UUID().uuidString
+        app.comeIn(Profile(syncId: who, name: who, color: "#fff", isPrimary: false)); app.stepOut()
+        let s = session(app, who)
+        app.browse = s
+        let id = try s.collections.create("Rainy days", items: ["tt1", "tt2", "tt3"].map { .init(id: $0) })
+        defer { app.store.remove("harbor.collections.\(who)") }
+        app.takeOut("tt2", of: try #require(s.collections.collection(id)))
+        #expect(s.mine.first?.items.map(\.id) == ["tt1", "tt3"])
+        _ = try s.collections.add(.init(id: "tt4"), to: id)
+        _ = try s.collections.rename(id, "Rainy nights")
+        app.desk.takeBack()
+        #expect(s.mine.first?.items.map(\.id) == ["tt1", "tt2", "tt3", "tt4"] && s.mine.first?.name == "Rainy nights")
+    }
 
     @Test func whatWasRemovedCanBeBroughtBackOnce() async {
         let app = AppModel()
@@ -96,9 +154,10 @@ struct LibraryTests {
 
     // MARK: Without a connection
 
-    @Test func whatWasReadStandsThereUntilItIsReadAgain() throws {
+    @Test func whatWasReadStandsThereUntilItIsReadAgain() async throws {
         let app = AppModel(), id = UUID().uuidString, library = ProfileLibrary(saved: [try entry("tt1")], history: [try entry("tt2")])
         LibraryKeeper.keep(library, session(app, id).profile)
+        await LibraryKeeper.settled()
         let next = session(app, id)
         LibraryKeeper.stand(in: next)
         #expect(next.library == library && next.isSaved(TitleRef(id: "tt1", type: "movie", name: "tt1")))
@@ -107,9 +166,14 @@ struct LibraryTests {
         #expect(other.library == ProfileLibrary())
         // A child is let see another age's titles no more than another profile's.
         LibraryKeeper.keep(library, session(app, id + "k", kid: true, age: 12).profile)
+        await LibraryKeeper.settled()
         let younger = session(app, id + "k", kid: true, age: 5)
         LibraryKeeper.stand(in: younger)
         #expect(younger.library == ProfileLibrary())
+        // A profile that is gone leaves none of it, at whatever age.
+        await app.forget([id, id + "k"])
+        await LibraryKeeper.settled()
+        for gone in [session(app, id), session(app, id + "k", kid: true, age: 12)] { LibraryKeeper.stand(in: gone); #expect(gone.library == ProfileLibrary()) }
     }
 }
 
@@ -245,6 +309,27 @@ struct ReminderTests {
         await app.extras.ahead.settled()
     }
 
+    /// Pressed at the picker, or while somebody else is in: the show opens for whose notice it is, and for nobody else.
+    @Test func aNoticeOpensItsShowOnlyForItsProfile() async throws {
+        let ada = UUID().uuidString, ben = UUID().uuidString, link = try #require(URL(string: SharedTitle(type: "series", id: "tt1").address))
+        func pressed(of who: String?, thenIn next: String) async -> Bool {
+            let app = AppModel()
+            app.open(link: link, of: who)
+            #expect(app.linked != nil)
+            come(app, next); app.stepOut(); app.go(.main)
+            for _ in 0..<200 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+            app.browse = BrowseSession(profile: app.active!, profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: app, service: "http://127.0.0.1:1", http: Held(open: true))
+            app.openLinked()
+            #expect(app.linked == nil)
+            for _ in 0..<40 where app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+            return !app.pages.isEmpty
+        }
+        #expect(await pressed(of: ada, thenIn: ada))
+        #expect(await !pressed(of: ada, thenIn: ben))
+        // A shared link is nobody's.
+        #expect(await pressed(of: nil, thenIn: ben))
+    }
+
     /// From another device, while this phone stood at its picker.
     @Test func aDeletedProfilesNoticesAreTakenBack() async {
         let app = AppModel(), box = Kept(), soon = soon(), ada = UUID().uuidString
@@ -287,6 +372,26 @@ struct CollectionTests {
         // Deleted elsewhere meanwhile, it isn't made again.
         try all.delete(all.all[0].id)
         #expect(throws: MyCollections.Failure.missing) { try again.write(again.held, all, rows) }
+    }
+
+    /// With no room for its row nothing is saved, and the reason given is the page's.
+    @Test func aFullPageSavesNothingByHalves() throws {
+        let store = MemoryStore(), all = MyCollections(store), rows = CollectionRows(store)
+        var known: [String] = []
+        for i in 0..<CollectionRows.most { known.append(try all.create("C\(i)")); try rows.set(known[i], on: .home, true, known: known) }
+        #expect(rows.isFull(.home, for: "new", of: known) && !rows.isFull(.home, for: known[0], of: known) && !rows.isFull(.movies, for: "new", of: known))
+        let new = CollectionDraft()
+        var held = new.held
+        held.name = "Seventh"; held.pages = [.home, .movies]
+        #expect(throws: MyCollections.Failure.pageFull) { try new.write(held, all, rows) }
+        #expect(all.all.count == CollectionRows.most && rows.ids(.movies, of: known + [new.id.uuidString.lowercased()]).isEmpty)
+        // One there is keeps its name and its titles too.
+        let other = try all.create("Other"), old = CollectionDraft(try #require(all.collection(other)), pages: [])
+        held = old.held; held.name = "Changed"; held.pages = [.home]
+        #expect(throws: MyCollections.Failure.pageFull) { try old.write(held, all, rows) }
+        #expect(all.collection(other)?.name == "Other")
+        held.pages = []
+        #expect(try old.write(held, all, rows) == "Changed")
     }
 
     @Test func aRowIsOfferedOnlyOnPagesTheProfileHas() {

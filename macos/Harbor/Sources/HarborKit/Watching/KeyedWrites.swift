@@ -148,6 +148,15 @@ public func editDropped(_ next: inout JSON.Object, ids: [String], t: Int) {
     editDismissed(&next, ids: ids, videoId: nil, t: t)
 }
 
+/// A title taken out of the history: its card, and its place in the film or in every episode. One that another
+/// device wrote since stays.
+public func editCleared(_ next: inout JSON.Object, ids: [String], t: Int) {
+    for id in ids {
+        if next["cw"]?["items"]?[id] != nil { next["cw"] = keyedUnlessNewer(next["cw"], key: id, t: t, value: nil) }
+        for (key, _) in storeItems(.object(next), "resume") where key == id || key.hasPrefix("\(id)|") { next["resume"] = keyedUnlessNewer(next["resume"], key: key, t: t, value: nil) }
+    }
+}
+
 /// Titles put in or out of the profile's share of a shared library: one `{ on, t }` per id.
 public func editOwnership(_ next: inout JSON.Object, ids: [String], on: Bool, t: Int) {
     var owners = next["owners"]

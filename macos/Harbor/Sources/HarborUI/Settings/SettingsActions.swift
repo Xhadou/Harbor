@@ -112,6 +112,9 @@ extension AppModel {
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
             try? FileManager.default.removeItem(at: HomeContent.file(id))
+            #if os(iOS)
+            LibraryKeeper.forget(id)
+            #endif
         }
     }
 

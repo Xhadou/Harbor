@@ -5870,6 +5870,7 @@
  "This order syncs to every Stremio app signed into this account.": "この並び順は、このアカウントでログインしているすべてのStremioアプリに同期されます。",
  "This pack has no images in it.": "このパックには画像がありません。",
  "This pack needs a newer version of Harbor.": "このパックには新しいバージョンのHarborが必要です。",
+ "This page already has {n} collections as rows.": "このページにはすでに{n}件のコレクションの行があります。",
  "This page needs a TMDB key": "このページにはTMDBキーが必要です",
  "This playlist has no movies. It may be live channels only, or an Xtream login that exposes movies separately.": "このプレイリストには映画がありません。ライブチャンネルのみか、映画が別に提供されるXtreamログインの可能性があります。",
  "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.": "このプレイリストには番組がありません。ライブチャンネルのみか、番組が別に提供されるXtreamログインの可能性があります。",

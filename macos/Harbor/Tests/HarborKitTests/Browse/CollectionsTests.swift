@@ -19,6 +19,26 @@ struct MyCollectionsTests {
         return try #require(try JSON(parsing: text).array)
     }
 
+    /// What was changed meanwhile stays; only what was taken comes back, all that is stored with it included.
+    @Test func aTitleTakenOutComesBackWhereItWas() throws {
+        store.set(#"[{"id":"c","name":"C","items":[{"id":"a"},{"id":"b","note":"kept"},{"id":"d"}]}]"#, for: key)
+        let c = make()
+        let gone = try c.take("b", from: "c")
+        _ = try c.add(.init(id: "e"), to: "c")
+        _ = try c.reorder("c", ["e", "a", "d"])
+        #expect(try c.putBack(gone, in: "c") == .added)
+        #expect(c.collection("c")?.items.map(\.id) == ["e", "a", "b", "d"])
+        #expect(try saved()[0]["items"]?[2]?["note"] == "kept")
+        #expect(try c.putBack(gone, in: "c") == .alreadyThere)
+        // The one before it is gone too: about where it was.
+        _ = try c.take("b", from: "c")
+        _ = try c.remove("a", from: "c")
+        _ = try c.putBack(gone, in: "c")
+        #expect(c.collection("c")?.items.map(\.id) == ["e", "b", "d"])
+        try c.delete("c")
+        #expect(throws: MyCollections.Failure.missing) { try c.putBack(gone, in: "c") }
+    }
+
     @Test func savingADraftMakesTheCollectionOnlyThen() throws {
         let c = make()
         #expect(c.all.isEmpty)
@@ -175,13 +195,23 @@ struct CollectionRowsTests {
 
     @Test func refusesAFullPageABadDocumentAndOneThatIsGone() {
         store.set(#"{"home":["a","b","d","e","f","g"]}"#, for: key)
-        #expect(throws: MyCollections.Failure.full) { try set() }
+        #expect(throws: MyCollections.Failure.pageFull) { try set() }
         for bad in ["{bad", #"{"home":"a"}"#, #"{"home":["a","a"]}"#, #"{"movies":[1]}"#] {
             store.set(bad, for: key)
             #expect(throws: MyCollections.Failure.unreadable) { try set() }
             #expect(store.string(key) == bad)
         }
         #expect(throws: MyCollections.Failure.missing) { try CollectionRows(store).set("z", on: .home, true, known: known) }
+    }
+
+    @Test func aFullPageIsKnownBeforeAnythingIsWritten() throws {
+        store.set(#"{"home":["a","b","d","e","f","g"],"shows":["c"]}"#, for: key)
+        let rows = CollectionRows(store)
+        #expect(rows.isFull(.home, for: "c", of: known) && !rows.isFull(.home, for: "a", of: known) && !rows.isFull(.home, for: "c", of: ["a", "c"]))
+        #expect(throws: MyCollections.Failure.pageFull) { try rows.check("c", on: [.home, .movies], known: known) }
+        try rows.check("c", on: [.movies, .shows], known: known)
+        store.set("{bad", for: key)
+        #expect(throws: MyCollections.Failure.unreadable) { try rows.check("c", on: [], known: known) }
     }
 
     @Test func anothersCollectionsTakeNoPlace() throws {
@@ -308,3 +338,68 @@ struct SagasTests {
         #expect(await kid.shown.picked.isEmpty)
     }
 }
+
+struct CollectionPicturesTests {
+    private let store = MemoryStore()
+    private let key = "harbor.collections.v1"
+    private let folder = FileManager.default.temporaryDirectory.appending(path: "pictures-\(UUID().uuidString)", directoryHint: .isDirectory)
+    private var pictures: CollectionPictures { CollectionPictures(folder) }
+    private func picture(_ n: Int, _ size: Int = 400_000) -> String { "data:image/jpeg;base64," + Data(repeating: UInt8(n), count: size).base64EncodedString() }
+    private func bytes(_ address: String?) -> Int? { address.flatMap(URL.init).flatMap { try? Data(contentsOf: $0) }?.count }
+
+    /// iOS keeps no value over 4 MB.
+    @Test func collectionsWithPicturesStaySmall() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let c = MyCollections(store, pictures: pictures)
+        for i in 0..<12 { try c.save(TitleCollection(id: "c\(i)", name: "C\(i)", coverImage: picture(i), bgImage: picture(i + 100))) }
+        #expect(store.string(key)!.utf8.count < 10_000)
+        let all = MyCollections(store, pictures: pictures).all
+        #expect(all.count == 12 && all.allSatisfy { bytes($0.coverImage) == 400_000 && bytes($0.bgImage) == 400_000 })
+        // Saved again as it is read, it is the same picture; taken off, it is none.
+        var one = try #require(c.collection("c3"))
+        let before = one
+        one.name = "Other"
+        try c.save(one)
+        #expect(c.collection("c3")?.coverImage == before.coverImage)
+        one.coverImage = nil
+        try c.save(one)
+        #expect(c.collection("c3")?.coverImage == nil && c.collection("c3")?.bgImage == before.bgImage)
+        let gone = try c.delete("c4")
+        try c.putBack(gone)
+        #expect(bytes(c.collection("c4")?.coverImage) == 400_000)
+    }
+
+    @Test func onesFromBeforeAreReadAndBecomeFiles() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try MyCollections(store).save(TitleCollection(id: "old", name: "Old", coverImage: picture(1)))
+        let c = MyCollections(store, pictures: pictures)
+        #expect(c.collection("old")?.coverImage == picture(1))
+        try c.rename("old", "New")
+        #expect(store.string(key)!.utf8.count < 1000 && bytes(c.collection("old")?.coverImage) == 400_000)
+    }
+
+    @Test func aSaveThatCantBeKeptIsSaid() throws {
+        // A file where the folder would be.
+        try Data().write(to: URL(filePath: folder.path(percentEncoded: false).trimmingSuffix("/")))
+        defer { try? FileManager.default.removeItem(atPath: folder.path(percentEncoded: false).trimmingSuffix("/")) }
+        let c = MyCollections(store, pictures: pictures)
+        #expect(throws: MyCollections.Failure.unsaved) { try c.save(TitleCollection(id: "a", name: "A", coverImage: picture(1))) }
+        #expect(store.string(key) == nil)
+    }
+
+    @Test func picturesNobodyHasAreTakenAwayADayLater() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let c = MyCollections(store, profile: "ada", pictures: pictures)
+        try c.save(TitleCollection(id: "a", name: "A", coverImage: picture(1), bgImage: picture(2)))
+        var a = try #require(c.collection("a"))
+        a.bgImage = nil
+        try c.save(a)
+        func files() -> Int { (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)))?.count ?? 0 }
+        pictures.tidy(store)
+        #expect(files() == 2)
+        pictures.tidy(store, now: .now.addingTimeInterval(90_000))
+        #expect(files() == 1 && bytes(c.collection("a")?.coverImage) == 400_000)
+    }
+}
+
+private extension String { func trimmingSuffix(_ s: String) -> String { hasSuffix(s) ? String(dropLast(s.count)) : self } }
