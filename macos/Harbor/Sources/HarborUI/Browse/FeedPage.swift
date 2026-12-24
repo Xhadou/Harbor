@@ -458,6 +458,8 @@ struct TitleRow: View {
     var corners: [String: String] = [:]
     /// Said while the pointer rests on a card.
     var hints: [String: String] = [:]
+    /// Whom the row is about, on a card of their own before the others.
+    var about: RowPerson?
     var all: (() -> Void)?
     var more: (() -> Void)?
     @Environment(\.cardLook) private var look
@@ -469,11 +471,13 @@ struct TitleRow: View {
         RowSlot(id: row, height: 22 + CardSizes.headGap + tall, first: first) {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: title, kicker: kicker, addon: addon, all: all, over: (nav, row))
-                Strip(row: row, items: items, nav: nav, cell: cell, height: tall, more: more, opens: opened) { t, rect in
-                    model.open(t, from: rect.map { posterOrigin(t, $0) })
+                Strip(row: row, items: (about.map { [$0.card] } ?? []) + items, nav: nav, cell: cell, height: tall, more: more, opens: opened, lead: about == nil || wide ? nil : cell * 2 + Theme.rowGap) { t, rect in
+                    if let about, t.id == about.card.id { about.open(rect) } else { model.open(t, from: rect.map { posterOrigin(t, $0) }) }
                 } card: { t, i, lit in
                     Group {
-                        if ranked {
+                        if let about, t.id == about.card.id {
+                            RowPersonCard(person: about, width: wide ? cell : cell * 2 + Theme.rowGap, height: wide ? (cell * 9 / 16).rounded() : cell * 1.5, lit: lit)
+                        } else if ranked {
                             RankCard(title: t, rank: i + 1, width: sizes.poster, lit: lit, watched: seen(t))
                         } else if wide {
                             WideTitleCard(title: t, width: sizes.wide, lit: lit, watched: seen(t), caption: captions[t.id], badge: badges[t.id], corner: corners[t.id])
@@ -482,7 +486,7 @@ struct TitleRow: View {
                                        preview: opened.flatMap { nav.previews.open == CardID(row: row, item: t.id) ? .init(nav.previews, width: $0) : nil })
                         }
                     }
-                    .panelMenu { if let session { TitleMenu(model: model, session: session, title: t) } }
+                    .modifier(TitleMenuOf(model: model, session: t.id == about?.card.id ? nil : session, title: t))
                     .modifier(Hint(text: hints[t.id]))
                 }
                 .onChange(of: opened == nil ? [] : items, initial: true) { _, list in nav.previews.model = model; nav.previews.rows[row] = list }
@@ -502,6 +506,13 @@ struct TitleRow: View {
     }
 }
 
+private struct TitleMenuOf: ViewModifier {
+    let model: AppModel
+    let session: BrowseSession?
+    let title: TitleRef
+    func body(content: Content) -> some View { if let session { content.panelMenu { TitleMenu(model: model, session: session, title: title) } } else { content } }
+}
+
 private struct Hint: ViewModifier {
     let text: String?
     func body(content: Content) -> some View { if let text { content.help(text) } else { content } }
@@ -512,7 +523,7 @@ private struct Hint: ViewModifier {
 extension TitleRow: @MainActor Equatable {
     static func == (a: TitleRow, b: TitleRow) -> Bool {
         a.row == b.row && a.items == b.items && a.title == b.title && a.kicker == b.kicker && a.addon == b.addon && a.ranked == b.ranked
-            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && a.badges == b.badges && a.corners == b.corners && a.hints == b.hints && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
+            && a.sizes == b.sizes && a.first == b.first && a.captions == b.captions && a.badges == b.badges && a.corners == b.corners && a.hints == b.hints && a.about == b.about && (a.all == nil) == (b.all == nil) && (a.more == nil) == (b.more == nil)
             && a.nav === b.nav && a.session === b.session
     }
 }

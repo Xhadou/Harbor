@@ -30,6 +30,11 @@ final class CardNav {
     /// card under it is in view already.
     private(set) var target: Target?
 
+    /// A place of the page asked for by name, brought up under its top.
+    private(set) var jump: (scroll: (ScrollViewProxy) -> Void, turn: Int)?
+    /// Told by the very type the page names its places in: a lazy list doesn't find one wrapped in another.
+    func jump<ID: Hashable>(to id: ID, top: Bool = false) { jump = ({ $0.scrollTo(id, anchor: top ? .top : UnitPoint(x: 0, y: 0.12)) }, (jump?.turn ?? 0) + 1) }
+
     /// The button in a row's heading ("See all"): one more to the right after the row's last card.
     static let end = "#end"
 
@@ -257,6 +262,10 @@ struct KeyScroller: View {
 
     var body: some View {
         Color.clear.frame(width: 0, height: 0)
+            .onChange(of: nav.jump?.turn) {
+                guard let j = nav.jump else { return }
+                withAnimation(Motion.open) { j.scroll(proxy) }
+            }
             .onChange(of: nav.target) { _, t in
                 guard let t else { return }
                 withAnimation(Motion.quick) {

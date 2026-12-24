@@ -345,11 +345,14 @@ struct ArtHead<Actions: View>: View {
     var soft = false
     var poster: String?
     var kicker: String?
+    /// In place of the name, where it can be had.
+    var logo: String?
     let title: String
     var note: String?
     var text: String?
     @ViewBuilder let actions: () -> Actions
     @Environment(\.windowWidth) private var windowWidth
+    @State private var noLogo = false
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -367,8 +370,11 @@ struct ArtHead<Actions: View>: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 if let kicker { Text(kicker).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkMuted).padding(.bottom, -4) }
-                Text(title).font(.system(size: 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.6)
-                if let note { Text(note).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted) }
+                if let logo, !noLogo {
+                    LogoImage(url: logo, maxWidth: min(340, windowWidth * 0.45), maxHeight: 84, failed: $noLogo)
+                        .accessibilityElement().accessibilityLabel(title).accessibilityAddTraits(.isHeader).padding(.vertical, 8).transition(.opacity)
+                } else { Text(title).font(.system(size: 48, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.6).transition(.opacity) }
+                if let note { Text(note).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkMuted) }
                 if let text, !text.isEmpty { Text(text).font(Typeface.lead).foregroundStyle(Theme.ink.opacity(0.84)).lineLimit(3).frame(maxWidth: 620, alignment: .leading) }
                 HStack(spacing: 12) { actions() }.padding(.top, 10)
             }

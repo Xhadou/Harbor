@@ -156,6 +156,12 @@ private struct FilterScreen: View {
     @State private var feeds: [String: FeedModel] = [:]
     @State private var grid: GridModel?
     @State private var gridKey = ""
+    /// A network's films: those of the company of its name.
+    @State private var films: TitleFilter?
+    /// Whom a genre's rows are about, once TMDB has said.
+    @State private var faces: [String: PersonRef] = [:]
+    @State private var text = ""
+    @FocusState private var searching: Bool
     @State private var nav = CardNav()
     @State private var shape = GridShape()
     @FocusState private var focused: Bool
@@ -167,6 +173,7 @@ private struct FilterScreen: View {
 
     /// Shows have genres of their own, by other numbers.
     private var asked: TitleFilter {
+        if case .network = filter, kind == "movie", let films { return films }
         guard case .genre(_, let name) = filter else { return filter }
         return (kind == "movie" ? Genres.movieId(name) : Genres.tvId(name)).map { .genre(id: $0, name: name) } ?? filter
     }
@@ -174,9 +181,9 @@ private struct FilterScreen: View {
     private var kinds: [String] {
         switch filter {
         case .genre(_, let name): [Genres.movieId(name) != nil ? "movie" : nil, Genres.tvId(name) != nil ? "tv" : nil].compactMap { $0 }
-        case .studio, .runtime: ["movie"]
-        case .network: ["tv"]
-        case .year, .country, .language: ["movie", "tv"]
+        case .runtime: ["movie"]
+        case .network: films == nil ? ["tv"] : ["movie", "tv"]
+        case .studio, .year, .country, .language: ["movie", "tv"]
         }
     }
 
@@ -196,10 +203,10 @@ private struct FilterScreen: View {
     var body: some View {
         // Read here: set as the page appears, a change would go unseen if only the page's inside read them.
         let feed = feed, grid = grid
-        UnderPage(model: model, nav: nav, active: active, focused: $focused, lines: lines) { sizes in
+        UnderPage(model: model, nav: nav, active: active && !searching, focused: $focused, lines: lines) { sizes in
             let _ = (shape.columns = sizes.columns)
-            PageHeading(title: name, under: true)
-            controls.padding(.top, 22).padding(.bottom, 30)
+            heading
+            controls.padding(.top, isBrand ? 8 : 22).padding(.bottom, 30)
             if showsAll {
                 everything(grid, sizes).transition(.opacity)
             } else {
@@ -208,7 +215,52 @@ private struct FilterScreen: View {
         }
         .onAppear { open(); nav.onDwell = dwell }
         .onChange(of: kind) { genre = nil; open() }
+        .task { await findFilms() }
+        .task(id: feed?.rows.count) { await meet() }
+        .onChange(of: [text, "\(grid?.items.count ?? 0)", gridKey]) { readOn() }
+        .animation(Motion.quick, value: films)
         .onChange(of: [sort.rawValue, "\(genre ?? 0)", "\(decade ?? 0)", "\(showsAll)", kind]) { if showsAll { makeGrid() } }
+    }
+
+    @ViewBuilder private var heading: some View {
+        let line = ListWords.line(asked, kind: kind, name: name)
+        if isBrand {
+            ArtHead(art: around.head?.backdrop, kicker: ListWords.kicker(filter), logo: around.head?.logo, title: name, note: ListWords.facts(around.head), text: line) { EmptyView() }
+        } else if case .genre(_, let own) = filter, !session.isKid {
+            GenreHeading(name: own, note: line) { other in
+                let as_ = kind == "tv" && Genres.tvId(other) == nil ? "movie" : kind
+                guard let id = as_ == "movie" ? Genres.movieId(other) : Genres.tvId(other) else { return }
+                model.open(.list(.filter(.genre(id: id, name: other), kind: as_)), from: nil)
+            }
+        } else {
+            PageHeading(title: name, note: line, under: true)
+        }
+    }
+
+    /// A studio, a network or a country, which has a look of its own.
+    private var isBrand: Bool { filter.hasFacts && session.hasKey && !session.isKid }
+
+    private func findFilms() async {
+        guard case .network(_, let name) = filter, films == nil else { return }
+        films = await session.browsing.films(of: name)
+    }
+
+    /// The people a genre's rows are about, one after the other.
+    private func meet() async {
+        guard case .genre(_, let genre) = filter else { return }
+        for r in feed?.rows ?? [] {
+            guard faces[r.key] == nil, let p = GenrePerson.inRow(r.key, of: genre), let hit = try? await session.browsing.person(for: p) else { continue }
+            withAnimation(Motion.quick) { faces[r.key] = PersonRef(number: hit.id, name: hit.name, photo: hit.photo) }
+        }
+    }
+
+    private var blank: Bool { text.nilIfBlank == nil }
+    private var found: [TitleRef] { BrandSearch.narrowed(grid?.items ?? [], text) { $0.name } }
+
+    /// TMDB can't look for a name within a studio, so more of its list is read until enough of it fits.
+    private func readOn() {
+        guard showsAll, let grid, !grid.done, grid.failure == nil, BrandSearch.goesOn(text, found: found.count, read: grid.items.count) else { return }
+        grid.more()
     }
 
     private var around: AroundModel { session.around(asked, kind) }
@@ -234,30 +286,39 @@ private struct FilterScreen: View {
     }
 
     private func lines() -> [CardNav.Line] {
-        showsAll ? [.init(row: "grid", items: grid?.items.map(\.id) ?? [], columns: shape.columns)]
-            : around.above + (feed?.rows ?? []).map { .init(row: $0.key, items: $0.items.map(\.id)) } + around.below
+        showsAll ? [.init(row: "grid", items: found.map(\.id), columns: shape.columns)]
+            : around.above + (feed?.rows ?? []).map { r in .init(row: r.key, items: (about(r).map { [$0.card.id] } ?? []) + r.items.map(\.id)) } + around.below
     }
 
     private var controls: some View {
-        HStack(spacing: 12) {
-            if kinds.count > 1 { PillPicker(kinds.map { ($0, $0 == "movie" ? tr("Movies") : tr("Shows")) }, value: $kind) }
-            PillPicker([(false, tr("Highlights")), (true, tr("Everything"))], value: $showsAll)
-            Spacer(minLength: 0)
-            if showsAll {
-                HStack(spacing: 8) {
-                    if !isGenre {
-                        ChoiceMenu(title: tr("Genre"), none: tr("Any genre"), options: (kind == "movie" ? Genres.movie : Genres.tv).map { ($0.id, GenreNames.shown($0.name)) }, value: $genre)
-                    }
-                    if !isYear { ChoiceMenu(title: tr("Decade"), none: tr("Any year"), options: decades, value: $decade) }
-                    SortMenu(options: TitleSort.allCases.map { ($0, SortNames.shown($0.label)) }, value: $sort)
-                }
-                .disabled(!session.hasKey)
-                .opacity(session.hasKey ? 1 : 0)
-                .transition(.opacity)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { pickers; Spacer(minLength: 0); narrowing }
+            VStack(alignment: .leading, spacing: 12) { HStack(spacing: 12) { pickers }; narrowing }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Theme.pageInset)
         .animation(Motion.quick, value: showsAll)
+    }
+
+    @ViewBuilder private var pickers: some View {
+        if kinds.count > 1 { PillPicker(kinds.map { ($0, $0 == "movie" ? tr("Movies") : tr("Shows")) }, value: $kind) }
+        PillPicker([(false, tr("Highlights")), (true, tr("Everything"))], value: $showsAll)
+    }
+
+    @ViewBuilder private var narrowing: some View {
+        if showsAll {
+            HStack(spacing: 8) {
+                if isBrand { PageSearchField(prompt: name.count > 14 ? tr("Search") : tr("Search {name}", ["name": name]), text: $text, focus: $searching).frame(width: 190) }
+                if !isGenre {
+                    ChoiceMenu(title: tr("Genre"), none: tr("Any genre"), options: (kind == "movie" ? Genres.movie : Genres.tv).map { ($0.id, GenreNames.shown($0.name)) }, value: $genre)
+                }
+                if !isYear { ChoiceMenu(title: tr("Decade"), none: tr("Any year"), options: decades, value: $decade) }
+                SortMenu(options: TitleSort.allCases.map { ($0, SortNames.shown($0.label)) }, value: $sort)
+            }
+            .disabled(!session.hasKey)
+            .opacity(session.hasKey ? 1 : 0)
+            .transition(.opacity)
+        }
     }
 
     private var isGenre: Bool { if case .genre = filter { true } else { false } }
@@ -278,11 +339,19 @@ private struct FilterScreen: View {
                 VStack(alignment: .leading, spacing: 44) {
                     AroundTop(model: model, session: session, around: around, nav: nav, sizes: sizes)
                     ForEach(Array(feed.rows.enumerated()), id: \.element.id) { i, r in
-                        TitleRow(model: model, session: session, nav: nav, row: r.key, title: r.title, kicker: r.kicker, items: r.items, sizes: sizes, first: i < 2, all: person(r.key), more: { feed.more(r.key) })
+                        TitleRow(model: model, session: session, nav: nav, row: r.key, title: r.title, kicker: r.kicker, items: r.items, sizes: sizes, first: i < 2, about: about(r), all: person(r.key), more: { feed.more(r.key) })
                     }
                     AroundRest(model: model, session: session, around: around, nav: nav, sizes: sizes, name: name)
                 }
             }
+        }
+    }
+
+    private func about(_ r: FeedModel.Row) -> RowPerson? {
+        guard case .genre(_, let genre) = filter, let p = GenrePerson.inRow(r.key, of: genre), let go = person(r.key) else { return nil }
+        let met = faces[r.key]
+        return RowPerson(person: PersonRef(number: met?.number ?? 0, name: p.name, photo: met?.photo?.replacing("/w342/", with: "/h632/").replacing("/w185/", with: "/h632/")), what: Words.current.text(p.what)) { rect in
+            if let met { model.open(.person(met), from: rect.map { PageOrigin(rect: $0, art: met.photo) }) } else { go() }
         }
     }
 
@@ -301,10 +370,10 @@ private struct FilterScreen: View {
         if let grid {
             if let why = grid.failure, grid.items.isEmpty {
                 FailureNote(why: why, model: model, retry: grid.more)
-            } else if grid.done, grid.items.isEmpty {
-                PageNote(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else."))
+            } else if found.isEmpty, grid.done || !blank && !BrandSearch.goesOn(text, found: 0, read: grid.items.count) {
+                PageNote(symbol: "film.stack", title: tr("Nothing here yet."), text: blank ? tr("Nothing matches. Try something else.") : tr("Nothing matches those filters yet."))
             } else {
-                TitleGridView(model: model, session: session, nav: nav, row: "grid", items: grid.items, sizes: sizes, loading: !grid.done, more: grid.more)
+                TitleGridView(model: model, session: session, nav: nav, row: "grid", items: found, sizes: sizes, loading: !grid.done && (blank || BrandSearch.goesOn(text, found: found.count, read: grid.items.count)), more: grid.more)
                     .id(gridKey)
                     .transition(.opacity)
             }

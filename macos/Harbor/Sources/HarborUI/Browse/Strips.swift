@@ -91,6 +91,8 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     var more: (() -> Void)?
     /// A poster's width while its preview is open; nil where none opens.
     var opens: CGFloat?
+    /// The first card's own width, where it isn't one of the others.
+    var lead: CGFloat?
     /// How a card goes when its item does.
     var leaves = AnyTransition.opacity
     let press: (Item, CGRect?) -> Void
@@ -108,7 +110,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
     /// An opened card stands clear of the window's edges, as the row's first one does.
     private func makeRoom(for id: CardID) {
         guard direction == .leftToRight, span.width > 0, let opens, let i = items.firstIndex(where: { $0.id == id.item }) else { return nav.reveal(id) }
-        let start = CGFloat(i) * (cell + spacing), end = start + opens + Theme.pageInset * 2
+        let start = CGFloat(i) * (cell + spacing) + (i > 0 ? (lead ?? cell) - cell : 0), end = start + opens + Theme.pageInset * 2
         let x = min(start, max(span.x, end - span.width))
         if abs(x - span.x) > 1 { withAnimation(CardPreviews.opening) { position.scrollTo(x: x - Theme.pageInset) } }
     }
@@ -120,7 +122,7 @@ struct Strip<Item: Identifiable & Equatable, Card: View>: View where Item.ID == 
             LazyHStack(alignment: .top, spacing: spacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, item in
                     CardButton(id: CardID(row: row, item: item.id), nav: nav, press: { press(item, $0) }) { lit in card(item, i, lit) }
-                        .frame(width: open?.row == row && open?.item == item.id ? opens : cell, height: height, alignment: .top)
+                        .frame(width: open?.row == row && open?.item == item.id ? opens : i == 0 ? lead ?? cell : cell, height: height, alignment: .top)
                         .effects(CardID(row: row, item: item.id), nav, look, dock: dock)
                         .transition(leaves)
                         .onAppear { if i >= items.count - 5 { more?() } }
