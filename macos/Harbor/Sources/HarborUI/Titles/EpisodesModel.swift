@@ -374,7 +374,7 @@ final class EpisodesModel {
 
     func hide(_ v: Video, of title: TitleModel, _ on: Bool) {
         hiding?.set(title.meta?.id ?? title.ref.id, v, on)
-        withAnimation(Motion.pick(Motion.open, reduce: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
+        withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion)) {
             if on { putAside.insert(v.key) } else { putAside.remove(v.key) }
             if putAside.isEmpty { showsHidden = false }
         }

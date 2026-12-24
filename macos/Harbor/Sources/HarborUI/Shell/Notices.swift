@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -57,7 +56,7 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
 
 extension AppModel {
     /// The window is in front with nothing over it, so what `say` shows is seen.
-    var inView: Bool { NSApp.isActive && !covered && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
+    var inView: Bool { !covered && System.inView }
 }
 
 /// A poster as Notification Center takes one: a file of its own, which it moves away.

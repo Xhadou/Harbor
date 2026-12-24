@@ -1,13 +1,5 @@
-import AppKit
 import HarborKit
 import SwiftUI
-
-/// A short word on what just happened, at the bottom of the window for a moment.
-public struct Saying: Hashable, Sendable {
-    var id = UUID()
-    var text: String
-    var symbol: String
-}
 
 /// What cards, their menus and the pages of Browse ask of the app.
 extension AppModel {
@@ -16,7 +8,7 @@ extension AppModel {
     func say(_ text: String, _ symbol: String) {
         let s = Saying(text: text, symbol: symbol)
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { saying = s }
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+        System.announce(text)
         Task {
             try? await Task.sleep(for: .seconds(3))
             if saying == s { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { saying = nil } }
@@ -110,9 +102,7 @@ extension AppModel {
     }
 
     func copy(link: String) {
-        NSPasteboard.general.clearContents()
-        let went = NSPasteboard.general.setString(link, forType: .string)
-        went ? say(tr("Link copied"), "link") : say(tr("Could not copy to the clipboard."), "exclamationmark.triangle")
+        System.copy(link) ? say(tr("Link copied"), "link") : say(tr("Could not copy to the clipboard."), "exclamationmark.triangle")
     }
 
     // MARK: Collections

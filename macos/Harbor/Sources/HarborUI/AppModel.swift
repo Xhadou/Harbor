@@ -408,7 +408,7 @@ public final class AppModel {
         }
     }
 
-    var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+    var reduceMotion: Bool { System.reducesMotion }
 
     // MARK: Who's watching
 

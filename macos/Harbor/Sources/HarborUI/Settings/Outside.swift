@@ -1,4 +1,3 @@
-import AppKit
 import AuthenticationServices
 import CryptoKit
 import HarborKit
@@ -70,7 +69,7 @@ enum BrowserSignIn {
     static let aniListPage = URL(string: "https://anilist.co/api/v2/oauth/authorize?client_id=59748&response_type=token")!
 
     /// A stand-in takes the calls: its test must not open anybody's real page.
-    static func open(_ page: URL) { if !standsIn { NSWorkspace.shared.open(page) } }
+    static func open(_ page: URL) { if !standsIn { System.open(page) } }
     private static var standsIn: Bool { HarborEnvironment.current["HARBOR_DEV_OUTSIDE"]?.isEmpty == false }
 
     /// One try at MyAnimeList: its page, and what turns the code it gives into tokens.
@@ -151,7 +150,7 @@ enum BrowserSignIn {
     @MainActor private final class Anchor: NSObject, ASWebAuthenticationPresentationContextProviding {
         var session: ASWebAuthenticationSession?
         func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-            NSApp.windows.first { $0.identifier?.rawValue == "main" } ?? ASPresentationAnchor()
+            System.signInWindow
         }
     }
 }
