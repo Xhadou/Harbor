@@ -53,6 +53,8 @@ enum System {
 
     static func picture(at file: URL) -> SystemPicture? { UIImage(contentsOfFile: file.path(percentEncoded: false)) }
 
+    nonisolated static func picture(_ image: CGImage, _ size: CGSize) -> SystemPicture { UIImage(cgImage: image) }
+
     /// iOS reads no drawings (SVG) that aren't part of the app: such a mark is left out.
     nonisolated static func drawing(_ data: Data, pixels: Int) -> CGImage? { nil }
 

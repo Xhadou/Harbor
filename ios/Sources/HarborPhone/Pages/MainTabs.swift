@@ -18,15 +18,19 @@ struct MainTabs: View {
         .says(app, above: 64)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
         .sheet(item: $way.settings) { SettingsSheet(opening: $0).environment(app).says(app) }
-        .fullScreenCover(item: Binding { app.playback } set: { if $0 == nil { app.closePlayer() } }) { PlayerPage(request: $0).environment(app) }
+        .fullScreenCover(item: film) { PlayerPage(request: $0).environment(app) }
+        .onChange(of: app.playerCovers) { if !$1 { FilmKeeper.shared.turn(sideways: false) } }
     }
+
+    /// A film in the small window has no page, and runs on: only the player ends it.
+    private var film: Binding<PlaybackRequest?> { Binding { app.playerCovers ? app.playback : nil } set: { _ in } }
 
     /// The model lays the sources over its pages; that is the only one of them it keeps itself here.
     private var sources: Binding<OpenSources?> {
         Binding {
-            guard app.playback == nil, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
+            guard !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
             return OpenSources(id: top.id, request: r)
-        } set: { if $0 == nil, app.playback == nil, app.pages.last?.isSources == true { app.back() } }
+        } set: { if $0 == nil, !app.playerCovers, app.pages.last?.isSources == true { app.back() } }
     }
 
     private struct OpenSources: Identifiable { let id: UUID; let request: SourcesRequest }

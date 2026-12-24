@@ -52,7 +52,7 @@ public struct PictureFill: Hashable, Sendable {
 
     public var options: [(String, String)] {
         [("panscan", mode.panscan), ("video-aspect-override", mode.aspect), ("keepaspect", mode.stretch ? "no" : "yes"),
-         ("video-zoom", String(format: "%.3f", mode.id == "zoom" ? zoom : 0))]
+         ("video-zoom", String(format: "%.3f", mode.id == "zoom" ? zoom : 0.0))]
     }
 }
 
