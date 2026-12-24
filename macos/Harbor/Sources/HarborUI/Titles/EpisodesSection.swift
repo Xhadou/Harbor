@@ -243,7 +243,7 @@ struct EpisodesSection: View {
 
     private func turn(_ to: Int) {
         desk.turn(to: to, title)
-        withAnimation(Motion.open) { proxy.scrollTo("episodeTools", anchor: UnitPoint(x: 0, y: 0.12)) }
+        withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { proxy.scrollTo("episodeTools", anchor: UnitPoint(x: 0, y: 0.12)) }
     }
 
     private func find(_ number: Int, _ items: [EpisodeItem]) {
@@ -253,7 +253,7 @@ struct EpisodesSection: View {
         Task {
             try? await Task.sleep(for: .milliseconds(120))
             nav.set(id)
-            withAnimation(Motion.open) { proxy.scrollTo(id.key, anchor: .center) }
+            withAnimation(Motion.pick(Motion.open, reduce: model.reduceMotion)) { proxy.scrollTo(id.key, anchor: .center) }
         }
     }
 
