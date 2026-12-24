@@ -86,21 +86,33 @@ struct PlayerPage: View {
         .onAppear {
             Orientation.film(true)
             UIApplication.shared.isIdleTimerDisabled = true
-            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-            try? AVAudioSession.sharedInstance().setActive(true)
+            Self.sound(true)
         }
         .onDisappear {
+            // Turning the phone takes the page away and brings it back: only a playback that is over ends here.
+            guard model.playing?.id != play.id else { return }
             UIApplication.shared.isIdleTimerDisabled = false
             let player = player
-            Task { await player.close(); try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+            Task { await player.close(); Self.sound(false) }
+        }
+    }
+
+    /// Asking for the sound, or giving it back to the app that had it, can take a while.
+    private static func sound(_ on: Bool) {
+        Task.detached {
+            let session = AVAudioSession.sharedInstance()
+            if on { try? session.setCategory(.playback, mode: .moviePlayback) }
+            try? session.setActive(on, options: on ? [] : .notifyOthersOnDeactivation)
         }
     }
 
     // MARK: Starting
 
+    /// Runs again when the page comes back from a turn: what is there already stays.
     private func begin() async {
-        if let s = play.source { start(s) }
+        if let s = play.source, on == nil { start(s) }
         let title = play.title
+        guard !list.done else { return }
         async let page: Meta? = play.meta == nil && !title.isMovie ? try? await model.client.meta(model.addons, type: "series", id: title.id, name: title.name) : play.meta
         async let texts = model.client.subtitles(model.addons, type: title.isMovie ? "movie" : "series", id: play.videoId)
         // The other sources stand by even where one was picked: it may not come up.

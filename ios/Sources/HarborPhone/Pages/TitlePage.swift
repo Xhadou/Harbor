@@ -38,10 +38,10 @@ struct TitlePage: View {
                             Text(title.genres.prefix(4).map { tr($0) }.joined(separator: " · ")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
-                    .padding(.horizontal, Theme.inset)
-                    if let meta, !title.isMovie, !meta.videos.isEmpty { episodes(meta) }
+                    .padding(.horizontal, Theme.inset).frame(maxWidth: 760)
+                    if let meta, !title.isMovie, !meta.videos.isEmpty { episodes(meta).frame(maxWidth: 760) }
                 }
-                .frame(maxWidth: 760).frame(maxWidth: .infinity).padding(.bottom, 40)
+                .frame(width: wide).padding(.bottom, 40)
             }
             .ignoresSafeArea(edges: .top).scrollIndicators(.hidden)
         }
@@ -56,7 +56,8 @@ struct TitlePage: View {
     private func top(_ wide: CGFloat) -> some View {
         let h = min(wide * 1.08, 560)
         return Picture(title.wide, or: title.backdrop, side: max(wide, h * 1.4))
-            .frame(maxWidth: .infinity).frame(height: h).clipped()
+            // Exactly the page's width: a picture that fills its place would otherwise widen the whole page.
+            .frame(width: wide, height: h).clipped()
             .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.3), location: 0), .init(color: .clear, location: 0.25), .init(color: Theme.canvas.opacity(0.2), location: 0.5), .init(color: Theme.canvas, location: 1)], startPoint: .top, endPoint: .bottom) }
             .overlay(alignment: .bottom) {
                 VStack(spacing: 12) {
