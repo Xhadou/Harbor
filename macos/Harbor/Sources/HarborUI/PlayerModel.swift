@@ -20,6 +20,8 @@ final class PlayerModel {
     let sourceList: SourceList
     let seekPictures = SeekPictures()
     let console = ConsoleLog()
+    let connecting = ConnectDesk()
+    let end = EndDesk()
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private let wheel = WheelWatch()
@@ -33,6 +35,8 @@ final class PlayerModel {
     var sleep = SleepTimer.off
     /// The episode or queued title that is being started, by its id.
     var starting: String?
+    var startingVideo: Video?
+    @ObservationIgnored var startWork: Task<Void, Never>?
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -153,6 +157,7 @@ final class PlayerModel {
 
     /// `paused`: the film stays as it stood, where only its quality changes.
     func load(_ req: PlaybackRequest, paused: Bool = false) {
+        connecting.cancel()
         let another = req.videoId != request.videoId || req.title.id != request.title.id
         if another { watch.another(); gaveWay = 0; tried = 1 } else { watch.anotherSource() }
         clipChecked = false
@@ -268,7 +273,7 @@ final class PlayerModel {
         opened = nil
         filesBefore = state.files
         guard let opener = app?.extras.opener else { return }
-        if let now = opener.immediate(request, attempt: attempt) {
+        if let now = connecting.take(request) ?? opener.immediate(request, attempt: attempt) {
             hand(now, startMs: startMs)
             if let before { opener.release(before) }
             return
@@ -593,9 +598,13 @@ final class PlayerModel {
             for i in scrobblers.indices { if resting { scrobblers[i].paused(pos, dur) } else { scrobblers[i].playing(pos, dur) } }
         }
 
+        // One that broke off is mended first.
+        let broke = state.ended && request.isRemote && !request.isLive && !mended && endedEarly(positionSec: state.position, durationSec: state.duration)
+        if !broke, !sleptAtEnd, end.look(self) { return }
+        guard !closed else { return }
         if state.ended, !cast.active, !startingNext, !sleptAtEnd, prompt == nil {
             // Well before the end the connection broke: picked up again where it stopped, once.
-            if request.isRemote, !request.isLive, !mended, endedEarly(positionSec: state.position, durationSec: state.duration) {
+            if broke {
                 mended = true
                 open(attempt: .again, startMs: pos)
                 return
@@ -674,7 +683,7 @@ final class PlayerModel {
     func activity() {
         lastActivity = Date()
         unattended = 0
-        if !controlsShown { controlsShown = true }
+        if !controlsShown, !end.on { controlsShown = true }
     }
 
     private var controlsMayGo: Bool {
@@ -834,6 +843,15 @@ final class PlayerModel {
     }
 
     func dismissUpNext() { upNextDismissed = true }
+
+    /// What was to come next is called off: the film stays, also on its last picture.
+    func cancelStart() {
+        guard starting != nil else { return }
+        startWork?.cancel()
+        starting = nil; startingVideo = nil
+        upNextDismissed = true
+        if state.ended { sleptAtEnd = true; controlsShown = true }
+    }
 
     /// The next episode by itself, unless nobody has touched a thing for as many as the profile allows.
     private func goOn() {
@@ -1031,7 +1049,7 @@ final class PlayerModel {
     }
 
     /// Whether a button held on the picture is about the film.
-    var takesHold: Bool { tools.clear && !tools.drawing && !tools.locked && !pip.on && live?.covers != true && prompt == nil && failure == nil }
+    var takesHold: Bool { tools.clear && !tools.drawing && !tools.locked && !pip.on && !end.on && live?.covers != true && prompt == nil && failure == nil }
 
     /// Double speed for as long as something is held (hold-speed.ts). False when it isn't to be had.
     @discardableResult func hold(_ on: Bool) -> Bool {
@@ -1096,7 +1114,7 @@ final class PlayerModel {
     }
 
     /// Scrolling over the film is its volume, unless something else is up.
-    var takesWheel: Bool { tools.clear && !tools.drawing && !tools.locked && !pip.on && live?.covers != true && prompt == nil && failure == nil && !awaitingFrame }
+    var takesWheel: Bool { tools.clear && !tools.drawing && !tools.locked && !pip.on && !end.on && live?.covers != true && prompt == nil && failure == nil && !awaitingFrame }
 
     func sayVolume() { if extras.volumeCard { tools.sayVolume() } }
 
@@ -1128,6 +1146,8 @@ final class PlayerModel {
         ticking?.cancel()
         skipLookup?.cancel()
         opening?.cancel()
+        connecting.cancel()
+        startWork?.cancel()
         watchingSwarm?.cancel()
         keys.stop()
         wheel.stop()

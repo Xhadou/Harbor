@@ -183,11 +183,14 @@ extension PlayerModel {
     /// Finds the same release of another video, else its best source, and goes on with that.
     func start(_ title: TitleRef, _ video: Video?, queued item: WatchQueue.Item?) {
         guard starting == nil, let app else { return }
-        starting = video?.id ?? title.id
+        connecting.cancel()
+        starting = video?.id ?? title.id; startingVideo = video
         save()
         let now = request
-        Task {
-            if var next = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now) {
+        startWork = Task {
+            let found = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now)
+            guard !Task.isCancelled else { return }
+            if var next = found {
                 finishQueued()
                 next.queueId = item?.id
                 if title.id == now.title.id { next.roomId = now.roomId }
@@ -197,38 +200,46 @@ extension PlayerModel {
                 tools.tell(tr("Could not find a source for the next episode."))
                 if state.ended { close() }
             }
-            starting = nil
+            starting = nil; startingVideo = nil
         }
     }
 
     /// A source picked by hand for an episode.
-    func play(_ s: ScoredStream, episode v: Video) {
-        if v.id == request.videoId { swap(to: s); return }
+    func play(_ s: ScoredStream, episode v: Video, of title: TitleRef? = nil, meta: Meta? = nil, key: String? = nil) {
+        if v.id == request.videoId { swap(to: s, key: key); return }
         guard let app else { return }
-        save()
-        sleep.startedAnother()
-        var next = PlaybackRequest(title: request.title, meta: request.meta, videoId: v.id, source: s.parsed, startMs: app.resumeMs(request.title, videoId: v.id))
-        next.roomId = request.roomId
-        app.noteSource(next)
-        load(next)
+        let title = title ?? request.title, same = title.id == request.title.id
+        var next = PlaybackRequest(title: title, meta: same ? request.meta : meta, videoId: v.id, source: s.parsed, startMs: app.resumeMs(title, videoId: v.id))
+        if same { next.roomId = request.roomId }
+        cancelStart()
+        connect(next, key: key, video: v) { [weak self] in
+            guard let self else { return }
+            save()
+            sleep.startedAnother()
+            app.noteSource(next)
+            load(next)
+        }
     }
 
     var sourcesRequest: SourcesRequest { SourcesRequest(title: request.title, videoId: request.videoId, episode: request.episode, startMs: request.startMs, roomId: request.roomId) }
 
     /// The same film from somewhere else, at the place it is at.
-    func swap(to s: ScoredStream) {
+    func swap(to s: ScoredStream, key: String? = nil) {
         guard s.parsed.stream.sourceKey != request.url else { return }
-        let at = at > 5 ? atMs : request.startMs
-        var next = PlaybackRequest(title: request.title, meta: request.meta, videoId: request.videoId, source: s.parsed, startMs: at)
+        var next = PlaybackRequest(title: request.title, meta: request.meta, videoId: request.videoId, source: s.parsed, startMs: request.startMs)
         next.roomId = request.roomId
         next.queueId = request.queueId
-        app?.noteSource(next)
-        tools.closePanel()
-        load(next)
+        connect(next, key: key, video: request.episode) { [weak self] in
+            guard let self else { return }
+            if at > 5 { next.startMs = atMs }
+            app?.noteSource(next)
+            tools.closePanel()
+            load(next)
+        }
     }
 
-    func enqueue(_ v: Video) {
-        let t = request.title
+    func enqueue(_ v: Video, of title: TitleRef? = nil) {
+        let t = title ?? request.title
         changeQueue { $0.add(.init(type: t.type, titleId: t.id, name: t.name, poster: t.poster, background: t.backdrop, genres: t.genres, video: v)) }
         tools.tell(tr("In your queue"), for: 2.5)
     }

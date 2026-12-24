@@ -344,7 +344,7 @@ private struct EpisodeSearch: View {
 // MARK: What an episode says
 
 /// "8.4" with whose it is.
-private struct EpisodeScore: View {
+struct EpisodeScore: View {
     let item: EpisodeItem
 
     var body: some View {

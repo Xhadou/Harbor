@@ -112,6 +112,7 @@ struct PlayerPromptView: View {
             VStack(spacing: 10) {
                 Text(heading).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.ink)
                 Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                if case .resume(let ms) = prompt, let of = model.lengthMs(from: ms) { SeenSoFar(at: ms, of: of).transition(.opacity) }
                 HStack(spacing: 12) {
                     TimelineView(.periodic(from: .now, by: 1)) { t in
                         Button(other(t.date)) { model.answer(false) }.buttonStyle(PromptButton(primary: false, lit: second))
@@ -124,6 +125,7 @@ struct PlayerPromptView: View {
             .padding(28)
             .frame(width: 420)
             .glassEffect(.regular.tint(.black.opacity(0.4)), in: .rect(cornerRadius: 24))
+            .animation(Motion.quick, value: model.current && model.state.durationMs != nil)
         }
         .focusable()
         .focusEffectDisabled()
@@ -162,6 +164,32 @@ struct PlayerPromptView: View {
         case .resume: tr("Start Over")
         case .stillWatching(let until): tr("Stop ({n})", ["n": max(0, Int(until.timeIntervalSince(now).rounded(.up)))])
         }
+    }
+}
+
+extension PlayerModel {
+    /// The whole of what was left at `ms`: the film says so once it is open, and till then where it was kept.
+    fileprivate func lengthMs(from ms: Int) -> Int? {
+        let kept = appModel?.home.continueWatching.first { $0.title.id == request.title.id && $0.videoId == request.videoId }?.durationMs
+        return ((current ? state.durationMs : nil) ?? kept).flatMap { $0 > ms ? $0 : nil }
+    }
+}
+
+/// How far it was watched, as a bar and in words.
+private struct SeenSoFar: View {
+    let at: Int
+    let of: Int
+
+    var body: some View {
+        let share = min(1, Double(at) / Double(of))
+        VStack(spacing: 8) {
+            Capsule().fill(.white.opacity(0.18)).frame(height: 4)
+                .overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(.white).frame(width: max(4, g.size.width * share)) } }
+                .accessibilityHidden(true)
+            Text(tr("{watched} of {total} watched ({pct}%).", ["watched": clockText(Double(at) / 1000), "total": clockText(Double(of) / 1000), "pct": Int((share * 100).rounded())]))
+                .font(Typeface.small.monospacedDigit()).foregroundStyle(Theme.inkMuted)
+        }
+        .padding(.top, 8)
     }
 }
 

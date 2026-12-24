@@ -7896,5 +7896,131 @@
   },
   "Directed by {name}": {
     "ru": "Режиссёр: {name}"
+  },
+  "When it appears": {
+    "ar": "وقت الظهور",
+    "zh": "出现时间",
+    "fr": "Quand l'afficher",
+    "de": "Wann es erscheint",
+    "hi": "यह कब दिखे",
+    "id": "Kapan muncul",
+    "it": "Quando appare",
+    "ja": "表示するタイミング",
+    "ko": "표시 시점",
+    "pl": "Kiedy się pojawia",
+    "pt": "Quando aparece",
+    "ru": "Когда показывать",
+    "es": "Cuándo aparece",
+    "tr": "Ne zaman görünür",
+    "vi": "Khi nào hiển thị"
+  },
+  "At the end": {
+    "ar": "في النهاية",
+    "zh": "片尾时",
+    "fr": "À la fin",
+    "de": "Am Ende",
+    "hi": "अंत में",
+    "id": "Di akhir",
+    "it": "Alla fine",
+    "ja": "終了時",
+    "ko": "끝날 때",
+    "pl": "Na końcu",
+    "pt": "No final",
+    "ru": "В конце",
+    "es": "Al final",
+    "tr": "Sonunda",
+    "vi": "Khi kết thúc"
+  },
+  "Closing in {n}s": {
+    "ar": "يُغلق خلال {n}ث",
+    "ru": "Закроется через {n} с"
+  },
+  "You just finished": {
+    "ar": "انتهيت للتو من",
+    "ru": "Вы только что досмотрели"
+  },
+  "Return to playback": {
+    "ar": "العودة إلى المشاهدة",
+    "ru": "Вернуться к просмотру"
+  },
+  "More like this at the end": {
+    "ar": "أعمال مشابهة في النهاية",
+    "ru": "Похожее в конце"
+  },
+  "Show recommendations when a movie, series finale or anime film finishes. At the end the card fills the screen; before the end the film shrinks to a corner and keeps playing behind it.": {
+    "ar": "عرض توصيات عند انتهاء فيلم أو الحلقة الأخيرة من مسلسل أو فيلم أنمي. في النهاية تملأ البطاقة الشاشة، وقبل النهاية يصغر الفيلم إلى زاوية ويستمر في التشغيل.",
+    "ru": "Показывать рекомендации, когда заканчивается фильм, финал сериала или аниме-фильм. В конце карточка занимает весь экран; до конца фильм уменьшается в угол и продолжает идти."
+  },
+  "Hide watched titles": {
+    "ar": "إخفاء ما تمت مشاهدته",
+    "ru": "Скрывать просмотренное"
+  },
+  "Skip recommendations you've already watched. Uses the same watch history as Hide watched titles in the featured hero.": {
+    "ar": "تخطي التوصيات التي شاهدتها من قبل. يستخدم سجل المشاهدة نفسه المستخدم لإخفاء ما تمت مشاهدته في الواجهة المميزة.",
+    "ru": "Пропускать рекомендации, которые вы уже смотрели. Используется та же история, что и для скрытия просмотренного в главной подборке."
+  },
+  "On still-airing series": {
+    "ar": "في المسلسلات التي ما زالت تُعرض",
+    "ru": "Для сериалов, которые ещё выходят"
+  },
+  "Show More Like This after the latest aired episode, even when future episodes are listed. It still won't appear before the latest aired episode.": {
+    "ar": "عرض الأعمال المشابهة بعد أحدث حلقة عُرضت، حتى عند وجود حلقات قادمة في القائمة. لن تظهر قبل أحدث حلقة عُرضت.",
+    "ru": "Показывать похожее после последней вышедшей серии, даже если в списке есть будущие. До последней вышедшей серии оно не появится."
+  },
+  "Countdown": {
+    "ar": "العد التنازلي",
+    "ru": "Обратный отсчёт"
+  },
+  "Act automatically if nothing is chosen before time runs out.": {
+    "ar": "التصرف تلقائيًا إذا لم يُختر شيء قبل انتهاء الوقت.",
+    "ru": "Действовать автоматически, если за это время ничего не выбрано."
+  },
+  "Countdown length": {
+    "ar": "مدة العد التنازلي",
+    "ru": "Длительность отсчёта"
+  },
+  "How long Harbor waits before acting on the countdown.": {
+    "ar": "المدة التي ينتظرها Harbor قبل التصرف.",
+    "ru": "Сколько Harbor ждёт, прежде чем действовать."
+  },
+  "When the countdown ends": {
+    "ar": "عند انتهاء العد التنازلي",
+    "ru": "Когда отсчёт закончится"
+  },
+  "Close the player, or start whichever recommendation is focused.": {
+    "ar": "إغلاق المشغّل، أو تشغيل التوصية المحددة.",
+    "ru": "Закрыть плеер или запустить выбранную рекомендацию."
+  },
+  "Play focused": {
+    "ar": "تشغيل المحدد",
+    "ru": "Запустить выбранное"
+  },
+  "Seconds": {
+    "ar": "الثواني",
+    "ru": "Секунды"
+  },
+  "sec": {
+    "ar": "ث",
+    "ru": "с"
+  },
+  "Custom lead time": {
+    "ar": "وقت مخصص قبل النهاية",
+    "ru": "Своё время до конца"
+  },
+  "Type an exact time up to 30 minutes. Minutes alone count as 00 seconds; seconds alone count as 0 minutes.": {
+    "ar": "اكتب وقتًا محددًا حتى 30 دقيقة. الدقائق وحدها تُحسب مع 00 ثانية، والثواني وحدها مع 0 دقيقة.",
+    "ru": "Введите точное время до 30 минут. Только минуты — значит 00 секунд; только секунды — значит 0 минут."
+  },
+  "No synopsis yet.": {
+    "ar": "لا يوجد ملخص بعد.",
+    "ru": "Описания пока нет."
+  },
+  "Couldn't prepare this download. Try another source.": {
+    "ar": "تعذّر تجهيز هذا التنزيل. جرّب مصدرًا آخر.",
+    "ru": "Не удалось подготовить загрузку. Попробуйте другой источник."
+  },
+  "Couldn't start this download. Try another source.": {
+    "ar": "تعذّر بدء هذا التنزيل. جرّب مصدرًا آخر.",
+    "ru": "Не удалось начать загрузку. Попробуйте другой источник."
   }
 }

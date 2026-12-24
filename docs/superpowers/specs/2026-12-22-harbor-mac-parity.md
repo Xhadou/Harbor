@@ -108,11 +108,12 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Tracks, second subtitle, sync offset, subtitle search and file, subtitle look  | yes    |                                                                                                           |
 | Automatic subtitle sync, syncing by lines, translation, saved looks, own fonts | yes    |                                                                                                           |
 | Skip intro, recap and credits, undo; next episode; still watching              | yes    | Asked for while the source opens. Anime also by its number at AniSkip and its episode at IMDb             |
-| Sources and episodes in the player, queue                                      | yes    | Episodes also from a tab at the edge of the picture                                                       |
+| Sources and episodes in the player, queue                                      | yes    | Episodes also from a tab at the picture's edge; sources by addon, with filters; anime parts in one list   |
 | Picture and aspect, zoom, video dials, HDR to SDR, HDR                         | yes    |                                                                                                           |
 | Anime4K, more shaders, Smart picture                                           | yes    |                                                                                                           |
 | SVP motion smoothing                                                           | -      | The released Mac app always says it is unsupported                                                        |
-| Picture in picture                                                             | yes    |                                                                                                           |
+| Picture in picture                                                             | yes    | With volume, settings and full screen of its own                                                          |
+| "More like this" at the end of a film                                          | yes    | Prepared while the film plays; the old ending where it isn't ready                                        |
 | Casting (Google Cast, DLNA, AirPlay)                                           | yes    |                                                                                                           |
 | Watch Together: rooms, chat, reactions, waiting, rejoin                        | yes    | With drawing on the picture                                                                               |
 | Player layout editor                                                           | yes    | Also places the viewers, the chat and the episodes tab. Previous and next show their word only when asked |
