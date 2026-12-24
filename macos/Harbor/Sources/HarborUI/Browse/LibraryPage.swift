@@ -1,8 +1,6 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history, local, servers, torbox, groups, trakt, aniList, mal, simkl, publicMeta, letterboxd }
-
 /// My Library: what the profile saved, what it watched, and its lists elsewhere (library.tsx).
 struct LibraryPage: View {
     let model: AppModel

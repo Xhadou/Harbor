@@ -287,9 +287,7 @@ extension AppModel {
 
     private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed", "homeMode", "homeShowAllAddonRows"]
 
-    func applyWindowLevel() {
-        for w in NSApp.windows where w.identifier?.rawValue == "main" { w.level = flag("trayAlwaysOnTop") ? .floating : .normal }
-    }
+    func applyWindowLevel() { System.keepOnTop(flag("trayAlwaysOnTop")) }
 
     /// Re-reads the account after a change made to its profiles or its vault.
     func profilesChanged(_ list: [Profile]) {

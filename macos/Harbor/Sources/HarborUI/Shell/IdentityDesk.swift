@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import SwiftUI
 
@@ -7,14 +6,14 @@ import SwiftUI
 @MainActor @Observable
 final class OwnPictures {
     static let shared = OwnPictures()
-    private var read: [String: NSImage?] = [:]
+    private var read: [String: SystemPicture?] = [:]
 
     private static func file(_ syncId: String) -> URL { AppPaths.support.appending(path: "profile-pictures/\(syncId.filter { $0.isLetter || $0.isNumber || "-_".contains($0) }).png") }
 
-    func image(_ syncId: String) -> NSImage? {
+    func image(_ syncId: String) -> SystemPicture? {
         if let known = read[syncId] { return known }
         // One that moves is a GIF whatever its file is called.
-        let image = (try? Data(contentsOf: Self.file(syncId))).flatMap(NSImage.init(data:))
+        let image = (try? Data(contentsOf: Self.file(syncId))).flatMap(SystemPicture.init(data:))
         // Not while a view draws.
         Task { read[syncId] = .some(image) }
         return image
@@ -26,7 +25,7 @@ final class OwnPictures {
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? png.write(to: file, options: .atomic)
         } else { try? FileManager.default.removeItem(at: file) }
-        read[syncId] = .some(png.flatMap(NSImage.init(data:)))
+        read[syncId] = .some(png.flatMap(SystemPicture.init(data:)))
     }
 }
 

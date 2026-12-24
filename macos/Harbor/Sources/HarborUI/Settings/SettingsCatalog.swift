@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import SwiftUI
 
@@ -410,7 +409,7 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("Help translate Harbor"), rows: [
                 SettingsRow(id: "translate", label: trKey("Fill the gaps"),
                             desc: trKey("Harbor was built in English. Multi-language support is partial, so your addons usually catch what Harbor's own filters miss. If you speak another language and want to help, the source is open."),
-                            control: .button(trKey("Contribute on GitHub")) { _ in if let u = URL(string: LicencesPart.repo) { NSWorkspace.shared.open(u) } }),
+                            control: .button(trKey("Contribute on GitHub")) { _ in if let u = URL(string: LicencesPart.repo) { System.open(u) } }),
             ]),
         ]),
     ])

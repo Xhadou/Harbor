@@ -4,89 +4,6 @@ import SwiftUI
 // Home's own rows, the ones Settings add to it, and arranging them where they stand
 // (views/home/row-controls.tsx, customize-bar.tsx, new-episodes-section.tsx).
 
-extension AppModel {
-    var curatesHome: Bool { setting("homeMode")?.string != "classic" }
-
-    func curatedRows() async -> [ShelfRow] {
-        guard curatesHome, let b = browse, !b.isKid else { return [] }
-        let specs = b.browsing.homeRows(), hidden = homeArrangement.hidden
-        let lists = await b.browsing.firstTitles(specs)
-        return zip(specs, lists).compactMap { s, list in
-            var seen = Set<String>()
-            let items = list.filter { seen.insert($0.id).inserted }.prefix(30).map(TitleRef.init)
-            guard !items.isEmpty || hidden.contains(s.key) else { return nil }
-            return ShelfRow(id: s.key, title: tr(s.title), addon: nil, type: items.first?.type ?? "movie", items: Array(items), key: s.key,
-                            whole: CuratedHome.repeating.contains(s.key) ? true : nil)
-        }
-    }
-
-    /// The curated Home: the first row leads as its Top 10, and no title stands in two rows.
-    func curatedRowsFinished(_ rows: [ShelfRow], _ look: HomeArrangement) -> [ShelfRow] {
-        guard curatesHome, let b = browse, !b.isKid else { return rows }
-        var rows = rows
-        func own(_ r: ShelfRow) -> Bool { !r.isTitles || r.isOwnList || r.addon == tr("Pinned") || LaterHome.isLater(r.id) }
-        if !look.hidden.contains("top10"), let i = rows.firstIndex(where: { !own($0) }), rows[i].items.count >= 10, rows[i].ranked != true {
-            let r = rows[i]
-            let name = r.title.localizedCaseInsensitiveContains("top") ? r.title : tr("Top 10 {name}", ["name": r.title])
-            rows[i] = ShelfRow(id: r.id, title: name, addon: r.addon, type: r.type, items: Array(r.items.prefix(10)), key: r.key, ranked: true, whole: true)
-        }
-        let all = flag("homeShowAllAddonRows")
-        return CuratedHome.apart(rows, id: { $0.items.map(\.id) }, whole: { own($0) || $0.whole == true || $0.ranked == true || all && !$0.id.hasPrefix("tmdb-") && !$0.id.hasPrefix("cinemeta-") }) { r, seen in
-            var r = r
-            r.items.removeAll { seen.contains($0.id) }
-            return r
-        }
-    }
-
-    /// Home's parts that a setting changes without loading it anew.
-    func homeFollows(_ keys: Set<String>) {
-        if !keys.isDisjoint(with: ["cwAdvanceNext", "cwHideCaughtUp", "animeCwEnd", "cwSources"]) { refreshContinue() }
-        if keys.contains("cwSnapshotRetentionDays") { frames.kept.tidy(days: KeptFrames.days(settings), now: nowMs()); framesChanged() }
-        if keys.contains("homeNewEpisodes"), let p = active { Task { await findNewEpisodes(p) } }
-    }
-
-    /// The cards ask for their pictures again.
-    func framesChanged() { withAnimation(Motion.quick) { framesTurn += 1 } }
-
-    // MARK: New episodes
-
-    func findNewEpisodes(_ p: Profile) async {
-        frames.kept.tidy(days: KeptFrames.days(settings), now: nowMs())
-        guard flag("homeNewEpisodes"), !p.kid, !homeArrangement.hidden.contains("new-episodes") else {
-            if !newEpisodes.isEmpty { withAnimation(Motion.quick) { newEpisodes = [] } }
-            return
-        }
-        let places = privateWatching ? await vault.privatePlaces(p.syncId) : library.filter { !$0.removed || $0.temp }
-        let shows = Array(places.filter { $0.type == "series" && $0.id.hasPrefix("tt") && $0.state?.lastWatched ?? $0.mtime != "" }.prefix(NewEpisodes.maxSeries))
-        let pages = await showPages(shows)
-        var seen: [String: Set<String>] = [:]
-        for s in shows { if let m = pages[s.id] { seen[s.id] = await watched(m, place: s).episodes } }
-        let gone = NewEpisodes.dismissed(store, owner: p.syncId)
-        let watched = seen
-        let found = await NewEpisodes.find(shows, now: nowMs(), episodesOf: { i in pages[i.id].map { ShowEpisodes(videos: $0.videos, poster: $0.poster) } }) { @Sendable i, _ in watched[i.id] ?? [] }
-        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { newEpisodes = found.filter { !gone.contains($0.key) } }
-    }
-
-    func dismissEpisodes(_ keys: [String]) {
-        guard let p = active else { return }
-        NewEpisodes.dismiss(store, owner: p.syncId, keys: keys)
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { newEpisodes.removeAll { keys.contains($0.key) } }
-    }
-
-    fileprivate func play(_ e: NewEpisode) { launch(SourcesRequest(title: e.show, videoId: e.videoId, startMs: nil)) }
-
-    fileprivate func openEpisode(_ e: NewEpisode, from rect: CGRect?) {
-        asked = (e.seriesId, e.videoId)
-        open(e.show, from: rect.map { PageOrigin(rect: $0, art: e.still ?? e.poster, aspect: 9 / 16) })
-    }
-}
-
-extension NewEpisode: Identifiable {
-    public var id: String { key }
-    fileprivate var show: TitleRef { TitleRef(id: seriesId, type: "series", name: seriesName, poster: poster) }
-}
-
 struct NewEpisodesRow: View {
     let model: AppModel
     let nav: CardNav
@@ -258,10 +175,6 @@ private struct RowTools: View {
     }
 }
 
-extension RowTools {
-    static func all(_ row: ShelfRow) -> [ArrangeTools.Tool] { [.up, .down, .numbers, .lead, .rename, .hide] + (row.isFolders ? [.delete] : []) }
-}
-
 /// What of Home isn't one of its rows can only be hidden.
 struct ArrangedPart: ViewModifier {
     let model: AppModel
@@ -272,18 +185,6 @@ struct ArrangedPart: ViewModifier {
         content.environment(\.rowTools, model.arranging ? AnyView(ArrangeTools(nav: nav, row: part.rawValue, items: [
             .init(tool: .hide, symbol: "eye.slash", label: tr("Hide row")) { model.arrangeHome { [part] in $0 = HomeArrangement.hide($0, part.rawValue, true) } },
         ])) : nil)
-    }
-}
-
-extension HomeArrangement.Part {
-    @MainActor var name: String {
-        switch self {
-        case .hero: tr("Featured hero")
-        case .again: tr("Continue Watching")
-        case .newEpisodes: tr("New Episodes")
-        case .topTen: tr("Top 10 Trending This Week")
-        case .collections: tr("Collections")
-        }
     }
 }
 
@@ -390,14 +291,6 @@ struct ArrangeHome: View {
     }
 }
 
-extension AppModel {
-    /// The big picture, unless it is hidden or Home is Stremio's plain one.
-    var shownHero: [TitleRef] { curatesHome && homeArrangement.shows(.hero) ? home.hero : [] }
-    /// Whether Continue Watching stands over the big picture, or over the rows where there is none.
-    var continueLeads: Bool { homeArrangement.continueFirst && !shownHero.isEmpty && (homeArrangement.shows(.again) && !ContinueRow.line(self, .titles).items.isEmpty || !newEpisodes.isEmpty) }
-    /// The film series come after the Top 10, or before every row where there is none.
-    var seriesPlace: Int {
-        let look = homeArrangement
-        return home.rows.firstIndex { $0.ranked == true && !look.numerals.contains($0.key ?? $0.id) }.map { $0 + 1 } ?? 0
-    }
+extension RowTools {
+    static func all(_ row: ShelfRow) -> [ArrangeTools.Tool] { [.up, .down, .numbers, .lead, .rename, .hide] + (row.isFolders ? [.delete] : []) }
 }

@@ -107,7 +107,7 @@ final class GateDesk {
     func restart() {
         guard !resting else { return }
         // The system's own offer of passwords stays with a field that is being typed in.
-        for w in NSApp.windows { w.makeFirstResponder(nil) }
+        System.endTyping()
         withAnimation(.easeOut(duration: 0.42)) { resting = true }
         app.openAfresh()
     }
