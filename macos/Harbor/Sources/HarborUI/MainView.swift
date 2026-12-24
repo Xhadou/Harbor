@@ -32,12 +32,14 @@ struct MainView: View {
             HStack(spacing: 0) {
                 ChromeButtons(model: model, offers: offers)
                 Spacer(minLength: 0)
+                DownloadsCorner(model: model)
                 PartyCorner(model: model)
             }
             .disabled(model.desk.dialog != nil || model.center.dialog != nil)
             .accessibilityHidden(model.covered || model.desk.dialog != nil)
         }
         .ignoresSafeArea()
+        .overlay { PartyPointers(model: model) }
         .modifier(SearchFollows(model: model))
         .modifier(CollectionSheets(model: model)).modifier(AddonSheets(model: model))
         .onChange(of: windowWidth < 840, initial: true) { _, narrow in Chrome.shared.narrow = narrow }

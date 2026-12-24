@@ -54,7 +54,7 @@ extension AppModel {
 }
 
 /// Something said, with nothing to choose.
-private struct ToldDialog: View {
+struct ToldDialog: View {
     let title: String
     let text: String
     let close: () -> Void

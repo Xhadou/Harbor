@@ -24,13 +24,14 @@ final class DownloadCenter {
     @ObservationIgnored private let dock = DockProgress()
 
     enum Trouble: LocalizedError {
-        case missing, shared, folder, noSource
+        case missing, shared, folder, noSource, settled
         var errorDescription: String? {
             switch self {
             case .missing: tr("The downloaded file is missing or no longer exists.")
             case .shared: tr("This file is shared with another download or is in use by the player.")
             case .folder: tr("The download path is not a regular file; folders cannot be deleted here.")
             case .noSource: tr("Choose a download source again; this item's source cannot be recovered.")
+            case .settled: tr("The download finished or failed before this action completed.")
             }
         }
     }
@@ -43,6 +44,7 @@ final class DownloadCenter {
     }
 
     var activeCount: Int { items.count(where: \.active) }
+    var desk: HomeDesk { extras.app.desk }
     var settings: DownloadSettings { DownloadSettings(settings: extras.app.settings) }
     var folder: URL { settings.folder.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? AppPaths.downloads }
 
@@ -191,7 +193,7 @@ final class DownloadCenter {
     func resume(_ id: String) { goOn(id) { $0.resume } }
     func retry(_ id: String) { goOn(id) { $0.retry } }
 
-    private func goOn(_ id: String, if allowed: @escaping (Can) -> Bool) {
+    @discardableResult private func goOn(_ id: String, if allowed: @escaping (Can) -> Bool) -> Task<Void, Never> {
         Task {
             // The writer before has to have let go of the file.
             await running[id]?.value
@@ -235,6 +237,39 @@ final class DownloadCenter {
         headers[id] = nil
         withAnimation(Motion.pick(Motion.quick, reduce: extras.app.reduceMotion)) { items.removeAll { $0.id == id } }
         keep()
+    }
+
+    enum Act { case pause, resume, cancel, retry, delete }
+
+    /// The same for several, one after the other, and what came of it (runDownloadBatch).
+    func each(_ ids: [String], _ act: Act) async -> DownloadBatch {
+        var out = DownloadBatch()
+        for id in ids {
+            guard let d = self[id] else { out.skipped += 1; continue }
+            let can = can(d)
+            do {
+                switch act {
+                case .pause where can.pause, .cancel where can.cancel:
+                    act == .pause ? pause(id) : cancel(id)
+                    await running[id]?.value
+                    guard self[id]?.status == (act == .pause ? .paused : .canceled) else { throw Trouble.settled }
+                case .resume where can.resume: await goOn(id) { $0.resume }.value
+                case .retry where can.retry: await goOn(id) { $0.retry }.value
+                case .delete where can.delete: try await delete(id)
+                default: out.skipped += 1; continue
+                }
+                out.done += 1
+            } catch { out.failed.append(.init(name: d.name, why: error.localizedDescription)) }
+        }
+        return out
+    }
+
+    /// Does it, and says what of it didn't work.
+    func run(_ act: Act, on items: [DownloadItem]) {
+        Task { [desk] in
+            guard let said = await each(items.map(\.id), act).message else { return }
+            desk.ask { close in ToldDialog(title: tr("Downloads"), text: said, close: close) }
+        }
     }
 
     func reveal(_ d: DownloadItem) {

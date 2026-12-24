@@ -119,6 +119,7 @@ final class PlayerModel {
     }
 
     func start() {
+        player.keep(TroubleDesk.shared.playerLog())
         app?.leavePlayer = { [weak self] in self?.close() }
         app?.restPlayer = { [weak self] in self?.putAway() }
         look = SubtitleLook(settings: app?.settings)
@@ -332,6 +333,7 @@ final class PlayerModel {
         }
         player.load(source.url, start: startMs.map { Double($0) / 1000 }, paused: cast.follows || room?.inLobby == true || prompt != nil || staysPaused)
         staysPaused = false
+        app?.extras.opener.readWhole(source)
         watch(source.torrent)
     }
 
@@ -347,6 +349,9 @@ final class PlayerModel {
                     var next = self.swarm ?? Swarm()
                     next.take(s, waited: self.awaitingFrame ? Date().timeIntervalSince(since) : 0)
                     if next != self.swarm { self.swarm = next }
+                    if self.current, let dur = self.state.durationMs, dur > 0 {
+                        opener.reached(torrent, end: self.state.ended || Double(self.atMs) / Double(dur) >= self.app?.point(self.request.title.id) ?? 0.9)
+                    }
                 }
                 try? await Task.sleep(for: .seconds(1))
             }

@@ -18,6 +18,7 @@ final class FailedSources {
     private(set) var keys: Set<String> = []
     func add(_ s: AddonStream?) { if let key = s?.sourceKey { keys.insert(key) } }
     func remove(_ s: AddonStream) { if let key = s.sourceKey { keys.remove(key) } }
+    func clear() { keys = [] }
     func has(_ s: AddonStream) -> Bool { !keys.isEmpty && s.sourceKey.map(keys.contains) == true }
 }
 

@@ -80,6 +80,7 @@ public enum RoomEvent: Sendable {
     case left(RoomPerson)
     case presence(from: String, at: Double, RoomPlace?)
     case pen(from: String, name: String, RoomPen)
+    case pointer(RoomPointer)
 }
 
 /// One place in a room on the relay (client.ts): joins, keeps the connection alive, comes back
@@ -278,6 +279,12 @@ public final class RoomClient {
     public func draw(_ p: RoomPen) {
         guard room != nil, isOpen else { return }
         sendNow(message("draw", p.parts))
+    }
+
+    /// Where this viewer's pointer is on the page called `page`, or that it is gone from there.
+    public func point(_ at: RoomPoint, visible: Bool, page: String) {
+        guard room != nil, isOpen else { return }
+        sendNow(message("cursor", [("x", JSON(at.x)), ("y", JSON(at.y)), ("visible", JSON(visible)), ("path", .string(page))]))
     }
 
     public func chat(_ text: String) {
@@ -518,6 +525,7 @@ public final class RoomClient {
         case "draw":
             guard from != id, let p = RoomPen(m) else { return }
             heard?(.pen(from: from, name: name, p))
+        case "cursor": if from != id, let p = RoomPointer(m) { heard?(.pointer(p)) }
         case "invite":
             // Hosts invite again on every reconnect and arrival: who watches that already stays in it.
             guard from != id, let i = RoomInvite(m["invite"]), playing != i.film.key else { return }

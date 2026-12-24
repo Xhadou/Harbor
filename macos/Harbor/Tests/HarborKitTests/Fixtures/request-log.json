@@ -1,0 +1,706 @@
+{
+ "addresses": [
+  [
+   "https://api.themoviedb.org/3/movie/550?api_key=0123456789abcdef0123456789abcdef",
+   {
+    "host": "api.themoviedb.org",
+    "path": "/3/…"
+   }
+  ],
+  [
+   "https://image.tmdb.org/t/p/w500/abc.jpg",
+   {
+    "host": "image.tmdb.org",
+    "path": "/t/…"
+   }
+  ],
+  [
+   "http://user:pass@tv.example.org:8080/live/user/pass/1.ts",
+   {
+    "host": "http://tv.example.org",
+    "path": "/live/…"
+   }
+  ],
+  [
+   "https://tv.example.org/get.php?username=a&password=b",
+   {
+    "host": "tv.example.org",
+    "path": "/get.php"
+   }
+  ],
+  [
+   "https://v3-cinemeta.strem.io/catalog/movie/top.json",
+   {
+    "host": "v3-cinemeta.strem.io",
+    "path": "/catalog/…"
+   }
+  ],
+  [
+   "https://torrentio.strem.fun/realdebrid=ABCDEF/stream/movie/tt1.json",
+   {
+    "host": "torrentio.strem.fun",
+    "path": "/:id/…"
+   }
+  ],
+  [
+   "https://torrentio.strem.fun/ABCDEFGHIJKLMNOP",
+   {
+    "host": "torrentio.strem.fun",
+    "path": "/:id"
+   }
+  ],
+  [
+   "https://someone-comet.elfhosted.com/eyJhIjoxfQ/manifest.json",
+   {
+    "host": "<account>.elfhosted.com",
+    "path": "/:id/…"
+   }
+  ],
+  [
+   "https://elfhosted.com/",
+   {
+    "host": "elfhosted.com",
+    "path": "/"
+   }
+  ],
+  [
+   "https://my-relay.someone.workers.dev/health",
+   {
+    "host": "<account>.workers.dev",
+    "path": "/health"
+   }
+  ],
+  [
+   "http://127.0.0.1:11471/0123456789abcdef0123456789abcdef01234567/0",
+   {
+    "host": "http://localhost:11471",
+    "path": "/:id/…"
+   }
+  ],
+  [
+   "http://localhost:32400",
+   {
+    "host": "http://localhost:32400",
+    "path": "/"
+   }
+  ],
+  [
+   "http://192.168.1.20:32400/library/sections",
+   {
+    "host": "http://<lan-ip>",
+    "path": "/:id/…"
+   }
+  ],
+  [
+   "http://100.100.1.2:8096/Items",
+   {
+    "host": "http://<lan-ip>",
+    "path": "/Items"
+   }
+  ],
+  [
+   "http://172.20.0.4/items",
+   {
+    "host": "http://<lan-ip>",
+    "path": "/items"
+   }
+  ],
+  [
+   "http://81.2.3.4:8096/items",
+   {
+    "host": "http://<ip>",
+    "path": "/items"
+   }
+  ],
+  [
+   "http://[fd00::1]:8096/items",
+   {
+    "host": "http://<lan-ip>",
+    "path": "/items"
+   }
+  ],
+  [
+   "http://[2001:db8::1]/items",
+   {
+    "host": "http://<ip>",
+    "path": "/items"
+   }
+  ],
+  [
+   "http://nas:8096/Items/1",
+   {
+    "host": "http://<lan-host>",
+    "path": "/Items/…"
+   }
+  ],
+  [
+   "http://jellyfin.local/items",
+   {
+    "host": "http://<lan-host>",
+    "path": "/items"
+   }
+  ],
+  [
+   "https://0123456789abcdef.example.com/file/x",
+   {
+    "host": ":id.example.com",
+    "path": "/file/…"
+   }
+  ],
+  [
+   "https://plex-1234567890abcdefgh.example.com/x",
+   {
+    "host": ":id.example.com",
+    "path": "/:id"
+   }
+  ],
+  [
+   "https://a.averyveryverylonglabelindeed.example.com/9999/y",
+   {
+    "host": "a.:id.example.com",
+    "path": "/9999/…"
+   }
+  ],
+  [
+   "https://example.com/12345",
+   {
+    "host": "example.com",
+    "path": "/:id"
+   }
+  ],
+  [
+   "https://example.com/Movie",
+   {
+    "host": "example.com",
+    "path": "/Movie"
+   }
+  ],
+  [
+   "data:image/png;base64,AAAA",
+   {
+    "host": "data:",
+    "path": ""
+   }
+  ],
+  [
+   "wss://relay.example.com/room/ABCD",
+   {
+    "host": "wss://relay.example.com",
+    "path": "/:id/…"
+   }
+  ],
+  [
+   "not an address",
+   {
+    "host": "(unreadable address)",
+    "path": ""
+   }
+  ]
+ ],
+ "app": [
+  {
+   "at": 1798104609125,
+   "ms": 1520.4,
+   "via": "app",
+   "kind": "GET",
+   "host": "api.themoviedb.org",
+   "path": "/3/…",
+   "status": "200",
+   "bytes": 15230
+  },
+  {
+   "at": 1798104608125,
+   "ms": 90.5,
+   "via": "app",
+   "kind": "GET",
+   "host": "v3-cinemeta.strem.io",
+   "path": "/catalog/…",
+   "status": "200",
+   "bytes": 512
+  },
+  {
+   "at": 1798104607125,
+   "ms": 25000,
+   "via": "app",
+   "kind": "GET",
+   "host": "<account>.elfhosted.com",
+   "path": "/:id/…",
+   "status": "timeout",
+   "bytes": -1
+  },
+  {
+   "at": 1798104606125,
+   "ms": 310,
+   "via": "app",
+   "kind": "POST",
+   "host": "<account>.workers.dev",
+   "path": "/health",
+   "status": "503",
+   "bytes": 88
+  },
+  {
+   "at": 1798104605125,
+   "ms": 12.49,
+   "via": "app",
+   "kind": "GET",
+   "host": "api.themoviedb.org",
+   "path": "/3/…",
+   "status": "404",
+   "bytes": 0
+  }
+ ],
+ "page": [
+  {
+   "at": 1798104601753,
+   "ms": 350,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1802240
+  },
+  {
+   "at": 1798104601716,
+   "ms": 342.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1761280
+  },
+  {
+   "at": 1798104601679,
+   "ms": 335,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1720320
+  },
+  {
+   "at": 1798104601642,
+   "ms": 327.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1679360
+  },
+  {
+   "at": 1798104601605,
+   "ms": 320,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1638400
+  },
+  {
+   "at": 1798104601568,
+   "ms": 312.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1597440
+  },
+  {
+   "at": 1798104601531,
+   "ms": 305,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1556480
+  },
+  {
+   "at": 1798104601494,
+   "ms": 297.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1515520
+  },
+  {
+   "at": 1798104601457,
+   "ms": 290,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "",
+   "bytes": 1474560
+  },
+  {
+   "at": 1798104601420,
+   "ms": 282.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1433600
+  },
+  {
+   "at": 1798104601383,
+   "ms": 275,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1392640
+  },
+  {
+   "at": 1798104601346,
+   "ms": 267.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1351680
+  },
+  {
+   "at": 1798104601309,
+   "ms": 260,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1310720
+  },
+  {
+   "at": 1798104601272,
+   "ms": 252.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1269760
+  },
+  {
+   "at": 1798104601235,
+   "ms": 245,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1228800
+  },
+  {
+   "at": 1798104601198,
+   "ms": 237.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1187840
+  },
+  {
+   "at": 1798104601161,
+   "ms": 230,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1146880
+  },
+  {
+   "at": 1798104601124,
+   "ms": 222.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "",
+   "bytes": 1105920
+  },
+  {
+   "at": 1798104601087,
+   "ms": 215,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1064960
+  },
+  {
+   "at": 1798104601050,
+   "ms": 207.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 1024000
+  },
+  {
+   "at": 1798104601013,
+   "ms": 200,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 983040
+  },
+  {
+   "at": 1798104600976,
+   "ms": 192.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 942080
+  },
+  {
+   "at": 1798104600939,
+   "ms": 185,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 901120
+  },
+  {
+   "at": 1798104600902,
+   "ms": 177.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 860160
+  },
+  {
+   "at": 1798104600865,
+   "ms": 170,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 819200
+  },
+  {
+   "at": 1798104600828,
+   "ms": 162.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 778240
+  },
+  {
+   "at": 1798104600791,
+   "ms": 155,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "",
+   "bytes": 737280
+  },
+  {
+   "at": 1798104600754,
+   "ms": 147.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 696320
+  },
+  {
+   "at": 1798104600717,
+   "ms": 140,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 655360
+  },
+  {
+   "at": 1798104600680,
+   "ms": 132.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 614400
+  },
+  {
+   "at": 1798104600643,
+   "ms": 125,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 573440
+  },
+  {
+   "at": 1798104600606,
+   "ms": 117.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 532480
+  },
+  {
+   "at": 1798104600569,
+   "ms": 110,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 491520
+  },
+  {
+   "at": 1798104600532,
+   "ms": 102.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 450560
+  },
+  {
+   "at": 1798104600495,
+   "ms": 95,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 409600
+  },
+  {
+   "at": 1798104600458,
+   "ms": 87.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "",
+   "bytes": 368640
+  },
+  {
+   "at": 1798104600421,
+   "ms": 80,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 327680
+  },
+  {
+   "at": 1798104600384,
+   "ms": 72.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 286720
+  },
+  {
+   "at": 1798104600347,
+   "ms": 65,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 245760
+  },
+  {
+   "at": 1798104600310,
+   "ms": 57.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 204800
+  },
+  {
+   "at": 1798104600273,
+   "ms": 50,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 163840
+  },
+  {
+   "at": 1798104600236,
+   "ms": 42.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 122880
+  },
+  {
+   "at": 1798104600199,
+   "ms": 35,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 81920
+  },
+  {
+   "at": 1798104600162,
+   "ms": 27.5,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "200",
+   "bytes": 40960
+  },
+  {
+   "at": 1798104600125,
+   "ms": 20,
+   "via": "page",
+   "kind": "img",
+   "host": "image.tmdb.org",
+   "path": "/t/…",
+   "status": "",
+   "bytes": 0
+  }
+ ],
+ "full": "Harbor request log\nApp: 1.0.54 (900)\nOS: macOS 27.2.0\nTime: 2026-12-24T09:31:00.125Z\nMemory: harbor 210 MB\nApp requests kept: 5 (the last 300; 2 older ones dropped)\nPage loads kept: 45 (the last 300; 17 older ones dropped)\nAddresses are shortened to the host and the first path part; query strings are removed and unknown parts show as :id.\nColumns: time (UTC), duration, status, route, method or type, size, address.\n\nSLOWEST 40\n  09:30:07.125   25000ms  timeout  app      GET                    -  <account>.elfhosted.com/:id/…\n  09:30:09.125    1520ms  200      app      GET               14.9KB  api.themoviedb.org/3/…\n  09:30:01.753     350ms  200      page     img                1.7MB  image.tmdb.org/t/…\n  09:30:01.716     343ms  200      page     img                1.7MB  image.tmdb.org/t/…\n  09:30:01.679     335ms  200      page     img                1.6MB  image.tmdb.org/t/…\n  09:30:01.642     328ms  200      page     img                1.6MB  image.tmdb.org/t/…\n  09:30:01.605     320ms  200      page     img                1.6MB  image.tmdb.org/t/…\n  09:30:01.568     313ms  200      page     img                1.5MB  image.tmdb.org/t/…\n  09:30:06.125     310ms  503      app      POST                 88B  <account>.workers.dev/health\n  09:30:01.531     305ms  200      page     img                1.5MB  image.tmdb.org/t/…\n  09:30:01.494     298ms  200      page     img                1.4MB  image.tmdb.org/t/…\n  09:30:01.457     290ms  -        page     img                1.4MB  image.tmdb.org/t/…\n  09:30:01.420     283ms  200      page     img                1.4MB  image.tmdb.org/t/…\n  09:30:01.383     275ms  200      page     img                1.3MB  image.tmdb.org/t/…\n  09:30:01.346     268ms  200      page     img                1.3MB  image.tmdb.org/t/…\n  09:30:01.309     260ms  200      page     img                1.3MB  image.tmdb.org/t/…\n  09:30:01.272     253ms  200      page     img                1.2MB  image.tmdb.org/t/…\n  09:30:01.235     245ms  200      page     img                1.2MB  image.tmdb.org/t/…\n  09:30:01.198     238ms  200      page     img                1.1MB  image.tmdb.org/t/…\n  09:30:01.161     230ms  200      page     img                1.1MB  image.tmdb.org/t/…\n  09:30:01.124     223ms  -        page     img                1.1MB  image.tmdb.org/t/…\n  09:30:01.087     215ms  200      page     img                1.0MB  image.tmdb.org/t/…\n  09:30:01.050     208ms  200      page     img             1000.0KB  image.tmdb.org/t/…\n  09:30:01.013     200ms  200      page     img              960.0KB  image.tmdb.org/t/…\n  09:30:00.976     193ms  200      page     img              920.0KB  image.tmdb.org/t/…\n  09:30:00.939     185ms  200      page     img              880.0KB  image.tmdb.org/t/…\n  09:30:00.902     178ms  200      page     img              840.0KB  image.tmdb.org/t/…\n  09:30:00.865     170ms  200      page     img              800.0KB  image.tmdb.org/t/…\n  09:30:00.828     163ms  200      page     img              760.0KB  image.tmdb.org/t/…\n  09:30:00.791     155ms  -        page     img              720.0KB  image.tmdb.org/t/…\n  09:30:00.754     148ms  200      page     img              680.0KB  image.tmdb.org/t/…\n  09:30:00.717     140ms  200      page     img              640.0KB  image.tmdb.org/t/…\n  09:30:00.680     133ms  200      page     img              600.0KB  image.tmdb.org/t/…\n  09:30:00.643     125ms  200      page     img              560.0KB  image.tmdb.org/t/…\n  09:30:00.606     118ms  200      page     img              520.0KB  image.tmdb.org/t/…\n  09:30:00.569     110ms  200      page     img              480.0KB  image.tmdb.org/t/…\n  09:30:00.532     103ms  200      page     img              440.0KB  image.tmdb.org/t/…\n  09:30:00.495      95ms  200      page     img              400.0KB  image.tmdb.org/t/…\n  09:30:08.125      91ms  200      app      GET                 512B  v3-cinemeta.strem.io/catalog/…\n  09:30:00.458      88ms  -        page     img              360.0KB  image.tmdb.org/t/…\n\nPER HOST (slowest p95 first)\n  count  median     p95  failures  host\n      1  25000ms  25000ms         1  <account>.elfhosted.com\n      2    12ms  1520ms         1  api.themoviedb.org\n     45   185ms   335ms         0  image.tmdb.org\n      1   310ms   310ms         1  <account>.workers.dev\n      1    91ms    91ms         0  v3-cinemeta.strem.io\n\nALL REQUESTS (newest first)\n  09:30:09.125    1520ms  200      app      GET               14.9KB  api.themoviedb.org/3/…\n  09:30:08.125      91ms  200      app      GET                 512B  v3-cinemeta.strem.io/catalog/…\n  09:30:07.125   25000ms  timeout  app      GET                    -  <account>.elfhosted.com/:id/…\n  09:30:06.125     310ms  503      app      POST                 88B  <account>.workers.dev/health\n  09:30:05.125      12ms  404      app      GET                   0B  api.themoviedb.org/3/…\n  09:30:01.753     350ms  200      page     img                1.7MB  image.tmdb.org/t/…\n  09:30:01.716     343ms  200      page     img                1.7MB  image.tmdb.org/t/…\n  09:30:01.679     335ms  200      page     img                1.6MB  image.tmdb.org/t/…\n  09:30:01.642     328ms  200      page     img                1.6MB  image.tmdb.org/t/…\n  09:30:01.605     320ms  200      page     img                1.6MB  image.tmdb.org/t/…\n  09:30:01.568     313ms  200      page     img                1.5MB  image.tmdb.org/t/…\n  09:30:01.531     305ms  200      page     img                1.5MB  image.tmdb.org/t/…\n  09:30:01.494     298ms  200      page     img                1.4MB  image.tmdb.org/t/…\n  09:30:01.457     290ms  -        page     img                1.4MB  image.tmdb.org/t/…\n  09:30:01.420     283ms  200      page     img                1.4MB  image.tmdb.org/t/…\n  09:30:01.383     275ms  200      page     img                1.3MB  image.tmdb.org/t/…\n  09:30:01.346     268ms  200      page     img                1.3MB  image.tmdb.org/t/…\n  09:30:01.309     260ms  200      page     img                1.3MB  image.tmdb.org/t/…\n  09:30:01.272     253ms  200      page     img                1.2MB  image.tmdb.org/t/…\n  09:30:01.235     245ms  200      page     img                1.2MB  image.tmdb.org/t/…\n  09:30:01.198     238ms  200      page     img                1.1MB  image.tmdb.org/t/…\n  09:30:01.161     230ms  200      page     img                1.1MB  image.tmdb.org/t/…\n  09:30:01.124     223ms  -        page     img                1.1MB  image.tmdb.org/t/…\n  09:30:01.087     215ms  200      page     img                1.0MB  image.tmdb.org/t/…\n  09:30:01.050     208ms  200      page     img             1000.0KB  image.tmdb.org/t/…\n  09:30:01.013     200ms  200      page     img              960.0KB  image.tmdb.org/t/…\n  09:30:00.976     193ms  200      page     img              920.0KB  image.tmdb.org/t/…\n  09:30:00.939     185ms  200      page     img              880.0KB  image.tmdb.org/t/…\n  09:30:00.902     178ms  200      page     img              840.0KB  image.tmdb.org/t/…\n  09:30:00.865     170ms  200      page     img              800.0KB  image.tmdb.org/t/…\n  09:30:00.828     163ms  200      page     img              760.0KB  image.tmdb.org/t/…\n  09:30:00.791     155ms  -        page     img              720.0KB  image.tmdb.org/t/…\n  09:30:00.754     148ms  200      page     img              680.0KB  image.tmdb.org/t/…\n  09:30:00.717     140ms  200      page     img              640.0KB  image.tmdb.org/t/…\n  09:30:00.680     133ms  200      page     img              600.0KB  image.tmdb.org/t/…\n  09:30:00.643     125ms  200      page     img              560.0KB  image.tmdb.org/t/…\n  09:30:00.606     118ms  200      page     img              520.0KB  image.tmdb.org/t/…\n  09:30:00.569     110ms  200      page     img              480.0KB  image.tmdb.org/t/…\n  09:30:00.532     103ms  200      page     img              440.0KB  image.tmdb.org/t/…\n  09:30:00.495      95ms  200      page     img              400.0KB  image.tmdb.org/t/…\n  09:30:00.458      88ms  -        page     img              360.0KB  image.tmdb.org/t/…\n  09:30:00.421      80ms  200      page     img              320.0KB  image.tmdb.org/t/…\n  09:30:00.384      73ms  200      page     img              280.0KB  image.tmdb.org/t/…\n  09:30:00.347      65ms  200      page     img              240.0KB  image.tmdb.org/t/…\n  09:30:00.310      58ms  200      page     img              200.0KB  image.tmdb.org/t/…\n  09:30:00.273      50ms  200      page     img              160.0KB  image.tmdb.org/t/…\n  09:30:00.236      43ms  200      page     img              120.0KB  image.tmdb.org/t/…\n  09:30:00.199      35ms  200      page     img               80.0KB  image.tmdb.org/t/…\n  09:30:00.162      28ms  200      page     img               40.0KB  image.tmdb.org/t/…\n  09:30:00.125      20ms  -        page     img                   0B  image.tmdb.org/t/…",
+ "empty": "Harbor request log\nApp: 1.0.54 (900)\nOS: macOS 27.2.0\nTime: 2026-12-24T09:31:00.125Z\nMemory: harbor 210 MB\nApp requests kept: 0 (the last 300; 0 older ones dropped)\nPage loads kept: 0 (the last 300; 0 older ones dropped)\nAddresses are shortened to the host and the first path part; query strings are removed and unknown parts show as :id.\nColumns: time (UTC), duration, status, route, method or type, size, address.\n\n(no requests recorded yet)"
+}

@@ -74,7 +74,8 @@ struct PeerQuestionView: View {
 @MainActor final class CardKeys {
     private var monitor: Any?
 
-    func start(yes: @escaping @MainActor () -> Void, no: @escaping @MainActor () -> Void) {
+    /// `step`: the arrows go from one of the card's buttons to the next.
+    func start(yes: @escaping @MainActor () -> Void, no: @escaping @MainActor () -> Void, step: (@MainActor (Int) -> Void)? = nil) {
         stop()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             if event.modifierFlags.contains(.command) { return event }
@@ -82,6 +83,8 @@ struct PeerQuestionView: View {
             case 36, 76: if !event.isARepeat { Task { @MainActor in yes() } }
             case 53: if !event.isARepeat { Task { @MainActor in no() } }
             case 48, 49: return event
+            case 123, 126: if let step { Task { @MainActor in step(-1) } }
+            case 124, 125: if let step { Task { @MainActor in step(1) } }
             default: break
             }
             return nil

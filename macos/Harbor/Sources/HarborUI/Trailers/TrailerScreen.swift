@@ -207,7 +207,7 @@ struct TrailerScreen: View {
     }
 }
 
-private struct TrailerLine: View {
+struct TrailerLine: View {
     let state: PlayerState
     let go: (Double) -> Void
     @State private var over = false

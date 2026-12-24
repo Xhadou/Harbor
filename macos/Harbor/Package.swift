@@ -36,13 +36,15 @@ let package = Package(
         // Plays a file in a window, to check the picture by eye: HarborPlayerDemo <file>.
         .executableTarget(name: "HarborPlayerDemo", dependencies: ["HarborPlayer"], swiftSettings: silenceGL),
 
+        // Notes where the app was when it crashed, for the next start to tell.
+        .target(name: "CHarborCrash", path: "Sources/CHarborCrash"),
         // The Rust helpers: torrents, stream proxy, downloads, casting, trailers.
         .target(name: "CHarborEngine", path: "Sources/CHarborEngine"),
         .target(name: "HarborEngine", dependencies: ["CHarborEngine"], linkerSettings: engineLibrary),
         .testTarget(name: "HarborEngineTests", dependencies: ["HarborEngine"]),
 
         // The screens and the pieces they share; the app itself is only its entry, menus and window.
-        .target(name: "HarborUI", dependencies: ["HarborKit", "HarborPlayer", "HarborEngine"], swiftSettings: silenceGL),
+        .target(name: "HarborUI", dependencies: ["HarborKit", "HarborPlayer", "HarborEngine", "CHarborCrash"], swiftSettings: silenceGL),
         .testTarget(name: "HarborUITests", dependencies: ["HarborUI", "HarborKit"]),
         .executableTarget(name: "HarborApp", dependencies: ["HarborUI"], swiftSettings: silenceGL),
     ]

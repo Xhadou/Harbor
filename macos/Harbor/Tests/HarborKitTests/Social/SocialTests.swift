@@ -76,7 +76,7 @@ private func signedIn(_ answer: @escaping @Sendable (HTTPRequest) async throws -
         #expect(tells(nil, 20 * 60_000 + 1000) && !tells(nil, 20 * 60_000 + 1001))
     }
 
-    @Test func markedTextShowsWordsAndSafeLinksOnly() {
+    @Test func markedTextShowsWordsAndSafeLinks() {
         let t = MarkedText("[b]Hi[/b] [url=javascript:alert(1)]x[/url] [url=https://a.test]site[/url]\n[img]https://a.test/p.png[/img] [i]open")
         #expect(t.runs.first { $0.text == "Hi" }?.bold == true)
         #expect(t.runs.compactMap(\.link).allSatisfy { $0.hasPrefix("https://a.test") } && t.runs.contains { $0.text == "site" && $0.link == "https://a.test" })

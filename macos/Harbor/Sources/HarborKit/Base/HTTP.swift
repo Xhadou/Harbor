@@ -87,7 +87,8 @@ public struct URLSessionHTTP: HTTPClient {
         for (k, v) in request.headers { r.setValue(v, forHTTPHeaderField: k) }
         do {
             if let p = request.patience { r.timeoutInterval = p }
-            let (data, response) = try await (request.patience == nil ? session : Self.patient).data(for: r)
+            let ready = r
+            let (data, response) = try await RequestLog.shared.timing(request.url, kind: request.method) { try await (request.patience == nil ? session : Self.patient).data(for: ready) }
             let r = response as? HTTPURLResponse
             return HTTPResponse(status: r?.statusCode ?? 0, body: data, retryAfter: r?.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) })
         } catch is CancellationError {

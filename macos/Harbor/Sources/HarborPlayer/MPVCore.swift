@@ -1,5 +1,6 @@
 import CMpv
 import Foundation
+import HarborKit
 import os
 
 /// What mpv reports, copied off its thread.
@@ -39,6 +40,9 @@ public final class MPVCore: @unchecked Sendable {
     private var renderer: VideoRenderer?
     private var wakeup: Unmanaged<WakeupBox>?
     private var held: UInt64?
+    /// The most the app itself wants to hear; the rest is for the log alone.
+    private var wanted = "warn"
+    private var kept: PlayerLog?
     private let sink: @Sendable ([MPVEvent]) -> Void
     private let drainPending = OSAllocatedUnfairLock(initialState: false)
     private let rejected = OSAllocatedUnfairLock(initialState: [String]())
@@ -81,7 +85,7 @@ public final class MPVCore: @unchecked Sendable {
             return
         }
         handle = h
-        mpv_request_log_messages(h, "warn")
+        mpv_request_log_messages(h, wanted)
         for (i, name) in Self.observed.enumerated() {
             mpv_observe_property(h, UInt64(i + 1), name, MPV_FORMAT_NODE)
         }
@@ -115,7 +119,13 @@ public final class MPVCore: @unchecked Sendable {
                 batch.append(.preloaded(hook: hook, tracks: node("track-list")))
                 // Never a film that doesn't start because the choice is late.
                 queue.asyncAfter(deadline: .now() + 2) { self.letGo(hook) }
-            } else if let event = Self.translate(raw) { batch.append(event) }
+            } else if let event = Self.translate(raw) {
+                if let kept, case .log(let level, let from, let text) = event {
+                    kept.add(level: level, from: from, text)
+                    if !PlayerLog.says(level, at: wanted) { continue }
+                }
+                batch.append(event)
+            }
         }
         if !batch.isEmpty { sink(batch) }
     }
@@ -236,10 +246,31 @@ public final class MPVCore: @unchecked Sendable {
         }
     }
 
+    /// Everything mpv says from here on goes to `log` too, for somebody who reports a problem.
+    func keep(_ log: PlayerLog) {
+        queue.async {
+            self.kept = log
+            if let h = self.handle { mpv_request_log_messages(h, "v") }
+        }
+    }
+
     /// How much mpv says: "warn" as a rule, "v" while the console is open.
     public func listen(_ level: String) {
-        queue.async { if let h = self.handle { mpv_request_log_messages(h, level) } }
+        queue.async {
+            self.wanted = level
+            if let h = self.handle, self.kept == nil { mpv_request_log_messages(h, level) }
+        }
     }
+
+    /// mpv's own name for itself ("mpv v0.41.0"). Waits for an instance made only to be asked.
+    public static let version: String? = {
+        guard let h = mpv_create() else { return nil }
+        defer { mpv_terminate_destroy(h) }
+        for (k, v) in [("config", "no"), ("terminal", "no"), ("vo", "null"), ("ao", "null"), ("idle", "yes")] { mpv_set_option_string(h, k, v) }
+        guard mpv_initialize(h) >= 0, let c = mpv_get_property_string(h, "mpv-version") else { return nil }
+        defer { mpv_free(c) }
+        return String(cString: c)
+    }()
 
     /// Reads a property as mpv formats it, for diagnostics. Mpv's own state reaches the UI by
     /// observation, not by asking.

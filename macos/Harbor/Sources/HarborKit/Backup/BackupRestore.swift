@@ -196,6 +196,14 @@ extension Vault {
     /// Everything of `share` that lives on the account. False when a part couldn't be saved; the others still are.
     /// `titles`: the profile keeps its own watchlist, having no Stremio login. `alike`: who shares its settings.
     public func restore(_ share: BackupShare, titles: Bool, alike: [String]) async throws -> Bool {
+        var begun = false
+        do { return try await restore(share, titles: titles, alike: alike, begun: &begun) } catch {
+            if begun { throw BackupInterrupted() }
+            throw error
+        }
+    }
+
+    private func restore(_ share: BackupShare, titles: Bool, alike: [String], begun: inout Bool) async throws -> Bool {
         let t = now()
         var ok = true
         for section in ["sealed.library", "sealed.watching", "sealed.watched"] {
@@ -216,6 +224,7 @@ extension Vault {
                 }
                 return next != before
             } && ok
+            begun = true
         }
         if !share.sealed.isEmpty {
             ok = try await editSealedIf(share.profile, "vault") { next in
@@ -225,14 +234,19 @@ extension Vault {
                 next["settings"] = .object(settings)
                 return settings != before
             } && ok
+            begun = true
         }
         if !share.signins.isEmpty {
             ok = try await writeSignins(share.profile, mine: share.signins.mapValues { SigninEntry(t: t, v: $0) }, choices: [:]) && ok
+            begun = true
         }
         for (field, section) in Self.arrangedSections {
             guard let v = share.arranged[field]?.object else { continue }
-            for id in alike { ok = try await writePlain("\(id):\(section)", { v }, { _ in v }) && ok }
+            for id in alike { ok = try await writePlain("\(id):\(section)", { v }, { _ in v }) && ok; begun = true }
         }
         return ok
     }
 }
+
+/// A restore that stopped after some of it was saved.
+public struct BackupInterrupted: Error {}

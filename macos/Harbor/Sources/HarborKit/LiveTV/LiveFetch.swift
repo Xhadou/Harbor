@@ -48,13 +48,20 @@ public struct URLSessionLive: LiveTransport {
         // A session of its own: its queue is busy with the parsing.
         let session = URLSession(configuration: config, delegate: watcher, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
-        let task = session.dataTask(with: r)
-        try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { c in
-                watcher.done = c
-                task.resume()
-            }
-        } onCancel: { task.cancel() }
+        let task = session.dataTask(with: r), since = ContinuousClock.now
+        func note(_ error: (any Error)?) {
+            let status = (task.response as? HTTPURLResponse)?.statusCode
+            RequestLog.shared.note(request.url, kind: request.method, since: since, status: status, error: error, bytes: error == nil ? Int(task.countOfBytesReceived) : -1)
+        }
+        do {
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { c in
+                    watcher.done = c
+                    task.resume()
+                }
+            } onCancel: { task.cancel() }
+            note(nil)
+        } catch { note(error); throw error }
     }
 
     // Called on the session's one queue only; `done` is set before the task starts.

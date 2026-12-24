@@ -60,6 +60,29 @@ struct SettingsStorageTests {
         #expect(await vault.sealedSetting("other", "rdKey") == nil)
     }
 
+    @Test func theSettingsFromBeforeAProfileHadItsOwnComeBack() async throws {
+        let (store, _, service, vault) = unlockedVault()
+        let list = [profile("main", primary: true), profile("other"), profile("alone", linked: false)]
+        service.put("main:settings", rev: 1, ["subFontSize": 32, "theme": "sea", "aFieldFromANewerMac": 1])
+        service.put("alone:settings", rev: 1, ["subFontSize": 60, "autoSkipIntro": true, "anotherNewField": 2])
+        await vault.ingest(try await service.state())
+        let w = writer(store, vault, primary: "main"), back = SettingsRecovery(w), device = DeviceSettings(store: store)
+        #expect(await w.write(["mpvQuality": "quality", "tmdbKey": "shared"], for: "main", among: list))
+        device.write(["mpvQuality": "fast"], "alone")
+        let mine: @Sendable (String) async -> String? = { await vault.sealedSetting("alone", $0) }
+        // Only a profile on its own has anything to bring back, and only while a key says something is gone.
+        #expect(await !back.isOffered(to: "other", among: list) { _ in nil })
+        #expect(await back.isOffered(to: "alone", among: list, using: mine))
+        #expect(await !back.isOffered(to: "alone", among: list) { await vault.sealedSetting("main", $0) })
+        #expect(await back.recover("alone", among: list))
+        #expect(await !back.isOffered(to: "alone", among: list, using: mine))
+        let doc = try #require(service.value("alone:settings")?.object)
+        #expect(doc["subFontSize"] == 32 && doc["theme"] == "sea" && doc["autoSkipIntro"] == nil)
+        #expect(device.document("alone")["mpvQuality"] == "quality")
+        #expect(service.value("main:settings") == ["subFontSize": 32, "theme": "sea", "aFieldFromANewerMac": 1])
+        #expect(await vault.sealedSetting("main", "tmdbKey") == "shared")
+    }
+
     @Test func aProfileOnItsOwnKeepsItsOwnMacSettings() async throws {
         let (store, _, service, vault) = unlockedVault()
         var list = [profile("main", primary: true), profile("other"), profile("alone", linked: false)]

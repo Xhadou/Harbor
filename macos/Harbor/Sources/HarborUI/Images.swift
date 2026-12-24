@@ -144,7 +144,7 @@ public final class ImageCache: @unchecked Sendable {
         if data == nil, let remote = URL(string: Self.address(url)) {
             var fetched: Data?
             if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
-            else if let (body, response) = try? await session.data(from: remote), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }
+            else if let (body, response) = try? await RequestLog.shared.timing(url, kind: "img", picture: true, { try await session.data(from: remote) }), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }
             guard let body = fetched, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
             data = body

@@ -85,6 +85,7 @@ struct ProfileScreen: View {
     @State private var nav = CardNav()
     @State private var shown = 6
     @State private var titles = 12
+    @State private var peek = FriendPeek()
     @FocusState private var focused: Bool
 
     private var desk: SocialDesk { model.extras.social }
@@ -101,6 +102,9 @@ struct ProfileScreen: View {
             case .ready: if let p = data.page { page(p, sizes).transition(.opacity) }
             }
         }
+        .overlay { FriendPeekLayer(model: model, peek: peek) { model.open(.profile($0), from: nil) } }
+        .onChange(of: active) { _, on in if !on { peek.close() } }
+        .onDisappear { peek.close() }
         .task(id: handle) { await data.load(handle, model) }
         .onChange(of: desk.edited) { Task { await data.load(handle, model) } }
     }
@@ -148,8 +152,7 @@ struct ProfileScreen: View {
     private func about(_ p: SocialProfile) -> some View {
         SocialCard(symbol: "text.alignleft", title: tr("About")) {
             if let words = p.about.map(MarkedText.init), !words.isEmpty {
-                Text(words.shown).font(.system(size: 14.5)).foregroundStyle(Theme.ink.opacity(0.9)).lineSpacing(4).textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                AboutText(model: model, words: words, active: active && !model.covered)
             } else if p.isOwner {
                 Button(tr("Write something about yourself"), systemImage: "pencil") { model.open(.editProfile, from: nil) }.buttonStyle(PillButton(large: true))
             } else { note(tr("This user hasn't written anything yet")) }
@@ -170,15 +173,21 @@ struct ProfileScreen: View {
     }
 
     private func watched(_ a: SocialActivity, _ w: CGFloat) -> some View {
+        ToldTitle(model: model, id: a.metaId, name: a.title, poster: a.poster) { told in seen(a, told.name ?? a.title, told, w) }
+    }
+
+    private func seen(_ a: SocialActivity, _ name: String, _ told: Told, _ w: CGFloat) -> some View {
         CardButton(id: CardID(row: "watched", item: a.id), nav: nav, press: { rect in
-            if let t = a.ref { model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }
+            if let t = a.ref(name, told.poster) { model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.poster) }) }
         }) { lit in
+            let ago = a.at.map { timeAgo($0, now: nowMs()) }
             VStack(alignment: .leading, spacing: 8) {
-                CardPicture(a.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated)
-                    .overlay { if a.poster == nil { NoPicture(lit: lit) } }.clipShape(.rect(cornerRadius: Theme.cardRadius)).lift(lit, width: w)
+                CardPicture(told.poster, width: w, height: w * 1.5).frame(width: w, height: w * 1.5).background(Theme.elevated)
+                    .overlay { if told.known, told.poster == nil { NoPicture(lit: lit) } }.clipShape(.rect(cornerRadius: Theme.cardRadius)).lift(lit, width: w)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(a.title).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink)
+                    Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink)
                     Text([a.finished ? tr("Finished") : tr("Watched"), a.subtitle].compactMap { $0 }.joined(separator: " · ")).font(Typeface.small).foregroundStyle(Theme.inkSubtle)
+                    if let ago { Text(tr(ago.words, ["n": ago.n])).font(Typeface.caption).monospacedDigit().foregroundStyle(Theme.inkSubtle) }
                 }
                 .lineLimit(1).frame(width: w, alignment: .leading)
                 .belowLift(lit, width: w, height: w * 1.5)
@@ -218,7 +227,12 @@ struct ProfileScreen: View {
     }
 
     private func friend(_ f: Friend, owner: Bool) -> some View {
-        CardButton(id: CardID(row: "friends", item: f.id), nav: nav, press: { rect in model.open(.profile(f.handle), from: rect.map { PageOrigin(rect: $0, art: nil) }) }) { lit in PersonLine(person: f, lit: lit) }
+        CardButton(id: CardID(row: "friends", item: f.id), nav: nav, press: { rect in
+            peek.close()
+            model.open(.profile(f.handle), from: rect.map { PageOrigin(rect: $0, art: nil) })
+        }) { lit in
+            PersonLine(person: f, lit: lit).onChange(of: lit) { _, on in peek.row(f, lit: on && active, service: desk.service) { nav.frames[CardID(row: "friends", item: f.id).key] } }
+        }
             .panelMenu { FriendMenu(model: model, handle: f.handle, status: owner || f.mutual ? .friends : FriendStatus.none) }
     }
 
@@ -286,15 +300,15 @@ struct PersonLine: View {
 
 extension SocialActivity {
     /// The title to open; the service keeps no kind, so it is read from what else is known.
-    var ref: TitleRef? {
+    func ref(_ name: String, _ poster: String?) -> TitleRef? {
         guard let metaId else { return nil }
         let series = subtitle != nil || ["kitsu:", "mal:", "anilist:", "anidb:", "tvdb:"].contains(where: metaId.lowercased().hasPrefix) || metaId.contains(":tv:") || metaId.contains(":series:")
-        return TitleRef(id: metaId, type: series ? "series" : "movie", name: title, poster: poster)
+        return TitleRef(id: metaId, type: series ? "series" : "movie", name: name, poster: poster)
     }
 }
 
 extension MarkedText {
-    var shown: AttributedString {
+    static func shown(_ runs: [Run]) -> AttributedString {
         var out = AttributedString()
         for r in runs {
             var a = AttributedString(r.text)
@@ -416,11 +430,22 @@ private struct StatusBubble: View {
                 Button { text = p.slogan ?? ""; writing = true } label: { bubble(p.slogan ?? tr("Add status"), dim: p.slogan == nil) }
                     .buttonStyle(.plain)
                     .panelPopover(isPresented: $writing) { editor(p) }
-            } else { bubble(p.slogan ?? "", dim: false) }
+            } else { bubble(linked(p.slogan ?? ""), dim: false).environment(\.openURL, OpenURLAction { url in model.leave(to: url.absoluteString); return .handled }) }
         }
     }
 
-    private func bubble(_ s: String, dim: Bool) -> some View {
+    private func bubble(_ s: String, dim: Bool) -> some View { bubble(AttributedString(s), dim: dim) }
+
+    /// The addresses in it can be gone to (linkify.tsx).
+    private func linked(_ s: String) -> AttributedString {
+        LinkOut.parts(s).reduce(into: AttributedString()) { out, p in
+            var a = AttributedString(p.text)
+            if let l = p.link.flatMap(URL.init(string:)) { a.link = l; a.underlineStyle = .single; a.foregroundColor = Theme.ink }
+            out += a
+        }
+    }
+
+    private func bubble(_ s: AttributedString, dim: Bool) -> some View {
         Text(s).font(.system(size: 13.5)).foregroundStyle(dim ? Theme.inkMuted : Theme.ink).lineLimit(2)
             .padding(.horizontal, 12).padding(.vertical, 7)
             .background(Theme.raised, in: .rect(cornerRadius: 14))
@@ -466,13 +491,20 @@ private struct WatchingCard: View {
     var body: some View {
         let w = watching, label = w.party ? tr("Watch party") : w.paused ? tr("Paused") : tr("Watch now")
         let sub = [w.party ? w.partySize.map { tr("{count} aboard", ["count": $0]) } : nil, w.sub].compactMap { $0 }.joined(separator: " · ")
-        Button { if let t = ref { model.open(t) } } label: {
+        ToldTitle(model: model, id: w.metaId, kind: w.metaType, name: w.title, poster: w.poster) { told in
+            card(told.known ? told.poster : nil, told.known && told.poster == nil, told.name ?? tr("something"), label, sub, ref(told.name, told.poster))
+        }
+    }
+
+    private func card(_ poster: String?, _ none: Bool, _ name: String, _ label: String, _ sub: String, _ ref: TitleRef?) -> some View {
+        let w = watching
+        return Button { if let ref { model.open(ref) } } label: {
             HStack(spacing: 14) {
-                CardPicture(w.poster, width: 58, height: 87).frame(width: 58, height: 87).background(Theme.elevated)
-                    .overlay { if w.poster == nil { NoPicture(lit: false) } }.clipShape(.rect(cornerRadius: 8))
+                CardPicture(poster, width: 58, height: 87).frame(width: 58, height: 87).background(Theme.elevated)
+                    .overlay { if none { NoPicture(lit: false) } }.clipShape(.rect(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 5) {
                     Label(label, systemImage: w.party ? "person.2.fill" : w.paused ? "pause.fill" : "play.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.success)
-                    Text(w.title ?? tr("something")).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(2)
+                    Text(name).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(2)
                     if !sub.isEmpty { Text(sub).font(Typeface.small).foregroundStyle(Theme.inkMuted).lineLimit(1) }
                     if let all = w.duration, all > 0 {
                         TimelineView(.periodic(from: .now, by: 1)) { _ in
@@ -495,9 +527,9 @@ private struct WatchingCard: View {
         .disabled(ref == nil)
     }
 
-    private var ref: TitleRef? {
+    private func ref(_ name: String?, _ poster: String?) -> TitleRef? {
         guard let id = watching.metaId, watching.metaType != "manga" else { return nil }
-        return TitleRef(id: id, type: watching.metaType == "series" || watching.metaType == "anime" ? "series" : "movie", name: watching.title ?? "", poster: watching.poster)
+        return TitleRef(id: id, type: watching.metaType == "series" || watching.metaType == "anime" ? "series" : "movie", name: name ?? "", poster: poster)
     }
 
     private static func clock(_ s: Int) -> String { s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60) }

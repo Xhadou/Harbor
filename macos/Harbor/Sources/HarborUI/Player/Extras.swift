@@ -106,6 +106,7 @@ final class Extras {
         liveDesk.settingsChanged(keys)
         sports.leave()
         guard Engine.shared.isRunning, torrentsOn != nil else { return }
+        if keys.contains("torrentFullDownload"), !app.flag("torrentFullDownload") { opener.stopReadingWhole() }
         let on = TorrentRules(settings: app.settings).enabled
         if !keys.isDisjoint(with: ["torrentsDisabled", "directTorrentStream"]), on != torrentsOn {
             torrentsOn = on

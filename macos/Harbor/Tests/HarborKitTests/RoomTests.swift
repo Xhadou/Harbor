@@ -93,6 +93,10 @@ private final class HandRelay {
             guard var o = m.object else { return }
             o["from"] = .string(who); o["name"] = "x"; o["clientId"] = nil; o["room"] = nil
             all(.object(o), but: s)
+        case "cursor":
+            guard var o = m.object else { return }
+            o["from"] = .string(who); o["name"] = "x"; o["clientId"] = nil; o["room"] = nil
+            all(.object(o), but: s)
         case "summon": all(["t": "summon", "from": .string(who), "name": "x", "target": m["target"] ?? .null], but: s)
         case "invite": all(["t": "invite", "from": .string(who), "name": "x", "invite": m["invite"] ?? .null], but: s)
         case "host-leaving": all(["t": "host-leaving", "from": .string(who), "name": "x"], but: s)
@@ -629,6 +633,15 @@ struct RoomTests {
         _ = p.guest.playback.wants(.pause)
         p.clock.advance(500)
         #expect(p.host.player.roomPaused && p.guest.player.roomPaused)
+    }
+
+    @Test func aPointerReachesTheOthersOnly() {
+        let p = Party()
+        p.host.client.point(RoomPoint(x: 0.25, y: 0.5), visible: true, page: "home")
+        p.clock.advance(100)
+        func got(_ s: Seat) -> [RoomPointer] { s.events.compactMap { if case .pointer(let p) = $0 { p } else { nil } } }
+        #expect(got(p.guest) == [RoomPointer(from: "a", name: "x", at: RoomPoint(x: 0.25, y: 0.5), visible: true, page: "home")] && got(p.host).isEmpty)
+        #expect(RoomSettings(settings: nil).pointers && !RoomSettings(settings: ["togetherShareCursors": false]).pointers)
     }
 
     @Test func whoComesAfterTheOthersLeftJoinsTheFilmAsItRuns() {

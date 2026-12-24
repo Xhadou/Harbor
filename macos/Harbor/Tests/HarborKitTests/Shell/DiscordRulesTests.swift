@@ -29,6 +29,19 @@ struct DiscordRulesTests {
         #expect(hidden.shown(playing: nil, browsing: .init(title: "Show", year: "2008", movie: false, poster: "https://p"), party: nil, now: 0) == .init(details: "Browsing Harbor"))
     }
 
+    @Test func pagesHaveNamesOfTheirOwn() async {
+        typealias B = DiscordRules.Browsing
+        let lists = BundledLists(bundled), films = await lists.awards() + lists.animeAwards()
+        #expect(films.first { $0.type == "oscar" }.map(B.init) == .init("Browsing Oscars", state: "Awards", pictureText: "Oscars"))
+        #expect(films.first { $0.type == "annie" }.map(B.init)?.details == "Browsing Awards")
+        #expect(films.first { $0.type == "r_anime" }.map(B.init)?.details == "Browsing r/anime Awards")
+        #expect(B(.year(1999), kind: "movie") == .init("Browsing 1999 movies") && B(.runtime(90), kind: "tv") == .init("Browsing shows around 90 min"))
+        #expect(B(.country(iso: "JP", name: "Japan"), kind: "movie") == .init("Browsing movies from Japan", pictureText: "Japan"))
+        #expect(B(.genre(id: 1, name: "Drama"), kind: "tv") == .init("Browsing Drama shows", pictureText: "Drama"))
+        #expect(B(person: "Ann", photo: "https://image.tmdb.org/t/p/h632/a.jpg").picture == "https://image.tmdb.org/t/p/w300/a.jpg")
+        #expect(B(person: "", photo: nil) == .init("Looking someone up", state: "Cast & crew"))
+    }
+
     @Test func browsingAndAParty() {
         let page = DiscordRules.Browsing(title: "Dune", year: "2021-", movie: true, poster: nil)
         #expect(rules().shown(playing: nil, browsing: page, party: nil, now: 0) == .init(details: "Browsing Dune", state: "2021 · Movie", posterText: "Dune (2021)"))

@@ -21,9 +21,11 @@ enum KeptCache: CaseIterable {
 
     struct Size: Equatable, Sendable { var bytes = 0, files = 0 }
 
-    func size() -> Size {
+    func size() -> Size { Self.size(of: files()) }
+
+    static func size(of files: [URL]) -> Size {
         var out = Size()
-        for file in files() {
+        for file in files {
             out.bytes += (try? file.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0
             out.files += 1
         }
@@ -38,7 +40,9 @@ enum KeptCache: CaseIterable {
         return ok
     }
 
-    private func files() -> [URL] {
+    private func files() -> [URL] { Self.files(in: places) }
+
+    static func files(in places: [URL]) -> [URL] {
         places.flatMap { place -> [URL] in
             guard place.hasDirectoryPath else { return [place] }
             guard let all = FileManager.default.enumerator(at: place, includingPropertiesForKeys: [.isRegularFileKey, .totalFileAllocatedSizeKey]) else { return [] }

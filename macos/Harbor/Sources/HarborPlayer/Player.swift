@@ -1,4 +1,5 @@
 import AppKit
+import HarborKit
 
 /// One playback: mpv, its picture and its state. Commands go to mpv and return at once; the
 /// outcome shows up in `state` when mpv reports it.
@@ -94,6 +95,7 @@ public final class Player {
     public func run(_ args: [String]) async -> String? { await core.run(args) }
     public func write(_ property: String, _ value: String) async -> String? { await core.write(property, value) }
     public func listen(_ level: String) { core.listen(level) }
+    public func keep(_ log: PlayerLog) { core.keep(log) }
 
     /// A property as mpv formats it, for diagnostics; the UI reads `state`.
     public func property(_ name: String) async -> String? { await core.string(name) }
