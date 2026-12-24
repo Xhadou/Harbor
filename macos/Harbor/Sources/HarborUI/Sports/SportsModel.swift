@@ -34,6 +34,9 @@ final class SportsModel {
     @ObservationIgnored let own: OwnSources
     @ObservationIgnored let people: AthleteProfiles
     @ObservationIgnored let addons: SportsAddonSearch
+    @ObservationIgnored let tennis: TennisCups
+    @ObservationIgnored let tube: SportsTube
+    @ObservationIgnored let wiki: CupWiki
     @ObservationIgnored private(set) lazy var tuner = SportsTuner(app)
 
     private(set) var favourites: SportsFavourites
@@ -114,7 +117,7 @@ final class SportsModel {
         art = SportsArt(feed, folder: folder)
         stores = SportsStores(app.store, profile: profile.syncId)
         guides = SportsGuides(feed); own = OwnSources(feed); clubs = TeamProfiles(feed, own: own); people = AthleteProfiles(feed, own: own)
-        addons = SportsAddonSearch(feed.http)
+        addons = SportsAddonSearch(feed.http); tennis = TennisCups(feed); tube = SportsTube(feed); wiki = CupWiki(app.outside, folder: folder.appending(path: "cups"))
         favourites = stores.favourites()
         sources = SportsSources(app.secrets)
         reminders = stores.reminders()
@@ -397,6 +400,13 @@ final class SportsModel {
         }
         app.change(["sportsLeagues": .array(leagues.map(JSON.string)), "sportsShowOdds": .bool(odds)])
         group = "all"; league = ""; browsing = false
+        ask()
+    }
+
+    /// The leagues alone, from Live TV's row (sports-customize-modal.tsx). None at all means the usual ones.
+    func choose(leagues: [String]) {
+        change { $0.personalized = !leagues.isEmpty; $0.leagues = leagues }
+        app.change(["sportsLeagues": .array(leagues.map(JSON.string))])
         ask()
     }
 

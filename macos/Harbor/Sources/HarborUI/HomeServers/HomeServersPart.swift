@@ -116,6 +116,8 @@ private struct ServerLines: View {
         let day = Date(timeIntervalSince1970: Double(r.at) / 1000).formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: Locale(identifier: Words.current.language)))
         guard n.count == 7 else { return day }
         var parts = [tr("Movies") + " \(n[0].formatted())", tr("Shows") + " \(n[1].formatted())", tr("Episodes") + " \(n[2].formatted())"]
+        if n[3] > 0 { parts.append(tr("Versions") + " \(n[3].formatted())") }
+        if n[4] > 0 { parts.append(tr("Duplicates") + " \(n[4].formatted())") }
         if n[5] > 0 { parts.append(tr("Unmatched") + " \(n[5].formatted())") }
         return (parts + [day]).joined(separator: " · ")
     }

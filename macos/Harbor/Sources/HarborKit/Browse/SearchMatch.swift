@@ -114,7 +114,7 @@ func addonTopMatch(_ perAddon: [[Meta]], _ query: String) -> Meta? {
     let wanted = searchKey(query)
     func score(_ m: Meta) -> Int { let n = searchKey(m.name); return n == wanted ? 2 : n.hasPrefix(wanted) ? 1 : 0 }
     for metas in perAddon {
-        let fit = metas.filter { !$0.name.isEmpty && ["movie", "series", "anime"].contains($0.type) }
+        let fit = metas.filter { !$0.name.isEmpty && ["movie", "series", "anime"].contains($0.type) && $0.members == nil }
         if let best = fit.stableSorted(by: { score($0) > score($1) }).first { return best }
     }
     return nil

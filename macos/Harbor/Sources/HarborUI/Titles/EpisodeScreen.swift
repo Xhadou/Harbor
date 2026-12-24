@@ -193,8 +193,8 @@ struct EpisodeScreen: View {
         let all = people.compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } }
         return VStack(alignment: .leading, spacing: CardSizes.headGap) {
             RowHeading(title: tr("Guest Stars · {n}", ["n": all.count]))
-            Strip(row: "cast", items: all, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
-                model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+            Strip(row: "cast", items: all, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
             } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit).panelMenu { PersonMenu(model: model, person: p) { model.open(.person(p)) } } }
         }
         .id("cast")

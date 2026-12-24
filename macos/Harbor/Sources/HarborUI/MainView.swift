@@ -117,7 +117,7 @@ struct MainView: View {
         if reduceMotion { return .opacity }
         switch entry.page {
         case .search: return .opacity.combined(with: .offset(y: -14))
-        case .title, .list, .person, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .folder, .folderList, .episode, .profile, .editProfile:
+        case .title, .list, .person, .people, .saga, .collection, .editCollection, .addonCollection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .folder, .folderList, .episode, .profile, .editProfile:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
             }
@@ -160,7 +160,7 @@ struct ZoomFromCard: ViewModifier, Animatable {
             .background(Theme.canvas)
             .overlay {
                 if p < 1 {
-                    CardPicture(origin.art, width: start.width, height: start.height, anchor: origin.round ? .top : .center, atOnce: true)
+                    CardPicture(origin.art, width: start.width, height: start.height, anchor: origin.round ? .face : .center, atOnce: true)
                         .frame(width: start.width, height: start.height)
                         .scaleEffect(max(width / max(start.width, 1), height / max(start.height, 1)))
                         .frame(width: width, height: height)

@@ -9,6 +9,7 @@ import SwiftUI
 final class AroundModel {
     let filter: TitleFilter
     let kind: String
+    private(set) var head: BrandHead?
     private(set) var details: AroundDetails?
     private(set) var facts: AroundFacts?
     /// The best title's score on IMDb.
@@ -30,6 +31,7 @@ final class AroundModel {
         let browsing = session.browsing, outside = session.outside, filter = filter, kind = kind
         if case .year(let y) = filter, kind == "movie" { readHonours(y) }
         guard filter.hasFacts else { return }
+        Task { let h = await browsing.head(of: filter, kind: kind); withAnimation(Motion.quick) { head = h } }
         Task { let d = await browsing.details(of: filter); withAnimation(Motion.quick) { details = d } }
         if case .country(let iso, _) = filter {
             Task { let c = await browsing.canon(of: iso, kind: kind, over: outside).map(TitleRef.init); withAnimation(Motion.quick) { canon = c } }
@@ -245,11 +247,11 @@ struct AroundRest: View {
 
     @ViewBuilder private func people(_ row: String, _ title: String, _ kicker: String, _ list: [PersonRef]) -> some View {
         if !list.isEmpty {
-            RowSlot(id: row, height: 22 + CardSizes.headGap + sizes.person + 10 + CardSizes.words) {
+            RowSlot(id: row, height: 22 + CardSizes.headGap + sizes.people) {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: title, kicker: kicker)
-                    Strip(row: row, items: list, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
-                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    Strip(row: row, items: list, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
                     } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
                 }
             }

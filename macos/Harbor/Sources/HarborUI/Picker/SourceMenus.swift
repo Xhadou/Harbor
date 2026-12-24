@@ -64,13 +64,7 @@ struct SourceAddonMark: View {
     let name: String
 
     var body: some View {
-        GeometryReader { g in
-            ZStack {
-                Text(name.trimmingCharacters(in: .whitespaces).prefix(1).uppercased()).font(.system(size: g.size.width * 0.38, weight: .bold)).foregroundStyle(Theme.inkMuted)
-                if let logo { RemoteImage(logo, width: 36, height: 36) }
-            }
-            .frame(width: g.size.width, height: g.size.height)
-        }
+        GeometryReader { g in AddonFace(name: name, logo: logo, size: g.size.width) }
     }
 }
 

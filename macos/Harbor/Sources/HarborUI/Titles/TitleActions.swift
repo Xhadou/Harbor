@@ -149,7 +149,7 @@ struct MoreButton: View {
                 return MenuButton.MenuItem(title: c.name, on: there) { model.put(t, in: c, !there) }
             }
             out.append(.init(title: tr("Add to collection"), image: symbol("rectangle.stack.badge.plus"),
-                             children: [.init(title: tr("New collection"), image: symbol("plus")) { model.editing = CollectionDraft(adding: t) }] + (mine.isEmpty ? [] : [.line]) + mine))
+                             children: [.init(title: tr("New collection"), image: symbol("plus")) { model.make(adding: t) }] + (mine.isEmpty ? [] : [.line]) + mine))
         }
         if !t.isMovie {
             let on = model.extras.reminders.all[t.id] != nil

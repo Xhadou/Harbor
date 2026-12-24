@@ -30,19 +30,27 @@ public struct RootView: View {
                     .transition(screenTransition)
             }
             if let request = model.playback {
-                PlayerScreen(app: model, request: request)
-                    .opacity(model.playingAside ? 0 : 1)
-                    .allowsHitTesting(!model.playingAside)
-                    .accessibilityHidden(model.playingAside)
+                let away = model.playingAside && !model.sideDock.on
+                PlayerPlace(app: model) { PlayerScreen(app: model, request: request, film: $0) }
+                    .opacity(away ? 0 : 1)
+                    .allowsHitTesting(!away)
+                    .accessibilityHidden(away)
                     .id(request.id)
                     .zIndex(10)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
+                    // One picture into the other, both ways; scaled, the film would jump as its layer goes.
+                    .transition(model.sideDock.on && !reduceMotion ? .opacity.combined(with: .offset(y: 28)) : .opacity)
             }
             if let r = model.choosingSubtitles {
                 SubtitleStep(app: model, request: r)
                     .id(r.id)
                     .zIndex(9)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            }
+            if let stage = model.extras.layoutStage, model.phase == .main, model.playback == nil {
+                LayoutStage(app: model)
+                    .id(stage.id)
+                    .zIndex(9)
+                    .transition(reduceMotion ? .opacity : .grows(from: stage.origin))
             }
             if let trailer = model.trailer {
                 TrailerScreen(model: model, request: trailer)
@@ -59,7 +67,6 @@ public struct RootView: View {
             }
         }
         .overlay { if model.phase == .main { Greetings(model: model, desk: model.extras.greetings) } }
-        .onOpenURL { model.open(link: $0) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.askWhoAgain() }
         .overlay(alignment: .top) { OfflineBar(model: model).id(model.language) }
         .overlay { SyncBadge(model: model).id(model.language) }

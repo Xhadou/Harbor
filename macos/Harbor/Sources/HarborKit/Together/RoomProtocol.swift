@@ -276,6 +276,8 @@ public struct RoomPlace: Hashable, Sendable {
     public var kind: String
     public var film: RoomFilm?
     public var movie: Bool
+    /// The person, service or add-on whose page it is, by the released app's own name for it.
+    public private(set) var what: String?
 
     public init(kind: String, film: RoomFilm? = nil, movie: Bool = true) { self.kind = kind; self.film = film; self.movie = movie }
 
@@ -284,6 +286,7 @@ public struct RoomPlace: Hashable, Sendable {
         let m = v?["meta"]
         self.init(kind: kind, film: m?["id"]?.string.map { RoomFilm(id: $0, title: m?["name"]?.string, episode: RoomEpisode(v?["episode"]), poster: m?["poster"]?.string) },
                   movie: m?["type"]?.string != "series")
+        what = v?["personId"]?.text ?? v?["service"]?.string ?? v?["addonId"]?.string
     }
 
     var json: JSON {

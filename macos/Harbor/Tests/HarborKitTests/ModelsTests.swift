@@ -21,6 +21,18 @@ struct ModelsTests {
         #expect(abs(item.progress - 600_000.0 / 7_200_000.0) < 1e-6)
     }
 
+    /// Stremio writes season 0, episode 0 on films and on shows whose place is only in the video's id.
+    @Test func stremiosZerosAreNoEpisode() throws {
+        func state(_ season: Int, _ episode: Int) throws -> LibState {
+            try #require(LibItem(json: try json(#"{"_id":"tt1","type":"series","state":{"video_id":"tt1:2:1","season":\#(season),"episode":\#(episode)}}"#))?.state)
+        }
+        let none = try state(0, 0), half = try state(2, 0), special = try state(0, 3), real = try state(2, 1)
+        #expect(none.season == nil && none.episode == nil)
+        #expect(half.season == nil && half.episode == nil)
+        #expect(special.season == nil && special.episode == nil)
+        #expect(real.season == 2 && real.episode == 1)
+    }
+
     @Test func aLibraryItemWithoutAnIdIsNone() throws {
         #expect(LibItem(json: try json(#"{"name":"x"}"#)) == nil)
         #expect(LibItem(json: try json(#"["x"]"#)) == nil)

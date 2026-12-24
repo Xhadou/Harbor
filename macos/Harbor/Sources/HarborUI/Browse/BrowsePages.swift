@@ -17,6 +17,8 @@ struct BrowsePageView: View {
         case .people: PeopleScreen(model: model, session: session, active: active)
         case .saga(let s): SagaScreen(model: model, session: session, saga: s, active: active)
         case .collection(let id): MyCollectionScreen(model: model, session: session, id: id, active: active)
+        case .editCollection(let d): CollectionEditorPage(model: model, session: session, draft: d, active: active).id(d.id)
+        case .addonCollection(let t): AddonCollectionScreen(model: model, session: session, title: t, active: active)
         case .facts: FactsScreen(model: model, active: active)
         case .queue: QueueScreen(model: model, session: session, active: active)
         case .curated(let id): CuratedScreen(model: model, session: session, id: id, active: active)
@@ -58,7 +60,6 @@ struct CollectionSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $model.editing) { draft in if let b = model.browse { CollectionEditor(model: model, session: b, draft: draft).panelHost() } }
             .asks($model.deleting, on: model.desk, title: { tr("Remove {name}?", ["name": $0.name]) }, text: { _ in tr("The titles in it stay where they are.") }, action: { _ in tr("Delete collection") }, go: { model.delete($0) })
     }
 }

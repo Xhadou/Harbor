@@ -60,7 +60,7 @@ final class EndDesk {
         let key = "\(m.request.title.id) \(m.request.videoId)"
         if key != film { begin(key) }
         let lead = app.setting("endScreenLeadSec")?.looseInt ?? EndScreenRule.atEnd
-        guard lead != 0, m.cameUp, !m.request.isLive, !m.pip.on, !m.cast.active, !m.startingNext, m.prompt == nil, m.sleep != .episodes(1),
+        guard lead != 0, m.cameUp, !app.docked, !m.request.isLive, !m.pip.on, !m.cast.active, !m.startingNext, m.prompt == nil, m.sleep != .episodes(1),
               !(m.hasNext && app.autoPlayNext), let dur = m.state.duration, dur >= EndScreenRule.shortest else {
             if on { hide(m) }
             return false

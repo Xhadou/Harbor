@@ -13,9 +13,9 @@ struct OpeningEpisodeTests {
         LibItem(id: id, name: "Show", type: "series", state: LibState(timeOffset: Int(kotlin: Double(hour) * share), duration: hour, videoId: video, flaggedWatched: flagged))
     }
 
-    private func open(_ watched: Set<String> = [], asked: String? = nil, place: LibItem? = nil, last: LibItem?? = .none, list: [Video]? = nil) -> String? {
+    private func open(_ watched: Set<String> = [], asked: String? = nil, pointed: SeasonEpisode? = nil, place: LibItem? = nil, last: LibItem?? = .none, list: [Video]? = nil) -> String? {
         let l = last ?? place
-        return openingEpisode(list ?? show, watched: watched, asked: asked, place: place, last: l, now: now)
+        return openingEpisode(list ?? show, watched: watched, asked: asked, pointed: pointed, place: place, last: l, now: now)
             .map { "\($0.episode.key)\($0.resume ? " resume" : "")" }
     }
 
@@ -55,6 +55,13 @@ struct OpeningEpisodeTests {
         #expect(open(asked: "tt1:1:2", place: at("tt1:1:2", 0.4)) == "1:2 resume")
         // Watched since the page was opened for it: on to the next.
         #expect(open(["2:1"], asked: "tt1:2:1", last: at("tt1:2:1", 0.0)) == "2:2")
+    }
+
+    @Test func theOnePointedAtIsOpenedSeenOrNot() {
+        #expect(open(["1:1", "1:2"], pointed: SeasonEpisode(season: 1, episode: 1), last: at("tt1:1:2", 0.0)) == "1:1")
+        #expect(open(["1:1"], pointed: SeasonEpisode(season: 1, episode: 2), place: at("tt1:1:2", 0.4)) == "1:2 resume")
+        // One the show hasn't got: as without it.
+        #expect(open(["1:1"], pointed: SeasonEpisode(season: 9, episode: 1)) == "1:2")
     }
 
     @Test func animeWithoutCloudTicksGoesOnToo() {

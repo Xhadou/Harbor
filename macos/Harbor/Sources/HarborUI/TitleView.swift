@@ -145,7 +145,7 @@ final class TitleModel {
         opening = model.opening(m, ref, place: place, watched: watched)
         guard !seasonPicked else { return }
         // Where somebody was looking when they left comes before where the show is at.
-        let viewed = model.browse?.viewedSeasons[m.id]
+        let viewed = model.pointed(at: ref) == nil ? model.browse?.viewedSeasons[m.id] : nil
         season = viewed.flatMap { seasons.contains($0) ? $0 : nil } ?? opening?.episode.season ?? seasons.first ?? 1
     }
 
@@ -175,7 +175,10 @@ final class TitleModel {
         self.like = (like, like.filter { recommended.contains($0.id) }.count)
         withAnimation(Motion.quick) {
             extras = x
-            if !kid { people = (x?.cast ?? []).prefix(30).compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } } }
+            if !kid {
+                var had = Set<Int>()
+                people = (x?.cast ?? []).compactMap { c in c.id.flatMap { had.insert($0).inserted ? PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) : nil } }
+            }
             if !kid, people.isEmpty || (chosen.strict && !chosen.tmdbLeads(.cast) && !m.cast.isEmpty) { people = m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
             var seen = Set(people.map(\.id))
             if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
@@ -291,7 +294,7 @@ final class TitleModel {
     @ObservationIgnored private weak var app: AppModel?
 }
 
-private extension TitleRef {
+extension TitleRef {
     /// Details that arrived win; what the card already had fills what they lack. The pictures stay
     /// the card's: the page has grown out of them.
     func merging(_ card: TitleRef) -> TitleRef {
@@ -379,13 +382,15 @@ struct TitleView: View {
                 .background(alignment: .top) { KeyScroller(nav: nav, proxy: proxy) }
                 .task(id: title.arrived) {
                     // Someone who has been here before finds the page at the episode they are on; whoever scrolls first keeps the page.
-                    guard title.arrived, model.flag("episodeAutoScroll"), !model.flag("resumeDetailScroll") || session?.leftOff[title.ref.id] == nil, let e = title.opening?.episode, title.place != nil || !title.watched.isEmpty,
+                    let pointed = model.pointed(at: title.ref) != nil
+                    guard title.arrived, let e = title.opening?.episode,
+                          pointed || model.flag("episodeAutoScroll") && (!model.flag("resumeDetailScroll") || session?.leftOff[title.ref.id] == nil) && (title.place != nil || !title.watched.isEmpty),
                           (try? await Task.sleep(for: .milliseconds(650))) != nil, !pastHero, nav.focus == Self.play || nav.focus == nil else { return }
                     withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { proxy.scrollTo(CardID(row: "episodes", item: e.id).key, anchor: .center) }
                 }
             }
             .scrollIndicators(.automatic)
-            .modifier(KeepsPlace(page: title.ref.id, session: model.flag("resumeDetailScroll") ? session : nil, ready: title.arrived))
+            .modifier(KeepsPlace(page: title.ref.id, session: model.flag("resumeDetailScroll") && model.pointed(at: title.ref) == nil ? session : nil, ready: title.arrived))
             .quiets(nav)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.55 } action: { _, past in
                 withAnimation(Motion.quick) { pastHero = past }
@@ -554,7 +559,7 @@ struct TitleView: View {
             TrailerSoundButton(model: model, trailer: trailer, title: t, place: .title).padding(.trailing, Theme.pageInset).padding(.bottom, 56)
         }
         .runsTrailer(trailer, .title, model: model, title: t, meta: title.meta,
-                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && model.trailer == nil)
+                     wanted: model.settings?["detailTrailerAutoplay"]?.bool == true && active && !model.playerCovers && !model.docked && model.trailer == nil)
         .modifier(ScrollUpTrailer(on: model.settings?["scrollUpTrailer"]?.bool == true && active && !trailers.isEmpty && !model.playerCovers && model.trailer == nil, open: watchTrailer))
         .id("top")
     }
@@ -760,12 +765,12 @@ struct TitleView: View {
     @ViewBuilder private func cast(_ sizes: CardSizes) -> some View {
         if let first = title.people.first {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                RowHeading(title: tr("Cast"))
+                RowHeading(title: tr("Cast · {n}", ["n": title.people.count]))
                 if first.number == 0 {
                     Text(title.people.map(\.name).joined(separator: " · ")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset)
                 } else {
-                    Strip(row: "cast", items: title.people, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
-                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    Strip(row: "cast", items: title.people, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
                     } card: { p, _, lit in
                         PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit).panelMenu { PersonMenu(model: model, person: p) { model.open(.person(p)) } }
                     }

@@ -46,8 +46,10 @@ extension VodSeries {
 extension VodLibrary {
     /// Names as they are searched, once for all: a playlist can hold a hundred thousand films.
     public struct Names: Sendable {
-        let films: [String]
-        let series: [String]
+        private(set) var films: [String]
+        private(set) var series: [String]
+        /// The films' names of a part, or the series'.
+        public mutating func take(_ other: Names, films only: Bool) { if only { films = other.films } else { series = other.series } }
         public init(_ l: VodLibrary) { films = l.films.map { ArabicText.normalized($0.title) }; series = l.series.map { ArabicText.normalized($0.title) } }
     }
 

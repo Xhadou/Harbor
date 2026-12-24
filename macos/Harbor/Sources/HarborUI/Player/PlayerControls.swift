@@ -83,8 +83,8 @@ struct ControlsOverlay: View {
         VStack(spacing: 8) {
             HStack(spacing: 12) {
                 slot(.seekLeading, spacing: 8)
-                if let live = model.live, model.request.isLive { LiveBar(model: model, seat: live) } else if model.request.isLive { Spacer() } else { SeekBar(model: model) }
-                if let live = model.live { LiveButtons(model: model, seat: live) }
+                if model.tools.editing, model.tools.scene == .live { PosedLiveBar() } else if let live = model.live, model.request.isLive { LiveBar(model: model, seat: live) } else if model.request.isLive { Spacer() } else { SeekBar(model: model).allowsHitTesting(!model.tools.editing) }
+                if let live = model.live, !model.tools.editing { LiveButtons(model: model, seat: live) }
                 slot(.seekTrailing, spacing: 8)
             }
             // In a narrow window they stand closer; more than there is room for even then move sideways.
@@ -123,10 +123,10 @@ private struct SlotRow: View {
     @State private var aimed = false
 
     var body: some View {
-        let list = model.layout[slot].filter { model.tools.editing || shows($0) }
+        let list = model.layout[slot].filter { model.tools.editing ? $0.stands(in: model.tools.scene) : shows($0) }
         HStack(spacing: spacing) {
             ForEach(list, id: \.self) { c in
-                if model.tools.editing { EditableControl(model: model, control: c, slot: slot) } else { ControlView(model: model, control: c, width: width) }
+                if model.tools.editing { EditableControl(model: model, control: c, slot: slot, width: width) } else { ControlView(model: model, control: c, width: width) }
             }
             if model.tools.editing, list.isEmpty {
                 Text(tr("Drop here")).font(Typeface.small).foregroundStyle(.white.opacity(0.6)).padding(.horizontal, 14).frame(height: 44)
@@ -167,10 +167,11 @@ struct EditableControl: View {
     let model: PlayerModel
     let control: PlayerLayout.Control
     let slot: PlayerLayout.Slot
+    var width: CGFloat = 0
     @State private var aimed = false
 
     var body: some View {
-        ControlView(model: model, control: control)
+        ControlView(model: model, control: control, width: width)
             .allowsHitTesting(false)
             .frame(minWidth: 44, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(aimed || model.tools.editedControl == control ? 0.35 : 0.12)))
@@ -218,16 +219,17 @@ struct ControlView: View {
         case .elapsed: TimeText(model: model, end: false)
         case .remaining: TimeText(model: model, end: true)
         case .volume: VolumeControl(model: model, track: width > 0 && width < 800 ? 76 : 128)
-        case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.canStep(-1), word: tr("Previous")) { model.step(-1) }
-        case .next: button("forward.end.fill", model.nextWord, size: 17, on: model.canStep(1), word: tr("Next")) { model.step(1) }
+        case .previous: button("backward.end.fill", model.live == nil ? tr("Previous episode") : tr("Channel up"), size: 17, on: model.tools.editing || model.canStep(-1), word: tr("Previous")) { model.step(-1) }
+        case .next: button("forward.end.fill", model.nextWord, size: 17, on: model.tools.editing || model.canStep(1), word: tr("Next")) { model.step(1) }
         case .seekBack: SeekStepControl(model: model, back: true)
         case .seekForward: SeekStepControl(model: model, back: false)
         case .play:
+            let resting = model.pose(.play).map { $0 == "paused" } ?? model.resting
             Button { model.togglePause() } label: {
-                BarIcon(model: model, control: .play, state: model.resting ? "paused" : "playing", symbol: model.resting ? "play.fill" : "pause.fill", size: 30, weight: .regular)
+                BarIcon(model: model, control: .play, state: resting ? "paused" : "playing", symbol: resting ? "play.fill" : "pause.fill", size: 30, weight: .regular)
             }
             .buttonStyle(BarButton(size: 56))
-            .help(model.resting ? tr("Play") : tr("Pause"))
+            .help(resting ? tr("Play") : tr("Pause"))
         case .sources: panel(.sources, "arrow.trianglehead.swap", tr("Switch stream"))
         case .audio: panel(.audio, "waveform", tr("Audio"))
         case .subtitles: panel(.subtitles, state.subtitleTracks.contains(where: \.selected) ? "captions.bubble.fill" : "captions.bubble", tr("Subtitles")).overlay(alignment: .topTrailing) { SubtitleDot(model: model) }
@@ -238,11 +240,14 @@ struct ControlView: View {
         case .hdr: button(model.extras.hdrToSdr ? "sun.min" : "sun.max.fill", model.extras.hdrToSdr ? tr("HDR to SDR: On") : tr("HDR to SDR: Off"), size: 19) { model.toggleHDR() }
         case .screenshot: button("camera", tr("Screenshot"), size: 18) { model.screenshot() }
         case .download: DownloadControl(model: model)
-        case .cast: panel(.cast, "airplayvideo", tr("Cast"), lit: model.casting)
-        case .pip: button("pip.enter", tr("Picture-in-picture"), size: 18, state: model.pip.on ? "active" : "inactive") { model.togglePictureInPicture() }
+        case .cast: panel(.cast, "airplayvideo", tr("Cast"), lit: model.pose(.cast).map { $0 == "connected" } ?? model.casting)
+        case .pip:
+            let on = model.pose(.pip).map { $0 == "active" } ?? model.pip.on
+            button(on ? "pip.exit" : "pip.enter", tr("Picture-in-picture"), size: 18, state: on ? "active" : "inactive") { model.togglePictureInPicture() }
         case .more: panel(.more, "ellipsis", tr("More")).overlay { MoreSign(model: model) }
         case .fullScreen:
-            button(PlayerModel.isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", PlayerModel.isFullScreen ? tr("Exit fullscreen") : tr("Fullscreen"), size: 17, state: PlayerModel.isFullScreen ? "fullscreen" : "windowed") {
+            let full = model.pose(.fullScreen).map { $0 == "fullscreen" } ?? PlayerModel.isFullScreen
+            button(full ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right", full ? tr("Exit fullscreen") : tr("Fullscreen"), size: 17, state: full ? "fullscreen" : "windowed") {
                 PlayerModel.window?.toggleFullScreen(nil)
             }
         }

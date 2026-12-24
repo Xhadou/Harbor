@@ -6,20 +6,26 @@ import SwiftUI
 struct LayoutEditor: View {
     let model: PlayerModel
     @State private var aimed = false
+    /// It was just kept.
+    @State private var saved = false
 
     var body: some View {
         VStack(spacing: 14) {
-            HStack {
+            HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tr("Edit player layout")).font(.system(size: 17, weight: .bold))
                     Text(tr("Drag a control to where you want it.")).font(Typeface.small).foregroundStyle(.white.opacity(0.6))
                 }
                 Spacer()
                 if let app = model.app {
-                    LayoutPicker(model: app, say: { model.tools.tell($0, for: 5) }) { if model.layout != app.playerLayout { model.layout = app.playerLayout } }
+                    LayoutPicker(model: app, say: { model.tools.tell($0, for: 5) }, draft: model.layoutUnsaved ? model.layout : nil) { if model.layout != app.playerLayout { model.layout = app.playerLayout } }
                 }
-                Chip(title: tr("Done"), on: true) { model.tools.set { model.tools.editing = false } }
+                Chip(title: saved ? tr("Saved") : tr("Save"), on: model.layoutUnsaved || saved, action: save)
+                    .disabled(!model.layoutUnsaved).opacity(model.layoutUnsaved || saved ? 1 : 0.45)
+                    .keyboardShortcut("s", modifiers: .command)
+                IconChip(icon: "xmark", label: tr("Close editor")) { model.tools.closeEditor() }
             }
+            if model.tools.askUnsaved { unsaved.transition(.opacity) }
             // The bars above and below stay free to drop a control on, however low the window is.
             ViewThatFits(in: .vertical) {
                 choices
@@ -34,19 +40,53 @@ struct LayoutEditor: View {
         .padding(.top, 104).padding(.bottom, 128).padding(.horizontal, 16)
     }
 
+    private func save() {
+        guard model.keepLayout() else { return }
+        withAnimation(Motion.quick) { saved = true; model.tools.askUnsaved = false }
+        Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(Motion.quick) { saved = false }
+        }
+    }
+
+    private var unsaved: some View {
+        let words = Text(tr("You have unsaved changes. Close the editor and discard them?")).font(.system(size: 13, weight: .medium))
+        let answers = HStack(spacing: 8) {
+            Chip(title: tr("Discard changes"), on: true) { model.discardLayout(); model.tools.closeEditor() }
+            Chip(title: tr("Cancel")) { withAnimation(Motion.quick) { model.tools.askUnsaved = false } }
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { words.fixedSize(); Spacer(minLength: 0); answers }
+            VStack(alignment: .leading, spacing: 10) { words.fixedSize(horizontal: false, vertical: true); answers }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.12)))
+    }
+
+    /// The same bars while a channel or a watch party is on.
+    private var scenes: some View {
+        let all: [(PlayerLayout.Scene, String)] = [(.film, tr("Normal")), (.live, tr("Live TV")), (.together, tr("Together"))]
+        return HStack(spacing: 6) {
+            ForEach(all, id: \.0) { s in Chip(title: s.1, on: model.tools.scene == s.0) { withAnimation(Motion.quick) { model.tools.scene = s.0 } } }
+            Spacer(minLength: 0)
+        }
+    }
+
     private var choices: some View {
-        VStack(spacing: 14) {
+        let scene = model.tools.scene, hidden = model.layout.hidden.filter { $0.stands(in: scene) }, panels = PlayerLayout.Panel.allCases.filter { $0.stands(in: scene) }
+        return VStack(spacing: 14) {
+            scenes
             VStack(alignment: .leading, spacing: 8) {
                 Text(tr("Hidden")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
                 FlowRow(spacing: 6) {
-                    ForEach(model.layout.hidden, id: \.self) { c in
+                    ForEach(hidden, id: \.self) { c in
                         Text(tr(c.label)).font(.system(size: 12, weight: .medium)).padding(.horizontal, 12).frame(height: 30)
-                            .background(Capsule().fill(.white.opacity(0.13))).contentShape(Capsule())
+                            .background(Capsule().fill(.white.opacity(model.tools.editedControl == c ? 0.35 : 0.13))).contentShape(Capsule())
                             .draggable(c.rawValue)
                             .onTapGesture { withAnimation(Motion.quick) { model.tools.editedControl = c } }
                             .accessibilityAddTraits(.isButton)
                     }
-                    if model.layout.hidden.isEmpty { Text(tr("Drop here")).font(Typeface.small).foregroundStyle(.white.opacity(0.5)).frame(height: 30) }
+                    if hidden.isEmpty { Text(tr("Drop here")).font(Typeface.small).foregroundStyle(.white.opacity(0.5)).frame(height: 30) }
                 }
             }
             .padding(12)
@@ -63,15 +103,15 @@ struct LayoutEditor: View {
                 HStack(alignment: .top, spacing: 28) { volume; time; Spacer(minLength: 0) }
                 VStack(alignment: .leading, spacing: 14) { volume; time }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            VStack(alignment: .leading, spacing: 7) {
+            if !panels.isEmpty { VStack(alignment: .leading, spacing: 7) {
                 Text(tr("Panels")).font(Typeface.small.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
                 FlowRow(spacing: 6) {
-                    ForEach(PlayerLayout.Panel.allCases, id: \.self) { p in
+                    ForEach(panels, id: \.self) { p in
                         Chip(title: tr(p.label), on: model.tools.editedPanel == p) { withAnimation(Motion.quick) { model.tools.editedPanel = model.tools.editedPanel == p ? nil : p } }
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading) }
         }
     }
 
@@ -146,7 +186,7 @@ struct PanelGhosts: View {
         ZStack {
             ForEach(PlayerLayout.Panel.allCases, id: \.self) { p in
                 let place = model.layout[p]
-                if !place.hidden {
+                if !place.hidden, p.stands(in: model.tools.scene) {
                     ghost(p).padding(.horizontal, p.atEdge ? 0 : 28).padding(.top, 96).padding(.bottom, p.atEdge ? 96 : 176)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: p.atEdge ? (place.isLeft ? .leading : .trailing) : place.alignment)
                         .transition(.opacity)

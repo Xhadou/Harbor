@@ -17,7 +17,7 @@ struct AddonPage: View {
 
     private var desk: AddonDesk { model.extras.addons }
     /// The profile's own copy: the one this page was opened from, or the one with its id.
-    private var own: JSON.Object? { model.center.shelf?.first { AddonManager.urlOf($0) == addon.url } ?? desk.own(addon.manifestId) }
+    private var own: JSON.Object? { desk.all.first { AddonManager.urlOf($0) == addon.url } ?? desk.own(addon.manifestId) }
     private var descriptor: JSON.Object { own ?? addon.descriptor }
     private var url: String { AddonManager.urlOf(descriptor) ?? addon.url }
     private var listed: DirectoryAddon? { addon.slug != nil ? addon : addon.manifestId.flatMap { desk.index[$0] } }
@@ -80,10 +80,15 @@ struct AddonPage: View {
         .padding(.horizontal, Theme.pageInset).padding(.top, 88).padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .top) {
-            if let b = descriptor["manifest"]?.object?["background"]?.text, b.hasPrefix("http") {
-                Color.clear.overlay { RemoteImage(b, width: 1600, height: 900).frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity) }.clipped().allowsHitTesting(false)
-                    .opacity(0.4)
-                    .overlay(LinearGradient(colors: [Theme.canvas.opacity(0.2), Theme.canvas], startPoint: .top, endPoint: .bottom))
+            // One without a picture of its own has Harbor's coastline behind it.
+            let own = descriptor["manifest"]?.object?["background"]?.text.flatMap { $0.hasPrefix("http") ? $0 : nil }
+            if let b = own ?? Bundle.main.url(forResource: "coastline", withExtension: "svg", subdirectory: "addon-logos")?.absoluteString {
+                Color.clear.overlay(alignment: own == nil ? .bottom : .center) {
+                    RemoteImage(b, width: 1600, height: 900).frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                }
+                .clipped().allowsHitTesting(false)
+                .opacity(own == nil ? 0.6 : 0.4)
+                .overlay(LinearGradient(colors: [Theme.canvas.opacity(own == nil ? 0.32 : 0.2), Theme.canvas], startPoint: .top, endPoint: .bottom))
             }
         }
     }
@@ -104,6 +109,17 @@ struct AddonPage: View {
             }
             side(copied == "https" ? tr("Copied") : tr("Copy URL"), copied == "https" ? "checkmark" : "doc.on.doc", "copy") { copy("https", url) }
             side(copied == "stremio" ? tr("Copied") : tr("stremio:// link"), copied == "stremio" ? "checkmark" : "link", "link") { copy("stremio", AddonManager.stremioLink(url)) }
+            if let store = AddonLooks.hostedElsewhere(id: AddonManager.idOf(descriptor) ?? "", name: AddonManager.nameOf(descriptor), url: url) {
+                let go = { _ = NSWorkspace.shared.open(store) }
+                Button(action: go) {
+                    HStack(spacing: 7) {
+                        RemoteImage(Bundle.main.url(forResource: "elfhosted", withExtension: "svg", subdirectory: "addon-logos")?.absoluteString, width: 16, height: 16, contentMode: .fit).frame(width: 16, height: 16)
+                        Text(tr("Hosted elsewhere"))
+                        Image(systemName: "arrow.up.right").imageScale(.small).foregroundStyle(Theme.inkMuted)
+                    }
+                }
+                .buttonStyle(PillButton(large: true)).help(store.host() ?? "").spot("hosted", radius: 22, press: go)
+            }
             if let slug = listed?.slug {
                 side(tr("On Stremio-Addons"), "arrow.up.forward.square", "site") { go(AddonDirectory.page(of: slug)) }
                 side(tr("Rate"), "star", "rate") {

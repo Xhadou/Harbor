@@ -9,6 +9,7 @@ struct CupPage: View {
     let active: Bool
     @State private var stage: String?
     @State private var phase = Phase.all
+    @State private var more = CupExtras()
     enum Phase: Hashable { case all, upcoming, results }
 
     var body: some View {
@@ -25,8 +26,7 @@ struct CupPage: View {
             if let u = cup.page { OutLink(label: URL(string: u)?.host() ?? u, address: u, large: true) }
         } content: { w in
             if !now.isEmpty { EventPart(title: tr("Live now")) { lines(now, w) } }
-            let facts = [(tr("Date"), cup.dates(year: true)), (tr("Prize pool"), cup.prizeText ?? "")].filter { !$0.1.isEmpty }
-            if !facts.isEmpty { EventPart(title: tr("Overview")) { FactFlow(facts: facts).slab() } }
+            overview
             EventPart(title: tr("Teams"), note: cup.teams.isEmpty ? nil : tr("{count} competing", ["count": cup.teams.count])) {
                 if cup.teams.isEmpty { EventNote(text: tr("Teams will appear when this competition announces its participants.")) }
                 PeopleGrid(people: cup.teams.enumerated().map { i, t in .init(id: "\(i)", name: t.name, note: "", image: t.logo, symbol: "shield", round: false) }) { id in
@@ -35,7 +35,25 @@ struct CupPage: View {
                     if team.title != nil { sports.open(team) }
                 }
             }
-            if !mine.isEmpty { EventPart(title: tr("Matches")) { schedule(mine, w) } }
+            if let f = more.facts {
+                ForEach(Array(f.trees.enumerated()), id: \.offset) { _, t in EventPart(title: tr("Results")) { CupTree(rounds: t); WikiCredit(facts: f) } }
+            }
+            if !mine.isEmpty {
+                EventPart(title: tr("Matches")) {
+                    if more.facts?.listOnly == true { EventNote(text: tr("Match list only; bracket structure is not available for this title.")) }
+                    schedule(mine, w)
+                }
+            }
+            let grounds = more.facts?.grounds(cup.title, sports.data) ?? []
+            if !more.clips.isEmpty || !grounds.isEmpty {
+                EventPart(title: tr("Media")) {
+                    if !more.clips.isEmpty { ClipGrid(model: model, clips: more.clips) }
+                    if !grounds.isEmpty { CupMaps(grounds: grounds).padding(.top, more.clips.isEmpty ? 0 : 10) }
+                }
+            }
+            if let f = more.facts, case let prizes = f.prizes.filter({ $0.usd != nil || !$0.teams.isEmpty }), !prizes.isEmpty {
+                EventPart(title: tr("Prize pool")) { CupPrizes(prizes: prizes).slab(); WikiCredit(facts: f) }
+            }
             if let b = title?.broadcasts, !b.isEmpty {
                 EventPart(title: tr("Where to watch")) {
                     Flow(spacing: 8) {
@@ -51,6 +69,24 @@ struct CupPage: View {
         }
         .onAppear { sports.appear() }
         .onDisappear { sports.disappear() }
+        .task(id: cup) { await more.load(cup, sports, reduce: model.reduceMotion) }
+    }
+
+    @ViewBuilder private var overview: some View {
+        let f = more.facts
+        let prize = f?.usd.map { $0.formatted(.currency(code: "USD").precision(.fractionLength(0)).locale(SportsWords.locale)) } ?? cup.prizeText ?? ""
+        let facts = [(tr("Date"), cup.dates(year: true)), (tr("Location"), f?.place ?? ""), (tr("Venue"), f?.venueUrl == nil ? f?.venue ?? "" : ""), (tr("Host"), f?.hosts.joined(separator: ", ") ?? ""),
+                     (tr("Prize pool"), prize), (tr("Format"), f?.format ?? ""), (tr("Teams"), f?.teams.map(String.init) ?? "")].filter { !$0.1.isEmpty }
+        if !facts.isEmpty {
+            EventPart(title: tr("Overview")) {
+                VStack(alignment: .leading, spacing: 14) {
+                    FactFlow(facts: facts)
+                    if let v = f?.venue, let u = f?.venueUrl { OutLink(label: v, address: u) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).slab()
+                if let f { WikiCredit(facts: f) }
+            }
+        }
     }
 
     /// Its matches day by day, of one stage and only to come or done where that is picked.

@@ -10,6 +10,8 @@ final class HomeShelves {
     @ObservationIgnored var lines: [LibraryTab: () -> [CardNav.Line]] = [:]
     /// A search box of theirs has the keyboard.
     var typing = false
+    /// The titles they show, for the banner over the page.
+    @ObservationIgnored var titles: [LibraryTab: () -> [TitleRef]] = [:]
     @ObservationIgnored var servers: ServersModel?
     @ObservationIgnored var local: LocalModel?
 }
@@ -122,6 +124,7 @@ struct ServersTab: View {
         .animation(Motion.quick, value: page.open)
         .onChange(of: searching) { _, on in shelves.typing = on }
         .onAppear {
+            shelves.titles[.servers] = { [servers, page] in page.titles(servers).filter(\.isKnown).map { $0.ref(poster: nil) } }
             shelves.lines[.servers] = { [servers, page] in
                 if page.shelf.kind == .collections, page.open == nil { return [.init(row: "sets", items: shownSets(page).map(\.id), columns: sizes.columns)] }
                 return [.init(row: "servers", items: page.titles(servers).map(\.id), columns: sizes.columns)]
@@ -206,10 +209,48 @@ struct ServersTab: View {
         let w = sizes.gridPoster, ref = t.ref(poster: page.poster(t, servers, session))
         return CardButton(id: CardID(row: "servers", item: t.id), nav: nav, press: { _ in model.openAtHome(t, as: ref) }) { lit in
             PosterCard(title: ref, width: w, lit: lit, watched: t.kind == .movie && (session.isWatched(ref) || t.progress?.played == true), caption: caption(t))
-                .overlay(alignment: .top) { if ref.poster == nil { NoPicture(lit: lit).frame(width: w, height: w * 1.5) } }
+                .overlay(alignment: .top) {
+                    ZStack {
+                        if ref.poster == nil { NoPicture(lit: lit) }
+                        CardPlay(lit: lit)
+                        tags(t, lit: lit)
+                    }
+                    .frame(width: w, height: w * 1.5)
+                    .modifier(WithLift(on: lit, width: w))
+                }
                 .frame(height: look.height(poster: w * 1.5), alignment: .top)
+                // The awards would lie under the tags and the buttons.
+                .environment(\.cardDesk, nil)
         }
-        .panelMenu {
+        .overlay(alignment: .topTrailing) { CardTools(nav: nav, id: CardID(row: "servers", item: t.id), tools: tools(t, ref)) { menu(t, ref) } }
+        .panelMenu { menu(t, ref) }
+    }
+
+    /// Whose it is and how much of it there is, on its picture.
+    private func tags(_ t: ServerTitle, lit: Bool) -> some View {
+        let first = servers.connections.first { t.connections.contains($0.id) }, n = t.kind == .series ? t.episodes : t.versions
+        return ZStack {
+            if let first {
+                CardTag(provider: AnyView(ServerMark(provider: first.provider, size: 13)), text: first.name + (t.connections.count > 1 ? " +\(t.connections.count - 1)" : ""))
+                    // Beside the buttons while they are there.
+                    .padding(.trailing, lit ? 38 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            if n > 0 { CardTag(symbol: t.kind == .series ? "play.rectangle.on.rectangle" : "square.stack", text: n.formatted()).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing) }
+        }
+        .animation(Motion.quick, value: lit)
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private func tools(_ t: ServerTitle, _ ref: TitleRef) -> [CardTool] {
+        var out: [CardTool] = []
+        if t.isKnown { out.append(CardTool("info", tr("Open details")) { model.openDetails(t, as: ref) }) }
+        out.append(CardTool("wand.and.sparkles", tr("Fix match")) { model.identify(t) })
+        if t.isKnown, model.canDownload { out.append(CardTool("arrow.down.to.line", tr("Choose version to download")) { model.openAtHome(t, as: ref, saving: true) }) }
+        return out
+    }
+
+    @ViewBuilder private func menu(_ t: ServerTitle, _ ref: TitleRef) -> some View {
             if t.isKnown {
                 Button(t.kind == .series ? tr("Choose episode") : tr("Choose version"), systemImage: "play") { model.openAtHome(t, as: ref) }
                 Button(tr("View details"), systemImage: "info.circle") { model.openDetails(t, as: ref) }
@@ -218,13 +259,11 @@ struct ServersTab: View {
             Button(tr("Fix match"), systemImage: "wand.and.sparkles") { model.identify(t) }
             PanelRule()
             Button(tr("Manage home servers"), systemImage: "server.rack", action: model.manageServers)
-        }
     }
 
     private func caption(_ t: ServerTitle) -> String {
         var parts = [t.year.map(String.init)]
         if t.kind == .series { parts.append(t.episodes == 1 ? tr("1 episode") : tr("{n} episodes", ["n": t.episodes])) } else if t.versions > 1 { parts.append(tr("{n} versions", ["n": t.versions])) }
-        if servers.connections.count > 1, let first = servers.connections.first(where: { t.connections.contains($0.id) }) { parts.append(first.name + (t.connections.count > 1 ? " +\(t.connections.count - 1)" : "")) }
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
 

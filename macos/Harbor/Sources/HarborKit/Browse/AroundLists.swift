@@ -276,8 +276,8 @@ public struct GenrePerson: Hashable, Sendable {
     /// How the row's key starts; the name follows.
     public static let row = "spotlight-"
 
-    let name: String
-    let what: String
+    public let name: String
+    public let what: String
     let craft: AwardWinner.Role
     /// Shown as themselves, which else doesn't count.
     let presents: Bool

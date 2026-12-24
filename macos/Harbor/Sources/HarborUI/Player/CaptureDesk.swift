@@ -60,7 +60,7 @@ final class CaptureDesk {
             // It goes on after the film was left, and says so where the viewer is then.
             guard let self, !model.closed else { app?.say(words, ok ? "scissors" : "exclamationmark.triangle"); return }
             animate { savingClip = false }
-            model.tools.tell(words)
+            model.tools.tell(words, file: ok ? out : nil)
         }
     }
 
@@ -107,7 +107,7 @@ final class CaptureDesk {
             guard let self else { return }
             self.maker = nil
             animate { gif = .off }
-            model.tools.tell(ok ? tr("GIF saved to {path}", ["path": "Pictures/Harbor"]) : tr("GIF export failed"))
+            model.tools.tell(ok ? tr("GIF saved to {path}", ["path": "Pictures/Harbor"]) : tr("GIF export failed"), file: ok ? out : nil)
         }
     }
 

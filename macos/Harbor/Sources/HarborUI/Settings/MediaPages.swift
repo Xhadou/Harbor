@@ -243,15 +243,15 @@ extension SettingsCatalog {
                         .map { SettingsOption(value: $0.0, label: $0.1) }
                 }, get: { .string($0.playerLayout.timeFormat.rawValue) }, set: { model, v in
                     if let t = v.string.flatMap(PlayerLayout.TimeFormat.init(rawValue:)) { model.playerLayout.timeFormat = t }
-                }),
-                SettingsRow(id: "layout.volumeStyle", label: trKey("Volume control"), desc: trKey("How the volume widget behaves on click and hover."), control: .menu { _ in
+                }, says: { tr($0.playerLayout.timeFormat.means) }),
+                SettingsRow(id: "layout.volumeStyle", label: trKey("Volume control"), control: .menu { _ in
                     [("slider", trKey("Slider")), ("vertical", trKey("Vertical")), ("stepper", trKey("Stepper")), ("icon-only", trKey("Icon only"))]
                         .map { SettingsOption(value: $0.0, label: $0.1) }
                 }, get: { .string($0.playerLayout.volumeStyle.rawValue) }, set: { model, v in
                     if let s = v.string.flatMap(PlayerLayout.VolumeStyle.init(rawValue:)) { model.playerLayout.volumeStyle = s }
-                }),
+                }, says: { tr($0.playerLayout.volumeStyle.means) }),
                 SettingsRow(id: "layout.reset", label: trKey("Reset layout"), desc: trKey("Every control back in its usual place. Edit the layout itself in the player, from its More menu."),
-                            control: .button(trKey("Reset")) { $0.playerLayout = .standard($0.layoutStyle) }, shown: { $0.playerLayout != .standard($0.layoutStyle) }),
+                            control: .button(trKey("Reset")) { $0.askToResetLayout() }, shown: { $0.playerLayout != .standard($0.layoutStyle) }),
             ]),
         ] + advisory + filmClock + seekBar),
     ])

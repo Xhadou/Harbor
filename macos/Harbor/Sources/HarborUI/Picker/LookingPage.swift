@@ -44,6 +44,8 @@ struct ExhaustedPage: View {
     /// The season and episode in short; empty for a film.
     let episode: String
     let tried: Int
+    /// Whose server the last one was on.
+    var last: String?
     /// Reporting opens the browser, which a child's profile never does.
     let kid: Bool
     let browse: () -> Void
@@ -69,6 +71,7 @@ struct ExhaustedPage: View {
                         }
                     }
                     .font(.system(size: 13.5)).foregroundStyle(.white.opacity(0.7)).frame(maxWidth: 480)
+                    if let last { Text("\(tr("Last source tried")) · \(last)").font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.5)).lineLimit(1).truncationMode(.middle).frame(maxWidth: 480) }
                     ViewThatFits(in: .horizontal) { HStack(spacing: 20) { buttons }; VStack(spacing: 14) { buttons } }.padding(.top, 12)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -180,7 +183,7 @@ extension AppModel {
         guard let url = AddonManager.normalise(link) else { return (false, tr("Paste a stremio:// link or an https://…/manifest.json URL.")) }
         guard let a = await extras.addons.read(url) else { return (false, tr("Couldn't read that addon URL.")) }
         if center.shelf == nil { await readShelf() }
-        guard await extras.addons.apply(a, managed: nil) else { return (false, tr("Install failed.")) }
+        guard await extras.addons.apply(a, managed: nil) != nil else { return (false, tr("Install failed.")) }
         return (true, Stremio.addonOf(a)?.has("stream") == true ? nil : tr("{name} was added, but it does not find streams. Add one that does.", ["name": AddonManager.nameOf(a)]))
     }
 

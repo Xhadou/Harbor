@@ -57,16 +57,16 @@ public struct AlertRule: Equatable, Sendable, Identifiable {
 
         public var label: String {
             switch self {
-            case .newMovie: "A new movie comes out"
-            case .newSeries: "A new series comes out"
-            case .newAnime: "A new anime comes out"
-            case .fromTrackedPerson: "Someone I track releases something"
-            case .fromGenre: "A specific genre releases"
-            case .fromProvider: "A streamer releases something"
-            case .fromCountry: "A country releases something"
-            case .fromTraktAnticipated: "Something hits Trakt Anticipated"
-            case .fromTraktWatchlist: "My Trakt watchlist updates"
-            case .liveTvEvent: "A Live TV program is about to start"
+            case .newMovie: trKey("A new movie comes out")
+            case .newSeries: trKey("A new series comes out")
+            case .newAnime: trKey("A new anime comes out")
+            case .fromTrackedPerson: trKey("Someone I track has a new release")
+            case .fromGenre: trKey("A specific genre releases")
+            case .fromProvider: trKey("A streamer releases something")
+            case .fromCountry: trKey("A country releases something")
+            case .fromTraktAnticipated: trKey("Trakt anticipated picks up something")
+            case .fromTraktWatchlist: trKey("My Trakt watchlist updates")
+            case .liveTvEvent: trKey("A Live TV program is about to start")
             }
         }
 
@@ -117,9 +117,62 @@ public struct AlertRule: Equatable, Sendable, Identifiable {
         let (lead, only) = (leadMinutes, favoritesOnly)
         doc["trigger"] = ["event": .string(e.rawValue)]
         if e == .liveTvEvent { leadMinutes = lead; favoritesOnly = only }
+        if e == .fromTrackedPerson { set("personIds", []) }
         if e == .fromGenre { set("genreIds", []); set("mediaType", "movie") }
         if e == .fromProvider { set("providerIds", []) }
         if e == .fromCountry { set("countryCodes", []) }
+    }
+
+    // MARK: Which of them (rule-builder.tsx `ChipPicker`)
+
+    private var ticks: String? {
+        switch event {
+        case .fromTrackedPerson: "personIds"
+        case .fromGenre: "genreIds"
+        case .fromProvider: "providerIds"
+        case .fromCountry: "countryCodes"
+        default: nil
+        }
+    }
+
+    /// The people, genres, services or countries ticked, as the choices are named; none stands for all of them.
+    public var ticked: [String] { ticks.flatMap { trigger[$0]?.array }?.compactMap { $0.string ?? $0.looseInt.map(String.init) } ?? [] }
+
+    public mutating func tick(_ id: String) {
+        guard let key = ticks else { return }
+        let now = trigger[key]?.array ?? [], one: JSON = key == "countryCodes" ? .string(id) : Int(id).map { JSON($0) } ?? .string(id)
+        let rest = now.filter { ($0.string ?? $0.looseInt.map(String.init)) != id }
+        set(key, .array(rest.count < now.count ? rest : now + [one]))
+    }
+
+    /// The genres are of shows, not of films.
+    public var ofShows: Bool { get { trigger["mediaType"]?.string == "tv" } set { set("mediaType", .string(newValue ? "tv" : "movie")) } }
+
+    /// The services to choose from, and the countries.
+    public static let services: [CalendarChoices.Named] = [
+        (8, "Netflix"), (9, "Prime"), (337, "Disney+"), (384, "Max"), (15, "Hulu"), (350, "Apple TV+"), (531, "Paramount+"), (386, "Peacock"), (283, "Crunchyroll"),
+    ].map { CalendarChoices.Named(number: $0.0, name: $0.1) }
+    public static let countries: [CalendarChoices.Country] = ["US", "GB", "JP", "KR", "FR", "DE", "ES", "IN"].compactMap { c in CalendarChoices.countries.first { $0.id == c } }
+    /// How long before a programme, in minutes.
+    public static let leads = [5, 10, 15, 30, 60, 120]
+
+    /// What the ticks ask the calendar for; nil without any, where the profile's own custom calendar is meant.
+    public var asks: CustomCalendar? {
+        let ids = ticked.compactMap(Int.init)
+        guard !ticked.isEmpty, let event else { return nil }
+        var c = CustomCalendar(settings: nil)
+        switch event {
+        case .fromTrackedPerson: c.people = ids
+        case .fromProvider: c.services = ids
+        case .fromCountry: c.countries = ticked
+        case .fromGenre:
+            c.anyGenre = true
+            c.movies = !ofShows; c.shows = ofShows
+            // Named as films have them, whichever is meant.
+            if ofShows { c.showGenres = ids.compactMap { Genres.movieToTv[$0] }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } } } else { c.movieGenres = ids }
+        default: return nil
+        }
+        return c
     }
 
     func takes(_ r: Release) -> Bool {
@@ -138,6 +191,8 @@ public struct AlertItem: Hashable, Sendable {
     public var id: String
     public var name: String
     public var date: String
+    /// The very moment, where that is known.
+    public var at: Int?
     public var kind: String
     public var overview = ""
     public var picture: String?
@@ -146,16 +201,17 @@ public struct AlertItem: Hashable, Sendable {
     public var link: SharedTitle?
 
     public init(_ r: Release) {
-        id = r.id; name = r.label; date = r.date; kind = r.isAnime ? "Anime" : r.isMovie ? "Movie" : "TV"
+        id = r.id; name = r.label; date = r.date; at = r.at; kind = r.isAnime ? "Anime" : r.isMovie ? "Movie" : "TV"
         overview = r.title.description ?? ""; picture = r.title.poster; imdb = r.title.imdbId ?? (r.title.id.hasPrefix("tt") ? r.title.id : nil)
         link = SharedTitle(type: r.title.type, id: r.title.id)
     }
 
     public init(channel: String, called: String, logo: String?, program: String, about: String, startMs: Int, date: String) {
-        id = "iptv:\(channel):\(startMs)"; name = "\(program) — \(called)"; self.date = date; kind = "TV"; overview = about; picture = logo
+        id = "iptv:\(channel):\(startMs)"; name = "\(program) — \(called)"; self.date = date; at = startMs; kind = "TV"; overview = about; picture = logo
     }
 
-    var mark: String { kind == "Anime" ? "🍙" : kind == "Movie" ? "🎬" : "📺" }
+    /// A sign for a film, a show or an anime.
+    public var mark: String { kind == "Anime" ? "🍙" : kind == "Movie" ? "🎬" : "📺" }
 }
 
 public struct AlertMessage: Hashable, Sendable {
@@ -235,15 +291,15 @@ public struct AlertRound: Sendable {
         return "\(pad(o.year!, 4))-\(pad(o.month!, 2))-\(pad(o.day!, 2))"
     }
 
-    /// `releases` answers for a calendar, nil where it couldn't be asked; `programs` for what starts
-    /// soon on the channels a rule means.
+    /// `releases` answers for a calendar, or for what a rule has ticked, nil where it couldn't be
+    /// asked; `programs` for what starts soon on the channels a rule means.
     nonisolated(nonsending) public func run(
-        _ memory: inout AlertMemory, releases: (CalendarSource) async -> [Release]?, programs: (AlertRule) async -> [AlertItem], send: (AlertWay, AlertMessage) async -> Bool
+        _ memory: inout AlertMemory, releases: (CalendarSource, CustomCalendar?) async -> [Release]?, programs: (AlertRule) async -> [AlertItem], send: (AlertWay, AlertMessage) async -> Bool
     ) async -> Int {
         var held: [CalendarSource: [Release]] = [:], sent = 0
         nonisolated(nonsending) func list(_ s: CalendarSource) async -> [Release] {
             if let h = held[s] { return h }
-            let found = await releases(s) ?? []
+            let found = await releases(s, nil) ?? []
             held[s] = found
             return found
         }
@@ -268,7 +324,7 @@ public struct AlertRound: Sendable {
                 // A programme is told as it comes near: there is no backlog to pass over first.
                 if known, memory.told["__baseline__:rule:\(rule.id)"] == nil { _ = memory.fresh("rule:\(rule.id)", [], known: true, today: today) }
             } else {
-                let all = await list(event.source)
+                let all: [Release] = if let own = rule.asks { await releases(.custom, own) ?? [] } else { await list(event.source) }
                 known = !all.isEmpty
                 var seen = Set<String>()
                 items = all.filter { soon($0) && rule.takes($0) && seen.insert($0.id).inserted }.map(AlertItem.init)

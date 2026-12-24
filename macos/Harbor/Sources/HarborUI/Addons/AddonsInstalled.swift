@@ -69,12 +69,13 @@ private struct InstalledRow: View {
 
     var body: some View {
         let url = AddonManager.urlOf(addon) ?? "", name = AddonManager.nameOf(addon), on = desk.isOn(url), busy = desk.busy.contains(url)
+        let words = on ? (desk.isHere(url) ? tr("On this device only") + " · " : "") + AddonWords.about(addon) : tr("Off · catalogs and streams hidden")
         HStack(spacing: 14) {
             Text(verbatim: "\(number)").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 22)
             AddonMark(addon: addon, size: 48).opacity(on ? 1 : 0.45)
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.system(size: 15, weight: .semibold)).foregroundStyle(on ? Theme.ink : Theme.inkMuted)
-                Text(on ? AddonWords.about(addon) : tr("Off · catalogs and streams hidden")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
+                if !words.isEmpty { Text(words).font(Typeface.body).foregroundStyle(Theme.inkMuted) }
             }
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)

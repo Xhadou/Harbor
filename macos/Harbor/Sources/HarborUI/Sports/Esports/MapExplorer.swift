@@ -9,6 +9,7 @@ struct MapExplorer: View {
     let width: CGFloat
     @State private var open = false
     @State private var picked: String?
+    @State private var level = 0
     @State private var zoom: CGFloat = 1
     @State private var place = CGSize.zero
     @GestureState private var drag = CGSize.zero
@@ -39,7 +40,11 @@ struct MapExplorer: View {
     private func explorer(_ map: SportsData.EsportsMap) -> some View {
         let side = min(width - 36, 560)
         return VStack(alignment: .leading, spacing: 14) {
-            PartPicker(model: model, parts: maps.map { ($0.id, $0.name) }, part: Binding(get: { map.id }, set: { picked = $0; zoom = 1; place = .zero }))
+            PartPicker(model: model, parts: maps.map { ($0.id, $0.name) }, part: Binding(get: { map.id }, set: { picked = $0; level = 0; zoom = 1; place = .zero }))
+            let layers = map.layers ?? [], layer = layers.isEmpty ? nil : layers[min(level, layers.count - 1)]
+            if layers.count > 1 {
+                PartPicker(model: model, parts: layers.enumerated().map { ($0.offset, tr($0.element.name)) }, part: Binding(get: { min(level, layers.count - 1) }, set: { level = $0 })).accessibilityLabel(tr("Map levels"))
+            }
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: map.name).font(Typeface.heading).foregroundStyle(Theme.ink)
@@ -53,14 +58,14 @@ struct MapExplorer: View {
                 }
             }
             let at = held(place.adding(drag), side)
-            SportsMark([map.image], size: side) {
+            SportsMark([layer?.image ?? map.image, layer == nil ? map.fallbackImage : layer?.fallbackImage], size: side) {
                 VStack(spacing: 10) {
                     Image(systemName: "map").font(.system(size: 34, weight: .light)).foregroundStyle(Theme.inkSubtle)
                     Text(tr("An overhead image is not available from this source.")).font(Typeface.body).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
                 }
                 .padding(24)
             }
-            .id(map.id).transition(.opacity)
+            .id("\(map.id)|\(level)").transition(.opacity)
             .scaleEffect(zoom).offset(at)
             .frame(width: side, height: side)
             .background(Theme.fillWell)

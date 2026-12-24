@@ -6,6 +6,8 @@ public struct PluginError: Error, Hashable, Sendable {
         case onlyHttps = "only-https", noAnswer = "no-answer", fetchFailed = "fetch-failed", notARepo = "not-a-repo", stremioAddon = "stremio-addon"
         case androidExtensions = "android-extensions", alreadyAdded = "already-added", notStreamPlugin = "not-stream-plugin", tooLarge = "too-large", checksum
         case startFailed = "start-failed"
+        /// Lists of other apps' extensions, by their names.
+        case tachiyomi, paperback
     }
 
     public let code: Code
@@ -119,7 +121,16 @@ extension PluginRepo {
             return repo
         }
         let addon = o["id"]?.string != nil && o["version"]?.string != nil && o["resources"]?.array != nil && o["types"]?.array != nil
-        throw PluginError(addon ? .stremioAddon : .notARepo)
+        throw PluginError(addon ? .stremioAddon : foreign(json) ?? .notARepo)
+    }
+
+    /// Whose list it is when it is a manga reader's: Tachiyomi's and Mihon's name Android packages, Paperback's
+    /// says when it was built.
+    private static func foreign(_ json: JSON) -> PluginError.Code? {
+        let o = json.object, list = json.array ?? o?["extensions"]?.array ?? []
+        if list.contains(where: { $0["pkg"]?.string != nil && $0["apk"]?.string != nil }) || o?["meta"]?["signingKeyFingerprint"]?.string != nil { return .tachiyomi }
+        if o?["buildTime"] != nil, let sources = o?["sources"]?.array, sources.contains(where: { $0["id"]?.string != nil && $0["version"]?.string != nil }) { return .paperback }
+        return nil
     }
 
     private static func own(_ o: JSON.Object, _ base: String) -> PluginEntry? {

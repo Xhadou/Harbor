@@ -356,8 +356,14 @@ final class Party {
     func returnToFilm() {
         guard let film = room.state?.film else { return }
         panelOpen = false
-        withAnimation(Motion.quick) { call = Call(name: room.name(room.state?.updatedBy) ?? "", invite: RoomInvite(film: film, movie: film.episode == nil), opening: true) }
-        open(call!.invite)
+        follow(film, movie: film.episode == nil)
+    }
+
+    /// Into what somebody of the room watches.
+    func follow(_ film: RoomFilm, movie: Bool) {
+        let i = RoomInvite(film: film, movie: movie)
+        withAnimation(Motion.quick) { call = Call(name: room.name(room.state?.updatedBy) ?? "", invite: i, opening: true) }
+        open(i)
     }
 
     // MARK: Someone leaves

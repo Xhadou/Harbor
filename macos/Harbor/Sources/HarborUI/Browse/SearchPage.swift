@@ -357,7 +357,7 @@ struct SearchScreen: View {
         if !search.people.isEmpty {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
                 RowHeading(title: tr("People"))
-                Strip(row: "people", items: search.people, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in open(p, rect) } card: { p, _, lit in
+                Strip(row: "people", items: search.people, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in open(p, rect) } card: { p, _, lit in
                     PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit)
                 }
             }
@@ -388,7 +388,7 @@ struct SearchScreen: View {
 
     private func open(_ p: PersonRef, _ rect: CGRect?) {
         search.remember()
-        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
     }
 
     private func topMatch(_ t: TitleRef, _ sizes: CardSizes) -> some View {

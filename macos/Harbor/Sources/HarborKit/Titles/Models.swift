@@ -33,8 +33,8 @@ public struct LibState: Hashable, Sendable {
         timeOffset = o.int("timeOffset") ?? 0
         duration = o.int("duration") ?? 0
         videoId = o.string("video_id")
-        season = o.int32("season")
-        episode = o.int32("episode")
+        // Stremio writes 0 and 0 on films, and on shows whose place is only in the video's id.
+        if let s = o.int32("season"), let e = o.int32("episode"), s != 0, e != 0 { (season, episode) = (s, e) }
         flaggedWatched = o.int32("flaggedWatched") ?? 0
         timesWatched = o.int32("timesWatched") ?? 0
         watched = o.string("watched")
@@ -104,6 +104,9 @@ public struct Video: Hashable, Sendable {
     public var season: Int = 0
     public var episode: Int = 0
     public var thumbnail: String?
+    /// Of a title an addon lists in a collection of its own.
+    var poster: String?
+    var background: String?
     public var overview: String?
     public var released: String?
     /// Where it aired in the show IMDb knows: an anime addon counts each entry from 1, though it may
@@ -127,6 +130,7 @@ public struct Video: Hashable, Sendable {
             thumbnail: o.string("thumbnail"), overview: o.string("overview"), released: o.string("released")
         )
         if let s = o.int("imdbSeason"), let e = o.int("imdbEpisode"), s >= 0, e >= 1 { aired = SeasonEpisode(season: s, episode: e) }
+        poster = o.string("poster"); background = o.string("background")
         streams = o.array("streams")?.filter { $0.object != nil }.map(AddonStream.init(json:))
     }
 
@@ -172,6 +176,8 @@ public struct Meta: Hashable, Sendable {
     /// The addon whose list or details it came from (`Addon.origin`), and the video it says a film is.
     public var origin: String?
     public var defaultVideo: String?
+    /// It stands for several titles, an addon's own collection: those its addon told of along with it.
+    public var members: [Meta]?
 
     public init(
         id: String = "", type: String = "", name: String = "", poster: String? = nil, background: String? = nil,

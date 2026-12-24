@@ -19,11 +19,7 @@ extension SettingsCatalog {
                             .map { SettingsOption(value: .string($0.0.rawValue), label: $0.1) }
                     },
                     get: { .string($0.playbackPlace.rawValue) },
-                    set: { model, v in 
-                        guard let p = v.string.flatMap(PlaybackPlace.init) else { return }
-                        // What keeps a download from being played, or lets it.
-                        model.change(p.changes.merging(["localPlaybackMode": p == .online ? "stream" : p == .local ? "local" : "ask"]) { $1 })
-                     }),
+                    set: { model, v in if let p = v.string.flatMap(PlaybackPlace.init) { model.choose(p) } }),
         SettingsRow(id: "preferredMediaServerId", label: trKey("Preferred home server"),
                     desc: trKey("Ask when more than one server has a copy, or always prefer a specific server."),
                     control: .menu { model in
@@ -36,4 +32,9 @@ extension SettingsCatalog {
 
 extension AppModel {
     var playbackPlace: PlaybackPlace { PlaybackPlace(settings: settings) }
+
+    func choose(_ p: PlaybackPlace) {
+        // What keeps a download from being played, or lets it.
+        change(p.changes.merging(["localPlaybackMode": p == .online ? "stream" : p == .local ? "local" : "ask"]) { $1 })
+    }
 }
