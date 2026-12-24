@@ -34,8 +34,7 @@ public struct MpvTuning: Sendable {
         default: break
         }
         if s.bool("mpvForceYuv420p") == true { perFile.append(("vf", "format=yuv420p")) }
-        let size = s.string("mpvBufferSize").flatMap(BufferSize.init(rawValue:)) ?? (s.bool("mpvBufferBoost") == true ? .large : .auto)
-        perFile += size.options(memory: memory)
+        perFile += BufferSize(settings: s).options(memory: memory)
         if s.bool("mpvDownmixStereo") == true { perFile.append(("audio-channels", "stereo")) }
         for (k, v) in s.object("mpvTweaks") ?? JSON.Object() {
             if let v = v.text, !v.isEmpty { perFile.append((k, v)) }
@@ -109,8 +108,12 @@ public struct MpvTuning: Sendable {
 
         private static let mib: Double = 1_048_576
 
+        init(settings s: JSON.Object?) {
+            self = s?.string("mpvBufferSize").flatMap(BufferSize.init(rawValue:)) ?? (s?.bool("mpvBufferBoost") == true ? .large : .auto)
+        }
+
         /// Seconds cached, seconds read ahead, megabytes ahead and behind, and the wait before playing on.
-        private var numbers: (cache: Int, ahead: Int, max: Double, back: Double, wait: Int)? {
+        var numbers: (cache: Int, ahead: Int, max: Double, back: Double, wait: Int)? {
             switch self {
             case .auto: nil
             case .small: (60, 20, 150, 32, 0)

@@ -116,6 +116,7 @@ extension Player {
             view.layer = videoLayer ?? CALayer()
             view.layer?.backgroundColor = NSColor.black.cgColor
             view.autoresizingMask = [.width, .height]
+            view.moved = { [weak self] in self?.smoothing?.look() }
             videoView = view
         }
         view.frame = place.bounds
@@ -139,9 +140,11 @@ extension Player {
 /// Keeps the layer's pixel scale in step with the screen the window is on.
 final class VideoHostView: NSView {
     var hidesWhenMoved = false
+    var moved: () -> Void = {}
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        moved()
         if hidesWhenMoved { isHidden = true }
     }
 

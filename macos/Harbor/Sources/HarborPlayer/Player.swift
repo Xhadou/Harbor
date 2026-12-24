@@ -13,6 +13,7 @@ public final class Player {
     var videoView: VideoHostView?
     weak var home: NSView?
     let core: MPVCore
+    var smoothing: Smoothing?
 
     public init(_ configuration: PlayerConfiguration = PlayerConfiguration()) {
         let state = PlayerState()
@@ -104,6 +105,7 @@ public final class Player {
 
     /// Frees the picture and mpv off the main thread. Safe to call more than once.
     public func shutdown() async {
+        smooth(false)
         await core.shutdown()
         state.markClosed()
     }

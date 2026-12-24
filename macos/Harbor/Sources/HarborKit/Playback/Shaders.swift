@@ -122,6 +122,9 @@ public struct ShaderChoice: Sendable {
 
     public mutating func turn(_ pack: String, on: Bool) { installed[pack]?.on = on }
 
+    /// Its files are on this Mac.
+    public var anime4kHere: Bool { !folder.isEmpty }
+
     /// Anime4K has its files and may run for this film.
     public func anime4kReady(anime: Bool) -> Bool { smart ? true : !folder.isEmpty && anime4k && (anime || !animeOnly) }
 

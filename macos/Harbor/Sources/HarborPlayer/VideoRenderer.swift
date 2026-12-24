@@ -18,6 +18,8 @@ final class VideoRenderer: @unchecked Sendable {
     // Guarded by the GL context lock.
     private var render: OpaquePointer?
     private weak var layer: CALayer?
+    /// The display's own clock tells mpv when a frame was shown (motion smoothing); else each draw does.
+    private var clocked = false
 
     /// The float surface of an HDR layer, made the first time a film needs it; nil on graphics
     /// without one.
@@ -120,6 +122,12 @@ final class VideoRenderer: @unchecked Sendable {
 
     // MARK: Frames
 
+    /// Whether `swapped()` is called at every refresh of the display.
+    func clocked(_ on: Bool) { withContext { clocked = on } }
+
+    /// The display took what was drawn last.
+    func swapped() { withContext { if let ctx = render { mpv_render_context_report_swap(ctx) } } }
+
     private func requestFrame() {
         let already = framePending.withLock { pending in
             defer { pending = true }
@@ -168,6 +176,6 @@ final class VideoRenderer: @unchecked Sendable {
             }
         }
         glFlush()
-        mpv_render_context_report_swap(ctx)
+        if !clocked { mpv_render_context_report_swap(ctx) }
     }
 }
