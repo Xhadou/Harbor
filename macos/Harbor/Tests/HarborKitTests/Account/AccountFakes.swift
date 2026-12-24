@@ -74,3 +74,10 @@ func unlockedVault(
 extension JSON {
     static func parse(_ s: String) -> JSON { try! JSON(parsing: s) }
 }
+
+/// A draft with just a name, and the colour the form would start with.
+func named(_ name: String, _ profiles: [Profile]) -> ProfileDraft {
+    var d = ProfileDraft(colour: freeColour(taken: profiles.map(\.color)))
+    d.name = name
+    return d
+}

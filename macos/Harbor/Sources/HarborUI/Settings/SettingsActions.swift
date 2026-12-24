@@ -67,19 +67,6 @@ extension AppModel {
         settingsChanged(["uiLanguage", "trayAlwaysOnTop", "hideWatchedInCatalogs"])
     }
 
-    /// The new profile's id.
-    func addProfile(_ name: String) async -> String? {
-        let before = Set(profiles.map(\.syncId))
-        switch await edits.add(name, profiles: profiles) {
-        case .done(let list, _):
-            profilesChanged(list)
-            return list.first { !before.contains($0.syncId) }?.syncId
-        case .refused(let why): center.say(tr(why), bad: true)
-        case .ignored: break
-        }
-        return nil
-    }
-
     func removeProfile(_ p: Profile) async -> Bool {
         switch await edits.remove(p, active: active, profiles: profiles) {
         case .done(let list, let passed):
@@ -121,6 +108,7 @@ extension AppModel {
             extras.trackerRows.forget(profile: id)
             SportsStores(store, profile: id).forget()
             store.remove("sharedPin.\(id)")
+            store.remove(Self.entrySound(id))
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
             try? FileManager.default.removeItem(at: HomeContent.file(id))
@@ -302,9 +290,11 @@ extension AppModel {
     /// The shelf the active profile's addons are on: its Stremio account's, or Harbor's own.
     func addonShelf() async -> AddonShelf? {
         guard let p = active else { return nil }
-        let source = holder(p)
-        if let key = await vault.stremioKey(source) { return StremioShelf(key: key, api: stremio) }
-        return HarborShelf(vault: vault, syncId: source)
+        return await shelf(of: holder(p))
+    }
+
+    func shelf(of login: String) async -> AddonShelf {
+        await vault.stremioKey(login).map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: login)
     }
 
     func readShelf() async {

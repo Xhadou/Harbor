@@ -210,7 +210,7 @@ private struct HoldsKeys: ViewModifier {
     @Environment(\.overPlayer) private var over
 
     func body(content: Content) -> some View {
-        let playing = (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || PanelKeys.shared.taken
+        let playing = taken
         content
             .focusable(active)
             .focusEffectDisabled()
@@ -218,8 +218,12 @@ private struct HoldsKeys: ViewModifier {
             .task(id: active && !playing) {
                 guard active && !playing else { return }
                 // Asked anew each time: a page on its way out runs on, and would take the player's keys.
-                await claimKeys(focused, unless: { (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || PanelKeys.shared.taken })
+                await claimKeys(focused, unless: { taken })
             }
+    }
+
+    private var taken: Bool {
+        (!over && (model.playerCovers || model.peerQuestion != nil)) || model.desk.dialog != nil || model.adding != nil || model.picturing != nil || PanelKeys.shared.taken
     }
 }
 

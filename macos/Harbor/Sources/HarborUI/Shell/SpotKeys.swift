@@ -111,15 +111,17 @@ extension View {
         }
     }
 
-    /// Arrows, Return and Escape for a page of spots.
-    func spotKeys(_ keys: SpotKeys, start: String? = nil, back: @escaping () -> Void, press: @escaping () -> Void = {}) -> some View {
-        environment(\.spotKeys, keys)
-            .onKeyPress(.escape) { back(); return .handled }
-            .onKeyPress(.upArrow) { keys.move(dx: 0, dy: -1, start: start); return .handled }
-            .onKeyPress(.downArrow) { keys.move(dx: 0, dy: 1, start: start); return .handled }
-            .onKeyPress(.leftArrow) { keys.move(dx: -1, dy: 0, start: start); return .handled }
-            .onKeyPress(.rightArrow) { keys.move(dx: 1, dy: 0, start: start); return .handled }
-            .onKeyPress(keys: [.return, .space], phases: .down) { _ in if !keys.press() { press() }; return .handled }
+    /// Arrows, Return and Escape for a page of spots. `typing`: a field on it has the keyboard, and the keys are the field's.
+    /// Asked at each press: a panel opened from here hands its keys through the handlers as they were when it opened.
+    func spotKeys(_ keys: SpotKeys, start: String? = nil, typing: @escaping () -> Bool = { false }, back: @escaping () -> Void, press: @escaping () -> Void = {}) -> some View {
+        let off = { typing() || PanelKeys.shared.taken }
+        return environment(\.spotKeys, keys)
+            .onKeyPress(.escape) { off() ? .ignored : done(back) }
+            .onKeyPress(.upArrow) { off() ? .ignored : done { keys.move(dx: 0, dy: -1, start: start) } }
+            .onKeyPress(.downArrow) { off() ? .ignored : done { keys.move(dx: 0, dy: 1, start: start) } }
+            .onKeyPress(.leftArrow) { off() ? .ignored : done { keys.move(dx: -1, dy: 0, start: start) } }
+            .onKeyPress(.rightArrow) { off() ? .ignored : done { keys.move(dx: 1, dy: 0, start: start) } }
+            .onKeyPress(keys: [.return, .space], phases: .down) { _ in off() ? .ignored : done { if !keys.press() { press() } } }
     }
 }
 
@@ -143,3 +145,5 @@ private struct SpotView<Content: View, Lit: View>: View {
 
     private func tell() { on ? keys?.place(id, frame, press) : keys?.drop(id) }
 }
+
+@MainActor private func done(_ what: () -> Void) -> KeyPress.Result { what(); return .handled }

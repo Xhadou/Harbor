@@ -114,10 +114,34 @@ public actor AccountEdits {
         }
     }
 
-    public func add(_ name: String, profiles: [Profile]) async -> AccountEdit {
-        let id = newSyncId()
-        let colour = freeColour(taken: profiles.map(\.color))
-        return await change { v, now in addProfile(v, syncId: id, name: name, colour: colour, avatar: nil, now: now) }
+    /// The new profile, whole in one change.
+    public func add(_ draft: ProfileDraft, id: String = newSyncId()) async -> AccountEdit {
+        await change { v, now in addProfile(v, syncId: id, draft, now: now) }
+    }
+
+    /// Hands the primary role to `p` (primary-handover.ts). First what it needs of its own, which changes nothing
+    /// until it has the role; then the role; the sign-ins last, once nothing can fail any more.
+    public func makePrimary(_ p: Profile, trackers: Trackers, active: Profile?, profiles: [Profile]) async -> AccountEdit {
+        guard let old = profiles.first(where: \.isPrimary), old.syncId != p.syncId, !p.kid, await allows(.otherProfiles, active: active, profiles: profiles), begin() else { return .ignored }
+        defer { working = false }
+        let failed = AccountEdit.refused(trKey("Couldn't save the change. Try again."))
+        var theirs: [String: String] = [:], own: [String: String] = [:], borrowed: Set<String> = []
+        for f in keyFields {
+            theirs[f] = await vault.sealedSetting(old.syncId, f)
+            own[f] = await vault.sealedSetting(p.syncId, f)
+            if await trackers.borrows(p.syncId, f) { borrowed.insert(f) }
+        }
+        let keys = KeyHandover(keyFields, borrows: borrowed.contains, theirs: { theirs[$0] }, own: { own[$0] })
+        for (field, value) in keys.write.sorted(by: { $0.key < $1.key }) {
+            guard (try? await vault.writeSealedSetting(p.syncId, field, value)) == true else { return failed }
+        }
+        let grants = await settings.read(old.syncId)?[SecondaryPrivileges.setting]
+        if let grants, await settings.read(p.syncId)?[SecondaryPrivileges.setting] != grants {
+            guard await settings.write(p.syncId, [SecondaryPrivileges.setting: grants]) else { return failed }
+        }
+        let result = await send { v, now in setPrimary(v, syncId: p.syncId, now: now) }
+        if case .done = result { await trackers.handOver(from: old.syncId, to: p.syncId, differ: keys.differ) }
+        return result
     }
 
     /// Removes `p`. Others using the Stremio login it holds get it first, sealed for the one taking

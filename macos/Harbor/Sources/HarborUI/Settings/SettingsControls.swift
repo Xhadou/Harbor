@@ -36,7 +36,7 @@ final class SettingsKeys {
 
     /// The next row up or down, by where the rows stand.
     func move(_ by: Int) {
-        let order = rows.sorted { $0.value.frame.minY < $1.value.frame.minY }.map(\.key)
+        let order = rows.sorted { ($0.value.frame.minY.rounded(), $0.value.frame.minX) < ($1.value.frame.minY.rounded(), $1.value.frame.minX) }.map(\.key)
         guard !order.isEmpty else { return }
         guard let now = lit.flatMap({ order.firstIndex(of: $0) }) else {
             lit = by > 0 ? order.first : order.last

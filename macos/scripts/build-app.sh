@@ -37,6 +37,9 @@ for f in "$pkg"/Strings/??.json; do cp "$f" "$app/Contents/Resources/Strings/"; 
 # The pictures of televisions and speakers in the cast menu.
 cp -R "$repo/src/assets/cast-icons" "$app/Contents/Resources/CastIcons"
 
+# What is heard as a profile opens.
+cp -R "$pkg/Sounds" "$app/Contents/Resources/Sounds"
+
 # The profile pictures the other apps offer, by the paths the roster stores.
 mkdir -p "$app/Contents/Resources/avatars" "$app/Contents/Resources/kids/avatars"
 cp "$repo"/public/avatars/*.webp "$app/Contents/Resources/avatars/"

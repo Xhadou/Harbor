@@ -137,12 +137,4 @@ extension AppModel {
         openSettings(page: "account", tab: "profiles")
         if center.isOpen { center.push(.profile(id)) }
     }
-
-    func newProfile() {
-        desk.ask { close in
-            NameDialog(title: tr("Add profile"), placeholder: tr("Display name"), action: tr("Create profile"), go: { name in
-                if let id = await self.addProfile(name) { self.openProfileSettings(id) }
-            }, close: close)
-        }
-    }
 }

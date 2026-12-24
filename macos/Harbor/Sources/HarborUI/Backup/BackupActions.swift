@@ -85,7 +85,7 @@ extension AppModel {
 
     /// Those of the file it doesn't have, after its own.
     private func bring(_ list: [JSON.Object], to login: String) async throws {
-        let shelf: AddonShelf = await vault.stremioKey(login).map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: login)
+        let shelf = await shelf(of: login)
         let before = try await shelf.read(), has = Set(before.compactMap(AddonManager.urlOf))
         let missing = list.filter { a in AddonManager.urlOf(a).map { !has.contains($0) } ?? false }
         if !missing.isEmpty { try await shelf.write(before: before, next: before + missing) }

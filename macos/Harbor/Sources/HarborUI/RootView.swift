@@ -66,10 +66,13 @@ public struct RootView: View {
         .modifier(ComesBack(model: model))
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))
+        .disabled(model.adding != nil || model.picturing != nil && model.phase == .main)
+        .modifier(OverApp(model: model))
         .modifier(AppKeys(model: model))
         .panelHost(closesOn: [model.place.rawValue, model.pages.last?.id.description, model.playback?.id.description, model.searching ? "search" : nil, model.trailer == nil ? nil : "trailer", model.center.isOpen ? "settings" : nil, model.desk.dialog?.id.description])
         .overlay { if let c = TroubleDesk.shared.crash { CrashPage(model: model, crash: c).id(model.language).transition(.opacity) } }
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }
+        .overlay { EntryStage().ignoresSafeArea() }
         .environment(\.windowWidth, width)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.layoutDirection, model.language == "ar" ? .rightToLeft : .leftToRight)
@@ -82,8 +85,7 @@ public struct RootView: View {
     @ViewBuilder private var screen: some View {
         switch model.phase {
         case .signIn: if let desk = model.gate { SignInView(model: model, desk: desk) }
-        case .who: WhoView(model: model)
-        case .pin(let p): PinView(model: model, profile: p)
+        case .who, .pin: WhoView(model: model)
         case .main: EmptyView()
         }
     }
@@ -91,8 +93,7 @@ public struct RootView: View {
     private var screenKey: String {
         switch model.phase {
         case .signIn: "signIn"
-        case .who: "who"
-        case .pin(let p): "pin-\(p.syncId)"
+        case .who, .pin: "who"
         case .main: "main"
         }
     }

@@ -19,50 +19,12 @@ struct ProfilesPart: View {
         let _ = model.center.pinsChanged
         VStack(alignment: .leading, spacing: 34) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingLines {
-                    ForEach(model.profiles, id: \.syncId) { p in
-                        let mine = p.syncId == model.active?.syncId, may = model.isMain || mine
-                        let edit: (() -> Void)? = may ? { model.center.push(.profile(p.syncId)) } : nil
-                        SettingLine(id: "profile.\(p.syncId)", title: p.name, desc: about(p), press: edit) {
-                            Avatar(profile: p, size: 38)
-                        } control: {
-                            HStack(spacing: 12) {
-                                if p.isPrimary { Tag(text: tr("Primary")) }
-                                if model.hasAnyPin(p) {
-                                    Image(systemName: "lock.fill").font(.system(size: 12)).foregroundStyle(Theme.inkMuted).accessibilityLabel(tr("PIN"))
-                                }
-                                if may { Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkSubtle) }
-                            }
-                        }
-                    }
-                    if model.allows(.addProfiles) {
-                        SettingLine(id: "profile.add", title: tr("Add profile"), press: add) {
-                            Image(systemName: "plus").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
-                                .frame(width: 38, height: 38).background(Theme.elevated, in: .circle)
-                        } control: { EmptyView() }
-                    }
-                }
+                ProfilesGrid(model: model)
                 if !model.isMain {
                     Text(tr("Only the primary profile can edit other profiles.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
                 }
             }
             if model.allows(.permissions), model.profiles.count > 1 { privileges }
-        }
-    }
-
-    private func about(_ p: Profile) -> String? {
-        var parts: [String] = []
-        if p.kid { parts.append(tr("Kids profile")) }
-        if !p.isPrimary { parts.append(p.settingsLinked ? tr("Shared") : tr("Independent")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private func add() {
-        let model = model
-        model.center.ask { close in
-            NameDialog(title: tr("Add profile"), placeholder: tr("Display name"), action: tr("Create profile"), go: { name in
-                if let id = await model.addProfile(name) { model.center.push(.profile(id)) }
-            }, close: close)
         }
     }
 
@@ -106,8 +68,13 @@ struct ProfilesPart: View {
 /// A quiet word beside a name.
 struct Tag: View {
     let text: String
+    var symbol: String?
     var body: some View {
-        Text(text).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+        HStack(spacing: 4) {
+            if let symbol { Image(systemName: symbol).font(.system(size: 9, weight: .bold)) }
+            Text(text)
+        }
+        .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.inkMuted)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(Theme.raised, in: .capsule)
             .fixedSize()
@@ -142,7 +109,14 @@ struct ProfileFields: View {
                 SettingLine(id: "avatar", title: tr("Avatar"), press: pickPicture) {
                     Avatar(profile: profile, size: 64)
                 } control: {
-                    Button(tr("Choose an avatar"), action: pickPicture).buttonStyle(.setting)
+                    Flow(spacing: 8) {
+                        ForEach(Tracker.pictured.filter { model.center.connections[$0]?.connected == true }, id: \.self) { t in
+                            Button(t.useAvatar) { wear(t) }.buttonStyle(.setting)
+                        }
+                        if profile.avatar != nil || OwnPictures.shared.image(id) != nil { Button(tr("common.remove")) { model.wear(nil, profile) }.buttonStyle(.setting) }
+                        Button(tr("Upload photo"), action: upload).buttonStyle(.setting)
+                        Button(tr("Choose an avatar"), action: pickPicture).buttonStyle(.setting)
+                    }
                 }
                 let identity = model.extras.identity, words = profile.isPrimary ? identity.words : nil
                 SettingLine(id: "name", title: tr("Display name"), desc: [profile.name, words].compactMap { $0 }.joined(separator: "\n"), press: rename) {
@@ -153,7 +127,7 @@ struct ProfileFields: View {
                 }
                 SettingLine(id: "colour", title: tr("Your color"),
                             desc: tr("Colors your name, your cursor in Watch Together, and the ring around your avatar."), step: stepColour) {
-                    ColourDots(picked: profile.color, pick: setColour)
+                    ColourSwatches(picked: profile.color, pick: setColour)
                 }
                 if !profile.isPrimary {
                     SettingLine(id: "scope", title: tr("Settings for this profile"),
@@ -191,7 +165,13 @@ struct ProfileFields: View {
                                     : tr("Use the primary profile's Stremio library, watchlist, and addons."), step: { share($0 < 0 ? main : nil) }) {
                         Segments(options: [(true, tr("Use {name}'s", ["name": main.name])), (false, tr("Use my own"))], picked: profile.shareWith != nil) { share($0 ? main : nil) }
                     }
+                    if !profile.kid, profile.shareWith == nil {
+                        SettingLine(id: "import", title: tr("Import data from {name}", ["name": main.name]), press: { bring(main) }) {
+                            Button(tr("Import")) { bring(main) }.buttonStyle(.setting)
+                        }
+                    }
                 }
+                .animation(Motion.quick, value: profile.shareWith)
             }
             security
             if whole { ending }
@@ -275,12 +255,21 @@ struct ProfileFields: View {
 
     @ViewBuilder private var ending: some View {
         if profile.isPrimary {
+            let may = !heirs.isEmpty, press: (() -> Void)? = may ? { handOver() } : nil
             SettingLines {
                 SettingLine(id: "primary", title: tr("This is the primary profile"),
-                            desc: tr("It manages profiles and can't be deleted. Hand primary to another profile to delete this one.")) { EmptyView() }
+                            desc: tr("It manages profiles and can't be deleted. Hand primary to another profile to delete this one."), press: press) {
+                    if may { Button(tr("Transfer to another profile"), action: handOver).buttonStyle(.setting) }
+                }
             }
         } else if model.isMain, id != model.active?.syncId {
             SettingLines {
+                if !profile.kid {
+                    SettingLine(id: "primary", title: tr("Make this the primary profile"),
+                                desc: tr("The primary manages profiles and can't be deleted. Transfer it here to delete the old one."), press: crown) {
+                        Button(tr("Set as primary"), action: crown).buttonStyle(.setting)
+                    }
+                }
                 SettingLine(id: "delete", title: tr("Delete profile"), danger: true, press: remove) {
                     Button(tr("Delete"), action: remove).buttonStyle(.settingDanger)
                 }
@@ -305,7 +294,20 @@ struct ProfileFields: View {
 
     private func pickPicture() {
         let model = model, p = profile
-        model.center.ask { close in model.picturePicker(for: p, close: close) }
+        model.choosePicture(worn: OwnPictures.shared.image(p.syncId) == nil ? p.avatar : nil, kid: p.kid, colour: p.color) { model.wear($0, p) }
+    }
+
+    private func wear(_ t: Tracker) {
+        let model = model, p = profile
+        Task { await model.wear(t, true, p) }
+    }
+
+    private func upload() {
+        let model = model, p = profile
+        pickFiles(AvatarImport.types) { urls in
+            guard let data = urls.first.flatMap({ try? Data(contentsOf: $0) }), let small = Pictures.avatar(data) else { return model.center.say(tr("Could not upload image."), bad: true) }
+            model.wear(.own(small), p)
+        }
     }
 
     private func rename() {
@@ -343,8 +345,32 @@ struct ProfileFields: View {
     private func share(_ main: Profile?) {
         guard (main != nil) != (profile.shareWith != nil) else { return }
         let model = model, p = profile
-        Task { await model.shareStremio(p, with: main) }
+        guard let main else { return _ = Task { await model.shareStremio(p, with: nil) } }
+        model.center.confirm(tr("Share with {name}", ["name": main.name]),
+                             tr("Switch to sharing? This profile will use {name}'s library, watchlist and addons. Its own data is kept but hidden until you switch back.", ["name": main.name]),
+                             tr("common.confirm"), danger: false) { await model.shareStremio(p, with: main) }
     }
+
+    private func bring(_ main: Profile) {
+        let model = model, p = profile
+        model.center.ask { close in ImportPanel(model: model, from: main, to: p, close: close) }
+    }
+
+    private func handOver() {
+        let model = model, others = heirs
+        model.center.ask { close in TransferPanel(model: model, others: others, close: close) }
+    }
+
+    private func crown() {
+        let model = model, p = profile
+        model.center.confirm(tr("Make this the primary profile"), tr("The primary manages profiles and can't be deleted. Transfer it here to delete the old one."), tr("Set as primary"), danger: false) {
+            // The page is the new primary's to use now.
+            if await model.makePrimary(p) { model.center.pop() }
+        }
+    }
+
+    /// Who could be the primary instead.
+    private var heirs: [Profile] { model.profiles.filter { !$0.kid && !$0.isPrimary } }
 
     private func setKids(_ on: Bool) {
         let id = id
@@ -383,104 +409,5 @@ struct ProfileFields: View {
     private func stepAge(_ by: Int) {
         guard let i = kidAges.firstIndex(of: profile.age ?? kidAge), kidAges.indices.contains(i + by) else { return }
         setAge(kidAges[i + by])
-    }
-}
-
-/// The colours a profile can have, side by side; the picked one has a ring of itself around it.
-private struct ColourDots: View {
-    let picked: String
-    let pick: (String) -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(profileColours, id: \.hex) { c in
-                let on = c.hex.lowercased() == picked.lowercased()
-                Button { pick(c.hex) } label: {
-                    Circle().fill(Color(css: c.hex)).frame(width: 20, height: 20)
-                        .scaleEffect(on ? 0.7 : 1)
-                        .background(Circle().strokeBorder(Color(css: c.hex), lineWidth: 2).opacity(on ? 1 : 0))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(c.name)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
-        }
-        .animation(Motion.quick, value: picked)
-    }
-}
-
-/// The bundled pictures in a grid; arrow keys move, Return picks.
-struct PicturePicker: View {
-    let profile: Profile
-    let own: (Data) -> Void
-    let pick: (String?) -> Void
-    let close: () -> Void
-    @State private var at: Int?
-    @State private var bad = false
-    @FocusState private var focused: Bool
-    private static let columns = 7
-
-    var body: some View {
-        let offered = BundledAvatars.offered(kid: profile.kid)
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text(tr("Pick an avatar")).font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.ink)
-                Spacer()
-                Button(tr("Upload photo"), action: upload).buttonStyle(.setting).keyboardShortcut("o")
-                if profile.avatar != nil || OwnPictures.shared.image(profile.syncId) != nil { Button(tr("common.remove")) { pick(nil) }.buttonStyle(.setting) }
-                Button(tr("common.cancel"), action: close).buttonStyle(.setting).keyboardShortcut(.cancelAction)
-            }
-            if bad { Text(tr("Could not upload image.")).font(.system(size: 13)).foregroundStyle(Theme.danger).transition(.opacity) }
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(72), spacing: 10), count: Self.columns), spacing: 10) {
-                        ForEach(Array(offered.enumerated()), id: \.offset) { i, address in
-                            let lit = at == i || address == profile.avatar
-                            Button { pick(address) } label: {
-                                if let image = BundledAvatars.image(address) {
-                                    Image(nsImage: image).resizable().interpolation(.high).scaledToFill().frame(width: 64, height: 64).clipShape(Circle())
-                                        .padding(4)
-                                        .background(Circle().fill(Theme.ink.opacity(lit ? 0.22 : 0)))
-                                        .scaleEffect(at == i ? 1.08 : 1)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .onHover { if $0 { at = i } }
-                            .id(i)
-                        }
-                    }
-                    .padding(6)
-                }
-                .frame(width: CGFloat(Self.columns) * 82 + 12, height: min(420, CGFloat((offered.count + Self.columns - 1) / Self.columns) * 82 + 12))
-                .onChange(of: at) { _, i in if let i { withAnimation(Motion.quick) { proxy.scrollTo(i) } } }
-            }
-        }
-        .frame(width: CGFloat(Self.columns) * 82 + 12)
-        .animation(Motion.quick, value: at)
-        .focusable()
-        .focusEffectDisabled()
-        .focused($focused)
-        .task { focused = true; try? await Task.sleep(for: .milliseconds(120)); focused = true }
-        .onSideKeys { move($0, offered.count) }
-        .onKeyPress(.upArrow) { move(-Self.columns, offered.count) }
-        .onKeyPress(.downArrow) { move(Self.columns, offered.count) }
-        .onKeyPress(.return) {
-            if let at, offered.indices.contains(at) { pick(offered[at]) }
-            return .handled
-        }
-    }
-
-    private func upload() {
-        pickFiles([.png, .jpeg, .webP, .gif, .heic]) { urls in
-            guard let data = urls.first.flatMap({ try? Data(contentsOf: $0) }), let png = Pictures.png(data, most: 320) else { return withAnimation(Motion.quick) { bad = true } }
-            own(png)
-        }
-    }
-
-    private func move(_ by: Int, _ count: Int) -> KeyPress.Result {
-        guard count > 0 else { return .handled }
-        at = at.map { min(max($0 + by, 0), count - 1) } ?? 0
-        return .handled
     }
 }

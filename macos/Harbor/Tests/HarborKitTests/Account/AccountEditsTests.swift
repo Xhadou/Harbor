@@ -26,17 +26,17 @@ struct AccountEditsTests {
         #expect(first.map(\.name) == ["Sam"] && first[0].isPrimary)
         // An account that has profiles after all gets none added.
         #expect(done(await edits.firstProfile())?.count == 1)
-        let two = try #require(done(await edits.add("Tiya", profiles: first)))
+        let two = try #require(done(await edits.add(named("Tiya", first))))
         #expect(two.map(\.name) == ["Sam", "Tiya"])
         #expect(two[1].color != two[0].color)
-        #expect(await edits.add("   ", profiles: two) == .refused("Couldn't change that profile. It may have changed on another device."))
+        #expect(await edits.add(named("   ", two)) == .refused("Couldn't change that profile. It may have changed on another device."))
     }
 
     @Test func aRemovedProfilesStremioLoginGoesToWhoeverUsedIt() async throws {
         let (account, vault, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add("Ann", profiles: list)))
-        list = try #require(done(await edits.add("Bob", profiles: list)))
+        list = try #require(done(await edits.add(named("Ann", list))))
+        list = try #require(done(await edits.add(named("Bob", list))))
         let (main, ann, bob) = (list[0], list[1], list[2])
         _ = try await account.setShareWith(ann.syncId, nil)
         list = try await account.setShareWith(bob.syncId, ann.syncId)
@@ -63,8 +63,8 @@ struct AccountEditsTests {
     @Test func withoutALoginTheAddonsArePassedOn() async throws {
         let (account, vault, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add("Ann", profiles: list)))
-        list = try #require(done(await edits.add("Bob", profiles: list)))
+        list = try #require(done(await edits.add(named("Ann", list))))
+        list = try #require(done(await edits.add(named("Bob", list))))
         let (main, ann, bob) = (list[0], list[1], list[2])
         _ = try await account.setShareWith(ann.syncId, nil)
         list = try await account.setShareWith(bob.syncId, ann.syncId)
@@ -77,7 +77,7 @@ struct AccountEditsTests {
     @Test func onlyTheRightProfilesMayRemoveOrDelete() async throws {
         let (_, _, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add("Tiya", profiles: list)))
+        list = try #require(done(await edits.add(named("Tiya", list))))
         #expect(await edits.remove(list[0], active: list[1], profiles: list) == .ignored)
         #expect(await edits.deleteAccount(password: "correct horse", active: list[1], profiles: list) == .ignored)
         // The primary can't remove itself, nor the profile that is on.
@@ -88,7 +88,7 @@ struct AccountEditsTests {
     @Test func privilegesFollowThePrimarysSettings() async throws {
         let (_, _, settings, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add("Tiya", profiles: list)))
+        list = try #require(done(await edits.add(named("Tiya", list))))
         let (main, tiya) = (list[0], list[1])
         #expect(await edits.privileges(list) == .default)
         #expect(await !edits.allows(.addProfiles, active: tiya, profiles: list))
