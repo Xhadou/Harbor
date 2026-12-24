@@ -42,9 +42,11 @@ struct Art: View {
     }
 
     private func fetch() async {
-        guard let url, here == nil else { return }
+        guard let url, got == nil || got?.url != url && got?.url != or else { return }
         missing = false
         for address in [url, or].compactMap({ $0 }) {
+            // It may have come between drawing and asking, and the cache may let go of it later: held here, it is drawn and stays.
+            if let image = ImageCache.shared.cached(address, pixels: pixels) { got = Got(url: address, image: image); return }
             let image = await ImageCache.shared.image(address, pixels: pixels)
             guard !Task.isCancelled else { return }
             if let image { return withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image) } }
@@ -85,7 +87,8 @@ struct TitleMark: View {
         .frame(maxWidth: width).frame(height: height, alignment: side)
         .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAddTraits(.isHeader)
         .task(id: logo) {
-            guard let logo, image == nil else { return }
+            guard let logo, got == nil else { return }
+            if let image = ImageCache.shared.cached(logo, pixels: pixels) { got = image; return }
             let i = await ImageCache.shared.image(logo, pixels: pixels)
             guard !Task.isCancelled else { return }
             withAnimation(Motion.quick) { got = i; none = i == nil }

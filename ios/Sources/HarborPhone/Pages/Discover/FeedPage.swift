@@ -47,14 +47,17 @@ struct FeedRows: View {
         let grid = narrowed.flatMap { $0.grid != nil || $0.waits ? $0 : nil }
         let art = grid == nil && !feed.hero.isEmpty && feed.state == .ready
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Theme.rows) {
-                if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
-                    if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks).padding(.bottom, -8) }
-                    if !going.isEmpty { ContinueShelf(items: going, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
-                    if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
-                    if feed.state == .ready { RowGaps(feed: feed, height: height * 0.7) }
-                    ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
-                    foot
+            // The big picture isn't among the lazy rows: made again on the way back up, it cost a frame.
+            VStack(alignment: .leading, spacing: Theme.rows) {
+                if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks).padding(.bottom, -8) }
+                LazyVStack(alignment: .leading, spacing: Theme.rows) {
+                    if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
+                        if !going.isEmpty { ContinueShelf(items: going, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
+                        if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
+                        if feed.state == .ready { RowGaps(feed: feed, height: height * 0.7) }
+                        ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
+                        foot
+                    }
                 }
             }
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)

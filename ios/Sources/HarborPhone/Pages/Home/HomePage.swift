@@ -19,9 +19,13 @@ private struct OwnHome: View {
     var body: some View {
         let parts = app.homeParts, art = parts.first == .hero, bare = !parts.contains { $0 != .hero && $0 != .again && $0 != .episodes }
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Theme.rows) {
-                ForEach(parts) { part($0) }
-                if bare { if app.homeLoading || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
+            // The big picture isn't among the lazy rows: made again on the way back up, it cost a frame.
+            VStack(alignment: .leading, spacing: Theme.rows) {
+                if art { part(.hero) }
+                LazyVStack(alignment: .leading, spacing: Theme.rows) {
+                    ForEach(art ? Array(parts.dropFirst()) : parts) { part($0) }
+                    if bare { if app.homeLoading || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
+                }
             }
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }

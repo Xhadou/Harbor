@@ -82,6 +82,16 @@ struct HomeTests {
         #expect(Portraits(store).picture(film("tt1"), nil)?.tall == true)
     }
 
+    @Test func aFilmAndAShowWithOneNumberKeepTheirOwnPictures() async {
+        let store = MemoryStore(), p = Portraits(store)
+        await p.look(for: "tmdb:movie:7") { "https://pictures.example/film.jpg" }
+        await p.look(for: "tmdb:tv:7") { "https://pictures.example/show.jpg" }
+        for known in [p, Portraits(store)] {
+            #expect(known.picture(film("tmdb:movie:7"), nil)?.url == "https://pictures.example/film.jpg")
+            #expect(known.picture(film("tmdb:tv:7"), nil)?.url == "https://pictures.example/show.jpg")
+        }
+    }
+
     @Test func aTitleWithoutAPortraitHasItsUsualPicture() async {
         let store = MemoryStore(), p = Portraits(store)
         await p.look(for: "tt1") { "" }

@@ -64,7 +64,7 @@ struct HeroPager: View {
     @State private var seen = true
     @State private var here = false
 
-    private var rounds: Int { titles.count > 1 && !spoken ? 200 : 1 }
+    private var rounds: Int { titles.count > 1 && !spoken ? 60 : 1 }
     private var middle: Int { titles.count * (rounds / 2) }
     private var now: Int { titles.isEmpty ? 0 : (at ?? middle) % titles.count }
     private func title(_ slide: Int) -> TitleRef { titles[slide % titles.count] }
@@ -76,9 +76,12 @@ struct HeroPager: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
+            // Not a lazy stack: that one drops the slide in front as soon as it is told to go on, and the page is black
+            // until the next one is there. Only the one in front and its neighbours are made.
+            HStack(spacing: 0) {
                 ForEach(0..<titles.count * rounds, id: \.self) { i in
-                    slide(title(i), at: i).containerRelativeFrame(.horizontal).accessibilityHidden(i != (at ?? middle))
+                    Group { if abs(i - (at ?? middle)) <= 1 { slide(title(i), at: i) } else { Color.clear } }
+                        .frame(width: width, height: height).accessibilityHidden(i != (at ?? middle))
                 }
             }
             .scrollTargetLayout()
@@ -103,7 +106,8 @@ struct HeroPager: View {
 
     private func step(_ by: Int) {
         let next = (at ?? middle) + by
-        guard (0..<titles.count * rounds).contains(next) else { return }
+        // Past the last: the first of the round in the middle is the same title.
+        guard (0..<titles.count * rounds).contains(next) else { return at = middle }
         withAnimation(Motion.pick(.smooth(duration: 0.8), reduce: reduceMotion)) { at = next }
     }
 
