@@ -55,6 +55,18 @@ struct ReleaseDaysTests {
         #expect(ReleaseMonth(year: 2026, month: 2, releases: [], clock: clock()).days[0].date == "2026-02-01")
     }
 
+    /// The episode's own score before the show's; none where neither has one.
+    @Test func theScoreIsTheEpisodesOwn() {
+        var r = release("a", "d")
+        #expect(r.score == nil)
+        r.title.imdbRating = "8.1"
+        #expect(r.score == 8.1)
+        r.vote = 6.4
+        #expect(r.score == 6.4)
+        r.vote = 0
+        #expect(r.score == nil)
+    }
+
     @Test func filters() {
         let list = [release("m", "d", type: "movie", name: "The Film!"), release("s", "d", name: "Show"), release("a", "d", anime: true)]
         #expect(ReleaseFilter()(list).count == 3)

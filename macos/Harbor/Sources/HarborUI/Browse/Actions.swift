@@ -45,9 +45,12 @@ extension AppModel {
     }
 
     /// Play's word on a card: whether it carries on from a place.
-    func playWord(_ t: TitleRef) -> String {
+    func playWord(_ t: TitleRef) -> String { isPartWay(t) ? tr("Resume") : tr("Play") }
+
+    /// Begun, and carried on with when it is played.
+    func isPartWay(_ t: TitleRef) -> Bool {
         let ids = names(t.id)
-        return home.continueWatching.contains { ids.contains($0.title.id) && $0.upNext != true } && flag("resumePlayback") ? tr("Resume") : tr("Play")
+        return home.continueWatching.contains { ids.contains($0.title.id) && $0.upNext != true } && flag("resumePlayback")
     }
 
     func save(_ t: TitleRef, _ on: Bool) {
