@@ -110,7 +110,6 @@ struct MotionCompare: View {
                 side(tr("Smoothing off"), smooth: false)
                 side(tr("Smoothing on"), smooth: true)
             }
-            .environment(\.layoutDirection, .leftToRight)
         }
         .onScrollVisibilityChange(threshold: 0.1) { inView = $0 }
         .task { if picture == nil { picture = DemoPictures.coast.flatMap(NSImage.init(contentsOf:)) } }
