@@ -30,6 +30,10 @@ extension SettingsCatalog {
             segments("playerDisplayPanel", trKey("Display panel"), trKey("Pick OLED for perfect-black panels to unlock shadow detail in tonemapped HDR."),
                      [("auto", trKey("Auto")), ("oled", "OLED"), ("lcd", "LCD")], shown: { $0.flag("playerHdrToSdr") }),
         ]),
+        SettingsSection(group: trKey("Casting"), rows: [
+            SettingsRow(id: "cast.compatibility", label: trKey("Device compatibility"),
+                        desc: trKey("Harbor checks the receiving device and uses ffmpeg when the stream needs conversion."), control: .value(trKey("Automatic"))),
+        ]),
     ] + bandwidth)
 
     static let volumePopUp = SettingsSection(title: trKey("Volume pop-up"), rows: [
@@ -42,7 +46,8 @@ extension SettingsCatalog {
 
     static let trailerTab = SettingsTab(id: "trailers", label: trKey("Trailers"), sections: [
         SettingsSection(title: trKey("Trailer quality"), subtitle: trKey("Choose trailer playback quality."), rows: [
-            menu("trailerQuality", trKey("Playback quality"), trKey("Auto follows your connection speed."), trailerSizes),
+            menu("trailerQuality", trKey("Playback quality"),
+                 trKey("How sharp trailers play. Auto follows your connection speed, and the Watch Trailer button targets 1080p. Pick 1080p or Best (up to 4K when the source has it) to force higher. 1080p and Best merge separate video and audio with the bundled ffmpeg, so they take a beat longer to start."), trailerSizes),
             toggle("detailTrailerAutoplay", trKey("Auto-play trailer on detail pages"),
                    trKey("Plays a muted trailer in the backdrop when you open a title. Click the speaker to unmute. Falls back to the image when no trailer is available.")),
             menu("autoplayTrailerQuality", trKey("Autoplay trailer resolution"),
@@ -171,23 +176,50 @@ extension SettingsCatalog {
 
     // MARK: P2P
 
+    static let isStrictRemote: @MainActor (AppModel) -> Bool = { RemoteServer(settings: $0.settings)?.strict == true }
+
+    static let strictRemote = toggle("remoteStreamServerStrict", trKey("Use exclusively (never fall back to local)"),
+                                     trKey("If the remote server is unavailable, stop playback instead of streaming over P2P from this device."), shown: { RemoteServer(settings: $0.settings) != nil })
+
+    private static let p2pConsent: SettingsRow = {
+        var r = toggle("p2pAutoConsent", trKey("Auto-confirm peer-to-peer streaming"), trKey("Start eligible peer-to-peer streams without asking for confirmation each time."))
+        r.says = { $0.flag("torrentsDisabled") ? tr("Nothing left to confirm while P2P is disabled.") : nil }
+        return r
+    }()
+
     static let torrents = SettingsPage(id: "p2p", label: trKey("P2P & servers"), symbol: "point.3.connected.trianglepath.dotted", more: true, tabs: [
         SettingsTab(id: "engine", label: trKey("Engine"), sections: [
             SettingsSection(title: trKey("Local engine"), subtitle: trKey("Built-in peer-to-peer streaming, served from your own machine."), rows: [
                 toggle("p2p.status", trKey("Engine status")), toggle("p2p.restart", trKey("Restart engine")), toggle("p2p.clear", trKey("Clear & restart")),
                 toggle("p2p.test", trKey("Run self-test")), toggle("p2p.copy", trKey("Copy diagnostics")), toggle("p2p.folder", trKey("Reveal engine folder")),
             ], view: .torrentEngine),
+            SettingsSection(view: .note(trKey("P2P is disabled. Uncached streams will not play unless they come from a debrid service or a direct link. To use P2P, toggle this off.")),
+                            shown: { $0.flag("torrentsDisabled") }),
             SettingsSection(group: trKey("P2P streaming"), rows: [
                 toggle("torrentsDisabled", trKey("Disable P2P entirely"),
                        trKey("Harbor will not start the P2P engine, contact trackers, or run DHT. Use this if you only want debrid and direct links. Turn off to re-enable P2P streaming.")),
-                toggle("directTorrentStream", trKey("Local P2P streaming"),
-                       trKey("Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them."),
-                       shown: { !$0.flag("torrentsDisabled") }),
-                toggle("p2pAutoConsent", trKey("Auto-confirm peer-to-peer streaming"),
-                       trKey("Start eligible peer-to-peer streams without asking for confirmation each time."), shown: { !$0.flag("torrentsDisabled") && $0.flag("directTorrentStream") }),
-                toggle("playerP2pChip", trKey("Show P2P status chip"),
-                       trKey("Peers, speed and progress on the player while a P2P stream plays. Sits top left, clear of the exit button."), shown: { !$0.flag("torrentsDisabled") }),
+                locked(locked(toggle("directTorrentStream", trKey("Local P2P streaming"),
+                                     trKey("Let Harbor stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.")),
+                              trKey("Disabled while strict remote streaming is on"), isStrictRemote),
+                       trKey("Disabled because P2P is disabled above")) { $0.flag("torrentsDisabled") },
+                p2pConsent,
             ]),
+            SettingsSection(group: trKey("Behavior"), rows: [
+                toggle("playerP2pChip", trKey("Show P2P status chip"),
+                       trKey("Peers, speed and progress on the player while a P2P stream plays. Sits top left, clear of the exit button.")),
+                toggle("keepStreamDownloadsInBackground", trKey("Keep downloading after you leave"),
+                       trKey("When off, a P2P transfer stops the moment you close or switch the stream, so nothing keeps downloading in the background. Turn on to let it keep going after you leave; manage or pause those from the Downloads tab.")),
+                toggle("deferTorrentEngine", trKey("Only start the P2P engine when needed"),
+                       trKey("Harbor normally starts its P2P engine at launch so the first P2P stream connects faster. That keeps a DHT node running and talking to the network even when you are not watching anything. Turn this on if you are on a metered or limited connection: the engine then starts the first time you actually play a P2P stream. Takes effect next launch.")),
+            ]),
+        ]),
+        SettingsTab(id: "server", label: trKey("Server"), sections: [
+            SettingsSection(title: trKey("Your streaming server address"),
+                            subtitle: trKey("To stream from this computer on another device, copy its local network address and enter it in Remote streaming server on that device."),
+                            rows: [toggle("server.state", trKey("Streaming server")), toggle("server.address", trKey("Addresses"))], view: .made { AnyView(ServerAddressPart(model: $0)) }),
+            SettingsSection(title: trKey("Remote streaming server"),
+                            subtitle: trKey("Point Harbor at a streaming server on another machine, like the Stremio service on a home server. P2P streams download and play from that machine instead of this one."),
+                            rows: [toggle("remoteStreamServerUrl", trKey("Server address")), strictRemote, toggle("remote.test", trKey("Test connection"))], view: .made { AnyView(RemoteServerPart(model: $0)) }),
         ]),
     ])
 
@@ -267,6 +299,13 @@ extension SettingsCatalog {
     ])
 
     // MARK: Privacy
+
+    static let webPages = SettingsSection(rows: [
+        SettingsRow(id: "blockTrackers", label: trKey("Block ads & trackers"), says: {
+            ($0.flag("blockTrackers") ? tr("Watching for ad, analytics, and tracking requests. Harbor itself sends zero telemetry.") : tr("Ad, analytics, and tracking requests pass through untouched."))
+                + " " + tr("This is about the web pages addons are set up on, the only ones shown inside Harbor.")
+        }),
+    ])
 
     static let discord: [SettingsSection] = [
         SettingsSection(title: trKey("Discord Rich Presence"), subtitle: trKey("Control what appears on your Discord profile while you use Harbor."), rows: [

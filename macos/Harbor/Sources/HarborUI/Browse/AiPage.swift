@@ -15,6 +15,8 @@ final class AiDesk {
     /// The services there is a key for. The keys themselves are read when one is used.
     private(set) var ready: Set<AiChoice.Service> = []
     private(set) var offered: [AiChoice.Service: Set<String>] = [:]
+    /// When each was asked what it offers; asked again after six hours (ai-models.ts).
+    @ObservationIgnored private var since: [AiChoice.Service: Date] = [:]
     @ObservationIgnored private weak var app: AppModel?
     @ObservationIgnored private let search: AiSearch
     @ObservationIgnored private var asked = ""
@@ -35,7 +37,9 @@ final class AiDesk {
         var found = Set<AiChoice.Service>()
         for s in [AiChoice.Service.openRouter, .groq] where await app.sealedKey(s.keyField) != nil { found.insert(s) }
         if found != ready { withAnimation(Motion.quick) { ready = found } }
-        for s in found where offered[s] == nil { if let list = await search.offered(s, key: s == .groq ? app.sealedKey(s.keyField) : nil) { offered[s] = list } }
+        for s in found where since[s].map({ Date.now.timeIntervalSince($0) > 6 * 3600 }) ?? true {
+            if let list = await search.offered(s, key: s == .groq ? app.sealedKey(s.keyField) : nil) { offered[s] = list; since[s] = .now }
+        }
     }
 
     func pick(_ m: AiModel, at s: AiChoice.Service) {

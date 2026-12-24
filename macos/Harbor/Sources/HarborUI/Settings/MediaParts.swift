@@ -18,7 +18,7 @@ struct ChoicesPart: View {
                 SettingLine(id: "\(field).\(c.value)", title: tr(c.label), desc: c.desc.map { tr($0) }, press: { model.change(field, .string(c.value)) }) {
                     Dot(on: now == c.value)
                 } control: {
-                    if c.recommended { Text(tr("Recommended")).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkSubtle) }
+                    if let w = c.tag.map({ tr($0) }) ?? (c.recommended ? tr("Recommended") : nil) { Text(w).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkSubtle) }
                 }
             }
         }

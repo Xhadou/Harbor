@@ -37,9 +37,10 @@ struct HomeLanguagesPart: View {
 struct MetaSourcesPart: View {
     let model: AppModel
     @State private var section = MetaSources.Section.title
+    @State private var held: CarriedLine?
 
     var body: some View {
-        let sources = MetaSources(model.settings, addons: model.addons, tmdb: model.browse?.hasKey == true)
+        let sources = MetaSources(model.settings, addons: model.addons, tmdb: model.browse?.hasKey == true, fanart: model.browse?.fanart != nil)
         let list = sources.chain(section)
         VStack(alignment: .leading, spacing: 16) {
             FlowLine(spacing: 8) {
@@ -55,20 +56,27 @@ struct MetaSourcesPart: View {
                 SettingLines {
                     ForEach(Array(list.enumerated()), id: \.element.id) { i, s in
                         SettingLine(id: "source.\(s.id)", title: s.name, step: { move(list, i, $0) }) {
-                            Text("\(i + 1)").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 18, alignment: .leading)
+                            DragGrip(id: s.id, order: list.map(\.id), held: $held, reduce: model.reduceMotion) { move(list, $0, $1 - $0) }
                         } control: {
                             HStack(spacing: 2) {
                                 SettingIcon(symbol: "chevron.up", label: tr("Move up")) { move(list, i, -1) }.disabled(i == 0)
                                 SettingIcon(symbol: "chevron.down", label: tr("Move down")) { move(list, i, 1) }.disabled(i == list.count - 1)
                             }
                         }
+                        .carried(s.id, held)
                     }
                 }
                 .id(section)
                 .transition(.opacity)
             }
-            Text(tr("Only configured providers appear here. Episode and season numbering is kept from one source at a time."))
-                .font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
+            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                Text(tr("Only configured providers appear here. Episode and season numbering is kept from one source at a time."))
+                    .font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if sources.isPlaced(section) {
+                    Button(tr("Reset section")) { model.change("metadataSources", MetaSources.placing(model.settings, section, nil)) }.buttonStyle(.setting).fixedSize().transition(.opacity)
+                }
+            }
         }
         .padding(.top, 8)
         .animation(Motion.quick, value: list)
@@ -87,9 +95,7 @@ struct MetaSourcesPart: View {
     }
 
     private func move(_ list: [MetaSources.Source], _ i: Int, _ by: Int) {
-        guard list.indices.contains(i + by) else { return }
-        var ids = list.map(\.id)
-        ids.swapAt(i, i + by)
-        model.change("metadataSources", MetaSources.placing(model.settings, section, ids))
+        guard by != 0, list.indices.contains(i + by) else { return }
+        model.change("metadataSources", MetaSources.placing(model.settings, section, list.map(\.id).moving(i, to: i + by)))
     }
 }

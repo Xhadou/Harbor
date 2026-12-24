@@ -15,6 +15,7 @@ extension SettingsCatalog {
                trKey("By default, addon rails that duplicate the built-in ones (Trending, Popular, Top Rated, etc.) are merged so you don't see the same row twice. Turn this on to show every one, duplicates and all.")),
         toggle("homeNewEpisodes", trKey("New Episodes row"),
                trKey("Adds a row under Continue Watching listing episodes that aired recently for shows you were already watching. Dismiss them one at a time or clear the whole row. Off by default.")),
+        smoothScroll,
     ]
 
     static let continueRows = SettingsSection(title: trKey("Continue Watching"), rows: [
@@ -32,30 +33,31 @@ extension SettingsCatalog {
                trKey("Only show Continue Watching for the profile that's active. Each profile sees just its own progress, so what you watch stays hidden from the other profiles that share this Stremio account.")),
     ])
 
-    private static let shared: @MainActor (AppModel) -> Bool = { !$0.flag("cwPerProfile") }
+    private static let alone: @MainActor (AppModel) -> Bool = { $0.flag("cwPerProfile") }
+    private static let aloneWords = trKey("Unavailable while Continue Watching is kept private to each profile.")
 
-    private static func source(_ key: String, _ label: String, _ desc: String, on: Bool, shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }) -> SettingsRow {
+    private static func source(_ key: String, _ label: String, _ desc: String, on: Bool, alone why: String? = nil) -> SettingsRow {
         var row = toggle("cwSources.\(key)", label, desc)
-        row.shown = shown
         row.get = { .bool($0.setting("cwSources")?.object?[key]?.bool ?? on) }
         row.set = { m, v in
             var all = m.setting("cwSources")?.object ?? [:]
             all[key] = v
             m.change("cwSources", .object(all))
         }
-        return row
+        return why.map { locked(row, $0, alone) } ?? row
     }
 
     static let continueSources = SettingsSection(title: trKey("Continue Watching sources"),
         subtitle: trKey("Choose which services feed your Continue Watching row. Turn on as many as you like and Harbor merges them, keeping the most recent progress for each title. What you watch is still scrobbled to every connected service regardless of what you pick here."), rows: [
-        source("library", trKey("Harbor library"), trKey("Your own Harbor account progress. The primary source for almost everyone."), on: true, shown: shared),
+        source("library", trKey("Harbor library"), trKey("Your own Harbor account progress. The primary source for almost everyone."), on: true, alone: aloneWords),
         source("local", trKey("Downloads"), trKey("Titles you are part-way through in your local downloads, even offline."), on: true),
-        source("trakt", trKey("Trakt progress"), trKey("Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account."), on: false, shown: shared),
-        source("simkl", trKey("Simkl progress"), trKey("Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account."), on: false, shown: shared),
-        source("publicmetadb", trKey("PublicMetaDB progress"), trKey("Pulls what you have part-watched on PublicMetaDB into the row, marked with the PublicMetaDB logo. Requires a connected PublicMetaDB account."), on: false, shown: shared),
-        { var r = toggle("cwClearProviderProgress", trKey("Also clear provider playback progress"),
-                         trKey("When you dismiss a Continue Watching card, also delete its saved playback position from every connected provider. Watch history, ratings, and watchlist statuses are unchanged."))
-          r.shown = shared; return r }(),
+        source("trakt", trKey("Trakt progress"), trKey("Pulls what you have part-watched on Trakt into the row, marked with the Trakt logo. Requires a connected Trakt account."), on: false,
+               alone: trKey("Unavailable while Continue Watching is kept private to each profile, because Trakt progress is shared across every profile on this account.")),
+        source("simkl", trKey("Simkl progress"), trKey("Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account."), on: false,
+               alone: trKey("Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.")),
+        source("publicmetadb", trKey("PublicMetaDB progress"), trKey("Pulls what you have part-watched on PublicMetaDB into the row, marked with the PublicMetaDB logo. Requires a connected PublicMetaDB account."), on: false, alone: aloneWords),
+        locked(toggle("cwClearProviderProgress", trKey("Also clear provider playback progress"),
+                         trKey("When you dismiss a Continue Watching card, also delete its saved playback position from every connected provider. Watch history, ratings, and watchlist statuses are unchanged.")), aloneWords, alone),
     ])
 
     /// "90 days", as the app's language counts them.

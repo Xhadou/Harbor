@@ -18,9 +18,10 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
         center?.delegate = self
     }
 
-    func ask() async {
-        do { _ = try await center?.requestAuthorization(options: quiet ? [.alert, .provisional] : [.alert]) }
-        catch { log.warning("notifications not allowed: \(error.localizedDescription, privacy: .public)") }
+    /// Whether macOS lets Harbor speak; asks the first time.
+    @discardableResult func ask() async -> Bool {
+        do { return try await center?.requestAuthorization(options: quiet ? [.alert, .provisional] : [.alert]) ?? true }
+        catch { log.warning("notifications not allowed: \(error.localizedDescription, privacy: .public)"); return false }
     }
 
     /// The sound, if any, is the reminder's own.

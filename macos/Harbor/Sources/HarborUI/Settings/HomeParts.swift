@@ -9,7 +9,7 @@ struct AppLanguagePart: View {
         SettingLines {
             ForEach(Words.languages) { l in
                 let on = model.language == l.code
-                SettingLine(id: "language.\(l.code)", title: l.nativeLabel, desc: l.code == "ar" ? "\(tr("Arabic")) · \(tr("Right to left"))" : nil, press: { model.change("uiLanguage", .string(l.code)) }) {
+                SettingLine(id: "language.\(l.code)", title: l.nativeLabel, desc: l.code == "ar" ? "\(tr("Arabic")) · \(tr("Right to left"))" : tr(l.label), press: { model.change("uiLanguage", .string(l.code)) }) {
                     Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink).opacity(on ? 1 : 0)
                 }
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -24,7 +24,8 @@ struct LanguageListPart: View {
     let field: String
     /// Whether the title's own language can be asked for.
     let original: Bool
-    @State private var opener = MenuOpener()
+    @State private var adding = false
+    @State private var held: CarriedLine?
 
     private var picked: [String] { (model.setting(field)?.array ?? []).compactMap(\.text) }
 
@@ -37,7 +38,10 @@ struct LanguageListPart: View {
                 SettingLines {
                     ForEach(Array(list.enumerated()), id: \.element) { i, l in
                         SettingLine(id: "\(field).\(l)", title: name(l), step: { move(i, $0) }) {
-                            Text("\(i + 1)").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 18, alignment: .leading)
+                            HStack(spacing: 8) {
+                                DragGrip(id: l, order: list, held: $held, reduce: model.reduceMotion) { put(picked.moving($0, to: $1)) }
+                                if let f = Flags.language(l) { Text(verbatim: f).font(.system(size: 18)).accessibilityHidden(true) }
+                            }
                         } control: {
                             HStack(spacing: 2) {
                                 SettingIcon(symbol: "chevron.up", label: tr("Move up")) { move(i, -1) }.disabled(i == 0)
@@ -45,12 +49,15 @@ struct LanguageListPart: View {
                                 SettingIcon(symbol: "xmark", label: tr("Remove {language}", ["language": name(l)]), danger: true) { put(list.filter { $0 != l }) }
                             }
                         }
+                        .carried(l, held)
                     }
                 }
             }
-            MenuButton(label: tr("Add language"), items: ((original ? ["Original"] : []) + settingsLanguages).filter { !list.contains($0) }.map { l in
-                .init(title: name(l)) { put(picked + [l]) }
-            }, opener: opener)
+            Button { adding = true } label: { MenuButtonLabel(text: tr("Add language")) }.buttonStyle(.plain).fixedSize()
+                .panelPopover(isPresented: $adding) {
+                    PickList(options: ((original ? ["Original"] : []) + settingsLanguages).filter { !list.contains($0) }.map { .init(value: $0, label: name($0), note: nil, mark: Flags.language($0)) },
+                             picked: "", logos: false, prompt: tr("Search languages")) { adding = false; put(picked + [$0]) }
+                }
         }
         .animation(Motion.quick, value: list)
     }

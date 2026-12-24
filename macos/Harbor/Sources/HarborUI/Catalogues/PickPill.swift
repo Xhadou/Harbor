@@ -9,6 +9,8 @@ struct PickPill<Value: Hashable>: View {
         var note: String?
         var logo: String?
         var count: Int?
+        /// A flag, before the name.
+        var mark: String?
         var id: Value { value }
     }
 
@@ -43,10 +45,11 @@ struct PickPill<Value: Hashable>: View {
     }
 }
 
-private struct PickList<Value: Hashable>: View {
+struct PickList<Value: Hashable>: View {
     let options: [PickPill<Value>.Option]
     let picked: Value
     let logos: Bool
+    var prompt: String?
     let pick: (Value) -> Void
     @State private var query = ""
     @State private var lit: Value?
@@ -61,7 +64,7 @@ private struct PickList<Value: Hashable>: View {
     var body: some View {
         let searches = options.count > 6
         VStack(spacing: 8) {
-            if searches { AddonField(prompt: tr("Search"), text: $query, symbol: "magnifyingglass", focus: $typing) { (found.first { $0.value == lit } ?? found.first).map { pick($0.value) } } }
+            if searches { AddonField(prompt: prompt ?? tr("Search"), text: $query, symbol: "magnifyingglass", focus: $typing) { (found.first { $0.value == lit } ?? found.first).map { pick($0.value) } } }
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
                     LazyVStack(spacing: 2) {
@@ -94,6 +97,7 @@ private struct PickList<Value: Hashable>: View {
         Button { pick(o.value) } label: {
             HStack(spacing: 10) {
                 if logos { SourceLogo(logo: o.logo, name: o.note ?? o.label, size: 24) }
+                if let m = o.mark { Text(verbatim: m).font(.system(size: 17)).frame(width: 24).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(o.label).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                     if let n = o.note { Text(n).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }

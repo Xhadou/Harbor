@@ -4,6 +4,7 @@ import SwiftUI
 /// Settings › Sources › Sorting: which addon's results lead (stream-priority-card.tsx).
 struct StreamPriorityPart: View {
     let model: AppModel
+    @State private var held: CarriedLine?
 
     private struct Entry: Identifiable {
         var key: String
@@ -26,7 +27,7 @@ struct StreamPriorityPart: View {
                 SettingLines {
                     ForEach(Array(list.enumerated()), id: \.element.id) { i, e in
                         SettingLine(id: "priority.\(e.key)", title: e.name, desc: e.installed ? nil : tr("Not installed"), step: { move(list, i, $0) }) {
-                            Text("\(i + 1)").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 18, alignment: .leading)
+                            DragGrip(id: e.key, order: list.map(\.key), held: $held, reduce: model.reduceMotion) { put(list.moving($0, to: $1)) }
                         } control: {
                             HStack(spacing: 2) {
                                 if !e.installed { SettingIcon(symbol: "xmark", label: tr("Remove from list"), danger: true) { put(list.filter { $0.key != e.key }) } }
@@ -35,6 +36,7 @@ struct StreamPriorityPart: View {
                             }
                         }
                         .opacity(e.installed ? 1 : 0.6)
+                        .carried(e.key, held)
                     }
                 }
             }
@@ -94,6 +96,7 @@ struct StreamFiltersPart: View {
             if list.isEmpty {
                 Text(tr("Create your first filter with the stream quality you prefer.")).font(.system(size: 14)).foregroundStyle(Theme.inkMuted)
             }
+            Text(tr("A filter applies everywhere Harbor picks a stream: the source picker and the instant pick.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).fixedSize(horizontal: false, vertical: true)
             Button(tr("New filter")) { model.center.push(.filter(UUID().uuidString.lowercased())) }.buttonStyle(.settingMain)
         }
         .animation(Motion.quick, value: list.map(\.id))
@@ -159,14 +162,18 @@ struct StreamFilterEditorPart: View {
             SettingLines {
                 toggle("filter.hdr", tr("HDR only"), tr("Match Dolby Vision, HDR10 and HLG streams."), \.requireHdr)
                 toggle("filter.cached", tr("Cached only"), tr("Match streams marked as cached or already in your debrid library."), \.cachedOnly)
-                number("filter.seeds", tr("Minimum seeders"), \.minSeeders, 0...200, 5) { $0 > 0 ? "\(Int($0))+" : tr("Any") }
-                number("filter.size", tr("Maximum size (GB)"), \.maxSizeGb, 0...100, 1) { $0 > 0 ? tr("{n} GB", ["n": Int($0)]) : tr("Any") }
+                number("filter.seeds", tr("Minimum seeders"), tr("Excludes streams with fewer seeders or no seeder count. Leave blank or enter 0 for any."), \.minSeeders, 0...200, 5) { $0 > 0 ? "\(Int($0))+" : tr("Any") }
+                number("filter.size", tr("Maximum size (GB)"), tr("Unknown sizes still match. Leave blank or enter 0 for any."), \.maxSizeGb, 0...100, 1) { $0 > 0 ? tr("{n} GB", ["n": Int($0)]) : tr("Any") }
+            }
+            if CustomStreamFilters.isEmpty(f) {
+                Text(tr("No preferences selected. This filter matches every stream.")).font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).transition(.opacity)
             }
             HStack(spacing: 10) {
                 Button(saved == nil ? tr("Create") : tr("common.save")) { save(f) }.buttonStyle(.settingMain).disabled(saved == f)
                 if let saved { Button(tr("Delete filter")) { model.removeFilter(saved, over: done != nil, then: done ?? { model.center.pop() }) }.buttonStyle(.settingDanger) }
             }
         }
+        .animation(Motion.quick, value: CustomStreamFilters.isEmpty(f))
         .onAppear { if draft == nil { draft = model.streamFilter(id) ?? CustomStreamFilter(id: id, name: "") } }
     }
 
@@ -193,14 +200,14 @@ struct StreamFilterEditorPart: View {
         }
     }
 
-    private func number(_ id: String, _ title: String, _ path: WritableKeyPath<CustomStreamFilter, Double?>, _ range: ClosedRange<Double>, _ step: Double,
+    private func number(_ id: String, _ title: String, _ desc: String, _ path: WritableKeyPath<CustomStreamFilter, Double?>, _ range: ClosedRange<Double>, _ step: Double,
                         text: (Double) -> String) -> some View {
         let now = draft?[keyPath: path] ?? 0
         let put: (Double) -> Void = { v in
             let r = min(max((v / step).rounded() * step, range.lowerBound), range.upperBound)
             draft?[keyPath: path] = r > 0 ? r : nil
         }
-        return SettingLine(id: id, title: title, step: { put(now + Double($0) * step) }) {
+        return SettingLine(id: id, title: title, desc: desc, step: { put(now + Double($0) * step) }) {
             SliderControl(value: min(now, range.upperBound), range: range, step: step, text: text(now), slide: put)
         }
     }

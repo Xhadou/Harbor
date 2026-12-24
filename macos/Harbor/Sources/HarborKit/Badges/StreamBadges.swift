@@ -161,6 +161,12 @@ public struct StreamBadges: Equatable, Sendable {
     public static func alias(_ name: String) -> String? { aliases[name.trimmed.lowercased().replacing(/[^A-Za-z0-9_+.:\s\-]/, with: "").trimmed] }
 
     public static func label(_ kind: String) -> String { labels[kind] ?? kind }
+    /// What a release of this name would be marked with (preview.tsx).
+    public static func kinds(ofName name: String) -> [String] {
+        var s = AddonStream(addonId: "", addonName: "")
+        s.title = name
+        return kinds(of: ScoredStream(parsed: StreamParser.parse(s), score: 0, reasons: [], tier: .rough))
+    }
 
     public static func kinds(of s: ScoredStream) -> [String] {
         let p = s.parsed
