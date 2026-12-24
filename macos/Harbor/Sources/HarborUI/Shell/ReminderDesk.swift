@@ -15,6 +15,10 @@ final class ReminderDesk {
     /// Shows with news since the Calendar was last open.
     private(set) var unseen: [String] = []
 
+    /// The phone isn't running when an episode comes out: it plans its notices ahead, and is told here when there is
+    /// something else to plan. Nil: news is said when it is seen.
+    @ObservationIgnored var changed: (() -> Void)?
+
     static let first = Duration.seconds(25), every = Duration.seconds(6 * 60 * 60)
 
     init(app: AppModel) {
@@ -31,6 +35,7 @@ final class ReminderDesk {
         profile = p?.syncId
         all = profile.map(store.all) ?? [:]
         unseen = profile.map(store.unseen) ?? []
+        changed?()
         guard let mine = profile else { return }
         round = Task { [weak self] in
             var wait = Self.first
@@ -49,10 +54,16 @@ final class ReminderDesk {
         keep()
         app.say(was ? tr("Reminder updated") : tr("Reminder set"), "alarm")
         Task {
-            await app.notices.ask()
+            if changed == nil { await app.notices.ask() }
             // What is out already isn't news: note it now, while the answer is at hand.
             if r.seenKeys == nil, let mine = profile { await look(mine, only: r.id) }
         }
+    }
+
+    /// Looks now and not when it is next due.
+    func lookNow() {
+        guard let mine = profile else { return }
+        Task { await look(mine) }
     }
 
     func remove(_ id: String) {
@@ -64,7 +75,7 @@ final class ReminderDesk {
 
     func clearUnseen() { if !unseen.isEmpty { mark([]) } }
 
-    private func keep() { if let profile { store.keep(all, profile) } }
+    private func keep() { if let profile { store.keep(all, profile) }; changed?() }
     private func mark(_ ids: [String]) { unseen = ids; if let profile { store.keepUnseen(ids, profile) } }
 
     private func look(_ mine: String, only: String? = nil) async {
@@ -73,7 +84,7 @@ final class ReminderDesk {
             // Changed or taken off while the addon answered.
             guard profile == mine, var now = all[id] else { continue }
             let news = now.look(at: meta.videos)
-            if now != all[id] { all[id] = now; keep() }
+            if now != all[id] { all[id] = now; store.keep(all, mine) }
             if let news { tell(now, news) }
         }
     }
@@ -85,9 +96,11 @@ final class ReminderDesk {
         case .episodes(let n): tr("{n} new episodes are out", ["n": n])
         }
         log.info("a reminder had news")
-        play(r.tone)
-        app.notices.tell(r.name, words, about: SharedTitle(type: "series", id: r.id))
-        if app.inView { app.say("\(r.name): \(words)", "alarm") }
+        if changed == nil {
+            play(r.tone)
+            app.notices.tell(r.name, words, about: SharedTitle(type: "series", id: r.id))
+            if app.inView { app.say("\(r.name): \(words)", "alarm") }
+        }
         if !unseen.contains(r.id) { mark(unseen + [r.id]) }
     }
 

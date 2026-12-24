@@ -22,7 +22,29 @@ final class HomeDesk {
     var copies: CopyQuestion?
 
     func tell(_ title: String, _ text: String) { question = Question(title: title, text: text) }
-    func close() { question = nil; copies = nil }
+    func close() { question = nil; copies = nil; leaving?.cancel(); undo = nil }
+
+    /// What was just removed, for a few seconds.
+    private(set) var undo: UndoOffer?
+    @ObservationIgnored private var leaving: Task<Void, Never>?
+
+    func offer(_ words: String, _ symbol: String, action: String = tr("Undo"), _ back: @escaping () -> Void) {
+        leaving?.cancel()
+        withAnimation(Motion.open) { undo = UndoOffer(words: words, symbol: symbol, action: action, back: back) }
+        AccessibilityNotification.Announcement(words).post()
+        // With VoiceOver on, finding the button takes longer than seeing it.
+        leaving = Task {
+            guard (try? await Task.sleep(for: .seconds(UIAccessibility.isVoiceOverRunning ? 20 : 6))) != nil else { return }
+            withAnimation(Motion.close) { undo = nil }
+        }
+    }
+
+    func takeBack() {
+        guard let u = undo else { return }
+        leaving?.cancel()
+        withAnimation(Motion.close) { undo = nil }
+        u.back()
+    }
     /// Gone at once, where the player opens over it.
     func drop() { close() }
 }

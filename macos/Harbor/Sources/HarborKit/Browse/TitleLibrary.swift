@@ -1,7 +1,7 @@
 import Foundation
 
 /// A profile's library as last read.
-public struct ProfileLibrary: Hashable, Sendable {
+public struct ProfileLibrary: Hashable, Codable, Sendable {
     /// What the profile saved, newest first.
     public var saved: [LibraryEntry] = []
     /// What it watched or began, last watched first.
