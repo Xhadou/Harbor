@@ -30,6 +30,8 @@ struct ScoresPart: View {
             .animation(Motion.quick, value: anime.shown(model))
             Text(tr("The first score a title has, from the top of this list, is shown under its name.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            Text(tr("A title's page shows two of these: IMDb and Rotten Tomatoes, or the next best it has. An anime's page shows three, MyAnimeList first.")).font(.system(size: 13)).foregroundStyle(Theme.inkSubtle)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

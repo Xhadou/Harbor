@@ -163,13 +163,13 @@ struct TitleLine: View {
     }
 }
 
-/// The scores, with a hairline between them.
+/// The scores, with a hairline between them; they stay together on one line.
 private struct ScoreRow: View {
     let scores: [TitleScore]
     let nav: CardNav
 
     var body: some View {
-        FlowLine(spacing: 12) {
+        HStack(spacing: 12) {
             ForEach(scores) { s in
                 let said = s.source.said, help = [said.name, said.of].compactMap { $0 }.joined(separator: "\n")
                 HStack(spacing: 12) {
@@ -189,6 +189,6 @@ private struct ScoreRow: View {
             ScoreMark(source: s.source, score: s)
             if s.source != .metacritic { Text(verbatim: s.text).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.ink.opacity(0.9)) }
         }
-        .frame(height: 19)
+        .frame(height: 19).fixedSize()
     }
 }

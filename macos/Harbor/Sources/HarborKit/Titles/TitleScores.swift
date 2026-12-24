@@ -50,13 +50,21 @@ public struct TitleScore: Hashable, Sendable, Identifiable {
     public enum Band: Sendable { case good, fair, poor }
     public var band: Band { number >= 61 ? .good : number >= 40 ? .fair : .poor }
 
-    /// Those there are of the ones the profile shows on title pages.
+    /// Which scores a page would rather show, the first ones first: for an anime those of the people
+    /// who watch anime, for a film the critics', and for a series the audience's, as few critics follow one.
+    public static func order(movie: Bool, anime: Bool) -> [Source] {
+        if anime { return [.mal, .imdb, .rt, .simkl, .trakt, .audience, .metacritic, .letterboxd, .tmdb, .mdblist] }
+        return movie ? [.imdb, .rt, .letterboxd, .metacritic, .tmdb, .trakt, .audience, .simkl, .mdblist, .mal]
+            : [.imdb, .rt, .tmdb, .trakt, .metacritic, .audience, .simkl, .letterboxd, .mdblist, .mal]
+    }
+
+    /// The first two a title has of those the profile shows on title pages; three for an anime.
     public static func line(head: HeadScores, ratings r: TitleRatings?, tmdb: Double? = nil, imdb id: String?, movie: Bool, anime: Bool, settings: JSON.Object?) -> [TitleScore] {
         guard settings?["showDetailRatings"]?.bool != false else { return [] }
         let tt = id.flatMap { $0.hasPrefix("tt") ? $0 : nil }
         func at(_ page: (String) -> String) -> String? { tt.map(page) }
         func whole(_ v: Double) -> String { String(Int(v.rounded())) }
-        return Source.allCases.compactMap { s -> TitleScore? in
+        let all = order(movie: movie, anime: anime).lazy.compactMap { s -> TitleScore? in
             guard settings?[s.pageField]?.bool != false else { return nil }
             switch s {
             case .mal: return anime ? head.mal.map { TitleScore(s, $0, number: Double($0) ?? 0) } : nil
@@ -71,6 +79,7 @@ public struct TitleScore: Hashable, Sendable, Identifiable {
             case .mdblist: return r?.mdblist.map { TitleScore(s, whole($0), number: $0, opens: at { "https://mdblist.com/\(movie ? "movie" : "show")/\($0)" }) }
             }
         }
+        return Array(all.prefix(anime ? 3 : 2))
     }
 }
 

@@ -87,7 +87,12 @@ struct KeenField: NSViewRepresentable {
                     guard (try? await Task.sleep(for: .milliseconds(wait))) != nil, let self, let field, self.wanted else { return }
                     if field.currentEditor() == nil { Self.take(field) }
                 }
-            } } else if field.currentEditor() != nil { field.window?.makeFirstResponder(nil) }
+            } } else { asking = Task { [weak self, weak field] in
+                // Not in the middle of SwiftUI's update: the page closing in it would never finish leaving.
+                await Task.yield()
+                guard !Task.isCancelled, let self, let field, !self.wanted, field.currentEditor() != nil else { return }
+                field.window?.makeFirstResponder(nil)
+            } }
         }
 
         private static func take(_ field: NSTextField) {

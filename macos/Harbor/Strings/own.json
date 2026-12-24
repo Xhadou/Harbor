@@ -8927,5 +8927,22 @@
     "es": "Lee hasta treinta minutos por adelantado. Usa la mayor cantidad de memoria y puede tardar más en empezar.",
     "tr": "Otuz dakikaya kadar ileriyi okur. En çok belleği kullanır ve başlaması daha uzun sürebilir.",
     "vi": "Đọc trước tối đa ba mươi phút. Dùng nhiều bộ nhớ nhất và có thể mất nhiều thời gian hơn để bắt đầu."
+  },
+  "A title's page shows two of these: IMDb and Rotten Tomatoes, or the next best it has. An anime's page shows three, MyAnimeList first.": {
+    "ar": "تعرض صفحة العنوان اثنين من هذه: IMDb وRotten Tomatoes، أو أفضل ما يتوفر بعدهما. وتعرض صفحة الأنمي ثلاثة، أولها MyAnimeList.",
+    "zh": "影片页面显示其中两项：IMDb 和 Rotten Tomatoes，若没有则显示次优的评分。动漫页面显示三项，MyAnimeList 排在最前。",
+    "fr": "La page d'un titre en affiche deux : IMDb et Rotten Tomatoes, ou les meilleures suivantes disponibles. Celle d'un anime en affiche trois, MyAnimeList en premier.",
+    "de": "Die Seite eines Titels zeigt zwei davon: IMDb und Rotten Tomatoes oder die nächstbesten vorhandenen. Bei Anime sind es drei, MyAnimeList zuerst.",
+    "hi": "शीर्षक के पेज पर इनमें से दो दिखते हैं: IMDb और Rotten Tomatoes, या उपलब्ध अगले सबसे अच्छे। एनीमे के पेज पर तीन दिखते हैं, सबसे पहले MyAnimeList।",
+    "id": "Halaman judul menampilkan dua di antaranya: IMDb dan Rotten Tomatoes, atau yang terbaik berikutnya jika tidak ada. Halaman anime menampilkan tiga, MyAnimeList lebih dulu.",
+    "it": "La pagina di un titolo ne mostra due: IMDb e Rotten Tomatoes, o i migliori disponibili dopo questi. Quella di un anime ne mostra tre, MyAnimeList per primo.",
+    "ja": "作品ページにはこのうち2つが表示されます：IMDbとRotten Tomatoes、なければ次に優先されるもの。アニメのページには3つ表示され、MyAnimeListが先頭です。",
+    "ko": "작품 페이지에는 이 중 두 가지가 표시됩니다. IMDb와 Rotten Tomatoes, 없으면 그다음 점수입니다. 애니메이션 페이지에는 세 가지가 표시되며 MyAnimeList가 먼저입니다.",
+    "pl": "Strona tytułu pokazuje dwie z nich: IMDb i Rotten Tomatoes albo kolejne najlepsze dostępne. Strona anime pokazuje trzy, najpierw MyAnimeList.",
+    "pt": "A página de um título mostra duas destas: IMDb e Rotten Tomatoes, ou as melhores seguintes disponíveis. A de um anime mostra três, com MyAnimeList primeiro.",
+    "ru": "На странице тайтла показаны две из них: IMDb и Rotten Tomatoes или следующие лучшие из имеющихся. На странице аниме — три, первая MyAnimeList.",
+    "es": "La página de un título muestra dos de estas: IMDb y Rotten Tomatoes, o las siguientes mejores que tenga. La de un anime muestra tres, con MyAnimeList primero.",
+    "tr": "Bir yapımın sayfası bunlardan ikisini gösterir: IMDb ve Rotten Tomatoes ya da eldeki sonraki en iyiler. Anime sayfası üç tanesini gösterir, önce MyAnimeList.",
+    "vi": "Trang của một tựa phim hiển thị hai điểm trong số này: IMDb và Rotten Tomatoes, hoặc điểm tốt tiếp theo hiện có. Trang anime hiển thị ba điểm, MyAnimeList đứng đầu."
   }
 }

@@ -98,7 +98,7 @@ final class SearchModel {
             let left = 0.9 - Date().timeIntervalSince(began)
             if left <= 0 { show(s) } else {
                 letGo = Task { [weak self] in
-                    guard (try? await Task.sleep(for: .seconds(left))) != nil, let self, let l = last else { return }
+                    guard (try? await Task.sleep(for: .seconds(left))) != nil, let self, let l = last, l.query == text else { return }
                     show(l)
                 }
             }
