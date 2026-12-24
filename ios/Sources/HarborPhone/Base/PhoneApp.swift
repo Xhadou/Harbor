@@ -4,6 +4,7 @@ import SwiftUI
 // What the shared app model leaves to the app it runs in, as the phone does it.
 
 extension AppModel {
+    var isRightToLeft: Bool { Words.languages.first { $0.code == language }?.isRightToLeft == true }
     static func entrySound(_ syncId: String) -> String { "entrySound.\(syncId)" }
 
     /// In as `p`, from the picker or straight from another profile.

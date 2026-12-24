@@ -40,7 +40,8 @@ public struct PhoneRoot: View {
         .id(ObjectIdentifier(app)).id(app.language)
         .environment(app)
         .environment(\.cardLook, app.cardLook)
-        .environment(\.layoutDirection, Words.languages.first { $0.code == app.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+        .environment(\.layoutDirection, app.isRightToLeft ? .rightToLeft : .leftToRight)
+        .onChange(of: app.isRightToLeft, initial: true) { _, right in System.face(right: right) }
         .environment(\.locale, Locale(identifier: app.language))
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })

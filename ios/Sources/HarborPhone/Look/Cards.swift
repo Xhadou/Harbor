@@ -25,7 +25,7 @@ struct PosterCard: View {
         Button { Way.shared.open(title, from: source) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 PosterArt(title: title, side: (width ?? 130) * 1.5)
-                    .aspectRatio(2 / 3, contentMode: .fit).frame(width: width)
+                    .aspectRatio(2 / 3, contentMode: .fit).frame(width: width, height: width.map { $0 * 1.5 })
                     .clipShape(.rect(cornerRadius: Theme.poster)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.poster))
                     .growsPage(source, zoom)
                 if place == nil, lined || !under.isEmpty { Text(verbatim: under.isEmpty ? " " : under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
