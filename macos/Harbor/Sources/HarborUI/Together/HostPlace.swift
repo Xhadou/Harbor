@@ -17,7 +17,7 @@ extension Party {
             case "meta": if let f = to.film { app.open(TitleRef(id: f.id, type: to.movie ? "movie" : "series", name: f.title ?? "", poster: f.poster)) }
             case "person": if let n = to.about.flatMap(Int.init) { app.open(.person(PersonRef(number: n, name: "", photo: nil))) }
             case "service": if let s = StreamingService.all.first(where: { $0.key == to.about }) { app.open(.service(s)) }
-            case "addon-detail": if let id = to.about { self.openAddon(id) }
+            case "addon-detail" where to.about != nil: self.openAddon(to.about ?? "")
             case "settings": app.openSettings()
             default: app.goTo(Self.place(of: to.kind))
             }
@@ -28,7 +28,7 @@ extension Party {
         switch kind {
         case "home": .home
         case "anime": .anime
-        case "addons": .addons
+        case "addons", "addon-detail": .addons
         case "queue": .library
         default: .discover
         }
