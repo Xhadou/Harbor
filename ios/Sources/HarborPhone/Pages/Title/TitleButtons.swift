@@ -96,7 +96,10 @@ struct DownloadButton: View {
                 }
                 if !season.isEmpty {
                     let left = Self.left(of: season, title: t.ref.id, in: app.extras.downloads.items)
-                    if left.isEmpty { Text(tr("Season saved offline")) } else {
+                    if left.isEmpty {
+                        let comes = season.contains { app.extras.downloads.item(title: t.ref.id, video: $0.id)?.active == true }
+                        Text(comes ? tr("Downloading") : tr("Season saved offline"))
+                    } else {
                         Button(tr("Download this season"), systemImage: "square.stack.3d.down.right") { app.downloadSeason(t.ref, left) }
                     }
                 }
