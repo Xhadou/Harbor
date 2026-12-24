@@ -99,7 +99,11 @@ public struct PlaylistForm: Sendable, Hashable {
     public init(_ s: PlaylistSource) {
         name = s.name; kind = s.kind; url = s.url; epgUrl = s.epgUrl ?? ""
         if let x = s.xtream { server = x.server; username = x.username; password = x.password }
+        // The one its server has isn't shown: there is nothing to fill in then.
+        if kind == .xtream, epgUrl == serverGuide { epgUrl = "" }
     }
+
+    private var serverGuide: String { "\(XtreamCreds.withoutSlashes(server))/xmltv.php?username=\(JS.encodeURIComponent(username))&password=\(JS.encodeURIComponent(password))" }
 
     public func entry(id: String, replacing old: PlaylistSource? = nil) -> PlaylistSource {
         var o = old?.raw ?? JSON.Object()
@@ -111,7 +115,7 @@ public struct PlaylistForm: Sendable, Hashable {
         case .xtream:
             let base = XtreamCreds.withoutSlashes(server), u = JS.encodeURIComponent(username), p = JS.encodeURIComponent(password)
             o["url"] = .string("\(base)/get.php?username=\(u)&password=\(p)&type=m3u_plus&output=ts")
-            o["epgUrl"] = .string("\(base)/xmltv.php?username=\(u)&password=\(p)")
+            o["epgUrl"] = .string(epgUrl.isEmpty ? serverGuide : epgUrl)
             o["xtream"] = ["server": .string(base), "username": .string(username), "password": .string(password)]
         case .epg:
             o["url"] = ""

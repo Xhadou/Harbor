@@ -21,7 +21,7 @@ struct LiveHomeView: View {
     var body: some View {
         let front = live.front
         let cell = RowFit.fit(available: max(width - Theme.pageInset, 300), min: 200, windowWidth: windowWidth).cell
-        let height = ChannelCard.height(cell), slot = height + 22 + CardSizes.headGap
+        let height = ChannelCard.height(cell, follows: live.guide != nil), slot = height + 22 + CardSizes.headGap
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 34) {
@@ -72,7 +72,7 @@ struct LiveHomeView: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: Theme.rowGap) {
                         ForEach(channels) { ch in
-                            LiveCell(live: live, nav: nav, row: id, channel: ch, on: live.guide?.now(ch, live.now).current, width: cell, programmeFirst: programmeFirst, details: details)
+                            LiveCell(live: live, nav: nav, row: id, channel: ch, on: live.guide?.now(ch, live.now), width: cell, programmeFirst: programmeFirst, onFirstPage: true, details: details)
                         }
                     }
                     .padding(.vertical, 18)
@@ -111,7 +111,7 @@ struct LiveHero: View {
         Button { live.play(ch) } label: {
             ZStack(alignment: .bottomLeading) {
                 Theme.surface
-                LiveHeroArt(channel: ch, on: on, width: width, height: height).id(ch.id).transition(.opacity)
+                LiveTitled(live: live, channel: ch, programme: on?.title) { LiveHeroArt(channel: ch, on: on, title: $0, width: width, height: height) }.id(ch.id).transition(.opacity)
                 if let p = preview.player { PlayerVideoView(player: p).frame(width: width, height: height).opacity(preview.playing ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true) }
                 LinearGradient(colors: [.black.opacity(0.75), .black.opacity(0.1), .clear], startPoint: .bottom, endPoint: .top)
                 VStack(alignment: .leading, spacing: 10) {
@@ -146,6 +146,19 @@ struct LiveHero: View {
                 .padding(18)
             }
         }
+        .overlay(alignment: .bottomTrailing) {
+            LiveTitled(live: live, channel: ch, programme: on?.title) { t in
+                if let t {
+                    Button { live.app.open(TitleRef(t.meta)) } label: {
+                        Image(systemName: "info").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white).frame(width: 38, height: 38).background(.black.opacity(0.5), in: .circle).contentShape(Circle())
+                    }
+                    .buttonStyle(.plain).help(tr("View program details")).accessibilityLabel(tr("View program details"))
+                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
+                }
+            }
+            .id(ch.id)
+            .padding(20)
+        }
         .onHover { over = $0 }
         .panelMenu { ChannelMenu(live: live, channel: ch) }
         .onChange(of: running ? ch.id : nil, initial: true) { _, id in preview.show(id == nil ? nil : ch) }
@@ -166,12 +179,15 @@ struct LiveHero: View {
 private struct LiveHeroArt: View {
     let channel: LiveChannel
     let on: Programme?
+    let title: LiveTitle?
     let width: CGFloat
     let height: CGFloat
 
     var body: some View {
         ZStack {
-            if let art = on?.icon.flatMap({ LiveAddress.isWeb($0) ? $0 : nil }) {
+            if let art = title?.background {
+                RemoteImage(art, width: width, height: height).frame(width: width, height: height).clipped().transition(.opacity)
+            } else if let art = on?.icon.flatMap({ LiveAddress.isWeb($0) ? $0 : nil }) {
                 RemoteImage(art, width: width, height: height).frame(width: width, height: height).clipped()
             } else {
                 // Its own mark, out of focus, gives the panel the channel's colours.

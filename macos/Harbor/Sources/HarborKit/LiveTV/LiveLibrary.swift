@@ -209,15 +209,38 @@ public actor LiveLibrary {
 
     // MARK: Films and series
 
-    public func films(_ s: PlaylistSource, container: Xtream.Container, force: Bool = false) async throws -> VodLibrary {
+    public func films(_ s: PlaylistSource, container: Xtream.Container, force: Bool = false, arriving: (@Sendable (VodPart) -> Void)? = nil) async throws -> VodLibrary {
         if !force, let v = vod[s.id], v.signature == s.signature { return v.library }
         let library: VodLibrary
         if !s.isLocal, case .xtream(let creds) = ProviderShape(s) {
             let x = Xtream(creds, transport: transport), id = s.id
             library = try await Task.detached(priority: .userInitiated) {
-                async let films = x.films(baseId: id)
-                async let series = x.series(baseId: id)
-                return VodLibrary(try await films + series, playlistId: id)
+                // Films and series each in a list of their own: neither has anything of the other's.
+                @Sendable func gathered(_ films: Bool) async throws -> VodLibrary {
+                    guard let arriving else { return VodLibrary(try await films ? x.films(baseId: id) : x.series(baseId: id), playlistId: id) }
+                    let had = Locked((made: VodLibrary.Building(playlistId: id), fed: 0, told: 0))
+                    let part: Xtream.Part = { channels, read, total in
+                        let now: VodLibrary? = had.withLock {
+                            $0.made.add(channels)
+                            $0.fed += channels.count
+                            // Often enough to be seen coming in, not so often that the page does nothing else.
+                            guard nowMs() - $0.told > 400 else { return nil }
+                            $0.told = nowMs()
+                            return $0.made.library
+                        }
+                        if let now { arriving(VodPart(films: films, library: now, names: .init(now), read: read, total: total)) }
+                    }
+                    let all = try await films ? x.films(baseId: id, part: part) : x.series(baseId: id, part: part)
+                    return had.withLock {
+                        $0.made.add(Array(all[$0.fed...]))
+                        return $0.made.library
+                    }
+                }
+                async let films = gathered(true)
+                async let series = gathered(false)
+                var out = try await films
+                out.series = try await series.series
+                return out
             }.value
         } else {
             var p = await kept(s)
@@ -254,6 +277,15 @@ public actor LiveLibrary {
         if !keepText { files.remove("text:\(id)") }
         try? FileManager.default.removeItem(at: guideFile(id))
     }
+}
+
+/// What there is of a large playlist's films, or of its series, while the rest is read.
+public struct VodPart: Sendable {
+    public let films: Bool
+    public let library: VodLibrary
+    public let names: VodLibrary.Names
+    public let read: Int
+    public let total: Int
 }
 
 /// A playlist as one run of bytes, to seal and to read back fast.

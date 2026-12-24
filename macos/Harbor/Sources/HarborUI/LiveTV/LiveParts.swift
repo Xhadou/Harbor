@@ -77,6 +77,9 @@ struct ChannelLogo: View {
 struct ChannelCard: View {
     let channel: LiveChannel
     let on: Programme?
+    var next: Programme?
+    /// The film or show it is.
+    var title: LiveTitle?
     let now: Int
     let width: CGFloat
     let lit: Bool
@@ -84,19 +87,26 @@ struct ChannelCard: View {
     var pinned = false
     /// The programme leads and the channel stands under it: for a row of what is on.
     var programmeFirst = false
+    /// On the first page: the channel's number, and the time of what comes next.
+    var onFirstPage = false
+    /// There is a guide, so there is a line for what comes next.
+    var follows = false
+    /// Its buttons stand where the marks are.
+    var marksHidden = false
 
-    nonisolated static let words: CGFloat = 44
+    nonisolated static func words(_ follows: Bool) -> CGFloat { follows ? 60 : 44 }
     nonisolated static func picture(_ width: CGFloat) -> CGFloat { (width * 9 / 16).rounded() }
-    nonisolated static func height(_ width: CGFloat) -> CGFloat { picture(width) + 8 + words }
+    nonisolated static func height(_ width: CGFloat, follows: Bool) -> CGFloat { picture(width) + 8 + words(follows) }
 
     var body: some View {
         let h = Self.picture(width), left = on.flatMap { LiveWords.left($0.endMs, now) }
-        let art = on?.icon.flatMap { LiveAddress.isWeb($0) ? $0 : nil }
+        let art = title?.picture ?? on?.icon.flatMap { LiveAddress.isWeb($0) ? $0 : nil }
+        let name = programmeFirst || onFirstPage ? channel.name : title?.name ?? channel.name
         VStack(alignment: .leading, spacing: 8) {
             ZStack {
                 Theme.elevated
                 if let art {
-                    CardPicture(art, width: width, height: h)
+                    CardPicture(art, width: width, height: h).id(art).transition(.opacity)
                     LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
                     if channel.art != nil {
                         ChannelLogo(channel: channel, width: 44, height: 24).padding(10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
@@ -108,24 +118,28 @@ struct ChannelCard: View {
             .frame(width: width, height: h)
             .overlay(alignment: .bottom) { if let on { OnBar(done: on.progress(now)) } }
             .overlay(alignment: .topLeading) {
-                if pinned { Image(systemName: "pin.fill").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.inkMuted).padding(10).transition(.opacity) }
+                if pinned, !marksHidden { Image(systemName: "pin.fill").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.inkMuted).padding(10).transition(.opacity) }
             }
             .overlay(alignment: .topTrailing) {
-                if favorite { Image(systemName: "star.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.ink).padding(10).transition(.opacity) }
+                if favorite, !marksHidden { Image(systemName: "star.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.ink).padding(10).transition(.opacity) }
             }
             .clipShape(.rect(cornerRadius: Theme.cardRadius))
             .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
             .lift(lit, width: width)
             VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: programmeFirst ? on?.title ?? channel.name : channel.name).font(Typeface.cardTitle).foregroundStyle(Theme.ink)
+                Text(verbatim: programmeFirst ? on?.title ?? name : name).font(Typeface.cardTitle).foregroundStyle(Theme.ink)
                 HStack(spacing: 5) {
+                    if onFirstPage, let n = channel.number { Text(verbatim: n).monospacedDigit().foregroundStyle(Theme.inkSubtle).fixedSize() }
                     Text(verbatim: programmeFirst && on != nil ? channel.name : on?.title ?? channel.group ?? tr("No program info"))
                     if let left { Text(verbatim: "· \(left)").fixedSize().layoutPriority(1) }
                 }
                 .font(Typeface.cardCaption).foregroundStyle(Theme.inkMuted)
+                if follows, let next {
+                    Text(verbatim: onFirstPage ? "\(tr("Next {time}", ["time": LiveWords.clock(next.startMs)])) · \(next.title)" : "\(tr("Next:")) \(next.title)").font(Typeface.cardCaption).foregroundStyle(Theme.inkSubtle)
+                }
             }
             .lineLimit(1)
-            .frame(width: width, height: Self.words, alignment: .topLeading)
+            .frame(width: width, height: Self.words(follows), alignment: .topLeading)
             .belowLift(lit, width: width, height: h)
         }
         .frame(width: width, alignment: .leading)
@@ -146,6 +160,9 @@ struct ChannelMenu: View {
     var body: some View {
         Button(tr("Play"), systemImage: "play") { live.play(channel) }
         if let details { Button(tr("View details"), systemImage: "info.circle", action: details) }
+        if let t = live.titles.title(channel, live.guide?.now(channel, live.now).current?.title) {
+            Button(tr("View program details"), systemImage: t.type == "movie" ? "film" : "play.tv") { live.app.open(TitleRef(t.meta)) }
+        }
         PanelRule()
         let kept = live.isFavorite(channel), pinned = live.isPinned(channel)
         Button(kept ? tr("Remove from favorites") : tr("Add to favorites"), systemImage: kept ? "star.slash" : "star") { live.toggleFavorite(channel) }

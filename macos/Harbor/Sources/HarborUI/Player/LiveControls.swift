@@ -61,15 +61,11 @@ private struct LiveSeekBar: View {
         GeometryReader { g in
             let w = g.size.width
             let back = scrub.map { (1 - Double($0)) * Self.window } ?? max(0, length - model.at - Self.edge)
-            let at = CGFloat(min(max(1 - back / Self.window, 0), 1)), h: CGFloat = scrub != nil ? 10 : hover != nil ? 8 : 6
-            ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.15))
-                Capsule().fill(.white).frame(width: w * at)
-            }
+            let at = CGFloat(min(max(1 - back / Self.window, 0), 1)), look = model.extras.seekLook, h = look.height(hovered: hover != nil, dragged: scrub != nil)
+            // What is read is all there is of a channel, but for the edge it is kept behind.
+            let read = 1 - max(0, length - (model.at + model.state.bufferedAhead) - Self.edge) / Self.window
+            SeekTrack(look: look, played: at, ahead: CGFloat(min(max(read, Double(at)), 1)), hovered: hover != nil, dragged: scrub != nil) { _, _ in EmptyView() }
             .frame(height: h)
-            .overlay(alignment: .leading) {
-                Circle().fill(.white).frame(width: 16, height: 16).shadow(color: .black.opacity(0.4), radius: 3).offset(x: w * at - 8).opacity(hover != nil || scrub != nil ? 1 : 0)
-            }
             .overlay(alignment: .bottomLeading) {
                 if let x = scrub ?? hover {
                     Text(verbatim: Self.words((1 - Double(x)) * Self.window)).font(Typeface.small.weight(.medium)).monospacedDigit()
