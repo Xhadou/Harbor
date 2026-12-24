@@ -102,10 +102,13 @@ extension View {
 struct ListHead<Side: View>: View {
     let title: String
     @ViewBuilder let side: () -> Side
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // At the largest text what stands beside the words goes under them, so no word is broken.
+        let line = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        line {
             Text(title).font(.title3.bold()).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             side().font(.subheadline).foregroundStyle(Theme.inkMuted)
         }
         // The list holds its headers a little further out than its lines.
