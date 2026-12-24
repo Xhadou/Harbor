@@ -1,7 +1,6 @@
 import Foundation
 import HarborEngine
 import HarborKit
-import os
 
 /// Brings files while the app is closed too: the system does it, in a session it finds again by its name, and wakes
 /// the app when it is through. What was stopped is kept beside the file's place as the system's own note of where it was.
@@ -16,7 +15,6 @@ final class PhoneFetcher: FetchesFiles {
         return c
     }
     static let name = "\(AppPaths.bundleId).downloads"
-    nonisolated private static let log = Logger(subsystem: "app.harbor.phone", category: "downloads")
 
     typealias Steps = AsyncThrowingStream<Downloads.Progress, any Error>
 
@@ -299,7 +297,7 @@ private final class Hands: NSObject, URLSessionDownloadDelegate, @unchecked Send
         guard let name = Self.file(t) else { return }
         let to = folder.appending(path: name)
         do {
-            try? FileManager.default.removeItem(at: to)
+            for old in [to, PhoneFetcher.note(to)] { try? FileManager.default.removeItem(at: old) }
             try FileManager.default.moveItem(at: here, to: to)
             results[t.taskIdentifier] = .success(bytes)
         } catch { results[t.taskIdentifier] = .failure(FetchTrouble.disk) }
@@ -313,7 +311,8 @@ private final class Hands: NSObject, URLSessionDownloadDelegate, @unchecked Send
         case nil: break
         }
         let e = error as? URLError
-        // Also where the app was ended by hand, which ends its downloads too.
+        // Called off here. iOS calls them off as well, with a reason, when somebody ends the app by hand: those go on another time.
+        if e?.code == .cancelled, e?.userInfo[NSURLErrorBackgroundTaskCancelledReasonKey] == nil { return }
         if let note = e?.downloadTaskResumeData, let name = Self.file(t) {
             try? note.write(to: PhoneFetcher.note(folder.appending(path: name)), options: .completeFileProtectionUntilFirstUserAuthentication)
         }
