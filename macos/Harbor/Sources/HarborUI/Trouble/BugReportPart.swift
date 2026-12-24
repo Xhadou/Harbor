@@ -45,7 +45,7 @@ struct BugReportPart: View {
 
     private var sentPart: some View {
         part(trKey("What gets sent"), nil) {
-            SettingLine(id: "bug.sent", title: tr("What gets sent"), desc: sentInShort, press: about == nil ? nil : { review() }) {
+            SettingLine(id: "bug.sent", title: sentInShort, press: about == nil ? nil : { review() }) {
                 Button(tr("Review"), action: review).buttonStyle(.setting).disabled(about == nil)
             }
         }

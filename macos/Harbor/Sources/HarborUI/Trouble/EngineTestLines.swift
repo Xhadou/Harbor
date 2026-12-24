@@ -105,7 +105,7 @@ private struct EngineTestResult: View {
                 ForEach(result.steps, id: \.label) { s in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: s.ok ? "checkmark" : s.warn ? "exclamationmark.triangle" : "xmark").font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(s.ok ? Theme.success : s.warn ? Theme.accent : Theme.danger).frame(width: 18)
+                            .foregroundStyle(s.ok ? Theme.success : s.warn ? Color(hex: 0xF5B83D) : Theme.danger).frame(width: 18)
                         Text(s.label).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                         Spacer(minLength: 12)
                         Text(s.detail).font(.system(size: 12).monospaced()).foregroundStyle(Theme.inkSubtle).multilineTextAlignment(.trailing).textSelection(.enabled)

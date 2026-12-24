@@ -90,25 +90,15 @@ private struct VersionNotes: View {
     let browse: () -> Void
     let close: () -> Void
     let install: () -> Void
+    @State private var height: CGFloat = 0
 
     var body: some View {
         let lines = UpdateRelease.lines(listed.notes)
         VStack(alignment: .leading, spacing: 18) {
             DialogText(title: listed.version, text: facts)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    if lines.isEmpty { Text(tr("No notes were published for this build.")).foregroundStyle(Theme.inkMuted) }
-                    ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Circle().fill(Theme.inkSubtle).frame(width: 4, height: 4).offset(y: -4)
-                            Text(l).foregroundStyle(Theme.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                .font(.system(size: 14)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: 320)
+            // As high as its words, and scrolled once they are too many.
+            ScrollView { words(lines).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 } }
+                .scrollBounceBehavior(.basedOnSize).frame(height: min(height, 320))
             HStack(spacing: 10) {
                 Button(tr("All releases on GitHub"), action: browse).buttonStyle(.setting)
                 Spacer()
@@ -117,5 +107,18 @@ private struct VersionNotes: View {
             }
         }
         .frame(width: 480)
+    }
+
+    private func words(_ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if lines.isEmpty { Text(tr("No notes were published for this build.")).foregroundStyle(Theme.inkMuted) }
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle().fill(Theme.inkSubtle).frame(width: 4, height: 4).offset(y: -4)
+                    Text(l).foregroundStyle(Theme.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .font(.system(size: 14)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
     }
 }

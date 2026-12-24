@@ -172,7 +172,7 @@ private struct DownloadsListRow: View {
                     HStack(spacing: 8) {
                         GeometryReader { g in
                             Capsule().fill(Theme.fill)
-                            Capsule().fill(item.status == .paused ? Theme.inkMuted : Theme.accent).frame(width: g.size.width * max(0.02, item.ratio)).animation(.easeOut(duration: 0.4), value: item.ratio)
+                            Capsule().fill(item.status == .paused ? Theme.inkMuted : Theme.ink).frame(width: g.size.width * max(0.02, item.ratio)).animation(.easeOut(duration: 0.4), value: item.ratio)
                         }
                         .frame(height: 4)
                         Text(progress).font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.inkMuted).fixedSize()

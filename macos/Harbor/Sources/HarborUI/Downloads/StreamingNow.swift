@@ -91,7 +91,7 @@ private struct StreamingLine: View {
                 Text(item.name).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
                 GeometryReader { g in
                     Capsule().fill(Theme.fill)
-                    Capsule().fill(done ? Theme.success : Theme.accent).frame(width: g.size.width * max(0.02, share)).animation(.easeOut(duration: 0.5), value: share)
+                    Capsule().fill(done ? Theme.success : Theme.ink).frame(width: g.size.width * max(0.02, share)).animation(.easeOut(duration: 0.5), value: share)
                 }
                 .frame(height: 5)
                 Text(words(share, done)).font(.system(size: 12).monospacedDigit()).foregroundStyle(Theme.inkMuted)

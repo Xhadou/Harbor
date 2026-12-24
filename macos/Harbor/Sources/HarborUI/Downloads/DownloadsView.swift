@@ -131,7 +131,7 @@ struct DownloadsView: View {
                     Spacer()
                     Button(tr("Select all")) { withAnimation(Motion.quick) { selected = Set(shown.map(\.id)) } }
                     Button(tr("Clear")) { withAnimation(Motion.quick) { selected = [] } }.disabled(chosen.isEmpty)
-                    PanelMenu(tr("Actions")) { batch(chosen) }.buttonStyle(.glass).tint(Theme.ink).fixedSize().disabled(chosen.isEmpty)
+                    PanelMenu(tr("Actions")) { batch(chosen) }.disabled(chosen.isEmpty)
                 }
                 .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
                 .padding(.horizontal, 16).frame(height: 48)
@@ -164,7 +164,7 @@ struct DownloadsView: View {
                 .font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).lineSpacing(3).frame(maxWidth: 340)
             if model.canDownload {
                 Button(tr("Or set a series to auto-download")) { model.desk.ask { close in AutoDownloadDialog(model: model, close: close) } }
-                    .buttonStyle(.plain).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.accent)
+                    .buttonStyle(PillButton(large: true)).padding(.top, 6)
             }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 90)
@@ -364,7 +364,7 @@ private struct DownloadLine: View {
     private var bar: some View {
         GeometryReader { g in
             Capsule().fill(Theme.fill)
-            Capsule().fill(item.status == .paused ? Theme.inkMuted : Theme.accent).frame(width: g.size.width * max(0.02, item.ratio))
+            Capsule().fill(item.status == .paused ? Theme.inkMuted : Theme.ink).frame(width: g.size.width * max(0.02, item.ratio))
                 .animation(.easeOut(duration: 0.4), value: item.ratio)
         }
         .frame(height: 5)
