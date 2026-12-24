@@ -305,7 +305,7 @@ private struct AboutTitle: View {
             if !cast.isEmpty {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Cast"))
-                    Strip(row: "cast", items: cast, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, _ in
+                    Strip(row: "cast", items: cast, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, _ in
                         app.open(.person(p), from: nil)
                     } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
                 }
@@ -508,7 +508,7 @@ private struct AboutSearch: View {
                 if !search.people.isEmpty {
                     VStack(alignment: .leading, spacing: CardSizes.headGap) {
                         RowHeading(title: tr("People"))
-                        Strip(row: "people", items: search.people, nav: page.nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, _ in app.open(.person(p), from: nil) } card: { p, _, lit in
+                        Strip(row: "people", items: search.people, nav: page.nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, _ in app.open(.person(p), from: nil) } card: { p, _, lit in
                             PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit)
                         }
                     }

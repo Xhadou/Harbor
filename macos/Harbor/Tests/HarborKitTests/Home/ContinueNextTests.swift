@@ -14,6 +14,12 @@ struct ContinueNextTests {
         #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1", "1:2"], hidden: ["1:3"], now: now, anime: false) == .moves(list[3]))
     }
 
+    @Test func stremiosZerosDontLookForTheNextAmongTheSpecials() throws {
+        let item = try #require(LibItem(json: try JSON(parsing: #"{"_id":"tt1","type":"series","state":{"timeOffset":99,"duration":100,"video_id":"tt1:1:1","season":0,"episode":0}}"#)))
+        let list = [video(0, 1), video(0, 2), video(1, 1), video(1, 2)]
+        #expect(rules().after(item, episodes: list, watched: ["1:1"], now: now, anime: false) == .moves(list[3]))
+    }
+
     @Test func caughtUpItLeavesOrCountsDown() {
         let list = [video(1, 1), video(1, 2, "2026-12-25")]
         #expect(rules().after(at(1, 1), episodes: list, watched: ["1:1"], now: now, anime: false) == .leaves)

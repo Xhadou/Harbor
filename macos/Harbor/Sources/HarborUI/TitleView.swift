@@ -175,7 +175,10 @@ final class TitleModel {
         self.like = (like, like.filter { recommended.contains($0.id) }.count)
         withAnimation(Motion.quick) {
             extras = x
-            if !kid { people = (x?.cast ?? []).prefix(30).compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } } }
+            if !kid {
+                var had = Set<Int>()
+                people = (x?.cast ?? []).compactMap { c in c.id.flatMap { had.insert($0).inserted ? PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) : nil } }
+            }
             if !kid, people.isEmpty || (chosen.strict && !chosen.tmdbLeads(.cast) && !m.cast.isEmpty) { people = m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
             var seen = Set(people.map(\.id))
             if people.first?.number != 0 { people = people.filter { seen.remove($0.id) != nil } }
@@ -760,12 +763,12 @@ struct TitleView: View {
     @ViewBuilder private func cast(_ sizes: CardSizes) -> some View {
         if let first = title.people.first {
             VStack(alignment: .leading, spacing: CardSizes.headGap) {
-                RowHeading(title: tr("Cast"))
+                RowHeading(title: tr("Cast · {n}", ["n": title.people.count]))
                 if first.number == 0 {
                     Text(title.people.map(\.name).joined(separator: " · ")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.pageInset)
                 } else {
-                    Strip(row: "cast", items: title.people, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
-                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    Strip(row: "cast", items: title.people, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
                     } card: { p, _, lit in
                         PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit).panelMenu { PersonMenu(model: model, person: p) { model.open(.person(p)) } }
                     }

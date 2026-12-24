@@ -33,8 +33,8 @@ public struct LibState: Hashable, Sendable {
         timeOffset = o.int("timeOffset") ?? 0
         duration = o.int("duration") ?? 0
         videoId = o.string("video_id")
-        season = o.int32("season")
-        episode = o.int32("episode")
+        // Stremio writes 0 and 0 on films, and on shows whose place is only in the video's id.
+        if let s = o.int32("season"), let e = o.int32("episode"), s != 0, e != 0 { (season, episode) = (s, e) }
         flaggedWatched = o.int32("flaggedWatched") ?? 0
         timesWatched = o.int32("timesWatched") ?? 0
         watched = o.string("watched")

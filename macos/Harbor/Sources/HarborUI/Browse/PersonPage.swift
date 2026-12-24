@@ -245,8 +245,8 @@ struct PersonScreen: View {
             if !person.others.isEmpty {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: tr("Often works with"))
-                    Strip(row: "others", items: person.others, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
-                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    Strip(row: "others", items: person.others, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
                     } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
                 }
                 .id("others")

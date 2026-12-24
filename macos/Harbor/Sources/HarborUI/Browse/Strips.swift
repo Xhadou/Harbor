@@ -16,6 +16,8 @@ struct CardSizes: Equatable {
     var gridWide: CGFloat
 
     static let words: CGFloat = 44
+    /// A row of people, their names included.
+    var people: CGFloat { PersonCard.tall(person) + 8 + Self.words }
     static let gridGap: CGFloat = 20
     /// From a row's name to its cards: enough that a lifted card stays clear of it.
     static let headGap: CGFloat = 18
@@ -26,7 +28,7 @@ struct CardSizes: Equatable {
         poster = RowFit.fit(available: available, min: posterMin, windowWidth: windowWidth).cell
         wide = RowFit.fit(available: available, min: 260, windowWidth: windowWidth).cell
         tile = RowFit.fit(available: available, min: 200, windowWidth: windowWidth).cell
-        person = RowFit.fit(available: available, min: 116, windowWidth: windowWidth).cell
+        person = RowFit.fit(available: available, min: 128, windowWidth: windowWidth).cell
         let across = max(width - Theme.pageInset * 2, 260)
         func grid(_ min: CGFloat, least: Int) -> (Int, CGFloat) {
             let target = RowFit.target(min: min, windowWidth: windowWidth)
@@ -262,7 +264,8 @@ struct WideCard: View {
     }
 }
 
-/// A person: a round picture, their name and what they are known for.
+/// A person: their portrait, whole, as a circle cuts into the face of whoever stands close; their
+/// name and what they are known for.
 struct PersonCard: View {
     let name: String
     var caption: String?
@@ -270,18 +273,22 @@ struct PersonCard: View {
     let width: CGFloat
     let lit: Bool
 
+    static func tall(_ width: CGFloat) -> CGFloat { (width * 1.5).rounded() }
+
     var body: some View {
-        VStack(spacing: 10) {
-            PersonPicture(name: name, photo: photo, width: width, height: width)
-                .clipShape(.circle)
+        let height = Self.tall(width)
+        VStack(alignment: .leading, spacing: 8) {
+            PersonPicture(name: name, photo: photo, width: width, height: height)
+                .clipShape(.rect(cornerRadius: Theme.cardRadius))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .lift(lit, width: width)
-            VStack(spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.ink).opacity(lit ? 1 : 0.92)
                 if let caption, !caption.isEmpty { Text(caption).font(Typeface.small).foregroundStyle(Theme.inkSubtle) }
             }
             .lineLimit(1)
-            .frame(width: width, height: CardSizes.words, alignment: .top)
-            .belowLift(lit, width: width, height: width)
+            .frame(width: width, height: CardSizes.words, alignment: .topLeading)
+            .belowLift(lit, width: width, height: height)
         }
     }
 }
@@ -297,8 +304,8 @@ struct PersonPicture: View {
         ZStack {
             Theme.elevated
             if let photo {
-                CardPicture(photo, width: width, height: height * (width >= height ? 1.5 : 1), anchor: .top)
-                    .frame(width: width, height: height, alignment: .top)
+                CardPicture(photo, width: width, height: height * (width >= height ? 1.5 : 1), anchor: .face)
+                    .frame(width: width, height: height)
             } else {
                 Text(initials).font(.system(size: width * 0.3, weight: .medium)).foregroundStyle(Theme.inkSubtle)
             }

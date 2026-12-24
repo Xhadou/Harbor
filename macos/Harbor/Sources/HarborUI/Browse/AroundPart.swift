@@ -245,11 +245,11 @@ struct AroundRest: View {
 
     @ViewBuilder private func people(_ row: String, _ title: String, _ kicker: String, _ list: [PersonRef]) -> some View {
         if !list.isEmpty {
-            RowSlot(id: row, height: 22 + CardSizes.headGap + sizes.person + 10 + CardSizes.words) {
+            RowSlot(id: row, height: 22 + CardSizes.headGap + sizes.people) {
                 VStack(alignment: .leading, spacing: CardSizes.headGap) {
                     RowHeading(title: title, kicker: kicker)
-                    Strip(row: row, items: list, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
-                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
+                    Strip(row: row, items: list, nav: nav, cell: sizes.person, height: sizes.people, spacing: 20) { p, rect in
+                        model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo) })
                     } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
                 }
             }
