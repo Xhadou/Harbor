@@ -38,9 +38,11 @@ enum DevTmdb {
     struct Client: HTTPClient {
         let real = URLSessionHTTP()
         let outside = OutsideHTTP(HarborEnvironment.current)
+        /// `HARBOR_DEV_ELSEWHERE`: AniList, MDBList and the rest are the stand-in's as well.
+        static let all = HarborEnvironment.current["HARBOR_DEV_ELSEWHERE"] != nil
         func send(_ request: HTTPRequest) async throws -> HTTPResponse {
             // A tracker's list goes with the profile's sign-in: to the stand-in for those, if there is one.
-            if request.headers["Authorization"] != nil, !request.url.hasPrefix("https://api.themoviedb.org") { return try await outside.send(request) }
+            if request.headers["Authorization"] != nil || Self.all, !request.url.hasPrefix("https://api.themoviedb.org") { return try await outside.send(request) }
             var r = request
             r.url = DevTmdb.address(r.url)
             return try await real.send(r)

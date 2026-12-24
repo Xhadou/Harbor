@@ -82,6 +82,8 @@ struct CardMarks: View {
     let found: CardDesk.Found?
     /// The place in a list has the first corner.
     var numbered = false
+    /// Room for what stands at the first corner, where the badges go under it.
+    var low: CGFloat = 0
     /// The tick alone, on a card without words.
     var tick = false
     var score: CardScore?
@@ -96,7 +98,8 @@ struct CardMarks: View {
                 if ribbon == .left { TopTenRibbon().padding(.leading, 8) }
                 if !numbered, let badge { chip(badge).padding(.leading, 8).padding(.top, ribbon == .left ? 6 : 8) }
                 if saved, rules.bookmark == .topStart { bookmark.padding(.leading, 8).padding(.top, 8) }
-            }, trailing: VStack(alignment: .trailing, spacing: 0) {
+            }
+            .padding(.top, low), trailing: VStack(alignment: .trailing, spacing: 0) {
                 if ribbon == .right { TopTenRibbon().padding(.trailing, 8) }
                 if numbered, let badge { chip(badge).padding(.trailing, 8).padding(.top, ribbon == .right ? 6 : 8) }
                 if saved, rules.bookmark == .topEnd { bookmark.padding(.trailing, 8).padding(.top, 8) }

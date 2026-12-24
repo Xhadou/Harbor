@@ -74,12 +74,16 @@ public actor Tmdb {
         func metas(_ list: String) -> [Meta] {
             (raw[list]?["results"]?.array ?? [])
                 .filter { e in kidsOn.map { day in e.object.map { kidSafeTmdb($0, today: day) } ?? false } ?? true }
+                .filter { e in !(options.hideAnime && BrowseTitle(e, kind: kind, options: options)?.isAnime == true) }
                 .compactMap { Self.titleMeta($0, kind) }
         }
         // macOS shows one row: the recommendations, then the similar titles not already in it.
         var seen = Set<String>()
-        let related = (metas("recommendations") + metas("similar")).filter { seen.insert($0.id).inserted }.filter { $0.poster != nil }
+        func fresh(_ l: [Meta]) -> [Meta] { l.filter { seen.insert($0.id).inserted }.filter { $0.poster != nil } }
+        let first = fresh(metas("recommendations")), related = first + fresh(metas("similar"))
         var out = TitleExtras(cast: cast, related: related, clips: Self.clips(raw["videos"]?.object), rating: Self.rating(raw[ratings]?.object, kind, region))
+        out.recommended = first.count
+        out.tmdbId = "tmdb:\(kind):\(id)"
         if kidsOn == nil { out.facts = TitleFacts(raw, kind: kind, region: region) }
         out.makeup = TitleMakeup(raw, kind: kind, cast: cast.compactMap(\.id))
         out.name = raw.content(kind == "movie" ? "title" : "name")

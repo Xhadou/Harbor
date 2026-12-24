@@ -4,6 +4,10 @@ import SwiftUI
 /// "Episode 12 airs Friday, 2 Jan at 20:30", and how long until then (anime-airing-banner.tsx).
 struct AiringBanner: View {
     let next: AnimeDetails.Airing
+    /// Nil where nobody is to be reminded.
+    let model: AppModel?
+    let title: TitleRef
+    @State private var reminding = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { t in
@@ -14,6 +18,12 @@ struct AiringBanner: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(tr("Episode {n} airs {when}", ["n": next.episode, "when": Self.when(next.at)])).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                         Text(tr("in {time}", ["time": Self.span(left)])).font(Typeface.body).monospacedDigit().foregroundStyle(Theme.inkMuted)
+                    }
+                    if let model {
+                        let on = model.extras.reminders.all[title.id] != nil
+                        Button { reminding.toggle() } label: { Label(on ? tr("Reminder set") : tr("Remind me"), systemImage: on ? "bell.fill" : "bell").contentTransition(.symbolEffect(.replace)) }
+                            .buttonStyle(PillButton(on: on)).fixedSize().padding(.leading, 18)
+                            .panelPopover(isPresented: $reminding) { ReminderForm(desk: model.extras.reminders, title: title) { reminding = false } }
                     }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 14)
@@ -39,17 +49,51 @@ struct AiringBanner: View {
     }
 }
 
+/// In the episodes' place, where nobody knew any.
+struct NoEpisodes: View {
+    let again: () async -> Void
+    @State private var asking = false
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { words.fixedSize(); button }
+            VStack(alignment: .leading, spacing: 12) { words; button }
+        }
+        .padding(.horizontal, 18).padding(.vertical, 14)
+        .background(Theme.fillWell, in: .rect(cornerRadius: 14))
+        .padding(.horizontal, Theme.pageInset)
+    }
+
+    private var words: some View { Text(tr("Episode information is unavailable")).font(Typeface.lead).foregroundStyle(Theme.inkMuted) }
+
+    private var button: some View {
+        Button(tr("Retry")) { asking = true; Task { await again(); asking = false } }.buttonStyle(PillButton(on: true)).disabled(asking).opacity(asking ? 0.5 : 1).animation(Motion.quick, value: asking)
+    }
+}
+
 /// Who it is about. They have no page of their own.
 struct CharacterRow: View {
     let characters: [AnimeDetails.Character]
     let sizes: CardSizes
     let nav: CardNav
+    private var liked: Bool { characters.contains { $0.favourites != nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CardSizes.headGap) {
             RowHeading(title: tr("Characters"))
-            Strip(row: "characters", items: characters, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { _, _ in } card: { c, _, lit in
-                PersonCard(name: c.name, caption: c.role.map { Words.current.text($0) }, photo: c.photo, width: sizes.person, lit: lit)
+            Strip(row: "characters", items: characters, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words + (liked ? 14 : 0), spacing: 20) { _, _ in } card: { c, _, lit in
+                VStack(spacing: -4) {
+                    PersonCard(name: c.name, caption: c.role.map { Words.current.text($0) }, photo: c.photo, width: sizes.person, lit: lit)
+                    if let n = c.favourites {
+                        HStack(spacing: 4) {
+                            Image(systemName: "heart.fill").font(.system(size: 9)).foregroundStyle(Color(hex: 0xE87A8D))
+                            Text(verbatim: AnimeDetails.count(n)).font(Typeface.small).monospacedDigit().foregroundStyle(Theme.inkSubtle)
+                        }
+                        .belowLift(lit, width: sizes.person, height: sizes.person)
+                        .accessibilityElement(children: .ignore).accessibilityLabel(tr("{n} favourites", ["n": n]))
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
             }
         }
         .id("characters")

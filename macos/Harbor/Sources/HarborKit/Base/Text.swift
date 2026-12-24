@@ -60,7 +60,7 @@ extension String {
     var isBlank: Bool { unicodeScalars.allSatisfy(\.isKotlinWhitespace) }
 
     /// The same string with `nil` for the blank ones, for `takeIf { it.isNotBlank() }`.
-    var nilIfBlank: String? { isBlank ? nil : self }
+    public var nilIfBlank: String? { isBlank ? nil : self }
 
     /// Kotlin `String.compareTo`: UTF-16 units in order.
     func isBefore(_ other: String) -> Bool { utf16.lexicographicallyPrecedes(other.utf16) }

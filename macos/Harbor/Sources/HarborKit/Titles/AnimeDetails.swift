@@ -3,12 +3,14 @@ import Foundation
 /// What AniList and Kitsu add to an anime's page (anilist/media-details.ts, anime-characters.ts, kitsu.ts).
 public struct AnimeDetails: Hashable, Sendable {
     public struct Airing: Hashable, Sendable { public var episode: Int; public var at: Int }
-    public struct Character: Hashable, Sendable, Identifiable { public var id: String; public var name: String; public var photo: String?; public var role: String? }
+    public struct Character: Hashable, Sendable, Identifiable { public var id: String; public var name: String; public var photo: String?; public var role: String?; public var favourites: Int? }
     public struct Share: Hashable, Sendable, Identifiable { public var label: String; public var count: Int; public var id: String { label } }
     public struct Related: Hashable, Sendable, Identifiable {
         public var meta: Meta
         /// "Sequel", then what kind of thing it is: "Movie".
         public var relation: String, format: String?
+        /// Announced, and not out yet.
+        public var upcoming = false
         public var id: String { meta.id }
     }
 
@@ -27,12 +29,12 @@ public struct AnimeDetails: Hashable, Sendable {
     /// The names it goes by, other than the one the page has (anime-titles-block.tsx).
     public func names(besides title: String) -> [(label: String, text: String)] {
         var seen: Set<String> = [title.trimmed.lowercased()]
-        var out: [(String, String)] = [("Native Title", native), ("Romaji", romaji), ("English", english)].compactMap { label, t in
+        var out: [(String, String)] = [(trKey("Native Title"), native), (trKey("Romaji"), romaji), (trKey("English"), english)].compactMap { label, t in
             guard let t = t?.trimmed.nilIfBlank, seen.insert(t.lowercased()).inserted else { return nil }
             return (label, t)
         }
         let more = synonyms.filter { !seen.contains($0.lowercased()) }.prefix(4)
-        if !more.isEmpty { out.append(("Also Known As", more.joined(separator: "\u{00A0}\u{00A0}•  "))) }
+        if !more.isEmpty { out.append((trKey("Also Known As"), more.joined(separator: "\u{00A0}\u{00A0}•  "))) }
         return out
     }
 
@@ -42,7 +44,7 @@ public struct AnimeDetails: Hashable, Sendable {
           nextAiringEpisode { airingAt episode }
           stats { statusDistribution { status amount } }
           relations { edges { relationType(version: 2) node { type status startDate { year } \(AniListBrowse.fields) } } }
-          characters(sort: [ROLE, FAVOURITES_DESC], perPage: 25, page: 1) { edges { role node { id name { full } image { large medium } } } }
+          characters(sort: [ROLE, FAVOURITES_DESC], perPage: 25, page: 1) { edges { role node { id favourites name { full } image { large medium } } } }
         } }
         """
 
@@ -58,20 +60,27 @@ public struct AnimeDetails: Hashable, Sendable {
         related = (media.object("relations")?.array("edges") ?? []).compactMap { e in
             guard let node = e["node"], let o = node.object, o.content("type") != "MANGA", var m = AniListBrowse.Media(node, naming)?.meta else { return nil }
             m.releaseInfo = m.releaseInfo ?? o.object("startDate")?.int("year").map(String.init)
-            return Related(meta: m, relation: e["relationType"]?.text.flatMap { Self.relations[$0] } ?? "Related", format: o.content("format").map { Self.formats[$0] ?? $0 })
+            return Related(meta: m, relation: e["relationType"]?.text.flatMap { Self.relations[$0] } ?? "Related", format: o.content("format").map { Self.formats[$0] ?? $0 }, upcoming: o.content("status") == "NOT_YET_RELEASED")
         }
         characters = (media.object("characters")?.array("edges") ?? []).compactMap { e in
             guard let o = e["node"]?.object, let id = o.int("id"), let name = o.object("name")?.content("full")?.trimmed.nilIfBlank else { return nil }
-            return Character(id: String(id), name: name, photo: o.object("image")?.content("large") ?? o.object("image")?.content("medium"), role: e["role"]?.text.flatMap { Self.roles[$0] })
+            return Character(id: String(id), name: name, photo: o.object("image")?.content("large") ?? o.object("image")?.content("medium"), role: e["role"]?.text.flatMap { Self.roles[$0] }, favourites: o.int("favourites").flatMap { $0 > 0 ? $0 : nil })
         }
     }
 
-    static let roles = ["MAIN": "Main", "SUPPORTING": "Supporting", "BACKGROUND": "Background"]
-    static let states = ["CURRENT": "Watching", "PLANNING": "Plan to Watch", "COMPLETED": "Completed", "DROPPED": "Dropped", "PAUSED": "On Hold", "REPEATING": "Rewatching"]
-    static let formats = ["TV": "TV", "TV_SHORT": "TV Short", "MOVIE": "Movie", "SPECIAL": "Special", "OVA": "OVA", "ONA": "ONA", "MUSIC": "Music"]
+    /// character-card.tsx formatCount: 842, "4.2K", "128K".
+    public static func count(_ n: Int) -> String {
+        guard n >= 1000 else { return "\(n)" }
+        let k = Double(n) / 1000
+        return k >= 100 || k == k.rounded() ? "\(Int((k + 0.5).rounded(.down)))K" : "\(Num.oneDecimal(k))K"
+    }
+
+    static let roles = ["MAIN": trKey("Main"), "SUPPORTING": trKey("Supporting"), "BACKGROUND": trKey("Background")]
+    static let states = ["CURRENT": trKey("Watching"), "PLANNING": trKey("Plan to Watch"), "COMPLETED": trKey("Completed"), "DROPPED": trKey("Dropped"), "PAUSED": trKey("On Hold"), "REPEATING": trKey("Rewatching")]
+    static let formats = ["TV": trKey("TV"), "TV_SHORT": trKey("TV Short"), "MOVIE": trKey("Movie"), "SPECIAL": trKey("Special"), "OVA": trKey("OVA"), "ONA": trKey("ONA"), "MUSIC": trKey("Music")]
     static let relations = [
-        "ADAPTATION": "Adaptation", "PREQUEL": "Prequel", "SEQUEL": "Sequel", "PARENT": "Parent Story", "SIDE_STORY": "Side Story", "CHARACTER": "Character", "SUMMARY": "Summary",
-        "ALTERNATIVE": "Alternative", "SPIN_OFF": "Spin-off", "SOURCE": "Source", "COMPILATION": "Compilation", "CONTAINS": "Contains", "OTHER": "Other",
+        "ADAPTATION": trKey("Adaptation"), "PREQUEL": trKey("Prequel"), "SEQUEL": trKey("Sequel"), "PARENT": trKey("Parent Story"), "SIDE_STORY": trKey("Side Story"), "CHARACTER": trKey("Character"), "SUMMARY": trKey("Summary"),
+        "ALTERNATIVE": trKey("Alternative"), "SPIN_OFF": trKey("Spin-off"), "SOURCE": trKey("Source"), "COMPILATION": trKey("Compilation"), "CONTAINS": trKey("Contains"), "OTHER": trKey("Other"),
     ]
 
     /// Kitsu's links to services, each once.

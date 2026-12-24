@@ -84,6 +84,7 @@ struct WideTitleCard: View {
     var watched = false
     var caption: String?
     var badge: String?
+    var corner: String?
     @Environment(\.cardLook) private var look
     @Environment(\.cardDesk) private var desk
     @State private var found: CardDesk.Found?
@@ -106,6 +107,7 @@ struct WideTitleCard: View {
                     }
                 }
                 .overlay(alignment: .topLeading) { if let badge { CardChip(text: badge).padding(8) } }
+                .overlay(alignment: .topTrailing) { if let corner { CardChip(text: corner).padding(8) } }
                 .lift(lit, width: width)
             if look.words {
                 VStack(alignment: .leading, spacing: 2) {

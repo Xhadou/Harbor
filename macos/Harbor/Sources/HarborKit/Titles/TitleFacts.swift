@@ -35,6 +35,9 @@ public struct TitleFacts: Hashable, Sendable {
         public var id: String { label }
     }
 
+    /// What TMDB's visitors gave it.
+    public var vote: Double? { lines.lazy.compactMap { if case .votes(let v, _) = $0.value { Double(v) } else { nil } }.first }
+
     /// A streaming service that has the title in the profile's country.
     public struct Service: Hashable, Sendable, Identifiable {
         public var id: Int

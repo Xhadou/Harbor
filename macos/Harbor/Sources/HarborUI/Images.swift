@@ -133,6 +133,16 @@ public final class ImageCache: @unchecked Sendable {
         return folder.appendingPathComponent(name)
     }
 
+    /// The picture's file as it came, for a copy of it to be kept.
+    func file(of url: String) async -> Data? {
+        if url.hasPrefix("data:") { return url.range(of: ";base64,").flatMap { Data(base64Encoded: String(url[$0.upperBound...])) } }
+        guard let from = URL(string: Self.address(url)) else { return nil }
+        if from.isFileURL { return try? Data(contentsOf: from) }
+        if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { return await door(url) }
+        guard let (body, response) = try? await session.data(from: from), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true, !body.isEmpty else { return nil }
+        return body
+    }
+
     private func load(_ url: String, pixels: Int) async -> CGImage? {
         // A picture its owner chose from a file is its own address: nothing to fetch, nothing to keep twice.
         let own = url.hasPrefix("data:") ? url.range(of: ";base64,").flatMap { Data(base64Encoded: String(url[$0.upperBound...])) } : nil

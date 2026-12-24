@@ -48,6 +48,15 @@ final class FrameBook {
     subscript(_ key: String) -> CGRect? { frames[key] }
 }
 
+/// A few words on a corner of a poster.
+struct CornerPill: View {
+    let text: String
+    var body: some View {
+        Text(verbatim: text).font(.system(size: 12, weight: .bold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+            .padding(.horizontal, 8).frame(minWidth: 26).frame(height: 24).background(.black.opacity(0.66), in: .capsule).padding(8)
+    }
+}
+
 /// A poster with its title and caption under it (pick-card.tsx).
 struct PosterCard: View {
     let title: TitleRef
@@ -58,6 +67,7 @@ struct PosterCard: View {
     var caption: String?
     /// Its place in a list, on the picture.
     var badge: String?
+    var corner: String?
     /// Open into its wide picture and trailer.
     var preview: Opened?
     @Environment(\.cardLook) private var look
@@ -76,6 +86,8 @@ struct PosterCard: View {
     var body: some View {
         let height = width * 1.5, shut = width, width = preview?.width ?? width
         let marks = marks, score = marks?.score(title, found ?? marks?.found(title), rules: look.rules)
+        // Words at the first corner leave no room beside them on a narrow card: the rest goes under.
+        let low: CGFloat = width < 170 && (badge?.count ?? 0) > 4 ? 30 : 0
         VStack(alignment: .leading, spacing: 8) {
             PosterPicture(title: title, width: shut, height: height)
                 .frame(width: width, height: height)
@@ -86,15 +98,13 @@ struct PosterCard: View {
                 .clipShape(.rect(cornerRadius: look.radius))
                 .overlay(RoundedRectangle(cornerRadius: look.radius).strokeBorder(.white.opacity(0.06), lineWidth: 0.5))
                 .overlay(alignment: .topLeading) {
-                    if let badge {
-                        Text(verbatim: badge).font(.system(size: 12, weight: .bold)).monospacedDigit().foregroundStyle(.white)
-                            .padding(.horizontal, 8).frame(minWidth: 26).frame(height: 24).background(.black.opacity(0.66), in: .capsule).padding(8)
-                    }
+                    if let badge { CornerPill(text: badge) }
                 }
+                .overlay(alignment: low > 0 ? .topLeading : .topTrailing) { if let corner { CornerPill(text: corner).padding(.top, low) } }
                 .overlay {
                     // A card without words says what stands under others on its picture.
                     if let marks, preview == nil {
-                        CardMarks(title: title, desk: marks, rules: look.rules, found: found ?? marks.found(title), numbered: badge != nil,
+                        CardMarks(title: title, desk: marks, rules: look.rules, found: found ?? marks.found(title), numbered: badge != nil && low == 0, low: low,
                                   tick: watched && look.tick && !look.words, score: look.words ? nil : score)
                     }
                 }

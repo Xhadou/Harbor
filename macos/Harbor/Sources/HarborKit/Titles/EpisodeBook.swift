@@ -10,7 +10,7 @@ public struct EpisodePage: Hashable, Sendable {
 
 /// Asks TMDB, OMDb and Harbor's service about a show's episodes, and keeps what they said for the run.
 public actor EpisodeBook {
-    private let tmdb: TmdbBrowse
+    let tmdb: TmdbBrowse
     private let http: HTTPClient
     private let service: String
     private let clock: BrowseClock
@@ -18,6 +18,7 @@ public actor EpisodeBook {
     private var backup: [String: (until: Int, scores: [String: Double])] = [:]
     private var own: [String: [String: Double]] = [:]
     private var arcs: [String: [StoryArc]] = [:]
+    private var listed: [String: [TmdbSeason]] = [:]
     private var pages: [String: EpisodePage] = [:]
 
     public init(tmdb: TmdbBrowse, http: HTTPClient, service: String, clock: BrowseClock = BrowseClock()) {
@@ -57,13 +58,20 @@ public actor EpisodeBook {
         return out
     }
 
+    /// The seasons as they stand with the show.
+    public func seasons(_ show: String) async -> [TmdbSeason] {
+        if let had = listed[show] { return had }
+        guard let all = try? await tmdb.get("tv/\(show)", tongue.names.isEmpty ? [:] : ["language": tongue.names]).array("seasons") else { return [] }
+        let out = all.compactMap(\.object).compactMap { s in
+            s.int("season_number").map { TmdbSeason(number: $0, name: s.content("name")?.trimmed, overview: s.content("overview")?.trimmed.nilIfBlank, poster: Self.image(s.content("poster_path"), "w500"), aired: s.content("air_date")) }
+        }
+        listed[show] = out
+        return out
+    }
+
     /// The seasons' names, those that say more than a number.
     public func seasonNames(_ show: String) async -> [Int: String] {
-        let all = try? await tmdb.get("tv/\(show)", tongue.names.isEmpty ? [:] : ["language": tongue.names]).array("seasons")
-        return Dictionary((all ?? []).compactMap(\.object).compactMap { s in
-            guard let n = s.int("season_number"), let name = s.content("name")?.trimmed, !EpisodeRules.isGenericSeason(name, n) else { return nil }
-            return (n, name)
-        }) { a, _ in a }
+        Dictionary(await seasons(show).compactMap { s in s.name.flatMap { EpisodeRules.isGenericSeason($0, s.number) ? nil : (s.number, $0) } }) { a, _ in a }
     }
 
     // MARK: Scores

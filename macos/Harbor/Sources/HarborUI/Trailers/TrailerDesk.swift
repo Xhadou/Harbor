@@ -22,6 +22,7 @@ final class TrailerDesk {
     private var ids: [String: [String]] = [:]
     private var feeds: [String: (until: Date, feed: TrailerFeed)] = [:]
     private var saved: [String: TrailerFeed] = [:]
+    private var making: [String: Task<TrailerFeed?, Never>] = [:]
     private var gate: (profile: String, gate: KidsGate)?
     /// Where Home's trailer of a title stopped, and the ones seen to their end.
     var places: [String: Double] = [:]
@@ -79,6 +80,9 @@ final class TrailerDesk {
         return nil
     }
 
+    /// Its button is pointed at: the file is had by the time it is pressed (trailer-prefetch).
+    func warm(_ candidates: [String]) { if stand == nil, let id = candidates.first { Task { _ = await file(id, setting: "trailerQuality") } } }
+
     private func quality(_ setting: String) -> Trailers.Quality {
         Trailers.Quality(rawValue: TrailerRules.quality(app.settings?[setting]?.string)) ?? .p720
     }
@@ -100,9 +104,12 @@ final class TrailerDesk {
         guard !isolated, let engine = app.extras.engine() else { return nil }
         let q = quality(setting), key = "\(id):\(q.rawValue)"
         if let hit = saved[key], FileManager.default.fileExists(atPath: hit.url) { return hit }
-        guard let s = try? await engine.trailers.save(id, quality: q) else { return nil }
-        let feed = TrailerFeed(url: s.filePath)
-        saved[key] = feed
+        // The screen that opens waits for what pointing at its button began.
+        let task = making[key] ?? Task { (try? await engine.trailers.save(id, quality: q)).map { TrailerFeed(url: $0.filePath) } }
+        making[key] = task
+        let feed = await task.value
+        making[key] = nil
+        if let feed { saved[key] = feed }
         return feed
     }
 

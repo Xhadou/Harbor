@@ -335,6 +335,8 @@ struct MenuButton: View {
         var danger = false
         /// Smaller, under the title.
         var note: String?
+        /// In a small box after the title.
+        var tag: String?
         /// A menu inside this one.
         var children: [MenuItem] = []
         var action: () -> Void = {}
@@ -411,7 +413,10 @@ private struct MenuItemLabel: View {
                 Image(nsImage: i).renderingMode(i.isTemplate ? .template : .original).foregroundStyle(item.danger ? Theme.danger : Theme.inkSubtle).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
+                HStack(spacing: 8) {
+                    Text(item.title)
+                    if let t = item.tag { EpisodeTag(t) }
+                }
                 if let n = item.note, !n.isEmpty { Text(n).font(.system(size: 11.5)).foregroundStyle(Theme.inkSubtle) }
             }
         })

@@ -10,6 +10,8 @@ final class EpisodeModel {
     private(set) var place: LibItem?
     private(set) var watched = false
     var revealed = false
+    /// Nothing is known of it, by the show or by TMDB.
+    private(set) var missing = false
 
     init(_ ref: EpisodeRef) { self.ref = ref }
 
@@ -21,10 +23,10 @@ final class EpisodeModel {
     func load(_ model: AppModel, _ b: BrowseSession) async {
         await refresh(model)
         let m = ref.meta
-        guard let at = ref.video.place else { return }
+        guard let at = ref.video.place else { withAnimation(Motion.quick) { missing = bare }; return }
         let tt = [m.imdbId, m.id].compactMap { $0 }.first { $0.hasPrefix("tt") }.map { String($0.prefix { $0 != ":" }) }
         async let scores = b.episodes.scores(imdb: tt, season: at.season, omdbKey: b.omdbKey)
-        if let show = ref.show, let p = await b.episodes.page(show, at) { withAnimation(Motion.quick) { page = p } }
+        if let show = ref.show, let p = await b.episodes.page(show, at) { withAnimation(Motion.quick) { page = p } } else if bare { withAnimation(Motion.quick) { missing = true } }
         let s = await scores[at.key]
         withAnimation(Motion.quick) { score = s }
         if model.flag("showTraktComments"), talk == nil {
@@ -33,6 +35,8 @@ final class EpisodeModel {
             if let t = b.lists.lists.traktComments(ids, episode: at) { withAnimation(Motion.quick) { talk = CommentsModel(t) } }
         }
     }
+
+    private var bare: Bool { ref.video.title?.nilIfBlank == nil && ref.video.overview?.nilIfBlank == nil && ref.video.thumbnail == nil }
 
     func refresh(_ model: AppModel) async {
         place = await model.place(of: ref.title, imdb: ref.meta.imdbId)
@@ -88,6 +92,7 @@ struct EpisodeScreen: View {
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height * 0.5 } action: { _, past in withAnimation(Motion.quick) { pastHero = past } }
         }
         .background(Theme.canvas)
+        .overlay { if it.missing { gone.transition(.opacity) } }
         .overlay(alignment: .top) { TopFade().opacity(pastHero ? 1 : 0) }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .holdsKeys($focused, when: active, model: model)
@@ -106,7 +111,8 @@ struct EpisodeScreen: View {
     private var free: Bool { !writing && model.desk.dialog == nil }
 
     private func lines(_ e: EpisodeModel) -> [CardNav.Line] {
-        [.init(row: "top", items: ["play"] + (model.flag("instantPlay") ? ["sources"] : []) + (veiled ? ["reveal"] : [])), .init(row: "cast", items: e.page?.people.map { "\($0.id ?? 0)" } ?? []),
+        if e.missing { return [.init(row: "gone", items: ["back", "series"])] }
+        return [.init(row: "top", items: ["play"] + (model.flag("instantPlay") ? ["sources"] : []) + (veiled ? ["reveal"] : [])), .init(row: "cast", items: e.page?.people.map { "\($0.id ?? 0)" } ?? []),
          .init(row: "comments", items: e.talk?.stops(veiled: model.flag("blurComments")) ?? [], columns: 1)]
     }
 
@@ -122,6 +128,26 @@ struct EpisodeScreen: View {
     }
 
     // MARK: Parts
+
+    private var gone: some View {
+        VStack(spacing: 14) {
+            Text(tr("Episode Not Found")).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(tr("Episode information is not available")).font(Typeface.lead).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
+            HStack(spacing: 12) {
+                ArtAction(id: CardID(row: "gone", item: "back"), nav: nav, title: tr("Go Back"), symbol: "arrow.backward") { model.back() }
+                ArtAction(id: CardID(row: "gone", item: "series"), nav: nav, primary: true, title: tr("View Series"), symbol: "tv", action: toSeries)
+            }
+            .padding(.top, 10)
+        }
+        .padding(Theme.pageInset).frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.canvas)
+        .onAppear { nav.set(CardID(row: "gone", item: "series")) }
+    }
+
+    /// Back to the show's page, where that is what this was opened from.
+    private func toSeries() {
+        let under = model.pages.dropLast().last?.page
+        if case .title(let t)? = under, t.id == it.ref.title.id { model.back() } else { model.open(it.ref.title) }
+    }
 
     private var hero: some View {
         let height = max(CGFloat(560).fitted, viewport.height * 0.78).rounded(), v = it.ref.video
@@ -169,7 +195,7 @@ struct EpisodeScreen: View {
             RowHeading(title: tr("Guest Stars · {n}", ["n": all.count]))
             Strip(row: "cast", items: all, nav: nav, cell: sizes.person, height: sizes.person + 10 + CardSizes.words, spacing: 20) { p, rect in
                 model.open(.person(p), from: rect.map { PageOrigin(rect: $0, art: p.photo, aspect: 1, round: true) })
-            } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit) }
+            } card: { p, _, lit in PersonCard(name: p.name, caption: p.note, photo: p.photo, width: sizes.person, lit: lit).panelMenu { PersonMenu(model: model, person: p) { model.open(.person(p)) } } }
         }
         .id("cast")
     }
