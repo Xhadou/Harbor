@@ -51,6 +51,8 @@ public final class AppModel {
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored var allRows: [ShelfRow] = []
+    /// Whose they are. Until a profile's own have come, Home stays as it was kept for it.
+    @ObservationIgnored private(set) var rowsOf: String?
     /// The addon catalogues Home was last loaded with, the empty ones too.
     @ObservationIgnored private var askedRows: Set<String> = []
     /// What Settings' choice for the big picture gave.
@@ -370,7 +372,9 @@ public final class AppModel {
         local.use(nil)
         watching.turn(to: nil)
         profiles = []
+        dropRows()
         pages = []
+        startsOver?()
         onward = []
         home = HomeContent()
         browse = nil
@@ -385,7 +389,7 @@ public final class AppModel {
     /// The main window is being built under the screen before it.
     public private(set) var settingUp = false
 
-    private func go(_ next: Phase) {
+    func go(_ next: Phase) {
         let way = Self.depth(next) >= Self.depth(phase)
         guard way != forward else {
             withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) { phase = next }
@@ -460,6 +464,9 @@ public final class AppModel {
         playback = nil; choosingSubtitles = nil
     }
 
+    /// One profile's rows are never arranged under another.
+    private func dropRows() { allRows = []; rowsOf = nil; heroPool = []; askedRows = [] }
+
     /// Leaves what the profile that is on was doing.
     func stepOut() {
         leaveSettings()
@@ -468,6 +475,7 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        startsOver?()
         onward = []
     }
 
@@ -501,12 +509,14 @@ public final class AppModel {
         extras.alerts.turn(to: p)
         extras.notices.turn(on: !p.kid)
         extras.identity.turn(to: p)
+        dropRows()
         WhoPrompt(store).chose(p.syncId)
         servers.use(p.syncId)
         local.use(p.syncId)
         watching.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
+        startsOver?()
         onward = []
         browse = nil
         home = HomeContent.cached(p.syncId) ?? HomeContent()
@@ -587,9 +597,9 @@ public final class AppModel {
         next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
         next.saved = libraryUnread ? home.saved : savedTitles()
         async let picked = heroPicks()
-        let rows = await catalogueRows(found)
-        allRows = rows
-        heroPool = await picked
+        let rows = await catalogueRows(found), pool = await picked
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        allRows = rows; rowsOf = p.syncId; heroPool = pool
         next.rows = arranged(allRows)
         next.hero = hero(next.rows)
         try? await Task.sleep(until: settled)
@@ -605,7 +615,7 @@ public final class AppModel {
     }
 
     /// The profile's `BrowseSession`, made again only where what it is made from has changed.
-    private func startBrowsing(_ p: Profile, descriptors: [JSON.Object]) async {
+    func startBrowsing(_ p: Profile, descriptors: [JSON.Object]) async {
         let main = profiles.first(where: \.isPrimary)?.syncId
         let from = await trackers.source(p.syncId, "tmdbKey") == "own" ? p.syncId : main ?? p.syncId
         let key = await vault.sealedSetting(from, "tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"]
@@ -672,6 +682,7 @@ public final class AppModel {
         async let readTop = extras.later.top()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
         let curated = await curatedRows(), pins = await readPins, films = await readFilms, top = await readTop, anime = extras.later.anime
+        guard !Task.isCancelled else { return [] }
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
             named.removeAll { !fresh.contains($0.0) }
@@ -822,6 +833,7 @@ public final class AppModel {
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.
     func arrangeRows() {
+        guard rowsOf == active?.syncId else { return }
         let sources = sourceShelves()
         if sources != allRows.filter(\.isFolders) {
             let old = Set(allRows.filter(\.isFolders).map(\.id)), at = allRows.prefix { $0.isGroups }.count
@@ -925,6 +937,9 @@ public final class AppModel {
     /// The phone's tabs take the place that is asked for.
     @ObservationIgnored var turnsTo: ((Place) -> Void)?
 
+    /// A profile comes in or is left: the phone's tabs forget what was open in them.
+    @ObservationIgnored var startsOver: (() -> Void)?
+
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
         // Known by IMDb's list alone: there is no page about them.
         if case .person(let p) = page, p.number < 0 { return }
@@ -946,8 +961,11 @@ public final class AppModel {
         guard active?.kid == true else { return go() }
         guard let b = browse else { return }
         if b.offered(title) { return go() }
+        let who = active?.syncId
         Task {
-            if await b.fits(title) { go() } else { say(tr("That isn't for this profile."), "hand.raised") }
+            let fits = await b.fits(title)
+            guard isStillIn(who) else { return }
+            if fits { go() } else { say(tr("That isn't for this profile."), "hand.raised") }
         }
     }
 

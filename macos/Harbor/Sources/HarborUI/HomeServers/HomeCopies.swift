@@ -66,8 +66,10 @@ extension AppModel {
         let wasHere = last.map { $0.hasPrefix("/") || ServerCopy.isAddress($0) } ?? false
         guard wasHere || playbackPlace != .online && last == nil, !servers.enabled.isEmpty || !local.library.files.isEmpty else { return online() }
         fits(r.title) { [self] in
+            let who = active?.syncId
             Task {
                 let held = await held(r)
+                guard isStillIn(who) else { return }
                 if wasHere, let same = held.first(where: { $0.id == last }) { await play(same, for: r); return }
                 let copies = held.compactMap { if case .server(let c) = $0 { c } else { nil } }, files = held.filter { if case .local = $0 { true } else { false } }
                 switch playbackPlace.decide(local: files.count, copies: copies, preferred: setting("preferredMediaServerId")?.string) {

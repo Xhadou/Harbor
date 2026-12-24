@@ -15,21 +15,24 @@ final class AnimePicksModel {
         var tuning = "", made = 0
     }
     private(set) var items: [TitleRef] = []
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weak, and kept for the length of a load: a page may outlast its session (see PeopleModel).
+    @ObservationIgnored private weak var session: BrowseSession?
+    @ObservationIgnored private let profile: String
     @ObservationIgnored private let store = FileStore("anime-picks")
     @ObservationIgnored private var kept = Kept()
     @ObservationIgnored private var task: (mark: String, run: Task<Void, Never>)?
 
     init(_ session: BrowseSession) {
         self.session = session
-        kept = store.string(session.profile.syncId).flatMap { try? JSONDecoder().decode(Kept.self, from: Data($0.utf8)) } ?? Kept()
+        profile = session.profile.syncId
+        kept = store.string(profile).flatMap { try? JSONDecoder().decode(Kept.self, from: Data($0.utf8)) } ?? Kept()
         items = (kept.next.isEmpty ? kept.now : kept.next).filter { !session.isWatched($0) }
     }
 
     /// The page was opened, or tuned. Asked for once the page's own rows are there: MyAnimeList answers one question at a time.
     func load(_ model: AppModel, hero: [TitleRef]) {
         let tuning = AnimeTuning(model.settings), mark = "\(tuning.genres.prefix(3))|\(tuning.hiddenOrigins.sorted())|\(tuning.hideWatched)"
-        guard !session.isKid, task?.mark != mark else { return }
+        guard let session, !session.isKid, task?.mark != mark else { return }
         let watching = model.continueWatching(.anime).map(\.title), taken = Set((hero + watching).map(\.id))
         let ready = kept.tuning == mark && nowMs() - kept.made < 86_400_000 ? kept.next.filter { !session.isWatched($0) && !taken.contains($0.id) } : []
         if !ready.isEmpty { show(ready) }
@@ -58,7 +61,7 @@ final class AnimePicksModel {
     }
 
     private func save() {
-        if let d = try? JSONEncoder().encode(kept) { store.set(String(decoding: d, as: UTF8.self), for: session.profile.syncId) }
+        if let d = try? JSONEncoder().encode(kept) { store.set(String(decoding: d, as: UTF8.self), for: profile) }
     }
 }
 

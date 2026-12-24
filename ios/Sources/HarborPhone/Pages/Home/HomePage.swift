@@ -3,33 +3,154 @@ import SwiftUI
 
 struct HomePage: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.pageWidth) private var width
+
+    /// A child's Home is the page made for its age.
+    static func isForAge(_ app: AppModel) -> Bool { app.active?.kid == true }
+
+    var body: some View {
+        if Self.isForAge(app) {
+            if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)) } else { WaitingPage() }
+        } else { OwnHome() }
+    }
+}
+
+private struct OwnHome: View {
+    @Environment(AppModel.self) private var app
     @State private var height: CGFloat = 860
 
     var body: some View {
-        let hero = app.shownHero, poster = CardSize.poster(width)
+        let parts = app.homeParts, art = parts.first == .hero, bare = !parts.contains { $0 != .hero && $0 != .again && $0 != .episodes }
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Theme.rows) {
-                if !hero.isEmpty { HeroPager(titles: hero, height: max(480, height * 0.68), live: Way.shared.tab == .home && (Way.shared.steps[.home] ?? []).isEmpty && !app.covered && app.pages.isEmpty) }
-                if app.homeArrangement.shows(.again) {
-                    let items = app.continueWatching(.titles)
-                    if !items.isEmpty { Shelf(tr("Continue Watching"), items: items) { ContinueCard(item: $0, width: CardSize.wide(width)) } }
+            // The big picture isn't among the lazy rows: made again on the way back up, it cost a frame.
+            VStack(alignment: .leading, spacing: Theme.rows) {
+                if art { part(.hero) }
+                LazyVStack(alignment: .leading, spacing: Theme.rows) {
+                    ForEach(art ? Array(parts.dropFirst()) : parts) { part($0) }
+                    if bare { if app.homeLoading || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
                 }
-                ForEach(app.home.rows) { r in
-                    if r.ranked == true {
-                        Shelf(r.title, items: r.items.enumerated().map { Placed(n: $0 + 1, title: $1) }, gap: 4) { RankedCard(title: $0.title, place: $0.n, row: r.id, width: poster) }
-                    } else { Shelf(r.title, note: r.addon, items: r.items) { PosterCard(title: $0, row: r.id, width: poster) } }
-                }
-                if app.homeLoading, app.home.rows.isEmpty { ForEach(0..<3, id: \.self) { _ in ShelfWaiting(title: nil, card: CGSize(width: poster, height: poster * 1.5)) } }
             }
-            .padding(.bottom, 40)
+            .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: hero.isEmpty ? [] : .top).scrollIndicators(.hidden).background(Theme.canvas)
+        .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
         .scrollEdgeEffectStyle(.soft, for: .top)
-        .refreshable { app.refreshHome() }
+        .pulls(art: art) { await app.homeAgain() }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
+        .onChange(of: Reach.shared.on) { _, on in if on { app.refreshHome() } }
+        .animation(Motion.quick, value: bare)
     }
 
-    private struct Placed: Identifiable { let n: Int; let title: TitleRef; var id: String { title.id } }
+    @ViewBuilder private func part(_ p: HomePart) -> some View {
+        switch p {
+        case .hero: HeroPager(titles: app.shownHero, height: heroHeight(height)).padding(.bottom, -8)
+        case .again: ContinueShelf(kind: .titles)
+        case .episodes: EpisodesShelf()
+        case .series: SagaShelf()
+        case .folders(let r): FoldersShelf(row: r)
+        case .row(let r):
+            let desk = app.extras.homeMore, page = desk.page(r) ?? (r.id.hasPrefix("collection-") ? .collection(String(r.id.dropFirst("collection-".count))) : .list(.home(r.id, title: r.title)))
+            TitleShelf(id: r.id, title: r.title, note: r.addon, items: desk.items(r), ranked: r.ranked == true, more: { app.open(page) }, goesOn: { desk.more(r) })
+        }
+    }
+
+    private var waiting: some View { ForEach(0..<3, id: \.self) { _ in ShelfWaiting(title: nil) } }
+
+    /// No rows: no network, nothing to have any from, or what there is didn't answer.
+    @ViewBuilder private func nothing(alone: Bool) -> some View {
+        Group {
+            if !Reach.shared.on { Nothing(symbol: "wifi.slash", title: tr("You're offline"), text: tr("Check your connection and try again."), action: tr("Try again")) { app.refreshHome() } }
+            else if app.addons.isEmpty, app.browse?.hasKey != true {
+                Nothing(symbol: "square.stack", title: tr("Nothing to show yet"), text: tr("Install an addon with catalogs, or add a TMDB key in Settings."), action: tr("nav.addons")) { Way.shared.settings = .init(page: "addons") }
+            } else { Nothing(symbol: "wifi.exclamationmark", title: tr("Couldn't load this page"), text: tr("Check your connection and try again."), action: tr("Try again")) { app.refreshHome() } }
+        }
+        .frame(maxWidth: .infinity).frame(minHeight: alone ? height * 0.72 : 240)
+    }
+}
+
+/// About two thirds of the page: what comes after it is seen to be there.
+func heroHeight(_ page: CGFloat) -> CGFloat { max(480, (page * 0.68).rounded()) }
+
+extension AppModel {
+    /// Pulled down: it is over when Home stands anew.
+    func homeAgain() async {
+        await browse?.browsing.tmdb.forget()
+        refreshHome()
+        try? await Task.sleep(for: .milliseconds(300))
+        while homeLoading, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
+    }
+}
+
+/// What was left part-way.
+struct ContinueShelf: View {
+    let kind: ContinueKind
+    var title = tr("Continue Watching")
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        let items = app.continueWatching(kind)
+        Shelf(title, items: items, more: items.count > 3 ? { app.open(.list(.home(OwnList.again(kind), title: title))) } : nil) { ContinueCard(item: $0, width: CardSize.wide(page)) }
+    }
+}
+
+private struct EpisodesShelf: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        let title = tr("New Episodes")
+        Shelf(title, items: app.newEpisodes, more: app.newEpisodes.count > 3 ? { app.open(.list(.home(OwnList.episodes, title: title))) } : nil) { NewEpisodeCard(episode: $0, width: CardSize.wide(page)) }
+    }
+}
+
+/// TMDB's film collections.
+struct SagaShelf: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        if let sagas = app.browse?.sagas {
+            Shelf(tr("Collections"), items: sagas.front, more: { Way.shared.open(.collections) }) { SagaTile(item: $0, sagas: sagas, width: CardSize.wide(page) * 0.82, row: "series") }
+        }
+    }
+}
+
+struct SagaTile: View {
+    let item: SagaItem
+    let sagas: SagasModel
+    let width: CGFloat
+    let row: String
+    @Environment(AppModel.self) private var app
+    @State private var usual: String?
+
+    var body: some View {
+        let source = "\(row)|\(item.id)", or = usual ?? sagas.art(item.saga)
+        Button { Way.shared.open(.saga(item.saga), from: source) } label: { NameTile(name: item.saga.name, art: Portraits.shared.wide(Portraits.id(item.saga), or: or, app.browse), or: or, width: width, source: source) }
+            .buttonStyle(.sinks)
+            .task(id: item.id) {
+                await Portraits.shared.look(for: item.saga, app.browse)
+                // TMDB has moved it to another number.
+                guard Portraits.shared.wide(Portraits.id(item.saga), or: or, app.browse) == nil else { return }
+                let art = await sagas.ask(item.saga)?.backdrop
+                withAnimation(Motion.quick) { usual = art }
+            }
+    }
+}
+
+/// Folders of lists the profile brought to its Home.
+private struct FoldersShelf: View {
+    let row: ShelfRow
+    @Environment(AppModel.self) private var app
+    @Environment(\.pageWidth) private var page
+
+    var body: some View {
+        if let source = app.homeArrangement.sources.first(where: { $0.key == row.id }) {
+            let tall = source.folders.first?.isPoster == true, width = tall ? CardSize.poster(page) : CardSize.wide(page) * 0.82
+            Shelf(row.title, items: source.folders) { f in
+                let from = "\(row.id)|\(f.id)"
+                Button { Way.shared.next(from: from); app.open(f, of: source.id, from: nil) } label: { NameTile(name: f.title, art: f.cover, width: width, height: tall ? width * 1.5 : nil, source: from, names: !f.hidesTitle || f.cover == nil) }
+                    .buttonStyle(.sinks)
+            }
+        }
+    }
 }

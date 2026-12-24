@@ -18,6 +18,11 @@ enum System {
     static var showsFilm: Bool { isActive }
     static let becameActive = UIApplication.didBecomeActiveNotification
     static var window: UIWindow? { UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first }
+    /// The way the app's language is written, for what the system draws itself: pages coming in, sheets, menus. The
+    /// phone's own language may be written the other way.
+    static func face(right: Bool) {
+        for case let s as UIWindowScene in UIApplication.shared.connectedScenes { s.traitOverrides.layoutDirection = right ? .rightToLeft : .leftToRight }
+    }
     static var signInWindow: ASPresentationAnchor { window ?? ASPresentationAnchor() }
 
     /// A phone's app has no window to keep over others.
@@ -40,11 +45,6 @@ enum System {
 
     /// Said by VoiceOver.
     static func announce(_ text: String) { AccessibilityNotification.Announcement(text).post() }
-
-    /// Sheets and menus stand beside the app's view in its window, and take their direction from there.
-    static func mirror(_ on: Bool) {
-        for s in UIApplication.shared.connectedScenes { (s as? UIWindowScene)?.windows.forEach { $0.traitOverrides.layoutDirection = on ? .rightToLeft : .leftToRight } }
-    }
 
     static func endTyping() { window?.endEditing(true) }
 

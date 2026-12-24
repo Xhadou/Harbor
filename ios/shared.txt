@@ -144,3 +144,6 @@ Debrid/ServiceTrouble.swift
 Player/SubtitleLines.swift
 Player/TrackWords.swift
 Player/EpisodeBrowser.swift
+Browse/ContinueMenu.swift
+Browse/PageLooks.swift
+Browse/ListWords.swift

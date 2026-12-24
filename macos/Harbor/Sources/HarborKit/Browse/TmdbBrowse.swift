@@ -243,6 +243,9 @@ public actor TmdbBrowse {
         return page
     }
 
+    /// The lists kept so far go: whoever asks for a page anew wants TMDB's answer of now.
+    public func forget() { kept = [:]; order = [] }
+
     private func ask(_ url: String) async throws -> JSON.Object {
         var last = BrowseFailure.unreachable
         for attempt in 0..<4 {

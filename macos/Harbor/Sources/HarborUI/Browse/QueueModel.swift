@@ -9,7 +9,8 @@ final class QueueModel {
     private(set) var items: [QueueItem] = []
     private(set) var loading = true
     private(set) var current: String?
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weak, and kept for the length of a load: a page may outlast its session (see PeopleModel).
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private let choices: QueueChoices
     @ObservationIgnored private var next = 1
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -25,7 +26,7 @@ final class QueueModel {
     func load() { if next == 1 { more() } }
 
     private func more() {
-        guard task == nil else { return }
+        guard let session, task == nil else { return }
         let page = next
         next += 1
         loading = true
@@ -42,7 +43,7 @@ final class QueueModel {
     /// Its last few carry on into more.
     func show(_ id: String) {
         current = id
-        if session.hasKey, items.count - index <= 7, next < 40 { more() }
+        if session?.hasKey == true, items.count - index <= 7, next < 40 { more() }
     }
 
     func step(_ by: Int) { if items.indices.contains(index + by) { show(items[index + by].id) } }

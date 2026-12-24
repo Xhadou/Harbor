@@ -46,7 +46,7 @@ final class BrowseSession {
     @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored let backgrounds: TitleBackgrounds
     @ObservationIgnored let fillers: AnimeFillers
-    @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
+    @ObservationIgnored var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
     @ObservationIgnored private(set) lazy var search = SearchModel(self, whole: true)
@@ -214,6 +214,13 @@ final class BrowseSession {
 
     func feed(_ place: Place) -> FeedModel {
         if let f = feeds[place] { return f }
+        let f = made(place)
+        feeds[place] = f
+        return f
+    }
+
+    /// The page's rows, not asked for yet.
+    func made(_ place: Place) -> FeedModel {
         let seen = seen
         let pinned = PinnedCatalogues(store)
         let loader: RowsLoader = switch place {
@@ -224,7 +231,6 @@ final class BrowseSession {
         default: drawDiscover()
         }
         let f = FeedModel(loader, tells: true) { [weak self] t in await self?.resolved(t) ?? t }
-        feeds[place] = f
         if place == .discover { f.again = { [weak self, picture] in self.map { picture.choose($0.app.extras.taste.taste, $0.seen, .max) } ?? [] } }
         if place == .anime {
             shelves(into: f)
