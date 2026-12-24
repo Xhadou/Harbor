@@ -42,6 +42,9 @@ final class SourceFinder {
     func search(_ app: AppModel, plays: (ScoredStream, [ScoredStream]) -> Void = { _, _ in }) async {
         let again = turn > 0, auto = again ? nil : request.auto
         if again { show(.list) }
+        // Watched here and not by the list, which isn't there while something is looked for.
+        let left = Task { for await up in Observations({ self.desk.gaveUp }) where up { change(app, asked: true); show(.list); break } }
+        defer { left.cancel() }
         async let run: Void = desk.run(request, model: app, partial: auto == nil, again: again, auto: auto)
         async let details = try? app.meta(request.title)
         if let m = await details { withAnimation(Motion.quick) { meta = m } }
@@ -58,11 +61,7 @@ final class SourceFinder {
     }
 
     /// The viewer picks after all: what there is by now, while the rest still comes.
-    func leaveToViewer(_ app: AppModel) {
-        desk.leaveToViewer()
-        change(app, asked: true)
-        show(.list)
-    }
+    func leaveToViewer() { desk.leaveToViewer() }
 
     /// `asked`: by the viewer, so rows that were held give way.
     func change(_ app: AppModel, asked: Bool) {

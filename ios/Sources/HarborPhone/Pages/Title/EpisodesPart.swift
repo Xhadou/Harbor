@@ -123,7 +123,9 @@ private struct EpisodeStrip: View {
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: Theme.gap) {
                 ForEach(items) { e in
-                    EpisodeCard(facts: EpisodeFacts(e, in: title, next: e.id == next, app), width: card, play: { play(e.video) }) { EpisodeDeedsMenu(desk: desk, item: e, sheet: $sheet) }
+                    EpisodeCard(facts: EpisodeFacts(e, in: title, next: e.id == next, app), width: card, grows: desk.card(of: e.video), play: { desk.press(e.video, app, from: desk.card(of: e.video)) }) {
+                        EpisodeDeedsMenu(desk: desk, item: e, sheet: $sheet, from: desk.card(of: e.video))
+                    }
                         .onAppear { if app.active?.kid != true { desk.episodes.need(e.video) } }
                 }
             }
@@ -139,11 +141,6 @@ private struct EpisodeStrip: View {
             if i > 0 { at.scrollTo(id: items[i].id, anchor: .leading) }
         }
     }
-
-    /// One that isn't out has nothing to play: its own page says when it comes.
-    private func play(_ v: Video) {
-        if let b = app.browse, EpisodeDates.isUpcoming(v.released, b.browsing.clock), let p = desk.page(of: v), app.active?.kid != true { app.open(p) } else { desk.play(v, app) }
-    }
 }
 
 /// What can be done with an episode besides playing it.
@@ -151,21 +148,25 @@ struct EpisodeDeedsMenu: View {
     let desk: TitleDesk
     let item: EpisodeItem
     @Binding var sheet: TitleSheet?
+    /// The card its page grows out of.
+    var from: String?
+    /// Closes the sheet it stands in, before something opens that would lie under it.
+    var leave: () -> Void = {}
     @Environment(AppModel.self) private var app
 
     var body: some View {
         let title = desk.title, v = item.video, own = SeasonEpisode(season: v.season, episode: v.episode)
-        Button(tr("Sources"), systemImage: "list.bullet") { desk.play(v, app, list: true) }
+        Button(tr("Sources"), systemImage: "list.bullet") { leave(); desk.play(v, app, list: true) }
         if app.active?.kid != true {
-            Button(tr("Episode details"), systemImage: "info.circle") { if let p = desk.page(of: v) { sheet = nil; app.open(p) } }
+            Button(tr("Episode details"), systemImage: "info.circle") { if let p = desk.page(of: v) { leave(); Way.shared.open(p, from: from) } }
             if imdb != nil { Button(tr("Episode reviews"), systemImage: "text.bubble") { Task { await reviews() } } }
             let press = DownloadPress(model: app, title: title.ref, videoId: v.id, video: v)
-            if let d = press.item { DownloadDeeds(item: d, press: press) } else { Button(tr("Download"), systemImage: "arrow.down") { press.press() } }
+            if let d = press.item { DownloadDeeds(item: d, press: press, leave: leave) } else { Button(tr("Download"), systemImage: "arrow.down") { leave(); press.press() } }
             Divider()
             if title.watched.contains(v.key) { Button(tr("Mark episode as unwatched"), systemImage: "eye.slash") { desk.episodes.mark([own], false, title, app) } } else {
                 Button(tr("Mark episode as watched"), systemImage: "eye") { desk.episodes.mark([own], true, title, app) }
-                let upTo = EpisodeRules.upTo(v, in: title.meta?.videos ?? [], now: nowMs())
-                if upTo.count > 1 { Button(tr("Mark {count} episodes up to here", ["count": upTo.count]), systemImage: "checklist") { desk.episodes.mark(upTo, true, title, app) } }
+                let upTo = desk.out.upTo(v, in: title.meta?.videos ?? [], now: nowMs())
+                if upTo.count > 1 { Button(tr("Mark {count} episodes up to here", ["count": upTo.count]), systemImage: "checklist") { desk.episodes.mark(Array(upTo), true, title, app) } }
                 // One only begun starts from the beginning again.
                 if title.part(item) != nil { Button(tr("Mark episode as unwatched"), systemImage: "eye.slash") { desk.episodes.mark([own], false, title, app) } }
             }

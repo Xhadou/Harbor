@@ -88,13 +88,17 @@ private struct Remark<Foot: View>: View {
             HStack(spacing: 10) {
                 Art(url: picture, side: 32, without: String(name.prefix(1))).frame(width: 32, height: 32).clipShape(.circle)
                 Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
-                if let stars { Text(stars).font(.footnote).foregroundStyle(.yellow).lineLimit(1) }
+                if let stars { Text(stars).font(.footnote).foregroundStyle(Theme.ink).lineLimit(1) }
                 Spacer(minLength: 4)
                 if let at, at > 0 { Text(ago(at)).font(.footnote).foregroundStyle(Theme.inkSubtle).lineLimit(1) }
             }
             if let title, !title.isEmpty { Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink) }
             if hides {
-                Button(tr("Spoilers"), systemImage: "eye") { withAnimation(Motion.quick) { shown = true } }.buttonStyle(.bordered).controlSize(.small).tint(Theme.ink)
+                Button { withAnimation(Motion.quick) { shown = true } } label: {
+                    Label(tr("Spoilers"), systemImage: "eye").font(.subheadline).foregroundStyle(Theme.ink).padding(.horizontal, 12).padding(.vertical, 6).background(Theme.elevated, in: .capsule)
+                        .frame(minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(.sinks).padding(.vertical, -6)
             } else {
                 Text(words).font(.subheadline).foregroundStyle(Theme.ink.opacity(0.86)).lineSpacing(2).lineLimit(whole ? nil : 8).textSelection(.enabled)
                     .onTapGesture { withAnimation(Motion.quick) { whole.toggle() } }
@@ -159,7 +163,7 @@ struct CommentsSheet: View {
         Remark(name: c.name, picture: c.picture, stars: c.stars.map { "★ \($0)" }, at: c.at, text: c.text, spoiler: c.spoiler) {
             HStack(spacing: 18) {
                 Likes(n: c.likes)
-                if c.replies > 0, !reply { Button { Task { await talk.answers(c) } } label: { Label("\(c.replies)", systemImage: "bubble.left").frame(minHeight: 32) }.buttonStyle(.plain) }
+                if c.replies > 0, !reply { Button { Task { await talk.answers(c) } } label: { Label("\(c.replies)", systemImage: "bubble.left").frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain).padding(.vertical, -10) }
             }
         }
     }
@@ -202,7 +206,7 @@ struct LetterboxdSheet: View {
                   again: { Task { await film.read() } }) {
             ForEach(film.reviews?.list ?? []) { r in
                 Remark(name: r.author, picture: r.avatar, stars: r.stars, at: r.date, text: CommentText(plain: r.text)) {
-                    Button(tr("Open on Letterboxd")) { openLetterboxd(r.page) }.buttonStyle(.plain).frame(minHeight: 32)
+                    Button { openLetterboxd(r.page) } label: { Text(tr("Open on Letterboxd")).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).padding(.vertical, -10)
                 }
             }
         }

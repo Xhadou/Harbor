@@ -6,6 +6,7 @@ import SwiftUI
 final class TitleDesk {
     let title: TitleModel
     let episodes = EpisodesModel()
+    let out = OutSoFar()
     /// The trailers on YouTube, best first; nil until it is known whether there are any.
     private(set) var trailers: [String]?
     @ObservationIgnored private var work: Task<Void, Never>?
@@ -60,6 +61,14 @@ final class TitleDesk {
         if list { app.showSources(title.request(v)) } else { app.launch(title.request(v)) }
     }
 
+    /// An episode was pressed, in whichever list. One that isn't out has nothing to play: its own page says when it comes.
+    func press(_ v: Video, _ app: AppModel, from card: String? = nil) {
+        if let b = app.browse, !b.isKid, EpisodeDates.isUpcoming(v.released, b.browsing.clock), let p = page(of: v) { Way.shared.open(p, from: card) } else { play(v, app) }
+    }
+
+    /// The name of an episode's card in the season's row, for its page to grow out of.
+    func card(of v: Video) -> String { "episode \(title.ref.id)|\(v.id)" }
+
     /// An episode's own page.
     func page(of v: Video) -> Page? { title.meta.map { .episode(EpisodeRef(title: title.ref, video: v, meta: $0, show: episodes.show)) } }
 
@@ -75,5 +84,25 @@ final class TitleDesk {
     static func minutes(_ said: String) -> String {
         guard let m = said.wholeMatch(of: /(\d+) ?min.*/) else { return said }
         return tr("{n} min", ["n": String(m.1)])
+    }
+}
+
+/// Which episodes are out up to each one. Every card's menu asks, so a show is gone through once and not once a card.
+@MainActor
+final class OutSoFar {
+    private var videos: [Video] = [], hour = -1
+    private var shown: [SeasonEpisode] = [], specials: [SeasonEpisode] = []
+    /// How often a show was gone through.
+    private(set) var readings = 0
+
+    func upTo(_ v: Video, in all: [Video], now: Int) -> ArraySlice<SeasonEpisode> {
+        if all != videos || now / 3_600_000 != hour {
+            videos = all; hour = now / 3_600_000; readings += 1
+            func out(_ special: Bool) -> [SeasonEpisode] {
+                all.filter { ($0.season == 0) == special }.max { ($0.season, $0.episode) < ($1.season, $1.episode) }.map { EpisodeRules.upTo($0, in: all, now: now) } ?? []
+            }
+            (shown, specials) = (out(false), out(true))
+        }
+        return (v.season == 0 ? specials : shown).prefix { ($0.season, $0.episode) <= (v.season, v.episode) }
     }
 }

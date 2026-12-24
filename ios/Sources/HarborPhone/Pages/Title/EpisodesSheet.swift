@@ -16,8 +16,8 @@ struct EpisodesSheet: View {
         NavigationStack {
             ScrollViewReader { scroll in
                 List(items) { e in
-                    Button { dismiss(); desk.play(e.video, app) } label: { EpisodeRow(facts: EpisodeFacts(e, in: title, next: e.id == next, app)) }
-                        .contextMenu { EpisodeDeedsMenu(desk: desk, item: e, sheet: $sheet) }
+                    Button { dismiss(); desk.press(e.video, app) } label: { EpisodeRow(facts: EpisodeFacts(e, in: title, next: e.id == next, app)) }
+                        .contextMenu { EpisodeDeedsMenu(desk: desk, item: e, sheet: $sheet) { dismiss() } }
                         .listRowBackground(Color.clear).listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 7, leading: Theme.inset, bottom: 7, trailing: Theme.inset))
                         .onAppear { if app.active?.kid != true { list.need(e.video) } }
                 }

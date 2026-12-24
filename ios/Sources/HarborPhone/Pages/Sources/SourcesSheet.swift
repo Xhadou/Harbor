@@ -16,7 +16,7 @@ struct SourcesSheet: View {
         NavigationStack {
             Group {
                 if !request.season.isEmpty { Nothing(symbol: "arrow.down.circle", title: tr("Nothing here yet."), text: request.title.name) } else if looks {
-                    SourcesLooking(request: finder?.filled ?? request, desk: finder?.desk) { finder?.leaveToViewer(app) }.transition(.opacity)
+                    SourcesLooking(request: finder?.filled ?? request, desk: finder?.desk) { finder?.leaveToViewer() }.transition(.opacity)
                 } else if let finder { SourceList(request: request, finder: finder, onPick: pick).transition(.opacity) }
             }
             .navigationTitle(looks ? "" : request.download ? tr("Download") : tr("Sources")).navigationBarTitleDisplayMode(.inline)

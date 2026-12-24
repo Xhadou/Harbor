@@ -14,7 +14,7 @@ struct CastPart: View {
                     Text(title.people.map(\.name).joined(separator: " · ")).font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset)
                 }
                 .transition(.opacity)
-            } else { PeopleShelf(title: tr("Cast"), people: title.people).transition(.opacity) }
+            } else { PeopleShelf(title: tr("Cast"), people: title.people, row: "cast \(title.ref.id)").transition(.opacity) }
         }
         if let all = title.anime?.characters, !all.isEmpty {
             Shelf(tr("Characters · {n}", ["n": all.count]), items: all) { c in Portrait(name: c.name, note: c.role.map { Words.current.text($0) }, photo: c.photo) }.transition(.opacity)
@@ -26,10 +26,12 @@ struct CastPart: View {
 struct PeopleShelf: View {
     let title: String
     let people: [PersonRef]
+    /// Whose row it is: somebody may stand in the rows of several open pages.
+    let row: String
 
     var body: some View {
         Shelf(title, items: people) { p in
-            let from = "person \(title)|\(p.id)"
+            let from = "\(row)|\(p.id)"
             Button { Way.shared.open(.person(p), from: from) } label: { Portrait(name: p.name, note: p.note, photo: p.photo, grows: from) }
                 .buttonStyle(.sinks).disabled(p.number == 0).accessibilityLabel(TitleLine.joined([p.name, p.note]))
         }

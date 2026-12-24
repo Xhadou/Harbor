@@ -192,8 +192,8 @@ struct ScoreLine: View {
         HStack(spacing: 18) {
             ForEach(Array(scores.enumerated()), id: \.element.id) { i, s in
                 HStack(spacing: 5) {
-                    if i == 0 { Image(systemName: "star.fill").font(.footnote).foregroundStyle(.yellow) }
-                    Text(s.text).fontWeight(.semibold).foregroundStyle(i == 0 ? Color.yellow : Theme.ink)
+                    if i == 0 { Image(systemName: "star.fill").font(.footnote).foregroundStyle(Theme.ink) }
+                    Text(s.text).fontWeight(.semibold).foregroundStyle(Theme.ink)
                     Text(s.source.shown).foregroundStyle(Theme.inkMuted)
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel("\(s.source.shown) \(s.text)")

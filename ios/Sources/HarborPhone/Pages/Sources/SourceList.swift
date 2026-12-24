@@ -56,7 +56,6 @@ private struct SourceRows: View {
         }
         .onChange(of: desk.found.raw) { finder.change(app, asked: false) }
         .onChange(of: app.failedSources.keys) { finder.change(app, asked: false) }
-        .onChange(of: desk.gaveUp) { if desk.gaveUp { finder.leaveToViewer(app) } }
         .onChange(of: app.findsNothing) { if finder.stage == .nobody, !app.findsNothing { finder.turn += 1 } }
     }
 

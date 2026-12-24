@@ -24,7 +24,7 @@ private struct EpisodePage: View {
                 if let o = it?.note?.overview ?? ref.video.overview, !o.isEmpty { StoryPart(words: o) }
                 if let p = it?.page {
                     let people = p.people.compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } }
-                    if !people.isEmpty { PeopleShelf(title: tr("Guest Stars · {n}", ["n": people.count]), people: people).transition(.opacity) }
+                    if !people.isEmpty { PeopleShelf(title: tr("Guest Stars · {n}", ["n": people.count]), people: people, row: "guests \(ref.video.id)").transition(.opacity) }
                     if !p.stills.isEmpty { stills(p.stills).transition(.opacity) }
                 }
                 if it?.talk != nil {
@@ -50,7 +50,7 @@ private struct EpisodePage: View {
         let v = ref.video
         return Banner(url: veiled ? ref.title.backdrop : it?.art ?? v.thumbnail ?? ref.title.backdrop, height: tall) {
             VStack(spacing: 12) {
-                Button { app.open(ref.title) } label: { Text(ref.title.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).frame(minHeight: 30).contentShape(.rect) }.buttonStyle(.sinks)
+                Button { app.open(ref.title) } label: { Text(ref.title.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.sinks).padding(.vertical, -7)
                 Text(it?.name ?? v.label).font(.title.bold()).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
                 Text(facts).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(2).contentTransition(.opacity)
                 HStack(spacing: 12) {

@@ -115,14 +115,16 @@ struct DownloadLabel: View {
 struct DownloadDeeds: View {
     let item: DownloadItem
     let press: DownloadPress
+    /// As `EpisodeDeedsMenu`'s.
+    var leave: () -> Void = {}
     @Environment(AppModel.self) private var app
 
     var body: some View {
         let center = app.extras.downloads, can = center.can(item)
-        if can.play { Button(tr("Play"), systemImage: "play") { center.play(item) } }
+        if can.play { Button(tr("Play"), systemImage: "play") { leave(); center.play(item) } }
         if can.pause { Button(tr("Pause"), systemImage: "pause") { center.pause(item.id) } }
         if can.resume { Button(tr("Resume"), systemImage: "arrow.down") { center.resume(item.id) } }
-        if item.status == .error || item.status == .interrupted { Button(tr("Retry download"), systemImage: "arrow.clockwise") { press.press() } }
+        if item.status == .error || item.status == .interrupted { Button(tr("Retry download"), systemImage: "arrow.clockwise") { if !can.retry { leave() }; press.press() } }
         if can.cancel { Button(tr("Cancel download"), systemImage: "xmark", role: .destructive) { center.cancel(item.id) } }
         if can.delete { Button(tr("Delete"), systemImage: "trash", role: .destructive) { Task { try? await center.delete(item.id) } } }
     }

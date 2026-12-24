@@ -35,6 +35,8 @@ final class PeopleModel {
     /// a setting changes), so whatever waits for an answer keeps the session until it is done, and asks nothing once it is gone.
     @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private var asked = ""
+    /// The reading that counts: a list may be asked for again before the last one has answered, or was called off.
+    @ObservationIgnored private var turn = 0
 
     init(_ session: BrowseSession) { self.session = session }
 
@@ -78,16 +80,17 @@ final class PeopleModel {
             if !sources.contains(source), let first = sources.first { source = first }
         }
         let key = "\(source)|\(department)"
-        guard again || key != asked else { return }
-        asked = key
+        guard again || key != asked || state == .loading else { return }
+        asked = key; turn += 1
+        let mine = turn
         withAnimation(Motion.quick) { state = .loading }
         do {
             let l = try await session.people.list(source, department)
-            guard asked == key else { return }
+            guard mine == turn else { return }
             withAnimation(Motion.quick) { list = l.people; state = .ready }
             await readPrizes()
-        } catch is CancellationError { asked = "" } catch {
-            guard asked == key else { return }
+        } catch is CancellationError { if mine == turn { asked = "" } } catch {
+            guard mine == turn else { return }
             withAnimation(Motion.quick) { list = []; state = .failed((error as? BrowseFailure) ?? .unreachable) }
         }
     }

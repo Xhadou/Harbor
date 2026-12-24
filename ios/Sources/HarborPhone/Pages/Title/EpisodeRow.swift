@@ -70,12 +70,15 @@ struct EpisodeStill: View {
 struct EpisodeCard<Deeds: View>: View {
     let facts: EpisodeFacts
     let width: CGFloat
+    /// What the episode's page grows out of.
+    let grows: String
     let play: () -> Void
     @ViewBuilder let deeds: () -> Deeds
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Button(action: play) { EpisodeStill(facts: facts, width: width).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card)) }
+            Button(action: play) { EpisodeStill(facts: facts, width: width).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card)).growsPage(grows, zoom) }
                 .buttonStyle(.sinks).contextMenu { deeds() }
                 .accessibilityLabel(facts.name).accessibilityValue(facts.line).accessibilityHint(tr("Play Episode"))
             HStack(alignment: .top, spacing: 0) {
@@ -84,7 +87,8 @@ struct EpisodeCard<Deeds: View>: View {
                     Text(facts.line).font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(1).contentTransition(.opacity)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
-                Menu { deeds() } label: { Image(systemName: "ellipsis").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.inkMuted).frame(width: 44, height: 36, alignment: .trailing).contentShape(.rect) }
+                Menu { deeds() } label: { Image(systemName: "ellipsis").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.inkMuted).frame(width: 44, height: 44, alignment: .trailing).contentShape(.rect) }
+                    .padding(.vertical, -4)
                     .accessibilityLabel(tr("More actions"))
             }
             Text(facts.story ?? " ").font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(3, reservesSpace: true).padding(.top, -4).accessibilityHidden(facts.story == nil)

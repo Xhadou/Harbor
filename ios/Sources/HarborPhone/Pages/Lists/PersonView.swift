@@ -46,7 +46,7 @@ struct PersonView: View {
                         Text(it?.page?.department.map(Departments.shown) ?? ref.note ?? " ")
                         if let r = it?.rank {
                             Text(verbatim: "·")
-                            Button(action: ranks) { Text(tr("Top {n}", ["n": r])).foregroundStyle(Theme.ink).frame(minHeight: 30).contentShape(.rect) }.buttonStyle(.sinks).transition(.opacity)
+                            Button(action: ranks) { Text(tr("Top {n}", ["n": r])).foregroundStyle(Theme.ink).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }.buttonStyle(.sinks).padding(.vertical, -10).transition(.opacity)
                         }
                     }
                     ForEach(it?.facts ?? []) { Text($0.text).transition(.opacity) }
@@ -83,7 +83,7 @@ private struct PersonWork: View {
         }
         row("known", tr("Known For"), it.knownFor, it.knownFor.roles)
         row("best", tr("Top Performances"), it.best, it.bestWords)
-        if !it.others.isEmpty { PeopleShelf(title: tr("Often works with"), people: it.others).transition(.opacity) }
+        if !it.others.isEmpty { PeopleShelf(title: tr("Often works with"), people: it.others, row: "with \(it.ref.id)").transition(.opacity) }
         if it.counts.total > 0 {
             head
             if it.work.allSatisfy(\.credits.items.isEmpty) {

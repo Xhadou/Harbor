@@ -10,6 +10,7 @@ struct PeoplePage: View {
 
 private struct PeopleList: View {
     @Bindable var people: PeopleModel
+    @State private var opened = false
 
     var body: some View {
         let bands = Self.bands(people.shown)
@@ -44,7 +45,8 @@ private struct PeopleList: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { choices } }
         .refreshable { await people.load(again: true) }
         .task(id: "\(people.source)|\(people.department)|\(ObjectIdentifier(people))") { await people.load() }
-        .onDisappear { people.filter.text = "" }
+        // A search from another time is over; one typed here stays when a person was opened.
+        .onAppear { if !opened { opened = true; people.filter.text = "" } }
     }
 
     private var trades: some View {

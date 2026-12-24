@@ -88,13 +88,37 @@ struct TitleLineTests {
     }
 }
 
+@MainActor
+struct OutSoFarTests {
+    private let show = (1...1000).map { Video(id: "tt9:1:\($0)", title: nil, season: 1, episode: $0, released: "\($0 <= 900 ? 2020 : 2040)-01-01T00:00:00.000Z") }
+        + (1...3).map { Video(id: "tt9:0:\($0)", title: nil, season: 0, episode: $0, released: "2020-01-01T00:00:00.000Z") }
+
+    @Test func aSeasonOfAThousandIsGoneThroughOnceForAllItsCards() {
+        let out = OutSoFar(), now = isoMs("2026-12-24T12:00:00.000Z")
+        #expect(show.map { out.upTo($0, in: show, now: now).count } == Array(1...900) + Array(repeating: 900, count: 100) + [1, 2, 3])
+        #expect(out.readings == 1)
+        for i in [0, 499, 899, 950, 1001] { #expect(Array(out.upTo(show[i], in: show, now: now)) == EpisodeRules.upTo(show[i], in: show, now: now)) }
+        _ = out.upTo(show[0], in: Array(show.dropLast()), now: now)
+        #expect(out.readings == 2)
+    }
+}
+
 /// A child gets a title only once it is known that it suits their age.
 @MainActor
 struct ChildTests {
     private let film = TitleRef(id: "x1", type: "movie", name: "Grown-ups")
-    private func session(_ app: AppModel, kid: Bool) -> BrowseSession {
+    /// TMDB, which knows the film by this rating.
+    private struct Rated: HTTPClient {
+        var rating: String?
+        func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+            guard let rating, request.url.contains("/movie/9") else { return HTTPResponse(404, "{}") }
+            return HTTPResponse(200, #"{"id":9,"release_date":"2020-05-01","genres":[{"id":10751}],"release_dates":{"results":[{"iso_3166_1":"US","release_dates":[{"certification":"\#(rating)","type":3}]}]}}"#)
+        }
+    }
+
+    private func session(_ app: AppModel, kid: Bool, rating: String? = nil) -> BrowseSession {
         BrowseSession(profile: Profile(syncId: "p", name: "Mia", avatar: nil, color: "#fff", isPrimary: false, shareWith: nil, kid: kid, age: kid ? 7 : nil),
-                      profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: app, service: "http://127.0.0.1:1")
+                      profiles: [], settings: nil, descriptors: [], tmdbKey: "k", watched: [], model: app, service: "http://127.0.0.1:1", http: Rated(rating: rating))
     }
 
     @Test func aTitleNobodyVouchesForIsKeptFromAChild() async {
@@ -105,16 +129,20 @@ struct ChildTests {
         #expect(await session(app, kid: false).fits(film))
     }
 
-    @Test func neitherItsPageNorItsSourcesOpen() {
-        let app = AppModel(), way = Way()
+    @Test(arguments: [("R", false), ("PG", true)]) func itsPageAndItsSourcesOpenOnlyForItsAge(rating: String, opens: Bool) async {
+        let app = AppModel(), way = Way(), rated = TitleRef(id: "tmdb:movie:9", type: "movie", name: "Film")
         way.app = app
         way.follow(app)
-        app.enter(Profile(syncId: "p", name: "Mia", avatar: nil, color: "#fff", isPrimary: false, shareWith: nil, kid: true, age: 7))
-        way.open(film, from: nil)
-        app.showSources(SourcesRequest(title: film, videoId: "x1"))
-        #expect(way.steps[.home]?.isEmpty != false)
-        #expect(app.pages.isEmpty)
-        app.stepOut()
+        let b = session(app, kid: true, rating: rating)
+        app.active = b.profile
+        app.browse = b
+        way.open(rated, from: nil)
+        app.showSources(SourcesRequest(title: rated, videoId: rated.id))
+        for _ in 0..<250 where app.saying == nil && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<20 { await Task.yield() }
+        #expect((way.steps[.home]?.count ?? 0) == (opens ? 1 : 0))
+        #expect(app.pages.count == (opens ? 1 : 0))
+        #expect((app.saying == nil) == opens)
     }
 }
 
@@ -135,6 +163,21 @@ struct OutlivedSessionTests {
         s = nil
         #expect(gone != nil)
         await reading.value
+        #expect(people.state != .loading)
+    }
+
+    /// One trade after another, or the same one again, faster than they load. Nobody answers, so the last one ends as a failure and not as waiting.
+    @Test(arguments: [PeopleDepartment.directing, .writing]) func aCalledOffListLeavesTheNextOneAlone(next: PeopleDepartment) async {
+        let app = AppModel(), s = session(app), people = s.ranks
+        await people.load()
+        people.department = .writing
+        let first = Task { await people.load() }
+        await Task.yield()
+        #expect(people.state == .loading)
+        people.department = next
+        first.cancel()
+        await people.load()
+        await first.value
         #expect(people.state != .loading)
     }
 
