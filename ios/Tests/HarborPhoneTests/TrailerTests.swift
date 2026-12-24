@@ -1,0 +1,163 @@
+import CoreVideo
+import Foundation
+import HarborKit
+import Testing
+@testable import HarborPhone
+
+/// Trailers kept in memory; `nil` is there for nobody, and one that isn't listed fails.
+private actor Reels: TrailerSource {
+    private let has: [String: String?]
+    private let lasts: TimeInterval, takes: Duration
+    private(set) var asked: [String] = []
+    init(_ has: [String: String?], lasts: TimeInterval = 3600, takes: Duration = .zero) { self.has = has; self.lasts = lasts; self.takes = takes }
+    func address(of id: String) async throws -> TrailerAddress? {
+        asked.append(id)
+        if takes > .zero { try await Task.sleep(for: takes) }
+        guard let found = has[id] else { throw URLError(.badServerResponse) }
+        return found.map { TrailerAddress(id: id, url: URL(string: "\($0)?n=\(asked.count)")!, until: .now.addingTimeInterval(lasts)) }
+    }
+}
+
+@MainActor
+struct TrailerBookTests {
+    @Test func theFirstThatCanBeHadIsTaken() async {
+        let shelf = Reels(["b": nil, "c": "https://t.example/c"]), book = TrailerBook(shelf)
+        #expect(await book.address(["a", "b", "c", "d"])?.id == "c")
+        #expect(await shelf.asked == ["a", "b", "c"])
+        // The one that failed may be there now; the one that is there for nobody isn't asked for again.
+        #expect(await book.address(["a", "b"]) == nil)
+        #expect(await shelf.asked == ["a", "b", "c", "a"])
+    }
+
+    @Test func anAddressIsKeptUntilItRunsOut() async {
+        var now = Date.now
+        let shelf = Reels(["a": "https://t.example/a"]), book = TrailerBook(shelf) { now }
+        let first = await book.address(["a"])
+        #expect(await book.address(["a"]) == first)
+        #expect(await shelf.asked.count == 1)
+        now = now.addingTimeInterval(4000)
+        #expect(await book.address(["a"]) != first)
+        #expect(await shelf.asked.count == 2)
+    }
+
+    @Test func oneThatLedToNothingIsAskedForAnew() async throws {
+        let shelf = Reels(["a": "https://t.example/a"]), book = TrailerBook(shelf)
+        let bad = try #require(await book.address(["a"]))
+        let next = await book.another(for: bad, ["a"])
+        #expect(next?.id == "a" && next != bad)
+        #expect(await book.address(["a"]) == next)
+        book.moved()
+        #expect(await book.address(["a"]) != next)
+    }
+
+    @Test func itGivesUpInTime() async {
+        let shelf = Reels(["a": "https://t.example/a"], takes: .seconds(60)), book = TrailerBook(shelf, limit: .milliseconds(150)), from = ContinuousClock.now
+        #expect(await book.address(["a"]) == nil)
+        #expect(ContinuousClock.now - from < .seconds(30))
+    }
+
+    @Test func twoWhoAskAtOnceAskOnce() async {
+        let shelf = Reels(["a": "https://t.example/a"], takes: .milliseconds(60)), book = TrailerBook(shelf)
+        async let x = book.address(["a"]), y = book.address(["a"])
+        #expect(await x == y)
+        #expect(await shelf.asked.count == 1)
+    }
+}
+
+struct YouTubeTrailersTests {
+    private static func says(_ body: String) -> Loopback.Response { .init(headers: ["Content-Type": "application/json", "Set-Cookie": "who=1; Path=/"], body: Data(body.utf8)) }
+    private static let visitor = #"{"responseContext":{"visitorData":"v1"}}"#
+
+    @Test func itAsksWithoutCookiesOrAWordOnWhoAsks() async throws {
+        let web = try await Loopback { r in
+            Self.says(r.path.contains("visitor_id") ? Self.visitor : #"{"playabilityStatus":{"status":"OK"},"streamingData":{"expiresInSeconds":"21540","hlsManifestUrl":"https://t.example/a.m3u8"}}"#)
+        }
+        let now = Date(timeIntervalSince1970: 1_000_000), yt = YouTubeTrailers(base: web.origin) { now }
+        let a = try await yt.address(of: "abc")
+        #expect(a == TrailerAddress(id: "abc", url: URL(string: "https://t.example/a.m3u8")!, until: now.addingTimeInterval(21240)))
+        _ = try await yt.address(of: "def")
+        // Its number once, then a question for each.
+        #expect(web.requests.map { $0.path.contains("visitor_id") } == [true, false, false])
+        for r in web.requests {
+            #expect(r.headers["cookie"] == nil && r.headers["authorization"] == nil && r.headers["referer"] == nil)
+            let all = (r.headers.map { "\($0.key): \($0.value)" } + [r.path, r.body]).joined(separator: "\n").lowercased()
+            for word in ["harbor", "stremio", "darwin", "cfnetwork", Locale.current.identifier.lowercased()] { #expect(!all.contains(word), "\(word)") }
+        }
+    }
+
+    @Test func aNumberThatIsNoLongerTakenIsRenewedOnce() async throws {
+        let web = try await Loopback { r in Self.says(r.path.contains("visitor_id") ? Self.visitor : #"{"playabilityStatus":{"status":"LOGIN_REQUIRED"}}"#) }
+        #expect(try await YouTubeTrailers(base: web.origin).address(of: "abc") == nil)
+        #expect(web.requests.count { $0.path.contains("visitor_id") } == 2)
+        #expect(web.requests.count { $0.path.contains("/player") } == 2)
+    }
+
+    @Test func oneThatIsNotShownHereIsNone() async throws {
+        let web = try await Loopback { r in Self.says(r.path.contains("visitor_id") ? Self.visitor : #"{"playabilityStatus":{"status":"UNPLAYABLE"}}"#) }
+        #expect(try await YouTubeTrailers(base: web.origin).address(of: "abc") == nil)
+        #expect(web.requests.count == 2)
+    }
+
+    @Test func anAnswerWithoutAPictureIsAFailure() async throws {
+        let web = try await Loopback { r in Self.says(r.path.contains("visitor_id") ? Self.visitor : #"{"playabilityStatus":{"status":"OK"},"streamingData":{}}"#) }
+        await #expect(throws: (any Error).self) { try await YouTubeTrailers(base: web.origin).address(of: "abc") }
+    }
+}
+
+@MainActor
+struct TrailerLeaveTests {
+    @Test func oneStartsByItselfOnlyWhereNothingSpeaksAgainstIt() {
+        let free = TrailerLeave()
+        #expect(free.given)
+        for stop in [\TrailerLeave.still, \.spoken, \.saving, \.calling, \.film] {
+            var l = free
+            l[keyPath: stop] = true
+            #expect(!l.given)
+        }
+        #expect(!TrailerLeave(mode: .off).given && !TrailerLeave(rests: false).given && !TrailerLeave(net: .none).given)
+        #expect(!TrailerLeave(net: .mobile).given && TrailerLeave(net: .mobile, mobile: true).given)
+    }
+
+    @Test func eachProfileHasItsOwnChoice() {
+        let app = AppModel(), choice = TrailerChoice.shared, before = app.active
+        defer { app.active = before }
+        let a = Profile(syncId: "t_\(UUID().uuidString)", name: "A", color: "#60a5fa", isPrimary: true), b = Profile(syncId: "t_\(UUID().uuidString)", name: "B", color: "#60a5fa", isPrimary: false)
+        app.active = a
+        #expect(choice.mode(app) == .muted && !choice.mobile(app))
+        choice.set(.sound, app); choice.set(mobile: true, app)
+        app.active = b
+        #expect(choice.mode(app) == .muted && !choice.mobile(app))
+        choice.set(.off, app)
+        app.active = a
+        #expect(choice.mode(app) == .sound && choice.mobile(app))
+    }
+
+    @Test func aChildIsNeverSentToYouTube() async {
+        let app = AppModel(), before = app.active
+        defer { app.active = before }
+        app.active = Profile(syncId: "t_\(UUID().uuidString)", name: "A", color: "#60a5fa", isPrimary: true)
+        app.noTrailer(["x"])
+        #expect(app.desk.question?.action != nil)
+        app.active = Profile(syncId: "t_\(UUID().uuidString)", name: "B", color: "#60a5fa", isPrimary: false, kid: true)
+        app.noTrailer(["x"])
+        #expect(app.desk.question?.action == nil)
+        // Whose age a title is for can't be asked: it has no trailers.
+        #expect(await TrailerFinder(app: app).candidates(TitleRef(id: "tt1", type: "movie", name: "One")) == [])
+    }
+
+    @Test func theBigPictureWaitsForItsTrailer() {
+        #expect(HeroTurning(count: 5).goes && !HeroTurning(count: 5, plays: true).goes)
+    }
+
+    @Test func blackBarsAreMeasuredAndCutOff() {
+        func lines(bar: Int, of n: Int = 90) -> [UInt8] { (0..<n).map { $0 < bar || $0 >= n - bar ? 16 : 180 } }
+        #expect(BlackBars.zoom(BlackBars.share(lines(bar: 0))) == 1)
+        // A film of 2.39:1 in a picture of 16:9.
+        let wide = BlackBars.zoom(BlackBars.share(lines(bar: 12)))
+        #expect(wide > 1.36 && wide < 1.42)
+        // A subtitle's or a sign's bar on one side only is none.
+        #expect(BlackBars.share((0..<90).map { $0 < 12 ? 16 : 180 }) == 0)
+        #expect(BlackBars.share([UInt8](repeating: 20, count: 90)) == nil)
+        #expect(BlackBars.share(lines(bar: 40)) == nil)
+    }
+}

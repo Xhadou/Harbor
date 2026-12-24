@@ -1,6 +1,4 @@
 import HarborKit
-import HarborPlayer
-import SafariServices
 import SwiftUI
 
 /// Whichever sheet a title's page has open.
@@ -10,9 +8,6 @@ struct TitleSheetPage: View {
 
     var body: some View {
         switch sheet {
-        case .trailer(let id):
-            // YouTube's own page can't be muted from here; the one for other sites starts muted, and only when it is pressed.
-            if let u = URL(string: Quiet.on ? "https://www.youtube.com/embed/\(id)?mute=1&autoplay=0" : "https://www.youtube.com/watch?v=\(id)") { SafariOnly(url: u) { WebPage(url: u).ignoresSafeArea() } }
         case .episodes: EpisodesSheet(desk: desk)
         case .comments: if let t = desk.title.talk { CommentsSheet(talk: t) }
         case .threads: if let t = desk.title.threads { ThreadsSheet(talk: t) }
@@ -20,17 +15,6 @@ struct TitleSheetPage: View {
         case .reviews(let l, let of): ReviewsSheet(list: l, episode: of)
         }
     }
-}
-
-/// A page of the web over Harbor's, in the system's own browser sheet.
-struct WebPage: UIViewControllerRepresentable {
-    let url: URL
-    func makeUIViewController(context: Context) -> SFSafariViewController {
-        let c = SFSafariViewController(url: url)
-        c.preferredBarTintColor = .black; c.preferredControlTintColor = .white; c.dismissButtonStyle = .close
-        return c
-    }
-    func updateUIViewController(_ c: SFSafariViewController, context: Context) {}
 }
 
 /// The frame of every list of comments: its name, its order, and how it closes.

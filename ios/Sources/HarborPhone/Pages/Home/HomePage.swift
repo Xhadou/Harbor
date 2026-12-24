@@ -8,9 +8,12 @@ struct HomePage: View {
     static func isForAge(_ app: AppModel) -> Bool { app.active?.kid == true }
 
     var body: some View {
-        if Self.isForAge(app) {
-            if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)) } else { WaitingPage() }
-        } else { OwnHome() }
+        Group {
+            if Self.isForAge(app) {
+                if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)) } else { WaitingPage() }
+            } else { OwnHome() }
+        }
+        .environment(\.heroPlays, true)
     }
 }
 

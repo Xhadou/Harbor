@@ -4,7 +4,6 @@ import SwiftUI
 /// Under Play: Watchlist, Sources, Trailer and Download, each a picture over its word.
 struct TitleButtons: View {
     let desk: TitleDesk
-    @Binding var sheet: TitleSheet?
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var type
 
@@ -18,10 +17,7 @@ struct TitleButtons: View {
         shape {
             if !kid { watchlist }
             Button { desk.play(app, list: true) } label: { ActLabel(symbol: "list.bullet", words: tr("Sources")) }.disabled(desk.title.meta == nil && !desk.title.ref.isMovie)
-            if desk.trailers?.isEmpty != true, !kid {
-                Button { Task { if let id = await desk.pressTrailer(app).first { sheet = .trailer(id) } } } label: { ActLabel(symbol: "film", words: tr("Trailer"), busy: desk.seeksTrailer) }
-                    .transition(.opacity)
-            }
+            if desk.trailers?.isEmpty != true { TrailerButton(desk: desk).transition(.opacity) }
             if app.canDownload { DownloadButton(desk: desk) }
         }
         .buttonStyle(.sinks).padding(.horizontal, 12).frame(maxWidth: 560).frame(maxWidth: .infinity)

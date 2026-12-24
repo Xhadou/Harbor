@@ -11,6 +11,8 @@ final class TitleDesk {
     private(set) var trailers: [String]?
     /// The Trailer button was pressed before that was known, and shows that it is at work.
     private(set) var seeksTrailer = false
+    /// Where that button is.
+    @ObservationIgnored weak var trailerFrom: UIView?
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var finding: Task<[String], Never>?
     @ObservationIgnored private let finds: (@MainActor (TitleModel) async -> [String])?
@@ -30,12 +32,10 @@ final class TitleDesk {
     }
 
     /// Asked for with the page's first frame and not once all else of it is there: finding them takes a question or two.
-    private func trailerIds(_ app: AppModel) async -> [String] {
+    func trailerIds(_ app: AppModel) async -> [String] {
         if let trailers { return trailers }
         let task = finding ?? Task { [title, finds] in
             if let finds { return await finds(title) }
-            // YouTube's own page leads anywhere: a child gets none.
-            guard app.active?.kid != true else { return [] }
             let sources = app.browse?.sources(app.addons)
             return await TrailerFinder(app: app).candidates(title.ref, meta: try? await app.meta(title.ref), addonFirst: sources?.strict == true && sources?.tmdbLeads(.trailers) == false)
         }
