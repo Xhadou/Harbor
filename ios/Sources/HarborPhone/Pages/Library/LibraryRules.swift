@@ -39,14 +39,25 @@ enum HistoryPlace: Equatable {
 /// The library as it was last read, for a start without a connection: Stremio's is otherwise only there.
 @MainActor
 enum LibraryKeeper {
-    private static let store = FileStore("library")
+    private nonisolated static let store = FileStore("library")
+    /// One after the other, off the main thread: a library of thousands is not written while a page moves.
+    private nonisolated static let io = DispatchQueue(label: "library", qos: .utility)
 
     /// A child's is kept for its age: at another one, other titles may be seen.
     private static func key(_ p: Profile) -> String { p.syncId + (p.kid ? "-\(Viewer(p).kidAge ?? 0)" : "") }
 
     static func keep(_ l: ProfileLibrary, _ p: Profile) {
-        if let d = try? JSONEncoder().encode(l) { store.set(String(decoding: d, as: UTF8.self), for: key(p)) }
+        let key = key(p)
+        io.async { if let d = try? JSONEncoder().encode(l) { store.set(String(decoding: d, as: UTF8.self), for: key) } }
     }
+
+    /// Of a profile that is gone, at every age it was kept for.
+    nonisolated static func forget(_ id: String) {
+        io.async { for k in store.keys where k == id || k.hasPrefix(id + "-") && k.dropFirst(id.count + 1).allSatisfy(\.isNumber) { store.remove(k) } }
+    }
+
+    /// Once all of that is on disk.
+    static func settled() async { await withCheckedContinuation { c in io.async { c.resume() } } }
 
     static func stand(in s: BrowseSession) {
         guard s.libraryState != .ready, let kept = store.string(key(s.profile)).flatMap({ try? JSONDecoder().decode(ProfileLibrary.self, from: Data($0.utf8)) }) else { return }

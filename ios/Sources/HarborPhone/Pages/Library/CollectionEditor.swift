@@ -35,7 +35,14 @@ struct CollectionEditor: View {
                 }
                 Section(tr("Show as a row on")) {
                     ForEach(CollectionPages.offered(Set(app.places)), id: \.self) { p in
-                        Toggle(CollectionWords.page(p), isOn: Binding { held.pages.contains(p) } set: { if $0 { held.pages.insert(p) } else { held.pages.remove(p) } })
+                        let full = !held.pages.contains(p) && app.isFull(p, for: draft.of)
+                        Toggle(isOn: Binding { held.pages.contains(p) } set: { if $0 { held.pages.insert(p) } else { held.pages.remove(p) } }) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(CollectionWords.page(p))
+                                if full { Text(CollectionWords.why(.pageFull)).font(.footnote).foregroundStyle(Theme.inkMuted) }
+                            }
+                        }
+                        .disabled(full)
                     }
                 }
                 if let id = draft.of, let c = app.browse?.mine.first(where: { $0.id == id }) {
@@ -107,8 +114,10 @@ extension CollectionDraft {
         var c = there ?? TitleCollection(id: id)
         c.name = held.name.trimmingCharacters(in: .whitespaces).isEmpty ? tr("Untitled collection") : held.name
         c.description = held.about; c.tags = held.tags; c.numbered = held.numbered; c.coverImage = held.cover; c.bgImage = held.background; c.items = held.items
+        // Asked first, or the collection would be saved and its row not.
+        let known = all.all.map(\.id) + (there == nil ? [id] : []), had = rows.pages(with: id)
+        try rows.check(id, on: held.pages, known: known)
         try all.save(c)
-        let known = all.all.map(\.id), had = rows.pages(with: id)
         for p in CollectionRows.Page.allCases where had.contains(p) != held.pages.contains(p) { _ = try rows.set(id, on: p, held.pages.contains(p), known: known) }
         return c.name
     }
@@ -154,6 +163,19 @@ private struct PictureLine: View {
     }
 }
 
+extension CollectionSearch {
+    /// What is listed keeps its place while more is found: nothing moves away under a finger.
+    static func grown(_ here: [TitleRef], with found: [TitleRef]) -> [TitleRef] {
+        let there = Set(here.map(\.id))
+        return here + found.filter { !there.contains($0.id) }
+    }
+}
+
+extension AppModel {
+    /// No room on a page for this collection, or for a new one.
+    func isFull(_ page: CollectionRows.Page, for id: String?) -> Bool { browse.map { $0.collectionRows.isFull(page, for: id ?? "", of: $0.mine.map(\.id)) } ?? false }
+}
+
 /// Films and shows found by name, each put in or taken out by a press; before anything is typed, the watchlist's.
 private struct AddTitles: View {
     @Binding var items: [TitleCollection.Item]
@@ -161,9 +183,11 @@ private struct AddTitles: View {
     @State private var hits: [TitleRef] = []
     @State private var state = Looking.idle
     @State private var search: TitleSearch?
+    @State private var again = 0
     @Environment(AppModel.self) private var app
 
-    private enum Looking { case idle, looking, done }
+    private enum Looking { case idle, looking, done, failed }
+    private struct Asked: Equatable { let text: String, on: Bool, again: Int }
 
     private var saved: [TitleRef] { app.browse.map { b in b.savedEntries.prefix(60).map { TitleRef($0.item) } } ?? [] }
 
@@ -177,13 +201,14 @@ private struct AddTitles: View {
         .pageList().environment(\.editMode, .constant(.inactive))
         .overlay {
             if hits.isEmpty, own.isEmpty, state != .looking {
-                if state == .done { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": text]), text: tr("Check the spelling, or try fewer words.")) } else { Nothing(symbol: "magnifyingglass", title: tr("Search movies and shows to add")) }
+                if state == .failed { Failed(why: .unreachable) { again += 1 } }
+                else if state == .done { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": text]), text: tr("Check the spelling, or try fewer words.")) } else { Nothing(symbol: "magnifyingglass", title: tr("Search movies and shows to add")) }
             }
         }
         .navigationTitle(tr("Add titles")).navigationBarTitleDisplayMode(.inline).navigationSubtitle(titleCount(items.count))
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search")).autocorrectionDisabled()
         .sensoryFeedback(.impact(weight: .light), trigger: items.count)
-        .task(id: text) { await look() }
+        .task(id: Asked(text: text, on: Reach.shared.on, again: again)) { await look() }
     }
 
     private func line(_ t: TitleRef) -> some View {
@@ -200,14 +225,23 @@ private struct AddTitles: View {
     private func look() async {
         let q = text.trimmingCharacters(in: .whitespaces)
         guard q.count > 1, let b = app.browse else { return withAnimation(Motion.quick) { hits = []; state = .idle } }
+        guard Reach.shared.on else { return withAnimation(Motion.quick) { hits = []; state = .failed } }
         withAnimation(Motion.quick) { state = .looking }
         guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
         let search = search ?? TitleSearch(browsing: b.browsing, addons: b.descriptors)
         self.search = search
         await search.type(q)
-        let r = await search.finished().results
-        guard !Task.isCancelled else { return }
-        withAnimation(Motion.quick) { hits = CollectionSearch.first(movies: r.movies, shows: r.shows + r.anime.map(\.meta)).map(TitleRef.init); state = .done }
+        // Each source as it answers: the slowest addon has twenty seconds.
+        var here: [TitleRef] = []
+        for await s in await search.updates() {
+            guard !Task.isCancelled else { return }
+            guard s.query == q else { continue }
+            let r = s.results, done = s.status == .done
+            here = CollectionSearch.grown(here, with: CollectionSearch.first(movies: r.movies, shows: r.shows + r.anime.map(\.meta)).map(TitleRef.init))
+            // The last word's finds stay until there is something else to show.
+            if !here.isEmpty || done, here != hits { withAnimation(Motion.quick) { hits = here } }
+            if done { return withAnimation(Motion.quick) { state = here.isEmpty && r.tmdbUnavailable ? .failed : .done } }
+        }
     }
 
     private func toggle(_ t: TitleRef) {

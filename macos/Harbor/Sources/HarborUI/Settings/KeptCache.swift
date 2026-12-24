@@ -5,7 +5,7 @@ import SwiftUI
 enum KeptCache: CaseIterable {
     case pages, pictures, temporary
 
-    private static let pageFolders = ["people", "ids", "anime-names", "addon-directory", "addon-stars", "lists"]
+    private static let pageFolders = ["people", "ids", "anime-names", "addon-directory", "addon-stars", "lists", "library"]
 
     /// Left out: what the torrent engine keeps, which has its own button and its own limits.
     var places: [URL] {

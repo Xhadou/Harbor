@@ -118,9 +118,21 @@ struct SearchListTests {
 
     @Test func whatALockHoldsIsNotFound() {
         let l = SearchList(found, scope: .all, locked: [.movies, .anime])
-        #expect(l.best == nil && l.parts.map(\.id) == ["shows", "people", "collections", "addon-x"])
+        #expect(l.best == nil && l.parts.map(\.id) == ["shows", "people", "addon-x"])
         #expect(l.parts.last?.items.map(\.id) == ["x2"])
         #expect(SearchList(found, scope: .movies, locked: [.movies]).isEmpty)
+    }
+
+    /// A film series is films, and one's own collection shows only what isn't held.
+    @Test func aCollectionShowsNothingThatIsHeld() {
+        func own(_ id: String, _ items: [TitleRef]) -> TitleCollection { TitleCollection(id: id, name: id, items: items.map { .init(id: $0.id, type: $0.type, name: $0.name) }) }
+        var f = found
+        f.own = [own("films", [t("m1"), t("m2")]), own("both", [t("m1"), t("s1", "series")]), own("empty", [])]
+        func shown(_ locked: Set<Place>) -> [SearchList.Item] { SearchList(f, scope: .all, locked: locked).parts.first { $0.id == "collections" }?.items ?? [] }
+        #expect(shown([]).count == 4)
+        let left = shown([.movies])
+        #expect(left == [.own(own("both", [t("s1", "series")])), .own(own("empty", []))])
+        #expect(shown([.shows]).count == 4)
     }
 
     @Test func thePersonWhoseNameWasTypedIsTheBestMatch() {

@@ -11655,5 +11655,22 @@
     "es": "iOS no mostrará tus recordatorios hasta que los permitas en Ajustes.",
     "tr": "iOS, Ayarlar'da izin verene kadar hatırlatıcılarını göstermez.",
     "vi": "iOS sẽ không hiện lời nhắc cho đến khi bạn cho phép trong Cài đặt."
+  },
+  "This page already has {n} collections as rows.": {
+    "ar": "تحتوي هذه الصفحة على {n} مجموعات كصفوف بالفعل.",
+    "zh": "此页面已有 {n} 个合集行。",
+    "fr": "Cette page a déjà {n} collections en rangées.",
+    "de": "Auf dieser Seite stehen schon {n} Sammlungen als Reihen.",
+    "hi": "इस पेज पर पहले से {n} कलेक्शन पंक्तियों के रूप में हैं।",
+    "id": "Halaman ini sudah memiliki {n} koleksi sebagai baris.",
+    "it": "Questa pagina ha già {n} raccolte come righe.",
+    "ja": "このページにはすでに{n}件のコレクションの行があります。",
+    "ko": "이 페이지에는 이미 컬렉션 행이 {n}개 있습니다.",
+    "pl": "Na tej stronie jest już {n} kolekcji jako wiersze.",
+    "pt": "Esta página já tem {n} coleções como fileiras.",
+    "ru": "На этой странице уже есть {n} подборок в виде рядов.",
+    "es": "Esta página ya tiene {n} colecciones como filas.",
+    "tr": "Bu sayfada zaten satır olarak {n} koleksiyon var.",
+    "vi": "Trang này đã có {n} bộ sưu tập dưới dạng hàng."
   }
 }

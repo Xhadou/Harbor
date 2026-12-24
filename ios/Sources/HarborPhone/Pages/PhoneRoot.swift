@@ -14,6 +14,7 @@ final class Running {
         let app = AppModel()
         Way.shared.app = app; Way.shared.follow(app)
         app.extras.downloads.follow(app)
+        Task.detached(priority: .background) { AppPaths.collectionPictures.tidy(DefaultsStore()) }
         return app
     }
 

@@ -3,15 +3,18 @@ import HarborKit
 
 /// Links and files opened from outside. Until someone is in, the last one waits for whoever goes in.
 extension AppModel {
-    public func open(link: URL) {
+    /// `profile`: whose it is, where it is one's alone. Whoever else is in, or comes in next, finds only Harbor open.
+    public func open(link: URL, of profile: String? = nil) {
         guard let l = OpenedLink(link) else { return }
         linked = l
+        linkedFor = profile
         showWindow()
         openLinked()
     }
 
     func openLinked() {
         guard let l = linked, phase == .main, !settingUp, let browse else { return }
+        if let linkedFor, linkedFor != active?.syncId { return linked = nil }
         // An addon is asked about when the film is over.
         if case .addon = l, covered { return }
         linked = nil

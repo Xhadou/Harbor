@@ -193,7 +193,7 @@ private struct ItemRow: View {
 
     var body: some View {
         switch item {
-        case .title(let t): TitleRow(title: t, row: row, line: TitleLine.joined([LineWords.of(t), app.browse?.isWatched(t) == true ? tr("Watched") : nil]), opens: opens)
+        case .title(let t): TitleRow(title: t, row: row, line: TitleLine.joined([LineWords.of(t), app.browse?.isWatched(t) == true ? tr("Watched") : nil]), opens: opens) { EmptyView() }
         case .person(let p): person(p)
         case .saga(let s): SagaRow(saga: s, row: row, opens: opens)
         case .own(let c): OwnRow(collection: c, row: row, opens: opens)
