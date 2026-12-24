@@ -10,7 +10,7 @@
    <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.PosixSpawn" shouldUseLaunchSchemeArgsEnv="YES">
       <Testables>
          <TestableReference skipped="NO">
-            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="HarborPhoneTests" BuildableName="HarborPhoneTests" BlueprintName="HarborPhoneTests" ReferencedContainer="container:"/>
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A10000000000000000000026" BuildableName="HarborPhoneTests.xctest" BlueprintName="HarborPhoneTests" ReferencedContainer="container:HarborPhone.xcodeproj"/>
          </TestableReference>
       </Testables>
    </TestAction>

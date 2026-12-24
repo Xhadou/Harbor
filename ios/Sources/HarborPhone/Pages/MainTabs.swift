@@ -11,7 +11,7 @@ struct MainTabs: View {
         TabView(selection: $way.tab) {
             Tab(tr("nav.home"), systemImage: "house.fill", value: PhoneTab.home) { TabPage(tab: .home) { HomePage() } }
             if places.contains(.discover) { Tab(tr("nav.discover"), systemImage: "safari.fill", value: PhoneTab.discover) { TabPage(tab: .discover) { DiscoverPage() } } }
-            if places.contains(.library) { Tab(tr("nav.library"), systemImage: "square.stack.fill", value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } }
+            if places.contains(.library) { Tab(tr("Library"), systemImage: "square.stack.fill", value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } }
             Tab(tr("Search"), systemImage: "magnifyingglass", value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } }
         }
         .tabBarMinimizeBehavior(.onScrollDown)

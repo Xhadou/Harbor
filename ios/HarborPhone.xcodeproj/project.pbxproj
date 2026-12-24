@@ -5,11 +5,33 @@
 	};
 	objectVersion = 77;
 	objects = {
+		A10000000000000000000020 /* HarborPhone in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000021 /* HarborPhone */; };
+		A10000000000000000000021 /* HarborPhone */ = {isa = XCSwiftPackageProductDependency; productName = HarborPhone; };
+		A10000000000000000000022 /* HarborPhoneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarborPhoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000023 /* Tests/HarborPhoneTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests/HarborPhoneTests; sourceTree = "<group>"; };
+		A10000000000000000000024 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000025 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000020 /* HarborPhone in Frameworks */); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000026 /* HarborPhoneTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000027;
+			buildPhases = (A10000000000000000000024 /* Sources */, A10000000000000000000025 /* Frameworks */);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A10000000000000000000023 /* Tests/HarborPhoneTests */);
+			name = HarborPhoneTests;
+			packageProductDependencies = (A10000000000000000000021 /* HarborPhone */);
+			productName = HarborPhoneTests;
+			productReference = A10000000000000000000022 /* HarborPhoneTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A10000000000000000000027 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000028 /* Debug */, A10000000000000000000029 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000028 /* Debug */ = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CODE_SIGNING_ALLOWED = NO; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.harbor.phone.tests; PRODUCT_NAME = HarborPhoneTests; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; }; };
+		A10000000000000000000029 /* Release */ = {isa = XCBuildConfiguration; name = Release; buildSettings = {CODE_SIGNING_ALLOWED = NO; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.harbor.phone.tests; PRODUCT_NAME = HarborPhoneTests; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; }; };
 		A10000000000000000000001 /* HarborPhone in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000002 /* HarborPhone */; };
 		A10000000000000000000003 /* Harbor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Harbor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000004 /* App/Harbor */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App/Harbor; sourceTree = "<group>"; };
-		A10000000000000000000005 = {isa = PBXGroup; children = (A10000000000000000000004 /* App/Harbor */, A10000000000000000000006 /* Products */); sourceTree = "<group>"; };
-		A10000000000000000000006 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000003 /* Harbor.app */); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000005 = {isa = PBXGroup; children = (A10000000000000000000004 /* App/Harbor */, A10000000000000000000023 /* Tests/HarborPhoneTests */, A10000000000000000000006 /* Products */); sourceTree = "<group>"; };
+		A10000000000000000000006 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000003 /* Harbor.app */, A10000000000000000000022 /* HarborPhoneTests.xctest */); name = Products; sourceTree = "<group>"; };
 		A10000000000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000008 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* HarborPhone in Frameworks */); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000009 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -40,7 +62,7 @@
 			productRefGroup = A10000000000000000000006 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (A1000000000000000000000A /* Harbor */);
+			targets = (A1000000000000000000000A /* Harbor */, A10000000000000000000026 /* HarborPhoneTests */);
 		};
 		A1000000000000000000000E /* . */ = {isa = XCLocalSwiftPackageReference; relativePath = .; };
 		A10000000000000000000002 /* HarborPhone */ = {isa = XCSwiftPackageProductDependency; productName = HarborPhone; };

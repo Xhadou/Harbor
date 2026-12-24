@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "HarborPhone",
     platforms: [.iOS("26.0")],
-    products: [.library(name: "HarborPhone", targets: ["HarborPhone"])],
+    products: [.library(name: "HarborPhone", targets: ["HarborPhone", "HarborKit", "HarborPlayer"])],
     dependencies: [.package(url: "https://github.com/mpvkit/MPVKit.git", exact: "1.1.1")],
     targets: [
         .systemLibrary(name: "CZlib"),
@@ -20,6 +20,5 @@ let package = Package(
         .target(name: "CHarborEngine"),
         .target(name: "HarborEngine", dependencies: ["CHarborEngine"]),
         .target(name: "HarborPhone", dependencies: ["HarborKit", "HarborPlayer", "HarborEngine"]),
-        .testTarget(name: "HarborPhoneTests", dependencies: ["HarborPhone", "HarborKit"], path: "Tests/HarborPhoneTests"),
     ]
 )
