@@ -4,9 +4,11 @@ import SwiftUI
 struct HomePage: View {
     @Environment(AppModel.self) private var app
 
+    /// A child's Home is the page made for its age.
+    static func isForAge(_ app: AppModel) -> Bool { app.active?.kid == true }
+
     var body: some View {
-        // A child's Home is the page made for its age.
-        if app.active?.kid == true {
+        if Self.isForAge(app) {
             if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         } else { OwnHome() }
     }
@@ -34,14 +36,14 @@ private struct OwnHome: View {
         .refreshable { await app.homeAgain() }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
-        .onChange(of: Reach.shared.on) { _, on in if on, bare { app.refreshHome() } }
+        .onChange(of: Reach.shared.on) { _, on in if on { app.refreshHome() } }
         .animation(Motion.quick, value: bare)
     }
 
     @ViewBuilder private func part(_ p: HomePart) -> some View {
         switch p {
         case .hero: HeroPager(titles: app.shownHero, height: heroHeight(height)).padding(.bottom, -8)
-        case .again: ContinueShelf(items: app.continueWatching(.titles))
+        case .again: ContinueShelf(kind: .titles)
         case .episodes: EpisodesShelf()
         case .series: SagaShelf()
         case .folders(let r): FoldersShelf(row: r)
@@ -79,13 +81,14 @@ extension AppModel {
 
 /// What was left part-way.
 struct ContinueShelf: View {
-    let items: [ContinueItem]
+    let kind: ContinueKind
     var title = tr("Continue Watching")
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var page
 
     var body: some View {
-        Shelf(title, items: items, more: items.count > 3 ? { app.open(.list(.home(OwnList.again, title: title))) } : nil) { ContinueCard(item: $0, width: CardSize.wide(page)) }
+        let items = app.continueWatching(kind)
+        Shelf(title, items: items, more: items.count > 3 ? { app.open(.list(.home(OwnList.again(kind), title: title))) } : nil) { ContinueCard(item: $0, width: CardSize.wide(page)) }
     }
 }
 
@@ -116,13 +119,20 @@ struct SagaTile: View {
     let sagas: SagasModel
     let width: CGFloat
     let row: String
-    @State private var art: String?
+    @Environment(AppModel.self) private var app
+    @State private var usual: String?
 
     var body: some View {
-        let source = "\(row)|\(item.id)"
-        Button { Way.shared.open(.saga(item.saga), from: source) } label: { NameTile(name: item.saga.name, art: art ?? sagas.art(item.saga), width: width, source: source) }
+        let source = "\(row)|\(item.id)", or = usual ?? sagas.art(item.saga)
+        Button { Way.shared.open(.saga(item.saga), from: source) } label: { NameTile(name: item.saga.name, art: Portraits.shared.wide(Portraits.id(item.saga), or: or, app.browse), or: or, width: width, source: source) }
             .buttonStyle(.sinks)
-            .task(id: item.id) { if sagas.art(item.saga) == nil { let a = await sagas.ask(item.saga)?.backdrop; withAnimation(Motion.quick) { art = a } } }
+            .task(id: item.id) {
+                await Portraits.shared.look(for: item.saga, app.browse)
+                // TMDB has moved it to another number.
+                guard Portraits.shared.wide(Portraits.id(item.saga), or: or, app.browse) == nil else { return }
+                let art = await sagas.ask(item.saga)?.backdrop
+                withAnimation(Motion.quick) { usual = art }
+            }
     }
 }
 

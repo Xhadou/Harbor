@@ -10,7 +10,7 @@ struct AwardPage: View {
     @State private var tab = Tab.gallery
     @State private var films: [TitleRef] = []
     @State private var people: [AwardWinner] = []
-    @State private var known: [String: PersonHit] = [:]
+    @State private var found = Honoured()
     @State private var history: [AwardHistory] = []
     @State private var ready = false
     @State private var whole = false
@@ -25,7 +25,7 @@ struct AwardPage: View {
         let tab = award.isAnime ? .list : tab
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Theme.rows) {
-                PageHead(art: films.first?.backdrop, kicker: award.isAnime ? tr("Anime award") : award.shorthand, title: Words.current.text(award.title), text: Words.current.text(award.sub),
+                PageHead(of: films.first, kicker: award.isAnime ? tr("Anime award") : award.shorthand, title: Words.current.text(award.title), text: Words.current.text(award.sub),
                          facts: tr("Founded {year}", ["year": String(award.founded)]))
                 if !award.isAnime {
                     Picker(tr("Gallery"), selection: $tab) { Text(tr("Gallery")).tag(Tab.gallery); Text(tr("Full list")).tag(Tab.list) }
@@ -42,31 +42,23 @@ struct AwardPage: View {
         .navigationTitle(Words.current.text(award.title)).navigationBarTitleDisplayMode(.inline).toolbar(removing: .title)
         .toolbar { if tab == .list, decades.count > 1 { ToolbarItem(placement: .topBarTrailing) { FilterButton(on: decade != nil) { asks = true } } } }
         .sheet(isPresented: $asks) {
-            FilterSheet(parts: [FilterPart(title: tr("Decade"), none: tr("All years"), choices: decades.map { .init(value: String($0), words: "\($0)s") }, chosen: $decade)], clear: decade == nil ? nil : { decade = nil })
+            FilterSheet(parts: [FilterPart(title: tr("Decade"), none: tr("All years"), choices: decades.map { .init(value: String($0), words: decadeShown($0)) }, chosen: $decade)], clear: decade == nil ? nil : { decade = nil })
         }
         .animation(Motion.quick, value: tab).animation(Motion.quick, value: decade)
         .task { await load() }
     }
 
     private func load() async {
-        guard !ready, let b = app.browse else { return }
-        let awards = b.extras.history, found = await awards.summary(award)
-        withAnimation(Motion.quick) { films = found.films.map(TitleRef.init); people = found.people; ready = true }
-        history = await awards.history(award)
-        guard b.hasKey else { return }
-        // A few at a time, in the order they are shown.
-        let browsing = b.browsing
-        for start in stride(from: 0, to: people.count, by: 8) {
-            let some = people[start..<min(start + 8, people.count)]
-            let hits = await withTaskGroup(of: (String, PersonHit?).self) { group in
-                for w in some { group.addTask { ("\(w.role.rawValue)\(w.name)", try? await browsing.person(named: w.name, role: w.role)) } }
-                var out: [String: PersonHit] = [:]
-                for await (k, h) in group { if let h { out[k] = h } }
-                return out
-            }
-            guard !Task.isCancelled else { return }
-            withAnimation(Motion.quick) { known.merge(hits) { $1 } }
+        guard let b = app.browse else { return }
+        let awards = b.extras.history
+        if !ready {
+            let all = await awards.summary(award)
+            withAnimation(Motion.quick) { films = all.films.map(TitleRef.init); people = all.people; ready = true }
         }
+        if history.isEmpty { history = await awards.history(award) }
+        guard b.hasKey else { return }
+        let browsing = b.browsing
+        await found.learn(people) { try await browsing.person(named: $0.name, role: $0.role) }
     }
 
     @ViewBuilder private var gallery: some View {
@@ -91,7 +83,7 @@ struct AwardPage: View {
     private func faces(_ role: AwardWinner.Role) -> [PersonRef] {
         var seen = Set<Int>()
         return people.filter { $0.role == role }.compactMap { w in
-            guard let hit = known["\(role.rawValue)\(w.name)"], seen.insert(hit.id).inserted else { return nil }
+            guard let hit = found.known[Honoured.key(w)], seen.insert(hit.id).inserted else { return nil }
             return PersonRef(number: hit.id, name: hit.name, photo: hit.photo, note: w.wins > 1 ? tr("{n} wins", ["n": w.wins]) : w.work)
         }
     }
@@ -125,6 +117,32 @@ struct AwardPage: View {
             if let page {
                 Button { app.open(TitleRef(id: page, type: (award.isAnime ? !g.isFilm : g.isSeries) ? "series" : "movie", name: w.work, releaseInfo: String(w.year))) } label: { line }.buttonStyle(.plain)
             } else { line }
+        }
+    }
+}
+
+/// The people a prize went to, as TMDB knows them: a few at a time, in the order they are shown. A visit that was
+/// cut short is gone on with at the next.
+@MainActor
+@Observable
+final class Honoured {
+    private(set) var known: [String: PersonHit] = [:]
+    @ObservationIgnored private var answered: Set<String> = []
+
+    nonisolated static func key(_ w: AwardWinner) -> String { "\(w.role.rawValue)\(w.name)" }
+
+    func learn(_ people: [AwardWinner], _ ask: @escaping @Sendable (AwardWinner) async throws -> PersonHit?) async {
+        let rest = people.filter { !answered.contains(Self.key($0)) }
+        for start in stride(from: 0, to: rest.count, by: 8) {
+            let hits = await withTaskGroup(of: (String, PersonHit??).self) { group in
+                for w in rest[start..<min(start + 8, rest.count)] { group.addTask { (Self.key(w), try? .some(await ask(w))) } }
+                var out: [String: PersonHit?] = [:]
+                for await (key, answer) in group { if let answer { out.updateValue(answer, forKey: key) } }
+                return out
+            }
+            guard !Task.isCancelled else { return }
+            answered.formUnion(hits.keys)
+            withAnimation(Motion.quick) { known.merge(hits.compactMapValues { $0 }) { $1 } }
         }
     }
 }

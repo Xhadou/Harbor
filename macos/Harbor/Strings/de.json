@@ -1346,6 +1346,7 @@
  "Couldn't import that file. {error}": "Diese Datei konnte nicht importiert werden. {error}",
  "Couldn't line up these subtitles automatically.": "Diese Untertitel konnten nicht automatisch synchronisiert werden.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "Die PublicMetaDB-Listen konnten nicht geladen werden. Versuche es mit Aktualisieren.",
+ "Couldn't load more.": "Weitere Inhalte konnten nicht geladen werden.",
  "Couldn't load that subtitle file. Try another.": "Diese Untertiteldatei konnte nicht geladen werden. Versuche eine andere.",
  "Couldn't load this collection right now.": "Diese Sammlung konnte gerade nicht geladen werden.",
  "Couldn't load this page": "Diese Seite konnte nicht geladen werden",

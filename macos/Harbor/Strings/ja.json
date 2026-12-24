@@ -1343,6 +1343,7 @@
  "Couldn't import that file. {error}": "そのファイルをインポートできませんでした。{error}",
  "Couldn't line up these subtitles automatically.": "この字幕を自動で同期できませんでした。",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "PublicMetaDB のリストを読み込めませんでした。更新してみてください。",
+ "Couldn't load more.": "続きを読み込めませんでした。",
  "Couldn't load that subtitle file. Try another.": "この字幕ファイルを読み込めませんでした。別のファイルをお試しください。",
  "Couldn't load this collection right now.": "現在、このコレクションを読み込めません。",
  "Couldn't load this page": "このページを読み込めませんでした",

@@ -38,7 +38,8 @@ struct ShelfHead: View {
             }
             if let note { Text(note).font(.footnote).foregroundStyle(Theme.inkMuted) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+        // Pressed as high as a finger needs, without standing further from its row.
+        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle().inset(by: -10))
     }
 }
 
@@ -86,12 +87,13 @@ struct TitleShelf: View {
     private struct Placed: Identifiable { let n: Int; let title: TitleRef; var id: String { title.id } }
 
     var body: some View {
-        let width = CardSize.poster(page), last = items.dropLast(5).last?.id, lined = !ranked && look.tick && items.contains { app.browse?.isWatched($0) == true }
+        let width = CardSize.poster(page), last = (items.dropLast(5).last ?? items.last)?.id, lined = !ranked && look.tick && items.contains { app.browse?.isWatched($0) == true }
         Shelf(title, note: note, items: items.enumerated().map { Placed(n: $0 + 1, title: $1) }, gap: ranked ? 4 : Theme.gap, more: more) { t in
             Group {
                 if ranked { RankedCard(title: t.title, place: t.n, row: id, width: width) } else { PosterCard(title: t.title, row: id, width: width, lined: lined) }
             }
-            .onAppear { if t.id == last { goesOn?() } }
+            // Also where that card is on screen already: a short row, or one that few came to.
+            .onChange(of: t.id == last, initial: true) { _, on in if on { goesOn?() } }
         }
     }
 }
@@ -102,6 +104,8 @@ struct TitleWall: View {
     let items: [TitleRef]
     /// More is on its way.
     var going = false
+    /// It didn't come: said at the end, with the way on.
+    var stuck = false
     var notes: [String: String] = [:]
     var goesOn: (() -> Void)?
     @Environment(\.pageWidth) private var page
@@ -110,11 +114,12 @@ struct TitleWall: View {
     var body: some View {
         let across = size.isAccessibilitySize ? 2 : CardSize.across(page), last = items.dropLast(across * 3).last?.id ?? items.last?.id
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap, alignment: .top), count: across), spacing: 18) {
-            ForEach(items) { t in PosterCard(title: t, row: id, note: notes[t.id]).onAppear { if t.id == last { goesOn?() } } }
-            if going {
+            ForEach(items) { t in PosterCard(title: t, row: id, note: notes[t.id]).onChange(of: t.id == last, initial: true) { _, on in if on { goesOn?() } } }
+            if going, !stuck {
                 ForEach(0..<(items.isEmpty ? across * 4 : across), id: \.self) { _ in RoundedRectangle(cornerRadius: Theme.poster).fill(Theme.surface).aspectRatio(2 / 3, contentMode: .fit) }.accessibilityHidden(true)
             }
         }
         .padding(.horizontal, Theme.inset)
+        if stuck { Missing(words: tr("Couldn't load more.")) { goesOn?() }.padding(.top, 12).transition(.opacity) }
     }
 }

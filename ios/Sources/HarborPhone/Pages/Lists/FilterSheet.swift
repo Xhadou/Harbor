@@ -1,6 +1,9 @@
 import HarborKit
 import SwiftUI
 
+/// Ten years, in no language: "1990–1999".
+func decadeShown(_ first: Int) -> String { "\(first)–\(first + 9)" }
+
 /// What a list is narrowed to; nil is "any".
 struct FilterState: Hashable {
     /// "movie" or "tv".
@@ -19,9 +22,9 @@ struct FilterState: Hashable {
         TitleWish(kinds: kind.map { [$0] } ?? kinds, genre: genre, decade: year, service: fixed ?? service.flatMap { k in StreamingService.all.first { $0.key == k } }, sort: sort, anime: anime)
     }
 
-    /// "Comedy · 1990s · Netflix": what a narrowed page says of itself.
+    /// "Comedy · 1990–1999 · Netflix": what a narrowed page says of itself.
     @MainActor var words: String {
-        [kind.map(Self.kind), genre.map(GenreNames.shown), year.map { "\($0)s" }, service.flatMap { k in StreamingService.all.first { $0.key == k }?.name }, sort == .popular ? nil : SortNames.shown(sort.label)]
+        [kind.map(Self.kind), genre.map(GenreNames.shown), year.map(decadeShown), service.flatMap { k in StreamingService.all.first { $0.key == k }?.name }, sort == .popular ? nil : SortNames.shown(sort.label)]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -57,7 +60,7 @@ struct FilterOffer: Equatable {
         if !genres.isEmpty { out.append(.init(title: tr("Genre"), none: tr("Any genre"), choices: genres.map { .init(value: $0, words: GenreNames.shown($0)) }, chosen: state.genre)) }
         if years {
             let this = Calendar.current.component(.year, from: .now) / 10 * 10
-            out.append(.init(title: tr("Year"), none: tr("Any year"), choices: stride(from: this, through: 1920, by: -10).map { .init(value: String($0), words: "\($0)s") },
+            out.append(.init(title: tr("Year"), none: tr("Any year"), choices: stride(from: this, through: 1920, by: -10).map { .init(value: String($0), words: decadeShown($0)) },
                              chosen: Binding { state.wrappedValue.year.map(String.init) } set: { state.wrappedValue.year = $0.flatMap(Int.init) }))
         }
         if !services.isEmpty { out.append(.init(title: tr("Service"), none: tr("Any service"), choices: services.map { .init(value: $0.key, words: $0.name) }, chosen: state.service)) }
@@ -135,8 +138,12 @@ final class Narrowed {
         let first = last == nil
         last = state
         task?.cancel()
-        guard always || !state.isClear else { waits = false; return grid = nil }
-        waits = true
+        let asks = always || !state.isClear
+        withAnimation(Motion.quick) {
+            waits = asks
+            if !asks { grid = nil }
+        }
+        guard asks else { return }
         task = Task {
             if !first || !always { try? await Task.sleep(for: pause) }
             guard !Task.isCancelled else { return }

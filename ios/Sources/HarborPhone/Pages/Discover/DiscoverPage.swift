@@ -47,10 +47,15 @@ struct DiscoverPage: View {
 
 private struct DiscoverRows: View {
     let session: BrowseSession
-    let feed: FeedModel
+    let given: FeedModel
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var page
+    /// Made when the page was pulled down.
+    @State private var anew: FeedModel?
 
+    init(session: BrowseSession, feed: FeedModel) { self.session = session; given = feed }
+
+    private var feed: FeedModel { anew ?? given }
     private var extras: DiscoverModel { session.extras }
     private var has: Set<DiscoverPart> {
         var out = Set<DiscoverPart>()
@@ -79,13 +84,13 @@ private struct DiscoverRows: View {
             .padding(.top, 8).padding(.bottom, 40)
         }
         .scrollIndicators(.hidden).background(Theme.canvas)
-        .refreshable { feed.retry(); try? await Task.sleep(for: .seconds(1)) }
+        .pullsAnew(.discover, session) { anew = $0 }
         .animation(Motion.quick, value: feed.state)
         .task {
             feed.start()
             if session.hasKey { await session.ranks.loadFront() }
         }
-        .onChange(of: feed.rows.count, initial: true) { session.cards.take(feed.rows) }
+        .onChange(of: FeedRows.Known(feed), initial: true) { session.cards.take(feed.rows) }
         .onChange(of: Reach.shared.on) { _, on in if on, feed.state != .ready || feed.missing > 0 { feed.retry() } }
     }
 
@@ -99,8 +104,8 @@ private struct DiscoverRows: View {
             Shelf(name ?? tr("Browse by Award"), items: extras.awards) { a in AwardTile(award: a, awards: extras.history, width: small) }
         case .lists:
             Shelf(name ?? tr("The canon"), items: extras.shelf) { l in
-                let from = "canon|\(l.id)"
-                Button { Way.shared.open(.curated(l.id), from: from) } label: { NameTile(name: l.shownTitle, note: Words.current.text(l.curator), art: l.backdrops.first, width: small * 1.3, source: from) }.buttonStyle(.sinks)
+                let from = "canon|\(l.id)", first = l.head.first.map { TitleRef(l.meta($0)) }
+                Button { Way.shared.open(.curated(l.id), from: from) } label: { NameTile(name: l.shownTitle, note: Words.current.text(l.curator), art: first.flatMap { Portraits.shared.wide($0, session) }, or: first?.backdrop, width: small * 1.3, source: from) }.buttonStyle(.sinks).seeksArt(of: first)
             }
         case .studios: BrandShelf(title: name ?? tr("Top studios"), brands: extras.studios, kind: .studio)
         case .networks: BrandShelf(title: name ?? tr("Top networks"), brands: extras.networks, kind: .network)
@@ -143,30 +148,30 @@ private struct PlaceTiles: View {
     let session: BrowseSession
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var size
-    @State private var saga: String?
 
     var body: some View {
-        let places = [Place.movies, .shows, .anime, .collections].filter(app.places.contains), names = app.sidebar.all, arts = arts(places)
+        let places = [Place.movies, .shows, .anime, .collections].filter(app.places.contains), names = app.sidebar.all, faces = faces(places)
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 1 : 2), spacing: Theme.gap) {
             ForEach(places, id: \.self) { p in
-                let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title
-                Button { Way.shared.open(p, from: from) } label: { NameTile(name: name, art: arts[p], source: from, font: .title3.bold()) }.buttonStyle(.sinks)
+                let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title, face = faces[p], saga = p == .collections ? session.sagas.front.first?.saga : nil
+                let art = saga.map { Portraits.shared.wide(Portraits.id($0), or: $0.backdrop, session) } ?? face.map { Portraits.shared.wide($0, session) }
+                Button { Way.shared.open(p, from: from) } label: { NameTile(name: name, art: art ?? nil, or: face?.backdrop ?? saga?.backdrop, source: from, font: .title3.bold()) }.buttonStyle(.sinks)
+                    .seeksArt(of: face)
             }
         }
         .padding(.horizontal, Theme.inset)
         .task { for p in places where p != .collections { session.feed(p).start() } }
-        .task { if let first = session.sagas.front.first, session.hasKey { let a = await session.sagas.ask(first.saga)?.backdrop; withAnimation(Motion.quick) { saga = a } } }
+        .task { if let first = session.sagas.front.first { await Portraits.shared.look(for: first.saga, session) } }
     }
 
     /// Each place's best known title that no tile before it shows.
-    private func arts(_ places: [Place]) -> [Place: String] {
-        var taken = Set<String>(), out: [Place: String] = [:]
-        for p in places {
-            if p == .collections { out[p] = saga; continue }
+    private func faces(_ places: [Place]) -> [Place: TitleRef] {
+        var taken = Set<String>(), out: [Place: TitleRef] = [:]
+        for p in places where p != .collections {
             let f = session.feed(p)
             guard let t = (f.rows.first?.items ?? f.hero).first(where: { $0.background != nil && !taken.contains($0.name) }) ?? f.hero.first(where: { !taken.contains($0.name) }) else { continue }
             taken.insert(t.name)
-            out[p] = t.backdrop
+            out[p] = t
         }
         return out
     }
@@ -220,13 +225,14 @@ private struct AwardTile: View {
     let award: Award
     let awards: Awards
     let width: CGFloat
-    @State private var art: String?
+    @Environment(AppModel.self) private var app
+    @State private var film: TitleRef?
 
     var body: some View {
         let from = "award|\(award.id)"
-        Button { Way.shared.open(.award(award), from: from) } label: { NameTile(name: Words.current.text(award.name), art: art, width: width, source: from) }
-            .buttonStyle(.sinks)
-            .task(id: award.id) { if art == nil { art = await awards.summary(award).films.first?.background } }
+        Button { Way.shared.open(.award(award), from: from) } label: { NameTile(name: Words.current.text(award.name), art: film.flatMap { Portraits.shared.wide($0, app.browse) }, or: film?.backdrop, width: width, source: from) }
+            .buttonStyle(.sinks).seeksArt(of: film)
+            .task(id: award.id) { if film == nil { film = await awards.summary(award).films.first.map(TitleRef.init) } }
     }
 }
 

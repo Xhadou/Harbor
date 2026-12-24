@@ -1348,6 +1348,7 @@
  "Couldn't import that file. {error}": "Não foi possível importar esse arquivo. {error}",
  "Couldn't line up these subtitles automatically.": "Não foi possível sincronizar estas legendas automaticamente.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "Não foi possível carregar as listas do PublicMetaDB. Tente atualizar.",
+ "Couldn't load more.": "Não foi possível carregar mais.",
  "Couldn't load that subtitle file. Try another.": "Não foi possível carregar esse arquivo de legenda. Tente outro.",
  "Couldn't load this collection right now.": "Não foi possível carregar esta coleção agora.",
  "Couldn't load this page": "Não foi possível carregar esta página",

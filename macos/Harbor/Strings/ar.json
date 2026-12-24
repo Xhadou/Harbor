@@ -1345,6 +1345,7 @@
  "Couldn't import that file. {error}": "تعذر استيراد ذلك الملف. {error}",
  "Couldn't line up these subtitles automatically.": "تعذّرت مزامنة هذه الترجمة تلقائياً.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "تعذّر تحميل قوائم PublicMetaDB. حاول التحديث.",
+ "Couldn't load more.": "تعذّر تحميل المزيد.",
  "Couldn't load that subtitle file. Try another.": "تعذّر تحميل ملف الترجمة هذا. جرّب آخر.",
  "Couldn't load this collection right now.": "تعذّر تحميل هذه المجموعة الآن.",
  "Couldn't load this page": "تعذر تحميل هذه الصفحة",

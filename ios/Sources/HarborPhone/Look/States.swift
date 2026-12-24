@@ -33,6 +33,20 @@ struct Failed: View {
     }
 }
 
+/// Part of a page or a list didn't come: said on one line, with the way on.
+struct Missing: View {
+    let words: String
+    let retry: () -> Void
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(words).font(.subheadline).foregroundStyle(Theme.inkMuted)
+            Spacer(minLength: 0)
+            Button(tr("Try again"), action: retry).buttonStyle(.glass).controlSize(.large)
+        }
+        .padding(.horizontal, Theme.inset)
+    }
+}
+
 /// The shape of a row of posters while it is on its way.
 struct ShelfWaiting: View {
     let title: String?

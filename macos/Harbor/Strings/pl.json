@@ -1344,6 +1344,7 @@
  "Couldn't import that file. {error}": "Nie udało się zaimportować tego pliku. {error}",
  "Couldn't line up these subtitles automatically.": "Nie udało się automatycznie zsynchronizować tych napisów.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "Nie udało się wczytać list PublicMetaDB. Spróbuj odświeżyć.",
+ "Couldn't load more.": "Nie udało się wczytać więcej.",
  "Couldn't load that subtitle file. Try another.": "Nie udało się wczytać tego pliku napisów. Spróbuj użyć innego.",
  "Couldn't load this collection right now.": "Nie udało się teraz wczytać tej kolekcji.",
  "Couldn't load this page": "Nie udało się wczytać tej strony",

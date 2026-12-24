@@ -1343,6 +1343,7 @@
  "Couldn't import that file. {error}": "वह फ़ाइल इंपोर्ट नहीं की जा सकी। {error}",
  "Couldn't line up these subtitles automatically.": "इन सबटाइटल को अपने-आप सिंक नहीं किया जा सका।",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "PublicMetaDB सूचियाँ लोड नहीं हो सकीं। रीफ़्रेश करके देखें।",
+ "Couldn't load more.": "और लोड नहीं हो सका।",
  "Couldn't load that subtitle file. Try another.": "वह सबटाइटल फ़ाइल लोड नहीं हो सकी। कोई दूसरी आज़माएँ।",
  "Couldn't load this collection right now.": "यह कलेक्शन अभी लोड नहीं हो सका।",
  "Couldn't load this page": "यह पेज लोड नहीं हो सका",

@@ -1335,6 +1335,7 @@
  "Couldn't import that file. {error}": "Bu dosya içe aktarılamadı. {error}",
  "Couldn't line up these subtitles automatically.": "Bu altyazılar otomatik olarak hizalanamadı.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "PublicMetaDB listeleri yüklenemedi. Yenilemeyi dene.",
+ "Couldn't load more.": "Daha fazlası yüklenemedi.",
  "Couldn't load that subtitle file. Try another.": "Bu altyazı dosyası yüklenemedi. Başka bir tane deneyin.",
  "Couldn't load this collection right now.": "Bu koleksiyon şu anda yüklenemedi.",
  "Couldn't load this page": "Bu sayfa yüklenemedi",

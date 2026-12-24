@@ -57,7 +57,7 @@ private struct CatalogueShelf: View {
                     HStack {
                         Text(grid.failure == nil ? tr("Nothing here yet.") : tr("Could not load {name}. Try again.", ["name": catalogue.name])).font(.subheadline).foregroundStyle(Theme.inkMuted)
                         Spacer(minLength: 12)
-                        if grid.failure != nil { Button(tr("common.retry"), action: grid.more).buttonStyle(.glass) }
+                        if grid.failure != nil { Button(tr("common.retry"), action: grid.more).buttonStyle(.glass).controlSize(.large) }
                     }
                     .padding(.horizontal, Theme.inset)
                 }

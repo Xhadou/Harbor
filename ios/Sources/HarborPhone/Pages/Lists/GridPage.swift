@@ -13,10 +13,13 @@ struct GridPage: View {
             case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind).id(ObjectIdentifier(b))
             case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title).id(ObjectIdentifier(b))
             case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
-            case .home(OwnList.again, let title): OwnListPage(title: title, empty: app.continueWatching(.titles).isEmpty) { w in ForEach(app.continueWatching(.titles)) { ContinueCard(item: $0, width: w) } }
             case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }
             case .home(OwnList.services, let title): ServicesPage(title: title, services: b.browsing.services)
-            case .home(let key, let title): HomeRowPage(key: key, title: title)
+            case .home(let key, let title):
+                if let kind = OwnList.again(key) {
+                    let items = app.continueWatching(kind)
+                    OwnListPage(title: title, empty: items.isEmpty) { w in ForEach(items) { ContinueCard(item: $0, width: w) } }
+                } else { HomeRowPage(key: key, title: title) }
             }
         } else { WaitingPage() }
     }
@@ -32,9 +35,14 @@ struct GridView: View {
         if let grid {
             if let why = grid.failure, grid.items.isEmpty { Failed(why: why, retry: grid.more).frame(minHeight: 420) }
             else if grid.done, grid.items.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else.")).frame(minHeight: 420) }
-            else { TitleWall(id: id, items: grid.items, going: !grid.done, notes: notes, goesOn: grid.more).task { if grid.items.isEmpty { grid.more() } } }
+            else { TitleWall(id: id, items: grid.items, going: !grid.done, stuck: grid.stuck, notes: notes, goesOn: grid.more).animation(Motion.quick, value: grid.stuck).task { if grid.items.isEmpty { grid.more() } } }
         } else { TitleWall(id: id, items: [], going: true) }
     }
+}
+
+extension GridModel {
+    /// The next titles couldn't be had, and nobody has asked again yet.
+    var stuck: Bool { failure != nil && !loading }
 }
 
 /// A page that is one grid under its name. A row's name can be a sentence, so it stands in the bar.
@@ -55,14 +63,44 @@ private struct RowPage: View {
     let feed: FeedModel
     let key: String
     let title: String
+    @State private var end: RowEnd?
 
     var body: some View {
-        let row = feed.rows.first { $0.key == key }
+        let row = feed.rows.first { $0.key == key }, end = end ?? RowEnd(feed: feed, key: key)
         GridScroll(title: row?.called(title) ?? title, note: row?.kicker ?? "") {
             if row == nil, feed.state != .loading { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) }
-            else { TitleWall(id: "grid", items: row?.items ?? [], going: row?.hasMore ?? true) { feed.more(key) } }
+            else { TitleWall(id: "grid", items: row?.items ?? [], going: row?.hasMore ?? true, stuck: end.stuck) { end.more() }.animation(Motion.quick, value: end.stuck) }
         }
-        .task { feed.start(); feed.more(key) }
+        .task {
+            if self.end == nil { self.end = end }
+            feed.start()
+            end.more()
+        }
+    }
+}
+
+/// The end of a row in full: whether what comes next couldn't be had.
+@MainActor
+@Observable
+final class RowEnd {
+    private(set) var stuck = false
+    @ObservationIgnored private let feed: FeedModel
+    @ObservationIgnored private let key: String
+
+    init(feed: FeedModel, key: String) { self.feed = feed; self.key = key }
+
+    private var count: Int { feed.rows.first { $0.key == key }?.items.count ?? 0 }
+
+    @discardableResult
+    func more() -> Task<Void, Never> {
+        stuck = false
+        return Task {
+            let had = count
+            // A page can hold nothing new; the reader waits for one that does.
+            repeat {
+                guard await feed.more(key).value else { stuck = true; return }
+            } while feed.rows.first { $0.key == key }?.hasMore == true && count == had && !Task.isCancelled
+        }
     }
 }
 
@@ -168,6 +206,7 @@ private struct FilterPage: View {
 
     var body: some View {
         let around = session.around(asked, kind), feed = feeds[kind]
+        let head = around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(ListWords.line(asked, kind: kind, name: name)).font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset)
@@ -179,8 +218,9 @@ private struct FilterPage: View {
             .padding(.top, 4).padding(.bottom, 40)
         }
         .background(alignment: .top) {
-            if let art = around.head?.backdrop { Banner(url: art, height: 420, stretches: false) { EmptyView() }.opacity(into ? 0 : 0.7).ignoresSafeArea(edges: .top).transition(.opacity) }
+            if let head, let art = Portraits.shared.wide(head, session) { Banner(url: art, or: head.backdrop, height: 420, stretches: false) { EmptyView() }.opacity(into ? 0 : 0.7).ignoresSafeArea(edges: .top).transition(.opacity) }
         }
+        .seeksArt(of: head)
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 90 } action: { _, now in withAnimation(Motion.quick) { into = now } }
         .background(Theme.canvas).navigationTitle(name).navigationBarTitleDisplayMode(.large)
         .modifier(OffersFilter(state: $state, offer: session.hasKey ? offer : nil, open: $asks))

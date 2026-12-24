@@ -1343,6 +1343,7 @@
  "Couldn't import that file. {error}": "Không thể nhập tệp đó. {error}",
  "Couldn't line up these subtitles automatically.": "Không thể tự động căn chỉnh các phụ đề này.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "Không thể tải danh sách PublicMetaDB. Hãy thử làm mới.",
+ "Couldn't load more.": "Không thể tải thêm.",
  "Couldn't load that subtitle file. Try another.": "Không thể tải tệp phụ đề đó. Hãy thử tệp khác.",
  "Couldn't load this collection right now.": "Hiện không thể tải bộ sưu tập này.",
  "Couldn't load this page": "Không thể tải trang này",

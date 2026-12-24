@@ -35,5 +35,9 @@ extension AppModel {
 
 /// Names of Home's own rows as pages of their own.
 enum OwnList {
-    static let again = "continue", episodes = "new-episodes", services = "services"
+    static let episodes = "new-episodes", services = "services"
+
+    /// Continue Watching, of the kind the row it is opened from has.
+    static func again(_ kind: ContinueKind) -> String { "continue-\(kind)" }
+    static func again(_ key: String) -> ContinueKind? { [.all, .titles, .anime, .shows].first { again($0) == key } }
 }

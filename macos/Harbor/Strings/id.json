@@ -1343,6 +1343,7 @@
  "Couldn't import that file. {error}": "Tidak dapat mengimpor file tersebut. {error}",
  "Couldn't line up these subtitles automatically.": "Tidak dapat menyelaraskan subtitle ini secara otomatis.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "Daftar PublicMetaDB tidak dapat dimuat. Coba segarkan.",
+ "Couldn't load more.": "Tidak dapat memuat lebih banyak.",
  "Couldn't load that subtitle file. Try another.": "Tidak dapat memuat file subtitle tersebut. Coba yang lain.",
  "Couldn't load this collection right now.": "Tidak dapat memuat koleksi ini sekarang.",
  "Couldn't load this page": "Tidak dapat memuat halaman ini",

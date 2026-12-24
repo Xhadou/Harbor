@@ -1345,6 +1345,7 @@
  "Couldn't import that file. {error}": "Не удалось импортировать этот файл. {error}",
  "Couldn't line up these subtitles automatically.": "Не удалось выровнять эти субтитры автоматически.",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "Не удалось загрузить списки PublicMetaDB. Попробуйте обновить.",
+ "Couldn't load more.": "Не удалось загрузить ещё.",
  "Couldn't load that subtitle file. Try another.": "Не удалось загрузить этот файл субтитров. Попробуйте другой.",
  "Couldn't load this collection right now.": "Не удалось загрузить эту коллекцию.",
  "Couldn't load this page": "Не удалось загрузить страницу",

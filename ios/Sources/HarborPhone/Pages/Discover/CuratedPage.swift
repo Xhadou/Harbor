@@ -57,7 +57,7 @@ struct CuratedPage: View {
     }
 
     private func head(_ list: CuratedList) -> some View {
-        PageHead(art: list.backdrops.first, kicker: Words.current.text(list.curator), title: list.shownTitle, text: Words.current.text(list.blurb),
+        PageHead(of: list.head.first.map { TitleRef(list.meta($0)) }, kicker: Words.current.text(list.curator), title: list.shownTitle, text: Words.current.text(list.blurb),
                  facts: [list.published.map(String.init), tr("{n} titles", ["n": counted(list.count)])].compactMap { $0 }.joined(separator: " · ")) {
             if let s = list.source, let to = URL(string: s.url), to.scheme == "https" { Link(destination: to) { Label(s.name, systemImage: "arrow.up.forward").lineLimit(1) }.buttonStyle(.glass).font(.subheadline.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }
         }
@@ -81,15 +81,18 @@ struct CuratedPage: View {
 
 /// The top of a list's or a prize's page: a picture that melts into it, and what it is.
 struct PageHead<Extra: View>: View {
-    let art: String?
+    /// Whose picture it is.
+    let of: TitleRef?
     let kicker: String
     let title: String
     var text: String?
     var facts: String?
     @ViewBuilder let extra: () -> Extra
+    @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
+        let art = of.flatMap { Portraits.shared.wide($0, app.browse) }
         let words = VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: kicker).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.72))
             Text(verbatim: title).font(.largeTitle.bold()).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
@@ -99,13 +102,16 @@ struct PageHead<Extra: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Theme.inset)
         // Very large words need more room than a picture has.
-        if size.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 0) { Banner(url: art, height: 260) { EmptyView() }; words }
-        } else { Banner(url: art, height: 430) { words } }
+        Group {
+            if size.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) { Banner(url: art, or: of?.backdrop, height: 260) { EmptyView() }; words }
+            } else { Banner(url: art, or: of?.backdrop, height: 430) { words } }
+        }
+        .seeksArt(of: of)
     }
 }
 extension PageHead where Extra == EmptyView {
-    init(art: String?, kicker: String, title: String, text: String? = nil, facts: String? = nil) { self.init(art: art, kicker: kicker, title: title, text: text, facts: facts) { EmptyView() } }
+    init(of title: TitleRef?, kicker: String, title name: String, text: String? = nil, facts: String? = nil) { self.init(of: title, kicker: kicker, title: name, text: text, facts: facts) { EmptyView() } }
 }
 
 /// A few lines of a text, all of it once it is pressed.

@@ -1343,6 +1343,7 @@
  "Couldn't import that file. {error}": "无法导入该文件。{error}",
  "Couldn't line up these subtitles automatically.": "无法自动对齐这些字幕。",
  "Couldn't load PublicMetaDB lists. Try refreshing.": "无法加载 PublicMetaDB 列表。请尝试刷新。",
+ "Couldn't load more.": "无法加载更多内容。",
  "Couldn't load that subtitle file. Try another.": "无法加载该字幕文件。请尝试其他文件。",
  "Couldn't load this collection right now.": "暂时无法加载此合集。",
  "Couldn't load this page": "无法加载此页面",

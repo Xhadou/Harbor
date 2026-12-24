@@ -1,4 +1,4 @@
-import HarborKit
+@testable import HarborKit
 import SwiftUI
 import Testing
 @testable import HarborPhone
@@ -16,7 +16,7 @@ struct DiscoverTests {
         n.follow(FilterState(genre: "Comedy"))
         n.follow(FilterState(genre: "Comedy", year: 1990))
         #expect(n.waits)
-        try await Task.sleep(for: .milliseconds(250))
+        for _ in 0..<300 where n.waits { try await Task.sleep(for: .milliseconds(10)) }
         #expect(asked.states == [FilterState(genre: "Comedy", year: 1990)])
         #expect(n.grid != nil && !n.waits)
     }
@@ -34,7 +34,7 @@ struct DiscoverTests {
     @Test func theChoiceIsSaid() {
         let s = FilterState(kind: "tv", genre: "Comedy", year: 1990, service: "netflix", sort: .rated)
         #expect(!s.isClear)
-        #expect(s.words == "\(tr("Shows")) · \(GenreNames.shown("Comedy")) · 1990s · Netflix · \(SortNames.shown("Top rated"))")
+        #expect(s.words == "\(tr("Shows")) · \(GenreNames.shown("Comedy")) · 1990–1999 · Netflix · \(SortNames.shown("Top rated"))")
         #expect(FilterState().words.isEmpty)
         let w = s.wish(["movie", "tv"])
         #expect(w.kinds == ["tv"])
@@ -51,6 +51,104 @@ struct DiscoverTests {
         #expect(state.year == 1980)
         parts[2].chosen.wrappedValue = nil
         #expect(state.isClear)
+    }
+
+    // MARK: Asked for again
+
+    private struct Refused: Error {}
+    private func film(_ id: String) -> Meta { Meta(id: id, type: "movie", name: id, poster: "https://pictures.example/\(id).jpg") }
+    /// A page of one row, which says how often it was asked for.
+    private func page(_ asked: Counter, _ give: @escaping @Sendable (Int) async throws -> [Meta]) -> FeedModel {
+        FeedModel(RowsLoader([RowSpec("one", "One") { p in await asked.up(); return try await give(p) }], rules: RowRules(least: 1, fullPage: 1)))
+    }
+    private func session() -> BrowseSession {
+        BrowseSession(profile: Profile(syncId: "p", name: "Ada", color: "#fff", isPrimary: false), profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: AppModel(), service: "http://127.0.0.1:1")
+    }
+    private func settled(_ f: FeedModel) async { for _ in 0..<200 where f.state == .loading { try? await Task.sleep(for: .milliseconds(10)) } }
+
+    @Test func pulledDownAPageIsAskedForFromTheStart() async {
+        for empty in [false, true] {
+            let s = session(), asked = Counter(), one = film("tt1")
+            let old = page(asked) { _ in empty ? [] : [one] }
+            s.feeds[.kids] = old
+            old.start()
+            await settled(old)
+            #expect(old.state == (empty ? .empty : .ready))
+            let before = await asked.n
+            let next = await s.renew(.kids) { page(asked) { _ in [one] } }
+            #expect(await asked.n > before)
+            // It is over when the answer is there, and the place has the new rows from then on.
+            #expect(next.state == .ready && next.rows.map(\.key) == ["one"])
+            #expect(s.feed(.kids) === next)
+        }
+    }
+
+    @Test func whatIsThereStaysWhereNothingNewCouldBeHad() async {
+        let s = session(), asked = Counter(), one = film("tt1"), old = page(asked) { _ in [one] }
+        s.feeds[.kids] = old
+        old.start()
+        await settled(old)
+        let next = await s.renew(.kids) { page(asked) { _ in throw Refused() } }
+        #expect(next === old && s.feed(.kids) === old && old.state == .ready)
+    }
+
+    @Test func aRowThatCouldNotGoOnSaysSoAndCanBeAskedAgain() async {
+        let asked = Counter(), all = (0..<60).map { film("tt\($0)") }
+        // The second page is refused once.
+        let feed = page(asked) { p in if p == 2, await asked.n == 2 { throw Refused() }; return Array(all[(p - 1) * 20..<p * 20]) }
+        feed.start()
+        await settled(feed)
+        let end = RowEnd(feed: feed, key: "one")
+        await end.more().value
+        #expect(end.stuck && feed.rows.first?.items.count == 20)
+        await end.more().value
+        #expect(!end.stuck)
+        for _ in 0..<200 where feed.rows.first?.items.count == 20 { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(feed.rows.first?.items.count == 30)
+    }
+
+    @Test func aGridThatCouldNotGoOnSaysSoAndCanBeAskedAgain() async {
+        let asked = Counter(), all = (0..<40).map { film("tt\($0)") }
+        let grid = GridModel(TitleGrid { p, _ in await asked.up(); if await asked.n == 2 { throw Refused() }; return Array(all[(p - 1) * 20..<p * 20]) })
+        await grid.next()
+        #expect(!grid.stuck)
+        await grid.next()
+        #expect(grid.stuck && grid.items.count == 20)
+        await grid.next()
+        #expect(!grid.stuck && grid.items.count == 40)
+    }
+
+    @Test func aVisitCutShortIsGoneOnWith() async {
+        let people = (0..<20).map { AwardWinner(name: "P\($0)", role: .actor, work: "W", year: 2000, wins: 1) }, asked = Counter(), found = Honoured()
+        let ask: @Sendable (AwardWinner) async throws -> PersonHit? = { w in
+            await asked.up()
+            // The second lot is under way when the page is left.
+            if await asked.n > 8, await asked.n <= 16 { try await Task.sleep(for: .milliseconds(300)) }
+            return try PersonHit(JSON(parsing: #"{"id":\#(w.name.dropFirst()),"name":"\#(w.name)"}"#))
+        }
+        let visit = Task { await found.learn(people, ask) }
+        for _ in 0..<200 where found.known.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        visit.cancel()
+        await visit.value
+        #expect(found.known.count == 8)
+        await found.learn(people, ask)
+        #expect(found.known.count == 20)
+        // Everyone is known: nobody is asked about again.
+        let before = await asked.n
+        await found.learn(people, ask)
+        #expect(await asked.n == before)
+    }
+
+    @Test func theCountryStaysUntilTheKindIsAnother() async {
+        let list = BrandList(.studio)
+        await list.load { _ in [] }
+        list.country = "FR"
+        // Back from a studio's page.
+        await list.load { _ in [] }
+        #expect(list.country == "FR")
+        list.kind = .network
+        await list.load { _ in [] }
+        #expect(list.country == nil)
     }
 
     // MARK: The order of the page

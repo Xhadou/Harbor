@@ -18,13 +18,18 @@ struct FeedPage: View {
 struct FeedRows: View {
     let session: BrowseSession
     let place: Place
-    let feed: FeedModel
+    let given: FeedModel
     @Environment(AppModel.self) private var app
+    /// Made when the page was pulled down.
+    @State private var anew: FeedModel?
     @State private var height: CGFloat = 860
     @State private var state = FilterState()
     @State private var asks = false
     @State private var narrowed: Narrowed?
 
+    init(session: BrowseSession, place: Place, feed: FeedModel) { self.session = session; self.place = place; given = feed }
+
+    private var feed: FeedModel { anew ?? given }
     private var kinds: [String] { switch place { case .movies: ["movie"]; case .shows: ["tv"]; default: ["tv", "movie"] } }
     private var offer: FilterOffer? {
         guard place != .kids, !session.isKid, session.hasKey else { return nil }
@@ -33,14 +38,8 @@ struct FeedRows: View {
     }
 
     /// What was left part-way of this kind, over the page's own rows.
-    private var going: [ContinueItem] {
-        switch place {
-        case .kids: app.continueWatching(.all)
-        case .shows: app.continueWatching(.shows)
-        case .anime: app.continueWatching(.anime)
-        default: []
-        }
-    }
+    private var kind: ContinueKind? { switch place { case .kids: .all; case .shows: .shows; case .anime: .anime; default: nil } }
+    private var going: [ContinueItem] { kind.map(app.continueWatching) ?? [] }
 
     var body: some View {
         let look = place == .kids ? PageRows() : app.pageRows(place)
@@ -52,7 +51,7 @@ struct FeedRows: View {
                 if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks).padding(.bottom, -8) }
                 LazyVStack(alignment: .leading, spacing: Theme.rows) {
                     if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
-                        if !going.isEmpty { ContinueShelf(items: going, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
+                        if let kind, !going.isEmpty { ContinueShelf(kind: kind, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
                         if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
                         if feed.state == .ready { RowGaps(feed: feed, height: height * 0.7) }
                         ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
@@ -67,7 +66,7 @@ struct FeedRows: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)
-        .refreshable { if place == .kids { await app.homeAgain() } else { feed.retry(); try? await Task.sleep(for: .seconds(1)) } }
+        .pullsAnew(place, session) { anew = $0 }
         .task {
             feed.start()
             if narrowed == nil {
@@ -77,9 +76,15 @@ struct FeedRows: View {
         }
         .task(id: going.map(\.videoId)) { await app.extras.continued.learn(going) }
         .onChange(of: state) { narrowed?.follow(state) }
-        .onChange(of: feed.rows.count, initial: true) { session.cards.take(feed.rows) }
+        .onChange(of: FeedRows.Known(feed), initial: true) { session.cards.take(feed.rows) }
         .onChange(of: feed.state == .ready, initial: true) { _, ready in if ready, place == .anime { session.picks.load(app, hero: feed.hero) } }
         .onChange(of: Reach.shared.on) { _, on in if on, feed.state != .ready || feed.missing > 0 { feed.retry() } }
+    }
+
+    /// Which rows the cards were told of.
+    struct Known: Equatable {
+        let feed: ObjectIdentifier, count: Int
+        @MainActor init(_ f: FeedModel) { feed = ObjectIdentifier(f); count = f.rows.count }
     }
 
     @ViewBuilder private var foot: some View {
@@ -91,6 +96,42 @@ struct FeedRows: View {
         case .ready: EmptyView()
         }
     }
+}
+
+extension BrowseSession {
+    /// The place's rows asked for from the start. What is there stays until the new ones have answered, and also
+    /// where they couldn't be had.
+    func renew(_ place: Place, _ make: (() -> FeedModel)? = nil) async -> FeedModel {
+        let next = make?() ?? made(place), old = feeds[place]
+        next.start()
+        for await state in Observations({ next.state }) where state != .loading { break }
+        if case .failed = next.state, let old, old.state == .ready { return old }
+        feeds[place] = next
+        return next
+    }
+}
+
+private struct PullsAnew: ViewModifier {
+    let place: Place
+    let session: BrowseSession
+    let take: (FeedModel) -> Void
+    @Environment(AppModel.self) private var app
+
+    func body(content: Content) -> some View {
+        content.refreshable {
+            // In a task of its own: the page is drawn anew meanwhile, which would end this one.
+            await Task {
+                async let home: Void = { @MainActor in if place == .kids { await app.homeAgain() } }()
+                let old = session.feeds[place], next = await session.renew(place)
+                if next === old { app.say(tr("Couldn't load this page"), Reach.shared.on ? "wifi.exclamationmark" : "wifi.slash") } else { withAnimation(Motion.screen) { take(next) } }
+                await home
+            }.value
+        }
+    }
+}
+extension View {
+    /// Pulled down, a page of rows is asked for from the start.
+    func pullsAnew(_ place: Place, _ session: BrowseSession, _ take: @escaping (FeedModel) -> Void) -> some View { modifier(PullsAnew(place: place, session: session, take: take)) }
 }
 
 /// Over the rows: that most of them, or all, didn't come.
@@ -109,14 +150,7 @@ struct RowGaps: View {
 /// Some of a page's rows didn't come: said once.
 struct MissingRows: View {
     let retry: () -> Void
-    var body: some View {
-        HStack(spacing: 12) {
-            Text(tr("Some rows couldn't be loaded.")).font(.subheadline).foregroundStyle(Theme.inkMuted)
-            Spacer(minLength: 0)
-            Button(tr("Try again"), action: retry).buttonStyle(.glass)
-        }
-        .padding(.horizontal, Theme.inset)
-    }
+    var body: some View { Missing(words: tr("Some rows couldn't be loaded."), retry: retry) }
 }
 
 /// A page's row, or in its place that it couldn't be had.
@@ -136,7 +170,7 @@ struct FeedShelf: View {
                 HStack(spacing: 12) {
                     Text(tr("Could not load {name}. Try again.", ["name": name ?? row.title])).font(.subheadline).foregroundStyle(Theme.inkMuted)
                     Spacer(minLength: 0)
-                    if row.retrying { ProgressView().frame(minHeight: 44) } else { Button(tr("common.retry")) { feed.retry(row.key) }.buttonStyle(.glass) }
+                    if row.retrying { ProgressView().frame(minHeight: 44) } else { Button(tr("common.retry")) { feed.retry(row.key) }.buttonStyle(.glass).controlSize(.large) }
                 }
                 .padding(.horizontal, Theme.inset)
             }
