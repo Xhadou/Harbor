@@ -47,6 +47,44 @@ struct WayTests {
         #expect(way.tab == .home)
         #expect(way.settings == nil)
     }
+
+    /// What was open under one profile is never on another's stack.
+    @Test func whoComesInFindsHomeWithNothingOpen() {
+        let app = AppModel(), way = Way()
+        way.app = app
+        way.follow(app)
+        // Not the account's first profile: that one tells its friends and its other devices.
+        func who(_ id: String, kid: Bool = false) -> Profile { Profile(syncId: id, name: id, color: "#fff", isPrimary: false, kid: kid, age: kid ? 7 : nil) }
+        func goesFar() {
+            way.open(film("tt1"), from: "row|tt1")
+            way.tab = .discover
+            way.open(.movies)
+            way.open(film("tt2"), from: "row|tt2")
+            way.settings = .init(page: "addons")
+            app.desk.tell("A word", "")
+            way.next(from: "row|tt3")
+        }
+        func isHome() -> Bool { way.tab == .home && way.steps.values.allSatisfy(\.isEmpty) && way.settings == nil && app.desk.question == nil }
+
+        app.comeIn(who("adult"))
+        #expect(isHome() && !HomePage.isForAge(app))
+        goesFar()
+        #expect(!isHome())
+        app.comeIn(who("child", kid: true))
+        #expect(isHome())
+        #expect(app.places == [.kids] && HomePage.isForAge(app))
+        // The card pressed last was the adult's: the child's first page grows out of nothing.
+        app.open(film("tt4"))
+        #expect(way.steps[.home]?.last?.from == nil)
+        app.comeIn(who("adult"))
+        #expect(isHome() && !HomePage.isForAge(app))
+        // To the picker, and whoever is chosen there.
+        goesFar()
+        app.leaveProfile(for: nil)
+        #expect(isHome())
+        // Nothing of it is asked for: what `enter` began ends with the profile.
+        app.stepOut()
+    }
 }
 
 struct CardSizeTests {

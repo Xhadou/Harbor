@@ -4,16 +4,18 @@ import SwiftUI
 // What the shared app model leaves to the app it runs in, as the phone does it.
 
 extension AppModel {
+    var isRightToLeft: Bool { Words.languages.first { $0.code == language }?.isRightToLeft == true }
     static func entrySound(_ syncId: String) -> String { "entrySound.\(syncId)" }
 
     /// In as `p`, from the picker or straight from another profile.
     func comeIn(_ p: Profile, from: CGRect? = nil, _ entry: ProfileEntry? = nil) {
-        if phase == .main {
+        guard phase == .main else { return enter(p) }
+        dropFilm()
+        searching = false
+        withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) {
             stepOut()
-            dropFilm()
-            searching = false
+            enter(p)
         }
-        enter(p)
     }
 
     /// The account changed hands: what was the other person's is put away, and the app begins anew without

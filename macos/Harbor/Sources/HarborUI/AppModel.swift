@@ -371,6 +371,7 @@ public final class AppModel {
         watching.turn(to: nil)
         profiles = []
         pages = []
+        startsOver?()
         onward = []
         home = HomeContent()
         browse = nil
@@ -468,6 +469,7 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        startsOver?()
         onward = []
     }
 
@@ -507,6 +509,7 @@ public final class AppModel {
         watching.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
+        startsOver?()
         onward = []
         browse = nil
         home = HomeContent.cached(p.syncId) ?? HomeContent()
@@ -924,6 +927,9 @@ public final class AppModel {
 
     /// The phone's tabs take the place that is asked for.
     @ObservationIgnored var turnsTo: ((Place) -> Void)?
+
+    /// A profile comes in or is left: the phone's tabs forget what was open in them.
+    @ObservationIgnored var startsOver: (() -> Void)?
 
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
         // Known by IMDb's list alone: there is no page about them.

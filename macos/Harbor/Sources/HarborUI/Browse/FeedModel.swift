@@ -127,9 +127,11 @@ final class FeedModel {
         }
     }
 
-    func more(_ key: String) {
-        guard rows.first(where: { $0.key == key })?.hasMore == true else { return }
-        Task { [loader] in await loader.more(key) }
+    /// False where the next titles couldn't be had.
+    @discardableResult
+    func more(_ key: String) -> Task<Bool, Never> {
+        let has = rows.first { $0.key == key }?.hasMore == true
+        return Task { [loader] in has ? await loader.more(key) : true }
     }
 
     /// Rows from elsewhere, over the page's own.

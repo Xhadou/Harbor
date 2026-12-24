@@ -9,7 +9,7 @@ struct PlayerCover: View {
 
     var body: some View {
         ZStack {
-            if let f = model.failure { Failed(model: model, app: app, failure: f).transition(.opacity) }
+            if let f = model.failure { FilmFailed(model: model, app: app, failure: f).transition(.opacity) }
             else if model.awaitingFrame { Coming(model: model).transition(.opacity) }
         }
     }
@@ -58,7 +58,7 @@ private struct Coming: View {
     }
 }
 
-private struct Failed: View {
+private struct FilmFailed: View {
     let model: PlayerModel
     let app: AppModel
     let failure: SourceError

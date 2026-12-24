@@ -27,9 +27,16 @@ final class Way {
     struct SettingsOpening: Identifiable, Equatable { let id = UUID(); var page: String? }
 
     func follow(_ app: AppModel) {
-        tab = .home; steps = [:]; settings = nil; from = nil
+        startOver()
+        app.startsOver = { [weak self] in self?.startOver() }
         app.aside = { [weak self] in self?.take($0) ?? false }
         app.turnsTo = { [weak self] in self?.turn(to: $0) }
+    }
+
+    /// Home, with nothing open: what one profile had open is never another's.
+    func startOver() {
+        tab = .home; steps = [:]; settings = nil; from = nil
+        app?.desk.close()
     }
 
     /// A title's page out of the card it was pressed on. A child's may have to be asked about first.
@@ -42,6 +49,9 @@ final class Way {
         from = card
         app?.open(page)
     }
+
+    /// The page the model is about to open grows out of this card.
+    func next(from card: String?) { from = card }
 
     /// One of the model's places, inside the tab that is open.
     func open(_ place: Place, from card: String? = nil) { steps[tab, default: []].append(Step(what: .place(place), from: card)) }

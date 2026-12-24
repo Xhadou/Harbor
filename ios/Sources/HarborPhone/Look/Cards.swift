@@ -8,6 +8,12 @@ struct PosterCard: View {
     let row: String
     /// Nil where the place around it says how wide.
     var width: CGFloat?
+    /// Its number in a row that counts, which is read out before the name.
+    var place: Int?
+    /// A line under it: the year of a prize, its place in a long list.
+    var note: String?
+    /// Keeps room for that line without one: another card of its row has it, and a row is as high as its first card.
+    var lined = false
     @Environment(AppModel.self) private var app
     @Environment(\.zoom) private var zoom
     @Environment(\.cardLook) private var look
@@ -15,18 +21,19 @@ struct PosterCard: View {
     private var source: String { "\(row)|\(title.id)" }
 
     var body: some View {
+        let under = [note, look.tick && app.browse?.isWatched(title) == true ? tr("Watched") : nil].compactMap { $0 }
         Button { Way.shared.open(title, from: source) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 PosterArt(title: title, side: (width ?? 130) * 1.5)
-                    .aspectRatio(2 / 3, contentMode: .fit).frame(width: width)
+                    .aspectRatio(2 / 3, contentMode: .fit).frame(width: width, height: width.map { $0 * 1.5 })
                     .clipShape(.rect(cornerRadius: Theme.poster)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.poster))
                     .growsPage(source, zoom)
-                if look.tick, app.browse?.isWatched(title) == true { Text(tr("Watched")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                if place == nil, lined || !under.isEmpty { Text(verbatim: under.isEmpty ? " " : under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.5).frame(width: width, alignment: .leading) }
             }
         }
         .buttonStyle(.sinks)
         .contextMenu { TitleMenu(title: title) }
-        .accessibilityLabel(title.name)
+        .accessibilityLabel(place.map { "\($0). \(title.name)" } ?? title.name).accessibilityValue(under.joined(separator: ", "))
     }
 }
 
@@ -56,13 +63,79 @@ struct RankedCard: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: -width * 0.13) {
-            Text(verbatim: "\(place)").font(.system(size: width * 0.8, weight: .black)).tracking(-width * 0.05).monospacedDigit()
+            Text(verbatim: "\(place)").font(.system(size: width * 0.8, weight: .black)).tracking(-width * 0.05).monospacedDigit().accessibilityHidden(true)
                 .foregroundStyle(LinearGradient(colors: [.white.opacity(0.8), .white.opacity(0.16)], startPoint: .top, endPoint: .bottom))
-                .frame(height: width * 0.62).accessibilityHidden(true)
-            PosterCard(title: title, row: row, width: width)
+                .frame(height: width * 0.62)
+            PosterCard(title: title, row: row, width: width, place: place)
         }
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A lying picture with words on its lower edge, or under it where the words are set very large.
+struct WideCard<Words: View>: View {
+    let url: String?
+    var or: String?
+    var logo: TitleMark?
+    let width: CGFloat
+    let source: String
+    @ViewBuilder let words: () -> Words
+    @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        let under = size.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 8) {
+            Art(url: url, or: or, side: width)
+                .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.12), location: 0), .init(color: .black.opacity(0.2), location: 0.5), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) }
+                .overlay { logo }
+                .overlay(alignment: .bottomLeading) { if !under { words().foregroundStyle(.white).padding(12) } }
+                .frame(width: width, height: (width * 9 / 16).rounded())
+                .clipShape(.rect(cornerRadius: Theme.card)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card))
+                .growsPage(source, zoom)
+            if under { words().foregroundStyle(Theme.ink) }
+        }
+        .frame(width: width, alignment: .leading)
+    }
+}
+
+/// Somewhere to go, as a picture with its name in type on it: a kind of title, a prize, a list, a film series.
+struct NameTile: View {
+    let name: String
+    var note: String?
+    let art: String?
+    /// Where the first leads to nothing.
+    var or: String?
+    /// Nil where the place around it says how wide.
+    var width: CGFloat?
+    var height: CGFloat?
+    let source: String
+    /// The picture says it already.
+    var names = true
+    var font = Font.headline
+    @Environment(\.zoom) private var zoom
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        room
+            .overlay { Art(url: art, or: or, side: width ?? 200) }
+            .overlay { if names { LinearGradient(stops: [.init(color: .black.opacity(0.1), location: 0), .init(color: .black.opacity(0.25), location: 0.45), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) } }
+            .overlay(alignment: .bottomLeading) {
+                if names {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let note, !size.isAccessibilitySize { Text(verbatim: note).font(.caption.weight(.medium)).opacity(0.75).lineLimit(1) }
+                        Text(verbatim: name).font(font).lineLimit(2).minimumScaleFactor(0.6)
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .foregroundStyle(.white).multilineTextAlignment(.leading).padding(12)
+                }
+            }
+            .clipShape(.rect(cornerRadius: Theme.card)).growsPage(source, zoom)
+            .accessibilityElement(children: .ignore).accessibilityLabel([name, note].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// In a row the height is said outright: a sideways row offers none, and a shape that only fits what it is offered comes to nothing.
+    @ViewBuilder private var room: some View {
+        if let width { let by = size.isAccessibilitySize ? 1.4 : 1; Color.clear.frame(width: width * by, height: (height ?? (width * 9 / 16).rounded()) * by) } else { Color.clear.aspectRatio(16 / 9, contentMode: .fit) }
     }
 }
 
@@ -71,43 +144,76 @@ struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     @Environment(AppModel.self) private var app
-    @Environment(\.zoom) private var zoom
+    @Environment(\.dynamicTypeSize) private var size
 
     private var source: String { "continue|\(item.title.id)" }
 
     var body: some View {
-        let fact = app.extras.continued.fact(item)
-        Button { app.resume(item) } label: {
-            Art(url: picture, or: item.title.backdrop, side: width)
-                .overlay { LinearGradient(stops: [.init(color: .black.opacity(0.12), location: 0), .init(color: .black.opacity(0.2), location: 0.5), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom) }
-                .overlay { TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center) }
-                .overlay(alignment: .bottomLeading) { TimelineView(.everyMinute) { foot(fact, $0.date) } }
-                .frame(width: width, height: width * 9 / 16)
-                .clipShape(.rect(cornerRadius: Theme.card)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card))
-                .growsPage(source, zoom)
+        let fact = app.extras.continued.fact(item), may = app.mayPlay(item), own = app.continuePicture(item)
+        Button { if may { app.resume(item) } else { Way.shared.next(from: source); app.openContinued(item) } } label: {
+            WideCard(url: own ?? Portraits.shared.wide(item.title, app.browse), or: item.title.backdrop, logo: TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center), width: width, source: source) {
+                TimelineView(.everyMinute) { foot(fact, $0.date) }
+            }
         }
         .buttonStyle(.sinks)
         .contextMenu {
-            Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }
-            Button(tr("View details"), systemImage: "info.circle") { Way.shared.open(item.title, from: source) }
+            Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }.disabled(!may)
+            Button(tr("Choose another source"), systemImage: "list.bullet") { app.chooseSource(item) }.disabled(!may)
+            Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openContinued(item) }
             Divider()
             TitleMenu(title: item.title, plays: false)
+            Divider()
+            Button(tr("Remove from Continue Watching"), systemImage: "minus.circle", role: .destructive) { app.removeFromContinue(item) }
         }
+        .seeksArt(of: own == nil ? item.title : nil)
         .accessibilityLabel(item.title.name).accessibilityValue(item.line(episode: fact?.episode, now: .now))
     }
 
-    private var picture: String? { item.title.backdrop }
-
     private func foot(_ fact: ContinueFacts.Fact?, _ now: Date) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: item.airs == nil ? "play.fill" : "clock").font(.footnote)
-            if item.progress > 0, item.upNext != true, item.airs == nil {
-                Capsule().fill(.white.opacity(0.3)).frame(width: 54, height: 4)
-                    .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 54 * item.progress) }.clipShape(.capsule)
+        let big = size.isAccessibilitySize
+        return (big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))) {
+            HStack(spacing: 8) {
+                Image(systemName: item.airs == nil ? "play.fill" : "clock").font(.footnote)
+                if item.progress > 0, item.upNext != true, item.airs == nil {
+                    Capsule().fill(.white.opacity(0.3)).frame(width: 54, height: 4)
+                        .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 54 * item.progress) }.clipShape(.capsule)
+                }
             }
-            Text(item.line(episode: item.upNext == true ? nil : fact?.episode, now: now)).font(.footnote.weight(.semibold)).lineLimit(1)
+            Text(item.line(episode: item.upNext == true ? nil : fact?.episode, now: now)).font(.footnote.weight(.semibold)).lineLimit(big ? 2 : 1, reservesSpace: big)
         }
-        .foregroundStyle(.white).padding(12)
+    }
+}
+
+/// An episode that came out since its show was last watched: plays it.
+struct NewEpisodeCard: View {
+    let episode: NewEpisode
+    let width: CGFloat
+    @Environment(AppModel.self) private var app
+
+    private var source: String { "new-episodes|\(episode.key)" }
+    private var line: String { tr("S{s} E{e}", ["s": episode.season, "e": episode.episode]) + (episode.title.isEmpty ? "" : " · \(episode.title)") }
+
+    var body: some View {
+        let still = episodeStill(episode.still, sharp: true)
+        Button { app.play(episode) } label: {
+            WideCard(url: still ?? Portraits.shared.wide(episode.show, app.browse), or: episode.show.backdrop, width: width, source: source) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: episode.seriesName).font(.headline)
+                    Text(verbatim: line).font(.footnote.weight(.medium)).opacity(0.8)
+                }
+                .lineLimit(1)
+            }
+        }
+        .buttonStyle(.sinks)
+        .contextMenu {
+            Button(tr("Play"), systemImage: "play") { app.play(episode) }
+            Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openEpisode(episode, from: nil) }
+            Divider()
+            Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
+            if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
+        }
+        .seeksArt(of: still == nil ? episode.show : nil)
+        .accessibilityLabel(episode.seriesName).accessibilityValue(line)
     }
 }
 

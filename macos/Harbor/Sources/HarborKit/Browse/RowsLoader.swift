@@ -253,17 +253,20 @@ public actor RowsLoader {
     }
 
     /// The next page of a row, when its end comes into view. Asked twice at once, it is fetched
-    /// once; one that fails can be asked again.
-    public func more(_ key: String) async {
-        guard let spec = specs.first(where: { $0.key == key }), let row = rows[key], row.hasMore, busy.insert(key).inserted else { return }
+    /// once; one that fails can be asked again. False when it failed.
+    @discardableResult
+    public func more(_ key: String) async -> Bool {
+        guard let spec = specs.first(where: { $0.key == key }), let row = rows[key], row.hasMore, busy.insert(key).inserted else { return true }
         defer { busy.remove(key) }
-        guard let got = try? await spec.fetch(row.page + 1), !Task.isCancelled, var now = rows[key], now.page == row.page else { return }
+        guard let got = try? await spec.fetch(row.page + 1) else { return Task.isCancelled }
+        guard !Task.isCancelled, var now = rows[key], now.page == row.page else { return true }
         var ids = Set(now.items.map(\.id))
         now.items = Array((now.items + got.filter { ids.insert($0.id).inserted }).prefix(rules.most))
         now.page += 1
         now.hasMore = got.count >= rules.leastPage && now.items.count < rules.most && now.page < rules.mostPages
         rows[key] = now
         tell()
+        return true
     }
 }
 

@@ -23,7 +23,8 @@ final class DiscoverModel {
     let queue: QueueModel
     let lists = BundledLists()
     let history: Awards
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weak, and kept for the length of a load: a page may outlast its session (see PeopleModel).
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private var began = false
     /// The critics' films, the one shown first.
     @ObservationIgnored private var picks: [Meta] = []
@@ -48,7 +49,7 @@ final class DiscoverModel {
 
     /// Asked for once the page's own rows are there.
     func start(hero: [TitleRef]) {
-        guard !began else { return }
+        guard let session, !began else { return }
         began = true
         queue.load()
         Task { [session] in
@@ -70,6 +71,7 @@ final class DiscoverModel {
     }
 
     private func showPick() async {
+        guard let session else { return }
         let found = picks.first
         withAnimation(Motion.quick) { facts = nil; ratings = nil; pick = .some(found.map(TitleRef.init)) }
         guard let found else { return }

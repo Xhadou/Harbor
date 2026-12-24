@@ -20,13 +20,14 @@ final class AroundModel {
     private(set) var decades: [Int] = []
     private(set) var decade: Int?
     private(set) var titles: GridModel?
-    @ObservationIgnored private unowned let session: BrowseSession
+    /// Weak, and kept for the length of a load: a page may outlast its session (see PeopleModel).
+    @ObservationIgnored private weak var session: BrowseSession?
     @ObservationIgnored private var started = false
 
     init(_ session: BrowseSession, _ filter: TitleFilter, _ kind: String) { self.session = session; self.filter = filter; self.kind = kind }
 
     func start(_ model: AppModel) {
-        guard !started, session.hasKey, !session.isKid else { return }
+        guard let session, !started, session.hasKey, !session.isKid else { return }
         started = true
         let browsing = session.browsing, outside = session.outside, filter = filter, kind = kind
         if case .year(let y) = filter, kind == "movie" { readHonours(y) }
@@ -48,7 +49,7 @@ final class AroundModel {
 
     /// The titles of ten years, the popular first.
     func pick(_ d: Int) {
-        guard d != decade else { return }
+        guard let session, d != decade else { return }
         let next = GridModel(session.browsing.grid(by: filter, kind: kind, decade: d))
         next.more()
         withAnimation(Motion.quick) { decade = d; titles = next }
@@ -56,7 +57,7 @@ final class AroundModel {
 
     /// The National Board of Review's ten films of the year; not for a year with fewer than five.
     private func readHonours(_ year: Int) {
-        let lists = session.extras.lists
+        guard let lists = session?.extras.lists else { return }
         Task {
             guard let list = await lists.lists().first(where: { $0.id == "nbr-top-ten" }) else { return }
             let films = await lists.items(list).filter { $0.awardYear == year }.map { TitleRef(list.meta($0)) }
