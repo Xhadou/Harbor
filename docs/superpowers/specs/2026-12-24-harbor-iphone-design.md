@@ -127,11 +127,12 @@ Until then an iPad runs the phone's pages, centred.
   used by both. The Mac app's behaviour and tests stay as they are.
 - `Way` keeps the tab, each tab's steps and Settings. The model asks for pages and places; `Way` shows them.
 - Pictures are fetched at the size shown and decoded off the main thread.
-- **The small window** (trial of 2026-12-24, in the simulator): mpv keeps drawing with the GPU. While the
+- **The small window** (trial of 2026-12-24): mpv keeps drawing with the GPU. While the
   window is up, its layer hands mpv a texture of ours, at most 1280 px, which goes to the system's sample
   layer. No gap in the sound; back in the film within 60 ms. Where iOS refuses the GPU, mpv draws in software
   instead. Leaving with no window pauses and keeps the picture's track, so nothing loads again on return.
-  To be confirmed on a real phone: the GPU during the window, the decoder after a lock, heat with 4K HDR.
+  On the owner's iPhone 17 the same day: GPU allowed, hardware decoding kept, 17 % CPU. A lock costs the
+  decoder, so it is renewed on the way back before a picture is needed. Still to see there: 4K HDR, closing with X.
 
 ## Done means
 
