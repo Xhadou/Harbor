@@ -63,6 +63,8 @@ final class CardNav {
     /// When a page of cards was last scrolled.
     private(set) static var lastMove = Date.distantPast
     @ObservationIgnored private var dwelling: Task<Void, Never>?
+    /// What the arrow keys do while a card is carried by them; false when none is.
+    @ObservationIgnored var carrying: ((Int, Int) -> Bool)?
     /// Called when a card has been stayed on for a moment.
     @ObservationIgnored var onDwell: ((CardID) -> Void)?
 
@@ -124,6 +126,7 @@ final class CardNav {
     /// Moves by keys. False when there is nowhere to go that way, so the page can do something else.
     @discardableResult
     func move(dx: Int, dy: Int) -> Bool {
+        if carrying?(dx, dy) == true { keyed(); return true }
         let all = lines().filter { !$0.items.isEmpty }
         guard let top = all.first else { return false }
         keyed()

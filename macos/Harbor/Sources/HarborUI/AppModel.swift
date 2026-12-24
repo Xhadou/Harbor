@@ -56,8 +56,7 @@ public final class AppModel {
     @ObservationIgnored private var browseStale = false
     /// A short word on what just happened.
     public internal(set) var saying: Saying?
-    /// The collection being made or changed, and the one about to be deleted.
-    public var editing: CollectionDraft?
+    /// The collection about to be deleted.
     public var deleting: TitleCollection?
     /// The search box has the keyboard.
     public var searching = false
@@ -656,7 +655,7 @@ public final class AppModel {
         let client = client
         let lists = await withTaskGroup(of: (Int, [Meta]).self) { group in
             for (i, (a, c)) in wanted.enumerated() {
-                group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id)) ?? []) }
+                group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id, name: c.name)) ?? []) }
             }
             var out = [[Meta]](repeating: [], count: wanted.count)
             for await (i, list) in group { out[i] = list }
@@ -867,7 +866,7 @@ public final class AppModel {
         var origin = origin
         // The page grows out of the picture the card shows, which may be the poster in another language.
         if origin?.art == title.poster, let own = browse?.localArt?.known[title.id] ?? nil { origin?.art = own }
-        fits(title) { [self, origin] in extras.taste.note(title, .open); open(.title(title), from: origin) }
+        fits(title) { [self, origin] in extras.taste.note(title, .open); open(title.members == nil ? .title(title) : .addonCollection(title), from: origin) }
     }
 
     /// The sheet over the film takes what is opened from it.
@@ -925,8 +924,18 @@ public final class AppModel {
 
     public func back() {
         guard let top = pages.last else { return }
+        if case .editCollection = top.page, holdsLeaving?({ [weak self] in self?.back() }) == true { return }
         if case .title(let t) = top.page, pointed(at: t) != nil { pointed = nil }
         withAnimation(Motion.pick(top.isSources ? Motion.sources : Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
+    }
+
+    /// A page with something unsaved asks before it goes. Given what was to happen, it says whether that waits.
+    @ObservationIgnored var holdsLeaving: ((_ go: @escaping () -> Void) -> Bool)?
+
+    /// The page on top gives its place to this one: the way back is still what lies under it.
+    func turn(to page: Page) {
+        guard !pages.isEmpty else { return open(page) }
+        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages[pages.count - 1] = PageEntry(page: page, origin: nil) }
     }
 
     /// The places the sidebar has for this profile.
@@ -935,6 +944,7 @@ public final class AppModel {
 
     public func backToPlace(_ p: Place) {
         guard places.contains(p) else { return }
+        if pages.contains(where: { if case .editCollection = $0.page { true } else { false } }), holdsLeaving?({ [weak self] in self?.backToPlace(p) }) == true { return }
         searching = false
         if p != place { browse?.turns(to: p) }
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {

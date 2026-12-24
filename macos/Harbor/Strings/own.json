@@ -8978,5 +8978,22 @@
     "es": "El calendario de doblajes no tiene episodios para este mes. Prueba con otro mes.",
     "tr": "Dublaj takviminde bu ay çıkacak bölüm yok. Başka bir ay dene.",
     "vi": "Lịch lồng tiếng không có tập nào phát hành trong tháng này. Hãy thử tháng khác."
+  },
+  "The arrow keys move it, Return puts it down.": {
+    "ar": "مفاتيح الأسهم تحركه، وReturn يضعه.",
+    "zh": "方向键移动，按 Return 放下。",
+    "fr": "Les flèches le déplacent, Retour le pose.",
+    "de": "Die Pfeiltasten bewegen es, Return legt es ab.",
+    "hi": "तीर कुंजियाँ इसे हिलाती हैं, Return इसे रख देता है।",
+    "id": "Tombol panah memindahkannya, Return meletakkannya.",
+    "it": "Le frecce lo spostano, Invio lo posa.",
+    "ja": "矢印キーで動かし、Returnで置きます。",
+    "ko": "화살표 키로 옮기고 Return으로 내려놓습니다.",
+    "pl": "Klawisze strzałek przesuwają, Return odkłada.",
+    "pt": "As setas movem, Return solta.",
+    "ru": "Стрелки перемещают, Return ставит на место.",
+    "es": "Las flechas lo mueven, Retorno lo suelta.",
+    "tr": "Ok tuşları taşır, Return bırakır.",
+    "vi": "Các phím mũi tên di chuyển, Return đặt xuống."
   }
 }

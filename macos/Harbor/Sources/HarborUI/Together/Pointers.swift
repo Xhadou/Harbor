@@ -303,6 +303,8 @@ extension Page {
         case .people: "people"
         case .saga(let s): "collection:\(s.id)"
         case .collection(let id): "list::\(id)"
+        case .editCollection: "collections-hub"
+        case .addonCollection(let t): "addon-collection:\(t.id)"
         case .queue: "discovery-queue"
         case .facts: "facts"
         case .curated(let id): "curated-list:\(id)"

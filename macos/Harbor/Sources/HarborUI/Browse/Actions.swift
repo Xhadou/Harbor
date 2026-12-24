@@ -29,6 +29,7 @@ extension AppModel {
     /// from where it was left. A show nobody lists the episodes of opens its page.
     func playTitle(_ t: TitleRef) {
         guard let b = browse else { return }
+        if t.members != nil { return open(t) }
         Task {
             let known = await b.resolved(t), who = active?.syncId
             guard let r = await whatPlays(known), who == active?.syncId else { return open(t) }
@@ -125,7 +126,22 @@ extension AppModel {
     /// Sends a friend a copy of it.
     func send(_ c: TitleCollection) { desk.ask { close in SendCollectionDialog(model: self, collection: c, close: close) } }
 
-    func edit(_ c: TitleCollection) { editing = CollectionDraft(c, pages: browse?.collectionRows.pages(with: c.id) ?? []) }
+    func edit(_ c: TitleCollection) { open(.editCollection(CollectionDraft(c, pages: browse?.collectionRows.pages(with: c.id) ?? []))) }
+
+    /// A new one, begun with a title or with none.
+    func make(adding t: TitleRef? = nil) { open(.editCollection(CollectionDraft(adding: t))) }
+
+    /// Puts it on a page as a row of its own, or takes it off.
+    func show(_ c: TitleCollection, on page: CollectionRows.Page, _ on: Bool) {
+        guard let b = browse else { return }
+        do throws(MyCollections.Failure) {
+            _ = try b.collectionRows.set(c.id, on: page, on, known: b.mine.map(\.id))
+            collectionsOnHome()
+            b.refresh([page])
+            let name = CollectionWords.page(page)
+            say(on ? tr("Added to {page}", ["page": name]) : tr("Removed from {page}", ["page": name]), "rectangle.stack")
+        } catch { say(CollectionWords.why(error), "exclamationmark.triangle") }
+    }
 
     func delete(_ c: TitleCollection) {
         guard let b = browse else { return }

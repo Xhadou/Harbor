@@ -52,7 +52,7 @@ final class DiscordDesk {
         case .award(let a): return .init(a)
         case .list(.filter(let f, let kind)): return .init(f, kind: kind)
         case .queue: return .init("Checking the queue")
-        case .search, .list, .people, .saga, .collection, .facts, .curated, .brands, .folder, .folderList: return .init("Browsing Discover")
+        case .search, .list, .people, .saga, .collection, .editCollection, .addonCollection, .facts, .curated, .brands, .folder, .folderList: return .init("Browsing Discover")
         case .service(let s): return .init("Browsing \(s.name)")
         case .profile, .editProfile: return .init("Browsing their library")
         case .stats, .group, .groupList: return .init("Browsing their library")
