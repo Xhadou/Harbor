@@ -59,9 +59,9 @@ struct KidsTests {
         #expect(back == CurfewRecord(day: "2026-12-12", seconds: 72, unlocked: false))
         kept = back.write(over: kept)
         #expect(CurfewRecord.read(kept, today: "2026-12-12").seconds == 72 && CurfewRecord.read(kept, today: "2026-12-13").seconds == 0)
-        // That day goes on from its own, and is still a grown-up's.
+        // That day goes on from its own, and a grown-up is asked again.
         let later = CurfewRecord.read(kept, today: "2036-1-1")
-        #expect(later.seconds == 60 && later.unlocked)
+        #expect(later.seconds == 60 && !later.unlocked)
         // A day nothing was watched on takes no place.
         #expect(CurfewRecord(day: "2026-12-13", seconds: 0, unlocked: false).write(over: kept) == kept)
     }

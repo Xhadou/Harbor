@@ -24,10 +24,12 @@ public struct CurfewRecord: Hashable, Sendable {
 
     /// What is kept from now on, `stored` being what this was read from: the last ten days that were counted, this one
     /// at the end. In the order they were counted: neither a clock set years ahead nor days laid far ahead push out the
-    /// one before. What later days had is in this one now.
+    /// one before. What later days had is in this one now,
+    /// and a grown-up's unlocking of another day has ended: the clock could be set back to it.
     public func write(over stored: String? = nil) -> String {
         let others = Self.days(stored).filter { $0.day != day }.map { d in
             var d = d
+            d.unlocked = false
             if Self.isBefore(day, d.day) { d.carried = d.seconds }
             return d
         }
@@ -35,7 +37,7 @@ public struct CurfewRecord: Hashable, Sendable {
     }
 
     /// Days after `today` were counted before the clock was set back: what no earlier day has of their time yet is part
-    /// of today's, a grown-up's unlocking stays with its own day.
+    /// of today's, a grown-up's unlocking isn't.
     public static func read(_ stored: String?, today: String) -> CurfewRecord {
         let days = days(stored)
         var now = days.first { $0.day == today } ?? CurfewRecord(day: today, seconds: 0, unlocked: false)

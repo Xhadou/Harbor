@@ -341,6 +341,19 @@ struct ProfileTests {
         #expect(count.over && count.record.seconds == 60)
     }
 
+    @Test func anUnlockingLastsItsWholeDay() async {
+        let (count, kid, goes) = await counts(on: "2026-12-25")
+        count.begin(kid)
+        goes("2026-12-25", 60)
+        count.unlock(kid)
+        goes("2026-12-25", 90)
+        #expect(!count.over && count.record.seconds == 150)
+        // Also when Harbor is started again.
+        let again = CurfewCount(app) { "2026-12-25" }
+        again.begin(kid)
+        #expect(!again.over && again.record.unlocked && again.record.seconds == 150)
+    }
+
     @Test func anUnlockingStaysWithItsDay() async {
         let (count, kid, goes) = await counts(on: "2026-12-25")
         count.begin(kid)
@@ -350,7 +363,10 @@ struct ProfileTests {
         goes("2026-12-26", 60)
         #expect(count.over)
         goes("2026-12-25", 1)
-        #expect(!count.over && count.record.unlocked && count.record.seconds == 121)
+        // Over once the clock has shown another day: a grown-up is asked again.
+        #expect(count.over && !count.record.unlocked && count.record.seconds == 120)
+        count.unlock(kid)
+        #expect(!count.over)
         // Unlocked on a day the clock has left again: nothing of it comes along.
         goes("2026-12-27", 60)
         count.unlock(kid)
