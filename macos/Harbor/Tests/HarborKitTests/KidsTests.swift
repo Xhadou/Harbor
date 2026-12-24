@@ -22,11 +22,11 @@ struct KidsTests {
     @Test func leavingAKidProfileWithAParentPinAsksForIt() {
         let kid = profile("tiya", kid: true)
         let mum = profile("mum", kid: false)
-        #expect(needsParentPin(from: kid, to: mum, hash: "abc"))
-        #expect(!needsParentPin(from: kid, to: kid, hash: "abc"), "staying")
-        #expect(!needsParentPin(from: kid, to: mum, hash: nil), "no PIN set")
-        #expect(!needsParentPin(from: mum, to: kid, hash: "abc"), "a grown-up leaving")
-        #expect(!needsParentPin(from: nil, to: mum, hash: "abc"), "nobody yet")
+        #expect(needsParentPin(from: kid, to: mum, held: true))
+        #expect(!needsParentPin(from: kid, to: kid, held: true), "staying")
+        #expect(!needsParentPin(from: kid, to: mum, held: false), "no PIN set")
+        #expect(!needsParentPin(from: mum, to: kid, held: true), "a grown-up leaving")
+        #expect(!needsParentPin(from: nil, to: mum, held: true), "nobody yet")
     }
 
     @Test func theRosterCarriesTheDailyLimit() throws {

@@ -57,6 +57,9 @@ struct MainView: View {
         .modifier(CardsInEffect(model: model))
     }
 
+    /// The pages the place is out of sight behind. The search lets it show.
+    private var covering: Int { model.pages.count { $0.page != .search } }
+
     private struct Reach: Equatable { var shows: Bool; var width: CGFloat }
 
     /// The place and the pages laid over it, each as large as the window: artwork runs on beneath the
@@ -71,23 +74,23 @@ struct MainView: View {
                     .frame(width: geo.size.width, height: geo.size.height)
                     .allowsHitTesting(model.pages.isEmpty && !model.center.isOpen)
                     .accessibilityHidden(!model.pages.isEmpty)
-                    .environment(\.artLive, model.pages.count < 2)
+                    .environment(\.artLive, covering < 2)
                     // A page's last row of pixels lets the one below through; cover it.
                     .overlay(alignment: .bottom) {
-                        Theme.canvas.frame(height: 3).opacity(model.pages.isEmpty ? 0 : 1).allowsHitTesting(false)
+                        Theme.canvas.frame(height: 3).opacity(covering == 0 ? 0 : 1).allowsHitTesting(false)
                     }
                 ForEach(Array(model.pages.enumerated()), id: \.element.id) { i, entry in
                     page(entry, top: i == model.pages.count - 1)
                         .besideSidebar()
                         .frame(width: geo.size.width, height: geo.size.height)
-                        .background(Theme.canvas)
+                        .background(entry.page == .search ? Color.clear : Theme.canvas)
                         .zIndex(Double(i + 1))
                         .transition(transition(entry, container: container))
                         .allowsHitTesting(i == model.pages.count - 1)
                         .accessibilityHidden(i != model.pages.count - 1)
                         // The one under the top keeps its pictures for the way back; those further
                         // down get theirs again when they are next.
-                        .environment(\.artLive, i >= model.pages.count - 2)
+                        .environment(\.artLive, model.pages[min(i + 1, model.pages.count)...].count { $0.page != .search } < 2)
                 }
             }
             .id(model.language)
@@ -116,7 +119,7 @@ struct MainView: View {
     private func transition(_ entry: PageEntry, container: CGRect) -> AnyTransition {
         if reduceMotion { return .opacity }
         switch entry.page {
-        case .search: return .opacity.combined(with: .offset(y: -14))
+        case .search: return .searchPanel
         case .title, .list, .person, .people, .saga, .collection, .editCollection, .addonCollection, .queue, .facts, .curated, .award, .brands, .service, .stats, .addon, .addonOrder, .sports, .group, .groupList, .folder, .folderList, .episode, .profile, .editProfile:
             guard let origin = entry.origin, container.width > 0 else {
                 return .opacity.combined(with: .scale(scale: 0.97))
@@ -260,6 +263,7 @@ struct PlaceView: View {
             case .addons: AddonsPage(model: model)
             }
         }
+        .environment(\.placeTop, model.placeTurn)
         .id(model.place)
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
     }

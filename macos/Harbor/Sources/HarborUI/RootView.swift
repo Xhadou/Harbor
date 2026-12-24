@@ -76,6 +76,7 @@ public struct RootView: View {
         .disabled(model.adding != nil || model.picturing != nil && model.phase == .main)
         .modifier(OverApp(model: model))
         .modifier(AppKeys(model: model))
+        .modifier(MouseButtons(model: model))
         .panelHost(closesOn: [model.place.rawValue, model.pages.last?.id.description, model.playback?.id.description, model.searching ? "search" : nil, model.trailer == nil ? nil : "trailer", model.center.isOpen ? "settings" : nil, model.desk.dialog?.id.description])
         .overlay { if let c = TroubleDesk.shared.crash { CrashPage(model: model, crash: c).id(model.language).transition(.opacity) } }
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }

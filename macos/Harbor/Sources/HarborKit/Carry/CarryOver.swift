@@ -84,6 +84,8 @@ public struct CarryOver {
 
     private mutating func account(_ session: JSON.Object, _ owner: String?) {
         guard let owner else { return }
+        // Signed out of the app before this one too: whose things these are still holds.
+        DeviceOwner(store: store, secrets: secrets).settle(owner)
         if let token = session.string("token"), let user = session.object("user"), user.string("id") == owner, secrets.string("harborToken") == nil {
             secrets.set(token, for: "harborToken")
             if let refresh = session.string("refresh") { secrets.set(refresh, for: "harborRefresh") }

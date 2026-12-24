@@ -103,10 +103,13 @@ public struct WhoPrompt: Sendable {
     public func keep(interval: String) { var o = doc; o["interval"] = .string(interval); write(o) }
     public func chose(_ syncId: String, now: Int = nowMs()) { var o = doc; o["last"] = .string(syncId); o["at"] = JSON(now); write(o) }
 
+    /// The profile that was on last, also before this launch.
+    public func last(_ profiles: [Profile]) -> Profile? { profiles.first { $0.syncId == doc.string("last") } }
+
     /// The profile a launch goes straight to; nil asks. `locked`: one with a PIN always asks.
     public func straightTo(_ profiles: [Profile], locked: (Profile) -> Bool, now: Int = nowMs()) -> Profile? {
         let only = profiles.count == 1 ? profiles[0] : nil
-        guard let p = only ?? profiles.first(where: { $0.syncId == doc.string("last") }), !locked(p) else { return nil }
+        guard let p = only ?? last(profiles), !locked(p) else { return nil }
         if only != nil || doc.string("interval") == "never" { return p }
         return minutes.map { now - (doc.int("at") ?? 0) < $0 * 60_000 } == true ? p : nil
     }

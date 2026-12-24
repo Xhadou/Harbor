@@ -50,6 +50,12 @@ enum DevDrive {
         case "release" where n.count >= 2: mouse(.leftMouseUp, n[0], n[1])
         case "right" where n.count >= 2: mouse(.rightMouseDown, n[0], n[1]); await pause(); mouse(.rightMouseUp, n[0], n[1])
         case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
+        case "swipe" where n.count >= 4:
+            // Two fingers on a trackpad: laid down, moved in ten steps, lifted.
+            // The first already says which way it goes, as a trackpad's does: that is what decides who scrolls.
+            for i in 0...11 { wheel(n[0], n[1], i > 9 ? 0 : n[2] / 10, i > 9 ? 0 : n[3] / 10, phase: i == 0 ? 1 : i == 11 ? 4 : 2); await pause() }
+        case "button" where n.count >= 3: other(Int(n[0]), n[1], n[2])
+        case "hover" where n.count >= 2: hover(n[0], n[1])
         case "point":
             guard let cards else { return }
             let all = cards.lines()
@@ -75,10 +81,7 @@ enum DevDrive {
             #endif
             guard let e = NSEvent(cgEvent: e) else { return }
             if e.windowNumber != 0 { return NSApp.sendEvent(e) }
-            // With another app under the point the event belongs to no window: straight to what scrolls there.
-            var v = window.contentView?.superview?.hitTest(CGPoint(x: n[0], y: window.frame.height - n[1]))
-            while v != nil, !(v is NSScrollView) { v = v?.superview }
-            v?.scrollWheel(with: e)
+            toScroller(e, n[0], n[1])
         case "drop" where w.count >= 4:
             // A file from Finder, let go at a place in the window.
             guard let window, let top = window.contentView?.superview else { return }
@@ -144,6 +147,65 @@ enum DevDrive {
     private static var window: NSWindow? { NSApp.windows.filter { $0.isVisible && $0.canBecomeMain }.max { $0.frame.width < $1.frame.width } }
     private static var popover: NSWindow? { NSApp.windows.first { $0.isVisible && $0.parent != nil && String(describing: Swift.type(of: $0)).contains("Popover") } }
     private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
+
+    private static func wheel(_ x: Double, _ y: Double, _ dx: Double, _ dy: Double, phase: Int64) {
+        guard let window, let e = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: Int32(dy), wheel2: Int32(dx), wheel3: 0) else { return }
+        e.location = CGPoint(x: window.frame.minX + x, y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + y)
+        for (field, value) in [(88, 1), (99, phase), (51, Int64(window.windowNumber))] { CGEventField(rawValue: UInt32(field)).map { e.setIntegerValueField($0, value: value) } }
+        #if DEBUG
+        if let put = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGEventSetWindowLocation") { unsafeBitCast(put, to: (@convention(c) (CGEvent, CGPoint) -> Void).self)(e, CGPoint(x: x, y: y)) }
+        #endif
+        guard let e = NSEvent(cgEvent: e) else { return }
+        if e.window != nil { return NSApp.sendEvent(e) }
+        toScroller(e, x, y)
+    }
+
+    /// With another app under the point an event belongs to no window: straight to what scrolls there.
+    private static func toScroller(_ e: NSEvent, _ x: Double, _ y: Double) {
+        guard let window else { return }
+        var v = window.contentView?.superview?.hitTest(CGPoint(x: x, y: window.frame.height - y))
+        while v != nil, !(v is NSScrollView) { v = v?.superview }
+        v?.scrollWheel(with: e)
+    }
+
+    /// A button of the mouse beside its two: 2 is the wheel's, 3 and 4 are at its side.
+    private static func other(_ n: Int, _ x: Double, _ y: Double) {
+        guard let window, let button = CGMouseButton(rawValue: UInt32(n)) else { return }
+        for t in [CGEventType.otherMouseDown, .otherMouseUp] {
+            guard let e = CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: CGPoint(x: window.frame.minX + x, y: (NSScreen.screens.first?.frame.height ?? 0) - window.frame.maxY + y), mouseButton: button) else { continue }
+            e.setIntegerValueField(.mouseEventButtonNumber, value: Int64(n))
+            for (field, value) in [(51, Int64(window.windowNumber)), (91, Int64(window.windowNumber)), (92, Int64(window.windowNumber))] { CGEventField(rawValue: UInt32(field)).map { e.setIntegerValueField($0, value: value) } }
+            #if DEBUG
+            if let put = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGEventSetWindowLocation") { unsafeBitCast(put, to: (@convention(c) (CGEvent, CGPoint) -> Void).self)(e, CGPoint(x: x, y: y)) }
+            #endif
+            if let e = NSEvent(cgEvent: e) { NSApp.sendEvent(e) }
+        }
+    }
+
+    /// The pointer standing somewhere, told to the views themselves: a window behind others hears nothing of it.
+    private static func hover(_ x: Double, _ y: Double) {
+        guard let window, let top = window.contentView?.superview else { return }
+        let at = CGPoint(x: x, y: window.frame.height - y)
+        guard let e = NSEvent.mouseEvent(with: .mouseMoved, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0) else { return }
+        var next = [top]
+        while let v = next.popLast() {
+            next += v.subviews
+            guard !v.isHiddenOrHasHiddenAncestor else { continue }
+            for a in v.trackingAreas {
+                guard let owner = a.owner as? NSResponder else { continue }
+                let r = a.options.contains(.inVisibleRect) ? v.visibleRect : a.rect, key = ObjectIdentifier(a)
+                let inside = v.convert(r, to: nil).contains(at)
+                if inside, hovered.insert(key).inserted, let n = crossed(.mouseEntered, at, window, a) { owner.mouseEntered(with: n) }
+                if inside, a.options.contains(.mouseMoved) { owner.mouseMoved(with: e) }
+                if !inside, hovered.remove(key) != nil, let n = crossed(.mouseExited, at, window, a) { owner.mouseExited(with: n) }
+            }
+        }
+    }
+
+    private static var hovered: Set<ObjectIdentifier> = []
+    private static func crossed(_ t: NSEvent.EventType, _ at: CGPoint, _ w: NSWindow, _ a: NSTrackingArea) -> NSEvent? {
+        NSEvent.enterExitEvent(with: t, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, trackingNumber: Int(bitPattern: Unmanaged.passUnretained(a).toOpaque()), userData: nil)
+    }
 
     private static func mouse(_ type: NSEvent.EventType, _ x: Double, _ y: Double, _ count: Int = 1) {
         guard let main = window else { return }

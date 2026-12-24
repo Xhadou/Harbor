@@ -77,6 +77,7 @@ struct LiveHomeView: View {
                         }
                     }
                     .padding(.vertical, 18)
+                    .background(alignment: .topLeading) { RowHook() }
                 }
                 .contentMargins(.horizontal, Theme.pageInset, for: .scrollContent)
                 .scrollIndicators(.never)
@@ -84,6 +85,7 @@ struct LiveHomeView: View {
                 .quiets(nav)
                 .onScrollGeometryChange(for: Int.self) { max(0, Int((($0.scrolled(direction, inset: inset) + cell * 0.3) / (cell + Theme.rowGap)).rounded(.down))) } action: { _, f in nav.first[id] = f }
                 .frame(height: height + 36)
+                .modifier(HandledRow(stride: cell + Theme.rowGap, words: CardSizes.words) { nav.set(nil) })
                 .padding(.vertical, -18)
             }
         }

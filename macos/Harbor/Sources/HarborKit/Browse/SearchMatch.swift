@@ -180,11 +180,5 @@ public struct RecentSearches: Sendable {
     public func clear() { store.remove(key) }
     private func save(_ l: [String]) { store.set(JSON.array(l.prefix(Self.most).map(JSON.string)).serialized, for: key) }
 
-    /// torrent/magnet.ts: neither a magnet, a torrent's hash, nor a video's address.
-    static func keeps(_ q: String) -> Bool {
-        func like(_ pattern: String, _ s: String) -> Bool { s.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
-        let v = q.trimmed
-        if like("^magnet:", v) || like("^[0-9a-f]{40}$", v) || like("^[a-z2-7]{32}$", v) { return false }
-        return !(like("^https?://", v) && like("\\.(mp4|m4v|mkv|webm|mov|avi|ts|m3u8|mpd|flv|wmv|mpg|mpeg|m2ts)$", v.substringBefore("#").substringBefore("?")))
-    }
+    static func keeps(_ q: String) -> Bool { PastedLink(q) == nil }
 }

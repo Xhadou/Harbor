@@ -18,7 +18,7 @@ public final class DockDesk: NSObject {
         if app.phase == .who, let choice = DockChoice.take(in: AppPaths.support) {
             let plan = choice.plan(profiles: app.profiles) { app.hasPin($0) }
             if plan.acts { pending = choice }
-            if let p = plan.profile { app.enter(p) }
+            if let p = plan.profile, !app.asksParent(before: p) { app.enter(p) }
         }
         look()
     }

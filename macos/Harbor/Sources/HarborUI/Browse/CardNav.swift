@@ -261,7 +261,7 @@ struct KeyScroller: View {
     let proxy: ScrollViewProxy
 
     var body: some View {
-        Color.clear.frame(width: 0, height: 0)
+        PlaceTop()
             .onChange(of: nav.jump?.turn) {
                 guard let j = nav.jump else { return }
                 withAnimation(Motion.open) { j.scroll(proxy) }

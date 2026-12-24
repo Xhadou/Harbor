@@ -164,6 +164,7 @@ struct AddonCards: View {
                 ForEach(addons) { a in AddonCard(model: model, desk: desk, addon: a, place: "\(place).\(a.id)", width: 280) }
             }
             .padding(.horizontal, Theme.pageInset).padding(.vertical, 16)
+            .background(alignment: .topLeading) { RowHook() }
         }
         .scrollIndicators(.never)
         .scrollClipDisabled()
@@ -171,6 +172,7 @@ struct AddonCards: View {
         // Read from the right, it stays shifted when its cards or its width change.
         .onChange(of: addons.first?.id, initial: true) { settle() }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in settle() }
+        .modifier(HandledRow(stride: 300))
         .padding(.vertical, -16)
     }
 }

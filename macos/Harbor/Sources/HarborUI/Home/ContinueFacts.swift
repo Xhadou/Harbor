@@ -32,7 +32,7 @@ final class ContinueFacts {
 
     /// Whoever plays a title is the last to have watched it.
     func played(_ r: PlaybackRequest) {
-        guard let p = app.active, app.profiles.count > 1, !r.isChannel, !r.isPlaylistFilm, !LocalFile.isOwnId(r.title.id), watchers[r.title.id] != p.syncId else { return }
+        guard let p = app.active, app.profiles.count > 1, !r.isChannel, !r.isPlaylistFilm, !AppModel.isCloudFile(r.title.id), watchers[r.title.id] != p.syncId else { return }
         watchers[r.title.id] = p.syncId
         let vault = app.vault, id = r.title.id, who = p.syncId
         Task { _ = try? await vault.recordWatchedBy(who, title: id) }

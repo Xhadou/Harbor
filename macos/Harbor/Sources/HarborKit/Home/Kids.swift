@@ -6,9 +6,9 @@ import Foundation
 /// The hash in a profile's vault (vault-section.ts `parentPin`); nil when none, or removed.
 public func parentPinOf(_ vault: JSON?) -> String? { SharedPin.of(vault, "parentPin")?.hash }
 
-/// Whether going from `from` to `to` leaves a child's profile that a grown-up's PIN holds.
-public func needsParentPin(from: Profile?, to: Profile, hash: String?) -> Bool {
-    hash != nil && from?.kid == true && from?.syncId != to.syncId
+/// Whether going from `from` to `to` leaves a child's profile that a grown-up's PIN holds (profile-lock.ts).
+public func needsParentPin(from: Profile?, to: Profile, held: Bool) -> Bool {
+    held && from?.kid == true && from?.syncId != to.syncId
 }
 
 /// One day's watching by a kid profile, kept on the device as the Mac keeps its own (curfew.ts).
