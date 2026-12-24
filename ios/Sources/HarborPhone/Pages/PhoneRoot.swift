@@ -17,6 +17,7 @@ public struct PhoneRoot: View {
         }
         .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
         .environment(\.layoutDirection, Words.languages.first { $0.code == Words.current.language }?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+        .onChange(of: model.playing == nil) { _, over in if over { Task { await model.refreshContinue() } } }
         .fullScreenCover(item: $model.playing) { PlayerPage(model: model, play: $0) }
     }
 }

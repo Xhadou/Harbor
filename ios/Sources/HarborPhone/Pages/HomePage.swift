@@ -187,9 +187,11 @@ struct ContinueCard: View {
 
     private var caption: String {
         var parts: [String] = []
-        if !item.title.isMovie, let s = item.season, let e = item.episode, s > 0 || e > 0 { parts.append("S\(s) E\(e)") }
-        let left = (item.durationMs - item.offsetMs) / 60_000
-        if item.offsetMs > 0, left > 0 { parts.append(tr("{m}m left", ["m": left])) }
+        if !item.title.isMovie, let s = item.season, let e = item.episode, s > 0 || e > 0 { parts.append(tr("S{s} E{e}", ["s": s, "e": e])) }
+        let left = Int((Double(item.durationMs - item.offsetMs) / 60_000).rounded()), h = left / 60, m = left % 60
+        if item.offsetMs > 0, left > 0 {
+            parts.append(h == 0 ? tr("{m}m left", ["m": m]) : m == 0 ? tr("{h}h left", ["h": h]) : tr("{h}h {m}m left", ["h": h, "m": m]))
+        } else if item.upNext == true { parts.append(tr("Up Next")) }
         return parts.joined(separator: " · ")
     }
 }

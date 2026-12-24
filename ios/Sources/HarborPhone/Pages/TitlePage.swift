@@ -69,7 +69,7 @@ struct TitlePage: View {
     }
 
     private var facts: String {
-        [title.releaseInfo, title.runtime, title.imdbRating.map { "IMDb \($0)" }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        [title.releaseInfo, title.runtime, title.imdbRating.flatMap { $0.isEmpty ? nil : "IMDb \($0)" }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var main: Playing {

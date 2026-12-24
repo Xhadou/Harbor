@@ -74,7 +74,7 @@ private struct CentredRows: Layout {
         for row in rows(bounds.width, subviews) {
             let n = CGFloat(row.cells.count)
             var x = bounds.midX - (n * cell + (n - 1) * gap) / 2
-            for v in row.cells { v.place(at: CGPoint(x: x, y: y), proposal: .init(width: cell, height: row.height)); x += cell + gap }
+            for v in row.cells { v.place(at: CGPoint(x: x + cell / 2, y: y), anchor: .top, proposal: .init(width: cell, height: row.height)); x += cell + gap }
             y += row.height + lines
         }
     }

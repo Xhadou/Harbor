@@ -41,6 +41,16 @@ extension PhoneModel {
         return Array(out.prefix(20))
     }
 
+    /// After a playback: a show whose episode is done goes on with its next.
+    func refreshContinue() async {
+        guard let p = active else { return }
+        await saving?.value
+        let going = await gatherContinue(p)
+        guard active?.syncId == p.syncId, playing == nil, going != home.continueWatching else { return }
+        withAnimation(Motion.quick) { home.continueWatching = going }
+        home.keep(p.syncId)
+    }
+
     /// The keys ("1:4") of a show's episodes that were seen.
     func watched(_ meta: Meta, among item: LibItem? = nil) async -> Set<String> {
         guard let p = active else { return [] }

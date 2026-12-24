@@ -36,10 +36,11 @@ struct SignInPage: View {
     private func go() {
         guard ready, !busy else { return }
         busy = true; wrong = nil; field = nil
+        let name = name.trimmingCharacters(in: .whitespaces), word = word
         Task {
-            wrong = await model.signIn(name.trimmingCharacters(in: .whitespaces), word)
+            wrong = await model.signIn(name, word)
             busy = false
-            if wrong != nil { word = "" }
+            if wrong != nil { self.word = "" }
         }
     }
 }

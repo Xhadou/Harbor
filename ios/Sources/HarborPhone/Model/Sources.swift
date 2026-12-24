@@ -18,7 +18,7 @@ struct Playing: Identifiable {
         let at = episode.map { SeasonEpisode(season: $0.season, episode: $0.episode) } ?? (title.isMovie ? nil : seasonEpisode(title.id, videoId))
         guard let at else { return nil }
         let name = episode?.title ?? episode?.name
-        return ["S\(at.season) E\(at.episode)", name].compactMap { $0 }.joined(separator: " · ")
+        return [tr("S{s} E{e}", ["s": at.season, "e": at.episode]), name].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
