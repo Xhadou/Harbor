@@ -37,7 +37,8 @@ extension Tracker {
 }
 
 /// Copies the profile's library to Trakt's watchlist, or Trakt's into the library (watchlist-sync.tsx).
-/// Lives with the session, so it goes on while another tab is looked at.
+/// Lives with the session, so it goes on while another tab is looked at. What runs holds the session itself: a
+/// profile switched meanwhile would leave it without one.
 @MainActor
 @Observable
 final class WatchlistMover {
@@ -62,7 +63,7 @@ final class WatchlistMover {
     func export(_ center: SettingsCenter) {
         guard !busy else { return }
         turn(.reading(.out))
-        Task {
+        Task { [browse] in
             guard let mine = try? await browse.titles.load() else { return turn(.done(tr("Couldn't read your watchlist. Try again."), good: false)) }
             let plan = WatchlistMove(mine.saved.map { e in (id: e.ids.first { $0.hasPrefix("tt") } ?? e.id, type: e.item.type) })
             if plan.count == 0 {
@@ -72,11 +73,11 @@ final class WatchlistMover {
             turn(.idle)
             var text = tr("Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.", ["n": plan.count])
             if plan.anime > 0 { text += "\n" + tr("{n} anime titles will be left out (Trakt has no IDs for them).", ["n": plan.anime]) }
-            center.confirm(tr("Export to Trakt"), text, tr("Continue"), danger: false) { [self] in Task { await send(plan) } }
+            center.confirm(tr("Export to Trakt"), text, tr("Continue"), danger: false) { [self] in Task { await send(plan, browse) } }
         }
     }
 
-    private func send(_ plan: WatchlistMove) async {
+    private func send(_ plan: WatchlistMove, _ browse: BrowseSession) async {
         turn(.moving(tr("Sending to Trakt…")))
         do {
             let sent = try await browse.lists.lists.export(plan)
@@ -91,17 +92,17 @@ final class WatchlistMover {
     func bring(_ center: SettingsCenter) {
         guard !busy else { return }
         turn(.reading(.back))
-        Task {
+        Task { [browse] in
             do {
                 let found = try await browse.lists.lists.traktWatchlist().compactMap(\.meta)
                 if found.isEmpty { return turn(.done(tr("Your Trakt watchlist is empty, nothing to import."), good: false)) }
                 turn(.idle)
-                center.confirm(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Harbor?", ["n": found.count]), tr("Continue"), danger: false) { [self] in Task { await keep(found) } }
+                center.confirm(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Harbor?", ["n": found.count]), tr("Continue"), danger: false) { [self] in Task { await keep(found, browse) } }
             } catch { failed(error) }
         }
     }
 
-    private func keep(_ found: [Meta]) async {
+    private func keep(_ found: [Meta], _ browse: BrowseSession) async {
         turn(.moving(tr("Importing {done} / {total}", ["done": 0, "total": found.count])))
         do {
             let n = try await browse.titles.add(found) { done, all in

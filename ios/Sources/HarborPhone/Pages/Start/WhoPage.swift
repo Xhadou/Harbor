@@ -13,8 +13,9 @@ struct WhoPage: View {
         ZStack {
             if let next = asking, let child = app.heldChild {
                 PinPad(profile: child, title: tr("Grown-ups only"), text: tr("Ask a grown-up to enter the parent PIN."), cancel: { ask(nil) }) { _ in app.choose(next, parentAllowed: true) }.transition(.opacity)
-            } else { all.transition(.opacity) }
+            } else if app.profiles.isEmpty { Roster().transition(.opacity) } else { all.transition(.opacity) }
         }
+        .animation(Motion.quick, value: app.profiles.isEmpty)
         .sheet(isPresented: $adds) { NewProfileSheet { app.choose($0, parentAllowed: true) }.environment(app) }
     }
 
@@ -30,7 +31,7 @@ struct WhoPage: View {
                         }
                         .buttonStyle(.sinks).accessibilityLabel(p.name)
                     }
-                    if app.canAddHere, !app.profiles.isEmpty {
+                    if app.canAddHere {
                         Button { adds = true } label: {
                             Cell(name: tr("Add profile")) { Image(systemName: "plus").font(.largeTitle).foregroundStyle(Theme.inkMuted).frame(width: big ? 76 : 104, height: big ? 76 : 104).background(Theme.surface, in: .circle) }
                                 .foregroundStyle(Theme.inkMuted)
@@ -46,6 +47,26 @@ struct WhoPage: View {
     }
 
     private func ask(_ p: Profile?) { withAnimation(Motion.quick) { asking = p } }
+}
+
+/// Signed in, but the account's profiles haven't been read yet: never a page without a way on.
+private struct Roster: View {
+    @Environment(AppModel.self) private var app
+    @State private var lost = false
+
+    var body: some View {
+        ZStack {
+            if lost {
+                VStack(spacing: 8) {
+                    Nothing(symbol: "wifi.slash", title: tr("Couldn't load this page"), text: tr("Couldn't reach Harbor. Check your connection and try again."), action: tr("Try again")) { lost = false }.fixedSize(horizontal: false, vertical: true)
+                    Button(tr("Sign out")) { Task { await app.signOut() } }.buttonStyle(QuietWords())
+                }
+                .transition(.opacity)
+            } else { ProgressView().controlSize(.large).transition(.opacity) }
+        }
+        .animation(Motion.quick, value: lost)
+        .task(id: lost) { if !lost { await app.refreshAccount(); lost = app.profiles.isEmpty } }
+    }
 }
 
 /// A picture with its name under it; beside it where the words are largest and would be cut.

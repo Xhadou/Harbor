@@ -70,15 +70,17 @@ struct PicturePage: View {
 struct ColourRow: View {
     let picked: String
     let pick: (String) -> Void
+    /// What VoiceOver calls them, in their order.
+    private static let names = [trKey("Sky"), trKey("Blue"), trKey("Violet"), trKey("Pink"), trKey("Rose"), trKey("Orange"), trKey("Amber"), trKey("Lime"), trKey("Green"), trKey("Cyan")]
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 44), spacing: 6), count: 5), spacing: 6) {
-            ForEach(profileColours, id: \.hex) { c in
+            ForEach(Array(zip(profileColours, Self.names)), id: \.0.hex) { c, name in
                 let on = c.hex.lowercased() == picked.lowercased()
                 Button { pick(c.hex) } label: {
                     Circle().fill(Color(css: c.hex)).frame(width: 34, height: 34).padding(4).overlay { Circle().stroke(Theme.ink, lineWidth: 2.5).opacity(on ? 1 : 0) }.frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                 }
-                .buttonStyle(.sinks).accessibilityLabel(tr(c.name)).accessibilityAddTraits(on ? .isSelected : [])
+                .buttonStyle(.sinks).accessibilityLabel(tr(name)).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .animation(Motion.quick, value: picked).accessibilityElement(children: .contain).accessibilityLabel(tr("Your color"))

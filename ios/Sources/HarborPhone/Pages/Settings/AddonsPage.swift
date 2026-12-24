@@ -34,8 +34,9 @@ struct AddonsPage: View {
 
     var body: some View {
         @Bindable var desk = app.extras.addons
-        let all = desk.installed
+        let all = desk.installed, unread = app.center.shelf?.isEmpty == true && app.center.shelfRead == nil
         List {
+            if unread { Section { Button { Task { await app.readShelf() } } label: { Line(tr("Try again"), tr("Couldn't reach Harbor. Check your connection and try again.")) } } }
             if app.center.shelf == nil { Section { ProgressView().frame(maxWidth: .infinity) } } else if !all.isEmpty {
                 Section {
                     ForEach(all, id: \.self) { InstalledRow(addon: $0) }
@@ -45,7 +46,7 @@ struct AddonsPage: View {
                 Button { desk.sheet = .install("") } label: { Label(tr("Add from URL"), systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
                 NavigationLink(value: Stop.directory) { Label(tr("Browse addons"), systemImage: "square.grid.2x2") }
                 if (app.center.shelf?.count ?? 0) > 1 { NavigationLink(value: Stop.addonOrder) { Label(tr("Reorder"), systemImage: "arrow.up.arrow.down") } }
-            } footer: { if app.center.shelf != nil, all.isEmpty { Foot(tr("No addons installed yet")) } }
+            } footer: { if app.center.shelf != nil, all.isEmpty, !unread { Foot(tr("No addons installed yet")) } }
         }
         .settingsList().navigationTitle(tr("Addons")).animation(Motion.quick, value: all)
         .task { await desk.open() }

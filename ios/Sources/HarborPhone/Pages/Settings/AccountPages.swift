@@ -115,20 +115,22 @@ struct HarborPage: View {
             Image(systemName: s.os.hasPrefix("iOS") ? "iphone" : s.symbol).font(.title3).foregroundStyle(Theme.inkMuted).frame(width: 30).accessibilityHidden(true)
             Line(name, about)
             if s.current {
-                Button(tr("Rename")) {
+                Button {
                     let app = app
                     ask = Ask(title: tr("Device name"), hint: tr("Device name"), start: s.name, blank: true) { typed in
                         do { try await app.sessions.rename(typed); await read(); return nil } catch { return tr("Couldn't reach Harbor. Check your connection and try again.") }
                     }
-                }
-            } else if s.endable { Button(tr("Sign out")) { end([s.id], name) } }
+                } label: { word(tr("Rename")) }
+            } else if s.endable { Button { end([s.id], "\(name) · \(about)") } label: { word(tr("Sign out")) } }
         }
         .buttonStyle(.borderless).foregroundStyle(Theme.ink)
     }
 
-    private func end(_ ids: Set<String>, _ name: String?) {
+    private func word(_ w: String) -> some View { Text(w).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
+
+    private func end(_ ids: Set<String>, _ one: String?) {
         let app = app
-        app.center.confirm(name ?? tr("Sign out all newer sessions"), name == nil ? tr("Signs out every device that signed in after this one. Only a device that was here first can sign another out.") : "", tr("Sign out")) {
+        app.center.confirm(one == nil ? tr("Sign out all newer sessions") : tr("Sign out"), one ?? tr("Signs out every device that signed in after this one. Only a device that was here first can sign another out."), tr("Sign out")) {
             do { try await app.sessions.end(ids); await read() } catch { app.unreachable() }
         }
     }
@@ -228,8 +230,8 @@ struct StremioSheet: View {
                     Button(action: browse) { HStack { Line(tr("Sign in with Stremio")); if browsing != nil { ProgressView() } else { Image(systemName: "arrow.up.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle) } } }.disabled(busy)
                 } footer: { Foot(tr("Works with email, Facebook, and Apple accounts.")) }
                 Section {
-                    TextField(tr("Email"), text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.next).focused($at, equals: .email).onSubmit { at = .password }
-                    SecureField(tr("Password"), text: $password).textContentType(.password).submitLabel(.go).focused($at, equals: .password).onSubmit(send)
+                    TextField(tr("Email"), text: $email).fieldSide().textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.next).focused($at, equals: .email).onSubmit { at = .password }
+                    SecureField(tr("Password"), text: $password).fieldSide().textContentType(.password).submitLabel(.go).focused($at, equals: .password).onSubmit(send)
                     Button(action: send) { HStack { Line(tr("Sign in")); if busy { ProgressView() } } }.disabled(email.isEmpty || password.isEmpty || busy)
                 } header: { Text(tr("or use email")) } footer: { if let error { Text(error).foregroundStyle(Theme.danger) } }
                 Section { WebRow(title: tr("Don't have an account?"), text: tr("Create one"), page: StremioReturn.register.absoluteString) }

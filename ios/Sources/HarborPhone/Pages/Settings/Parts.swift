@@ -133,7 +133,15 @@ struct WhosePicker: View {
     }
 }
 
+/// Text fields take the side they start from off the phone's language, not the app's: here it is said outright.
+private struct FieldSide: ViewModifier {
+    @Environment(\.layoutDirection) private var way
+    func body(content: Content) -> some View { content.multilineTextAlignment(way == .rightToLeft ? .trailing : .leading).environment(\.layoutDirection, .leftToRight) }
+}
+
 extension View {
+    func fieldSide() -> some View { modifier(FieldSide()) }
+
     func beside(_ title: String, _ text: String? = nil) -> some View { Beside(title: title, text: text, menu: self) }
 
     /// The system's grouped list, as every page of Settings has it.

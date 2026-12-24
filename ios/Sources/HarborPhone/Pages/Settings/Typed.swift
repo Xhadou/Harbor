@@ -30,7 +30,7 @@ private struct AskSheet: View {
             List {
                 Section {
                     Group { if ask.secure { SecureField(ask.hint, text: $draft).textContentType(.password) } else { TextField(ask.hint, text: $draft) } }
-                        .autocorrectionDisabled().submitLabel(.done).focused($typing).onSubmit(send).disabled(busy)
+                        .fieldSide().autocorrectionDisabled().submitLabel(.done).focused($typing).onSubmit(send).disabled(busy)
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         if let error { Text(error).foregroundStyle(Theme.danger).transition(.opacity) }

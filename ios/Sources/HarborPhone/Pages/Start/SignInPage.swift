@@ -52,7 +52,7 @@ struct GateBox<Field: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            field.font(.body).padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 54).background(Theme.elevated, in: .rect(cornerRadius: 16))
+            field.font(.body).fieldSide().padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 54).background(Theme.elevated, in: .rect(cornerRadius: 16))
             if let wrong { Text(wrong).font(.footnote).foregroundStyle(Theme.danger).padding(.horizontal, 18).transition(.opacity) }
         }
         .animation(Motion.quick, value: wrong)
@@ -105,7 +105,7 @@ private struct AccountForm: View {
                 }
                 if resets {
                     GateBox {
-                        TextField(tr("Recovery key"), text: $key).font(.body.monospaced()).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                        TextField(tr("Recovery key"), text: $key).font(key.isEmpty ? .body : .body.monospaced()).textInputAutocapitalization(.characters).autocorrectionDisabled()
                             .submitLabel(.next).focused($field, equals: .key).onSubmit { field = .word }.environment(\.layoutDirection, .leftToRight)
                     }
                     .onChange(of: key) { old, new in type(old, new) }
@@ -231,7 +231,7 @@ struct KeyStep: View {
             case .typing:
                 GateHead(symbol: "key.fill", title: tr("Use recovery key"), text: tr("The 20-character key from when you created your account. Paste it or type each block."))
                 VStack(spacing: 12) {
-                    GateBox { TextField(tr("Recovery key"), text: $typed).font(.body.monospaced()).textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.go).focused($typing).onSubmit(unlock)
+                    GateBox { TextField(tr("Recovery key"), text: $typed).font(typed.isEmpty ? .body : .body.monospaced()).textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.go).focused($typing).onSubmit(unlock)
                         .environment(\.layoutDirection, .leftToRight) }
                     if let note { GateWhy(note) }
                     MainButton(tr("Confirm"), busy: busy, go: unlock).opacity(typed.isEmpty ? 0.45 : 1).disabled(typed.isEmpty)

@@ -346,9 +346,9 @@ private struct LetterboxdSignIn: View {
         NavigationStack {
             List {
                 Section {
-                    TextField(tr("Letterboxd username"), text: $name).textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    SecureField(tr("Letterboxd password"), text: $password).textContentType(.password).onSubmit(send)
-                    if asksCode { TextField(tr("Two-factor authentication code"), text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode) }
+                    TextField(tr("Letterboxd username"), text: $name).fieldSide().textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField(tr("Letterboxd password"), text: $password).fieldSide().textContentType(.password).onSubmit(send)
+                    if asksCode { TextField(tr("Two-factor authentication code"), text: $code).fieldSide().keyboardType(.numberPad).textContentType(.oneTimeCode) }
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         if let error { Text(error).foregroundStyle(Theme.danger) }

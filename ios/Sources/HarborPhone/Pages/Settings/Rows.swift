@@ -116,7 +116,7 @@ private struct TextRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).foregroundStyle(Theme.ink)
-            TextField(hint, text: $draft).foregroundStyle(Theme.inkMuted).focused($typing).submitLabel(.done).accessibilityLabel(title)
+            TextField(hint, text: $draft).fieldSide().foregroundStyle(Theme.inkMuted).focused($typing).submitLabel(.done).accessibilityLabel(title)
         }
         .onAppear { draft = value }
         .onChange(of: typing) { if !typing { save() } }
@@ -176,6 +176,7 @@ struct KeyPage: View {
     @State private var shown = false
     @State private var busy = false
     @State private var failed = false
+    @State private var whose: String?
     @FocusState private var typing: Bool
 
     var body: some View {
@@ -188,7 +189,7 @@ struct KeyPage: View {
                 Section {
                     HStack(spacing: 8) {
                         Group { if shown { TextField(tr(row.placeholder), text: $draft) } else { SecureField(tr(row.placeholder), text: $draft) } }
-                            .textInputAutocapitalization(.never).autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit(save).environment(\.layoutDirection, .leftToRight)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit(save).fieldSide()
                         Button { shown.toggle(); typing = true } label: { Image(systemName: shown ? "eye.slash" : "eye").foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect) }
                             .buttonStyle(.plain).padding(.vertical, -8).accessibilityLabel(shown ? tr("Hide") : tr("Reveal"))
                     }
@@ -209,6 +210,9 @@ struct KeyPage: View {
             }
         }
         .onChange(of: state.value, initial: true) { draft = state.value ?? "" }
+        .onAppear { whose = app.active?.syncId }
+        // Typed and left without Save is kept too, as the guides promise; never in the profile switched to.
+        .onDisappear { if !busy, !tidy.isEmpty, tidy != (state.value ?? ""), whose == app.active?.syncId { let typed = tidy; Task { [app] in _ = await app.saveKey(row.field, typed) } } }
     }
 
     private var tidy: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -242,11 +246,11 @@ struct GuidePage: View {
                     }
                     .padding(.vertical, 4).accessibilityElement(children: .combine)
                 }
-            }
-            // The first step speaks of the button below.
-            Section { WebRow(title: tr(guide.open), page: guide.address) } footer: { Foot(tr(guide.about)) }
+            } footer: { Foot(tr(guide.about)) }
         }
         .settingsList().navigationTitle(tr(guide.title))
+        // The first step speaks of the button below.
+        .safeAreaBar(edge: .bottom) { MainButton(tr(guide.open), symbol: "arrow.up.forward") { if let u = URL(string: guide.address) { System.open(u) } }.accessibilityAddTraits(.isLink).padding(.horizontal, 20).padding(.vertical, 8) }
     }
 }
 

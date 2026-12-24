@@ -163,4 +163,11 @@ struct SettingsTests {
         #expect(order("a", 3) == "bcda")
         #expect(order("d", -2) == "adbc")
     }
+
+    @Test func whatAnAddonGivesIsSaidInTheAppsWords() {
+        func addon(_ about: String?) -> JSON.Object { ["manifest": .object(["description": about.map { .string($0) } ?? .null, "resources": .array([.string("catalog"), .string("stream")])])] }
+        #expect(AddonWords.line(addon(nil)) == "\(tr("Catalogs")) · \(tr("Streams"))")
+        #expect(AddonWords.line(addon("films from a shelf. And more.")) == "Films from a shelf")
+        #expect(AddonWords.known("something") == "Something")
+    }
 }
