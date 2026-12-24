@@ -29,7 +29,7 @@ struct GlobalSearch: View {
         SearchWell(filled: !search.text.isEmpty) { search.text = ""; model.openSearch() } field: {
             KeenField(text: $search.text, hint: tr("Search"), rightToLeft: model.language == "ar", wants: model.searching,
                       began: { if !model.searching { model.openSearch() } }, submit: submit,
-                      cancel: { if search.text.isEmpty { model.searching = false; model.back() } else { search.text = "" } })
+                      cancel: { search.escape(model, field: true) })
         }
         .frame(height: Chrome.button)
     }
@@ -37,11 +37,15 @@ struct GlobalSearch: View {
     /// Return opens the best match, or the person whose name was typed.
     private func submit() {
         guard !search.isEmpty, let ai = model.browse?.ai else { return }
+        if search.links.link != nil { search.links.play(); return }
         // With Shift, or while it is on already, the words are for the model.
         if ai.on || NSEvent.modifierFlags.union(NSApp.currentEvent?.modifierFlags ?? []).contains(.shift) { withAnimation(Motion.quick) { ai.on = true }; ai.ask(); return }
+        // What is looked at closer is already there: the keys go to it.
+        if !search.panes.isEmpty { model.searching = false; return }
         search.remember()
         let q = search.text.trimmingCharacters(in: .whitespaces)
-        if let p = search.people.first(where: { $0.name.caseInsensitiveCompare(q) == .orderedSame }), search.top?.name.caseInsensitiveCompare(q) != .orderedSame { model.open(.person(p), from: nil) } else if let t = search.top ?? search.groups.first?.items.first { model.open(t) }
+        let named = search.people.first { $0.name.caseInsensitiveCompare(q) == .orderedSame }
+        if let p = search.person ?? named, search.person != nil || search.top?.name.caseInsensitiveCompare(q) != .orderedSame { search.show(.person(PersonModel(p))) } else if let t = search.top ?? search.groups.first?.items.first { model.open(t) }
     }
 }
 
@@ -53,7 +57,7 @@ struct SearchFollows: ViewModifier {
         if model.active?.kid == false, let search = model.browse?.search {
             content
                 .onChange(of: search.text) { _, t in if !t.isEmpty, model.pages.last?.page != .search { model.openSearch() } }
-                .onChange(of: model.pages.contains { $0.page == .search }) { _, open in if !open { search.text = ""; model.searching = false } }
+                .onChange(of: model.pages.contains { $0.page == .search }) { _, open in if !open { search.shut(); model.searching = false } }
         } else { content }
     }
 }

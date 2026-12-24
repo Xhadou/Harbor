@@ -69,7 +69,7 @@ public actor HarborAccount: SyncDocs {
     private let store: Store
     private let secrets: Store
     private let http: HTTPClient
-    public let api: String
+    public nonisolated let api: String
     /// The fork's own sync service (service/): the sections upstream's server won't store, the same
     /// protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
     private let ownSync: String
@@ -174,18 +174,39 @@ public actor HarborAccount: SyncDocs {
     /// The session a sign-in or sign-up answered with; returns the answer, or throws its failure.
     private func keepSession(_ r: HTTPResponse, username: String) async throws -> JSON.Object {
         guard let d = r.json?.object, let t = d["token"]?.text else { throw apiFailure(r.status, r.text) }
+        await adopt(SignedSession(token: t, refresh: d["refresh"]?.text, id: d["user"]?.object?["id"]?.text, username: d["user"]?.object?["username"]?.text ?? username))
+        return d
+    }
+
+    /// A sign-in made elsewhere (`Arrival`) becomes this one's.
+    public func adopt(_ s: SignedSession) async {
         // Reset first: a renewal still on its way for the earlier session must not store over this one.
         await renewals.reset()
-        let refresh = d["refresh"]?.text
-        session.withLock { $0 = (t, refresh) }
+        session.withLock { $0 = (s.token, s.refresh) }
         setEnded(false)
-        store.remove(Self.endedUser)
-        store.set("true", for: Self.knownKey)
-        secrets.set(t, for: "harborToken")
-        if let refresh { secrets.set(refresh, for: "harborRefresh") } else { secrets.remove("harborRefresh") }
-        store.set(d["user"]?.object?["username"]?.text ?? username, for: "harborUser")
-        if let id = d["user"]?.object?["id"]?.text { store.set(id, for: "harborUserId") } else { store.remove("harborUserId") }
-        return d
+        Self.put(s, store, secrets)
+    }
+
+    /// The session that is on, to be handed to another `HarborAccount`.
+    public nonisolated var signed: SignedSession? {
+        let (token, refresh) = session.withLock { ($0.token, $0.refresh) }
+        return token.map { SignedSession(token: $0, refresh: refresh, id: accountId, username: username ?? "") }
+    }
+
+    static func put(_ s: SignedSession, _ store: Store, _ secrets: Store) {
+        store.remove(endedUser)
+        store.set("true", for: knownKey)
+        secrets.set(s.token, for: "harborToken")
+        if let refresh = s.refresh { secrets.set(refresh, for: "harborRefresh") } else { secrets.remove("harborRefresh") }
+        store.set(s.username, for: "harborUser")
+        if let id = s.id { store.set(id, for: "harborUserId") } else { store.remove("harborUserId") }
+        if let key = s.wrapKey, let id = s.id { secrets.set(key, for: Vault.passwordKeyName(id)) }
+    }
+
+    /// Nothing of a session stays; what the account keeps here isn't touched.
+    static func forgetSession(_ store: Store, _ secrets: Store) {
+        for k in [leaving, "harborUser", "harborUserId", "harborEnded", endedUser, "roster"] { store.remove(k) }
+        for k in ["harborToken", "harborRefresh"] { secrets.remove(k) }
     }
 
     /// A new account, and what its password locks the vault key with.

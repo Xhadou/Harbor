@@ -101,6 +101,8 @@ private struct Reopens: ViewModifier {
 
 PackageCheck.runIfAsked()
 TakeOver.ifFirst()
+Handover.settle()
 TroubleDesk.begin()
+ScrollBars.float()
 Timing.mark("main")
 HarborApp.main()

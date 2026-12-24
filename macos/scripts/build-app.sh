@@ -76,7 +76,7 @@ cp "$repo"/src/assets/publicmetadb.svg "$repo"/src/assets/addon-logos/letterboxd
 cp "$repo/src/assets/snip404.svg" "$lists/"
 # The marks of the services that rate titles (icons/rt-fresh.tsx, rt-rotten.tsx, mal-logo.tsx).
 cp -R "$pkg/Lists/scores" "$lists/"
-cp "$repo"/src/assets/addon-logos/{letterboxd,mdblist,tmdb}.png "$repo"/src/assets/service-logos/metacritic.png "$repo"/src/assets/simkl.png "$repo"/src/assets/trakt.svg "$lists/scores/"
+cp "$repo"/src/assets/addon-logos/{letterboxd,mdblist,tmdb}.png "$repo"/src/assets/service-logos/metacritic.png "$repo"/src/assets/{simkl,stremio}.png "$repo"/src/assets/trakt.svg "$lists/scores/"
 mkdir -p "$lists/ai"
 cp "$repo"/src/assets/ai-logos/* "$lists/ai/"
 cp "$repo"/src/assets/curated/* "$repo"/src/assets/awards/nyt-logo.svg "$lists/logos/"

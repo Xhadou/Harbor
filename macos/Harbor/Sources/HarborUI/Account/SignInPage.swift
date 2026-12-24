@@ -18,6 +18,7 @@ struct SignInView: View {
                     if desk.step == .form { LanguagePick(model: model).transition(.opacity) }
                 }
                 .frame(width: 344)
+                .opacity(desk.resting ? 0 : 1).disabled(desk.resting)
                 .padding(.vertical, 40)
                 .frame(maxWidth: .infinity, minHeight: page.size.height)
             }
@@ -39,6 +40,7 @@ struct SignInView: View {
     }
 
     private var word: String? {
+        if desk.failed { return tr("Something went wrong. Try again.") }
         if desk.ended { return tr("Nothing on this Mac is syncing. Sign in again and it carries on.") }
         return desk.fromBefore ? tr("Harbor now needs an account. Your profiles and settings on this Mac move into it.") : nil
     }
@@ -48,6 +50,7 @@ struct SignInView: View {
             Group {
                 switch desk.step {
                 case .form: if desk.form == .reset { ResetForm(desk: desk).id("reset") } else { AccountForm(desk: desk).id("account") }
+                case .checking: PanelHead(icon: .key, title: tr("Signed in to Harbor"), text: tr("Checking…"))
                 case .code(let code): CodeStep(code: code, done: desk.proceed)
                 case .key: KeyStep(model: model, done: model.arrive)
                 }

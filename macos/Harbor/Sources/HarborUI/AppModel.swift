@@ -49,8 +49,10 @@ public final class AppModel {
     public private(set) var homeLoading = false
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored var allRows: [ShelfRow] = []
+    /// The addon catalogues Home was last loaded with, the empty ones too.
+    @ObservationIgnored private var askedRows: Set<String> = []
     /// What Settings' choice for the big picture gave.
-    @ObservationIgnored private var heroPool: [TitleRef] = []
+    @ObservationIgnored private var heroPool: [[TitleRef]] = []
 
     /// What the profile browses with: made when its Home loads, gone when it leaves.
     private(set) var browse: BrowseSession?
@@ -188,7 +190,8 @@ public final class AppModel {
         awardIcons = AwardIcons(http: http)
         streamBadges = StreamBadgeDesk(http: http)
         var straightIn: Profile?
-        if harbor.signedIn && !harbor.ended {
+        let arrived = Handover.takeArrived()
+        if harbor.signedIn && !harbor.ended && !arrived {
             profiles = harbor.cachedRoster()
             phase = .who
             straightIn = WhoPrompt(store).straightTo(profiles) { pins.has($0.syncId) }
@@ -200,13 +203,14 @@ public final class AppModel {
             await harbor.finishSignOut()
             vaultStatus = await vault.status()
             if harbor.signedIn { await refreshAccount() }
+            if gate?.step == .checking { return gate?.proceed() ?? () }
             // The session it was thought to have lost still holds.
             if phase == .signIn, harbor.signedIn, !harbor.ended, !profiles.isEmpty { arrive() }
         }
         Task.detached(priority: .background) { ImageCache.shared.trimDisk() }
         Task.detached(priority: .utility) { EntryLight.prepare() }
         Timing.mark("model ready")
-        if phase == .signIn { gate = GateDesk(app: self) }
+        if phase == .signIn { gate = GateDesk(app: self, arriving: arrived && harbor.signedIn) }
         _ = notices
         dock.start()
         watching.start()
@@ -267,8 +271,9 @@ public final class AppModel {
 
     func signIn(username: String, password: String) async -> GateAnswer {
         do {
-            await vault.rememberPasswordKey(try await harbor.signIn(username: username, password: password))
-            await refreshAccount()
+            let a = Arrival(api: harbor.api)
+            let key = try await a.harbor.signIn(username: username, password: password)
+            await land(a.signed(key))
             return .signedIn(code: nil)
         } catch {
             return .refused(Self.said(error))
@@ -276,10 +281,11 @@ public final class AppModel {
     }
 
     func signUp(username: String, password: String, again: String) async -> GateAnswer {
-        switch await edits.createAccount(username: username, password: password, again: again) {
+        let a = Arrival(api: harbor.api)
+        switch await a.edits.createAccount(username: username, password: password, again: again) {
         case .made(let code, let list):
-            if let list { profiles = list }
-            await refreshAccount()
+            if let list, !owner.belongsToAnother(a.harbor.accountId) { profiles = list }
+            await land(a.signed(await a.vault.passwordKey))
             return .signedIn(code: code.isEmpty ? nil : code)
         case .refused(let why): return .refused(tr(why))
         case .ignored: return .ignored
@@ -289,9 +295,9 @@ public final class AppModel {
     /// A new password for a forgotten one; the answer brings the account's next recovery key.
     func recover(username: String, key: String, password: String) async -> GateAnswer {
         do {
-            let made = try await harbor.recover(username: username, recoveryKey: key, password: password)
-            await vault.rememberPasswordKey(made.wrapKey)
-            await refreshAccount()
+            let a = Arrival(api: harbor.api)
+            let made = try await a.harbor.recover(username: username, recoveryKey: key, password: password)
+            await land(a.signed(made.wrapKey))
             return .signedIn(code: made.recoveryCode)
         } catch {
             return .refused(Self.said(error))
@@ -360,6 +366,7 @@ public final class AppModel {
         watching.turn(to: nil)
         profiles = []
         pages = []
+        onward = []
         home = HomeContent()
         browse = nil
         guard playback != nil else { return go(.signIn) }
@@ -402,8 +409,22 @@ public final class AppModel {
 
     public func hasPin(_ p: Profile) -> Bool { pins.has(p.syncId) }
 
-    /// `from`: where its picture is on screen.
-    func choose(_ p: Profile, from: CGRect? = nil) {
+    /// A child's profile a grown-up's PIN holds, on when Harbor was quit: it is still on for whoever opens Harbor again.
+    var heldChild: Profile? {
+        guard active == nil, let p = WhoPrompt(store).last(profiles), hasParentPin(p) else { return nil }
+        return p
+    }
+
+    /// "Add profile" at the picker, which goes by who was on last. Never for a child.
+    var canAddHere: Bool { (active ?? WhoPrompt(store).last(profiles)).map { Permissions.allows($0, center.privileges, .addProfiles) } ?? true }
+
+    /// Whether the parent PIN stands between who was on and `p`.
+    func asksParent(before p: Profile) -> Bool { needsParentPin(from: heldChild, to: p, held: true) }
+
+    /// `from`: where its picture is on screen. `parentAllowed`: the PIN that holds a child's profile was just
+    /// given, which says nothing about a PIN of `p`'s own.
+    func choose(_ p: Profile, from: CGRect? = nil, parentAllowed: Bool = false) {
+        guard parentAllowed || !asksParent(before: p) else { return }
         if pins.has(p.syncId) { go(.pin(p)) } else { comeIn(p, from: from) }
     }
 
@@ -442,6 +463,7 @@ public final class AppModel {
         homeTask?.cancel()
         settingUp = false
         pages = []
+        onward = []
     }
 
     public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
@@ -479,6 +501,7 @@ public final class AppModel {
         watching.turn(to: p)
         place = p.kid ? .kids : .home
         pages = []
+        onward = []
         browse = nil
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
@@ -557,7 +580,7 @@ public final class AppModel {
         var next = HomeContent()
         next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
         next.saved = libraryUnread ? home.saved : savedTitles()
-        async let picked = heroPicks(p)
+        async let picked = heroPicks()
         let rows = await catalogueRows(found)
         allRows = rows
         heroPool = await picked
@@ -650,16 +673,17 @@ public final class AppModel {
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
         center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(top, nil) + offered(films, "Letterboxd") + offered(curated, nil)
             + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) } + offered(anime, nil) + extras.later.hiddenChoices
-        let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(14)
+        let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(mostAddonRows)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
         wanted = kept.map { ($0.1, $0.2) }
         let client = client
+        askedRows = Set(kept.map(\.0))
         let lists = await withTaskGroup(of: (Int, [Meta]).self) { group in
-            for (i, (a, c)) in wanted.enumerated() {
-                group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id, name: c.name)) ?? []) }
-            }
-            var out = [[Meta]](repeating: [], count: wanted.count)
-            for await (i, list) in group { out[i] = list }
+            var out = [[Meta]](repeating: [], count: wanted.count), rest = wanted.enumerated().makeIterator()
+            func ask() { if let (i, (a, c)) = rest.next() { group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id, name: c.name)) ?? []) } } }
+            // With every catalogue asked for there can be a great many.
+            for _ in 0..<16 { ask() }
+            for await (i, list) in group { out[i] = list; ask() }
             return out
         }
         trackedAt = groups.count + sources.count + own.count + pins.count
@@ -671,6 +695,9 @@ public final class AppModel {
             return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
         } + anime
     }
+
+    /// How many of the addons' catalogues Home shows (addons.ts).
+    private var mostAddonRows: Int { flag("homeShowAllAddonRows") ? 200 : 24 }
 
     /// The catalogues pinned to Home on the Catalogs page.
     private func pinnedShelves() async -> [ShelfRow] {
@@ -722,19 +749,9 @@ public final class AppModel {
     }
 
     /// The titles for the big picture, by Settings' choice of where they come from; the addons' own first row otherwise.
-    private func heroPicks(_ p: Profile) async -> [TitleRef] {
+    private func heroPicks() async -> [[TitleRef]] {
         guard let b = browse, let feed = HeroFeed(rawValue: setting("heroFeed")?.string ?? "trending"), feed != .classic else { return [] }
-        let trackers = trackers, outside = outside
-        // Home doesn't wait long for it.
-        let task = Task { () -> [TitleRef] in
-            let found = await b.browsing.hero(feed, profile: p.syncId, trackers: trackers, outside: outside).prefix(16).map(TitleRef.init)
-            var out: [TitleRef] = []
-            for t in found { out.append(await b.resolved(t)) }
-            return out
-        }
-        let late = Task { try await Task.sleep(for: .seconds(4)); task.cancel() }
-        defer { late.cancel() }
-        return await task.value
+        return await extras.hero.lists(feed, b)
     }
 
     /// Home is kept to some languages: the titles whose own isn't known are asked about, then sorted out together.
@@ -754,21 +771,26 @@ public final class AppModel {
         home.keep(p.syncId)
     }
 
-    /// The rows as the profile arranged them, without what it has seen when it asked for that.
-    private func arranged(_ rows: [ShelfRow]) -> [ShelfRow] {
-        let look = homeArrangement, languages = browse?.browsing.options.homeLanguages ?? [], released = flag("hideUnreleased"), now = nowMs()
+    /// Which titles Home's rows may show, by what the profile asked for.
+    func rowFilter() -> (TitleRef) -> Bool {
+        let languages = browse?.browsing.options.homeLanguages ?? [], released = flag("hideUnreleased"), now = nowMs(), b = browse
         let seen = flag("hideWatchedInCatalogs") ? seenTitles : []
-        func fits(_ t: TitleRef) -> Bool {
-            if released, comesLater(released: t.released, year: t.releaseInfo, now: now) { return false }
-            guard !languages.isEmpty, let l = browse?.language(t.id) else { return true }
+        return { t in
+            if seen.contains(t.id) || released && comesLater(released: t.released, year: t.releaseInfo, now: now) { return false }
+            guard !languages.isEmpty, let l = b?.language(t.id) else { return true }
             return languages.contains(l)
         }
+    }
+
+    /// The rows as the profile arranged them, without what it has seen when it asked for that.
+    private func arranged(_ rows: [ShelfRow]) -> [ShelfRow] {
+        let look = homeArrangement, fits = rowFilter()
         let byKey = Dictionary(rows.map { ($0.key ?? $0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let out = look.ordered(rows.map { $0.key ?? $0.id }).filter { !look.hidden.contains($0) }.compactMap { key -> ShelfRow? in
             guard var row = byKey[key] else { return nil }
             if let name = look.renamed[key] { row.title = name }
             if !look.addonNames { row.addon = nil }
-            row.items = row.items.filter { !seen.contains($0.id) && fits($0) }
+            row.items = row.items.filter(fits)
             row.ranked = look.numerals.contains(key) && row.items.count >= 10 ? true : nil
             return row.items.isEmpty ? nil : row
         }
@@ -783,13 +805,13 @@ public final class AppModel {
 
     private func hero(_ rows: [ShelfRow]) -> [TitleRef] {
         let seen = flag("hideWatchedInHero") ? seenTitles : [], released = flag("hideUnreleased"), now = nowMs()
-        func pick(_ list: [TitleRef]) -> [TitleRef] {
-            Array(list.filter { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }.prefix(6))
+        func pick(_ lists: [[TitleRef]]) -> [TitleRef] {
+            heroTurns(lists, id: \.id) { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }
         }
         // A row picked on Home itself, before what Settings say.
-        if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick(row.items), !own.isEmpty { return own }
+        if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick([row.items]), !own.isEmpty { return own }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick(rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? [])
+        return pool.count >= 4 ? pool : pick([rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? []])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.
@@ -809,7 +831,7 @@ public final class AppModel {
             home.hero = hero(rows)
         }
         if let p = active { home.keep(p.syncId) }
-        if look.ordered(center.homeChoices.map(\.key)).filter({ !look.hidden.contains($0) }).prefix(14).contains(where: { !have.contains($0) }) { refreshHome() }
+        if look.ordered(center.homeChoices.map(\.key)).filter({ !look.hidden.contains($0) }).prefix(mostAddonRows).contains(where: { !have.contains($0) && !askedRows.contains($0) }) { refreshHome() }
     }
 
     /// "Popular Movies", "Featured Series": Stremio's catalogue names say only what kind of list it is.
@@ -875,10 +897,17 @@ public final class AppModel {
 
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
         if aside?(page) == true { return }
+        if case .search = pages.last?.page, !playerCovers, browse?.search.takes(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
+        onward = []
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: page, origin: origin)) }
     }
+
+    /// The pages left with Back, the last one last: the mouse's other side button opens them again.
+    var onward: [PageEntry] = []
+    /// Turns when the place that is open is picked again.
+    var placeTurn = 0
 
     /// Whatever way a title was come by, a child gets only what suits its age.
     func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
@@ -898,6 +927,7 @@ public final class AppModel {
         if let i = pages.lastIndex(where: { $0.page == .search }) {
             if i < pages.count - 1 { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { pages.removeSubrange((i + 1)...) } }
         } else {
+            onward = []
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages.append(PageEntry(page: .search)) }
         }
     }
@@ -908,6 +938,7 @@ public final class AppModel {
 
     private func layOverSources(_ request: SourcesRequest) {
         _ = aside?(.sources(request))
+        onward = []
         withAnimation(Motion.pick(Motion.sources, reduce: reduceMotion)) {
             pages.append(PageEntry(page: .sources(request)))
         }
@@ -924,10 +955,20 @@ public final class AppModel {
     }
 
     public func back() {
-        guard let top = pages.last else { return }
+        guard var top = pages.last else { return }
+        if top.page == .search, browse?.search.stepBack() == true { return }
         if case .editCollection = top.page, holdsLeaving?({ [weak self] in self?.back() }) == true { return }
         if case .title(let t) = top.page, pointed(at: t) != nil { pointed = nil }
+        // Opened again, a list of sources is one to pick from: it doesn't start a film by itself.
+        if case .sources(var r) = top.page { r.auto = nil; top.page = .sources(r) }
+        if top.page != .search { onward.append(top) }
         withAnimation(Motion.pick(top.isSources ? Motion.sources : Motion.close, reduce: reduceMotion)) { _ = pages.removeLast() }
+    }
+
+    /// The page just left with Back, as it was opened.
+    public func goForward() {
+        guard canGoForward, let next = onward.popLast() else { return }
+        withAnimation(Motion.pick(next.isSources ? Motion.sources : Motion.open, reduce: reduceMotion)) { pages.append(next) }
     }
 
     /// A page with something unsaved asks before it goes. Given what was to happen, it says whether that waits.
@@ -936,6 +977,7 @@ public final class AppModel {
     /// The page on top gives its place to this one: the way back is still what lies under it.
     func turn(to page: Page) {
         guard !pages.isEmpty else { return open(page) }
+        onward = []
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { pages[pages.count - 1] = PageEntry(page: page, origin: nil) }
     }
 
@@ -948,6 +990,7 @@ public final class AppModel {
         if pages.contains(where: { if case .editCollection = $0.page { true } else { false } }), holdsLeaving?({ [weak self] in self?.backToPlace(p) }) == true { return }
         searching = false
         if p != place { browse?.turns(to: p) }
+        onward = []
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) {
             pages = []
             place = p
@@ -958,7 +1001,7 @@ public final class AppModel {
 
     public func meta(_ ref: TitleRef) async throws -> Meta {
         // A file nobody knows the title of: there is no one to ask.
-        if LocalFile.isOwnId(ref.id) { throw CancellationError() }
+        if LocalFile.isOwnId(ref.id) || PastedLink.isOwnId(ref.id) { throw CancellationError() }
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
@@ -1039,6 +1082,8 @@ public final class AppModel {
         var req = req
         req.queueId = extras.lineup.claim(req)
         let asked = req
+        // Whoever plays something has done with typing.
+        searching = false
         noteSource(req)
         extras.continued.played(req)
         if playback == nil { extras.taste.began() }
@@ -1105,6 +1150,8 @@ public final class AppModel {
 
     /// Closes what is playing, saving its place. The player sets it while it is up.
     @ObservationIgnored var leavePlayer: (() -> Void)?
+    /// The way back out of the player: what is open over the film first.
+    @ObservationIgnored var playerBack: (() -> Void)?
     @ObservationIgnored var saving: Task<Void, Never>?
     /// What the trackers are still being told, each in order.
     @ObservationIgnored var telling: [Tracker: Task<Void, Never>] = [:]

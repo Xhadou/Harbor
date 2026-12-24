@@ -9131,5 +9131,22 @@
     "tr": "Bu bir Paperback deposu. Bunlar manga için iOS uzantılarıdır ve bu uygulama onları çalıştırmaz.",
     "vi": "Đây là kho Paperback. Đó là các tiện ích iOS cho manga mà ứng dụng này không chạy.",
     "zh": "这是 Paperback 仓库。它们是用于漫画的 iOS 扩展，本应用无法运行。"
+  },
+  "Open collection": {
+    "ar": "فتح المجموعة",
+    "zh": "打开合集",
+    "fr": "Ouvrir la collection",
+    "de": "Sammlung öffnen",
+    "hi": "संग्रह खोलें",
+    "id": "Buka koleksi",
+    "it": "Apri la collezione",
+    "ja": "コレクションを開く",
+    "ko": "컬렉션 열기",
+    "pl": "Otwórz kolekcję",
+    "pt": "Abrir coleção",
+    "ru": "Открыть коллекцию",
+    "es": "Abrir la colección",
+    "tr": "Koleksiyonu aç",
+    "vi": "Mở bộ sưu tập"
   }
 }

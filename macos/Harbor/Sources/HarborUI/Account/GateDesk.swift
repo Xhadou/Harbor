@@ -8,6 +8,8 @@ import SwiftUI
 final class GateDesk {
     enum Step: Equatable {
         case form
+        /// Signed in before a restart: its profiles have still to come.
+        case checking
         /// The account's recovery key, shown this once.
         case code(String)
         /// This Mac still lacks what opens the account's sign-ins.
@@ -25,6 +27,10 @@ final class GateDesk {
     private(set) var busy = false
     /// What went wrong.
     private(set) var note: String?
+    /// About to start again: nothing here is to be used any more.
+    private(set) var resting = false
+    /// The last sign-in could not be let in over another account's things.
+    private(set) var failed = Handover.takeFailed()
     /// The sign-in was ended by something other than a sign-out here.
     private(set) var ended: Bool
     /// This Mac was used before Harbor needed an account.
@@ -32,8 +38,9 @@ final class GateDesk {
 
     @ObservationIgnored private unowned let app: AppModel
 
-    init(app: AppModel) {
+    init(app: AppModel, arriving: Bool = false) {
         self.app = app
+        if arriving { step = .checking }
         let harbor = app.harbor, last = harbor.endedUsername
         ended = last != nil
         username = last ?? ""
@@ -72,7 +79,7 @@ final class GateDesk {
     func send() {
         guard ready, !busy else { return }
         busy = true
-        withAnimation(Motion.pick(Motion.quick, reduce: reduce)) { note = nil }
+        withAnimation(Motion.pick(Motion.quick, reduce: reduce)) { note = nil; failed = false }
         Task {
             let answer = switch form {
             case .signIn: await app.signIn(username: name, password: password)
@@ -90,9 +97,24 @@ final class GateDesk {
         }
     }
 
-    /// On from the account: to its key when this Mac lacks it, else into Harbor.
+    /// On from the account: to its key when this Mac lacks it, else into Harbor. Another account's things are
+    /// here: they are put away by a new start, and the rest follows it.
     func proceed() {
+        if app.changesHands { return restart() }
         if app.vaultStatus == .locked { go(.key) } else { app.arrive() }
+    }
+
+    func restart() {
+        guard !resting else { return }
+        // The system's own offer of passwords stays with a field that is being typed in.
+        for w in NSApp.windows { w.makeFirstResponder(nil) }
+        withAnimation(.easeOut(duration: 0.42)) { resting = true }
+        app.openAfresh()
+    }
+
+    /// It could not be started again: what is asked for happens the next time Harbor is opened.
+    func stay() {
+        withAnimation(Motion.pick(Motion.quick, reduce: reduce)) { resting = false; step = .form; failed = true }
     }
 
     private func go(_ s: Step) { withAnimation(Motion.pick(Motion.open, reduce: reduce)) { step = s } }
