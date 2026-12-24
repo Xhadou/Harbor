@@ -67,7 +67,6 @@ public struct RootView: View {
             }
         }
         .overlay { if model.phase == .main { Greetings(model: model, desk: model.extras.greetings) } }
-        .onOpenURL { model.open(link: $0) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.askWhoAgain() }
         .overlay(alignment: .top) { OfflineBar(model: model).id(model.language) }
         .overlay { SyncBadge(model: model).id(model.language) }
