@@ -132,7 +132,7 @@ Until then an iPad runs the phone's pages, centred.
   layer. No gap in the sound; back in the film within 60 ms. Where iOS refuses the GPU, mpv draws in software
   instead. Leaving with no window pauses and keeps the picture's track, so nothing loads again on return.
   On the owner's iPhone 17 the same day: GPU allowed, hardware decoding kept, 17 % CPU. A lock costs the
-  decoder, so it is renewed on the way back before a picture is needed. Still to see there: 4K HDR, closing with X.
+  decoder, so it is renewed on the way back before a picture is needed. Closing with X pauses and keeps the place (owner tried it). Still to see there: 4K HDR.
 
 ## Done means
 
