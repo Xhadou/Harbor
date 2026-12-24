@@ -55,8 +55,8 @@ private struct SearchView: View {
         if let i = search.intent, scope == .all, !app.heldPlaces.contains(i.kind == "movie" ? .movies : .shows) {
             Button { remember(); Way.shared.open(.list(.filter(i.filter, kind: i.kind)), from: nil) } label: { GoLine(symbol: "square.grid.2x2", title: SearchWords.intent(i)) }.buttonStyle(.plain).plainLine()
         }
-        if !Reach.shared.on, !list.isEmpty { QuietLine(symbol: "wifi.slash", words: tr("You're offline")).plainLine() }
-        else if search.tmdbDown, !list.isEmpty { QuietLine(symbol: "exclamationmark.circle", words: tr("TMDB didn't answer, so this may not be everything.")).plainLine() }
+        if !Reach.shared.on, !list.isEmpty { QuietLine(symbol: "wifi.slash", words: tr("You're offline")).plainLine(14, 0) }
+        else if search.tmdbDown, !list.isEmpty { QuietLine(symbol: "exclamationmark.circle", words: tr("TMDB didn't answer, so this may not be everything.")).plainLine(14, 0) }
         if let best = list.best {
             Section { BestMatch(item: best, opens: remember).plainLine(2, 10) } header: { ListHead(tr("Best match")) }
         }

@@ -68,12 +68,16 @@ private struct Month: View {
     // MARK: The month
 
     private var head: some View {
-        HStack(spacing: 4) {
+        // The largest text gives the month its own line, so its name isn't broken in two.
+        let line = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        return line {
             Text(Days.month(calendar.year, calendar.month)).font(.title2.bold()).foregroundStyle(Theme.ink).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if !calendar.isNow { Button(tr("Today")) { calendar.today() }.font(.subheadline.weight(.semibold)).buttonStyle(.glass).transition(.opacity) }
-            arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
-            arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 4) {
+                if !calendar.isNow { Button(tr("Today")) { calendar.today() }.font(.subheadline.weight(.semibold)).buttonStyle(.glass).transition(.opacity) }
+                arrow("chevron.backward", tr("Previous month")) { calendar.go(-1) }
+                arrow("chevron.forward", tr("Next month")) { calendar.go(1) }
+            }
         }
         .animation(Motion.quick, value: calendar.isNow)
     }
