@@ -105,4 +105,36 @@ struct ContinueRuleTests {
         let film = place("tmdb:286217", 24), show = place("tmdb:286217", 20, type: "series")
         #expect(oneOfEach([film, show], among: [film, show], name: imdb) == [film, show])
     }
+
+    // MARK: A show seen to the end of its episode
+
+    private func show(_ offset: Int, watched: Int, flagged: Int = 1, days: Int = 1, type: String = "series", video: String? = "tt1:1:4") -> LibItem {
+        var state = LibState(timeOffset: offset, duration: hour, videoId: video, flaggedWatched: flagged)
+        state.reached = watched
+        state.lastWatched = isoOf(1_800_000_000_000 - days * 86_400_000)
+        return LibItem(id: "tt1", type: type, state: state)
+    }
+    private func lately(_ i: LibItem) -> Bool { i.finishedLately(now: 1_800_000_000_000) }
+
+    @Test func aFinishedEpisodeBringsItsShowBackForAWhile() {
+        #expect(lately(show(0, watched: hour)))
+        #expect(lately(show(0, watched: hour, days: 44)))
+        #expect(!lately(show(0, watched: hour, days: 46)))
+    }
+
+    @Test func aFilmOrOnePartWayIsNoFinishedShow() {
+        #expect(!lately(show(0, watched: hour, type: "movie")))
+        #expect(!lately(show(at(0.5), watched: at(0.5))))
+        #expect(!lately(show(0, watched: hour, video: nil)))
+    }
+
+    /// At 80% an episode counts as watched, so only how far it got tells it from a finished one.
+    @Test func aShowTakenOffTheRowStaysOff() {
+        #expect(!lately(show(0, watched: at(0.8))))
+        let finished = StremioEdit(id: "tt1", type: "series", name: "Show", poster: nil, t: 1_799_999_000_000, what: .progress(videoId: "tt1:1:4", offsetMs: hour, durationMs: hour, videos: [], point: nil))
+        let played = finished.applied(to: nil)!
+        #expect(lately(LibItem(json: .object(played))!))
+        let off = StremioEdit(id: "tt1", type: "series", name: "Show", poster: nil, t: 1_799_999_500_000, what: .cleared).applied(to: played)!
+        #expect(!lately(LibItem(json: .object(off))!))
+    }
 }

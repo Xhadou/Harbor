@@ -25,6 +25,18 @@ public func episodeDoneWith(timeOffset: Int, duration: Int, point: Double? = nil
     duration > 0 && Double(timeOffset) / Double(duration) >= (point ?? cwEpisodeDoneRatio)
 }
 
+extension LibItem {
+    /// A show whose last played episode was seen to its end not long ago: Stremio keeps no place for
+    /// it, but Continue Watching goes on with the next one (cw-resurface.ts, 45 days). One taken off
+    /// the row part-way says how far it had got and stays off.
+    public func finishedLately(now: Int, point: Double? = nil) -> Bool {
+        guard type != "movie", !removed || temp, let s = state, s.timeOffset <= 0, s.flaggedWatched > 0, s.videoId?.isEmpty == false,
+              positionFinished(timeOffset: s.reached, duration: s.duration, point: point) else { return false }
+        let played = s.lastWatched.map(isoMs) ?? 0
+        return now - (played > 0 ? played : mtimeMs) < 45 * 86_400_000
+    }
+}
+
 /// One of each title, where one was saved under more than one of its ids: the place saved last counts (dedupeAnimeCw).
 /// `places` is all that is saved, finished ones too, so an older place doesn't come back once its title was seen to the end.
 public func oneOfEach(_ items: [LibItem], among places: [LibItem], name: (String) -> String) -> [LibItem] {
