@@ -203,6 +203,7 @@ private struct FilmName: View {
                 Text(tr("S{s} E{e}", ["s": n.season, "e": n.episode]) + (r.episode.map { " · \($0.label)" } ?? "")).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
             }
             Text(r.title.name).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.8)
+            if !model.badges.isEmpty { Text(model.badges.joined(separator: " · ")).font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1) }
         }
         .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
         .accessibilityElement(children: .combine)
