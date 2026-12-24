@@ -139,6 +139,8 @@ struct TennisTests {
 }
 
 struct ClipOrderTests {
+    init() { _ = SportsFixture.ready }
+
     private func clip(_ id: String, _ day: String?, tube: Bool) -> AthleteClip {
         var c = AthleteClip(id: id, title: id, url: "https://example.com/\(id)")
         c.published = day; c.tube = tube ? id : nil
