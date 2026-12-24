@@ -18,6 +18,7 @@ struct MainTabs: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .says(app, above: 64)
+        .sensoryFeedback(.impact(weight: .light), trigger: app.extras.downloads.asked)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }
         .sheet(item: $way.settings) { SettingsSheet(opening: $0).environment(app).says(app) }
         .fullScreenCover(isPresented: Binding { film != nil } set: { _ in }) {

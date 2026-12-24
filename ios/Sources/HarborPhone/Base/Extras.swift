@@ -9,7 +9,7 @@ import SwiftUI
 @Observable
 final class Extras {
     @ObservationIgnored unowned let app: AppModel
-    @ObservationIgnored private(set) lazy var downloads = DownloadCenter(extras: self)
+    @ObservationIgnored lazy var downloads = DownloadCenter(extras: self)
     @ObservationIgnored private(set) lazy var opener = SourceOpener(extras: self)
     @ObservationIgnored private(set) lazy var autoDownloads = AutoDownloadDesk(app: app)
     @ObservationIgnored private(set) lazy var lineup = QueueDesk(app: app)

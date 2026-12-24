@@ -1,6 +1,147 @@
 import HarborKit
 import SwiftUI
 
+/// What the profile saved: what is on its way on top, what is here below it, films first and then each show.
 struct DownloadsPage: View {
-    var body: some View { SoonPage(name: Place.downloads.title) }
+    @Environment(AppModel.self) private var app
+    @State private var chosen: Set<String> = []
+    @State private var editing = EditMode.inactive
+    @State private var asks = false
+    @State private var free: Int64 = .max
+
+    private var center: DownloadCenter { app.extras.downloads }
+
+    var body: some View {
+        let list = DownloadsList(center.items)
+        List(selection: $chosen) {
+            if let note = Self.note(waits: center.waits, coming: !list.coming.isEmpty, free: free) { DownloadNote(note: note, center: center).selectionDisabled() }
+            if !list.coming.isEmpty {
+                Section { ForEach(list.coming) { d in DownloadRow(item: d, center: center).swipeActions { delete(d) } } } header: { head(tr("Downloading")) }
+            }
+            if !list.films.isEmpty {
+                Section { ForEach(list.films) { d in row(d) } } header: { head(tr("Movies")) }
+            }
+            ForEach(list.shows) { g in
+                Section { ForEach(g.items) { d in row(d) } } header: { head(g.items[0].name) { app.open(TitleRef(g.items[0])) } }
+            }
+            if !list.isEmpty { room(list.bytes).selectionDisabled() }
+        }
+        .listStyle(.plain).scrollContentBackground(.hidden).environment(\.editMode, $editing)
+        .overlay {
+            if list.isEmpty {
+                Nothing(symbol: "arrow.down.circle", title: tr("No downloads yet"), text: tr("Download a movie or episode and it will appear here with its progress and offline status."), action: tr("nav.discover")) { app.backToPlace(.discover) }
+            }
+        }
+        .navigationTitle(Place.downloads.title).navigationBarTitleDisplayMode(.large)
+        .toolbar { tools(list) }
+        .confirmationDialog(tr("Delete {count} downloads", ["count": chosen.count]), isPresented: $asks, titleVisibility: .hidden) {
+            Button(chosen.count == 1 ? tr("Delete") : tr("Delete {count} downloads", ["count": chosen.count]), role: .destructive) {
+                center.run(.delete, on: center.items.filter { chosen.contains($0.id) })
+                edit(false)
+            }
+        }
+        .animation(Motion.pick(Motion.quick, reduce: app.reduceMotion), value: center.items.map(\.id))
+        .onChange(of: list.isEmpty) { if list.isEmpty { edit(false) } }
+        .task(id: center.items.count { $0.status == .done }) { free = DownloadRoom.free() }
+    }
+
+    // MARK: Parts
+
+    private func head(_ name: String, open: (() -> Void)? = nil) -> some View {
+        Group {
+            if let open, editing != .active {
+                Button(action: open) { HStack(spacing: 6) { Text(name); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkMuted) }.frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain)
+            } else { Text(name).frame(minHeight: 44) }
+        }
+        .font(.title3.bold()).foregroundStyle(Theme.ink).textCase(nil).listRowInsets(EdgeInsets(top: 8, leading: Theme.inset, bottom: 0, trailing: Theme.inset))
+    }
+
+    private func row(_ d: DownloadItem) -> some View {
+        DownloadRow(item: d, center: center).swipeActions { delete(d) }
+    }
+
+    private func delete(_ d: DownloadItem) -> some View {
+        Button(tr("Delete"), systemImage: "trash", role: .destructive) { center.run(.delete, on: [d]) }
+    }
+
+    private func room(_ bytes: Int64) -> some View {
+        Text(tr("{used} used, {free} free", ["used": DownloadWords.size(bytes), "free": DownloadWords.size(free)]))
+            .font(.footnote).foregroundStyle(Theme.inkMuted).frame(maxWidth: .infinity).padding(.vertical, 12)
+            .listRowBackground(Color.clear).listRowSeparator(.hidden).opacity(free == .max ? 0 : 1)
+    }
+
+    @ToolbarContentBuilder private func tools(_ list: DownloadsList) -> some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if editing == .active { Button(tr("Done")) { edit(false) }.fontWeight(.semibold) } else {
+                Menu(tr("More"), systemImage: "ellipsis") {
+                    if !list.isEmpty { Button(tr("Select"), systemImage: "checkmark.circle") { edit(true) } }
+                    Toggle(isOn: Binding { center.usesMobileData } set: { center.usesMobileData = $0 }) { Label(tr("Use mobile data"), systemImage: "antenna.radiowaves.left.and.right") }
+                }
+            }
+        }
+        if editing == .active {
+            ToolbarItem(placement: .bottomBar) {
+                let all = list.ids
+                Button(chosen.count == all.count ? tr("Clear") : tr("Select all")) { chosen = chosen.count == all.count ? [] : all }
+            }
+            ToolbarSpacer(.flexible, placement: .bottomBar)
+            ToolbarItem(placement: .bottomBar) { Button(tr("Delete"), systemImage: "trash", role: .destructive) { asks = true }.disabled(chosen.isEmpty) }
+        }
+    }
+
+    private func edit(_ on: Bool) { withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { editing = on ? .active : .inactive; chosen = [] } }
+
+    // MARK: What is said on top
+
+    enum Note: Equatable { case offline, wifi, full }
+
+    /// The one thing worth saying now.
+    nonisolated static func note(waits: DownloadNet.Wait?, coming: Bool, free: Int64) -> Note? {
+        if waits == .offline { return .offline }
+        if waits == .wifi, coming { return .wifi }
+        return free < DownloadRoom.reserve ? .full : nil
+    }
+}
+
+/// The page's order of things.
+struct DownloadsList {
+    /// On their way, or stopped short of it.
+    let coming: [DownloadItem]
+    let films: [DownloadItem]
+    let shows: [DownloadGroup]
+
+    init(_ all: [DownloadItem]) {
+        let here = DownloadGroup.of(all.filter { $0.status == .done })
+        coming = all.filter { $0.status != .done && $0.status != .canceled }.sorted { ($0.startedAt, $0.season ?? 0, $0.episode ?? 0) < ($1.startedAt, $1.season ?? 0, $1.episode ?? 0) }
+        films = here.filter { !$0.show }.flatMap(\.items)
+        shows = here.filter(\.show)
+    }
+
+    var isEmpty: Bool { coming.isEmpty && films.isEmpty && shows.isEmpty }
+    private var here: [DownloadItem] { films + shows.flatMap(\.items) }
+    var ids: Set<String> { Set((coming + here).map(\.id)) }
+    /// What lies on the phone, whole or in part.
+    var bytes: Int64 { here.reduce(0) { $0 + $1.bytes } + coming.reduce(0) { $0 + $1.received } }
+}
+
+private struct DownloadNote: View {
+    let note: DownloadsPage.Note
+    let center: DownloadCenter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Label { Text(words) } icon: { Image(systemName: symbol) }.font(.subheadline).foregroundStyle(Theme.inkMuted)
+            if note == .wifi { Button(tr("Use mobile data")) { center.usesMobileData = true }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).frame(minHeight: 44) }
+        }
+        .padding(.vertical, 6).listRowBackground(Color.clear).listRowSeparator(.hidden)
+    }
+
+    private var symbol: String { switch note { case .offline: "wifi.slash"; case .wifi: "wifi"; case .full: "internaldrive" } }
+    private var words: String {
+        switch note {
+        case .offline: tr("You're offline. Your downloads still play.")
+        case .wifi: tr("Waiting for Wi-Fi")
+        case .full: FetchTrouble.noRoom.words
+        }
+    }
 }

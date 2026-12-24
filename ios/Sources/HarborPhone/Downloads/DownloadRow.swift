@@ -1,0 +1,97 @@
+import HarborKit
+import SwiftUI
+
+/// One download: its picture, its name, one line on how it stands, and what a press does.
+struct DownloadRow: View {
+    let item: DownloadItem
+    let center: DownloadCenter
+    @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.editMode) private var editing
+
+    private var here: Bool { item.status == .done }
+    private var edits: Bool { editing?.wrappedValue == .active }
+
+    var body: some View {
+        Group {
+            // While several are picked a press picks.
+            if here, !edits { Button { center.play(item) } label: { content }.buttonStyle(.plain).accessibilityHint(tr("Play")) } else { content }
+        }
+        .opacity(center.removing.contains(item.id) ? 0.4 : 1)
+        .contextMenu { if !edits { deeds } }
+        .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 8, leading: Theme.inset, bottom: 8, trailing: Theme.inset)).listRowSeparator(.hidden)
+    }
+
+    private var content: some View {
+        let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+        return HStack(spacing: 10) {
+            lay {
+                picture
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(DownloadWords.name(item, alone: !here)).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+                    if !here, let e = DownloadWords.episode(item) { Text(TitleLine.joined([e, item.episodeName])).font(.subheadline).foregroundStyle(Theme.inkMuted).lineLimit(1) }
+                    Text(line).font(.footnote).monospacedDigit().foregroundStyle(item.status == .error ? Theme.danger : Theme.inkMuted).contentTransition(.opacity)
+                    if failed, !edits { again }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if item.active, !edits { ring }
+        }
+        .contentShape(.rect)
+    }
+
+    private var failed: Bool { [.error, .interrupted].contains(item.status) }
+    private var line: String {
+        DownloadWords.line(item, speed: center.speeds[item.id] ?? 0, waits: center.waits, resumeMs: here ? app.resumeMs(TitleRef(item), videoId: item.videoId) : nil)
+    }
+
+    @ViewBuilder private var picture: some View {
+        if item.season != nil {
+            Art(url: item.thumbnail, or: item.background, side: 116).frame(width: 116, height: 65).clipShape(.rect(cornerRadius: 10))
+        } else {
+            Art(url: item.poster, side: 87).frame(width: 58, height: 87).clipShape(.rect(cornerRadius: 8))
+        }
+    }
+
+    private var again: some View {
+        Button(center.can(item).retry ? tr("Try again") : tr("Choose another source")) { center.can(item).retry ? center.retry(item.id) : choose() }
+            .buttonStyle(.plain).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect)
+    }
+
+    /// How far it is, around what a press does.
+    private var ring: some View {
+        let paused = item.status == .paused
+        return Button { paused ? center.resume(item.id) : center.pause(item.id) } label: {
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.18), lineWidth: 2.5)
+                Circle().trim(from: 0, to: item.ratio).stroke(Color.white.opacity(paused ? 0.5 : 1), style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                    .animation(.easeOut(duration: 0.4), value: item.ratio)
+                Image(systemName: paused ? "arrow.down" : "pause.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.ink).contentTransition(.symbolEffect(.replace))
+            }
+            .frame(width: 30, height: 30).frame(width: 44, height: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(paused ? tr("Resume download") : tr("Pause download")).accessibilityValue("\(Int(item.ratio * 100))%")
+    }
+
+    @ViewBuilder private var deeds: some View {
+        let can = center.can(item)
+        if can.play {
+            Button(tr("Play"), systemImage: "play") { center.play(item) }
+            Button(tr("Play from beginning"), systemImage: "arrow.counterclockwise") { center.play(item, fromStart: true) }
+        }
+        if can.pause { Button(tr("Pause"), systemImage: "pause") { center.pause(item.id) } }
+        if can.resume { Button(tr("Resume"), systemImage: "arrow.down") { center.resume(item.id) } }
+        if failed {
+            if can.retry { Button(tr("Try again"), systemImage: "arrow.clockwise") { center.retry(item.id) } }
+            Button(tr("Choose another source"), systemImage: "list.bullet", action: choose)
+        }
+        Button(tr("Details"), systemImage: "info.circle") { app.open(TitleRef(item)) }
+        Button(tr("Delete"), systemImage: "trash", role: .destructive) { center.run(.delete, on: [item]) }
+    }
+
+    private func choose() {
+        let video = item.season.flatMap { s in item.episode.map { Video(id: item.videoId, title: item.episodeName, season: s, episode: $0, thumbnail: item.thumbnail) } }
+        app.showSources(SourcesRequest(title: TitleRef(item), videoId: item.videoId, episode: video, download: true))
+    }
+}

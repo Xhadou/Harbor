@@ -15,7 +15,7 @@ struct SourcesSheet: View {
     var body: some View {
         NavigationStack {
             Group {
-                if !request.season.isEmpty { Nothing(symbol: "arrow.down.circle", title: tr("Nothing here yet."), text: request.title.name) } else if looks {
+                if !request.season.isEmpty { SeasonDownloadSheet(request: request) } else if looks {
                     SourcesLooking(request: finder?.filled ?? request, desk: finder?.desk) { finder?.leaveToViewer() }.transition(.opacity)
                 } else if let finder { SourceChoices(request: request, finder: finder, onPick: pick).transition(.opacity) }
             }
@@ -39,7 +39,7 @@ struct SourcesSheet: View {
 
     private func pick(_ s: ScoredStream) {
         guard let finder else { return }
-        if request.download { app.download(s, for: finder.filled); app.back() } else { app.play(s, for: finder.filled, meta: finder.meta) }
+        if request.download { if finder.saves(s, app) { app.back() } } else { app.play(s, for: finder.filled, meta: finder.meta) }
     }
 }
 

@@ -71,9 +71,15 @@ struct ActLabel: View {
 }
 
 /// A film's file, or a show's: the episode Play means, or its season.
-private struct DownloadButton: View {
+struct DownloadButton: View {
     let desk: TitleDesk
     @Environment(AppModel.self) private var app
+
+    /// What is out of a season and neither here nor on its way.
+    static func left(of season: [Video], title: String, in items: [DownloadItem], now: Int = nowMs()) -> [Video] {
+        let out = Set(season.last.map { EpisodeRules.upTo($0, in: season, now: now) } ?? [])
+        return SeasonPack.pending(season.filter { out.contains(SeasonEpisode(season: $0.season, episode: $0.episode)) }, title: title, in: items)
+    }
 
     var body: some View {
         let t = desk.title, video = t.opening?.episode
@@ -88,8 +94,11 @@ private struct DownloadButton: View {
                 if let press, let video {
                     if let d = press.item { DownloadDeeds(item: d, press: press) } else { Button("\(EpisodeWords.number(video)) · \(video.label)", systemImage: "arrow.down") { press.press() } }
                 }
-                if let first = season.first {
-                    Button(tr("Download this season"), systemImage: "square.stack.3d.down.right") { app.showSources(SourcesRequest(title: t.ref, videoId: first.id, download: true, season: season)) }
+                if !season.isEmpty {
+                    let left = Self.left(of: season, title: t.ref.id, in: app.extras.downloads.items)
+                    if left.isEmpty { Text(tr("Season saved offline")) } else {
+                        Button(tr("Download this season"), systemImage: "square.stack.3d.down.right") { app.downloadSeason(t.ref, left) }
+                    }
                 }
             } label: { DownloadLabel(item: press?.item) }
             .disabled(video == nil && season.isEmpty)
@@ -125,7 +134,6 @@ struct DownloadDeeds: View {
         if can.pause { Button(tr("Pause"), systemImage: "pause") { center.pause(item.id) } }
         if can.resume { Button(tr("Resume"), systemImage: "arrow.down") { center.resume(item.id) } }
         if item.status == .error || item.status == .interrupted { Button(tr("Retry download"), systemImage: "arrow.clockwise") { if !can.retry { leave() }; press.press() } }
-        if can.cancel { Button(tr("Cancel download"), systemImage: "xmark", role: .destructive) { center.cancel(item.id) } }
-        if can.delete { Button(tr("Delete"), systemImage: "trash", role: .destructive) { Task { try? await center.delete(item.id) } } }
+        if can.cancel { Button(tr("Cancel download"), systemImage: "xmark", role: .destructive) { Task { try? await center.delete(item.id) } } } else if can.delete { Button(tr("Delete"), systemImage: "trash", role: .destructive) { Task { try? await center.delete(item.id) } } }
     }
 }

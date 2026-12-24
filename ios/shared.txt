@@ -47,7 +47,10 @@ Cards/CardDesk.swift
 Catalogues/CatalogueDesk.swift
 Debrid/DebridAccounts.swift
 Downloads/AutoDownloadDesk.swift
+Downloads/DownloadCenter.swift
 Downloads/DownloadPress.swift
+Downloads/FetchesFiles.swift
+Downloads/SeasonDownloads.swift
 FrameBook.swift
 Home/ContinueFacts.swift
 Home/ContinueRules.swift

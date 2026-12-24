@@ -12,6 +12,7 @@ struct SourceNotices: View {
             t == "direct-torrent-disabled" ? SourceNote(title: tr("Add a debrid provider in Settings first."), action: app.canOpenSettings ? tr("Set up a debrid") : nil) { app.leaveSources(to: "streaming") }
                 : SourceNote(title: tr(PickTrouble.key(t)))
         }
+        if let why = finder.refused { SourceNote(title: why) }
         if let fault = app.extras.debrids.troubles.first { SourceNote(title: fault.words, text: tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription.")) }
     }
 }
