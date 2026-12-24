@@ -7,12 +7,12 @@ extension PhoneModel {
     var marksInStremio: Bool { activeKey != nil && (!privateWatching || active.map { holder($0) == $0.syncId } == true) }
 
     func gatherContinue(_ p: Profile) async -> [ContinueItem] {
-        let points = WatchedPoints(settings: settings), rules = ContinueRules(settings: settings, apart: settings?["cwPerProfile"]?.bool ?? false)
+        let now = nowMs(), points = WatchedPoints(settings: settings), rules = ContinueRules(settings: settings, apart: settings?["cwPerProfile"]?.bool ?? false)
         var own: [LibItem]
         if privateWatching {
             own = await vault.privateContinue(p.syncId, finished: true) { points.of(anime: animeId($0)) }
         } else {
-            own = library.filter { !$0.removed || $0.temp }.filter { $0.inProgress(point: point($0.id)) || $0.type != "movie" && ($0.state?.timeOffset ?? 0) > 0 }
+            own = library.filter { !$0.removed || $0.temp }.filter { $0.inProgress(point: point($0.id)) || $0.type != "movie" && ($0.state?.timeOffset ?? 0) > 0 || rules.advances && $0.finishedLately(now: now, point: point($0.id)) }
                 .sorted { $0.mtimeMs > $1.mtimeMs }
         }
         own = Array(oneOfEach(own, among: privateWatching ? await vault.privatePlaces(p.syncId) : library) { $0 }.prefix(40))
@@ -30,9 +30,9 @@ extension PhoneModel {
             guard shows.contains(where: { $0.id == item.id }) else { out.append(c); continue }
             guard let meta = pages[item.id], !meta.videos.isEmpty else { continue }
             let seen = await watched(meta, among: item)
-            switch rules.after(item, episodes: meta.videos, watched: seen, now: nowMs(), anime: animeId(item.id)) {
+            switch rules.after(item, episodes: meta.videos, watched: seen, now: now, anime: animeId(item.id)) {
             case .leaves, .waits: continue
-            case .stays: break
+            case .stays: if item.finishedLately(now: now, point: point(item.id)) { continue }
             case .moves(let v):
                 c.videoId = v.id; c.season = v.season; c.episode = v.episode; c.offsetMs = 0; c.durationMs = 0; c.upNext = true
             }
