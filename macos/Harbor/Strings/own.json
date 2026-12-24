@@ -8944,5 +8944,22 @@
     "es": "La página de un título muestra dos de estas: IMDb y Rotten Tomatoes, o las siguientes mejores que tenga. La de un anime muestra tres, con MyAnimeList primero.",
     "tr": "Bir yapımın sayfası bunlardan ikisini gösterir: IMDb ve Rotten Tomatoes ya da eldeki sonraki en iyiler. Anime sayfası üç tanesini gösterir, önce MyAnimeList.",
     "vi": "Trang của một tựa phim hiển thị hai điểm trong số này: IMDb và Rotten Tomatoes, hoặc điểm tốt tiếp theo hiện có. Trang anime hiển thị ba điểm, MyAnimeList đứng đầu."
+  },
+  "Open collection": {
+    "ar": "فتح المجموعة",
+    "zh": "打开合集",
+    "fr": "Ouvrir la collection",
+    "de": "Sammlung öffnen",
+    "hi": "संग्रह खोलें",
+    "id": "Buka koleksi",
+    "it": "Apri la collezione",
+    "ja": "コレクションを開く",
+    "ko": "컬렉션 열기",
+    "pl": "Otwórz kolekcję",
+    "pt": "Abrir coleção",
+    "ru": "Открыть коллекцию",
+    "es": "Abrir la colección",
+    "tr": "Koleksiyonu aç",
+    "vi": "Mở bộ sưu tập"
   }
 }

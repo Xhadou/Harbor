@@ -263,8 +263,10 @@ private struct AboutPageView: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 0) {
                     switch page.kind {
-                    case .title: AboutTitle(model: model, app: app, session: session, page: page, title: page.title!, sizes: sizes)
-                    case .person: AboutPerson(app: app, session: session, page: page, person: page.person!, sizes: sizes)
+                    case .title:
+                        let t = page.title!
+                        AboutTitle(player: model, app: app, session: session, nav: page.nav, title: t, sizes: sizes) { model.leaveAbout { app.open(t.ref) } }
+                    case .person: AboutPerson(app: app, session: session, nav: page.nav, person: page.person!, sizes: sizes)
                     case .search: AboutSearch(app: app, session: session, page: page, search: page.search!, sizes: sizes)
                     case .queue: AboutQueue(model: model, app: app, page: page)
                     case .library: AboutLibrary(app: app, session: session, page: page, sizes: sizes)
@@ -286,16 +288,18 @@ private struct AboutPageView: View {
 
 // MARK: A title
 
-private struct AboutTitle: View {
-    let model: PlayerModel
+struct AboutTitle: View {
+    /// Nil in the search, which plays nothing itself and has no queue.
+    let player: PlayerModel?
     let app: AppModel
     let session: BrowseSession
-    let page: AboutPage
+    let nav: CardNav
     let title: TitleModel
     let sizes: CardSizes
+    /// To the title's own page.
+    let details: () -> Void
     @State private var whole = false
-    private var nav: CardNav { page.nav }
-    private var playing: Bool { title.ref.id == model.request.title.id }
+    private var playing: Bool { title.ref.id == player?.request.title.id }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
@@ -332,7 +336,7 @@ private struct AboutTitle: View {
 
     private var lines: [CardNav.Line] {
         [.init(row: "genres", items: genres.filter { opens($0) != nil }),
-         .init(row: "top", items: [title.ref.isMovie ? (playing ? nil : "play") : "episodes", "details", "queue"].compactMap { $0 }),
+         .init(row: "top", items: (player == nil ? ["details"] : [title.ref.isMovie ? (playing ? nil : "play") : "episodes", "details", "queue"]).compactMap { $0 }),
          .init(row: "crew", items: CrewSection.items(crew)), .init(row: "cast", items: cast.map(\.id)), .init(row: "related", items: title.related.map(\.id))]
     }
 
@@ -389,20 +393,22 @@ private struct AboutTitle: View {
 
     private var actions: some View {
         FlowLine(spacing: 12) {
-            if !title.ref.isMovie {
-                ArtAction(id: CardID(row: "top", item: "episodes"), nav: nav, primary: true, title: tr("Episodes"), symbol: "play.fill") { model.show(AboutPage(.episodes, title: title)) }
-                    .disabled(title.meta == nil)
-            } else if !playing {
-                ArtAction(id: CardID(row: "top", item: "play"), nav: nav, primary: true, title: tr("Play"), symbol: "play.fill") { model.play(fromAbout: title.ref, nil) }
+            if let player {
+                if !title.ref.isMovie {
+                    ArtAction(id: CardID(row: "top", item: "episodes"), nav: nav, primary: true, title: tr("Episodes"), symbol: "play.fill") { player.show(AboutPage(.episodes, title: title)) }
+                        .disabled(title.meta == nil)
+                } else if !playing {
+                    ArtAction(id: CardID(row: "top", item: "play"), nav: nav, primary: true, title: tr("Play"), symbol: "play.fill") { player.play(fromAbout: title.ref, nil) }
+                }
             }
-            ArtAction(id: CardID(row: "top", item: "details"), nav: nav, title: title.ref.isMovie ? tr("Full details") : tr("All episodes & details"), symbol: "arrow.up.forward") { [app, title] in
-                model.leaveAbout { app.open(title.ref) }
+            ArtAction(id: CardID(row: "top", item: "details"), nav: nav, primary: player == nil, title: title.ref.isMovie ? tr("Full details") : tr("All episodes & details"), symbol: "arrow.up.forward", action: details)
+            if let player {
+                let queued = player.isQueued(title.ref)
+                ArtAction(id: CardID(row: "top", item: "queue"), nav: nav, title: queued ? tr("Queued") : tr("Queue"), symbol: queued ? "checkmark" : "plus") {
+                    player.toggleQueued(title.ref, runtime: title.meta?.runtime)
+                }
+                .contentTransition(.opacity)
             }
-            let queued = model.isQueued(title.ref)
-            ArtAction(id: CardID(row: "top", item: "queue"), nav: nav, title: queued ? tr("Queued") : tr("Queue"), symbol: queued ? "checkmark" : "plus") {
-                model.toggleQueued(title.ref, runtime: title.meta?.runtime)
-            }
-            .contentTransition(.opacity)
         }
         .id("top")
     }
@@ -420,7 +426,7 @@ private struct AboutTitle: View {
     }
 }
 
-private struct SheetMore: View {
+struct SheetMore: View {
     @Binding var on: Bool
     var body: some View {
         Button(on ? tr("Show less") : tr("Read more")) { withAnimation(Motion.open) { on.toggle() } }
@@ -430,10 +436,10 @@ private struct SheetMore: View {
 
 // MARK: A person
 
-private struct AboutPerson: View {
+struct AboutPerson: View {
     let app: AppModel
     let session: BrowseSession
-    let page: AboutPage
+    let nav: CardNav
     let person: PersonModel
     let sizes: CardSizes
     @State private var whole = false
@@ -466,7 +472,7 @@ private struct AboutPerson: View {
             }
         }
         .onAppear {
-            page.nav.lines = { [person] in
+            nav.lines = { [person] in
                 [.init(row: "known", items: person.knownFor.items.map(\.id))] + person.work.map { .init(row: $0.group.rawValue, items: $0.credits.items.map(\.id)) }
             }
         }
@@ -474,7 +480,7 @@ private struct AboutPerson: View {
     }
 
     @ViewBuilder private func row(_ id: String, _ title: String, _ c: PersonModel.Credits) -> some View {
-        if !c.items.isEmpty { TitleRow(model: app, session: session, nav: page.nav, row: id, title: title, items: c.items, sizes: sizes, first: true, captions: c.roles).transition(.opacity) }
+        if !c.items.isEmpty { TitleRow(model: app, session: session, nav: nav, row: id, title: title, items: c.items, sizes: sizes, first: true, captions: c.roles).transition(.opacity) }
     }
 }
 

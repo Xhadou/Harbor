@@ -886,6 +886,7 @@ public final class AppModel {
 
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
         if aside?(page) == true { return }
+        if case .search = pages.last?.page, !playerCovers, browse?.search.takes(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
         onward = []
@@ -944,6 +945,7 @@ public final class AppModel {
 
     public func back() {
         guard var top = pages.last else { return }
+        if top.page == .search, browse?.search.stepBack() == true { return }
         // Opened again, a list of sources is one to pick from: it doesn't start a film by itself.
         if case .sources(var r) = top.page { r.auto = nil; top.page = .sources(r) }
         if top.page != .search { onward.append(top) }
@@ -975,7 +977,7 @@ public final class AppModel {
 
     public func meta(_ ref: TitleRef) async throws -> Meta {
         // A file nobody knows the title of: there is no one to ask.
-        if LocalFile.isOwnId(ref.id) { throw CancellationError() }
+        if LocalFile.isOwnId(ref.id) || PastedLink.isOwnId(ref.id) { throw CancellationError() }
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
@@ -1053,6 +1055,8 @@ public final class AppModel {
         var req = req
         req.queueId = extras.lineup.claim(req)
         let asked = req
+        // Whoever plays something has done with typing.
+        searching = false
         noteSource(req)
         extras.continued.played(req)
         if playback == nil { extras.taste.began() }

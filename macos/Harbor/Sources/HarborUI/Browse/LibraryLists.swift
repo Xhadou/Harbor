@@ -488,7 +488,7 @@ private struct ListRowStyle: ButtonStyle {
 /// Where a file of the viewer's own was left. It is no title, so it is kept on this Mac alone:
 /// never in the library, Continue Watching or on a tracker.
 extension AppModel {
-    nonisolated static func isCloudFile(_ id: String) -> Bool { id.hasPrefix("torbox:") || id.hasPrefix("local:") }
+    nonisolated static func isCloudFile(_ id: String) -> Bool { id.hasPrefix("torbox:") || id.hasPrefix("local:") || PastedLink.isOwnId(id) }
 
     private var cloudKey: String { "cloudPlaces.\(active?.syncId ?? "")" }
 
@@ -500,6 +500,7 @@ extension AppModel {
     func cloudPlace(_ id: String) -> Int? { flag("resumePlayback") ? cloudPlaces[id] : nil }
 
     func keepCloudPlace(_ id: String, offsetMs: Int, durationMs: Int) {
+        guard !PastedLink.isOwnId(id) else { return }
         cloudPlaces[id] = positionFinished(timeOffset: offsetMs, duration: durationMs, point: nil) ? nil : offsetMs
     }
 }

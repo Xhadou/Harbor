@@ -46,7 +46,7 @@ final class BrowseSession {
     @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
-    @ObservationIgnored private(set) lazy var search = SearchModel(self)
+    @ObservationIgnored private(set) lazy var search = SearchModel(self, whole: true)
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
@@ -98,7 +98,7 @@ final class BrowseSession {
         return a
     }
 
-    @ObservationIgnored private unowned let app: AppModel
+    @ObservationIgnored unowned let app: AppModel
     /// How much was learnt when Discover was last drawn, its rows by name, and what its big picture is chosen from.
     @ObservationIgnored private var drawn: (turn: Int, keys: [String]) = (0, [])
     @ObservationIgnored private var picture = FeaturedPool()

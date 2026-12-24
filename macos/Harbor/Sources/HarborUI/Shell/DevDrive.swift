@@ -52,7 +52,8 @@ enum DevDrive {
         case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
         case "swipe" where n.count >= 4:
             // Two fingers on a trackpad: laid down, moved in ten steps, lifted.
-            for i in 0...11 { wheel(n[0], n[1], i == 0 || i == 11 ? 0 : n[2] / 10, i == 0 || i == 11 ? 0 : n[3] / 10, phase: i == 0 ? 1 : i == 11 ? 4 : 2); await pause() }
+            // The first already says which way it goes, as a trackpad's does: that is what decides who scrolls.
+            for i in 0...11 { wheel(n[0], n[1], i > 9 ? 0 : n[2] / 10, i > 9 ? 0 : n[3] / 10, phase: i == 0 ? 1 : i == 11 ? 4 : 2); await pause() }
         case "button" where n.count >= 3: other(Int(n[0]), n[1], n[2])
         case "hover" where n.count >= 2: hover(n[0], n[1])
         case "point":
@@ -80,10 +81,7 @@ enum DevDrive {
             #endif
             guard let e = NSEvent(cgEvent: e) else { return }
             if e.windowNumber != 0 { return NSApp.sendEvent(e) }
-            // With another app under the point the event belongs to no window: straight to what scrolls there.
-            var v = window.contentView?.superview?.hitTest(CGPoint(x: n[0], y: window.frame.height - n[1]))
-            while v != nil, !(v is NSScrollView) { v = v?.superview }
-            v?.scrollWheel(with: e)
+            toScroller(e, n[0], n[1])
         case "drop" where w.count >= 4:
             // A file from Finder, let go at a place in the window.
             guard let window, let top = window.contentView?.superview else { return }
@@ -157,7 +155,17 @@ enum DevDrive {
         #if DEBUG
         if let put = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGEventSetWindowLocation") { unsafeBitCast(put, to: (@convention(c) (CGEvent, CGPoint) -> Void).self)(e, CGPoint(x: x, y: y)) }
         #endif
-        if let e = NSEvent(cgEvent: e) { NSApp.sendEvent(e) }
+        guard let e = NSEvent(cgEvent: e) else { return }
+        if e.window != nil { return NSApp.sendEvent(e) }
+        toScroller(e, x, y)
+    }
+
+    /// With another app under the point an event belongs to no window: straight to what scrolls there.
+    private static func toScroller(_ e: NSEvent, _ x: Double, _ y: Double) {
+        guard let window else { return }
+        var v = window.contentView?.superview?.hitTest(CGPoint(x: x, y: window.frame.height - y))
+        while v != nil, !(v is NSScrollView) { v = v?.superview }
+        v?.scrollWheel(with: e)
     }
 
     /// A button of the mouse beside its two: 2 is the wheel's, 3 and 4 are at its side.
