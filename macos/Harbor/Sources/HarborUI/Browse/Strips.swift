@@ -285,7 +285,7 @@ struct PersonCard: View {
     let width: CGFloat
     let lit: Bool
 
-    static func tall(_ width: CGFloat) -> CGFloat { (width * 1.5).rounded() }
+    nonisolated static func tall(_ width: CGFloat) -> CGFloat { (width * 1.5).rounded() }
 
     var body: some View {
         let height = Self.tall(width)
