@@ -114,7 +114,14 @@ struct SaysLayer: ViewModifier {
     var above: CGFloat = 12
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
-            if let s = app.saying {
+            if let u = app.desk.undo {
+                HStack(spacing: 14) {
+                    Label(u.words, systemImage: u.symbol).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink).lineLimit(2)
+                    Button(u.action) { app.desk.takeBack() }.font(.subheadline.bold()).foregroundStyle(Theme.ink).frame(minHeight: 44).contentShape(.rect).buttonStyle(.plain)
+                }
+                .padding(.leading, 18).padding(.trailing, 20).glassEffect(.regular.interactive(), in: .capsule).padding(.horizontal, Theme.inset).padding(.bottom, above)
+                .transition(.opacity.combined(with: .offset(y: 12))).id(u.id)
+            } else if let s = app.saying {
                 Label(s.text, systemImage: s.symbol).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink).multilineTextAlignment(.leading)
                     .padding(.horizontal, 18).padding(.vertical, 12).glassEffect(.regular, in: .capsule).padding(.horizontal, Theme.inset).padding(.bottom, above)
                     .transition(.opacity.combined(with: .offset(y: 12))).id(s.id).accessibilityHidden(true)

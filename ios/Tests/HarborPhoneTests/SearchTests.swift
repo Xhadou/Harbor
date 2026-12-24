@@ -77,3 +77,99 @@ struct ProfileChangeTests {
         #expect(calendar.shown.isEmpty && !calendar.isNow)
     }
 }
+
+@MainActor
+struct SearchListTests {
+    private func t(_ id: String, _ type: String = "movie") -> TitleRef { TitleRef(id: id, type: type, name: id) }
+    private func group(_ k: SearchModel.Kind, _ id: String, _ items: [TitleRef]) -> SearchModel.Group { .init(kind: k, id: id, title: id, items: items) }
+
+    private var found: SearchFound {
+        SearchFound(top: t("m1"), people: [PersonRef(number: 1, name: "Ada", photo: nil)], groups: [
+            group(.movies, "movies", (1...9).map { t("m\($0)") }), group(.shows, "shows", [t("s1", "series"), t("s2", "series")]), group(.anime, "anime", [t("kitsu:1", "series")]),
+            group(.addon("x"), "addon-x", [t("x1"), t("x2", "series"), t("x3", "tv"), t("x4", "channel"), t("x5", "events")]),
+        ], sagas: [Saga(id: 7, name: "Dune Collection")])
+    }
+
+    @Test func oneListInItsOrder() {
+        let l = SearchList(found, scope: .all)
+        #expect(l.best == .title(t("m1")))
+        #expect(l.parts.map(\.id) == ["movies", "shows", "anime", "people", "collections", "addon-x"])
+        // The best match isn't there twice, and a long part is cut.
+        #expect(l.parts[0].items.map(\.id) == ["m2", "m3", "m4", "m5"] && l.parts[0].more)
+        #expect(!l.parts[1].more)
+    }
+
+    @Test func liveAndSportsNeverStandInIt() {
+        let ids = SearchScope.allCases.flatMap { SearchList(found, scope: $0).parts.flatMap(\.items).map(\.id) }
+        #expect(!ids.contains("x3") && !ids.contains("x4") && !ids.contains("x5"))
+        #expect(ids.contains("x1") && ids.contains("x2"))
+        let sports = SearchFound(groups: [group(.sports, "sports", [t("e1")])])
+        #expect(SearchList(sports, scope: .all).isEmpty)
+    }
+
+    @Test func aScopeHasAllOfItsKind() {
+        let films = SearchList(found, scope: .movies)
+        #expect(films.best == nil && films.parts.count == 1)
+        #expect(films.parts[0].items.map(\.id) == (1...9).map { "m\($0)" } + ["x1"] && !films.parts[0].more)
+        #expect(SearchList(found, scope: .shows).parts[0].items.map(\.id) == ["s1", "s2", "kitsu:1", "x2"])
+        #expect(SearchList(found, scope: .people).parts[0].items == [.person(PersonRef(number: 1, name: "Ada", photo: nil))])
+        #expect(SearchList(found, scope: .collections).parts[0].items == [.saga(Saga(id: 7, name: "Dune Collection"))])
+        #expect(SearchList(SearchFound(), scope: .shows).isEmpty)
+    }
+
+    @Test func whatALockHoldsIsNotFound() {
+        let l = SearchList(found, scope: .all, locked: [.movies, .anime])
+        #expect(l.best == nil && l.parts.map(\.id) == ["shows", "people", "collections", "addon-x"])
+        #expect(l.parts.last?.items.map(\.id) == ["x2"])
+        #expect(SearchList(found, scope: .movies, locked: [.movies]).isEmpty)
+    }
+
+    @Test func thePersonWhoseNameWasTypedIsTheBestMatch() {
+        var f = found
+        f.person = f.people[0]
+        let l = SearchList(f, scope: .all)
+        #expect(l.best == .person(f.people[0]) && !l.parts.contains { $0.id == "people" })
+    }
+
+    @Test func scopesFollowThePlacesAProfileHas() {
+        #expect(SearchScope.offered([.home, .movies, .shows, .anime, .collections], kid: false, people: true) == SearchScope.allCases)
+        #expect(SearchScope.offered([.home, .shows], kid: false, people: false) == [.all, .shows])
+        #expect(SearchScope.offered([.kids], kid: true, people: true) == [.all, .movies, .shows])
+    }
+
+    /// Looked for while the PIN has lifted the locks, it could be read once they hold again.
+    @Test func whatIsLookedForBehindALockIsNotWrittenDown() {
+        let app = AppModel(), id = UUID().uuidString
+        app.comeIn(Profile(syncId: id, name: "Ada", color: "#fff", isPrimary: true, lockedTabs: ["movies"]))
+        #expect(app.keepsSearches && app.heldPlaces.isEmpty)
+        _ = app.pins.set(id, "2468")
+        #expect(app.keepsSearches && app.heldPlaces.contains(.movies))
+        app.center.unlocked = id
+        #expect(!app.keepsSearches && app.heldPlaces.isEmpty)
+    }
+
+    @Test func recentSearchesAreAProfilesOwnAndCanBeForgotten() {
+        let app = AppModel(), mark = UUID().uuidString
+        func search(_ who: String, kid: Bool = false) -> SearchModel {
+            SearchModel(BrowseSession(profile: Profile(syncId: "\(who)-\(mark)", name: who, color: "#fff", isPrimary: true, kid: kid, age: kid ? 7 : nil), profiles: [], settings: nil, descriptors: [], tmdbKey: nil,
+                                      watched: [], model: app, service: "http://127.0.0.1:1", http: Held(open: true)), whole: true)
+        }
+        let ada = search("ada")
+        for q in ["dune", "arrival", "https://host.example/films/secret-key/film.mp4"] { ada.text = q; ada.remember() }
+        #expect(ada.recent == ["arrival", "dune"])
+        #expect(search("bea").recent.isEmpty && search("ada").recent == ["arrival", "dune"])
+        ada.forget("arrival")
+        #expect(search("ada").recent == ["dune"])
+        ada.forget(nil)
+        #expect(ada.recent.isEmpty && search("ada").recent.isEmpty)
+    }
+
+    /// A child's is no whole search: a pasted link is words like any others, and nothing of it plays.
+    @Test @MainActor func aChildsFieldOpensNoLinks() {
+        let app = AppModel()
+        let s = BrowseSession(profile: Profile(syncId: UUID().uuidString, name: "Mia", color: "#fff", isPrimary: false, kid: true, age: 7), profiles: [], settings: nil, descriptors: [], tmdbKey: nil,
+                              watched: [], model: app, service: "http://127.0.0.1:1", http: Held(open: true))
+        s.search.text = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+        #expect(s.search.links.link == nil)
+    }
+}

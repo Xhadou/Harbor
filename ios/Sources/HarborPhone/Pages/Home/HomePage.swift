@@ -118,7 +118,8 @@ struct SagaShelf: View {
 struct SagaTile: View {
     let item: SagaItem
     let sagas: SagasModel
-    let width: CGFloat
+    /// Nil where the place around it says how wide.
+    let width: CGFloat?
     let row: String
     @Environment(AppModel.self) private var app
     @State private var usual: String?

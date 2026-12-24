@@ -52,7 +52,7 @@ private func episodeNumbers(_ videoId: String) -> SeasonEpisode? {
     return SeasonEpisode(season: Int(s), episode: Int(e))
 }
 
-public struct SeasonEpisode: Hashable, Sendable {
+public struct SeasonEpisode: Hashable, Codable, Sendable {
     public var season: Int
     public var episode: Int
 

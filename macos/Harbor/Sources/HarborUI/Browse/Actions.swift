@@ -52,6 +52,14 @@ extension AppModel {
         return home.continueWatching.contains { ids.contains($0.title.id) && $0.upNext != true } && flag("resumePlayback")
     }
 
+    static var lockedWords: String {
+        #if os(iOS)
+        tr("Nothing was changed: this iPhone can't write to your account right now. Sign in to Harbor again, then try once more.")
+        #else
+        tr("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more.")
+        #endif
+    }
+
     func save(_ t: TitleRef, _ on: Bool) {
         guard let b = browse else { return }
         Task {
@@ -59,7 +67,7 @@ extension AppModel {
             case .done:
                 if on { extras.taste.note(t, .watchlist) }
                 say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
-            case .locked: say(tr("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more."), "lock")
+            case .locked: say(Self.lockedWords, "lock")
             case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
             }
         }

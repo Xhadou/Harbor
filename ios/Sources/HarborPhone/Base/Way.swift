@@ -5,7 +5,7 @@ enum PhoneTab: String, CaseIterable { case home, discover, library, search }
 
 /// One page on a tab's way: a page of the shared model, or one of its places that isn't a tab of its own.
 struct Step: Hashable, Identifiable {
-    enum What: Hashable { case page(Page), place(Place) }
+    enum What: Hashable { case page(Page), place(Place), list(LibraryTab) }
     let id = UUID()
     let what: What
     /// The card it grew out of (`growsPage`).
@@ -22,6 +22,10 @@ final class Way {
     var steps: [PhoneTab: [Step]] = [:]
     /// Settings, over whatever is open, and the page to begin on.
     var settings: SettingsOpening?
+    /// A collection being made or changed, over whatever is open.
+    var editing: CollectionDraft?
+    /// What the search is narrowed to; the field stands over the tabs, its results in one of them.
+    var scope = SearchScope.all
     @ObservationIgnored private var from: String?
 
     struct SettingsOpening: Identifiable, Equatable { let id = UUID(); var page: String? }
@@ -29,14 +33,18 @@ final class Way {
     func follow(_ app: AppModel) {
         startOver()
         app.childrenSearch = true
-        app.startsOver = { [weak self] in self?.startOver() }
+        app.startsOver = { [weak self, weak app] in
+            self?.startOver()
+            // What the last profile is to be told is planned with iOS, and goes with it.
+            app?.extras.ahead.plan()
+        }
         app.aside = { [weak self] in self?.take($0) ?? false }
         app.turnsTo = { [weak self] in self?.turn(to: $0) }
     }
 
     /// Home, with nothing open: what one profile had open is never another's.
     func startOver() {
-        tab = .home; steps = [:]; settings = nil; from = nil
+        tab = .home; steps = [:]; scope = .all; settings = nil; editing = nil; from = nil
         app?.desk.close()
     }
 
@@ -57,6 +65,19 @@ final class Way {
     /// One of the model's places, inside the tab that is open.
     func open(_ place: Place, from card: String? = nil) { steps[tab, default: []].append(Step(what: .place(place), from: card)) }
 
+    /// My Library's own lists: what was saved, and what was watched.
+    func open(_ list: LibraryTab) { steps[tab, default: []].append(Step(what: .list(list))) }
+
+    /// The page on top turns out to be another. False where something else is on top by now.
+    func turn(_ page: Page, into next: Page) -> Bool {
+        guard let i = steps[tab]?.indices.last, steps[tab]?[i].what == .page(page) else { return false }
+        steps[tab]?[i] = Step(what: .page(next), from: steps[tab]?[i].from)
+        return true
+    }
+
+    /// Back from this page, where it is the one that is open.
+    func leave(_ page: Page) { if steps[tab]?.last?.what == .page(page) { back() } }
+
     @ObservationIgnored weak var app: AppModel?
 
     /// True: the page is taken. Sources lie over the page as a sheet, which the model keeps itself.
@@ -65,6 +86,7 @@ final class Way {
         switch page {
         case .sources: return false
         case .search: tab = .search
+        case .editCollection(let d): editing = d
         default: settings = nil; steps[tab, default: []].append(Step(what: .page(page), from: from))
         }
         return true
@@ -85,7 +107,7 @@ final class Way {
 
     /// Whatever lies over the tabs goes: a film's page can't come up while a sheet is there.
     func closeSheets() async {
-        settings = nil
+        settings = nil; editing = nil
         if app?.pages.last?.isSources == true { app?.back() }
         func sheet() -> UIViewController? { System.window?.rootViewController?.presentedViewController }
         for i in 0..<60 {

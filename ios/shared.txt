@@ -144,3 +144,5 @@ Player/EpisodeBrowser.swift
 Browse/ContinueMenu.swift
 Browse/PageLooks.swift
 Browse/ListWords.swift
+Browse/CalendarWords.swift
+Browse/CoverFile.swift

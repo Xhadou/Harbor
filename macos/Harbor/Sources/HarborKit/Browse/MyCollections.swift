@@ -247,10 +247,22 @@ public final class MyCollections: Sendable {
     }
 
     /// `pages` drops its rows too: `CollectionRows.purge`.
-    public func delete(_ id: String) throws(Failure) {
+    /// What it gives back is the collection as it was stored, for `putBack`.
+    @discardableResult
+    public func delete(_ id: String) throws(Failure) -> JSON {
         try edit { list throws(Failure) in
             guard let i = list.firstIndex(where: { $0.object?.string("id") == id }) else { throw .missing }
-            list.remove(at: i)
+            return (list.remove(at: i), true)
+        }
+    }
+
+    /// Just as it was before `delete`, times and all.
+    public func putBack(_ stored: JSON) throws(Failure) {
+        guard let id = stored.object?.string("id") else { throw .invalid }
+        try edit { list throws(Failure) in
+            if list.contains(where: { $0.object?.string("id") == id }) { return ((), false) }
+            if list.count >= Self.most { throw .full }
+            list.append(stored)
             return ((), true)
         }
     }
