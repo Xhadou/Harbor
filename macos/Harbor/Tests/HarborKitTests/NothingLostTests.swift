@@ -149,7 +149,7 @@ struct VaultEditTests {
         #expect(await vault.privatePlaces("me").map(\.id) == ["tt10"])
         // Seen again it is back, and nothing hides it.
         _ = await vault.keep("me", [at(3, t: 1100)])
-        #expect(await vault.privateContinue("me").map(\.id) == ["tt1", "tt10"])
+        #expect(await vault.privateContinue("me", point: { _ in nil }).map(\.id) == ["tt1", "tt10"])
     }
 
     @Test func everyEditReadsBackAsItWas() {
