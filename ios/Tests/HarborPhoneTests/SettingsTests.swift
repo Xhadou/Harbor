@@ -131,6 +131,14 @@ struct SettingsTests {
         #expect(door.path.last?.refused(app) != nil)
     }
 
+    /// The first Play with nowhere to look asks for an addon: only who may add one.
+    @Test func onlyWhoMayAddAnAddonIsAskedForOne() async {
+        await enter(guest)
+        #expect(app.canOpenSettings && !app.mayAddAddons)
+        await enter(me)
+        #expect(app.mayAddAddons)
+    }
+
     @Test(arguments: addonStops) func addonsAreOpenToThePrimary(stop: Stop) async {
         await enter(me)
         #expect(stop.refused(app) == nil)
@@ -246,7 +254,11 @@ struct SettingsTests {
         for name in parts.map(\.name) + [LicencePage.own] {
             let p = LicencePage.part(name)
             #expect(URL(string: p.page)?.scheme == "https", "\(name)")
-            for t in p.texts { #expect(LicencePage.read(t, in: texts).joined().count > 400, "\(name): \(t)") }
+            for t in p.texts {
+                let all = (try? String(contentsOf: texts.appending(path: "\(t).txt"), encoding: .utf8)) ?? "", shown = LicencePage.read(t, in: texts)
+                #expect(all.count > 400 && shown.flatMap { $0.split(whereSeparator: \.isWhitespace) } == all.split(whereSeparator: \.isWhitespace), "\(name): \(t)")
+                #expect(shown.count > 1)
+            }
         }
     }
 

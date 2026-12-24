@@ -96,10 +96,17 @@ struct LicencePage: View {
         return (c?.page ?? "", c?.licence ?? [])
     }
 
-    /// A text the app carries, by its paragraphs.
+    /// A text the app carries, by its paragraphs. They are written for a page of eighty letters: a line that was only full goes on in the next.
     static func read(_ text: String, in folder: URL? = Bundle.main.resourceURL) -> [String] {
         guard let folder, let all = try? String(contentsOf: folder.appending(path: text + ".txt"), encoding: .utf8) else { return [] }
-        return all.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .newlines) }.filter { !$0.isEmpty }
+        return all.components(separatedBy: "\n\n").compactMap { paragraph in
+            var out = "", full = false
+            for line in paragraph.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) where !line.isEmpty {
+                out += (out.isEmpty ? "" : full ? " " : "\n") + line
+                full = line.count > 55
+            }
+            return out.isEmpty ? nil : out
+        }
     }
 }
 

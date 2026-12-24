@@ -236,6 +236,21 @@ struct ProfileTests {
         #expect(app.playback == nil)
     }
 
+    /// The film itself, as the player's page runs it: gone, with its place kept.
+    @Test func theFilmThatEndsKeepsItsPlace() async throws {
+        await isIn(app)
+        plays(app)
+        var film = try #require(app.playback)
+        film.url = try AwayAndBackTests.file(seconds: 200); film.source = nil; film.startMs = 20_000
+        let m = FilmKeeper.shared.film(film, app)
+        await until { m.state.position >= 20 }
+        #expect(m.state.position >= 20, "\(m.state.position) of \(m.state.duration ?? 0), \(String(describing: m.failure))")
+        app.timeIsUp()
+        #expect(m.closed && app.playback == nil && FilmKeeper.shared.model == nil)
+        let left = app.home.continueWatching.first { $0.title.id == "tt1" }
+        #expect((20_000...40_000).contains(left?.offsetMs ?? 0))
+    }
+
     @Test func aLimitUsedUpStillStandsAfterARestart() async {
         used(1800, app)
         let next = AppModel()

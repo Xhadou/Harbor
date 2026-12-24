@@ -438,6 +438,13 @@ enum SettingsCatalog {
     }
 }
 
+extension AppModel {
+    /// Why the profile may neither see nor change the addons: they are the primary's, and it wasn't let.
+    var addonsRefused: String? { seesStremio ? nil : tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.") }
+    /// Whether it may give the account an addon of its own accord, wherever that is offered.
+    var mayAddAddons: Bool { canOpenSettings && addonsRefused == nil }
+}
+
 /// A page inside Settings.
 enum Stop: Hashable {
     case page(String), profile(String), picture(String)
@@ -451,7 +458,7 @@ enum Stop: Hashable {
     /// addresses with them.
     @MainActor func refused(_ m: AppModel) -> String? {
         switch self {
-        case .page("addons"), .addon, .listed, .addonOrder, .directory: m.seesStremio ? nil : tr("Stremio account credentials, install links, and synced addons are restricted to the primary profile.")
+        case .page("addons"), .addon, .listed, .addonOrder, .directory: m.addonsRefused
         default: nil
         }
     }
