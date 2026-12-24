@@ -104,6 +104,7 @@ extension AppModel {
             sourceMemory.forget(id)
             SourceHistory(store).forget(id)
             LocalPlaces.forget(store, profile: id)
+            MyCollections.forget(store, profile: id)
             watching.forget(profile: id)
             extras.trackerRows.forget(profile: id)
             SportsStores(store, profile: id).forget()

@@ -69,17 +69,14 @@ struct SearchList: Equatable {
     @MainActor init(_ f: SearchFound, scope: SearchScope, locked: Set<Place> = []) {
         // An addon can have channels and matches among its own: neither is anywhere on the phone.
         func may(_ t: TitleRef) -> Bool {
-            guard t.type == "movie" || t.type == "series" || t.type == "anime" else { return false }
-            if AnimeEntry(t.id) != nil || t.type == "anime", locked.contains(.anime) { return false }
-            return !locked.contains(t.isMovie ? .movies : .shows)
+            (t.type == "movie" || t.type == "series" || t.type == "anime") && !t.held(by: locked)
         }
         func group(_ k: SearchModel.Kind) -> [TitleRef] { f.groups.filter { $0.kind == k }.flatMap(\.items).filter(may) }
         let addons = f.groups.filter { if case .addon = $0.kind { true } else { false } }
         let anime = locked.contains(.anime) ? [] : group(.anime)
         // One's own shows what isn't held of it, and isn't there where that is nothing; a series is films.
         let own = f.own.compactMap { c -> TitleCollection? in
-            var open = c
-            open.items = c.items.filter { i in i.meta.map { may(TitleRef($0)) } ?? true }
+            let open = c.open(locked)
             return open.items.isEmpty && !c.items.isEmpty ? nil : open
         }
         let collections = own.map(Item.own) + (locked.contains(.movies) ? [] : f.sagas.map(Item.saga))
@@ -111,6 +108,23 @@ struct SearchList: Equatable {
             let items = g.items.filter { may($0) && $0.id != best?.id }.map(Item.title)
             return items.isEmpty ? nil : Part(id: g.id, name: g.title, items: items)
         }
+    }
+}
+
+extension TitleRef {
+    /// Whether it belongs to one of these places, which a PIN holds.
+    func held(by locked: Set<Place>) -> Bool {
+        if AnimeEntry(id) != nil || type == "anime", locked.contains(.anime) { return true }
+        return locked.contains(isMovie ? .movies : .shows)
+    }
+}
+
+extension TitleCollection {
+    /// What of it isn't held.
+    @MainActor func open(_ locked: Set<Place>) -> TitleCollection {
+        var c = self
+        c.items = items.filter { i in i.meta.map { !TitleRef($0).held(by: locked) } ?? true }
+        return c
     }
 }
 

@@ -11672,5 +11672,22 @@
     "es": "Esta página ya tiene {n} colecciones como filas.",
     "tr": "Bu sayfada zaten satır olarak {n} koleksiyon var.",
     "vi": "Trang này đã có {n} bộ sưu tập dưới dạng hàng."
+  },
+  "Locked by this profile's PIN": {
+    "ar": "مقفل برمز PIN لهذا الملف الشخصي",
+    "zh": "已由此个人资料的 PIN 锁定",
+    "fr": "Verrouillé par le code PIN de ce profil",
+    "de": "Durch die PIN dieses Profils gesperrt",
+    "hi": "इस प्रोफ़ाइल के PIN से लॉक है",
+    "id": "Dikunci dengan PIN profil ini",
+    "it": "Bloccato dal PIN di questo profilo",
+    "ja": "このプロフィールのPINでロックされています",
+    "ko": "이 프로필의 PIN으로 잠겨 있습니다",
+    "pl": "Zablokowane PIN-em tego profilu",
+    "pt": "Bloqueado pelo PIN deste perfil",
+    "ru": "Заблокировано PIN-кодом этого профиля",
+    "es": "Bloqueado con el PIN de este perfil",
+    "tr": "Bu profilin PIN'iyle kilitli",
+    "vi": "Bị khóa bằng mã PIN của hồ sơ này"
   }
 }
