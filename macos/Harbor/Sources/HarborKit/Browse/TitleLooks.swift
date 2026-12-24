@@ -155,31 +155,6 @@ extension Browsing {
 public enum HeroFeed: String, CaseIterable, Sendable { case trending, trakt, simkl, classic }
 
 extension Browsing {
-    /// Films and shows by turns, best first; empty where the list can't be had, which leaves Home's own rows.
-    public func hero(_ feed: HeroFeed, profile: String, trackers: Trackers, outside: HTTPClient) async -> [Meta] {
-        switch feed {
-        case .classic: return []
-        case .trending:
-            if tmdb.hasKey {
-                async let films = try? tmdb.trending("movie"), shows = try? tmdb.trending("tv")
-                func fit(_ l: [BrowseTitle]?) -> [Meta] {
-                    (l ?? []).filter { t in !t.adult && t.meta.background != nil && (options.homeLanguages.isEmpty || t.language.map(options.homeLanguages.contains) != false) }.map(\.meta)
-                }
-                return await Self.byTurns(fit(films), fit(shows))
-            }
-            async let films = try? cinemeta.top("movie"), shows = try? cinemeta.top("series")
-            return await Self.byTurns(shown(films ?? []), shown(shows ?? []))
-        case .trakt:
-            async let films = try? trackers.ask(profile, .trakt, "GET", "/movies/trending?extended=full&limit=12")
-            async let shows = try? trackers.ask(profile, .trakt, "GET", "/shows/trending?extended=full&limit=12")
-            return await Self.byTurns(Self.trakt(films ?? nil, "movie"), Self.trakt(shows ?? nil, "show"))
-        case .simkl:
-            let app = "client_id=\(simklClientId)&app-name=harbor&app-version=1"
-            guard let r = try? await outside.send(HTTPRequest("GET", "https://data.simkl.in/discover/trending/today_100.json?\(app)", headers: ["User-Agent": "Harbor"])), r.ok, let o = r.json?.object else { return [] }
-            return Self.byTurns(Self.simkl(o.array("movies"), "movie"), Self.simkl(o.array("tv"), "series"))
-        }
-    }
-
     static func byTurns(_ a: [Meta], _ b: [Meta]) -> [Meta] {
         (0..<max(a.count, b.count)).flatMap { i in [a, b].compactMap { $0.indices.contains(i) ? $0[i] : nil } }
     }

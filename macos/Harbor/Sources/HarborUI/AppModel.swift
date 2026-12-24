@@ -49,7 +49,7 @@ public final class AppModel {
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored var allRows: [ShelfRow] = []
     /// What Settings' choice for the big picture gave.
-    @ObservationIgnored private var heroPool: [TitleRef] = []
+    @ObservationIgnored private var heroPool: [[TitleRef]] = []
 
     /// What the profile browses with: made when its Home loads, gone when it leaves.
     private(set) var browse: BrowseSession?
@@ -575,7 +575,7 @@ public final class AppModel {
         var next = HomeContent()
         next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
         next.saved = libraryUnread ? home.saved : savedTitles()
-        async let picked = heroPicks(p)
+        async let picked = heroPicks()
         let rows = await catalogueRows(found)
         allRows = rows
         heroPool = await picked
@@ -736,19 +736,9 @@ public final class AppModel {
     }
 
     /// The titles for the big picture, by Settings' choice of where they come from; the addons' own first row otherwise.
-    private func heroPicks(_ p: Profile) async -> [TitleRef] {
+    private func heroPicks() async -> [[TitleRef]] {
         guard let b = browse, let feed = HeroFeed(rawValue: setting("heroFeed")?.string ?? "trending"), feed != .classic else { return [] }
-        let trackers = trackers, outside = outside
-        // Home doesn't wait long for it.
-        let task = Task { () -> [TitleRef] in
-            let found = await b.browsing.hero(feed, profile: p.syncId, trackers: trackers, outside: outside).prefix(16).map(TitleRef.init)
-            var out: [TitleRef] = []
-            for t in found { out.append(await b.resolved(t)) }
-            return out
-        }
-        let late = Task { try await Task.sleep(for: .seconds(4)); task.cancel() }
-        defer { late.cancel() }
-        return await task.value
+        return await extras.hero.lists(feed, b)
     }
 
     /// Home is kept to some languages: the titles whose own isn't known are asked about, then sorted out together.
@@ -797,13 +787,13 @@ public final class AppModel {
 
     private func hero(_ rows: [ShelfRow]) -> [TitleRef] {
         let seen = flag("hideWatchedInHero") ? seenTitles : [], released = flag("hideUnreleased"), now = nowMs()
-        func pick(_ list: [TitleRef]) -> [TitleRef] {
-            Array(list.filter { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }.prefix(6))
+        func pick(_ lists: [[TitleRef]]) -> [TitleRef] {
+            heroTurns(lists, id: \.id) { $0.backdrop != nil && !seen.contains($0.id) && !(released && comesLater(released: $0.released, year: $0.releaseInfo, now: now)) }
         }
         // A row picked on Home itself, before what Settings say.
-        if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick(row.items), !own.isEmpty { return own }
+        if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick([row.items]), !own.isEmpty { return own }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick(rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? [])
+        return pool.count >= 4 ? pool : pick([rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? []])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched.

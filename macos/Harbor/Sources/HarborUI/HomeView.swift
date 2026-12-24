@@ -19,7 +19,7 @@ struct HomeView: View {
                     if viewport.width > 0 {
                         if first { again(sizes).padding(.top, 72) }
                         if hero.isEmpty { PageHeading(title: Place.home.title) } else {
-                            HeroView(model: model, items: hero, height: heroHeight(viewport.height), nav: nav)
+                            HeroView(model: model, items: hero, height: heroHeight(viewport.height), nav: nav, home: true)
                                 .overlay(alignment: .top) { if first { LinearGradient(colors: [Theme.canvas, Theme.canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 90).underSidebar().allowsHitTesting(false) } }
                                 .overlay(alignment: .topTrailing) { if model.arranging { hidesHero.padding(.top, first ? 24 : 60).padding(.trailing, Theme.pageInset).transition(.opacity) } }
                                 .padding(.bottom, -8).id(HeroView.row)
@@ -159,89 +159,6 @@ struct ContinueRow: View {
     }
 }
 
-/// The top of Home: a title's backdrop, its logo, a line about it and Play. Changes every 13 seconds.
-struct HeroView: View {
-    let model: AppModel
-    let items: [TitleRef]
-    let height: CGFloat
-    let nav: CardNav
-    @State private var index = 0
-    /// What is left of the slide's time: it stands still while its trailer plays.
-    @State private var left = Self.period
-    @State private var trailer = BackdropTrailer()
-
-    static let row = "hero"
-    static let buttons = ["play", "info"]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.cardLook) private var look
-    private static let period = 13.0
-
-    var body: some View {
-        let item = items[min(index, items.count - 1)]
-        ZStack(alignment: .bottomLeading) {
-            ZStack {
-                RemoteImage(heroArt(item.backdrop, full: look.fullHero), width: look.fullHero ? 1920 : 1280, height: height)
-                    .frame(minWidth: 0, maxWidth: .infinity)
-                    .frame(height: height)
-                    .clipped()
-                    .id(item.id)
-                    .transition(.opacity)
-                BackdropReel(trailer: trailer).frame(height: height)
-                HeroShade(strength: look.heroShadow)
-            }
-            .frame(height: height)
-            .clipped()
-            .underSidebar()
-            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
-                           startPoint: .leading, endPoint: .trailing)
-                .opacity(look.heroShadow)
-                .underSidebar()
-            VStack(alignment: .leading, spacing: CGFloat(18).fitted) {
-                TitlePlate(title: item, logoHeight: 120, logoWidth: 460, fontSize: 60).padding(.trailing, Theme.pageInset)
-                if let d = item.description, !d.isEmpty {
-                    Text(d)
-                        .font(.system(size: max(13, CGFloat(16).fitted)))
-                        .foregroundStyle(Theme.ink.opacity(0.86))
-                        .lineLimit(3)
-                        .frame(maxWidth: CGFloat(560).fitted, alignment: .leading)
-                        .padding(.trailing, Theme.pageInset)
-                }
-                HStack(spacing: 12) {
-                    ArtAction(id: CardID(row: Self.row, item: "play"), nav: nav, primary: true, title: model.playWord(item), symbol: "play.fill") { model.playTitle(item) }
-                    ArtAction(id: CardID(row: Self.row, item: "info"), nav: nav, title: tr("More info"), symbol: "info.circle") { model.open(item) }
-                }
-                .onHover { trailer.held = $0 }
-                .padding(.top, 6)
-            }
-            .id(item.id)
-            .transition(.opacity)
-            .padding(.leading, Theme.pageInset)
-            .padding(.bottom, 36)
-        }
-        .frame(height: height)
-        // A hairline of artwork shows along the bottom edge otherwise; cover it.
-        .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
-        .animation(reduceMotion ? Motion.reduced : .easeInOut(duration: 0.8), value: index)
-        .overlay(alignment: .bottomTrailing) {
-            TrailerSoundButton(model: model, trailer: trailer, title: item, place: .home).padding(.trailing, 24).padding(.bottom, 20)
-        }
-        .runsTrailer(trailer, .home, model: model, title: item, wanted: model.settings?["heroTrailers"]?.bool == true && inFront)
-        .task(id: items.map(\.id)) { ImageCache.shared.prefetch(items.compactMap { heroArt($0.backdrop, full: look.fullHero) }, pixels: ImageCache.bucket((look.fullHero ? 1920 : 1280) * 2)) }
-        .task(id: Turn(index: index, still: trailer.showing || !inFront)) {
-            guard !(trailer.showing || !inFront), items.count > 1 else { return }
-            let began = Date()
-            try? await Task.sleep(for: .seconds(left))
-            guard !Task.isCancelled else { left = max(1, left - Date().timeIntervalSince(began)); return }
-            left = Self.period
-            trailer.reel.close()
-            index = (index + 1) % items.count
-        }
-    }
-
-    private struct Turn: Equatable { var index: Int; var still: Bool }
-    private var inFront: Bool { model.pages.isEmpty && !model.playerCovers && model.trailer == nil && model.phase == .main }
-}
-
 /// A picture going over into the page beneath it. Eased at both ends: a straight ramp shows as a line
 /// where it ends.
 struct HeroShade: View {
@@ -262,13 +179,15 @@ struct ArtAction: View {
     let id: CardID
     let nav: CardNav
     var primary = false
+    /// The keys reach this one and not another that is leaving.
+    var live = true
     let title: String
     let symbol: String
     let action: () -> Void
     @Environment(\.compactActions) private var compact
 
     var body: some View {
-        let _ = nav.pressing(id, action)
+        let _ = live ? nav.pressing(id, action) : ()
         Button(action: action) { Label(title, systemImage: symbol) }
             .buttonStyle(OnArtButton(primary: primary))
             .help(compact && !primary ? title : "").accessibilityLabel(title)
@@ -285,6 +204,7 @@ struct TitlePlate: View {
     var logoHeight: CGFloat = 124
     var logoWidth: CGFloat = 440
     var fontSize: CGFloat = 64
+    var nameWidth: CGFloat = 640
     /// The one that couldn't be had; another may come.
     @State private var failed: String?
 
@@ -299,7 +219,7 @@ struct TitlePlate: View {
                 .foregroundStyle(Theme.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-                .frame(maxWidth: CGFloat(640).fitted, alignment: .leading)
+                .frame(maxWidth: nameWidth.fitted, alignment: .leading)
                 .transition(.opacity)
         }
     }

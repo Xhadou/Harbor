@@ -218,7 +218,7 @@ private struct FeedRows: View {
     private var lines: () -> [CardNav.Line] {
         { [self] in
             var out: [CardNav.Line] = []
-            if !feed.hero.isEmpty, !look.hidden.contains(Self.featured) { out.append(.init(row: HeroView.row, items: HeroView.buttons)) }
+            if !feed.hero.isEmpty, !look.hidden.contains(Self.featured) { out.append(.init(row: HeroView.row, items: HeroView.buttons(opens: place == .anime))) }
             if surprises { out.append(SurpriseRow.line) }
             if sails.count >= VoyageCard.fewest { out += VoyageCard.lines(voyage, viewport.width - Theme.pageInset * 2) }
             if place == .anime { out.append(.init(row: AnimePicksModel.row, items: session.picks.items.map(\.id))) }
@@ -284,7 +284,7 @@ private struct FeedRows: View {
         } else if feed.hero.isEmpty || look.hidden.contains(Self.featured) {
             PageHeading(title: place.title).id("top").transition(.opacity)
         } else {
-            HeroView(model: model, items: feed.hero, height: height, nav: nav)
+            HeroView(model: model, items: feed.hero, height: height, nav: nav, opens: place == .anime)
                 .overlay(alignment: .topTrailing) {
                     HStack(spacing: 10) {
                         if place == .discover, arranging {

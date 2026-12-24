@@ -50,6 +50,7 @@ enum DevDrive {
         case "release" where n.count >= 2: mouse(.leftMouseUp, n[0], n[1])
         case "right" where n.count >= 2: mouse(.rightMouseDown, n[0], n[1]); await pause(); mouse(.rightMouseUp, n[0], n[1])
         case "move" where n.count >= 2: mouse(.mouseMoved, n[0], n[1])
+        case "hover" where n.count >= 2: hover(n[0], n[1])
         case "point":
             guard let cards else { return }
             let all = cards.lines()
@@ -144,6 +145,31 @@ enum DevDrive {
     private static var window: NSWindow? { NSApp.windows.filter { $0.isVisible && $0.canBecomeMain }.max { $0.frame.width < $1.frame.width } }
     private static var popover: NSWindow? { NSApp.windows.first { $0.isVisible && $0.parent != nil && String(describing: Swift.type(of: $0)).contains("Popover") } }
     private static func pause() async { try? await Task.sleep(for: .milliseconds(16)) }
+
+    /// The pointer standing somewhere, told to the views themselves: a window behind others hears nothing of it.
+    private static func hover(_ x: Double, _ y: Double) {
+        guard let window, let top = window.contentView?.superview else { return }
+        let at = CGPoint(x: x, y: window.frame.height - y)
+        guard let e = NSEvent.mouseEvent(with: .mouseMoved, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0) else { return }
+        var next = [top]
+        while let v = next.popLast() {
+            next += v.subviews
+            guard !v.isHiddenOrHasHiddenAncestor else { continue }
+            for a in v.trackingAreas {
+                guard let owner = a.owner as? NSResponder else { continue }
+                let r = a.options.contains(.inVisibleRect) ? v.visibleRect : a.rect, key = ObjectIdentifier(a)
+                let inside = v.convert(r, to: nil).contains(at)
+                if inside, hovered.insert(key).inserted, let n = crossed(.mouseEntered, at, window, a) { owner.mouseEntered(with: n) }
+                if inside, a.options.contains(.mouseMoved) { owner.mouseMoved(with: e) }
+                if !inside, hovered.remove(key) != nil, let n = crossed(.mouseExited, at, window, a) { owner.mouseExited(with: n) }
+            }
+        }
+    }
+
+    private static var hovered: Set<ObjectIdentifier> = []
+    private static func crossed(_ t: NSEvent.EventType, _ at: CGPoint, _ w: NSWindow, _ a: NSTrackingArea) -> NSEvent? {
+        NSEvent.enterExitEvent(with: t, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, trackingNumber: Int(bitPattern: Unmanaged.passUnretained(a).toOpaque()), userData: nil)
+    }
 
     private static func mouse(_ type: NSEvent.EventType, _ x: Double, _ y: Double, _ count: Int = 1) {
         guard let main = window else { return }
