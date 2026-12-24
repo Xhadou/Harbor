@@ -87,4 +87,14 @@ struct SourcesTests {
         #expect(f.allows(rows([source("Film 1080p")])[0], AppModel()))
         #expect(f.trouble == nil)
     }
+
+    @Test func theChosenSourceIsWhatIsPlayedFromWhereItWasLeft() {
+        let app = AppModel(), all = [source("Show S02E04 1080p"), source("Show S02E04 2160p", addon: "Lantern")]
+        let e = Video(id: "tt9:2:4", title: "Four", season: 2, episode: 4)
+        app.play(all[1], for: SourcesRequest(title: TitleRef(id: "tt9", type: "series", name: "Show"), videoId: e.id, episode: e, startMs: 90_000), meta: nil, others: all)
+        let now = app.playback
+        #expect(now?.title.id == "tt9" && now?.videoId == "tt9:2:4")
+        #expect(now?.source == all[1].parsed && now?.addon == "Lantern")
+        #expect(now?.startMs == 90_000)
+    }
 }
