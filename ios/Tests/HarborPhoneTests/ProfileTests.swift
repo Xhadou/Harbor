@@ -17,7 +17,9 @@ private final class FaceMemory: FaceKeys {
     func clear() { all.withLock { $0 = [:] } }
 }
 
+/// One after another: there is one film, and one place that holds it.
 @MainActor
+@Suite(.serialized)
 struct ProfileTests {
     private let app = AppModel()
     private let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true)
@@ -193,14 +195,14 @@ struct ProfileTests {
         app.play(ScoredStream(parsed: StreamParser.parse(film), score: 0, reasons: [], tier: .rough), for: SourcesRequest(title: TitleRef(id: "tt1", type: "movie", name: "Film"), videoId: "tt1"), meta: nil, others: [])
         #expect(app.playback != nil)
     }
-    private func used(_ seconds: Int, _ app: AppModel) { app.store.set(CurfewRecord(day: CurfewCount.today(), seconds: seconds, unlocked: false).write(), for: "curfew.\(limited.syncId)") }
+    private func used(_ seconds: Int, _ app: AppModel, daysAhead: Double = 0) { app.store.set(CurfewRecord(day: CurfewCount.today(Date() + daysAhead * 86_400), seconds: seconds, unlocked: false).write(), for: "curfew.\(limited.syncId)") }
     private func isIn(_ app: AppModel) async {
         app.takeProfiles([me, limited])
         app.enter(limited)
         await until { app.phase == .main }
     }
     private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
-    private func shown(_ app: AppModel) -> Drawn { Drawn(CurfewDoor(app: app) { Color(red: 1, green: 0, blue: 0) }.environment(app), CGSize(width: 160, height: 240)) }
+    private func shown(_ app: AppModel, _ curfew: Curfew) -> Drawn { Drawn(CurfewDoor(app: app, count: curfew.count) { Color(red: 1, green: 0, blue: 0) }.environment(app), CGSize(width: 160, height: 240)) }
 
     @Test func onlyAFilmThatIsOpenCounts() async {
         await isIn(app)
@@ -225,7 +227,7 @@ struct ProfileTests {
         app.leavePlayer = { left += 1 }
         plays(app)
         app.desk.tell("A word", "")
-        let page = shown(app)
+        let curfew = Curfew(app), page = shown(app, curfew)
         #expect(await page.shows { $0.red > 1000 })
         await until { app.playback == nil }
         #expect(app.playback == nil && left == 1 && app.desk.question == nil)
@@ -234,6 +236,71 @@ struct ProfileTests {
         plays(app)
         await until { app.playback == nil }
         #expect(app.playback == nil)
+    }
+
+    @Test func aClockSetBackBringsNoNewDay() async {
+        await isIn(app)
+        let count = CurfewCount(app)
+        used(1800, app, daysAhead: 1)
+        count.begin(limited)
+        #expect(count.over)
+        count.tick(limited)
+        #expect(count.over && count.record.seconds == 1800)
+        // The next day does.
+        used(1800, app, daysAhead: -1)
+        count.tick(limited)
+        count.begin(limited)
+        #expect(!count.over && count.record.seconds == 0)
+    }
+
+    /// Another account takes over: the model before is let go with its counting.
+    @Test func aCountLetGoStops() async {
+        await isIn(app)
+        plays(app)
+        var curfew: Curfew? = Curfew(app)
+        weak var count = curfew?.count
+        await until { (count?.record.seconds ?? 0) > 0 }
+        #expect(count != nil)
+        curfew = nil
+        await until { count == nil }
+        #expect(count == nil)
+    }
+
+    /// Nothing is drawn here, as with Harbor out of sight.
+    enum Unseen: CaseIterable { case onItsPage, inTheWindow, heardOnly }
+    @Test(arguments: Unseen.allCases) func theLimitEndsAFilmWhoseAppIsOutOfSight(how: Unseen) async throws {
+        await isIn(app)
+        plays(app)
+        var film = try #require(app.playback)
+        film.url = try AwayAndBackTests.file(seconds: 200); film.source = nil; film.startMs = 20_000
+        let m = FilmKeeper.shared.film(film, app)
+        await until { m.state.position >= 20 }
+        // Read as it closes: this profile has no account the row could come back from.
+        var place = 0
+        let leave = app.leavePlayer
+        app.leavePlayer = { [app] in leave?(); place = app.home.continueWatching.first { $0.title.id == "tt1" }?.offsetMs ?? 0 }
+        let window = m.pip
+        switch how {
+        case .onItsPage: break
+        case .inTheWindow:
+            m.player.windowChanged?(true)
+            app.playingAside = true
+            #expect(window.on)
+        case .heardOnly:
+            m.player.hear(.leaves); m.player.hear(.gone)
+            await until { m.state.paused }
+            m.player.play()
+            await until { !m.state.paused }
+            #expect(m.player.soundAlone && !m.state.paused)
+        }
+        used(1799, app)
+        let curfew = Curfew(app)
+        await until { m.closed }
+        #expect(m.closed && app.playback == nil && FilmKeeper.shared.model == nil && !app.playingAside && curfew.count.over)
+        #expect((20_000...40_000).contains(place))
+        await until { m.state.closed }
+        #expect(m.state.closed)
+        if !m.closed { m.close() }
     }
 
     /// The film itself, as the player's page runs it: gone, with its place kept.
@@ -255,7 +322,7 @@ struct ProfileTests {
         used(1800, app)
         let next = AppModel()
         await isIn(next)
-        let page = shown(next)
+        let curfew = Curfew(next), page = shown(next, curfew)
         #expect(await page.shows { $0.red == 0 })
         plays(next)
         await until { next.playback == nil }

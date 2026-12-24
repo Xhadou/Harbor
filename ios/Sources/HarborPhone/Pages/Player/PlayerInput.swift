@@ -54,14 +54,13 @@ final class PlayerInput {
     }
 }
 
-extension PlayerModel {
-    /// Kept as the film goes out of sight, not only when it is closed: iOS may end the app before that.
-    fileprivate func keepPlace() {
-        let app = UIApplication.shared, held = Held()
-        held.id = app.beginBackgroundTask { held.end() }
-        save()
+extension AppModel {
+    /// iOS stops an app that is out of sight and silent: not before the film's place has reached the account.
+    func staysTillSaved() {
+        let held = Held()
+        held.id = UIApplication.shared.beginBackgroundTask { held.end() }
         Task {
-            await appModel?.progressSaved()
+            await progressSaved()
             held.end()
         }
     }
@@ -69,6 +68,14 @@ extension PlayerModel {
     @MainActor private final class Held {
         var id = UIBackgroundTaskIdentifier.invalid
         func end() { UIApplication.shared.endBackgroundTask(id); id = .invalid }
+    }
+}
+
+extension PlayerModel {
+    /// Kept as the film goes out of sight, not only when it is closed: iOS may end the app before that.
+    fileprivate func keepPlace() {
+        save()
+        appModel?.staysTillSaved()
     }
 
     /// An HDR film goes to the screen as HDR where that is asked for and the screen can; else it is mapped down.
@@ -139,7 +146,8 @@ final class PictureInPicture {
             model.player.aside = true
             withAnimation(Motion.film) { app.playingAside = true }
         }
-        if app.settings?["subShowInPip"]?.bool == false { model.player.set("sub-visibility", on ? "no" : "yes") }
+        // Back in any case: the setting may have been changed while the window was there.
+        if !on || app.settings?["subShowInPip"]?.bool == false { model.player.set("sub-visibility", on ? "no" : "yes") }
         model.showSecondByPlayer()
     }
 
