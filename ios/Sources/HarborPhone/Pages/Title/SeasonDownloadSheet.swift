@@ -19,7 +19,8 @@ struct SeasonDownloadSheet: View {
                     }
                     MainButton(tr("Download this season"), symbol: "arrow.down") { go { $0.takeEach() } }
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
+                // Clear of the row's round corner, which cuts what is in it.
+                .listRowInsets(EdgeInsets(top: 14, leading: 4, bottom: 8, trailing: 4))
             }
             .listRowBackground(Color.clear)
             if let packs = season?.packs, !packs.isEmpty {
@@ -34,7 +35,7 @@ struct SeasonDownloadSheet: View {
                     .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
         }
-        .listStyle(.insetGrouped).scrollContentBackground(.hidden).contentMargins(.top, 6, for: .scrollContent).scrollEdgeEffectHidden(true, for: .top)
+        .listStyle(.insetGrouped).scrollContentBackground(.hidden).contentMargins(.top, 0, for: .scrollContent)
         .task {
             let s = season ?? SeasonDownload(app: app, request: request)
             season = s
