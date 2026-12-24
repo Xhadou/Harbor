@@ -7,7 +7,8 @@ import SwiftUI
 final class PersonModel {
     enum State: Equatable { case loading, ready, missing, failed(BrowseFailure) }
 
-    let ref: PersonRef
+    /// Opened by a link, it has a number alone until the page is here.
+    private(set) var ref: PersonRef
     private(set) var state = State.loading
     private(set) var page: PersonPage?
     private(set) var rank: Int?
@@ -64,7 +65,12 @@ final class PersonModel {
             guard let p = try await session.people.person(ref.number) else { withAnimation(Motion.quick) { state = .missing }; return }
             let parts = await Task.detached(priority: .userInitiated) { (Credits(p.knownFor), Credits(p.topPerformances), p.bioParts) }.value
             seen = p.completion { m in session.isWatched(TitleRef(m)) }
-            let honours = await won
+            var honours = await won
+            if ref.name.isEmpty {
+                ref.name = p.name; ref.photo = p.photo
+                session.met = ref
+                if !session.isKid { honours = await session.extras.history.of(person: p.name) }
+            }
             withAnimation(Motion.quick) {
                 page = p
                 (knownFor, best, bio) = parts

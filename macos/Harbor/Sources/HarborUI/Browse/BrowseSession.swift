@@ -27,6 +27,8 @@ final class BrowseSession {
     @ObservationIgnored private let service: String
     @ObservationIgnored let episodes: EpisodeBook
     @ObservationIgnored let http: HTTPClient
+    /// The last person whose page a link opened by number alone: who that turned out to be.
+    var met: PersonRef?
     /// What the cards say of their titles.
     @ObservationIgnored private(set) lazy var cards = CardDesk(self, settings: settings, local: local)
     @ObservationIgnored private let local: LocalFiles

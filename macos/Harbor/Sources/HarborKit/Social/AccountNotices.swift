@@ -3,7 +3,7 @@ import Foundation
 /// What the account tells its owner: friend requests, collections friends sent, messages from
 /// Harbor (lib/social/notifications.ts, friends.ts, collection-share.ts).
 public struct AccountNotice: Hashable, Sendable, Identifiable {
-    public enum Kind: String, Sendable { case friendRequest = "friend-request", friendAccepted = "friend-accepted", collection = "collection-share", system, other }
+    public enum Kind: String, Sendable { case friendRequest = "friend-request", friendAccepted = "friend-accepted", collection = "collection-share", badge = "badge-received", system, other }
     public var id: String
     public var kind: Kind
     /// The service's own sentence.
@@ -11,15 +11,30 @@ public struct AccountNotice: Hashable, Sendable, Identifiable {
     public var target: String?
     public var at: Date?
     public var read: Bool
+    /// A badge the account got: its name, and the name or the address of its picture.
+    public var badge: String?
+    var icon: String?
 
     init?(_ j: JSON) {
         guard let o = j.object, let id = o.string("id") else { return nil }
         self.id = "s:\(id)"
-        kind = o.string("type").flatMap(Kind.init) ?? .other
+        let type = o.string("type")
+        kind = type == "badge-earned" ? .badge : type.flatMap(Kind.init) ?? .other
+        if kind == .badge { badge = o.object("data")?.content("name"); icon = o.object("data")?.content("icon") ?? badge }
         text = [o.content("title"), o.content("body")].compactMap { $0 }.joined(separator: "\n")
         target = o.content("entityId")
         at = Self.date(o["createdAt"])
         read = o.bool("read") ?? false
+    }
+
+    private static let badges: Set<String> = ["addon_developer_v2", "admin", "beta", "community_manager", "content_creator", "contri", "dev", "donator", "moderator", "og", "stremio_supporter", "tester",
+                                              "theme_creator", "top_donator", "top_theme_creator", "translator", "verified", "vip"]
+
+    /// The badge's picture (badge-catalog.ts).
+    public func picture(api: String) -> String? {
+        guard let i = icon?.trimmed else { return nil }
+        if Self.badges.contains(i.lowercased()) { return "\(api)/themes/api/images/badges/\(i.lowercased()).webp" }
+        return i.lowercased().hasPrefix("https://") || i.lowercased().hasPrefix("http://") ? i : nil
     }
 
     static func date(_ j: JSON?) -> Date? {

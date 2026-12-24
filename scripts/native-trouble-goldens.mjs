@@ -48,7 +48,15 @@ const app = [
   entry(start + 5000, 12.49, "app", "GET", addresses[0], "404", 0),
 ];
 const page = Array.from({ length: 45 }, (_, i) =>
-  entry(start + i * 37, 20 + i * 7.5, "page", "img", addresses[1], i % 9 ? "200" : "", 1024 * 40 * i),
+  entry(
+    start + i * 37,
+    20 + i * 7.5,
+    "page",
+    "img",
+    addresses[1],
+    i % 9 ? "200" : "",
+    1024 * 40 * i,
+  ),
 ).reverse();
 const base = {
   capacity: { app: 300, page: 300 },
@@ -78,7 +86,10 @@ const out =
     null,
     1,
   ) + "\n";
-const file = new URL("../macos/Harbor/Tests/HarborKitTests/Fixtures/request-log.json", import.meta.url);
+const file = new URL(
+  "../macos/Harbor/Tests/HarborKitTests/Fixtures/request-log.json",
+  import.meta.url,
+);
 if (process.argv.includes("--check")) {
   if (readFileSync(file, "utf8") !== out) {
     console.error("request-log.json is out of date");

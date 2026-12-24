@@ -37,6 +37,40 @@ public struct DiscordRules: Equatable, Sendable {
             self.init("Browsing \(title)", state: [year, movie ? "Movie" : "Series"].compactMap { $0 }.joined(separator: " · "),
                       picture: poster, pictureText: year.map { "\(title) (\($0))" } ?? title)
         }
+
+        public init(_ a: Award) {
+            let film = switch a.type {
+            case "oscar": "Oscars"
+            case "emmy": "Emmys"
+            case "golden_globe": "Golden Globes"
+            case "bafta": "BAFTAs"
+            case "sag": "SAG Awards"
+            case "critics_choice": "Critics' Choice Awards"
+            case "cannes": "Cannes Awards"
+            case "venice": "Venice Awards"
+            case "berlin": "Berlin Awards"
+            default: "Awards"
+            }
+            let name = a.isAnime ? a.name : film
+            self.init("Browsing \(name)", state: "Awards", pictureText: name)
+        }
+
+        /// `kind` is "movie" or "tv".
+        public init(_ f: TitleFilter, kind: String) {
+            let all = kind == "movie" ? "movies" : "shows"
+            switch f {
+            case .year(let y): self.init("Browsing \(y) \(all)")
+            case .runtime(let m): self.init("Browsing \(all) around \(m) min")
+            case .country(_, let n): self.init("Browsing \(all) from \(n)", pictureText: n)
+            case .genre(_, let n), .studio(_, let n), .network(_, let n), .language(_, let n): self.init("Browsing \(n) \(all)", pictureText: n)
+            }
+        }
+
+        /// `photo` is one of TMDB's addresses, of any size.
+        public init(person name: String, photo: String?) {
+            let file = photo.flatMap { p in p.hasPrefix("https://image.tmdb.org/t/p/") ? p.split(separator: "/").last.map { "https://image.tmdb.org/t/p/w300/\($0)" } : nil }
+            self.init(name.isEmpty ? "Looking someone up" : name, state: "Cast & crew", picture: file, pictureText: name.isEmpty ? nil : name)
+        }
     }
 
     public struct Shown: Equatable, Sendable {

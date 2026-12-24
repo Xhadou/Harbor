@@ -18,7 +18,7 @@ struct EditProfileScreen: View {
     @State private var nav = CardNav()
     @FocusState private var focused: Bool
     @FocusState private var field: Field?
-    enum Field { case alias, slogan, pronouns, about }
+    enum Field { case alias, slogan, pronouns, about, address }
 
     private var desk: SocialDesk { model.extras.social }
 
@@ -68,6 +68,7 @@ struct EditProfileScreen: View {
     private func general(_ width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             SettingHeading(title: tr("General"), subtitle: tr("Your name and the details shown at the top of your profile."))
+            if let page { PhotoPart(model: model, page: page) }
             line(tr("Alias"), "\(alias.count)/32", tr("Display name"), $alias, .alias, 32)
             line(tr("Status"), tr("Shows as a bubble on your profile"), tr("Here for the late-night sci-fi"), $slogan, .slogan, 100)
             HStack(alignment: .top, spacing: 16) {
@@ -84,11 +85,7 @@ struct EditProfileScreen: View {
                 }
             }
             titled(tr("About"), "\(about.count)/500") {
-                TextEditor(text: $about).font(.system(size: 14)).foregroundStyle(Theme.ink).scrollContentBackground(.hidden).focused($field, equals: .about)
-                    .padding(.horizontal, 7).padding(.vertical, 8).frame(height: 130).background(Theme.fillWell, in: .rect(cornerRadius: Theme.controlRadius))
-                    .onChange(of: about) { _, s in if s.count > 500 { about = String(s.prefix(500)) } }
-                    .onExitCommand { field = nil; focused = true }
-                    .accessibilityLabel(tr("About"))
+                AboutEditor(model: model, text: $about, field: $field, most: 500) { field = nil; focused = true }
             }
         }
     }

@@ -206,6 +206,8 @@ public struct RoomSettings: Hashable, Sendable {
     public var hostOnly: Bool
     public var drop: DropPolicy
     public var historyOpen: Bool
+    /// The others see this pointer, and this viewer theirs.
+    public var pointers: Bool
 
     public init(settings s: JSON.Object?) {
         relay = Self.current(s?["togetherRelayUrl"]?.string?.trimmed ?? "")
@@ -214,6 +216,7 @@ public struct RoomSettings: Hashable, Sendable {
         hostOnly = s?["togetherHostOnlyControls"]?.bool ?? false
         drop = s?["togetherDropPolicy"]?.string.flatMap(DropPolicy.init(rawValue:)) ?? .keepPlaying
         historyOpen = s?["togetherChatHistoryOpen"]?.bool ?? false
+        pointers = s?["togetherShareCursors"]?.bool ?? true
     }
 
     public static let publicRelay = "wss://harbor-relay.foreverwillin1.workers.dev"

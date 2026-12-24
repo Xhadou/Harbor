@@ -46,8 +46,13 @@ final class DiscordDesk {
             return .init(title: t.name, year: t.releaseInfo, movie: t.isMovie, poster: t.poster)
         case .episode(let e): return .init(title: e.title.name, year: e.title.releaseInfo, movie: false, poster: e.title.poster)
         case .sources: return .init("Picking a stream")
-        case .person(let p): return .init(p.name.isEmpty ? "Looking someone up" : p.name, state: "Cast & crew", pictureText: p.name)
-        case .search, .list, .people, .saga, .collection, .queue, .facts, .curated, .award, .brands, .folder, .folderList: return .init("Browsing Discover")
+        case .person(var p):
+            if p.name.isEmpty, let met = app.browse?.met, met.number == p.number { p = met }
+            return .init(person: p.name, photo: p.photo)
+        case .award(let a): return .init(a)
+        case .list(.filter(let f, let kind)): return .init(f, kind: kind)
+        case .queue: return .init("Checking the queue")
+        case .search, .list, .people, .saga, .collection, .facts, .curated, .brands, .folder, .folderList: return .init("Browsing Discover")
         case .service(let s): return .init("Browsing \(s.name)")
         case .profile, .editProfile: return .init("Browsing their library")
         case .stats, .group, .groupList: return .init("Browsing their library")

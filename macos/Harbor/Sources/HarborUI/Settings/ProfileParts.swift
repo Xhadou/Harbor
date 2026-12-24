@@ -305,25 +305,7 @@ struct ProfileFields: View {
 
     private func pickPicture() {
         let model = model, p = profile
-        model.center.ask { close in
-            PicturePicker(profile: p, own: { png in
-                close()
-                OwnPictures.shared.put(png, for: p.syncId)
-                model.extras.identity.picture(png, of: p)
-                if p.isPrimary { model.extras.social.pictureChanged(own: true) }
-            }, pick: { picture in
-                close()
-                OwnPictures.shared.put(nil, for: p.syncId)
-                let id = p.syncId, colour = p.color
-                Task {
-                    await model.edit { doc, now in
-                        guard let picture else { return setProfileColour(doc, syncId: id, colour: colour, now: now) }
-                        return setProfilePicture(doc, syncId: id, avatar: picture, now: now)
-                    }
-                    if p.isPrimary { model.extras.social.pictureChanged() }
-                }
-            }, close: close)
-        }
+        model.center.ask { close in model.picturePicker(for: p, close: close) }
     }
 
     private func rename() {
@@ -429,7 +411,7 @@ private struct ColourDots: View {
 }
 
 /// The bundled pictures in a grid; arrow keys move, Return picks.
-private struct PicturePicker: View {
+struct PicturePicker: View {
     let profile: Profile
     let own: (Data) -> Void
     let pick: (String?) -> Void

@@ -117,7 +117,7 @@ struct PartyPanel: View {
     @ViewBuilder private var room: some View {
         let snapshot = party.room
         if RoomSettings.outdated(relay: party.relay, version: snapshot.relayVersion) {
-            note("Relay outdated. Your self-hosted relay is running an older version.")
+            oldRelay
         }
         if party.canReturn, let film = snapshot.state?.film { back(film) }
         HStack {
@@ -148,8 +148,34 @@ struct PartyPanel: View {
         VStack(spacing: 10) {
             if party.hosting { hostOptions }
             choice("clock.arrow.circlepath", tr("Keep chat history open"), tr("Shows earlier messages over the video"), "togetherChatHistoryOpen", party.settings.historyOpen)
+            choice("cursorarrow", tr("Show cursors"), "", "togetherShareCursors", party.settings.pointers)
         }
         wide(tr("Leave room"), icon: "rectangle.portrait.and.arrow.right", bright: false) { withAnimation(Motion.quick) { party.leave() } }
+    }
+
+    /// Harbor's own relay is kept new by Harbor; this one is for its owner to deploy again (relay-update-banner.tsx).
+    private var oldRelay: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "exclamationmark.arrow.circlepath").font(.system(size: 14, weight: .medium)).foregroundStyle(Color(hex: 0xF5B83D)).padding(.top, 1)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr("Relay outdated. Your self-hosted relay is running an older version.")).font(.system(size: 13, weight: .semibold))
+                    note("Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own.")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            // Over a film there is no Settings to go to.
+            if party.app.canOpenSettings {
+                Chip(title: tr("Open relay settings")) {
+                    let app = party.app
+                    party.panelOpen = false
+                    if app.center.isOpen { app.center.show(page: "relay", tab: nil) } else { app.openSettings(page: "relay") }
+                }
+                .padding(.leading, 27)
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(0.08)))
     }
 
     private func back(_ film: RoomFilm) -> some View {
@@ -228,7 +254,7 @@ struct PartyPanel: View {
             Image(systemName: icon).font(.system(size: 13)).frame(width: 18).foregroundStyle(.white.opacity(0.75))
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1)
-                Text(detail).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                if !detail.isEmpty { Text(detail).font(Typeface.caption).foregroundStyle(.white.opacity(0.55)).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 6)
             Toggle(title, isOn: Binding(get: { on }, set: { party.app.change(key, .bool($0)) })).toggleStyle(.switch).controlSize(.mini).labelsHidden()
@@ -285,7 +311,7 @@ struct PartyPanel: View {
     private static let notes = [
         trKey("A relay is a tiny Cloudflare Worker that passes play/pause/seek messages between you and your friends. No video data ever touches it. Deploy your own in one click (free tier is plenty), or paste a friend's invite link to use theirs."),
         trKey("That isn't a room code or an invite link."),
-        trKey("Relay outdated. Your self-hosted relay is running an older version."),
+        trKey("Redeploy it to get the latest Watch Together fixes. Harbor's public relay updates on its own."),
         trKey("Anyone who opens this link in Harbor gets the relay URL and room code set automatically."),
         trKey("Once you're in a room you can copy a link that joins anyone instantly: it sets the relay URL and the room code in one click."),
     ]

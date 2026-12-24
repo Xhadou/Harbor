@@ -52,6 +52,10 @@ final class Party {
         var lane: Int
     }
 
+    /// The others' pointers, and who draws them: they come many times a second, so no view waits on them.
+    @ObservationIgnored private(set) var pointers = RoomPointers()
+    @ObservationIgnored var pointed: (() -> Void)?
+
     @ObservationIgnored weak var player: PlayerModel?
     /// What the player has open, by the room's name for it, and what was opened to follow a host.
     @ObservationIgnored private var openKey: String?
@@ -165,6 +169,8 @@ final class Party {
         openKey = nil
         followed = nil
         toldPlace = nil
+        pointers.clear()
+        pointed?()
     }
 
     /// The profile goes, and its party with it: that is one person's, and never a kid's. Offered
@@ -436,12 +442,23 @@ final class Party {
         case .left(let p):
             seen[p.id] = nil
             places[p.id] = nil
+            prunePointers()
             withAnimation(Motion.quick) { gone = p }
             after("gone", 4) { $0.gone = nil }
         case .presence(let from, let at, let place):
             seen[from] = at
             if places[from] != place { places[from] = place }
+        case .pointer(let p):
+            guard settings.pointers else { return }
+            pointers.take(p, now: Date().timeIntervalSince1970 * 1000)
+            pointed?()
         }
+    }
+
+    private func prunePointers() {
+        guard !pointers.isEmpty else { return }
+        pointers.prune(keeping: Set(room.people.map(\.id)), now: Date().timeIntervalSince1970 * 1000)
+        pointed?()
     }
 
     private func after(_ what: String, _ seconds: Double, _ change: @escaping @MainActor (Party) -> Void) {
@@ -465,6 +482,7 @@ final class Party {
                 guard let self else { return }
                 self.now = Date().timeIntervalSince1970 * 1000
                 if self.joined {
+                    self.prunePointers()
                     let place = self.place
                     if n % 6 == 0 || place != self.toldPlace { self.client?.presence(place); self.toldPlace = place }
                     if n % 60 == 2 { self.keep() }

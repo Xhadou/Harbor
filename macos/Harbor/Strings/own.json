@@ -7517,5 +7517,39 @@
     "es": "La descarga terminó o falló antes de completarse esta acción.",
     "tr": "Bu işlem tamamlanmadan indirme bitti veya başarısız oldu.",
     "vi": "Bản tải xuống đã hoàn tất hoặc thất bại trước khi thao tác này xong."
+  },
+  "Play video": {
+    "ar": "تشغيل الفيديو",
+    "zh": "播放视频",
+    "fr": "Lire la vidéo",
+    "de": "Video abspielen",
+    "hi": "वीडियो चलाएँ",
+    "id": "Putar video",
+    "it": "Riproduci video",
+    "ja": "動画を再生",
+    "ko": "동영상 재생",
+    "pl": "Odtwórz film",
+    "pt": "Reproduzir vídeo",
+    "ru": "Воспроизвести видео",
+    "es": "Reproducir vídeo",
+    "tr": "Videoyu oynat",
+    "vi": "Phát video"
+  },
+  "This video can't be played here.": {
+    "ar": "لا يمكن تشغيل هذا الفيديو هنا.",
+    "zh": "此视频无法在此播放。",
+    "fr": "Cette vidéo ne peut pas être lue ici.",
+    "de": "Dieses Video kann hier nicht abgespielt werden.",
+    "hi": "यह वीडियो यहाँ नहीं चलाया जा सकता।",
+    "id": "Video ini tidak dapat diputar di sini.",
+    "it": "Questo video non può essere riprodotto qui.",
+    "ja": "この動画はここでは再生できません。",
+    "ko": "이 동영상은 여기서 재생할 수 없습니다.",
+    "pl": "Tego filmu nie można tu odtworzyć.",
+    "pt": "Este vídeo não pode ser reproduzido aqui.",
+    "ru": "Это видео нельзя воспроизвести здесь.",
+    "es": "Este vídeo no se puede reproducir aquí.",
+    "tr": "Bu video burada oynatılamıyor.",
+    "vi": "Không thể phát video này tại đây."
   }
 }
