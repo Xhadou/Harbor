@@ -113,7 +113,6 @@ struct SearchListTests {
         #expect(films.parts[0].items.map(\.id) == (1...9).map { "m\($0)" } + ["x1"] && !films.parts[0].more)
         #expect(SearchList(found, scope: .shows).parts[0].items.map(\.id) == ["s1", "s2", "kitsu:1", "x2"])
         #expect(SearchList(found, scope: .people).parts[0].items == [.person(PersonRef(number: 1, name: "Ada", photo: nil))])
-        #expect(SearchList(found, scope: .collections).parts[0].items == [.saga(Saga(id: 7, name: "Dune Collection"))])
         #expect(SearchList(SearchFound(), scope: .shows).isEmpty)
     }
 

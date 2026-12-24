@@ -79,7 +79,7 @@ private struct Month: View {
     }
 
     private func arrow(_ symbol: String, _ name: String, _ go: @escaping () -> Void) -> some View {
-        Button(action: go) { Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityLabel(name)
+        Button(action: go) { Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).frame(width: 44, height: 44).contentShape(.rect) }.buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxLarge).accessibilityLabel(name)
     }
 
     private func weeks(_ month: ReleaseMonth) -> some View {

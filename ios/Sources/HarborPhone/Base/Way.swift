@@ -24,8 +24,6 @@ final class Way {
     var settings: SettingsOpening?
     /// A collection being made or changed, over whatever is open.
     var editing: CollectionDraft?
-    /// What the search is narrowed to; the field stands over the tabs, its results in one of them.
-    var scope = SearchScope.all
     @ObservationIgnored private var from: String?
 
     struct SettingsOpening: Identifiable, Equatable { let id = UUID(); var page: String? }
@@ -44,7 +42,7 @@ final class Way {
 
     /// Home, with nothing open: what one profile had open is never another's.
     func startOver() {
-        tab = .home; steps = [:]; scope = .all; settings = nil; editing = nil; from = nil
+        tab = .home; steps = [:]; settings = nil; editing = nil; from = nil
         app?.desk.close()
     }
 

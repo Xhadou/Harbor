@@ -12,16 +12,12 @@ struct SearchPage: View {
 private struct SearchView: View {
     let session: BrowseSession
     /// It keeps the words while the profile is in use, so whoever comes back from a title finds them.
-    let search: SearchModel
+    @Bindable var search: SearchModel
+    @State private var scope = SearchScope.all
     @State private var sagas = SagaFinds()
-    @State private var way = Way.shared
     @Environment(AppModel.self) private var app
 
-    private var scopes: [SearchScope] { app.scopes }
-    private var scope: SearchScope {
-        get { way.scope }
-        nonmutating set { way.scope = newValue }
-    }
+    private var scopes: [SearchScope] { SearchScope.offered(Set(app.places), kid: session.isKid, people: session.hasKey) }
 
     private var list: SearchList {
         let q = search.text.trimmingCharacters(in: .whitespaces)
@@ -41,13 +37,19 @@ private struct SearchView: View {
         .pageList().scrollDismissesKeyboard(.immediately)
         .overlay { if asking, search.links.link == nil, list.isEmpty { empty.transition(.opacity) } }
         .animation(Motion.quick, value: list).animation(Motion.quick, value: scope)
-        .navigationTitle(tr("Search")).navigationBarTitleDisplayMode(.large)
+        .navigationTitle(tr("Search")).navigationBarTitleDisplayMode(.inline)
+        // Always there: left to iOS, it hides until the page is pulled down. A large title over it is folded away the first
+        // time the tab is opened and there the next, so it is a small one.
+        .searchable(text: $search.text, placement: .navigationBarDrawer(displayMode: .always), prompt: session.isKid ? tr("Search movies, shows…") : tr("Search movies, shows, people..."))
+        .searchScopes($scope, activation: .onTextEntry) { ForEach(scopes) { Text($0.name).tag($0) } }
+        .autocorrectionDisabled().textInputAutocapitalization(.never)
+        .onSubmit(of: .search, remember)
         .onChange(of: search.asking) { _, on in if !on { scope = .all } }
         .task(id: search.text) { await sagas.look(search.text, session) }
         .sensoryFeedback(.selection, trigger: scope)
     }
 
-    private func remember() { app.rememberSearch() }
+    private func remember() { if app.keepsSearches { search.remember() } }
 
     @ViewBuilder private func found(_ list: SearchList) -> some View {
         if let i = search.intent, scope == .all, !app.heldPlaces.contains(i.kind == "movie" ? .movies : .shows) {
@@ -59,7 +61,7 @@ private struct SearchView: View {
             Section { BestMatch(item: best, opens: remember).plainLine(2, 10) } header: { ListHead(tr("Best match")) }
         }
         ForEach(list.parts) { p in
-            Section { ForEach(p.items) { ItemRow(item: $0, row: "search \(p.id)", opens: remember).plainLine() } } header: {
+            Section { ForEach(p.items) { i in ItemRow(item: i, row: "search \(p.id)", opens: remember).plainLine(scope != .all && i.id == p.items.first?.id ? 14 : 6) } } header: {
                 if scope == .all {
                     ListHead(title: p.name ?? p.scope?.name ?? "") {
                         if p.more, let s = p.scope, scopes.contains(s) { Button(tr("See all")) { withAnimation(Motion.open) { scope = s } }.frame(minHeight: 44).buttonStyle(.plain) }
@@ -79,31 +81,6 @@ private struct SearchView: View {
             else { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": search.text]), text: scope.name, action: tr("Search everything")) { withAnimation(Motion.open) { scope = .all } } }
         }
     }
-}
-
-/// The field of the search tab. Over the tabs, not inside its page: there iOS puts it at the thumb, in the tab bar's place.
-struct SearchField: ViewModifier {
-    let app: AppModel
-    @State private var way = Way.shared
-
-    init(app: AppModel) {
-        self.app = app
-        // Each scope as wide as its word: five equal ones cut "Collections" short.
-        UISegmentedControl.appearance().apportionsSegmentWidthsByContent = true
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .searchable(text: Binding { app.browse?.search.text ?? "" } set: { app.browse?.search.text = $0 }, prompt: app.browse?.isKid == true ? tr("Search movies, shows…") : tr("Search movies, shows, people..."))
-            .searchScopes($way.scope, activation: .onTextEntry) { ForEach(app.scopes) { Text($0.name).tag($0) } }
-            .autocorrectionDisabled().textInputAutocapitalization(.never)
-            .onSubmit(of: .search) { app.rememberSearch() }
-    }
-}
-
-extension AppModel {
-    var scopes: [SearchScope] { SearchScope.offered(Set(places), kid: browse?.isKid == true, people: browse?.hasKey == true) }
-    func rememberSearch() { if keepsSearches { browse?.search.remember() } }
 }
 
 enum SearchWords {

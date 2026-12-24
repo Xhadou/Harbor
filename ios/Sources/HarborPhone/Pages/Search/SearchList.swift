@@ -1,15 +1,16 @@
 import HarborKit
 import SwiftUI
 
-/// What a search is narrowed to. Anime stands apart in the whole list, and is a film or a show here: six don't fit a phone.
+/// What a search is narrowed to. Four words fit across a phone: anime is a film or a show here, and collections, of which
+/// there are few, stand in the whole list alone.
 enum SearchScope: String, CaseIterable, Identifiable {
-    case all, movies, shows, people, collections
+    case all, movies, shows, people
     var id: String { rawValue }
 
     @MainActor var name: String {
         switch self {
         case .all: tr("All"); case .movies: tr("Movies"); case .shows: tr("Shows")
-        case .people: tr("People"); case .collections: tr("Collections")
+        case .people: tr("People")
         }
     }
 
@@ -23,7 +24,6 @@ enum SearchScope: String, CaseIterable, Identifiable {
             case .people: people
             case .movies: places.contains(.movies)
             case .shows: places.contains(.shows)
-            case .collections: places.contains(.collections)
             }
         }
     }
@@ -50,9 +50,9 @@ struct SearchList: Equatable {
 
     struct Part: Identifiable, Equatable {
         var id: String
-        /// What all of it is found under; nil for an addon's, which is all there.
+        /// What all of it is found under; nil for collections and an addon's, which are all there.
         var scope: SearchScope?
-        /// An addon's name, or "Anime"; the scope's otherwise.
+        /// The scope's where there is none.
         var name: String?
         var items: [Item]
         /// Cut short here.
@@ -88,7 +88,6 @@ struct SearchList: Equatable {
             case .movies: whole(.movies, films: true)
             case .shows: whole(.shows, films: false)
             case .people: f.people.map(Item.person)
-            case .collections: collections
             }
             parts = items.isEmpty ? [] : [Part(id: scope.rawValue, scope: scope, items: items)]
             return
@@ -101,7 +100,7 @@ struct SearchList: Equatable {
             return rest.isEmpty ? nil : Part(id: id ?? scope.rawValue, scope: scope, name: name, items: Array(rest.prefix(Self.most)), more: rest.count > Self.most)
         }
         parts = [part(.movies, group(.movies).map(Item.title)), part(.shows, group(.shows).map(Item.title)), part(.shows, id: "anime", name: tr("Anime"), anime.map(Item.title)),
-                 part(.people, f.people.map(Item.person)), part(.collections, collections)].compactMap { $0 }
+                 part(.people, f.people.map(Item.person)), collections.isEmpty ? nil : Part(id: "collections", name: tr("Collections"), items: Array(collections.prefix(12)))].compactMap { $0 }
         parts += addons.compactMap { g in
             let items = g.items.filter { may($0) && $0.id != best?.id }.map(Item.title)
             return items.isEmpty ? nil : Part(id: g.id, name: g.title, items: items)

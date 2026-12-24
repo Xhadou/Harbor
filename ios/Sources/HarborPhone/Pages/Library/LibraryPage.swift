@@ -13,6 +13,7 @@ private struct LibraryHome: View {
     let session: BrowseSession
     @State private var learnt = 0
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
 
     private var view: LibraryView {
         var v = session[.saved]
@@ -28,7 +29,7 @@ private struct LibraryHome: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(lines) { l in
                     CountRow(symbol: l.part.symbol, title: l.part.name, count: l.count) { go(l.part) }
-                    if l.id != lines.last?.id { Divider().padding(.leading, 60) }
+                    if l.id != lines.last?.id { Divider().padding(.leading, size.isAccessibilitySize ? Theme.inset : 60) }
                 }
                 if session.libraryState == .failed, !saved.isEmpty { KeptLine { Task { await session.loadLibrary() } }.padding(.horizontal, Theme.inset).padding(.top, 14).transition(.opacity) }
                 recent(saved, shown, view).padding(.top, 26)
@@ -87,22 +88,34 @@ struct CountRow: View {
     let count: Int?
     let go: () -> Void
     @ScaledMetric(relativeTo: .title3) private var mark: CGFloat = 26
+    @Environment(\.dynamicTypeSize) private var size
 
     init(symbol: String, title: String, count: Int? = nil, go: @escaping () -> Void) { self.symbol = symbol; self.title = title; self.count = count; self.go = go }
 
     var body: some View {
         Button(action: go) {
-            HStack(spacing: 14) {
-                Image(systemName: symbol).font(.title3).foregroundStyle(Theme.ink).frame(width: mark)
-                Text(verbatim: title).font(.title3).foregroundStyle(Theme.ink).multilineTextAlignment(.leading)
-                Spacer(minLength: 10)
-                if let count { Text(count, format: .number.locale(Locale(identifier: Words.current.language))).font(.body).monospacedDigit().foregroundStyle(Theme.inkMuted).contentTransition(.numericText()) }
-                Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
+            Group {
+                // The largest words have the width to themselves.
+                if size.isAccessibilitySize { VStack(alignment: .leading, spacing: 0) { name; number }.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading) }
+                else {
+                    HStack(spacing: 14) {
+                        Image(systemName: symbol).font(.title3).foregroundStyle(Theme.ink).frame(width: mark)
+                        name
+                        Spacer(minLength: 10)
+                        number
+                        Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
+                    }
+                }
             }
             .padding(.horizontal, Theme.inset).frame(minHeight: 52).contentShape(.rect)
         }
         .buttonStyle(RowPress()).animation(Motion.quick, value: count)
         .accessibilityElement(children: .ignore).accessibilityLabel(title).accessibilityValue(count.map { "\($0)" } ?? "").accessibilityAddTraits(.isButton).accessibilityAction { go() }
+    }
+
+    private var name: some View { Text(verbatim: title).font(.title3).foregroundStyle(Theme.ink).multilineTextAlignment(.leading) }
+    @ViewBuilder private var number: some View {
+        if let count { Text(count, format: .number.locale(Locale(identifier: Words.current.language))).font(.body).monospacedDigit().foregroundStyle(Theme.inkMuted).contentTransition(.numericText()) }
     }
 }
 
@@ -153,7 +166,8 @@ struct EntryChoices: View {
                 if dates { Toggle(tr("Group by date"), isOn: set(\.byDate)).disabled(session[tab].sort != .recent) }
             }
         } label: { Image(systemName: "line.3.horizontal.decrease").font(.body.weight(on ? .bold : .regular)).foregroundStyle(on ? Color.black : Theme.ink).frame(width: 34, height: 34).background(on ? AnyShapeStyle(.white) : AnyShapeStyle(.clear), in: .circle).frame(width: 44, height: 44).contentShape(.rect) }
-            .menuOrder(.fixed).sensoryFeedback(.selection, trigger: session[tab].sort).sensoryFeedback(.selection, trigger: session[tab].kind)
+            // As large as the bar's own buttons, which don't grow either.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge).menuOrder(.fixed).sensoryFeedback(.selection, trigger: session[tab].sort).sensoryFeedback(.selection, trigger: session[tab].kind)
             .accessibilityLabel(tr("Filter")).accessibilityAddTraits(on ? .isSelected : [])
     }
 }

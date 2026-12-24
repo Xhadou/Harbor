@@ -17,7 +17,6 @@ struct MainTabs: View {
             if places.contains(.library) { Tab(tr("Library"), systemImage: "square.stack.fill", value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } }
             Tab(tr("Search"), systemImage: "magnifyingglass", value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } }
         }
-        .modifier(SearchField(app: app))
         .tabBarMinimizeBehavior(.onScrollDown)
         .says(app, above: 64)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }

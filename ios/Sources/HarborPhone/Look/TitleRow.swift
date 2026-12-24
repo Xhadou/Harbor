@@ -118,5 +118,9 @@ extension ListHead where Side == EmptyView { init(_ title: String) { self.init(t
 struct QuietLine: View {
     let symbol: String
     let words: String
-    var body: some View { Label(words, systemImage: symbol).font(.footnote).foregroundStyle(Theme.inkMuted).frame(maxWidth: .infinity, alignment: .leading) }
+    var body: some View {
+        // Not a Label: in a list that keeps a wide column for its symbol.
+        HStack(alignment: .firstTextBaseline, spacing: 8) { Image(systemName: symbol).accessibilityHidden(true); Text(words) }
+            .font(.footnote).foregroundStyle(Theme.inkMuted).frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
