@@ -407,13 +407,21 @@ final class Party {
         app.open(t)
     }
 
+    /// Asks the others to a page.
+    func bring(to page: RoomSummons) {
+        client?.summon(page)
+    }
+
+    /// Plays what the host is watching, or is about to.
+    func follow(_ film: RoomFilm, movie: Bool) { open(RoomInvite(film: film, movie: movie)) }
+
     func answerSummons(_ yes: Bool) {
         guard let s = summons?.1 else { return }
         withAnimation(Motion.quick) { summons = nil }
         guard yes else { return }
         if let film = s.film {
             app.open(TitleRef(id: film.id, type: s.movie ? "movie" : "series", name: film.title ?? "", poster: film.poster, background: s.background))
-        } else { app.backToPlace(s.view == "queue" ? .library : .home) }
+        } else { answer(page: s) }
     }
 
     private func heard(_ e: RoomEvent) {
@@ -495,14 +503,18 @@ final class Party {
 
     private var place: RoomPlace {
         if let r = player?.request { return RoomPlace(kind: "player", film: Self.film(r), movie: r.title.isMovie) }
+        if app.center.isOpen { return RoomPlace(kind: "settings") }
         switch app.pages.last?.page {
         case .title(let t)?: return RoomPlace(kind: "meta", film: RoomFilm(id: t.id, title: t.name, poster: t.poster), movie: t.isMovie)
         case .episode(let e)?: return RoomPlace(kind: "meta", film: RoomFilm(id: e.title.id, title: e.title.name, poster: e.title.poster), movie: false)
         case .sources(let r)?:
             let e = r.episode.map { RoomEpisode(season: $0.season, episode: $0.episode, name: $0.label) }
             return RoomPlace(kind: "picker", film: RoomFilm(id: r.roomId ?? r.title.id, title: r.title.name, episode: e, poster: r.title.poster), movie: r.title.isMovie)
+        case .person(let p)? where p.number > 0: return RoomPlace(kind: "person", about: String(p.number))
+        case .service(let s)?: return RoomPlace(kind: "service", about: s.id)
+        case .addon(let a)?: return RoomPlace(kind: "addon-detail", about: a.manifestId ?? a.id)
         case .some: return RoomPlace(kind: "discover")
-        case nil: return RoomPlace(kind: app.place == .library ? "queue" : app.place == .home ? "home" : "discover")
+        case nil: return RoomPlace(kind: PartyRoutes.kind(app.place.rawValue) ?? "discover")
         }
     }
 

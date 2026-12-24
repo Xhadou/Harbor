@@ -283,7 +283,7 @@ private struct SportsNotice: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(tr("Before you open Sports")).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink)
+                Text(tr("Before you open Sports")).pageTitle().foregroundStyle(Theme.ink)
                 Text(tr("Harbor is an open-source client. Sports displays third-party metadata; it does not host event broadcasts or operate a central index of sports streams.")).font(Typeface.lead).foregroundStyle(Theme.ink)
                 SportsNoticeText()
                 Toggle(isOn: $agreed) { Text(tr("I understand this notice and agree to use Sports only with sources and content I have permission to access.")).font(Typeface.body).foregroundStyle(Theme.ink) }

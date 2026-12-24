@@ -307,7 +307,7 @@ struct GroupScreen: View {
             HStack(spacing: 20) {
                 GroupPicture(image: g.image, width: 144).clipShape(.rect(cornerRadius: Theme.cardRadius))
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(g.name).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2)
+                    Text(g.name).pageTitle().foregroundStyle(Theme.ink).lineLimit(2)
                     Text(g.count).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
                 }
             }

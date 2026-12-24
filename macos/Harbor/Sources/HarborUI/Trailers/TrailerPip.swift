@@ -79,6 +79,7 @@ final class TrailerPip {
 
     private func here(_ shape: CGFloat) -> NSRect? {
         guard let window, let v = window.contentView, place.width > 0 else { return nil }
+        let place = place.applying(.init(scaleX: Chrome.shared.scale, y: Chrome.shared.scale))
         let flipped = NSRect(x: place.minX, y: v.bounds.height - place.maxY, width: place.width, height: place.height)
         let r = window.convertToScreen(v.convert(v.isFlipped ? place : flipped, to: nil)), width = min(r.width, r.height * shape)
         return NSRect(x: r.midX - width / 2, y: r.midY - width / shape / 2, width: width, height: width / shape)

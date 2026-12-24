@@ -66,6 +66,8 @@ struct SettingsChoice {
     let label: String
     var desc: String?
     var recommended = false
+    /// Said after it, where that is another word.
+    var tag: String?
 }
 
 struct KeyRow {
@@ -75,6 +77,9 @@ struct KeyRow {
     let placeholder: String
     /// Where one is made, and the words for it.
     var page: (words: String, address: String)?
+    /// What taking it out is called, and what is said when it couldn't be saved.
+    var clear = "common.remove"
+    var failure: String?
 }
 
 struct SettingsOption: Hashable {
@@ -82,6 +87,8 @@ struct SettingsOption: Hashable {
     let label: String
     /// Shown as it is, not looked up.
     var plain = false
+    /// In a small box after it, in a menu.
+    var tag: String?
 }
 
 enum SettingsControl {
@@ -95,6 +102,10 @@ enum SettingsControl {
     /// A folder, by the setting that names it; `usual` is where things go while none is named.
     case folder(usual: (@MainActor () -> String)?)
     case button(String, danger: Bool = false, @MainActor (AppModel) -> Void)
+    /// How something stands; nothing to change.
+    case value(String)
+    /// One of a long list, with a field to look in it by.
+    case pick(String, @MainActor (AppModel) -> [PickPill<String>.Option])
 }
 
 enum SettingsUnit { case plain, percent, times, wholePercent, points, milliseconds }
@@ -144,6 +155,15 @@ enum SettingsCatalog {
         return SettingsRow(id: id, label: label, desc: desc, control: .menu { _ in list }, shown: shown)
     }
 
+    /// Seen but not to be changed while `when`, with the reason in its explanation's place.
+    static func locked(_ row: SettingsRow, _ why: String, _ when: @escaping @MainActor (AppModel) -> Bool) -> SettingsRow {
+        var r = row
+        let says = row.says, rests = row.rests
+        r.says = { when($0) ? tr(why) : says?($0) }
+        r.rests = { when($0) || rests($0) }
+        return r
+    }
+
     static func slider(
         _ id: String, _ label: String, _ desc: String? = nil, _ range: ClosedRange<Double>, step: Double, unit: SettingsUnit = .plain,
         shown: @escaping @MainActor (AppModel) -> Bool = { _ in true }
@@ -175,7 +195,8 @@ enum SettingsCatalog {
     private static let general = SettingsPage(id: "general", label: trKey("General"), symbol: "gearshape", tabs: [
         SettingsTab(id: "playing", label: trKey("Playing"), sections: [
             SettingsSection(group: trKey("Picture in picture"), rows: [pipStyle]),
-            SettingsSection(group: trKey("Playback"), rows: playFrom + [
+            SettingsSection(title: trKey("Play button behavior"),
+                            subtitle: trKey("Choose what happens when you press Play on a title. Pick a source gives you full control over quality and source."), rows: playFrom + [
                 segments("instantPlay", trKey("When you press Play"),
                          trKey("Instant starts the best-ranked stream straight away. Pick a source opens the stream list every time, so you choose the release, quality and provider yourself."),
                          [(true, trKey("Instant")), (false, trKey("Pick a source"))]),
@@ -294,9 +315,15 @@ enum SettingsCatalog {
                                 [("1", "100%"), ("1.5", "150%"), ("2", "200%"), ("3", "300%"), ("4", "400%"), ("6", "600%")]
                                     .map { SettingsOption(value: .number($0.0), label: $0.1, plain: true) }
                             }),
-                SettingsRow(id: "audioDevice", label: trKey("Output device"), control: .menu { _ in
-                    [SettingsOption(value: "", label: trKey("System default"))]
-                        + AudioOutputs.all().map { SettingsOption(value: .string($0.id), label: $0.name, plain: true) }
+                SettingsRow(id: "audioDevice", label: trKey("Output device"),
+                            desc: trKey("Send audio to specific speakers, headphones or a receiver. System default follows your system's audio output."), control: .menu { model in
+                    let all = AudioOutputs.all(), now = model.setting("audioDevice")?.text ?? ""
+                    // One that is unplugged now stays the choice, by the name it was picked under.
+                    let gone = now.isEmpty || all.contains { $0.id == now } ? [] : [SettingsOption(value: .string(now), label: AudioOutputs.name(of: now), plain: true)]
+                    return [SettingsOption(value: "", label: trKey("System default"))] + all.map { SettingsOption(value: .string($0.id), label: $0.name, plain: true) } + gone
+                }, set: { model, v in
+                    if let id = v.text { AudioOutputs.remember(id) }
+                    model.change("audioDevice", v)
                 }),
             ]),
         ]),
@@ -305,10 +332,12 @@ enum SettingsCatalog {
                 toggle("showQualityInfo", trKey("Show stream quality under the title"), trKey("See the resolution, HDR format and audio while you watch.")),
                 segments("qualityBadgeStyle", trKey("Quality badge style"), nil, [("bar", trKey("Bar")), ("chips", trKey("Chips"))], shown: { $0.flag("showQualityInfo") }),
             ]),
+            fullScreen,
             volumePopUp,
             SettingsSection(title: trKey("Playback controls"), rows: [
                 toggle("keyboardPauseShowsControls", trKey("Show controls when pausing with keyboard"),
                        trKey("Turn off to keep the controls hidden when you pause or resume with the keyboard.")),
+                sleepInBar,
             ]),
         ]),
         SettingsTab(id: "skipping", label: trKey("Skipping"), sections: [
@@ -327,7 +356,7 @@ enum SettingsCatalog {
                          [(0, trKey("Off")), (5, trKey("5s")), (10, trKey("10s")), (15, trKey("15s")), (30, trKey("30s"))], shown: { $0.flag("showSkipButton") }),
                 ]),
             keySection(nil, [
-                KeyRow(field: "theIntroDbKey", label: trKey("TheIntroDB · intro and credits timing"), desc: "", placeholder: trKey("Paste your TheIntroDB API key")),
+                KeyRow(field: "theIntroDbKey", label: trKey("TheIntroDB · intro and credits timing"), desc: "theintrodb.org", placeholder: trKey("Paste your TheIntroDB API key")),
             ]),
         ]),
         trailerTab,
@@ -511,26 +540,38 @@ enum SettingsCatalog {
         ]),
         homeServers,
         SettingsTab(id: "filters", label: trKey("Filters"), sections: [
+            SettingsSection(title: trKey("Stream safety filter"), subtitle: trKey("Choose which addon results appear when you pick a stream."),
+                            rows: [toggle("streamFilterLevel", trKey("Stream safety filter"))], view: .choices("streamFilterLevel", [
+                SettingsChoice(value: "strict", label: trKey("Strict"),
+                               desc: trKey("Hide suspicious files, mismatched releases, likely camera recordings and trailers. Also check file sizes and season packs."), tag: trKey("Default")),
+                SettingsChoice(value: "balanced", label: trKey("Balanced"),
+                               desc: trKey("Keep the suspicious-file and release checks, but allow more results, including larger files and season packs.")),
+                SettingsChoice(value: "off", label: trKey("Off"), desc: trKey("Show all results returned by addons, including releases that do not match or may be suspicious.")),
+            ])),
             SettingsSection(rows: [
-                SettingsRow(id: "streamFilterLevel", label: trKey("Stream safety filter"), desc: trKey("Choose which addon results appear when you pick a stream."),
-                            control: .segments([("strict", trKey("Strict")), ("balanced", trKey("Balanced")), ("off", trKey("Off"))].map { SettingsOption(value: $0.0, label: $0.1) })),
                 toggle("animePreferImdbStreams", trKey("Prefer IMDb IDs for anime"),
                        trKey("Use IMDb IDs for anime stream searches when a verified mapping is available. Otherwise, use the usual anime IDs.")),
                 SettingsRow(id: "addonTimeoutSec", label: trKey("Addon wait time"), desc: trKey("How long Harbor waits for each addon to return results."), control: .menu { _ in
                     [15, 30, 45, 60, 90].map {
                         SettingsOption(value: JSON($0), label: $0 == 30 ? tr("30 seconds (default)") : tr("{seconds} seconds", ["seconds": $0]), plain: true)
                     }
+                }, says: { _ in
+                    tr("How long Harbor waits for each addon to return results.") + " " + tr("Results appear as they arrive. Increase the wait time if an addon often needs a refresh before its results appear.")
                 }),
             ]),
         ]),
         SettingsTab(id: "sorting", label: trKey("Sorting"), sections: [
-            SettingsSection(rows: [
-                segments("streamSort", trKey("Result order"),
-                         trKey("Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."), [("harbor", trKey("Harbor ranking")), ("addon", trKey("Addon order"))]),
-            ]),
+            SettingsSection(title: trKey("Result order"),
+                            subtitle: trKey("Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes."),
+                            rows: [toggle("streamSort", trKey("Result order"))], view: .choices("streamSort", [
+                SettingsChoice(value: "harbor", label: trKey("Harbor ranking"), desc: trKey("Harbor parses and scores every source and surfaces the best quality first.")),
+                SettingsChoice(value: "addon", label: trKey("Addon order"), desc: trKey("Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does."), tag: trKey("Default")),
+            ])),
             SettingsSection(title: trKey("Stream priority"),
                             subtitle: trKey("Results from addons higher in this list come first. If one finds nothing, the next fills in."),
                             rows: [toggle("streamPriority", trKey("Stream priority"))], view: .streamPriority),
+            SettingsSection(title: trKey("Aggregator addons"),
+                            subtitle: trKey("Using AIOStreams or another aggregator addon? Its own sorting and filtering happen inside the addon before Harbor ever sees the results, then Harbor applies the stream filter and result order above on top. If results look thinner than expected, keep one side permissive: either relax the addon's internal filters or set Harbor's stream filter to Balanced or Off.")),
         ]),
         SettingsTab(id: "picker", label: trKey("Picker"), sections: [
             SettingsSection(title: trKey("Picker layout"),
@@ -538,12 +579,15 @@ enum SettingsCatalog {
                 segments("pickerLayout", trKey("Picker layout"), trKey("Table puts the picture and the filters at the side and every source in one list you sort by its headings."), [("condensed", trKey("Condensed")), ("stremio", trKey("Stremio")), ("modern", trKey("Table"))]),
             ]),
             SettingsSection(title: trKey("Source mode"), rows: [
-                segments("streamMode", trKey("Prefer these sources"), nil, [("both", trKey("Both")), ("addons", trKey("Direct/debrid")), ("p2p", trKey("P2P"))]),
+                segments("streamMode", trKey("Prefer these sources"),
+                         trKey("Both shows direct, debrid, and peer-to-peer results together. Direct/debrid keeps P2P results out of the way unless nothing else is available. P2P puts them first."), [("both", trKey("Both")), ("addons", trKey("Direct/debrid")), ("p2p", trKey("P2P"))]),
             ]),
             SettingsSection(title: trKey("Picker details"), rows: [
                 toggle("pickerRefreshNextToBack", trKey("Move Refresh next to Back"), trKey("Groups Refresh beside Back at the start of the picker header. Off keeps it at the far end, across from Back.")),
-                toggle("pickerShowFilename", trKey("Show release name")),
-                toggle("fullStreamDescription", trKey("Show full descriptions")),
+                toggle("pickerShowFilename", trKey("Show release name"), trKey("Show release filenames in the Condensed picker.")),
+                SettingsRow(id: "fullStreamDescription", label: trKey("Show full descriptions"), says: { _ in
+                    tr("Show complete addon descriptions in the Stremio picker and downloads.") + " " + tr("In Table it shows file names in full, and the addon's whole description where there is no file name.")
+                }),
                 toggle("pickerModernBackdrop", trKey("Artwork behind the picker"), trKey("Shows the title's artwork behind the whole picker. Table only.")),
             ]),
         ]),
@@ -575,7 +619,7 @@ enum SettingsCatalog {
             liveSection,
         ]),
         SettingsTab(id: "cards", label: trKey("Cards"), sections: [
-            cardTags, cardScores, cardTitles,
+            SettingsSection(rows: [toggle("cards.sample", trKey("Preview"))], view: .made { AnyView(CardSamples(model: $0)) }), cardTags, cardScores, cardTitles,
         ]),
         SettingsTab(id: "detail", label: trKey("Title pages"), sections: [
             SettingsSection(title: trKey("Title pages"), subtitle: trKey("How a show or movie detail page behaves when you open it."), rows: [
@@ -621,6 +665,7 @@ enum SettingsCatalog {
             SettingsSection(rows: Hotkeys.everything.map { toggle("key.\($0.id)", $0.label) }, view: .shortcuts),
         ]),
         SettingsTab(id: "behaviour", label: trKey("Behavior"), sections: [
+            keyboardMoves,
             SettingsSection(title: trKey("During playback"), subtitle: trKey("How keys behave during playback."), rows: [
                 toggle("playerEscExitsFullscreen", trKey("Esc exits fullscreen first"),
                        trKey("When in fullscreen, Esc leaves fullscreen instead of closing the player. Press Esc again to close. Turn off to make Esc always close.")),
@@ -672,7 +717,7 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("API budget"), rows: [toggle("omdb.budget", trKey("OMDB daily budget"))], view: .made { AnyView(OmdbBudgetPart(model: $0)) }),
         ] + sports + localLibrary),
         SettingsTab(id: "ai", label: trKey("AI search"), sections: aiSearch),
-        SettingsTab(id: "privacy", label: trKey("Privacy"), sections: discord),
+        SettingsTab(id: "privacy", label: trKey("Privacy"), sections: [webPages] + discord),
         SettingsTab(id: "backup", label: trKey("Backup & restore"), sections: [
             SettingsSection(rows: [toggle("backup.export", trKey("Export your setup")), toggle("backup.restore", trKey("Restore from a backup"))], view: .backup),
         ]),
@@ -683,6 +728,7 @@ enum SettingsCatalog {
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
                             rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build")), toggle("about", trKey("Get beta updates")), toggle("about", trKey("Roll back to an earlier build"))], view: .about),
             onboardingSection,
+            SettingsSection(rows: [toggle("about.made", trKey("Know more"))], view: .made { _ in AnyView(Signature()) }),
         ]),
     ])
 

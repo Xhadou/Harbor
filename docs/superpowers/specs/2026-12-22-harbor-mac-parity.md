@@ -15,7 +15,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Using it without Stremio, and signing in to Stremio later                          | yes    | The titles, addons and places kept until then go into the Stremio account                                                            |
 | 15 display languages                                                               | yes    |                                                                                                                                      |
 | Sidebar, Home, title page grown from the card, Reduce Motion                       | yes    |                                                                                                                                      |
-| Menu bar                                                                           | yes    |                                                                                                                                      |
+| Menu bar                                                                           | yes    | Harbor's icon beside the clock too, without the Theme and Close to Tray lines: there are no themes, and closing the window never quits |
 | Dock menu while running and while quit                                             | yes    |                                                                                                                                      |
 | `harbor:` links                                                                    | partly | Rooms, titles, people, addons and editing one's own profile. A list somebody published needs a server the fork doesn't have          |
 | `stremio:` links, opening a video file from Finder                                 | yes    | An addon is asked about first; a child's profile opens nothing from outside                                                          |
@@ -27,7 +27,7 @@ Yes: does the same job. Partly: what is missing is named. No: nothing there yet.
 | Without internet: a line that says so, places, marks and saves kept and sent later | yes    | Settings, Account says what still waits and can send it now                                                                          |
 | Closing the window during a film pauses it there                                   | yes    |                                                                                                                                      |
 | When something breaks: the page after a crash, Report a bug with logs              | yes    | In Settings, More settings. The same redaction as the released app; nothing goes out unless it is sent                               |
-| Interface scale, interface sounds, changing the app icon                           | yes    | The icon changes. Sounds: Appearance, Interface; off unless a style is chosen, as there. The released Mac app has the sounds but no page to switch them on. Scale: the released Mac app pins it to 1 |
+| Interface scale, interface sounds, changing the app icon                           | yes    | The icon changes. Sounds: Appearance, Interface; off unless a style is chosen, as there. The released Mac app has the sounds but no page to switch them on. Scale: Command and +, - or 0, from 80 to 160 %, kept by this Mac; the released Mac app pins it to 1 |
 
 ## Pages
 
@@ -145,11 +145,11 @@ Every row was compared by its words. Pages and rows that are there keep their na
 | Playback         | Nothing: mpv is its only engine                                                                                                                                              |
 | Languages        | Nothing                                                                                                                                                                      |
 | Subtitles        | The drift monitor switch (its findings are used nowhere in the current app)                                                                                                  |
-| Appearance       | Left out on purpose: poster shine and glass drawn by the app; the player clock belongs to the player layout                                                                  |
-| Shortcuts        | Restart server. Keyboard and TV-style navigation switches                                                                                                                    |
+| Appearance       | Left out on purpose: poster shine and glass drawn by the app; the player clock belongs to the player layout. Badge packs shared by others                                    |
+| Shortcuts        | Nothing. Control-Tab and Control-1 to 9 have a switch of their own, which the current app lacks                                                                              |
 | Updates & backup | Nothing. The update row sits in Advanced, About; the back-up has a tab there                                                                                                 |
 | Advanced         | Nothing                                                                                                                                                                      |
-| More settings    | There: Video tuning, Shaders, P2P, Stream filters, Storage, Player layout, Badges, Award icons, Webhooks, Relay (partly: no deploying of an own relay), Anime (motion smoothing; SVP doesn't exist on a Mac) |
+| More settings    | There: Video tuning, Shaders, P2P & servers (a streaming server elsewhere too), Stream filters, Storage, Player layout, Badges, Award icons, Webhooks, Relay (partly: no deploying of an own relay), Anime (motion smoothing; SVP doesn't exist on a Mac) |
 
 The licences and notices are in the package (`Contents/Resources/licenses`) and shown in Settings,
 More settings, Licences.

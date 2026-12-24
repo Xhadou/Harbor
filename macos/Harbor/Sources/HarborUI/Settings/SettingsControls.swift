@@ -522,7 +522,7 @@ struct CatalogRow: View {
         case .menu(let make):
             let options = make(model)
             let now = options.firstIndex { same($0.value, value) }
-            let items = options.enumerated().map { i, o in MenuButton.MenuItem(title: words(o), on: i == now) { put(o.value) } }
+            let items = options.enumerated().map { i, o in MenuButton.MenuItem(title: words(o), on: i == now, tag: o.tag) { put(o.value) } }
             SettingLine(id: row.id, title: title, desc: desc, press: { opener.open(items) }, step: { step(options, now, $0) }) {
                 MenuButton(label: now.map { words(options[$0]) } ?? value?.text ?? "", items: items, opener: opener)
             }
@@ -558,6 +558,10 @@ struct CatalogRow: View {
                 }
                 .animation(Motion.quick, value: own.isEmpty)
             }
+        case .value(let words):
+            SettingLine(id: row.id, title: title, desc: desc) { Text(tr(words)).font(.system(size: 13)).foregroundStyle(Theme.inkMuted) }
+        case .pick(let prompt, let make):
+            PickRow(id: row.id, title: title, desc: desc, prompt: tr(prompt), options: make(model), now: value?.text ?? "") { put(.string($0)) }
         case .button(let label, let danger, let run):
             let rests = row.rests(model)
             SettingLine(id: row.id, title: title, desc: desc, press: rests ? nil : { run(model) }) {
@@ -594,6 +598,26 @@ struct CatalogRow: View {
     private func slide(_ v: Double, _ range: ClosedRange<Double>, _ step: Double) {
         let steps = ((v - range.lowerBound) / step).rounded()
         put(JSON.tidy(min(max(range.lowerBound + steps * step, range.lowerBound), range.upperBound)))
+    }
+}
+
+/// One of a long list, with a field to look in it by.
+private struct PickRow: View {
+    let id: String
+    let title: String
+    let desc: String?
+    let prompt: String
+    let options: [PickPill<String>.Option]
+    let now: String
+    let pick: (String) -> Void
+    @State private var open = false
+
+    var body: some View {
+        let here = options.first { $0.value == now }
+        SettingLine(id: id, title: title, desc: desc, press: { open = true }) {
+            Button { open = true } label: { MenuButtonLabel(text: [here?.mark, here?.label ?? now].compactMap { $0 }.joined(separator: "  ")) }.buttonStyle(.plain).fixedSize()
+                .panelPopover(isPresented: $open) { PickList(options: options, picked: now, logos: false, prompt: prompt) { open = false; pick($0) } }
+        }
     }
 }
 

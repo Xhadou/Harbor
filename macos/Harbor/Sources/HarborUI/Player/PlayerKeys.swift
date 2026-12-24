@@ -143,6 +143,7 @@ extension PlayerModel {
         }
         if let live, live.open { return live.key(e, hotkeys.action(for: stroke)) }
         if roomKey(e, stroke) { return true }
+        if e.type == .keyDown ? steer(stroke) : steering, !tools.locked { return true }
         let action = hotkeys.action(for: stroke)
         if action == .playPause {
             if tools.locked { return true }
@@ -174,7 +175,7 @@ extension PlayerModel {
 
     /// The app's own window; the player is only ever in that one.
     static var window: NSWindow? { NSApp.windows.first { $0.title == "Harbor" } }
-    static var isFullScreen: Bool { window?.styleMask.contains(.fullScreen) == true }
+    static var isFullScreen: Bool { FullScreen.shared.isOn }
 
     /// What only the host of a watch party does.
     static let hostOnly: Set<PlayerAction> = [
@@ -197,7 +198,7 @@ extension PlayerModel {
         switch a {
         case .close: escape()
         case .playPause: togglePause()
-        case .fullScreen: Self.window?.toggleFullScreen(nil)
+        case .fullScreen: FullScreen.shared.toggle()
         case .pictureInPicture: togglePictureInPicture()
         case .lock: if extras.lockButton { setLocked(true) }
         case .stats: tools.set { tools.stats.toggle() }
@@ -270,6 +271,7 @@ extension PlayerModel {
             sleep = sleep == .off ? .episodes(1) : .off
             tools.say("moon.fill", tr("Sleep timer"), sleep == .off ? tr("Off") : request.title.isMovie ? tr("End of film") : tr("End of episode"))
         case .reload: retry()
+        case .restartServer: restartServer()
         }
         if ![.stats, .console, .shortcuts].contains(a) { activity() }
     }
@@ -277,7 +279,7 @@ extension PlayerModel {
     /// Escape: what is open, then full screen, then the film.
     func escape() {
         if tools.closeTop() { return }
-        if extras.escLeavesFullScreen, Self.isFullScreen { Self.window?.toggleFullScreen(nil); return }
+        if extras.escLeavesFullScreen, Self.isFullScreen { FullScreen.shared.toggle(); return }
         askToLeave()
     }
 

@@ -45,7 +45,7 @@ struct WhoView: View {
             }
             if let flying {
                 GeometryReader { g in
-                    let o = g.frame(in: .global).origin
+                    let o = g.frame(in: .pages).origin
                     WhoFace(profile: flying).position(x: spot.x - o.x, y: spot.y - o.y)
                 }
                 .allowsHitTesting(false)
@@ -113,7 +113,7 @@ struct GrowsOut: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(from == nil ? 1 : min(1, open * 2.2))
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { frame = $0 }
             .clipShape(Opening(circle: from.map { $0.offsetBy(dx: -frame.minX, dy: -frame.minY) }, open: open))
     }
 
@@ -260,7 +260,7 @@ private struct WhoList: View {
         return Button { focus = i; pick(p) } label: {
             VStack(spacing: 11) {
                 WhoFace(profile: p)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { r in
                         let first = places.at[p.syncId] == nil
                         places.at[p.syncId] = r
                         if first { landed(p.syncId, r) }
@@ -292,7 +292,7 @@ private struct WhoList: View {
                 Image(systemName: "plus").font(.system(size: 25, weight: .medium)).foregroundStyle(lit ? Theme.ink : Theme.inkSubtle)
                     .frame(width: WhoFace.size, height: WhoFace.size)
                     .background(Circle().strokeBorder(lit ? Theme.ink : Theme.edge, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { places.at[WhoPlaces.add] = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { places.at[WhoPlaces.add] = $0 }
                     .scaleEffect(lit ? 1.04 : 1)
                 Text(tr("Add profile")).font(.system(size: 14, weight: .medium)).foregroundStyle(lit ? Theme.ink : Theme.inkMuted)
             }
@@ -412,7 +412,7 @@ struct PinView: View {
     var body: some View {
         VStack(spacing: 28) {
             WhoFace(profile: profile)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { r in
                     places.at[WhoPlaces.pin] = r
                     landed(profile.syncId, r)
                 }

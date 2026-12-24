@@ -404,6 +404,13 @@ extension AppModel {
 
 /// The Mac's sound outputs, as mpv names them.
 enum AudioOutputs {
+    private static let picked = "audioDeviceName"
+    /// Said again when it is unplugged, as the system no longer knows it then.
+    static func remember(_ id: String) { UserDefaults.standard.set(all().first { $0.id == id }?.name, forKey: picked) }
+    static func name(of id: String) -> String {
+        UserDefaults.standard.string(forKey: picked) ?? (id.hasPrefix("coreaudio/") ? String(id.dropFirst(10)) : id)
+    }
+
     static func all() -> [(id: String, name: String)] {
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)

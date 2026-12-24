@@ -58,7 +58,7 @@ struct EpisodePeekLayer: View {
     var body: some View {
         GeometryReader { g in
             if let open = peek.open {
-                let at = g.frame(in: .global), wide = max(open.rect.width + 24, 300)
+                let at = g.frame(in: .pages), wide = max(open.rect.width + 24, 300)
                 let x = min(max(open.rect.midX - wide / 2 - at.minX, 8), at.width - wide - 8)
                 let y = min(open.rect.minY - 12, max(page - tall - 12, 60)) - at.minY
                 PeekCard(model: model, title: title, item: open.item, width: wide, deeds: deeds(open.item), close: peek.close)

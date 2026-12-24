@@ -240,7 +240,7 @@ private struct CardPress: ButtonStyle {
         let live = lit || configuration.isPressed
         configuration.label
             .contentShape(Rectangle())
-            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .global) : nil } action: { rect in
+            .onGeometryChange(for: CGRect?.self) { live ? $0.frame(in: .pages) : nil } action: { rect in
                 if let rect { nav.frames.set(id.key, rect) }
             }
     }

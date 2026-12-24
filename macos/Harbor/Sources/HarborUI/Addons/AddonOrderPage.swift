@@ -181,7 +181,7 @@ struct AddonOrderPage: View {
 
     /// The row follows the pointer; the others make way as it passes them.
     private func drag(_ url: String) -> some Gesture {
-        DragGesture(minimumDistance: 2, coordinateSpace: .global)
+        DragGesture(minimumDistance: 2, coordinateSpace: .pages)
             .onChanged { g in
                 guard phase == .ready, let now = list.firstIndex(where: { AddonManager.urlOf($0) == url }) else { return }
                 let from = dragging?.url == url ? dragging!.from : now

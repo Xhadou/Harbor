@@ -51,7 +51,7 @@ struct TrailerScreen: View {
                 .frame(width: w, height: w * 9 / 16)
                 .clipShape(.rect(cornerRadius: 22, style: .continuous))
                 .onContinuousHover { if case .active = $0 { wake() } }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [pip] in pip.place = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { [pip] in pip.place = $0 }
                 .animation(.easeInOut(duration: 0.35), value: reel.ready)
                 .animation(Motion.quick, value: failed)
                 .animation(Motion.quick, value: chrome)

@@ -62,7 +62,7 @@ struct AddonPage: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text([tr("Community"), AddonWords.kind(AddonKind(descriptor))].joined(separator: " · ")).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted)
                 HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(AddonManager.nameOf(descriptor)).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink)
+                    Text(AddonManager.nameOf(descriptor)).pageTitle().foregroundStyle(Theme.ink)
                     if let l = listed, l.stars > 0 { StarCount(stars: l.stars).scaleEffect(1.15) }
                 }
                 if let up = addon.manifestId.flatMap({ desk.rose[$0] }) {

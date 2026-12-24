@@ -276,18 +276,25 @@ public struct RoomPlace: Hashable, Sendable {
     public var kind: String
     public var film: RoomFilm?
     public var movie: Bool
+    /// Which streaming service, addon or person the page is about.
+    public var about: String?
 
-    public init(kind: String, film: RoomFilm? = nil, movie: Bool = true) { self.kind = kind; self.film = film; self.movie = movie }
+    public init(kind: String, film: RoomFilm? = nil, movie: Bool = true, about: String? = nil) { self.kind = kind; self.film = film; self.movie = movie; self.about = about }
+
+    /// What a page is about, by its kind.
+    private static let subjects = ["service": "service", "addon-detail": "addonId", "person": "personId"]
 
     init?(_ v: JSON?) {
         guard let kind = v?["kind"]?.string else { return nil }
         let m = v?["meta"]
         self.init(kind: kind, film: m?["id"]?.string.map { RoomFilm(id: $0, title: m?["name"]?.string, episode: RoomEpisode(v?["episode"]), poster: m?["poster"]?.string) },
-                  movie: m?["type"]?.string != "series")
+                  movie: m?["type"]?.string != "series", about: Self.subjects[kind].flatMap { v?[$0]?.text })
     }
 
     var json: JSON {
         var o = JSON.Object([("kind", .string(kind))])
+        // A person goes by TMDB's number.
+        if let field = Self.subjects[kind], let about { o[field] = kind == "person" ? Int(about).map { JSON($0) } ?? .string(about) : .string(about) }
         if let film {
             var m = JSON.Object([("id", .string(film.id)), ("type", movie ? "movie" : "series"), ("name", .string(film.title ?? ""))])
             if let p = film.poster { m["poster"] = .string(p) }
@@ -312,6 +319,10 @@ public struct RoomSummons: Hashable, Sendable {
         self.film = film; self.movie = movie; self.background = background; self.year = year
     }
 
+    /// To a page: "home", "discover", "anime", "queue" or "addons".
+    public init(view: String, label: String) { movie = true; self.view = view; self.label = label }
+    public init(addon: String, label: String) { movie = true; self.addon = addon; self.label = label }
+
     init?(_ v: JSON?) {
         guard let o = v?.object else { return nil }
         year = o["releaseInfo"]?.string
@@ -331,6 +342,7 @@ public struct RoomSummons: Hashable, Sendable {
             o["mediaType"] = .string(movie ? "movie" : "series")
             for (key, v) in [("mediaTitle", film.title), ("posterUrl", film.poster), ("backgroundUrl", background), ("releaseInfo", year)] { if let v { o[key] = .string(v) } }
         }
+        for (key, v) in [("view", view), ("addonId", addon), ("label", label)] { if let v { o[key] = .string(v) } }
         return .object(o)
     }
 }

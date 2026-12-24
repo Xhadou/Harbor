@@ -150,12 +150,22 @@ final class VideoHostView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        rescale()
         moved()
         if hidesWhenMoved { isHidden = true }
     }
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
-        if let scale = window?.backingScaleFactor { layer?.contentsScale = scale }
+        rescale()
+    }
+
+    override func layout() { super.layout(); rescale() }
+
+    /// The screen's pixels to one of the view's points, which the window may draw larger than its own.
+    private func rescale() {
+        guard window != nil, let layer else { return }
+        let scale = convertToBacking(NSSize(width: 1, height: 1)).width
+        if abs(layer.contentsScale - scale) > 0.001 { layer.contentsScale = scale }
     }
 }

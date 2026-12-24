@@ -15,7 +15,7 @@ struct SidebarPane: View {
             // Over the glass, not as its tint: that is dropped while another app is in front.
             .background(Theme.canvas.opacity(0.42), in: .rect(cornerRadius: 18))
             .glassEffect(.regular, in: .rect(cornerRadius: 18))
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Chrome.shared.pane = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { Chrome.shared.pane = $0 }
             .padding(.top, Chrome.margin + c.bar).padding(.bottom, Chrome.margin).padding(.leading, Chrome.margin)
             .offset(x: direction == .rightToLeft ? away : -away)
             .opacity(c.slide > 0 ? 1 : 0)
@@ -113,7 +113,7 @@ private struct SidebarFoot: View {
             if model.active?.kid != true {
                 NoticeBell(desk: model.extras.notices)
                 Button(action: model.toggleSettings) {
-                    Image(systemName: "gearshape").font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
+                    Image(systemName: model.settingsSign).contentTransition(.symbolEffect(.replace)).font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
                         .frame(width: 28, height: 28).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

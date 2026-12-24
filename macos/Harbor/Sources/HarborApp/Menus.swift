@@ -20,7 +20,10 @@ struct Menus: Commands {
         CommandGroup(replacing: .sidebar) {
             item(tr("Toggle sidebar"), "s", [.command, .control]) { model.toggleSidebar() }
                 .disabled(!inside)
-            item(tr("Reload"), "r") { model.refreshHome() }.disabled(!inside)
+            item(tr("Reload"), "r") { model.reload() }.disabled(!inside)
+            item(tr("Increase interface scale"), "+") { model.scaleInterface(1) }
+            item(tr("Decrease interface scale"), "-") { model.scaleInterface(-1) }
+            item(tr("Reset interface scale"), "0") { model.scaleInterface(nil) }
             item(tr("Watch Together") + "…", "t", [.command, .shift]) { model.showParty() }.disabled(!model.canWatchTogether)
             Divider()
         }

@@ -138,7 +138,7 @@ private struct SpotView<Content: View, Lit: View>: View {
     var body: some View {
         lit(content, on && keys?.light(id).on == true)
             .id(id)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0; tell() }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { frame = $0; tell() }
             .onAppear { tell() }
             .onChange(of: on) { tell() }
             .onDisappear { keys?.drop(id) }

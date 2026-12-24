@@ -19,7 +19,7 @@ struct StoryText: View {
     var body: some View {
         let long = heights.full > heights.short + 1
         VStack(alignment: .leading, spacing: 12) {
-            text.lineLimit(whole ? nil : 4)
+            text.lineLimit(whole ? nil : 4).textSelection(.enabled)
                 .frame(height: long ? (open ? heights.full : heights.short) : nil, alignment: .top)
                 .clipped()
                 .background(alignment: .top) {

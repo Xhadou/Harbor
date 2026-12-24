@@ -212,7 +212,7 @@ final class PanelDesk {
             return false
         }
         if e.type == .keyDown { return key(e, top) }
-        let at = CGPoint(x: e.locationInWindow.x, y: (window.contentView?.bounds.height ?? 0) - e.locationInWindow.y)
+        let at = window.onPage(e.locationInWindow)
         guard let under = open.last(where: { $0.frame.contains(at) }) else {
             if e.type == .scrollWheel { return !top.quiet }
             closeAll()

@@ -156,6 +156,13 @@ final class TitleModel {
         if !kid { Task { let r = await b.ratings(m); withAnimation(Motion.quick) { ratings = r } } }
         guard let key = b.tmdbKey else {
             withAnimation(Motion.quick) { people = kid ? [] : m.cast.map { PersonRef(number: 0, name: $0, photo: nil) } }
+            if let x = await b.freeCredits(m) {
+                withAnimation(Motion.quick) {
+                    extras = x
+                    if !x.cast.isEmpty { people = x.cast.prefix(30).compactMap { c in c.id.map { PersonRef(number: $0, name: c.name, photo: c.photo, note: c.character) } } }
+                }
+            }
+            Task { await fill(b, m) }
             if !kid { await honours(m, b) }
             return
         }
@@ -182,10 +189,22 @@ final class TitleModel {
             related = like.map(TitleRef.init)
         }
         async let rest: Void = kid ? () : honours(m, b)
+        Task { await fill(b, m) }
         if !kid { Task { await backgrounds(m, b) }; Task { await explain(m, b) } }
         let s = await part
         if let s, s.parts.count > 1 { withAnimation(Motion.quick) { series = s } }
         await rest
+    }
+
+    /// fanart.tv's logo and picture, where nobody else had one.
+    private func fill(_ b: BrowseSession, _ m: Meta) async {
+        guard let f = b.fanart, app.map({ b.sources($0.addons).strict }) == false, ref.logo == nil || ref.background == nil,
+              let art = await b.browsing.fanart(of: m, tmdb: extras?.tmdbId, from: f) else { return }
+        withAnimation(Motion.quick) {
+            // Under a translated name, a logo in English would say another.
+            if ref.logo == nil, extras?.translatesName != true || !b.browsing.options.art.differs { ref.logo = art.logo }
+            if ref.background == nil { ref.background = art.backdrop }
+        }
     }
 
     /// The work it is based on; for a film also what it was shot on, and who talked about it. An anime has none of these.
@@ -251,7 +270,8 @@ final class TitleModel {
         guard let m = meta, let b = model.browse else { return }
         let x: TitleExtras? = if let key = b.tmdbKey { await b.tmdb.extras(key, m, region: b.browsing.options.region, options: b.browsing.options) } else { nil }
         let s = b.sources(model.addons)
-        let now = await s.resolve(m, client: model.client, tmdb: x)
+        let art: FanartPictures? = if let f = b.fanart { await b.browsing.fanart(of: m, tmdb: x?.tmdbId, from: f) } else { nil }
+        let now = await s.resolve(m, client: model.client, tmdb: x, fanart: art)
         trailersFirst = !s.tmdbLeads(.trailers)
         withAnimation(Motion.quick) {
             meta = now
@@ -623,7 +643,7 @@ struct TitleView: View {
             let id = CardID(row: "top", item: "trailer")
             ArtAction(id: id, nav: nav, title: tr("Trailer"), symbol: "movieclapper", action: watchTrailer)
                 .modifier(WhenLit(lit: nav.lit(id)) { model.extras.trailers.warm(trailers) })
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [trailerPlace] in trailerPlace.frame = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { [trailerPlace] in trailerPlace.frame = $0 }
                 .transition(.opacity)
         }
         if marksFilm, let m = title.meta {
@@ -727,7 +747,7 @@ struct TitleView: View {
                 if !words.isEmpty {
                     StoryText(words: words, nav: nav) { [title] in title.longStory = $0 }.frame(maxWidth: 720, alignment: .leading)
                 }
-                if !title.services.isEmpty { WatchOnRow(services: title.services, nav: nav).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
+                if !title.services.isEmpty { WatchOnRow(model: model, services: title.services, nav: nav).frame(maxWidth: .infinity, alignment: .leading).transition(.opacity) }
             }
             .padding(.horizontal, Theme.pageInset)
         }

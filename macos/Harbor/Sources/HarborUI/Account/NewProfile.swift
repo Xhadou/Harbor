@@ -250,7 +250,7 @@ private struct ProfileLook: View {
                 Button(action: upload) {
                     AvatarFace(own: form.shown, address: form.draft.avatar, colour: form.draft.colour, name: form.draft.name.trimmingCharacters(in: .whitespaces), size: 64)
                         .background { Circle().fill(Color(css: form.draft.colour)).padding(-3) }
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { face = $0 }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { face = $0 }
                 }
                 .buttonStyle(.plain).padding(3).padding(.top, 18).accessibilityLabel(tr("Upload photo")).spot("picture", radius: 38, press: upload)
                 VStack(alignment: .leading, spacing: 11) {

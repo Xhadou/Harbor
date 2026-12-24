@@ -404,7 +404,7 @@ struct PageHeading<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 16) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(title).pageTitle().foregroundStyle(Theme.ink).lineLimit(2)
                 if let note { Text(note).font(Typeface.lead).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 0)

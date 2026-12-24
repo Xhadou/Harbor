@@ -51,7 +51,7 @@ extension Place {
         case .shows: "tv"
         case .kids: "popcorn"
         case .anime: ""
-        case .live: "antenna.radiowaves.left.and.right"
+        case .live: "dot.radiowaves.left.and.right"
         case .sports: "sportscourt"
         case .vod: "play.rectangle.on.rectangle"
         case .library: "books.vertical"
@@ -59,7 +59,7 @@ extension Place {
         case .downloads: "arrow.down.circle"
         case .calendar: "calendar"
         case .catalogs: "square.grid.2x2"
-        case .addons: "puzzlepiece.extension"
+        case .addons: "puzzlepiece"
         }
     }
 

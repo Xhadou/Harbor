@@ -139,7 +139,7 @@ final class EndDesk {
 
     /// The first page's pictures, so that nothing of it comes late; three seconds at most.
     private static func warm(_ items: [TitleRef]) async {
-        let card = ImageCache.bucket(EndPlaces(PlayerModel.window?.contentView?.bounds.size ?? CGSize(width: 1440, height: 900)).card * 2)
+        let card = ImageCache.bucket(EndPlaces(PlayerModel.window?.pageSize ?? CGSize(width: 1440, height: 900)).card * 2)
         let small = items.prefix(6).compactMap(\.backdrop), large = items.first.flatMap(EndArt.page)
         ImageCache.shared.prefetch(items.dropFirst(6).compactMap(\.backdrop), pixels: card)
         await withTaskGroup(of: Void.self) { g in
@@ -270,7 +270,7 @@ final class EndDesk {
             return true
         }
         guard side != 0 || press || stroke.key == "ArrowUp" || stroke.key == "ArrowDown" else {
-            if m.hotkeys.action(for: stroke) == .fullScreen, !e.isARepeat { PlayerModel.window?.toggleFullScreen(nil) }
+            if m.hotkeys.action(for: stroke) == .fullScreen, !e.isARepeat { FullScreen.shared.toggle() }
             return true
         }
         touch()

@@ -66,8 +66,8 @@ final class FriendPeek {
         withAnimation(Motion.quick) { card = Card(friend: f, beside: rect) }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .leftMouseDown, .rightMouseDown]) { [weak self] e in
             MainActor.assumeIsolated {
-                guard let self, let v = e.window?.contentView else { return }
-                let p = v.convert(e.locationInWindow, from: nil), at = CGPoint(x: p.x, y: v.isFlipped ? p.y : v.bounds.height - p.y)
+                guard let self, let w = e.window else { return }
+                let at = w.onPage(e.locationInWindow)
                 if e.type == .scrollWheel || !self.place.contains(at) { self.close() }
             }
             return e
@@ -99,7 +99,7 @@ struct FriendPeekLayer: View {
     var body: some View {
         GeometryReader { g in
             if let c = peek.card {
-                let all = g.frame(in: .global), r = c.beside
+                let all = g.frame(in: .pages), r = c.beside
                 let left = r.minX - 10 - Self.width, before = left >= all.minX + 12
                 let x = before ? left : min(r.maxX + 10, all.maxX - Self.width - 12)
                 let y = max(all.minY + 12, min(r.minY, all.maxY - height - 12))
@@ -107,7 +107,7 @@ struct FriendPeekLayer: View {
                     .environment(\.layoutDirection, direction)
                     .frame(width: Self.width)
                     .fixedSize(horizontal: false, vertical: true)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { height = $0.height; peek.place = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { height = $0.height; peek.place = $0 }
                     .offset(x: x - all.minX, y: y - all.minY)
                     .id(c.friend.id)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(x: before ? 8 : -8)))

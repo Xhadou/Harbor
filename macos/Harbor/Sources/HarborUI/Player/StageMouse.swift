@@ -80,7 +80,7 @@ final class StageMouse {
         // The first click had already paused: that is taken back.
         if let waiting { waiting.cancel(); self.waiting = nil } else if acted { press(model) }
         acted = false
-        PlayerModel.window?.toggleFullScreen(nil)
+        FullScreen.shared.toggle()
     }
 
     private func press(_ model: PlayerModel) {
@@ -102,7 +102,7 @@ private struct StageMousePlace: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .pages)
                 .updating($pressed) { _, on, _ in on = true }
                 .onChanged { mouse.moved($0, model) }
                 .onEnded { mouse.released($0, model) })

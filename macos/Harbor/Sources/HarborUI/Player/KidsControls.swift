@@ -64,7 +64,7 @@ struct KidsControls: View {
                         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .capsule)
                         .anchorPreference(key: ControlPlaces.self, value: .bounds) { [.sources: $0] }
                     }
-                    round("arrow.up.left.and.arrow.down.right", tr("Fullscreen")) { PlayerModel.window?.toggleFullScreen(nil) }
+                    round("arrow.up.left.and.arrow.down.right", tr("Fullscreen")) { FullScreen.shared.toggle() }
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }

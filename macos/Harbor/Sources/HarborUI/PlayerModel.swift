@@ -22,6 +22,10 @@ final class PlayerModel {
     let console = ConsoleLog()
     let connecting = ConnectDesk()
     let end = EndDesk()
+    /// The arrow keys on the bars, and in the panel over them, where Settings has them there.
+    @ObservationIgnored let spots = SpotKeys()
+    @ObservationIgnored let panelSpots = SpotKeys()
+    @ObservationIgnored var restarting = false
     @ObservationIgnored private var nowPlaying: NowPlaying?
     @ObservationIgnored private let keys = KeyWatch()
     @ObservationIgnored private let wheel = WheelWatch()
@@ -32,7 +36,11 @@ final class PlayerModel {
     /// Where the bar is being dragged to.
     var scrubbing: Double?
     var layout: PlayerLayout { didSet { keepLayout() } }
-    var sleep = SleepTimer.off
+    /// The app's own: it outlives this film, and is set beside Downloads too.
+    var sleep: SleepTimer {
+        get { app?.extras.sleep.timer ?? .off }
+        set { app?.extras.sleep.timer = newValue }
+    }
     /// The episode or queued title that is being started, by its id.
     var starting: String?
     var startingVideo: Video?

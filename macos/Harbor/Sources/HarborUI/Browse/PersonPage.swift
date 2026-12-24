@@ -152,6 +152,9 @@ struct PersonScreen: View {
             PersonPicture(name: person.ref.name, photo: person.page?.photo ?? person.ref.photo, width: narrow ? 170 : 220, height: narrow ? 255 : 330)
                 .clipShape(.rect(cornerRadius: Theme.panelRadius))
                 .shadow(color: .black.opacity(0.5), radius: 24, y: 14)
+                .panelMenu {
+                    if let photo = person.page?.photo ?? person.ref.photo { PictureMenuItems(model: model, picture: photo, name: person.ref.name) } else { PageMenu(model: model) }
+                }
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
                     Text(person.page?.department.map(Departments.shown) ?? person.ref.note ?? " ")
@@ -222,7 +225,7 @@ struct PersonScreen: View {
             Text(text)
                 .font(Typeface.lead).lineSpacing(3)
                 .foregroundStyle(Theme.ink.opacity(0.8))
-                .tint(Theme.ink)
+                .tint(Theme.ink).textSelection(.enabled)
                 .lineLimit(wholeBio ? nil : 5)
                 .fixedSize(horizontal: false, vertical: true)
                 .environment(\.openURL, OpenURLAction { url in

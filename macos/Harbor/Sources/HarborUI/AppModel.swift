@@ -28,6 +28,8 @@ public final class AppModel {
     private(set) var gate: GateDesk?
 
     public var place: Place = .home
+    /// Goes up when the place is asked for anew.
+    private(set) var placeTurn = 0
     public private(set) var pages: [PageEntry] = []
     public private(set) var playback: PlaybackRequest?
     /// Asked before a source comes from peers.
@@ -39,7 +41,7 @@ public final class AppModel {
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
     /// The player or a trailer covers the window: nothing under it goes elsewhere.
-    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil || adding != nil || picturing != nil || TroubleDesk.shared.crash != nil }
+    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil || adding != nil || picturing != nil || viewing != nil || TroubleDesk.shared.crash != nil }
     /// A source was picked, and its subtitles are being chosen before it starts.
     var choosingSubtitles: PlaybackRequest?
     /// Brings the window forward, or back when it was closed.
@@ -98,6 +100,7 @@ public final class AppModel {
     @ObservationIgnored private(set) lazy var extras = Extras(app: self)
     @ObservationIgnored private(set) lazy var notices = Notices(app: self)
     @ObservationIgnored public private(set) lazy var dock = DockDesk(app: self)
+    @ObservationIgnored public private(set) lazy var menuBar = MenuBarDesk(app: self)
     @ObservationIgnored let signins: SigninSync
     @ObservationIgnored let outside: OutsideHTTP
     /// The profile's Plex, Jellyfin and Emby.
@@ -142,6 +145,8 @@ public final class AppModel {
     /// The form for a new profile over the app, and the pictures to choose from over whatever asked for them.
     var adding: AddingProfile?
     var picturing: PictureRequest?
+    /// A picture looked at closely, over everything.
+    var viewing: ZoomedPicture?
     /// The active profile's settings, with this Mac's own beside them.
     var settings: JSON.Object? { didSet { SoundDesk.shared.follow(settings) } }
     @ObservationIgnored private var homeTask: Task<Void, Never>?
@@ -470,6 +475,7 @@ public final class AppModel {
         extras.social.turn(to: p)
         extras.lineup.turn(to: p)
         extras.autoDownloads.begin()
+        extras.warmTorrents()
         extras.alerts.turn(to: p)
         extras.notices.turn(on: !p.kid)
         extras.identity.turn(to: p)
@@ -585,7 +591,7 @@ public final class AppModel {
         browseStale = false
         browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
                                model: self, service: HarborEnvironment.serviceURL(environment))
-        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey)] {
+        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey), ("fanartKey", \BrowseSession.fanartKey)] {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
             browse?[keyPath: path] = await vault.sealedSetting(from, field)
         }
@@ -848,6 +854,27 @@ public final class AppModel {
         homeTask = Task { await loadHome() }
     }
 
+    /// Command-R and a page's own Refresh: whatever is in front is asked for and built again, and Home behind it.
+    public func reload() {
+        guard let p = active, let old = browse, phase == .main, !covered else { return refreshHome() }
+        homeTask?.cancel()
+        homeTask = Task {
+            browseStale = true
+            await startBrowsing(p, descriptors: old.descriptors)
+            guard !Task.isCancelled, active?.syncId == p.syncId else { return }
+            switch place {
+            case .live, .vod: extras.live?.reload()
+            case .sports: extras.sports.model?.refresh()
+            case .addons: Task { await extras.addons.open() }
+            default: break
+            }
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) {
+                if let i = pages.indices.last { pages[i].turn += 1 } else { placeTurn += 1 }
+            }
+            await loadHome()
+        }
+    }
+
     // MARK: Pages
 
     public func open(_ title: TitleRef, from rect: CGRect?) { open(title, from: rect.map { PageOrigin(rect: $0, art: title.poster) }) }
@@ -863,6 +890,8 @@ public final class AppModel {
     @ObservationIgnored var aside: ((Page) -> Bool)?
 
     public func open(_ page: Page, from origin: PageOrigin? = nil) {
+        // Known by IMDb's list alone: there is no page about them.
+        if case .person(let p) = page, p.number < 0 { return }
         if aside?(page) == true { return }
         searching = false
         if case .search = pages.last?.page { browse?.search.remember() }
@@ -940,7 +969,7 @@ public final class AppModel {
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
         do {
-            return mind.keep(try await client.meta(addons, type: ref.type, id: ref.id, name: ref.name, strict: strict), for: ref.id)
+            return mind.keep(try await client.meta(MetaSources.ordered(addons, settings), type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: flag("cinemetaEnabled")), for: ref.id)
         } catch where strict && ref.isMovie {
             // No installed addon knows the film: what the card said still plays it.
             return Meta(id: ref.id, type: ref.type, name: ref.name, poster: ref.poster, background: ref.background, logo: ref.logo,
@@ -1046,6 +1075,7 @@ public final class AppModel {
 
     public func closePlayer() {
         withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { playback = nil }
+        FullScreen.shared.playerClosed()
         if let why = leavesAfterFilm {
             Task { await signOut(why) }
             return

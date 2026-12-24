@@ -3,14 +3,16 @@ import HarborKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A picture's own two lines in a menu (context-image-viewer.tsx).
+/// A picture's own lines in a menu (context-image-viewer.tsx).
 struct PictureMenuItems: View {
     let model: AppModel
     let picture: String?
     let name: String
+    var large = true
 
     var body: some View {
         if let picture {
+            if large { Button(tr("Open full-size image"), systemImage: "arrow.up.left.and.arrow.down.right") { model.viewLarge(picture, name: name) } }
             Button(tr("Copy image"), systemImage: "doc.on.doc") { PictureActions.copy(picture, model) }
             Button(tr("Save image"), systemImage: "square.and.arrow.down") { PictureActions.save(picture, name: name, model) }
         }

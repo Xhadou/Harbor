@@ -55,7 +55,7 @@ struct PickerTable: View {
                 Group { if solid { Theme.canvas } else { Rectangle().fill(.ultraThinMaterial) } }
                     .padding(.top, held ? -lid : 0).padding(.horizontal, -14).opacity(held ? 1 : 0)
             }
-            .onGeometryChange(for: Bool.self) { [lid] in $0.frame(in: .global).minY <= lid + 1 } action: { held = $0 }
+            .onGeometryChange(for: Bool.self) { [lid] in $0.frame(in: .pages).minY <= lid + 1 } action: { held = $0 }
         }
     }
 

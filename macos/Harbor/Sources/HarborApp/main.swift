@@ -14,12 +14,15 @@ struct HarborApp: App {
                 .onAppear {
                     Timing.mark("window shown")
                     delegate.model = model
+                    model.menuBar.start()
                 }
                 .modifier(Reopens(model: model))
         }
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unified)
-        .defaultSize(width: 1440, height: 900)
+        .defaultWindowPlacement { _, context in
+            WindowPlacement(size: WindowRules.firstSize(in: context.defaultDisplay.visibleRect.size))
+        }
         .commands { Menus(model: model) }
     }
 }
