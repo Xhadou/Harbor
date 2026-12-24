@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// When the bar at the bottom, shrunk by scrolling down, comes back: a clear pull back up does it, wherever the page
-/// stands. The system alone waits for the page's top. And whether it is shrunk, which iOS doesn't say.
+/// stands. The system alone waits for the page's top. And whether it should be shrunk by now, for want of a better answer.
 struct BarRule {
     static let pull: CGFloat = 24
     /// So far down again, and a new pull counts from there.
@@ -50,7 +50,8 @@ final class BarDesk {
     /// For the moment it takes to draw the bar out. iOS looks at this only when a finger comes down, so held any longer
     /// the next scroll down would leave the bar standing.
     private(set) var holds = false
-    var shrunk: Bool { rule.shrunk }
+    /// What is to be seen of the bar decides; the rule's guess stands in where that can't be told.
+    var shrunk: Bool { BarLook.names(in: System.window).map { $0 < 2 } ?? rule.shrunk }
     @ObservationIgnored private var rule = BarRule()
     @ObservationIgnored private var release: Task<Void, Never>?
 
@@ -68,6 +69,25 @@ final class BarDesk {
         release?.cancel()
         release = Task { if (try? await Task.sleep(for: .milliseconds(400))) != nil { holds = false } }
     }
+}
+
+/// The bar as it stands on the screen. iOS doesn't say whether it is shrunk, and it can also be drawn out by a press on it.
+@MainActor
+enum BarLook {
+    /// How many tabs show their names; nil where the bar has none to look at.
+    static func names(in window: UIView?) -> Int? {
+        guard let window, let bar = first(UITabBar.self, in: window) else { return nil }
+        var all = 0, seen: Set<String> = []
+        func look(_ v: UIView, _ alpha: CGFloat) {
+            let alpha = v.isHidden ? 0 : alpha * v.alpha
+            if let l = v as? UILabel, let t = l.text, !t.isEmpty { all += 1; if alpha > 0.5 { seen.insert(t) } }
+            for s in v.subviews { look(s, alpha) }
+        }
+        look(bar, 1)
+        return all == 0 ? nil : seen.count
+    }
+
+    private static func first<V: UIView>(_ kind: V.Type, in v: UIView) -> V? { (v as? V) ?? v.subviews.lazy.compactMap { first(kind, in: $0) }.first }
 }
 
 /// How far down a page stands, in steps no finer than the rule needs.

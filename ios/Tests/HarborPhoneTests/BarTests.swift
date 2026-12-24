@@ -105,6 +105,23 @@ struct BarRuleTests {
     }
 }
 
+/// What can be seen of the bar says whether it is shrunk: then none of its names shows.
+@MainActor
+struct BarLookTests {
+    @Test func aShrunkBarShowsNoNames() {
+        let window = UIView(), bar = UITabBar(), whole = UIView()
+        #expect(BarLook.names(in: nil) == nil && BarLook.names(in: window) == nil)
+        window.addSubview(bar); bar.addSubview(whole)
+        #expect(BarLook.names(in: window) == nil)
+        for n in ["Home", "Library", "Search", "Search"] { let l = UILabel(); l.text = n; whole.addSubview(l) }
+        #expect(BarLook.names(in: window) == 3)
+        whole.alpha = 0
+        #expect(BarLook.names(in: window) == 0)
+        whole.alpha = 1; whole.isHidden = true
+        #expect(BarLook.names(in: window) == 0)
+    }
+}
+
 @MainActor
 struct SearchPressTests {
     private func way() -> Way { Way(door: SettingsWay(), forgets: {}) }
