@@ -1,0 +1,79 @@
+import HarborKit
+import SwiftUI
+
+/// What a title's page has of its title for as long as it is open. Loading goes on while another page lies over it.
+@MainActor @Observable
+final class TitleDesk {
+    let title: TitleModel
+    let episodes = EpisodesModel()
+    /// The trailers on YouTube, best first; nil until it is known whether there are any.
+    private(set) var trailers: [String]?
+    @ObservationIgnored private var work: Task<Void, Never>?
+
+    init(_ ref: TitleRef) { title = TitleModel(ref: ref) }
+
+    func open(_ app: AppModel) {
+        guard work == nil else { return again(app) }
+        work = Task {
+            await title.load(app)
+            guard title.meta != nil else { return }
+            episodes.hidesSome = app.flag("episodeHiding")
+            Task { await episodes.load(title, app) }
+            // YouTube's own page leads anywhere: a child gets none.
+            let found = app.active?.kid == true ? [] : await TrailerFinder(app: app).candidates(title.ref, meta: title.meta, addonFirst: title.trailersFirst)
+            withAnimation(Motion.quick) { trailers = found }
+        }
+    }
+
+    /// After it couldn't be loaded.
+    func retry(_ app: AppModel) {
+        withAnimation(Motion.quick) { title.failed = false }
+        work = nil
+        open(app)
+    }
+
+    /// The page is come back to: something was watched, or changed elsewhere.
+    func again(_ app: AppModel) {
+        guard title.meta != nil else { if title.failed { retry(app) }; return }
+        Task {
+            await app.progressSaved()
+            await title.refresh(app)
+            await title.readElsewhere(app)
+            await title.track(app)
+            await title.readLists(app)
+        }
+    }
+
+    func act(_ app: AppModel) -> MainAct {
+        let today = app.browse?.browsing.clock.today ?? ""
+        return MainAct(film: title.ref.isMovie, episode: title.opening?.episode, begun: title.begun,
+                       upcoming: title.isUpcoming(today: today), soon: ReleaseWords.soon(title.extras?.dates?.date, today: today))
+    }
+
+    /// `list`: to pick from, whatever the settings say of Play.
+    func play(_ app: AppModel, list: Bool = false) {
+        guard let r = title.main else { return }
+        if list || act(app).asks { app.showSources(r) } else { app.launch(r) }
+    }
+
+    func play(_ v: Video, _ app: AppModel, list: Bool = false) {
+        if list { app.showSources(title.request(v)) } else { app.launch(title.request(v)) }
+    }
+
+    /// An episode's own page.
+    func page(of v: Video) -> Page? { title.meta.map { .episode(EpisodeRef(title: title.ref, video: v, meta: $0, show: episodes.show)) } }
+
+    /// The facts under the name; from the card alone until the details are there.
+    func facts(kid: Bool) -> String {
+        let t = title.ref, m = title.meta, seasons = title.seasons.count { $0 > 0 }
+        let length = t.isMovie ? (m?.runtime ?? t.runtime).map(Self.minutes) : seasons > 1 ? tr("{n} seasons", ["n": seasons]) : nil
+        return TitleLine.words(kind: t.isMovie ? tr("Movie") : tr("TV show"), genres: (m?.genres ?? t.genres).map(GenreNames.shown), year: m?.releaseInfo ?? t.releaseInfo,
+                               length: length, rated: title.extras?.rating, seen: t.isMovie && title.filmWatched ? tr("Watched") : nil)
+    }
+
+    /// "148 min" in the app's language; whatever else an addon wrote stays.
+    static func minutes(_ said: String) -> String {
+        guard let m = said.wholeMatch(of: /(\d+) ?min.*/) else { return said }
+        return tr("{n} min", ["n": String(m.1)])
+    }
+}

@@ -1,0 +1,122 @@
+import HarborKit
+import SwiftUI
+
+/// Over the list: why the source pressed last can't be opened, a service in trouble, addons that didn't answer.
+struct SourceNotices: View {
+    let finder: SourceFinder
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        if let t = finder.trouble {
+            // The Mac's words lead to its own engine, which a phone doesn't have.
+            t == "direct-torrent-disabled" ? note(tr("Add a debrid provider in Settings first."), nil, app.canOpenSettings ? tr("Set up a debrid") : nil) { app.leaveSources(to: "streaming") }
+                : note(tr(PickTrouble.key(t)), nil, nil) {}
+        }
+        if let fault = app.extras.debrids.troubles.first { note(fault.words, tr("Some of your cached sources may be missing from this list. This is a debrid-side issue, not a problem with your subscription."), nil) {} }
+        if finder.desk.done, let first = finder.desk.failures.first {
+            let all = finder.desk.failures
+            note(all.count == 1 ? tr("A source couldn't be reached") : tr("{n} sources couldn't be reached", ["n": all.count]),
+                 all.count == 1 ? said(first) : all.map(said).joined(separator: "\n"), tr("Try again")) { finder.turn += 1 }
+        }
+    }
+
+    private func said(_ f: AddonAnswer) -> String { "\(f.name.isEmpty ? tr("Addon") : f.name): \(f.failure.map(PickerWords.failure) ?? "")" }
+
+    private func note(_ title: String, _ text: String?, _ action: String?, _ go: @escaping () -> Void) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                if let text { Text(text).font(.footnote).foregroundStyle(Theme.inkMuted) }
+            }
+            if let action { Button(action, action: go).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink) }
+        }
+        .listRowBackground(Color.white.opacity(0.07))
+    }
+}
+
+extension AppModel {
+    /// From the sheet of sources to a page of Settings, which is a sheet as well: one goes before the other comes.
+    func leaveSources(to page: String) {
+        back()
+        Task { try? await Task.sleep(for: .milliseconds(450)); openSettings(page: page) }
+    }
+}
+
+/// Nothing to list, and why.
+struct SourcesNone: View {
+    let finder: SourceFinder
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let desk = finder.desk, found = desk.found, off = desk.safety == .off || app.setting("streamFilterLevel")?.string == "off"
+        if !finder.state.all.isEmpty {
+            // Everything there is was filtered away.
+            Nothing(symbol: "line.3.horizontal.decrease", title: tr("No sources found"), action: tr("Clear filters")) {
+                finder.state.filters = [:]; finder.state.drawerAddon = nil
+                finder.change(app, asked: true)
+            }
+        } else if desk.failures.count == desk.asked, desk.asked > 0 {
+            Nothing(symbol: "wifi.exclamationmark", title: tr("No source returned a stream"), action: tr("Try again")) { finder.turn += 1 }
+        } else if found.raw == 0 {
+            Nothing(symbol: "magnifyingglass", title: tr("No sources found"),
+                    text: desk.asked == 1 ? tr("Harbor queried 1 addon and got nothing back") : tr("Harbor queried {n} addons and got nothing back", ["n": desk.asked]), action: tr("Try again")) { finder.turn += 1 }
+        } else if SourcePick.stillInCinemas(daysOut: daysOut, reasons: found.dropped, found: found.raw) {
+            Nothing(symbol: "calendar", title: tr("Not out yet"), text: tr("No clean release has surfaced yet. This may be too new. Harbor's filters dropped everything that came back as wrong-movie noise."),
+                    action: off ? nil : tr("Show everything anyway")) { finder.loosen(.off, app) }
+        } else if found.dropped.isEmpty {
+            // Nothing suspicious: torrents, and no service to play them from.
+            Nothing(symbol: "key", title: tr("No sources found"),
+                    text: tr("No playable streams turned up, and no debrid is configured. Real-Debrid, TorBox, AllDebrid, Premiumize, or Debrid-Link will unlock raw torrent results. Some addons bake debrid in (Sootio, Comet/ElfHosted, MediaFusion/ElfHosted) and play without your own keys."),
+                    action: app.canOpenSettings ? tr("Set up a debrid") : nil) { app.leaveSources(to: "streaming") }
+        } else {
+            Nothing(symbol: "line.3.horizontal.decrease", title: found.raw == 1 ? tr("1 source · 0 made it through") : tr("{n} sources · 0 made it through", ["n": found.raw]),
+                    text: tr("Harbor blocks suspicious files and mismatched releases by default. For older shows and unusual titles this is sometimes too tight."), action: off ? nil : tr("Search wider")) {
+                finder.loosen(desk.safety == .balanced || app.setting("streamFilterLevel")?.string == "balanced" ? .off : .balanced, app)
+            }
+        }
+    }
+
+    private var daysOut: Double? {
+        guard finder.request.title.isMovie, let day = finder.meta?.released.map({ isoMs("\($0.prefix(10))T00:00:00.000Z") }), day > 0 else { return nil }
+        return Double(nowMs() - day) / 86_400_000
+    }
+}
+
+/// The first Play with nowhere to look: it asks for an addon and then carries on.
+struct AddSource: View {
+    let finder: SourceFinder
+    @Environment(AppModel.self) private var app
+    @State private var link = ""
+    @State private var busy = false
+    @State private var note: String?
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(tr("Addon link"), text: $link, prompt: Text(verbatim: "https://…/manifest.json")).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done).onSubmit(add)
+                Button(action: add) { HStack { Text(busy ? tr("Adding…") : tr("Add")); if busy { Spacer(); ProgressView() } } }
+                    .disabled(busy || link.trimmingCharacters(in: .whitespaces).isEmpty)
+            } header: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(tr("Add a streaming source")).font(.title3.bold()).foregroundStyle(Theme.ink)
+                    Text("\(tr("Harbor lists films and shows, but it does not hold the video. A streaming source is an addon that finds it.")) \(tr("You need one to play {title}.", ["title": finder.request.title.name]))")
+                        .font(.subheadline).foregroundStyle(Theme.inkMuted)
+                }
+                .textCase(nil).padding(.bottom, 10)
+            } footer: { if let note { Text(note).foregroundStyle(Theme.danger) } else { Text(tr("Paste the link from an addon's page; a stremio:// link works too.")) } }
+            Section { Button(tr("Browse addons")) { app.leaveSources(to: "addons") } }
+        }
+        .scrollContentBackground(.hidden).foregroundStyle(Theme.ink)
+    }
+
+    private func add() {
+        guard !busy, !link.isEmpty else { return }
+        busy = true; note = nil
+        Task {
+            defer { busy = false }
+            let (added, words) = await app.addSource(link)
+            if added { link = "" }
+            withAnimation(Motion.quick) { note = words }
+        }
+    }
+}
