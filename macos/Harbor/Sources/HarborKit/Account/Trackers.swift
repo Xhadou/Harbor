@@ -309,6 +309,22 @@ public actor Trackers {
         changed(profile)
     }
 
+    /// The writing half of `handOver` (Primary.swift).
+    func take(_ old: String, _ next: String, _ moved: [String: String?], _ choice: [String: String]) {
+        var all = signins(), chosen = choices()
+        let t = now()
+        for (item, v) in moved {
+            if v != nil || all[next]?[item]?.v != nil { all[next, default: [:]][item] = SigninEntry(t: t, v: v) }
+            if v != nil { all[old, default: [:]][item] = SigninEntry(t: t, v: nil) }
+            if let tracker = Tracker.allCases.first(where: { $0.key == item }) { waiting.move(old, next, tracker) }
+        }
+        for (item, v) in choice { chosen[old, default: [:]][item] = SigninEntry(t: t, v: v) }
+        writeMap(secrets, Self.signinsKey, all)
+        writeMap(store, Self.sourcesKey, chosen)
+        changed(old)
+        changed(next)
+    }
+
     /// Disconnects the profile's own connection; one it takes from the primary isn't its to end.
     public func disconnect(_ profile: String, _ t: Tracker) {
         if source(profile, t.key) == "own" { save(profile, t, nil); waiting.clear(profile, t) }

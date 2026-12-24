@@ -21,6 +21,16 @@ public struct SettingsWriter: Sendable {
         _ = await profiles.write(id, changes)
     }
 
+    /// `to`, on settings of its own by now, gets a copy of what `from` uses, and nothing of what it had.
+    public func copy(from: String, to: String, among list: [Profile]) async -> Bool {
+        device.fork(to, from: deviceSettingsOwner(list, of: from))
+        guard let theirs = await profiles.read(from) else { return true }
+        var changes: [String: JSON?] = [:]
+        for (k, _) in await profiles.read(to) ?? JSON.Object() { changes[k] = .some(nil) }
+        for (k, v) in theirs { changes[k] = .some(v) }
+        return await profiles.write(to, changes)
+    }
+
     /// Saves `changes` made in `id`'s Settings: this Mac's fields here, keys sealed in that
     /// profile's own vault, and the rest in its settings document and in those of the profiles it
     /// shares settings with. Another section's fields and an old build's are never touched here.

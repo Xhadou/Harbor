@@ -19,9 +19,9 @@ public struct DeviceSettings: Sendable {
         store.set(JSON.object(applied(document(owner), changes)).serialized, for: Self.key(for: owner))
     }
 
-    /// A profile that leaves the shared settings goes on from them.
-    public func fork(_ owner: String) {
-        store.set(JSON.object(document()).serialized, for: Self.key(for: owner))
+    /// A profile that leaves the shared settings goes on from them, or from those of `other`.
+    public func fork(_ owner: String, from other: String? = nil) {
+        store.set(JSON.object(document(other)).serialized, for: Self.key(for: owner))
     }
 
     public func forget(_ owner: String) { store.remove(Self.key(for: owner)) }

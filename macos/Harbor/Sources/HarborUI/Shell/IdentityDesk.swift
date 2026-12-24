@@ -13,7 +13,8 @@ final class OwnPictures {
 
     func image(_ syncId: String) -> NSImage? {
         if let known = read[syncId] { return known }
-        let image = NSImage(contentsOf: Self.file(syncId))
+        // One that moves is a GIF whatever its file is called.
+        let image = (try? Data(contentsOf: Self.file(syncId))).flatMap(NSImage.init(data:))
         // Not while a view draws.
         Task { read[syncId] = .some(image) }
         return image
@@ -33,22 +34,32 @@ final class OwnPictures {
 @MainActor @Observable
 final class IdentityDesk {
     private(set) var phase = NameSync.Phase.idle
-    @ObservationIgnored private var sync: (account: String, name: NameSync)?
+    @ObservationIgnored private var sync: (account: String, id: String, name: NameSync)?
     @ObservationIgnored private unowned let app: AppModel
     init(app: AppModel) { self.app = app }
 
     /// A profile came in, or the roster changed.
     func turn(to p: Profile?) {
         guard let p, p.isPrimary, let account = app.harbor.accountId, app.harbor.signedIn else { return }
-        if let sync, sync.account == account { Task { await sync.name.update(p.name) }; return }
+        if let sync, sync.account == account, sync.id == p.syncId { Task { await sync.name.update(p.name) }; return }
         sync?.name.stop()
         let app = app, id = p.syncId
         let name = NameSync(app.harbor, name: p.name, apply: { theirs in
             guard let now = app.profiles.first(where: { $0.syncId == id }), now.name != theirs else { return }
             Task { await app.edit { renameProfile($0, syncId: id, name: theirs, now: $1) } }
         }, tell: { [weak self] phase in withAnimation(Motion.quick) { self?.phase = phase } })
-        sync = (account, name)
+        sync = (account, id, name)
         Task { await name.start() }
+    }
+
+    /// The account goes by the new primary's name from now on; else the next launch would name that profile after the old one.
+    func crowned(_ p: Profile) {
+        stop()
+        guard app.harbor.signedIn, NameSync.usable(p.name) else { return }
+        Task {
+            do { try await app.harbor.setAlias(p.name) } catch { log.warning("the account keeps the old primary's name") }
+            turn(to: app.active)
+        }
     }
 
     func stop() { sync?.name.stop(); sync = nil; phase = .idle }

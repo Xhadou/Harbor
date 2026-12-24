@@ -150,6 +150,16 @@ final class ScrobblesWaiting: Sendable {
     func settle(_ profile: String, _ t: Tracker, _ target: ScrobbleTarget) { drop { $0.profile == profile && $0.tracker == t && $0.target == target } }
     func clear(_ profile: String, _ t: Tracker) { drop { $0.profile == profile && $0.tracker == t } }
 
+    /// The connection they wait for is `next`'s now.
+    func move(_ old: String, _ next: String, _ t: Tracker) {
+        let was = all(), now = was.map { w in
+            var w = w
+            if w.owner == old, w.tracker == t { w.owner = next }
+            return w
+        }
+        if now != was { write(now) }
+    }
+
     private func drop(_ gone: (Item) -> Bool) {
         let was = all(), left = was.filter { !gone($0) }
         if left.count != was.count { write(left) }

@@ -39,7 +39,7 @@ public final class AppModel {
     /// The player covers the window.
     public var playerCovers: Bool { playback != nil && !playingAside }
     /// The player or a trailer covers the window: nothing under it goes elsewhere.
-    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil }
+    public var covered: Bool { playerCovers || trailer != nil || choosingSubtitles != nil || adding != nil || picturing != nil }
     /// A source was picked, and its subtitles are being chosen before it starts.
     var choosingSubtitles: PlaybackRequest?
     /// Brings the window forward, or back when it was closed.
@@ -139,6 +139,9 @@ public final class AppModel {
     var turning = false
     /// The profile the light is bringing in.
     var entering: String?
+    /// The form for a new profile over the app, and the pictures to choose from over whatever asked for them.
+    var adding: AddingProfile?
+    var picturing: PictureRequest?
     /// The active profile's settings, with this Mac's own beside them.
     var settings: JSON.Object?
     @ObservationIgnored private var homeTask: Task<Void, Never>?

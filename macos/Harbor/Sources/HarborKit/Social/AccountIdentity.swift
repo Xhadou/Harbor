@@ -11,7 +11,7 @@ extension HarborAccount {
         return o.content("alias")?.trimmed
     }
 
-    func setAlias(_ name: String) async throws { _ = try await authed("\(api)/social/me/profile", ["alias": .string(name)], method: "PATCH") }
+    public func setAlias(_ name: String) async throws { _ = try await authed("\(api)/social/me/profile", ["alias": .string(name)], method: "PATCH") }
 
     /// A PNG or a JPEG; nil takes the picture away.
     public func setPicture(_ picture: Data?) async throws {
@@ -47,7 +47,7 @@ public final class NameSync {
 
     private static func cut(_ s: String) -> String { String(s.trimmed.prefix(32)) }
     /// A name given for want of one is never sent.
-    static func usable(_ s: String) -> Bool { !s.isEmpty && s.wholeMatch(of: /Guest \d+/) == nil }
+    public static func usable(_ s: String) -> Bool { !s.isEmpty && s.wholeMatch(of: /Guest \d+/) == nil }
 
     public func start() async {
         guard !over, !loading, !ready else { return }

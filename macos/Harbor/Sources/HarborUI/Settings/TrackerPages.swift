@@ -90,6 +90,7 @@ struct TrackerPart: View {
                 }
                 if state.connected {
                     who(state)
+                    if face != nil { wearing }
                 } else {
                     SettingLine(id: "tracker.\(tracker.name)", title: tr("Not connected"), press: state.own ? { connect() } : nil) {
                         logo(nil)
@@ -116,6 +117,24 @@ struct TrackerPart: View {
             if let profile { Button(tr("Open profile")) { open(profile) }.buttonStyle(.setting) }
             if state.own { Button(tr("Disconnect"), action: leave).buttonStyle(.setting) }
         }
+    }
+
+    private var wearing: some View {
+        let on = model.flag(tracker.wears), words: (String, String) = switch tracker {
+        case .trakt: (tr("Use my Trakt avatar as my Harbor avatar"), tr("Wear your Trakt profile picture across Harbor instead of the default."))
+        case .simkl: (tr("Use my Simkl avatar as my Harbor avatar"), tr("Wear your Simkl profile picture across Harbor instead of the default."))
+        case .mal: (tr("Use MyAnimeList avatar"), tr("Set your MyAnimeList profile picture as your Harbor avatar."))
+        case .aniList: (tr("Use my AniList avatar as my Harbor avatar"), tr("Show your AniList profile picture as your Harbor avatar."))
+        }
+        return SettingLine(id: "\(tracker.name).picture", title: words.0, desc: words.1, press: { wear(!on) }, step: { wear($0 > 0) }) {
+            WhiteSwitch(on: on) { wear(!on) }
+        }
+    }
+
+    private func wear(_ on: Bool) {
+        guard on != model.flag(tracker.wears), let p = model.active else { return }
+        let model = model, t = tracker
+        Task { await model.wear(t, on, p) }
     }
 
     /// The person's picture with the service's logo at its corner, or the logo alone.
@@ -152,7 +171,10 @@ struct TrackerPart: View {
 
     private func leave() {
         let model = model, t = tracker
-        model.center.confirm(tr("Disconnect"), tr(Self.leaving[t] ?? ""), tr("Disconnect")) { await model.disconnect(t) }
+        model.center.confirm(tr("Disconnect"), tr(Self.leaving[t] ?? ""), tr("Disconnect")) {
+            if model.flag(t.wears), let p = model.active { model.wear(nil, p) }
+            await model.disconnect(t)
+        }
     }
 
     private func connect() {

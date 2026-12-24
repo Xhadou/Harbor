@@ -66,6 +66,8 @@ public struct RootView: View {
         .modifier(ComesBack(model: model))
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))
+        .disabled(model.adding != nil || model.picturing != nil && model.phase == .main)
+        .modifier(OverApp(model: model))
         .modifier(AppKeys(model: model))
         .panelHost(closesOn: [model.place.rawValue, model.pages.last?.id.description, model.playback?.id.description, model.searching ? "search" : nil, model.trailer == nil ? nil : "trailer", model.center.isOpen ? "settings" : nil, model.desk.dialog?.id.description])
         .overlay { if model.turning { Theme.canvas.ignoresSafeArea().transition(.opacity) } }

@@ -25,6 +25,9 @@ public struct BackupShare: Sendable {
                         "harbor.playback-history.v1.", "harbor.playback-online-source.v1.", "harbor.season-lock.v1", "harbor.hero-muted.v1", "harbor.hero-known-audio.v1", "harbor.together.name", "harbor.together.followHostExit",
                         "harbor.addons.disabled.", "harbor.addonOrderBackups"]
 
+    /// An empty one, to be filled from another profile (ProfileCopy.swift).
+    init(profile: String) { self.profile = profile }
+
     // MARK: Whose is what
 
     /// The file's profiles that are the account's too, when it lists them and the primary restores it; else

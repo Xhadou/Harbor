@@ -105,7 +105,7 @@ struct WhoView: View {
 }
 
 /// Shows only the "+" of a panel drawn in its full place, then all of it (clipToTile, OPEN_CLIP).
-private struct GrowsOut: ViewModifier {
+struct GrowsOut: ViewModifier {
     let from: CGRect?
     let open: CGFloat
     @State private var frame = CGRect.zero
