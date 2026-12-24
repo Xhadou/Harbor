@@ -183,7 +183,7 @@ final class FrameDesk {
 
     /// `closing`: the last chance, so a frame of a minute ago is taken again.
     func take(_ req: PlaybackRequest, atMs: Int, of durationMs: Int, model: AppModel, player: Player, closing: Bool) async {
-        guard let p = model.active, KeptFrames.days(model.settings) > 0, !req.isChannel, !req.isPlaylistFilm, KeptFrames.worthTaking(atMs: atMs, of: durationMs) else { return }
+        guard System.showsFilm, let p = model.active, KeptFrames.days(model.settings) > 0, !req.isChannel, !req.isPlaylistFilm, KeptFrames.worthTaking(atMs: atMs, of: durationMs) else { return }
         let key = KeptFrames.key(profile: p.syncId, title: req.title.id), now = nowMs()
         guard closing || kept.isDue(key, now: now) else { return }
         let file = FileManager.default.temporaryDirectory.appending(path: "frame-\(UUID().uuidString).jpg")

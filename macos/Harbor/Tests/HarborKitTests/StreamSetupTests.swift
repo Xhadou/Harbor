@@ -93,6 +93,7 @@ import Testing
         #expect(ways(nil, torrent: true) == [.first, .again])
         #expect(SourceAttempt.first.next(local: true, torrent: false, live: false, hasEngine: true) == nil)
         #expect(endedEarly(positionSec: 100, durationSec: 1000) && !endedEarly(positionSec: 860, durationSec: 1000) && !endedEarly(positionSec: 5, durationSec: nil))
+        #expect(endedEarly(positionSec: 860, durationSec: 1000, cameBack: true) && !endedEarly(positionSec: 990, durationSec: 1000, cameBack: true))
     }
 
     @Test func tuningComesFromTheSettings() {

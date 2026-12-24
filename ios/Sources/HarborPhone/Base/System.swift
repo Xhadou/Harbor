@@ -14,6 +14,8 @@ enum System {
     /// Harbor is the app in front.
     static var isActive: Bool { UIApplication.shared.applicationState == .active }
     static var inView: Bool { isActive }
+    /// A film's picture can be asked for: not while the app is left or away.
+    static var showsFilm: Bool { isActive }
     static let becameActive = UIApplication.didBecomeActiveNotification
     static var window: UIWindow? { UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first }
     static var signInWindow: ASPresentationAnchor { window ?? ASPresentationAnchor() }
@@ -57,6 +59,8 @@ enum System {
     static var idleSeconds: Double { isActive ? 0 : 3600 }
 
     static func picture(at file: URL) -> SystemPicture? { UIImage(contentsOfFile: file.path(percentEncoded: false)) }
+
+    nonisolated static func picture(_ image: CGImage, _ size: CGSize) -> SystemPicture { UIImage(cgImage: image) }
 
     /// iOS reads no drawings (SVG) that aren't part of the app: such a mark is left out.
     nonisolated static func drawing(_ data: Data, pixels: Int) -> CGImage? { nil }

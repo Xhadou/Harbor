@@ -1,3 +1,4 @@
+import Foundation
 import HarborKit
 import HarborPlayer
 
@@ -18,6 +19,18 @@ extension PlayerModel {
         // A bar still waiting for an earlier jump would stand in this one's way.
         scrubbing = nil
         return jump(by: seconds)
+    }
+
+    /// The bar was let go: it stays there until the picture has come after it, or, no longer `free`, is dragged again.
+    func settle(at seconds: Double, free: @escaping () -> Bool = { true }) {
+        guard go(to: seconds) else { return scrubbing = nil }
+        let hold = SeekHold(target: seconds, since: Date())
+        scrubbing = seconds
+        Task {
+            // What mpv says in the first moment is still about the place before.
+            repeat { try? await Task.sleep(for: .milliseconds(60)) } while free() && scrubbing == seconds && !hold.over(at: at, now: Date())
+            if free(), scrubbing == seconds { scrubbing = nil }
+        }
     }
 
     private func jump(by seconds: Double) -> Bool {

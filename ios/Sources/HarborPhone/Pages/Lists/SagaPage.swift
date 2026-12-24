@@ -21,7 +21,7 @@ struct SagaPage: View {
                 if let failure { ListFailure(why: failure) { Task { await load() } } }
                 else if nothing { Nothing(symbol: "rectangle.stack", title: tr("Nothing here yet."), action: tr("Collections")) { Way.shared.open(.collections) } }
                 else if found == nil { ForEach(0..<4, id: \.self) { _ in FilmLineWaiting() } }
-                else { ForEach(found?.parts ?? [], id: \.id) { FilmLine(film: $0, row: "saga \(saga.id)") } }
+                else { ForEach(found?.parts ?? [], id: \.id) { SagaLine(film: $0, row: "saga \(saga.id)") } }
             }
             .padding(.bottom, 40)
         }
@@ -67,7 +67,7 @@ struct SagaPage: View {
     }
 }
 
-private struct FilmLine: View {
+private struct SagaLine: View {
     let film: Meta
     let row: String
     @Environment(AppModel.self) private var app

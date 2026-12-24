@@ -33,6 +33,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var trackerRows = TrackerRows(app: app)
     let discord = DiscordDesk(), party = Party(), sports = SportsDesk(), liveDesk = LiveDesk()
     let live: LiveModel? = nil
+    let sleep = SleepDesk(), shaders = ShaderDesk()
     let layoutStage: LayoutStage.Opened? = nil
 
     init(app: AppModel) { self.app = app }
@@ -41,12 +42,16 @@ final class Extras {
     func warmTorrents() {}
     func settingsChanged(_ keys: Set<String>) {}
     func engine() -> Engine? { nil }
-    func torrents() async throws -> TorrentEngine { throw EngineError.notBuilt }
+    func torrents() async throws -> TorrentEngine { throw OpenFailure.failed("no-debrid-configured") }
     func keepsTorrent(_ infoHash: String) -> Bool { false }
     func stop() async {}
 }
 
-@MainActor final class DiscordDesk { func start() {} }
+@MainActor final class DiscordDesk {
+    func start() {}
+    func follow(_ model: PlayerModel) {}
+    func stopped() {}
+}
 
 /// A word on coming in, which the Mac says over Home.
 @MainActor final class GreetingDesk {
@@ -56,11 +61,13 @@ final class Extras {
 
 /// Watching together comes in the second round.
 @MainActor final class Party {
-    let joined = false, shared = false, people: [String] = []
+    let joined = false, shared = false, isMovingOn = false, people: [String] = []
+    weak var player: PlayerModel?
     var panelOpen = false
     func join(_ link: String) -> Bool { false }
     func hostSource(for title: TitleRef, video: String, roomId: String?) -> RoomSource? { nil }
     func stepOut() {}
+    func closed() {}
     func offerRejoin() {}
     func quit() async {}
     func movingOn(_ go: () -> Void) { go() }
