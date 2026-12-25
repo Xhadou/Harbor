@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "隐藏侧边栏",
   "Show or hide the sidebar": "显示或隐藏侧边栏",
   "This one can't be changed.": "此快捷键无法更改。",
+  "Harbor links": "Harbor 链接",
+  "Open harbor:// links in this app": "在此应用中打开 harbor:// 链接",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "邀请以及分享的影视和片单会使用这些链接。关闭后，将重新由之前打开它们的应用来打开。",
 };
 
 export default windows;

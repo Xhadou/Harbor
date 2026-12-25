@@ -6,7 +6,9 @@ const RECENT_GRACE: Duration = Duration::from_secs(60 * 60);
 const ORPHAN_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 
 fn is_updater_dir(name: &str) -> bool {
-    name.starts_with("Harbor-") && name.contains("-updater-")
+    // The updater names them after productName, which is longer on Windows.
+    (name.starts_with("Harbor-") || name.starts_with("Harbor for Windows-"))
+        && name.contains("-updater-")
 }
 
 fn is_orphan_dir(name: &str) -> bool {
@@ -233,6 +235,7 @@ mod tests {
     fn matches_only_harbor_updater_dirs() {
         assert!(is_updater_dir("Harbor-0.9.113-updater-mbbEi1"));
         assert!(is_updater_dir("Harbor-0.9.35-updater-wTLMpQ"));
+        assert!(is_updater_dir("Harbor for Windows-1.0.55-updater-a1B2c3"));
         assert!(!is_updater_dir("Harbor-0.9.113"));
         assert!(!is_updater_dir("updater-cache"));
         assert!(!is_updater_dir("SomeOtherApp-updater-xyz"));

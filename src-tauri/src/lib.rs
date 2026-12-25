@@ -21,6 +21,9 @@ mod http_redirect;
 #[cfg(any(windows, test))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod launch_action;
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod link_rules;
 mod local_lib;
 mod log_privacy;
 mod media_server;
@@ -193,7 +196,9 @@ mod p2p_android;
 
 #[cfg(desktop)]
 pub(crate) fn release_stremio_scheme(app: &tauri::AppHandle) {
-    if cfg!(feature = "context-review") {
+    // On Windows the switch in Settings holds while Harbor is closed too, and `unregister`
+    // would delete Stremio's own entry (windows_shell/links.rs).
+    if cfg!(any(windows, feature = "context-review")) {
         return;
     }
     use std::io::Write;
@@ -263,7 +268,8 @@ fn close_aux_windows(app: tauri::AppHandle) {
     }
 }
 
-#[cfg(desktop)]
+// Windows has its own (windows_shell/links.rs).
+#[cfg(all(desktop, not(windows)))]
 #[tauri::command]
 async fn deeplink_set_stremio(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
     if cfg!(feature = "context-review") {
@@ -280,7 +286,7 @@ async fn deeplink_set_stremio(app: tauri::AppHandle, enabled: bool) -> Result<()
     Ok(())
 }
 
-#[cfg(desktop)]
+#[cfg(all(desktop, not(windows)))]
 #[tauri::command]
 async fn deeplink_is_stremio_registered(app: tauri::AppHandle) -> Result<bool, String> {
     if cfg!(feature = "context-review") {
@@ -418,10 +424,14 @@ compile_error!("the smoke feature is for the playback check only and never goes 
 
 #[cfg(desktop)]
 pub fn run() {
+    #[cfg(windows)]
+    windows_shell::own_temp::use_own_folder();
     #[cfg_attr(not(windows), allow(unused_mut))]
     let mut context = tauri::generate_context!();
     #[cfg(windows)]
     windows_shell::webview::use_overlay_scroll_bars(context.config_mut());
+    #[cfg(windows)]
+    windows_shell::links::know_all_schemes(context.config_mut());
     context_review::prepare(context.config()).expect("unsafe context review configuration");
     #[cfg(windows)]
     windows_shell::jump_list::name_process(&context.config().identifier);
@@ -478,7 +488,11 @@ pub fn run() {
         if cfg!(feature = "context-review") {
             return;
         }
-        if let Some(url) = args.iter().find(|a| a.starts_with("harbor://")) {
+        // On Windows the deep-link plugin has passed a link on by now; twice would open it twice.
+        if let Some(url) = args
+            .iter()
+            .find(|a| a.starts_with("harbor://") && !(cfg!(windows) && args.len() == 2))
+        {
             let _ = app.emit("harbor:stremio-deeplink", url.clone());
         }
         if let Some(path) = media_file_from_args(&args) {
@@ -534,8 +548,11 @@ pub fn run() {
         app_builder.plugin(tauri_plugin_updater::Builder::new().build())
     };
 
+    // Tauri keeps the first `Env` it is given.
     #[cfg(windows)]
-    let app_builder = app_builder.plugin(windows_shell::webview::own_keys());
+    let app_builder = app_builder
+        .plugin(windows_shell::webview::own_keys())
+        .manage(app_update::no_launch_arguments());
 
     #[cfg(target_os = "macos")]
     let app_builder = app_builder.register_uri_scheme_protocol("stremio", |ctx, request| {
@@ -577,6 +594,7 @@ pub fn run() {
             #[cfg(windows)]
             {
                 windows_shell::install(app.handle());
+                windows_shell::links::settle();
                 window_placement::install(app.handle());
                 media_controls_win::init(app.handle());
             }
@@ -887,8 +905,18 @@ pub fn run() {
             tray::tray_set_custom_themes,
             stremio_auth::stremio_auth_start,
             app_icon::set_app_icon,
+            #[cfg(not(windows))]
             deeplink_set_stremio,
+            #[cfg(not(windows))]
             deeplink_is_stremio_registered,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_set_stremio,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_is_stremio_registered,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_set_harbor,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_is_harbor_registered,
             harbor_take_pending_file,
         ])
         .build(context)

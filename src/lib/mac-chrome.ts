@@ -86,6 +86,8 @@ const ABSENT_ON_MAC: ReadonlySet<string> = new Set([
   // Closing the window always leaves the Mac app running (`mac_native::window_close`).
   "Close to the system tray",
   "System tray",
+  // On a Mac the system itself lets the person pick between two apps.
+  "Open harbor:// links in this app",
 ]);
 const ABSENT_ON_WINDOWS: ReadonlySet<string> = new Set([
   ...ABSENT_SETTINGS,

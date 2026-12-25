@@ -16,6 +16,7 @@ import { setPosterBaseUrl, setPosterLanguage } from "@/lib/providers/rpdb";
 import { setMdblistBatchKey } from "@/lib/providers/mdblist-batch";
 import { setUiLanguage } from "@/lib/i18n";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
+import { isWindowsDesktop } from "@/lib/platform";
 import { noteNotify } from "./render-cause";
 import { readSettingsFile, writeSettingsFile } from "./settings/file-store";
 import { torrentEngineSetEnabled } from "./torrent/local-engine";
@@ -410,8 +411,9 @@ export function SettingsProvider({
   ]);
 
   useEffect(() => {
-    window.__harborStremioDeeplink = settings.stremioDeeplinkInstall;
-    if (!("__TAURI_INTERNALS__" in window)) return;
+    // Windows only starts Harbor for links this PC's own switch gave it (lib/windows-links.ts).
+    window.__harborStremioDeeplink = settings.stremioDeeplinkInstall || isWindowsDesktop();
+    if (!("__TAURI_INTERNALS__" in window) || isWindowsDesktop()) return;
     void import("@tauri-apps/api/core").then(({ invoke }) => {
       void invoke("deeplink_set_stremio", { enabled: settings.stremioDeeplinkInstall }).catch((e) =>
         console.warn("[harbor] deeplink_set_stremio failed", e),
