@@ -249,12 +249,15 @@ const SCROLL_BAR: &str = r#"(() => {
 })()"#;
 
 /// Drags the scroll bar's thumb up. It is thin and lies against the edge that also resizes the
-/// window, so each distance a person would aim at is tried.
+/// window, so each distance a person would aim at is tried: 3 px is on the line as it is drawn.
 pub(super) async fn try_scroll_bar(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Outcome<()> {
     let window = hands.window;
-    let before = window.inner_size().map_err(text)?;
+    let before = (
+        window.outer_position().map_err(text)?,
+        window.inner_size().map_err(text)?,
+    );
     let (mut all, mut seen) = (true, Vec::new());
-    for from_edge in [6.0, 8.0, 10.0] {
+    for from_edge in [3.0, 6.0, 8.0, 10.0] {
         hands.scroll().await?;
         hands.scroll().await?;
         let from = hands.scroll_bar().await?.top;
@@ -264,7 +267,10 @@ pub(super) async fn try_scroll_bar(hands: &Hands<'_>, checks: &mut Vec<Check>) -
         all &= from - to > 30.0;
         seen.push(format!("{from_edge} px at {place:?}: {from:.0} to {to:.0}"));
     }
-    let after = window.inner_size().map_err(text)?;
+    let after = (
+        window.outer_position().map_err(text)?,
+        window.inner_size().map_err(text)?,
+    );
     checks.push(Check::new(
         "scroll-bar-drag",
         all && after == before,
