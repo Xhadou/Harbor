@@ -13,12 +13,20 @@ struct KeyHelp {
 
     static func of(_ field: String) -> KeyHelp? { all[field] }
 
+    #if os(iOS)
+    private static let emailed = trKey("They email an activation link the first time. Tap it, then come back and save.")
+    private static let likeRealDebrid = trKey("Same read-only usage as Real-Debrid. Also lets you queue uncached sources when choosing what to play.")
+    #else
+    private static let emailed = trKey("They email an activation link the first time. Click it, then come back and save.")
+    private static let likeRealDebrid = trKey("Same read-only usage as Real-Debrid. Also lets you queue uncached sources from the play picker.")
+    #endif
+
     private static let all: [String: KeyHelp] = [
         "tmdbKey": KeyHelp(lead: trKey("Highly recommended. This is what gives you the full Harbor experience: Popular, Trending, In Theaters, and per-service rails. Free at"),
                            site: "themoviedb.org/settings/api", address: "https://www.themoviedb.org/settings/api", tail: trKey("Use the v3 key, not the read access token."),
                            badge: trKey("Recommended"), guide: .tmdb),
         "omdbKey": KeyHelp(lead: trKey("Free at"), site: "omdbapi.com/apikey.aspx", address: "https://www.omdbapi.com/apikey.aspx",
-                           tail: trKey("They email an activation link the first time. Click it, then come back and save.")),
+                           tail: emailed),
         "tvdbKey": KeyHelp(lead: trKey("Episode titles, alternate names, network info, and the arc/DVD/absolute orderings. Layered on TMDB so the better source wins per field. Free for personal use at"),
                            site: "thetvdb.com/api-information", address: "https://thetvdb.com/api-information", tail: trKey("Choose the \"Less than $50k per year\" tier."), guide: .tvdb),
         "mdblistKey": KeyHelp(lead: trKey("Free key at"), site: "mdblist.com", address: "https://mdblist.com/preferences/",
@@ -36,7 +44,7 @@ struct KeyHelp {
         "rdKey": KeyHelp(lead: trKey("Get yours at"), site: "real-debrid.com/apitoken", address: "https://real-debrid.com/apitoken",
                          tail: trKey("Used to check cache and unrestrict links. Harbor never adds or removes anything on your account on its own.")),
         "tbKey": KeyHelp(lead: trKey("Get yours at"), site: "torbox.app/settings", address: "https://torbox.app/settings",
-                         tail: trKey("Same read-only usage as Real-Debrid. Also lets you queue uncached sources from the play picker.")),
+                         tail: likeRealDebrid),
         "adKey": KeyHelp(lead: trKey("Get yours at"), site: "alldebrid.com/apikeys", address: "https://alldebrid.com/apikeys/"),
         "pmKey": KeyHelp(lead: trKey("Get yours at"), site: "premiumize.me/account", address: "https://www.premiumize.me/account"),
         "dlKey": KeyHelp(lead: trKey("Get yours at"), site: "debrid-link.com/webapp/apikey", address: "https://debrid-link.com/webapp/apikey",

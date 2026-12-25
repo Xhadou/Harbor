@@ -240,8 +240,28 @@ struct KeyPage: View {
 }
 
 extension KeyGuide {
-    /// A key typed on the phone is kept by Save alone.
+    /// The phone's own words for a step: a finger taps, and a key typed here is kept by Save alone.
     static let onPhone = [
+        "Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Click the link in that message to sign in.":
+            trKey("Use the button below. If you are not signed in yet TMDB says you do not have permission, which is normal. Tap the link in that message to sign in."),
+        "Already have a TMDB login? Sign in and skip ahead. Otherwise press Register and fill in a username, password and email.":
+            trKey("Already have a TMDB login? Sign in and skip ahead. Otherwise tap Register and fill in a username, password and email."),
+        "Click Activate in the email":
+            trKey("Tap Activate in the email"),
+        "Open the email TMDB sent to the address you registered with and press the activate button inside it. Check spam if it has not arrived.":
+            trKey("Open the email TMDB sent to the address you registered with and tap the activate button inside it. Check spam if it has not arrived."),
+        "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
+            trKey("Back on TMDB, tap your avatar in the top right and choose Settings from the menu."),
+        "The settings page has a list down the left. Click API near the bottom.":
+            trKey("The settings page has a list down the left. Tap API near the bottom."),
+        "This is the part people get stuck on. None of it is checked and nothing is billed. Give the app any name, any URL, pick a type of use, and write a sentence for the summary. The contact fields can be anything real enough to look sensible. Tick the agreement and press Subscribe.":
+            trKey("This is the part people get stuck on. None of it is checked and nothing is billed. Give the app any name, any URL, pick a type of use, and write a sentence for the summary. The contact fields can be anything real enough to look sensible. Tick the agreement and tap Subscribe."),
+        "Go to thetvdb.com/api-information and scroll to the bottom, past the pricing table. Press the green Get Started button.":
+            trKey("Go to thetvdb.com/api-information and scroll to the bottom, past the pricing table. Tap the green Get Started button."),
+        "Press Submit":
+            trKey("Tap Submit"),
+        "Hit the green Submit button at the bottom of the form.":
+            trKey("Tap the green Submit button at the bottom of the form."),
         "Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Harbor. Harbor saves it on its own.":
             trKey("Back on the API page, scroll to the bottom. Copy the value under API Key, paste it into Harbor and press Save."),
     ]
@@ -258,7 +278,7 @@ struct GuidePage: View {
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
                         Text(verbatim: "\(n + 1)").font(.headline.monospacedDigit()).foregroundStyle(Theme.inkMuted).frame(minWidth: 22)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(tr(s.title)).font(.headline)
+                            Text(tr(KeyGuide.onPhone[s.title] ?? s.title)).font(.headline)
                             Text(tr(KeyGuide.onPhone[s.body] ?? s.body)).font(.subheadline).foregroundStyle(Theme.inkMuted)
                             if let n = s.note { Text(tr(n)).font(.footnote).foregroundStyle(Theme.inkMuted) }
                         }

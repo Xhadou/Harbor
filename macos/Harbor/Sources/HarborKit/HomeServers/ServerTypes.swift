@@ -246,13 +246,19 @@ public enum ServerError: Error, Hashable, Sendable {
     case expired
     case changed
 
+    #if os(iOS)
+    private static let untrusted = trKey("The server's certificate isn't trusted by this device.")
+    #else
+    private static let untrusted = trKey("The server's certificate isn't trusted by this Mac.")
+    #endif
+
     /// For the screen: never holds an address or a token.
     public var words: String {
         switch self {
         case .status(401), .status(403): trKey("The server didn't accept this sign-in.")
         case .status: trKey("Media server request failed ({status})")
         case .redirect: trKey("The server sends Harbor to another address. Enter that address instead.")
-        case .certificate: trKey("The server's certificate isn't trusted by this Mac.")
+        case .certificate: Self.untrusted
         case .unreachable, .notFound, .notAnAddress, .outsideAddress: trKey("Could not find a media server at that address")
         case .unexpectedAnswer: trKey("The server's answer couldn't be read.")
         case .noVersion: trKey("No playable media version")
