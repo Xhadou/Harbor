@@ -5,6 +5,11 @@ import SwiftUI
 struct Tones: Hashable {
     let deep: UInt32, light: UInt32
     init(_ deep: UInt32, _ light: UInt32) { self.deep = deep; self.light = light }
+
+    /// Too much the same to stand side by side.
+    func isLike(_ other: Tones) -> Bool {
+        [16, 8, 0].map { (s: UInt32) -> Int in let d = Int((deep >> s) & 0xFF) - Int((other.deep >> s) & 0xFF); return d * d }.reduce(0, +) <= 70 * 70
+    }
 }
 
 /// A kind of title to browse by before anything is typed.
@@ -90,14 +95,33 @@ enum SearchKinds {
     /// `held`: what a PIN holds, of which no tile shows or leads to anything. `shelves`: a child's own, which are its only kinds. Without a TMDB key what
     /// Cinemeta, MyAnimeList and the app itself have stays.
     static func offered(_ places: Set<Place>, held: Set<Place>, kid: Bool, key: Bool, shelves: [FeedModel.Row]) -> [SearchKind] {
-        if kid { return shelves.map(shelf) }
+        if kid { return apart(shelves.map(shelf)) }
         var out = all.filter { k in
             if k.id == "Animation" { return places.contains(.anime) }
             return key || !keyed(k)
         }.compactMap { $0.open(held) }
         if places.contains(.anime) { out.insert(SearchKind(id: "anime", name: tr("Anime"), tones: Tones(0x8A6A12, 0xF3E3B0), shows: .anime, goes: .place(.anime)), at: min(12, out.count)) }
-        if !key, places.contains(.catalogs) { out.append(SearchKind(id: "catalogs", name: tr("nav.catalogs"), tones: Tones(0x1268C8, 0xBFE3FF), goes: .place(.catalogs))) }
-        return out
+        // Its lists don't follow what is held.
+        if !key, places.contains(.catalogs), held.isDisjoint(with: [.movies, .shows]) { out.append(SearchKind(id: "catalogs", name: tr("nav.catalogs"), tones: Tones(0x1268C8, 0xBFE3FF), goes: .place(.catalogs))) }
+        return apart(out)
+    }
+
+    /// In their order, but that no tile is like the one beside or above it, three or four in a row: where some are left
+    /// out, the next that isn't comes first.
+    static func apart(_ kinds: [SearchKind]) -> [SearchKind] {
+        var steps = 0
+        func go(_ out: [SearchKind], _ rest: [SearchKind]) -> [SearchKind]? {
+            steps += 1
+            guard !rest.isEmpty, steps < 2000 else { return rest.isEmpty ? out : nil }
+            let n = out.count, beside = [n % 12 == 0 ? -1 : n - 1, n - 3, n - 4].filter { $0 >= 0 }.map { out[$0].tones }
+            for (i, k) in rest.enumerated() where !beside.contains(where: k.tones.isLike) {
+                var left = rest
+                left.remove(at: i)
+                if let all = go(out + [k], left) { return all }
+            }
+            return nil
+        }
+        return go([], kinds) ?? kinds
     }
 
     /// What only TMDB can list.

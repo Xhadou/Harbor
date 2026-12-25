@@ -19,6 +19,7 @@ struct MainTabs: View {
         }
         .tabBarMinimizeBehavior(BarDesk.shared.holds ? .never : .onScrollDown)
         .onChange(of: way.tab) { BarDesk.shared.opens() }
+        .onChange(of: app.heldPlaces) { _, held in way.leave(held) }
         .says(app, above: 64)
         .sensoryFeedback(.impact(weight: .light), trigger: app.extras.downloads.asked)
         .sheet(item: sources) { r in SourcesSheet(request: r.request).environment(app).says(app) }

@@ -220,8 +220,8 @@ private struct FilterPage: View {
 
     var body: some View {
         let around = session.around(asked, kind), feed = feeds[kind]
-        // Whether the picture's title is an anime isn't known.
-        let head = kinds.isEmpty || held.contains(.anime) ? nil : around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
+        // Whether that title is an anime isn't said; the first of the rows is none.
+        let head = held.contains(.anime) ? (asked.hasFacts ? feed?.rows.first?.shown.first { $0.backdrop != nil && !$0.held(by: held) } : nil) : kinds.isEmpty ? nil : around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(ListWords.line(asked, kind: kind, name: name)).font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset)

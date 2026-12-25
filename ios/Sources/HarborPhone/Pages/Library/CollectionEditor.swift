@@ -68,13 +68,15 @@ struct CollectionEditor: View {
         .onAppear { if draft.of == nil, held.name.isEmpty { naming = true } }
     }
 
-    private var titles: some View {
+    @ViewBuilder private var titles: some View {
+        // What a PIN holds isn't shown here either, and stays in the collection as it is.
+        let locked = app.heldPlaces, open = held.items.filter { $0.isOpen(locked) }
         Section {
             Button { naming = false; adding = true } label: {
                 HStack { Label(tr("Add titles"), systemImage: "plus"); Spacer(); Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle) }.contentShape(.rect)
             }
             .disabled(full)
-            ForEach(held.items) { i in
+            ForEach(open) { i in
                 HStack(spacing: 12) {
                     Art(url: i.poster, side: 66).frame(width: 44, height: 66).clipShape(.rect(cornerRadius: 6))
                     VStack(alignment: .leading, spacing: 2) {
@@ -84,9 +86,9 @@ struct CollectionEditor: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            .onMove { held.items.move(fromOffsets: $0, toOffset: $1) }
-            .onDelete { held.items.remove(atOffsets: $0) }
-            if held.items.count > 1 { Toggle(tr("Number the titles"), isOn: $held.numbered) }
+            .onMove { held.items.move($0, to: $1, behind: locked) }
+            .onDelete { held.items.remove($0, behind: locked) }
+            if open.count > 1 { Toggle(tr("Number the titles"), isOn: $held.numbered) }
         } header: { Text(tr("Titles")) } footer: { if full { Text(tr("{n} / {max} titles", ["n": held.items.count, "max": MyCollections.mostItems])) } }
     }
 
@@ -186,10 +188,10 @@ private struct AddTitles: View {
 
     private struct Asked: Equatable { let text: String, on: Bool, again: Int }
 
-    private var saved: [TitleRef] { app.browse.map { b in b.savedEntries.prefix(60).map { TitleRef($0.item) } } ?? [] }
+    private var saved: [TitleRef] { app.browse.map { b in b.savedEntries.map { TitleRef($0.item) }.filter { !$0.held(by: app.heldPlaces) }.prefix(60).map { $0 } } ?? [] }
 
     var body: some View {
-        let own = finds.state == .idle ? saved : [], hits = finds.hits, state = finds.state
+        let own = finds.state == .idle ? saved : [], hits = finds.hits.filter { !$0.held(by: app.heldPlaces) }, state = finds.state
         List {
             if !own.isEmpty { Section { ForEach(own) { line($0) } } header: { ListHead(tr("Watchlist")) } }
             ForEach(hits) { line($0) }
@@ -202,10 +204,10 @@ private struct AddTitles: View {
                 else if state == .done { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": text]), text: tr("Check the spelling, or try fewer words.")) } else { Nothing(symbol: "magnifyingglass", title: tr("Search movies and shows to add")) }
             }
         }
-        .navigationTitle(tr("Add titles")).navigationBarTitleDisplayMode(.inline).navigationSubtitle(titleCount(items.count))
+        .navigationTitle(tr("Add titles")).navigationBarTitleDisplayMode(.inline).navigationSubtitle(titleCount(items.count { $0.isOpen(app.heldPlaces) }))
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search")).autocorrectionDisabled()
         .sensoryFeedback(.impact(weight: .light), trigger: items.count)
-        .task(id: Asked(text: text, on: Reach.shared.on, again: again)) { if let b = app.browse { await finds.look(text, b) } }
+        .task(id: Asked(text: text, on: Reach.shared.on, again: again)) { if let b = app.browse { await finds.look(text, b, app.heldPlaces) } }
     }
 
     private func line(_ t: TitleRef) -> some View {
@@ -234,14 +236,14 @@ final class TitleFinds {
     @ObservationIgnored private var search: TitleSearch?
 
     /// Called off by whoever asks, when the words change.
-    func look(_ text: String, _ b: BrowseSession) async {
+    func look(_ text: String, _ b: BrowseSession, _ held: Set<Place> = []) async {
         let q = text.trimmingCharacters(in: .whitespaces)
         guard q.count > 1 else { return withAnimation(Motion.quick) { hits = []; state = .idle } }
         guard Reach.shared.on else { return withAnimation(Motion.quick) { hits = []; state = .failed } }
         let failed = state == .failed
         withAnimation(Motion.quick) { state = .looking }
         guard (try? await Task.sleep(for: .milliseconds(350))) != nil else { return }
-        let search = search ?? TitleSearch(browsing: b.browsing, addons: b.descriptors)
+        let search = search ?? TitleSearch(browsing: b.browsing(held), addons: b.descriptors)
         self.search = search
         await search.type(q)
         // The same words typed again are no question: the answer they had stays.

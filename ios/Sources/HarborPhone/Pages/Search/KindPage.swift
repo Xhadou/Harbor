@@ -61,8 +61,7 @@ private struct PrizeShelves: View {
             LazyVStack(alignment: .leading, spacing: Theme.rows) {
                 if shelves.isEmpty, state == .loading { ForEach(0..<4, id: \.self) { _ in ShelfWaiting(title: nil) } }
                 ForEach(shelves) { p in
-                    // The prize's own page has all of its titles, the held ones too.
-                    TitleShelf(id: "award-\(p.id)", title: Words.current.text(p.award.name), items: p.films, more: held.isEmpty ? { Way.shared.open(.award(p.award), from: nil) } : nil)
+                    TitleShelf(id: "award-\(p.id)", title: Words.current.text(p.award.name), items: p.films, more: { Way.shared.open(.award(p.award), from: nil) })
                 }
             }
             .padding(.top, 8).padding(.bottom, 40)
@@ -78,7 +77,7 @@ private struct PrizeShelves: View {
         .task(id: tries) {
             if prizes == nil {
                 let lists = session.extras.lists, history = session.extras.history
-                prizes = Prizes(held: held, awards: { await lists.awards() }, films: { await history.summary($0).films.map(TitleRef.init) }, isAnime: Prizes.asks(session.browsing))
+                prizes = Prizes(HeldCheck(held, session.browsing), awards: { await lists.awards() }, films: { await history.summary($0).films.map(TitleRef.init) })
             }
             await prizes?.load()
         }
@@ -96,15 +95,12 @@ final class Prizes {
     private(set) var shelves: [Shelf] = []
     private(set) var state = State.loading
     static let most = 20
-    @ObservationIgnored private let held: Set<Place>
+    @ObservationIgnored private let check: HeldCheck
     @ObservationIgnored private let awards: () async -> [Award]
     @ObservationIgnored private let films: (Award) async -> [TitleRef]
-    @ObservationIgnored private let isAnime: @Sendable (TitleRef) async throws -> Bool
     @ObservationIgnored private var asked: Set<String> = []
 
-    init(held: Set<Place>, awards: @escaping () async -> [Award], films: @escaping (Award) async -> [TitleRef], isAnime: @escaping @Sendable (TitleRef) async throws -> Bool) {
-        self.held = held; self.awards = awards; self.films = films; self.isAnime = isAnime
-    }
+    init(_ check: HeldCheck, awards: @escaping () async -> [Award], films: @escaping (Award) async -> [TitleRef]) { self.check = check; self.awards = awards; self.films = films }
 
     func load() async {
         guard state != .ready else { return }
@@ -113,7 +109,7 @@ final class Prizes {
         let all = await awards().filter { !$0.isAnime }
         for a in all where !asked.contains(a.id) {
             do {
-                let open = try await Self.open(await films(a), held, isAnime)
+                let open = try await check.first(Self.most, of: await films(a))
                 guard !Task.isCancelled, !asked.contains(a.id) else { return }
                 asked.insert(a.id)
                 if !open.isEmpty { withAnimation(Motion.quick) { shelves.append(Shelf(award: a, films: open)) } }
@@ -124,28 +120,5 @@ final class Prizes {
         }
         guard !Task.isCancelled else { return }
         state = failed || all.isEmpty ? (shelves.isEmpty ? .failed : .loading) : shelves.isEmpty ? .empty : .ready
-    }
-
-    /// The first of these that aren't held. They go by IMDb's numbers, which don't say what is Japanese animation: that is asked.
-    static func open(_ all: [TitleRef], _ held: Set<Place>, _ isAnime: @escaping @Sendable (TitleRef) async throws -> Bool) async throws -> [TitleRef] {
-        let left = all.filter { !$0.held(by: held) }
-        guard held.contains(.anime) else { return Array(left.prefix(most)) }
-        var out: [TitleRef] = []
-        for from in stride(from: 0, to: left.count, by: most) where out.count < most {
-            let some = Array(left[from..<min(from + most, left.count)])
-            let anime = try await withThrowingTaskGroup(of: String?.self) { group in
-                for t in some { group.addTask { try await isAnime(t) ? t.id : nil } }
-                var out: Set<String> = []
-                for try await id in group { if let id { out.insert(id) } }
-                return out
-            }
-            out += some.filter { !anime.contains($0.id) }
-        }
-        return Array(out.prefix(most))
-    }
-
-    /// Asks TMDB; without a key nobody can say.
-    static func asks(_ browsing: Browsing) -> @Sendable (TitleRef) async throws -> Bool {
-        { t in browsing.tmdb.hasKey ? try await browsing.title(imdb: t.id, type: t.type)?.isAnime == true : false }
     }
 }
