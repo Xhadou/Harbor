@@ -3,7 +3,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { addDesktopEditionArgs } from "../scripts/tauri-args.mjs";
-import { caught, CHECKS, FAULTS, judge, judgePlaces, PLACES } from "../scripts/windows-smoke.mjs";
+import {
+  caught,
+  CHECKS,
+  FAULTS,
+  judge,
+  judgePart,
+  LOADER,
+  PLACES,
+} from "../scripts/windows-smoke.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), "utf8");
@@ -110,16 +118,21 @@ test("each thing tried with the pointer has to have worked", () => {
   }
 });
 
-test("every place the window goes to has to be right", () => {
-  const checks = PLACES.map((name) => ({ name, ok: true, detail: "" }));
-  assert.deepEqual(judgePlaces({ checks, error: null }), []);
-  assert.deepEqual(judgePlaces({ checks: checks.slice(1), error: null }), [
-    `${PLACES[0]}: missing`,
-  ]);
-  assert.deepEqual(judgePlaces({ checks, error: "no screen" }), ["run: no screen"]);
-  checks[4] = { name: PLACES[4], ok: false, detail: "off by one" };
-  assert.deepEqual(judgePlaces({ checks, error: null }), [`${PLACES[4]}: off by one`]);
-});
+for (const [part, names] of [
+  ["places", PLACES],
+  ["loader", LOADER],
+]) {
+  test(`everything in "${part}" has to be right`, () => {
+    const checks = names.map((name) => ({ name, ok: true, detail: "" }));
+    assert.deepEqual(judgePart(part, { checks, error: null }), []);
+    assert.deepEqual(judgePart(part, { checks: checks.slice(1), error: null }), [
+      `${names[0]}: missing`,
+    ]);
+    assert.deepEqual(judgePart(part, { checks, error: "no screen" }), ["run: no screen"]);
+    checks[2] = { name: names[2], ok: false, detail: "off by one" };
+    assert.deepEqual(judgePart(part, { checks, error: null }), [`${names[2]}: off by one`]);
+  });
+}
 
 test("a run that stops early, or leaves the picture behind, fails", () => {
   const short = goodRun();

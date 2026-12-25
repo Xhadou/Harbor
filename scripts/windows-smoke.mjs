@@ -1,9 +1,10 @@
 /*
- * windows-smoke.mjs <harbor.exe> <clip> <out folder> [places | fault]
+ * windows-smoke.mjs <harbor.exe> <clip> <out folder> [places | loader | fault]
  *
  * Runs a debug build that has the `smoke` feature (src-tauri/src/smoke.rs) and decides whether
  * the video really showed under the page: it judges photographs of the screen, not mpv's own.
  * `places` runs the other half: full screen, both small windows, and staying awake.
+ * `loader` needs a demo build: the page's own player while a film is slow to begin.
  * With a fault, something is broken on purpose and the run must fail for the reason named here.
  */
 import { spawn } from "node:child_process";
@@ -53,6 +54,14 @@ export const PLACES = [
   "detached-plays-on",
   "detached-closed",
 ];
+
+// The page's own player (src-tauri/src/smoke/loader.rs).
+export const LOADER = ["loader-while-waiting", "never-black", "film-after-loader"];
+
+const PARTS = {
+  places: { wants: PLACES, passed: "every window is in its place" },
+  loader: { wants: LOADER, passed: "the loading screen stays until the film shows" },
+};
 
 // What each fault must be caught by, in every step that plays.
 export const FAULTS = {
@@ -129,8 +138,8 @@ function failed(names, checks) {
   });
 }
 
-export function judgePlaces({ checks, error }) {
-  return [...(error ? [`run: ${error}`] : []), ...failed(PLACES, checks)];
+export function judgePart(part, { checks, error }) {
+  return [...(error ? [`run: ${error}`] : []), ...failed(PARTS[part].wants, checks)];
 }
 
 /** Whether a run broken on purpose was caught by the right check in every playing step. */
@@ -138,7 +147,7 @@ export function caught(fault, problems) {
   return PLAYING.every((step) => problems.includes(`${step}: ${FAULTS[fault]}`));
 }
 
-export function run(exe, clip, out, { fault, part } = {}) {
+function run(exe, clip, out, { fault, part } = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const log = openSync(join(out, "harbor.log"), "w");
@@ -163,14 +172,16 @@ export function run(exe, clip, out, { fault, part } = {}) {
 
 async function main() {
   const [exe, clip, out, variant] = process.argv.slice(2);
-  const places = variant === "places";
-  const fault = places ? undefined : variant;
+  const part = variant in PARTS ? variant : undefined;
+  const fault = part ? undefined : variant;
   if (!out || (fault && !(fault in FAULTS))) {
-    throw new Error("usage: windows-smoke.mjs <harbor.exe> <clip> <out folder> [places | fault]");
+    throw new Error(
+      "usage: windows-smoke.mjs <harbor.exe> <clip> <out folder> [places | loader | fault]",
+    );
   }
   let ended;
   try {
-    await run(exe, clip, out, { fault, part: places ? "places" : undefined });
+    await run(exe, clip, out, { fault, part });
   } catch (error) {
     ended = error;
   }
@@ -180,7 +191,8 @@ async function main() {
   console.log("screen", report.screen?.join("x"));
   console.table(report.steps);
   console.table(report.checks);
-  const problems = places ? judgePlaces(report) : judge(report);
+  console.log("the film began, ms:", report.began);
+  const problems = part ? judgePart(part, report) : judge(report);
   for (const problem of problems) console.log(`- ${problem}`);
   if (fault) {
     if (!caught(fault, problems)) throw new Error(`the check missed "${fault}"`);
@@ -188,9 +200,7 @@ async function main() {
   } else if (problems.length > 0) {
     throw new Error(`${problems.length} problems`);
   } else {
-    console.log(
-      places ? "[smoke] every window is in its place" : "[smoke] the video plays under the page",
-    );
+    console.log(`[smoke] ${part ? PARTS[part].passed : "the video plays under the page"}`);
   }
 }
 

@@ -9,7 +9,7 @@ use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP,
-    MOUSEEVENTF_WHEEL, MOUSEINPUT, MOUSE_EVENT_FLAGS,
+    MOUSEEVENTF_MOVE, MOUSEEVENTF_WHEEL, MOUSEINPUT, MOUSE_EVENT_FLAGS,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetAncestor, GetCursorInfo, LoadCursorW, SetCursorPos, WindowFromPoint, CURSORINFO,
@@ -102,10 +102,27 @@ impl Hands<'_> {
                 },
             },
         };
+        self.give(input)
+    }
+
+    fn give(&self, input: INPUT) -> Outcome<()> {
         match unsafe { SendInput(&[input], std::mem::size_of::<INPUT>() as i32) } {
             1 => Ok(()),
             _ => Err("Windows took no mouse input".to_string()),
         }
+    }
+
+    fn nudge(&self, down: i32) -> Outcome<()> {
+        let mut input = INPUT {
+            r#type: INPUT_MOUSE,
+            ..Default::default()
+        };
+        input.Anonymous.mi = MOUSEINPUT {
+            dy: down,
+            dwFlags: MOUSEEVENTF_MOVE,
+            ..Default::default()
+        };
+        self.give(input)
     }
 
     async fn click(&self) -> Outcome<()> {
@@ -172,7 +189,7 @@ impl Hands<'_> {
         serde_json::from_str(&answer).map_err(|_| format!("nothing scrolls on this page: {answer}"))
     }
 
-    async fn asks(&self, question: &str) -> Outcome<String> {
+    pub(super) async fn asks(&self, question: &str) -> Outcome<String> {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
         self.window
             .eval_with_callback(question, move |answer| {
@@ -327,6 +344,12 @@ async fn sideways_arrows(hands: &Hands<'_>) -> Outcome<(bool, String)> {
     const ASKED: &str = "getComputedStyle(document.elementFromPoint(innerWidth - 2, \
                          innerHeight / 2) ?? document.documentElement).cursor";
     let asked = hands.asks(ASKED).await?;
+    // Windows hides the pointer until a mouse has moved, and a pointer that is put somewhere
+    // has not. One pixel down and up again stays on the edge.
+    for down in [1, -1] {
+        hands.nudge(down)?;
+        tokio::time::sleep(SHORT * 5).await;
+    }
     let mut seen = CURSORINFO {
         cbSize: std::mem::size_of::<CURSORINFO>() as u32,
         ..Default::default()

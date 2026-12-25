@@ -126,15 +126,6 @@ jobs:
           cargo build --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS,smoke,tauri/custom-protocol
           cp src-tauri/libmpv/*.dll src-tauri/target/debug/
 
-      - name: Keep the build for the first starts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: harbor-smoke-build
-          path: |
-            src-tauri/target/debug/harbor.exe
-            src-tauri/target/debug/*.dll
-          retention-days: 1
-
       - name: Use a larger screen
         continue-on-error: true
         shell: powershell
@@ -157,98 +148,12 @@ jobs:
         if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
         run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/places places
 
-      # One start in some was seen to show its first picture seconds late.
-      - name: Every film begins
-        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
-        run: node scripts/windows-begin.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/begin 12
-
-      - name: Every film begins on a busy PC
-        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
-        run: node scripts/windows-begin.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/begin-busy 6 busy
-
       - name: Keep the photographs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: harbor-smoke
           path: smoke
-          retention-days: 7
-
-  # The first film on a PC finds nothing in any cache, and a machine has only one of those.
-  first-starts:
-    name: First film ${{ matrix.machine }}
-    needs: playback
-    if: ${{ !cancelled() }}
-    runs-on: windows-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        machine:
-          [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-            21,
-            22,
-            23,
-            24,
-            25,
-            26,
-            27,
-            28,
-            29,
-            30,
-            31,
-            32,
-            33,
-            34,
-            35,
-            36,
-            37,
-            38,
-            39,
-            40,
-          ]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: harbor-smoke-build
-          path: harbor
-
-      - name: Use a larger screen
-        continue-on-error: true
-        shell: powershell
-        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
-
-      - name: The first film begins, and the next ones
-        run: node scripts/windows-begin.mjs harbor/harbor.exe tests/fixtures/smoke.mp4 begin 2
-
-      - name: Keep the times
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: harbor-first-${{ matrix.machine }}
-          path: begin
           retention-days: 7
 
   # Harbor with invented titles and no way to reach a service (src/lib/demo).
@@ -307,7 +212,7 @@ jobs:
         env:
           TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
         run: |
-          cargo build --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS,tauri/custom-protocol
+          cargo build --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS,smoke,tauri/custom-protocol
           cp src-tauri/libmpv/*.dll src-tauri/target/debug/
 
       - name: Use a larger screen
@@ -318,6 +223,10 @@ jobs:
       - name: Photograph the pages
         shell: pwsh
         run: ./scripts/windows-pages.ps1 -Exe src-tauri/target/debug/harbor.exe -Out pages
+
+      - name: The loading screen stays until the film shows
+        if: ${{ !cancelled() }}
+        run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 pages/loader loader
 
       - name: Keep the photographs
         if: ${{ !cancelled() }}

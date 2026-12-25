@@ -6,6 +6,8 @@
 mod begin;
 #[cfg(all(windows, feature = "smoke"))]
 mod hands;
+#[cfg(all(windows, feature = "smoke"))]
+mod loader;
 mod pixels;
 #[cfg(all(windows, feature = "smoke"))]
 mod places;
@@ -38,8 +40,8 @@ enum Part {
     Picture,
     /// Where the window goes (places.rs).
     Places,
-    /// Only how the film begins (begin.rs), to be done many times over.
-    Begin,
+    /// The page's own player while a film is slow to begin (loader.rs).
+    Loader,
 }
 
 #[derive(Debug, PartialEq)]
@@ -60,8 +62,8 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Request>, Stri
             out = Some(PathBuf::from(path));
         } else if arg == "--smoke-part=places" {
             part = Part::Places;
-        } else if arg == "--smoke-part=begin" {
-            part = Part::Begin;
+        } else if arg == "--smoke-part=loader" {
+            part = Part::Loader;
         } else if let Some(name) = arg.strip_prefix("--smoke-fault=") {
             fault = Some(match name {
                 "video-hidden" => Fault::VideoHidden,
@@ -111,10 +113,11 @@ mod tests {
                 part: Part::Picture,
             }))
         );
-        let places = parsed(&["--smoke=a.mp4", "--smoke-out=b", "--smoke-part=places"]);
-        assert_eq!(places.unwrap().unwrap().part, Part::Places);
-        let begin = parsed(&["--smoke=a.mp4", "--smoke-out=b", "--smoke-part=begin"]);
-        assert_eq!(begin.unwrap().unwrap().part, Part::Begin);
+        for (name, part) in [("places", Part::Places), ("loader", Part::Loader)] {
+            let part_named = format!("--smoke-part={name}");
+            let request = parsed(&["--smoke=a.mp4", "--smoke-out=b", &part_named]);
+            assert_eq!(request.unwrap().unwrap().part, part);
+        }
         assert!(parsed(&["--smoke=a.mp4"]).is_err());
         assert!(parsed(&["--smoke=a", "--smoke-out=b", "--smoke-fault=c"]).is_err());
     }

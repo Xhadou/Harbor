@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 use super::hands::{self, Button, Hands};
 use super::pixels::{self, Findings, Photo};
-use super::{begin, places, Fault, Part, Request};
+use super::{begin, loader, places, Fault, Part, Request};
 use crate::fullscreen::FullscreenState;
 use crate::mpv::MpvState;
 use crate::pip::PipState;
@@ -40,6 +40,8 @@ struct Report {
     screen: Option<(u32, u32)>,
     steps: Vec<Step>,
     checks: Vec<hands::Check>,
+    /// When each part of the film's beginning was done, in milliseconds (begin.rs).
+    began: begin::Times,
     error: Option<String>,
 }
 
@@ -101,6 +103,9 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     if request.part == Part::Places {
         return places::run(app, &window, request, &mut report.checks).await;
     }
+    if request.part == Part::Loader {
+        return loader::run(app, &window, request, &mut report.checks).await;
+    }
     let scale = window.scale_factor().map_err(|e| e.to_string())?;
     let size = |share: f64| PhysicalSize {
         width: ((f64::from(screen.width) * share) as u32).max((960.0 * scale) as u32),
@@ -117,9 +122,6 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
         report,
     };
     take.photograph("play").await?;
-    if request.part == Part::Begin {
-        return watch.done.await.map_err(text);
-    }
     let hands = Hands { window: &window };
     if request.fault.is_none() {
         take.shell_over_video(&hands).await?;
@@ -155,6 +157,7 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
 
     crate::mpv::mpv_stop(app.clone(), app.state::<MpvState>()).await?;
     take.photograph("stop").await?;
+    take.report.began = watch.times();
     if request.fault.is_some() {
         return Ok(());
     }
@@ -204,12 +207,7 @@ pub(super) async fn play(
         "extraOptions": "keepaspect=no",
     });
     let args = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    let watch = begin::watch(
-        app,
-        window,
-        request.out.clone(),
-        request.part == Part::Begin,
-    );
+    let watch = begin::watch(app, window, request.out.clone());
     crate::mpv::mpv_start(app.clone(), app.state::<MpvState>(), args).await?;
     watch.note("asked");
     tokio::time::sleep(SETTLE).await;

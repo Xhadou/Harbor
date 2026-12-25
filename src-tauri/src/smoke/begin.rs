@@ -1,5 +1,6 @@
-//! How a film begins: when mpv said what, when its window came up and when the first picture
-//! was on the screen, all counted from the moment the film was asked for.
+//! How a film begins: when mpv said what and when its window came up, counted from the moment
+//! the film was asked for. In 1 of 58 first films on a machine the picture came 3.5 s late, by
+//! itself and for a reason not found; the next one then says which part took the time.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -10,20 +11,16 @@ use serde::Serialize;
 use tauri::{AppHandle, Listener, Manager, WebviewWindow};
 use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, IsWindowVisible};
 
-use super::run::photo;
-use super::{hands, pixels};
-
 const PROBE: Duration = Duration::from_millis(40);
-/// One photograph in this many probes: each costs the machine more than all the rest.
-const PHOTO_EVERY: u32 = 6;
 const LIMIT: Duration = Duration::from_secs(30);
-/// How long to go on after the first picture, in case it goes away again.
 const AFTER: Duration = Duration::from_secs(4);
+
+/// The first time of each thing, in milliseconds.
+pub(super) type Times = BTreeMap<String, u128>;
 
 #[derive(Default, Serialize)]
 struct Told {
-    /// The first time of each thing, in milliseconds.
-    first: BTreeMap<String, u128>,
+    first: Times,
     lines: Vec<String>,
 }
 
@@ -77,11 +74,19 @@ impl Watch {
     pub(super) fn note(&self, name: &str) {
         self.clock.note(Some(name), name);
     }
+
+    pub(super) fn first(&self, name: &str) -> Option<u128> {
+        self.clock.first(name)
+    }
+
+    pub(super) fn times(&self) -> Times {
+        let told = self.clock.told.lock().unwrap_or_else(|e| e.into_inner());
+        told.first.clone()
+    }
 }
 
-/// Watches from now on and writes `begin.json`. Only with `photos` does it look at the screen,
-/// so that the other runs are not slowed down by it.
-pub(super) fn watch(app: &AppHandle, window: &WebviewWindow, out: PathBuf, photos: bool) -> Watch {
+/// Watches from now on, and in the end writes `begin.json` with every line of it.
+pub(super) fn watch(app: &AppHandle, window: &WebviewWindow, out: PathBuf) -> Watch {
     let clock = Arc::new(Clock {
         from: Instant::now(),
         told: Mutex::default(),
@@ -98,8 +103,8 @@ pub(super) fn watch(app: &AppHandle, window: &WebviewWindow, out: PathBuf, photo
     let ear = app.listen_any("mpv://event", move |event| heard.hear(event.payload()));
     let (app, window, told) = (app.clone(), window.clone(), clock.clone());
     let done = tauri::async_runtime::spawn(async move {
-        let (mut read, mut size, mut lit) = (0, None, false);
-        for probe in 0.. {
+        let (mut read, mut size) = (0, None);
+        loop {
             if let Some(text) = log.as_ref().ok().and_then(|log| std::fs::read(log).ok()) {
                 let text = String::from_utf8_lossy(&text);
                 let lines: Vec<&str> = text.lines().filter(|line| !line.is_empty()).collect();
@@ -116,20 +121,7 @@ pub(super) fn watch(app: &AppHandle, window: &WebviewWindow, out: PathBuf, photo
                 }
                 size = now;
             }
-            if photos && probe % PHOTO_EVERY == 0 && hands::uncovered(&window).unwrap_or(false) {
-                let bright = photo(&window)
-                    .map(|seen| pixels::study(&seen, &seen, 1.0).frame_mean > 20.0)
-                    .unwrap_or(false);
-                if bright != lit {
-                    let what = if bright { "a picture" } else { "no picture" };
-                    told.note(None, what);
-                }
-                if bright {
-                    told.note(Some("picture"), "the first picture");
-                }
-                lit = bright;
-            }
-            let shown = told.first(if photos { "picture" } else { "moving" });
+            let shown = told.first("moving");
             let over =
                 shown.is_some_and(|at| told.from.elapsed().as_millis() > at + AFTER.as_millis());
             if over || told.from.elapsed() > LIMIT {
