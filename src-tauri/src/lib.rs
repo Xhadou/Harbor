@@ -716,6 +716,7 @@ pub fn run() {
             mpv::mpv_gif_abort,
             mpv::mpv_clip_save,
             app_update::app_update_check,
+            app_update::app_update_relaunch,
             captions::captions_open,
             captions::captions_close,
             captions::captions_push,
