@@ -155,15 +155,13 @@ public final class AppModel {
     var settings: JSON.Object? { didSet { SoundDesk.shared.follow(settings) } }
     @ObservationIgnored private var homeTask: Task<Void, Never>?
 
-    public init(environment: [String: String] = HarborEnvironment.current) {
+    public init(environment: [String: String] = HarborEnvironment.current, store: any Store = DefaultsStore(), secrets: any Store = KeychainStore(service: AppPaths.bundleId)) {
         self.environment = environment
-        let store = DefaultsStore()
         OmdbBudget.shared.keep(in: store)
         let language = Words.normalize(environment["HARBOR_DEV_LANGUAGE"] ?? store.string("uiLanguage"))
         self.language = language
         spoken = language
         Words.current = Self.words(language)
-        let secrets = KeychainStore(service: AppPaths.bundleId)
         let service = HarborEnvironment.serviceURL(environment)
         let harbor = HarborAccount(store: store, secrets: secrets, api: service)
         let vault = Vault(store: store, secrets: secrets, harbor: harbor)
@@ -1319,7 +1317,7 @@ public final class AppModel {
         }
     }
 
-    private static func words(_ code: String) -> Words {
+    static func words(_ code: String) -> Words {
         guard let folder = Bundle.main.resourceURL?.appending(path: "Strings") else { return Words(language: "en", table: [:], english: [:]) }
         return Words(language: code, folder: folder)
     }
