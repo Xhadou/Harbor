@@ -86,20 +86,24 @@ export function toWire(
  * `existing` is the local profile this wire record is replacing, and it is what carries
  * the device-local secrets across. The wire deliberately has no passwordHash and no
  * kid.parentPinHash, so without this the adopted profile comes back unlocked and
- * refuseProfileSelect stops refusing. `takenOff` says its picture was removed elsewhere.
+ * refuseProfileSelect stops refusing. `agreed` is the picture this device and the account last
+ * both held: it tells a picture chosen or taken off elsewhere from one that simply stands.
  */
 export function fromWire(
   wire: WireProfile,
   localId: string,
   existing?: LocalProfileLike,
-  takenOff = false,
+  agreed: string | null = null,
 ): LocalProfileLike {
-  // A photo of this device's own never travels, so it is not what was taken off.
-  const kept = takenOff && portableAvatar(existing?.avatar) ? null : (existing?.avatar ?? null);
+  const here = existing?.avatar ?? null;
+  const arriving = portableAvatar(wire.avatar);
+  // A photo of this device's own never travels, so it only gives way to a picture chosen since.
+  const photo = !!here && !portableAvatar(here);
+  const stays = photo ? !arriving || arriving === agreed : !arriving && !agreed;
   return {
     id: localId,
     name: wire.name,
-    avatar: portableAvatar(wire.avatar) ?? kept,
+    avatar: stays ? here : arriving,
     // An adopted profile with no colour must not render colourless. parseRoster cannot
     // invent one without importing the palette from profiles.tsx and reopening the
     // cycle, so an empty colour is handed to the store, whose apply assigns one.
@@ -201,6 +205,8 @@ export function buildRosterValue(
     if (!syncId) continue;
     const wire = toWire(p, syncId, now, (id) => syncIdByLocalId[id]);
     const before = prev.get(syncId);
+    // A photo can't travel. Said as "no picture", it would take the others' picture away.
+    if (p.avatar && !wire.avatar) wire.avatar = before?.avatar ?? null;
     live.push(before && sameWire(before, wire) ? { ...wire, updatedAt: before.updatedAt } : wire);
   }
   const liveIds = new Set(live.map((p) => p.syncId));
@@ -266,8 +272,8 @@ export type PlanInput = {
   server: WireProfile[];
   firstPull: boolean;
   mapping: Record<string, string>;
-  /** SyncIds of profiles that had a picture on the account and have none now. */
-  pictureTakenOff?: ReadonlySet<string>;
+  /** The pictures this device and the account last both held, by syncId. */
+  agreedPictures?: ReadonlyMap<string, string | null>;
   /** Profiles a Harbor sign-out removed from this device; they keep their old local ids. */
   stashed?: LocalProfileLike[];
 };
@@ -318,7 +324,7 @@ export function planRoster(input: PlanInput): RosterPlan {
   for (const wire of live) {
     const existing = localBySyncId.get(wire.syncId);
     const localId = existing ? existing.id : newLocalId();
-    const profile = fromWire(wire, localId, existing, input.pictureTakenOff?.has(wire.syncId));
+    const profile = fromWire(wire, localId, existing, input.agreedPictures?.get(wire.syncId));
     replaceWith.push(profile);
     adopted.push(profile);
     syncIdByLocalId[localId] = wire.syncId;
