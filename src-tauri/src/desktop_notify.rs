@@ -55,6 +55,18 @@ fn cache_poster_image(bytes: &[u8]) -> Option<std::path::PathBuf> {
     Some(path)
 }
 
+// Windows shows a toast only under an identity that a Start menu shortcut carries. The
+// installer makes that shortcut; a build run from the target folder has none and falls back
+// to the default identity.
+#[cfg(windows)]
+fn windows_app_id(app: &tauri::AppHandle) -> Option<String> {
+    let exe = tauri::utils::platform::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let from_target = dir.parent().is_some_and(|parent| parent.ends_with("target"))
+        && (dir.ends_with("debug") || dir.ends_with("release"));
+    (!from_target).then(|| app.config().identifier.clone())
+}
+
 // tauri-plugin-notification has no click/action support on desktop (only on
 // mobile), so a notification with a deep link bypasses the plugin and talks
 // to notify-rust directly to get the click callback.
@@ -68,6 +80,10 @@ pub fn send_clickable_notification(
 ) -> Result<(), String> {
     let mut notification = Notification::new();
     notification.summary(&title).body(&body);
+    #[cfg(windows)]
+    if let Some(app_id) = windows_app_id(&app) {
+        notification.app_id(&app_id);
+    }
     if let Some(bytes) = image_bytes.filter(|b| !b.is_empty()) {
         if let Some(path) = cache_poster_image(&bytes) {
             notification.image_path(&path.to_string_lossy());

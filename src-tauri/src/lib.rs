@@ -26,6 +26,8 @@ mod power;
 mod process_output;
 mod proc_guard;
 mod proc_mem;
+#[cfg(windows)]
+mod proc_mem_win;
 mod secret_vault;
 mod settings_store;
 mod stream_proxy;
@@ -73,6 +75,10 @@ mod desktop_notify;
 mod discord_rp;
 #[cfg(desktop)]
 mod display_fit;
+#[cfg(windows)]
+mod window_placement;
+#[cfg(windows)]
+mod windows_shell;
 #[cfg(desktop)]
 #[cfg(target_os = "macos")]
 mod ytdlp_unpacked;
@@ -93,12 +99,21 @@ mod install_features;
 mod mac_native;
 #[cfg(desktop)]
 mod media_controls;
+#[cfg(windows)]
+mod media_controls_win;
 #[cfg(desktop)]
 mod modal_overlay;
 #[cfg(desktop)]
 mod mpv;
 #[cfg(desktop)]
 mod mpv_preload;
+// The parts that need no Windows are tested on every system.
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod mpv_resume_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod mpv_window_win;
 #[cfg(target_os = "macos")]
 mod mpv_render_mac;
 #[cfg(desktop)]
@@ -109,6 +124,8 @@ mod cursor_mac;
 mod pip_mac;
 #[cfg(desktop)]
 mod pip_window;
+#[cfg(windows)]
+mod pip_window_win;
 #[cfg(desktop)]
 mod profile_audio;
 #[cfg(desktop)]
@@ -286,7 +303,7 @@ fn install_reveal_failsafe(app: &tauri::AppHandle) {
     });
 }
 
-#[cfg(desktop)]
+#[cfg(all(desktop, not(windows)))]
 fn ensure_window_on_screen(app: &tauri::AppHandle) {
     use tauri::Manager;
     let Some(window) = app.get_webview_window("main") else {
@@ -415,6 +432,8 @@ pub fn run() {
             let _ = w.show();
             let _ = w.unminimize();
             let _ = w.set_focus();
+            #[cfg(windows)]
+            windows_shell::force_show_foreground(&w);
         } else {
             eprintln!("[harbor::single-instance] no main window to focus, releasing the lock");
             app.exit(0);
@@ -449,7 +468,7 @@ pub fn run() {
         .plugin({
             let builder = tauri_plugin_window_state::Builder::default()
                 .with_denylist(&[
-                    #[cfg(target_os = "macos")]
+                    #[cfg(any(target_os = "macos", windows))]
                     "main",
                     "harbor-cf-solver",
                 ])
@@ -502,6 +521,7 @@ pub fn run() {
                 eprintln!("[harbor::crash-report] initialization failed: {error}");
             }
             thumb_cache::allow_asset_access(app.handle());
+            proc_guard::init();
             if !cfg!(feature = "context-review") {
                 proc_guard::reap_orphans();
             }
@@ -511,8 +531,16 @@ pub fn run() {
                     crate::ytdlp_update::warm(&handle).await;
                 });
             }
+            #[cfg(windows)]
+            {
+                windows_shell::install(app.handle());
+                window_placement::install(app.handle());
+                media_controls_win::init(app.handle());
+            }
+            #[cfg(not(windows))]
             display_fit::install(app.handle());
             install_reveal_failsafe(app.handle());
+            #[cfg(not(windows))]
             ensure_window_on_screen(&app.handle());
             #[cfg(target_os = "macos")]
             {

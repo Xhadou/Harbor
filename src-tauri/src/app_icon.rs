@@ -45,11 +45,36 @@ pub async fn set_app_icon(
     app: tauri::AppHandle,
     image_bytes: Option<Vec<u8>>,
 ) -> Result<(), String> {
-    let (tx, rx) = tokio::sync::oneshot::channel();
-    app.run_on_main_thread(move || {
-        let _ = tx.send(set_macos_dock_icon(image_bytes));
-    })
+    #[cfg(target_os = "macos")]
+    {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        app.run_on_main_thread(move || {
+            let _ = tx.send(set_macos_dock_icon(image_bytes));
+        })
     .map_err(|e| format!("run_on_main_thread failed: {e}"))?;
-    rx.await
-        .map_err(|e| format!("app icon result channel closed: {e}"))?
+        rx.await
+            .map_err(|e| format!("app icon result channel closed: {e}"))?
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        set_window_icon(&app, image_bytes)
+    }
+}
+
+/// The taskbar and Alt+Tab show the window's icon.
+#[cfg(not(target_os = "macos"))]
+fn set_window_icon(app: &tauri::AppHandle, image_bytes: Option<Vec<u8>>) -> Result<(), String> {
+    use tauri::image::Image;
+    use tauri::Manager;
+    let window = app
+        .get_webview_window("main")
+        .ok_or_else(|| "main window missing".to_string())?;
+    let icon = match image_bytes.filter(|bytes| !bytes.is_empty()) {
+        Some(bytes) => Image::from_bytes(&bytes).map_err(|e| format!("app icon image: {e}"))?,
+        None => app
+            .default_window_icon()
+            .cloned()
+            .ok_or_else(|| "no default icon".to_string())?,
+    };
+    window.set_icon(icon).map_err(|e| format!("set icon: {e}"))
 }

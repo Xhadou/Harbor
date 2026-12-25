@@ -61,11 +61,15 @@ fn read_macos() -> ProcMem {
 
 #[tauri::command]
 pub async fn harbor_process_memory() -> ProcMem {
+    #[cfg(windows)]
+    {
+        crate::proc_mem_win::read()
+    }
     #[cfg(target_os = "macos")]
     {
         read_macos()
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         ProcMem::default()
     }

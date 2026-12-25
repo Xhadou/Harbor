@@ -63,6 +63,8 @@ fn show_main(app: &AppHandle) -> Result<(), String> {
     window
         .set_focus()
         .map_err(|error| format!("focus Harbor: {error}"))?;
+    #[cfg(windows)]
+    crate::windows_shell::force_show_foreground(&window);
     Ok(())
 }
 
