@@ -131,7 +131,8 @@ extension Households {
 
             #expect(app.library == library && app.watchedFilms == films && app.home == home && app.watching.places == places && app.saying == nil)
             #expect(HomeContent.cached(p.syncId)?.continueWatching.map(\.id) == home.continueWatching.map(\.id))
-            #expect(await app.vault.waiting(p.syncId) == 0 && app.vault.watchedMarks(p.syncId).movies.isEmpty && app.vault.watchedMarks(p.syncId).episodes.isEmpty && app.watching.waiting.all.isEmpty)
+            let marks = await app.vault.watchedMarks(p.syncId), waits = await app.vault.waiting(p.syncId)
+            #expect(waits == 0 && marks.movies.isEmpty && marks.episodes.isEmpty && app.watching.waiting.all.isEmpty)
 
             // Back in, he finds it as he left it.
             app.enter(me)
@@ -158,7 +159,8 @@ extension Households {
             try await Task.sleep(for: .milliseconds(200))
             #expect(cloud.withLock { $0.puts.isEmpty } && !app.watchedFilms.contains("tt1") && app.home == home && app.library.map(\.id) == ["tt6"])
             await set.vault.ingest(try await set.account.state())
-            #expect(await set.vault.watchedMarks(first.syncId).movies == ["tt1"] && set.vault.watchedMarks(next.syncId).movies.isEmpty)
+            let his = await set.vault.watchedMarks(first.syncId), hers = await set.vault.watchedMarks(next.syncId)
+            #expect(his.movies == ["tt1"] && hers.movies.isEmpty)
         }
 
         /// Stremio doesn't answer: what stood on "Saved" stands.
