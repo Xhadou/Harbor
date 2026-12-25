@@ -26,6 +26,7 @@ const PLAYING = [
 // What is tried with the pointer. Close comes last and has to end Harbor by itself.
 export const CHECKS = [
   "shell-over-video",
+  "scroll-bar-drag",
   "maximise-button",
   "restore-button",
   "drag",

@@ -151,16 +151,31 @@ impl Hands<'_> {
         Ok(())
     }
 
-    /// Rests where a scroll bar at the window's right edge is, clear of the edge itself.
-    pub(super) async fn rest_on_scroll_bar(&self) -> Outcome<()> {
+    /// Goes to the scroll bar's thumb while it still shows, this far from the bar's right edge.
+    pub(super) async fn rest_on_scroll_bar(&self, from_edge: f64) -> Outcome<(i32, i32)> {
         let scale = self.window.scale_factor().map_err(text)?;
-        let size = self.window.inner_size().map_err(text)?;
-        self.point(
-            size.width as i32 - (8.0 * scale) as i32,
-            size.height as i32 / 3,
-        )?;
-        tokio::time::sleep(ANSWER).await;
-        Ok(())
+        let bar = self.scroll_bar().await?;
+        let place = (
+            ((bar.right - from_edge) * scale) as i32,
+            (bar.thumb * scale) as i32,
+        );
+        self.point(place.0 - 2, place.1)?;
+        tokio::time::sleep(SHORT).await;
+        self.point(place.0, place.1)?;
+        tokio::time::sleep(SHORT * 5).await;
+        Ok(place)
+    }
+
+    async fn scroll_bar(&self) -> Outcome<ScrollBar> {
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        self.window
+            .eval_with_callback(SCROLL_BAR, move |answer| {
+                let _ = tx.send(answer);
+            })
+            .map_err(text)?;
+        let answer = tokio::time::timeout(ANSWER * 3, rx.recv()).await;
+        let answer = answer.ok().flatten().ok_or("the page did not answer")?;
+        serde_json::from_str(&answer).map_err(|_| format!("nothing scrolls on this page: {answer}"))
     }
 
     pub(super) async fn press(&self, button: Button) -> Outcome<()> {
@@ -209,6 +224,53 @@ pub(super) fn close_is_red(photo: &Photo, scale: f64) -> Check {
         ok: (0..3).all(|i| seen[i].abs_diff(red[i]) <= 12),
         detail: format!("{seen:?}"),
     }
+}
+
+/// The page's tallest part that scrolls, in CSS pixels.
+#[derive(serde::Deserialize)]
+struct ScrollBar {
+    top: f64,
+    right: f64,
+    /// The middle of the thumb.
+    thumb: f64,
+}
+
+const SCROLL_BAR: &str = r#"(() => {
+  const root = document.scrollingElement;
+  const scrolls = [root, ...document.querySelectorAll("*")].filter((e) =>
+    e.scrollHeight > e.clientHeight + 1 &&
+    (e === root || /auto|scroll/.test(getComputedStyle(e).overflowY)));
+  scrolls.sort((a, b) => b.clientHeight - a.clientHeight);
+  const e = scrolls[0];
+  if (!e) return null;
+  const box = e === root ? { top: 0, right: innerWidth } : e.getBoundingClientRect();
+  const middle = (e.scrollTop + e.clientHeight / 2) / e.scrollHeight;
+  return { top: e.scrollTop, right: box.right, thumb: box.top + middle * e.clientHeight };
+})()"#;
+
+/// Drags the scroll bar's thumb up. It is thin and lies against the edge that also resizes the
+/// window, so each distance a person would aim at is tried.
+pub(super) async fn try_scroll_bar(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Outcome<()> {
+    let window = hands.window;
+    let before = window.inner_size().map_err(text)?;
+    let (mut all, mut seen) = (true, Vec::new());
+    for from_edge in [6.0, 8.0, 10.0] {
+        hands.scroll().await?;
+        hands.scroll().await?;
+        let from = hands.scroll_bar().await?.top;
+        let place = hands.rest_on_scroll_bar(from_edge).await?;
+        hands.drag(place, (0, -60)).await?;
+        let to = hands.scroll_bar().await?.top;
+        all &= from - to > 30.0;
+        seen.push(format!("{from_edge} px at {place:?}: {from:.0} to {to:.0}"));
+    }
+    let after = window.inner_size().map_err(text)?;
+    checks.push(Check::new(
+        "scroll-bar-drag",
+        all && after == before,
+        format!("{}; window {before:?} to {after:?}", seen.join(", ")),
+    ));
+    Ok(())
 }
 
 /// Everything but Close, which ends the run.
