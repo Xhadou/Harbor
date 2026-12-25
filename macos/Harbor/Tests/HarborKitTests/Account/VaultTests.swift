@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import HarborKit
 
@@ -236,6 +237,29 @@ struct VaultTests {
                              harbor: HarborAccount(store: MemoryStore(["harborUserId": "acct"]), secrets: MemoryStore(), http: StubHTTP { _ in throw Unreachable() }),
                              sync: Refusing())
         await #expect(throws: HarborError.self) { try await refusing.writeSealedSetting(profile, "tmdbKey", "k") }
+    }
+
+    /// One changed setting goes into what the account holds at that moment, whole, numbers and shortcuts too: what was
+    /// read here earlier is never sent back over it, also when another device is a moment quicker.
+    @Test func aChangedSettingIsPutIntoWhatTheAccountHoldsNow() async throws {
+        final class Racing: SyncDocs {
+            let service = FakeService(), other: Mutex<JSON.Object?>
+            init(_ other: JSON.Object) { self.other = Mutex(other) }
+            func state() async throws -> [JSON] { try await service.state() }
+            func push(_ key: String, baseRev: Int, value: JSON?) async throws -> JSON.Object? {
+                if let theirs = other.withLock({ let o = $0; $0 = nil; return o }) { service.put(key, rev: baseRev + 1, .object(theirs)) }
+                return try await service.push(key, baseRev: baseRev, value: value)
+            }
+        }
+        let had = applied(macDefaultSettings, ["subFontSize": 40, "hotkeys": ["togglePlay": "k"], "instantPlay": true])
+        let theirs = applied(had, ["instantPlay": false, "seekForwardStepSec": 30, "newerThanThisBuild": 7])
+        let sync = Racing(theirs), account = MemoryStore(["harborUserId": "acct"])
+        sync.service.put("\(profile):settings", rev: 1, .object(had))
+        let vault = Vault(store: account, secrets: MemoryStore(), harbor: HarborAccount(store: account, secrets: MemoryStore(), http: StubHTTP { _ in throw Unreachable() }), sync: sync)
+        #expect(await VaultProfileSettings(vault: vault).write(profile, ["blurEpisodes": true]))
+        let sent = try #require(sync.service.value("\(profile):settings")?.object)
+        #expect(sent == applied(theirs, ["blurEpisodes": true]))
+        #expect(sent.count == macDefaultSettings.count + 1 && sync.service.rev("\(profile):settings") == 3)
     }
 
     // MARK: PINs
