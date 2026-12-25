@@ -164,7 +164,7 @@ test("the Mac never lists a Windows release or the Windows feed", async () => {
     list.map((entry) => entry.version),
     ["1.1.0", "1.0.54"],
   );
-  assert.ok(list.every((entry) => /\.dmg$/.test(versions.installerUrl(entry)!)));
+  assert.ok(list.every((entry) => versions.installerUrl(entry)?.endsWith(".dmg")));
   assert.match(urls[0], /per_page=30$/);
 });
 
