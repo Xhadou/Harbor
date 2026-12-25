@@ -123,6 +123,14 @@ mod mpv_resume_win;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod mpv_window_win;
+#[cfg(windows)]
+mod mpv_session_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod awake;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod picture_watch;
 #[cfg(target_os = "macos")]
 mod mpv_render_mac;
 #[cfg(desktop)]

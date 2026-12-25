@@ -394,6 +394,26 @@ fn guard(video: HWND) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// Windows of a thread only live while it handles their messages.
+    fn pump(ms: u64) {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            DispatchMessageW, PeekMessageW, TranslateMessage, MSG, PM_REMOVE,
+        };
+        let until = std::time::Instant::now() + std::time::Duration::from_millis(ms);
+        while std::time::Instant::now() < until {
+            unsafe {
+                let mut msg = MSG::default();
+                while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                    let _ = TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
     // Requires a Windows desktop and the bundled libmpv. Exercises mpv's own
     // parent hook, not just Harbor's geometry predicate.
     #[test]
@@ -402,23 +422,9 @@ mod tests {
         use windows::core::w;
         use windows::Win32::Foundation::RECT;
         use windows::Win32::UI::WindowsAndMessaging::{
-            CreateWindowExW, DestroyWindow, DispatchMessageW, FindWindowExW, GetClientRect,
-            PeekMessageW, ShowWindow, TranslateMessage, MSG, PM_REMOVE, SW_MINIMIZE, SW_RESTORE,
-            SW_SHOW, WS_OVERLAPPEDWINDOW,
+            CreateWindowExW, DestroyWindow, FindWindowExW, GetClientRect, ShowWindow, SW_MINIMIZE,
+            SW_RESTORE, SW_SHOW, WS_OVERLAPPEDWINDOW,
         };
-        fn pump(ms: u64) {
-            let until = std::time::Instant::now() + std::time::Duration::from_millis(ms);
-            while std::time::Instant::now() < until {
-                unsafe {
-                    let mut msg = MSG::default();
-                    while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
-                        let _ = TranslateMessage(&msg);
-                        DispatchMessageW(&msg);
-                    }
-                }
-                std::thread::sleep(std::time::Duration::from_millis(5));
-            }
-        }
         unsafe {
             let parent = CreateWindowExW(
                 Default::default(),
@@ -466,7 +472,7 @@ mod tests {
                 }
                 let _ = ShowWindow(parent, SW_RESTORE);
                 pump(500);
-                super::guard(child)?;
+                guard(child)?;
                 let restored = size()?;
                 let render_size = || -> Result<(i64, i64), String> {
                     Ok((
@@ -509,5 +515,134 @@ mod tests {
             let _ = DestroyWindow(parent);
             result.unwrap();
         }
+    }
+
+    /// Picture in picture moves mpv's window, and a restarted graphics driver makes mpv open a
+    /// new one. The film runs on through both.
+    #[test]
+    #[ignore = "opens native windows and plays a generated test pattern"]
+    fn native_mpv_keeps_surface_in_a_small_window_and_with_a_new_output() {
+        use windows::core::{w, PCWSTR};
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, SetParent, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+        };
+        let open = |title: PCWSTR, x: i32, width: i32, height: i32| unsafe {
+            CreateWindowExW(
+                Default::default(),
+                w!("STATIC"),
+                title,
+                WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+                x,
+                100,
+                width,
+                height,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap()
+        };
+        /// On a worker, as Harbor does: mpv's thread and the window thread both take part.
+        fn move_to(video: HWND, host: HWND) -> Result<(), String> {
+            let (video, host) = (video.0 as isize, host.0 as isize);
+            let moving = std::thread::spawn(move || {
+                let host = HWND(host as *mut _);
+                unsafe { SetParent(HWND(video as *mut _), Some(host)) }
+                    .map_err(|e| e.to_string())?;
+                fill(host);
+                Ok(())
+            });
+            for _ in 0..100 {
+                if moving.is_finished() {
+                    return moving.join().map_err(|_| "the move failed".to_string())?;
+                }
+                pump(50);
+            }
+            Err("moving the video hangs".to_string())
+        }
+        let main = open(w!("Harbor video test"), 100, 960, 600);
+        let small = open(w!("Harbor small window test"), 200, 480, 320);
+        let mpv = libmpv2::Mpv::with_initializer(|init| {
+            init.set_property("wid", (main.0 as isize).to_string())?;
+            init.set_property("vo", "gpu-next")?;
+            init.set_property("gpu-api", "d3d11")?;
+            init.set_property("ao", "null")?;
+            init.set_property("idle", "yes")
+        })
+        .unwrap();
+        let result = (|| -> Result<(), String> {
+            let clock = || {
+                mpv.get_property::<f64>("time-pos")
+                    .map_err(|e| e.to_string())
+            };
+            let only_video = |host: HWND| match video_children(host)[..] {
+                [video] => Ok(video),
+                ref other => Err(format!("{} video windows", other.len())),
+            };
+            let fills = |video: HWND, host: HWND| {
+                let (is, wanted) = (client_size(video), client_size(host));
+                if is == wanted {
+                    Ok(())
+                } else {
+                    Err(format!("the video is {is:?} in a window of {wanted:?}"))
+                }
+            };
+            mpv.command("loadfile", &["av://lavfi:testsrc=size=320x180:rate=24"])
+                .map_err(|e| e.to_string())?;
+            pump(1500);
+            let video = only_video(main)?;
+            guard(video)?;
+            let started = clock()?;
+
+            move_to(video, small)?;
+            pump(300);
+            if only_video(small)? != video || !video_children(main).is_empty() {
+                return Err("the video did not move to the small window".into());
+            }
+            fills(video, small)?;
+            unsafe { SetWindowPos(small, None, 200, 100, 640, 400, SWP_NOACTIVATE) }
+                .map_err(|e| e.to_string())?;
+            pump(500);
+            fills(video, small)?;
+
+            move_to(video, main)?;
+            pump(300);
+            if only_video(main)? != video {
+                return Err("the video did not come back".into());
+            }
+            fills(video, main)?;
+            let back = clock()?;
+            if back <= started + 0.5 {
+                return Err(format!("the film stood still: {started} to {back}"));
+            }
+
+            let vo = crate::picture_watch::other_name_for("gpu-next");
+            for (name, value) in [("vid", "no"), ("vo", vo.as_str()), ("vid", "1")] {
+                crate::mpv_resume_win::queue(&mpv, &["set", name, value], 0)?;
+            }
+            pump(3000);
+            let renewed = only_video(main)?;
+            if renewed == video {
+                return Err("the video output was not restarted".into());
+            }
+            fills(renewed, main)?;
+            let (before, _) = (clock()?, pump(1000));
+            let after = clock()?;
+            if before < back || after <= before + 0.5 {
+                return Err(format!(
+                    "the film did not run on: {back}, {before}, {after}"
+                ));
+            }
+            println!("native mpv: moved both ways and renewed, {started:.2} to {after:.2} s");
+            Ok(())
+        })();
+        let _ = mpv.command("quit", &[]);
+        drop(mpv);
+        unsafe {
+            let _ = DestroyWindow(small);
+            let _ = DestroyWindow(main);
+        }
+        result.unwrap();
     }
 }
