@@ -36,7 +36,7 @@ private struct SearchView: View {
             List {
                 if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
                 else if asking { found(list) }
-                else { SearchStart(session: session, search: search, pictures: pictures) }
+                else { SearchStart(session: session, search: search, pictures: pictures?.rules == KindPictures.rules(session, app.heldTitles) ? pictures : nil) }
             }
             .pageList().scrollDismissesKeyboard(.immediately)
             .overlay { if asking, search.links.link == nil, list.isEmpty { empty.transition(.opacity) } }
@@ -57,7 +57,10 @@ private struct SearchView: View {
             .autocorrectionDisabled().textInputAutocapitalization(.never)
             .onSubmit(of: .search, remember)
             .onChange(of: search.asking) { _, on in if !on { scope = .all } }
-            .task { if pictures == nil { pictures = KindPictures(session) } }
+            .task(id: app.heldTitles) {
+                let held = app.heldTitles
+                if pictures?.rules != KindPictures.rules(session, held) { pictures = KindPictures(session, held) }
+            }
             .task(id: search.text) { await sagas.look(search.text, session) }
             .sensoryFeedback(.selection, trigger: scope)
         }
@@ -66,7 +69,7 @@ private struct SearchView: View {
     private func remember() { if app.keepsSearches { search.remember() } }
 
     @ViewBuilder private func found(_ list: SearchList) -> some View {
-        if let i = search.intent, scope == .all, !app.heldPlaces.contains(i.kind == "movie" ? .movies : .shows) {
+        if let i = search.intent, scope == .all, !app.heldPlaces.leaves([i.kind]).isEmpty {
             Button { remember(); Way.shared.open(.list(.filter(i.filter, kind: i.kind)), from: nil) } label: { GoLine(symbol: "square.grid.2x2", title: SearchWords.intent(i)) }.buttonStyle(.plain).plainLine()
         }
         if !Reach.shared.on, !list.isEmpty { QuietLine(symbol: "wifi.slash", words: tr("You're offline")).plainLine(14, 0) }

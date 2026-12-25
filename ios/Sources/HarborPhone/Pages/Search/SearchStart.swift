@@ -11,7 +11,7 @@ struct SearchStart: View {
     @Environment(\.pageWidth) private var page
 
     private var kinds: [SearchKind] {
-        SearchKinds.offered(Set(app.places), held: app.heldPlaces, kid: session.isKid, key: session.hasKey, shelves: session.isKid ? session.feed(.kids).rows : [])
+        SearchKinds.offered(Set(app.places), held: app.heldTitles, kid: session.isKid, key: session.hasKey, shelves: session.isKid ? session.feed(.kids).rows : [])
     }
 
     /// The first line, whichever it is.
@@ -25,11 +25,11 @@ struct SearchStart: View {
                 ForEach(kinds) { KindTile(kind: $0, file: pictures?.file($0), open: open) }
             }
             .plainLine(10, 32).id("kinds")
-            .task(id: Asked(kinds: kinds.map(\.id), ready: pictures != nil, on: Reach.shared.on)) { await pictures?.fill(kinds) }
+            .task(id: Asked(kinds: kinds.map(\.id), rules: pictures?.rules, on: Reach.shared.on)) { await pictures?.fill(kinds) }
         }
     }
 
-    private struct Asked: Equatable { let kinds: [String], ready: Bool, on: Bool }
+    private struct Asked: Equatable { let kinds: [String], rules: String?, on: Bool }
 
     private func open(_ k: SearchKind) {
         let from = KindTile.source(k)
@@ -81,7 +81,7 @@ struct KindTile: View {
     @Environment(\.zoom) private var zoom
     @Environment(\.displayScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var image: CGImage?
+    @State private var got: (file: String, image: CGImage)?
 
     static func source(_ k: SearchKind) -> String { "kind|\(k.id)" }
 
@@ -89,7 +89,7 @@ struct KindTile: View {
         let deep = Color(hex: kind.tones.deep), shape = RoundedRectangle(cornerRadius: Theme.poster)
         Button { open(kind) } label: {
             LinearGradient(colors: [deep.mix(with: Color(hex: kind.tones.light), by: 0.45), deep, deep.mix(with: .black, by: 0.7)], startPoint: .top, endPoint: .bottom)
-                .overlay { if let here = image ?? cached { Image(decorative: here, scale: 1).resizable().scaledToFill().transition(.opacity) } }
+                .overlay { if let here = got.flatMap({ $0.file == file ? $0.image : nil }) ?? cached { Image(decorative: here, scale: 1).resizable().scaledToFill().transition(.opacity) } }
                 .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.55), .init(color: .black.opacity(0.34), location: 1)], startPoint: .top, endPoint: .bottom) }
                 .overlay(alignment: .bottomLeading) {
                     Text(verbatim: kind.name).font(.headline).foregroundStyle(.white).multilineTextAlignment(.leading).lineLimit(kind.name.contains(" ") ? 2 : 1).minimumScaleFactor(0.6)
@@ -101,10 +101,10 @@ struct KindTile: View {
         .buttonStyle(.sinks).accessibilityLabel(kind.name)
         .task(id: file) {
             guard let file else { return }
-            if let had = cached { image = had; return }
-            let got = await ImageCache.shared.image(file, pixels: pixels)
-            guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { image = got }
+            if let had = cached { got = (file, had); return }
+            let image = await ImageCache.shared.image(file, pixels: pixels)
+            guard !Task.isCancelled, let image else { return }
+            withAnimation(Motion.pick(.easeOut(duration: 0.3), reduce: reduceMotion)) { got = (file, image) }
         }
     }
 

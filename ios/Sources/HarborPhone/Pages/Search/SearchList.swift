@@ -119,6 +119,22 @@ extension TitleRef {
     }
 }
 
+extension Set<Place> {
+    /// Of "movie" and "tv", what isn't held.
+    func leaves(_ kinds: [String]) -> [String] { kinds.filter { !TitleRef(id: "", type: $0 == "movie" ? "movie" : "series", name: "").held(by: self) } }
+}
+
+extension BrowseSession {
+    /// What lists are asked of while these places are held: with Anime among them there is none in any.
+    func browsing(_ held: Set<Place>) -> Browsing { held.contains(.anime) ? browsing.withoutAnime : browsing }
+}
+
+/// A page made of titles is another one once something else is held: nothing it had stays.
+struct HeldPage: Hashable {
+    let session: ObjectIdentifier, held: Set<Place>
+    init(_ s: BrowseSession, _ held: Set<Place>) { session = ObjectIdentifier(s); self.held = held }
+}
+
 extension TitleCollection {
     /// What of it isn't held.
     @MainActor func open(_ locked: Set<Place>) -> TitleCollection {
@@ -131,6 +147,9 @@ extension TitleCollection {
 extension AppModel {
     /// The places the profile's PIN holds just now.
     var heldPlaces: Set<Place> { locksHold ? Set(Place.allCases.filter { $0.lock.map { active?.lockedTabs.contains($0) == true } ?? false }) : [] }
+
+    /// Of those, the ones a title can belong to.
+    var heldTitles: Set<Place> { heldPlaces.intersection([.movies, .shows, .anime]) }
 
     /// What is looked for while the locks are lifted isn't written down where it can be read once they hold again.
     var keepsSearches: Bool { locksHold || active.map { $0.lockedTabs.isEmpty || !pins.has($0.syncId) } ?? false }

@@ -16,22 +16,40 @@ final class KindPictures {
     private(set) var chosen: [String: Chosen]
     @ObservationIgnored private let store: any Store
     @ObservationIgnored private let folder: URL
+    let rules: String
     @ObservationIgnored private let key: String
     @ObservationIgnored private let find: (SearchKind) async throws -> [TitleRef]
-    @ObservationIgnored private let art: (TitleRef) async -> Art?
+    @ObservationIgnored private let art: (TitleRef) async throws -> Art?
     @ObservationIgnored private let image: (String) async -> CGImage?
     /// Asked already, and nothing came of it.
     @ObservationIgnored private var without: Set<String> = []
+    /// Pictures that didn't come when they were asked for.
+    @ObservationIgnored private var missed: Set<String> = []
     @ObservationIgnored private var running = false
     /// So many of a kind are looked at for one that will do.
     static let tries = 8
 
-    /// `rules`: everything that decides what may be seen. `find` gives a kind's titles, the best known first.
-    init(rules: String, store: any Store, folder: URL, find: @escaping (SearchKind) async throws -> [TitleRef], art: @escaping (TitleRef) async -> Art?, image: @escaping (String) async -> CGImage?) {
-        self.store = store; self.folder = folder; self.find = find; self.art = art; self.image = image
+    /// `rules`: everything that decides what may be seen. `find` gives a kind's titles, the best known first. `art` is nil
+    /// where a title has no picture that will do, and fails where that couldn't be asked.
+    init(rules: String, store: any Store, folder: URL, find: @escaping (SearchKind) async throws -> [TitleRef], art: @escaping (TitleRef) async throws -> Art?, image: @escaping (String) async -> CGImage?) {
+        self.rules = rules; self.store = store; self.folder = folder; self.find = find; self.art = art; self.image = image
         key = SHA256.hash(data: Data(rules.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
-        let kept = store.string(key).flatMap { try? JSONDecoder().decode([String: Chosen].self, from: Data($0.utf8)) } ?? [:]
-        chosen = kept.filter { FileManager.default.fileExists(atPath: folder.appending(path: $1.file).path(percentEncoded: false)) }
+        chosen = Self.choice(key, store)
+        chosen = chosen.filter(there)
+    }
+
+    private static func choice(_ key: String, _ store: any Store) -> [String: Chosen] {
+        store.string(key).flatMap { try? JSONDecoder().decode([String: Chosen].self, from: Data($0.utf8)) } ?? [:]
+    }
+
+    private func there(_ c: (key: String, value: Chosen)) -> Bool { FileManager.default.fileExists(atPath: folder.appending(path: c.value.file).path(percentEncoded: false)) }
+
+    /// Pictures of colours or titles no choice has any more, whoever's it is.
+    private func tidy() {
+        let used = Set(store.keys.flatMap { Self.choice($0, store).values.map(\.file) })
+        for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where !used.contains(file.lastPathComponent) {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     /// Where a tile's picture is; nil until there is one.
@@ -49,6 +67,9 @@ final class KindPictures {
         while running { guard (try? await Task.sleep(for: .milliseconds(30))) != nil else { return } }
         running = true
         defer { running = false }
+        // Settings may have cleared them.
+        let still = chosen.filter(there)
+        if still != chosen { chosen = still }
         let missing = kinds.filter { file($0) == nil && !without.contains($0.id) }
         for from in stride(from: 0, to: missing.count, by: 6) {
             let some = Array(missing[from..<min(from + 6, missing.count)])
@@ -62,25 +83,38 @@ final class KindPictures {
                 guard !Task.isCancelled else { return lists.forEach { $0.cancel() } }
             }
         }
+        if !missing.isEmpty { tidy() }
     }
 
     private func choose(_ k: SearchKind, _ titles: [TitleRef]) async {
         let had = chosen[k.id]?.title, taken = Set(chosen.values.map(\.title)).subtracting([had].compactMap { $0 })
         let free = titles.filter { !taken.contains(Self.name($0)) }.prefix(Self.tries)
         var lying: [(TitleRef, Art)] = []
-        // One that stands is shown as it was composed; a lying one has to be cut, and is taken where there is no other.
-        for t in free.filter({ Self.name($0) == had }) + free.filter({ Self.name($0) != had }) {
-            guard let a = await art(t), !Task.isCancelled else { continue }
-            if !a.whole { lying.append((t, a)) } else if await take(k, t, a) { return }
+        do {
+            // One that stands is shown as it was composed; a lying one has to be cut, and is taken where there is no other.
+            for t in free.filter({ Self.name($0) == had }) + free.filter({ Self.name($0) != had }) {
+                guard let a = try await art(t) else { continue }
+                try Task.checkCancellation()
+                if !a.whole { lying.append((t, a)) } else if try await take(k, t, a) { return }
+            }
+            for (t, a) in lying { if try await take(k, t, a) { return } }
+            without.insert(k.id)
+        } catch {
+            // The best one couldn't be asked for: no lesser one is kept in its place, and the page asks again.
         }
-        for (t, a) in lying { if await take(k, t, a) { return } }
-        if !Task.isCancelled, Reach.shared.on { without.insert(k.id) }
     }
 
-    private func take(_ k: SearchKind, _ t: TitleRef, _ a: Art) async -> Bool {
+    private func take(_ k: SearchKind, _ t: TitleRef, _ a: Art) async throws -> Bool {
         let mark = SHA256.hash(data: Data(a.url.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
         // Two films of a series can share one.
-        guard !chosen.contains(where: { $0.key != k.id && $0.value.file.contains("-\(mark)-") }), let p = await image(a.url), !Task.isCancelled else { return false }
+        guard !chosen.contains(where: { $0.key != k.id && $0.value.file.contains("-\(mark)-") }) else { return false }
+        guard let p = await image(a.url) else {
+            try Task.checkCancellation()
+            // One that doesn't come a second time isn't there.
+            if Reach.shared.on, !missed.insert(a.url).inserted { return false }
+            throw BrowseFailure.unreachable
+        }
+        try Task.checkCancellation()
         let tones = k.tones, file = "\(k.id)-\(mark)-\(Self.look(k))", to = folder.appending(path: file)
         guard await Task.detached(priority: .userInitiated, operation: { Duotone.make(p, deep: tones.deep, light: tones.light).map { Self.write($0, to) } ?? false }).value else { return false }
         withAnimation(Motion.quick) { chosen[k.id] = Chosen(title: Self.name(t), file: file) }
@@ -99,19 +133,29 @@ final class KindPictures {
 }
 
 extension KindPictures {
-    /// What this profile may see decides; its films come from the lists its tiles lead to.
-    convenience init(_ session: BrowseSession) {
-        let browsing = session.browsing, extras = session.extras, o = browsing.options, keyed = session.hasKey
-        self.init(rules: "\(browsing.viewer)|\(keyed)|\(o.hideAnime)|\(o.hideAdult)", store: FileStore("kinds"), folder: AppPaths.caches.appending(path: "kind-pictures", directoryHint: .isDirectory),
+    static func rules(_ session: BrowseSession, _ held: Set<Place>) -> String {
+        let o = session.browsing.options
+        return (["\(session.browsing.viewer)|\(session.hasKey)|\(o.hideAnime)|\(o.hideAdult)"] + held.map(\.rawValue).sorted()).joined(separator: "|")
+    }
+
+    /// What this profile may see just now decides; its titles come from the lists its tiles lead to.
+    convenience init(_ session: BrowseSession, _ held: Set<Place>) {
+        let browsing = session.browsing(held), extras = session.extras, keyed = session.hasKey
+        self.init(rules: Self.rules(session, held), store: FileStore("kinds"), folder: AppPaths.caches.appending(path: "kind-pictures", directoryHint: .isDirectory),
                   find: { [weak session] k in
-                      if let s = k.shows { return try await browsing.known(for: s).map(TitleRef.init) }
+                      if let s = k.shows { return try await browsing.known(for: s, as: k.of).map(TitleRef.init) }
                       if case .list(.row(let place, let key, _)) = k.goes { return session?.feeds[place]?.rows.first { $0.key == key }?.items ?? [] }
-                      guard case .kind(.awards) = k.goes, let first = await extras.lists.awards().first(where: { !$0.isAnime }) else { return [] }
-                      return await extras.history.summary(first).films.map(TitleRef.init)
+                      guard case .kind(.awards) = k.goes else { return [] }
+                      for a in await extras.lists.awards() where !a.isAnime {
+                          let films = try await Prizes.open(await extras.history.summary(a).films.map(TitleRef.init), held, Prizes.asks(browsing))
+                          if !films.isEmpty { return films }
+                      }
+                      return []
                   },
                   art: { t in
                       guard keyed else { return t.backdrop.map { Art(url: $0, whole: true) } }
-                      guard let a = await browsing.textless(of: t.id, type: t.type), !a.isEmpty else { return nil }
+                      guard let a = await browsing.textless(of: t.id, type: t.type) else { throw BrowseFailure.unreachable }
+                      if a.isEmpty { return nil }
                       return a.tall.isEmpty ? Art(url: a.wide, whole: false) : Art(url: a.tall.replacingOccurrences(of: "/w1280/", with: "/w500/"), whole: true)
                   },
                   image: { await ImageCache.shared.image($0, pixels: 1280) })

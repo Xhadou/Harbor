@@ -16,7 +16,36 @@ struct SearchKind: Identifiable, Hashable {
     let tones: Tones
     /// What its picture is of; nil for a shelf of a child's, which has titles there.
     var shows: TitleKind?
-    let goes: Goes
+    var goes: Goes
+    /// Its picture is of a film, or, where films are held, of a show.
+    var of = "movie"
+
+    /// It without what is held; nil where that leaves nothing to see.
+    @MainActor func open(_ held: Set<Place>) -> SearchKind? {
+        let left = switch goes {
+        case .list(.filter(let f, _)): held.leaves(f.kinds)
+        case .kind(let l): l.kinds(held)
+        // A place's own row; the only one here is films in black and white.
+        case .list, .place: held.leaves(["movie"])
+        }
+        guard let first = left.first else { return nil }
+        var k = self
+        k.of = first
+        if case .list(.filter(let f, _)) = goes { k.goes = .list(.filter(f, kind: first)) }
+        return k
+    }
+}
+
+extension TitleFilter {
+    /// Whether there are films of it, shows, or both.
+    var kinds: [String] {
+        switch self {
+        case .genre(_, let name): [Genres.movieId(name) != nil ? "movie" : nil, Genres.tvId(name) != nil ? "tv" : nil].compactMap { $0 }
+        case .runtime: ["movie"]
+        case .network: ["tv"]
+        case .studio, .year, .country, .language: ["movie", "tv"]
+        }
+    }
 }
 
 /// A list no other page has: the best known of a cinema or of ten years.
@@ -48,24 +77,24 @@ enum KindList: Hashable {
         }
     }
 
-    var kinds: [String] { filter == nil ? ["movie", "tv"] : ["movie"] }
+    /// A cinema's list is of films, or of its shows where films are held.
+    func kinds(_ held: Set<Place>) -> [String] {
+        let left = held.leaves(["movie", "tv"])
+        return filter == nil ? left : Array(left.prefix(1))
+    }
 }
 
 /// The tiles under the field. Each kind keeps its colours, chosen so that no tile stands beside one like it.
 @MainActor
 enum SearchKinds {
-    /// `held`: what a PIN holds. `shelves`: a child's own, which are its only kinds. Without a TMDB key what
+    /// `held`: what a PIN holds, of which no tile shows or leads to anything. `shelves`: a child's own, which are its only kinds. Without a TMDB key what
     /// Cinemeta, MyAnimeList and the app itself have stays.
     static func offered(_ places: Set<Place>, held: Set<Place>, kid: Bool, key: Bool, shelves: [FeedModel.Row]) -> [SearchKind] {
         if kid { return shelves.map(shelf) }
-        var out: [SearchKind] = []
-        // A genre's page has films first, and a list by years or prizes has nothing else worth its name.
-        if !held.contains(.movies) {
-            out = films.filter { k in
-                if k.id == "Animation" { return places.contains(.anime) }
-                return key || !keyed(k)
-            }
-        }
+        var out = all.filter { k in
+            if k.id == "Animation" { return places.contains(.anime) }
+            return key || !keyed(k)
+        }.compactMap { $0.open(held) }
         if places.contains(.anime) { out.insert(SearchKind(id: "anime", name: tr("Anime"), tones: Tones(0x8A6A12, 0xF3E3B0), shows: .anime, goes: .place(.anime)), at: min(12, out.count)) }
         if !key, places.contains(.catalogs) { out.append(SearchKind(id: "catalogs", name: tr("nav.catalogs"), tones: Tones(0x1268C8, 0xBFE3FF), goes: .place(.catalogs))) }
         return out
@@ -95,7 +124,7 @@ enum SearchKinds {
         SearchKind(id: id, name: list.name, tones: Tones(deep, light), shows: shows, goes: .kind(list))
     }
 
-    private static var films: [SearchKind] {
+    private static var all: [SearchKind] {
         [
             own("bollywood", .bollywood, .languages("hi"), 0x5B2BE0, 0xFFC07A), own("regional", .regionalIndian, .languages(KindList.regional), 0xB8860B, 0xFFF0A8), genre("Action", 0xE0430F, 0xF2E2A0),
             genre("Adventure", 0x7FA80A, 0xF0EE96), genre("Comedy", 0x1FA85C, 0x66EBFA), genre("Drama", 0x1268C8, 0xD8D3CB),

@@ -219,6 +219,13 @@ public actor TmdbBrowse {
 
     public nonisolated var hasKey: Bool { key != nil }
 
+    /// The same key and settings, with no anime in any list.
+    nonisolated var withoutAnime: TmdbBrowse {
+        var o = options
+        o.hideAnime = true
+        return TmdbBrowse(http: http, key: key, options: o, clock: clock, sleep: sleep)
+    }
+
     /// An answer whole. The extra parameters are sent in the order of their names.
     func get(_ path: String, _ params: [String: String] = [:]) async throws -> JSON.Object {
         guard let key else { throw BrowseFailure.noKey }

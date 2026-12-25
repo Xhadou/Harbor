@@ -67,7 +67,14 @@ final class BarDesk {
     private func hold() {
         holds = true
         release?.cancel()
-        release = Task { if (try? await Task.sleep(for: .milliseconds(400))) != nil { holds = false } }
+        release = Task {
+            // Whole again, it needs no more holding; where that can't be told, the moment the drawing takes is waited out.
+            for _ in 0..<25 {
+                guard (try? await Task.sleep(for: .milliseconds(16))) != nil else { return }
+                if let n = BarLook.names(in: System.window), n > 1 { break }
+            }
+            holds = false
+        }
     }
 }
 

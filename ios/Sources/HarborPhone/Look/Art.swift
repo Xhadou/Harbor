@@ -50,7 +50,7 @@ struct Art: View {
             let image = await ImageCache.shared.image(address, pixels: pixels)
             guard !Task.isCancelled else { return }
             if image == nil, address == url { Portraits.shared.gone(address) }
-            if let image { return withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image) } }
+            if let image { return withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { got = Got(url: address, image: image) } }
         }
         withAnimation(Motion.quick) { missing = true }
     }

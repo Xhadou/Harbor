@@ -23,6 +23,25 @@ struct KindFacesTests {
         #expect(try await b.known(for: .blackAndWhite).isEmpty == false)
     }
 
+    /// Where films are held a kind stands for its shows, and where anime is, for nothing Japanese and drawn.
+    @Test func showsAndNoAnimeWhereThatIsAsked() async throws {
+        let http = web { q in
+            guard q.path == "discover/tv" else { return nil }
+            switch (q.query["with_genres"], q.query["first_air_date.gte"]) {
+            case ("10759", nil): return results([show(1, "Drawn", ["genre_ids": [16, 10759], "original_language": "ja"]), show(2, "Fights", ["genre_ids": [10759]])])
+            case (nil, "1990-01-01"): return q.query["first_air_date.lte"] == "1999-12-31" ? results([show(3, "Nineties")]) : nil
+            default: return nil
+            }
+        }
+        let b = browsing(http)
+        #expect(try await b.known(for: .genre("Action"), as: "tv").map(\.name) == ["Fights", "Drawn"])
+        #expect(try await b.withoutAnime.known(for: .genre("Action"), as: "tv").map(\.name) == ["Fights"])
+        #expect(try await b.withoutAnime.grid(TitleWish(kinds: ["tv"], genre: "Action")).more().items.map(\.name) == ["Fights"])
+        #expect(try await b.known(for: .decade(1990), as: "tv").map(\.name) == ["Nineties"])
+        #expect(try await b.known(for: .genre("Horror"), as: "tv").isEmpty)
+        #expect(try await b.known(for: .blackAndWhite, as: "tv").isEmpty)
+    }
+
     /// A child's shelves have titles of their own; nothing is asked for it.
     @Test func aChildGetsNone() async throws {
         let b = browsing(web { _ in results([film(1)]) }, profile: child(7))
