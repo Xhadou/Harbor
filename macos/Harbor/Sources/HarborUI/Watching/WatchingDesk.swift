@@ -220,6 +220,8 @@ final class WatchingDesk {
         defer { pushing = false; withExtendedLifetime(app) {} }
         await app.vault.sendAllWaiting()
         var left = await app.vault.anyWaiting
+        // What is on its way to Stremio already isn't sent a second time beside it.
+        await app.progressSaved()
         for holder in Set(waiting.all.map(\.holder)) {
             guard let key = await app.vault.stremioKey(holder) else { continue }
             if await !waiting.send(holder, key, app.stremio) { left = true }

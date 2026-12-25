@@ -64,8 +64,8 @@ struct PicturesAgainTests {
         let title = TitleRef(id: "tt1", type: "movie", name: "Film", logo: web.origin + "/\(UUID().uuidString).png")
         let drawn = Drawn(TitleMark(title, width: 270, height: 100, font: .title2), CGSize(width: 300, height: 120))
         try await until { !web.requests.isEmpty }
-        try await Task.sleep(for: .milliseconds(300))
         status.withLock { $0 = 200 }
+        #expect(await drawn.shows { $0.red > 1000 } == false)
         PicturesAgain.shared.ask()
         #expect(await drawn.shows { $0.red > 1000 })
     }

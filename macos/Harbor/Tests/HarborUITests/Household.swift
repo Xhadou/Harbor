@@ -24,7 +24,7 @@ final class Household {
         /// The keys something was written with.
         var puts: [String] = []
         var held = false, down = false
-        /// Requests with this in their path wait, and how many do.
+        /// Requests with this in their path or body wait, and how many do.
         var holds: String?, waiting = 0
         /// Requests with this in their path fail, and what the addon's row has.
         var fails: String?, row = ["tt9"]
@@ -123,7 +123,7 @@ final class Household {
         // What is held was answered as things stood then.
         let web = try await Loopback { r in
             let out = answer(r)
-            if let part = cloud.withLock({ $0.holds }), r.path.contains(part) {
+            if let part = cloud.withLock({ $0.holds }), r.path.contains(part) || r.body.contains(part) {
                 cloud.withLock { $0.waiting += 1 }
                 while cloud.withLock({ $0.holds != nil }) { usleep(5_000) }
             }
