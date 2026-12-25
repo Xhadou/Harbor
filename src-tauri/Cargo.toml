@@ -144,6 +144,8 @@ windows = { version = "0.62", features = [
   "Storage_Streams",
 ] }
 webview2-com = "0.39"
+# The version tauri-plugin-deep-link brings anyway.
+windows-registry = "0.5.3"
 
 # Whole-program optimisation for the build that ships: the linker sees every crate at
 # once, so it inlines across them and drops what nothing reaches. Symbol names stay,

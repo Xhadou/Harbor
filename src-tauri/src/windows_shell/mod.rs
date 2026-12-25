@@ -4,7 +4,9 @@
 
 pub(crate) mod closing;
 pub(crate) mod jump_list;
+pub(crate) mod links;
 pub(crate) mod maximize_button;
+pub(crate) mod own_temp;
 pub(crate) mod webview;
 
 use std::sync::atomic::{AtomicBool, Ordering};

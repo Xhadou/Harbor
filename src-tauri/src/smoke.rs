@@ -7,6 +7,8 @@ mod pixels;
 mod run;
 #[cfg(all(windows, feature = "smoke"))]
 pub(crate) use run::start;
+#[cfg(all(windows, feature = "smoke"))]
+pub(crate) mod update;
 
 use std::path::PathBuf;
 
