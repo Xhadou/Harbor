@@ -52,7 +52,7 @@ jobs:
           path: |
             src-tauri/libmpv
             src-tauri/binaries/mpv-x86_64-pc-windows-msvc.exe
-          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs') }}
+          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs', 'scripts/windows-binaries.json') }}
 
       - name: Fetch mpv
         run: node scripts/fetch-libmpv.mjs
@@ -103,7 +103,7 @@ jobs:
           path: |
             src-tauri/libmpv
             src-tauri/binaries/mpv-x86_64-pc-windows-msvc.exe
-          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs') }}
+          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs', 'scripts/windows-binaries.json') }}
 
       - name: Install packages
         run: pnpm install --frozen-lockfile

@@ -1,7 +1,7 @@
 /*
  * fetch-libmpv.mjs
  *
- * Downloads the mpv a Windows build needs, from one pinned build:
+ * Downloads the mpv a Windows build needs, from the build scripts/windows-binaries.json pins:
  *   src-tauri/libmpv/libmpv-2.dll   the player's library, shipped beside harbor.exe
  *   src-tauri/libmpv/mpv.lib        what the linker needs, made from the DLL's own exports
  *   src-tauri/binaries/mpv-*.exe    mpv itself, which draws the pictures over the seek bar
@@ -12,7 +12,6 @@
  * HARBOR_LIBMPV_URL and HARBOR_MPV_URL replace the addresses; the checksums still decide.
  */
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -25,18 +24,15 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { checked, PINS } from "./windows-pins.mjs";
 
-const BUILD = "20261210-git-afd386480c";
-const RELEASE = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210";
 const LIBRARY = {
-  url: process.env.HARBOR_LIBMPV_URL ?? `${RELEASE}/mpv-dev-x86_64-${BUILD}.7z`,
-  sha256: "9f7cb0c52e4e1297aa5ab2e33fe59273b81646a8d93b9361042d8d4c875d3af5",
-  member: "libmpv-2.dll",
+  ...PINS.mpv.library,
+  url: process.env.HARBOR_LIBMPV_URL ?? PINS.mpv.library.url,
 };
 const PLAYER = {
-  url: process.env.HARBOR_MPV_URL ?? `${RELEASE}/mpv-x86_64-${BUILD}.7z`,
-  sha256: "f91b579ecbbf620c7dcd4de100e5a79589fb5ea224e9d2e95c78c792d5eea63a",
-  member: "mpv.exe",
+  ...PINS.mpv.player,
+  url: process.env.HARBOR_MPV_URL ?? PINS.mpv.player.url,
 };
 
 /** The names a 64-bit DLL exports, in the order of its name table. */
@@ -72,10 +68,7 @@ async function download({ url, sha256 }) {
   if (!response.ok) {
     throw new Error(`download failed (${response.status} ${response.statusText})`);
   }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const got = createHash("sha256").update(bytes).digest("hex");
-  if (got !== sha256) throw new Error(`checksum mismatch (expected ${sha256}, got ${got})`);
-  return bytes;
+  return checked(Buffer.from(await response.arrayBuffer()), sha256);
 }
 
 /** Unpacks one file of a checked archive in a folder of its own and hands over its path. */
