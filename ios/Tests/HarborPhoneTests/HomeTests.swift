@@ -25,6 +25,48 @@ struct HomeTests {
         #expect(ids(app) == ["c", "a"])
     }
 
+    /// Another language is spoken: the rows that are there are called anew, not only the ones that are loaded next.
+    @Test func rowsAreCalledAnewInANewLanguage() {
+        let german = Words(language: "de", table: ["Popular Movies": "Beliebte Filme", "Popular Series": "Beliebte Serien", "Pinned": "Angeheftet", "Top 10 {name}": "Top 10: {name}"], english: [:])
+        func with(_ app: AppModel) -> AppModel {
+            app.browse = BrowseSession(profile: Profile(syncId: "p", name: "Ada", color: "#fff", isPrimary: true), profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app,
+                                       service: "http://127.0.0.1:1", http: Held(open: true))
+            return app
+        }
+        func called(_ key: String, _ title: String, _ addon: String? = nil) -> ShelfRow { ShelfRow(id: key, title: title, addon: addon, type: "movie", items: (0..<4).map { film("\(key)\($0)") }, key: key) }
+        let series = HomeArrangement.key(addonId: AppModel.cinemeta.base, type: "series", catalog: "top")
+        let app = with(home([called("tmdb-popular-movies", "Popular Movies"), called(series, "Popular Series"), called("pin", "Popular Movies", "Pinned"), called("collection-1", "Popular Movies")]))
+        app.nameRows(german, after: Words(language: "en", table: [:], english: [:]))
+        #expect(app.allRows.map(\.title) == ["Beliebte Filme", "Beliebte Serien", "Popular Movies", "Popular Movies"])
+        #expect(app.allRows[2].addon == "Angeheftet")
+        #expect(app.home.rows.first?.title.contains("Beliebte Filme") == true)
+        // Those of the last run, before any are loaded; the profile's own name for one stays.
+        let next = with(AppModel())
+        next.center.homeDoc = ["renamed": .object([series: "Mine"])]
+        var ten = called("tmdb-popular-movies", "Top 10 Popular Movies")
+        ten.ranked = true
+        next.home.rows = [ten, called(series, "Mine")]
+        next.nameRows(german)
+        #expect(next.home.rows.map(\.title) == ["Top 10: Beliebte Filme", "Mine"])
+    }
+
+    @Test func aNeighboursLargePictureIsForWiFiAlone() {
+        #expect(Art.waits(beside: true, .mobile))
+        #expect(!Art.waits(beside: false, .mobile) && !Art.waits(beside: true, .wifi))
+    }
+
+    /// The small one stands in for a sharp one that couldn't be had, until the page is come back to.
+    @Test func aPictureThatFailedIsAskedForAgainWhenItsPageAppears() async throws {
+        let small = try Drawn.picture(.red), blue = try Drawn.picture(.blue), sharp = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+        let drawn = Drawn(Art(url: sharp.absoluteString, first: small, side: 200), CGSize(width: 200, height: 100))
+        #expect(await drawn.shows { $0.red > 500 && $0.blue == 0 })
+        try FileManager.default.copyItem(at: #require(URL(string: blue)), to: sharp)
+        drawn.leaves()
+        try await Task.sleep(for: .milliseconds(100))
+        drawn.comes()
+        #expect(await drawn.shows { $0.blue > 500 && $0.red == 0 })
+    }
+
     /// The three only the Mac's Home has: a drag here must not send them to the end there.
     @Test func aDragKeepsThePlaceOfTheRowsOnlyTheMacHas() {
         let all = ["trending", "tmdb-now-playing", "popular", "anime-airing", "anime-new", "anime-popular", "anime-upcoming"], listed = all.filter { !System.notOnHome.contains($0) }
@@ -283,6 +325,9 @@ final class Drawn {
     }
 
     func show(_ view: some View) { host.rootView = AnyView(view) }
+    /// As a page under another one, which keeps what it has.
+    func leaves() { window.rootViewController = nil }
+    func comes() { window.rootViewController = host }
 
     /// Waits a few seconds for it.
     func shows(_ what: ((red: Int, blue: Int)) -> Bool) async -> Bool {

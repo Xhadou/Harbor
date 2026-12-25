@@ -58,7 +58,8 @@ private struct EpisodePage: View {
                         let act = MainAct(film: false, episode: v, begun: false, upcoming: true, soon: ReleaseWords.soon(v.released.map { String($0.prefix(10)) }, today: app.browse?.browsing.clock.today ?? ""))
                         MainButton(act.words, symbol: act.symbol) { start(list: act.asks) }
                     } else { MainButton(it?.resumeMs(app) != nil ? tr("Resume") : tr("Play Episode"), symbol: "play.fill") { start(list: false) } }
-                    RoundButton("list.bullet", tr("Sources")) { start(list: true) }
+                    // There are none yet of one that isn't out.
+                    if !ahead { RoundButton("list.bullet", tr("Sources")) { start(list: true) } }
                     if veiled { RoundButton("eye", tr("Reveal episode artwork")) { withAnimation(Motion.open) { it?.revealed = true } }.transition(.opacity) }
                 }
                 .padding(.top, 4)

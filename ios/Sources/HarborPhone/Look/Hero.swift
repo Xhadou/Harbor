@@ -13,6 +13,8 @@ struct Banner<Words: View>: View {
     var tall = false
     /// Where its title's trailer plays, over the picture and under all else.
     var trailer: TrailerStage.Spot?
+    /// Not in front yet, only beside what is.
+    var beside = false
     @Environment(\.pageWidth) private var width
     @Environment(\.pullRoom) private var room
     @Environment(\.displayScale) private var scale
@@ -20,7 +22,7 @@ struct Banner<Words: View>: View {
 
     var body: some View {
         let height = height, stretches = stretches, room = room, side = bannerSide(tall: tall, height: height, width: width)
-        Art(url: bannerFile(url, tall: tall, side: side, scale), or: or, first: url, side: side, keeps: .top)
+        Art(url: bannerFile(url, tall: tall, side: side, scale), or: or, first: url, waits: Art.waits(beside: beside, DownloadNet.shared.way), side: side, keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay { if let trailer { TrailerBehind(spot: trailer) } }
             .overlay {
@@ -103,7 +105,9 @@ private struct HeroSlides: View {
     @State private var place = UUID()
     @State private var stage = TrailerStage.shared
 
-    private var spot: TrailerStage.Spot? { plays && titles.indices.contains(now) ? .init(place: place, title: titles[now].id) : nil }
+    private var spot: TrailerStage.Spot? { titles.isEmpty ? nil : spot(of: at ?? middle) }
+    /// Each slide's own: the one that was swiped away fades out where it is.
+    private func spot(of slide: Int) -> TrailerStage.Spot? { plays ? .init(place: place, title: title(slide).id, slide: slide) : nil }
     private var rounds: Int { titles.count > 1 && !spoken ? 60 : 1 }
     private var middle: Int { titles.count * (rounds / 2) }
     private var now: Int { titles.isEmpty ? 0 : (at ?? middle) % titles.count }
@@ -163,7 +167,8 @@ private struct HeroSlides: View {
         let n = titles.count
         for t in [titles[now], titles[(now + 1) % n], titles[(now + n - 1) % n]] {
             await Portraits.shared.look(for: t, app.browse, unseen: t.id == titles[(now + 1) % n].id)
-            if let p = Portraits.shared.picture(t, app.browse) {
+            // Over mobile data a neighbour's sharp picture isn't fetched before it is in front.
+            if t.id == titles[now].id || DownloadNet.shared.way == .wifi, let p = Portraits.shared.picture(t, app.browse) {
                 let side = bannerSide(tall: p.tall, height: height, width: width)
                 if let url = bannerFile(p.url, tall: p.tall, side: side, scale) { ImageCache.shared.prefetch([url], pixels: Art.pixels(side, scale)) }
             }
@@ -182,7 +187,7 @@ private struct HeroSlides: View {
 
     private func slide(_ t: TitleRef, at i: Int) -> some View {
         let source = "hero|\(i)", picture = Portraits.shared.picture(t, app.browse)
-        return Banner(url: picture?.url, or: t.backdrop, height: height, tall: picture?.tall == true, trailer: i == (at ?? middle) ? spot : nil) {
+        return Banner(url: picture?.url, or: t.backdrop, height: height, tall: picture?.tall == true, trailer: spot(of: i), beside: i != (at ?? middle)) {
             VStack(spacing: 14) {
                 TitleMark(t, width: 270, height: 100)
                     .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }

@@ -41,8 +41,6 @@ struct SeasonDownloadSheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { bar = $0; tall = content + bar }
-        // Glass would let the page's white button shine through behind the words.
-        .presentationBackground(Theme.surface)
         .task {
             let s = season ?? SeasonDownload(app: app, request: request)
             season = s
