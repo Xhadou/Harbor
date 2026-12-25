@@ -99,7 +99,7 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
     .map_err(|e| format!("pip window worker: {e}"))??;
     #[cfg(windows)]
     if let Some(window) = app.get_webview_window(PIP_LABEL) {
-        crate::windows_shell::make_webview_transparent(&window);
+        crate::windows_shell::webview::make_transparent(&window);
     }
     Ok(())
 }

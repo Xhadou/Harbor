@@ -4,6 +4,8 @@
 
 pub(crate) mod closing;
 pub(crate) mod jump_list;
+pub(crate) mod maximize_button;
+pub(crate) mod webview;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
@@ -31,39 +33,12 @@ pub(crate) fn install(app: &AppHandle) {
         eprintln!("[harbor::windows] main window missing");
         return;
     };
-    make_webview_transparent(&window);
+    webview::make_transparent(&window);
     install_main_subclass(&window);
 }
 
 pub(crate) fn clamp_to_work_area(on: bool) {
     CLAMP_TO_WORK_AREA.store(on, Ordering::Relaxed);
-}
-
-/// The video is a window below the web view, so the web view must not paint a background.
-pub(crate) fn make_webview_transparent(window: &WebviewWindow) {
-    let result = window.with_webview(|webview| unsafe {
-        use webview2_com::Microsoft::Web::WebView2::Win32::{
-            ICoreWebView2Controller2, COREWEBVIEW2_COLOR,
-        };
-        use windows::core::Interface;
-        let applied = webview
-            .controller()
-            .cast::<ICoreWebView2Controller2>()
-            .and_then(|controller| {
-                controller.SetDefaultBackgroundColor(COREWEBVIEW2_COLOR {
-                    A: 0,
-                    R: 0,
-                    G: 0,
-                    B: 0,
-                })
-            });
-        if let Err(error) = applied {
-            eprintln!("[harbor::windows] transparent web view failed: {error:?}");
-        }
-    });
-    if let Err(error) = result {
-        eprintln!("[harbor::windows] transparent web view not scheduled: {error:?}");
-    }
 }
 
 pub(crate) fn force_show_foreground(window: &WebviewWindow) {

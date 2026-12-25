@@ -400,7 +400,10 @@ compile_error!("the smoke feature is for the playback check only and never goes 
 
 #[cfg(desktop)]
 pub fn run() {
-    let context = tauri::generate_context!();
+    #[cfg_attr(not(windows), allow(unused_mut))]
+    let mut context = tauri::generate_context!();
+    #[cfg(windows)]
+    windows_shell::webview::use_overlay_scroll_bars(context.config_mut());
     context_review::prepare(context.config()).expect("unsafe context review configuration");
     #[cfg(windows)]
     windows_shell::jump_list::name_process(&context.config().identifier);
@@ -508,6 +511,9 @@ pub fn run() {
     } else {
         app_builder.plugin(tauri_plugin_updater::Builder::new().build())
     };
+
+    #[cfg(windows)]
+    let app_builder = app_builder.plugin(windows_shell::webview::own_keys());
 
     #[cfg(target_os = "macos")]
     let app_builder = app_builder.register_uri_scheme_protocol("stremio", |ctx, request| {
@@ -654,6 +660,8 @@ pub fn run() {
             windows_shell::jump_list::windows_jump_list_set,
             #[cfg(windows)]
             windows_shell::jump_list::windows_jump_list_take,
+            #[cfg(windows)]
+            windows_shell::maximize_button::windows_maximize_button_set,
             crash_report::take_startup_crash_report,
             fonts::install_sub_font,
             fonts::remove_sub_font,

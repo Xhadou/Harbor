@@ -15,7 +15,9 @@ pub fn match_main<'a>(
     builder: WebviewWindowBuilder<'a, Wry, AppHandle>,
 ) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     #[cfg(target_os = "windows")]
-    let builder = builder.browser_extensions_enabled(true);
+    let builder = builder
+        .browser_extensions_enabled(true)
+        .scroll_bar_style(crate::windows_shell::webview::scroll_bars());
     match main_browser_args(app) {
         Some(args) => builder.additional_browser_args(&args),
         None => builder,
