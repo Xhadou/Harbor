@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { createQuitMenu, dockRecent, subscribeDockRecent, type DockRecent } from "@/lib/dock-menu";
 import { useT } from "@/lib/i18n/translate";
+import { hasJumpList, setJumpList } from "@/chrome/windows/jump-list";
 import { useActiveKid, useProfiles } from "@/lib/profiles";
 import { pushNativeState } from "./native-events";
 
@@ -14,7 +15,8 @@ const SETTLE_MS = 5000;
  * Keeps the Dock icon's menu (DockMenu.swift) in step with Continue Watching. While
  * the player is up the menu is left empty: the menu bar's commands are ignored then
  * too, since routing underneath the player would change the page it returns to.
- * The menu for when Harbor is quit is saved to disk alongside.
+ * The menu for when Harbor is quit is saved to disk alongside. On Windows that one is the
+ * taskbar button's menu, open or not.
  */
 export function useDockMenuState(playerActive: boolean): void {
   const t = useT();
@@ -51,7 +53,7 @@ export function useDockMenuState(playerActive: boolean): void {
     });
     // Removing titles is written at once; a quit must not beat it.
     const timer = window.setTimeout(
-      () => pushNativeState("mac_native_dock_save", menu),
+      () => (hasJumpList() ? setJumpList(menu) : pushNativeState("mac_native_dock_save", menu)),
       hasPin ? 0 : SETTLE_MS,
     );
     return () => window.clearTimeout(timer);

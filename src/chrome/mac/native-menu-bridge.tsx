@@ -13,6 +13,7 @@ import { hasNativeShell, onNativeEvent, pushNativeState } from "./native-events"
 import { settingsSearchTarget } from "./settings-sidebar";
 import { useGatedNavigation, useSidebarToggle } from "./native-navigation";
 import { searchAllowed } from "./native-search-state";
+import { hasJumpList, startJumpList, takeJumpListChoice } from "@/chrome/windows/jump-list";
 import { shellBus } from "@/chrome/windows/shell-bus";
 import { useMenuKeys } from "@/chrome/windows/use-menu-keys";
 
@@ -35,6 +36,7 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
   const toggleSidebar = useSidebarToggle();
   const { setOpen } = useSearchActions();
   const { openModal } = useTogether();
+  const { profiles, activeProfile, pickerOpen, selectProfile } = useProfiles();
 
   const latest = useRef({
     playerActive,
@@ -44,6 +46,8 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
     toggleSidebar,
     setOpen,
     openModal,
+    profileId: activeProfile?.id,
+    pickerOpen,
   });
   useEffect(() => {
     latest.current = {
@@ -54,32 +58,44 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
       toggleSidebar,
       setOpen,
       openModal,
+      profileId: activeProfile?.id,
+      pickerOpen,
     };
   });
 
   useDockMenuState(playerActive);
 
-  const { profiles, pickerOpen, selectProfile } = useProfiles();
   const [launch, setLaunch] = useState<{ action: string; id?: string } | null>(null);
   const runDock = useRef<(choice: { action: string; id?: string }, waitMs?: number) => void>(
     () => {},
   );
   useMenuKeys(runMenuKey);
-  const atLaunch = useRef({ profiles, selectProfile });
-
-  // What was chosen from the Dock menu while Harbor was quit.
+  const profile = useRef({ profiles, selectProfile });
   useEffect(() => {
-    if (!hasNativeShell()) return;
-    void invoke<DockChoice | null>("mac_native_dock_take")
+    profile.current = { profiles, selectProfile };
+  });
+  /** Opens the profile a choice was made for, unless a PIN is in the way, then runs it. */
+  const launchWith = useRef((choice: DockChoice) => {
+    const plan = planDockLaunch(choice, profile.current.profiles);
+    if (!plan) return;
+    // Refused while a parent PIN holds a child's profile: then its title is not played either.
+    if (plan.selectProfileId && !profile.current.selectProfile(plan.selectProfileId)) return;
+    setLaunch(plan.action);
+  });
+
+  useEffect(() => startJumpList(), []);
+
+  // What was chosen from the Dock menu, or the taskbar's, while Harbor was quit.
+  useEffect(() => {
+    if (!hasNativeShell() && !hasJumpList()) return;
+    const taken = hasNativeShell()
+      ? invoke<DockChoice | null>("mac_native_dock_take")
+      : takeJumpListChoice();
+    void taken
       .then((choice) => {
-        if (!choice) return;
-        const plan = planDockLaunch(choice, atLaunch.current.profiles);
-        if (!plan) return;
-        // Refused while a parent PIN holds a child's profile: then its title is not played either.
-        if (plan.selectProfileId && !atLaunch.current.selectProfile(plan.selectProfileId)) return;
-        setLaunch(plan.action);
+        if (choice) launchWith.current(choice);
       })
-      .catch((e) => console.warn("[harbor] mac_native_dock_take failed", e));
+      .catch((e) => console.warn("[harbor] no launch choice", e));
   }, []);
 
   useEffect(() => {
@@ -133,7 +149,12 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
       }
     };
     runDock.current = chosen;
-    const offDock = onNativeEvent("dock", (choice) => chosen(choice));
+    const offDock = onNativeEvent("dock", (choice) => {
+      const { profileId, pickerOpen } = latest.current;
+      if (choice.profileId && pickerOpen) launchWith.current(choice);
+      // The taskbar's menu can still list the titles of the profile before this one.
+      else if (!choice.profileId || choice.profileId === profileId) chosen(choice);
+    });
     return () => {
       offMenu();
       offDock();

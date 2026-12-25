@@ -49,8 +49,11 @@ export type NativeEventPayloads = {
   /** Height in points of the title bar AppKit has slid in over a full screen window; 0 while hidden. */
   "fullscreen-bar": { height: number };
   menu: { action: string };
-  /** A choice from the Dock icon's menu; `id` is the title for `resume`. */
-  dock: { action: "resume" | "search" | "settings"; id?: string };
+  /**
+   * A choice from the Dock icon's menu; `id` is the title for `resume`. The taskbar's menu
+   * on Windows also says whose title it is.
+   */
+  dock: { action: "resume" | "search" | "settings"; id?: string; profileId?: string };
 };
 
 export type NativeEventKind = keyof NativeEventPayloads;

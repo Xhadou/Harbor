@@ -351,10 +351,12 @@ html[data-player-quiet] .window-buttons {
   /* Readable over a bright picture as well. */
   filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.55));
 }
-.window-button:hover {
+.window-button:hover,
+.window-button[data-hovered] {
   background: rgb(255 255 255 / 0.12);
 }
-.window-button:active {
+.window-button:active,
+.window-button[data-pressed] {
   background: rgb(255 255 255 / 0.08);
 }
 .window-button[data-close]:hover {
