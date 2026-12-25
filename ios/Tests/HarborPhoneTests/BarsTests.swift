@@ -118,6 +118,62 @@ struct BarsRoomTests {
         #expect(full.inRow && full.play == 44 && full.shrink < 1 && full.shrink > 0.4)
     }
 
+    /// Beside a panel the words are as large as before it came; the buttons in the middle go where that leaves no room.
+    @Test(arguments: screens) func besideAPanelTheWordsStayAsLarge(_ size: CGSize) {
+        var look = SubtitleLook()
+        let easy = room(size, 118, .zero, look, lines: 3, panel: true)
+        #expect(easy.keeping(1) == easy && easy.play >= 44)
+        look.size = 120
+        let full = room(size, 136, .zero, look, lines: 6, panel: true), kept = full.keeping(1)
+        #expect(full.shrink < 1 && kept.shrink == 1 && kept.play == 0 && kept.skip == 0 && kept.cover == full.cover)
+        #expect(full.keeping(0) == full)
+    }
+
+    @Test(arguments: screens + [CGSize(width: 667, height: 375)]) func theWordsStandInWhatThePanelLeaves(_ size: CGSize) {
+        let free = BarsRoom.beside(size), panel = size.width - 44 - PlayerPanel.width, r = room(size, 118, .zero, SubtitleLook(), panel: true)
+        #expect(free.upperBound <= panel - 12 && free.lowerBound >= 16 && free.upperBound - free.lowerBound >= 200)
+        // Under the buttons, on phones with a camera at the side.
+        if size.width > 800 { #expect(abs((free.lowerBound + free.upperBound) / 2 - r.at.x) < 1 && free.lowerBound == 60) }
+        let there = free.upperBound - free.lowerBound, short = WordWidths("Yes.\nNo.", SubtitleLook(), size.height), long = WordWidths("There is a boat at six, and we should be on it before anyone here wakes up.", SubtitleLook(), size.height)
+        #expect(short.own == 2 && short.lines(in: there) == 2 && short.even(in: there) == there)
+        // As few lines as there have to be, and no lonely word on the last.
+        let even = long.even(in: there)
+        #expect(long.own == 1 && long.lines(in: there) > 1 && long.lines(in: even) == long.lines(in: there) && even < there && long.lines(in: even - 12) > long.lines(in: there))
+    }
+
+    /// A script's margins count in its own width, inside the picture.
+    @Test func marginsAreTheScriptsOwn() {
+        #expect(StyledMargins.width("[Script Info]\nPlayResX: 1920\nPlayResY: 1080") == 1920)
+        #expect(StyledMargins.width("[Script Info]\nTitle: x") == 384 && StyledMargins.width("PlayResX: 0") == 384)
+        // A picture of 640 in the middle of 800, seen at a third of its script's size.
+        let m = StyledMargins(60...360, picture: 640, room: 800, script: 1920)
+        #expect(m.left == 0 && m.right == 1080)
+        // Filled, it goes over both edges.
+        #expect(StyledMargins(60...360, picture: 1000, room: 800, script: 1000).left == 160)
+        #expect(LinesBeside.isPicture("hdmv_pgs_subtitle") && !LinesBeside.isPicture("subrip") && !LinesBeside.isPicture(nil))
+    }
+
+    /// In the moment a panel comes the foot is still the old one, with the buttons in it.
+    @Test func theFootIsLowerBesideAPanelFromItsFirstMoment() {
+        var foot = BarsFoot()
+        #expect(foot.height(beside: false) == 118 && foot.height(beside: true) == 92)
+        foot.height = 70
+        #expect(foot.height(beside: true) == foot.row)
+        foot.beside = true; foot.height = 96
+        #expect(foot.height(beside: true) == 96)
+    }
+
+    /// Drawn here they are exactly as large as mpv has them, or they jump when a panel opens.
+    @Test func lettersAreMeasuredAsMpvDoes() {
+        var look = SubtitleLook()
+        look.font = "system"
+        #expect(look.family == "Helvetica Neue" && abs(SubtitleFace(look).line - 1.165) < 0.01 && abs(SubtitleFace(look).share - 1) < 0.01)
+        // Without its own typeface it is Helvetica, whose lines Windows is told are taller.
+        look.font = "inter"
+        let face = SubtitleFace(look)
+        #expect(abs(face.line - 1.175) < 0.01 && abs(face.share - 0.851) < 0.01 && face.between < 0.1)
+    }
+
     @Test func withoutSubtitlesTheButtonsStandHalfway() {
         let r = BarsRoom(CGSize(width: 874, height: 402), foot: 120)
         #expect(r.at.y - 42 - 70 == 402 - 120 - (r.at.y + 42) && r.at.x == 437 && r.gap == 54)

@@ -21,8 +21,10 @@ struct SearchStart: View {
         let kinds = kinds
         if !search.recent.isEmpty { RecentRow(search: search).listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden).transition(.opacity).id("recent") }
         if kinds.isEmpty { hint.frame(maxWidth: .infinity).frame(minHeight: 380).plainLine() } else {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 2 : CardSize.across(page)), spacing: Theme.gap) {
-                ForEach(kinds) { KindTile(kind: $0, file: pictures?.file($0), open: open) }
+            let across = size.isAccessibilitySize ? 2 : CardSize.across(page), wide = (page - Theme.inset * 2 - Theme.gap * CGFloat(across - 1)) / CGFloat(across)
+            let letters = KindTile.letters(kinds.map(\.name), wide: wide, size)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: across), spacing: Theme.gap) {
+                ForEach(kinds) { KindTile(kind: $0, file: pictures?.file($0), letters: letters, open: open) }
             }
             .plainLine(10, 32).id("kinds")
             .task(id: Asked(kinds: kinds.map(\.id), rules: pictures?.rules, on: Reach.shared.on)) { await pictures?.fill(kinds) }
@@ -77,6 +79,8 @@ private struct RecentRow: View {
 struct KindTile: View {
     let kind: SearchKind
     let file: String?
+    /// How large its name is written: as every other tile's.
+    let letters: CGFloat
     let open: (SearchKind) -> Void
     @Environment(\.zoom) private var zoom
     @Environment(\.displayScale) private var scale
@@ -85,6 +89,18 @@ struct KindTile: View {
 
     static func source(_ k: SearchKind) -> String { "kind|\(k.id)" }
 
+    private static let side: CGFloat = 8
+    /// The size at which the longest word of all the names still fits a tile. No less than four fifths of the usual one:
+    /// a word that wants less is written smaller by itself.
+    static func letters(_ names: [String], wide: CGFloat, _ size: DynamicTypeSize) -> CGFloat {
+        let of = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(size, .accessibility2)))
+        let usual = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: of).pointSize, words = names.flatMap { $0.split(separator: " ") }.map { String($0) as NSString }
+        func longest(_ size: CGFloat) -> CGFloat { words.map { $0.size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width }.max() ?? 0 }
+        // Twice: smaller letters stand a little further apart.
+        let size = (0..<2).reduce(usual) { now, _ in now * min(1, (wide - side * 2 - 1) / max(1, longest(now))) }
+        return max(usual * 0.8, size)
+    }
+
     var body: some View {
         let deep = Color(hex: kind.tones.deep), shape = RoundedRectangle(cornerRadius: Theme.poster)
         Button { open(kind) } label: {
@@ -92,8 +108,8 @@ struct KindTile: View {
                 .overlay { if let here = got.flatMap({ $0.file == file ? $0.image : nil }) ?? cached { Image(decorative: here, scale: 1).resizable().scaledToFill().transition(.opacity) } }
                 .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.55), .init(color: .black.opacity(0.34), location: 1)], startPoint: .top, endPoint: .bottom) }
                 .overlay(alignment: .bottomLeading) {
-                    Text(verbatim: kind.name).font(.callout.weight(.semibold)).foregroundStyle(.white).multilineTextAlignment(.leading).lineLimit(kind.name.contains(" ") ? 2 : 1).allowsTightening(true).minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.horizontal, 8).padding(.bottom, 10)
+                    Text(verbatim: kind.name).font(.system(size: letters, weight: .semibold)).foregroundStyle(.white).multilineTextAlignment(.leading).lineLimit(kind.name.contains(" ") ? 2 : 1).allowsTightening(true).minimumScaleFactor(0.6)
+                        .padding(.horizontal, Self.side).padding(.bottom, 10)
                 }
                 .aspectRatio(2 / 3, contentMode: .fit).clipShape(shape).overlay { shape.strokeBorder(.white.opacity(0.16), lineWidth: 0.5) }.contentShape(shape)
                 .growsPage(Self.source(kind), zoom)

@@ -1,5 +1,6 @@
 import Foundation
 import HarborKit
+import SwiftUI
 import Testing
 @testable import HarborPhone
 
@@ -126,5 +127,47 @@ struct FinishTests {
     @Test func thePhonesWordsForAStepStandForAStepThereIs() {
         let steps = [KeyGuide.tmdb, .tvdb].flatMap(\.steps).flatMap { [$0.title, $0.body] }
         #expect(KeyGuide.onPhone.keys.filter { !steps.contains($0) } == [])
+    }
+}
+
+/// What is written and drawn the same on every phone.
+@MainActor
+struct PageLookTests {
+    @Test func aShowThatGoesOnHasNoLooseDash() {
+        #expect(LineWords.years("2026-") == "2026" && LineWords.years("2011–") == "2011" && LineWords.years("2011-2019") == "2011–2019" && LineWords.years("2011") == "2011")
+    }
+
+    /// A paragraph style of one's own breaks by words: a long name lost its end without a sign.
+    @Test func aLongPageNameEndsInDots() {
+        PageNames.lineUp(on: CGSize(width: 375, height: 812))
+        let style = UINavigationBar.appearance().largeTitleTextAttributes?[.paragraphStyle] as? NSParagraphStyle
+        #expect(style?.lineBreakMode == .byTruncatingTail && style?.firstLineHeadIndent == 4)
+    }
+
+    @Test func allTilesNamesAreOfOneSize() {
+        let usual = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).pointSize
+        let names = ["Action", "Documentary", "Science Fiction"]
+        #expect(KindTile.letters(names, wide: 400, .large) == usual && KindTile.letters([], wide: 100, .large) == usual)
+        let small = KindTile.letters(names, wide: 103, .large)
+        #expect(small < usual && small >= usual * 0.8)
+        #expect(("Documentary" as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: small, weight: .semibold)]).width <= 103 - 16)
+        // One word too long for any tile doesn't make the others tiny.
+        #expect(KindTile.letters(names + ["Donaudampfschifffahrt"], wide: 103, .large) == usual * 0.8)
+    }
+
+    /// Where the words on the big picture are taller, the name on it is under the clock sooner.
+    @Test func theSoftEdgeComesAsTheNameReachesTheClock() {
+        #expect(abs(heroNames(874, .large) - (heroHeight(874) - 330)) < 4)
+        #expect(heroNames(874, .accessibility5) < heroNames(874, .large) - 40)
+    }
+
+    @Test func aPictureIsFoundInMemoryAtWhateverSizeItIsThere() async throws {
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 200)).pngData { UIColor.red.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 300, height: 200)) }
+        let url = "data:image/png;base64," + png.base64EncodedString()
+        #expect(Art.largest(url) == nil)
+        _ = await ImageCache.shared.image(url, pixels: 128)
+        #expect(Art.largest(url)?.width == 128)
+        _ = await ImageCache.shared.image(url, pixels: 256)
+        #expect(Art.largest(url)?.width == 256)
     }
 }

@@ -111,6 +111,42 @@ struct SourcesTests {
         #expect(f.stage == .list && f.rows.count == 2)
     }
 
+    /// "No sources found" is said once everybody has answered, not before and not while they are asked anew.
+    @Test func thereAreNoneOnlyOnceAllHaveAnswered() async throws {
+        let gate = DispatchSemaphore(value: 0), (app, web) = try await app(["fast": "", "slow": ""], slow: gate)
+        defer { _ = web }
+        let f = SourceFinder(film), search = Task { await f.search(app) }
+        await until { f.desk.pending == ["slow"] }
+        #expect(f.stage == .list && f.rows.isEmpty && !f.none)
+        gate.signal()
+        await search.value
+        #expect(f.none)
+        f.turn += 1
+        let again = Task { await f.search(app) }
+        await until { f.desk.pending == ["slow"] }
+        #expect(!f.none)
+        gate.signal()
+        await again.value
+        #expect(f.none)
+    }
+
+    /// Straight after a film its page still goes: a sheet that came up then filled the screen.
+    @Test func afterAFilmTheSheetWaitsForThePage() async {
+        let after = AfterFilm()
+        await after.follow(film: false)
+        #expect(after.rests)
+        await after.follow(film: true)
+        #expect(!after.rests)
+        // Another film before the moment is over.
+        let soon = Task { await after.follow(film: false) }
+        soon.cancel()
+        await soon.value
+        #expect(!after.rests)
+        let began = ContinuousClock.now
+        await after.follow(film: false)
+        #expect(after.rests && ContinuousClock.now - began > .milliseconds(400))
+    }
+
     private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
 
     @Test func whoHasNobodyToAskIsLedToAddons() {

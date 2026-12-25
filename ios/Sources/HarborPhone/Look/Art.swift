@@ -10,6 +10,8 @@ struct Art: View {
     var or: String?
     /// The same picture as a smaller file, shown until this one is there.
     var first: String?
+    /// Another picture of the same, that of the card the page grows out of: shown until then where it is in memory.
+    var before: String?
     /// Only that smaller file is fetched for now.
     var waits = false
     /// The longer side it is shown at, in points.
@@ -38,13 +40,23 @@ struct Art: View {
     private func kept(_ address: String) -> Got? {
         ImageCache.shared.cached(address, pixels: pixels).map { Got(url: address, image: $0, band: melts ? SoftBand.cached(address) : nil) }
     }
+    /// What there is in memory of it at any size: a page that grows out of a card has its picture from the first frame.
+    private var held: Got? {
+        url == nil ? nil : own.lazy.compactMap { a in Self.largest(a).map { Got(url: a, image: $0) } }.first
+    }
+    /// Not `or`: one picture doesn't turn into the other before anybody's eyes.
+    private var own: [String] { [first, url, before].compactMap { $0 } }
+    static func largest(_ address: String) -> CGImage? {
+        stride(from: 2560, to: 0, by: -64).lazy.compactMap { ImageCache.shared.cached(address, pixels: $0) }.first
+    }
+    private func isOurs(_ g: Got?) -> Bool { g.map { own.contains($0.url) } ?? false }
 
     var body: some View {
         Theme.surface
             .overlay(alignment: keeps) {
-                let here = here
+                let here = here, early = isOurs(early) ? early : here == nil ? held : nil
                 // Under the sharp one, which fades in over it.
-                if let early, early.url == first { Image(decorative: early.image, scale: 1).resizable().scaledToFill().transition(.asymmetric(insertion: .opacity, removal: .identity)) }
+                if let early { Image(decorative: early.image, scale: 1).resizable().scaledToFill().transition(.asymmetric(insertion: .opacity, removal: .identity)) }
                 if let here { Image(decorative: here.image, scale: 1).resizable().scaledToFill().transition(.opacity) }
                 else if early == nil, missing || url == nil, let without {
                     Text(without).font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).minimumScaleFactor(0.7).padding(10)
@@ -63,7 +75,8 @@ struct Art: View {
     private func fetch() async {
         guard let url, got == nil || got?.url != url && got?.url != or else { return early = nil }
         missing = false
-        if early?.url != first { early = nil }
+        // Kept from here on: memory may let go of it, and the sharp one needs it below itself.
+        if !isOurs(early) { early = kept(url) == nil ? held : nil }
         if waits, let first, first != url, kept(url) == nil { return await quick(first) }
         let small = first.flatMap { f in f == url ? nil : Task { await quick(f) } }
         defer { small?.cancel() }
@@ -79,7 +92,8 @@ struct Art: View {
             guard !Task.isCancelled else { return }
             if image == nil, address == url {
                 await small?.value
-                guard early == nil, !Task.isCancelled else { return }
+                // It is there after all, only not as large.
+                guard early == nil || early?.url != first && early?.url != url, !Task.isCancelled else { return }
                 Portraits.shared.gone(first ?? address)
             }
             if let image {
@@ -91,7 +105,10 @@ struct Art: View {
     }
 
     private func quick(_ address: String) async {
-        guard let image = await ImageCache.shared.image(address, pixels: ImageCache.bucket(min(side * scale, 1280))), !Task.isCancelled, got?.url != url else { return }
+        let size = ImageCache.bucket(min(side * scale, 1280))
+        // About as large already.
+        if let early, early.url == address, max(early.image.width, early.image.height) * 5 >= size * 4 { return }
+        guard let image = await ImageCache.shared.image(address, pixels: size), !Task.isCancelled, got?.url != url else { return }
         withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { early = Got(url: address, image: image) }
     }
 }

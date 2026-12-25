@@ -47,7 +47,7 @@ private struct SourceRows: View {
         .listStyle(.insetGrouped).scrollContentBackground(.hidden).contentMargins(.top, 6, for: .scrollContent)
         .refreshable { finder.turn += 1 }
         .overlay {
-            if finder.stage == .nobody { AddSource(finder: finder) } else if finder.over, finder.rows.isEmpty, saved == nil { SourcesNone(finder: finder) }
+            if finder.stage == .nobody { AddSource(finder: finder) } else if finder.none, saved == nil { SourcesNone(finder: finder) }
         }
         // Rows that come while somebody reads further down go under the others, and to their place at the top again.
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, down in

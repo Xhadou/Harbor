@@ -25,6 +25,7 @@ final class SourceFinder {
     private(set) var best: String?
     /// Everybody has answered, and what they said is in the rows: only then can there be none.
     private(set) var over = false
+    var none: Bool { over && rows.isEmpty }
     /// Why the source pressed last can't be opened.
     var trouble: String?
     /// The same in words, of one that was to be saved.

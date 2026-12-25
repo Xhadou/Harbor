@@ -93,6 +93,7 @@ private struct SearchView: View {
         if !Reach.shared.on { Failed(why: .unreachable) { search.retry() } }
         else if search.waiting { EmptyView() }
         else if search.tmdbDown { Nothing(symbol: "wifi.exclamationmark", title: tr("Nothing found for \"{q}\"", ["q": search.query]), text: tr("TMDB didn't answer, so this may not be everything."), action: tr("Try again")) { search.retry() } }
+        else if session.isKid, !session.hasKey { Nothing(symbol: "key", title: tr("A TMDB key is needed"), text: tr("Without one, ages aren't known and nothing can be shown here. A parent can add it in Settings, on their own profile.")) }
         else if search.nothing || !search.query.isEmpty {
             if scope == .all { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": search.text]), text: tr("Check the spelling, or try fewer words.")) }
             else { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": search.text]), text: scope.name, action: tr("Search everything")) { withAnimation(Motion.open) { scope = .all } } }

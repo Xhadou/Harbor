@@ -12299,5 +12299,62 @@
     "ru": "Удалить {count} загрузки",
     "vi": "Xóa {count} mục tải xuống",
     "zh": "删除 {count} 个下载项"
+  },
+  "nav.discover": {
+    "hi!": "एक्सप्लोर"
+  },
+  "Discover": {
+    "hi!": "एक्सप्लोर"
+  },
+  "The big picture, Top 10, trending titles and a row for each service. Your addons' lists come below, without repeats.": {
+    "ar": "الصورة الكبيرة وأفضل 10 والعناوين الرائجة وصف لكل خدمة. تأتي قوائم إضافاتك أسفلها دون تكرار.",
+    "zh": "大图、Top 10、热门影视，以及每个服务各一行。你的插件列表排在下方，不会重复。",
+    "fr": "La grande image, le Top 10, les titres tendance et une rangée par service. Les listes de tes extensions suivent, sans doublons.",
+    "de": "Das große Bild, die Top 10, Titel im Trend und eine Reihe für jeden Dienst. Darunter folgen die Listen deiner Add-ons, ohne Wiederholungen.",
+    "hi": "बड़ी तस्वीर, टॉप 10, ट्रेंडिंग टाइटल और हर सेवा की एक पंक्ति। आपके ऐडऑन की सूचियाँ नीचे आती हैं, बिना दोहराव के।",
+    "id": "Gambar besar, Top 10, judul yang sedang tren, dan satu baris untuk tiap layanan. Daftar dari addon Anda ada di bawahnya, tanpa pengulangan.",
+    "it": "L'immagine grande, la Top 10, i titoli di tendenza e una riga per ogni servizio. Sotto ci sono gli elenchi dei tuoi addon, senza ripetizioni.",
+    "ja": "大きな画像、トップ10、話題の作品、サービスごとの列。アドオンのリストは重複なしでその下に並びます。",
+    "ko": "큰 이미지, 톱 10, 인기 급상승 작품, 서비스별 줄이 표시됩니다. 애드온 목록은 중복 없이 그 아래에 이어집니다.",
+    "pl": "Duży obraz, Top 10, popularne tytuły i rząd dla każdego serwisu. Listy z dodatków są niżej, bez powtórzeń.",
+    "pt": "A imagem grande, o Top 10, os títulos em alta e uma fileira para cada serviço. As listas dos seus addons vêm abaixo, sem repetições.",
+    "ru": "Большая картинка, Топ-10, популярные сейчас названия и ряд для каждого сервиса. Ниже идут списки ваших аддонов, без повторов.",
+    "es": "La imagen grande, el Top 10, los títulos en tendencia y una fila por cada servicio. Las listas de tus addons van debajo, sin repeticiones.",
+    "tr": "Büyük görsel, İlk 10, trend yapımlar ve her hizmet için bir satır. Eklentilerinin listeleri tekrarsız olarak altta yer alır.",
+    "vi": "Hình lớn, Top 10, các tựa phim thịnh hành và một hàng cho mỗi dịch vụ. Danh sách từ addon của bạn nằm bên dưới, không lặp lại."
+  },
+  "A TMDB key is needed": {
+    "ar": "يلزم مفتاح TMDB",
+    "zh": "需要 TMDB 密钥",
+    "fr": "Une clé TMDB est nécessaire",
+    "de": "Ein TMDB-Schlüssel wird gebraucht",
+    "hi": "TMDB कुंजी चाहिए",
+    "id": "Diperlukan kunci TMDB",
+    "it": "Serve una chiave TMDB",
+    "ja": "TMDBキーが必要です",
+    "ko": "TMDB 키가 필요합니다",
+    "pl": "Potrzebny jest klucz TMDB",
+    "pt": "É necessária uma chave do TMDB",
+    "ru": "Нужен ключ TMDB",
+    "es": "Se necesita una clave de TMDB",
+    "tr": "TMDB anahtarı gerekli",
+    "vi": "Cần có khóa TMDB"
+  },
+  "Without one, ages aren't known and nothing can be shown here. A parent can add it in Settings, on their own profile.": {
+    "ar": "من دونه لا تُعرف الأعمار المناسبة ولا يمكن عرض أي شيء هنا. يمكن لأحد الوالدين إضافته من الإعدادات في ملفه الشخصي.",
+    "zh": "没有密钥就无法判断适合的年龄，这里也就无法显示任何内容。家长可以在自己的个人资料的设置中添加。",
+    "fr": "Sans elle, les âges conseillés sont inconnus et rien ne peut être affiché ici. Un parent peut l'ajouter dans les réglages, sur son propre profil.",
+    "de": "Ohne ihn ist nicht bekannt, was für welches Alter passt, und hier kann nichts gezeigt werden. Ein Elternteil kann ihn im eigenen Profil in den Einstellungen hinzufügen.",
+    "hi": "इसके बिना उम्र की जानकारी नहीं मिलती और यहाँ कुछ नहीं दिखाया जा सकता। माता-पिता इसे अपनी प्रोफ़ाइल की सेटिंग्स में जोड़ सकते हैं।",
+    "id": "Tanpa kunci itu, batas usia tidak diketahui dan tidak ada yang bisa ditampilkan di sini. Orang tua dapat menambahkannya di Pengaturan, pada profil mereka sendiri.",
+    "it": "Senza, le età consigliate non sono note e qui non si può mostrare nulla. Un genitore può aggiungerla nelle impostazioni del proprio profilo.",
+    "ja": "キーがないと対象年齢がわからないため、ここには何も表示できません。保護者が自分のプロフィールの設定で追加できます。",
+    "ko": "키가 없으면 적합한 연령을 알 수 없어 여기에 아무것도 표시할 수 없습니다. 보호자가 자신의 프로필 설정에서 추가할 수 있습니다.",
+    "pl": "Bez niego nie wiadomo, co jest odpowiednie dla danego wieku, i nic nie można tu pokazać. Rodzic może go dodać w ustawieniach na swoim profilu.",
+    "pt": "Sem ela, as idades indicadas não são conhecidas e nada pode ser mostrado aqui. Um dos pais pode adicioná-la nas configurações do próprio perfil.",
+    "ru": "Без него неизвестны возрастные ограничения, и здесь ничего нельзя показать. Родитель может добавить его в настройках своего профиля.",
+    "es": "Sin ella no se conocen las edades recomendadas y aquí no se puede mostrar nada. Un padre o una madre puede añadirla en los ajustes de su propio perfil.",
+    "tr": "Anahtar olmadan yaş sınırları bilinmez ve burada hiçbir şey gösterilemez. Bir ebeveyn, kendi profilindeki Ayarlar'dan ekleyebilir.",
+    "vi": "Không có khóa này thì không biết độ tuổi phù hợp và không thể hiển thị gì ở đây. Phụ huynh có thể thêm khóa trong Cài đặt, trên hồ sơ của mình."
   }
 }

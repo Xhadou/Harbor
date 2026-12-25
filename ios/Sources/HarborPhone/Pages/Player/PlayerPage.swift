@@ -95,6 +95,8 @@ struct PlayerStage: View {
     @State private var pills = CGSize.zero
     @State private var room = CGSize.zero
     @State private var foot = BarsFoot()
+    /// How much smaller the subtitles are while no panel is open.
+    @State private var usual = 1.0
     /// How many lines of subtitles are made room for (`BarsRoom.Said`).
     @State private var lines = 2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -106,11 +108,12 @@ struct PlayerStage: View {
 
     var body: some View {
         let bars = model.controlsShown && !covered && !model.end.on && model.prompt == nil
-        let stands = BarsRoom(model, room, lines: lines, foot: foot.height, pills: pills, volume: !app.isKidOn)
+        let stands = BarsRoom(model, room, lines: lines, foot: foot.height(beside: model.panel != nil), pills: pills, volume: !app.isKidOn).keeping(model.panel == nil ? 0 : usual)
         ZStack {
             PhoneVideo(model.player)
                 .scaleEffect(1 - min(drawn, 300) / 1400).offset(y: drawn * 0.55)
                 .accessibilityHidden(true)
+            LinesBeside(model: model, room: room, shrink: bars ? stands.shrink : 1)
             FilmTouches(tapped: tap, held: hold, pinched: pinch, drawn: { drawn = $0 }, letGo: letGo)
                 .accessibilityElement().accessibilityLabel(model.request.title.name).accessibilityHint(model.controlsShown ? tr("Hide controls") : tr("Show controls"))
                 .accessibilityAddTraits(.isButton).accessibilityAction { toggleBars() }
@@ -131,7 +134,7 @@ struct PlayerStage: View {
         .onGeometryChange(for: CGSize.self, of: \.size) { room = $0 }
         .modifier(RateKeeper(model: model))
         .onChange(of: bars ? stands.cover : 0) { model.coverShare = $1 }
-        .onChange(of: bars ? stands.shrink : 1, initial: true) { model.subtitleShrink = $1 }
+        .onChange(of: bars ? stands.shrink : 1, initial: true) { model.subtitleShrink = $1; if model.panel == nil { usual = $1 } }
         .background { CueMeter(model: model, room: room, on: bars, lines: $lines) }
         .onChange(of: bars && drawn == 0, initial: true) { model.input.bars(up: $1, model) }
         .foregroundStyle(Theme.ink)

@@ -19,6 +19,7 @@ struct HomePage: View {
 
 private struct OwnHome: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var type
     @State private var height: CGFloat = 860
 
     var body: some View {
@@ -35,7 +36,7 @@ private struct OwnHome: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .bareTop(art, until: heroNames(height))
+        .bareTop(art, until: heroNames(height, type))
         .pulls(art: art) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
@@ -72,8 +73,13 @@ private struct OwnHome: View {
 
 /// About two thirds of the page: what comes after it is seen to be there.
 func heroHeight(_ page: CGFloat) -> CGFloat { max(480, (page * 0.68).rounded()) }
-/// So far down, the name on it comes under the clock.
-func heroNames(_ page: CGFloat) -> CGFloat { heroHeight(page) - 330 }
+/// So far down, the name on it comes under the clock: what stands under the name is as tall as its words are set.
+func heroNames(_ page: CGFloat, _ size: DynamicTypeSize) -> CGFloat {
+    let of = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+    func line(_ s: UIFont.TextStyle) -> CGFloat { UIFont.preferredFont(forTextStyle: s, compatibleWith: of).lineHeight }
+    // The facts and two lines of the story; set very large, two of facts and no story.
+    return heroHeight(page) - 256 - line(.subheadline) * (size.isAccessibilitySize ? 2 : 3) - line(.headline)
+}
 
 extension AppModel {
     /// Pulled down: it is over when Home stands anew.

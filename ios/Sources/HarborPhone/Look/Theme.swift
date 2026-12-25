@@ -35,6 +35,8 @@ public enum PageNames {
         beyond = Theme.inset - (min(screen.width, screen.height) < 414 ? 16 : 20)
         style.firstLineHeadIndent = beyond
         style.headIndent = beyond
+        // A style of one's own breaks by words, and what doesn't fit would be gone without a sign.
+        style.lineBreakMode = .byTruncatingTail
         bar.largeTitleTextAttributes = [.paragraphStyle: style]
     }
 }

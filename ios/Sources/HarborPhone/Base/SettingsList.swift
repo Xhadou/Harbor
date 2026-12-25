@@ -257,7 +257,7 @@ enum SettingsCatalog {
     ])
 
     private static let homeStyle = SettingsSection(title: trKey("Home style"), rows: [toggle("homeMode", trKey("Home style"))], view: .choices("homeMode", [
-        SettingsChoice(value: "harbor", label: trKey("Harbor curated"), desc: trKey("Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.")),
+        SettingsChoice(value: "harbor", label: trKey("Harbor curated"), desc: trKey("The big picture, Top 10, trending titles and a row for each service. Your addons' lists come below, without repeats.")),
         SettingsChoice(value: "classic", label: trKey("Classic Stremio"), desc: trKey("Continue Watching, then your installed addons. Every catalog renders as its own row, install order, no dedup, no hero.")),
     ]))
 

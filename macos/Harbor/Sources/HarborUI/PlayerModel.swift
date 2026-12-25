@@ -835,7 +835,7 @@ final class PlayerModel {
     /// Where subtitles may stand, as shares of the window: what is left free under them, and how high the rest is.
     private var subtitleRoom = (foot: 0.0, height: 1.0)
     /// How far up from the foot of the window the main line stands, 0 to 1.
-    var mainLineFoot: Double { subtitleRoom.foot + max(0, 1 - footPos / 100) * subtitleRoom.height + look.marginY / 720 }
+    var mainLineFoot: Double { let up = max(0, 1 - footPos / 100); return subtitleRoom.foot + up * subtitleRoom.height + (1 - up) * look.marginY / 720 }
     /// The same without the controls.
     var lineFootAtRest: Double { let up = styledSubtitle ? 0 : look.marginY / 100; return subtitleRoom.foot + up * subtitleRoom.height + (1 - up) * look.marginY / 720 }
     var secondOnTop: Bool { rules.secondOnTop }

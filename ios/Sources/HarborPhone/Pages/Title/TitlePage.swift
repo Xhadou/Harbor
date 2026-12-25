@@ -72,7 +72,7 @@ struct TitlePage: View {
     }
 
     private var hero: some View {
-        Banner(url: art, height: tall, trailer: spot) {
+        Banner(url: art, before: Portraits.shared.wide(title, app.browse), height: tall, trailer: spot) {
             VStack(spacing: 14) {
                 let long = ref.logoArt == nil && ref.name.count > 40
                 TitleMark(ref, width: long ? 290 : 270, height: 100, font: long ? .title2.bold() : .largeTitle.bold())

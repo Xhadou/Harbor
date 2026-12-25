@@ -8,10 +8,8 @@ struct FeedPage: View {
 
     var body: some View {
         Group {
-            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place)).id(ObjectIdentifier(b)) } else { WaitingPage() }
+            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place), named: true).id(ObjectIdentifier(b)) } else { WaitingPage() }
         }
-        // The name stands on the big picture, which may be a bright one.
-        .overlay(alignment: .top) { LinearGradient(colors: [.black.opacity(0.4), .black.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom).frame(height: 150).ignoresSafeArea(edges: .top).allowsHitTesting(false) }
         .navigationTitle(app.sidebar.all.first { $0.place == place }?.title ?? place.title).navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -21,7 +19,10 @@ struct FeedRows: View {
     let session: BrowseSession
     let place: Place
     let given: FeedModel
+    /// The page's name stands at its top.
+    let named: Bool
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var type
     /// Made when the page was pulled down.
     @State private var anew: FeedModel?
     @State private var height: CGFloat = 860
@@ -29,7 +30,7 @@ struct FeedRows: View {
     @State private var asks = false
     @State private var narrowed: Narrowed?
 
-    init(session: BrowseSession, place: Place, feed: FeedModel) { self.session = session; self.place = place; given = feed }
+    init(session: BrowseSession, place: Place, feed: FeedModel, named: Bool = false) { self.session = session; self.place = place; given = feed; self.named = named }
 
     private var feed: FeedModel { anew ?? given }
     private var kinds: [String] { switch place { case .movies: ["movie"]; case .shows: ["tv"]; default: ["tv", "movie"] } }
@@ -64,7 +65,9 @@ struct FeedRows: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .bareTop(art, until: heroNames(height)).holdsStill()
+        .bareTop(art, until: heroNames(height, type)).holdsStill()
+        // On the big picture, which may be a bright one.
+        .overlay(alignment: .top) { if art, named { LinearGradient(colors: [.black.opacity(0.4), .black.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom).frame(height: 150).ignoresSafeArea(edges: .top).allowsHitTesting(false).transition(.opacity) } }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)

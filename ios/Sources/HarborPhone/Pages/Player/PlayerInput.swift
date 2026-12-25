@@ -9,6 +9,8 @@ import UIKit
 @MainActor
 final class PlayerInput {
     private var watchers: [NSObjectProtocol] = []
+    /// Lines with a layout of their own have margins beside a panel (`keepStyled`).
+    var styledAside = false
 
     func start(_ model: PlayerModel) {
         let player = model.player
