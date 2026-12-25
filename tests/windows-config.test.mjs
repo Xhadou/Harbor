@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { RUNTIME_FILES } from "../scripts/stage-vcruntime.mjs";
+
 const read = (name) =>
   JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url), "utf8"));
 
@@ -35,6 +37,18 @@ test("the player's library ships, the parts Windows leaves out do not", () => {
   assert.equal(resources["libmpv/libmpv-2.dll"], "libmpv-2.dll");
   assert.equal("resources/capstan/" in resources, false);
   for (const path of Object.entries(resources).flat()) assert.doesNotMatch(path, /stream-blocker/);
+});
+
+test("Microsoft's C++ runtime ships beside harbor.exe, since a new Windows lacks it", () => {
+  assert.deepEqual(RUNTIME_FILES, [
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll",
+  ]);
+  for (const name of RUNTIME_FILES) {
+    assert.equal(config.bundle.resources[`vcruntime/${name}`], name);
+  }
 });
 
 test("the updater and restart permissions reach Windows", () => {
