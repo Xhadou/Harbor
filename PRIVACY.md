@@ -1,7 +1,7 @@
 # Privacy Policy
 
-Effective 21 December 2026. This covers **Harbor Mac** and **Harbor TV**, the apps published at
-<https://github.com/Xhadou/Harbor>.
+Effective 26 December 2026. This covers **Harbor Mac**, **Harbor for Windows** and **Harbor TV**, the
+apps published at <https://github.com/Xhadou/Harbor>.
 
 ## The short version
 
@@ -12,7 +12,7 @@ Effective 21 December 2026. This covers **Harbor Mac** and **Harbor TV**, the ap
 
 ## Who we are
 
-Harbor Mac and Harbor TV are maintained by the individual developer behind
+Harbor Mac, Harbor for Windows and Harbor TV are maintained by the individual developer behind
 <https://github.com/Xhadou/Harbor> ("we"). They are an independent fork of Harbor. They are not
 made by, or endorsed by, Stremio, Trakt, Simkl, MyAnimeList, AniList, TMDB or the original Harbor
 project.
@@ -23,12 +23,14 @@ project.
 - A profile's parent PIN, kept as a one-way hash rather than the PIN itself. It is a convenience
   lock for a household, not strong security.
 - Sign-in tokens for the services you connect. On the Mac they are kept in the macOS Keychain; on
-  the TV, in the app's private storage.
+  Windows, in a file that Windows encrypts for your Windows account; on the TV, in the app's private
+  storage.
 
 Signing out of Harbor hides this data on the device: it stays there, but is only shown again when the
 same Harbor account signs in. Another account signing in on the device doesn't see it.
 
-Uninstalling the app removes this data from the device.
+Uninstalling the app removes this data from the device. On Windows, tick "Delete the application
+data" in the uninstaller for that.
 
 ## What is sent, and to whom
 
@@ -43,7 +45,7 @@ sends what is needed to keep it up to date: the title, the episode and how far y
 - Others you set up in Settings, such as Nuvio.
 
 **Harbor account and sync.** The apps need a Harbor account. It lets your profiles follow you
-between a Mac and a TV. The account service is run by us on Cloudflare. It keeps:
+between a Mac, a PC and a TV. The account service is run by us on Cloudflare. It keeps:
 
 - Your username, and a salted one-way hash of a value your device works out from your password;
   the password itself is not sent to us. An account made with an older app (before Mac 1.0.37 or
@@ -105,12 +107,12 @@ them, it is sent to that service only.
 
 **Add-ons and streaming sources you choose.** Add-ons are run by third parties. They see the
 titles you open and your internet address. Debrid or similar services you configure see what you
-ask them for. On the Mac, torrents are off unless you turn them on; when they are on, other
+ask them for. On the Mac and on Windows, torrents are off unless you turn them on; when they are on, other
 people in the swarm can see your internet address. The TV app does not use torrents.
 
 **Trailers.** Trailers are played from YouTube, which can see your internet address.
 
-**Games.** The Play page of a kids profile on the Mac shows small games made by people on Scratch.
+**Games.** The Play page of a kids profile on the Mac and on Windows shows small games made by people on Scratch.
 Opening the page loads their pictures from Scratch, and a game runs inside Scratch's own player. Scratch
 (scratch.mit.edu) can see your internet address and that the page or a game was opened. Harbor sends
 it nothing about the child or the profile. The TV app has no games.
@@ -141,11 +143,11 @@ services you connect are meant for adults.
   the device; they come back when the same account signs in again.
 - Switch off optional features you do not want, such as torrents.
 - Delete your Harbor account in the app, from the primary profile: "Delete Harbor account" is in
-  Settings under Harbor account on the Mac, and under Account & profiles on the TV. It asks for your
+  Settings under Harbor account on the Mac and on Windows, and under Account & profiles on the TV. It asks for your
   password, and can't be undone. It removes the account, its recovery code, its signed-in devices, its synced profiles and settings, its
   profile page, status, activity and friends, collections sent or received that are still waiting,
   and reports about it. A report you sent about someone else is kept without your name until it is
-  deleted as described above. The account's profiles are also removed from the Mac or TV you delete it on;
+  deleted as described above. The account's profiles are also removed from the Mac, PC or TV you delete it on;
   videos you downloaded stay in their folder. Your other devices are signed out.
   Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
   restored after a fault; what you deleted is gone from there too once that time is over.
