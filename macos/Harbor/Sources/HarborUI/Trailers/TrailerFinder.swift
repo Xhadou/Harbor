@@ -12,7 +12,10 @@ final class TrailerFinder {
     init(app: AppModel) { self.app = app }
 
     /// The title's trailers on YouTube, best first (the addon's own before TMDB's with `addonFirst`); none for a kid whose age the title isn't for.
-    func candidates(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String] {
+    func candidates(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String] { await ask(ref, meta: known, addonFirst: addonFirst) ?? [] }
+
+    /// As `candidates`, and nil where there may be some but nobody could be asked.
+    func ask(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String]? {
         guard let p = app.active else { return [] }
         let key = "\(p.syncId)|\(ref.id)|\(addonFirst)"
         if let hit = ids[key] { return hit }
@@ -20,16 +23,16 @@ final class TrailerFinder {
         if p.kid {
             guard let tmdbKey else { return [] }
             if gate?.profile != p.syncId { gate = (p.syncId, KidsGate(tmdb: TmdbBrowse(key: tmdbKey), viewer: Viewer(p))) }
-            guard let gate, await gate.gate.allows(id: ref.id, type: ref.type) else { return [] }
+            do { guard let gate, try await gate.gate.knows(id: ref.id, type: ref.type) else { return [] } } catch BrowseFailure.refused(401) { return [] } catch { return nil }
         }
-        var meta = known
-        if meta == nil { meta = try? await app.meta(ref) }
+        var meta = known, failed = false
+        if meta == nil { do { meta = try await app.meta(ref) } catch is CancellationError {} catch { failed = true } }
         let own = meta?.trailerStreams.map(\.ytId) ?? []
         var clips: [String] = []
-        if let tmdbKey { clips = TrailerRules.ids(await tmdb.videos(tmdbKey, meta ?? Meta(id: ref.id, type: ref.type))) }
+        if let tmdbKey { do { clips = TrailerRules.ids(try await tmdb.videos(tmdbKey, meta ?? Meta(id: ref.id, type: ref.type))) } catch { failed = true } }
         let found = !addonFirst && (ref.id.hasPrefix("tmdb:") || known != nil) ? TrailerRules.merge(clips, own) : TrailerRules.merge(own, clips)
-        if meta != nil || !found.isEmpty { ids[key] = found }
-        return found
+        if !found.isEmpty || meta != nil && !failed { ids[key] = found }
+        return found.isEmpty && failed ? nil : found
     }
 }
 

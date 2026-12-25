@@ -26,6 +26,9 @@ enum System {
 
     static func device(app version: String) -> DeviceDescription { .mac(appVersion: version) }
 
+    /// Lists of Home's own that this app's Home leaves out: none.
+    static let notOnHome: Set<String> = []
+
     static func open(_ page: URL) { NSWorkspace.shared.open(page) }
 
     /// To another app that opens such links, if there is one.

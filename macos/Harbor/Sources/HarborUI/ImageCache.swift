@@ -128,6 +128,9 @@ public final class ImageCache: @unchecked Sendable {
         }
     }
 
+    /// Its file is here: it only has to be decoded.
+    func keeps(_ url: String) -> Bool { FileManager.default.fileExists(atPath: file(url).path(percentEncoded: false)) }
+
     private func file(_ url: String) -> URL {
         let name = SHA256.hash(data: Data(url.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
         return folder.appendingPathComponent(name)

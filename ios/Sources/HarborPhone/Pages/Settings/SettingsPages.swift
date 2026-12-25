@@ -129,7 +129,7 @@ struct CatalogPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            List { ForEach(Array(page.tabs.flatMap(\.sections).enumerated()), id: \.offset) { SectionView(section: $1) } }
+            List { ForEach(Array(page.tabs.flatMap(\.sections).enumerated()), id: \.offset) { SectionView(section: $1) }; if page.id == "playback" { TrailerSettings() } }
                 .onChange(of: way.found, initial: true) { _, id in if let id { withAnimation(Motion.open) { proxy.scrollTo(id, anchor: .center) } } }
         }
         .settingsList().navigationTitle(tr(page.label))

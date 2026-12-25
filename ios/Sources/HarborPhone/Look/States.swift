@@ -65,6 +65,22 @@ extension View {
     func pulls(art: Bool, _ work: @escaping () async -> Void) -> some View { modifier(Pulls(art: art, work: work)) }
 }
 
+/// A page whose picture reaches the top edge. The system's soft edge there is for what scrolls under the bar: over a
+/// picture at rest it is a blur across its upper part, so it comes with the first of what follows the picture.
+struct BareTop: ViewModifier {
+    /// Whether there is such a picture.
+    let art: Bool
+    /// How far down the page it is over.
+    let until: CGFloat
+    @State private var past = false
+
+    func body(content: Content) -> some View {
+        content.scrollEdgeEffectStyle(art ? .soft : .automatic, for: .top).scrollEdgeEffectHidden(art && !past, for: .top)
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > until } action: { _, now in withAnimation(Motion.quick) { past = now } }
+    }
+}
+extension View { func bareTop(_ art: Bool = true, until: CGFloat) -> some View { modifier(BareTop(art: art, until: until)) } }
+
 /// Part of a page or a list didn't come: said on one line, with the way on.
 struct Missing: View {
     let words: String

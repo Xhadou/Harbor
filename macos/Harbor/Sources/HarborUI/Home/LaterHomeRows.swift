@@ -19,7 +19,7 @@ final class LaterHome {
         let now = "\(b.profile.syncId)|\(Words.current.language)|\(b.browsing.options.animeNaming)|\(b.browsing.options.language)|\(b.browsing.options.hideAdult)"
         guard now != of else { return }
         // The last visit's rows hold the place until they were asked for anew.
-        let names = Dictionary(b.browsing.homeAnime().map { ($0.key, tr($0.title)) }) { a, _ in a }
+        let names = Dictionary(b.browsing.homeAnime().onHome.map { ($0.key, tr($0.title)) }) { a, _ in a }
         anime = of.isEmpty && app.curatesHome ? app.home.rows.compactMap { r in names[r.id].map { var r = r; r.title = $0; r.ranked = nil; return r } } : []
         (of, animeAt, tongue) = (now, .distantPast, (.distantPast, []))
     }
@@ -56,6 +56,8 @@ final class LaterHome {
         let who = of
         var next: [ShelfRow] = []
         for s in want {
+            // Offered for its place alone.
+            if System.notOnHome.contains(s.key) { next.append(shelf(s, [])); continue }
             let list = (try? await s.fetch(1)) ?? []
             guard !Task.isCancelled, who == of else { return }
             if !list.isEmpty { next.append(shelf(s, list)) } else if let had = anime.first(where: { $0.id == s.key }) { next.append(had) }
