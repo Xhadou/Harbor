@@ -7,7 +7,7 @@ import { FlagStack } from "@/components/flag";
 import { FormatBadge, RuleBadges } from "@/components/format-badge";
 import { HostMatchChip } from "@/components/host-match-chip";
 import { SourceFactsText } from "@/components/source-facts-text";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { useDebridClients } from "@/lib/debrid/registry";
 import { useSettings } from "@/lib/settings";
@@ -230,7 +230,7 @@ function SourceRow({
 
   // On macOS the row is written from the parsed facts, the same way the
   // player's source list writes it, without the badges that repeat them.
-  const facts = isMacDesktop();
+  const facts = isHarborDesktop();
   const seeds = stream.seeders != null ? [t("{n} seeds", { n: stream.seeders })] : [];
 
   return (

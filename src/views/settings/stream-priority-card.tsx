@@ -1,5 +1,5 @@
 import { SettingRow } from "./kit";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { X } from "./icons";
 import { useMemo, useState } from "react";
 import { resolveAddonLogo } from "@/components/addon-logo";
@@ -100,7 +100,7 @@ export function StreamPriorityCard() {
   const tooFew = !loading && streamAddons.length < 2;
 
   // With nothing to order, a Mac shows one plain row in place of a box holding an empty frame.
-  if (isMacDesktop() && tooFew) {
+  if (isHarborDesktop() && tooFew) {
     return (
       <SettingRow
         label={t("Stream priority")}

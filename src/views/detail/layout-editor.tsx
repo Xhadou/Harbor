@@ -10,7 +10,7 @@ import {
   type DetailCustomization,
 } from "@/lib/detail-customization";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ContentRails, type DetailSection } from "./content-rails";
 import "./layout-editor.css";
@@ -83,7 +83,7 @@ export function DetailLayoutEditor({ sections }: { sections: DetailSection[] }) 
 
   // macOS has one title page: the sections in their own order, nothing to
   // rearrange or hide, and a layout saved before is not applied.
-  if (isMacDesktop()) {
+  if (isHarborDesktop()) {
     return (
       <div className="harbor-fade-in-up">
         <ContentRails

@@ -5,7 +5,7 @@ import { HoverTooltip } from "@/components/hover-tooltip";
 import { ModalShell, useModalExit } from "@/components/modal-shell";
 import { captureFocusReturn } from "@/lib/keyboard-navigation";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import {
   ROW_DESC,
   ROW_TITLE,
@@ -42,7 +42,7 @@ export function SettingsWorkbench({
   widePreviewWidth?: number;
   keepOnMac?: boolean;
 }) {
-  if (!keepOnMac && isMacDesktop()) return <>{children}</>;
+  if (!keepOnMac && isHarborDesktop()) return <>{children}</>;
   return (
     <div
       className={`hset-workbench${compact ? " hset-workbench-compact" : ""}${widePreview ? " hset-workbench-wide-preview" : ""}`}
@@ -60,7 +60,7 @@ export function SettingsWorkbench({
 
 /** A preview that is left out on macOS, where Settings is plain rows (see SettingsWorkbench). */
 export function NotOnMac({ children }: { children: ReactNode }) {
-  return isMacDesktop() ? null : <>{children}</>;
+  return isHarborDesktop() ? null : <>{children}</>;
 }
 
 const CTL_FOCUS =

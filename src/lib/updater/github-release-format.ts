@@ -24,14 +24,24 @@ export type ParsedRelease = {
   date: string | null;
   summary: string | null;
   mac: string | null;
+  windows: string | null;
 };
 
-const TAG = /^v?(\d+)\.(\d+)\.(\d+)(?:-(beta|stable))?$/i;
+/** Which computer a release is for. One repository holds them all, told apart by their tags. */
+export type ReleaseLine = "mac" | "windows";
+
+const TAG: Record<ReleaseLine, RegExp> = {
+  mac: /^v?(\d+)\.(\d+)\.(\d+)(?:-(beta|stable))?$/i,
+  windows: /^win-v(\d+)\.(\d+)\.(\d+)(?:-(beta|stable))?$/i,
+};
+
+export const WINDOWS_INSTALLER = /^harbor-v.+-windows-x64\.exe$/i;
 
 export function normalizeReleaseTag(
   tag: string,
+  line: ReleaseLine = "mac",
 ): { version: string; channel: "beta" | "stable" } | null {
-  const match = TAG.exec(tag.trim());
+  const match = TAG[line].exec(tag.trim());
   if (!match) return null;
   return {
     version: `${match[1]}.${match[2]}.${match[3]}`,
@@ -150,9 +160,12 @@ function pickInstaller(
   return usable.find((asset) => preferred?.(asset.name)) ?? usable[0] ?? null;
 }
 
-export function parseGithubRelease(raw: GithubRelease): ParsedRelease | null {
+export function parseGithubRelease(
+  raw: GithubRelease,
+  line: ReleaseLine = "mac",
+): ParsedRelease | null {
   if (raw.draft || !raw.tag_name) return null;
-  const normalized = normalizeReleaseTag(raw.tag_name);
+  const normalized = normalizeReleaseTag(raw.tag_name, line);
   if (!normalized) return null;
   const channel = raw.prerelease ? "beta" : normalized.channel;
   const note = parseReleaseBody(raw.body, raw.name);
@@ -163,6 +176,7 @@ export function parseGithubRelease(raw: GithubRelease): ParsedRelease | null {
     (name) => /\.dmg$/i.test(name),
     (name) => /aarch64|arm64/i.test(name),
   );
+  const windows = pickInstaller(assets, (name) => WINDOWS_INSTALLER.test(name));
   return {
     version: normalized.version,
     channel,
@@ -170,7 +184,8 @@ export function parseGithubRelease(raw: GithubRelease): ParsedRelease | null {
     publishedAt,
     date: publishedAt && /^\d{4}-\d{2}-\d{2}/.test(publishedAt) ? publishedAt.slice(0, 10) : null,
     summary: note.intro ?? null,
-    mac: mac?.browser_download_url ?? null,
+    mac: (line === "mac" && mac?.browser_download_url) || null,
+    windows: (line === "windows" && windows?.browser_download_url) || null,
   };
 }
 

@@ -90,7 +90,8 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
         // transparent() needs macos-private-api, so only Windows sets it here. The mac
         // and GTK render paths make their own webview see-through.
         #[cfg(windows)]
-        let builder = builder.transparent(true);
+        // A double click fills the screen; without this it would maximise the window as well.
+        let builder = builder.transparent(true).maximizable(false);
         let builder = crate::browser_args::match_main(&app_clone, builder);
         builder.build().map_err(|e| e.to_string())?;
         Ok(())
@@ -99,11 +100,15 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
     .map_err(|e| format!("pip window worker: {e}"))??;
     #[cfg(windows)]
     if let Some(window) = app.get_webview_window(PIP_LABEL) {
-        crate::windows_shell::make_webview_transparent(&window);
+        crate::windows_shell::webview::make_transparent(&window);
+        if let Err(error) = crate::pip_window_win::prepare(app, &window).await {
+            eprintln!("[harbor::pip] {error}");
+        }
     }
     Ok(())
 }
 
+#[cfg(not(windows))]
 fn place_bottom_right(pip: &tauri::WebviewWindow) -> Result<(), String> {
     use tauri::{LogicalPosition, LogicalSize};
 
@@ -140,6 +145,9 @@ pub async fn pip_window_enter(
     let pip = app
         .get_webview_window(PIP_LABEL)
         .ok_or_else(|| "pip window missing".to_string())?;
+    #[cfg(windows)]
+    crate::pip_window_win::place(&app, &pip).await?;
+    #[cfg(not(windows))]
     place_bottom_right(&pip)?;
     pip.show().map_err(|e| format!("show: {e}"))?;
 
@@ -170,6 +178,9 @@ pub async fn pip_window_exit(
         return Err(error);
     }
 
+    // The page's last report of where the video goes came while it was away.
+    #[cfg(windows)]
+    crate::mpv_window_win::place_again(&app);
     if let Some(pip) = app.get_webview_window(PIP_LABEL) {
         let _ = pip.hide();
     }

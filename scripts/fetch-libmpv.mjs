@@ -1,8 +1,10 @@
 /*
  * fetch-libmpv.mjs
  *
- * Downloads the mpv a Windows build needs, from the build scripts/windows-binaries.json pins:
+ * Downloads the mpv a Windows build needs, from pinned builds:
  *   src-tauri/libmpv/libmpv-2.dll   the player's library, shipped beside harbor.exe
+ *   src-tauri/libmpv/vulkan-1.dll   asked for by that library; Windows itself has none, only
+ *                                   the drivers of most graphics cards bring it
  *   src-tauri/libmpv/mpv.lib        what the linker needs, made from the DLL's own exports
  *   src-tauri/binaries/mpv-*.exe    mpv itself, which draws the pictures over the seek bar
  *
@@ -12,6 +14,7 @@
  * HARBOR_LIBMPV_URL and HARBOR_MPV_URL replace the addresses; the checksums still decide.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -24,15 +27,25 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checked, PINS } from "./windows-pins.mjs";
 
+const BUILD = "20261210-git-afd386480c";
+const RELEASE = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210";
 const LIBRARY = {
-  ...PINS.mpv.library,
-  url: process.env.HARBOR_LIBMPV_URL ?? PINS.mpv.library.url,
+  url: process.env.HARBOR_LIBMPV_URL ?? `${RELEASE}/mpv-dev-x86_64-${BUILD}.7z`,
+  sha256: "9f7cb0c52e4e1297aa5ab2e33fe59273b81646a8d93b9361042d8d4c875d3af5",
+  members: ["libmpv-2.dll"],
 };
 const PLAYER = {
-  ...PINS.mpv.player,
-  url: process.env.HARBOR_MPV_URL ?? PINS.mpv.player.url,
+  url: process.env.HARBOR_MPV_URL ?? `${RELEASE}/mpv-x86_64-${BUILD}.7z`,
+  sha256: "f91b579ecbbf620c7dcd4de100e5a79589fb5ea224e9d2e95c78c792d5eea63a",
+  members: ["mpv.exe"],
+};
+const VULKAN_BUILD = "1.4.370.0";
+const VULKAN_FOLDER = `VulkanRT-X64-${VULKAN_BUILD}-Components`;
+const VULKAN = {
+  url: `https://sdk.lunarg.com/sdk/download/${VULKAN_BUILD}/windows/${VULKAN_FOLDER}.zip`,
+  sha256: "c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f",
+  members: [`${VULKAN_FOLDER}/x64/vulkan-1.dll`, `${VULKAN_FOLDER}/VulkanRT-License.txt`],
 };
 
 /** The names a 64-bit DLL exports, in the order of its name table. */
@@ -68,11 +81,14 @@ async function download({ url, sha256 }) {
   if (!response.ok) {
     throw new Error(`download failed (${response.status} ${response.statusText})`);
   }
-  return checked(Buffer.from(await response.arrayBuffer()), sha256);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const got = createHash("sha256").update(bytes).digest("hex");
+  if (got !== sha256) throw new Error(`checksum mismatch (expected ${sha256}, got ${got})`);
+  return bytes;
 }
 
-/** Unpacks one file of a checked archive in a folder of its own and hands over its path. */
-async function withMember(source, use) {
+/** Copies files out of a checked archive, unpacked in a folder of its own. */
+async function unpack(source, ...targets) {
   const work = mkdtempSync(join(tmpdir(), "harbor-libmpv-"));
   try {
     const archive = join(work, "archive.7z");
@@ -80,11 +96,11 @@ async function withMember(source, use) {
     const out = join(work, "out");
     mkdirSync(out);
     if (process.platform === "win32") {
-      execFileSync("7z", ["x", "-y", `-o${out}`, archive, source.member], { stdio: "inherit" });
+      execFileSync("7z", ["x", "-y", `-o${out}`, archive, ...source.members], { stdio: "inherit" });
     } else {
-      execFileSync("tar", ["-xf", archive, "-C", out, source.member], { stdio: "inherit" });
+      execFileSync("tar", ["-xf", archive, "-C", out, ...source.members], { stdio: "inherit" });
     }
-    use(join(out, source.member));
+    source.members.forEach((member, i) => copyFileSync(join(out, member), targets[i]));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
@@ -145,14 +161,18 @@ async function main() {
     readFileSync(stamp, "utf8").includes(key);
 
   const dll = join(folder, "libmpv-2.dll");
-  if (current(LIBRARY.sha256, dll, join(folder, "mpv.lib"))) {
+  const vulkan = join(folder, "vulkan-1.dll");
+  const licence = join(folder, "vulkan-1-license.txt");
+  const shipped = `${LIBRARY.sha256}\n${VULKAN.sha256}\n`;
+  if (current(shipped, dll, vulkan, licence, join(folder, "mpv.lib"))) {
     console.log("[libmpv] libmpv-2.dll already present");
   } else {
     rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
-    await withMember(LIBRARY, (path) => copyFileSync(path, dll));
+    await unpack(LIBRARY, dll);
+    await unpack(VULKAN, vulkan, licence);
     writeImportLibrary(folder);
-    writeFileSync(stamp, `${LIBRARY.sha256}\n`);
+    writeFileSync(stamp, shipped);
   }
 
   if (!windows) return;
@@ -161,8 +181,8 @@ async function main() {
     console.log("[libmpv] mpv.exe already present");
   } else {
     mkdirSync(dirname(player), { recursive: true });
-    await withMember(PLAYER, (path) => copyFileSync(path, player));
-    writeFileSync(stamp, `${LIBRARY.sha256}\n${PLAYER.sha256}\n`);
+    await unpack(PLAYER, player);
+    writeFileSync(stamp, `${shipped}${PLAYER.sha256}\n`);
   }
 }
 

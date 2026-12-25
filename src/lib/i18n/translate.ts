@@ -13,6 +13,13 @@ type Vars = Record<string, string | number>;
 // when the local chunk is registered.
 const catalogs: Partial<Record<UiLanguage, Record<string, string>>> = { en };
 
+let wording: Readonly<Record<string, string>> = {};
+
+/** Texts this system says another way, by the text that is asked for. Set before the first render. */
+export function registerWording(table: Readonly<Record<string, string>>): void {
+  wording = table;
+}
+
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -126,7 +133,8 @@ function interpolate(template: string, vars?: Vars): string {
   return out;
 }
 
-function resolve(lang: UiLanguage, key: string, vars?: Vars, region = getUiRegion()): string {
+function resolve(lang: UiLanguage, asked: string, vars?: Vars, region = getUiRegion()): string {
+  const key = Object.hasOwn(wording, asked) ? wording[asked] : asked;
   if (lang === "en" && key === "Soccer") return associationFootballEnglishLabel(lang, region);
   const catalog = catalogs[lang];
   if (catalog) {

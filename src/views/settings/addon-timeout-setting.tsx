@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { SettingRow } from "./kit";
 import { Section } from "./shared";
@@ -20,7 +20,7 @@ export function AddonTimeoutSetting() {
   );
   // On macOS the note is the rest of the row's description. Under the row it stood a
   // row's padding away from the line it finishes.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
 
   return (
     <Section title={t("Addon wait time")}>

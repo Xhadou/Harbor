@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Section, Segmented, ToggleRow } from "../shared";
@@ -50,7 +50,7 @@ export function DetailTab() {
         title={t("Spoilers")}
         subtitle={
           // The Mac's Settings has no preview to hover.
-          isMacDesktop()
+          isHarborDesktop()
             ? t("Keep unwatched episode details hidden.")
             : t(
                 "Keep unwatched episode details hidden. Hover a card in the preview to reveal it temporarily.",

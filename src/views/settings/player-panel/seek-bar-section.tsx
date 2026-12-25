@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { fillStyle } from "@/components/slider";
 import { RotateCcw } from "../icons";
 import { useRef, useState } from "react";
@@ -134,7 +134,7 @@ export function SeekBarPanel() {
           wide
           label={t("Bar color")}
           desc={
-            isMacDesktop()
+            isHarborDesktop()
               ? t("The filled part of the timeline. White unless you pick a color.")
               : t("The filled part of the timeline. Default follows your Harbor accent.")
           }
@@ -158,7 +158,9 @@ export function SeekBarPanel() {
                       : undefined,
                   }}
                   aria-label={
-                    isDefault ? t(isMacDesktop() ? "Default (white)" : "Default (gold accent)") : c
+                    isDefault
+                      ? t(isHarborDesktop() ? "Default (white)" : "Default (gold accent)")
+                      : c
                   }
                 />
               );

@@ -1,6 +1,7 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { Info } from "./icons";
 import { useState } from "react";
+import { offersHdrChoices } from "@/lib/player/hdr";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { ROW_DESC, Section, Segmented, ToggleRow } from "./shared";
@@ -133,7 +134,7 @@ export function MpvPanel() {
       {tab === "picture" && (
         <>
           <PictureDialsSection />
-          <ColorHdrSection />
+          {offersHdrChoices() && <ColorHdrSection />}
         </>
       )}
       {tab === "network" && (

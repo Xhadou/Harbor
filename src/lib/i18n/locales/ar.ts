@@ -63,6 +63,7 @@ import nytTv from "./ar/nyt-tv";
 
 import queueBasket from "./ar/queue-basket";
 import smartPicture from "./ar/smart-picture";
+import windowsWords from "./ar/windows";
 import liveWeb from "./ar/live-web";
 
 const ar: Record<string, string> = {
@@ -135,6 +136,7 @@ const ar: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...watching,
 };

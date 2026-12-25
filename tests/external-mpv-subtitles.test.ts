@@ -43,6 +43,7 @@ function harness(desktop = true) {
     "@tauri-apps/plugin-dialog": { message: async () => {} },
     "@/lib/i18n": { t: (text: string) => text },
     "@/lib/platform": {
+      isHarborDesktop: () => desktop,
       isMacDesktop: () => desktop,
     },
     "@/lib/subtitles/prepared-registry": registry,

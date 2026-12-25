@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useId } from "react";
 import { PickerLayoutPreview } from "./picker-layout-preview";
 import { bidiIsolate } from "@/lib/bidi";
@@ -27,7 +27,7 @@ export function PickerTab() {
         {/* The second column held the preview, which a Mac does not show. */}
         <div
           className={
-            isMacDesktop()
+            isHarborDesktop()
               ? undefined
               : "grid items-center gap-6 min-[900px]:grid-cols-[minmax(0,1fr)_340px]"
           }
@@ -74,7 +74,7 @@ export function PickerTab() {
         <ToggleRow
           label={t("Show release name")}
           sub={
-            isMacDesktop()
+            isHarborDesktop()
               ? t("Show release filenames in the Condensed picker.")
               : t("Show release filenames in the Condensed picker and Big Picture.")
           }
@@ -84,7 +84,7 @@ export function PickerTab() {
         <ToggleRow
           label={t("Show full descriptions")}
           sub={`${
-            isMacDesktop()
+            isHarborDesktop()
               ? t("Show complete addon descriptions in the Stremio picker and downloads.")
               : t(
                   "Show complete addon descriptions in the Stremio picker, downloads, and Big Picture.",

@@ -43,7 +43,7 @@ import { anilistCharacterSearch, type CharacterHit } from "@/lib/anilist/charact
 import { gatherCatalogAddons, type Addon } from "@/lib/addons";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { placeShownForSearch } from "@/lib/search-sections";
 import { usePlaylists } from "@/lib/iptv/playlists-store";
 import { isMagnetInput, isDirectVideoUrl } from "@/lib/torrent/magnet";
@@ -245,7 +245,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     setStatus("typing");
     const animeAllowed = !hiddenTabs.anime && !settings.hideContent.anime;
     const navHidden = settings.navCustomization.hidden;
-    const placeShown = (navId: string) => placeShownForSearch(navId, navHidden, isMacDesktop());
+    const placeShown = (navId: string) => placeShownForSearch(navId, navHidden, isHarborDesktop());
     const liveTvAllowed = !hiddenTabs.liveTv && playlists.length > 0;
     debounceRef.current = window.setTimeout(() => {
       if (!requestGuardRef.current.isCurrent(id)) return;

@@ -20,7 +20,7 @@ import { NavChevron } from "./nav-arrow";
 import { useT, useUiLanguage, isRtl as checkRtl } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 import { MAC_ROW_GAP, macRowFit } from "@/lib/mac-row-fit";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { noteOpeningPress } from "@/lib/page-opening";
 import { useViewActions } from "@/lib/view";
 import { resetPosterDock as resetPosterDockItems, updatePosterDock } from "@/lib/poster-dock";
@@ -381,7 +381,7 @@ export function Row({
   const effShape: RowShape = tvCards ? "landscape" : shape;
   const effMin = Math.max(72, Math.round((tvCards ? TV_CARD_MIN : min) * settings.posterScale));
   // macOS sizes a row from the window (`macRowFit`): tighter gaps, and the next card in view.
-  const macRow = isMacDesktop();
+  const macRow = isHarborDesktop();
   const gap = macRow ? MAC_ROW_GAP : GAP;
   const previewCards =
     cardPreviewsOn(settings) &&

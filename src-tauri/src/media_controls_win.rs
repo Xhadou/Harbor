@@ -3,13 +3,17 @@ use tauri::{AppHandle, Emitter, Manager};
 use windows::core::HSTRING;
 use windows::Foundation::{TimeSpan, TypedEventHandler, Uri};
 use windows::Media::{
-    MediaPlaybackStatus, MediaPlaybackType, SystemMediaTransportControls,
-    SystemMediaTransportControlsButton, SystemMediaTransportControlsButtonPressedEventArgs,
+    MediaPlaybackStatus, MediaPlaybackType, PlaybackPositionChangeRequestedEventArgs,
+    SystemMediaTransportControls, SystemMediaTransportControlsButton,
+    SystemMediaTransportControlsButtonPressedEventArgs,
     SystemMediaTransportControlsTimelineProperties,
 };
 use windows::Storage::Streams::RandomAccessStreamReference;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::WinRT::ISystemMediaTransportControlsInterop;
+
+/// Windows counts time in steps of 100 ns.
+const TICKS_PER_SECOND: f64 = 10_000_000.0;
 
 struct Holder(SystemMediaTransportControls);
 unsafe impl Send for Holder {}
@@ -80,12 +84,26 @@ fn build(app: &AppHandle) -> windows::core::Result<SystemMediaTransportControls>
                         SystemMediaTransportControlsButton::Stop => "stop",
                         _ => return Ok(()),
                     };
-                    let _ = handle.emit("harbor://media-key", name);
+                    // A paused film behind another window ignores the media keys. A click in
+                    // Windows' panel is meant for it, though the panel covers Harbor's focus.
+                    let clicked = crate::media_panel_win::is_clicked();
+                    let from = if clicked { "panel:" } else { "" };
+                    let _ = handle.emit("harbor://media-key", format!("{from}{name}"));
                 }
                 Ok(())
             },
         ),
     )?;
+    let handle = app.clone();
+    smtc.PlaybackPositionChangeRequested(&TypedEventHandler::new(
+        move |_, args: windows::core::Ref<'_, PlaybackPositionChangeRequestedEventArgs>| {
+            if let Some(args) = args.as_ref() {
+                let seconds = args.RequestedPlaybackPosition()?.Duration as f64 / TICKS_PER_SECOND;
+                let _ = handle.emit("harbor://media-seek-absolute", seconds);
+            }
+            Ok(())
+        },
+    ))?;
     Ok(smtc)
 }
 
@@ -100,7 +118,7 @@ fn sanitize(s: &str) -> String {
 fn ticks(seconds: Option<f64>) -> i64 {
     seconds
         .filter(|value| value.is_finite() && *value >= 0.0)
-        .map(|value| (value * 10_000_000.0).min(i64::MAX as f64) as i64)
+        .map(|value| (value * TICKS_PER_SECOND).min(i64::MAX as f64) as i64)
         .unwrap_or(0)
 }
 

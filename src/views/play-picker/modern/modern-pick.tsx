@@ -4,7 +4,7 @@ import { SoftSwap } from "@/components/soft-swap";
 import { bidiIsolate } from "@/lib/bidi";
 import type { useDebridClients } from "@/lib/debrid/registry";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import type { ScoredStream } from "@/lib/streams/types";
 import { directStreamAvailable } from "@/lib/torrent/stremio-stream";
@@ -142,7 +142,7 @@ function PickWords({
           </bdi>
         </p>
       )}
-      {settings.showQualityBadge && !isMacDesktop() && !opensPage(stream) && (
+      {settings.showQualityBadge && !isHarborDesktop() && !opensPage(stream) && (
         <div
           data-pick-badges=""
           className="mt-3 flex flex-wrap items-center gap-x-[13px] gap-y-1.5 empty:hidden"
@@ -219,7 +219,7 @@ export function ModernPick({
             resolving={resolving}
             queued={queued}
             inSession={inSession}
-            plain={isMacDesktop()}
+            plain={isHarborDesktop()}
           />
         </div>
       )}

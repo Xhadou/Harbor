@@ -592,7 +592,9 @@ pub fn ensure_started_on_setup(app: &AppHandle) {
     if !enabled || !lifecycle().enable(change) {
         return;
     }
-    if crate::settings_store::read_defer_torrent_engine(app) {
+    // Windows asks about its firewall as soon as the engine looks for peers, so there it
+    // starts with the first torrent.
+    if cfg!(windows) || crate::settings_store::read_defer_torrent_engine(app) {
         return;
     }
     let app = app.clone();

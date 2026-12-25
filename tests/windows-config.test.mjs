@@ -26,6 +26,68 @@ test("Windows has an identity of its own and installs for the current user", () 
   assert.equal(config.bundle.windows.nsis.installMode, "currentUser");
 });
 
+// The other Harbor's installer names everything "Harbor" and stops every harbor.exe; Tauri's
+// template names the folder, the uninstall entry and the shortcuts after productName, and stops
+// every program with our own program's name (tests on Windows: windows-beside-upstream.ps1).
+test("nothing installed carries the other Harbor's names, but the window still says Harbor", () => {
+  assert.equal(config.productName, "Harbor for Windows");
+  assert.equal(config.mainBinaryName, "harbor-windows");
+  assert.equal(config.bundle.publisher, "Harbor for Windows");
+  assert.equal(config.app.windows.find((window) => window.label === "main").title, "Harbor");
+  const mac = merge(read("tauri.conf.json"), read("tauri.macos.conf.json"));
+  assert.equal(mac.productName, "Harbor");
+  assert.equal(mac.mainBinaryName, undefined);
+});
+
+// Tauri's template overwrites whoever has a scheme or a file type.
+test("the installer claims harbor-mac:// alone, and no file type", () => {
+  assert.deepEqual(config.plugins["deep-link"].desktop.schemes, ["harbor-mac"]);
+  assert.equal("fileAssociations" in config.bundle, false);
+});
+
+test("the installer offers every video type the Mac app opens, by our own names only", () => {
+  const { nsis } = config.bundle.windows;
+  const hooks = readFileSync(
+    new URL(`../src-tauri/${nsis.installerHooks}`, import.meta.url),
+    "utf8",
+  );
+  const offered = [...hooks.matchAll(/insertmacro \$\{DO\} "(\w+)"/g)].map((match) => match[1]);
+  assert.deepEqual(offered, read("tauri.conf.json").bundle.fileAssociations[0].ext);
+  const code = hooks.replace(/^\s*;.*$/gm, "");
+  const written = [...code.matchAll(/WriteRegStr \w+ "([^"]+)" "([^"]*)"/g)];
+  assert.ok(written.length >= 4);
+  for (const [, key, name] of written) {
+    assert.ok(
+      key.startsWith("Software\\Classes\\${HARBOR_VIDEO}") ||
+        (key.endsWith("\\OpenWithProgids") && name === "${HARBOR_VIDEO}"),
+      `writes ${key}`,
+    );
+  }
+  assert.doesNotMatch(code, /APP_ASSOCIATE|HarborVideo|harbor\.exe/);
+});
+
+const keyId = (pubkey) => {
+  const key = Buffer.from(Buffer.from(pubkey, "base64").toString("utf8").split("\n")[1], "base64");
+  assert.equal(key.length, 42, "not a public update key");
+  return key.toString("hex");
+};
+
+test("updates come from the Windows feed, and never by the Mac's key", () => {
+  const { updater } = config.plugins;
+  assert.deepEqual(updater.endpoints, [
+    "https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json",
+  ]);
+  assert.equal(updater.windows.installMode, "passive");
+  assert.equal(updater.dangerousInsecureTransportProtocol, undefined);
+  // Stated even while there is none: left out, the shared config's key would apply.
+  const { pubkey } = read("tauri.windows.conf.json").plugins.updater;
+  assert.equal(typeof pubkey, "string");
+  if (pubkey === "") return; // No key yet: docs/windows/RELEASING.md.
+  for (const other of ["tauri.conf.json", "tauri.macos.conf.json"]) {
+    assert.notEqual(keyId(pubkey), keyId(read(other).plugins.updater.pubkey), other);
+  }
+});
+
 test("the main window has no frame and starts black", () => {
   const main = config.app.windows.find((window) => window.label === "main");
   assert.equal(main.decorations, false);
@@ -35,6 +97,8 @@ test("the main window has no frame and starts black", () => {
 test("the player's library ships, the parts Windows leaves out do not", () => {
   const { resources } = config.bundle;
   assert.equal(resources["libmpv/libmpv-2.dll"], "libmpv-2.dll");
+  // The library names it, and only a graphics card's driver would bring it.
+  assert.equal(resources["libmpv/vulkan-1.dll"], "vulkan-1.dll");
   assert.equal("resources/capstan/" in resources, false);
   for (const path of Object.entries(resources).flat()) assert.doesNotMatch(path, /stream-blocker/);
 });

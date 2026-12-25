@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fetchTrailer, resolveTrailerQuality, trailerSrc } from "@/lib/trailer";
 import { mergeTrailerCandidates } from "@/lib/trailer-candidates";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { openUrl } from "@/lib/window";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
@@ -102,12 +102,16 @@ export function TrailerOverlay({
       className="fixed inset-0 z-[170] flex cursor-zoom-out items-center justify-center"
       style={{
         backgroundColor: open
-          ? isMacDesktop()
+          ? isHarborDesktop()
             ? "rgba(0,0,0,1)"
             : "rgba(0,0,0,0.82)"
           : "rgba(0,0,0,0)",
-        backdropFilter: isMacDesktop() ? "none" : open ? "blur(32px) saturate(1.2)" : "blur(0px)",
-        WebkitBackdropFilter: isMacDesktop()
+        backdropFilter: isHarborDesktop()
+          ? "none"
+          : open
+            ? "blur(32px) saturate(1.2)"
+            : "blur(0px)",
+        WebkitBackdropFilter: isHarborDesktop()
           ? "none"
           : open
             ? "blur(32px) saturate(1.2)"
@@ -152,7 +156,7 @@ export function TrailerOverlay({
         {streamUrl ? (
           <NativeTrailerPlayer src={streamUrl} videoRef={videoRef} />
         ) : extractFailed ? (
-          isMacDesktop() ? (
+          isHarborDesktop() ? (
             <ExternalTrailerFallback id={id} title={title} logo={logo} />
           ) : (
             <YouTubeEmbed id={id} title={title} />

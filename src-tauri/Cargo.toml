@@ -20,6 +20,8 @@ default = ["plugins"]
 # Native feature boundaries. Default builds keep existing functionality.
 plugins = []
 context-review = []
+# The playback check on GitHub (smoke.rs). lib.rs refuses it in a release build.
+smoke = []
 silero-vad = ["dep:ort", "dep:ndarray"]
 asr-whisper = ["dep:whisper-rs", "silero-vad"]
 chromaprint = []
@@ -117,8 +119,13 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_UI_Controls",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
   "Win32_UI_WindowsAndMessaging",
   "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
   "Win32_UI_Shell_PropertiesSystem",
   "Win32_Graphics_Gdi",
   "Win32_System_Threading",
@@ -127,6 +134,7 @@ windows = { version = "0.62", features = [
   "Win32_System_Variant",
   "Win32_System_Power",
   "Win32_System_JobObjects",
+  "Win32_System_LibraryLoader",
   "Win32_System_ProcessStatus",
   "Win32_System_RemoteDesktop",
   "Win32_System_SystemInformation",
@@ -137,6 +145,8 @@ windows = { version = "0.62", features = [
   "Storage_Streams",
 ] }
 webview2-com = "0.39"
+# The version tauri-plugin-deep-link brings anyway.
+windows-registry = "0.5.3"
 
 # Whole-program optimisation for the build that ships: the linker sees every crate at
 # once, so it inlines across them and drops what nothing reaches. Symbol names stay,

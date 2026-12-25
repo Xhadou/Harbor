@@ -98,7 +98,11 @@ fn enter_fullscreen(
     saved: &Mutex<Option<SavedWindowState>>,
 ) -> Result<(), String> {
     let already_fs = main.is_fullscreen().unwrap_or(false);
+    #[cfg(windows)]
+    let hwnd = main.hwnd().map_err(|e| format!("window handle: {e}"))?;
     if !already_fs {
+        #[cfg(windows)]
+        let screen = crate::windows_shell::frame::screen_of(hwnd);
         #[cfg(windows)]
         {
             crate::window_placement::pause_for_transition(main.app_handle(), true);
@@ -110,6 +114,11 @@ fn enter_fullscreen(
             let maximized = main.is_maximized().unwrap_or(false);
             if maximized {
                 let _ = main.unmaximize();
+                // Which may have put it on another screen.
+                #[cfg(windows)]
+                if let Some(screen) = screen {
+                    crate::windows_shell::frame::bring_to(hwnd, screen);
+                }
             }
             let geometry = if maximized {
                 None
@@ -132,6 +141,8 @@ fn enter_fullscreen(
             .map_err(|e| format!("set_fullscreen(true): {}", e))?;
         let _ = main.set_focus();
     }
+    #[cfg(windows)]
+    crate::windows_shell::frame::cover_screen(hwnd);
     let _ = main.app_handle().emit_to("main", "fs://entered", ());
     Ok(())
 }
@@ -188,6 +199,11 @@ fn exit_fullscreen(
             let _ = main.set_size(tauri::LogicalSize { width: 1280.0, height: 800.0 });
             let _ = main.center();
         }
+    }
+    // Its screen may have been unplugged meanwhile.
+    #[cfg(windows)]
+    if let Ok(hwnd) = main.hwnd() {
+        crate::windows_shell::frame::rescue(hwnd);
     }
     if saved.is_some() {
         let _ = main.set_focus();

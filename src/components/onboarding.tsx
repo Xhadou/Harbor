@@ -18,7 +18,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { setVote } from "@/lib/feed/preferences";
 import { useT } from "@/lib/i18n";
 import { useOnboarding } from "@/lib/onboarding";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { setupSteps } from "@/lib/setup-steps";
 
 const STEPS = setupSteps(false);
@@ -44,7 +44,7 @@ export function OnboardingModal() {
   // second owner of the body scroll lock.
   useCoverNativeChrome("onboarding", !(onboarded || bigPicture));
   if (onboarded || bigPicture) return null;
-  if (isMacDesktop()) return <MacSetup onFinish={finishOnboarding} />;
+  if (isHarborDesktop()) return <MacSetup onFinish={finishOnboarding} />;
 
   const step = STEPS[stepIdx];
   const isSplash = step === "splash";

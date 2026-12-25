@@ -15,6 +15,11 @@ pub fn always_on_top_pref() -> bool {
     ALWAYS_ON_TOP.load(Ordering::Relaxed)
 }
 
+#[cfg(windows)]
+pub fn close_to_tray() -> bool {
+    CLOSE_TO_TRAY.load(Ordering::Relaxed)
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub struct TrayPrefs {
@@ -149,6 +154,9 @@ pub(crate) fn dispatch(app: &AppHandle, id: &str) -> Result<(), String> {
             app.emit("harbor://set-theme", theme)
                 .map_err(|error| error.to_string())?;
         }
+        #[cfg(windows)]
+        "tray_quit" => crate::windows_shell::closing::quit(app),
+        #[cfg(not(windows))]
         "tray_quit" => {
             if let Some(w) = app.get_webview_window("main") {
                 crate::CLOSE_FLUSH_DONE.store(false, Ordering::SeqCst);

@@ -10,7 +10,7 @@ import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/auth";
 import { hasCustomMetaAddon, hasCustomMetaAddonAsync } from "@/lib/meta-resource";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { Section, ToggleRow } from "../shared";
 import { ROW_ACTION, SettingGroup, SettingRow } from "../kit";
 import { EpisodeOrderSetting } from "../episode-order-setting";
@@ -67,7 +67,7 @@ export function ProvidersTab(props: ProviderKeysArgs) {
 
       {/* General, which holds Sports' switch elsewhere, is not a Mac page: there the switch
           sits with the Sports key. */}
-      {isMacDesktop() && <SportsAccessRow />}
+      {isHarborDesktop() && <SportsAccessRow />}
       <SportsApiSetting />
 
       <Section title={t("Titles and descriptions")}>

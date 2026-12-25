@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import {
   consumeMarathonReenter,
   enterWindowFullscreen,
@@ -21,7 +21,7 @@ export function useFullscreen() {
     // On macOS the window can already be full screen when playback starts (the
     // green button, the View menu). That was the user's choice for the whole
     // app, so closing the player leaves it alone.
-    const keep = isMacDesktop() && getWindowFullscreen();
+    const keep = isHarborDesktop() && getWindowFullscreen();
     return () => {
       if (!keep) void exitWindowFullscreenOnPlayerClose();
     };

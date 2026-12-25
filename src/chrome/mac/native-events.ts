@@ -1,8 +1,19 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { shellBus } from "@/chrome/windows/shell-bus";
+import { isMacDesktop } from "@/lib/platform";
 import { registerOnPage, subscribe } from "./native-subscription";
 
 export const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+/**
+ * Whether a native shell (the HarborNative Swift package) draws the sidebar and buttons.
+ * Without one the state goes to `shellBus` and the events come from the page itself: the
+ * Windows shell, or a preview driven by hand.
+ */
+export function hasNativeShell(): boolean {
+  return IS_TAURI && isMacDesktop();
+}
 
 // Events from the HarborNative Swift package, re-emitted by Rust
 // (src-tauri/src/mac_native/mod.rs) as `mac-native://<kind>`.
@@ -38,8 +49,11 @@ export type NativeEventPayloads = {
   /** Height in points of the title bar AppKit has slid in over a full screen window; 0 while hidden. */
   "fullscreen-bar": { height: number };
   menu: { action: string };
-  /** A choice from the Dock icon's menu; `id` is the title for `resume`. */
-  dock: { action: "resume" | "search" | "settings"; id?: string };
+  /**
+   * A choice from the Dock icon's menu; `id` is the title for `resume`. The taskbar's menu
+   * on Windows also says whose title it is.
+   */
+  dock: { action: "resume" | "search" | "settings"; id?: string; profileId?: string };
 };
 
 export type NativeEventKind = keyof NativeEventPayloads;
@@ -55,7 +69,7 @@ export function onNativeEvent<K extends NativeEventKind>(
 ): () => void {
   const name = `mac-native://${kind}`;
   return subscribe<NativeEventPayloads[K]>(
-    IS_TAURI
+    hasNativeShell()
       ? (deliver) => listen<NativeEventPayloads[K]>(name, (e) => deliver(e.payload))
       : registerOnPage(window, name),
     handler,
@@ -75,7 +89,10 @@ export function pushNativeState(command: NativeStateCommand, payload: unknown): 
 }
 
 export function pushNativeJson(command: NativeStateCommand, json: string): void {
-  if (!IS_TAURI) return;
+  if (!hasNativeShell()) {
+    shellBus.push(command, json);
+    return;
+  }
   void invoke(command, { payload: json }).catch((e) =>
     console.warn(`[harbor] ${command} failed`, e),
   );

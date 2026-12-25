@@ -16,6 +16,7 @@ import type { PlayerSrc } from "@/lib/view";
 import type { Settings } from "@/lib/settings";
 import { setPlaybackClock, setPlaybackStatus } from "@/lib/player/playback-clock";
 import { isMacDesktop } from "@/lib/platform";
+import { mapsHdrToSdr } from "@/lib/player/hdr";
 import { isLivePlaybackSrc } from "@/lib/player/live-src";
 import { readEmbedRect } from "@/lib/player/embed-rect";
 import { svpEnsureRunning } from "@/lib/svp";
@@ -139,7 +140,7 @@ export function usePlayerBridge(params: {
       await ensureNativeMemory();
       const { bridge: choose, engine: chosen } = await pickBridge(want, src.notWebReady === true, {
         anime4k: anime4kOn,
-        hdrToSdr: settings.playerHdrToSdr,
+        hdrToSdr: mapsHdrToSdr(settings),
         embed: embedActive,
         renderer: settings.mpvRenderer,
         forceYuv420p: settings.mpvForceYuv420p,
@@ -203,13 +204,11 @@ export function usePlayerBridge(params: {
     })();
   }, [engine, autoFallbackTried, snap.errorCode, snap.noAudio, settings.playerEngine]);
 
+  const hdrToSdr = mapsHdrToSdr(settings);
   useEffect(() => {
     if (!bridgeReady || engine !== "mpv") return;
-    bridgeRef.current?.setHdrToSdr?.(
-      settings.playerHdrToSdr,
-      settings.playerDisplayPanel === "oled",
-    );
-  }, [bridgeReady, engine, settings.playerHdrToSdr, settings.playerDisplayPanel, bridgeRef]);
+    bridgeRef.current?.setHdrToSdr?.(hdrToSdr, settings.playerDisplayPanel === "oled");
+  }, [bridgeReady, engine, hdrToSdr, settings.playerDisplayPanel, bridgeRef]);
 
   return { snap, engine, bridgeReady, bridgeKey, embedActive, svpActive: svpOn };
 }

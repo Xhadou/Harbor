@@ -20,7 +20,7 @@ import {
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
 import { useSearchActions } from "@/lib/search-context";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { pushBackHandler } from "@/lib/back-intercept";
 import { searchHiddenFor } from "@/chrome/mac/toolbar-payload";
 import { useSettings } from "@/lib/settings";
@@ -95,7 +95,7 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
   const sidebarHidden = connecting || view === "settings" || onLiveRoot || topKind === "picker";
   const inSettings = view === "settings";
   // macOS has the native toolbar's search field and Back button instead.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const hideSearch = mac || searchHiddenFor({ view, topKind, connecting, kid: !!kid });
   const sidebarOffset = mac
     ? "ps-12"
@@ -236,7 +236,7 @@ export function TogetherButton({
   useEffect(() => {
     if (lastPlace.current === place) return;
     lastPlace.current = place;
-    if (ownsModal && isMacDesktop()) closeModal();
+    if (ownsModal && isHarborDesktop()) closeModal();
   }, [place, ownsModal, closeModal]);
 
   useEffect(() => {
@@ -331,7 +331,7 @@ export function TogetherButton({
   // macOS: the button joins the window once there is something behind it (a relay,
   // a room, or its panel opened from View > Watch Together…). Until then it would
   // only lead to setup text.
-  if (isMacDesktop() && !live && modalOwner === null && !settings.togetherRelayUrl.trim()) {
+  if (isHarborDesktop() && !live && modalOwner === null && !settings.togetherRelayUrl.trim()) {
     return null;
   }
   return (

@@ -1,6 +1,6 @@
 import { FlagStack } from "@/components/flag";
 import { SourceFactsText } from "@/components/source-facts-text";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { Check, Download } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { AddonLogo } from "@/components/addon-logo";
@@ -56,7 +56,7 @@ export function StremioRow({
   // On macOS the row is written from the parsed facts, the same way the
   // player's source list writes it: no addon text, no badges repeating it,
   // and the Play button every other screen has.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const langs = stream.audioLanguages.filter((l) => l.toLowerCase() !== "unknown");
   return (
     <div

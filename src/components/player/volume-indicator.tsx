@@ -1,7 +1,7 @@
 import { Volume1, Volume2, VolumeX } from "lucide-react";
 import { ThreeLiquidGlassSurface } from "@/components/ThreeLiquidGlassSurface";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import {
   NORMAL_FRACTION,
@@ -48,7 +48,7 @@ export function VolumeIndicator({
   const color = boostColor(volume, boostMax);
   const Icon = muted ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
-  if (isMacDesktop()) {
+  if (isHarborDesktop()) {
     return (
       <div
         role="status"

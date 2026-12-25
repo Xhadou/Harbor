@@ -2,7 +2,8 @@ import { useCallback, type CSSProperties } from "react";
 import { ArrowUpRight, Check, Download } from "./icons";
 import { openUrl } from "@/lib/window";
 import { useT } from "@/lib/i18n";
-import { PRIVACY_URL, TERMS_URL } from "@/lib/updater/release-links";
+import { isWindowsDesktop } from "@/lib/platform";
+import { PRIVACY_URL, releasePageUrl, TERMS_URL } from "@/lib/updater/release-links";
 import { APP_VERSION } from "@/lib/build-info";
 import { IS_MAC_EDITION } from "@/lib/features/edition";
 import { Section } from "./shared";
@@ -656,6 +657,13 @@ const LICENSES: LicenseDoc[] = [
     file: "mac-app",
   },
   {
+    // The Windows build's own list. Shown, like the Mac's, where the build has written it.
+    id: "windows-app",
+    title: "Windows app notices",
+    used: "Every component in this build, with its version, its notices and where to get the source.",
+    file: "windows-app",
+  },
+  {
     id: "harbor",
     title: "Harbor, MIT License",
     used: "The licence Harbor itself is released under.",
@@ -754,11 +762,7 @@ export function LicensesPanel() {
         </p>
         <div className="flex flex-wrap gap-2">
           {IS_MAC_EDITION && (
-            <SButton
-              onClick={() =>
-                void openUrl(`https://github.com/Xhadou/Harbor/releases/tag/v${APP_VERSION}`)
-              }
-            >
+            <SButton onClick={() => void openUrl(releasePageUrl(APP_VERSION, isWindowsDesktop()))}>
               {t("Source code for this version")}
             </SButton>
           )}

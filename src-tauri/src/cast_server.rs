@@ -14,15 +14,8 @@ pub fn stop() {
     crate::torrent_engine::stop_lan_server();
 }
 
+/// Nothing on Windows: Harbor ships no such program there, so it would be Stremio's own.
 fn kill_orphan_sidecars() {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        let _ = std::process::Command::new("taskkill")
-            .args(["/F", "/T", "/FI", "IMAGENAME eq stremio-server*"])
-            .creation_flags(0x0800_0000)
-            .output();
-    }
     #[cfg(not(windows))]
     {
         let _ = std::process::Command::new("pkill")

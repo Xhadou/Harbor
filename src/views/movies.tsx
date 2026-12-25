@@ -5,7 +5,7 @@ import { CatalogRows } from "@/components/catalog/catalog-rows";
 import { CatalogCustomizeBar } from "@/components/catalog/customize-bar";
 import { CinemaHero } from "@/components/cinema-hero";
 import { MacPageHero } from "@/components/mac-page-hero";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { usePageEditRequest } from "@/lib/page-edit-request";
 import { Row, ScrollRootContext } from "@/components/row";
 import { PickCard } from "@/components/pick-card";
@@ -308,7 +308,7 @@ export function Movies({ active = true }: { active?: boolean }) {
     ];
   }, [top10, rows, allRestRows]);
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
 
   return (
     <main

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import type { ProfileAudio } from "./profile-audio";
 
 export type ResolvedProfileAudio = {
@@ -21,7 +21,7 @@ const pending = new Map<string, Promise<ResolvedProfileAudio>>();
 
 /** The yt-dlp sidecar is a desktop asset; Android, iOS and the web keep the iframe path. */
 export function canResolveProfileAudio(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window && isMacDesktop();
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window && isHarborDesktop();
 }
 
 function cacheKey(audio: ProfileAudio): string {

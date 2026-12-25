@@ -2,11 +2,12 @@ import type { VersionEntry } from "./versions";
 
 export type InstallerMode = "download" | "browser";
 
-export type InstallerPlatform = { tauri: boolean; mac: boolean };
+export type InstallerPlatform = { tauri: boolean; mac: boolean; windows?: boolean };
 
 export function installerMode(entry: VersionEntry, platform: InstallerPlatform): InstallerMode {
   if (!platform.tauri) return "browser";
   if (platform.mac && entry.mac) return "download";
+  if (platform.windows && entry.windows) return "download";
   return "browser";
 }
 

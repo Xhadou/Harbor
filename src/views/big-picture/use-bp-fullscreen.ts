@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
-import { readWindowFullscreen, setWindowFullscreen } from "@/lib/window";
+import { setWindowsFullscreen } from "@/lib/fullscreen-state";
+import { isWindowsDesktop } from "@/lib/platform";
+import { readWindowFullscreen, setWindowFullscreen as setPlainFullscreen } from "@/lib/window";
 
 const FLAG = "harbor.bigpicture.forcedFullscreen";
+
+const setWindowFullscreen = (on: boolean) =>
+  isWindowsDesktop() ? setWindowsFullscreen(on) : setPlainFullscreen(on);
 
 function markForced(on: boolean): void {
   try {

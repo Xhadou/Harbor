@@ -1,12 +1,12 @@
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { markSettingSeen, useSettingNew } from "./settings-new";
 
 export function NewBadge({ id }: { id: string }) {
   const t = useT();
   const isNew = useSettingNew();
   // A Mac's Settings carries no "New" tags on single rows.
-  if (isMacDesktop() || !isNew(id)) return null;
+  if (isHarborDesktop() || !isNew(id)) return null;
   return (
     <span
       onMouseEnter={() => markSettingSeen(id)}

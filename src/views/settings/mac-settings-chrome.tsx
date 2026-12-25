@@ -13,7 +13,7 @@ import {
 import { pushNativeState } from "@/chrome/mac/native-events";
 import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { BAND_LABELS, MAC_MAIN_BAND, macSettingsBands } from "./groups";
 import {
@@ -36,7 +36,7 @@ const MAC_FIRST_PAGE = macPageById("general")!;
 /** Whether the native sidebar, and so its search field, is on screen. */
 export function useMacSidebarSearch(): boolean {
   const { settings } = useSettings();
-  return isMacDesktop() && !settings.sidebarCollapsed;
+  return isHarborDesktop() && !settings.sidebarCollapsed;
 }
 
 const SHOW_ALL_KEY = "harbor.mac.settings.showAll";
@@ -66,7 +66,7 @@ export function macOpenPage(section: SectionId, tab: string | null): MacPage | n
 
 /** A Settings page's name: on macOS, the name of the Mac page the section is shown in. */
 export function settingsPageLabel(id: SectionId, own: string, tab: string | null = null): string {
-  if (!isMacDesktop()) return own;
+  if (!isHarborDesktop()) return own;
   return macOpenPage(id, tab)?.label ?? own;
 }
 
@@ -108,7 +108,7 @@ export function MacSettingsNav({
   fieldRef: RefObject<HTMLInputElement | null>;
 }) {
   const t = useT();
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const { settings } = useSettings();
   const hotkeys = settings.hotkeys;
   const sidebarSearch = useMacSidebarSearch();
@@ -273,7 +273,7 @@ export function MacSettingsTabs({
   onOpen: (section: SectionId, tab?: string) => void;
 }) {
   const t = useT();
-  if (!isMacDesktop()) return null;
+  if (!isHarborDesktop()) return null;
   const value = reg?.section === active ? reg.value : null;
   const found = MAC_MORE_SECTIONS.includes(active) ? null : macPageOf(active, value);
   const own = !found || (found.page.tabs.length === 1 && found.page.tabs[0].tab === null);
@@ -349,7 +349,7 @@ export function useMacTabEnter(reg: SubTabReg) {
     last.current = { section, value };
     // A different page already cascades in; a tab appearing for the first time is not a change.
     if (was.section !== section || was.value === undefined || was.value === value) return;
-    if (!isMacDesktop() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!isHarborDesktop() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     panel.current?.animate(
       [
         { opacity: 0, transform: "translateY(6px)" },

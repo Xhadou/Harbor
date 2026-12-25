@@ -10,7 +10,7 @@ import {
   useUpdate,
 } from "@/lib/updater/use-update";
 import { IS_BETA_BUILD } from "@/lib/build-info";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { ToggleRow } from "../shared";
 import { ROW_ACTION, ROW_ACTION_PRIMARY, SettingRow } from "../kit";
@@ -78,7 +78,7 @@ export function UpdatesRow() {
   const busy = u.status === "checking" || u.status === "installing";
   const status =
     u.status === "checking"
-      ? isMacDesktop()
+      ? isHarborDesktop()
         ? t("Checking GitHub for a newer build.")
         : t("Checking…")
       : u.status === "downloading"

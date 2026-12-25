@@ -64,7 +64,11 @@ async function fixture(
   const dependencies: Record<string, any> = {
     react: React,
     "@/components/soft-swap": { SoftDiv: "div", SoftSwap: "div" },
-    "@/lib/platform": { isMacDesktop: () => false },
+    "@/lib/platform": {
+      isHarborDesktop: () => false,
+      isMacDesktop: () => false,
+      isWindowsDesktop: () => false,
+    },
     "react-dom": ReactDOM,
     "react/jsx-runtime": jsxRuntime,
     "lucide-react": icons,

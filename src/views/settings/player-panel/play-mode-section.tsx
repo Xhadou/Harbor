@@ -3,7 +3,7 @@ import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { STALL_WAIT_OPTIONS, stallWaitSec } from "@/lib/player/stall-wait";
 import { SettingGroup, SettingRow } from "../kit";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { RowDesc, RowTitle, Segmented, ToggleRow, useRegisterRowTitle } from "../shared";
 import { Dropdown } from "@/components/dropdown";
 import { mediaServerConnections } from "@/lib/media-server/connections";
@@ -36,7 +36,7 @@ export function PlayModeChoice() {
     />
   );
   // Without the picture beside it (macOS), it is an ordinary row with its control at the end.
-  if (isMacDesktop()) {
+  if (isHarborDesktop()) {
     return (
       <SettingRow label={t("When you press Play")} desc={desc}>
         {choice}

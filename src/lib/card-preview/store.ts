@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 
 /**
  * What the card previews share across the app: when one was last open (the
@@ -82,7 +82,7 @@ export function subscribeCardPreviewMuted(fn: () => void): () => void {
   return () => mutedSubs.delete(fn);
 }
 
-/** Card previews are a macOS behaviour, and the person can turn them off. */
+/** Card previews belong to Harbor's look (the Mac and Windows apps), and the person can turn them off. */
 export function cardPreviewsOn(settings: { cardPreviews: boolean }): boolean {
-  return settings.cardPreviews && isMacDesktop();
+  return settings.cardPreviews && isHarborDesktop();
 }

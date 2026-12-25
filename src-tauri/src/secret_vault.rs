@@ -2,8 +2,9 @@
 //! the web side reads and writes as a whole (`secrets_read` / `secrets_write`).
 //!
 //! A signed macOS build keeps it in the login keychain, as one item named after the
-//! app's identifier. Everywhere else, and in debug builds on macOS, it is a file in
-//! the app's data folder that only this user can read. Debug builds stay off the
+//! app's identifier. On Windows it is an encrypted file (secret_vault_win.rs). Everywhere
+//! else, and in debug builds on macOS, it is a file in the app's data folder that only
+//! this user can read. Debug builds stay off the
 //! keychain because each rebuild is signed afresh, and macOS asks for the login
 //! password before a differently signed program may read an item; that prompt
 //! would hold the app up on every launch. `HARBOR_SECRETS=keychain` opts a debug
@@ -15,6 +16,13 @@
 use std::path::{Path, PathBuf};
 use tauri::Manager;
 
+#[cfg(windows)]
+#[path = "secret_vault_win.rs"]
+mod windows_vault;
+
+#[cfg(windows)]
+use windows_vault::FILE_NAME;
+#[cfg(not(windows))]
 const FILE_NAME: &str = "secrets.json";
 
 fn data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -27,6 +35,7 @@ fn file_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(data_dir(app)?.join(FILE_NAME))
 }
 
+#[cfg(not(windows))]
 fn read_file(path: &Path) -> Result<Option<String>, String> {
     match std::fs::read_to_string(path) {
         Ok(s) => Ok(Some(s)),
@@ -130,6 +139,9 @@ pub(crate) fn read(app: &tauri::AppHandle) -> Result<Option<String>, String> {
     if keychain::wanted() {
         return read_keychain(app);
     }
+    #[cfg(windows)]
+    return windows_vault::read(&file_path(app)?);
+    #[cfg(not(windows))]
     read_file(&file_path(app)?)
 }
 
@@ -138,6 +150,9 @@ pub(crate) fn write(app: &tauri::AppHandle, content: &str) -> Result<(), String>
     if keychain::wanted() {
         return keychain::set(&keychain::service(app), content.as_bytes());
     }
+    #[cfg(windows)]
+    return windows_vault::write(&file_path(app)?, content);
+    #[cfg(not(windows))]
     write_private_file(&file_path(app)?, content.as_bytes())
 }
 

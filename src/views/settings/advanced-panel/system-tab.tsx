@@ -1,6 +1,8 @@
 import { useT } from "@/lib/i18n";
+import { isWindowsDesktop } from "@/lib/platform";
 import { Section } from "../shared";
 import { TrayRow } from "../tray-row";
+import { HarborLinksRow } from "../harbor-links-row";
 import { DownloadsSection } from "../player-panel";
 import { DesktopOnlyBlock, isTauri } from "../player-panel/internals";
 
@@ -29,6 +31,12 @@ export function SystemTab() {
           subtitle={t("Choose what happens when you close, minimize, or switch away from Harbor.")}
         >
           <TrayRow />
+        </Section>
+      )}
+
+      {isTauri && isWindowsDesktop() && (
+        <Section title={t("Harbor links")}>
+          <HarborLinksRow />
         </Section>
       )}
     </>

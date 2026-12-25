@@ -97,16 +97,16 @@
   }
 }
 
-html[data-os="macos"] [data-mac-bleed] {
+html[data-look="harbor"] [data-mac-bleed] {
   margin-inline-start: calc(-1 * var(--mac-sidebar-inset));
 }
 /* The same for a page that is absolutely positioned inside the shell. */
-html[data-os="macos"] [data-mac-bleed="absolute"] {
+html[data-look="harbor"] [data-mac-bleed="absolute"] {
   margin-inline-start: 0;
   inset-inline-start: calc(-1 * var(--mac-sidebar-inset));
 }
 
-html[data-os="macos"] {
+html[data-look="harbor"] {
   /* Space between the sidebar (or window edge) and content at rest. */
   --mac-gutter: 2rem;
   /* Where content at rest starts on a page that runs under the sidebar. */
@@ -116,19 +116,19 @@ html[data-os="macos"] {
 /* Search results open beside the sidebar that holds the search field, not
    centred under it. Padding, not an inset, so the dimming behind the results
    still covers the page under the glass. */
-html[data-os="macos"] [data-search-overlay="true"] {
+html[data-look="harbor"] [data-search-overlay="true"] {
   padding-inline-start: var(--mac-sidebar-inset);
 }
 
 /* Dialogs are centred in the area beside the sidebar, not on the window; the
    dimming behind them still covers the page under the glass. */
-html[data-os="macos"] [data-harbor-modal] {
+html[data-look="harbor"] [data-harbor-modal] {
   padding-inline-start: calc(var(--mac-sidebar-inset) + 2rem);
 }
 
 /* A windowed player keeps the traffic lights on screen, so the controls in
    its top-left corner start after them and sit on their line. */
-html[data-os="macos"] [data-player-top="windowed"] {
+html[data-look="harbor"] [data-player-top="windowed"] {
   padding-inline-start: var(--mac-controls-inset);
   padding-top: 0.625rem;
 }
@@ -143,8 +143,8 @@ html[data-os="macos"] [data-player-top="fullscreen"] {
 
 /* A padded block of a converted page (its scroll container, a text column):
    starts at the content start instead of at the window edge. */
-html[data-os="macos"] [data-mac-bleed] .mac-pad,
-html[data-os="macos"] [data-mac-bleed].mac-pad {
+html[data-look="harbor"] [data-mac-bleed] .mac-pad,
+html[data-look="harbor"] [data-mac-bleed].mac-pad {
   padding-inline-start: var(--mac-content-start);
 }
 
@@ -155,11 +155,11 @@ html[data-os="macos"] [data-mac-bleed].mac-pad {
    own lengths included, so those two are divided by it again here: a hero
    sized with `--mac-vh` keeps its share of the window, and its text still
    starts level with the rows below. */
-html[data-os="macos"] {
+html[data-look="harbor"] {
   --mac-hero-zoom: 1;
   --mac-hero-text-zoom: 1;
 }
-html[data-os="macos"] .mac-zoom-fixed {
+html[data-look="harbor"] .mac-zoom-fixed {
   zoom: var(--mac-hero-zoom);
   --mac-vh: calc(1vh / var(--mac-hero-zoom));
   --mac-content-start: calc((var(--mac-sidebar-inset) + var(--mac-gutter)) / var(--mac-hero-zoom));
@@ -167,16 +167,16 @@ html[data-os="macos"] .mac-zoom-fixed {
 
 /* Full-bleed hero: artwork to the window's left, right and top edges, text
    held clear of the sidebar. */
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-full {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full {
   margin-inline-start: calc(-1 * var(--mac-content-start));
 }
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-full .harbor-hero-content {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full .harbor-hero-content {
   padding-inline-start: var(--mac-content-start);
 }
 /* Keep the artwork alive on the left, where the glass sidebar sits over it:
    a scrim that gathers behind the text block at the bottom-left instead of a
    solid wall of canvas down the whole side. */
-html[data-os="macos"] [data-mac-bleed] [data-hero-shade="side"] {
+html[data-look="harbor"] [data-mac-bleed] [data-hero-shade="side"] {
   width: 100%;
   background:
     radial-gradient(
@@ -195,7 +195,7 @@ html[data-os="macos"] [data-mac-bleed] [data-hero-shade="side"] {
     );
 }
 /* Home's hero carries less text over calmer art and keeps a lighter shade. */
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-full [data-hero-shade="side"] {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full [data-hero-shade="side"] {
   background:
     radial-gradient(
       115% 85% at 0% 100%,
@@ -214,37 +214,37 @@ html[data-os="macos"] [data-mac-bleed] .harbor-hero-full [data-hero-shade="side"
 }
 /* Trim the last two pixel rows: under interface zoom the artwork can round a
    pixel past its fade and leave a bright hairline above the first row. */
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-full .harbor-hero-stage {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full .harbor-hero-stage {
   clip-path: inset(0 0 2px 0);
 }
 /* A little air between the hero and the first row. */
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-full {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full {
   margin-bottom: -1.25rem;
 }
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-full [data-home-customize] {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full [data-home-customize] {
   bottom: 3.25rem;
   inset-inline-end: 3rem;
 }
 
 /* The one hero. Every browse page shows Home's (`MacPageHero`); these pages
    pad 3rem at every width, where Home's padding steps with the window. */
-html[data-os="macos"] [data-mac-bleed] .mac-page-hero {
+html[data-look="harbor"] [data-mac-bleed] .mac-page-hero {
   margin-inline-end: -3rem;
 }
 /* Its text: a narrow column at the bottom-left, so the title's logo and the
    synopsis stay off the subject of the picture. The words and buttons undo
    the hero's zoom, so they are the size they are on the rest of the page. */
-html[data-os="macos"] .mac-zoom-fixed .mac-hero-text {
+html[data-look="harbor"] .mac-zoom-fixed .mac-hero-text {
   zoom: var(--mac-hero-text-zoom);
 }
-html[data-os="macos"] .harbor-hero-plate {
+html[data-look="harbor"] .harbor-hero-plate {
   min-block-size: 0;
 }
-html[data-os="macos"] .harbor-hero-logo {
+html[data-look="harbor"] .harbor-hero-logo {
   max-block-size: 96px;
   max-inline-size: 320px;
 }
-html[data-os="macos"] .harbor-hero-name {
+html[data-look="harbor"] .harbor-hero-name {
   max-inline-size: 440px;
   font-family: inherit;
   font-size: 40px;
@@ -252,7 +252,7 @@ html[data-os="macos"] .harbor-hero-name {
   line-height: 44px;
   letter-spacing: -0.4px;
 }
-html[data-os="macos"] .harbor-hero-desc {
+html[data-look="harbor"] .harbor-hero-desc {
   max-inline-size: 400px;
   margin-block-start: 14px;
   font-size: var(--mac-text-lead);
@@ -260,18 +260,18 @@ html[data-os="macos"] .harbor-hero-desc {
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
-html[data-os="macos"] .mac-hero-facts {
+html[data-look="harbor"] .mac-hero-facts {
   gap: 4px 12px;
   margin-block-start: 10px;
   color: var(--color-ink-muted);
   font-size: var(--mac-text-body);
   line-height: var(--mac-lh-body);
 }
-html[data-os="macos"] .mac-hero-score {
+html[data-look="harbor"] .mac-hero-score {
   color: var(--color-ink);
   font-weight: 600;
 }
-html[data-os="macos"] .mac-hero-actions {
+html[data-look="harbor"] .mac-hero-actions {
   gap: 8px;
   margin-block-start: 16px;
 }
@@ -279,24 +279,24 @@ html[data-os="macos"] .mac-hero-actions {
 /* Heroes that break out of the page padding (Anime): artwork to the
    window edge, text and the previous arrow clear of the sidebar, each keeping
    its own offset from the content edge. */
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-bleed {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-bleed {
   margin-inline-start: calc(-1 * var(--mac-content-start));
 }
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-bleed [data-mac-hero="content"] {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-bleed [data-mac-hero="content"] {
   padding-inline-start: calc(var(--mac-content-start) + 2rem);
 }
-html[data-os="macos"] [data-mac-bleed] .harbor-hero-bleed .mac-hero-prev {
+html[data-look="harbor"] [data-mac-bleed] .harbor-hero-bleed .mac-hero-prev {
   inset-inline-start: calc(var(--mac-content-start) - 2.5rem);
 }
 
 /* Rows: the heading and the first card rest at the content start, and the
    cards scroll on under the sidebar. The shell itself has to reach the window
    edge because it clips its own painting (content-visibility). */
-html[data-os="macos"] [data-mac-bleed] .harbor-row-shell {
+html[data-look="harbor"] [data-mac-bleed] .harbor-row-shell {
   margin-inline-start: calc(-1 * var(--mac-content-start));
   padding-inline-start: var(--mac-content-start);
 }
-html[data-os="macos"] [data-mac-bleed] .harbor-row-track {
+html[data-look="harbor"] [data-mac-bleed] .harbor-row-track {
   margin-inline-start: calc(-1 * var(--mac-content-start));
   padding-inline-start: var(--mac-content-start);
   scroll-padding-inline-start: var(--mac-content-start);
@@ -304,7 +304,7 @@ html[data-os="macos"] [data-mac-bleed] .harbor-row-track {
 /* At the other end a row runs on to the edge of its page (`--row-bleed-end`,
    measured in row.tsx), so the card that is only partly in view is cut by the
    window. Half a rem is the room every track keeps for a card's focus ring. */
-html[data-os="macos"] .harbor-row-track {
+html[data-look="harbor"] .harbor-row-track {
   margin-inline-end: calc(-1 * max(var(--row-bleed-end, 0px), 0.5rem));
   padding-inline-end: max(var(--row-bleed-end, 0px), 0.5rem);
   scroll-padding-inline-end: max(var(--row-bleed-end, 0px), 0.5rem);
@@ -371,9 +371,9 @@ html[data-player-leaving=""] [data-harbor-player][data-leaving] {
    webview background is disabled by the window's configured background colour.
    Without a painted canvas the transparent root lets the desktop show through
    whenever macOS recomposites the window, such as after a focus change. */
-html[data-os="macos"]:not([data-mpv-embed="1"]),
-html[data-os="macos"]:not([data-mpv-embed="1"]) body,
-html[data-os="macos"]:not([data-mpv-embed="1"]) #root {
+html[data-look="harbor"]:not([data-mpv-embed="1"]),
+html[data-look="harbor"]:not([data-mpv-embed="1"]) body,
+html[data-look="harbor"]:not([data-mpv-embed="1"]) #root {
   background: var(--color-canvas);
 }
 
@@ -570,11 +570,11 @@ body {
    switches that off. It sits in the base layer with no specificity so every
    `scrollbar-width: none` in the app still hides its bar. */
 @layer base {
-  :where(html[data-os="macos"]) * {
+  :where(html[data-look="harbor"]) * {
     scrollbar-width: thin;
   }
 }
-html[data-os="macos"] :is(.harbor-scroll, .guide-scroll) {
+html[data-look="harbor"] :is(.harbor-scroll, .guide-scroll) {
   scrollbar-width: thin;
   scrollbar-color: auto;
 }
@@ -3071,16 +3071,16 @@ html:not([data-input-modality="pointer"])
    results into the first frame, which read as a cut); out, the panel goes first
    and the scrim clears behind it, and the longer of the two is how long the
    overlay stays (MAC_EXIT_MS in search-overlay.tsx). */
-html[data-os="macos"] .harbor-search-panel-in,
-html[data-os="macos"] .harbor-search-scrim-in {
+html[data-look="harbor"] .harbor-search-panel-in,
+html[data-look="harbor"] .harbor-search-scrim-in {
   animation: harbor-search-scrim-in 260ms cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 
-html[data-os="macos"] .harbor-search-panel-out {
+html[data-look="harbor"] .harbor-search-panel-out {
   animation: harbor-search-scrim-out 200ms cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 
-html[data-os="macos"] .harbor-search-scrim-out {
+html[data-look="harbor"] .harbor-search-scrim-out {
   animation: harbor-search-scrim-out 260ms cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 
@@ -3762,8 +3762,8 @@ html:not([data-input-modality="pointer"])
    fires. A row's own look-ahead (cards 1600px out, artwork 1200px out) therefore never ran in
    the macOS web view: every poster was created and began loading as it scrolled into view.
    Without the culling, artwork not yet cached is there before the row arrives. */
-html[data-os="macos"] .harbor-row-shell,
-html[data-os="macos"] .harbor-lazy-cull {
+html[data-look="harbor"] .harbor-row-shell,
+html[data-look="harbor"] .harbor-lazy-cull {
   content-visibility: visible;
 }
 .harbor-preview-img {
@@ -7368,7 +7368,7 @@ button.hset-rail-me:hover,
    above each card, compact controls, an accent-coloured switch.
    Everything here is scoped to macOS; other platforms keep Harbor's own look.
    --------------------------------------------------------------------------- */
-html[data-os="macos"] .harbor-settings-shell {
+html[data-look="harbor"] .harbor-settings-shell {
   /* The title sits under the floating window controls, not beside them. */
   --hset-toolbar-h: calc(var(--mac-titlebar-inset) + 50px);
   --hset-content-max: 900px;
@@ -7414,11 +7414,11 @@ html[data-os="macos"] .harbor-settings-shell {
 }
 
 /* One column: heading across the top, content below. */
-html[data-os="macos"] .hset-grid {
+html[data-look="harbor"] .hset-grid {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--hset-toolbar-h) minmax(0, 1fr);
 }
-html[data-os="macos"] .hset-grid > .hset-heading {
+html[data-look="harbor"] .hset-grid > .hset-heading {
   grid-column: 1;
   grid-row: 1;
   align-items: flex-end;
@@ -7427,33 +7427,33 @@ html[data-os="macos"] .hset-grid > .hset-heading {
   /* Leaves room for the search field at the end of the same row. */
   padding-inline-end: calc(var(--hset-column-inset) + 280px);
 }
-html[data-os="macos"] .hset-grid > .hset-main {
+html[data-look="harbor"] .hset-grid > .hset-main {
   grid-column: 1;
   grid-row: 2;
   padding-block-start: 4px;
 }
-html[data-os="macos"] .hset-main > .hset-content {
+html[data-look="harbor"] .hset-main > .hset-content {
   margin-inline: auto;
 }
 /* A page that asks for the wide column has its title and search follow it. */
-html[data-os="macos"] .harbor-settings-shell:has(.hset-main[data-hset-wide]) {
+html[data-look="harbor"] .harbor-settings-shell:has(.hset-main[data-hset-wide]) {
   --hset-content-max: 1500px;
 }
-html[data-os="macos"] .hset-title,
-html[data-os="macos"] .hset-heading > h1 {
+html[data-look="harbor"] .hset-title,
+html[data-look="harbor"] .hset-heading > h1 {
   font-size: 30px;
   font-weight: 700;
   line-height: 36px;
   letter-spacing: -0.5px;
 }
-html[data-os="macos"] .hset-top-space,
-html[data-os="macos"] .hset-browse-toggle {
+html[data-look="harbor"] .hset-top-space,
+html[data-look="harbor"] .hset-browse-toggle {
   display: none;
 }
 
 /* Search: a field at the end of the heading row. Its results, which the rail
    renders, open as a panel beneath it; the rail shows for nothing else. */
-html[data-os="macos"] .hset-grid > .hset-tools {
+html[data-look="harbor"] .hset-grid > .hset-tools {
   grid-column: 1;
   grid-row: 1;
   z-index: 3;
@@ -7467,10 +7467,10 @@ html[data-os="macos"] .hset-grid > .hset-tools {
   background: transparent;
 }
 /* The line under the field is a hint for remote-control text entry. */
-html[data-os="macos"] .hset-grid > .hset-tools > div > :not([data-settings-search-field]) {
+html[data-look="harbor"] .hset-grid > .hset-tools > div > :not([data-settings-search-field]) {
   display: none;
 }
-html[data-os="macos"] .hset-tools [data-settings-search-field] {
+html[data-look="harbor"] .hset-tools [data-settings-search-field] {
   block-size: 30px;
   padding-inline: 8px;
   border-radius: 8px;
@@ -7479,25 +7479,27 @@ html[data-os="macos"] .hset-tools [data-settings-search-field] {
 }
 /* The field says it has focus by its caret alone. Settings' shared ring
    otherwise outlined the text inside the field in the accent colour. */
-html[data-os="macos"] .harbor-settings-shell [data-settings-search-field] input:focus-visible,
-html[data-os="macos"] .harbor-settings-shell [data-settings-search-field]:has(input:focus-visible) {
+html[data-look="harbor"] .harbor-settings-shell [data-settings-search-field] input:focus-visible,
+html[data-look="harbor"]
+  .harbor-settings-shell
+  [data-settings-search-field]:has(input:focus-visible) {
   outline: none;
 }
-html[data-os="macos"] .hset-tools [data-settings-search-field] input {
+html[data-look="harbor"] .hset-tools [data-settings-search-field] input {
   font-size: 13.5px;
 }
-html[data-os="macos"] .hset-tools [data-settings-search-field] svg {
+html[data-look="harbor"] .hset-tools [data-settings-search-field] svg {
   inline-size: 14px;
   block-size: 14px;
 }
-html[data-os="macos"] .hset-tools [data-settings-search-field] button {
+html[data-look="harbor"] .hset-tools [data-settings-search-field] button {
   inline-size: 22px;
   block-size: 22px;
 }
-html[data-os="macos"] .hset-grid > .hset-rail {
+html[data-look="harbor"] .hset-grid > .hset-rail {
   display: none;
 }
-html[data-os="macos"] .hset-grid > .hset-rail:has(.hset-rail-results) {
+html[data-look="harbor"] .hset-grid > .hset-rail:has(.hset-rail-results) {
   display: flex;
   /* Out of the grid's rows: an absolutely placed grid item is otherwise
      positioned inside the cell it was assigned to. */
@@ -7517,13 +7519,13 @@ html[data-os="macos"] .hset-grid > .hset-rail:has(.hset-rail-results) {
   backdrop-filter: blur(30px) saturate(1.6);
   box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.6);
 }
-html[data-os="macos"] .hset-grid > .hset-rail > :not(.hset-rail-nav) {
+html[data-look="harbor"] .hset-grid > .hset-rail > :not(.hset-rail-nav) {
   display: none;
 }
 
 /* Tabs of the open page, drawn as the app's other pages draw theirs (Library):
    words on a hairline, the open one in full ink with a bar under it. */
-html[data-os="macos"] .hset-mac-tabs {
+html[data-look="harbor"] .hset-mac-tabs {
   position: sticky;
   inset-block-start: 0;
   /* Above anything a page raises within itself (a segmented control's labels
@@ -7544,10 +7546,10 @@ html[data-os="macos"] .hset-mac-tabs {
     0 0 0 100vmax var(--color-canvas);
   clip-path: inset(-12px -100vmax 0 -100vmax);
 }
-html[data-os="macos"] .hset-mac-tabs::-webkit-scrollbar {
+html[data-look="harbor"] .hset-mac-tabs::-webkit-scrollbar {
   display: none;
 }
-html[data-os="macos"] .hset-mac-tab {
+html[data-look="harbor"] .hset-mac-tab {
   position: relative;
   flex: 0 0 auto;
   display: flex;
@@ -7560,7 +7562,7 @@ html[data-os="macos"] .hset-mac-tab {
   white-space: nowrap;
   transition: color 160ms var(--ease-out);
 }
-html[data-os="macos"] .hset-mac-tab::after {
+html[data-look="harbor"] .hset-mac-tab::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -7571,16 +7573,16 @@ html[data-os="macos"] .hset-mac-tab::after {
   scale: 0 1;
   transition: scale 220ms var(--ease-out);
 }
-html[data-os="macos"] .hset-mac-tab:hover {
+html[data-look="harbor"] .hset-mac-tab:hover {
   color: var(--color-ink);
 }
-html[data-os="macos"] .hset-mac-tab[aria-selected="true"] {
+html[data-look="harbor"] .hset-mac-tab[aria-selected="true"] {
   color: var(--color-ink);
 }
-html[data-os="macos"] .hset-mac-tab[aria-selected="true"]::after {
+html[data-look="harbor"] .hset-mac-tab[aria-selected="true"]::after {
   scale: 1 1;
 }
-html[data-os="macos"] .hset-mac-tab-dot {
+html[data-look="harbor"] .hset-mac-tab-dot {
   inline-size: 6px;
   block-size: 6px;
   border-radius: 999px;
@@ -7590,20 +7592,26 @@ html[data-os="macos"] .hset-mac-tab-dot {
 /* Cards. A row already pulls itself out by its own inline padding, so giving
    the card that same padding makes rows run edge to edge while anything else
    in the card sits inside it. */
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-group {
   padding-inline: var(--hset-row-pad-inline);
   /* A soft panel, as the app's other surfaces are: no outline. */
   border: 0;
   border-radius: var(--mac-radius-panel);
   background: var(--mac-fill-well);
 }
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group:empty {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-group:empty {
   display: none;
 }
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > :not(.hset-row):first-child {
+html[data-look="harbor"]
+  .harbor-settings-shell
+  .harbor-settings-group
+  > :not(.hset-row):first-child {
   margin-block-start: 14px;
 }
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > :not(.hset-row):last-child {
+html[data-look="harbor"]
+  .harbor-settings-shell
+  .harbor-settings-group
+  > :not(.hset-row):last-child {
   margin-block-end: 14px;
 }
 /* A row is pulled out by its padding on both sides, so it has to be that much
@@ -7612,35 +7620,35 @@ html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > :not(.hset
    control and its highlight. "Fill what is available" takes the row's own
    margins into account, so it is right wherever a row sits, pulled out or not,
    and for a row that is a button, which does not stretch by itself. */
-html[data-os="macos"] .harbor-settings-shell .hset-row {
+html[data-look="harbor"] .harbor-settings-shell .hset-row {
   inline-size: -webkit-fill-available;
   inline-size: stretch;
 }
 /* A card inside a card would draw a box in a box. */
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group .harbor-settings-group {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-group .harbor-settings-group {
   padding-inline: 0;
   border: 0;
   background: transparent;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-row + .hset-row::before {
+html[data-look="harbor"] .harbor-settings-shell .hset-row + .hset-row::before {
   background: var(--mac-hairline);
 }
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > .hset-row:first-child {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-group > .hset-row:first-child {
   border-start-start-radius: var(--mac-radius-panel);
   border-start-end-radius: var(--mac-radius-panel);
 }
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-group > .hset-row:last-child {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-group > .hset-row:last-child {
   border-end-start-radius: var(--mac-radius-panel);
   border-end-end-radius: var(--mac-radius-panel);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-row[data-interactive]:hover {
+html[data-look="harbor"] .harbor-settings-shell .hset-row[data-interactive]:hover {
   background: var(--hset-mac-well);
 }
 
 /* One focus ring in Settings: the accent colour, just outside the control.
    Pages drew their own (white rings, accent rings, rings inside rings); those
    are switched off here so a control never wears two. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   :is(
     button,
@@ -7659,7 +7667,7 @@ html[data-os="macos"]
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-html[data-os="macos"] .harbor-settings-shell :is(input, textarea):focus-visible {
+html[data-look="harbor"] .harbor-settings-shell :is(input, textarea):focus-visible {
   outline-offset: 0;
 }
 /* The accent outline is for finding your place with the keyboard. A menu hands
@@ -7667,14 +7675,14 @@ html[data-os="macos"] .harbor-settings-shell :is(input, textarea):focus-visible 
    keyboard focus, so after a click the outline stayed on the box that had just
    been used. With the pointer in use it is not drawn; a key press brings it
    back. */
-html[data-os="macos"][data-input-modality="pointer"] .harbor-settings-shell :focus-visible,
-html[data-os="macos"][data-input-modality="pointer"] [aria-haspopup="listbox"]:focus-visible {
+html[data-look="harbor"][data-input-modality="pointer"] .harbor-settings-shell :focus-visible,
+html[data-look="harbor"][data-input-modality="pointer"] [aria-haspopup="listbox"]:focus-visible {
   outline: none;
 }
 /* A tag on a row (Active, Experimental, New) is written as it is spoken, not
    in spaced capitals: it says what a thing is and does not compete with the
    row's title. */
-html[data-os="macos"] .harbor-settings-shell .uppercase {
+html[data-look="harbor"] .harbor-settings-shell .uppercase {
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -7682,29 +7690,29 @@ html[data-os="macos"] .harbor-settings-shell .uppercase {
 /* The picture in Settings › Account: one ring in the person's colour. Under
    the pointer the picture dims and says what a click does; nothing is added
    around it. */
-html[data-os="macos"] .mac-avatar {
+html[data-look="harbor"] .mac-avatar {
   border: 2px solid var(--mac-hairline);
 }
 
 /* The heading above a card. */
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-label {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-label {
   color: var(--color-ink-muted);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-section > .harbor-settings-label {
+html[data-look="harbor"] .harbor-settings-shell .harbor-settings-section > .harbor-settings-label {
   min-block-size: 30px;
   padding-inline-start: var(--hset-row-pad-inline);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-section-title {
+html[data-look="harbor"] .harbor-settings-shell .hset-section-title {
   font-size: 20px;
   font-weight: 700;
   line-height: 26px;
   letter-spacing: -0.3px;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-caption {
+html[data-look="harbor"] .harbor-settings-shell .hset-caption {
   margin-block-end: 16px;
   font-size: 13.5px;
   line-height: 19px;
@@ -7721,7 +7729,7 @@ html[data-os="macos"] .harbor-settings-shell .hset-caption {
    were ruled off and others ran together. A row directly under a heading takes
    none: the heading is the separation. Nor does a card's own first row: the
    card is not a wrapper inside itself, and a line there doubled its top edge. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .harbor-settings-group
   :is(
@@ -7737,7 +7745,7 @@ html[data-os="macos"]
   block-size: var(--hset-hairline);
   background: var(--hset-mac-card-edge);
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .harbor-settings-group
   :is(.harbor-settings-label, .hset-section-title)
@@ -7748,7 +7756,9 @@ html[data-os="macos"]
 /* The heading above a card is one thing, whichever kit wrote it: most pages
    said it at 17 px, Playback's first tabs in small grey type set in from the
    card's edge. A label inside a card stays small: it names a part of the card. */
-html[data-os="macos"] .harbor-settings-shell .harbor-settings-label:not(.harbor-settings-group *) {
+html[data-look="harbor"]
+  .harbor-settings-shell
+  .harbor-settings-label:not(.harbor-settings-group *) {
   min-block-size: 0;
   padding-block-start: 0;
   padding-inline-start: 0;
@@ -7762,7 +7772,7 @@ html[data-os="macos"] .harbor-settings-shell .harbor-settings-label:not(.harbor-
 /* A label inside a card names a part of it and starts where the card's rows
    start. It was set in a further 16 px on the pages whose parts are sections
    of their own (Subtitles, Look), and not on the others (Shortcuts). */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .harbor-settings-group
   .harbor-settings-section
@@ -7773,7 +7783,7 @@ html[data-os="macos"]
 /* A part of a card that follows another part stands off from it, under a
    hairline. With no room above it, a part's label sat nearer the last row of
    the part before than its own first row, and read as that part's caption. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .harbor-settings-group
   > .harbor-settings-section
@@ -7788,13 +7798,13 @@ html[data-os="macos"]
    holds a page's sections spaced them by its own gap (20 px on some tabs, 32
    with a rule on others, 36 on most), so the gap is taken from the holder and
    given to its children as one margin. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-main
   :has(> .harbor-settings-section):not(.harbor-settings-group, .harbor-settings-group *) {
   row-gap: 0;
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-main
   :has(> .harbor-settings-section):not(.harbor-settings-group, .harbor-settings-group *)
@@ -7807,7 +7817,7 @@ html[data-os="macos"]
 
 /* A field or a menu is as tall as the button beside it. They were written at
    44 px for a finger; here they stand next to 30 px buttons. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   :is(
     input:is(.h-11, .h-10),
@@ -7820,12 +7830,12 @@ html[data-os="macos"]
   border-radius: 7px;
   font-size: 13px;
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   :is(input:is(.h-11, .h-10), select:is(.h-11, .min-h-10)) {
   padding-inline: 10px;
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   button:is(.h-11.w-fit, .inline-flex.min-h-11, [type="submit"].h-11) {
   padding-inline: 12px;
@@ -7835,7 +7845,7 @@ html[data-os="macos"]
 /* A Settings button is one size wherever it stands. The compact size reached
    only the buttons in a row's control column; one beside a note, or under a
    list, kept the larger type and padding of the other platforms. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-main
   :is(.hset-btn:not(.hset-btn-icon), .hset-artwork-actions button, .hset-provider-pick) {
@@ -7850,16 +7860,16 @@ html[data-os="macos"]
 /* A row of a list that can be put in order (stream priority, the addons'
    own order): a card's corner where it was a pill, and arrows the size of the
    other small buttons where they were 44 px each. */
-html[data-os="macos"] .mac-organize-row {
+html[data-look="harbor"] .mac-organize-row {
   padding-block: 8px;
   border-radius: 10px;
 }
-html[data-os="macos"] .mac-organize-row button:not(.cursor-grab) {
+html[data-look="harbor"] .mac-organize-row button:not(.cursor-grab) {
   inline-size: 28px;
   block-size: 28px;
   border-radius: 6px;
 }
-html[data-os="macos"] .mac-organize-row button:not(.cursor-grab) svg {
+html[data-look="harbor"] .mac-organize-row button:not(.cursor-grab) svg {
   inline-size: 15px;
   block-size: 15px;
 }
@@ -7870,10 +7880,10 @@ html[data-os="macos"] .mac-organize-row button:not(.cursor-grab) svg {
 /* Some pages put a small icon before every row and others none; on a Mac no row
    has one. A large lead (a picture, a service's logo) says which thing the row
    is, and stays. */
-html[data-os="macos"] .harbor-settings-shell .hset-row-lead:not([data-size="lg"]) {
+html[data-look="harbor"] .harbor-settings-shell .hset-row-lead:not([data-size="lg"]) {
   display: none;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-row-lead span.rounded-md {
+html[data-look="harbor"] .harbor-settings-shell .hset-row-lead span.rounded-md {
   inline-size: auto;
   block-size: auto;
   background: none;
@@ -7882,7 +7892,7 @@ html[data-os="macos"] .harbor-settings-shell .hset-row-lead span.rounded-md {
 /* A field drawn as a well round its input (a service's key with its logo, a
    profile's name) is a field like any other: as tall as a button, with the
    field's corner and type. It was a 56 px block with a 36 px logo. */
-html[data-os="macos"] .harbor-settings-shell .hset-field-well {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well {
   gap: 8px;
   block-size: var(--hset-ctl-h);
   min-block-size: var(--hset-ctl-h);
@@ -7890,14 +7900,14 @@ html[data-os="macos"] .harbor-settings-shell .hset-field-well {
   border-radius: 7px;
 }
 /* The ring goes round the whole field, not round the words inside it. */
-html[data-os="macos"] .harbor-settings-shell .hset-field-well:has(> input:focus-visible) {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well:has(> input:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 0;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > input:focus-visible {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > input:focus-visible {
   outline: none;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > input {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > input {
   block-size: 100%;
   min-block-size: 0;
   padding-inline: 0;
@@ -7906,37 +7916,37 @@ html[data-os="macos"] .harbor-settings-shell .hset-field-well > input {
   font-weight: 400;
   letter-spacing: 0;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > :is(img, span):first-child {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > :is(img, span):first-child {
   inline-size: 18px;
   block-size: 18px;
   padding: 0;
   border-radius: 4px;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > :first-child svg {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > :first-child svg {
   inline-size: 12px;
   block-size: 12px;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well button {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well button {
   block-size: 24px;
   min-block-size: 24px;
   border-radius: 5px;
   font-size: 12px;
   font-weight: 500;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > button {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > button {
   inline-size: 24px;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > button svg {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > button svg {
   inline-size: 15px;
   block-size: 15px;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-field-well > div > button {
+html[data-look="harbor"] .harbor-settings-shell .hset-field-well > div > button {
   padding-inline: 9px;
 }
 
 /* A menu shows the Mac's pop-up face: the choice, and the pair of chevrons at
    its far end. The menu it opens is the system's own. */
-html[data-os="macos"] .harbor-settings-shell .hset-main select {
+html[data-look="harbor"] .harbor-settings-shell .hset-main select {
   -webkit-appearance: none;
   appearance: none;
   padding-inline: 10px 26px;
@@ -7945,32 +7955,36 @@ html[data-os="macos"] .harbor-settings-shell .hset-main select {
   background-position: right 9px center;
   background-size: 8px 12px;
 }
-html[dir="rtl"][data-os="macos"] .harbor-settings-shell .hset-main select {
+html[dir="rtl"][data-look="harbor"] .harbor-settings-shell .hset-main select {
   background-position: left 9px center;
 }
 /* A field stands on one ground. A few were drawn on the page's own black with
    no edge, beside fields on the raised ground with one. */
-html[data-os="macos"] .harbor-settings-shell .hset-main input.bg-canvas {
+html[data-look="harbor"] .harbor-settings-shell .hset-main input.bg-canvas {
   background: var(--color-elevated);
   box-shadow: inset 0 0 0 1px var(--color-edge-soft);
 }
 /* A menu the app draws itself (a model, with its maker's mark) stands the
    same height, on the same ground, as the fields and menus round it. */
-html[data-os="macos"] .harbor-settings-shell .hset-main .hset-menu-face {
+html[data-look="harbor"] .harbor-settings-shell .hset-main .hset-menu-face {
   gap: 8px;
   block-size: var(--hset-ctl-h);
   padding-inline: 8px;
   border-radius: 7px;
   background: var(--color-elevated);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-main .hset-menu-face > :first-child:not(.flex) {
+html[data-look="harbor"]
+  .harbor-settings-shell
+  .hset-main
+  .hset-menu-face
+  > :first-child:not(.flex) {
   inline-size: 18px;
   block-size: 18px;
 }
 /* A menu the app draws wears the same pair as one the system draws: the
    single chevron, and its turn when the menu opens, belong to other platforms. */
-html[data-os="macos"] .harbor-settings-shell .hset-main .hset-menu-face > svg:last-child,
-html[data-os="macos"]
+html[data-look="harbor"] .harbor-settings-shell .hset-main .hset-menu-face > svg:last-child,
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-main
   button[aria-haspopup="listbox"]
@@ -7978,8 +7992,8 @@ html[data-os="macos"]
   > svg {
   display: none;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-main .hset-menu-face::after,
-html[data-os="macos"]
+html[data-look="harbor"] .harbor-settings-shell .hset-main .hset-menu-face::after,
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-main
   button[aria-haspopup="listbox"]
@@ -7992,13 +8006,13 @@ html[data-os="macos"]
   /* Ahead of the inline turn and the script that animates it. */
   transform: none !important;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-main button[aria-haspopup="listbox"] {
+html[data-look="harbor"] .harbor-settings-shell .hset-main button[aria-haspopup="listbox"] {
   padding-inline: 10px 9px;
 }
 
 /* A page's opening line stands off from the first heading under it. It sat
    as near that heading as a caption sits to its own card. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-main
   p:first-child:not(.harbor-settings-group *)
@@ -8008,19 +8022,19 @@ html[data-os="macos"]
 
 /* A preview's picture is as wide as the tile its note has made. It kept to
    260 px at the tile's start, with the room left over all on one side. */
-html[data-os="macos"] .harbor-settings-shell .hset-preview-shell > :first-child {
+html[data-look="harbor"] .harbor-settings-shell .hset-preview-shell > :first-child {
   inline-size: 100%;
 }
 
 /* A control that stands above its preview: the label keeps to the top of the
    row, level with the control, and the control ends where the preview ends. */
-html[data-os="macos"] .harbor-settings-shell .hset-row:has(> .hset-row-control > .flex-col) {
+html[data-look="harbor"] .harbor-settings-shell .hset-row:has(> .hset-row-control > .flex-col) {
   align-items: start;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-row > .hset-row-control > .flex-col {
+html[data-look="harbor"] .harbor-settings-shell .hset-row > .hset-row-control > .flex-col {
   align-items: flex-end;
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-row:has(> .hset-row-control > .flex-col)
   > .hset-row-text {
@@ -8031,14 +8045,14 @@ html[data-os="macos"]
    it. Rows already follow that; text written straight onto a page (an opening
    line, a note under a preview, a value, what a field holds) kept the larger
    sizes of the other platforms and stood taller than the titles beside it. */
-html[data-os="macos"] .harbor-settings-shell .hset-main .text-\[15\.5px\],
-html[data-os="macos"] .harbor-settings-shell .hset-main .text-\[15px\] {
+html[data-look="harbor"] .harbor-settings-shell .hset-main .text-\[15\.5px\],
+html[data-look="harbor"] .harbor-settings-shell .hset-main .text-\[15px\] {
   font-size: var(--hset-desc-size);
   line-height: var(--hset-desc-lh);
   letter-spacing: 0;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-main .text-\[16\.5px\],
-html[data-os="macos"] .harbor-settings-shell .hset-main .hset-source-option .text-\[16px\] {
+html[data-look="harbor"] .harbor-settings-shell .hset-main .text-\[16\.5px\],
+html[data-look="harbor"] .harbor-settings-shell .hset-main .hset-source-option .text-\[16px\] {
   font-size: var(--hset-title-size);
   line-height: var(--hset-title-lh);
   letter-spacing: 0;
@@ -8047,13 +8061,13 @@ html[data-os="macos"] .harbor-settings-shell .hset-main .hset-source-option .tex
 /* A row in a wrapper of its own (somewhere for a search result to land) is
    still a row among rows: it takes no extra space above it, and neither does
    the row that follows it. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .harbor-settings-group
   > :not(.hset-row):has(> .hset-row:only-child) {
   margin-block-start: 0;
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .harbor-settings-group
   > :has(> .hset-row:only-child)
@@ -8062,14 +8076,14 @@ html[data-os="macos"]
 }
 
 /* Switch: the accent colour when on, a white knob. */
-html[data-os="macos"] .harbor-settings-shell .hset-switch {
+html[data-look="harbor"] .harbor-settings-shell .hset-switch {
   background: color-mix(in srgb, var(--color-ink) 20%, transparent);
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-switch[data-on] {
+html[data-look="harbor"] .harbor-settings-shell .hset-switch[data-on] {
   background: var(--color-accent);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-switch-knob {
+html[data-look="harbor"] .harbor-settings-shell .hset-switch-knob {
   background: #fff;
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.35),
@@ -8077,30 +8091,30 @@ html[data-os="macos"] .harbor-settings-shell .hset-switch-knob {
 }
 
 /* Buttons and menus in a row's control column: the system's compact size. */
-html[data-os="macos"] .harbor-settings-shell .hset-row-control :is(button, a).h-11,
-html[data-os="macos"] .harbor-settings-shell .hset-row-controls :is(button, a).h-11 {
+html[data-look="harbor"] .harbor-settings-shell .hset-row-control :is(button, a).h-11,
+html[data-look="harbor"] .harbor-settings-shell .hset-row-controls :is(button, a).h-11 {
   block-size: 30px;
   padding-inline: 12px;
   border-radius: 7px;
   font-size: 13px;
   font-weight: 500;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-row-control button[aria-haspopup="listbox"] {
+html[data-look="harbor"] .harbor-settings-shell .hset-row-control button[aria-haspopup="listbox"] {
   min-block-size: 30px;
   font-size: 13px;
 }
 
 /* The switch a toggle row draws for itself. */
-html[data-os="macos"] .harbor-settings-shell .hset-toggle {
+html[data-look="harbor"] .harbor-settings-shell .hset-toggle {
   inline-size: var(--hset-switch-w);
   block-size: var(--hset-switch-h);
   background: color-mix(in srgb, var(--color-ink) 20%, transparent);
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.25);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-toggle[data-on] {
+html[data-look="harbor"] .harbor-settings-shell .hset-toggle[data-on] {
   background: var(--color-accent);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-toggle-knob {
+html[data-look="harbor"] .harbor-settings-shell .hset-toggle-knob {
   inset-block-start: var(--hset-switch-pad);
   inset-inline-start: var(--hset-switch-pad);
   inline-size: var(--hset-switch-knob);
@@ -8110,22 +8124,25 @@ html[data-os="macos"] .harbor-settings-shell .hset-toggle-knob {
     0 1px 2px rgb(0 0 0 / 0.35),
     0 0 0 0.5px rgb(0 0 0 / 0.1);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-toggle[data-on] > .hset-toggle-knob {
+html[data-look="harbor"] .harbor-settings-shell .hset-toggle[data-on] > .hset-toggle-knob {
   --tw-translate-x: var(--hset-switch-travel);
 }
-html[data-os="macos"][dir="rtl"] .harbor-settings-shell .hset-toggle[data-on] > .hset-toggle-knob {
+html[data-look="harbor"][dir="rtl"]
+  .harbor-settings-shell
+  .hset-toggle[data-on]
+  > .hset-toggle-knob {
   --tw-translate-x: calc(-1 * var(--hset-switch-travel));
 }
 
 /* Segmented control: a recessed track with a raised selection. */
-html[data-os="macos"] .harbor-settings-shell .hset-segmented {
+html[data-look="harbor"] .harbor-settings-shell .hset-segmented {
   gap: 1px;
   padding: 2px;
   border-radius: 8px;
   background: var(--hset-mac-well);
 }
 /* `.hset-main` puts this ahead of the rule for buttons in a row's control column. */
-html[data-os="macos"] .harbor-settings-shell .hset-main .hset-segmented > button {
+html[data-look="harbor"] .harbor-settings-shell .hset-main .hset-segmented > button {
   /* With the track's 2 px either side, as tall as the button beside it. */
   block-size: 26px;
   min-block-size: 0;
@@ -8136,16 +8153,16 @@ html[data-os="macos"] .harbor-settings-shell .hset-main .hset-segmented > button
   font-weight: 500;
   letter-spacing: 0;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-segmented > button[aria-pressed="true"] {
+html[data-look="harbor"] .harbor-settings-shell .hset-segmented > button[aria-pressed="true"] {
   color: var(--color-ink);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-segmented-thumb {
+html[data-look="harbor"] .harbor-settings-shell .hset-segmented-thumb {
   border-radius: 6px;
   background: var(--hset-mac-raised);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 /* OptionScale has no moving thumb; its selected button carries the fill. */
-html[data-os="macos"]
+html[data-look="harbor"]
   .harbor-settings-shell
   .hset-segmented:not(:has(.hset-segmented-thumb))
   > button[aria-pressed="true"] {
@@ -8164,11 +8181,11 @@ html[data-os="macos"]
     transform: translateY(8px);
   }
 }
-html[data-os="macos"]:not(.mac-page-vt) .harbor-layer-active > * {
+html[data-look="harbor"]:not(.mac-page-vt) .harbor-layer-active > * {
   animation: mac-view-in 260ms var(--ease-out) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-os="macos"] .harbor-layer-active > * {
+  html[data-look="harbor"] .harbor-layer-active > * {
     animation: none;
   }
 }
@@ -8314,7 +8331,7 @@ html.mac-open-vt[data-open-vt="close"]::view-transition-old(root) {
   }
 }
 /* The frame is the title page's entrance; its own fade would run inside it. */
-html.mac-page-vt[data-os="macos"] .harbor-detail-enter {
+html.mac-page-vt[data-look="harbor"] .harbor-detail-enter {
   animation: none;
 }
 
@@ -8340,19 +8357,19 @@ html.mac-page-vt[data-os="macos"] .harbor-detail-enter {
     transform: scale(0.98);
   }
 }
-html[data-os="macos"] [data-arrives] {
+html[data-look="harbor"] [data-arrives] {
   animation: mac-arrive 220ms var(--ease-out) backwards;
 }
-html[data-os="macos"] [data-arrives="rise"] {
+html[data-look="harbor"] [data-arrives="rise"] {
   animation-name: mac-arrive-rise;
   animation-duration: 260ms;
 }
-html[data-os="macos"] [data-arrives="pop"] {
+html[data-look="harbor"] [data-arrives="pop"] {
   animation-name: mac-arrive-pop;
   animation-duration: 150ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-os="macos"] [data-arrives] {
+  html[data-look="harbor"] [data-arrives] {
     animation: none;
   }
 }
@@ -8444,20 +8461,20 @@ html[data-os="macos"] [data-arrives="pop"] {
 .mac-only {
   display: none;
 }
-html[data-os="macos"] .mac-only {
+html[data-look="harbor"] .mac-only {
   display: revert;
 }
-html[data-os="macos"] {
+html[data-look="harbor"] {
   --mac-page-top: calc(var(--mac-titlebar-inset) + 6px);
 }
-html[data-os="macos"] .mac-page-top {
+html[data-look="harbor"] .mac-page-top {
   padding-block-start: var(--mac-page-top);
 }
-html[data-os="macos"] .mac-page-eyebrow {
+html[data-look="harbor"] .mac-page-eyebrow {
   display: none;
 }
 /* The title's type is `mac-type-title`, under "Shared parts on macOS". */
-html[data-os="macos"] .mac-page-sub {
+html[data-look="harbor"] .mac-page-sub {
   max-inline-size: 72ch;
   margin-block-start: 0;
   color: var(--color-ink-muted);
@@ -8465,38 +8482,38 @@ html[data-os="macos"] .mac-page-sub {
   line-height: var(--mac-lh-body);
 }
 /* A centred reading column becomes a left-aligned one, on the shared edge. */
-html[data-os="macos"] .mac-page-body {
+html[data-look="harbor"] .mac-page-body {
   margin-inline: 0;
 }
 /* Header controls take the compact system size Settings uses. */
-html[data-os="macos"] .mac-page-head :is(.h-10, .h-11, .h-12) {
+html[data-look="harbor"] .mac-page-head :is(.h-10, .h-11, .h-12) {
   block-size: 30px;
 }
-html[data-os="macos"] .mac-page-head :is(button, a):is(.h-10, .h-11, .h-12) {
+html[data-look="harbor"] .mac-page-head :is(button, a):is(.h-10, .h-11, .h-12) {
   padding-inline: 12px;
   font-size: 13px;
 }
-html[data-os="macos"] .mac-page-head :is(button, a):is(.h-10.w-10, .h-11.w-11, .h-12.w-12) {
+html[data-look="harbor"] .mac-page-head :is(button, a):is(.h-10.w-10, .h-11.w-11, .h-12.w-12) {
   inline-size: 30px;
   padding-inline: 0;
 }
 /* The "connect a source" start pages: top-left on the template, not centred. */
-html[data-os="macos"] .media-start-scroll > [data-media-start] > .media-start-inner {
+html[data-look="harbor"] .media-start-scroll > [data-media-start] > .media-start-inner {
   margin-block: 0 auto;
 }
-html[data-os="macos"] .media-start-scroll > [data-media-start] {
+html[data-look="harbor"] .media-start-scroll > [data-media-start] {
   padding-block-start: 0 !important;
 }
-html[data-os="macos"] .media-start-page {
+html[data-look="harbor"] .media-start-page {
   padding-inline-start: var(--mac-gutter);
 }
-html[data-os="macos"] .media-start-inner {
+html[data-look="harbor"] .media-start-inner {
   margin-inline: 0;
 }
 
 /* A page's "Customize" button rides on the bottom corner of its hero, as it
    does on Home and Shows, instead of taking a row of its own under it. */
-html[data-os="macos"] main > .mac-pad > .harbor-customize-bar {
+html[data-look="harbor"] main > .mac-pad > .harbor-customize-bar {
   position: absolute;
   inset-block-start: -3rem;
   inset-inline-end: 3rem;
@@ -8505,7 +8522,7 @@ html[data-os="macos"] main > .mac-pad > .harbor-customize-bar {
 
 /* Background trailers are usually letterboxed inside their own frame. Scaled
    far enough that a 2.39:1 picture loses its black bars at any window shape. */
-html[data-os="macos"] .harbor-hero-video {
+html[data-look="harbor"] .harbor-hero-video {
   inline-size: 135%;
   block-size: 135%;
 }
@@ -8513,14 +8530,14 @@ html[data-os="macos"] .harbor-hero-video {
 /* Calendar: the type badge is tied to the window's width, but beside the sidebar
    a day is far narrower than that assumes and the badge squeezed titles down to
    two letters. It now shows only where the day itself has room for both. */
-html[data-os="macos"] .harbor-cal-chip {
+html[data-look="harbor"] .harbor-cal-chip {
   container-type: inline-size;
 }
-html[data-os="macos"] .harbor-cal-tag {
+html[data-look="harbor"] .harbor-cal-tag {
   display: none;
 }
 @container (min-width: 200px) {
-  html[data-os="macos"] .harbor-cal-tag {
+  html[data-look="harbor"] .harbor-cal-tag {
     display: inline;
   }
 }
@@ -8528,7 +8545,7 @@ html[data-os="macos"] .harbor-cal-tag {
 /* Content scrolls up under the titlebar controls. A short fade from the page
    colour keeps text from running hard into the Back button and the window
    edge; over a hero it reads as a light vignette. */
-html[data-os="macos"] .mac-stage::before {
+html[data-look="harbor"] .mac-stage::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -8549,7 +8566,7 @@ html[data-os="macos"] .mac-stage::before {
 
 /* Addons: the featured card sets its text over the addon's own artwork; the
    side scrim now runs far enough across that the text stays readable. */
-html[data-os="macos"] .addon-spotlight-scrim {
+html[data-look="harbor"] .addon-spotlight-scrim {
   background: linear-gradient(
     90deg,
     oklch(0.07 0.02 260 / 0.94) 0%,
@@ -8560,10 +8577,10 @@ html[data-os="macos"] .addon-spotlight-scrim {
 
 /* Anime: the hero's right-hand details stop short of the next-slide arrow, and
    the "Tune anime" tab sits fully inside the window instead of half off it. */
-html[data-os="macos"] .anime-hero-meta {
+html[data-look="harbor"] .anime-hero-meta {
   margin-inline-end: 2rem;
 }
-html[data-os="macos"] .anime-tune-handle {
+html[data-look="harbor"] .anime-tune-handle {
   inset-inline-end: calc(-3rem + 12px);
   border-inline-end-width: 1px;
   border-radius: 12px;
@@ -8575,13 +8592,13 @@ html[data-os="macos"] .anime-tune-handle {
    caption and all, even after a mouse click. A Mac shows focus on the field
    itself: a soft ring that follows its corners. The doubled attribute outranks
    the navigation layer's own injected rules. */
-html[data-os="macos"][data-os]
+html[data-look="harbor"][data-look]
   :is([data-tv-search-editing-focused="true"], [data-tv-search-nav-focused="true"]) {
   outline: none !important;
   box-shadow: none !important;
 }
-html[data-os="macos"] .mac-field:focus,
-html[data-os="macos"] .mac-field-box:focus-within {
+html[data-look="harbor"] .mac-field:focus,
+html[data-look="harbor"] .mac-field-box:focus-within {
   outline: none !important;
   box-shadow: var(--mac-focus-ring) !important;
 }
@@ -8592,7 +8609,7 @@ html[data-os="macos"] .mac-field-box:focus-within {
    keeps the classes it already carries, which is all other platforms see.
    These rules sit outside every layer, so they outrank the utilities on the
    same element, hover and disabled variants included, without `!important`. */
-html[data-os="macos"] {
+html[data-look="harbor"] {
   /* Text: six sizes, each with its line height. */
   --mac-text-title: 26px;
   --mac-lh-title: 32px;
@@ -8627,14 +8644,14 @@ html[data-os="macos"] {
   --mac-ink-off: color-mix(in srgb, var(--color-ink) 32%, transparent);
 }
 
-html[data-os="macos"] .mac-hidden {
+html[data-look="harbor"] .mac-hidden {
   display: none;
 }
 
 /* Dialog. The panel takes the largest corner, a hairline edge and a shadow deep
    enough to lift it off the page. `mac-scrim` is the layer behind it: it dims
    the page and centres the panel in the area beside the sidebar. */
-html[data-os="macos"] .mac-dialog {
+html[data-look="harbor"] .mac-dialog {
   border: 0;
   border-radius: var(--mac-radius-panel);
   background: var(--color-surface);
@@ -8643,58 +8660,58 @@ html[data-os="macos"] .mac-dialog {
     0 2px 8px rgb(0 0 0 / 0.24),
     0 24px 64px -12px rgb(0 0 0 / 0.56);
 }
-html[data-os="macos"] .mac-scrim {
+html[data-look="harbor"] .mac-scrim {
   padding-inline: calc(var(--mac-sidebar-inset) + 2rem) 2rem;
   background: rgb(0 0 0 / 0.4);
 }
 /* A dialog hands focus to its heading when it opens, so the keyboard starts
    inside it. That is a place to start from, not a control: no ring. */
-html[data-os="macos"] [role="dialog"] :is(h1, h2, h3)[tabindex="-1"]:focus-visible {
+html[data-look="harbor"] [role="dialog"] :is(h1, h2, h3)[tabindex="-1"]:focus-visible {
   outline: none !important;
 }
 
 /* Text. Title and heading carry their weight; the rest keep the weight the
    element already has and only lose odd sizes, tracking and capitals. */
-html[data-os="macos"] :is(.mac-type-title, .mac-page-title, .media-start-copy h1) {
+html[data-look="harbor"] :is(.mac-type-title, .mac-page-title, .media-start-copy h1) {
   font-family: inherit;
   font-size: var(--mac-text-title);
   font-weight: 700;
   line-height: var(--mac-lh-title);
   letter-spacing: -0.4px;
 }
-html[data-os="macos"] .mac-type-heading {
+html[data-look="harbor"] .mac-type-heading {
   font-family: inherit;
   font-size: var(--mac-text-heading);
   font-weight: 600;
   line-height: var(--mac-lh-heading);
   letter-spacing: -0.2px;
 }
-html[data-os="macos"] .mac-type-lead {
+html[data-look="harbor"] .mac-type-lead {
   font-size: var(--mac-text-lead);
   line-height: var(--mac-lh-lead);
   letter-spacing: 0;
   text-transform: none;
 }
-html[data-os="macos"] .mac-type-body {
+html[data-look="harbor"] .mac-type-body {
   font-size: var(--mac-text-body);
   line-height: var(--mac-lh-body);
   letter-spacing: 0;
   text-transform: none;
 }
-html[data-os="macos"] :is(.mac-type-small, .mac-label) {
+html[data-look="harbor"] :is(.mac-type-small, .mac-label) {
   font-size: var(--mac-text-small);
   line-height: var(--mac-lh-small);
   letter-spacing: 0;
   text-transform: none;
 }
-html[data-os="macos"] .mac-type-caption {
+html[data-look="harbor"] .mac-type-caption {
   font-size: var(--mac-text-caption);
   line-height: var(--mac-lh-caption);
   letter-spacing: 0;
   text-transform: none;
 }
 /* The caption over a field or a group: sentence case, one step quieter than text. */
-html[data-os="macos"] .mac-label {
+html[data-look="harbor"] .mac-label {
   color: var(--color-ink-muted);
   font-weight: 500;
 }
@@ -8704,7 +8721,7 @@ html[data-os="macos"] .mac-label {
    and drops the look for that state.
    A Settings button (`hset-btn`) takes the same shape and looks inside a
    dialog, where it sits outside the Settings page and its compact sizes. */
-html[data-os="macos"] :is(.mac-btn, :where(.mac-dialog) .hset-btn) {
+html[data-look="harbor"] :is(.mac-btn, :where(.mac-dialog) .hset-btn) {
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -8727,186 +8744,186 @@ html[data-os="macos"] :is(.mac-btn, :where(.mac-dialog) .hset-btn) {
     color 120ms var(--ease-out),
     box-shadow 120ms var(--ease-out);
 }
-html[data-os="macos"] .mac-btn-lg {
+html[data-look="harbor"] .mac-btn-lg {
   block-size: var(--mac-control-h-lg);
   padding-inline: 16px;
 }
-html[data-os="macos"] .mac-btn > img {
+html[data-look="harbor"] .mac-btn > img {
   block-size: 18px;
 }
 /* A button's glyph and words as one piece, for a button whose face is swapped
    when its state changes (src/views/detail/mac-title-button.tsx). */
-html[data-os="macos"] .mac-btn-face {
+html[data-look="harbor"] .mac-btn-face {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 /* A quiet button at the edge of a column: its text lines up with the column,
    and the fill it shows under the pointer reaches past it. */
-html[data-os="macos"] .mac-btn-edge-start {
+html[data-look="harbor"] .mac-btn-edge-start {
   margin-inline-start: -12px;
 }
-html[data-os="macos"] .mac-btn-edge-end {
+html[data-look="harbor"] .mac-btn-edge-end {
   margin-inline-end: -12px;
 }
 /* `!important`: the keyboard-navigation outline is drawn by a rule that
    outranks this one, and the two rings would show together. */
-html[data-os="macos"] :is(.mac-btn, :where(.mac-dialog) .hset-btn):focus-visible {
+html[data-look="harbor"] :is(.mac-btn, :where(.mac-dialog) .hset-btn):focus-visible {
   outline: none !important;
   box-shadow: var(--mac-focus-ring);
 }
 
 /* Main: the one action a surface is there for. */
-html[data-os="macos"] :is(.mac-btn-main, :where(.mac-dialog) .hset-btn-main) {
+html[data-look="harbor"] :is(.mac-btn-main, :where(.mac-dialog) .hset-btn-main) {
   background: var(--color-accent);
   box-shadow: none;
   color: #fff;
 }
-html[data-os="macos"] :is(.mac-btn-main, :where(.mac-dialog) .hset-btn-main):hover {
+html[data-look="harbor"] :is(.mac-btn-main, :where(.mac-dialog) .hset-btn-main):hover {
   background: color-mix(in srgb, var(--color-accent) 88%, #fff);
 }
-html[data-os="macos"] :is(.mac-btn-main, :where(.mac-dialog) .hset-btn-main):active {
+html[data-look="harbor"] :is(.mac-btn-main, :where(.mac-dialog) .hset-btn-main):active {
   background: color-mix(in srgb, var(--color-accent) 84%, #000);
 }
 
 /* Secondary: any other action, a raised grey. Cancel in a dialog. */
-html[data-os="macos"] :is(.mac-btn-secondary, :where(.mac-dialog) .hset-btn-plain) {
+html[data-look="harbor"] :is(.mac-btn-secondary, :where(.mac-dialog) .hset-btn-plain) {
   background: var(--mac-fill);
   box-shadow: inset 0 0 0 0.5px var(--mac-hairline);
   color: var(--color-ink);
 }
-html[data-os="macos"] :is(.mac-btn-secondary, :where(.mac-dialog) .hset-btn-plain):hover {
+html[data-look="harbor"] :is(.mac-btn-secondary, :where(.mac-dialog) .hset-btn-plain):hover {
   background: var(--mac-fill-hover);
 }
-html[data-os="macos"] :is(.mac-btn-secondary, :where(.mac-dialog) .hset-btn-plain):active {
+html[data-look="harbor"] :is(.mac-btn-secondary, :where(.mac-dialog) .hset-btn-plain):active {
   background: var(--mac-fill-pressed);
 }
 
 /* Quiet: no fill until the pointer is on it. Back, Skip, Cancel on a page. */
-html[data-os="macos"] .mac-btn-quiet {
+html[data-look="harbor"] .mac-btn-quiet {
   background: transparent;
   box-shadow: none;
   color: var(--color-ink-muted);
 }
-html[data-os="macos"] .mac-btn-quiet:hover {
+html[data-look="harbor"] .mac-btn-quiet:hover {
   background: var(--mac-fill-well);
   color: var(--color-ink);
 }
-html[data-os="macos"] .mac-btn-quiet:active {
+html[data-look="harbor"] .mac-btn-quiet:active {
   background: var(--mac-fill);
 }
 
 /* Danger: the main action of a dialog that deletes or cannot be undone. */
-html[data-os="macos"] :is(.mac-btn-danger, :where(.mac-dialog) .hset-btn-danger) {
+html[data-look="harbor"] :is(.mac-btn-danger, :where(.mac-dialog) .hset-btn-danger) {
   background: var(--color-danger);
   box-shadow: none;
   color: #fff;
 }
-html[data-os="macos"] :is(.mac-btn-danger, :where(.mac-dialog) .hset-btn-danger):hover {
+html[data-look="harbor"] :is(.mac-btn-danger, :where(.mac-dialog) .hset-btn-danger):hover {
   background: color-mix(in srgb, var(--color-danger) 88%, #fff);
 }
-html[data-os="macos"] :is(.mac-btn-danger, :where(.mac-dialog) .hset-btn-danger):active {
+html[data-look="harbor"] :is(.mac-btn-danger, :where(.mac-dialog) .hset-btn-danger):active {
   background: color-mix(in srgb, var(--color-danger) 84%, #000);
 }
 
 /* Off. A main button that cannot be pressed is not a paler main button: it
    loses its colour, so "fill this in first" and "ready" never look alike. */
-html[data-os="macos"]
+html[data-look="harbor"]
   :is(.mac-btn-main, .mac-btn-secondary, .mac-btn-danger, :where(.mac-dialog) .hset-btn):disabled {
   background: var(--mac-fill-well);
   box-shadow: none;
   color: var(--mac-ink-off);
 }
-html[data-os="macos"] .mac-btn-quiet:disabled {
+html[data-look="harbor"] .mac-btn-quiet:disabled {
   background: transparent;
   color: var(--mac-ink-off);
 }
 
 /* On artwork (a hero, a title page's header): the picture behind changes, so
    the main action is white and the other is glass, whatever the theme. */
-html[data-os="macos"] .mac-btn-onart {
+html[data-look="harbor"] .mac-btn-onart {
   background: #fff;
   color: #000;
 }
-html[data-os="macos"] .mac-btn-onart:hover {
+html[data-look="harbor"] .mac-btn-onart:hover {
   background: rgb(255 255 255 / 0.86);
 }
-html[data-os="macos"] .mac-btn-onart:active {
+html[data-look="harbor"] .mac-btn-onart:active {
   background: rgb(255 255 255 / 0.72);
 }
-html[data-os="macos"] .mac-btn-onart-quiet {
+html[data-look="harbor"] .mac-btn-onart-quiet {
   background: rgb(255 255 255 / 0.16);
   box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
   color: #fff;
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
 }
-html[data-os="macos"] .mac-btn-onart-quiet:hover {
+html[data-look="harbor"] .mac-btn-onart-quiet:hover {
   background: rgb(255 255 255 / 0.24);
 }
-html[data-os="macos"] .mac-btn-onart-quiet:active {
+html[data-look="harbor"] .mac-btn-onart-quiet:active {
   background: rgb(255 255 255 / 0.12);
 }
 /* A button that is only a glyph: as wide as it is tall. */
-html[data-os="macos"] .mac-btn-icon {
+html[data-look="harbor"] .mac-btn-icon {
   inline-size: var(--mac-control-h);
   padding-inline: 0;
 }
-html[data-os="macos"] .mac-btn-icon.mac-btn-lg {
+html[data-look="harbor"] .mac-btn-icon.mac-btn-lg {
   inline-size: var(--mac-control-h-lg);
 }
 /* The facts under a title: one line of plain text (year, the score, length,
    genres), evenly spaced, in place of a row of look-alike capsules. A fact
    that leads somewhere is still a button and brightens under the pointer. */
-html[data-os="macos"] :is(.mac-title-facts, .mac-title-facts .detail-genres) {
+html[data-look="harbor"] :is(.mac-title-facts, .mac-title-facts .detail-genres) {
   gap: 4px 14px;
 }
-html[data-os="macos"] .mac-title-facts {
+html[data-look="harbor"] .mac-title-facts {
   margin-block-start: 14px;
   color: rgb(255 255 255 / 0.72);
   font-size: var(--mac-text-body);
   font-weight: 400;
   line-height: var(--mac-lh-body);
 }
-html[data-os="macos"] .mac-title-facts .detail-ratings span {
+html[data-look="harbor"] .mac-title-facts .detail-ratings span {
   padding: 0;
 }
-html[data-os="macos"] .mac-title-facts .detail-pill {
+html[data-look="harbor"] .mac-title-facts .detail-pill {
   padding: 0;
   border-radius: 0;
   background: none;
   scale: none;
 }
-html[data-os="macos"] .mac-title-facts button.detail-pill:hover {
+html[data-look="harbor"] .mac-title-facts button.detail-pill:hover {
   color: #fff;
 }
 /* Several scores sit on the line as the other facts do: each by its own mark,
    the same gap apart, without the capsule's dividers. */
-html[data-os="macos"] .mac-title-facts .detail-ratings {
+html[data-look="harbor"] .mac-title-facts .detail-ratings {
   column-gap: 14px;
 }
-html[data-os="macos"] .mac-title-facts .detail-ratings span[aria-hidden] {
+html[data-look="harbor"] .mac-title-facts .detail-ratings span[aria-hidden] {
   display: none;
 }
 /* The page under a title's header: even gaps between its parts. */
-html[data-os="macos"] .mac-title-body {
+html[data-look="harbor"] .mac-title-body {
   gap: 32px;
   padding-block-start: 0;
 }
-html[data-os="macos"] .mac-title-info {
+html[data-look="harbor"] .mac-title-info {
   padding-block-start: 0;
 }
 /* An episode row shows that it plays: a small play glyph sits on the corner
    of its still at rest and turns solid under the pointer, in place of one
    that only appears on hover. */
-html[data-os="macos"] .episode-play-cue {
+html[data-look="harbor"] .episode-play-cue {
   align-items: flex-end;
   justify-content: flex-end;
   padding: 8px;
   background: transparent;
   opacity: 1;
 }
-html[data-os="macos"] .episode-play-cue > div {
+html[data-look="harbor"] .episode-play-cue > div {
   inline-size: 28px;
   block-size: 28px;
   background: rgb(0 0 0 / 0.55);
@@ -8917,18 +8934,18 @@ html[data-os="macos"] .episode-play-cue > div {
     background-color 120ms var(--ease-out),
     color 120ms var(--ease-out);
 }
-html[data-os="macos"] .episode-play-cue svg {
+html[data-look="harbor"] .episode-play-cue svg {
   inline-size: 11px;
   block-size: 11px;
 }
-html[data-os="macos"] .group:hover > * .episode-play-cue > div,
-html[data-os="macos"] .group:hover > .episode-play-cue > div {
+html[data-look="harbor"] .group:hover > * .episode-play-cue > div,
+html[data-look="harbor"] .group:hover > .episode-play-cue > div {
   background: #fff;
   color: #000;
 }
 /* The actions under a title: Play, a few named actions, More. They wrap
    instead of running off a narrow window. */
-html[data-os="macos"] .mac-title-actions {
+html[data-look="harbor"] .mac-title-actions {
   flex-wrap: wrap;
   gap: 8px;
   margin-block-start: 20px;
@@ -8936,7 +8953,7 @@ html[data-os="macos"] .mac-title-actions {
 
 /* Text field. `mac-field` goes on the input; `mac-field-box` on a wrapper that
    holds an icon beside the input and takes the field's look for both. */
-html[data-os="macos"] :is(.mac-field, .mac-field-box) {
+html[data-look="harbor"] :is(.mac-field, .mac-field-box) {
   block-size: var(--mac-control-h);
   border: 0;
   border-radius: var(--mac-radius-control);
@@ -8947,35 +8964,35 @@ html[data-os="macos"] :is(.mac-field, .mac-field-box) {
   letter-spacing: 0;
   transition: box-shadow 120ms var(--ease-out);
 }
-html[data-os="macos"] .mac-field {
+html[data-look="harbor"] .mac-field {
   padding-inline-start: 10px;
 }
-html[data-os="macos"] :is(.mac-field, .mac-field-box).mac-field-lg {
+html[data-look="harbor"] :is(.mac-field, .mac-field-box).mac-field-lg {
   block-size: var(--mac-control-h-lg);
 }
-html[data-os="macos"] .mac-field-box {
+html[data-look="harbor"] .mac-field-box {
   padding-inline: 10px;
 }
 /* A field of several lines grows with its rows. */
-html[data-os="macos"] textarea.mac-field {
+html[data-look="harbor"] textarea.mac-field {
   block-size: auto;
   padding-block: 7px;
   padding-inline: 10px;
   line-height: var(--mac-lh-body);
 }
-html[data-os="macos"] .mac-field-box > input {
+html[data-look="harbor"] .mac-field-box > input {
   block-size: 100%;
   font-size: inherit;
 }
-html[data-os="macos"] :is(.mac-field, .mac-field-box > input)::placeholder {
+html[data-look="harbor"] :is(.mac-field, .mac-field-box > input)::placeholder {
   color: var(--color-ink-subtle);
 }
 /* An address or a key is set in the fixed-width face, one size down. */
-html[data-os="macos"] .mac-field.font-mono {
+html[data-look="harbor"] .mac-field.font-mono {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: var(--mac-text-small);
 }
-html[data-os="macos"] .mac-field:disabled {
+html[data-look="harbor"] .mac-field:disabled {
   opacity: 0.5;
 }
 
@@ -8983,7 +9000,7 @@ html[data-os="macos"] .mac-field:disabled {
    menu that opts in with `mac-menu` and `mac-menu-item`. The panel takes the
    card corner and its rows the control corner, four pixels in, so the two
    curves run parallel. */
-html[data-os="macos"] :is(.context-menu-surface, .mac-menu) {
+html[data-look="harbor"] :is(.context-menu-surface, .mac-menu) {
   padding: 4px;
   border: 0;
   border-radius: var(--mac-radius-card);
@@ -8994,13 +9011,13 @@ html[data-os="macos"] :is(.context-menu-surface, .mac-menu) {
     0 14px 36px -10px rgb(0 0 0 / 0.5);
 }
 @supports (backdrop-filter: blur(1px)) {
-  html[data-os="macos"] :is(.context-menu-surface, .mac-menu) {
+  html[data-look="harbor"] :is(.context-menu-surface, .mac-menu) {
     background: color-mix(in srgb, var(--color-elevated) 82%, transparent);
     backdrop-filter: blur(28px) saturate(1.6);
   }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  html[data-os="macos"] :is(.context-menu-surface, .mac-menu) {
+  html[data-look="harbor"] :is(.context-menu-surface, .mac-menu) {
     background: var(--color-elevated);
     backdrop-filter: none;
   }
@@ -9008,7 +9025,7 @@ html[data-os="macos"] :is(.context-menu-surface, .mac-menu) {
 /* A menu is as wide as its longest row, within limits, so a label wraps only
    when it has to. The width set on the element is the narrowest it gets;
    `!important` is what it takes to outrank that inline width. */
-html[data-os="macos"] .context-menu-position {
+html[data-look="harbor"] .context-menu-position {
   --context-menu-radius: var(--mac-radius-card);
   --context-menu-hover: var(--mac-fill);
   --context-menu-pressed: var(--mac-fill-hover);
@@ -9019,7 +9036,7 @@ html[data-os="macos"] .context-menu-position {
 
 /* A row: the regular control height, body text. The strip of icon buttons at
    the top of a menu keeps its own taller shape. */
-html[data-os="macos"] :is(.context-menu-item:not(.context-menu-quick-item), .mac-menu-item) {
+html[data-look="harbor"] :is(.context-menu-item:not(.context-menu-quick-item), .mac-menu-item) {
   min-block-size: var(--mac-control-h);
   padding: 6px 8px;
   gap: 8px;
@@ -9028,82 +9045,82 @@ html[data-os="macos"] :is(.context-menu-item:not(.context-menu-quick-item), .mac
   font-weight: 400;
   line-height: var(--mac-lh-body);
 }
-html[data-os="macos"] .context-menu-quick-item {
+html[data-look="harbor"] .context-menu-quick-item {
   min-block-size: 48px;
   padding: 7px 4px 6px;
   gap: 3px;
   border-radius: var(--mac-radius-control);
   font-weight: 400;
 }
-html[data-os="macos"] .context-menu-quick-label {
+html[data-look="harbor"] .context-menu-quick-label {
   font-size: var(--mac-text-caption);
   line-height: var(--mac-lh-caption);
 }
 /* A row built by hand may carry a fixed height of its own. */
-html[data-os="macos"] .mac-menu-item {
+html[data-look="harbor"] .mac-menu-item {
   block-size: auto;
 }
-html[data-os="macos"] .mac-menu-item:hover:not(:disabled, [aria-disabled="true"]) {
+html[data-look="harbor"] .mac-menu-item:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--mac-fill);
 }
-html[data-os="macos"] .mac-menu-item:active:not(:disabled, [aria-disabled="true"]) {
+html[data-look="harbor"] .mac-menu-item:active:not(:disabled, [aria-disabled="true"]) {
   background: var(--mac-fill-hover);
 }
 /* The row the keyboard is on looks like the row the pointer is on: a fill, no
    ring. `!important` answers the keyboard-navigation outline rule. */
-html[data-os="macos"] :is(.context-menu-item, .mac-menu-item):focus-visible {
+html[data-look="harbor"] :is(.context-menu-item, .mac-menu-item):focus-visible {
   outline: none !important;
   background: var(--mac-fill);
   box-shadow: none;
 }
-html[data-os="macos"] .context-menu-item[data-danger]:focus-visible {
+html[data-look="harbor"] .context-menu-item[data-danger]:focus-visible {
   background: var(--context-menu-hover);
 }
-html[data-os="macos"] .context-menu-item:is(:disabled, [aria-disabled="true"]) {
+html[data-look="harbor"] .context-menu-item:is(:disabled, [aria-disabled="true"]) {
   color: var(--mac-ink-off);
 }
 /* A divider with nothing after it (a group that came up empty) is not drawn. */
-html[data-os="macos"] .mac-menu-separator:last-child {
+html[data-look="harbor"] .mac-menu-separator:last-child {
   display: none;
 }
-html[data-os="macos"] :is(.context-menu-separator, .mac-menu-separator) {
+html[data-look="harbor"] :is(.context-menu-separator, .mac-menu-separator) {
   block-size: 1px;
   margin: 4px 8px;
   background: var(--mac-hairline);
 }
-html[data-os="macos"] .context-menu-section-label {
+html[data-look="harbor"] .context-menu-section-label {
   padding: 6px 8px 2px;
   color: var(--color-ink-subtle);
   font-size: var(--mac-text-caption);
   font-weight: 600;
   line-height: var(--mac-lh-caption);
 }
-html[data-os="macos"] .context-menu-shortcut {
+html[data-look="harbor"] .context-menu-shortcut {
   padding-inline-start: 16px;
   font-size: var(--mac-text-small);
   line-height: var(--mac-lh-small);
 }
 /* The strip's divider is drawn inset, like every other divider in the menu. */
-html[data-os="macos"] .context-menu-quick {
+html[data-look="harbor"] .context-menu-quick {
   padding: 0 0 5px;
   margin-bottom: 4px;
   border-bottom: 0;
   background: linear-gradient(var(--mac-hairline), var(--mac-hairline)) bottom / calc(100% - 16px)
     1px no-repeat;
 }
-html[data-os="macos"] .context-menu-confirmation,
-html[data-os="macos"] .context-menu-action-feedback {
+html[data-look="harbor"] .context-menu-confirmation,
+html[data-look="harbor"] .context-menu-action-feedback {
   padding-inline: 8px;
 }
 /* A menu on macOS carries no maker's mark. */
-html[data-os="macos"] .context-menu-brand-footer {
+html[data-look="harbor"] .context-menu-brand-footer {
   display: none;
 }
 
 /* Card. Anything that stands for a title, a collection or a list takes the
    card corner. A poster does already; `mac-card` brings in the ones that
    were drawn rounder or squarer. */
-html[data-os="macos"] .mac-card {
+html[data-look="harbor"] .mac-card {
   --poster-radius: var(--mac-radius-card);
   border-radius: var(--mac-radius-card);
 }
@@ -9121,7 +9138,7 @@ html[data-os="macos"] .mac-card {
    the same time as it closes (`--row-expand-ms`, the row's movement under way),
    so its size and its width come to rest together. `data-pv-closing` marks that
    card from the render in which it stops being open. */
-html[data-os="macos"] {
+html[data-look="harbor"] {
   /* A poster in a grid; also `CARD_LIFT_SCALE` in src/lib/card-preview/policy.ts.
      A row sets its own, so each of its cards grows by the same eighteen pixels
      of width whatever its shape (row.tsx). */
@@ -9130,16 +9147,16 @@ html[data-os="macos"] {
     0 18px 30px -16px rgb(0 0 0 / 0.75), 0 6px 14px -8px rgb(0 0 0 / 0.5),
     inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
-html[data-os="macos"] .mac-lift {
+html[data-look="harbor"] .mac-lift {
   --lift-ms: 420ms;
   --lift-ease: cubic-bezier(0.3, 0, 0.1, 1);
   transform-origin: center;
   transition: transform var(--lift-ms) var(--lift-ease);
 }
-html[data-os="macos"] .mac-lift[data-pv-closing] {
+html[data-look="harbor"] .mac-lift[data-pv-closing] {
   --lift-ms: var(--row-expand-ms, 560ms);
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .mac-lift:not([data-no-card-ring]):is(
     :hover,
     :focus-visible,
@@ -9153,11 +9170,11 @@ html[data-os="macos"]
 }
 /* The picture of a lifted card: a poster, a wide card's artwork, an episode's still.
    The shadow is short, so it does not fall across the title of its own card. */
-html[data-os="macos"] .mac-lift :is(.harbor-card-ring, .mac-cw-art),
-html[data-os="macos"] .mac-ep-root.mac-lift > button {
+html[data-look="harbor"] .mac-lift :is(.harbor-card-ring, .mac-cw-art),
+html[data-look="harbor"] .mac-ep-root.mac-lift > button {
   transition: box-shadow var(--lift-ms) var(--lift-ease);
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .mac-lift:not([data-no-card-ring]):is(
     :hover,
     :focus-visible,
@@ -9165,7 +9182,7 @@ html[data-os="macos"]
     :has(.mac-pv[data-open])
   )
   :is(.harbor-card-ring, .mac-cw-art),
-html[data-os="macos"]
+html[data-look="harbor"]
   .mac-ep-root.mac-lift:is(:hover, :has(:focus-visible), :has(.mac-pv[data-open]))
   > button {
   box-shadow: var(--mac-lift-shadow);
@@ -9174,32 +9191,32 @@ html[data-os="macos"]
    that control's alone. A poster is itself a button, and every button gives a
    little under a press: without this the whole open card shrank and came back
    each time the sound was turned on or off. */
-html[data-os="macos"] button.mac-lift:has([role="button"]:active) {
+html[data-look="harbor"] button.mac-lift:has([role="button"]:active) {
   scale: none;
 }
 /* Under the keyboard a card also dims and clears as focus moves along the row,
    and that rule states its own transition; the lift keeps its place in it. */
-html[data-os="macos"]:not([data-input-modality="pointer"]) #root .mac-lift[data-media-card] {
+html[data-look="harbor"]:not([data-input-modality="pointer"]) #root .mac-lift[data-media-card] {
   transition:
     transform var(--lift-ms) var(--lift-ease),
     opacity 220ms ease,
     filter 220ms ease;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-os="macos"] .mac-lift,
-  html[data-os="macos"] .mac-lift :is(.harbor-card-ring, .mac-cw-art),
-  html[data-os="macos"] .mac-ep-root.mac-lift > button {
+  html[data-look="harbor"] .mac-lift,
+  html[data-look="harbor"] .mac-lift :is(.harbor-card-ring, .mac-cw-art),
+  html[data-look="harbor"] .mac-ep-root.mac-lift > button {
     transition: none;
   }
 }
 /* Other platforms ring a poster under the pointer; here the lift says it. */
-html[data-os="macos"] button.group:not([data-no-card-ring]):hover .harbor-card-ring::after {
+html[data-look="harbor"] button.group:not([data-no-card-ring]):hover .harbor-card-ring::after {
   box-shadow: none;
 }
 
 /* A label on a poster (New, In cinema, Dub): one quiet chip, in ordinary
    capitals, so the art stays the loudest thing on the card. */
-html[data-os="macos"] .card-status-chip {
+html[data-look="harbor"] .card-status-chip {
   display: inline-flex;
   align-items: center;
   block-size: 20px;
@@ -9216,18 +9233,18 @@ html[data-os="macos"] .card-status-chip {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
-html[data-os="macos"] .card-status-chip svg {
+html[data-look="harbor"] .card-status-chip svg {
   display: none;
 }
 /* A card's title, under its artwork: large enough to read across a row of
    posters a sixth of the window wide. */
-html[data-os="macos"] .mac-card-title {
+html[data-look="harbor"] .mac-card-title {
   font-size: 15px;
   font-weight: 500;
   line-height: 20px;
 }
 /* The line under a card's title: a score, or what is left to watch. */
-html[data-os="macos"] :is(.mac-card-caption, .mac-cw-caption) {
+html[data-look="harbor"] :is(.mac-card-caption, .mac-cw-caption) {
   overflow: hidden;
   color: var(--color-ink-subtle);
   font-size: 13px;
@@ -9235,7 +9252,7 @@ html[data-os="macos"] :is(.mac-card-caption, .mac-cw-caption) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-os="macos"] .mac-cw-caption {
+html[data-look="harbor"] .mac-cw-caption {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -9245,7 +9262,7 @@ html[data-os="macos"] .mac-cw-caption {
 /* Continue Watching card. The art stays whole: Play is one small cue in its
    corner (the same cue an episode row has), progress is a thin bar inside the
    lower edge, and what is left to watch is the line under the title. */
-html[data-os="macos"] .mac-cw-play {
+html[data-look="harbor"] .mac-cw-play {
   position: absolute;
   inset-block-end: 20px;
   inset-inline-end: 10px;
@@ -9263,14 +9280,14 @@ html[data-os="macos"] .mac-cw-play {
     background-color 120ms var(--ease-out),
     color 120ms var(--ease-out);
 }
-html[data-os="macos"] .mac-cw-play svg {
+html[data-look="harbor"] .mac-cw-play svg {
   margin-inline-start: 1px;
 }
-html[data-os="macos"] .group:hover .mac-cw-play {
+html[data-look="harbor"] .group:hover .mac-cw-play {
   background: #fff;
   color: #000;
 }
-html[data-os="macos"] .mac-cw-progress {
+html[data-look="harbor"] .mac-cw-progress {
   position: absolute;
   inset-inline: 10px;
   inset-block-end: 10px;
@@ -9279,12 +9296,12 @@ html[data-os="macos"] .mac-cw-progress {
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.28);
 }
-html[data-os="macos"] .mac-cw-progress > div {
+html[data-look="harbor"] .mac-cw-progress > div {
   block-size: 100%;
   border-radius: inherit;
   background: #fff;
 }
-html[data-os="macos"] .mac-cw-dismiss {
+html[data-look="harbor"] .mac-cw-dismiss {
   position: absolute;
   inset-block-start: 8px;
   inset-inline-end: 8px;
@@ -9304,11 +9321,11 @@ html[data-os="macos"] .mac-cw-dismiss {
     opacity 120ms var(--ease-out),
     background-color 120ms var(--ease-out);
 }
-html[data-os="macos"] .group:hover .mac-cw-dismiss,
-html[data-os="macos"] .mac-cw-dismiss:focus-visible {
+html[data-look="harbor"] .group:hover .mac-cw-dismiss,
+html[data-look="harbor"] .mac-cw-dismiss:focus-visible {
   opacity: 1;
 }
-html[data-os="macos"] .mac-cw-dismiss:hover {
+html[data-look="harbor"] .mac-cw-dismiss:hover {
   background: rgb(0 0 0 / 0.8);
   color: #fff;
 }
@@ -9325,7 +9342,7 @@ html[data-os="macos"] .mac-cw-dismiss:hover {
    rule's plain state holds the way back; the `[data-open]` state holds the way
    in. `--row-expand-ms` is the length of the row's movement under way
    (row.tsx), which the layers keep time by. */
-html[data-os="macos"] .mac-pv {
+html[data-look="harbor"] .mac-pv {
   --mac-pv-base: 100%;
   position: relative;
   display: block;
@@ -9334,12 +9351,12 @@ html[data-os="macos"] .mac-pv {
   overflow: hidden;
   isolation: isolate;
 }
-html[data-os="macos"] .harbor-expanding-card-scope .mac-pv {
+html[data-look="harbor"] .harbor-expanding-card-scope .mac-pv {
   --mac-pv-base: calc(var(--row-poster-height) * 16 / 9);
   aspect-ratio: auto;
   block-size: var(--row-poster-height);
 }
-html[data-os="macos"] .mac-pv-media {
+html[data-look="harbor"] .mac-pv-media {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -9349,17 +9366,17 @@ html[data-os="macos"] .mac-pv-media {
   inline-size: max(var(--mac-pv-base), 100%);
   overflow: hidden;
 }
-html[data-os="macos"] .mac-pv-video {
+html[data-look="harbor"] .mac-pv-video {
   position: absolute;
   inset: 0;
   opacity: 0;
   transition: opacity var(--pv-trailer-out-ms, 280ms) ease-in-out;
 }
-html[data-os="macos"] .mac-pv[data-playing] .mac-pv-video {
+html[data-look="harbor"] .mac-pv[data-playing] .mac-pv-video {
   opacity: 1;
   transition: opacity 500ms var(--ease-out);
 }
-html[data-os="macos"] .mac-pv-title {
+html[data-look="harbor"] .mac-pv-title {
   display: -webkit-box;
   overflow: hidden;
   font-size: 15px;
@@ -9369,7 +9386,7 @@ html[data-os="macos"] .mac-pv-title {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-html[data-os="macos"] .mac-pv-facts {
+html[data-look="harbor"] .mac-pv-facts {
   overflow: hidden;
   color: rgb(255 255 255 / 0.72);
   font-size: 12px;
@@ -9377,13 +9394,13 @@ html[data-os="macos"] .mac-pv-facts {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-os="macos"] .mac-pv-actions {
+html[data-look="harbor"] .mac-pv-actions {
   display: flex;
   gap: 8px;
   margin-block-start: 10px;
 }
 /* The trailer's sound: a bare glyph in the picture's corner. */
-html[data-os="macos"] .mac-pv-sound {
+html[data-look="harbor"] .mac-pv-sound {
   position: absolute;
   inset-block-end: 4px;
   inset-inline-start: 6px;
@@ -9401,18 +9418,18 @@ html[data-os="macos"] .mac-pv-sound {
     color 120ms var(--ease-out),
     opacity 160ms ease-out;
 }
-html[data-os="macos"] .mac-pv[data-playing] .mac-pv-sound {
+html[data-look="harbor"] .mac-pv[data-playing] .mac-pv-sound {
   opacity: 1;
   pointer-events: auto;
 }
-html[data-os="macos"] .mac-pv-sound:hover {
+html[data-look="harbor"] .mac-pv-sound:hover {
   color: #fff;
 }
 
 /* The preview laid over a card that keeps its own artwork: the panel is
    see-through over the artwork, lets every click through to the card, and
    only its sound control takes the pointer. */
-html[data-os="macos"] .mac-pv-over {
+html[data-look="harbor"] .mac-pv-over {
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
@@ -9426,11 +9443,11 @@ html[data-os="macos"] .mac-pv-over {
    underneath showed through as a thin bright line round the trailer. So the
    trailer's edge stands just outside the picture's, and the preview is cut
    there instead of at its own box. */
-html[data-os="macos"] .mac-pv-trailer {
+html[data-look="harbor"] .mac-pv-trailer {
   overflow: visible;
   clip-path: inset(-1px round calc(var(--mac-radius-card) + 1px));
 }
-html[data-os="macos"] .mac-pv-trailer > .mac-pv-media {
+html[data-look="harbor"] .mac-pv-trailer > .mac-pv-media {
   inset-block: -1px;
   inset-inline-start: -1px;
   inline-size: calc(max(var(--mac-pv-base), 100%) + 2px);
@@ -9439,7 +9456,7 @@ html[data-os="macos"] .mac-pv-trailer > .mac-pv-media {
    the card. They come up over the tail of those lines on a strip of the
    page's own colour, so a long title dissolves under them and nothing under
    the card is laid out again. */
-html[data-os="macos"] .mac-pv-under {
+html[data-look="harbor"] .mac-pv-under {
   position: absolute;
   inset-block-end: 0;
   inset-inline-end: 0;
@@ -9454,10 +9471,10 @@ html[data-os="macos"] .mac-pv-under {
   pointer-events: none;
   transition: opacity 200ms ease-out;
 }
-html[dir="rtl"][data-os="macos"] .mac-pv-under {
+html[dir="rtl"][data-look="harbor"] .mac-pv-under {
   background: linear-gradient(to left, transparent, var(--color-canvas) 24px);
 }
-html[data-os="macos"] .mac-pv-under[data-open] {
+html[data-look="harbor"] .mac-pv-under[data-open] {
   opacity: 1;
   pointer-events: auto;
   transition: opacity 340ms ease-out 240ms;
@@ -9472,7 +9489,7 @@ html[data-os="macos"] .mac-pv-under[data-open] {
    so the copy reaches well past the card and lies on a solid base. Nothing of
    it is painted at rest. On the way back it stays whole while the card is
    wider than its artwork, and thins out only over the last of the return. */
-html[data-os="macos"] .mac-pv-wash {
+html[data-look="harbor"] .mac-pv-wash {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -9496,7 +9513,7 @@ html[data-os="macos"] .mac-pv-wash {
       calc(var(--row-expand-ms, 480ms) * 0.6),
     visibility 0s linear var(--row-expand-ms, 480ms);
 }
-html[data-os="macos"] .mac-pv-wash::before {
+html[data-look="harbor"] .mac-pv-wash::before {
   content: "";
   position: absolute;
   inset: -84px;
@@ -9505,7 +9522,7 @@ html[data-os="macos"] .mac-pv-wash::before {
   background-size: cover;
   filter: blur(28px) saturate(1.5) brightness(0.46);
 }
-html[dir="rtl"][data-os="macos"] .mac-pv-wash {
+html[dir="rtl"][data-look="harbor"] .mac-pv-wash {
   -webkit-mask-image: linear-gradient(
     to left,
     transparent calc(var(--mac-pv-base) * 0.58),
@@ -9517,14 +9534,14 @@ html[dir="rtl"][data-os="macos"] .mac-pv-wash {
     #000 calc(var(--mac-pv-base) * 0.96)
   );
 }
-html[data-os="macos"] .mac-pv[data-open] .mac-pv-wash {
+html[data-look="harbor"] .mac-pv[data-open] .mac-pv-wash {
   opacity: 1;
   visibility: visible;
   transition:
     opacity 380ms var(--ease-out),
     visibility 0s;
 }
-html[data-os="macos"] .mac-pv-side {
+html[data-look="harbor"] .mac-pv-side {
   position: absolute;
   inset-block: 0;
   inset-inline-start: calc(var(--mac-pv-base) - 20px);
@@ -9543,20 +9560,20 @@ html[data-os="macos"] .mac-pv-side {
     opacity 200ms ease-out,
     translate 260ms ease-out;
 }
-html[dir="rtl"][data-os="macos"] .mac-pv-side {
+html[dir="rtl"][data-look="harbor"] .mac-pv-side {
   translate: 8px 0;
 }
-html[data-os="macos"] .mac-pv[data-open] .mac-pv-side {
+html[data-look="harbor"] .mac-pv[data-open] .mac-pv-side {
   opacity: 1;
   translate: none;
   transition:
     opacity 340ms var(--ease-out) 240ms,
     translate 560ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
 }
-html[data-os="macos"] .mac-pv-side :is(button, [role="button"]) {
+html[data-look="harbor"] .mac-pv-side :is(button, [role="button"]) {
   pointer-events: auto;
 }
-html[data-os="macos"] .mac-pv-about {
+html[data-look="harbor"] .mac-pv-about {
   display: -webkit-box;
   overflow: hidden;
   margin-block-start: 4px;
@@ -9568,18 +9585,18 @@ html[data-os="macos"] .mac-pv-about {
 }
 /* A Continue Watching card in a row that opens cards: the artwork keeps the
    width it has at rest while the card around it widens. */
-html[data-os="macos"] .harbor-expanding-card-scope .mac-cw-root > :is(button, p) {
+html[data-look="harbor"] .harbor-expanding-card-scope .mac-cw-root > :is(button, p) {
   max-inline-size: calc(var(--row-poster-height) * 16 / 9);
 }
 /* What a Continue Watching card draws on its artwork at rest steps back
    while the card is open, and returns over the second half of the way back. */
-html[data-os="macos"] .harbor-expanding-card-scope :is(.mac-cw-play, .mac-cw-progress) {
+html[data-look="harbor"] .harbor-expanding-card-scope :is(.mac-cw-play, .mac-cw-progress) {
   transition:
     background-color 120ms var(--ease-out),
     color 120ms var(--ease-out),
     opacity 260ms ease-in-out calc(var(--row-expand-ms, 480ms) * 0.5);
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .mac-cw-root:has(> .mac-pv-over[data-open])
   :is(.mac-cw-play, .mac-cw-progress) {
   opacity: 0;
@@ -9589,13 +9606,15 @@ html[data-os="macos"]
 /* A poster's wide picture fades in over the poster as the card opens, and
    gives way to it again over the last of the card's return, when the card is
    nearly a poster's width. */
-html[data-os="macos"] .expanding-card-artwork {
+html[data-look="harbor"] .expanding-card-artwork {
   transition:
     opacity calc(var(--row-expand-ms, 480ms) * 0.5) ease-in-out
       calc(var(--row-expand-ms, 480ms) * 0.5),
     transform var(--row-expand-ms, 480ms) cubic-bezier(0.4, 0, 0.2, 1);
 }
-html[data-os="macos"] [data-expanding-card][data-row-card-expanded="true"] .expanding-card-artwork {
+html[data-look="harbor"]
+  [data-expanding-card][data-row-card-expanded="true"]
+  .expanding-card-artwork {
   transition:
     opacity 360ms ease-out,
     transform var(--row-expand-ms, 480ms) cubic-bezier(0.4, 0, 0.2, 1);
@@ -9609,20 +9628,20 @@ html[data-os="macos"] [data-expanding-card][data-row-card-expanded="true"] .expa
    while the card widens. Its parts are spans, the card being a button, so the
    ones that are boxes are told so. While the card is narrower than the
    picture, opening or closing, the picture fills it. */
-html[data-os="macos"] [data-card-previews] .expanding-card-artwork {
+html[data-look="harbor"] [data-card-previews] .expanding-card-artwork {
   inline-size: min(100%, calc(var(--row-poster-height) * 16 / 9));
 }
-html[data-os="macos"] .mac-pv-poster {
+html[data-look="harbor"] .mac-pv-poster {
   z-index: 3;
   block-size: 100%;
   border-radius: var(--poster-radius, 12px);
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   .mac-pv-poster
   :is(.mac-pv-media, .mac-pv-video, .mac-pv-shade, .mac-pv-facts) {
   display: block;
 }
-html[data-os="macos"] .mac-pv-shade {
+html[data-look="harbor"] .mac-pv-shade {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -9634,15 +9653,15 @@ html[data-os="macos"] .mac-pv-shade {
   transition: opacity 200ms ease-out;
 }
 /* The shade reaches as far as the trailer does (`.mac-pv-trailer`). */
-html[data-os="macos"] .mac-pv-trailer > .mac-pv-shade {
+html[data-look="harbor"] .mac-pv-trailer > .mac-pv-shade {
   inset-inline: -1px;
   inset-block-end: -1px;
 }
-html[data-os="macos"] .mac-pv[data-open] .mac-pv-shade {
+html[data-look="harbor"] .mac-pv[data-open] .mac-pv-shade {
   opacity: 1;
   transition: opacity 340ms ease-out 200ms;
 }
-html[data-os="macos"] .mac-pv-bar {
+html[data-look="harbor"] .mac-pv-bar {
   position: absolute;
   inset-block-end: 0;
   inset-inline-start: 0;
@@ -9661,35 +9680,35 @@ html[data-os="macos"] .mac-pv-bar {
     opacity 200ms ease-out,
     translate 260ms ease-out;
 }
-html[data-os="macos"] .mac-pv[data-open] .mac-pv-bar {
+html[data-look="harbor"] .mac-pv[data-open] .mac-pv-bar {
   opacity: 1;
   translate: none;
   transition:
     opacity 340ms ease-out 240ms,
     translate 560ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
 }
-html[data-os="macos"] .mac-pv-bar [role="button"] {
+html[data-look="harbor"] .mac-pv-bar [role="button"] {
   pointer-events: auto;
 }
-html[data-os="macos"] .mac-pv-who {
+html[data-look="harbor"] .mac-pv-who {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-inline-size: 0;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
 }
-html[data-os="macos"] .mac-pv-bar .mac-pv-title {
+html[data-look="harbor"] .mac-pv-bar .mac-pv-title {
   -webkit-line-clamp: 1;
 }
-html[data-os="macos"] .mac-pv-bar .mac-pv-facts {
+html[data-look="harbor"] .mac-pv-bar .mac-pv-facts {
   color: rgb(255 255 255 / 0.8);
 }
-html[data-os="macos"] .mac-pv-bar .mac-pv-actions {
+html[data-look="harbor"] .mac-pv-bar .mac-pv-actions {
   flex: none;
   margin-block-start: 0;
 }
 /* The trailer's sound goes to the picture's upper corner, clear of a foot. */
-html[data-os="macos"] .mac-pv-poster .mac-pv-sound {
+html[data-look="harbor"] .mac-pv-poster .mac-pv-sound {
   inset-block: 6px auto;
   inset-inline: auto 6px;
 }
@@ -9700,29 +9719,29 @@ html[data-os="macos"] .mac-pv-poster .mac-pv-sound {
    widens, so nothing under the card moves except its edge; the title and the
    facts stop short of them (`--mac-under-acts` is their width, set while the
    preview is present). */
-html[data-os="macos"] [data-card-previews] .mac-card-under {
+html[data-look="harbor"] [data-card-previews] .mac-card-under {
   position: relative;
   overflow: clip;
 }
-html[data-os="macos"] [data-card-previews] .mac-card-under > :is(p, .mac-under-second) {
+html[data-look="harbor"] [data-card-previews] .mac-card-under > :is(p, .mac-under-second) {
   max-inline-size: max(
     calc(100% - var(--mac-under-acts, -12px) - 12px),
     calc(var(--row-poster-height) * 2 / 3)
   );
 }
-html[data-os="macos"] .mac-under-second {
+html[data-look="harbor"] .mac-under-second {
   display: grid;
 }
-html[data-os="macos"] .mac-under-second > * {
+html[data-look="harbor"] .mac-under-second > * {
   grid-area: 1 / 1;
   min-inline-size: 0;
 }
 /* The score gives way to the facts and returns over the second half of the
    card's way back. */
-html[data-os="macos"] [data-card-previews] .mac-under-second > :not(.mac-under-facts) {
+html[data-look="harbor"] [data-card-previews] .mac-under-second > :not(.mac-under-facts) {
   transition: opacity 260ms ease-in-out calc(var(--row-expand-ms, 480ms) * 0.5);
 }
-html[data-os="macos"]
+html[data-look="harbor"]
   [data-card-previews]
   [data-row-card-expanded="true"]
   .mac-under-second
@@ -9730,16 +9749,16 @@ html[data-os="macos"]
   opacity: 0;
   transition: opacity 160ms ease-out;
 }
-html[data-os="macos"] .mac-under-facts {
+html[data-look="harbor"] .mac-under-facts {
   display: block;
   opacity: 0;
   transition: opacity 200ms ease-out;
 }
-html[data-os="macos"] .mac-under-facts[data-open] {
+html[data-look="harbor"] .mac-under-facts[data-open] {
   opacity: 1;
   transition: opacity 340ms ease-out 240ms;
 }
-html[data-os="macos"] .mac-under-acts {
+html[data-look="harbor"] .mac-under-acts {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -9751,15 +9770,15 @@ html[data-os="macos"] .mac-under-acts {
   pointer-events: none;
   transition: opacity 200ms ease-out;
 }
-html[data-os="macos"] .mac-under-acts[data-open] {
+html[data-look="harbor"] .mac-under-acts[data-open] {
   opacity: 1;
   transition: opacity 340ms ease-out 240ms;
 }
-html[data-os="macos"] .mac-under-btns {
+html[data-look="harbor"] .mac-under-btns {
   display: inline-flex;
   gap: 8px;
 }
-html[data-os="macos"] .mac-under-acts[data-open] [role="button"] {
+html[data-look="harbor"] .mac-under-acts[data-open] [role="button"] {
   pointer-events: auto;
 }
 /* In a row that has been scrolled sideways the Mac's web view misjudges what
@@ -9767,27 +9786,27 @@ html[data-os="macos"] .mac-under-acts[data-open] [role="button"] {
    underneath it. So while a preview is live, everything drawn over the
    trailer is given a layer of its own, and its place no longer depends on
    that judgement. */
-html[data-os="macos"] .mac-pv[data-live]::after,
-html[data-os="macos"] .mac-pv[data-live] :is(.mac-pv-sound, .mac-pv-shade, .mac-pv-bar) {
+html[data-look="harbor"] .mac-pv[data-live]::after,
+html[data-look="harbor"] .mac-pv[data-live] :is(.mac-pv-sound, .mac-pv-shade, .mac-pv-bar) {
   will-change: transform;
 }
 
 /* Player bar. Every button is one size, and play, the main action, is one
    step larger. The readout at the end of the timeline reads like the one at
    its start. */
-html[data-os="macos"] .mac-player-btn {
+html[data-look="harbor"] .mac-player-btn {
   block-size: 48px;
   min-inline-size: 48px;
 }
-html[data-os="macos"] .mac-player-seek {
+html[data-look="harbor"] .mac-player-seek {
   inline-size: 48px;
   block-size: 48px;
 }
-html[data-os="macos"] .mac-player-play {
+html[data-look="harbor"] .mac-player-play {
   inline-size: 56px;
   block-size: 56px;
 }
-html[data-os="macos"] .mac-player-time {
+html[data-look="harbor"] .mac-player-time {
   color: rgb(255 255 255 / 0.9);
 }
 
@@ -9796,16 +9815,16 @@ html[data-os="macos"] .mac-player-time {
    from More has no button of its own and sits above More. Over video there is
    nothing for a blur to sample (the picture is a native layer under the page),
    so these surfaces are solid. */
-html[data-os="macos"] .mac-player-menu {
+html[data-look="harbor"] .mac-player-menu {
   position: absolute;
   inset-block: auto calc(100% + 10px);
   inset-inline: auto 0;
 }
-html[data-os="macos"] .mac-player-menu.mac-player-menu-start {
+html[data-look="harbor"] .mac-player-menu.mac-player-menu-start {
   inset-inline: 0 auto;
 }
-html[data-os="macos"] .mac-player-surface,
-html[data-os="macos"] [data-harbor-player] .mac-menu {
+html[data-look="harbor"] .mac-player-surface,
+html[data-look="harbor"] [data-harbor-player] .mac-menu {
   border-radius: var(--mac-radius-card);
   background: var(--color-elevated);
   backdrop-filter: none;
@@ -9817,7 +9836,7 @@ html[data-os="macos"] [data-harbor-player] .mac-menu {
 
 /* A note on a subtitle row is small plain text on a quiet fill, not a ringed
    capital label. */
-html[data-os="macos"] .mac-sub-tag {
+html[data-look="harbor"] .mac-sub-tag {
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--mac-fill);
@@ -9830,37 +9849,37 @@ html[data-os="macos"] .mac-sub-tag {
 }
 
 /* A source in the picker: a row, not a tall card. */
-html[data-os="macos"] .mac-source-row {
+html[data-look="harbor"] .mac-source-row {
   gap: 14px;
   padding: 10px 14px;
 }
 
 /* Setup. Every step sits in one card of one size, so nothing moves as the
    steps change; a step that needs more room scrolls inside it. */
-html[data-os="macos"] .mac-setup-card {
+html[data-look="harbor"] .mac-setup-card {
   inline-size: min(92vw, 560px);
   block-size: min(100vh - 2rem, 480px);
 }
-html[data-os="macos"] .mac-setup-body {
+html[data-look="harbor"] .mac-setup-body {
   padding: 28px 32px 24px;
 }
 /* A step's title and the sentence under it sit the same distance apart on every step. */
-html[data-os="macos"] .mac-setup-head {
+html[data-look="harbor"] .mac-setup-head {
   gap: 6px;
 }
-html[data-os="macos"] .mac-setup-foot {
+html[data-look="harbor"] .mac-setup-foot {
   padding: 14px 20px 14px 32px;
   border-block-start: 0.5px solid var(--mac-hairline);
 }
 
 /* The language list: sixteen short rows that fit the card without scrolling. */
-html[data-os="macos"] .mac-setup-langs {
+html[data-look="harbor"] .mac-setup-langs {
   gap: 2px 8px;
   max-block-size: none;
   padding: 0;
   overflow: visible;
 }
-html[data-os="macos"] .mac-setup-lang {
+html[data-look="harbor"] .mac-setup-lang {
   gap: 8px;
   block-size: 30px;
   padding: 0 8px;
@@ -9868,57 +9887,57 @@ html[data-os="macos"] .mac-setup-lang {
   border-radius: var(--mac-radius-control);
   background: transparent;
 }
-html[data-os="macos"] .mac-setup-lang:hover {
+html[data-look="harbor"] .mac-setup-lang:hover {
   background: var(--mac-fill-well);
 }
-html[data-os="macos"] .mac-setup-lang[aria-checked="true"] {
+html[data-look="harbor"] .mac-setup-lang[aria-checked="true"] {
   background: var(--mac-fill);
 }
-html[data-os="macos"] .mac-setup-lang > span:first-child {
+html[data-look="harbor"] .mac-setup-lang > span:first-child {
   inline-size: 14px;
   block-size: 14px;
   border-width: 1.5px;
 }
-html[data-os="macos"] .mac-setup-lang[aria-checked="true"] > span:first-child {
+html[data-look="harbor"] .mac-setup-lang[aria-checked="true"] > span:first-child {
   border-color: var(--color-accent);
 }
-html[data-os="macos"] .mac-setup-lang > span:first-child > span {
+html[data-look="harbor"] .mac-setup-lang > span:first-child > span {
   inline-size: 6px;
   block-size: 6px;
   background: var(--color-accent);
 }
-html[data-os="macos"] .mac-setup-lang-text {
+html[data-look="harbor"] .mac-setup-lang-text {
   flex-direction: row;
   align-items: baseline;
   gap: 6px;
 }
-html[data-os="macos"] .mac-setup-lang-text > span {
+html[data-look="harbor"] .mac-setup-lang-text > span {
   font-size: var(--mac-text-body);
   line-height: var(--mac-lh-body);
   white-space: nowrap;
 }
-html[data-os="macos"] .mac-setup-lang-text > span:first-child {
+html[data-look="harbor"] .mac-setup-lang-text > span:first-child {
   font-weight: 500;
 }
-html[data-os="macos"] .mac-setup-lang-text > span:nth-child(2) {
+html[data-look="harbor"] .mac-setup-lang-text > span:nth-child(2) {
   overflow: hidden;
   color: var(--color-ink-subtle);
   text-overflow: ellipsis;
 }
 
 /* The signed-in account, and the sources found: quiet rows on a well. */
-html[data-os="macos"] .mac-setup-account {
+html[data-look="harbor"] .mac-setup-account {
   padding: 10px 12px;
   border: 0;
   border-radius: var(--mac-radius-card);
   background: var(--mac-fill-well);
 }
-html[data-os="macos"] .mac-setup-list {
+html[data-look="harbor"] .mac-setup-list {
   overflow: hidden;
   border-radius: var(--mac-radius-card);
   background: var(--mac-fill-well);
 }
-html[data-os="macos"] .mac-setup-list > li {
+html[data-look="harbor"] .mac-setup-list > li {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -9927,7 +9946,7 @@ html[data-os="macos"] .mac-setup-list > li {
   font-size: var(--mac-text-body);
   line-height: var(--mac-lh-body);
 }
-html[data-os="macos"] .mac-setup-list > li + li {
+html[data-look="harbor"] .mac-setup-list > li + li {
   border-block-start: 0.5px solid var(--mac-hairline);
 }
 
@@ -9950,7 +9969,7 @@ html[data-os="macos"] .mac-setup-list > li + li {
     transform: scale(0.96);
   }
 }
-html[data-os="macos"] .mac-setup-card.mac-dialog {
+html[data-look="harbor"] .mac-setup-card.mac-dialog {
   background: color-mix(in srgb, var(--color-elevated) 90%, transparent);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
@@ -9960,15 +9979,15 @@ html[data-os="macos"] .mac-setup-card.mac-dialog {
     0 2px 10px rgb(0 0 0 / 0.28);
   animation: mac-setup-in 340ms cubic-bezier(0.2, 0.9, 0.25, 1.04) both;
 }
-html[data-os="macos"] .mac-setup-card[data-setup="closing"] {
+html[data-look="harbor"] .mac-setup-card[data-setup="closing"] {
   animation: mac-setup-out 300ms cubic-bezier(0.4, 0, 0.9, 0.5) both;
 }
-html[data-os="macos"] .mac-setup-card .mac-setup-foot {
+html[data-look="harbor"] .mac-setup-card .mac-setup-foot {
   position: relative;
   padding: 10px 10px 10px 32px;
   border-block-start: 0;
 }
-html[data-os="macos"] .mac-setup-card .mac-setup-foot::before {
+html[data-look="harbor"] .mac-setup-card .mac-setup-foot::before {
   content: "";
   position: absolute;
   inset-block-start: 0;
@@ -9976,29 +9995,33 @@ html[data-os="macos"] .mac-setup-card .mac-setup-foot::before {
   block-size: 1px;
   background: var(--color-edge-soft);
 }
-html[data-os="macos"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled) {
+html[data-look="harbor"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled) {
   background: color-mix(in srgb, var(--color-ink) 7%, transparent);
   box-shadow: none;
   color: var(--color-ink);
 }
-html[data-os="macos"] .mac-setup-card .mac-btn-secondary:not(:disabled) {
+html[data-look="harbor"] .mac-setup-card .mac-btn-secondary:not(:disabled) {
   background: color-mix(in srgb, var(--color-ink) 4%, transparent);
   box-shadow: inset 0 0 0 1px var(--color-edge-soft);
 }
-html[data-os="macos"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled):hover {
+html[data-look="harbor"]
+  .mac-setup-card
+  :is(.mac-btn-main, .mac-btn-secondary):not(:disabled):hover {
   background: color-mix(in srgb, var(--color-ink) 12%, transparent);
 }
-html[data-os="macos"] .mac-setup-card :is(.mac-btn-main, .mac-btn-secondary):not(:disabled):active {
+html[data-look="harbor"]
+  .mac-setup-card
+  :is(.mac-btn-main, .mac-btn-secondary):not(:disabled):active {
   background: color-mix(in srgb, var(--color-ink) 16%, transparent);
 }
-html[data-os="macos"] .mac-setup-card .mac-btn-quiet:hover {
+html[data-look="harbor"] .mac-setup-card .mac-btn-quiet:hover {
   background: var(--color-raised);
 }
-html[data-os="macos"] .mac-setup-card :is(.mac-field, .mac-field-box) {
+html[data-look="harbor"] .mac-setup-card :is(.mac-field, .mac-field-box) {
   background: color-mix(in srgb, var(--color-ink) 5%, transparent);
   box-shadow: inset 0 0 0 1px var(--color-edge-soft);
 }
-html[data-os="macos"] .mac-setup-card .mac-label {
+html[data-look="harbor"] .mac-setup-card .mac-label {
   color: var(--color-ink-subtle);
   font-size: 10.5px;
   font-weight: 700;
@@ -10006,18 +10029,18 @@ html[data-os="macos"] .mac-setup-card .mac-label {
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-html[data-os="macos"] .mac-setup-card :is(.mac-setup-account, .mac-setup-list) {
+html[data-look="harbor"] .mac-setup-card :is(.mac-setup-account, .mac-setup-list) {
   background: color-mix(in srgb, var(--color-ink) 5%, transparent);
   box-shadow: inset 0 0 0 1px var(--color-edge-soft);
 }
-html[data-os="macos"] .mac-setup-card .mac-setup-lang:hover {
+html[data-look="harbor"] .mac-setup-card .mac-setup-lang:hover {
   background: var(--color-raised);
 }
-html[data-os="macos"] .mac-setup-card .mac-setup-lang[aria-checked="true"] {
+html[data-look="harbor"] .mac-setup-card .mac-setup-lang[aria-checked="true"] {
   background: color-mix(in srgb, var(--color-ink) 9%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-os="macos"] .mac-setup-card.mac-dialog {
+  html[data-look="harbor"] .mac-setup-card.mac-dialog {
     animation: none;
   }
 }
@@ -10026,7 +10049,7 @@ html[data-os="macos"] .mac-setup-card .mac-setup-lang[aria-checked="true"] {
    system's own, in place of the glass card with a spaced-out label. It comes
    and goes the same way (fade and a slight scale), and its bar follows a
    scroll gesture smoothly instead of jumping. */
-html[data-os="macos"] .mac-volume-hud {
+html[data-look="harbor"] .mac-volume-hud {
   position: absolute;
   z-index: 30;
   display: flex;
@@ -10050,34 +10073,34 @@ html[data-os="macos"] .mac-volume-hud {
     opacity 220ms var(--ease-out, ease-out),
     scale 220ms var(--ease-out, ease-out);
 }
-html[data-os="macos"] .mac-volume-hud[data-visible] {
+html[data-look="harbor"] .mac-volume-hud[data-visible] {
   opacity: 1;
   scale: 1;
 }
-html[data-os="macos"] .mac-volume-hud[data-position="center"] {
+html[data-look="harbor"] .mac-volume-hud[data-position="center"] {
   inset-block-start: calc(50% - 20px);
   inset-inline-start: calc(50% - 116px);
 }
-html[data-os="macos"] .mac-volume-hud[data-position="top"] {
+html[data-look="harbor"] .mac-volume-hud[data-position="top"] {
   inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
   inset-inline-start: calc(50% - 116px);
 }
-html[data-os="macos"] .mac-volume-hud[data-position="top-left"] {
+html[data-look="harbor"] .mac-volume-hud[data-position="top-left"] {
   inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
   inset-inline-start: 24px;
 }
-html[data-os="macos"] .mac-volume-hud[data-position="top-right"] {
+html[data-look="harbor"] .mac-volume-hud[data-position="top-right"] {
   inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
   inset-inline-end: 24px;
 }
-html[data-os="macos"] .mac-volume-hud-icon {
+html[data-look="harbor"] .mac-volume-hud-icon {
   flex: 0 0 auto;
   opacity: 0.92;
 }
-html[data-os="macos"] .mac-volume-hud[data-boost] .mac-volume-hud-icon {
+html[data-look="harbor"] .mac-volume-hud[data-boost] .mac-volume-hud-icon {
   color: var(--mac-volume-boost);
 }
-html[data-os="macos"] .mac-volume-hud-track {
+html[data-look="harbor"] .mac-volume-hud-track {
   position: relative;
   flex: 1 1 auto;
   block-size: 5px;
@@ -10085,7 +10108,7 @@ html[data-os="macos"] .mac-volume-hud-track {
   background: rgb(255 255 255 / 0.2);
   overflow: hidden;
 }
-html[data-os="macos"] .mac-volume-hud-fill {
+html[data-look="harbor"] .mac-volume-hud-fill {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -10095,16 +10118,16 @@ html[data-os="macos"] .mac-volume-hud-fill {
     inline-size 120ms linear,
     background-color 200ms var(--ease-out, ease-out);
 }
-html[data-os="macos"] .mac-volume-hud[data-boost] .mac-volume-hud-fill {
+html[data-look="harbor"] .mac-volume-hud[data-boost] .mac-volume-hud-fill {
   background: var(--mac-volume-boost);
 }
-html[data-os="macos"] .mac-volume-hud-mark {
+html[data-look="harbor"] .mac-volume-hud-mark {
   position: absolute;
   inset-block: 0;
   inline-size: 1px;
   background: rgb(0 0 0 / 0.45);
 }
-html[data-os="macos"] .mac-volume-hud-value {
+html[data-look="harbor"] .mac-volume-hud-value {
   flex: 0 0 auto;
   min-inline-size: 38px;
   font-size: 12px;
@@ -10118,7 +10141,7 @@ html[data-os="macos"] .mac-volume-hud-value {
    frosted pill. Fades and settles in, and leaves the same way. The line along
    its foot drains while the question waits for an answer, and stops while the
    pointer is on the pill (it closes only when nobody is reaching for it). */
-html[data-os="macos"] .mac-stream-check {
+html[data-look="harbor"] .mac-stream-check {
   position: absolute;
   z-index: 40;
   inset-block-start: calc(var(--mac-fullscreen-bar, 0px) + 28px);
@@ -10147,21 +10170,21 @@ html[data-os="macos"] .mac-stream-check {
     translate 220ms var(--ease-out, ease-out),
     scale 220ms var(--ease-out, ease-out);
 }
-html[data-os="macos"] .mac-stream-check[data-visible] {
+html[data-look="harbor"] .mac-stream-check[data-visible] {
   opacity: 1;
   translate: -50% 0;
   scale: 1;
 }
-html[data-os="macos"] .mac-stream-check-icon {
+html[data-look="harbor"] .mac-stream-check-icon {
   flex: 0 0 auto;
   color: var(--mac-stream-check-accent);
 }
-html[data-os="macos"] .mac-stream-check-title {
+html[data-look="harbor"] .mac-stream-check-title {
   margin-inline-end: 6px;
   font-size: 13px;
   font-weight: 600;
 }
-html[data-os="macos"] :is(.mac-stream-check-quiet, .mac-stream-check-main) {
+html[data-look="harbor"] :is(.mac-stream-check-quiet, .mac-stream-check-main) {
   block-size: 32px;
   padding-inline: 14px;
   border-radius: 999px;
@@ -10169,21 +10192,21 @@ html[data-os="macos"] :is(.mac-stream-check-quiet, .mac-stream-check-main) {
   font-weight: 600;
   transition: background-color 120ms var(--ease-out, ease-out);
 }
-html[data-os="macos"] .mac-stream-check-quiet {
+html[data-look="harbor"] .mac-stream-check-quiet {
   color: rgb(255 255 255 / 0.8);
 }
-html[data-os="macos"] .mac-stream-check-quiet:hover {
+html[data-look="harbor"] .mac-stream-check-quiet:hover {
   background: rgb(255 255 255 / 0.12);
   color: #fff;
 }
-html[data-os="macos"] .mac-stream-check-main {
+html[data-look="harbor"] .mac-stream-check-main {
   background: #fff;
   color: #000;
 }
-html[data-os="macos"] .mac-stream-check-main:hover {
+html[data-look="harbor"] .mac-stream-check-main:hover {
   background: rgb(255 255 255 / 0.86);
 }
-html[data-os="macos"] .mac-stream-check-timer {
+html[data-look="harbor"] .mac-stream-check-timer {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -10194,7 +10217,7 @@ html[data-os="macos"] .mac-stream-check-timer {
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
-html[data-os="macos"] .mac-stream-check[data-held] .mac-stream-check-timer {
+html[data-look="harbor"] .mac-stream-check[data-held] .mac-stream-check-timer {
   animation-play-state: paused;
 }
 @keyframes mac-stream-check-drain {
@@ -10208,17 +10231,17 @@ html[data-os="macos"] .mac-stream-check[data-held] .mac-stream-check-timer {
 
 /* A list of choices (Stream safety filter, Picker layout) is rows of the panel it
    sits in, divided as every other row is, not an outlined box inside the panel. */
-html[data-os="macos"] .harbor-settings-shell .hset-source-options {
+html[data-look="harbor"] .harbor-settings-shell .hset-source-options {
   border: 0;
   border-radius: 0;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-source-option {
+html[data-look="harbor"] .harbor-settings-shell .hset-source-option {
   padding: 14px 0;
 }
-html[data-os="macos"] .harbor-settings-shell .hset-source-option + .hset-source-option {
+html[data-look="harbor"] .harbor-settings-shell .hset-source-option + .hset-source-option {
   border-block-start-color: var(--mac-hairline);
 }
-html[data-os="macos"] .harbor-settings-shell .hset-source-option:is(:hover, :has(:checked)) {
+html[data-look="harbor"] .harbor-settings-shell .hset-source-option:is(:hover, :has(:checked)) {
   background: transparent;
 }
 

@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ImageDown, RefreshCw, Trash2, Upload } from "../icons";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useEffect, useRef, useState } from "react";
 import { applyAppIcon } from "@/lib/app-icon";
 import { useSettings } from "@/lib/settings";
@@ -8,7 +8,6 @@ import { SettingRow } from "../kit";
 import { SButton, SRow } from "../ui";
 import { processLogoImage } from "./image-utils";
 import { APP_ICON_PRESETS } from "./app-icon-presets";
-
 
 async function srcToDataUrl(src: string): Promise<string | null> {
   try {
@@ -160,11 +159,7 @@ function AppIconPicker() {
 
   return (
     <div className="harbor-settings-group">
-      <SettingRow
-        wide
-        label={t("App icon")}
-        desc={t("The icon in the Dock updates right away.")}
-      >
+      <SettingRow wide label={t("App icon")} desc={t("The icon in the Dock updates right away.")}>
         <div className="flex w-full flex-wrap items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center">
             {settings.customAppIcon ? (
@@ -316,7 +311,7 @@ export function LogoPicker() {
     <div className="flex flex-col gap-5">
       {/* The logo and wordmark sit in Harbor's own sidebar; a Mac's is the native one, which
           draws neither. */}
-      {!isMacDesktop() && (
+      {!isHarborDesktop() && (
         <div className="harbor-settings-group">
           <LogoSlot
             label={t("App logo")}

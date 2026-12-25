@@ -1,5 +1,5 @@
 import { noteOpeningPress } from "@/lib/page-opening";
-import type { NativeOriginRect } from "./native-events";
+import { hasNativeShell, type NativeOriginRect } from "./native-events";
 import { currentSidebarControlBox } from "./native-layout";
 
 const ID = "mac-native-origin";
@@ -23,6 +23,8 @@ export function noteNativeOrigin(rect: NativeOriginRect): void {
     box.style.borderRadius = "8px";
     document.body.append(box);
   }
-  Object.assign(box.style, currentSidebarControlBox(rect));
+  const { left, ...place } = currentSidebarControlBox(rect);
+  // The native sidebar is on the left in every language; the page's own is where reading starts.
+  Object.assign(box.style, place, hasNativeShell() ? { left } : { insetInlineStart: left });
   noteOpeningPress(box);
 }

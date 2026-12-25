@@ -1,6 +1,6 @@
 import { useT } from "@/lib/i18n";
 import { EDITABLE_PAGES, requestPageEdit } from "@/lib/page-edit-request";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { ROW_ACTION, SettingGroup, SettingRow } from "./kit";
@@ -14,7 +14,7 @@ export function MacPageLayoutSection() {
   const t = useT();
   const { settings } = useSettings();
   const { setView } = useView();
-  if (!isMacDesktop()) return null;
+  if (!isHarborDesktop()) return null;
   const hidden = settings.navCustomization.hidden;
   const pages = EDITABLE_PAGES.filter((id) => !hidden.includes(id));
   if (pages.length === 0) return null;

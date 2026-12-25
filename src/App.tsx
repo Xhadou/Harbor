@@ -30,9 +30,10 @@ import {
   updateMediaServerConnection,
 } from "@/lib/media-server/connections";
 import { synchronizeMediaServer } from "@/lib/media-server/sync";
+import { startMediaSessionWindowTracking } from "@/lib/media-session-windows";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { useOverlayPinned } from "@/lib/overlay-pin";
-import { isMacDesktop, isMobileWeb, isRemoteRoute } from "@/lib/platform";
+import { isHarborDesktop, isMobileWeb, isRemoteRoute } from "@/lib/platform";
 import { NativeMenuBridge } from "@/chrome/mac/native-menu-bridge";
 import { WindowClosedBridge } from "@/chrome/mac/window-closed-bridge";
 import { NativeSidebarBridge } from "@/chrome/mac/native-sidebar-bridge";
@@ -125,6 +126,7 @@ import {
   reconcilePendingTorrentRemovals,
   torrentEngineSetOptions,
 } from "@/lib/torrent/local-engine";
+import { flushSecrets } from "@/lib/secret-store";
 import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { ViewProvider, useView, type Frame, type MetaFilter, type View } from "@/lib/view";
 import { requestOpenProfile, requestEditProfile } from "@/lib/social/open-profile";
@@ -692,6 +694,7 @@ function NuvioSyncLoopRunner() {
 
 function IdleAwayRunner() {
   useEffect(() => startIdleAway(), []);
+  useEffect(() => startMediaSessionWindowTracking(), []);
   return null;
 }
 
@@ -1091,7 +1094,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
   useEffect(() => {
     // The Mac app has no interface zoom: its rows size themselves to the window. ⌘+, ⌘− and
     // ⌘0, a pinch and ⌘-scroll are left alone there.
-    if (isMacDesktop()) return;
+    if (isHarborDesktop()) return;
     const setUiScale = (next: number) => {
       const uiScale = clampUiScale(next);
       if (uiScale !== uiScaleRef.current) {
@@ -1225,6 +1228,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
         await Promise.all([
           flushCloudSync().catch(() => {}),
           flushPendingTorrentRemovals().catch(() => {}),
+          flushSecrets().catch(() => {}),
         ]);
         const { invoke } = await import("@tauri-apps/api/core");
         await invoke("harbor_flush_done").catch(() => {});
@@ -1485,7 +1489,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
   const overlayPinned = useOverlayPinned();
   // The section at the bottom of the stack is the one Back returns to (see useIdleEvict). Held
   // on macOS, where Back closes the page into the card it opened from on that section.
-  const stackRoot = isMacDesktop() ? stackKinds[0] : undefined;
+  const stackRoot = isHarborDesktop() ? stackKinds[0] : undefined;
   const homeAlive = useIdleEvict(homeTop, false, stackRoot === "home");
   const settingsAlive = useIdleEvict(settingsTop, overlayPinned);
   const animeAlive = useIdleEvict(animeTop, false, stackRoot === "anime");
@@ -1556,11 +1560,11 @@ function Shell({ onReady }: { onReady?: () => void }) {
   return (
     <div data-harbor-shell className="relative flex h-full">
       <div data-harbor-native-backdrop className="relative flex h-full min-w-0 flex-1">
-        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && !isMacDesktop() && (
+        {!settingsTop && !playerActive && !standaloneLive && !pickerTop && !isHarborDesktop() && (
           <Sidebar />
         )}
         {!playerActive && !pickerTop && !immersive && !chromeHidden && <QueueBasket />}
-        {isMacDesktop() && (
+        {isHarborDesktop() && (
           <>
             <NativeToolbarBridge playerActive={playerActive} immersive={immersive} />
             <NativeMenuBridge playerActive={playerActive} />
@@ -1583,7 +1587,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
           // macOS: pages sit beside the floating sidebar unless they opt in to
           // run under it with `data-mac-bleed` (see index.css). A margin, so
           // absolutely positioned pages are held clear of it as well.
-          style={isMacDesktop() ? { marginInlineStart: "var(--mac-sidebar-inset)" } : undefined}
+          style={isHarborDesktop() ? { marginInlineStart: "var(--mac-sidebar-inset)" } : undefined}
         >
           {homeAlive && (
             <div {...parkLayerProps(homeTop)} data-mac-bleed>

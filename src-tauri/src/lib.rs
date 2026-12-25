@@ -18,6 +18,12 @@ mod fonts;
 mod gamepad;
 mod http_fetch;
 mod http_redirect;
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod launch_action;
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod link_rules;
 mod local_lib;
 mod log_privacy;
 mod media_server;
@@ -30,6 +36,9 @@ mod proc_mem;
 mod proc_mem_win;
 mod secret_vault;
 mod settings_store;
+#[cfg(all(desktop, any(test, all(windows, feature = "smoke"))))]
+#[cfg_attr(not(all(windows, feature = "smoke")), allow(dead_code))]
+mod smoke;
 mod stream_proxy;
 mod streams;
 mod stremio_auth;
@@ -39,6 +48,9 @@ mod thumb_cache;
 mod torrent_engine;
 mod transcode;
 mod web_server;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod window_rect;
 
 // Desktop-only. Each of these either drives a window, drives a tray or menu,
 // links libmpv, or exists purely to serve one of those. `desktop` is a cfg
@@ -101,6 +113,9 @@ mod mac_native;
 mod media_controls;
 #[cfg(windows)]
 mod media_controls_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod media_panel_win;
 #[cfg(desktop)]
 mod modal_overlay;
 #[cfg(desktop)]
@@ -111,6 +126,14 @@ mod mpv_preload;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod mpv_resume_win;
+#[cfg(windows)]
+mod mpv_session_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod awake;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod picture_watch;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod mpv_window_win;
@@ -124,6 +147,8 @@ mod cursor_mac;
 mod pip_mac;
 #[cfg(desktop)]
 mod pip_window;
+#[cfg(windows)]
+mod pip_win;
 #[cfg(windows)]
 mod pip_window_win;
 #[cfg(desktop)]
@@ -171,7 +196,9 @@ mod p2p_android;
 
 #[cfg(desktop)]
 pub(crate) fn release_stremio_scheme(app: &tauri::AppHandle) {
-    if cfg!(feature = "context-review") {
+    // On Windows the switch in Settings holds while Harbor is closed too, and `unregister`
+    // would delete Stremio's own entry (windows_shell/links.rs).
+    if cfg!(any(windows, feature = "context-review")) {
         return;
     }
     use std::io::Write;
@@ -217,6 +244,8 @@ fn harbor_flush_done() {
 fn harbor_page_started(window: tauri::WebviewWindow) {
     if window.label() == "main" {
         let _ = window.show();
+        #[cfg(windows)]
+        windows_shell::closing::page_started(tauri::Manager::app_handle(&window));
     }
 }
 
@@ -239,7 +268,8 @@ fn close_aux_windows(app: tauri::AppHandle) {
     }
 }
 
-#[cfg(desktop)]
+// Windows has its own (windows_shell/links.rs).
+#[cfg(all(desktop, not(windows)))]
 #[tauri::command]
 async fn deeplink_set_stremio(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
     if cfg!(feature = "context-review") {
@@ -256,7 +286,7 @@ async fn deeplink_set_stremio(app: tauri::AppHandle, enabled: bool) -> Result<()
     Ok(())
 }
 
-#[cfg(desktop)]
+#[cfg(all(desktop, not(windows)))]
 #[tauri::command]
 async fn deeplink_is_stremio_registered(app: tauri::AppHandle) -> Result<bool, String> {
     if cfg!(feature = "context-review") {
@@ -389,10 +419,22 @@ pub fn run() {
     mobile::run();
 }
 
+#[cfg(all(feature = "smoke", not(debug_assertions)))]
+compile_error!("the smoke feature is for the playback check only and never goes in a release");
+
 #[cfg(desktop)]
 pub fn run() {
-    let context = tauri::generate_context!();
+    #[cfg(windows)]
+    windows_shell::own_temp::use_own_folder();
+    #[cfg_attr(not(windows), allow(unused_mut))]
+    let mut context = tauri::generate_context!();
+    #[cfg(windows)]
+    windows_shell::webview::use_overlay_scroll_bars(context.config_mut());
+    #[cfg(windows)]
+    windows_shell::links::know_all_schemes(context.config_mut());
     context_review::prepare(context.config()).expect("unsafe context review configuration");
+    #[cfg(windows)]
+    windows_shell::jump_list::name_process(&context.config().identifier);
     if !cfg!(feature = "context-review") {
         let args: Vec<String> = std::env::args().skip(1).collect();
         if let Some(p) = media_file_from_args(&args) {
@@ -428,6 +470,10 @@ pub fn run() {
     #[cfg(not(debug_assertions))]
     let app_builder = app_builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
         use tauri::{Emitter, Manager};
+        #[cfg(windows)]
+        if windows_shell::closing::keep_for_next(&args) {
+            return;
+        }
         if let Some(w) = app.get_webview_window("main") {
             let _ = w.show();
             let _ = w.unminimize();
@@ -442,12 +488,18 @@ pub fn run() {
         if cfg!(feature = "context-review") {
             return;
         }
-        if let Some(url) = args.iter().find(|a| a.starts_with("harbor://")) {
+        // On Windows the deep-link plugin has passed a link on by now; twice would open it twice.
+        if let Some(url) = args
+            .iter()
+            .find(|a| a.starts_with("harbor://") && !(cfg!(windows) && args.len() == 2))
+        {
             let _ = app.emit("harbor:stremio-deeplink", url.clone());
         }
         if let Some(path) = media_file_from_args(&args) {
             let _ = app.emit("harbor:open-file", path);
         }
+        #[cfg(windows)]
+        windows_shell::jump_list::report(app, &args);
     }));
     let app_builder = app_builder
         // tauri-plugin-opener injects a page script that itself opens target="_blank" anchors, duplicating Harbor's own openUrl.
@@ -496,6 +548,12 @@ pub fn run() {
         app_builder.plugin(tauri_plugin_updater::Builder::new().build())
     };
 
+    // Tauri keeps the first `Env` it is given.
+    #[cfg(windows)]
+    let app_builder = app_builder
+        .plugin(windows_shell::webview::own_keys())
+        .manage(app_update::no_launch_arguments());
+
     #[cfg(target_os = "macos")]
     let app_builder = app_builder.register_uri_scheme_protocol("stremio", |ctx, request| {
         use tauri::Emitter;
@@ -514,6 +572,8 @@ pub fn run() {
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
             {
                 let _ = webview.window().show();
+                #[cfg(all(windows, feature = "smoke"))]
+                smoke::start(tauri::Manager::app_handle(webview));
             }
         })
         .setup(move |app| {
@@ -534,6 +594,7 @@ pub fn run() {
             #[cfg(windows)]
             {
                 windows_shell::install(app.handle());
+                windows_shell::links::settle();
                 window_placement::install(app.handle());
                 media_controls_win::init(app.handle());
             }
@@ -589,6 +650,11 @@ pub fn run() {
                     api.prevent_close();
                     mac_native::window_close::put_away(window);
                 }
+                #[cfg(windows)]
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    api.prevent_close();
+                    windows_shell::closing::requested(window);
+                }
                 tauri::WindowEvent::Focused(focused) => {
                     use tauri::Emitter;
                     gamepad::set_window_focused(*focused);
@@ -630,6 +696,12 @@ pub fn run() {
             mac_native::mac_native_dock_take,
             #[cfg(target_os = "macos")]
             cursor_mac::mac_cursor_hide_until_moved,
+            #[cfg(windows)]
+            windows_shell::jump_list::windows_jump_list_set,
+            #[cfg(windows)]
+            windows_shell::jump_list::windows_jump_list_take,
+            #[cfg(windows)]
+            windows_shell::maximize_button::windows_maximize_button_set,
             crash_report::take_startup_crash_report,
             fonts::install_sub_font,
             fonts::remove_sub_font,
@@ -833,8 +905,18 @@ pub fn run() {
             tray::tray_set_custom_themes,
             stremio_auth::stremio_auth_start,
             app_icon::set_app_icon,
+            #[cfg(not(windows))]
             deeplink_set_stremio,
+            #[cfg(not(windows))]
             deeplink_is_stremio_registered,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_set_stremio,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_is_stremio_registered,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_set_harbor,
+            #[cfg(windows)]
+            windows_shell::links::deeplink_is_harbor_registered,
             harbor_take_pending_file,
         ])
         .build(context)
@@ -851,6 +933,8 @@ pub fn run() {
             }
             if matches!(event, tauri::RunEvent::Exit) {
                 shutdown_services(app_handle);
+                #[cfg(windows)]
+                windows_shell::closing::open_again();
             }
         });
 }
