@@ -319,3 +319,35 @@ test("a changed profile is sent without waiting for the next pull", () => {
   assert.ok(pending().includes(2500));
   scheduler.stopProfileSync();
 });
+
+test("what one push could not hold goes in the next, not 15 minutes later", async () => {
+  const s = load([ok, ok], { queued: () => [25, 9, 0][s.calls.push] });
+  s.scheduler.startProfileSync();
+  s.scheduler.scheduleFlush(0);
+  s.fire();
+  await settle();
+  assert.deepEqual([s.calls.push, s.pending().includes(5_000)], [1, true]);
+  s.fire();
+  await settle();
+  assert.equal(s.calls.push, 2);
+  assert.ok(!s.pending().includes(5_000), "nothing is left to send");
+  s.scheduler.stopProfileSync();
+});
+
+test("what is refused every time is tried again further and further apart", async () => {
+  const refused: Outcome = { ok: true, accepted: 0, rejected: 1 };
+  const s = load(Array(9).fill(refused), { queued: () => 1 });
+  s.scheduler.startProfileSync();
+  const delays: Array<number | null> = [];
+  for (let i = 0; i < 8; i += 1) delays.push(await attempt(s));
+  const min = 60_000;
+  assert.deepEqual(delays, [5_000, 30_000, min, 2 * min, 4 * min, 8 * min, 10 * min, 10 * min]);
+  s.scheduler.stopProfileSync();
+});
+
+test("a push with nothing it may send doesn't come back for what waits", async () => {
+  const s = load([{ ok: true, accepted: 0, rejected: 0 }], { queued: () => 1 });
+  s.scheduler.startProfileSync();
+  assert.equal(await attempt(s), null);
+  s.scheduler.stopProfileSync();
+});
