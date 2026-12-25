@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
+import { park } from "../src/lib/profile-sync/parked.ts";
 import { markSent, setRev } from "../src/lib/profile-sync/revs.ts";
 import {
   DEFAULT,
@@ -464,3 +465,30 @@ both(
     for (const name of ["Mum", "Kid"]) assert.equal(held(mac, name).sfxVolume, 34, name);
   },
 );
+
+both("a home screen too large to send stays on this device", async () => {
+  const { mac } = await household(profile("Mum", primary), profile("Kid"));
+  const rows = (renamed: Record<string, string>) => ({
+    homeRows: { ...DEFAULT.homeRows, renamed },
+  });
+  mac.set(rows({ a: "x" }));
+  await mac.sync();
+  const large = rows(
+    Object.fromEntries(Array.from({ length: 1300 }, (_, i) => [`row-${i}`, "n".repeat(80)])),
+  );
+  mac.set(large);
+  await mac.push();
+  assert.deepEqual(held(mac, "Mum", "home"), rows({ a: "x" }).homeRows, "it was not sent");
+  for (let i = 0; i < 2; i += 1) await mac.sync();
+  assert.deepEqual(mac.live.homeRows, large.homeRows);
+  assert.equal(mac.waiting(), 0);
+});
+
+both("a sidebar put aside at the first sign-in doesn't keep the newest one out", async () => {
+  const { mac, pc } = await household(profile("Mum", primary), profile("Kid"));
+  writeAlone(mac, "Kid", nav(["chosen"]), "nav");
+  await known(pc, "Kid", nav(["chosen"]), "nav");
+  park(pc.key("Kid", "nav"), nav(["guest"]), 1);
+  await pc.sync();
+  assert.deepEqual(pc.live.navCustomization, nav(["chosen"]));
+});

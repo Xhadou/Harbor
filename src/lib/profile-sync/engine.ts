@@ -288,7 +288,11 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     // this device saw it and showed another's.
     const sharing = sharedKeys(parsed.section, profileId);
     const counts =
-      !queued && sharing.length > 1 && sorted.filter((d) => sharing.includes(d.key)).at(-1) === doc;
+      !queued &&
+      sharing.length > 1 &&
+      // One too large to send is parked as it is, and stays. What a first sign-in parked is not in use.
+      !sameValue(readParked(doc.key)?.value, mine) &&
+      sorted.filter((d) => sharing.includes(d.key)).at(-1) === doc;
     if (
       !counts &&
       mine !== undefined &&
