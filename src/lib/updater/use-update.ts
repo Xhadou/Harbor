@@ -7,7 +7,9 @@ import {
   UPDATE_CHANNEL_KEY,
   type UpdateChannel,
 } from "./channel";
+import { quietBeforeInstall, relaunchHarbor } from "./install-steps";
 import { check } from "./native-check";
+import { isSwitching } from "./switch-lock";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const DISMISS_KEY = "harbor.update.dismissed";
@@ -142,6 +144,7 @@ export async function checkForUpdate(manual = false): Promise<void> {
   // of this one. Never check for updates from a dev build.
   if (import.meta.env.DEV) return;
   if (
+    isSwitching() ||
     state.status === "checking" ||
     state.status === "downloading" ||
     state.status === "downloaded" ||
@@ -221,7 +224,7 @@ async function platformKey(): Promise<string | null> {
 }
 
 // The installed app's console goes nowhere, so the last failure is also kept where it can be read.
-function logFailure(step: string, error: unknown): void {
+export function logFailure(step: string, error: unknown): void {
   console.warn(`[update] ${step} failed`, error);
   try {
     localStorage.setItem(
@@ -278,6 +281,7 @@ function simulateDownload(): void {
 }
 
 export async function downloadUpdate(): Promise<void> {
+  if (isSwitching()) return;
   if (import.meta.env.DEV) {
     if (simulated && state.status === "available") simulateDownload();
     return;
@@ -291,7 +295,7 @@ export async function downloadUpdate(): Promise<void> {
   }
   const { isMacDesktop } = await import("@/lib/platform");
   // A second click, or a new check, may have arrived while that loaded.
-  if (!currentRequest(request, selected) || state.status !== "available") return;
+  if (!currentRequest(request, selected) || state.status !== "available" || isSwitching()) return;
   if (!handle && !isMacDesktop()) {
     await openManualDownload();
     return;
@@ -339,6 +343,7 @@ export async function downloadUpdate(): Promise<void> {
 }
 
 export async function installUpdate(): Promise<void> {
+  if (isSwitching()) return;
   if (import.meta.env.DEV) {
     if (simulated && state.status === "downloaded") set({ status: "installing" });
     return;
@@ -368,30 +373,22 @@ export async function installUpdate(): Promise<void> {
     } catch {
       /* private mode: we just lose next-launch failure detection */
     }
-    try {
-      const { invoke } = await import("@tauri-apps/api/core");
-      await invoke("close_aux_windows").catch(() => {});
-      await invoke("stop_stremio_sidecar");
-      await new Promise((r) => setTimeout(r, 600));
-    } catch {
-      /* best-effort */
-    }
+    await quietBeforeInstall();
     if (!currentRequest(request, selected)) {
-      clearPending();
+      forgetPendingUpdate();
       set({ status: "idle" });
       clearStagedUpdate();
       return;
     }
     await handle.install();
-    const { relaunch } = await import("@tauri-apps/plugin-process");
-    await relaunch();
+    await relaunchHarbor();
   } catch (e) {
     logFailure("install", e);
     set({ status: "error", error: String(e), installFailed: true, panelOpen: true });
   }
 }
 
-function cmpVersion(a: string, b: string): number {
+export function cmpVersion(a: string, b: string): number {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
   for (let i = 0; i < 3; i++) {
@@ -407,7 +404,7 @@ export async function openManualDownload(): Promise<void> {
   openUrl(releaseDownloadUrl || "https://github.com/Xhadou/Harbor/releases");
 }
 
-function clearPending(): void {
+export function forgetPendingUpdate(): void {
   try {
     localStorage.removeItem(PENDING_KEY);
   } catch {}

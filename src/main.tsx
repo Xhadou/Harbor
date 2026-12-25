@@ -15,6 +15,7 @@ import { initSubtitleCache } from "@/lib/subtitles/subtitle-cache";
 import "@/index.css";
 import "flag-icons/css/flag-icons.min.css";
 import { startTaskbarProgress } from "@/lib/download/taskbar-progress";
+import { readEditionNotice } from "@/lib/updater/edition-notice";
 import { proactiveStorageCleanup } from "@/lib/storage-recovery";
 import { startRequestLog } from "@/lib/request-log";
 
@@ -90,6 +91,7 @@ const isModal = detectModalOverlay();
 const isCaptions = detectCaptions();
 const isRemote = detectRemoteMode();
 applyOsDataset();
+readEditionNotice();
 // Ask for the window now: the splash is on the page already. Waiting for the page to finish
 // loading would wait for whatever it has fetched by then (see harbor_page_started in lib.rs).
 if ("__TAURI_INTERNALS__" in window && !isRemote && getCurrentWindow().label === "main") {

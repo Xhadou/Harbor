@@ -1,6 +1,7 @@
 import reviews from "./ar/reviews";
 import playOrders from "./ar/play-orders";
 import pickerModern from "./ar/picker-modern";
+import editions from "./ar/editions";
 import customArtwork from "./ar/custom-artwork";
 import torrentDialog from "./ar/torrent-dialog";
 import warhammerUniverse from "./ar/warhammer-universe";
@@ -131,6 +132,7 @@ const ar: Record<string, string> = {
   ...customArtwork,
   ...playOrders,
   ...pickerModern,
+  ...editions,
   ...contextActions,
   ...reviews,
   ...queueBasket,

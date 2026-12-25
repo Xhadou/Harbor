@@ -514,6 +514,8 @@ export function Settings({ visible = true }: { visible?: boolean }) {
     if (!settingsSectionRequest.section) return;
     setLanding(null);
     setActive(resolveSection(settingsSectionRequest.section));
+    const { anchor } = settingsSectionRequest;
+    if (anchor) setPendingAnchor({ anchor });
   }, [settingsSectionRequest]);
 
   useEffect(() => {

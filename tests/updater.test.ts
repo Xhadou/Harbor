@@ -9,6 +9,8 @@ import * as githubFormat from "../src/lib/updater/github-release-format.ts";
 
 type Updater = typeof import("../src/lib/updater/use-update");
 type Channels = typeof import("../src/lib/updater/channel");
+type EditionSwitch = typeof import("../src/lib/updater/edition-switch");
+type EditionNotice = typeof import("../src/lib/updater/edition-notice");
 type BackupModule = typeof import("../src/lib/backup");
 
 // Execute the real store with mocked native boundaries. No network requests,
@@ -104,6 +106,8 @@ function harness(
     nativeFailures: 0,
     noArchive: false,
     downloadOptions: null as unknown,
+    installFailure: false,
+    relaunchFailure: false,
   };
   const recovery = {
     setItemWithRecovery: (key: string, value: string) => {
@@ -126,13 +130,16 @@ function harness(
     async close() {
       calls.close++;
     },
-    async download(_onEvent?: unknown, options?: unknown) {
+    async download(onEvent?: (event: unknown) => void, options?: unknown) {
+      onEvent?.({ event: "Started", data: { contentLength: 200 } });
+      onEvent?.({ event: "Progress", data: { chunkLength: 50 } });
       config.downloadOptions = options ?? null;
       calls.download++;
       if (config.downloadWait) await config.downloadWait;
       if (config.signatureFailure) throw new Error("Signature verification failed");
     },
     async install() {
+      if (config.installFailure) throw new Error("Read-only file system");
       calls.install++;
     },
   };
@@ -178,106 +185,76 @@ function harness(
     },
     {},
   );
-  const updater = load<Updater>(
-    "src/lib/updater/use-update.ts",
+  const lock = load("src/lib/updater/switch-lock.ts", {}, {});
+  const nativeCore = {
+    async invoke(command: string) {
+      if (command !== "app_update_relaunch") {
+        config.installPreparation?.();
+        return;
+      }
+      if (config.relaunchFailure) throw new Error("spawn failed");
+      calls.relaunch++;
+    },
+  };
+  const platformModule = { isMacDesktop: () => githubPlatform.startsWith("darwin") };
+  const steps = load(
+    "src/lib/updater/install-steps.ts",
     {
-      "@/lib/context-review": { isContextReview: () => options.contextReview === true },
-      react: { useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot() },
-      "./native-check": {
-        async check(init: unknown) {
-          calls.headers.push(init);
-          if (config.nativeWait) await config.nativeWait;
-          if (config.nativeFailures > 0) {
-            config.nativeFailures--;
-            throw new Error("error sending request");
-          }
-          if (config.noArchive) return null;
-          if (options.versions) {
-            const beta = Boolean(
-              (init as { headers?: Record<string, string> } | undefined)?.headers?.[
-                "x-harbor-channel"
-              ] === "beta",
-            );
-            const version = beta ? options.versions.beta : options.versions.stable;
-            if (!version) {
-              if (!beta && options.stableFailure) throw new Error("stable check failed");
-              return null;
-            }
-            return { ...handle, version };
-          }
-          return config.nativeMissing ? null : handle;
-        },
-      },
-      "@tauri-apps/plugin-http": {
-        async fetch(url: string) {
-          calls.nativeFetchUrls.push(url);
-          if (config.nativeWait) await config.nativeWait;
-          return {
-            ok: config.status >= 200 && config.status < 300,
-            status: config.status,
-            async json() {
-              return config.raw;
-            },
-          };
-        },
-      },
-      "@/lib/safe-fetch": {
-        async safeFetch(url: string, init: { headers?: unknown } = {}) {
-          calls.fetchUrls.push(url);
-          calls.fetchHeaders.push(init.headers);
-          if (config.nativeWait) await config.nativeWait;
-          return {
-            ok: config.status >= 200 && config.status < 300,
-            status: config.status,
-            async json() {
-              return config.raw;
-            },
-          };
-        },
-      },
-      "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.test" },
-      "@/lib/platform": { isMacDesktop: () => githubPlatform.startsWith("darwin") },
-      "@tauri-apps/plugin-os": {
-        platform: () => (githubPlatform.startsWith("darwin") ? "macos" : "linux"),
-        arch: () => githubPlatform.split("-")[1],
-      },
-      "@/lib/i18n": { t: (s: string) => s },
-      "./github-update": githubUpdate,
-      "./channel": channel,
-      "@tauri-apps/api/app": {
-        async getVersion() {
-          return options.version ?? "0.9.121";
-        },
-      },
-      "@tauri-apps/api/core": {
-        async invoke() {
-          config.installPreparation?.();
-        },
-      },
+      "@/lib/platform": platformModule,
+      "@tauri-apps/api/core": nativeCore,
       "@tauri-apps/plugin-process": {
         async relaunch() {
           calls.relaunch++;
         },
       },
-      "@/lib/window": {
-        openUrl(url: string) {
-          calls.manual++;
-          calls.manualUrls.push(url);
-        },
+    },
+    { setTimeout: (fn: () => void) => fn() },
+  );
+  const updaterMocks: Record<string, unknown> = {
+    "@/lib/context-review": { isContextReview: () => options.contextReview === true },
+    react: { useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot() },
+    "./switch-lock": lock,
+    "./install-steps": steps,
+    "./native-check": {
+      async check(init: unknown) {
+        calls.headers.push(init);
+        if (config.nativeWait) await config.nativeWait;
+        if (config.nativeFailures > 0) {
+          config.nativeFailures--;
+          throw new Error("error sending request");
+        }
+        if (config.noArchive) return null;
+        if (options.versions) {
+          const beta = Boolean(
+            (init as { headers?: Record<string, string> } | undefined)?.headers?.[
+              "x-harbor-channel"
+            ] === "beta",
+          );
+          const version = beta ? options.versions.beta : options.versions.stable;
+          if (!version) {
+            if (!beta && options.stableFailure) throw new Error("stable check failed");
+            return null;
+          }
+          return { ...handle, version };
+        }
+        return config.nativeMissing ? null : handle;
       },
     },
-    {
-      __DEV__: options.dev,
-      __APP_VERSION__: "1.0.1",
-      localStorage,
-      window: {
-        __TAURI_INTERNALS__: {},
-        location: { search: "" },
-        addEventListener() {},
-        setInterval() {},
+    "@tauri-apps/plugin-http": {
+      async fetch(url: string) {
+        calls.nativeFetchUrls.push(url);
+        if (config.nativeWait) await config.nativeWait;
+        return {
+          ok: config.status >= 200 && config.status < 300,
+          status: config.status,
+          async json() {
+            return config.raw;
+          },
+        };
       },
-      navigator: { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
-      fetch: async (url: string, init: { headers?: unknown }) => {
+    },
+    "@/lib/safe-fetch": {
+      async safeFetch(url: string, init: { headers?: unknown } = {}) {
         calls.fetchUrls.push(url);
         calls.fetchHeaders.push(init.headers);
         if (config.nativeWait) await config.nativeWait;
@@ -289,14 +266,91 @@ function harness(
           },
         };
       },
-      AbortSignal: {}, // Older supported WebViews have no AbortSignal.timeout.
-      setTimeout: (fn: () => void, ms: number) => {
-        if (ms === 600) fn();
-        return 0;
+    },
+    "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.test" },
+    "@/lib/platform": platformModule,
+    "@tauri-apps/plugin-os": {
+      platform: () => (githubPlatform.startsWith("darwin") ? "macos" : "linux"),
+      arch: () => githubPlatform.split("-")[1],
+    },
+    "@/lib/i18n": { t: (s: string) => s },
+    "./github-update": githubUpdate,
+    "./channel": channel,
+    "@tauri-apps/api/app": {
+      async getVersion() {
+        return options.version ?? "0.9.121";
       },
     },
+    "@/lib/window": {
+      openUrl(url: string) {
+        calls.manual++;
+        calls.manualUrls.push(url);
+      },
+    },
+  };
+  const updaterGlobals: Record<string, unknown> = {
+    __DEV__: options.dev,
+    __APP_VERSION__: "1.0.1",
+    localStorage,
+    window: {
+      __TAURI_INTERNALS__: {},
+      location: { search: "" },
+      addEventListener() {},
+      setInterval() {},
+    },
+    navigator: { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
+    fetch: async (url: string, init: { headers?: unknown }) => {
+      calls.fetchUrls.push(url);
+      calls.fetchHeaders.push(init.headers);
+      if (config.nativeWait) await config.nativeWait;
+      return {
+        ok: config.status >= 200 && config.status < 300,
+        status: config.status,
+        async json() {
+          return config.raw;
+        },
+      };
+    },
+    AbortSignal: {}, // Older supported WebViews have no AbortSignal.timeout.
+    setTimeout: (fn: () => void, ms: number) => {
+      if (ms === 600) fn();
+      return 0;
+    },
+  };
+  const updater = load<Updater>("src/lib/updater/use-update.ts", updaterMocks, updaterGlobals);
+  const opened = (appVersion = "1.0.1") => {
+    const notice = load<EditionNotice>(
+      "src/lib/updater/edition-notice.ts",
+      {
+        ...updaterMocks,
+        "./use-update": updater,
+        "@/lib/onboarding": {
+          parseOnboardingFlags: (raw: string | null) => ({ onboarded: raw === "onboarded" }),
+        },
+      },
+      { ...updaterGlobals, __APP_VERSION__: appVersion },
+    );
+    notice.readEditionNotice();
+    return notice;
+  };
+  const notice = opened();
+  const edition = load<EditionSwitch>(
+    "src/lib/updater/edition-switch.ts",
+    { ...updaterMocks, "./use-update": updater, "./edition-notice": notice },
+    updaterGlobals,
   );
-  return { updater, channel, localStorage, recovery, config, calls, githubUpdate };
+  return {
+    updater,
+    channel,
+    localStorage,
+    recovery,
+    config,
+    calls,
+    githubUpdate,
+    edition,
+    notice,
+    opened,
+  };
 }
 
 const mac = () => harness({ platform: "darwin-aarch64" });
@@ -484,6 +538,149 @@ test("GitHub discovery does not use legacy prerelease inference", async () => {
   h.config.raw = { version: "0.9.20" };
   await h.updater.checkForUpdate();
   assert.deepEqual(h.calls.headers, []);
+});
+
+test("a change of edition downloads, installs and reopens, and leaves no update behind", async () => {
+  const h = mac();
+  h.localStorage.setItem("harbor.update.pending", '{"version":"1.0.1"}');
+  let release!: () => void;
+  h.config.downloadWait = new Promise((resolve) => (release = resolve));
+  const switching = h.edition.switchToSwift();
+  assert.equal(h.edition.editionSwitchState().status, "checking");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(h.calls.headers, [{ timeout: 15_000, edition: "swift" }]);
+  assert.deepEqual(h.edition.editionSwitchState(), {
+    status: "downloading",
+    downloadedBytes: 50,
+    totalBytes: 200,
+  });
+  assert.equal(h.localStorage.getItem("harbor.update.pending"), '{"version":"1.0.1"}');
+  release();
+  await switching;
+  assert.equal(h.edition.editionSwitchState().status, "installing");
+  assert.equal(h.calls.install, 1);
+  assert.equal(h.calls.relaunch, 1);
+  assert.equal(h.localStorage.getItem("harbor.update.pending"), null);
+  assert.equal(h.updater.useUpdate().status, "idle");
+});
+
+test("a change of edition that fails says why, and can be tried again", async () => {
+  const failures: Array<[string, Partial<ReturnType<typeof harness>["config"]>]> = [
+    ["feed", { nativeFailures: 1 }],
+    ["older", { noArchive: true }],
+    ["signature", { signatureFailure: true }],
+    ["install", { installFailure: true }],
+  ];
+  for (const [reason, broken] of failures) {
+    const h = mac();
+    Object.assign(h.config, broken);
+    await h.edition.switchToSwift();
+    assert.deepEqual(h.edition.editionSwitchState(), { status: "failed", reason });
+    assert.equal(h.calls.relaunch, 0, reason);
+    assert.equal(h.localStorage.getItem("harbor.update.pending"), null, reason);
+    Object.assign(h.config, {
+      nativeFailures: 0,
+      noArchive: false,
+      signatureFailure: false,
+      installFailure: false,
+    });
+    await h.edition.switchToSwift();
+    assert.equal(h.calls.relaunch, 1, reason);
+  }
+});
+
+test("an edition that is in place but did not open is only opened by the next try", async () => {
+  const h = mac();
+  h.config.relaunchFailure = true;
+  await h.edition.switchToSwift();
+  assert.deepEqual(h.edition.editionSwitchState(), { status: "failed", reason: "reopen" });
+  h.config.relaunchFailure = false;
+  await h.edition.switchToSwift();
+  assert.deepEqual([h.calls.download, h.calls.install, h.calls.relaunch], [1, 1, 1]);
+});
+
+test("an update and a change of edition never run at the same time", async () => {
+  const wait = () => {
+    let release!: () => void;
+    const until = new Promise<void>((resolve) => (release = resolve));
+    return { until, release };
+  };
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+  const updating = mac();
+  await updating.updater.checkForUpdate();
+  const first = wait();
+  updating.config.downloadWait = first.until;
+  const update = updating.updater.downloadUpdate();
+  await tick();
+  assert.equal(updating.updater.useUpdate().status, "downloading");
+  await updating.edition.switchToSwift();
+  assert.equal(updating.edition.editionSwitchState().status, "idle");
+  assert.equal(updating.calls.download, 1);
+  first.release();
+  await update;
+
+  const changing = mac();
+  await changing.updater.checkForUpdate();
+  const second = wait();
+  changing.config.downloadWait = second.until;
+  // Asked for in the same moment, only one of the two goes ahead.
+  const late = changing.updater.downloadUpdate();
+  const change = changing.edition.switchToSwift();
+  await tick();
+  await late;
+  await changing.updater.checkForUpdate(true);
+  await changing.updater.downloadUpdate();
+  assert.equal(changing.updater.useUpdate().status, "available");
+  assert.equal(changing.edition.editionSwitchState().status, "downloading");
+  assert.equal(changing.calls.download, 1);
+  second.release();
+  await change;
+
+  const staged = mac();
+  await staged.updater.checkForUpdate();
+  await staged.updater.downloadUpdate();
+  const third = wait();
+  staged.config.downloadWait = third.until;
+  const over = staged.edition.switchToSwift();
+  await staged.updater.installUpdate();
+  assert.equal(staged.updater.useUpdate().status, "downloaded");
+  assert.equal(staged.localStorage.getItem("harbor.update.pending"), null);
+  third.release();
+  await over;
+  assert.equal(staged.calls.install, 1);
+});
+
+test("only the Mac app changes edition", async () => {
+  const h = harness();
+  h.localStorage.setItem("harbor.onboarding", "onboarded");
+  await h.edition.switchToSwift();
+  assert.equal(h.edition.editionSwitchState().status, "idle");
+  assert.deepEqual(h.calls.headers, []);
+  assert.equal(h.opened().editionNoticeDue(), false);
+  assert.equal(h.localStorage.getItem("harbor.update.edition-card"), null);
+});
+
+test("the edition card is due once, after an update and never on a first launch", () => {
+  const KEY = "harbor.update.edition-card";
+  const fresh = mac();
+  assert.equal(fresh.notice.editionNoticeDue(), false);
+  // Setting up finished, and the page was loaded again in the same version.
+  fresh.localStorage.setItem("harbor.onboarding", "onboarded");
+  assert.equal(fresh.opened().editionNoticeDue(), false);
+  assert.equal(fresh.opened("1.0.2").editionNoticeDue(), true);
+
+  const existing = mac();
+  existing.localStorage.removeItem(KEY);
+  existing.localStorage.setItem("harbor.onboarding", "onboarded");
+  assert.equal(existing.opened().editionNoticeDue(), true);
+  // Not answered: it comes back.
+  const again = existing.opened();
+  assert.equal(again.editionNoticeDue(), true);
+  again.settleEditionNotice();
+  assert.equal(again.editionNoticeDue(), false);
+  assert.equal(existing.opened().editionNoticeDue(), false);
+  assert.equal(existing.opened("2.0.0").editionNoticeDue(), false);
 });
 
 test("background checks keep a downloaded Mac update ready until install", async () => {

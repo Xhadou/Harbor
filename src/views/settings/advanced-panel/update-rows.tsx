@@ -9,6 +9,7 @@ import {
   updateAvailable,
   useUpdate,
 } from "@/lib/updater/use-update";
+import { useEditionSwitch } from "@/lib/updater/edition-switch";
 import { IS_BETA_BUILD } from "@/lib/build-info";
 import { isMacDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
@@ -76,6 +77,8 @@ export function UpdatesRow() {
   const u = useUpdate();
   const ready = updateAvailable(u);
   const busy = u.status === "checking" || u.status === "installing";
+  const edition = useEditionSwitch().status;
+  const switching = edition !== "idle" && edition !== "failed";
   const status =
     u.status === "checking"
       ? isMacDesktop()
@@ -118,7 +121,12 @@ export function UpdatesRow() {
       desc={status}
     >
       {ready ? (
-        <button type="button" onClick={openUpdatePanel} className={ROW_ACTION_PRIMARY}>
+        <button
+          type="button"
+          onClick={openUpdatePanel}
+          disabled={switching}
+          className={ROW_ACTION_PRIMARY}
+        >
           <Download size={16} strokeWidth={2.2} />
           {t("Update now")}
         </button>
@@ -127,6 +135,7 @@ export function UpdatesRow() {
           type="button"
           onClick={busy ? undefined : () => void checkForUpdate(true)}
           aria-disabled={busy}
+          disabled={switching}
           className={`${ROW_ACTION}${busy ? " pointer-events-none opacity-45" : ""}`}
         >
           {busy ? (

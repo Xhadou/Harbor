@@ -1,6 +1,7 @@
 import reviews from "./pl/reviews";
 import playOrders from "./pl/play-orders";
 import pickerModern from "./pl/picker-modern";
+import editions from "./pl/editions";
 import customArtwork from "./pl/custom-artwork";
 import torrentDialog from "./pl/torrent-dialog";
 import warhammerUniverse from "./pl/warhammer-universe";
@@ -92,6 +93,7 @@ const pl: Record<string, string> = {
   ...customArtwork,
   ...playOrders,
   ...pickerModern,
+  ...editions,
   ...reviews,
   ...queueBasket,
   ...smartPicture,

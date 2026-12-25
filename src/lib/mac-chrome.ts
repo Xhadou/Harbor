@@ -82,6 +82,9 @@ export const MAC_ABSENT_SETTINGS: ReadonlySet<string> = new Set([
   "Animated sidebar icons",
 ]);
 
+/** The other way round: settings only the Mac app has. */
+export const MAC_ONLY_SETTINGS: ReadonlySet<string> = new Set(["Edition"]);
+
 export function macDefaultBinding(id: string, binding: string, os: OsClass): string {
   return os === "macos" && Object.hasOwn(MAC_DEFAULT_BINDINGS, id)
     ? MAC_DEFAULT_BINDINGS[id]

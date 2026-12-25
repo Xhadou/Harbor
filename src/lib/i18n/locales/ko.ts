@@ -1,6 +1,7 @@
 import reviews from "./ko/reviews";
 import playOrders from "./ko/play-orders";
 import pickerModern from "./ko/picker-modern";
+import editions from "./ko/editions";
 import customArtwork from "./ko/custom-artwork";
 import torrentDialog from "./ko/torrent-dialog";
 import warhammerUniverse from "./ko/warhammer-universe";
@@ -87,6 +88,7 @@ const ko: Record<string, string> = {
   ...customArtwork,
   ...playOrders,
   ...pickerModern,
+  ...editions,
   ...reviews,
   ...queueBasket,
   ...smartPicture,

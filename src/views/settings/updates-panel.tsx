@@ -6,6 +6,7 @@ import { RollbackRow } from "./rollback-row";
 import { BuildFeedback } from "./build-feedback";
 import { BackupRow } from "./backup-row";
 import { SettingsRecoverRow } from "./settings-recover-row";
+import { EditionSection } from "./edition-section";
 
 const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -36,6 +37,8 @@ export function UpdatesPanel() {
           {!isMacDesktop() && <BuildFeedback />}
         </Section>
       )}
+
+      {isMacDesktop() && (isTauri || import.meta.env.DEV) && <EditionSection />}
 
       <Section
         title={t("Backup & restore")}

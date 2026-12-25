@@ -1,6 +1,6 @@
 import { useMemo, useState, type RefObject } from "react";
 import { useSettings } from "@/lib/settings";
-import { MAC_ABSENT_SETTINGS } from "@/lib/mac-chrome";
+import { MAC_ABSENT_SETTINGS, MAC_ONLY_SETTINGS } from "@/lib/mac-chrome";
 import { isMacDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import {
@@ -3000,6 +3000,12 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "previous version",
       "build feedback",
     ],
+  },
+  {
+    label: "Edition",
+    section: "updates",
+    anchorTitle: "Edition",
+    keywords: ["edition", "swift", "react", "native app", "new mac app", "switch app"],
   },
   {
     label: "Backup & restore",
@@ -10123,7 +10129,7 @@ export function useNavSearch(trimmed: string) {
     const mac = isMacDesktop();
     return SETTINGS_OPTIONS.filter(
       (o) =>
-        !(mac && MAC_ABSENT_SETTINGS.has(o.label)) &&
+        !(mac ? MAC_ABSENT_SETTINGS : MAC_ONLY_SETTINGS).has(o.label) &&
         matchesSettingsSearch(
           trimmed,
           o.anchorTitle ? [o.label, o.anchorTitle] : [o.label],
