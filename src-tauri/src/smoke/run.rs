@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 use super::hands::{self, Button, Hands};
 use super::pixels::{self, Findings, Photo};
-use super::{places, Fault, Part, Request};
+use super::{begin, places, Fault, Part, Request};
 use crate::fullscreen::FullscreenState;
 use crate::mpv::MpvState;
 use crate::pip::PipState;
@@ -109,7 +109,7 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     let text = |e: tauri::Error| e.to_string();
 
     window.set_size(size(0.7)).map_err(text)?;
-    play(app, &window, request).await?;
+    let watch = play(app, &window, request).await?;
     let mut take = Take {
         app,
         window: &window,
@@ -117,6 +117,9 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
         report,
     };
     take.photograph("play").await?;
+    if request.part == Part::Begin {
+        return watch.done.await.map_err(text);
+    }
     let hands = Hands { window: &window };
     if request.fault.is_none() {
         take.shell_over_video(&hands).await?;
@@ -171,7 +174,8 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     save(&photo(&window)?, &request.out.join("scrolling.png"))?;
     hands.rest_on_scroll_bar(8.0).await?;
     save(&photo(&window)?, &request.out.join("scroll-bar.png"))?;
-    hands::try_scroll_bar(&hands, &request.out, &mut take.report.checks).await?;
+    hands::try_scroll_bar(&hands, &mut take.report.checks).await?;
+    hands::try_edge_beside_scroll_bar(&hands, &mut take.report.checks).await?;
     window.set_size(size(0.85)).map_err(text)?;
     tokio::time::sleep(SETTLE).await;
     hands::try_window(&hands, &mut take.report.checks).await
@@ -189,7 +193,7 @@ pub(super) async fn play(
     app: &AppHandle,
     window: &WebviewWindow,
     request: &Request,
-) -> Result<(), String> {
+) -> Result<begin::Watch, String> {
     window
         .set_position(PhysicalPosition { x: 0, y: 0 })
         .map_err(|e| e.to_string())?;
@@ -200,9 +204,16 @@ pub(super) async fn play(
         "extraOptions": "keepaspect=no",
     });
     let args = serde_json::from_value(args).map_err(|e| e.to_string())?;
+    let watch = begin::watch(
+        app,
+        window,
+        request.out.clone(),
+        request.part == Part::Begin,
+    );
     crate::mpv::mpv_start(app.clone(), app.state::<MpvState>(), args).await?;
+    watch.note("asked");
     tokio::time::sleep(SETTLE).await;
-    Ok(())
+    Ok(watch)
 }
 
 struct Take<'a> {

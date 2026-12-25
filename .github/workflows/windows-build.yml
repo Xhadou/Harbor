@@ -148,6 +148,15 @@ jobs:
         if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
         run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/places places
 
+      # One start in some was seen to show its first picture seconds late.
+      - name: Every film begins
+        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
+        run: node scripts/windows-begin.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/begin 12
+
+      - name: Every film begins on a busy PC
+        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
+        run: node scripts/windows-begin.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/begin-busy 6 busy
+
       - name: Keep the photographs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

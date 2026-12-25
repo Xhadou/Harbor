@@ -3,6 +3,8 @@
 //! builds with the `smoke` feature (lib.rs); scripts/windows-smoke.mjs judges what it writes.
 
 #[cfg(all(windows, feature = "smoke"))]
+mod begin;
+#[cfg(all(windows, feature = "smoke"))]
 mod hands;
 mod pixels;
 #[cfg(all(windows, feature = "smoke"))]
@@ -36,6 +38,8 @@ enum Part {
     Picture,
     /// Where the window goes (places.rs).
     Places,
+    /// Only how the film begins (begin.rs), to be done many times over.
+    Begin,
 }
 
 #[derive(Debug, PartialEq)]
@@ -56,6 +60,8 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Request>, Stri
             out = Some(PathBuf::from(path));
         } else if arg == "--smoke-part=places" {
             part = Part::Places;
+        } else if arg == "--smoke-part=begin" {
+            part = Part::Begin;
         } else if let Some(name) = arg.strip_prefix("--smoke-fault=") {
             fault = Some(match name {
                 "video-hidden" => Fault::VideoHidden,
@@ -107,6 +113,8 @@ mod tests {
         );
         let places = parsed(&["--smoke=a.mp4", "--smoke-out=b", "--smoke-part=places"]);
         assert_eq!(places.unwrap().unwrap().part, Part::Places);
+        let begin = parsed(&["--smoke=a.mp4", "--smoke-out=b", "--smoke-part=begin"]);
+        assert_eq!(begin.unwrap().unwrap().part, Part::Begin);
         assert!(parsed(&["--smoke=a.mp4"]).is_err());
         assert!(parsed(&["--smoke=a", "--smoke-out=b", "--smoke-fault=c"]).is_err());
     }

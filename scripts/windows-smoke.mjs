@@ -11,7 +11,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LIMIT_MS = 420_000;
+const LIMIT_MS = 150_000;
 const PLAYING = [
   "play",
   "resize",
@@ -27,6 +27,7 @@ const PLAYING = [
 export const CHECKS = [
   "shell-over-video",
   "scroll-bar-drag",
+  "edge-beside-scroll-bar",
   "maximise-button",
   "restore-button",
   "drag",
@@ -137,13 +138,13 @@ export function caught(fault, problems) {
   return PLAYING.every((step) => problems.includes(`${step}: ${FAULTS[fault]}`));
 }
 
-function run(exe, clip, out, fault, places) {
+export function run(exe, clip, out, { fault, part } = {}) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const log = openSync(join(out, "harbor.log"), "w");
   const args = [`--smoke=${resolve(clip)}`, `--smoke-out=${resolve(out)}`];
   if (fault) args.push(`--smoke-fault=${fault}`);
-  if (places) args.push("--smoke-part=places");
+  if (part) args.push(`--smoke-part=${part}`);
   return new Promise((done, fail) => {
     const child = spawn(resolve(exe), args, { stdio: ["ignore", log, log] });
     const timer = setTimeout(() => {
@@ -169,7 +170,7 @@ async function main() {
   }
   let ended;
   try {
-    await run(exe, clip, out, fault, places);
+    await run(exe, clip, out, { fault, part: places ? "places" : undefined });
   } catch (error) {
     ended = error;
   }
