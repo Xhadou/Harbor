@@ -55,7 +55,7 @@ struct ProfileSecurity: View {
                 if locked, let finger {
                     HStack(spacing: 12) {
                         CardMark(symbol: finger.symbol, lit: form.finger)
-                        CardWords(title: tr("Use {face}", ["face": finger.name]), text: tr("Everyone whose face or finger opens this device could open the profile too."))
+                        CardWords(title: tr("Use {face}", ["face": finger.name]), text: tr("Anyone with a fingerprint on this Mac could open the profile too."))
                         WhiteSwitch(on: form.finger) { form.finger.toggle() }
                     }
                     .padding(14).background(Theme.ink.opacity(0.04), in: .rect(cornerRadius: 12))

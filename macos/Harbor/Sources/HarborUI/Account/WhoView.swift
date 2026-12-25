@@ -443,6 +443,8 @@ struct PinView: View {
                     landed(profile.syncId, r)
                 }
                 .opacity(away ? 0 : 1)
+                // Gone at once as its copy sets off: fading, it would stand behind it.
+                .animation(nil, value: away)
                 .overlay(alignment: .bottomTrailing) { WhoLock(open: unlocked).animation(Motion.quick, value: unlocked).modifier(Arrives(waits: away)) }
             ZStack {
                 if forgot {
@@ -475,10 +477,15 @@ struct PinView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(Motion.quick, value: forgot)
         .onAppear {
-            if door.isOn(model, profile) { finger = FaceDoor.kind?.name }
+            look()
             withAnimation(.easeOut(duration: 0.36).delay(0.08)) { shown = true }
         }
+        // The lid went up or down, or it can be asked for again.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in withAnimation(Motion.quick, look) }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in withAnimation(Motion.quick, look) }
     }
+
+    private func look() { finger = door.isOn(model, profile) && FaceDoor.ready ? FaceDoor.kind?.name : nil }
 
     private func leave() {
         guard !away, !unlocked else { return }

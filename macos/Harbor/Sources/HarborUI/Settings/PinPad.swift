@@ -47,6 +47,9 @@ struct PinEntry: View {
                 focused = true
             }
         }
+        #if HARBOR_DRIVE
+        .onReceive(NotificationCenter.default.publisher(for: DevDrive.pin)) { if let d = $0.object as? String { type(d) } }
+        #endif
         .onKeyPress(characters: .decimalDigits, phases: .down) { press in type(press.characters); return .handled }
         .onDeleteKey {
             if !digits.isEmpty, !answering { digits.removeLast() }

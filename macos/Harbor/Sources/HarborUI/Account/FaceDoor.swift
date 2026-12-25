@@ -69,8 +69,9 @@ struct FingerNotes: FaceKeys {
     nonisolated(unsafe) var notes = UserDefaults.standard
     /// The mark of the fingers the Mac knows.
     var mark: @Sendable (LAContext?) -> Data? = { c in
+        // Known with the lid shut too.
         let c = c ?? LAContext()
-        guard c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return nil }
+        c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         return c.domainState.biometry.stateHash
     }
 
@@ -179,10 +180,17 @@ final class FaceDoor {
 
     // MARK: The device's own
 
-    /// Nil where the device has none set up, or can't ask now: a Mac with its lid shut, or after too many wrong ones.
+    /// Whether it can be asked for now: not on a Mac with its lid shut, nor after too many wrong ones.
+    static var ready: Bool { LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) }
+
+    /// Nil where the device has none set up.
     static var kind: (name: String, symbol: String)? {
-        let c = LAContext()
-        guard c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return nil }
+        let c = LAContext(), now = c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        #if os(iOS)
+        guard now else { return nil }
+        #else
+        guard now || c.domainState.biometry.stateHash != nil else { return nil }
+        #endif
         return c.biometryType == .touchID ? ("Touch ID", "touchid") : ("Face ID", "faceid")
     }
 

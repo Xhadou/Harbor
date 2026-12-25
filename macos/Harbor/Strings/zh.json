@@ -518,6 +518,7 @@
  "Any year": "任意年份",
  "Anyone can open this profile without a PIN.": "任何人无需 PIN 即可打开此个人资料。",
  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.": "任何在 Harbor 中打开此链接的人都会自动设置中继 URL 和房间码。",
+ "Anyone with a fingerprint on this Mac could open the profile too.": "任何在这台 Mac 上录入了指纹的人，也能打开此个人资料。",
  "Anything matching your Custom calendar: tracked people, genres, providers, countries.": "与你的自定义日历匹配的任何内容：关注的人物、类型、提供商和国家/地区。",
  "Anything we should know (optional)": "有什么我们应该知道的（可选）",
  "Anywhere in Harbor.": "Harbor 中的任何位置。",

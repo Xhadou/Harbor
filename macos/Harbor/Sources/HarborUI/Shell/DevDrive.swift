@@ -9,7 +9,7 @@ import UserNotifications
 /// `point row n` (the pointer over that row's card, `point` alone off them all; `point` with one number says the rows into <file>.menu), `step dx dy` (an arrow key), `clear` and `press-card` (Delete and Return on that card), `text words`, `open address or path`, `wait ms`; points from the window's top left.
 @MainActor
 enum DevDrive {
-    static let moved = Notification.Name("harbor.drive.moved")
+    static let moved = Notification.Name("harbor.drive.moved"), pin = Notification.Name("harbor.drive.pin")
     private static var read = 0
     /// The page of cards last shown: a window behind others isn't told where the pointer is.
     static weak var cards: CardNav?
@@ -134,6 +134,7 @@ enum DevDrive {
         case "close": window?.performClose(nil)
         case "size" where n.count >= 2:
             if let w = window { w.setFrame(NSRect(x: w.frame.minX, y: w.frame.maxY - n[1], width: n[0], height: n[1]), display: true) }
+        case "pin": for d in w.dropFirst().joined() { NotificationCenter.default.post(name: pin, object: String(d)); try? await Task.sleep(for: .milliseconds(260)) }
         case "text":
             ((window?.attachedSheet ?? popover ?? window)?.firstResponder as? NSTextView)?.insertText(w.dropFirst().joined(separator: " "), replacementRange: NSRange(location: NSNotFound, length: 0))
         case "edit":

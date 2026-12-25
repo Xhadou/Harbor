@@ -518,6 +518,7 @@
  "Any year": "すべての年",
  "Anyone can open this profile without a PIN.": "このプロフィールはPINなしで誰でも開けます。",
  "Anyone who opens this link in Harbor gets the relay URL and room code set automatically.": "このリンクをHarborで開くと、リレーURLとルームコードが自動的に設定されます。",
+ "Anyone with a fingerprint on this Mac could open the profile too.": "このMacに指紋を登録している人は、プロフィールも開けます。",
  "Anything matching your Custom calendar: tracked people, genres, providers, countries.": "カスタムカレンダーの条件に一致するすべての作品: 追跡中の人物、ジャンル、配信サービス、国。",
  "Anything we should know (optional)": "お知らせしたいこと（任意）",
  "Anywhere in Harbor.": "Harbor内のどこでも有効です。",

@@ -197,7 +197,7 @@ struct ProfileFields: View {
                 }
                 if !kid, has, let finger {
                     let on = FaceDoor.shared.isOn(model, profile)
-                    SettingLine(id: "pin.finger", title: tr("Use {face}", ["face": finger]), desc: tr("Everyone whose face or finger opens this device could open the profile too."),
+                    SettingLine(id: "pin.finger", title: tr("Use {face}", ["face": finger]), desc: tr("Anyone with a fingerprint on this Mac could open the profile too."),
                                 press: { setFinger(!on) }, step: { setFinger($0 > 0) }) {
                         WhiteSwitch(on: on) { setFinger(!on) }
                     }
@@ -243,7 +243,7 @@ struct ProfileFields: View {
         guard on != door.isOn(model, p) else { return }
         guard on else { return door.forbid(p) }
         model.center.ask { close in
-            PinPad(model: model, profile: p, title: tr("Enter {name}'s PIN", ["name": p.name]), note: tr("Everyone whose face or finger opens this device could open the profile too."), done: {
+            PinPad(model: model, profile: p, title: tr("Enter {name}'s PIN", ["name": p.name]), note: tr("Anyone with a fingerprint on this Mac could open the profile too."), done: {
                 close()
                 door.allow(model, p, typed: door.stamp(model, p))
             }, cancel: close)

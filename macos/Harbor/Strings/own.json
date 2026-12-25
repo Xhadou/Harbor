@@ -12407,5 +12407,22 @@
     "es": "El perfil está bloqueado. Usa {face} o introduce el PIN de 4 dígitos para continuar.",
     "tr": "Profil kilitli. Devam etmek için {face} kullan veya 4 haneli PIN'i gir.",
     "vi": "Hồ sơ đã bị khóa. Dùng {face} hoặc nhập mã PIN 4 chữ số để tiếp tục."
+  },
+  "Anyone with a fingerprint on this Mac could open the profile too.": {
+    "ar": "يمكن لأي شخص له بصمة على هذا الـ Mac فتح الملف الشخصي أيضًا.",
+    "zh": "任何在这台 Mac 上录入了指纹的人，也能打开此个人资料。",
+    "fr": "Toute personne ayant une empreinte sur ce Mac pourra aussi ouvrir le profil.",
+    "de": "Wer einen Fingerabdruck auf diesem Mac hat, kann auch das Profil öffnen.",
+    "hi": "जिसका भी फ़िंगरप्रिंट इस Mac पर है, वह प्रोफ़ाइल भी खोल सकेगा।",
+    "id": "Siapa pun yang sidik jarinya ada di Mac ini juga bisa membuka profil ini.",
+    "it": "Chiunque abbia un'impronta su questo Mac potrà aprire anche il profilo.",
+    "ja": "このMacに指紋を登録している人は、プロフィールも開けます。",
+    "ko": "이 Mac에 지문이 등록된 사람은 누구나 프로필도 열 수 있습니다.",
+    "pl": "Każdy, kto ma odcisk palca na tym Macu, otworzy też profil.",
+    "pt": "Quem tem uma impressão digital neste Mac também poderá abrir o perfil.",
+    "ru": "Любой, чей отпечаток есть на этом Mac, сможет открыть и профиль.",
+    "es": "Cualquiera con una huella en este Mac podrá abrir también el perfil.",
+    "tr": "Bu Mac'te parmak izi olan herkes profili de açabilir.",
+    "vi": "Bất kỳ ai có vân tay trên máy Mac này cũng có thể mở hồ sơ."
   }
 }
