@@ -19,7 +19,7 @@ import { devicesSection } from "@/lib/profile-sync/sessions";
 import { privateSections } from "./private-sections";
 import type { Settings } from "@/lib/settings";
 import { agreeSettings, keepUnsent } from "./settings-agreed";
-import { cutShort, repairSettings, settingsRepaired } from "./settings-repair";
+import { repairSettings, settingsRepaired } from "./settings-repair";
 import { layoutWired, readSettingsFor, sharingSettings, writeSettingsFor } from "./store";
 
 /**
@@ -83,14 +83,6 @@ const plainSettingsSection: SectionAdapter = {
     settingsRepaired(profileId);
   },
   sharedWith: sharingSettings,
-  cutShort: (profileId, value) => {
-    const settings = readSettingsFor(profileId);
-    if (!settings || !value || typeof value !== "object") return false;
-    return cutShort(
-      value as Record<string, unknown>,
-      pickKnownSettings(settings, DEFAULT_SETTINGS, carries(profileId)),
-    );
-  },
 };
 
 export function registerLayoutSections(): void {

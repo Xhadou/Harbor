@@ -53,6 +53,7 @@ import { clearNotSyncing, patchSyncStatus, setNotSyncing } from "./status";
 import {
   ACCOUNT_SCOPE,
   type PushWrite,
+  type SectionAdapter,
   type SectionKey,
   type SyncDoc,
   type SyncErrorKind,
@@ -197,42 +198,29 @@ function sendAll(keys: string[]): void {
   }
 }
 
-const SHARED_KEY = "harbor.sync.shared-settings.v1";
+/**
+ * Whether there is nothing to send. Settings can be empty by choice, as the sidebar is once every
+ * page is shown again; while they are still being read they are null.
+ */
+function nothing(adapter: SectionAdapter, value: unknown): boolean {
+  return adapter.sharedWith ? value == null : isStructurallyEmpty(value);
+}
 
 /**
- * Once per device. 1.0.54 sent a shared setting for the profile on screen alone, so the sharing
- * profiles' documents can differ, and a setting put back to what one of them still held was not
- * sent at all. Only a device that holds something else than the document written last has such a
- * change; one that merely took that document in must not send it over the other's. Nor one that is
- * `adopting`: what it holds came from the account just now.
+ * 1.0.54 and the TV app write a change for one profile alone. Once it is taken in, it goes to the
+ * others sharing that profile's settings.
  */
-function sendUnsentShared(docs: SyncDoc[], adopting: boolean): void {
-  try {
-    if (localStorage.getItem(SHARED_KEY)) return;
-    localStorage.setItem(SHARED_KEY, "1");
-  } catch {
-    return;
-  }
-  if (adopting) return;
-  const byKey = new Map(docs.map((d) => [d.key, d]));
-  for (const section of registeredProfileSections()) {
-    const adapter = sectionAdapter(section);
-    if (!adapter?.sharedWith) continue;
-    const seen = new Set<string>();
-    for (const syncId of knownSyncIds()) {
-      const keys = sharedKeys(section, resolveProfileId(syncId, section) ?? "");
-      if (keys.length === 0 || seen.has(keys[0])) continue;
-      seen.add(keys[0]);
-      const last = keys
-        .flatMap((key) => byKey.get(key) ?? [])
-        .sort(applyOrder)
-        .at(-1);
-      const profileId = last && localIdFor(parseDocKey(last.key)?.scope ?? "");
-      if (!last || !profileId) continue;
-      const mine = safeRead(adapter.read, profileId);
-      if (isStructurallyEmpty(mine)) continue;
-      if (!alike(mine, last.value) || adapter.cutShort?.(profileId, last.value)) sendAll(keys);
-    }
+function evenOut(docs: SyncDoc[]): void {
+  const done = new Set<string>();
+  for (const { key } of docs) {
+    const parsed = parseDocKey(key);
+    const profileId = parsed && resolveProfileId(parsed.scope, parsed.section);
+    if (!profileId || done.has(key)) continue;
+    const keys = sharedKeys(parsed.section, profileId);
+    for (const k of keys) done.add(k);
+    // One that could not be taken in says nothing.
+    const [first, ...others] = docs.filter((d) => keys.includes(d.key) && revOf(d.key) === d.rev);
+    if (others.some((d) => !alike(d.value, first.value))) sendAll(keys);
   }
 }
 
@@ -265,8 +253,8 @@ function safeRead(read: (profileId: string) => unknown, profileId: string): unkn
  */
 function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
   const applied = new Set<string>();
-  const changed: Array<[SyncDoc, string[]]> = [];
-  for (const doc of [...docs].sort(applyOrder)) {
+  const sorted = [...docs].sort(applyOrder);
+  for (const doc of sorted) {
     const parsed = parseDocKey(doc.key);
     if (!parsed) continue;
     const adapter = sectionAdapter(parsed.section);
@@ -296,11 +284,17 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
       continue;
     }
     const mine = adapter.merge ? undefined : safeRead(adapter.read, profileId);
+    // Of the documents of profiles sharing their settings, the one written last counts, also where
+    // this device saw it and showed another's.
+    const sharing = sharedKeys(parsed.section, profileId);
+    const counts =
+      !queued && sharing.length > 1 && sorted.filter((d) => sharing.includes(d.key)).at(-1) === doc;
     if (
+      !counts &&
       mine !== undefined &&
       revOf(doc.key) > 0 &&
       revOf(doc.key) === doc.rev &&
-      !isStructurallyEmpty(mine) &&
+      !nothing(adapter, mine) &&
       !matchesSent(doc.key, serialize(mine))
     ) {
       // Without a change waiting this copy may be one the document never reached (1.0.54 with
@@ -336,15 +330,9 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     markSent(doc.key, serialize(doc.value));
     adapter.agreed?.(profileId, doc.value);
     if (adapter.keep && !sameValue(next, doc.value)) enqueueDirty(doc.key);
-    if (adapter.sharedWith && !adopting && !sameValue(mine, safeRead(adapter.read, profileId)))
-      changed.push([doc, sharedKeys(parsed.section, profileId)]);
     applied.add(doc.key);
   }
-  // A change another app wrote for one profile goes to those sharing its settings.
-  for (const [doc, keys] of changed) {
-    const others = docs.filter((d) => keys.includes(d.key));
-    if (others.some((d) => !alike(d.value, doc.value))) sendAll(keys);
-  }
+  if (!adopting) evenOut(sorted);
   return applied;
 }
 
@@ -475,7 +463,6 @@ export async function runPull(signal?: AbortSignal): Promise<PullOutcome> {
   markHydrationAfterPull(state.docs, applied);
   seedAbsentSections(state.docs);
   requeueMovedSections();
-  sendUnsentShared(state.docs, firstPull);
   bindAccount(account);
   await settleAccountSections(state.docs);
   markPulledNow();
@@ -537,7 +524,7 @@ function prepareWrites(): Prepared[] {
     // costs a pending entry that clears itself as soon as the store has real content.
     // A deliberate reset to default is a CLEAR and must come through markSectionCleared;
     // an adapter cannot express it by writing an empty value.
-    if (isStructurallyEmpty(value)) continue;
+    if (nothing(adapter, value)) continue;
     const serialized = serialize(value);
     if (matchesSent(key, serialized)) {
       dropFromQueue(key);
@@ -636,7 +623,7 @@ function changedSince(sent: Prepared): boolean {
   if ("clear" in sent.write) return queueEntries().some((e) => e.key === key && !e.clear);
   const adapter = sectionAdapter(sent.section);
   const now = adapter && safeRead(adapter.read, sent.profileId);
-  return now != null && !isStructurallyEmpty(now) && serialize(now) !== sent.serialized;
+  return !!adapter && !nothing(adapter, now) && serialize(now) !== sent.serialized;
 }
 
 export async function runPush(): Promise<PushOutcome> {
@@ -685,7 +672,7 @@ export async function runPush(): Promise<PushOutcome> {
   const byKey = new Map(prepared.map((p) => [p.write.key, p]));
   let accepted = 0;
   let rejected = 0;
-  const refused: Prepared[] = [];
+  const refused: SyncDoc[] = [];
   // The server is not built yet. If it echoes results positionally without a key, fall
   // back to the request order rather than silently re-pushing every accepted write.
   for (const [index, result] of response.results.entries()) {
@@ -707,18 +694,17 @@ export async function runPush(): Promise<PushOutcome> {
       continue;
     }
     rejected += 1;
-    onRejected(entry, result.current);
-    refused.push(entry);
+    // It may be the settings of a profile that has its own by now, which only the profiles tell.
+    if (sectionAdapter(entry.section)?.sharedWith && result.current.value != null)
+      refused.push({ ...result.current, key });
+    else onRejected(entry, result.current);
   }
-  // What was taken in is every sharing profile's, and another of their documents may just have
-  // been given this device's instead.
-  for (const { section, profileId } of refused) {
-    const stale = sharedKeys(section, profileId).filter((key) => {
-      const id = localIdFor(parseDocKey(key)?.scope ?? "");
-      const mine = id && safeRead(sectionAdapter(section)!.read, id);
-      return mine && !matchesSent(key, serialize(mine));
-    });
-    if (stale.length > 0) sendAll(sharedKeys(section, profileId));
+  if (refused.length > 0) {
+    // A pull brings the profiles first. What was refused waits, and is compared with what came in.
+    const pulled = await runPull();
+    if (!pulled.ok) return pulled;
+    // Still not taken in: sending it once more would only be refused once more.
+    for (const { key, rev } of refused) if (revOf(key) < rev) dropFromQueue(key);
   }
   patchSyncStatus({ phase: "idle", lastPushAt: Date.now(), lastError: null });
   refreshQueueStatus();
