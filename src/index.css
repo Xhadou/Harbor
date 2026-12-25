@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @source not "../tests";
 
+/* Windows' own font, asked for by weight. By its plain name it has no medium there: 500 is drawn
+   as heavy as 600. Loaded like this its weights are continuous. Only src/lib/theme.ts names it. */
+@font-face {
+  font-family: "Harbor Segoe Text";
+  font-weight: 100 900;
+  src: local("Segoe UI Variable Text");
+}
+@font-face {
+  font-family: "Harbor Segoe Display";
+  font-weight: 100 900;
+  src: local("Segoe UI Variable Display");
+}
+
 @theme {
   --color-canvas: oklch(0.18 0.004 260);
   --color-surface: oklch(0.22 0.004 260);

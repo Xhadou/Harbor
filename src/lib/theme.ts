@@ -30,10 +30,13 @@ const DEFAULT_FONTS: FontFamilies = {
   sans: '"Switzer", "Inter", system-ui, sans-serif',
 };
 
-/** Named, not `system-ui`: that follows Windows' display language and is not Segoe UI in all of them. */
+/**
+ * Named, not `system-ui`: that follows Windows' display language and is not Segoe UI in all of them.
+ * The first of each is declared in index.css; Windows 10 has only the plain Segoe UI.
+ */
 const WINDOWS_FONTS: FontFamilies = {
-  display: '"Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif',
-  sans: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
+  display: '"Harbor Segoe Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif',
+  sans: '"Harbor Segoe Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
 };
 
 const SYSTEM_FONTS: FontFamilies = {
