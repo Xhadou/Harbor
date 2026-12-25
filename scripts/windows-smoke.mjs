@@ -1,8 +1,9 @@
 /*
- * windows-smoke.mjs <harbor.exe> <clip> <out folder> [fault]
+ * windows-smoke.mjs <harbor.exe> <clip> <out folder> [places | fault]
  *
  * Runs a debug build that has the `smoke` feature (src-tauri/src/smoke.rs) and decides whether
  * the video really showed under the page: it judges photographs of the screen, not mpv's own.
+ * `places` runs the other half: full screen, both small windows, and staying awake.
  * With a fault, something is broken on purpose and the run must fail for the reason named here.
  */
 import { spawn } from "node:child_process";
@@ -32,6 +33,23 @@ export const CHECKS = [
   "double-click-back",
   "edge-resize",
   "minimise-button",
+];
+
+// What the other half (src-tauri/src/smoke/places.rs) has to have done.
+export const PLACES = [
+  "asleep-before",
+  "awake-while-playing",
+  "asleep-while-paused",
+  "full-screen",
+  "full-screen-from-maximised",
+  "maximised-again",
+  "resized",
+  "resized-back",
+  "resized-plays-on",
+  "detached",
+  "detached-back",
+  "detached-plays-on",
+  "detached-closed",
 ];
 
 // What each fault must be caught by, in every step that plays.
@@ -98,11 +116,19 @@ export function judge({ screen, steps, checks, error }) {
     expect(stop.frameMean < 5, "stop: the picture is still there");
     expect(stop.controlsVisible, "stop: the page is gone");
   }
-  for (const name of CHECKS) {
+  return [...problems, ...failed(CHECKS, checks)];
+}
+
+/** Which of these were not done, or not well, as "name: what was seen". */
+function failed(names, checks) {
+  return names.flatMap((name) => {
     const check = checks.find((one) => one.name === name);
-    expect(check?.ok, `${name}: ${check?.detail ?? "missing"}`);
-  }
-  return problems;
+    return check?.ok ? [] : [`${name}: ${check?.detail ?? "missing"}`];
+  });
+}
+
+export function judgePlaces({ checks, error }) {
+  return [...(error ? [`run: ${error}`] : []), ...failed(PLACES, checks)];
 }
 
 /** Whether a run broken on purpose was caught by the right check in every playing step. */
@@ -110,12 +136,13 @@ export function caught(fault, problems) {
   return PLAYING.every((step) => problems.includes(`${step}: ${FAULTS[fault]}`));
 }
 
-function run(exe, clip, out, fault) {
+function run(exe, clip, out, fault, places) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const log = openSync(join(out, "harbor.log"), "w");
   const args = [`--smoke=${resolve(clip)}`, `--smoke-out=${resolve(out)}`];
   if (fault) args.push(`--smoke-fault=${fault}`);
+  if (places) args.push("--smoke-part=places");
   return new Promise((done, fail) => {
     const child = spawn(resolve(exe), args, { stdio: ["ignore", log, log] });
     const timer = setTimeout(() => {
@@ -133,13 +160,15 @@ function run(exe, clip, out, fault) {
 }
 
 async function main() {
-  const [exe, clip, out, fault] = process.argv.slice(2);
+  const [exe, clip, out, variant] = process.argv.slice(2);
+  const places = variant === "places";
+  const fault = places ? undefined : variant;
   if (!out || (fault && !(fault in FAULTS))) {
-    throw new Error("usage: windows-smoke.mjs <harbor.exe> <clip> <out folder> [fault]");
+    throw new Error("usage: windows-smoke.mjs <harbor.exe> <clip> <out folder> [places | fault]");
   }
   let ended;
   try {
-    await run(exe, clip, out, fault);
+    await run(exe, clip, out, fault, places);
   } catch (error) {
     ended = error;
   }
@@ -149,7 +178,7 @@ async function main() {
   console.log("screen", report.screen?.join("x"));
   console.table(report.steps);
   console.table(report.checks);
-  const problems = judge(report);
+  const problems = places ? judgePlaces(report) : judge(report);
   for (const problem of problems) console.log(`- ${problem}`);
   if (fault) {
     if (!caught(fault, problems)) throw new Error(`the check missed "${fault}"`);
@@ -157,7 +186,9 @@ async function main() {
   } else if (problems.length > 0) {
     throw new Error(`${problems.length} problems`);
   } else {
-    console.log("[smoke] the video plays under the page");
+    console.log(
+      places ? "[smoke] every window is in its place" : "[smoke] the video plays under the page",
+    );
   }
 }
 

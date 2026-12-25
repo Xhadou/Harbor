@@ -140,6 +140,10 @@ jobs:
         if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
         run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/video-on-top video-on-top
 
+      - name: Every window is in its place
+        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
+        run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/places places
+
       - name: Keep the photographs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -147,6 +151,81 @@ jobs:
           name: harbor-smoke
           path: smoke
           retention-days: 7
+
+  # Harbor with invented titles and no way to reach a service (src/lib/demo).
+  pages:
+    name: Pages
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Cache mpv
+        uses: actions/cache@v4
+        with:
+          path: |
+            src-tauri/libmpv
+            src-tauri/binaries/mpv-x86_64-pc-windows-msvc.exe
+          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs') }}
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch mpv
+        run: node scripts/fetch-libmpv.mjs
+
+      - name: Read the script
+        shell: pwsh
+        run: |
+          $errors = $null
+          $file = (Resolve-Path scripts/windows-pages.ps1).Path
+          [void][Management.Automation.Language.Parser]::ParseFile($file, [ref] $null, [ref] $errors)
+          if ($errors) { $errors | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+
+      - name: Build the page
+        env:
+          VITE_HARBOR_DEMO: 1
+        run: pnpm run build:desktop
+
+      - name: Build Harbor
+        shell: bash
+        env:
+          TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS,tauri/custom-protocol
+          cp src-tauri/libmpv/libmpv-2.dll src-tauri/target/debug/
+
+      - name: Use a larger screen
+        continue-on-error: true
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: Photograph the pages
+        shell: pwsh
+        run: ./scripts/windows-pages.ps1 -Exe src-tauri/target/debug/harbor.exe -Out pages
+
+      - name: Keep the photographs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-pages
+          path: pages
+          retention-days: 7
+          if-no-files-found: ignore
 
   installer:
     name: Installer

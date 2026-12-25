@@ -6,6 +6,9 @@
 mod hands;
 mod pixels;
 #[cfg(all(windows, feature = "smoke"))]
+mod places;
+mod requests;
+#[cfg(all(windows, feature = "smoke"))]
 mod run;
 #[cfg(all(windows, feature = "smoke"))]
 pub(crate) use run::start;
@@ -19,20 +22,33 @@ enum Fault {
     VideoOnTop,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+enum Part {
+    /// The picture under the page, and the window's own buttons and edges (run.rs).
+    #[default]
+    Picture,
+    /// Where the window goes (places.rs).
+    Places,
+}
+
 #[derive(Debug, PartialEq)]
 struct Request {
     clip: PathBuf,
     out: PathBuf,
     fault: Option<Fault>,
+    part: Part,
 }
 
 fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Request>, String> {
     let (mut clip, mut out, mut fault) = (None, None, None);
+    let mut part = Part::default();
     for arg in args {
         if let Some(path) = arg.strip_prefix("--smoke=") {
             clip = Some(PathBuf::from(path));
         } else if let Some(path) = arg.strip_prefix("--smoke-out=") {
             out = Some(PathBuf::from(path));
+        } else if arg == "--smoke-part=places" {
+            part = Part::Places;
         } else if let Some(name) = arg.strip_prefix("--smoke-fault=") {
             fault = Some(match name {
                 "video-hidden" => Fault::VideoHidden,
@@ -42,7 +58,12 @@ fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Request>, Stri
         }
     }
     match (clip, out) {
-        (Some(clip), Some(out)) => Ok(Some(Request { clip, out, fault })),
+        (Some(clip), Some(out)) => Ok(Some(Request {
+            clip,
+            out,
+            fault,
+            part,
+        })),
         (None, None) => Ok(None),
         _ => Err("--smoke and --smoke-out go together".to_string()),
     }
@@ -74,8 +95,11 @@ mod tests {
                 clip: "a b.mp4".into(),
                 out: "out".into(),
                 fault: Some(Fault::VideoHidden),
+                part: Part::Picture,
             }))
         );
+        let places = parsed(&["--smoke=a.mp4", "--smoke-out=b", "--smoke-part=places"]);
+        assert_eq!(places.unwrap().unwrap().part, Part::Places);
         assert!(parsed(&["--smoke=a.mp4"]).is_err());
         assert!(parsed(&["--smoke=a", "--smoke-out=b", "--smoke-fault=c"]).is_err());
     }

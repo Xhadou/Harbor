@@ -38,6 +38,12 @@ pub(super) enum Button {
     Minimise,
 }
 
+impl Check {
+    pub(super) fn new(name: &'static str, ok: bool, detail: String) -> Self {
+        Self { name, ok, detail }
+    }
+}
+
 type Outcome<T> = Result<T, String>;
 
 fn text(error: impl std::fmt::Display) -> String {

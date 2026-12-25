@@ -96,6 +96,13 @@ if (-not $text.Contains('harbor::mpv')) { throw 'the search in harbor.exe finds 
 $text = $null
 $bytes = $null
 
+# Stremio's own server may be running. It has this name, and Harbor has to leave it alone.
+$standIn = Join-Path (New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'stand-in')) 'stremio-server.exe'
+Copy-Item (Get-Command node.exe).Source $standIn
+$server = Start-Process $standIn -ArgumentList '-e', 'setInterval(Object,1000)' -WindowStyle Hidden -PassThru
+Start-Sleep -Seconds 2
+if ($server.HasExited) { throw 'the stand-in for a running stremio-server did not start' }
+
 Write-Host '== start'
 $log = Join-Path $Out 'installed.log'
 $harbor = Start-Process $exe -PassThru -RedirectStandardError $log
@@ -112,11 +119,47 @@ if (-not $harbor.Responding) { throw 'Harbor does not respond' }
 Save-Window $harbor 'installed.png'
 
 Write-Host '== close'
+# Without this, Windows forgets when the process ended.
+[void]$harbor.Handle
+$asked = Get-Date
 [void]$harbor.CloseMainWindow()
 $closed = Wait-Until 20 { $harbor.HasExited }
 if (-not $closed) { $harbor.Kill() }
 Get-Content $log | Write-Host
 if (-not $closed) { throw 'Harbor was still running 20 s after its window was closed' }
+
+$took = ($harbor.ExitTime - $asked).TotalSeconds
+Write-Host "gone after $([Math]::Round($took, 1)) s"
+if ($took -gt 4) { throw 'Harbor took too long to quit' }
+
+Write-Host '== open while it quits'
+$name = [IO.Path]::GetFileNameWithoutExtension($exe)
+function Get-Shown {
+  Get-Process $name -ErrorAction SilentlyContinue |
+    Where-Object { $_.MainWindowHandle -ne 0 -and [Screen]::IsWindowVisible($_.MainWindowHandle) }
+}
+$first = Start-Process $exe -PassThru
+if (-not (Wait-Until 60 { Get-Shown })) { throw 'no window at the second start' }
+Start-Sleep -Seconds 5
+$first.Refresh()
+[void]$first.CloseMainWindow()
+Start-Process $exe
+$opened = Wait-Until 60 { $first.HasExited -and (Get-Shown | Where-Object Id -ne $first.Id) }
+$next = Get-Shown | Select-Object -First 1
+if ($next) {
+  Start-Sleep -Seconds 3
+  $next.Refresh()
+  $opened = $opened -and -not $next.HasExited
+  [void]$next.CloseMainWindow()
+}
+$ended = Wait-Until 20 { -not (Get-Process $name -ErrorAction SilentlyContinue) }
+if (-not $opened) { throw 'Harbor did not open again after quitting' }
+if (-not $ended) { throw 'Harbor was still running 20 s after its last window was closed' }
+
+$survived = -not $server.HasExited
+if ($survived) { $server.Kill() }
+if (-not $survived) { throw 'Harbor ended a stremio-server it did not start' }
+Write-Host 'the other stremio-server was left alone'
 
 Write-Host '== uninstall'
 Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait

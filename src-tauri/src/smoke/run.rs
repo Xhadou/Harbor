@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 use super::hands::{self, Button, Hands};
 use super::pixels::{self, Findings, Photo};
-use super::{Fault, Request};
+use super::{places, Fault, Part, Request};
 use crate::fullscreen::FullscreenState;
 use crate::mpv::MpvState;
 use crate::pip::PipState;
@@ -75,7 +75,11 @@ pub(crate) fn start(app: &AppHandle) {
         }
         eprintln!("[harbor::smoke] finished");
         match app.get_webview_window("main") {
-            Some(window) if request.fault.is_none() && report.error.is_none() => {
+            Some(window)
+                if request.fault.is_none()
+                    && request.part == Part::Picture
+                    && report.error.is_none() =>
+            {
                 hands::close(&app, &Hands { window: &window }).await;
             }
             _ => app.exit(0),
@@ -94,6 +98,9 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
         .ok_or("no monitor")?;
     let screen = *monitor.size();
     report.screen = Some((screen.width, screen.height));
+    if request.part == Part::Places {
+        return places::run(app, &window, request, &mut report.checks).await;
+    }
     let scale = window.scale_factor().map_err(|e| e.to_string())?;
     let size = |share: f64| PhysicalSize {
         width: ((f64::from(screen.width) * share) as u32).max((960.0 * scale) as u32),
@@ -102,20 +109,7 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     let text = |e: tauri::Error| e.to_string();
 
     window.set_size(size(0.7)).map_err(text)?;
-    window
-        .set_position(PhysicalPosition { x: 0, y: 0 })
-        .map_err(text)?;
-    window.eval(control_page()).map_err(text)?;
-
-    let args = serde_json::json!({
-        "url": request.clip,
-        "embed": true,
-        "extraOptions": "keepaspect=no",
-    });
-    let args = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    crate::mpv::mpv_start(app.clone(), app.state::<MpvState>(), args).await?;
-    tokio::time::sleep(SETTLE).await;
-
+    play(app, &window, request).await?;
     let mut take = Take {
         app,
         window: &window,
@@ -188,6 +182,27 @@ const SHOW_APP: &str = r#"(() => {
   delete document.documentElement.dataset.mpvEmbed;
   dispatchEvent(new Event("resize"));
 })()"#;
+
+/// Clears the page away and starts the clip under it.
+pub(super) async fn play(
+    app: &AppHandle,
+    window: &WebviewWindow,
+    request: &Request,
+) -> Result<(), String> {
+    window
+        .set_position(PhysicalPosition { x: 0, y: 0 })
+        .map_err(|e| e.to_string())?;
+    window.eval(control_page()).map_err(|e| e.to_string())?;
+    let args = serde_json::json!({
+        "url": request.clip,
+        "embed": true,
+        "extraOptions": "keepaspect=no",
+    });
+    let args = serde_json::from_value(args).map_err(|e| e.to_string())?;
+    crate::mpv::mpv_start(app.clone(), app.state::<MpvState>(), args).await?;
+    tokio::time::sleep(SETTLE).await;
+    Ok(())
+}
 
 struct Take<'a> {
     app: &'a AppHandle,
@@ -321,7 +336,7 @@ fn break_video(app: &AppHandle, fault: Fault) -> Result<(), String> {
 
 /// Copies the window's inside from the screen itself, so it holds what a person would see:
 /// the page, the video and whatever Windows made of the two.
-fn photo(window: &WebviewWindow) -> Result<Photo, String> {
+pub(super) fn photo(window: &WebviewWindow) -> Result<Photo, String> {
     use windows::Win32::Foundation::{POINT, RECT};
     use windows::Win32::Graphics::Gdi::{
         BitBlt, ClientToScreen, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject,
@@ -402,7 +417,7 @@ fn photo(window: &WebviewWindow) -> Result<Photo, String> {
     })
 }
 
-fn save(photo: &Photo, path: &Path) -> Result<(), String> {
+pub(super) fn save(photo: &Photo, path: &Path) -> Result<(), String> {
     image::save_buffer(
         path,
         &photo.rgb,
