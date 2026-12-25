@@ -39,7 +39,6 @@ private struct OwnHome: View {
         .pulls(art: art) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
-        .onChange(of: Reach.shared.on) { _, on in if on { app.refreshHome() } }
         .animation(Motion.quick, value: bare)
     }
 

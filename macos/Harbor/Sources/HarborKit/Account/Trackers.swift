@@ -188,7 +188,9 @@ public actor Trackers {
             var entries: [String: SigninEntry] = [:]
             for (k, e) in inner {
                 guard let eo = e.object, let t = eo["t"]?.looseInt else { continue }
-                entries[k] = SigninEntry(t: t, v: eo["v"]?.text)
+                var entry = SigninEntry(t: t, v: eo["v"]?.text)
+                entry.lost = eo["lost"]?.bool == true
+                entries[k] = entry
             }
             out[p] = entries
         }
@@ -199,7 +201,7 @@ public actor Trackers {
         var doc = JSON.Object()
         for (p, m) in all.sorted(by: { $0.key < $1.key }) {
             var inner = JSON.Object()
-            for (k, e) in m.sorted(by: { $0.key < $1.key }) { inner[k] = ["t": JSON(e.t), "v": JSON(e.v)] }
+            for (k, e) in m.sorted(by: { $0.key < $1.key }) { inner[k] = e.lost ? ["t": JSON(e.t), "v": JSON(e.v), "lost": true] : ["t": JSON(e.t), "v": JSON(e.v)] }
             doc[p] = .object(inner)
         }
         to.set(JSON.object(doc).serialized, for: key)
@@ -280,6 +282,10 @@ public actor Trackers {
         signins()[serving(profile, t)]?[t.key]?.v.flatMap { MacSession.decode(t, $0, malApp: malApp) }
     }
 
+    /// The connection is out only because its token was refused, most often spent by another device: the newer one comes
+    /// with the account, and what waits for it waits on.
+    public func isLost(_ profile: String, _ t: Tracker) -> Bool { signins()[serving(profile, t)]?[t.key].map { $0.v == nil && $0.lost } ?? false }
+
     /// `quiet`: the tracker refused this Mac's copy, often because another device refreshed first and
     /// holds the live token. Cleared here only, keeping its old time, so the newer one from the vault
     /// replaces it (account-signins.ts expireQuietly).
@@ -287,7 +293,9 @@ public actor Trackers {
         var all = signins()
         var mine = all[owner] ?? [:]
         let at = quiet ? mine[t.key]?.t ?? 0 : now()
-        mine[t.key] = SigninEntry(t: at, v: s.map { MacSession.encode(t, $0, nowMs: now(), malApp: malApp) })
+        var entry = SigninEntry(t: at, v: s.map { MacSession.encode(t, $0, nowMs: now(), malApp: malApp) })
+        entry.lost = quiet && s == nil
+        mine[t.key] = entry
         all[owner] = mine
         writeMap(secrets, Self.signinsKey, all)
         if !quiet { changed(owner) }
@@ -507,11 +515,12 @@ public actor Trackers {
         return told
     }
 
-    /// Sends what a tracker didn't get while it couldn't be reached. Whatever is left is kept.
+    /// Sends what a tracker didn't get while it couldn't be reached. Whatever is left is kept; only what is for an account
+    /// that isn't the one connected any more goes.
     public func sendWaiting(_ profile: String, _ t: Tracker) async {
         for w in waiting.of(profile, t) {
             guard let s = session(profile, t), serving(profile, t) == w.owner, w.name == nil || s.username == nil || s.username == w.name else {
-                if session(profile, t) != nil { waiting.settle(profile, t, w.target) }
+                if !isLost(profile, t) || serving(profile, t) != w.owner { waiting.settle(profile, t, w.target) }
                 continue
             }
             // Trakt knows a stop it already has; Simkl's history takes one twice without counting it again.
@@ -526,7 +535,8 @@ public actor Trackers {
         }
     }
 
-    public func anyWaiting(_ profile: String) -> Bool { [Tracker.trakt, .simkl].contains { !waiting.of(profile, $0).isEmpty } }
+    /// Not what waits for a new sign-in: that is another device's to bring, or the viewer's to make.
+    public func anyWaiting(_ profile: String) -> Bool { [Tracker.trakt, .simkl].contains { !waiting.of(profile, $0).isEmpty && !isLost(profile, $0) } }
 
     private func tell(_ owner: String, _ t: Tracker, _ s: TrackerSession, _ path: String, _ body: JSON.Object, _ action: String) async -> Told {
         do {

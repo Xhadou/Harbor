@@ -148,6 +148,9 @@ struct AnimeListsTests {
         #expect(total == 12)
         #expect(entry == ListEntry(progress: 0, completed: false, rewatching: true, planning: true, repeatCount: 2))
         #expect(ListPlan.malEntry(try JSON(parsing: "{}").object!) == (0, nil))
+        for (word, shelved) in [("dropped", true), ("on_hold", true), ("watching", false)] {
+            #expect(ListPlan.malEntry(["my_list_status": ["status": .string(word)]]).entry?.shelved == (shelved ? word : nil))
+        }
         #expect(ListPlan.malSavedEpisodes(try JSON(parsing: #"{"num_episodes_watched":5}"#).object!) == 5)
     }
 
@@ -163,6 +166,7 @@ struct AnimeListsTests {
             sequel: MediaNode(id: 11, episodes: 12, finished: false, entry: ListEntry(progress: 3, planning: true))
         ))
         #expect(ListPlan.mediaNode(try JSON(parsing: #"{"episodes":3}"#).object!) == nil)
+        #expect(ListPlan.mediaNode(["id": 1, "mediaListEntry": ["status": "PAUSED"]])?.entry?.shelved == "PAUSED")
         #expect(ListPlan.savedProgress(try JSON(parsing: #"{"SaveMediaListEntry":{"progress":4}}"#).object) == 4)
         #expect(ListPlan.savedProgress(nil) == nil)
     }

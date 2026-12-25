@@ -21,6 +21,8 @@ public struct StremioAPI: Sendable {
     private let http: HTTPClient
     private let api: String
     let now: @Sendable () -> Int
+    /// Each library as it was last read, by its key: what is in it, and since when it is so.
+    private let read = Locked<[String: [String: (at: String, item: LibItem?)]]>([:])
 
     public init(http: HTTPClient = URLSessionHTTP(), api: String = StremioAPI.api, now: @escaping @Sendable () -> Int = nowMs) {
         self.http = http; self.api = api; self.now = now
@@ -47,18 +49,30 @@ public struct StremioAPI: Sendable {
         (try? await call("getUser", ["authKey": .string(authKey)]))?.object
     }
 
+    /// Asks for each title's time first, and then only for those that changed since the last time.
     public func library(_ authKey: String) async throws -> [LibItem] {
         let meta = try await call("datastoreMeta", ["authKey": .string(authKey), "collection": "libraryItem"])
         guard let rows = meta.array else { throw unexpectedAnswer() }
-        let ids = try rows.map { row -> JSON in
+        let all = try rows.map { row -> (id: String, at: String?) in
             guard let id = row[0]?.text else { throw unexpectedAnswer() }
-            return .string(id)
+            return (id, row[1]?.text)
         }
-        if ids.isEmpty { return [] }
-        let items = try await call("datastoreGet", ["authKey": .string(authKey), "collection": "libraryItem", "ids": .array(ids), "all": true])
-        guard let list = items.array else { throw unexpectedAnswer() }
-        return list.compactMap(LibItem.init(json:))
+        let had = read.withLock { $0[authKey] }, new = all.filter { $0.at == nil || had?[$0.id]?.at != $0.at }
+        var next = had ?? [:], found: [String: LibItem] = [:]
+        if !new.isEmpty {
+            let items = try await call("datastoreGet", ["authKey": .string(authKey), "collection": "libraryItem", "ids": .array(new.map { .string($0.id) }), "all": .bool(had == nil)])
+            guard let list = items.array else { throw unexpectedAnswer() }
+            for i in list.compactMap(LibItem.init(json:)) { found[i.id] = i }
+            for r in new { next[r.id] = (r.at ?? "", found[r.id]) }
+        }
+        let there = Set(all.map(\.id)), kept = next.filter { there.contains($0.key) }
+        read.withLock { $0[authKey] = kept }
+        return all.compactMap { kept[$0.id]?.item }
     }
+
+    /// Written from here: asked for whole the next time, whatever its time says.
+    func changed(_ authKey: String, _ ids: [String]) { read.withLock { all in for id in ids { all[authKey]?[id] = nil } } }
+    public func forgetLibraries() { read.withLock { $0 = [:] } }
 
     /// The stored library item for `id`, whole.
     func stored(_ authKey: String, _ id: String) async throws -> JSON.Object? {
@@ -68,6 +82,7 @@ public struct StremioAPI: Sendable {
     }
 
     func put(_ authKey: String, _ item: JSON.Object) async throws {
+        defer { changed(authKey, [item["_id"]?.text ?? ""]) }
         _ = try await call("datastorePut", ["authKey": .string(authKey), "collection": "libraryItem", "changes": [.object(item)]])
     }
 

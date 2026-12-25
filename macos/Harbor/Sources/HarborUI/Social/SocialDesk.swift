@@ -162,6 +162,7 @@ final class SocialDesk {
     func counts() async -> WatchedCounts? {
         guard let p = app.active, p.isPrimary else { return nil }
         let places = await app.vault.privatePlaces(p.syncId), marks = await app.vault.watchedMarks(p.syncId)
+        guard app.active?.syncId == p.syncId, app.libraryIsOurs else { return nil }
         return WatchedCounts.of(library: app.library, marks: marks, places: places)
     }
 

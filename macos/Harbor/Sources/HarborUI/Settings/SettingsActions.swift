@@ -33,7 +33,10 @@ extension AppModel {
         let user = await vault.stremioLogin(holder(p))?.user
         let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
         guard active?.syncId == p.syncId else { return }
+        let came = connections.contains { $0.value.connected && center.connections[$0.key]?.connected != true }
         if center.connections != connections { center.connections = connections }
+        // What waited for a sign-in that wasn't taken any more.
+        if came { watching.send() }
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }
@@ -303,11 +306,13 @@ extension AppModel {
     }
 
     func readShelf() async {
-        guard let shelf = await addonShelf() else { return }
+        guard let p = active, let shelf = await addonShelf() else { return }
         do {
             let list = try await shelf.read()
+            guard active?.syncId == p.syncId else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date(); center.here = addonsHere(besides: shelf.stremio ? list : nil) }
         } catch {
+            guard active?.syncId == p.syncId else { return }
             if center.shelf == nil { center.shelf = [] }
             center.here = addonsHere(besides: shelf.stremio ? center.shelf : nil)
             center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
@@ -319,18 +324,22 @@ extension AppModel {
     /// is never written over. One change waits for the one before.
     @discardableResult
     func changeAddons(quietly: Bool = false, _ change: @escaping ([JSON.Object]) -> [JSON.Object]?) async -> Bool {
+        // It is this profile's shelf, whoever is on by the time it is its turn.
+        guard let p = active else { return false }
         let earlier = center.shelfTurn
+        @MainActor func still() -> Bool { active?.syncId == p.syncId }
         let me = Task {
             _ = await earlier?.value
-            guard let shelf = await addonShelf() else { return false }
-            let shown = center.shelf
-            @MainActor func show(_ l: [JSON.Object]?) { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = l } }
+            let shelf = await shelf(of: holder(p))
+            let shown = still() ? center.shelf : nil
+            @MainActor func show(_ l: [JSON.Object]?) { if still() { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = l } } }
             if let next = shown.flatMap(change) { show(next) }
             do {
                 let before = try await shelf.read()
                 guard let next = change(before), next != before else { show(before); return false }
                 show(next)
                 try await shelf.write(before: before, next: next)
+                guard still() else { return true }
                 // What was taken off doesn't come back from this Mac's own list.
                 let kept = Set(next.compactMap(AddonManager.urlOf))
                 for a in before where !kept.contains(AddonManager.urlOf(a) ?? "") { dropHere(a) }
@@ -338,7 +347,7 @@ extension AppModel {
                 return true
             } catch {
                 show(shown)
-                if !quietly { center.say(tr("Couldn't save the change. Try again."), bad: true) }
+                if !quietly, still() { center.say(tr("Couldn't save the change. Try again."), bad: true) }
                 return false
             }
         }
