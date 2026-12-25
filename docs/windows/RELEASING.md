@@ -75,7 +75,7 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    ```
 
    The notices are in the installer. The matching source goes beside it, made from the same commit
-   (Python 3.14 or later; about 1.5 GB of downloads the first time):
+   (Python 3.14 or later; about 1 GB of downloads the first time):
 
    ```sh
    cargo fetch --manifest-path src-tauri/Cargo.toml --locked
