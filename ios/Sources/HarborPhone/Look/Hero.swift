@@ -220,7 +220,7 @@ struct HeroFacts: View {
     var body: some View {
         let known = app.extras.hero.facts[title.id], genres = title.genres.isEmpty ? known?.genres ?? [] : title.genres
         let words = [title.isMovie ? tr("Movie") : tr("TV show")]
-            + heroFacts(when: known?.when ?? title.releaseInfo, length: lengthShown(known?.length ?? title.runtime), genres: genres.prefix(2).map(GenreNames.shown))
+            + heroFacts(when: (known?.when ?? title.releaseInfo).map(LineWords.years), length: lengthShown(known?.length ?? title.runtime), genres: genres.prefix(2).map(GenreNames.shown))
         Text(verbatim: words.joined(separator: " · ")).font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72))
             .multilineTextAlignment(.center).lineLimit(size.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
             .contentTransition(.opacity).padding(.horizontal, Theme.inset)

@@ -27,10 +27,14 @@ enum Theme {
 /// A page's large name. iOS begins it at the bar's margin, which on a narrow phone is a little outside of everything that stands under it.
 @MainActor
 public enum PageNames {
+    /// So far the bar's margin lies outside of the page's.
+    private(set) static var beyond: CGFloat = 4
+
     public static func lineUp(on screen: CGSize) {
         let bar = UINavigationBar.appearance(), style = NSMutableParagraphStyle()
-        style.firstLineHeadIndent = Theme.inset - (min(screen.width, screen.height) < 414 ? 16 : 20)
-        style.headIndent = style.firstLineHeadIndent
+        beyond = Theme.inset - (min(screen.width, screen.height) < 414 ? 16 : 20)
+        style.firstLineHeadIndent = beyond
+        style.headIndent = beyond
         bar.largeTitleTextAttributes = [.paragraphStyle: style]
     }
 }

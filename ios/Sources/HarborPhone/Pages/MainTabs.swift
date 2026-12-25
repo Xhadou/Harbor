@@ -8,6 +8,7 @@ struct MainTabs: View {
     /// The film whose page is up. One in the small window has none, and runs on: only the player ends it.
     @State private var film: PlaybackRequest?
     @Environment(\.scenePhase) private var phase
+    @Environment(\.verticalSizeClass) private var upright
 
     var body: some View {
         let places = Set(app.places)
@@ -42,7 +43,8 @@ struct MainTabs: View {
     /// The model lays the sources over its pages; that is the only one of them it keeps itself here.
     private var sources: Binding<OpenSources?> {
         Binding {
-            guard film == nil, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
+            // After a film they wait till the phone stands again: come up lying, they fill the page and nothing closes them.
+            guard film == nil, upright != .compact, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
             return OpenSources(id: top.id, request: r)
         } set: { if $0 == nil, !app.playerCovers, app.pages.last?.isSources == true { app.back() } }
     }
@@ -127,12 +129,14 @@ struct StepPage: View {
 /// The profile that is on: Settings, and who is watching. A child has only the way out.
 struct MeButton: View {
     @Environment(AppModel.self) private var app
+    /// The bar keeps ten points free around it: out to where everything on the page ends.
+    private var out: CGFloat { PageNames.beyond - 10 }
     var body: some View {
         if let p = app.active {
             if p.kid {
-                Menu { Button(tr("Switch profile"), systemImage: "arrow.left.arrow.right") { app.switchProfile() } } label: { Face(profile: p, size: 34) }.accessibilityLabel(p.name)
+                Menu { Button(tr("Switch profile"), systemImage: "arrow.left.arrow.right") { app.switchProfile() } } label: { Face(profile: p, size: 34).padding(.trailing, out) }.accessibilityLabel(p.name)
             } else {
-                Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
+                Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34).padding(.trailing, out) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
             }
         }
     }

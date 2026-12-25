@@ -46,8 +46,14 @@ private struct Films: View {
         .task { await load() }
     }
 
+    /// The picture of the tile it was opened from stays: another one after it would be a jump.
+    private var art: String? {
+        let usual = found?.backdrop ?? app.browse?.sagas.art(saga)
+        return Portraits.shared.wide(Portraits.id(saga), or: usual, app.browse) ?? usual
+    }
+
     private var head: some View {
-        Banner(url: found?.backdrop ?? app.browse?.sagas.art(saga), height: tall) {
+        Banner(url: art, height: tall) {
             VStack(spacing: 10) {
                 Text(saga.name).font(.largeTitle.bold()).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
                 Text((found?.parts.count ?? app.browse?.sagas.count(saga)).map { tr("{count} films", ["count": $0]) } ?? " ").font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).contentTransition(.opacity)
