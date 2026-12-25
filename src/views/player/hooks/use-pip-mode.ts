@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { exitAnyFullscreen } from "@/lib/fullscreen-state";
+import { isWindowsDesktop } from "@/lib/platform";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { useSettings } from "@/lib/settings";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
@@ -131,6 +133,8 @@ export function usePipMode(params: {
         if (document.fullscreenElement) {
           await document.exitFullscreen().catch(() => {});
         }
+        // A small window cannot fill the screen, nor should an empty one stay behind the video.
+        if (isWindowsDesktop()) await exitAnyFullscreen();
         await invoke(detached ? "pip_window_enter" : "window_pip_enter");
       }
     } catch (e) {
