@@ -171,7 +171,7 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     save(&photo(&window)?, &request.out.join("scrolling.png"))?;
     hands.rest_on_scroll_bar(8.0).await?;
     save(&photo(&window)?, &request.out.join("scroll-bar.png"))?;
-    hands::try_scroll_bar(&hands, &mut take.report.checks).await?;
+    hands::try_scroll_bar(&hands, &request.out, &mut take.report.checks).await?;
     window.set_size(size(0.85)).map_err(text)?;
     tokio::time::sleep(SETTLE).await;
     hands::try_window(&hands, &mut take.report.checks).await

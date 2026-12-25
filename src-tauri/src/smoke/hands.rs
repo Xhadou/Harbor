@@ -167,15 +167,19 @@ impl Hands<'_> {
     }
 
     async fn scroll_bar(&self) -> Outcome<ScrollBar> {
+        let answer = self.asks(SCROLL_BAR).await?;
+        serde_json::from_str(&answer).map_err(|_| format!("nothing scrolls on this page: {answer}"))
+    }
+
+    async fn asks(&self, question: &str) -> Outcome<String> {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
         self.window
-            .eval_with_callback(SCROLL_BAR, move |answer| {
+            .eval_with_callback(question, move |answer| {
                 let _ = tx.send(answer);
             })
             .map_err(text)?;
         let answer = tokio::time::timeout(ANSWER * 3, rx.recv()).await;
-        let answer = answer.ok().flatten().ok_or("the page did not answer")?;
-        serde_json::from_str(&answer).map_err(|_| format!("nothing scrolls on this page: {answer}"))
+        Ok(answer.ok().flatten().ok_or("the page did not answer")?)
     }
 
     pub(super) async fn press(&self, button: Button) -> Outcome<()> {
@@ -250,7 +254,11 @@ const SCROLL_BAR: &str = r#"(() => {
 
 /// Drags the scroll bar's thumb up. It is thin and lies against the edge that also resizes the
 /// window, so each distance a person would aim at is tried: 3 px is on the line as it is drawn.
-pub(super) async fn try_scroll_bar(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Outcome<()> {
+pub(super) async fn try_scroll_bar(
+    hands: &Hands<'_>,
+    out: &std::path::Path,
+    checks: &mut Vec<Check>,
+) -> Outcome<()> {
     let window = hands.window;
     let before = (
         window.outer_position().map_err(text)?,
@@ -276,6 +284,80 @@ pub(super) async fn try_scroll_bar(hands: &Hands<'_>, checks: &mut Vec<Check>) -
         all && after == before,
         format!("{}; window {before:?} to {after:?}", seen.join(", ")),
     ));
+    if !all {
+        why_not(hands, out).await?;
+    }
+    Ok(())
+}
+
+/// What the page hears of the press, and under which conditions the scroll bar is found: on this
+/// page or a plain one, with and without what Harbor lays over it.
+async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
+    const PREPARE: &str = r#"(() => {
+      window.heard = [];
+      for (const type of ["pointerdown", "mousedown", "pointerup", "pointercancel", "lostpointercapture", "scroll"])
+        window.addEventListener(type, (e) => {
+          const note = [type, String(e.target?.className ?? "").slice(0, 40), e.clientX, e.clientY];
+          window.heard.push(note);
+          setTimeout(() => note.push(e.defaultPrevented), 0);
+        }, true);
+      const page = document.querySelector("[data-sign-in-page]");
+      const plain = document.createElement("div");
+      plain.className = "plain";
+      plain.style.cssText = "position:fixed;inset:0;z-index:235;overflow-y:auto;background:#222";
+      plain.innerHTML = "<div style='height:774px'>plain</div>";
+      document.body.append(plain);
+      window.arrange = (how) => {
+        const show = (e, on) => (e.style.display = on ? "" : "none");
+        show(plain, how.includes("plain"));
+        plain.style.right = how.includes("inset") ? "100px" : "0";
+        show(page, !how.includes("plain"));
+        show(document.querySelector(".window-edges"), !how.includes("no-edges"));
+        show(document.querySelector(".windows-shell"), !how.includes("no-shell"));
+        page.toggleAttribute("data-tauri-drag-region", !how.includes("no-drag"));
+        for (const e of [plain, page]) {
+          e.style.scrollbarWidth = how.includes("wide") ? "auto" : "";
+          e.style.scrollbarColor = how.includes("wide") ? "silver transparent" : "";
+          e.scrollTop = 0;
+        }
+      };
+      return document.elementsFromPoint(innerWidth - 6, innerHeight * 0.6)
+        .map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`);
+    })()"#;
+    const TRIES: [&str; 9] = [
+        "as-it-is",
+        "plain",
+        "plain-inset",
+        "plain-wide",
+        "no-edges",
+        "no-shell",
+        "no-drag",
+        "wide",
+        "plain-wide-no-shell",
+    ];
+    eprintln!("[harbor::smoke] at the bar: {}", hands.asks(PREPARE).await?);
+    for name in TRIES {
+        hands
+            .window
+            .eval(format!("arrange('{name}')"))
+            .map_err(text)?;
+        tokio::time::sleep(ANSWER).await;
+        hands.scroll().await?;
+        hands.scroll().await?;
+        hands.scroll().await?;
+        let from = hands.scroll_bar().await?.top;
+        let place = hands.rest_on_scroll_bar(6.0).await?;
+        let photo = super::run::photo(hands.window)?;
+        super::run::save(&photo, &out.join(format!("bar-{name}-soon.png")))?;
+        // Long enough for any widening, before the press.
+        tokio::time::sleep(ANSWER * 2).await;
+        let photo = super::run::photo(hands.window)?;
+        super::run::save(&photo, &out.join(format!("bar-{name}.png")))?;
+        hands.drag(place, (0, -60)).await?;
+        let to = hands.scroll_bar().await?.top;
+        let heard = hands.asks("JSON.stringify(window.heard.splice(0))").await?;
+        eprintln!("[harbor::smoke] {name} at {place:?}: {from:.0} to {to:.0}, {heard}");
+    }
     Ok(())
 }
 
