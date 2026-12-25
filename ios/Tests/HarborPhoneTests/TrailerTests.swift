@@ -1,7 +1,9 @@
+import AVFoundation
 import CoreVideo
 import Foundation
-import HarborKit
+@testable import HarborKit
 import Testing
+import UIKit
 @testable import HarborPhone
 
 /// Trailers kept in memory; `nil` is there for nobody, and one that isn't listed fails.
@@ -9,9 +11,20 @@ private actor Reels: TrailerSource {
     private let has: [String: String?]
     private let lasts: TimeInterval, takes: Duration
     private(set) var asked: [String] = []
-    init(_ has: [String: String?], lasts: TimeInterval = 3600, takes: Duration = .zero) { self.has = has; self.lasts = lasts; self.takes = takes }
+    /// Each question as it comes, and what a `held` answer waits for.
+    nonisolated let asks: AsyncStream<String>
+    private let ask: AsyncStream<String>.Continuation, gate: AsyncStream<Void>, opens: AsyncStream<Void>.Continuation
+    init(_ has: [String: String?], lasts: TimeInterval = 3600, takes: Duration = .zero, held: Bool = false) {
+        self.has = has; self.lasts = lasts; self.takes = takes
+        (asks, ask) = AsyncStream.makeStream()
+        (gate, opens) = AsyncStream.makeStream()
+        if !held { opens.finish() }
+    }
+    func answers() { opens.finish() }
     func address(of id: String) async throws -> TrailerAddress? {
         asked.append(id)
+        ask.yield(id)
+        for await _ in gate {}
         if takes > .zero { try await Task.sleep(for: takes) }
         guard let found = has[id] else { throw URLError(.badServerResponse) }
         return found.map { TrailerAddress(id: id, url: URL(string: "\($0)?n=\(asked.count)")!, until: .now.addingTimeInterval(lasts)) }
@@ -155,6 +168,64 @@ struct TrailerStageTests {
         way.app = app
         way.startOver()
         #expect(stage.loud == nil && app.trailer == nil)
+    }
+}
+
+@MainActor @Suite(.timeLimit(.minutes(1)))
+struct TrailerPressTests {
+    private func who(_ name: String) -> Profile { Profile(syncId: "t_\(UUID().uuidString)", name: name, color: "#60a5fa", isPrimary: name == "A") }
+
+    /// Pressed, and `then` this happens while an address is looked for, which is found or not.
+    private func pressed(found: Bool, _ then: (AppModel, UIView) -> Void) async -> AppModel {
+        let shelf = Reels(found ? ["a": "file:///nothing/a.m3u8"] : [:], held: true), player = TrailerPlayer(book: TrailerBook(shelf, limit: .seconds(60)))
+        let app = AppModel(), window = UIWindow(), button = UIView()
+        app.active = who("A")
+        window.addSubview(button)
+        async let over: Void = player.press(TitleRef(id: "tt1", type: "movie", name: "One"), on: "tt1", from: button, app) { ["a"] }
+        for await _ in shelf.asks { break }
+        then(app, button)
+        await shelf.answers()
+        await over
+        return app
+    }
+
+    @Test func whoeverStaysIsTold() async {
+        #expect(await pressed(found: false) { _, _ in }.desk.question != nil)
+    }
+
+    @Test(arguments: [true, false]) func whoeverHasGoneOnIsLeftAlone(found: Bool) async {
+        let gone = await pressed(found: found) { _, button in button.removeFromSuperview() }
+        #expect(gone.trailer == nil && gone.desk.question == nil)
+        let other = await pressed(found: found) { app, _ in app.active = who("B") }
+        #expect(other.trailer == nil && other.desk.question == nil)
+        var s = AddonStream(addonId: "test", addonName: "Test")
+        s.url = "file:///nothing.mkv"; s.title = "Two 1080p"
+        let source = ScoredStream(parsed: StreamParser.parse(s), score: 0, reasons: [], tier: .rough)
+        let film = await pressed(found: found) { app, _ in app.play(source, for: SourcesRequest(title: TitleRef(id: "tt2", type: "movie", name: "Two"), videoId: "tt2"), meta: nil, others: []) }
+        #expect(film.playback != nil)
+        #expect(film.trailer == nil && film.desk.question == nil)
+        film.closePlayer()
+    }
+
+    @MainActor private final class Page { var up = true }
+
+    /// Its address leads to nothing, and another one takes its time.
+    @Test func itIsLetGoOfWhileAnotherAddressIsLookedFor() async throws {
+        let first = TrailerAddress(id: "a", url: try #require(URL(string: "file:///nothing/a.m3u8")), until: .distantFuture)
+        let shelf = Reels(["a": nil], held: true), player = TrailerPlayer(book: TrailerBook(shelf, limit: .seconds(60))), film = AVPlayer(playerItem: AVPlayerItem(url: first.url))
+        let page = Page()
+        async let failed = player.fails(film, first, ["a"], on: "tt1", within: .milliseconds(50)) { page.up }
+        for await _ in shelf.asks { break }
+        page.up = false
+        #expect(await !failed)
+        await shelf.answers()
+    }
+
+    /// Whether the first one fails or never says a word.
+    @Test func itSaysSoWhereThereIsNoOtherAddress() async throws {
+        let first = TrailerAddress(id: "a", url: try #require(URL(string: "file:///nothing/a.m3u8")), until: .distantFuture)
+        let player = TrailerPlayer(book: TrailerBook(Reels(["a": nil])))
+        #expect(await player.fails(AVPlayer(playerItem: AVPlayerItem(url: first.url)), first, ["a"], on: "tt1", within: .milliseconds(50)) { true })
     }
 }
 
