@@ -372,6 +372,11 @@ html[data-player-quiet] .window-buttons {
   z-index: 2147483601;
   pointer-events: none;
 }
+/* A layer each. In one together they would lie over the whole window, and the browser would
+   no longer find the scroll bars under it. */
+.window-edges > * {
+  will-change: transform;
+}
 
 /* ── While a page changes ────────────────────────────────────────────────── */
 
