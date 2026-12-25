@@ -1,0 +1,123 @@
+name: windows-build
+
+# Builds Harbor for Windows and runs its native tests. It signs and publishes nothing and
+# uses no secrets.
+on:
+  push:
+    branches:
+      - windows-app
+  workflow_dispatch:
+    inputs:
+      full-optimisation:
+        description: Build with the optimisation a release has (much slower)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HARBOR_EDITION: windows
+  NODE_OPTIONS: --max-old-space-size=6144
+  CARGO_FLAGS: --no-default-features --features plugins,silero-vad
+  # Line numbers in a debug build are of no use here and fill the disk and the cache.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  test:
+    name: Native tests
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache mpv
+        uses: actions/cache@v4
+        with:
+          path: |
+            src-tauri/libmpv
+            src-tauri/binaries/mpv-x86_64-pc-windows-msvc.exe
+          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs') }}
+
+      - name: Fetch mpv
+        run: node scripts/fetch-libmpv.mjs
+
+      - name: Native tests
+        shell: bash
+        env:
+          # The tests bundle nothing.
+          TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
+        run: |
+          mkdir -p dist
+          export PATH="$PWD/src-tauri/libmpv:$PATH"
+          cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --test-threads=1
+
+  installer:
+    name: Installer
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Cache mpv
+        uses: actions/cache@v4
+        with:
+          path: |
+            src-tauri/libmpv
+            src-tauri/binaries/mpv-x86_64-pc-windows-msvc.exe
+          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs') }}
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch mpv, ffmpeg, yt-dlp and fonts
+        run: pnpm run setup
+
+      - name: Use the faster build settings
+        if: ${{ !inputs.full-optimisation }}
+        shell: bash
+        run: |
+          echo "CARGO_PROFILE_RELEASE_LTO=off" >> "$GITHUB_ENV"
+          echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: pnpm tauri build
+
+      - name: Upload the installer and the program
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/harbor.exe
+          retention-days: 7
+          if-no-files-found: error

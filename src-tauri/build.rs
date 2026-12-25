@@ -9,6 +9,27 @@ fn main() {
     // `CARGO_CFG_TARGET_OS` is the platform we're actually building for.
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
 
+    if target_os == "windows" {
+        let libmpv = manifest.join("libmpv");
+        // Watched even while missing, so that fetching them later runs this again.
+        println!("cargo:rerun-if-changed={}", libmpv.join("mpv.lib").display());
+        println!("cargo:rerun-if-changed={}", libmpv.join("libmpv-2.dll").display());
+        println!("cargo:rustc-link-search=native={}", libmpv.display());
+        if std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default() == "msvc" {
+            // Only the app binary gets tauri_build's Common-Controls v6 manifest, so a
+            // statically bound comctl32 leaves every cargo test binary unable to start.
+            println!("cargo:rustc-link-arg=delayimp.lib");
+            println!("cargo:rustc-link-arg=/DELAYLOAD:comctl32.dll");
+            // The main thread runs the window event loop, and WebView2 nests that loop
+            // while a second window is created. On the default 1 MB reserve that nesting
+            // overflowed the stack and took the process down with no panic to catch.
+            println!("cargo:rustc-link-arg=/STACK:16777216,1048576");
+        }
+    }
+
+    // The Swift package can only be built on a Mac, so the crate that builds it is only
+    // a dependency there (Cargo.toml).
+    #[cfg(target_os = "macos")]
     if target_os == "macos" {
         // Release builds must link the closure staged by
         // `python3 scripts/macos-bundle-libmpv.py prepare`, whose libmpv already
@@ -80,6 +101,5 @@ fn main() {
         println!("cargo:rerun-if-changed=../macos/HarborNative/Package.swift");
     }
 
-    let _ = manifest;
     tauri_build::build()
 }

@@ -1,0 +1,17 @@
+{
+  "identifier": "app.harbor.windows",
+  "bundle": {
+    "targets": ["nsis"],
+    "resources": {
+      "resources/capstan/": null,
+      "libmpv/libmpv-2.dll": "libmpv-2.dll",
+      "binaries/mpv-x86_64-pc-windows-msvc.exe": "mpv.exe"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

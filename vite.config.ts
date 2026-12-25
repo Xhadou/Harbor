@@ -4,6 +4,7 @@ import { defineConfig, type Plugin, type ViteDevServer, type HttpProxy } from "v
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import pkg from "./package.json" with { type: "json" };
+import { desktopEdition } from "./scripts/tauri-args.mjs";
 
 declare const process: { env: Record<string, string | undefined>; platform: string };
 
@@ -51,9 +52,9 @@ function servePublicMediapipe() {
 // Files under public/ that only those sections load, plus four nothing loads at all
 // (pdfjs/ is copied there by scripts/pdfjs-assets.mjs for a reader that is gone; ort/ is a
 // second copy of what lib/face bundles itself; nosources.png and chest-open.png have no
-// reference left). The no-SIMD MediaPipe build is for engines older than any the Mac edition
-// runs on.
-const PUBLIC_LEFT_OUT_OF_MAC_EDITION = [
+// reference left). The no-SIMD MediaPipe build is for engines older than any these editions
+// run on.
+const PUBLIC_LEFT_OUT_OF_DESKTOP_EDITIONS = [
   "pdfjs",
   "ort",
   "nosources.png",
@@ -96,16 +97,16 @@ function removeUnmentionedFiles(outDir: string, dir: string): void {
 }
 
 /**
- * Leaves out of the Mac edition what its missing sections would have used: the files under
- * public/ only they load, and the pictures and models their code imported. The build writes
- * an imported file to disk when it reads the import, before it knows whether the code around
- * it survives, so dropping the code alone leaves the files.
+ * Leaves out of the Mac and Windows editions what their missing sections would have used: the
+ * files under public/ only they load, and the pictures and models their code imported. The
+ * build writes an imported file to disk when it reads the import, before it knows whether the
+ * code around it survives, so dropping the code alone leaves the files.
  */
-function macEditionDiet(): Plugin {
+function desktopEditionDiet(): Plugin {
   let outDir = "dist";
   let assetsDir = "assets";
   return {
-    name: "harbor-mac-edition-diet",
+    name: "harbor-desktop-edition-diet",
     apply: "build",
     enforce: "post",
     configResolved(config) {
@@ -113,7 +114,7 @@ function macEditionDiet(): Plugin {
       assetsDir = config.build.assetsDir;
     },
     closeBundle() {
-      for (const path of PUBLIC_LEFT_OUT_OF_MAC_EDITION) {
+      for (const path of PUBLIC_LEFT_OUT_OF_DESKTOP_EDITIONS) {
         rmSync(`${outDir}/${path}`, { recursive: true, force: true });
       }
       removeUnmentionedFiles(outDir, `${outDir}/${assetsDir}`);
@@ -124,11 +125,11 @@ function macEditionDiet(): Plugin {
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
-  // The Mac edition leaves some files under public/ out of the build output. A build made
-  // on a Mac is that edition unless HARBOR_EDITION says otherwise; the native side follows
-  // in scripts/tauri.mjs.
-  const edition = process.env.HARBOR_EDITION ?? (process.platform === "darwin" ? "mac" : "full");
-  const lean = !android && edition === "mac";
+  // The Mac and Windows editions leave some files under public/ out of the build output. A
+  // build made on either is that edition unless HARBOR_EDITION says otherwise; the native
+  // side follows in scripts/tauri.mjs.
+  const edition = process.env.HARBOR_EDITION ?? desktopEdition(process.platform);
+  const lean = !android && edition !== "full";
   return {
     staged: { "*": "vp check --fix" },
     plugins: [
@@ -136,7 +137,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       silenceMediapipeSourcemap(),
       servePublicMediapipe(),
-      ...(lean ? [macEditionDiet()] : []),
+      ...(lean ? [desktopEditionDiet()] : []),
     ],
     clearScreen: false,
     define: {

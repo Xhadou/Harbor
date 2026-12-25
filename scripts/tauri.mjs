@@ -2,14 +2,16 @@
 // Preserve the usual pnpm tauri interface.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { addMacEditionArgs, shouldBuildMacEdition } from "./tauri-args.mjs";
+import { addDesktopEditionArgs, desktopEdition, shouldBuildDesktopEdition } from "./tauri-args.mjs";
 
 const require = createRequire(import.meta.url);
 const cli = require.resolve("@tauri-apps/cli/tauri.js");
-const macEdition = shouldBuildMacEdition(process.platform, process.argv.slice(2), process.env);
-const args = macEdition ? addMacEditionArgs(process.argv.slice(2)) : process.argv.slice(2);
+const ownEdition = shouldBuildDesktopEdition(process.platform, process.argv.slice(2), process.env);
+const args = ownEdition ? addDesktopEditionArgs(process.argv.slice(2)) : process.argv.slice(2);
 // The frontend build Tauri starts reads the same choice (vite.config.ts).
-const env = macEdition ? { ...process.env, HARBOR_EDITION: "mac" } : process.env;
+const env = ownEdition
+  ? { ...process.env, HARBOR_EDITION: desktopEdition(process.platform) }
+  : process.env;
 
 const child = spawn(process.execPath, [cli, ...args], {
   stdio: "inherit",
