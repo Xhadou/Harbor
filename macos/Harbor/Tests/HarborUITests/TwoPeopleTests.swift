@@ -94,11 +94,13 @@ extension Households {
             let web = try await house.serve(), set = try await house.tv(web)
             #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
             if next == .ownLogin { #expect(try await set.vault.writeStremio(p.syncId, authKey: "k2", user: [:])) }
+            // His place in it is on the account too: a mark takes that away first.
+            if press == .film || press == .removed { await house.watch("tt1", 1_000_000, me, set) }
             let app = try await house.app(web, on: me)
             for (who, token) in [(me, "his"), (p, "hers")] { await app.trackers.save(who.syncId, .trakt, TrackerSession(access: token, refresh: "r", expiresAt: nowMs() + 30 * 86_400_000, username: token)) }
             let card = try #require(app.home.continueWatching.first { $0.id == "tt1" })
 
-            cloud.withLock { $0.holds = press == .show ? "/meta/series/" : "/sync/v1/push" }
+            cloud.withLock { $0.holds = press == .show ? "/meta/series/" : press == .dropped ? "/datastorePut" : "\(me.syncId):sealed.watching" }
             var dropping: Task<DropLeft?, Never>?
             switch press {
             case .film: app.markFilm(card.title, true)
@@ -111,7 +113,9 @@ extension Households {
             try await house.until { app.phase == .main && app.libraryIsOurs && !app.homeLoading }
             let library = app.library, films = app.watchedFilms, home = app.home, places = app.watching.places
             #expect(library.map(\.id).sorted() == (next == .ownLogin ? ["tt1", "tt6"] : next == .onTheOwners ? ["tt1", "tt2"] : []))
-            #expect(cloud.withLock { $0.puts.isEmpty })
+            let early = cloud.withLock { $0.puts }
+            // Only the answer is held of what goes to Stremio at once.
+            #expect(early == (press == .dropped ? ["k"] : []))
 
             cloud.withLock { $0.holds = nil }
             try await house.until { !cloud.withLock { $0.puts.isEmpty } }
@@ -120,7 +124,8 @@ extension Households {
             await app.progressSaved()
             try await Task.sleep(for: .milliseconds(100))
             let (put, trakt) = heard.withLock { ($0.put, $0.trakt) }
-            #expect(cloud.withLock { $0.puts } == ["k"] && put.map { $0["_id"]?.string } == [press == .show ? "tt7" : "tt1"])
+            let puts = cloud.withLock { $0.puts }
+            #expect(puts == ["k"] && put.map { $0["_id"]?.string } == [press == .show ? "tt7" : "tt1"], "\(puts) \(put.map(\.serialized))")
             let state = try #require(put.first?["state"])
             switch press {
             case .film: #expect(state["timesWatched"]?.looseInt == 1 && state["timeOffset"]?.looseInt == 0)
@@ -130,7 +135,10 @@ extension Households {
             #expect(trakt == (press == .film || press == .show ? ["Bearer his"] : []))
 
             #expect(app.library == library && app.watchedFilms == films && app.home == home && app.watching.places == places && app.saying == nil)
-            #expect(HomeContent.cached(p.syncId)?.continueWatching.map(\.id) == home.continueWatching.map(\.id))
+            // Kept beside the rest, a moment later.
+            func kept() -> Bool { HomeContent.cached(p.syncId)?.continueWatching.map(\.id) == home.continueWatching.map(\.id) }
+            for _ in 0..<500 where !kept() { try await Task.sleep(for: .milliseconds(10)) }
+            #expect(kept())
             let marks = await app.vault.watchedMarks(p.syncId), waits = await app.vault.waiting(p.syncId)
             #expect(waits == 0 && marks.movies.isEmpty && marks.episodes.isEmpty && app.watching.waiting.all.isEmpty)
 

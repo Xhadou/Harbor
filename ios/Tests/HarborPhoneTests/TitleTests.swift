@@ -141,7 +141,9 @@ struct ChildTests {
         // What is said goes again after a moment, on a busy Mac before anybody has looked.
         let said = OSAllocatedUnfairLock(initialState: false)
         withObservationTracking { _ = app.saying } onChange: { said.withLock { $0 = true } }
+        // One after the other: of two presses that wait, only the last counts.
         way.open(rated, from: nil)
+        for _ in 0..<250 where !said.withLock({ $0 }) && way.steps[.home]?.isEmpty != false { try? await Task.sleep(for: .milliseconds(20)) }
         app.showSources(SourcesRequest(title: rated, videoId: rated.id))
         for _ in 0..<250 where !said.withLock({ $0 }) && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
         for _ in 0..<20 { await Task.yield() }
