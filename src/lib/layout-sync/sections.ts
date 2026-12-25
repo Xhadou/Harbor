@@ -1,6 +1,7 @@
 // Concrete modules, never the @/lib/profile-sync barrel. The barrel re-exports
 // ProfileSyncRunner, which imports this layer's register module, so going through it
 // would close a cycle whose only protection is evaluation order.
+import { dropFromQueue, queueEntries } from "@/lib/profile-sync/queue";
 import { registerSection } from "@/lib/profile-sync/sections";
 import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
@@ -11,6 +12,7 @@ import { vaultKeysSection, vaultLinkSection } from "@/lib/profile-sync/vault-key
 import { devicesSection } from "@/lib/profile-sync/sessions";
 import { privateSections } from "./private-sections";
 import type { Settings } from "@/lib/settings";
+import { repairSettings } from "./settings-repair";
 import { layoutWired, readSettingsFor, writeSettingsFor } from "./store";
 
 /**
@@ -70,6 +72,12 @@ const plainSettingsSection: SectionAdapter = {
     const patch = pickKnownSettings(value, DEFAULT_SETTINGS, carries(profileId));
     return writeSettingsFor(profileId, patch as Partial<Settings>);
   },
+  repair: (profileId, value, arriving) => {
+    const settings = readSettingsFor(profileId);
+    if (!settings) return null;
+    const mine = pickKnownSettings(settings, DEFAULT_SETTINGS, carries(profileId));
+    return repairSettings(profileId, mine, value, DEFAULT_SETTINGS, arriving);
+  },
 };
 
 export function registerLayoutSections(): void {
@@ -82,6 +90,8 @@ export function registerLayoutSections(): void {
     registerSection(section, adapter);
   }
   registerSection("settings", plainSettingsSection);
+  // Only the TV Settings page ever sent this one, and it no longer does (settings-repair.ts).
+  for (const { key } of queueEntries()) if (key.endsWith(":playerlayout")) dropFromQueue(key);
   registerSection("vault", vaultSection);
   registerSection("vaultkeys", vaultKeysSection);
   registerSection("vaultlink", vaultLinkSection);

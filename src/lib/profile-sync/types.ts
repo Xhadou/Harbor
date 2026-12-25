@@ -71,6 +71,15 @@ export type PushResponse = {
   results: PushResult[];
 };
 
+export type Arriving = {
+  /** This device has seen that revision before. */
+  seen: boolean;
+  /** A change made here waits to be sent. */
+  queued: boolean;
+  /** Whether `value` is what this device last agreed on with the account. */
+  agreed: (value: unknown) => boolean;
+};
+
 /**
  * A section without `merge` is replaced whole on pull. That is deliberate for every
  * layout section: two row orderings cannot be merged into a third ordering that either
@@ -84,6 +93,11 @@ export type SectionAdapter = {
   /** Return false to say the value could not be applied, which withholds its rev so the next pull retries. */
   write: (profileId: string, value: unknown) => void | boolean;
   merge?: (local: unknown, incoming: unknown) => unknown;
+  /**
+   * Asked as a document arrives. An answer is written instead of it, and what this device then
+   * holds is sent. Null: the document is taken in like any other.
+   */
+  repair?: (profileId: string, value: unknown, arriving: Arriving) => unknown;
   /** The server stored this value as it was sent. */
   accepted?: (profileId: string, value: unknown) => void;
   /**
