@@ -4188,6 +4188,7 @@
  "Profile details not available.": "تفاصيل الملف الشخصي غير متوفرة.",
  "Profile file has no chrome config.": "لا يحتوي ملف الملف الشخصي على إعدادات chrome.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "الملف الشخصي مقفل. أدخل رمز PIN المكوّن من 4 أرقام للمتابعة.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "الملف الشخصي مقفل. استخدم {face} أو أدخل رمز PIN المكوّن من 4 أرقام للمتابعة.",
  "Profile linked to publicmetadb.com/u/{username}": "Profile linked to publicmetadb.com/u/{username}",
  "Profile name": "اسم الملف الشخصي",
  "Profiles": "الملفات الشخصية",

@@ -26,7 +26,7 @@ struct ProfileTests {
     private let child = Profile(syncId: "t_\(UUID().uuidString)", name: "Child", color: "#60a5fa", isPrimary: false, kid: true)
     private let keys = FaceMemory()
 
-    private func door(looks: Bool = true) -> FaceDoor { FaceDoor(keys: keys) { looks ? LAContext() : nil } }
+    private func door(looks: Bool = true) -> FaceDoor { FaceDoor(keys: keys) { _ in looks } }
     @discardableResult private func allow(_ door: FaceDoor, _ p: Profile) -> Bool { door.allow(app, p, typed: door.stamp(app, p)) }
 
     // MARK: PINs

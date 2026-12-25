@@ -161,8 +161,9 @@ struct WhoFace: View {
 }
 
 private struct WhoLock: View {
+    var open = false
     var body: some View {
-        Image(systemName: "lock.fill").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.ink)
+        Image(systemName: open ? "lock.open.fill" : "lock.fill").contentTransition(.symbolEffect(.replace)).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.ink)
             .frame(width: 28, height: 28).background(Theme.canvas, in: .circle)
             .overlay(Circle().strokeBorder(Theme.ink.opacity(0.14), lineWidth: 1))
             .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
@@ -428,6 +429,11 @@ struct PinView: View {
     let landed: (String, CGRect) -> Void
     @State private var forgot = false
     @State private var shown = false
+    /// Its lock is seen open before the profile comes.
+    @State private var unlocked = false
+    @State private var leaving = false
+    @State private var finger: String?
+    private var door: FaceDoor { .shared }
 
     var body: some View {
         VStack(spacing: 28) {
@@ -437,7 +443,7 @@ struct PinView: View {
                     landed(profile.syncId, r)
                 }
                 .opacity(away ? 0 : 1)
-                .overlay(alignment: .bottomTrailing) { WhoLock().modifier(Arrives(waits: away)) }
+                .overlay(alignment: .bottomTrailing) { WhoLock(open: unlocked).animation(Motion.quick, value: unlocked).modifier(Arrives(waits: away)) }
             ZStack {
                 if forgot {
                     ForgotPin(model: model, profile: profile, done: { model.comeIn(profile, from: places.at[WhoPlaces.pin]) }, back: { forgot = false }).transition(.opacity)
@@ -445,12 +451,17 @@ struct PinView: View {
                     VStack(spacing: 28) {
                         VStack(spacing: 8) {
                             Text(tr("Enter {name}'s PIN", ["name": profile.name])).font(.system(size: 34, weight: .semibold)).foregroundStyle(Theme.ink)
-                            Text(tr("Profile is locked. Enter the 4-digit PIN to continue.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
+                            Text(finger.map { tr("Profile is locked. Use {face} or enter the 4-digit PIN to continue.", ["face": $0]) } ?? tr("Profile is locked. Enter the 4-digit PIN to continue.")).font(Typeface.lead).foregroundStyle(Theme.inkMuted)
                         }
                         .multilineTextAlignment(.center)
-                        PinEntry(check: { model.tryPin(profile, $0, from: places.at[WhoPlaces.pin]) }, waitMs: { model.pinWaitMs(profile) })
+                        PinEntry(check: { typed in
+                            let answer = model.provePin(profile, typed)
+                            if answer == .right { unlock() }
+                            return answer
+                        }, waitMs: { model.pinWaitMs(profile) }, open: unlocked)
+                        if let finger { FingerPane(model: model, profile: profile, name: finger, opened: unlock, ended: { withAnimation(Motion.quick) { self.finger = nil } }).transition(.opacity) }
                         HStack(spacing: 28) {
-                            Button(tr("common.back"), action: back).keyboardShortcut(.cancelAction)
+                            Button(tr("common.back"), action: leave).keyboardShortcut(.cancelAction)
                             Button(tr("Forgot PIN?")) { forgot = true }
                         }
                         .buttonStyle(QuietButtonStyle())
@@ -463,6 +474,24 @@ struct PinView: View {
         .padding(48)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(Motion.quick, value: forgot)
-        .onAppear { withAnimation(.easeOut(duration: 0.36).delay(0.08)) { shown = true } }
+        .onAppear {
+            if door.isOn(model, profile) { finger = FaceDoor.kind?.name }
+            withAnimation(.easeOut(duration: 0.36).delay(0.08)) { shown = true }
+        }
+    }
+
+    private func leave() {
+        guard !away, !unlocked else { return }
+        leaving = true
+        back()
+    }
+
+    private func unlock() {
+        guard !unlocked, !leaving, !forgot else { return }
+        unlocked = true
+        Task {
+            try? await Task.sleep(for: Motion.unlock)
+            model.comeIn(profile, from: places.at[WhoPlaces.pin])
+        }
     }
 }

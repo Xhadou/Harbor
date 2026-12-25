@@ -4183,6 +4183,7 @@
  "Profile details not available.": "프로필 세부 정보를 확인할 수 없습니다.",
  "Profile file has no chrome config.": "프로필 파일에 chrome 설정이 없습니다.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "프로필이 잠겨 있습니다. 계속하려면 4자리 PIN을 입력하세요.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "프로필이 잠겨 있습니다. 계속하려면 {face}를 사용하거나 4자리 PIN을 입력하세요.",
  "Profile linked to publicmetadb.com/u/{username}": "프로필이 publicmetadb.com/u/{username}에 연결됨",
  "Profile name": "프로필 이름",
  "Profiles": "프로필",

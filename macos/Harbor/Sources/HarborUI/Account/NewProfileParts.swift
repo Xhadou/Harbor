@@ -34,6 +34,7 @@ private struct FormPage<Content: View>: View {
 /// "PIN & sidebar locks".
 struct ProfileSecurity: View {
     let form: ProfileForm
+    @State private var finger: (name: String, symbol: String)?
 
     var body: some View {
         let locked = form.pin != nil, n = form.draft.lockedTabs.count
@@ -51,6 +52,17 @@ struct ProfileSecurity: View {
                 }
                 .padding(14).background(Theme.ink.opacity(0.04), in: .rect(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(PanelLook.edgeSoft, lineWidth: 1).allowsHitTesting(false))
+                if locked, let finger {
+                    HStack(spacing: 12) {
+                        CardMark(symbol: finger.symbol, lit: form.finger)
+                        CardWords(title: tr("Use {face}", ["face": finger.name]), text: tr("Everyone whose face or finger opens this device could open the profile too."))
+                        WhiteSwitch(on: form.finger) { form.finger.toggle() }
+                    }
+                    .padding(14).background(Theme.ink.opacity(0.04), in: .rect(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(PanelLook.edgeSoft, lineWidth: 1).allowsHitTesting(false))
+                    .contentShape(Rectangle()).onTapGesture { form.finger.toggle() }.spot("pin.finger", radius: 12) { form.finger.toggle() }
+                    .transition(.opacity)
+                }
                 Card(on: false, id: "tabs", inset: 14, press: { form.go(.tabs) }) {
                     HStack(spacing: 12) {
                         CardMark(symbol: "checkmark.shield", lit: locked && n > 0)
@@ -61,6 +73,7 @@ struct ProfileSecurity: View {
                 }
             }
         }
+        .onAppear { finger = FaceDoor.kind }
     }
 
     private func clear() { withAnimation(Motion.quick) { form.pin = nil } }

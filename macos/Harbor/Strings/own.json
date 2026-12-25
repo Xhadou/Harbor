@@ -12390,5 +12390,22 @@
     "es": "Sin ella no se conocen las edades recomendadas y aquí no se puede mostrar nada. Un padre o una madre puede añadirla en los ajustes de su propio perfil.",
     "tr": "Anahtar olmadan yaş sınırları bilinmez ve burada hiçbir şey gösterilemez. Bir ebeveyn, kendi profilindeki Ayarlar'dan ekleyebilir.",
     "vi": "Không có khóa này thì không biết độ tuổi phù hợp và không thể hiển thị gì ở đây. Phụ huynh có thể thêm khóa trong Cài đặt, trên hồ sơ của mình."
+  },
+  "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": {
+    "ar": "الملف الشخصي مقفل. استخدم {face} أو أدخل رمز PIN المكوّن من 4 أرقام للمتابعة.",
+    "zh": "个人资料已锁定。请使用 {face} 或输入 4 位 PIN 以继续。",
+    "fr": "Le profil est verrouillé. Utilisez {face} ou saisissez le code PIN à 4 chiffres pour continuer.",
+    "de": "Profil gesperrt. Nutze {face} oder gib die 4-stellige PIN ein, um fortzufahren.",
+    "hi": "प्रोफ़ाइल लॉक है। जारी रखने के लिए {face} इस्तेमाल करें या 4 अंकों का PIN दर्ज करें।",
+    "id": "Profil terkunci. Gunakan {face} atau masukkan PIN 4 digit untuk melanjutkan.",
+    "it": "Il profilo è bloccato. Usa {face} o inserisci il PIN di 4 cifre per continuare.",
+    "ja": "プロフィールはロックされています。続行するには{face}を使うか、4桁のPINを入力してください。",
+    "ko": "프로필이 잠겨 있습니다. 계속하려면 {face}를 사용하거나 4자리 PIN을 입력하세요.",
+    "pl": "Profil jest zablokowany. Użyj {face} lub wprowadź 4-cyfrowy PIN, aby kontynuować.",
+    "pt": "O perfil está bloqueado. Use {face} ou digite o PIN de 4 dígitos para continuar.",
+    "ru": "Профиль заблокирован. Используйте {face} или введите 4-значный PIN, чтобы продолжить.",
+    "es": "El perfil está bloqueado. Usa {face} o introduce el PIN de 4 dígitos para continuar.",
+    "tr": "Profil kilitli. Devam etmek için {face} kullan veya 4 haneli PIN'i gir.",
+    "vi": "Hồ sơ đã bị khóa. Dùng {face} hoặc nhập mã PIN 4 chữ số để tiếp tục."
   }
 }

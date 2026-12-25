@@ -545,13 +545,6 @@ public final class AppModel {
 
     public enum PinAnswer: Equatable { case right, wrong, wait(Int) }
 
-    /// Checks a typed PIN against the wait the wrong tries have earned.
-    func tryPin(_ p: Profile, _ pin: String, from: CGRect? = nil) -> PinAnswer {
-        let answer = provePin(p, pin)
-        if answer == .right { comeIn(p, from: from) }
-        return answer
-    }
-
     public func pinWaitMs(_ p: Profile) -> Int { pinGuard.waitMs(p.syncId, parent: hasParentPin(p)) }
 
     public func cancelPin() { go(.who) }

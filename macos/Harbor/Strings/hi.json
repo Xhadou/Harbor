@@ -4183,6 +4183,7 @@
  "Profile details not available.": "प्रोफ़ाइल विवरण उपलब्ध नहीं हैं।",
  "Profile file has no chrome config.": "प्रोफ़ाइल फ़ाइल में chrome कॉन्फ़िगरेशन नहीं है।",
  "Profile is locked. Enter the 4-digit PIN to continue.": "प्रोफ़ाइल लॉक है। जारी रखने के लिए 4 अंकों का PIN दर्ज करें।",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "प्रोफ़ाइल लॉक है। जारी रखने के लिए {face} इस्तेमाल करें या 4 अंकों का PIN दर्ज करें।",
  "Profile linked to publicmetadb.com/u/{username}": "प्रोफ़ाइल publicmetadb.com/u/{username} से जुड़ी है",
  "Profile name": "प्रोफ़ाइल का नाम",
  "Profiles": "प्रोफ़ाइलें",

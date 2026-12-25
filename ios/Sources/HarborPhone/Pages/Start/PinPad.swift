@@ -74,7 +74,7 @@ struct DigitPad: View {
         let pin = digits
         Task {
             // The last dot is seen before the page answers.
-            try? await Task.sleep(for: .milliseconds(140))
+            try? await Task.sleep(for: Motion.digit)
             let answer = check(pin)
             digits = ""
             if answer != .right { wrong += 1; System.announce(wait() > 0 ? tooMany((wait() + 999) / 1000) : tr("Wrong PIN")) }

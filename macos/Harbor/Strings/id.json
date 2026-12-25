@@ -4183,6 +4183,7 @@
  "Profile details not available.": "Detail profil tidak tersedia.",
  "Profile file has no chrome config.": "File profil tidak memiliki konfigurasi chrome.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "Profil terkunci. Masukkan PIN 4 digit untuk melanjutkan.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "Profil terkunci. Gunakan {face} atau masukkan PIN 4 digit untuk melanjutkan.",
  "Profile linked to publicmetadb.com/u/{username}": "Profil ditautkan ke publicmetadb.com/u/{username}",
  "Profile name": "Nama profil",
  "Profiles": "Profil",

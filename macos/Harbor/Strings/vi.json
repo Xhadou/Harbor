@@ -4183,6 +4183,7 @@
  "Profile details not available.": "Không có thông tin hồ sơ.",
  "Profile file has no chrome config.": "Tệp hồ sơ không có cấu hình chrome.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "Hồ sơ đã bị khóa. Nhập mã PIN 4 chữ số để tiếp tục.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "Hồ sơ đã bị khóa. Dùng {face} hoặc nhập mã PIN 4 chữ số để tiếp tục.",
  "Profile linked to publicmetadb.com/u/{username}": "Hồ sơ được liên kết tới publicmetadb.com/u/{username}",
  "Profile name": "Tên hồ sơ",
  "Profiles": "Hồ sơ",

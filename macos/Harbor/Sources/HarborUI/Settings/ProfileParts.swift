@@ -98,6 +98,8 @@ struct ProfileFields: View {
     let model: AppModel
     let profile: Profile
     var whole = false
+    /// What this Mac knows a finger by, if it does.
+    @State private var finger: String?
     @State private var limitOpener = MenuOpener()
 
     private var id: String { profile.syncId }
@@ -193,6 +195,13 @@ struct ProfileFields: View {
                         Button(has ? tr("Change") : tr("Set PIN"), action: newPin).buttonStyle(.setting)
                     }
                 }
+                if !kid, has, let finger {
+                    let on = FaceDoor.shared.isOn(model, profile)
+                    SettingLine(id: "pin.finger", title: tr("Use {face}", ["face": finger]), desc: tr("Everyone whose face or finger opens this device could open the profile too."),
+                                press: { setFinger(!on) }, step: { setFinger($0 > 0) }) {
+                        WhiteSwitch(on: on) { setFinger(!on) }
+                    }
+                }
                 if kid, has {
                     SettingLine(id: "pin.opens", title: tr("Also ask before opening"),
                                 desc: opens ? tr("This profile opens only with the PIN.") : tr("Anyone can open this profile without a PIN."),
@@ -202,6 +211,7 @@ struct ProfileFields: View {
                 }
             }
             .animation(Motion.quick, value: has)
+            .onAppear { finger = FaceDoor.kind?.name }
             if !profile.kid { SettingHeading(group: tr("Lock sidebar tabs")).padding(.top, 14) }
             SettingLines {
                 if !profile.kid {
@@ -225,6 +235,19 @@ struct ProfileFields: View {
     private func setOpens(_ on: Bool) {
         let model = model, p = profile
         Task { await model.setPinOpens(p, on) }
+    }
+
+    /// Allowed only by who knows the PIN.
+    private func setFinger(_ on: Bool) {
+        let model = model, p = profile, door = FaceDoor.shared
+        guard on != door.isOn(model, p) else { return }
+        guard on else { return door.forbid(p) }
+        model.center.ask { close in
+            PinPad(model: model, profile: p, title: tr("Enter {name}'s PIN", ["name": p.name]), note: tr("Everyone whose face or finger opens this device could open the profile too."), done: {
+                close()
+                door.allow(model, p, typed: door.stamp(model, p))
+            }, cancel: close)
+        }
     }
 
     private func newPin() {

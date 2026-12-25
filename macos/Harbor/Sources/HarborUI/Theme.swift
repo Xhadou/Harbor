@@ -89,6 +89,10 @@ public enum Motion {
     /// Screen to screen (sign-in, picker, Home).
     public static let screen = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.55)
     public static let quick = Animation.timingCurve(0.3, 0, 0.1, 1, duration: 0.24)
+    /// How long a PIN's last dot is looked at before the page answers.
+    public static let digit = Duration.milliseconds(320)
+    /// How long a profile's lock is seen open before the profile comes.
+    public static let unlock = Duration.milliseconds(480)
     /// What stands in for a movement under Reduce Motion: a short fade.
     public static let reduced = Animation.easeInOut(duration: 0.2)
 

@@ -4169,6 +4169,7 @@
  "Profile details not available.": "Profil ayrıntıları kullanılamıyor.",
  "Profile file has no chrome config.": "Profil dosyasında arayüz yapılandırması yok.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "Profil kilitli. Devam etmek için 4 haneli PIN'i girin.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "Profil kilitli. Devam etmek için {face} kullan veya 4 haneli PIN'i gir.",
  "Profile linked to publicmetadb.com/u/{username}": "Profil publicmetadb.com/u/{username} adresine bağlı",
  "Profile name": "Profil adı",
  "Profiles": "Profiller",

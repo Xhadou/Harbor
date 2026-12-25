@@ -50,6 +50,8 @@ public enum Motion {
     static let screen = Animation.smooth(duration: 0.5)
     static let quick = Animation.smooth(duration: 0.26)
     static let press = Animation.snappy(duration: 0.22)
+    /// How long a PIN's last dot is looked at before the page answers.
+    public static let digit = Duration.milliseconds(320)
     /// What stands in for a movement under Reduce Motion: a short fade.
     static let reduced = Animation.easeInOut(duration: 0.2)
 

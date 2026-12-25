@@ -10,7 +10,9 @@ final class ProfileForm {
     /// A picture of its own; it stays on this Mac.
     var picture: Data? { didSet { shown = picture.flatMap(SystemPicture.init(data:)) } }
     private(set) var shown: SystemPicture?
-    var pin: String?
+    var pin: String? { didSet { if pin == nil { finger = false } } }
+    /// A finger may stand in for it on this Mac.
+    var finger = false
     /// A child's PIN is asked for on the way in too.
     var opens = true
     var bring = ProfileBring()

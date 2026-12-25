@@ -85,6 +85,7 @@ private struct RootPages: View {
         .modifier(ComesBack(model: model))
         .overlay(alignment: .bottomTrailing) { UpdateSpot(quiet: model.playback != nil).id(model.language) }
         .modifier(CurfewGuard(model: model))
+        .modifier(DoorsSettle(app: model))
         .disabled(model.adding != nil || model.viewing != nil || model.picturing != nil && model.phase == .main)
         .modifier(OverApp(model: model))
         .modifier(AppKeys(model: model))

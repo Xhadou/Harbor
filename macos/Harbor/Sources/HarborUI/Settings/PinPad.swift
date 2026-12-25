@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Four cells typed from the keyboard, checked on the fourth digit (pin-entry.tsx): used by the
+/// Four cells typed from the keyboard, checked once the fourth is seen filled (pin-entry.tsx): used by the
 /// picker's lock, the one before Settings, and to set or change a PIN.
 struct PinEntry: View {
     /// What the four digits come to. Asked for anew after each answer that isn't `.right`.
@@ -9,8 +9,11 @@ struct PinEntry: View {
     var waitMs: () -> Int = { 0 }
     /// Said under the cells, in place of "Wrong PIN".
     var wrongText = tr("Wrong PIN")
+    /// Something else opened it: all four stand filled.
+    var open = false
     @State private var digits = ""
     @State private var wrong = false
+    @State private var answering = false
     @State private var shake: CGFloat = 0
     @State private var wait = 0
     @FocusState private var focused: Bool
@@ -46,7 +49,7 @@ struct PinEntry: View {
         }
         .onKeyPress(characters: .decimalDigits, phases: .down) { press in type(press.characters); return .handled }
         .onDeleteKey {
-            if !digits.isEmpty { digits.removeLast() }
+            if !digits.isEmpty, !answering { digits.removeLast() }
             return .handled
         }
         .task(id: wait > 0) {
@@ -59,8 +62,8 @@ struct PinEntry: View {
     }
 
     private func cell(_ i: Int) -> some View {
-        let filled = i < digits.count
-        let current = i == digits.count && wait == 0
+        let filled = open || i < digits.count
+        let current = i == digits.count && wait == 0 && !open
         return RoundedRectangle(cornerRadius: 14)
             .fill(wrong ? Theme.danger.opacity(0.1) : Theme.ink.opacity(current ? 0.1 : 0.06))
             .overlay(
@@ -78,16 +81,24 @@ struct PinEntry: View {
     }
 
     private func type(_ s: String) {
-        guard wait == 0 else { return }
+        guard wait == 0, !answering, !open else { return }
         wrong = false
+        if digits.count == 4 { digits = "" }
         for c in s where digits.count < 4 { if let d = c.wholeNumberValue { digits.append(String(d)) } }
         guard digits.count == 4 else { return }
-        switch check(digits) {
-        case .right: digits = ""
-        case .wrong: failed()
-        case .wait(let ms):
-            failed()
-            wait = ms
+        let typed = digits
+        answering = true
+        Task {
+            try? await Task.sleep(for: Motion.digit)
+            answering = false
+            switch check(typed) {
+            // They stay filled while the page goes.
+            case .right: break
+            case .wrong: failed()
+            case .wait(let ms):
+                failed()
+                wait = ms
+            }
         }
     }
 
@@ -187,7 +198,7 @@ struct ForgotPin: View {
     }
 }
 
-/// Setting a PIN, or changing one: typed, then typed again.
+/// Setting a PIN, or changing one: typed, then typed again. Then the finger that may stand in for it.
 struct NewPin: View {
     let model: AppModel
     let profile: Profile
@@ -195,10 +206,15 @@ struct NewPin: View {
     @State private var first: String?
     @State private var missed = false
     @State private var proved = false
+    /// The PIN that was set, while a finger is offered.
+    @State private var set: String?
+    @State private var finger: (name: String, symbol: String)?
 
     var body: some View {
         ZStack {
-            if model.hasAnyPin(profile), !proved {
+            if let set, let finger {
+                FingerOffer(profile: profile, kind: finger, use: { allow(set) }, close: close).transition(.opacity)
+            } else if model.hasAnyPin(profile), !proved {
                 PinPad(model: model, profile: profile, title: tr("Enter current PIN"), note: tr("Confirm your current PIN, then pick a new one."),
                        done: { proved = true }, cancel: close)
                     .transition(.opacity)
@@ -220,6 +236,8 @@ struct NewPin: View {
         .frame(width: 380)
         .animation(Motion.quick, value: first)
         .animation(Motion.quick, value: proved)
+        .animation(Motion.quick, value: set)
+        .onAppear { finger = profile.kid ? nil : FaceDoor.kind }
     }
 
     private func take(_ typed: String) -> AppModel.PinAnswer {
@@ -233,9 +251,15 @@ struct NewPin: View {
             first = nil
             return .right
         }
-        close()
+        if finger == nil { close() } else { set = typed }
         Task { await model.setPin(profile, typed) }
         return .right
+    }
+
+    /// Not when another device has set a new one meanwhile.
+    private func allow(_ typed: String) {
+        if model.pins.check(profile.syncId, typed) { FaceDoor.shared.allow(model, profile, typed: FaceDoor.shared.stamp(model, profile)) }
+        close()
     }
 }
 

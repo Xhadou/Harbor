@@ -1,4 +1,5 @@
 # The Mac app's files the phone app shares (scripts/share.sh links them).
+Account/FaceDoor.swift
 Account/GateDesk.swift
 Account/Handover.swift
 Account/ProfileActions.swift

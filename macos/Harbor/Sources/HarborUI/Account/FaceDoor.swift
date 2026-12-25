@@ -2,7 +2,7 @@ import HarborKit
 import LocalAuthentication
 import SwiftUI
 
-/// Where the right of a face to stand in for a PIN is kept: per profile, the moment its PIN was set. Never the PIN or its hash.
+/// Where the right of a face, or a finger, to stand in for a PIN is kept: per profile, the moment its PIN was set. Never the PIN or its hash.
 protocol FaceKeys: Sendable {
     /// What is kept, readable without a face.
     var kept: [String: Int] { get }
@@ -14,6 +14,7 @@ protocol FaceKeys: Sendable {
     func clear()
 }
 
+#if os(iOS)
 /// In the keychain, on this phone alone; gone by itself when another face is enrolled or the phone's code is taken off.
 /// Which profiles have one stands beside it, in `names`: the keychain may not say without a face, and what isn't known
 /// couldn't be taken away.
@@ -60,8 +61,45 @@ struct FaceKeychain: FaceKeys {
         SecItemDelete(query() as CFDictionary)
     }
 }
+#else
+/// On this Mac alone, beside a mark of the fingers it knew then: with another one enrolled, or one gone, the mark differs
+/// and nothing opens. (The keychain gives such a lock only to apps with a provisioning profile, which this one hasn't.)
+struct FingerNotes: FaceKeys {
+    private static let list = "fingerPins", marks = "fingerMarks"
+    nonisolated(unsafe) var notes = UserDefaults.standard
+    /// The mark of the fingers the Mac knows.
+    var mark: @Sendable (LAContext?) -> Data? = { c in
+        let c = c ?? LAContext()
+        guard c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return nil }
+        return c.domainState.biometry.stateHash
+    }
 
-/// Face ID in place of a profile's PIN on the way into it, on this phone, once the PIN itself was typed here. It opens
+    var kept: [String: Int] { notes.dictionary(forKey: Self.list) as? [String: Int] ?? [:] }
+    private var known: [String: Data] { notes.dictionary(forKey: Self.marks) as? [String: Data] ?? [:] }
+
+    private func note(_ id: String, _ stamp: Int?, _ mark: Data?) {
+        var stamps = kept, marks = known
+        stamps[id] = stamp; marks[id] = mark
+        notes.set(stamps, forKey: Self.list); notes.set(marks, forKey: Self.marks)
+    }
+
+    func keep(_ id: String, _ stamp: Int) -> Bool {
+        guard let now = mark(nil) else { return false }
+        note(id, stamp, now)
+        return true
+    }
+
+    func open(_ id: String, with face: LAContext) -> Int? {
+        guard let then = known[id], then == mark(face) else { return nil }
+        return kept[id]
+    }
+
+    func drop(_ id: String) { note(id, nil, nil) }
+    func clear() { notes.removeObject(forKey: Self.list); notes.removeObject(forKey: Self.marks) }
+}
+#endif
+
+/// Face ID or Touch ID in place of a profile's PIN on the way into it, on this device, once the PIN itself was typed here. It opens
 /// nothing else: Settings, a child's profile and whatever else asks for a PIN want it typed. A PIN that changes, a
 /// profile that goes and an account that signs out take it with them.
 @MainActor
@@ -70,9 +108,9 @@ final class FaceDoor {
     static let shared = FaceDoor()
     private(set) var kept: [String: Int]
     @ObservationIgnored private let keys: any FaceKeys
-    @ObservationIgnored private let look: @MainActor () async -> LAContext?
+    @ObservationIgnored private let look: @MainActor (LAContext) async -> Bool
 
-    init(keys: any FaceKeys = FaceKeychain(), look: @escaping @MainActor () async -> LAContext? = FaceDoor.look) {
+    init(keys: any FaceKeys = FaceDoor.own, look: @escaping @MainActor (LAContext) async -> Bool = FaceDoor.look) {
         self.keys = keys; self.look = look
         kept = keys.kept
     }
@@ -97,10 +135,12 @@ final class FaceDoor {
 
     private func drop(_ id: String) { keys.drop(id); kept[id] = nil }
 
-    /// Whether a face opened it. Not while wrong tries make the PIN wait.
-    func opens(_ app: AppModel, _ p: Profile) async -> Bool {
-        guard isOn(app, p), app.pinWaitMs(p) == 0, let face = await look() else { return false }
+    /// Whether a face opened it. Not while wrong tries make the PIN wait. `face`: the one a view of the page's own shows.
+    func opens(_ app: AppModel, _ p: Profile, with face: LAContext = LAContext()) async -> Bool {
+        guard isOn(app, p), app.pinWaitMs(p) == 0, await look(face) else { return false }
         let id = p.syncId, keys = keys
+        // It has answered: only read from here on.
+        nonisolated(unsafe) let face = face
         guard let t = await Task.detached(operation: { keys.open(id, with: face) }).value, t == stamp(app, p) else {
             // Another face was enrolled since, or the PIN changed meanwhile.
             drop(id)
@@ -137,19 +177,34 @@ final class FaceDoor {
         return true
     }
 
-    // MARK: The phone's own
+    // MARK: The device's own
 
-    /// Nil where the phone has none set up.
+    /// Nil where the device has none set up, or can't ask now: a Mac with its lid shut, or after too many wrong ones.
     static var kind: (name: String, symbol: String)? {
         let c = LAContext()
         guard c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return nil }
         return c.biometryType == .touchID ? ("Touch ID", "touchid") : ("Face ID", "faceid")
     }
 
-    private static func look() async -> LAContext? {
-        let c = LAContext()
+    #if os(iOS)
+    static let own: any FaceKeys = FaceKeychain()
+    #else
+    static let own: any FaceKeys = FingerNotes()
+    #endif
+
+    private static func look(_ c: LAContext) async -> Bool {
         // The way round it is the PIN, on the page under it.
         c.localizedFallbackTitle = ""
-        return (try? await c.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: tr("Open the profile without typing its PIN."))) == true ? c : nil
+        return (try? await c.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: tr("Open the profile without typing its PIN."))) == true
+    }
+}
+
+/// Keeps what stands in for a PIN in step with the PINs, the profiles and the account there are.
+struct DoorsSettle: ViewModifier {
+    let app: AppModel
+    private struct Doors: Equatable { let pins: Int, there: [String], out: Bool }
+
+    func body(content: Content) -> some View {
+        content.onChange(of: Doors(pins: app.center.pinsChanged, there: app.profiles.map(\.syncId), out: app.phase == .signIn), initial: true) { FaceDoor.shared.settle(app, signedIn: app.harbor.signedIn) }
     }
 }

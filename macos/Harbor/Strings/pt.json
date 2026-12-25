@@ -4192,6 +4192,7 @@
  "Profile details not available.": "Detalhes do perfil não disponíveis.",
  "Profile file has no chrome config.": "O arquivo de perfil não contém a configuração dos elementos da interface.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "O perfil está bloqueado. Digite o PIN de 4 dígitos para continuar.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "O perfil está bloqueado. Use {face} ou digite o PIN de 4 dígitos para continuar.",
  "Profile linked to publicmetadb.com/u/{username}": "Perfil vinculado a publicmetadb.com/u/{username}",
  "Profile name": "Nome do perfil",
  "Profiles": "Perfis",

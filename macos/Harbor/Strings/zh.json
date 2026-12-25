@@ -4183,6 +4183,7 @@
  "Profile details not available.": "无法获取个人资料详情。",
  "Profile file has no chrome config.": "配置方案文件中没有界面配置。",
  "Profile is locked. Enter the 4-digit PIN to continue.": "个人资料已锁定。请输入 4 位 PIN 以继续。",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "个人资料已锁定。请使用 {face} 或输入 4 位 PIN 以继续。",
  "Profile linked to publicmetadb.com/u/{username}": "个人资料已关联到 publicmetadb.com/u/{username}",
  "Profile name": "配置方案名称",
  "Profiles": "个人资料",

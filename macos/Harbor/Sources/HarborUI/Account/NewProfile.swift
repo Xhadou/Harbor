@@ -86,7 +86,10 @@ struct NewProfilePanel: View {
         Task {
             let p = await model.create(form.draft, picture: form.picture, pin: form.pin, opens: form.opens, bring: form.bring)
             form.busy = false
-            if let p { made(p, face) }
+            if let p {
+                if form.finger { FaceDoor.shared.allow(model, p, typed: FaceDoor.shared.stamp(model, p)) }
+                made(p, face)
+            }
         }
     }
 

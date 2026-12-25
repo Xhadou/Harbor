@@ -4183,6 +4183,7 @@
  "Profile details not available.": "プロフィールの詳細を取得できません。",
  "Profile file has no chrome config.": "プロフィールファイルにchrome設定がありません。",
  "Profile is locked. Enter the 4-digit PIN to continue.": "プロフィールはロックされています。続行するには4桁のPINを入力してください。",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "プロフィールはロックされています。続行するには{face}を使うか、4桁のPINを入力してください。",
  "Profile linked to publicmetadb.com/u/{username}": "プロフィールは publicmetadb.com/u/{username} にリンクされています",
  "Profile name": "プロフィール名",
  "Profiles": "プロフィール",

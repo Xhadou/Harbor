@@ -4192,6 +4192,7 @@
  "Profile details not available.": "Сведения профиля недоступны.",
  "Profile file has no chrome config.": "В файле профиля нет конфигурации chrome.",
  "Profile is locked. Enter the 4-digit PIN to continue.": "Профиль заблокирован. Введите 4-значный PIN, чтобы продолжить.",
+ "Profile is locked. Use {face} or enter the 4-digit PIN to continue.": "Профиль заблокирован. Используйте {face} или введите 4-значный PIN, чтобы продолжить.",
  "Profile linked to publicmetadb.com/u/{username}": "Profile linked to publicmetadb.com/u/{username}",
  "Profile name": "Название профиля",
  "Profiles": "Профили",
