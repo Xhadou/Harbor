@@ -51,11 +51,13 @@ final class LaterHome {
         guard let b = app.browse, !b.isKid else { return }
         enter(b)
         let hidden = app.homeArrangement.hidden
-        let specs = app.curatesHome ? b.browsing.homeAnime().onHome : [], want = specs.filter { !hidden.contains($0.key) }
+        let specs = app.curatesHome ? b.browsing.homeAnime() : [], want = specs.filter { !hidden.contains($0.key) }
         guard Date().timeIntervalSince(animeAt) > 21_600 || Set(want.map(\.key)) != Set(anime.map(\.id)) else { return }
         let who = of
         var next: [ShelfRow] = []
         for s in want {
+            // Offered for its place alone.
+            if System.notOnHome.contains(s.key) { next.append(shelf(s, [])); continue }
             let list = (try? await s.fetch(1)) ?? []
             guard !Task.isCancelled, who == of else { return }
             if !list.isEmpty { next.append(shelf(s, list)) } else if let had = anime.first(where: { $0.id == s.key }) { next.append(had) }
@@ -70,7 +72,7 @@ final class LaterHome {
     var hiddenChoices: [HomeChoice] {
         guard let b = app.browse, !b.isKid, app.curatesHome else { return [] }
         let hidden = app.homeArrangement.hidden
-        return b.browsing.homeAnime().onHome.filter { hidden.contains($0.key) }.map { HomeChoice(key: $0.key, name: tr($0.title), addon: nil) }
+        return b.browsing.homeAnime().filter { hidden.contains($0.key) }.map { HomeChoice(key: $0.key, name: tr($0.title), addon: nil) }
     }
 
     // MARK: My List

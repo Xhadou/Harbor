@@ -17,7 +17,11 @@ public actor Tmdb {
     public init(http: HTTPClient = URLSessionHTTP()) { self.http = http }
 
     private func json(_ key: String, _ path: String, _ query: String = "") async -> JSON.Object? {
-        try? await http.getObject("\(Self.api)/\(path)?api_key=\(key)\(query)")
+        try? await ask(key, path, query)
+    }
+
+    private func ask(_ key: String, _ path: String, _ query: String = "") async throws -> JSON.Object {
+        do { return try await http.getObject("\(Self.api)/\(path)?api_key=\(key)\(query)") } catch { throw BrowseFailure.of(error) }
     }
 
     /// `tmdb:movie:550` as ("movie", "550"); nil for any other id.
@@ -33,7 +37,9 @@ public actor Tmdb {
     public func showId(_ key: String, _ meta: Meta) async -> String? { await find(key, meta).flatMap { $0.kind == "tv" ? $0.id : nil } }
 
     /// "movie:550" or "tv:1399" for a title, or nil when TMDB doesn't know it.
-    func find(_ key: String, _ meta: Meta) async -> (kind: String, id: String)? {
+    func find(_ key: String, _ meta: Meta) async -> (kind: String, id: String)? { try? await look(key, meta) }
+
+    private func look(_ key: String, _ meta: Meta) async throws -> (kind: String, id: String)? {
         if let t = Self.tmdbId(meta.id) { return t }
         let kind = meta.type == "movie" ? "movie" : "tv"
         if meta.id.startsWith("tmdb:") {
@@ -45,8 +51,7 @@ public actor Tmdb {
         let tt = source.substringBefore(":")
         let cacheKey = "\(tt):\(meta.type)"
         if let hit = found[cacheKey] { let parts = hit.split(on: ":"); return (parts[0], parts[1]) }
-        guard let hits = await json(key, "find/\(tt)", "&external_source=imdb_id"),
-              let id = hits["\(kind)_results"]?.array?.first?.object?["id"]?.text else { return nil }
+        guard let id = try await ask(key, "find/\(tt)", "&external_source=imdb_id")["\(kind)_results"]?.array?.first?.object?["id"]?.text else { return nil }
         found[cacheKey] = "\(kind):\(id)"
         return (kind, id)
     }
@@ -141,10 +146,12 @@ public actor Tmdb {
         return of(region) ?? of("US")
     }
 
-    /// A title's videos alone, for a card's trailer where the title's own meta carries none.
-    public func videos(_ key: String, _ meta: Meta) async -> [Clip] {
-        guard let (kind, id) = await find(key, meta) else { return [] }
-        return Self.clips(await json(key, "\(kind)/\(id)/videos"))
+    /// A title's videos alone, for a card's trailer where the title's own meta carries none. Throws where TMDB couldn't be asked.
+    public func videos(_ key: String, _ meta: Meta) async throws -> [Clip] {
+        do {
+            guard let (kind, id) = try await look(key, meta) else { return [] }
+            return Self.clips(try await ask(key, "\(kind)/\(id)/videos"))
+        } catch BrowseFailure.refused(let status) where [401, 404].contains(status) { return [] }
     }
 
     /// A title from one of TMDB's lists, as a card that opens its page; `kind` is "movie" or "tv".

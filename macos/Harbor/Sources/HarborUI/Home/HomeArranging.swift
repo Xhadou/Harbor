@@ -11,12 +11,13 @@ extension AppModel {
 
     func curatedRows() async -> [ShelfRow] {
         guard curatesHome, let b = browse, !b.isKid else { return [] }
-        let specs = b.browsing.homeRows().onHome, hidden = homeArrangement.hidden
-        let lists = await b.browsing.firstTitles(specs)
-        return zip(specs, lists).compactMap { s, list in
+        let specs = b.browsing.homeRows(), hidden = homeArrangement.hidden
+        // The ones this Home doesn't have are only offered, so that they keep their place among the others.
+        let lists = Dictionary(zip(specs.onHome.map(\.key), await b.browsing.firstTitles(specs.onHome))) { a, _ in a }
+        return specs.compactMap { s in
             var seen = Set<String>()
-            let items = list.filter { seen.insert($0.id).inserted }.prefix(30).map(TitleRef.init)
-            guard !items.isEmpty || hidden.contains(s.key) else { return nil }
+            let items = (lists[s.key] ?? []).filter { seen.insert($0.id).inserted }.prefix(30).map(TitleRef.init)
+            guard !items.isEmpty || hidden.contains(s.key) || System.notOnHome.contains(s.key) else { return nil }
             return ShelfRow(id: s.key, title: tr(s.title), addon: nil, type: items.first?.type ?? "movie", items: Array(items), key: s.key,
                             whole: CuratedHome.repeating.contains(s.key) ? true : nil)
         }

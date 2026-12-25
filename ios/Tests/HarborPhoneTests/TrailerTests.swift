@@ -50,6 +50,15 @@ struct TrailerBookTests {
         #expect(await book.address(["a"]) != next)
     }
 
+    @Test func whatIsForNobodyHereIsAskedForAgainOnAnotherNetwork() async {
+        let shelf = Reels(["a": nil]), book = TrailerBook(shelf)
+        for _ in 0..<2 { #expect(await book.address(["a"]) == nil) }
+        #expect(await shelf.asked.count == 1)
+        book.moved()
+        #expect(await book.address(["a"]) == nil)
+        #expect(await shelf.asked.count == 2)
+    }
+
     @Test func itGivesUpInTime() async {
         let shelf = Reels(["a": "https://t.example/a"], takes: .seconds(60)), book = TrailerBook(shelf, limit: .milliseconds(150)), from = ContinuousClock.now
         #expect(await book.address(["a"]) == nil)
@@ -85,9 +94,10 @@ struct YouTubeTrailersTests {
         }
     }
 
+    /// Refused twice is a failure, not a trailer that is there for nobody: that would be kept for an hour.
     @Test func aNumberThatIsNoLongerTakenIsRenewedOnce() async throws {
         let web = try await Loopback { r in Self.says(r.path.contains("visitor_id") ? Self.visitor : #"{"playabilityStatus":{"status":"LOGIN_REQUIRED"}}"#) }
-        #expect(try await YouTubeTrailers(base: web.origin).address(of: "abc") == nil)
+        await #expect(throws: (any Error).self) { try await YouTubeTrailers(base: web.origin).address(of: "abc") }
         #expect(web.requests.count { $0.path.contains("visitor_id") } == 2)
         #expect(web.requests.count { $0.path.contains("/player") } == 2)
     }
@@ -101,6 +111,50 @@ struct YouTubeTrailersTests {
     @Test func anAnswerWithoutAPictureIsAFailure() async throws {
         let web = try await Loopback { r in Self.says(r.path.contains("visitor_id") ? Self.visitor : #"{"playabilityStatus":{"status":"OK"},"streamingData":{}}"#) }
         await #expect(throws: (any Error).self) { try await YouTubeTrailers(base: web.origin).address(of: "abc") }
+    }
+}
+
+@MainActor
+struct TrailerStageTests {
+    private let spot = TrailerStage.Spot(place: UUID(), title: "tt1")
+
+    /// The button was pressed before the page came to rest, and both wait for the same trailer.
+    @Test func theOneAskedForKeepsTheOneBehindThePictureFromStarting() async {
+        let shelf = Reels(["a": "https://t.example/a"], takes: .milliseconds(150)), book = TrailerBook(shelf), stage = TrailerStage(book: book)
+        let button = Task { _ = await book.address(["a"]); stage.drop() }
+        for _ in 0..<200 where await shelf.asked.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        // It ends by itself: nothing ends its task here, as a page that is covered would a moment later.
+        await stage.play(in: spot, after: .zero, loud: false) { ["a"] }
+        await button.value
+        #expect(stage.spot == nil && stage.player == nil && !stage.seen)
+        #expect(await shelf.asked == ["a"])
+        // Nor while the one asked for is still open.
+        await stage.play(in: spot, after: .zero, loud: false) { ["a"] }
+        #expect(stage.spot == nil && stage.player == nil)
+    }
+
+    @Test func oneSeenToItsEndInThePlayerIsNotPlayedAgainBehindItsPage() async {
+        let stage = TrailerStage(book: TrailerBook(Reels(["a": "https://t.example/a"])))
+        stage.saw("tt1")
+        var asked = false
+        await stage.play(in: spot, after: .zero, loud: false) { asked = true; return ["a"] }
+        #expect(!asked && stage.ended == ["tt1"])
+    }
+
+    /// What the sign was pressed to is one profile's, and gives way to a new choice in Settings.
+    @Test func theSignIsForgottenWithTheChoiceAndTheProfile() {
+        let app = AppModel(), stage = TrailerStage.shared, way = Way(), before = app.active
+        defer { app.active = before; stage.forget() }
+        app.active = Profile(syncId: "t_\(UUID().uuidString)", name: "A", color: "#60a5fa", isPrimary: true)
+        stage.sound(true)
+        #expect(stage.loud == true)
+        TrailerChoice.shared.set(.muted, app)
+        #expect(stage.loud == nil)
+        stage.sound(true)
+        app.trailer = TrailerRequest(title: TitleRef(id: "tt1", type: "movie", name: "One"), ids: ["a"])
+        way.app = app
+        way.startOver()
+        #expect(stage.loud == nil && app.trailer == nil)
     }
 }
 

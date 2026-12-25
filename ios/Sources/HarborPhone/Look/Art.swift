@@ -41,7 +41,7 @@ struct Art: View {
             .overlay(alignment: keeps) {
                 let here = here
                 // Under the sharp one, which fades in over it.
-                if let early, early.url == first { Image(decorative: early.image, scale: 1).resizable().scaledToFill().transition(.identity) }
+                if let early, early.url == first { Image(decorative: early.image, scale: 1).resizable().scaledToFill().transition(.asymmetric(insertion: .opacity, removal: .identity)) }
                 if let here { Image(decorative: here.image, scale: 1).resizable().scaledToFill().transition(.opacity) }
                 else if early == nil, missing || url == nil, let without {
                     Text(without).font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).minimumScaleFactor(0.7).padding(10)

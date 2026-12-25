@@ -50,6 +50,8 @@ final class Way {
         door.startOver()
         app?.extras.addons.sheet = nil
         app?.desk.close()
+        app?.trailer = nil
+        TrailerStage.shared.forget()
         // Nor is who was signed in on the pages of Trakt, Stremio and the others.
         Task { [forgets] in await forgets() }
     }

@@ -41,7 +41,7 @@ actor YouTubeTrailers: TrailerSource {
     }
 
     func address(of id: String) async throws -> TrailerAddress? {
-        for turn in 0..<2 {
+        for _ in 0..<2 {
             let who = try await caller(), said = try await ask("player", ["videoId": .string(id), "contentCheckOk": true, "racyCheckOk": true], who)
             let status = said["playabilityStatus"]?["status"]?.string
             if status == "OK" {
@@ -51,10 +51,11 @@ actor YouTubeTrailers: TrailerSource {
                 return TrailerAddress(id: id, url: url, until: now().addingTimeInterval(max(30, seconds - 300)))
             }
             // Its number is no longer taken: once more with another.
-            guard status == "LOGIN_REQUIRED", turn == 0 else { return nil }
+            guard status == "LOGIN_REQUIRED" else { return nil }
             visitor = nil
         }
-        return nil
+        // Refused, which says nothing of the trailer itself: another time it may be given.
+        throw Failed()
     }
 
     private func caller() async throws -> String {
@@ -113,8 +114,8 @@ final class TrailerBook {
         return await address(ids)
     }
 
-    /// Addresses are given out for one connection: on another none of them is any good.
-    func moved() { known = [:] }
+    /// Addresses are given out for one connection: on another none of them is any good, and what wasn't shown there may be here.
+    func moved() { known = [:]; none = [:] }
 
     private func first(of ids: [String]) async -> TrailerAddress? {
         for id in ids {

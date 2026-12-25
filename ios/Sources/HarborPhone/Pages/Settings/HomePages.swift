@@ -8,11 +8,11 @@ struct HomeRowsPage: View {
 
     var body: some View {
         let look = app.homeArrangement, by = Dictionary(app.center.homeChoices.map { ($0.key, $0) }) { a, _ in a }
-        let keys = look.ordered(app.center.homeChoices.map(\.key)).filter { by[$0] != nil }
+        let all = look.ordered(app.center.homeChoices.map(\.key)), keys = all.filter { !System.notOnHome.contains($0) }
         List {
             Section {
                 ForEach(keys, id: \.self) { k in if let r = by[k] { line(r, look.renamed[k], look.hidden.contains(k)) } }
-                    .onMove { from, to in move(keys, from, to) }
+                    .onMove { from, to in if !from.contains(to), !from.contains(to - 1) { app.arrangeHome { $0 = Self.moved($0, keys, from, to, among: all) } } }
             } footer: { if !keys.isEmpty { Foot(tr("Tap a row to rename it. Changes show on every device this profile is on.")) } }
             if !keys.isEmpty, look != HomeArrangement(nil) {
                 Section { Button { app.center.confirm(tr("Reset"), tr("Every row goes back to its place and its name."), tr("Reset")) { app.arrangeHome { $0 = HomeArrangement.reset($0) } } } label: { Line(tr("Reset"), danger: true) } }
@@ -42,10 +42,10 @@ struct HomeRowsPage: View {
         }
     }
 
-    private func move(_ keys: [String], _ from: IndexSet, _ to: Int) {
-        guard let at = from.first else { return }
-        let end = to > at ? to - 1 : to
-        if end != at { app.arrangeHome { $0 = HomeArrangement.place($0, keys[at], at: keys[end], among: keys) } }
+    /// One of the `keys` that are listed, dragged. `all` has those of the Mac's Home too: left out, they would lose their place there.
+    static func moved(_ doc: JSON.Object, _ keys: [String], _ from: IndexSet, _ to: Int, among all: [String]) -> JSON.Object {
+        guard let at = from.first else { return doc }
+        return HomeArrangement.place(doc, keys[at], at: keys[to > at ? to - 1 : to], among: all)
     }
 }
 

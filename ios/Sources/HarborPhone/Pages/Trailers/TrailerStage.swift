@@ -19,10 +19,12 @@ final class TrailerStage {
     private(set) var seen = false
     /// How far it is enlarged for its black bars to be cut off.
     private(set) var zoom: CGFloat = 1
-    /// What the sound sign was last pressed to; until then the setting says. Holds while the app runs.
+    /// What the sound sign was last pressed to; until then the setting says. Forgotten with that setting, and with the profile.
     private(set) var loud: Bool?
     /// Seen to the end: not played again by itself.
     private(set) var ended: Set<String> = []
+    /// One that was asked for is open: it alone plays.
+    @ObservationIgnored private var yields = false
     /// Where it stopped, to go on there.
     @ObservationIgnored private var places: [String: Double] = [:]
     @ObservationIgnored private var finder: (app: Weak, finder: TrailerFinder)?
@@ -39,6 +41,11 @@ final class TrailerStage {
         return await finder?.finder.candidates(t) ?? []
     }
 
+    func forget() { loud = nil }
+
+    /// Seen to its end, here or in the player.
+    func saw(_ title: String) { ended.insert(title); places[title] = nil }
+
     /// The sign at the picture's edge.
     func sound(_ on: Bool) {
         loud = on
@@ -53,16 +60,16 @@ final class TrailerStage {
     func play(in s: Spot, after rest: Duration, loud usual: Bool, _ ids: () async -> [String]) async {
         guard !ended.contains(s.title), (try? await Task.sleep(for: rest)) != nil else { return }
         let ids = await ids()
-        guard !Task.isCancelled, !ids.isEmpty, var a = await book.address(ids), !Task.isCancelled else { return }
+        guard !Task.isCancelled, !ids.isEmpty, var a = await book.address(ids), !Task.isCancelled, !yields else { return }
         if spot != nil { close() }
         spot = s
         defer { if spot == s { close() } }
         for turn in 0..<2 {
             switch await show(a, s, loud: loud ?? usual) {
-            case .over: ended.insert(s.title); places[s.title] = nil; return
+            case .over: saw(s.title); return
             case .left: return
             case .broken:
-                guard turn == 0, let other = await book.another(for: a, ids), !Task.isCancelled else { return }
+                guard turn == 0, let other = await book.another(for: a, ids), !Task.isCancelled, !yields else { return }
                 a = other
             }
         }
@@ -89,6 +96,7 @@ final class TrailerStage {
         let tick = Duration.milliseconds(80)
         func wait(_ most: Double, _ done: () -> Bool) async -> End? {
             for _ in 0..<Int(most / 0.08) {
+                guard player === p else { return .left }
                 if done() { return nil }
                 if item.status == .failed { return .broken }
                 guard (try? await Task.sleep(for: tick)) != nil else { return .left }
@@ -98,7 +106,7 @@ final class TrailerStage {
         if let e = await wait(10, { item.status == .readyToPlay }) { return e }
         let length = item.duration.seconds, from = places[s.title] ?? TrailerRules.start(duration: length.isFinite ? length : 0)
         if from > 0 { await p.seek(to: CMTime(seconds: from, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: CMTime(seconds: 2, preferredTimescale: 1)) }
-        guard !Task.isCancelled else { return .left }
+        guard !Task.isCancelled, player === p else { return .left }
         p.play()
         // Measured before it is seen: it isn't enlarged before anybody's eyes.
         var bar: Double?, tries = 0
@@ -113,7 +121,7 @@ final class TrailerStage {
         zoom = BlackBars.zoom(bar)
         seen = true
         var stuck = 0
-        while !Task.isCancelled {
+        while !Task.isCancelled, player === p {
             let now = p.currentTime().seconds
             if now.isFinite { places[s.title] = now }
             if item.status == .failed { return .broken }
@@ -126,11 +134,14 @@ final class TrailerStage {
         return .left
     }
 
-    /// Gone at once: its own page comes over it, and two never play.
+    /// Gone at once, and none starts until `free`: the one asked for comes over it, and two never play.
     func drop() {
+        yields = true
         player?.pause(); player?.replaceCurrentItem(with: nil)
         player = nil; spot = nil; going = nil; seen = false
     }
+
+    func free() { yields = false }
 
     private func close() {
         let gone = player
@@ -171,17 +182,18 @@ enum TrailerSound {
         let s = AVAudioSession.sharedInstance()
         if before == nil { before = (s.category, s.mode, s.categoryOptions) }
         if k == .asked { try? s.setCategory(.playback, mode: .moviePlayback) } else { try? s.setCategory(.ambient, mode: .default, options: .mixWithOthers) }
-        if asked, k == .aside { quiet() }
-        asked = k == .asked
+        // The session stays on while anything plays: switching it off would halt that too.
+        asked = asked || k == .asked
     }
 
     /// Nothing of it plays any more: the sound is as it was, and music that was stopped may go on.
     static func give() {
         guard let b = before else { return }
-        before = nil
-        // A film that waits in the small window goes on with it.
-        if asked, FilmKeeper.shared.model == nil { quiet() }
-        asked = false
+        let stopped = asked
+        (before, asked) = (nil, false)
+        // A film that waits in the small window goes on with it, and one that has begun meanwhile made it its own.
+        guard FilmKeeper.shared.model == nil else { return }
+        if stopped { quiet() }
         try? AVAudioSession.sharedInstance().setCategory(b.0, mode: b.1, options: b.2)
     }
 

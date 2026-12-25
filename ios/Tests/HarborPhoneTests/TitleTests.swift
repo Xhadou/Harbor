@@ -198,9 +198,9 @@ struct OutlivedSessionTests {
 @MainActor
 struct TrailerButtonTests {
     /// Answers when it is let.
-    @MainActor private final class Finder { var asked = 0; private var waits: [CheckedContinuation<[String], Never>] = []
-        func find() async -> [String] { asked += 1; return await withCheckedContinuation { waits.append($0) } }
-        func answer(_ ids: [String]) { waits.forEach { $0.resume(returning: ids) }; waits = [] }
+    @MainActor private final class Finder { var asked = 0; private var waits: [CheckedContinuation<[String]?, Never>] = []
+        func find() async -> [String]? { asked += 1; return await withCheckedContinuation { waits.append($0) } }
+        func answer(_ ids: [String]?) { waits.forEach { $0.resume(returning: ids) }; waits = [] }
     }
     private func desk(_ f: Finder) -> TitleDesk { TitleDesk(TitleRef(id: "tt1", type: "movie", name: "One")) { _ in await f.find() } }
     private func until(_ yes: () -> Bool) async { for _ in 0..<200 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
@@ -228,5 +228,22 @@ struct TrailerButtonTests {
         f.answer([])
         #expect(await pressed == [])
         #expect(d.trailers == [])
+    }
+
+    @Test func whereNobodyCouldBeAskedItStaysAndAsksAgain() async {
+        let app = AppModel(), f = Finder(), d = desk(f)
+        async let opened = d.trailerIds(app)
+        await until { f.asked == 1 }
+        f.answer(nil)
+        #expect(await opened == nil && d.trailers == nil)
+        async let pressed = d.pressTrailer(app)
+        await until { f.asked == 2 }
+        #expect(d.seeksTrailer)
+        f.answer(nil)
+        #expect(await pressed == nil && !d.seeksTrailer && d.trailers == nil)
+        async let again = d.pressTrailer(app)
+        await until { f.asked == 3 }
+        f.answer(["a"])
+        #expect(await again == ["a"] && d.trailers == ["a"])
     }
 }

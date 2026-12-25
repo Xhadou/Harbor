@@ -22,7 +22,7 @@ final class TrailerChoice {
         _ = changes
         return Self.key("mode", app).flatMap(app.store.string).flatMap(TrailerMode.init) ?? .muted
     }
-    func set(_ mode: TrailerMode, _ app: AppModel) { keep(mode.rawValue, "mode", app) }
+    func set(_ mode: TrailerMode, _ app: AppModel) { keep(mode.rawValue, "mode", app); TrailerStage.shared.forget() }
 
     func mobile(_ app: AppModel) -> Bool {
         _ = changes

@@ -25,6 +25,29 @@ struct HomeTests {
         #expect(ids(app) == ["c", "a"])
     }
 
+    /// The three only the Mac's Home has: a drag here must not send them to the end there.
+    @Test func aDragKeepsThePlaceOfTheRowsOnlyTheMacHas() {
+        let all = ["trending", "tmdb-now-playing", "popular", "anime-airing", "anime-new", "anime-popular", "anime-upcoming"], listed = all.filter { !System.notOnHome.contains($0) }
+        #expect(listed == ["trending", "popular", "anime-airing", "anime-popular"])
+        func order(_ from: Int, _ to: Int) -> [String] { HomeArrangement(HomeRowsPage.moved(["order": .array(all.map(JSON.string))], listed, [from], to, among: all)).order }
+        #expect(order(3, 2) == ["trending", "tmdb-now-playing", "popular", "anime-popular", "anime-airing", "anime-new", "anime-upcoming"])
+        #expect(order(0, 2) == ["tmdb-now-playing", "popular", "trending", "anime-airing", "anime-new", "anime-popular", "anime-upcoming"])
+    }
+
+    /// They are offered for their place, and nobody is asked for what is in them.
+    @Test func theRowsOnlyTheMacHasAreOfferedAndNotLoaded() async {
+        let app = AppModel(), http = Held(open: true)
+        app.browse = BrowseSession(profile: Profile(syncId: "p", name: "Ada", color: "#fff", isPrimary: true), profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app,
+                                   service: "http://127.0.0.1:1", http: http)
+        let rows = await app.curatedRows()
+        #expect(rows.map(\.id) == ["tmdb-now-playing"] && rows.allSatisfy(\.items.isEmpty))
+        let asked = await http.asked
+        #expect(!asked.isEmpty && !asked.contains { $0.contains("now_playing") })
+        await app.extras.later.loadAnime()
+        #expect(app.center.homeChoices.map(\.key) == ["anime-new", "anime-upcoming"] && app.home.rows.isEmpty)
+        #expect(await !http.asked.contains { $0.contains("/seasons/upcoming") })
+    }
+
     /// Trakt's rows, come late, arrange Home once more: under who is in by then, whose own rows aren't there yet.
     @Test func oneProfilesRowsAreNeverArrangedUnderAnother() async {
         func who(_ id: String) -> Profile { Profile(syncId: id, name: id, color: "#fff", isPrimary: false) }
