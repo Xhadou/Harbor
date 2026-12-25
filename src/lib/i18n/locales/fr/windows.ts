@@ -20,6 +20,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Masquer la barre latérale",
   "Show or hide the sidebar": "Afficher ou masquer la barre latérale",
   "This one can't be changed.": "Ce raccourci ne peut pas être modifié.",
+  "Harbor links": "Liens Harbor",
+  "Open harbor:// links in this app": "Ouvrir les liens harbor:// dans cette application",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Les invitations ainsi que les titres et listes partagés utilisent ces liens. Si vous désactivez cette option, l'application qui les ouvrait auparavant les ouvrira de nouveau.",
 };
 
 export default windows;

@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Kenar çubuğunu gizle",
   "Show or hide the sidebar": "Kenar çubuğunu göster veya gizle",
   "This one can't be changed.": "Bu kısayol değiştirilemez.",
+  "Harbor links": "Harbor bağlantıları",
+  "Open harbor:// links in this app": "harbor:// bağlantılarını bu uygulamada aç",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Davetler ile paylaşılan yapımlar ve listeler bu bağlantıları kullanır. Kapatırsan bunları yeniden daha önce açan uygulama açar.",
 };
 
 export default windows;

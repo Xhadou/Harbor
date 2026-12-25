@@ -20,6 +20,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "サイドバーを隠す",
   "Show or hide the sidebar": "サイドバーの表示／非表示",
   "This one can't be changed.": "このショートカットは変更できません。",
+  "Harbor links": "Harborのリンク",
+  "Open harbor:// links in this app": "harbor:// リンクをこのアプリで開く",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "招待や、共有された作品とリストはこのリンクを使います。オフにすると、以前このリンクを開いていたアプリで再び開きます。",
 };
 
 export default windows;

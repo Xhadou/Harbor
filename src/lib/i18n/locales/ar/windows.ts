@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "إخفاء الشريط الجانبي",
   "Show or hide the sidebar": "إظهار الشريط الجانبي أو إخفاؤه",
   "This one can't be changed.": "لا يمكن تغيير هذا الاختصار.",
+  "Harbor links": "روابط Harbor",
+  "Open harbor:// links in this app": "فتح روابط harbor:// في هذا التطبيق",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "تستخدم الدعوات والعناوين والقوائم المشتركة هذه الروابط. أوقف هذا الخيار ليعود فتحها إلى التطبيق الذي كان يفتحها من قبل.",
 };
 
 export default windows;

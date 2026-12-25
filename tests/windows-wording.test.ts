@@ -80,6 +80,9 @@ test("no Windows text names something of the Mac, in any language", async () => 
     "Restore",
     "This one can't be changed.",
     "Close to the system tray",
+    "Harbor links",
+    "Open harbor:// links in this app",
+    "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.",
   ];
   for (const text of texts) assert.doesNotMatch(text, MAC);
   for (const lang of LANGS) {
