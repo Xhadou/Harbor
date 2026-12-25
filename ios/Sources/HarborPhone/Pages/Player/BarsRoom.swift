@@ -88,13 +88,18 @@ extension BarsRoom {
     @MainActor init(_ model: PlayerModel, _ size: CGSize, lines: Int, foot: CGFloat, pills: CGSize, volume: Bool) {
         let tracks = model.state.subtitleTracks, line = Self.line(model.subtitleLook.size, size.height)
         let words = tracks.contains(where: \.selected) ? line * CGFloat(lines) : 0
-        // Another language stands over the first line, by eight percent (TrackRules), and mpv draws both alike.
-        let second = words > 0 && !model.secondOnTop && tracks.contains(where: \.second) ? size.height * 0.08 : 0
+        let second = words > 0 && !model.secondOnTop && tracks.contains(where: \.second) ? Self.second(over: words, size.height) : 0
         self.init(size, foot: foot, pills: pills, words: words + second, fixed: second, low: model.lineFootAtRest * size.height, panel: model.panel != nil, volume: volume)
     }
 
     /// One line of subtitles: mpv reckons with 720 lines to the screen.
     static func line(_ size: Double, _ height: CGFloat) -> CGFloat { min(128, max(12.8, size)) / 720 * height }
+
+    /// How large mpv draws the other language, whatever size the viewer gives the main one.
+    static let secondSize = 32.0
+    /// The room it takes over the main lines, `words` tall. It stands eight percent over the foot of those (TrackRules) and
+    /// may take two lines, which small letters under it don't fill.
+    static func second(over words: CGFloat, _ height: CGFloat) -> CGFloat { height * 0.08 + max(0, 2 * line(secondSize, height) - words) }
 
     /// What an open panel leaves of the screen for the words, around the middle of the buttons there. A phone too small for
     /// that has no camera at its side either: there they go nearer to both edges.
