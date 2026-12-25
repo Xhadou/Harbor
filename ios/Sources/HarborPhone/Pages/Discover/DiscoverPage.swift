@@ -153,7 +153,7 @@ private struct PlaceTiles: View {
         let places = [Place.movies, .shows, .anime, .collections].filter(app.places.contains), names = app.sidebar.all, faces = faces(places)
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 1 : 2), spacing: Theme.gap) {
             ForEach(places, id: \.self) { p in
-                let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title, face = faces[p], saga = p == .collections ? session.sagas.front.first?.saga : nil
+                let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title, face = faces[p], saga = p == .collections ? series : nil
                 let art = saga.map { Portraits.shared.wide(Portraits.id($0), or: $0.backdrop, session) } ?? face.map { Portraits.shared.wide($0, session) }
                 Button { Way.shared.open(p, from: from) } label: { NameTile(name: name, art: art ?? nil, or: face?.backdrop ?? saga?.backdrop, source: from, font: .title3.bold()) }.buttonStyle(.sinks)
                     .seeksArt(of: face)
@@ -161,8 +161,11 @@ private struct PlaceTiles: View {
         }
         .padding(.horizontal, Theme.inset)
         .task { for p in places where p != .collections { session.feed(p).start() } }
-        .task { if let first = session.sagas.front.first { await Portraits.shared.look(for: first.saga, session) } }
+        .task(id: series?.id) { if let series { await Portraits.shared.look(for: series, session) } }
     }
+
+    /// The film series pictured on Collections; with Movies held there is none.
+    private var series: Saga? { app.heldPlaces.contains(.movies) ? nil : session.sagas.front.first?.saga }
 
     /// Each place's best known title that no tile before it shows.
     private func faces(_ places: [Place]) -> [Place: TitleRef] {
