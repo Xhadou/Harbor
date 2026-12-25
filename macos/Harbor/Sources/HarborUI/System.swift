@@ -13,6 +13,9 @@ enum System {
     static var isActive: Bool { NSApp.isActive }
     /// The main window can be seen, in front.
     static var inView: Bool { NSApp.isActive && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
+    /// The app is out of sight, where it is stopped as soon as nothing sounds: never on the Mac.
+    static let sleepsUnseen = false
+    static func staysAwake(while on: @escaping @MainActor () -> Bool) {}
     /// A film's picture can be asked for.
     static let showsFilm = true
     static let becameActive = NSApplication.didBecomeActiveNotification

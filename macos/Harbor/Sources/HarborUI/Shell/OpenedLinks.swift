@@ -1,6 +1,11 @@
 import Foundation
 import HarborKit
 
+private extension OpenedLink {
+    /// Sports' playlists, the addons and one's own page come with it.
+    var needsTheAccount: Bool { switch self { case .match, .addon, .ownProfile: true; default: false } }
+}
+
 /// Links and files opened from outside. Until someone is in, the last one waits for whoever goes in.
 extension AppModel {
     /// `profile`: whose it is, where it is one's alone. Whoever else is in, or comes in next, finds only Harbor open.
@@ -14,15 +19,18 @@ extension AppModel {
 
     func openLinked() {
         guard let l = linked, phase == .main, !settingUp, let browse else { return }
-        if let linkedFor, linkedFor != active?.syncId { return linked = nil }
+        let own = linkedFor != nil
+        if own, linkedFor != active?.syncId { return linked = nil }
         // An addon is asked about when the film is over.
         if case .addon = l, covered { return }
+        // Known by the addons alone, a title waits for them too.
+        if browse.early, l.needsTheAccount || flag("addonOnlyMetadata") { return }
         linked = nil
         switch l {
         case .party(let link):
             if extras.party.join(link), !playerCovers { extras.party.panelOpen = true }
-        // A link may be to any title: a child's profile opens none from outside.
-        case _ where browse.isKid: return
+        // A link may be to any title: a child's profile opens none from outside. What it was itself reminded of goes the way of its presses (`fits`).
+        case _ where browse.isKid && !own: return
         case .title(let t, let video):
             page { self.asked = video.map { (t.id, $0) }; self.open(TitleRef(id: t.id, type: t.type, name: "")) }
         case .match(let id):

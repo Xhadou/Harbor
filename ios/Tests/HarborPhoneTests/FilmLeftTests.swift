@@ -129,4 +129,96 @@ final class FilmLeftTests {
         #expect(!FilmSound.shared.isFree(for: ObjectIdentifier(next)))
         try await until { FilmSound.shared.isFree(for: ObjectIdentifier(next)) }
     }
+
+    // MARK: The next one, with nobody looking
+
+    /// A show whose addon has every episode as a file of its own.
+    private func show() async throws -> (web: Loopback, request: PlaybackRequest) {
+        let film = try Data(contentsOf: URL(filePath: AwayAndBackTests.file(seconds: 300))), port = Locked("")
+        let web = try await Loopback { q in
+            if let n = q.path.removingPercentEncoding?.firstMatch(of: /\/stream\/.*:(\d+)\.json/)?.1 {
+                return .text(#"{"streams":[{"name":"Show 1080p","title":"Show S01E0\#(n) 1080p WEB-DL","url":"\#(port.withLock { $0 })/film.aiff"}]}"#, type: "application/json")
+            }
+            return q.path.contains("film.aiff") ? .video(film, q) : .text("{}", status: 404)
+        }
+        port.withLock { $0 = web.origin }
+        app.addons = [Addon(base: web.origin, name: "One", resources: [.init(name: "stream", types: nil, prefixes: nil)], id: "one")]
+        app.settings = ["autoPlayNextEpisode": true, "stillWatching": false]
+        var meta = Meta(id: "tt1", type: "series", name: "Show")
+        meta.videos = (1...3).map { Video(id: "tt1:1:\($0)", season: 1, episode: $0) }
+        return (web, PlaybackRequest(title: TitleRef(id: "tt1", type: "series", name: "Show"), meta: meta, videoId: "tt1:1:1", source: Self.source(web.origin + "/film.aiff"), startMs: 20_000))
+    }
+
+    private func asked(_ web: Loopback, _ episode: Int) -> Int { web.requests.filter { $0.path.contains("/stream/") && $0.path.removingPercentEncoding?.contains("tt1:1:\(episode)") == true }.count }
+
+    @Test func theNextOneIsThereBeforeThisOneEndsAndBeginsOnce() async throws {
+        let (web, r) = try await show(), m = try await running(r)
+        m.unseen = { true }
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(m.ahead == nil && !m.isBetween)
+        m.player.seek(to: 200)
+        try await until { m.ahead != nil }
+        #expect(m.ahead?.id == "tt1:1:2")
+        try await until { asked(web, 2) == 1 }
+        try await Task.sleep(for: .milliseconds(600))
+        m.player.seek(to: 299)
+        try await until { m.starting != nil || m.request.videoId == "tt1:1:2" }
+        #expect(m.isBetween)
+        try await until { m.request.videoId == "tt1:1:2" && !m.awaitingFrame && !m.state.paused }
+        #expect(asked(web, 2) == 1 && m.ahead == nil && !m.isBetween)
+        m.close()
+    }
+
+    @Test func nobodyLooksAheadWhereTheEndIsNotTheNextOnes() async throws {
+        let (web, r) = try await show(), m = try await running(r)
+        // Seen, it is asked for at the end, as ever.
+        m.unseen = { false }
+        m.lookAhead(250_000, 300_000)
+        #expect(m.ahead == nil)
+        m.unseen = { true }
+        m.lookAhead(179_000, 300_000)
+        #expect(m.ahead == nil)
+        for no: JSON.Object in [["autoPlayNextEpisode": false], ["stillWatching": true, "stillWatchingAfter": 1]] {
+            app.settings = no
+            m.lookAhead(250_000, 300_000)
+            #expect(m.ahead == nil)
+        }
+        app.settings = ["autoPlayNextEpisode": true, "stillWatching": false]
+        m.lookAhead(250_000, 300_000)
+        #expect(m.ahead?.id == "tt1:1:2")
+        // Another one was picked meanwhile.
+        let work = try #require(m.ahead?.work)
+        m.load(request(try AwayAndBackTests.file(seconds: 300)))
+        #expect(m.ahead == nil && work.isCancelled)
+        m.close()
+        withExtendedLifetime(web) {}
+    }
+
+    @Test func nothingFoundAheadIsLookedForOnceMore() async throws {
+        let (web, r) = try await show()
+        let had = app.addons
+        app.addons = []
+        let m = try await running(r)
+        m.unseen = { true }
+        m.lookAhead(250_000, 300_000)
+        #expect(await m.ahead?.work.value == nil && m.ahead != nil)
+        app.addons = had
+        m.playNext()
+        try await until { m.request.videoId == "tt1:1:2" && !m.awaitingFrame }
+        #expect(asked(web, 2) == 1)
+        m.close()
+    }
+
+    /// No next one to be had: the app isn't held any longer.
+    @Test func withoutASourceNothingIsHeld() async throws {
+        let (web, r) = try await show()
+        app.addons = []
+        let m = try await running(r)
+        m.playNext()
+        #expect(m.isBetween)
+        try await until { !m.isBetween }
+        #expect(m.request.videoId == "tt1:1:1")
+        m.close()
+        withExtendedLifetime(web) {}
+    }
 }

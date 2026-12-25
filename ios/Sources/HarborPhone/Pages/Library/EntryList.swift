@@ -35,7 +35,7 @@ private struct Entries: View {
         .navigationTitle(history ? tr("History") : tr("Watchlist")).navigationBarTitleDisplayMode(.large)
         .searchable(text: Binding { session[tab].text } set: { session[tab].text = $0 }, prompt: history ? tr("Search history") : tr("Search your library")).autocorrectionDisabled()
         .toolbar { if !all.isEmpty { ToolbarItem(placement: .topBarTrailing) { EntryChoices(session: session, tab: tab) } } }
-        .refreshable { await session.loadLibrary() }
+        .refreshes { await session.loadLibrary() }
         .readsLibrary(session).learnsYears(session, all, on: view.sort == .year, $learnt)
     }
 

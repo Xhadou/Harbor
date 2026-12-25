@@ -124,7 +124,7 @@ struct ContinueRow: View {
             }
             .id(Self.row)
             .transition(.opacity)
-        } else if kind == .titles, model.browse?.isKid == false, !model.homeLoading {
+        } else if kind == .titles, model.browse?.isKid == false, !model.homeLoading, !model.homeAwaited {
             ContinueNothing(model: model, nav: nav).id(Self.row).transition(.opacity)
         }
     }

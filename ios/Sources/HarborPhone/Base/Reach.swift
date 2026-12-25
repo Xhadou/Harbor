@@ -7,7 +7,7 @@ import Observation
 @Observable
 final class Reach {
     static let shared = Reach()
-    private(set) var on = true
+    private(set) var on = true { didSet { if on, !oldValue { PicturesAgain.shared.ask() } } }
     /// Low Data Mode is on for this network.
     private(set) var sparing = false
     @ObservationIgnored private let monitor = NWPathMonitor()

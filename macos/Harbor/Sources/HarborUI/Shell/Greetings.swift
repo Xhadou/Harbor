@@ -356,7 +356,7 @@ struct TmdbTip: View {
             content
                 .task(id: model.homeLoading) {
                     let tips = model.extras.greetings.tips
-                    guard !model.homeLoading, model.curatesHome, model.active?.kid == false, let b = model.browse, b.tmdbKey == nil, !model.addons.contains(where: \.bringsTmdb), tips.setUp, !tips.told(.tmdb) else { return }
+                    guard !model.homeLoading, !model.homeAwaited, model.curatesHome, model.active?.kid == false, let b = model.browse, b.tmdbKey == nil, !model.addons.contains(where: \.bringsTmdb), tips.setUp, !tips.told(.tmdb) else { return }
                     tips.tell(.tmdb)
                     withAnimation(Motion.open) { shown = true }
                 }

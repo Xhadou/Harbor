@@ -65,7 +65,7 @@ final class WatchlistMover {
         guard !busy else { return }
         turn(.reading(.out))
         Task { [browse] in
-            guard let mine = try? await browse.titles.load() else { return turn(.done(tr("Couldn't read your watchlist. Try again."), good: false)) }
+            guard let mine = try? await browse.ownLibrary().load() else { return turn(.done(tr("Couldn't read your watchlist. Try again."), good: false)) }
             let plan = WatchlistMove(mine.saved.map { e in (id: e.ids.first { $0.hasPrefix("tt") } ?? e.id, type: e.item.type) })
             if plan.count == 0 {
                 return turn(.done(plan.anime > 0 ? tr("Nothing to send. All {n} watchlist items are anime, which Trakt can't track.", ["n": plan.anime])
@@ -108,7 +108,7 @@ final class WatchlistMover {
     private func keep(_ found: [Meta], _ browse: BrowseSession) async {
         turn(.moving(tr("Importing {done} / {total}", ["done": 0, "total": found.count])))
         do {
-            let n = try await browse.titles.add(found) { done, all in
+            let n = try await browse.ownLibrary(changing: true).add(found) { done, all in
                 await MainActor.run { self.now = .moving(tr("Importing {done} / {total}", ["done": done, "total": all])) }
             }
             Task { await browse.loadLibrary() }

@@ -54,7 +54,7 @@ private struct Month: View {
                 options
             }
         }
-        .refreshable { await calendar.load(again: true) }
+        .refreshes { await calendar.load(again: true) }
         .task(id: calendar.key) { await calendar.load() }
         .onAppear { app.extras.reminders.clearUnseen() }
         .onChange(of: calendar.source) { _, s in app.change("calendarSource", .string(s.rawValue)); if s == .custom, CalendarChoices(settings: app.settings).active == 0 { choosing = true } }

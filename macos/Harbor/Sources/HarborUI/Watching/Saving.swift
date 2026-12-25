@@ -211,7 +211,7 @@ extension AppModel {
     func forgetHistory(_ t: TitleRef, ids: [String] = []) async -> Bool {
         guard let p = active, let b = browse else { return false }
         let vault = vault, own = [t.id] + names(t.id) + ids
-        return await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.titles.clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+        return await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.ownLibrary(changing: true).clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
     }
 
     /// `inStremio` clears one item there; nil for a profile whose history is its own record.
