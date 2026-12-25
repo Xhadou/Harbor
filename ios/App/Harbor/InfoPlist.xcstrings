@@ -108,97 +108,97 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor plays from the servers you run at home."
+            "value": "Harbor uses this for addons and videos on your home network."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يشغّل Harbor المحتوى من الخوادم التي تديرها في المنزل."
+            "value": "يستخدم Harbor هذا للإضافات ومقاطع الفيديو الموجودة على شبكتك المنزلية."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor 可播放你家中服务器上的内容。"
+            "value": "Harbor 需要此权限来使用你家庭网络中的插件和视频。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor lit depuis les serveurs que vous avez chez vous."
+            "value": "Harbor s'en sert pour les extensions et les vidéos de votre réseau domestique."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor spielt von den Servern ab, die du zu Hause betreibst."
+            "value": "Harbor braucht das für Add-ons und Videos in deinem Heimnetz."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor आपके घर पर चल रहे सर्वर से चलाता है।"
+            "value": "Harbor इसका उपयोग आपके घर के नेटवर्क पर मौजूद ऐडऑन और वीडियो के लिए करता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor memutar dari server yang Anda jalankan di rumah."
+            "value": "Harbor memakai ini untuk addon dan video di jaringan rumah Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor riproduce dai server che hai in casa."
+            "value": "Harbor lo usa per gli add-on e i video sulla tua rete domestica."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harborは、ご自宅で動かしているサーバーから再生します。"
+            "value": "ご自宅のネットワークにあるアドオンや動画を使うために必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor는 집에서 운영하는 서버의 콘텐츠를 재생합니다."
+            "value": "집 네트워크에 있는 애드온과 동영상을 이용하는 데 필요합니다."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor odtwarza z serwerów, które masz w domu."
+            "value": "Harbor używa tego do dodatków i filmów w Twojej sieci domowej."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Harbor reproduz a partir dos servidores que você tem em casa."
+            "value": "O Harbor usa isto para extensões e vídeos na sua rede doméstica."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor воспроизводит с серверов, которые работают у вас дома."
+            "value": "Harbor использует это для дополнений и видео в вашей домашней сети."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor reproduce desde los servidores que tienes en casa."
+            "value": "Harbor lo usa para los complementos y vídeos de tu red doméstica."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor, evinde çalıştırdığın sunuculardan oynatır."
+            "value": "Harbor bunu ev ağındaki eklentiler ve videolar için kullanır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harbor phát từ các máy chủ bạn chạy tại nhà."
+            "value": "Harbor dùng quyền này cho tiện ích bổ sung và video trong mạng gia đình của bạn."
           }
         }
       }

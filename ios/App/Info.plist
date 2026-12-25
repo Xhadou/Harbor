@@ -9,7 +9,7 @@
 	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
 	<!-- Addons and home servers are reached at whatever address their owner gave them. -->
 	<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>
-	<key>NSLocalNetworkUsageDescription</key><string>Harbor plays from the servers you run at home.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>Harbor uses this for addons and videos on your home network.</string>
 	<key>NSFaceIDUsageDescription</key><string>Opens a profile without typing its PIN, where you allow it.</string>
 </dict>
 </plist>

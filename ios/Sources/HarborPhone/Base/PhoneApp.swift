@@ -51,6 +51,7 @@ enum EntryLight { nonisolated static func prepare() {} }
     func playerLog() -> PlayerLog { PlayerLog(AppPaths.support.appending(path: PlayerLog.name)) }
 }
 
+#if DEBUG || HARBOR_DEV
 /// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
 /// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "continue", "series/tt0903747", "people",
 /// "person/6384/Keanu Reeves", "saga/2344/The Matrix", "calendar", "collections", "downloads", "history", "watchlist"),
@@ -118,3 +119,6 @@ enum DevRun {
         }
     }
 }
+#else
+@MainActor enum DevRun { static func begin(_ app: AppModel) {} }
+#endif
