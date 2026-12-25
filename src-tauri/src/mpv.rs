@@ -1051,7 +1051,7 @@ pub async fn mpv_start(
         }
     }
     #[cfg(windows)]
-    crate::mpv_resume_win::observe(&event_ctx);
+    crate::mpv_session_win::observe(&event_ctx);
     spawn_event_loop(
         app.clone(),
         mpv_arc.clone(),
@@ -1167,7 +1167,7 @@ fn spawn_event_loop(
         });
         let mut last_timepos: Option<std::time::Instant> = None;
         #[cfg(windows)]
-        let mut resume_guard = embedded.then(crate::mpv_resume_win::ResumeGuard::default);
+        let mut watch = embedded.then(|| crate::mpv_session_win::Watch::new(app.clone()));
         #[cfg(not(windows))]
         let _ = embedded;
         #[cfg(not(target_os = "macos"))]
@@ -1176,8 +1176,8 @@ fn spawn_event_loop(
         loop {
             let timeout = 0.5;
             #[cfg(windows)]
-            if let Some(guard) = &mut resume_guard {
-                guard.tick(&mpv_keepalive, std::time::Instant::now());
+            if let Some(watch) = &mut watch {
+                watch.tick(&mpv_keepalive);
             }
             preload.expire(|id| unsafe {
                 libmpv2_sys::mpv_hook_continue(mpv_keepalive.ctx.as_ptr(), id);
@@ -1187,7 +1187,7 @@ fn spawn_event_loop(
                 Some(Ok(event)) => {
                     record_event_poll_success(&mut error_backoff);
                     #[cfg(windows)]
-                    if crate::mpv_resume_win::is_private(&event, &mut resume_guard) {
+                    if watch.as_mut().is_some_and(|watch| watch.on_event(&event)) {
                         continue;
                     }
                     // libmpv2 exposes newer C events through Deprecated(raw).
@@ -2011,8 +2011,6 @@ pub async fn mpv_gif_stop(out_path: String) -> Result<GifResult, String> {
     })
 }
 
-async fn run_gif_ffmpeg(ffmpeg: &std::path::Path, args: &[&str]) -> Result<(), String> {
-    let mut cmd = tokio::process::Command::new(ffmpeg);
 /// Quitting ends the encoder too where helpers are tied to Harbor (Windows): it would
 /// otherwise hold on to files that an update replaces.
 async fn run_to_end(mut cmd: tokio::process::Command) -> std::io::Result<std::process::ExitStatus> {
@@ -2021,6 +2019,8 @@ async fn run_to_end(mut cmd: tokio::process::Command) -> std::io::Result<std::pr
     child.wait().await
 }
 
+async fn run_gif_ffmpeg(ffmpeg: &std::path::Path, args: &[&str]) -> Result<(), String> {
+    let mut cmd = tokio::process::Command::new(ffmpeg);
     cmd.args(args)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())

@@ -1,42 +1,66 @@
 #[cfg(windows)]
 mod win {
+    use crate::awake::Awake;
     use std::sync::mpsc::{channel, Sender};
-    use std::sync::OnceLock;
+    use std::sync::{Mutex, OnceLock};
     use windows::Win32::System::Power::{
         SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED,
     };
 
-    static TX: OnceLock<Sender<bool>> = OnceLock::new();
+    static AWAKE: OnceLock<Mutex<(Awake, Sender<bool>)>> = OnceLock::new();
 
-    fn sender() -> &'static Sender<bool> {
-        TX.get_or_init(|| {
-            let (tx, rx) = channel::<bool>();
-            std::thread::Builder::new()
-                .name("harbor-power".into())
-                .spawn(move || {
-                    let mut held = false;
-                    while let Ok(on) = rx.recv() {
-                        if on == held {
-                            continue;
-                        }
-                        let flags = if on {
-                            ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
-                        } else {
-                            ES_CONTINUOUS
-                        };
-                        unsafe { SetThreadExecutionState(flags) };
-                        held = on;
+    /// Windows ties the request to a thread and drops it when that ends, also in a crash. So
+    /// one thread of its own holds it.
+    fn hold() -> Sender<bool> {
+        let (tx, rx) = channel::<bool>();
+        let started = std::thread::Builder::new()
+            .name("harbor-power".into())
+            .spawn(move || {
+                let mut held = false;
+                while let Ok(on) = rx.recv() {
+                    if on == held {
+                        continue;
                     }
-                    unsafe { SetThreadExecutionState(ES_CONTINUOUS) };
-                })
-                .ok();
-            tx
-        })
+                    let flags = if on {
+                        ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+                    } else {
+                        ES_CONTINUOUS
+                    };
+                    if unsafe { SetThreadExecutionState(flags) }.0 == 0 {
+                        eprintln!("[harbor::power] Windows did not take the request ({on})");
+                    }
+                    held = on;
+                }
+            });
+        if let Err(error) = started {
+            eprintln!("[harbor::power] the screen may turn off during a film: {error}");
+        }
+        tx
     }
 
-    pub fn set(on: bool) {
-        let _ = sender().send(on);
+    /// Does not wait for anything but the moment another caller takes.
+    pub fn change(what: impl FnOnce(&mut Awake)) {
+        let state = AWAKE.get_or_init(|| Mutex::new((Awake::default(), hold())));
+        let mut state = state.lock().unwrap_or_else(|e| e.into_inner());
+        what(&mut state.0);
+        let needed = state.0.needed();
+        let _ = state.1.send(needed);
     }
+}
+
+#[cfg(windows)]
+pub(crate) fn page_says(playing: bool) {
+    win::change(|awake| awake.page_says(playing));
+}
+
+#[cfg(windows)]
+pub(crate) fn mpv_says(run: crate::awake::Run, moving: bool) {
+    win::change(|awake| awake.mpv_says(run, moving));
+}
+
+#[cfg(windows)]
+pub(crate) fn mpv_ended(run: crate::awake::Run) {
+    win::change(|awake| awake.mpv_ended(run));
 }
 
 #[cfg(target_os = "macos")]
@@ -93,7 +117,7 @@ pub async fn power_inhibit(on: bool) {
         }
     }
     #[cfg(windows)]
-    win::set(on);
+    page_says(on);
     #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = on;
