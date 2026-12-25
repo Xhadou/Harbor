@@ -1,3 +1,4 @@
+import { sameValue } from "./same-value";
 import type { LocalProfileLike, RosterPlan, RosterValue, WireProfile } from "./types";
 
 /**
@@ -85,17 +86,16 @@ export function toWire(
  * `existing` is the local profile this wire record is replacing, and it is what carries
  * the device-local secrets across. The wire deliberately has no passwordHash and no
  * kid.parentPinHash, so without this the adopted profile comes back unlocked and
- * refuseProfileSelect stops refusing. `known` says the profile was already on the account.
+ * refuseProfileSelect stops refusing. `takenOff` says its picture was removed elsewhere.
  */
 export function fromWire(
   wire: WireProfile,
   localId: string,
   existing?: LocalProfileLike,
-  known = false,
+  takenOff = false,
 ): LocalProfileLike {
-  // A photo of this device's own never travelled, so a roster without a picture says nothing
-  // about it. A picture that does travel, on a profile the account knows, was taken off.
-  const kept = known && portableAvatar(existing?.avatar) ? null : (existing?.avatar ?? null);
+  // A photo of this device's own never travels, so it is not what was taken off.
+  const kept = takenOff && portableAvatar(existing?.avatar) ? null : (existing?.avatar ?? null);
   return {
     id: localId,
     name: wire.name,
@@ -220,7 +220,7 @@ const MERGED_FIELDS = [
 ] as const satisfies readonly (keyof WireProfile)[];
 
 function sameField(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  return sameValue(a ?? null, b ?? null);
 }
 
 /**
@@ -266,6 +266,8 @@ export type PlanInput = {
   server: WireProfile[];
   firstPull: boolean;
   mapping: Record<string, string>;
+  /** SyncIds of profiles that had a picture on the account and have none now. */
+  pictureTakenOff?: ReadonlySet<string>;
   /** Profiles a Harbor sign-out removed from this device; they keep their old local ids. */
   stashed?: LocalProfileLike[];
 };
@@ -316,7 +318,7 @@ export function planRoster(input: PlanInput): RosterPlan {
   for (const wire of live) {
     const existing = localBySyncId.get(wire.syncId);
     const localId = existing ? existing.id : newLocalId();
-    const profile = fromWire(wire, localId, existing, Boolean(existing && mapping[existing.id]));
+    const profile = fromWire(wire, localId, existing, input.pictureTakenOff?.has(wire.syncId));
     replaceWith.push(profile);
     adopted.push(profile);
     syncIdByLocalId[localId] = wire.syncId;

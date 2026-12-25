@@ -13,7 +13,7 @@ import { devicesSection } from "@/lib/profile-sync/sessions";
 import { privateSections } from "./private-sections";
 import type { Settings } from "@/lib/settings";
 import { agreeSettings, keepUnsent } from "./settings-agreed";
-import { repairSettings } from "./settings-repair";
+import { repairSettings, settingsRepaired } from "./settings-repair";
 import { layoutWired, readSettingsFor, writeSettingsFor } from "./store";
 
 /**
@@ -86,7 +86,10 @@ const plainSettingsSection: SectionAdapter = {
     const mine = pickKnownSettings(settings, DEFAULT_SETTINGS, carries(profileId));
     return keepUnsent(profileId, mine, value);
   },
-  agreed: agreeSettings,
+  agreed: (profileId, value) => {
+    agreeSettings(profileId, value);
+    settingsRepaired(profileId);
+  },
 };
 
 export function registerLayoutSections(): void {
