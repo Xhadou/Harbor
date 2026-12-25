@@ -600,6 +600,35 @@ final class DownloadOwnerTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0 != "list.json" } == [])
     }
 
+    /// Half a film is left of a list that made no sense: the same film asked for anew doesn't go on from it, nor lose its own.
+    @Test func halfAFilmNoListKnowsIsNobodyElsesBeginning() async throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for name in ["list.json", "film.mkv.part"] { try Data("[{".utf8).write(to: folder.appending(path: name)) }
+        let film = try await SlowFilm(.init(size: 64 << 20)), c = center(), title = TitleRef(id: "tt1", type: "movie", name: "Film")
+        app.active = person("p1", main: true)
+        let left = try #require(c.left.first)
+        #expect(left.name == "film.mkv" && left.files.map(\.lastPathComponent) == ["film.mkv.part"])
+        let first = try #require(c.add(title, video: nil, videoId: "tt1", source: source(film.address)))
+        let name = try #require(c[first]?.file)
+        try await c.delete(first)
+        try Data("half".utf8).write(to: PhoneFetcher.note(name))
+        let second = try #require(c.add(title, video: nil, videoId: "tt1", source: source(film.address)))
+        #expect(c[second]?.file != name && c[second]?.file.lastPathComponent.contains("(2)") == true)
+        try await c.delete(second)
+        #expect(try Data(contentsOf: PhoneFetcher.note(name)) == Data("half".utf8))
+        // One that stands for it since the page was read, and rests.
+        try FileManager.default.removeItem(at: folder.appending(path: "film.mkv.part"))
+        let own = try #require(c.add(title, video: nil, videoId: "tt1", source: source(film.address), to: folder.appending(path: "film.mkv")))
+        try await until { (c[own]?.received ?? 0) > 0 }
+        c.pause(own)
+        try await until { !c.isRunning(own) }
+        let part = folder.appending(path: "film.mkv.part")
+        try #require(FileManager.default.fileExists(atPath: part.path))
+        try await c.host.delete(left)
+        #expect(FileManager.default.fileExists(atPath: part.path) && c.left.map(\.name) == [name.lastPathComponent])
+        try await c.delete(own)
+    }
+
     /// The system went on with it while the app was closed, and at the start nobody is signed in.
     @Test func whatStillRunsAtASignedOutStartIsStopped() async throws {
         let film = try await SlowFilm(.init(size: 64 << 20)), c = center(), file = folder.appending(path: "film.mkv")

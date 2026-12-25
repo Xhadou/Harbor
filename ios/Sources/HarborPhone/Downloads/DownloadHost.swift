@@ -119,7 +119,8 @@ final class DownloadHost {
     func delete(_ f: LeftFile) async throws {
         guard left.contains(f) else { return }
         defer { lost = place.left(besides: extras.downloads.all) }
-        for file in f.files { try await phone.delete(file, playing: nil, inUse: [], expected: nil) }
+        // As it is now: a download may stand for some of it since the list was read.
+        for file in place.left(besides: extras.downloads.all).first(where: { $0.name == f.name })?.files ?? [] { try await phone.delete(file, playing: nil, inUse: [], expected: nil) }
         place.forgetAside(besides: extras.downloads.all)
     }
 
@@ -188,6 +189,7 @@ extension DownloadCenter {
             var stopping: Task<Void, Never>?
             for await now in Observations({ app.map { Standing(signedIn: $0.phase != .signIn, who: $0.active?.syncId, roster: Set($0.profiles.map(\.syncId))) } }) {
                 guard let self, let now else { return }
+                // Truly nobody: the app isn't made before the keychain can be read (`Running`).
                 guard now.signedIn else { stopping = Task { await stopAll(); await host.phone.stopAll() }; continue }
                 await stopping?.value
                 stopping = nil
