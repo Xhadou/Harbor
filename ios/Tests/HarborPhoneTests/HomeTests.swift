@@ -69,6 +69,21 @@ struct HomeTests {
         #expect(app.home.rows.map(\.title) == ["Mine"])
     }
 
+    /// The Anime page as well: what is kept here for this profile, and nothing of the one before.
+    @Test func theAnimeArrangementIsThisProfilesWhereTheAccountDoesNotAnswer() async {
+        let p = Profile(syncId: "t_\(UUID().uuidString)", name: "Ada", color: "#fff", isPrimary: true), bare = Profile(syncId: "t_\(UUID().uuidString)", name: "Bea", color: "#fff", isPrimary: false)
+        let store = DefaultsStore(), kept = store.string("vaultDocs"), app = AppModel()
+        defer { if let kept { store.set(kept, for: "vaultDocs") } else { store.remove("vaultDocs") } }
+        await app.vault.ingest([["key": .string("\(p.syncId):anime"), "value": ["hidden": ["mine"]]]])
+        app.center.animeDoc = ["hidden": ["theirs"]]
+        app.active = p
+        await app.readHomeLook(p)
+        #expect(app.center.animeDoc == ["hidden": ["mine"]])
+        app.active = bare
+        await app.readHomeLook(bare)
+        #expect(app.center.animeDoc == nil)
+    }
+
     @Test func aNeighboursLargePictureIsForWiFiAlone() {
         #expect(Art.waits(beside: true, .mobile))
         #expect(!Art.waits(beside: false, .mobile) && !Art.waits(beside: true, .wifi))

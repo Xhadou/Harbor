@@ -551,10 +551,12 @@ public final class AppModel {
 
     func point(_ id: String) -> Double? { WatchedPoints(settings: settings).of(anime: animeId(id)) }
 
-    /// How the profile arranged its Home, as last heard of: the account may not answer, and until it does the last one's would stand.
+    /// How the profile arranged its Home and Anime pages, as last heard of: the account may not answer, and until it does the last one's would stand.
     func readHomeLook(_ p: Profile) async {
-        let look = await vault.home(p.syncId)
-        if active?.syncId == p.syncId, center.homeDoc != look { center.homeDoc = look }
+        let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
+        guard active?.syncId == p.syncId else { return }
+        if center.homeDoc != home { center.homeDoc = home }
+        if center.animeDoc != anime { center.animeDoc = anime }
     }
 
     func loadHome(notBefore settled: ContinuousClock.Instant = .now) async {

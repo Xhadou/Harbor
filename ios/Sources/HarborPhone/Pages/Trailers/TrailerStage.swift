@@ -47,20 +47,21 @@ final class TrailerStage {
     /// What the menus found out. A child whose age was changed is somebody else.
     private struct Asked: Hashable { let who: String?, viewer: Viewer, title: String }
     private var found: [Asked: [String]] = [:]
-    /// Not observed: an open menu stays as it is.
-    @ObservationIgnored private var none: Set<Asked> = []
+    /// Not observed: an open menu stays as it is. Each with the TMDB key it was asked under: with another there may be one.
+    @ObservationIgnored private var none: [Asked: String?] = [:]
     @ObservationIgnored private var asks: Set<Asked> = []
 
     /// A title's trailers for its menu; nil while that isn't known, which this sees to.
     func known(_ t: TitleRef, _ app: AppModel) -> [String]? {
         let key = Asked(who: app.active?.syncId, viewer: Viewer(app.active), title: t.id)
         if let had = found[key] { return had }
-        if none.contains(key) { return [] }
+        let tmdbKey = app.key("tmdbKey")
+        if none[key] == .some(tmdbKey) { return [] }
         if asks.insert(key).inserted {
             Task {
                 let ids = await ask(t, app)
                 asks.remove(key)
-                if ids == [] { none.insert(key) } else if let ids { found[key] = ids }
+                if ids == [] { none.updateValue(tmdbKey, forKey: key) } else if let ids { found[key] = ids }
             }
         }
         return nil

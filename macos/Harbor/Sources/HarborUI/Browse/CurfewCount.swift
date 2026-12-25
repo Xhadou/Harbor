@@ -15,6 +15,9 @@ final class CurfewCount {
     var kid: Profile? { model.phase == .main ? model.active.flatMap { $0.kid && ($0.curfewMinutes ?? 0) > 0 ? $0 : nil } : nil }
     var over: Bool { kid.map { !CurfewRecord.isBefore(record.day, today()) && curfewReached($0.curfewMinutes, record) } ?? false }
 
+    /// `over` as kept, for one who doesn't count along. It only reads: it is asked while a page is drawn.
+    var isUp: Bool { kid.map { curfewReached($0.curfewMinutes, CurfewRecord.read(model.store.string("curfew.\($0.syncId)"), today: today())) } ?? false }
+
     func run(_ kid: Profile) async {
         begin(kid)
         while (try? await Task.sleep(for: .seconds(1))) != nil { tick(kid) }

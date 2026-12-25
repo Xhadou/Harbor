@@ -205,6 +205,16 @@ struct ProfileTests {
     private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
     private func shown(_ app: AppModel, _ curfew: Curfew) -> Drawn { Drawn(CurfewDoor(app: app, count: curfew.count) { Color(red: 1, green: 0, blue: 0) }.environment(app), CGSize(width: 160, height: 240)) }
 
+    /// Asked while a page is drawn: it says what is kept and writes no day.
+    @Test func askingWhetherTheDayIsUsedUpOnlyReads() async {
+        await isIn(app)
+        let key = "curfew.\(limited.syncId)", kept = CurfewRecord(day: "2000-1-1", seconds: 5, unlocked: true).write()
+        app.store.set(kept, for: key)
+        #expect(!CurfewCount(app).isUp && app.store.string(key) == kept)
+        used(1800, app)
+        #expect(CurfewCount(app).isUp)
+    }
+
     @Test func onlyAFilmThatIsOpenCounts() async {
         await isIn(app)
         let count = CurfewCount(app)

@@ -17,10 +17,10 @@ final class TrailerFinder {
     /// As `candidates`, and nil where there may be some but nobody could be asked.
     func ask(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String]? {
         guard let p = app.active else { return [] }
-        // A child whose age was changed is asked for anew.
-        let who = "\(p.syncId)|\(Viewer(p).kidAge ?? 0)", key = "\(who)|\(ref.id)|\(addonFirst)"
-        if let hit = ids[key] { return hit }
         let tmdbKey = await app.tmdbKey()
+        // Asked anew for a child whose age was changed, and with another TMDB key.
+        let who = "\(p.syncId)|\(Viewer(p).kidAge ?? 0)|\(tmdbKey ?? "")", key = "\(who)|\(ref.id)|\(addonFirst)"
+        if let hit = ids[key] { return hit }
         if p.kid {
             guard let tmdbKey else { return [] }
             if gate?.who != who { gate = (who, KidsGate(tmdb: TmdbBrowse(key: tmdbKey), viewer: Viewer(p))) }
