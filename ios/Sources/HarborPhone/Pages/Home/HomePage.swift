@@ -29,7 +29,7 @@ private struct OwnHome: View {
                 if art { part(.hero) }
                 LazyVStack(alignment: .leading, spacing: Theme.rows) {
                     ForEach(art ? Array(parts.dropFirst()) : parts) { part($0) }
-                    if bare { if app.homeLoading && !app.loadsQuietly || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
+                    if bare { if app.homeLoading && !app.loadsQuietly || app.homeAwaited || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
                 }
             }
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
