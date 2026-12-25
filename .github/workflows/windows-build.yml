@@ -1,7 +1,7 @@
 name: windows-build
 
-# Builds Harbor for Windows and runs its native tests. It signs and publishes nothing and
-# uses no secrets.
+# Builds Harbor for Windows and runs its native tests. It signs and publishes nothing. Only a
+# build with full optimisation, which is started by hand, gets a secret: the MyAnimeList id.
 on:
   push:
     branches:
@@ -17,7 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-build-${{ github.ref }}
+  # A push must not end a release build that was started by hand.
+  group: windows-build-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -76,7 +77,9 @@ jobs:
           TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
         run: |
           export PATH="$PWD/src-tauri/libmpv:$PATH"
-          cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --ignored --nocapture native_mpv_keeps_surface
+          cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --ignored --nocapture native_mpv_keeps_surface | tee surface.log
+          # A name that matches no test passes as well.
+          grep -q ' 1 passed' surface.log
 
   playback:
     name: Playback
@@ -241,7 +244,17 @@ jobs:
     name: Installer
     runs-on: windows-latest
     timeout-minutes: 120
+    env:
+      # Without it MyAnimeList can't be connected (src/lib/mal/config.ts).
+      VITE_MAL_CLIENT_ID: ${{ inputs.full-optimisation && secrets.VITE_MAL_CLIENT_ID || '' }}
     steps:
+      - name: A release build needs the MyAnimeList id
+        if: ${{ inputs.full-optimisation && env.VITE_MAL_CLIENT_ID == '' }}
+        shell: bash
+        run: |
+          echo "::error::The secret VITE_MAL_CLIENT_ID is not set (docs/windows/RELEASING.md)"
+          exit 1
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable, 2026-12-10

@@ -6,6 +6,7 @@
     "targets": ["nsis"],
     "publisher": "Harbor for Windows",
     "fileAssociations": null,
+    "licenseFile": null,
     "resources": {
       "resources/capstan/": null,
       "THIRD-PARTY-NOTICES.txt": null,

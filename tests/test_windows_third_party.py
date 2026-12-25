@@ -170,7 +170,7 @@ class NoticesTests(unittest.TestCase):
         self.assertIn(f"yt-dlp {windows.BINARIES['yt-dlp']['version']}", text)
         self.assertIn("vcruntime140.dll", text)
         self.assertIn(f"/releases/tag/win-v{windows.shared.version()}\n", text)
-        for words in ("tokio 1.2.3", "Copyright of the crate", "hls.js 4.5.6", "Silero VAD model", "SIL OPEN FONT LICENSE"):
+        for words in ("tokio 1.2.3", "Copyright of the crate", "hls.js 4.5.6", "Silero VAD model", "SIL OPEN FONT LICENSE", "names of its contributors \nmay not"):
             self.assertIn(words, text)
 
     def test_a_leftover_placeholder_stops_the_build(self):

@@ -464,6 +464,11 @@ def write_notices(out: Path) -> None:
         "Copyright (c) Microsoft Corporation. Redistributed unchanged under the Microsoft Visual\n"
         "Studio license terms, as listed in the Visual Studio distributable code list.\n"
     )
+    parts.append(rule("Microsoft WebView2 loader"))
+    parts.append(
+        "Linked into the program by the crate webview2-com-sys, unchanged. Its license:\n\n"
+        + (SCRIPTS / "webview2-license.txt").read_text(encoding="utf-8")
+    )
     parts.append(rule("Fonts"))
     for path in sorted((ROOT / "src-tauri/fonts").glob("LICENSE-OFL-*.txt")):
         name = path.stem.removeprefix("LICENSE-OFL-")

@@ -22,7 +22,7 @@ to install the next version by hand. `windows-update-artifacts.sh` refuses it.
 
 ## Making the key, once
 
-On the owner's Mac, not in the repository's folder:
+On the owner's Mac, in the repository's folder (`-w` puts the key outside it):
 
 ```sh
 pnpm tauri signer generate -p "" -w ~/.tauri/harbor-windows-updater.key
@@ -40,17 +40,35 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
 
 `node --test tests/windows-config.test.mjs` fails if it is not a key or is the Mac's.
 
+## Before the first release, once
+
+- Give GitHub the MyAnimeList id the Mac is built with. It asks for the value (the one after `=` in
+  `.env.local`); don't put it in the command. Only a build with full optimisation gets it, and
+  that build stops if it is missing:
+
+  ```sh
+  gh secret set VITE_MAL_CLIENT_ID --repo Xhadou/Harbor
+  ```
+
+- `README.md` says there is no Windows version, and `PRIVACY.md` names the Mac and the TV only.
+
 ## A release
 
 1. Raise the version as for the Mac (`package.json`, `src-tauri/tauri.conf.json`,
    `src-tauri/Cargo.toml` and `Cargo.lock`), commit, and push the Windows branch.
 2. Run the workflow `windows-build` by hand with **full optimisation**. Every job has to pass; the
    installer job also tries it beside another Harbor, and the update job goes from one version to
-   the next.
+   the next. GitHub's page has no button for it while the file is not on the default branch, so:
+
+   ```sh
+   gh workflow run windows-build.yml --repo Xhadou/Harbor --ref windows-app -f full-optimisation=true
+   gh run list --repo Xhadou/Harbor --workflow windows-build.yml --event workflow_dispatch --limit 1
+   ```
+
 3. Check out the commit the workflow built, then download its result:
 
    ```sh
-   gh run download <run id> -n harbor-windows -D ~/Downloads/harbor-windows
+   gh run download <run id> --repo Xhadou/Harbor -n harbor-windows -D ~/Downloads/harbor-windows
    ```
 
 4. Try that installer on a real PC: install, sign in, play something, update from the version
@@ -65,33 +83,32 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    carry the update key or looks at another feed, or if the signature would not be accepted. The
    files are in `src-tauri/target/windows-release/`.
 
-6. Publish the release. `--latest=false` matters: the Mac app reads its updates from the latest one.
+6. Make the archive of the matching source, which the notices in the installer promise beside it.
+   From the same commit, with Python 3.14 or later; about 1 GB of downloads the first time:
 
    ```sh
-   cd src-tauri/target/windows-release
    V=<version>
-   gh release create "win-v$V" "harbor-v$V-windows-x64.exe" "harbor-v$V-windows-x64.exe.sig" \
-     --repo Xhadou/Harbor --target <commit> --latest=false \
-     --title "Harbor for Windows $V" --notes-file <notes.md>
-   ```
-
-   The notices are in the installer. The matching source goes beside it, made from the same commit
-   (Python 3.14 or later; about 1 GB of downloads the first time):
-
-   ```sh
    cargo fetch --manifest-path src-tauri/Cargo.toml --locked
    python3 scripts/windows-third-party.py source --out "/tmp/harbor-v$V-windows-source.tar"
-   gh release upload "win-v$V" "/tmp/harbor-v$V-windows-source.tar" --repo Xhadou/Harbor
    ```
 
-7. Only then let installed apps know, since the feed points at the file of step 6:
+7. Publish the release and, straight after it, the feed. Installed apps offer a version as soon as
+   its release is public, but can only install what the feed names; until then they open the
+   download in the browser. `--latest=false` matters: the Mac app reads its updates from the
+   latest one.
 
    ```sh
-   # The first time only:
+   F=src-tauri/target/windows-release
+   # The first time only, before the release:
    gh release create win-feed --repo Xhadou/Harbor --latest=false \
      --title "Windows update feed" --notes "Read by Harbor for Windows. Nothing to download here."
    # Every time:
-   gh release upload win-feed latest.json --clobber --repo Xhadou/Harbor
+   gh release create "win-v$V" "$F/harbor-v$V-windows-x64.exe" "$F/harbor-v$V-windows-x64.exe.sig" \
+     "/tmp/harbor-v$V-windows-source.tar" \
+     --repo Xhadou/Harbor --target <commit> --latest=false \
+     --title "Harbor for Windows $V" --notes-file <notes.md>
+   gh release upload win-feed "$F/latest.json" --clobber --repo Xhadou/Harbor
+   cp "$F/latest.json" ~/Downloads/harbor-windows-feed-$V.json   # to take the next one back
    ```
 
 8. Look at both addresses: the Windows feed must name the new version, the Mac's must not have
@@ -102,8 +119,14 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    curl -sL https://github.com/Xhadou/Harbor/releases/latest/download/latest.json | head -3
    ```
 
-To take an update back, upload the `latest.json` of the version before. Those who have the new one
-keep it; nobody else gets it.
+To take an update back, both are needed, since apps learn of a version from the list of releases and
+install it from the feed. Those who have the new one keep it.
+
+```sh
+gh release edit "win-v$V" --draft --repo Xhadou/Harbor
+cp ~/Downloads/harbor-windows-feed-<version before>.json /tmp/latest.json
+gh release upload win-feed /tmp/latest.json --clobber --repo Xhadou/Harbor
+```
 
 The installer has no certificate from Microsoft's list, so Windows says "unrecognised app" the first
 time. The download page has to say so.
@@ -118,6 +141,10 @@ node scripts/update-windows-pins.mjs          # mpv, FFmpeg and their libraries,
 python3 scripts/windows-third-party.py licenses
 node scripts/fetch-libmpv.mjs --force         # unpacks them on a Mac and checks nothing is missing
 ```
+
+The installer of a new version takes away none of the old one's files. If a library is no longer in
+the list, or has another name, add a line for the old one to `NSIS_HOOK_POSTINSTALL` in
+`src-tauri/installer/hooks.nsh`: `Delete "$INSTDIR\<old name>.dll"`.
 
 `update-windows-pins.mjs` leaves yt-dlp alone: its version, checksum and sources are changed by
 hand in both files.

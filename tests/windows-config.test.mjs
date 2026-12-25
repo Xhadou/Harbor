@@ -45,6 +45,11 @@ test("the installer claims harbor-mac:// alone, and no file type", () => {
   assert.equal("fileAssociations" in config.bundle, false);
 });
 
+// installer/eula.txt is older than the Harbor account. The app shows its own terms at sign-in.
+test("the installer shows no terms of its own", () => {
+  assert.equal("licenseFile" in config.bundle, false);
+});
+
 test("the installer offers every video type the Mac app opens, by our own names only", () => {
   const { nsis } = config.bundle.windows;
   const hooks = readFileSync(
