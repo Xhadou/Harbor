@@ -120,7 +120,7 @@ struct AddSource: View {
                         .font(.subheadline).foregroundStyle(Theme.inkMuted)
                 }
                 .textCase(nil).padding(.bottom, 10)
-            } footer: { if let note { Text(note).foregroundStyle(Theme.danger) } else { Text(tr("Paste the link from an addon's page; a stremio:// link works too.")) } }
+            } footer: { if let note { Text(note).foregroundStyle(Theme.danger) } else { Foot(tr("Paste the link from an addon's page; a stremio:// link works too.")) } }
             Section { Button(tr("Browse addons")) { app.leaveSources(to: "addons") } }
         }
         .scrollContentBackground(.hidden).foregroundStyle(Theme.ink)

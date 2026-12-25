@@ -75,10 +75,12 @@ struct TitlePage: View {
         Banner(url: art, height: tall, trailer: spot) {
             VStack(spacing: 14) {
                 let long = ref.logoArt == nil && ref.name.count > 40
-                TitleMark(ref, width: long ? 340 : 270, height: 100, font: long ? .title2.bold() : .largeTitle.bold())
+                TitleMark(ref, width: long ? 290 : 270, height: 100, font: long ? .title2.bold() : .largeTitle.bold())
                 Text(desk?.facts(kid: kid) ?? TitleLine.words(kind: title.isMovie ? tr("Movie") : tr("TV show"), genres: title.genres.map(GenreNames.shown), year: title.releaseInfo, length: nil, rated: nil, seen: nil))
-                    .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(type.isAccessibilitySize ? 4 : 1).minimumScaleFactor(0.75).contentTransition(.opacity)
-                if !failed { main.overlay(alignment: .topTrailing) { TrailerSign(spot: spot).offset(x: 14, y: -48) } }
+                    .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(type.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.75).contentTransition(.opacity)
+                    // Any larger, the name would be pushed under the bar.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                if !failed { main.overlay(alignment: .topTrailing) { TrailerSign(spot: spot).offset(x: 14, y: -84) } }
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }

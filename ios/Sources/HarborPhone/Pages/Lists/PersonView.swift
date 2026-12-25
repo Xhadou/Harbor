@@ -21,7 +21,7 @@ struct PersonView: View {
                 head
                 switch it?.state ?? .loading {
                 case .loading: ForEach(0..<2, id: \.self) { _ in ShelfWaiting(title: nil, card: CGSize(width: card, height: card * 1.5)) }.transition(.opacity)
-                case .missing: Nothing(symbol: "person", title: tr("No filmography on record.")).transition(.opacity)
+                case .missing: Nothing(symbol: "film.stack", title: tr("No filmography on record.")).transition(.opacity)
                 case .failed(let why): ListFailure(why: why) { load() }.transition(.opacity)
                 case .ready: if let it { PersonWork(it: it, honour: $honour, card: card).transition(.opacity) }
                 }
@@ -46,14 +46,15 @@ struct PersonView: View {
                         Text(it?.page?.department.map(Departments.shown) ?? ref.note ?? " ")
                         if let r = it?.rank {
                             Text(verbatim: "·")
-                            Button(action: ranks) { Text(tr("Top {n}", ["n": r])).foregroundStyle(Theme.ink).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }.buttonStyle(.sinks).padding(.vertical, -10).transition(.opacity)
+                            Button(action: ranks) { Text(tr("Top {n}", ["n": r])).foregroundStyle(Theme.ink).frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect) }.buttonStyle(.sinks).padding(.vertical, -10).transition(.opacity)
                         }
                     }
                     ForEach(it?.facts ?? []) { Text($0.text).transition(.opacity) }
                 }
                 .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center)
             }
-            .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
+            // Any larger, the words would cover the face.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }
     }
 

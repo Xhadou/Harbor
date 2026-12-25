@@ -104,6 +104,8 @@ struct FilterSheet: View {
             }
         }
         .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+        // Glass would let the page's white button shine through behind the words.
+        .presentationBackground(Theme.surface)
     }
 }
 
