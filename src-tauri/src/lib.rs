@@ -123,9 +123,6 @@ mod mpv_preload;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod mpv_resume_win;
-#[cfg(all(desktop, any(windows, test)))]
-#[cfg_attr(not(windows), allow(dead_code))]
-mod mpv_window_win;
 #[cfg(windows)]
 mod mpv_session_win;
 #[cfg(all(desktop, any(windows, test)))]
@@ -134,6 +131,9 @@ mod awake;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod picture_watch;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod mpv_window_win;
 #[cfg(target_os = "macos")]
 mod mpv_render_mac;
 #[cfg(desktop)]
@@ -144,6 +144,8 @@ mod cursor_mac;
 mod pip_mac;
 #[cfg(desktop)]
 mod pip_window;
+#[cfg(windows)]
+mod pip_win;
 #[cfg(windows)]
 mod pip_window_win;
 #[cfg(desktop)]
@@ -156,8 +158,6 @@ mod shaders;
 
 // Release builds register the single-instance plugin (see `run`); dev builds
 // leave it out so they can run beside the installed app, and only name it here.
-mod pip_win;
-#[cfg(windows)]
 #[cfg(all(debug_assertions, not(any(target_os = "android", target_os = "ios"))))]
 use tauri_plugin_single_instance as _;
 #[cfg(desktop)]
@@ -239,6 +239,8 @@ fn harbor_flush_done() {
 fn harbor_page_started(window: tauri::WebviewWindow) {
     if window.label() == "main" {
         let _ = window.show();
+        #[cfg(windows)]
+        windows_shell::closing::page_started(tauri::Manager::app_handle(&window));
     }
 }
 
@@ -458,6 +460,10 @@ pub fn run() {
     #[cfg(not(debug_assertions))]
     let app_builder = app_builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
         use tauri::{Emitter, Manager};
+        #[cfg(windows)]
+        if windows_shell::closing::keep_for_next(&args) {
+            return;
+        }
         if let Some(w) = app.get_webview_window("main") {
             let _ = w.show();
             let _ = w.unminimize();
@@ -899,6 +905,8 @@ pub fn run() {
             }
             if matches!(event, tauri::RunEvent::Exit) {
                 shutdown_services(app_handle);
+                #[cfg(windows)]
+                windows_shell::closing::open_again();
             }
         });
 }
