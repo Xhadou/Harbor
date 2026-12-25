@@ -39,7 +39,7 @@ test("a normal build has nothing of the demo in it", async () => {
   const outDir = mkdtempSync(join(tmpdir(), "harbor-left-out-"));
   try {
     const config = await configOf(false);
-    const plugins = config.plugins.filter(({ name }) => !/tailwind|mac-edition-diet/.test(name));
+    const plugins = config.plugins.filter(({ name }) => !/tailwind|edition-diet/.test(name));
     const { output } = await build({
       ...config,
       root: ROOT,
