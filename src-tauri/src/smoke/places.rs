@@ -288,7 +288,7 @@ async fn closed(app: &AppHandle, checks: &mut Vec<Check>) -> Outcome<()> {
     let left = pip.videos().len();
     let active = state().active.load(Ordering::SeqCst);
     let idle = crate::mpv::mpv_get_property(app.state::<MpvState>(), "idle-active".into()).await;
-    let alive = matches!(&idle, Ok(value) if value.as_bool() == Some(true));
+    let alive = matches!(&idle, Ok(value) if value.as_str() == Some("yes"));
     checks.push(Check::new(
         "detached-closed",
         left == 0 && !active && alive,
