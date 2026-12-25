@@ -1610,7 +1610,10 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     cast.castDevice && !cast.audioRouting
       ? { ...snap, status: (cast.castPlaying ? "playing" : "paused") as typeof snap.status }
       : snap;
-  usePlayerQuiet(!docked && !src.pipDocked && !showChrome && !loaderActive && !loaderShowing);
+  usePlayerQuiet(
+    !docked && !src.pipDocked && !showChrome && !loaderActive && !loaderShowing,
+    pipMode && !src.pipDocked,
+  );
   if (showChrome) shellSnapRef.current = liveShellSnap;
   const shellSnap = showChrome ? liveShellSnap : shellSnapRef.current;
   const volumeRef = useRef(snap.volume);

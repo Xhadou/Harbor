@@ -253,6 +253,7 @@ function InstallerViewport({
     >
       <header
         data-tauri-drag-region
+        data-window-top=""
         className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-canvas/60 px-5 text-ink backdrop-blur-md"
       >
         <div className="flex min-w-0 items-center gap-2.5">

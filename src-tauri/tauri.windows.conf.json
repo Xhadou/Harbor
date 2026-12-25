@@ -1,7 +1,11 @@
 {
+  "productName": "Harbor for Windows",
+  "mainBinaryName": "harbor-windows",
   "identifier": "app.harbor.windows",
   "bundle": {
     "targets": ["nsis"],
+    "publisher": "Harbor for Windows",
+    "fileAssociations": null,
     "resources": {
       "resources/capstan/": null,
       "libmpv/libmpv-2.dll": "libmpv-2.dll",
@@ -16,7 +20,22 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "installer/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["harbor-mac"]
+      }
+    },
+    "updater": {
+      "endpoints": ["https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json"],
+      "pubkey": "",
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

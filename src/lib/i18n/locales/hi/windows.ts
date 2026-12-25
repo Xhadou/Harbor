@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "साइडबार छिपाएँ",
   "Show or hide the sidebar": "साइडबार दिखाएँ या छिपाएँ",
   "This one can't be changed.": "यह शॉर्टकट बदला नहीं जा सकता।",
+  "Harbor links": "Harbor लिंक",
+  "Open harbor:// links in this app": "harbor:// लिंक इस ऐप में खोलें",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "न्योते और साझा किए गए टाइटल व सूचियाँ इन्हीं लिंक का इस्तेमाल करते हैं। इसे बंद करने पर इन्हें फिर वही ऐप खोलेगा जो पहले खोलता था।",
 };
 
 export default windows;

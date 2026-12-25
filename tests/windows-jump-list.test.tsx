@@ -34,7 +34,7 @@ Object.assign(globalThis, {
   IS_REACT_ACT_ENVIRONMENT: true,
 });
 
-const { useDockMenuState } = await import("../src/chrome/mac/native-dock-state.ts");
+const { saveQuitMenu, useDockMenuState } = await import("../src/chrome/mac/native-dock-state.ts");
 const { onNativeEvent } = await import("../src/chrome/mac/native-events.ts");
 const { startJumpList } = await import("../src/chrome/windows/jump-list.ts");
 const { setDockRecent } = await import("../src/lib/dock-menu.ts");
@@ -100,4 +100,14 @@ test("a choice from the taskbar's menu reaches whoever hears the Dock's", async 
   assert.deepEqual(heard, [choice]);
   stop();
   off();
+});
+
+// The sign-in page asks for this once nobody is signed in (account-gate.tsx).
+test("clearing the menu for a sign-out reaches the taskbar", () => {
+  calls.length = 0;
+  saveQuitMenu({ recentTitle: "", recent: [] });
+  assert.deepEqual(
+    calls.map(({ command, args }) => [command, JSON.parse(args.payload)]),
+    [["windows_jump_list_set", { recentTitle: "", recent: [] }]],
+  );
 });

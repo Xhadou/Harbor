@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Sembunyikan bilah samping",
   "Show or hide the sidebar": "Tampilkan atau sembunyikan bilah samping",
   "This one can't be changed.": "Pintasan ini tidak dapat diubah.",
+  "Harbor links": "Tautan Harbor",
+  "Open harbor:// links in this app": "Buka tautan harbor:// di aplikasi ini",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Undangan serta judul dan daftar yang dibagikan memakai tautan ini. Matikan, dan aplikasi yang sebelumnya membukanya akan membukanya lagi.",
 };
 
 export default windows;

@@ -7340,6 +7340,13 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     keywords: ["minimize to tray", "close to tray", "keep running", "quit behavior", "tray icon"],
   },
   {
+    label: "Open harbor:// links in this app",
+    section: "advanced",
+    tab: "system",
+    anchorTitle: "Harbor links",
+    keywords: ["harbor links", "invite links", "shared links", "default app", "link handler"],
+  },
+  {
     label: "Always on top",
     section: "advanced",
     tab: "system",

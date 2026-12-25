@@ -10,8 +10,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
-$folder = Join-Path $env:LOCALAPPDATA 'Harbor'
-$exe = Join-Path $folder 'harbor.exe'
+$folder = Join-Path $env:LOCALAPPDATA 'Harbor for Windows'
+$exe = Join-Path $folder 'harbor-windows.exe'
 
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
@@ -67,7 +67,7 @@ function Test-PartOfWindows([string] $Name) {
 Write-Host '== install'
 $setup = Start-Process $Installer -ArgumentList '/S' -Wait -PassThru
 if ($setup.ExitCode -ne 0) { throw "the installer ended with code $($setup.ExitCode)" }
-if (-not (Test-Path $exe)) { throw "no harbor.exe in $folder" }
+if (-not (Test-Path $exe)) { throw "no harbor-windows.exe in $folder" }
 
 Write-Host '== libraries'
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -77,7 +77,7 @@ $missing = @()
 foreach ($program in Get-ChildItem $folder -File | Where-Object Extension -in '.exe', '.dll') {
   $names = @(Get-Libraries $program.FullName)
   Write-Host "$($program.Name): $($names.Count) libraries"
-  if ($program.Name -in 'harbor.exe', 'libmpv-2.dll' -and $names.Count -lt 5) {
+  if ($program.Name -in 'harbor-windows.exe', 'libmpv-2.dll' -and $names.Count -lt 5) {
     throw "the libraries of $($program.Name) could not be read"
   }
   foreach ($name in $names) {
@@ -88,11 +88,13 @@ foreach ($program in Get-ChildItem $folder -File | Where-Object Extension -in '.
 }
 if ($missing) { throw "not on every Windows:`n$($missing -join "`n")" }
 
-Write-Host '== no smoke run in the shipped app'
+Write-Host '== what the shipped app has in it'
 $bytes = [IO.File]::ReadAllBytes($exe)
 $text = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
-if ($text.Contains('harbor::smoke')) { throw 'the shipped harbor.exe has the smoke run in it' }
-if (-not $text.Contains('harbor::mpv')) { throw 'the search in harbor.exe finds nothing at all' }
+if ($text.Contains('harbor::smoke')) { throw 'the shipped program has the smoke run in it' }
+if (-not $text.Contains('harbor::mpv')) { throw 'the search in the program finds nothing at all' }
+if (-not $text.Contains('releases/download/win-feed/latest.json')) { throw 'it does not look for Windows updates' }
+if ($text.Contains('releases/latest/download/latest.json')) { throw "it looks at the Mac's updates" }
 $text = $null
 $bytes = $null
 
@@ -163,5 +165,5 @@ Write-Host 'the other stremio-server was left alone'
 
 Write-Host '== uninstall'
 Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
-if (-not (Wait-Until 60 { -not (Test-Path $exe) })) { throw 'harbor.exe is still there' }
+if (-not (Wait-Until 60 { -not (Test-Path $exe) })) { throw 'harbor-windows.exe is still there' }
 Write-Host 'installed, started, closed and uninstalled'

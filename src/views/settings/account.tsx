@@ -5,7 +5,8 @@ import { useAuth } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { Info, Link2 } from "./icons";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { useOpensLinks } from "@/lib/windows-links";
 import { ROW_DESC, Section, ToggleRow } from "./shared";
 import { useSubTabs } from "./sub-tabs";
 import { IdentityTab } from "./account/identity-tab";
@@ -353,7 +354,9 @@ function StremioTab({ manage, own }: { manage: boolean; own: boolean }) {
 function StremioDeeplinkRow() {
   const t = useT();
   const { settings, update } = useSettings();
-  const on = settings.stremioDeeplinkInstall;
+  const [onHere, changeHere] = useOpensLinks("stremio");
+  const windows = isWindowsDesktop();
+  const on = windows ? onHere : settings.stremioDeeplinkInstall;
   return (
     <SettingGroup>
       <ToggleRow
@@ -363,7 +366,9 @@ function StremioDeeplinkRow() {
         )}
         leading={<Link2 size={18} strokeWidth={2} />}
         value={on}
-        onChange={(stremioDeeplinkInstall) => update({ stremioDeeplinkInstall })}
+        onChange={
+          windows ? changeHere : (stremioDeeplinkInstall) => update({ stremioDeeplinkInstall })
+        }
       />
       {/* The note for the switch being on is about a prompt only Windows shows. */}
       {!(on && isMacDesktop()) && (

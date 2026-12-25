@@ -164,7 +164,7 @@ test("the Mac never lists a Windows release or the Windows feed", async () => {
     list.map((entry) => entry.version),
     ["1.1.0", "1.0.54"],
   );
-  assert.ok(list.every((entry) => /\.dmg$/.test(versions.installerUrl(entry)!)));
+  assert.ok(list.every((entry) => versions.installerUrl(entry)?.endsWith(".dmg")));
   assert.match(urls[0], /per_page=30$/);
 });
 
@@ -248,9 +248,13 @@ test("on Windows everything is saved before the installer ends Harbor", async ()
 test("saving before the installer tells the page it is going, and waits for the servers", async () => {
   const events: string[] = [];
   let finish = () => {};
+  let signInsSaved = false;
   const { saveBeforeExit } = load<typeof import("../src/lib/updater/save-before-exit")>(
     "save-before-exit",
     {
+      "@/lib/secret-store": {
+        flushSecrets: async () => void (signInsSaved = true),
+      },
       "@/views/player/hooks/use-stremio-sync": {
         flushCloudSync: () => new Promise<void>((resolve) => (finish = resolve)),
       },
@@ -265,6 +269,7 @@ test("saving before the installer tells the page it is going, and waits for the 
   const done = saveBeforeExit().then(() => events.push("done"));
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(events, ["pagehide"]);
+  assert.ok(signInsSaved);
   finish();
   await done;
   assert.deepEqual(events, ["pagehide", "done"]);

@@ -46,6 +46,18 @@ test("the Mac menu's keys work with Ctrl", () => {
   assert.equal(menuKeyAction(press("ArrowLeft"), {}), null);
 });
 
+test("the menu's keys work on a layout without Latin letters", () => {
+  const russian = (key: string, code: string, mods: KeyboardEventInit = { ctrlKey: true }) =>
+    press(key, { code, ...mods });
+  assert.equal(menuKeyAction(russian("а", "KeyF"), {}), "find");
+  assert.equal(menuKeyAction(russian("к", "KeyR"), {}), "reload");
+  assert.equal(menuKeyAction(russian("и", "KeyB"), {}), "toggle-sidebar");
+  assert.equal(menuKeyAction(russian("х", "BracketLeft"), {}), "back");
+  assert.equal(menuKeyAction(russian("а", "KeyF", {}), {}), null);
+  assert.equal(menuKeyAction(russian("а", "KeyF"), { playerMute: "ctrl+f" }), null);
+  assert.equal(menuKeyAction(russian("а", "KeyF"), { playerMute: "ctrl+а" }), null);
+});
+
 test("no menu key is a shortcut's default, and one given to something else is left to it", () => {
   for (const { bindings, action } of MENU_KEYS) {
     for (const binding of bindings) {

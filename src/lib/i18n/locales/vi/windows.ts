@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Ẩn thanh bên",
   "Show or hide the sidebar": "Hiện hoặc ẩn thanh bên",
   "This one can't be changed.": "Không thể thay đổi phím tắt này.",
+  "Harbor links": "Liên kết Harbor",
+  "Open harbor:// links in this app": "Mở liên kết harbor:// trong ứng dụng này",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Lời mời cũng như các tựa phim và danh sách được chia sẻ dùng những liên kết này. Tắt đi thì ứng dụng từng mở chúng trước đây sẽ mở lại.",
 };
 
 export default windows;

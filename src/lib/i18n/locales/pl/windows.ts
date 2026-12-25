@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Ukryj pasek boczny",
   "Show or hide the sidebar": "Pokaż lub ukryj pasek boczny",
   "This one can't be changed.": "Tego skrótu nie można zmienić.",
+  "Harbor links": "Linki Harbor",
+  "Open harbor:// links in this app": "Otwieraj linki harbor:// w tej aplikacji",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Z tych linków korzystają zaproszenia oraz udostępnione tytuły i listy. Po wyłączeniu znów będzie je otwierać aplikacja, która robiła to wcześniej.",
 };
 
 export default windows;

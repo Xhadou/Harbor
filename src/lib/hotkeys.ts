@@ -707,7 +707,7 @@ const US_PUNCTUATION_BY_CODE: Record<string, readonly [string, string]> = {
   Slash: ["/", "?"],
 };
 
-function defaultBindingFallbacks(e: KeyboardEvent): string[] {
+export function defaultBindingFallbacks(e: KeyboardEvent): string[] {
   if (e.isComposing) return [];
 
   const altGraph = e.getModifierState?.("AltGraph") === true;

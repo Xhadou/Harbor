@@ -2013,9 +2013,7 @@ pub async fn mpv_gif_stop(out_path: String) -> Result<GifResult, String> {
 
 /// Quitting ends the encoder too where helpers are tied to Harbor (Windows): it would
 /// otherwise hold on to files that an update replaces.
-async fn run_to_end(
-    mut cmd: tokio::process::Command,
-) -> std::io::Result<std::process::ExitStatus> {
+async fn run_to_end(mut cmd: tokio::process::Command) -> std::io::Result<std::process::ExitStatus> {
     let mut child = cmd.spawn()?;
     crate::proc_guard::adopt(&child);
     child.wait().await
