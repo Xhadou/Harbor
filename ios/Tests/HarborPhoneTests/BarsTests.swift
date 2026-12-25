@@ -153,6 +153,35 @@ struct BarsRoomTests {
         #expect(LinesBeside.isPicture("hdmv_pgs_subtitle") && !LinesBeside.isPicture("subrip") && !LinesBeside.isPicture(nil))
     }
 
+    /// Another styled track picked in the open panel has margins of its own.
+    @Test func eachStyledTrackIsReckonedForItself() {
+        func track(_ n: Int64, _ codec: String, on: Bool = false, second: Bool = false) -> Track { Track(.map(["type": .string("sub"), "id": .int(n), "codec": .string(codec), "selected": .flag(on || second), "main-selection": .int(second ? 1 : 0)]))! }
+        let one = LinesBeside.Kind([track(1, "ass", on: true), track(2, "ass")], styled: true)
+        let other = LinesBeside.Kind([track(1, "ass"), track(2, "ass", on: true)], styled: true)
+        #expect(one == .styled(1) && other == .styled(2) && one.isStyled)
+        // Plain ones are only drawn: the next one goes on where the last one was.
+        #expect(LinesBeside.Kind([track(1, "subrip", on: true)], styled: false) == LinesBeside.Kind([track(2, "subrip", on: true)], styled: false))
+        #expect(LinesBeside.Kind([track(1, "ass")], styled: true) == .none && LinesBeside.Kind([track(1, "ass", on: true), track(2, "hdmv_pgs_subtitle", second: true)], styled: true) == .none)
+    }
+
+    /// A sign can stay for a whole scene: the wait for it to go has an end.
+    @Test func theWaitForOneLineHasAnEnd() async {
+        var asked = 0
+        #expect(await LinesBeside.wait(for: .milliseconds(300)) { asked += 1; return false } && asked > 0 && asked < 5)
+        asked = 0
+        #expect(await LinesBeside.wait { asked += 1; return asked == 2 } && asked == 2)
+        let stopped = Task { await LinesBeside.wait { false } }
+        stopped.cancel()
+        #expect(await stopped.value == false)
+    }
+
+    /// mpv draws the other language at 32 whatever the main one has, eight percent over that one's foot.
+    @Test(arguments: sizes) func theOtherLanguageHasRoomForTwoLines(_ letters: Double) {
+        let h: CGFloat = 375, words = BarsRoom.line(letters, h) * 2, room = words + BarsRoom.second(over: words, h)
+        #expect(room >= h * 0.08 + BarsRoom.line(32, h) * 2 - 0.01)
+        #expect(letters < 32 || BarsRoom.second(over: words, h) == h * 0.08)
+    }
+
     /// In the moment a panel comes the foot is still the old one, with the buttons in it.
     @Test func theFootIsLowerBesideAPanelFromItsFirstMoment() {
         var foot = BarsFoot()

@@ -19,13 +19,25 @@ struct LinesBeside: View {
     @State private var tall: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum Kind: Hashable { case none, plain, styled }
-    /// What the words are now. Pictures of words have their place in the film and can't be moved.
-    private var kind: Kind {
-        let on = model.state.subtitleTracks.filter { $0.selected || $0.second }
-        guard model.panel != nil, !model.pip.on, !on.isEmpty, !on.contains(where: { LinesBeside.isPicture($0.codec) }) else { return .none }
-        return model.styledSubtitle ? .styled : .plain
+    /// What the words are. Margins are in the units of one track's script: another track is another thing to do.
+    enum Kind: Hashable {
+        case none, plain, styled(Int?)
+
+        /// Pictures of words have their place in the film and can't be moved.
+        init(_ tracks: [Track], styled: Bool) {
+            let on = tracks.filter { $0.selected || $0.second }
+            self = on.isEmpty || on.contains { LinesBeside.isPicture($0.codec) } ? .none : styled ? .styled(on.first(where: \.selected)?.number) : .plain
+        }
+        var isStyled: Bool { if case .styled = self { true } else { false } }
     }
+    private var kind: Kind { model.panel == nil || model.pip.on ? .none : Kind(model.state.subtitleTracks, styled: model.styledSubtitle) }
+    /// Until it is so, or for that long at most. False only where the task was cancelled.
+    static func wait(for most: Duration = .seconds(3), _ isSo: () async -> Bool) async -> Bool {
+        let end = ContinuousClock.now + most
+        while !Task.isCancelled, !(await isSo()), ContinuousClock.now < end { try? await Task.sleep(for: .milliseconds(120)) }
+        return !Task.isCancelled
+    }
+
     static func isPicture(_ codec: String?) -> Bool { ["hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle", "xsub", "pgssub", "dvdsub", "dvbsub"].contains(codec ?? "") }
 
     var body: some View {
@@ -37,9 +49,9 @@ struct LinesBeside: View {
 
     private var lines: some View {
         let state = model.state, look = model.subtitleLook, one = room.height / 720, foot = model.mainLineFoot * room.height
-        // mpv sizes only the main one.
+        // mpv gives only the main one the viewer's size.
         var second = look
-        second.size = 32
+        second.size = BarsRoom.secondSize
         return ZStack(alignment: .bottom) {
             words(state.subtitleText, look, one, shrink).onGeometryChange(for: CGFloat.self, of: \.size.height) { tall = $0 }.padding(.bottom, foot)
             // As far over it as mpv has it, until that has broken into more lines.
@@ -97,7 +109,7 @@ struct LinesBeside: View {
                 guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return }
                 drawn = false
             }
-            await model.keepStyled(within: kind == .styled ? BarsRoom.beside(room) : nil, room)
+            await model.keepStyled(within: kind.isStyled ? BarsRoom.beside(room) : nil, room)
         }
     }
 }
@@ -124,11 +136,8 @@ extension PlayerModel {
             all += ["MarginL=\(m.left)", "MarginR=\(m.right)"]
         }
         // For this mpv reads the track anew and has only the last line at hand: of two at once, a sign and what is said, one would be
-        // gone. Then it waits, and until there is one again they stand where they stood.
-        while (await player.property("sub-text/ass-full") ?? "").components(separatedBy: "Dialogue:").count > 2 {
-            guard (try? await Task.sleep(for: .milliseconds(120))) != nil else { return }
-        }
-        guard !Task.isCancelled else { return }
+        // gone. Then it waits, and meanwhile they stand where they stood; but a sign can stay for a whole scene.
+        guard await LinesBeside.wait({ (await self.player.property("sub-text/ass-full") ?? "").components(separatedBy: "Dialogue:").count <= 2 }) else { return }
         input.styledAside = free != nil
         // "no" would leave out these as well.
         if look.own == "no" { player.set("sub-ass-override", free == nil ? "no" : "yes") }

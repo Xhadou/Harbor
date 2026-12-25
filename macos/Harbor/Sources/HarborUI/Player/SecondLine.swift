@@ -2,7 +2,7 @@ import HarborKit
 import HarborPlayer
 import SwiftUI
 
-/// The second subtitle. mpv has one size for both, so this one is drawn here at the viewer's own.
+/// The second subtitle. mpv's size for the main one (`sub-scale`) doesn't reach it: there it is always 32, so it is drawn here at the viewer's own.
 struct SecondLine: View {
     let model: PlayerModel
     @State private var size = CGSize.zero
