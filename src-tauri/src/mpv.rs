@@ -71,7 +71,6 @@ pub struct MpvGeometry {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) struct NativeMpvRect {
     pub x: f64,
     pub y: f64,
@@ -79,21 +78,6 @@ pub(crate) struct NativeMpvRect {
     pub height: f64,
 }
 
-/// Smallest client extent that can still show a video surface. The main window
-/// is configured with a 960x600 minimum, so anything below this is not a real
-/// resize.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) const MIN_EMBED_CLIENT: i32 = 64;
-
-/// Reject iconic/transient client rectangles, preserving the last video size.
-/// mpv also follows its parent independently; the native child guard below
-/// covers that path before mpv's renderer consumes the size change.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn surface_is_hidden(minimized: bool, client_width: i32, client_height: i32) -> bool {
-    minimized || client_width < MIN_EMBED_CLIENT || client_height < MIN_EMBED_CLIENT
-}
-
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn map_css_geometry(
     css: &MpvGeometry,
     native_width: f64,
@@ -168,6 +152,8 @@ struct MpvSession {
     preload: Arc<crate::mpv_preload::PreloadSelection>,
     mpv: Arc<Mpv>,
     is_live: bool,
+    #[cfg(windows)]
+    embedded: bool,
 }
 
 impl MpvState {
@@ -175,6 +161,12 @@ impl MpvState {
         Self {
             inner: Arc::new(Mutex::new(None)),
         }
+    }
+
+    #[cfg(windows)]
+    async fn embedded(&self) -> bool {
+        let session = self.inner.lock().await;
+        session.as_ref().is_some_and(|session| session.embedded)
     }
 
     /// The live handle, so the render target can be moved to another window without
@@ -281,6 +273,9 @@ fn force_c_numeric_locale() {
     }
 }
 
+#[cfg(not(unix))]
+fn force_c_numeric_locale() {}
+
 #[tauri::command]
 pub async fn mpv_probe(_app: AppHandle) -> MpvProbe {
     force_c_numeric_locale();
@@ -365,12 +360,28 @@ pub async fn mpv_audio_devices(state: State<'_, MpvState>) -> Result<Vec<AudioDe
 // advanced mpv.conf override) against mpv's own enumeration before loadfile.
 // An empty list can also mean the backend cannot enumerate, so never replace a
 // preferred output without positive evidence that it is missing.
-#[cfg(test)]
+#[cfg(any(windows, test))]
 fn audio_device_unavailable(selected: &str, devices: &[AudioDevice]) -> bool {
     !selected.is_empty()
         && selected != "auto"
         && !devices.is_empty()
         && !devices.iter().any(|device| device.name == selected)
+}
+
+#[cfg(windows)]
+fn fallback_missing_audio_device(mpv: &Mpv) {
+    let Ok(selected) = mpv.get_property::<String>("audio-device") else {
+        return;
+    };
+    if !audio_device_unavailable(&selected, &read_audio_devices(mpv)) {
+        return;
+    }
+    // The saved choice stays: the device can be used again once it is connected. Only this
+    // session plays through the system's default.
+    match mpv.set_property("audio-device", "auto") {
+        Ok(()) => eprintln!("[harbor::mpv] chosen audio device missing; using the default"),
+        Err(error) => eprintln!("[harbor::mpv] no fall back to the default audio device: {error}"),
+    }
 }
 
 fn mpv_header_field(name: &str, value: &str) -> String {
@@ -477,6 +488,15 @@ fn apply_pre_init(
     let _ = init.set_property("background", "color");
     let _ = init.set_property("media-controls", "no");
 
+    #[cfg(windows)]
+    if let Some(hwnd) = embed_hwnd {
+        let wid: i64 = hwnd
+            .parse()
+            .map_err(|e| format!("parse wid {hwnd}: {e}"))?;
+        init.set_property("wid", wid)
+            .map_err(|e| format!("set wid={wid}: {e}"))?;
+        set("gpu-api", "d3d11");
+    }
     if embed_hwnd.is_none() && !args.embed.unwrap_or(false) {
         set("ontop", "yes");
         set("border", "no");
@@ -490,7 +510,8 @@ fn apply_pre_init(
             eprintln!("[harbor::mpv] pre-init option {k} rejected: {e}");
         }
     };
-    if args.hdr_to_sdr.unwrap_or(false) {
+    // Windows shows HDR films in the desktop's ordinary colours; there is no setting for it.
+    if cfg!(windows) || args.hdr_to_sdr.unwrap_or(false) {
         opt("tone-mapping", "spline");
         opt("gamut-mapping-mode", "perceptual");
         opt("hdr-compute-peak", "yes");
@@ -499,7 +520,6 @@ fn apply_pre_init(
         opt("dither-depth", "auto");
         opt("target-trc", "bt.1886");
         opt("target-prim", "bt.709");
-        #[cfg(target_os = "macos")]
         opt("target-colorspace-hint", "yes");
     } else {
         #[cfg(target_os = "macos")]
@@ -515,7 +535,7 @@ fn apply_pre_init(
             .map(|s| s.replace('\\', "/"))
             .collect();
         if !cleaned.is_empty() {
-            let joined = cleaned.join(":");
+            let joined = cleaned.join(PATH_LIST_SEPARATOR);
             opt("glsl-shaders", &joined);
         }
     }
@@ -530,6 +550,9 @@ fn apply_pre_init(
     }
     Ok(())
 }
+
+/// mpv splits its path list options as the system splits PATH.
+const PATH_LIST_SEPARATOR: &str = if cfg!(windows) { ";" } else { ":" };
 
 fn parse_extra_option_lines(raw: &str) -> Vec<(String, String)> {
     let mut options = Vec::new();
@@ -619,7 +642,7 @@ fn join_init_only_pairs(pairs: &[(String, String)]) -> Vec<(String, String)> {
     }
     let mut out = Vec::new();
     if !scripts.is_empty() {
-        out.push(("scripts".to_string(), scripts.join(":")));
+        out.push(("scripts".to_string(), scripts.join(PATH_LIST_SEPARATOR)));
     }
     if !script_opts.is_empty() {
         out.push(("script-opts".to_string(), script_opts.join(",")));
@@ -787,6 +810,8 @@ pub async fn mpv_start(
             });
             let _ = rx.recv_timeout(std::time::Duration::from_millis(4000));
         }
+        #[cfg(windows)]
+        end_session(&app, prev).await;
     }
 
     let embed_hwnd = if want_embed {
@@ -993,6 +1018,8 @@ pub async fn mpv_start(
     }
     // Advanced options cannot touch the disk cache; only the opt-in setting turns it on, after them so its cap wins.
     apply_disk_cache(&mpv, disk_cache.as_ref());
+    #[cfg(windows)]
+    fallback_missing_audio_device(&mpv);
 
     if is_live {
         for (k, v) in [
@@ -1023,6 +1050,8 @@ pub async fn mpv_start(
             eprintln!("[mpv] observe {} failed: {}", name, e);
         }
     }
+    #[cfg(windows)]
+    crate::mpv_resume_win::observe(&event_ctx);
     spawn_event_loop(
         app.clone(),
         mpv_arc.clone(),
@@ -1064,10 +1093,15 @@ pub async fn mpv_start(
         preload,
         mpv: mpv_arc,
         is_live,
+        #[cfg(windows)]
+        embedded: embed_hwnd.is_some(),
     });
     drop(g);
 
-    let _ = embed_hwnd;
+    #[cfg(windows)]
+    if embed_hwnd.is_some() {
+        crate::mpv_window_win::place_when_ready(&app);
+    }
     Ok(())
 }
 
@@ -1132,10 +1166,19 @@ fn spawn_event_loop(
             crate::log_privacy::start_log(&dir.join("harbor-mpv.log")).ok()
         });
         let mut last_timepos: Option<std::time::Instant> = None;
+        #[cfg(windows)]
+        let mut resume_guard = embedded.then(crate::mpv_resume_win::ResumeGuard::default);
+        #[cfg(not(windows))]
         let _ = embedded;
+        #[cfg(not(target_os = "macos"))]
+        let _ = mac_edr;
         let mut error_backoff = EventErrorBackoff::default();
         loop {
             let timeout = 0.5;
+            #[cfg(windows)]
+            if let Some(guard) = &mut resume_guard {
+                guard.tick(&mpv_keepalive, std::time::Instant::now());
+            }
             preload.expire(|id| unsafe {
                 libmpv2_sys::mpv_hook_continue(mpv_keepalive.ctx.as_ptr(), id);
             });
@@ -1143,6 +1186,10 @@ fn spawn_event_loop(
             match res {
                 Some(Ok(event)) => {
                     record_event_poll_success(&mut error_backoff);
+                    #[cfg(windows)]
+                    if crate::mpv_resume_win::is_private(&event, &mut resume_guard) {
+                        continue;
+                    }
                     // libmpv2 exposes newer C events through Deprecated(raw).
                     if let Event::Deprecated(raw) = &event {
                         if raw.event_id == libmpv2_sys::mpv_event_id_MPV_EVENT_HOOK
@@ -1611,7 +1658,7 @@ pub async fn mpv_vo_passes(state: State<'_, MpvState>) -> Result<Vec<String>, St
 #[tauri::command]
 pub async fn mpv_set_geometry(
     app: AppHandle,
-    _state: State<'_, MpvState>,
+    state: State<'_, MpvState>,
     geom: MpvGeometry,
 ) -> Result<(), String> {
     // The detached window owns the live surface and resizes it through its own
@@ -1623,13 +1670,29 @@ pub async fn mpv_set_geometry(
     {
         return Ok(());
     }
-    app.run_on_main_thread(move || {
-        if let Err(error) = crate::mpv_render_mac::resize_to(geom) {
-            eprintln!("[harbor::mpv] macOS resize rejected: {error}");
+    #[cfg(windows)]
+    {
+        if state.embedded().await {
+            crate::mpv_window_win::place(&app, geom)?;
         }
-    })
-    .map_err(|error| format!("failed to schedule macOS mpv resize: {error}"))?;
-    Ok(())
+        Ok(())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = state;
+        app.run_on_main_thread(move || {
+            if let Err(error) = crate::mpv_render_mac::resize_to(geom) {
+                eprintln!("[harbor::mpv] macOS resize rejected: {error}");
+            }
+        })
+        .map_err(|error| format!("failed to schedule macOS mpv resize: {error}"))?;
+        Ok(())
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = (state, geom);
+        Ok(())
+    }
 }
 
 #[tauri::command]
@@ -1693,7 +1756,11 @@ pub fn mpv_log_since(app: AppHandle, offset: Option<u64>) -> Result<LogChunk, St
 }
 
 #[tauri::command]
-pub async fn mpv_force_below(_app: AppHandle) -> Result<(), String> {
+pub async fn mpv_force_below(app: AppHandle) -> Result<(), String> {
+    #[cfg(windows)]
+    crate::mpv_window_win::force_below(&app)?;
+    #[cfg(not(windows))]
+    let _ = app;
     Ok(())
 }
 
@@ -1948,6 +2015,8 @@ async fn run_gif_ffmpeg(ffmpeg: &std::path::Path, args: &[&str]) -> Result<(), S
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
     let status = cmd
         .status()
         .await
@@ -2050,6 +2119,8 @@ pub async fn mpv_clip_save(
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
 
     let status = cmd
         .status()
@@ -2613,9 +2684,27 @@ pub async fn mpv_stop(app: AppHandle, state: State<'_, MpvState>) -> Result<(), 
             });
             let _ = rx.recv_timeout(std::time::Duration::from_millis(4000));
         }
+        #[cfg(windows)]
+        end_session(&app, session).await;
     }
     let _ = app;
     Ok(())
+}
+
+/// mpv closes its video window from its own thread a moment after it quits. The next session
+/// waits for that, or its window could be mistaken for the leftover and hidden.
+#[cfg(windows)]
+async fn end_session(app: &AppHandle, session: MpvSession) {
+    let _ = session.mpv.command("quit", &[]);
+    drop(session);
+    crate::mpv_window_win::reset();
+    for _ in 0..100 {
+        if !crate::mpv_window_win::has_video(app) {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    eprintln!("[harbor::mpv] the last video window is still open");
 }
 
 #[tauri::command]
@@ -2623,9 +2712,24 @@ pub async fn mpv_restore_media_surface(
     app: AppHandle,
     state: State<'_, MpvState>,
 ) -> Result<bool, String> {
+    #[cfg(windows)]
+    if state.embedded().await {
+        crate::mpv_window_win::set_visible(&app, true)?;
+        return Ok(true);
+    }
     let _ = app;
     let _ = state;
     Ok(false)
+}
+
+#[cfg(windows)]
+fn get_main_hwnd_str(app: &AppHandle) -> Option<String> {
+    crate::mpv_window_win::main_hwnd(app).map(|hwnd| hwnd.to_string())
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn get_main_hwnd_str(_app: &AppHandle) -> Option<String> {
+    None
 }
 
 #[cfg(target_os = "macos")]
@@ -2659,7 +2763,7 @@ fn get_main_hwnd_str(app: &AppHandle) -> Option<String> {
 
 #[cfg(test)]
 mod geometry_tests {
-    use super::{map_css_geometry, surface_is_hidden, MpvGeometry, NativeMpvRect};
+    use super::{map_css_geometry, MpvGeometry, NativeMpvRect};
 
     #[test]
     fn mpv_geometry_maps_a_zoomed_full_viewport_to_the_full_native_surface() {
@@ -2726,17 +2830,6 @@ mod geometry_tests {
             }
         );
     }
-
-    #[test]
-    fn minimized_and_zero_client_rects_keep_the_last_surface() {
-        // Iconic dimensions differ across Windows configurations.
-        assert!(surface_is_hidden(true, 1920, 1032));
-        assert!(surface_is_hidden(false, 144, 19));
-        assert!(surface_is_hidden(false, 0, 0));
-        assert!(!surface_is_hidden(false, 1920, 1032));
-        assert!(!surface_is_hidden(false, 960, 600));
-    }
-
 }
 
 #[cfg(test)]

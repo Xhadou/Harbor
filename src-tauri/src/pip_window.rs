@@ -11,6 +11,29 @@ pub struct PipWindowState {
     transition: tokio::sync::Mutex<()>,
 }
 
+#[cfg(windows)]
+pub(crate) fn is_active(app: &AppHandle) -> bool {
+    app.state::<PipWindowState>().active.load(Ordering::SeqCst)
+}
+
+/// Moves the picture to another window; mpv keeps decoding throughout.
+async fn move_video(app: &AppHandle, from: &str, to: &str) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        crate::pip_window_win::move_video(app, from, to)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = from;
+        retarget_render(app, to).await
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = (app, from, to);
+        Err("picture in picture is not available here".into())
+    }
+}
+
 /// Moves the render target to `label`'s window without touching the mpv core, so the
 /// decoder, the buffers and the position all survive the move.
 #[cfg(target_os = "macos")]
@@ -64,12 +87,20 @@ async fn ensure_pip_window(app: &AppHandle) -> Result<(), String> {
             // Deliberately unowned. An owned window only floats above Harbor, and this
             // has to stay above whatever the viewer switches to.
             .always_on_top(true);
+        // transparent() needs macos-private-api, so only Windows sets it here. The mac
+        // and GTK render paths make their own webview see-through.
+        #[cfg(windows)]
+        let builder = builder.transparent(true);
         let builder = crate::browser_args::match_main(&app_clone, builder);
         builder.build().map_err(|e| e.to_string())?;
         Ok(())
     })
     .await
     .map_err(|e| format!("pip window worker: {e}"))??;
+    #[cfg(windows)]
+    if let Some(window) = app.get_webview_window(PIP_LABEL) {
+        crate::windows_shell::make_webview_transparent(&window);
+    }
     Ok(())
 }
 
@@ -112,7 +143,7 @@ pub async fn pip_window_enter(
     place_bottom_right(&pip)?;
     pip.show().map_err(|e| format!("show: {e}"))?;
 
-    if let Err(error) = retarget_render(&app, PIP_LABEL).await {
+    if let Err(error) = move_video(&app, "main", PIP_LABEL).await {
         let _ = pip.hide();
         return Err(error);
     }
@@ -134,7 +165,7 @@ pub async fn pip_window_exit(
         return Ok(());
     }
 
-    if let Err(error) = retarget_render(&app, "main").await {
+    if let Err(error) = move_video(&app, PIP_LABEL, "main").await {
         state.active.store(true, Ordering::SeqCst);
         return Err(error);
     }
@@ -169,7 +200,10 @@ pub async fn pip_window_fit(
     if !state.active.load(Ordering::SeqCst) {
         return Ok(());
     }
+    #[cfg(windows)]
+    crate::pip_window_win::fill_window(&app, PIP_LABEL)?;
     // The mac view follows its window's own resize.
+    #[cfg(not(windows))]
     let _ = &app;
     Ok(())
 }
