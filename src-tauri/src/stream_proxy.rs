@@ -7,11 +7,11 @@ use axum::Router;
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::net::TcpListener;
-use tokio::sync::{watch, RwLock};
+use tokio::sync::{watch, OnceCell, RwLock};
 use uuid::Uuid;
 
 use crate::cast_hls::HlsState;
@@ -57,6 +57,8 @@ pub struct ProxyState {
     client: reqwest::Client,
     hls: HlsState,
     audio: AudioCastState,
+    /// Present while only this PC reaches `port`.
+    network: Option<Arc<Network>>,
 }
 
 #[derive(Serialize)]
@@ -89,6 +91,20 @@ pub struct RegisterArgs {
     pub burn_sub_style: Option<String>,
 }
 
+/// What a proxy that listens on this PC only needs to open itself to the network later.
+struct Network {
+    router: Router,
+    port: OnceCell<u16>,
+}
+
+fn serve(listener: TcpListener, router: Router) {
+    tokio::spawn(async move {
+        if let Err(e) = axum::serve(listener, router).await {
+            eprintln!("[stream-proxy] server error: {}", e);
+        }
+    });
+}
+
 impl ProxyState {
     pub fn placeholder() -> Self {
         ProxyState {
@@ -100,11 +116,23 @@ impl ProxyState {
                 .expect("proxy HTTP client"),
             hls: HlsState::new(),
             audio: AudioCastState::default(),
+            network: None,
         }
     }
 
     pub async fn start() -> Result<Self, String> {
-        let listener = TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], 0)))
+        // The first program to listen on the network makes Windows ask about its firewall, so
+        // there Harbor keeps to this PC until something is cast.
+        Self::start_at(if cfg!(windows) {
+            Ipv4Addr::LOCALHOST
+        } else {
+            Ipv4Addr::UNSPECIFIED
+        })
+        .await
+    }
+
+    async fn start_at(address: Ipv4Addr) -> Result<Self, String> {
+        let listener = TcpListener::bind(SocketAddr::from((address, 0)))
             .await
             .map_err(|e| format!("bind failed: {}", e))?;
         let port = listener
@@ -117,12 +145,13 @@ impl ProxyState {
             .build()
             .map_err(|e| format!("client build: {}", e))?;
         let hls = HlsState::new();
-        let state = ProxyState {
+        let mut state = ProxyState {
             sessions: Arc::new(RwLock::new(HashMap::new())),
             port,
             client,
             hls: hls.clone(),
             audio: AudioCastState::default(),
+            network: None,
         };
         let proxy_routes = Router::new()
             .route("/s/{id}", get(handle_stream).head(handle_stream))
@@ -133,12 +162,34 @@ impl ProxyState {
             .route("/health", get(handle_health))
             .with_state(state.clone());
         let app = proxy_routes.merge(crate::cast_hls::router(hls)).merge(state.audio.clone().router());
-        tokio::spawn(async move {
-            if let Err(e) = axum::serve(listener, app).await {
-                eprintln!("[stream-proxy] server error: {}", e);
-            }
-        });
+        if address.is_loopback() {
+            state.network = Some(Arc::new(Network {
+                router: app.clone(),
+                port: OnceCell::new(),
+            }));
+        }
+        serve(listener, app);
         Ok(state)
+    }
+
+    /// The port other devices reach, opened the first time one needs it.
+    async fn network_port(&self) -> u16 {
+        let Some(network) = &self.network else {
+            return self.port;
+        };
+        let opened = network.port.get_or_try_init(|| async {
+            let listener = TcpListener::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0))).await?;
+            let port = listener.local_addr()?.port();
+            serve(listener, network.router.clone());
+            Ok::<u16, std::io::Error>(port)
+        });
+        match opened.await {
+            Ok(port) => *port,
+            Err(e) => {
+                eprintln!("[stream-proxy] not reachable from the network: {e}");
+                self.port
+            }
+        }
     }
 
     pub async fn register(&self, args: RegisterArgs) -> RegisterResult {
@@ -202,6 +253,7 @@ impl ProxyState {
     }
 
     pub async fn register_cast(&self, args: RegisterArgs) -> RegisterResult {
+        let port = self.network_port().await;
         let id = Uuid::new_v4().to_string();
         let host = args
             .target_host
@@ -226,7 +278,7 @@ impl ProxyState {
                 .await
             {
                 Ok(hid) => {
-                    let url = format!("http://{}:{}/cast/hls/{}/master.m3u8", host, self.port, hid);
+                    let url = format!("http://{}:{}/cast/hls/{}/master.m3u8", host, port, hid);
                     eprintln!(
                         "[harbor::proxy] cast HLS session: {} (seek={:.1}s)",
                         url, seek
@@ -261,7 +313,7 @@ impl ProxyState {
             };
             self.sessions.write().await.insert(id.clone(), session);
             let qs = query.map(|q| format!("?{}", q)).unwrap_or_default();
-            let url = format!("http://{}:{}/p/{}/{}{}", host, self.port, id, last_seg, qs);
+            let url = format!("http://{}:{}/p/{}/{}{}", host, port, id, last_seg, qs);
             return RegisterResult {
                 session_id: id,
                 url,
@@ -281,7 +333,7 @@ impl ProxyState {
         };
         self.sessions.write().await.insert(id.clone(), session);
         let suffix = if args.transcode { ".ts" } else { "" };
-        let url = format!("http://{}:{}/s/{}{}", host, self.port, id, suffix);
+        let url = format!("http://{}:{}/s/{}{}", host, port, id, suffix);
         RegisterResult {
             session_id: id,
             url,
@@ -305,7 +357,7 @@ impl ProxyState {
             .ok_or("No network route to the speaker")?;
         if self.port == 0 { return Err("Speaker audio server is not ready".into()); }
         let session_id = self.audio.register(input).await?;
-        let url = format!("http://{host}:{}/cast/audio/{session_id}", self.port);
+        let url = format!("http://{host}:{}/cast/audio/{session_id}", self.network_port().await);
         Ok(RegisterResult { session_id, url })
     }
 
@@ -998,6 +1050,36 @@ pub async fn proxy_gc_idle(state: tauri::State<'_, ProxyState>) -> Result<usize,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_proxy_started_for_this_pc_opens_the_network_when_first_casting() {
+        let proxy = ProxyState::start_at(Ipv4Addr::LOCALHOST).await.unwrap();
+        let network = proxy.network.clone().unwrap();
+        let args = |url: &str| -> RegisterArgs {
+            serde_json::from_value(serde_json::json!({ "url": url })).unwrap()
+        };
+        let own = proxy.register(args("https://example.com/a.mp4")).await;
+        assert!(own.url.starts_with(&format!("http://127.0.0.1:{}/", proxy.port)));
+        assert!(network.port.get().is_none(), "playing here opens nothing");
+
+        let cast = proxy.register_cast(args("https://example.com/a.mp4")).await;
+        let port = *network.port.get().expect("casting opens a port");
+        assert_ne!(port, proxy.port);
+        assert!(cast.url.contains(&format!(":{port}/s/")));
+        for port in [port, proxy.port] {
+            let health = reqwest::get(format!("http://127.0.0.1:{port}/health")).await.unwrap();
+            assert_eq!(health.text().await.unwrap(), "ok");
+        }
+        proxy.register_cast(args("https://example.com/b.mp4")).await;
+        assert_eq!(network.port.get(), Some(&port), "one port for all casts");
+    }
+
+    #[tokio::test]
+    async fn a_proxy_already_on_the_network_opens_nothing_more() {
+        let proxy = ProxyState::start_at(Ipv4Addr::UNSPECIFIED).await.unwrap();
+        assert!(proxy.network.is_none());
+        assert_eq!(proxy.network_port().await, proxy.port);
+    }
 
     #[test]
     fn register_args_accept_a_separate_audio_url() {
