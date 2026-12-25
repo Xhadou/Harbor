@@ -5,6 +5,18 @@ import SwiftUI
 struct SagaPage: View {
     let saga: Saga
     @Environment(AppModel.self) private var app
+
+    var body: some View {
+        // Home leads here too, whatever is held.
+        if app.heldPlaces.contains(.movies) {
+            Nothing(symbol: "lock", title: tr("Locked by this profile's PIN")).frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.canvas).navigationTitle(saga.name).navigationBarTitleDisplayMode(.inline)
+        } else { Films(saga: saga) }
+    }
+}
+
+private struct Films: View {
+    let saga: Saga
+    @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var width
     @State private var found: TmdbCollection?
     @State private var failure: BrowseFailure?

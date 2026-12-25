@@ -19,14 +19,16 @@ private struct Collections: View {
 
     private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 1 : 2) }
     private var query: String { text.trimmingCharacters(in: .whitespaces) }
-    private struct Asked: Equatable { var text: String, category: String? }
+    /// Film series are films: with Movies held there are none here.
+    private var hasSeries: Bool { !app.heldPlaces.contains(.movies) }
+    private struct Asked: Equatable { var text: String, category: String?, on: Bool }
 
     var body: some View {
         let own = session.mine.filter { query.isEmpty || $0.name.localizedStandardContains(query) }
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.rows) {
                 if query.isEmpty || !own.isEmpty { mine(own) }
-                series
+                if hasSeries { series } else if own.isEmpty, !query.isEmpty { Nothing(symbol: "magnifyingglass", title: tr("Nothing found for \"{q}\"", ["q": query])).frame(maxWidth: .infinity) }
             }
             .padding(.top, 8).padding(.bottom, 40)
         }
@@ -34,7 +36,8 @@ private struct Collections: View {
         .searchable(text: $text, prompt: tr("Search collections")).autocorrectionDisabled()
         .toolbar { if !session.isKid { ToolbarItem(placement: .topBarTrailing) { Button(tr("New collection"), systemImage: "plus") { app.make() } } } }
         .animation(Motion.open, value: own.map(\.id))
-        .task(id: Asked(text: query, category: category)) {
+        .task(id: Asked(text: query, category: category, on: hasSeries)) {
+            guard hasSeries else { list?.stop(); list = nil; return }
             guard session.hasKey else { return }
             let next = SagaListModel(session.browsing.sagas(query.count > 1 ? .search(query) : category.map(SagaView.category) ?? .all))
             next.more()
@@ -110,13 +113,19 @@ struct OwnTile: View {
 
     var body: some View {
         // Like its page: what a PIN holds is neither counted nor pictured.
-        let whole = collection, collection = whole.open(app.heldPlaces), from = "own|\(collection.id)", first = collection.titles.first
+        let collection = collection.open(app.heldPlaces), from = "own|\(collection.id)", first = collection.titles.first
         Button { Way.shared.open(.collection(collection.id), from: from) } label: {
-            NameTile(name: collection.name, note: collection.items.isEmpty && !whole.items.isEmpty ? tr("Locked by this profile's PIN") : titleCount(collection.titles.count), art: collection.coverImage ?? collection.bgImage ?? first.flatMap { Portraits.shared.wide($0, app.browse) }, or: collection.cover, source: from)
+            NameTile(name: collection.name, note: Self.note(self.collection, app.heldPlaces), art: collection.coverImage ?? collection.bgImage ?? first.flatMap { Portraits.shared.wide($0, app.browse) }, or: collection.cover, source: from)
         }
         .buttonStyle(.sinks).seeksArt(of: collection.coverImage == nil && collection.bgImage == nil ? first : nil)
         .contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card))
-        .contextMenu { CollectionMenu(collection: whole) }
+        .contextMenu { CollectionMenu(collection: self.collection) }
+    }
+
+    /// How many of its titles are open, or that a PIN holds them all.
+    static func note(_ whole: TitleCollection, _ locked: Set<Place>) -> String {
+        let open = whole.open(locked)
+        return open.items.isEmpty && !whole.items.isEmpty ? tr("Locked by this profile's PIN") : titleCount(open.titles.count)
     }
 }
 

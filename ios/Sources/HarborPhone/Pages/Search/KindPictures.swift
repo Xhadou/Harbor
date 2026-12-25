@@ -23,8 +23,8 @@ final class KindPictures {
     @ObservationIgnored private let image: (String) async -> CGImage?
     /// Asked already, and nothing came of it.
     @ObservationIgnored private var without: Set<String> = []
-    /// Titles and pictures that didn't come when they were asked for.
-    @ObservationIgnored private var missed: Set<String> = []
+    /// Titles and pictures that didn't come when they were asked for, by the tile they were for.
+    @ObservationIgnored private var missed: [String: Set<String>] = [:]
     @ObservationIgnored private var running = false
     /// So many of a kind are looked at for one that will do.
     static let tries = 8
@@ -94,7 +94,7 @@ final class KindPictures {
             // One that stands is shown as it was composed; a lying one has to be cut, and is taken where there is no other.
             for t in free.filter({ Self.name($0) == had }) + free.filter({ Self.name($0) != had }) {
                 let a: Art?
-                do { a = try await art(t) } catch { try giveUp(on: t.id); continue }
+                do { a = try await art(t) } catch { try giveUp(on: t.id, for: k); continue }
                 try Task.checkCancellation()
                 guard let a else { continue }
                 if !a.whole { lying.append((t, a)) } else if try await take(k, t, a) { return }
@@ -107,16 +107,16 @@ final class KindPictures {
     }
 
     /// What doesn't come a second time isn't there; the first time it is waited for, and nothing kept in its place.
-    private func giveUp(on what: String) throws {
+    private func giveUp(on what: String, for k: SearchKind) throws {
         try Task.checkCancellation()
-        if !Reach.shared.on || missed.insert(what).inserted { throw BrowseFailure.unreachable }
+        if !Reach.shared.on || missed[k.id, default: []].insert(what).inserted { throw BrowseFailure.unreachable }
     }
 
     private func take(_ k: SearchKind, _ t: TitleRef, _ a: Art) async throws -> Bool {
         let mark = SHA256.hash(data: Data(a.url.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
         // Two films of a series can share one.
         guard !chosen.contains(where: { $0.key != k.id && $0.value.file.contains("-\(mark)-") }) else { return false }
-        guard let p = await image(a.url) else { try giveUp(on: a.url); return false }
+        guard let p = await image(a.url) else { try giveUp(on: a.url, for: k); return false }
         try Task.checkCancellation()
         let tones = k.tones, file = "\(k.id)-\(mark)-\(Self.look(k))", to = folder.appending(path: file)
         guard await Task.detached(priority: .userInitiated, operation: { Duotone.make(p, deep: tones.deep, light: tones.light).map { Self.write($0, to) } ?? false }).value else { return false }

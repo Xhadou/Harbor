@@ -15,6 +15,8 @@ struct Step: Hashable, Identifiable {
     var place: Place? {
         switch what {
         case .place(let p), .page(.list(.row(let p, _, _))): p
+        // A series is films.
+        case .page(.saga): .movies
         default: nil
         }
     }

@@ -102,7 +102,7 @@ enum SearchKinds {
         }.compactMap { $0.open(held) }
         if places.contains(.anime) { out.insert(SearchKind(id: "anime", name: tr("Anime"), tones: Tones(0x8A6A12, 0xF3E3B0), shows: .anime, goes: .place(.anime)), at: min(12, out.count)) }
         // Its lists don't follow what is held.
-        if !key, places.contains(.catalogs), held.isDisjoint(with: [.movies, .shows]) { out.append(SearchKind(id: "catalogs", name: tr("nav.catalogs"), tones: Tones(0x1268C8, 0xBFE3FF), goes: .place(.catalogs))) }
+        if !key, places.contains(.catalogs), held.isDisjoint(with: [.movies, .shows, .anime]) { out.append(SearchKind(id: "catalogs", name: tr("nav.catalogs"), tones: Tones(0x1268C8, 0xBFE3FF), goes: .place(.catalogs))) }
         return apart(out)
     }
 
