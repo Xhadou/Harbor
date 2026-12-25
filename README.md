@@ -38,6 +38,12 @@ your library, your add-ons and your watch progress together.
 
 <sub>Harbor on the Mac (Swift edition) with a demo list of public-domain films.</sub>
 
+<p align="center">
+  <img src="docs/media/screenshots/iphone-title.png" width="280" alt="The title page of The Mark of Zorro (1920) in Harbor on the iPhone">
+</p>
+
+<sub>Harbor on the iPhone.</sub>
+
 | <img src="docs/media/screenshots/tv-title.png" alt="A title page for Nosferatu (1922) in Harbor TV"> | <img src="docs/media/screenshots/tv-settings.png" alt="Playback settings in Harbor TV"> |
 | :--------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
 |                                    Made for the sofa and a remote                                    |                       Settings you can read from across the room                        |
