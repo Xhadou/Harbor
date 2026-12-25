@@ -290,6 +290,15 @@ pub(super) async fn try_scroll_bar(
     Ok(())
 }
 
+/// How many pixels of a row's last 14 are not the page's ground: 0 for a bar that has faded.
+fn bar_width(photo: &Photo, row: usize) -> usize {
+    let grey = |x: usize| photo.rgb[(row * photo.width + x) * 3];
+    let ground = grey(photo.width - 20);
+    (photo.width - 14..photo.width)
+        .filter(|x| grey(*x).abs_diff(ground) > 40)
+        .count()
+}
+
 /// Under which conditions the scroll bar is found. Every try but the marked ones starts with the
 /// page loaded anew, so that one can't carry over to the next.
 async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
@@ -309,6 +318,8 @@ async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
         ("first", None, ""),
         ("reloaded", Some(RELOAD), ""),
         ("waited", Some(WAIT), ""),
+        ("by-hand", Some(RELOAD), ""),
+        ("by-hand-later", None, ""),
         (
             "edges-off-and-on",
             Some(RELOAD),
@@ -335,17 +346,31 @@ async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
             .eval(format!("{HIDE} {change}"))
             .map_err(text)?;
         tokio::time::sleep(ANSWER).await;
+        let above = hands.scroll_bar().await?.top;
         for _ in 0..3 {
             hands.scroll().await?;
         }
-        let from = hands.scroll_bar().await?.top;
+        let bar = hands.scroll_bar().await?;
+        let from = bar.top;
+        if name.starts_with("by-hand") {
+            // A hand goes there, it does not jump.
+            for step in 0..=24 {
+                hands.point(
+                    480 + (954 - 480) * step / 24,
+                    320 + (bar.thumb as i32 - 320) * step / 24,
+                )?;
+                tokio::time::sleep(Duration::from_millis(16)).await;
+            }
+        }
         let place = hands.rest_on_scroll_bar(6.0).await?;
-        tokio::time::sleep(ANSWER * 2).await;
         let photo = super::run::photo(hands.window)?;
         super::run::save(&photo, &out.join(format!("bar-{name}.png")))?;
+        let width = bar_width(&photo, place.1 as usize);
         hands.drag(place, (0, -60)).await?;
         let to = hands.scroll_bar().await?.top;
-        eprintln!("[harbor::smoke] {name} at {place:?}: {from:.0} to {to:.0}");
+        eprintln!(
+            "[harbor::smoke] {name}: the wheel {above:.0} to {from:.0}, bar {width} px wide, the drag {from:.0} to {to:.0}"
+        );
         let over = hands.asks(OVER).await?;
         eprintln!("[harbor::smoke]   over it: {over}");
     }
