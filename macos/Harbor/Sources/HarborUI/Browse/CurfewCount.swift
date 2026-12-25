@@ -16,7 +16,10 @@ final class CurfewCount {
     var over: Bool { kid.map { !CurfewRecord.isBefore(record.day, today()) && curfewReached($0.curfewMinutes, record) } ?? false }
 
     /// `over` as kept, for one who doesn't count along. It only reads: it is asked while a page is drawn.
-    var isUp: Bool { kid.map { curfewReached($0.curfewMinutes, CurfewRecord.read(model.store.string("curfew.\($0.syncId)"), today: today())) } ?? false }
+    var isUp: Bool { kid.map { curfewReached($0.curfewMinutes, CurfewRecord.read(model.store.string(Self.key($0.syncId)), today: today())) } ?? false }
+
+    /// Where a profile's count is kept.
+    static func key(_ id: String) -> String { "curfew.\(id)" }
 
     func run(_ kid: Profile) async {
         begin(kid)
@@ -35,7 +38,7 @@ final class CurfewCount {
     func unlock(_ kid: Profile) { keep(kid) { $0.unlocked = true } }
 
     private func keep(_ kid: Profile, _ change: (inout CurfewRecord) -> Void) {
-        let key = "curfew.\(kid.syncId)", kept = model.store.string(key)
+        let key = Self.key(kid.syncId), kept = model.store.string(key)
         var next = CurfewRecord.read(kept, today: today())
         change(&next)
         let text = next.write(over: kept)

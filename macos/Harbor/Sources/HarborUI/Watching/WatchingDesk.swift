@@ -208,6 +208,7 @@ final class WatchingDesk {
             guard let key = await app.vault.stremioKey(holder) else { continue }
             if await !waiting.send(holder, key, app.stremio) { left = true }
         }
+        if await !app.sendPins() { left = true }
         if await !tellTrackers(app) { left = true }
         if await !app.signins.sendWaiting() { left = true }
         for (what, send) in owed {
@@ -256,7 +257,7 @@ final class WatchingDesk {
 
     /// How many changes the account hasn't got.
     func count() async {
-        var n = waiting.all.count
+        var n = await waiting.all.count + app.pinsWaiting().count
         for p in app.profiles { n += await app.vault.waiting(p.syncId) }
         unsent = n
         tooLarge = await app.vault.leftBehind.values.reduce(0, +)

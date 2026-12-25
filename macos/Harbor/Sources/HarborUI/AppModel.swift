@@ -273,11 +273,29 @@ public final class AppModel {
             if let shared = await vault.sharedParentPin(p.syncId) { pins.take(PinStore.parent(p.syncId), shared) }
         }
         center.pinsChanged += 1
+        // Set while the vault was locked, or off.
+        if await !pinsWaiting().isEmpty { watching.send() }
         await signins.merge(profiles)
         await readConnections()
         extras.liveDesk.accountRead()
         extras.sports.check()
-        if (try? await sessions.settle(docs)) == true { await turnedAway(.elsewhere) }
+        if (try? await sessions.settle(docs)) == true { return await turnedAway(.elsewhere) }
+        // Only where the account says so: an answer without anybody, or one that can't be read, says nothing.
+        let gone = profiles.isEmpty ? [] : harbor.removed(docs).subtracting(profiles.map(\.syncId))
+        removedElsewhere = active.flatMap { !$0.isPrimary && gone.contains($0.syncId) ? $0.syncId : nil }
+        leaveRemoved()
+    }
+
+    /// The profile that is on, once another device deleted it. The account's primary never is.
+    @ObservationIgnored private var removedElsewhere: String?
+    private var isRemoved: Bool { active != nil && active?.syncId == removedElsewhere }
+
+    /// To who is watching, without the parent's PIN: the child it held is gone. A film is seen to its end first.
+    private func leaveRemoved() {
+        guard isRemoved, phase == .main, playback == nil else { return }
+        adding = nil; picturing = nil; viewing = nil; trailer = nil; choosingSubtitles = nil
+        stepOut()
+        go(.who)
     }
 
     /// The profiles as a change here left them.
@@ -589,7 +607,7 @@ public final class AppModel {
             }
             await readConnections()
             if harbor.signedIn { try? await pullAccount() }
-            guard active?.syncId == p.syncId else { return }
+            guard active?.syncId == p.syncId, !isRemoved else { return }
             if entry == nil { extras.greetings.greet(p) } else {
                 Task {
                     try? await Task.sleep(until: settled)
@@ -1321,7 +1339,7 @@ public final class AppModel {
         let open = { withAnimation(Motion.pick(Motion.film, reduce: self.reduceMotion)) { self.place(docked: docked); self.playback = asked } }
         guard playback != nil else { return open() }
         extras.party.movingOn { leavePlayer?() }
-        nextFrame(open)
+        nextFrame { if !self.isRemoved { open() } }
     }
 
     /// Two animated changes that one view reads must not share a turn: the second draws the first as it is
@@ -1352,6 +1370,7 @@ public final class AppModel {
             Task { await signOut(why) }
             return
         }
+        if isRemoved { return nextFrame { self.leaveRemoved() } }
         refreshContinue()
         openLinked()
     }
