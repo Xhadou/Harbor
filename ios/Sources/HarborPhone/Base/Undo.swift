@@ -14,11 +14,12 @@ extension AppModel {
     /// Off the watchlist, wherever the profile keeps it; the way back is offered.
     func takeOff(_ t: TitleRef) {
         guard let b = browse else { return }
+        let who = active?.syncId
         Task {
             switch await b.save(t, false) {
             case .done: if browse === b { desk.offer(tr("Removed from watchlist"), "bookmark.slash") { [weak self] in self?.save(t, true) } }
-            case .locked: say(tr(System.cannotWrite), "lock")
-            case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
+            case .locked: say(tr(System.cannotWrite), "lock", to: who)
+            case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle", to: who)
             }
         }
     }

@@ -43,6 +43,9 @@ extension AppModel {
     /// nor behind the picker.
     func isStillIn(_ who: String?) -> Bool { who == active?.syncId && phase == .main }
 
+    /// How it went, to whoever asked for it.
+    func say(_ text: String, _ symbol: String, to who: String?) { if isStillIn(who) { say(text, symbol) } }
+
     /// Play's word on a card: whether it carries on from a place.
     func playWord(_ t: TitleRef) -> String { isPartWay(t) ? tr("Resume") : tr("Play") }
 
@@ -54,16 +57,17 @@ extension AppModel {
 
     func save(_ t: TitleRef, _ on: Bool) {
         guard let b = browse else { return }
+        let who = active?.syncId
         Task {
             let slow = b.early ? saysItLoads() : nil
             let answer = await b.save(t, on)
             slow?.cancel()
             switch answer {
             case .done:
-                if on { extras.taste.note(t, .watchlist) }
-                say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
-            case .locked: say(tr(System.cannotWrite), "lock")
-            case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
+                if on, active?.syncId == who { extras.taste.note(t, .watchlist) }
+                say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark", to: who)
+            case .locked: say(tr(System.cannotWrite), "lock", to: who)
+            case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle", to: who)
             }
         }
     }

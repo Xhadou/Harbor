@@ -70,14 +70,16 @@ public actor TitleLibrary {
     /// library, where it was just read.
     @discardableResult
     public func load(_ read: [LibItem]? = nil) async throws -> ProfileLibrary {
-        let key = await key()
-        if let key { if let read { cloud = read } else { cloud = try await stremio.library(key) } } else { cloud = [] }
-        return await library(signedIn: key != nil)
+        guard let key = await key() else { cloud = []; return await library(nil) }
+        let list = if let read { read } else { try await stremio.library(key) }
+        cloud = list
+        return await library(list)
     }
 
-    private func library(signedIn: Bool) async -> ProfileLibrary {
+    /// `cloud`: the login's titles, nil without one. Another reading may put its own in their place meanwhile.
+    private func library(_ cloud: [LibItem]?) async -> ProfileLibrary {
         var out = ProfileLibrary()
-        let apart = !signedIn || watchesApart
+        let apart = cloud == nil || watchesApart
         let own = apart ? await vault.privatePlaces(profile.syncId) : []
         let marks = apart ? await vault.watchedMarks(profile.syncId) : WatchedMarks(episodes: [], unwatched: [], movies: [])
         func mine(_ ids: [String]) -> LibItem? { own.first { ids.contains($0.id) } }
@@ -85,7 +87,7 @@ public actor TitleLibrary {
             !marks.movies.isDisjoint(with: ids) || (place?.state.map { $0.duration > 0 && Double($0.timeOffset) / Double($0.duration) >= point(ids[0]) ?? 0.9 } ?? false)
         }
 
-        if signedIn {
+        if let cloud {
             var share = shared
             if let s = share { share = await withRecords(s) }
             let bookmarked = settings?.bool("libraryBookmarkedOnly") ?? true
@@ -108,7 +110,7 @@ public actor TitleLibrary {
         }
         out.saved = out.saved.stableSorted { $0.date ?? 0 > $1.date ?? 0 }
 
-        let watched = apart ? own : cloud.filter { i in
+        let watched = apart ? own : (cloud ?? []).filter { i in
             guard !i.removed || i.temp, let s = i.state else { return false }
             return s.flaggedWatched > 0 || s.timesWatched > 0 || s.timeOffset > 0
         }
@@ -134,7 +136,7 @@ public actor TitleLibrary {
         if let imdb = m.imdbId, imdb != m.id { ids.append(imdb) }
         guard let key = await key() else {
             guard try await vault.recordTitle(profile.syncId, meta: m, forms: ids, on: on) else { throw Locked() }
-            return await library(signedIn: false)
+            return await library(nil)
         }
         var keep = false
         if let share = shared {

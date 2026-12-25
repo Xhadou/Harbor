@@ -111,6 +111,7 @@ final class WatchlistMover {
             let n = try await browse.ownLibrary(changing: true).add(found) { done, all in
                 await MainActor.run { self.now = .moving(tr("Importing {done} / {total}", ["done": done, "total": all])) }
             }
+            browse.app.libraryChanged()
             Task { await browse.loadLibrary() }
             turn(.done(tr("Added {n} to your Harbor watchlist", ["n": n]), good: true))
         } catch is TitleLibrary.Locked {
