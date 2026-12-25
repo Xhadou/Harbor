@@ -20,6 +20,10 @@ use tauri::Manager;
 #[path = "secret_vault_win.rs"]
 mod windows_vault;
 
+#[cfg(any(windows, test))]
+#[path = "secret_vault_held.rs"]
+mod held;
+
 #[cfg(windows)]
 use windows_vault::FILE_NAME;
 #[cfg(not(windows))]
@@ -67,7 +71,11 @@ pub(crate) fn write_private_file(path: &Path, content: &[u8]) -> Result<(), Stri
     file.write_all(content).map_err(|e| e.to_string())?;
     file.sync_all().map_err(|e| e.to_string())?;
     drop(file);
-    std::fs::rename(&tmp, path).map_err(|e| e.to_string())
+    #[cfg(windows)]
+    let replaced = held::patiently(|| std::fs::rename(&tmp, path));
+    #[cfg(not(windows))]
+    let replaced = std::fs::rename(&tmp, path);
+    replaced.map_err(|e| e.to_string())
 }
 
 #[cfg(target_os = "macos")]
