@@ -36,27 +36,34 @@ final class TrailerStage {
     func shows(_ s: Spot?) -> Bool { s != nil && spot == s && seen }
 
     /// A title's trailers on YouTube, best first. A child gets those of titles for its age.
-    func ids(_ t: TitleRef, _ app: AppModel) async -> [String] {
+    func ids(_ t: TitleRef, _ app: AppModel) async -> [String] { await ask(t, app) ?? [] }
+
+    /// Nil where there may be some but nobody could be asked.
+    private func ask(_ t: TitleRef, _ app: AppModel) async -> [String]? {
         if finder?.app.app !== app { finder = (Weak(app), TrailerFinder(app: app)) }
-        return await finder?.finder.candidates(t) ?? []
+        return await finder?.finder.ask(t)
     }
 
-    /// What the menus found out, by profile and title.
-    private var found: [String: [String]] = [:]
-    @ObservationIgnored private var asks: Set<String> = []
+    /// What the menus found out. A child whose age was changed is somebody else.
+    private struct Asked: Hashable { let who: String?, viewer: Viewer, title: String }
+    private var found: [Asked: [String]] = [:]
+    /// Not observed: an open menu stays as it is.
+    @ObservationIgnored private var none: Set<Asked> = []
+    @ObservationIgnored private var asks: Set<Asked> = []
 
-    /// A title's trailers for its menu: none until they were asked for, which this does.
-    func known(_ t: TitleRef, _ app: AppModel) -> [String] {
-        let key = "\(app.active?.syncId ?? "")|\(t.id)"
+    /// A title's trailers for its menu; nil while that isn't known, which this sees to.
+    func known(_ t: TitleRef, _ app: AppModel) -> [String]? {
+        let key = Asked(who: app.active?.syncId, viewer: Viewer(app.active), title: t.id)
         if let had = found[key] { return had }
+        if none.contains(key) { return [] }
         if asks.insert(key).inserted {
             Task {
-                let ids = await ids(t, app)
+                let ids = await ask(t, app)
                 asks.remove(key)
-                if !ids.isEmpty { found[key] = ids }
+                if ids == [] { none.insert(key) } else if let ids { found[key] = ids }
             }
         }
-        return []
+        return nil
     }
 
     func forget() { loud = nil }
@@ -305,6 +312,6 @@ extension View {
 }
 
 extension AppModel {
-    /// Something lies over the tabs: a sheet, a question, a film, a trailer.
-    var liesUnder: Bool { covered || !pages.isEmpty || desk.question != nil || Way.shared.settings != nil || Way.shared.editing != nil }
+    /// Something stands in the tabs' place, as who is watching or a child's limit do, or lies over them: a PIN's page, a sheet, a question, a film, a trailer.
+    var liesUnder: Bool { phase != .main || center.asksPin || center.asksParent || CurfewCount(self).isUp || covered || !pages.isEmpty || desk.question != nil || Way.shared.settings != nil || Way.shared.editing != nil }
 }

@@ -525,6 +525,7 @@ public final class AppModel {
         if entry != nil { forward = true; phase = .main }
         homeTask = Task { [weak self] in
             guard let self else { return }
+            await readHomeLook(p)
             if entry == nil {
                 // One turn for the main window to be built, out of sight, before anything moves.
                 try? await Task.sleep(for: .milliseconds(20))
@@ -551,6 +552,12 @@ public final class AppModel {
     func holder(_ p: Profile) -> String { loginHolder(profiles, p.syncId) }
 
     func point(_ id: String) -> Double? { WatchedPoints(settings: settings).of(anime: animeId(id)) }
+
+    /// How the profile arranged its Home, as last heard of: the account may not answer, and until it does the last one's would stand.
+    func readHomeLook(_ p: Profile) async {
+        let look = await vault.home(p.syncId)
+        if active?.syncId == p.syncId, center.homeDoc != look { center.homeDoc = look }
+    }
 
     func loadHome(notBefore settled: ContinuousClock.Instant = .now) async {
         guard let p = active else { return }

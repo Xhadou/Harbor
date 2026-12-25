@@ -154,6 +154,19 @@ struct TrailerStageTests {
         #expect(!asked && stage.ended == ["tt1"])
     }
 
+    /// A menu keeps its place for one until it is known that there is none, which is true for that age alone.
+    @Test func aMenuKnowsWhatWasFoundForThisAge() async {
+        let app = AppModel(), stage = TrailerStage(), t = TitleRef(id: "tt1", type: "movie", name: "One")
+        func child(_ age: Int) -> Profile { Profile(syncId: "t_kid", name: "Kid", color: "#60a5fa", isPrimary: false, kid: true, age: age) }
+        // Whose age a title is for can't be asked without a key.
+        app.active = child(7)
+        #expect(stage.known(t, app) == nil)
+        for _ in 0..<250 where stage.known(t, app) == nil { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(stage.known(t, app) == [])
+        app.active = child(12)
+        #expect(stage.known(t, app) == nil)
+    }
+
     /// What the sign was pressed to is one profile's, and gives way to a new choice in Settings.
     @Test func theSignIsForgottenWithTheChoiceAndTheProfile() {
         let app = AppModel(), stage = TrailerStage.shared, way = Way(), before = app.active
@@ -175,22 +188,52 @@ struct TrailerStageTests {
 struct TrailerPressTests {
     private func who(_ name: String) -> Profile { Profile(syncId: "t_\(UUID().uuidString)", name: name, color: "#60a5fa", isPrimary: name == "A") }
 
-    /// Pressed, and `then` this happens while an address is looked for, which is found or not.
-    private func pressed(found: Bool, _ then: (AppModel, UIView) -> Void) async -> AppModel {
+    /// Pressed on a page or in a menu, and `then` this happens while an address is looked for, which is found or not.
+    private func pressed(found: Bool, menu: Bool = false, by p: Profile? = nil, _ then: (AppModel, UIView) async -> Void) async -> AppModel {
         let shelf = Reels(found ? ["a": "file:///nothing/a.m3u8"] : [:], held: true), player = TrailerPlayer(book: TrailerBook(shelf, limit: .seconds(60)))
         let app = AppModel(), window = UIWindow(), button = UIView()
-        app.active = who("A")
+        app.active = p ?? who("A")
+        app.go(.main)
+        while app.phase != .main, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
         window.addSubview(button)
-        async let over: Void = player.press(TitleRef(id: "tt1", type: "movie", name: "One"), on: "tt1", from: button, app) { ["a"] }
+        async let over: Void = player.press(TitleRef(id: "tt1", type: "movie", name: "One"), on: "tt1", from: menu ? nil : button, app) { ["a"] }
         for await _ in shelf.asks { break }
-        then(app, button)
+        await then(app, button)
         await shelf.answers()
         await over
         return app
     }
 
-    @Test func whoeverStaysIsTold() async {
-        #expect(await pressed(found: false) { _, _ in }.desk.question != nil)
+    @Test(arguments: [true, false]) func whoeverStaysIsTold(menu: Bool) async {
+        #expect(await pressed(found: false, menu: menu) { _, _ in }.desk.question != nil)
+    }
+
+    /// A press in a menu has no button that would be gone: what stands in the place of the tabs is asked for itself.
+    @Test(arguments: [true, false]) func nothingOpensOverWhatStandsInTheTabsPlace(found: Bool) async {
+        let left = await pressed(found: found, menu: true) { app, _ in
+            app.switchProfile()
+            while app.phase == .main, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
+        }
+        #expect(left.phase == .who && left.trailer == nil && left.desk.question == nil)
+        let asked = await pressed(found: found, menu: true) { app, _ in app.center.asksParent = true }
+        #expect(asked.trailer == nil && asked.desk.question == nil)
+        let kid = Profile(syncId: "t_\(UUID().uuidString)", name: "Limited", color: "#60a5fa", isPrimary: false, kid: true, curfewMinutes: 30)
+        let over = await pressed(found: found, menu: true, by: kid) { app, _ in
+            #expect(!app.liesUnder)
+            app.store.set(CurfewRecord(day: CurfewCount.today(), seconds: 1800, unlocked: false).write(), for: "curfew.\(kid.syncId)")
+        }
+        #expect(over.phase == .main && over.trailer == nil && over.desk.question == nil)
+    }
+
+    @Test func aPressInAMenuShowsThatItIsLooking() async {
+        var said: String?
+        let app = await pressed(found: false, menu: true) { app, _ in
+            while app.saying == nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            said = app.saying?.text
+        }
+        #expect(said == tr("Loading trailer"))
+        while app.saying != nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(app.saying == nil)
     }
 
     @Test(arguments: [true, false]) func whoeverHasGoneOnIsLeftAlone(found: Bool) async {
@@ -214,18 +257,34 @@ struct TrailerPressTests {
         let first = TrailerAddress(id: "a", url: try #require(URL(string: "file:///nothing/a.m3u8")), until: .distantFuture)
         let shelf = Reels(["a": nil], held: true), player = TrailerPlayer(book: TrailerBook(shelf, limit: .seconds(60))), film = AVPlayer(playerItem: AVPlayerItem(url: first.url))
         let page = Page()
-        async let failed = player.fails(film, first, ["a"], on: "tt1", within: .milliseconds(50)) { page.up }
+        async let failed = player.fails(film, first, ["a"], on: "tt1", Patience(first: .milliseconds(50))) { page.up }
         for await _ in shelf.asks { break }
         page.up = false
         #expect(await !failed)
         await shelf.answers()
     }
 
-    /// Whether the first one fails or never says a word.
-    @Test func itSaysSoWhereThereIsNoOtherAddress() async throws {
-        let first = TrailerAddress(id: "a", url: try #require(URL(string: "file:///nothing/a.m3u8")), until: .distantFuture)
-        let player = TrailerPlayer(book: TrailerBook(Reels(["a": nil])))
-        #expect(await player.fails(AVPlayer(playerItem: AVPlayerItem(url: first.url)), first, ["a"], on: "tt1", within: .milliseconds(50)) { true })
+    /// An address takes the question and never says a word: there is no other, or it is no better, and had as long.
+    @Test(arguments: [false, true]) func itSaysSoWhereNoAddressAnswers(another: Bool) async throws {
+        let server = try await SlowFilm(.init(mute: true)), first = TrailerAddress(id: "a", url: try #require(URL(string: server.address)), until: .distantFuture)
+        let player = TrailerPlayer(book: TrailerBook(Reels(["a": another ? server.address : nil]), limit: .seconds(60))), film = AVPlayer(playerItem: AVPlayerItem(url: first.url)), from = ContinuousClock.now
+        film.play()
+        #expect(await player.fails(film, first, ["a"], on: "tt1", Patience(first: .milliseconds(400))) { true })
+        #expect(ContinuousClock.now - from > .milliseconds(another ? 800 : 400))
+    }
+
+    @Test func aTrailerThatStandsStillIsWaitedForOnlySoLong() {
+        let from = ContinuousClock.now
+        func at(_ s: Double) -> ContinuousClock.Instant { from + .seconds(s) }
+        // Ready alone is no picture: it has to move.
+        var w = Patience()
+        _ = w.goesOn(at: 0, held: false, at(0))
+        #expect(!w.isOver(at(9)) && w.isOver(at(11)) && !w.begun)
+        // Midway it has longer, and moving on starts it over.
+        #expect(w.goesOn(at: 4, held: false, at(11)) && w.begun)
+        #expect(!w.goesOn(at: 4, held: false, at(25)) && !w.isOver(at(25)) && w.isOver(at(27)))
+        // Whoever has paused it may take their time.
+        #expect(w.goesOn(at: 4, held: true, at(500)) && !w.isOver(at(510)))
     }
 }
 

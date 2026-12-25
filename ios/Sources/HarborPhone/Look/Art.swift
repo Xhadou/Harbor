@@ -70,7 +70,7 @@ struct Art: View {
         for address in [url, or].compactMap({ $0 }) {
             // It may have come between drawing and asking, and the cache may let go of it later: held here, it is drawn and stays.
             if var k = kept(address) {
-                got = k
+                (got, early) = (k, nil)
                 if melts, k.band == nil { k.band = await SoftBand.of(k.image, at: address); withAnimation(Motion.quick) { got = k } }
                 return
             }
@@ -83,10 +83,8 @@ struct Art: View {
                 Portraits.shared.gone(first ?? address)
             }
             if let image {
-                withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { got = Got(url: address, image: image, band: band) }
-                // Covered by now, and megabytes large.
-                if (try? await Task.sleep(for: .milliseconds(350))) != nil { early = nil }
-                return
+                // The early one is megabytes large, and goes once it is covered.
+                return withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { got = Got(url: address, image: image, band: band) } completion: { if got?.url == address { early = nil } }
             }
         }
         withAnimation(Motion.quick) { missing = true }

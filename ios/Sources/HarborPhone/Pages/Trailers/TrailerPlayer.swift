@@ -22,9 +22,12 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
     func press(_ title: TitleRef, on name: String, from button: UIView?, _ app: AppModel, _ find: () async -> [String]?) async {
         let who = app.active?.syncId, tab = Way.shared.tab, step = Way.shared.steps[tab]?.last?.id
         func waits() -> Bool {
-            page == nil && app.active?.syncId == who && Way.shared.tab == tab && Way.shared.steps[tab]?.last?.id == step && !app.liesUnder
+            page == nil && app.isStillIn(who) && Way.shared.tab == tab && Way.shared.steps[tab]?.last?.id == step && !app.liesUnder
                 && (button == nil || button?.window != nil) && System.window?.rootViewController?.presentedViewController?.isBeingDismissed != false
         }
+        // A menu leaves no button behind to show that it is at work.
+        let sign = button == nil ? app.saysMeanwhile(tr("Loading trailer"), "film") : nil
+        defer { sign?.cancel() }
         let ids = await find()
         guard waits() else { return }
         guard let ids else { return app.noTrailer([]) }
@@ -76,27 +79,30 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
         TrailerStage.shared.free()
         app.closeTrailer()
         stand()
-        if told { app.noTrailer(ids) }
+        if told, !app.liesUnder { app.noTrailer(ids) }
     }
 
     /// Runs until it is over, no longer `up`, or turns out not to play, which alone is true: an address may also say nothing at all,
-    /// and has `limit` to get ready.
-    func fails(_ p: AVPlayer, _ first: TrailerAddress, _ ids: [String], on name: String, within limit: Duration = .seconds(10), while up: @MainActor () -> Bool) async -> Bool {
+    /// or stop midway.
+    func fails(_ p: AVPlayer, _ first: TrailerAddress, _ ids: [String], on name: String, _ patience: Patience = Patience(), while up: @MainActor () -> Bool) async -> Bool {
         let begun = p.currentItem
-        var last = begun, since = ContinuousClock.now
+        var last = begun, wait = patience.anew
         // Looked for beside it: it can be closed meanwhile, and nobody waits for the answer then.
         var second: Task<Void, Never>?
         defer { second?.cancel() }
         while up(), !Task.isCancelled {
             // A second address was looked for, and there is none.
             guard let i = p.currentItem else { return true }
-            if i !== last { last = i; since = .now }
-            if i.status == .readyToPlay {
+            if i !== last { last = i; wait = patience.anew }
+            let at = i.currentTime().seconds, length = i.duration.seconds
+            if length.isFinite, length > 0, p.timeControlStatus != .playing, at >= length - 0.3 { TrailerStage.shared.saw(name); return false }
+            // Paused by hand only once there was something to pause.
+            if i.status != .failed, wait.goesOn(at: at, held: i.status == .readyToPlay && p.timeControlStatus == .paused) {
                 // Only slow: it stays.
                 second?.cancel()
                 second = nil
-            } else if i.status == .failed || .now - since > limit {
-                guard i === begun else { return true }
+            } else if i.status == .failed || wait.isOver() {
+                guard i === begun, i.status == .failed || !wait.begun else { return true }
                 if second == nil {
                     second = Task { [book] in
                         let next = await book.another(for: first, ids)
@@ -106,8 +112,6 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
                     }
                 }
             }
-            let length = i.duration.seconds
-            if length.isFinite, length > 0, p.timeControlStatus != .playing, i.currentTime().seconds >= length - 0.3 { TrailerStage.shared.saw(name); return false }
             try? await Task.sleep(for: .milliseconds(100))
         }
         return false
@@ -144,7 +148,41 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
     }
 }
 
+/// How long a trailer may stand still: until its first picture, and once it has begun.
+struct Patience {
+    let first: Duration, midway: Duration
+    private(set) var begun = false
+    private var last = 0.0, since = ContinuousClock.now
+
+    init(first: Duration = .seconds(10), midway: Duration = .seconds(15)) { self.first = first; self.midway = midway }
+
+    /// For another address, from now.
+    var anew: Patience { Patience(first: first, midway: midway) }
+
+    /// It has moved since it was last looked at, or is `held`: paused by whoever watches.
+    mutating func goesOn(at place: Double, held: Bool, _ now: ContinuousClock.Instant = .now) -> Bool {
+        let moved = place.isFinite && place != last
+        if moved { last = place; begun = begun || place > 0 }
+        if moved || held { since = now }
+        return moved || held
+    }
+
+    func isOver(_ now: ContinuousClock.Instant = .now) -> Bool { now - since > (begun ? midway : first) }
+}
+
 extension AppModel {
+    /// Says it for as long as the task isn't cancelled, and not at all where that is only a moment.
+    func saysMeanwhile(_ text: String, _ symbol: String) -> Task<Void, Never> {
+        Task {
+            guard (try? await Task.sleep(for: .milliseconds(400))) != nil, !Task.isCancelled else { return }
+            let s = Saying(text: text, symbol: symbol)
+            withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { saying = s }
+            System.announce(text)
+            while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)) }
+            if saying == s { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { saying = nil } }
+        }
+    }
+
     /// Said once, and a grown-up may see it where it is kept.
     func noTrailer(_ ids: [String]) {
         let there = active?.kid == true ? nil : ids.first.flatMap { URL(string: "https://www.youtube.com/watch?v=\($0)") }
@@ -170,14 +208,15 @@ struct TrailerButton: View {
     }
 }
 
-/// "Trailer" in a title's menu, once the title is known to have one. Last in its menu, as it may come while that is open.
+/// "Trailer" in a title's menu, under what plays it or opens its page. It keeps its place while it isn't known whether there is one,
+/// so that nothing moves under the thumb, and is left out the next time where there is none.
 struct TrailerDeed: View {
     let title: TitleRef
     @Environment(AppModel.self) private var app
 
     var body: some View {
         let ids = TrailerStage.shared.known(title, app)
-        if !ids.isEmpty { Button(tr("Trailer"), systemImage: "film") { Task { await TrailerPlayer.shared.press(title, on: title.id, from: nil, app) { ids } } } }
+        if ids != [] { Button(tr("Trailer"), systemImage: "film") { Task { await TrailerPlayer.shared.press(title, on: title.id, from: nil, app) { ids } } }.disabled(ids == nil) }
     }
 }
 
