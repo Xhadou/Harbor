@@ -87,6 +87,7 @@ extension StremioAPI {
         await step(.found(changes.count))
         for i in stride(from: 0, to: changes.count, by: 25) {
             let part = Array(changes[i..<min(i + 25, changes.count)])
+            defer { changed(authKey, part.compactMap { $0["_id"]?.text }) }
             _ = try await call("datastorePut", ["authKey": .string(authKey), "collection": "libraryItem", "changes": .array(part)])
             out.repaired += part.count
             await step(.sending(out.repaired, of: changes.count))

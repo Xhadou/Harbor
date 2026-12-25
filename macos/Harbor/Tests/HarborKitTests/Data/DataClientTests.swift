@@ -60,6 +60,32 @@ struct StremioAPITests {
         #expect(await stremio.api.user("gone") == nil)
     }
 
+    @Test func onlyWhatChangedInTheLibraryIsAskedForAgain() async throws {
+        let all = Locked<[(String, Int)]>([("tt1", 1), ("tt2", 2)]), asked = Locked<[String]>([])
+        let api = StremioAPI(http: StubHTTP { r in
+            let body = try JSON(parsing: r.body ?? Data()), now = all.withLock { $0 }
+            if r.url.hasSuffix("datastoreMeta") { return HTTPResponse(200, JSON.object(["result": .array(now.map { [.string($0.0), JSON($0.1)] })]).serialized) }
+            if r.url.hasSuffix("datastorePut") { return HTTPResponse(200, #"{"result":{"success":true}}"#) }
+            let ids = body["ids"]!.array!.compactMap(\.string)
+            asked.withLock { $0.append((body["all"] == true ? "all " : "") + ids.joined(separator: " ")) }
+            return HTTPResponse(200, JSON.object(["result": .array(now.filter { ids.contains($0.0) }.map { ["_id": .string($0.0), "name": .string("\($0.0) \($0.1)"), "type": "movie", "state": [:]] })]).serialized)
+        })
+        func names(_ key: String = "a") async throws -> [String] { try await api.library(key).map(\.name) }
+        #expect(try await names() == ["tt1 1", "tt2 2"])
+        #expect(try await names() == ["tt1 1", "tt2 2"])
+        #expect(asked.withLock { $0 } == ["all tt1 tt2"])
+        all.withLock { $0 = [("tt3", 4), ("tt2", 3)] }
+        #expect(try await names() == ["tt3 4", "tt2 3"])
+        // Another login's is its own.
+        #expect(try await names("b") == ["tt3 4", "tt2 3"])
+        // Written from here: whatever its time says.
+        try await api.put("a", ["_id": "tt2"])
+        #expect(try await names() == ["tt3 4", "tt2 3"])
+        all.withLock { $0 = [] }
+        #expect(try await names() == [])
+        #expect(asked.withLock { $0 } == ["all tt1 tt2", "tt3 tt2", "all tt3 tt2", "tt2"])
+    }
+
     @Test func playingANewTitleKeepsItOutOfTheLibrary() async throws {
         try await stremio.api.saveProgress("key-1", type: "series", id: "tt2", name: "Show", poster: "p", videoId: "tt2:1:2", offsetMs: 600_000, durationMs: 3_000_000, videos: videos, point: nil)
         let item = try #require(stremio.item("tt2"))

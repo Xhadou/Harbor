@@ -246,7 +246,7 @@ final class BrowseSession {
             }
         }
         if place == .movies || place == .discover {
-            Task { [sites] in
+            app.aside { [sites] in
                 let rows = await sites.rows()
                 if !rows.isEmpty { f.lead(rows.map { BrowseRow(key: $0.id, title: $0.name, addon: "Letterboxd", items: $0.items) }) }
             }
@@ -258,7 +258,7 @@ final class BrowseSession {
     /// The profile's MyAnimeList and AniList, over Anime's own rows, where it is signed in there.
     private func shelves(into feed: FeedModel) {
         let id = profile.syncId
-        Task { [browsing, trackers] in
+        app.aside { [browsing, trackers] in
             async let mal = trackers.live(id, .mal)
             async let aniList = trackers.live(id, .aniList)
             let (m, a) = await (mal, aniList)
@@ -278,10 +278,10 @@ final class BrowseSession {
 
     // MARK: The library
 
-    func loadLibrary() async {
+    func loadLibrary(_ read: [LibItem]? = nil) async {
         if libraryState == .failed { libraryState = .loading }
         do {
-            take(try await titles.load())
+            take(try await titles.load(read))
             libraryState = .ready
         } catch is CancellationError {
         } catch { if libraryState != .ready { libraryState = .failed } }

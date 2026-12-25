@@ -256,9 +256,96 @@ struct LockedPhoneTests {
         #expect(told(http) == [episode == 0 ? "status=watching" : "num_watched_episodes=3&status=watching"] && !waits)
     }
 
+    // MARK: A token another device has spent
+
+    private func entry(_ t: Tracker, _ access: String?, _ at: Int) -> [String: SigninEntry] {
+        [t.key: SigninEntry(t: at, v: access.map { MacSession.encode(t, session(expiresIn: 30 * 86_400_000, access: $0), malApp: "ours") })]
+    }
+
+    /// Refused, the episode waits for the newer token, also over a restart. Signed out of on any device, it goes.
+    @Test(arguments: [0, 3], [true, false]) func aRefusedTokenKeepsTheEpisodeAndASignOutDoesNot(_ episode: Int, _ comes: Bool) async {
+        let items = PhoneItems(), at = AnimeAt(ids: third.ids, episode: episode), first = nowMs()
+        let http = StubHTTP { r in
+            if r.url.hasSuffix("/token") { return HTTPResponse(400, #"{"error":"invalid_grant"}"#) }
+            guard r.headers["Authorization"] == "Bearer new" else { return HTTPResponse(401, "{}") }
+            return HTTPResponse(200, r.method == "PATCH" ? #"{"num_episodes_watched":3}"# : #"{"num_episodes":12}"#)
+        }
+        let tr = Trackers(store: store, secrets: items.store(), version: "test", primary: { "me" }, http: http, malApp: "ours", sleep: { _ in })
+        await tr.save("me", .mal, session(expiresIn: -1000))
+        items.locked = true
+        if episode == 0 { await keeper(tr).watching("me", .mal, at.ids, title: "S") } else { await keeper(tr).watched("me", .mal, at, title: "S", countRewatches: true) }
+        items.locked = false
+        for _ in 0..<2 {
+            // Nothing another try could bring there.
+            #expect(await keeper(tr).sendWaiting("me"))
+            #expect(await tr.session("me", .mal) == nil)
+            #expect(await tr.isLost("me", .mal))
+            #expect(waits && told(http).isEmpty)
+        }
+        _ = await tr.merge("me", incoming: entry(.mal, comes ? "new" : nil, first + 5000), incomingChoices: [:])
+        #expect(await !tr.isLost("me", .mal))
+        #expect(await keeper(tr).sendWaiting("me"))
+        #expect(!waits && told(http) == (comes ? [episode == 0 ? "status=watching" : "num_watched_episodes=3&status=watching"] : []))
+    }
+
+    /// Dropped on the site while the episode waited: it stays dropped. Watched just now, it is being watched again.
+    @Test(arguments: [true, false]) func aWaitingEpisodeDoesNotTakeUpWhatWasDropped(_ waited: Bool) async {
+        let items = PhoneItems()
+        let http = StubHTTP { r in
+            if r.url.hasSuffix("/token") { return HTTPResponse(200, #"{"access_token":"new","refresh_token":"r2","expires_in":3600}"#) }
+            guard r.headers["Authorization"] == "Bearer new" else { return HTTPResponse(401, "{}") }
+            return HTTPResponse(200, r.method == "PATCH" ? #"{"num_episodes_watched":3}"# : #"{"num_episodes":12,"my_list_status":{"status":"dropped","num_episodes_watched":2}}"#)
+        }
+        let tr = Trackers(store: store, secrets: items.store(), version: "test", primary: { "me" }, http: http, malApp: "ours", sleep: { _ in })
+        await tr.save("me", .mal, waited ? session(expiresIn: -1000) : session(expiresIn: 60_000_000, access: "new"))
+        items.locked = waited
+        await keeper(tr).watched("me", .mal, third, title: "S", countRewatches: true)
+        items.locked = false
+        #expect(waits == waited)
+        #expect(await keeper(tr).sendWaiting("me"))
+        #expect(!waits && told(http) == ["num_watched_episodes=3&status=\(waited ? "dropped" : "watching")"])
+    }
+
+    /// Watched with the phone in hand, and only then the token turns out to be spent.
+    @Test func anEpisodeWhoseTokenIsRefusedWaits() async {
+        let http = StubHTTP { _ in HTTPResponse(401, "{}") }
+        let tr = Trackers(store: store, secrets: PhoneItems().store(), version: "test", primary: { "me" }, http: http, malApp: "ours", sleep: { _ in })
+        await tr.save("me", .mal, session(expiresIn: 60_000_000))
+        await keeper(tr).watched("me", .mal, third, title: "S", countRewatches: true)
+        #expect(waits)
+        await tr.disconnect("me", .mal)
+        #expect(await keeper(tr).sendWaiting("me"))
+        #expect(!waits)
+    }
+
+    @Test(arguments: [Tracker.trakt, .simkl], [true, false]) func aRefusedTokenKeepsTheFilmAndASignOutDoesNot(_ t: Tracker, _ comes: Bool) async {
+        let first = nowMs(), http = StubHTTP { r in
+            if r.url.hasSuffix("/token") { return HTTPResponse(400, #"{"error":"invalid_grant"}"#) }
+            return HTTPResponse(r.headers["Authorization"] == "Bearer new" ? 201 : 401, "{}")
+        }
+        let tr = Trackers(store: store, secrets: PhoneItems().store(), version: "test", primary: { "me" }, http: http, malApp: "ours", sleep: { _ in })
+        await tr.save("me", t, session(expiresIn: 60_000_000))
+        #expect(await tr.scrobble("me", t, action: "stop", target: ScrobbleTarget(imdb: "tt0080684", tmdb: nil, movie: true), progress: 95) == .failed)
+        #expect(await tr.isLost("me", t))
+        // Until there is a sign-in there is nothing to try.
+        #expect(await !tr.anyWaiting("me"))
+        await tr.sendWaiting("me", t)
+        _ = await tr.merge("me", incoming: entry(t, comes ? "new" : nil, first + 5000), incomingChoices: [:])
+        #expect(await tr.anyWaiting("me"))
+        let before = http.sent.count
+        await tr.sendWaiting("me", t)
+        #expect(await !tr.anyWaiting("me"))
+        #expect(http.sent[before...].map { $0.headers["Authorization"] } == (comes ? ["Bearer new"] : []))
+    }
+
     @Test func whoWatchedLastIsNotTakenBackByWhatWaited() {
         var doc: JSON.Object = ["tt1": ["p": "mum", "t": 50]]
-        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 40) && WatchedBy.read(doc) == ["tt1": "mum"])
-        #expect(WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 60) && WatchedBy.read(doc) == ["tt1": "dad"])
+        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 40, waited: true) && WatchedBy.read(doc) == ["tt1": "mum"])
+        // She watches on.
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "mum", at: 70))
+        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 60, waited: true) && WatchedBy.read(doc) == ["tt1": "mum"])
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 80, waited: true) && WatchedBy.read(doc) == ["tt1": "dad"])
+        // Playing now, though the clock of the device it was last played on is ahead.
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "mum", at: 75) && WatchedBy.read(doc) == ["tt1": "mum"] && doc["tt1"]?["t"] == 81)
     }
 }

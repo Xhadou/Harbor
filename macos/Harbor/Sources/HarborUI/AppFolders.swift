@@ -9,8 +9,11 @@ public enum AppPaths {
     /// The build's own id, which its settings, cache and Keychain items go by.
     public static let bundleId = Bundle.main.bundleIdentifier.flatMap { $0.hasPrefix("app.harbor.") ? $0 : nil } ?? "app.harbor.mac.native"
 
+    /// A test's own folder, in place of the user's: an app made there keeps out of what the installed one has.
+    nonisolated(unsafe) static var testFolder: URL?
+
     public static var caches: URL {
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleId, isDirectory: true)
+        let base = (testFolder?.appending(path: "Caches") ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]).appendingPathComponent(bundleId, isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }

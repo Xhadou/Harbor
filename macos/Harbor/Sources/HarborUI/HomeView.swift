@@ -51,6 +51,7 @@ struct HomeView: View {
             }
             .scrollIndicators(.automatic)
             .quiets(nav)
+            .modifier(HomeStays(model: model))
             .modifier(TmdbTip.Asks(model: model, shown: $tip))
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
