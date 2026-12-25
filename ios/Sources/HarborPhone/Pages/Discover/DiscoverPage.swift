@@ -255,12 +255,20 @@ private struct AwardTile: View {
     let width: CGFloat
     @Environment(AppModel.self) private var app
     @State private var film: TitleRef?
+    /// What was held when it was chosen.
+    @State private var held: Set<Place>?
 
     var body: some View {
         let from = "award|\(award.id)"
         Button { Way.shared.open(.award(award), from: from) } label: { NameTile(name: Words.current.text(award.name), art: film.flatMap { Portraits.shared.wide($0, app.browse) }, or: film?.backdrop, width: width, source: from) }
             .buttonStyle(.sinks).seeksArt(of: film)
-            .task(id: award.id) { if film == nil { film = await awards.summary(award).films.first.map(TitleRef.init) } }
+            .task(id: app.heldTitles) {
+                let now = app.heldTitles
+                guard film == nil || held != now, let b = app.browse else { return }
+                film = nil
+                let found = try? await HeldCheck(now, b.browsing).first(1, of: await awards.summary(award).films.map(TitleRef.init)).first
+                if !Task.isCancelled { film = found; held = now }
+            }
     }
 }
 
