@@ -10,7 +10,7 @@ import { shellBus } from "./shell-bus";
 
 export const hasJumpList = (): boolean => IS_TAURI && isWindowsDesktop();
 
-export function setJumpList(menu: QuitMenu): void {
+export function setJumpList(menu: Partial<QuitMenu>): void {
   void invoke("windows_jump_list_set", { payload: JSON.stringify(menu) }).catch((e) =>
     console.warn("[harbor] windows_jump_list_set failed", e),
   );

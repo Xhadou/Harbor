@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { saveQuitMenu } from "@/chrome/mac/native-dock-state";
 import { pushNativeState } from "@/chrome/mac/native-events";
 import { useCoverNativeChrome } from "@/chrome/mac/use-native-chrome-cover";
 import { ownerChange } from "@/lib/account/device-owner";
@@ -72,7 +73,7 @@ export function AccountGate({ onReady, children }: { onReady?: () => void; child
     if (phase === "closed") {
       // After the app's own bridges are gone, so none of them fills the Dock's menu again.
       pushNativeState("mac_native_dock_set", NO_TITLES);
-      if (!signedIn) pushNativeState("mac_native_dock_save", NO_TITLES);
+      if (!signedIn) saveQuitMenu(NO_TITLES);
       return;
     }
     if (phase !== "opening") return;

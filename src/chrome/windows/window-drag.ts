@@ -25,6 +25,8 @@ export function useWindowDrag(enabled: boolean): void {
       if (e.button !== 0 || !(e.target instanceof Element)) return;
       if (!pressesTopStrip(e.target, e.clientY)) return;
       e.preventDefault();
+      // Beside a dialog a press closes it, but this one only takes hold of the window.
+      if (!document.getElementById("root")?.contains(e.target)) e.stopPropagation();
       if (e.detail === 2) toggleMaximize();
       else dragWindow();
     };

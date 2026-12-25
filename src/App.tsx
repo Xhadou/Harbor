@@ -126,6 +126,7 @@ import {
   reconcilePendingTorrentRemovals,
   torrentEngineSetOptions,
 } from "@/lib/torrent/local-engine";
+import { flushSecrets } from "@/lib/secret-store";
 import { findHotkeyMatch, shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
 import { ViewProvider, useView, type Frame, type MetaFilter, type View } from "@/lib/view";
 import { requestOpenProfile, requestEditProfile } from "@/lib/social/open-profile";
@@ -1227,6 +1228,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
         await Promise.all([
           flushCloudSync().catch(() => {}),
           flushPendingTorrentRemovals().catch(() => {}),
+          flushSecrets().catch(() => {}),
         ]);
         const { invoke } = await import("@tauri-apps/api/core");
         await invoke("harbor_flush_done").catch(() => {});

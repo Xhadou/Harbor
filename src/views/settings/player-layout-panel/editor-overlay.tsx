@@ -278,6 +278,7 @@ export function EditorOverlay({
     >
       <header
         ref={headerRef}
+        data-window-top=""
         className={`flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 px-8 py-4 ${
           overVideo ? "bg-black/80 backdrop-blur-md" : ""
         }`}

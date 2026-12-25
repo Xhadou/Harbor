@@ -260,15 +260,19 @@ async function mount() {
           <StartupReady />
         </Suspense>
       ) : (
-        <>
-          <MainRoot />
-          {isWindowsDesktop() && !isRemote && (
-            <Suspense fallback={null}>
-              <WindowsShell />
-            </Suspense>
-          )}
-        </>
+        <MainRoot />
       )}
+    </StrictMode>,
+  );
+  if (!isAuxWindow && isWindowsDesktop() && !isRemote) mountWindowsShell();
+}
+/** A root of its own: neither the app nor the window's buttons take the other down with them. */
+function mountWindowsShell() {
+  createRoot(document.body.appendChild(document.createElement("div"))).render(
+    <StrictMode>
+      <Suspense fallback={null}>
+        <WindowsShell />
+      </Suspense>
     </StrictMode>,
   );
 }
