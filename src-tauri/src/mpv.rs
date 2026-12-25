@@ -1668,6 +1668,8 @@ pub async fn mpv_set_geometry(
         .active
         .load(std::sync::atomic::Ordering::SeqCst)
     {
+        #[cfg(windows)]
+        crate::mpv_window_win::remember(geom);
         return Ok(());
     }
     #[cfg(windows)]

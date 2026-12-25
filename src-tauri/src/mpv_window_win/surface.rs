@@ -6,12 +6,14 @@ use tauri::{AppHandle, Manager};
 use windows::core::BOOL;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumChildWindows, GetClassNameW, GetClientRect, IsIconic, SetWindowPos, HWND_BOTTOM,
-    SET_WINDOW_POS_FLAGS, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+    EnumChildWindows, GetClassNameW, GetClientRect, IsIconic, IsWindowVisible, SetWindowPos,
+    HWND_BOTTOM, SET_WINDOW_POS_FLAGS, SWP_HIDEWINDOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    SWP_SHOWWINDOW,
 };
 
 use super::{child_rect, surface_is_hidden};
 use crate::mpv::MpvGeometry;
+use crate::windows_shell::frame::{cover_screen, on_window_thread, rescue};
 
 const GUARD_SUBCLASS_ID: usize = 0xA1B2_C3D5;
 const INSTALL_GUARD: u32 = 0x8000 + 0x374;
@@ -57,8 +59,11 @@ pub(crate) fn video_children(parent: HWND) -> Vec<HWND> {
     found
 }
 
+/// In Harbor's window or in the small one.
 pub(crate) fn has_video(app: &AppHandle) -> bool {
-    main_window(app).is_ok_and(|main| !video_children(main).is_empty())
+    ["main", crate::pip_window::PIP_LABEL].iter().any(|label| {
+        crate::pip_window_win::handle(app, label).is_ok_and(|host| !video_children(host).is_empty())
+    })
 }
 
 fn client_size(hwnd: HWND) -> (i32, i32) {
@@ -69,9 +74,18 @@ fn client_size(hwnd: HWND) -> (i32, i32) {
     }
 }
 
-/// Puts the video where the page wants it, below the web view.
-pub(crate) fn place(app: &AppHandle, css: MpvGeometry) -> Result<(), String> {
+/// Keeps the box for when the video is back from its small window.
+pub(crate) fn remember(css: MpvGeometry) {
     *LAST_BOX.lock().unwrap_or_else(|e| e.into_inner()) = Some(css);
+}
+
+/// Puts the video where the page wants it, below the web view.
+///
+/// Like everything here that touches mpv's window, it waits for the thread mpv made that window
+/// on. That thread may at the same moment be closing the window, which waits for Harbor's
+/// window thread. So this runs on a worker and never on the window thread or mpv's event thread.
+pub(crate) fn place(app: &AppHandle, css: MpvGeometry) -> Result<(), String> {
+    remember(css);
     let parent = main_window(app)?;
     let (client_w, client_h) = client_size(parent);
     // A minimised window has no usable size; the video keeps the one it had.
@@ -94,8 +108,12 @@ pub(crate) fn place(app: &AppHandle, css: MpvGeometry) -> Result<(), String> {
 /// Stretches the video over the whole of `host`, for picture in picture.
 pub(crate) fn fill(host: HWND) {
     let (width, height) = client_size(host);
+    // Coming back to a minimised Harbor, the video keeps its size until that is restored.
+    if surface_is_hidden(unsafe { IsIconic(host) }.as_bool(), width, height) {
+        return;
+    }
     for video in video_children(host) {
-        show_at(video, 0, 0, width.max(1), height.max(1));
+        show_at(video, 0, 0, width, height);
     }
 }
 
@@ -171,8 +189,41 @@ pub(crate) fn place_again_soon(app: &AppHandle) {
                 return;
             }
             place_again(&app);
+            fit_windows(&app).await;
         }
     });
+}
+
+/// mpv has a picture of another size, perhaps in a new window: the next episode, or the same
+/// video after the graphics driver was restarted. For any thread; the work is done elsewhere.
+pub(crate) fn video_changed(app: &AppHandle) {
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        place_again(&handle);
+        crate::pip_win::video_changed(&handle).await;
+    });
+    // A new window opens over the page and may come a moment later.
+    place_again_soon(app);
+}
+
+/// Screens that wake slowly report their size late, and Windows moves windows between them.
+async fn fit_windows(app: &AppHandle) {
+    let small = crate::pip::window_pip_is_active(app);
+    for (label, movable) in [("main", small), (crate::pip_window::PIP_LABEL, true)] {
+        if app.get_webview_window(label).is_none() {
+            continue;
+        }
+        let fitted = on_window_thread(app, label, move |_, hwnd| {
+            if movable && unsafe { IsWindowVisible(hwnd) }.as_bool() {
+                rescue(hwnd);
+            }
+            cover_screen(hwnd);
+            Ok(())
+        });
+        if let Err(error) = fitted.await {
+            eprintln!("[harbor::windows] {label} not fitted to its screen: {error}");
+        }
+    }
 }
 
 /// mpv opens its window a moment after it starts, above the web view. It goes below as soon as
@@ -197,9 +248,19 @@ pub(crate) fn place_when_ready(app: &AppHandle) {
     });
 }
 
-fn place_again(app: &AppHandle) {
+pub(crate) fn place_again(app: &AppHandle) {
     if crate::pip_window::is_active(app) {
-        let _ = crate::pip_window_win::fill_window(app, crate::pip_window::PIP_LABEL);
+        let small = crate::pip_window::PIP_LABEL;
+        // mpv opens every new window in Harbor's own, so the next video's has to follow.
+        let result = if main_window(app).is_ok_and(|main| !video_children(main).is_empty()) {
+            let _ = install_size_guard(app);
+            crate::pip_window_win::move_video(app, "main", small)
+        } else {
+            crate::pip_window_win::fill_window(app, small)
+        };
+        if let Err(error) = result {
+            eprintln!("[harbor::mpv] video not in its small window: {error}");
+        }
         return;
     }
     let last = *LAST_BOX.lock().unwrap_or_else(|e| e.into_inner());
@@ -289,8 +350,8 @@ unsafe extern "system" fn guard_proc(
 fn guard(video: HWND) -> Result<(), String> {
     use windows::Win32::UI::Shell::SetWindowSubclass;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CallNextHookEx, GetWindowThreadProcessId, SendMessageW, SetWindowsHookExW,
-        UnhookWindowsHookEx, CWPSTRUCT, WH_CALLWNDPROC,
+        CallNextHookEx, GetWindowThreadProcessId, SendMessageTimeoutW, SetWindowsHookExW,
+        UnhookWindowsHookEx, CWPSTRUCT, SMTO_ABORTIFHUNG, WH_CALLWNDPROC,
     };
     unsafe extern "system" fn install_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         if code >= 0 {
@@ -301,14 +362,28 @@ fn guard(video: HWND) -> Result<(), String> {
         }
         CallNextHookEx(None, code, wparam, lparam)
     }
+    // Not forever: the thread may be on its way out, or stuck in a graphics driver.
+    let guarded = || unsafe {
+        let mut answer = 0;
+        let sent = SendMessageTimeoutW(
+            video,
+            INSTALL_GUARD,
+            WPARAM(0),
+            LPARAM(0),
+            SMTO_ABORTIFHUNG,
+            2000,
+            Some(&mut answer),
+        );
+        sent.0 != 0 && answer == 1
+    };
     unsafe {
-        if SendMessageW(video, INSTALL_GUARD, None, None).0 == 1 {
+        if guarded() {
             return Ok(());
         }
         let thread = GetWindowThreadProcessId(video, None);
         let hook = SetWindowsHookExW(WH_CALLWNDPROC, Some(install_hook), None, thread)
             .map_err(|e| format!("video size guard hook: {e}"))?;
-        let installed = SendMessageW(video, INSTALL_GUARD, None, None).0 == 1;
+        let installed = guarded();
         let _ = UnhookWindowsHookEx(hook);
         if !installed {
             return Err("video size guard was not installed".to_string());
