@@ -64,6 +64,7 @@ function load(options: { wire?: boolean } = {}) {
     },
   };
   const mocks: Record<string, unknown> = {
+    "@/lib/active-profile-id": { activeProfileId: () => "p1", primaryProfileId: () => "p2" },
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => (storage.setItem(k, v), true),
     },
@@ -89,7 +90,7 @@ function load(options: { wire?: boolean } = {}) {
         }),
     "./id-map": {
       knownSyncIds: () => ["s1"],
-      localIdFor: (id: string) => (id === "s1" ? "p1" : null),
+      localIdFor: (id: string) => ({ s1: "p1", s2: "p2", s3: "p3" })[id] ?? null,
     },
     ...(options.wire ? {} : { "./own-backend": { OWN_BACKEND_SECTIONS: new Set() } }),
     "./roster-section": {
@@ -475,4 +476,39 @@ test("a change made while a push is on its way is sent after it", async () => {
   };
   await engine.runPush();
   assert.deepEqual(queue.queueEntries(), [{ key: "s1:settings" }]);
+});
+
+test("of profiles sharing their settings, the one on screen has the last word", async () => {
+  const { engine, sections, state } = load();
+  const written: string[] = [];
+  sections.registerSection("settings", {
+    read: () => null,
+    write: (id) => void written.push(id),
+  });
+  state.docs = ["s1", "s2", "s3"].map((id) => ({
+    key: `${id}:settings`,
+    rev: 1,
+    at: "",
+    value: { a: id },
+  }));
+  await engine.runPull();
+  assert.deepEqual(written, ["p3", "p2", "p1"]);
+});
+
+test("a copy that differs without a change waiting is not taken for a change", async () => {
+  const { engine, sections, state, revs, queue } = load();
+  const agreed: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => ({ a: "old" }),
+    write: () => assert.fail("this device may know better, so it is left alone"),
+    agreed: (_id, doc) => void agreed.push(doc),
+  });
+  revs.bindAccount("acct");
+  revs.setRev("s1:settings", 3);
+  state.docs = [{ key: "s1:settings", rev: 3, at: "", value: { a: "new" } }];
+  await engine.runPull();
+  assert.deepEqual(agreed, []);
+  queue.enqueueDirty("s1:settings");
+  await engine.runPull();
+  assert.deepEqual(agreed, [{ a: "new" }]);
 });

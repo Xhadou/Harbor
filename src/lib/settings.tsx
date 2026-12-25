@@ -34,6 +34,7 @@ import type { Settings, StreamingService } from "./settings/types";
 import { mergeRecoveredSettings, recoveryMatchesSource } from "./settings/recovery";
 import { markSectionDirty } from "./profile-sync/scheduler";
 import { configureLayoutStore } from "./layout-sync/store";
+import { readLocalRoster } from "./profile-sync/roster-store";
 import { SYNCED_SETTINGS_FIELDS } from "./layout-sync/sections";
 import { isPlainSyncedSetting, isSealedSetting } from "./layout-sync/settings-fields";
 import { scheduleVaultRefresh } from "./layout-sync/vault-section";
@@ -508,7 +509,9 @@ export function SettingsProvider({
     configureLayoutStore({
       activeProfileId: () => sourceRef.current.profileId,
       isLinked: (profileId) =>
-        profileId === sourceRef.current.profileId ? sourceRef.current.linked : true,
+        profileId === sourceRef.current.profileId
+          ? sourceRef.current.linked
+          : readLocalRoster().find((p) => p.id === profileId)?.settingsLinked !== false,
       readActive: () => settingsRef.current,
       writeActive: (patch) => {
         // Read back before the next render, so what is sent next already holds it.

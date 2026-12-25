@@ -10,6 +10,7 @@ import {
   resultKey,
   syncArm,
 } from "./client";
+import { activeProfileId, primaryProfileId } from "@/lib/active-profile-id";
 import { ACCOUNT_KEY, SETTINGS_AGREED_PREFIX, removeKey, syncKeys } from "./keys";
 import { sameValue } from "./same-value";
 import { knownSyncIds, localIdFor } from "./id-map";
@@ -159,6 +160,17 @@ function rankOf(key: string): number {
   return parsed ? applyRank(parsed.section) : Number.MAX_SAFE_INTEGER;
 }
 
+/**
+ * Profiles can share their settings, and a document says nothing about the others'. Taken in
+ * together on a new device, the profile on screen has the last word, and the primary before it.
+ */
+function lastWord(key: string): number {
+  const scope = parseDocKey(key)?.scope;
+  const profileId = scope && scope !== ACCOUNT_SCOPE ? localIdFor(scope) : null;
+  if (!profileId) return 0;
+  return profileId === activeProfileId() ? 2 : profileId === primaryProfileId() ? 1 : 0;
+}
+
 function refreshQueueStatus(): void {
   patchSyncStatus({ queued: queueSize(), queuedSince: queuedSince() });
 }
@@ -188,7 +200,9 @@ function safeRead(read: (profileId: string) => unknown, profileId: string): unkn
  */
 function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
   const applied = new Set<string>();
-  const sorted = [...docs].sort((a, b) => rankOf(a.key) - rankOf(b.key));
+  const sorted = [...docs].sort(
+    (a, b) => rankOf(a.key) - rankOf(b.key) || lastWord(a.key) - lastWord(b.key),
+  );
   for (const doc of sorted) {
     const parsed = parseDocKey(doc.key);
     if (!parsed) continue;
@@ -196,12 +210,13 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     if (!adapter) continue;
     const profileId = resolveProfileId(parsed.scope, parsed.section);
     if (profileId == null) continue;
+    const queued = queueEntries().some((entry) => entry.key === doc.key);
     // Only within one account: what this device holds from another is not to be sent to this one.
     const repaired = adopting
       ? null
       : adapter.repair?.(profileId, doc.value, {
           seen: revOf(doc.key) === doc.rev,
-          queued: queueEntries().some((entry) => entry.key === doc.key),
+          queued,
           agreed: (value) => matchesSent(doc.key, serialize(value)),
         });
     if (repaired != null) {
@@ -225,7 +240,9 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
       !isStructurallyEmpty(mine) &&
       !matchesSent(doc.key, serialize(mine))
     ) {
-      adapter.agreed?.(profileId, doc.value);
+      // Without a change waiting this copy may be one the document never reached (1.0.54 with
+      // another profile on screen), which must not pass for something chosen here.
+      if (queued) adapter.agreed?.(profileId, doc.value);
       markHydrated(doc.key);
       continue;
     }
