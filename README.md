@@ -33,8 +33,8 @@ your library, your add-ons and your watch progress together.
 </p>
 
 | <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Harbor on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Harbor on the Mac"> |
-| :------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: |
-|                                              Subtitles, set up your way                                              |                                     Pick the icon you like                                     |
+| :-------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
+|                                                 Subtitles, set up your way                                                  |                                        Pick the icon you like                                         |
 
 <sub>Harbor on the Mac (React edition) with a demo library of public-domain films.</sub>
 
@@ -259,17 +259,17 @@ flowchart LR
   TV <-. "sync" .-> Service
 ```
 
-| Folder                | What is in it                                   |
-| --------------------- | ----------------------------------------------- |
-| `macos/Harbor/`       | The Mac app, Swift edition                      |
-| `macos/HarborEngine/` | Its Rust helpers                                |
-| `ios/`                | The iPhone app                                  |
-| `src/`                | The React edition's interface, Mac and Windows  |
-| `src-tauri/`          | Its Rust shell, player and native commands      |
-| `macos/HarborNative/` | Its native Mac controls, in Swift               |
-| `harbor-core/`        | Stream parsing and ranking, in Rust             |
-| `android-tv/`         | Harbor TV                                       |
-| `service/`            | Accounts and sync, if you want to run your own  |
+| Folder                | What is in it                                  |
+| --------------------- | ---------------------------------------------- |
+| `macos/Harbor/`       | The Mac app, Swift edition                     |
+| `macos/HarborEngine/` | Its Rust helpers                               |
+| `ios/`                | The iPhone app                                 |
+| `src/`                | The React edition's interface, Mac and Windows |
+| `src-tauri/`          | Its Rust shell, player and native commands     |
+| `macos/HarborNative/` | Its native Mac controls, in Swift              |
+| `harbor-core/`        | Stream parsing and ranking, in Rust            |
+| `android-tv/`         | Harbor TV                                      |
+| `service/`            | Accounts and sync, if you want to run your own |
 
 ## FAQ
 
@@ -312,9 +312,10 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License and disclaimer
 
-Harbor's own code is [MIT](LICENSE). The downloads include GPL software, so the Mac, iPhone and
-Windows builds are distributed under the **GNU GPL, version 3 or later** and the TV builds under **version 3**,
-with the matching source on each release. The TV app decodes Dolby and DTS sound with
+Harbor's own code is [MIT](LICENSE). The Mac, Windows and TV downloads include GPL software, so the
+Mac and Windows builds are distributed under the **GNU GPL, version 3 or later** and the TV builds
+under **version 3**. The iPhone app includes software under the **GNU LGPL, version 3 or later**. The
+matching source is on each release. The TV app decodes Dolby and DTS sound with
 [FFmpeg](https://ffmpeg.org) (LGPL), built by the [Jellyfin project](https://github.com/jellyfin/jellyfin-androidx-media).
 
 Harbor comes with no warranty. It is not affiliated with or endorsed by Stremio, the original Harbor

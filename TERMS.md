@@ -83,8 +83,9 @@ Nothing here takes away rights that the law says can't be taken away.
 ## The source code
 
 Harbor's own code is published under the licence in [LICENSE](LICENSE). Parts of the apps come under
-their own licences, listed in the app and the repository, and the Mac, iPhone and Windows apps are each, as
-a whole, distributed under the GNU GPL, version 3 or later. Where these terms and one of those licences disagree about the
+their own licences, listed in the app and the repository. The Mac and Windows apps are each, as a whole,
+distributed under the GNU GPL, version 3 or later, and the iPhone app includes software under the GNU
+LGPL, version 3 or later. Where these terms and one of those licences disagree about the
 software, the licence wins: nothing here limits what it lets you do.
 
 ## Changes
