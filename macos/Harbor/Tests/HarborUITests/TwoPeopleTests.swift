@@ -126,5 +126,41 @@ extension Households {
             try await house.until { !app.watching.pushing }
             #expect(await !app.trackers.anyWaiting(me.syncId))
         }
+
+        /// Refused before the film began, or while it played: its end goes out once the TV's token is here, without anything being opened anew.
+        @Test(arguments: [true, false]) func aFilmSeenAfterTheRefusalGoesOutWithTheNextToken(_ before: Bool) async throws {
+            let house = Household(), me = house.me, told = Locked<[String]>([])
+            house.cloud.withLock {
+                $0.also = { r in
+                    guard r.path.contains("trakt.tv/") else { return nil }
+                    if r.path.contains("/oauth/token") { return .text("{}", status: 400) }
+                    let good = r.headers["authorization"] == "Bearer new"
+                    if good, r.path.contains("/scrobble/") { told.withLock { $0.append(String(r.path.split(separator: "/").last!)) } }
+                    return .text(r.path.contains("/scrobble/") ? "{}" : "[]", status: good ? r.path.contains("/scrobble/") ? 201 : 200 : 401)
+                }
+            }
+            let web = try await house.serve(), set = try await house.tv(web), app = try await house.app(web, on: me)
+            func session(_ access: String) -> TrackerSession { TrackerSession(access: access, refresh: "r-\(access)", expiresAt: nowMs() + 30 * 86_400_000, username: "sam") }
+            await app.trackers.save(me.syncId, .trakt, session("old"))
+            await app.readConnections()
+            try await house.until { !app.watching.pushing }
+            if before {
+                _ = await app.trackers.scrobble(me.syncId, .trakt, action: "start", target: ScrobbleTarget(imdb: "tt2", tmdb: nil, movie: true), progress: 1)
+                await app.readConnections()
+                #expect(app.center.connections[.trakt]?.connected == false)
+            }
+            var film = app.scrobblers(for: PlaybackRequest(atHome: TitleRef(id: "tt1", type: "movie", name: "Film"), meta: nil, videoId: "tt1"))
+            #expect(film.count == 1)
+            for i in film.indices { film[i].playing(1000, 6_000_000); film[i].finished(5_990_000, 6_000_000) }
+            await app.telling[.trakt]?.value
+            #expect(await app.trackers.isLost(me.syncId, .trakt))
+            #expect(told.withLock(\.isEmpty))
+            await set.vault.ingest(try await set.account.state())
+            #expect(try await set.vault.writeSignins(me.syncId, mine: [Tracker.trakt.key: SigninEntry(t: nowMs() + 1000, v: MacSession.encode(.trakt, session("new"), malApp: ""))], choices: [:]))
+            #expect(await app.refreshAccount())
+            try await house.until { !told.withLock(\.isEmpty) && !app.watching.pushing }
+            #expect(told.withLock { $0 } == ["stop"])
+            #expect(await !app.trackers.anyWaiting(me.syncId))
+        }
     }
 }

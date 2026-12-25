@@ -19,7 +19,8 @@ extension AppModel {
         var connections: [Tracker: Connection] = [:]
         for t in Tracker.allCases {
             let session = await trackers.session(p.syncId, t)
-            connections[t] = Connection(own: await trackers.source(p.syncId, t.key) == "own", connected: session != nil, name: session?.username, since: await trackers.since(p.syncId, t))
+            connections[t] = Connection(own: await trackers.source(p.syncId, t.key) == "own", connected: session != nil, name: session?.username, since: await trackers.since(p.syncId, t),
+                                        lost: await trackers.isLost(p.syncId, t))
         }
         var keys: [String: KeyState] = [:]
         for field in keyFields {
@@ -32,11 +33,12 @@ extension AppModel {
         keys[SportsKey.key] = KeyState(own: !borrowed, value: sports.isEmpty ? nil : sports, primaryHas: false)
         let user = await vault.stremioLogin(holder(p))?.user
         let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
+        let arrived = await trackers.arrived
         guard active?.syncId == p.syncId else { return }
-        let came = connections.contains { $0.value.connected && center.connections[$0.key]?.connected != true }
+        let came = arrived != watching.arrived || connections.contains { $0.value.connected && center.connections[$0.key]?.connected != true }
         if center.connections != connections { center.connections = connections }
         // What waited for a sign-in that wasn't taken any more.
-        if came { watching.send() }
+        if came { watching.arrived = arrived; watching.sendAgain() }
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }

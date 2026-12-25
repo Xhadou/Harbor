@@ -37,6 +37,8 @@ final class WatchingDesk {
     @ObservationIgnored private var anew = false
     /// When the phone was last opened: another device may have renewed a sign-in before that, which ends the token kept here.
     @ObservationIgnored private var opened = 0
+    /// How many of the trackers' tokens had arrived when it was last sent for them.
+    @ObservationIgnored var arrived = 0
     private static let waits = [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200)
     /// What found the phone locked and is kept nowhere else. Each says whether it is through.
     @ObservationIgnored private var owed: [String: () async -> Bool] = [:]
@@ -190,6 +192,11 @@ final class WatchingDesk {
     /// The phone was opened: what couldn't go while it was locked goes now, not when its next turn comes.
     func unlocked() {
         opened = nowMs()
+        sendAgain()
+    }
+
+    /// Something changed that may let through what couldn't go: all of it is tried anew, also where a round is under way.
+    func sendAgain() {
         guard sending != nil else { return send() }
         anew = true
         resting?.cancel()
