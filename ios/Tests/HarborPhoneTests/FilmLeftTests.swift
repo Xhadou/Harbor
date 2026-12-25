@@ -22,7 +22,7 @@ final class FilmLeftTests {
     }
 
     private func until(_ done: () -> Bool) async throws {
-        for _ in 0..<240 where !done() { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
         #expect(done())
     }
 

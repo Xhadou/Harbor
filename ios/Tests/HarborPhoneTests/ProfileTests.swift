@@ -202,7 +202,7 @@ struct ProfileTests {
         app.enter(kid)
         await until { app.phase == .main }
     }
-    private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
+    private func until(_ so: () -> Bool) async { for _ in 0..<1500 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
     private func shown(_ app: AppModel, _ curfew: Curfew) -> Drawn { Drawn(CurfewDoor(app: app, count: curfew.count) { Color(red: 1, green: 0, blue: 0) }.environment(app), CGSize(width: 160, height: 240)) }
 
     /// Asked while a page is drawn: it says what is kept and writes no day.

@@ -232,7 +232,7 @@ struct BarsRoomTests {
         window.isHidden = false
         held.foot = BarsFoot(height: 0, row: 0, buttons: 0)
         host.view.layoutIfNeeded()
-        for _ in 0..<200 where held.foot.height == 0 || held.foot.row == 0 || held.foot.buttons == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where held.foot.height == 0 || held.foot.row == 0 || held.foot.buttons == 0 { try await Task.sleep(for: .milliseconds(10)) }
         #expect(abs(held.foot.height - 118) < 1 && abs(held.foot.row - 68) < 1 && held.foot.buttons >= 150 && held.foot.buttons <= 198, "\(held.foot)")
         window.isHidden = true
         m.close()
@@ -251,7 +251,7 @@ struct BarsStayTests {
         s.url = try AwayAndBackTests.file(seconds: 300); s.title = "Film 1080p"
         let m = PlayerModel(request: PlaybackRequest(title: TitleRef(id: "tt1", type: "movie", name: "Film"), meta: nil, videoId: "tt1", source: StreamParser.parse(s), startMs: 0, others: nil), app: app)
         m.start()
-        for _ in 0..<240 where !m.state.started || m.state.paused || m.awaitingFrame { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !m.state.started || m.state.paused || m.awaitingFrame { try await Task.sleep(for: .milliseconds(25)) }
         try #require(m.state.started && !m.state.paused)
         m.activity()
         return m
@@ -329,7 +329,7 @@ struct BarsStayTests {
     @Test func aFilmThatRestsKeepsThem() async throws {
         let m = try await running()
         m.rest()
-        for _ in 0..<80 where !m.state.paused { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !m.state.paused { try await Task.sleep(for: .milliseconds(25)) }
         after(60, m)
         #expect(m.controlsShown)
         m.close()

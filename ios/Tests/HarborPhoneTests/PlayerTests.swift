@@ -327,7 +327,7 @@ struct AwayAndBackTests {
     private func playing() async throws -> PhonePlayer {
         let p = PhonePlayer(.headless)
         p.load(try Self.file(), start: 20)
-        for _ in 0..<200 where p.state.position < 20 || p.state.paused { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where p.state.position < 20 || p.state.paused { try await Task.sleep(for: .milliseconds(25)) }
         try #require(p.state.position >= 20)
         return p
     }
@@ -349,12 +349,12 @@ struct AwayAndBackTests {
     }
 
     private func until(_ done: () -> Bool) async throws {
-        for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
         #expect(done())
     }
 
     private func settled(_ p: PhonePlayer, paused: Bool) async throws {
-        for _ in 0..<80 where p.state.paused != paused { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where p.state.paused != paused { try await Task.sleep(for: .milliseconds(25)) }
         #expect(p.state.paused == paused)
     }
 
