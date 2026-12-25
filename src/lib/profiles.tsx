@@ -22,8 +22,7 @@ import { isRemovedBuiltinAvatar } from "./avatars/catalog";
 // whole sync layer in from the profile provider is how a cycle gets built by accident.
 import { configureRosterStore } from "./profile-sync/roster-store";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
-import { markSectionDirty } from "./profile-sync/scheduler";
-import { SETTINGS_SECTION_KEYS } from "./layout-sync/settings-fields";
+import { markLinkChanged } from "./layout-sync/link-change";
 import { forkNewlyOwn } from "./settings/profile-store";
 import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
 import { secretsUnreadable, subscribeSecretsReady } from "./secret-store";
@@ -1007,10 +1006,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       updateNuvioProfile(slot, nuvioPatch);
       return;
     }
-    // Its documents hold what it used until now, which can differ from what it uses next.
-    if (patch.settingsLinked !== undefined) {
-      for (const section of SETTINGS_SECTION_KEYS) markSectionDirty(section, id);
-    }
+    if (patch.settingsLinked !== undefined) markLinkChanged(id, patch.settingsLinked);
     // Whoever puts a PIN on the profile that is on has just typed it.
     const before = profilesRef.current.find((p) => p.id === id);
     if (
