@@ -251,3 +251,25 @@ struct TrailerButtonTests {
         #expect(await again == ["a"] && d.trailers == ["a"])
     }
 }
+
+/// A film ends with several pages open.
+@MainActor
+struct FilmOverTests {
+    @Test func onlyThePageInSightLooksAgainAndTheOthersOnceTheyAreSeen() async {
+        // Nobody knows a pasted link's title: its page couldn't be loaded, and looking again tries that anew.
+        var asked = 0
+        let app = AppModel(), d = TitleDesk(TitleRef(id: "pasted:1", type: "movie", name: "One")) { _ in asked += 1; return ["a"] }
+        func until(_ yes: () -> Bool) async { for _ in 0..<200 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
+        d.open(app)
+        await until { d.title.failed && asked == 1 }
+        d.filmOver(app, seen: false)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(d.title.failed && asked == 1)
+        d.filmOver(app, seen: true)
+        await until { d.title.failed && asked == 2 }
+        #expect(d.title.failed && asked == 2)
+        d.open(app)
+        await until { asked == 3 }
+        #expect(asked == 3)
+    }
+}
