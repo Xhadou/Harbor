@@ -20,6 +20,7 @@ struct SettingsPages: View {
 private struct RootPage: View {
     @Environment(AppModel.self) private var app
     @State private var query = ""
+    @State private var update: UpdateNotice?
 
     var body: some View {
         List {
@@ -28,6 +29,14 @@ private struct RootPage: View {
         .settingsList().navigationTitle(tr("nav.settings"))
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { app.closeSettings() } } }
+        .animation(Motion.quick, value: update?.newer)
+        .task {
+            guard update == nil else { return }
+            let u = UpdateNotice(store: app.store, http: app.outside, version: AppModel.version)
+            update = u
+            // On its own: Settings closed again soon must not cost the day's answer.
+            Task { await u.look() }
+        }
     }
 
     @ViewBuilder private var groups: some View {
@@ -40,6 +49,7 @@ private struct RootPage: View {
                 page("profiles")
             }
         }
+        if let v = update?.newer { Section { WebRow(title: tr("update.available"), text: tr("update.harborVersion", ["version": v]), page: UpdateNotice.page(v)) } }
         Section { page("harbor"); if app.seesStremio || app.active?.shareWith != nil { page("stremio") } }
         Section { page("addons"); page("sources"); page("metadata"); page("trackers") }
         Section { page("playback"); page("subtitles"); page("languages"); page("home"); page("titles") }
