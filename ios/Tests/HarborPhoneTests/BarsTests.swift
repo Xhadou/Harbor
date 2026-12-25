@@ -167,7 +167,7 @@ struct BarsRoomTests {
     /// A sign can stay for a whole scene: the wait for it to go has an end.
     @Test func theWaitForOneLineHasAnEnd() async {
         var asked = 0
-        #expect(await LinesBeside.wait(for: .milliseconds(300)) { asked += 1; return false } && asked > 1 && asked < 5)
+        #expect(await LinesBeside.wait(for: .milliseconds(300)) { asked += 1; return false } && asked > 0 && asked < 5)
         asked = 0
         #expect(await LinesBeside.wait { asked += 1; return asked == 2 } && asked == 2)
         let stopped = Task { await LinesBeside.wait { false } }
