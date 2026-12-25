@@ -21,8 +21,8 @@ public struct ParkedAccounts {
 
     /// What belongs to this installation or to the change itself, whoever is signed in.
     static let deviceKeys: Set<String> = [
-        DeviceOwner.owner, DeviceOwner.change, DeviceOwner.away, DeviceOwner.arriving, FirstRun.key, NewInstall.key, "harborKnown", UpdateChannel.key,
-        "update.dismissed", "update.pending", "harbor.together.clientId", SharedSession.refreshedAt, SharedSession.left,
+        DeviceOwner.owner, DeviceOwner.change, DeviceOwner.away, DeviceOwner.arriving, DeviceOwner.gone, FirstRun.key, NewInstall.key, "harborKnown", UpdateChannel.key,
+        "update.dismissed", "update.pending", "harbor.together.clientId", SharedSession.refreshedAt, SharedSession.left, SharedSession.erasedHere,
     ]
     /// A key of an account is that account's by name, and forgotten when it signs out. "secrets" is the item of the app before this one.
     static let deviceSecrets = ["harborToken", "harborRefresh", DeviceOwner.arriving, "secrets"], ownSecrets = ["vaultKey.", "passwordKey.", parkedSecrets]
@@ -50,6 +50,8 @@ public struct ParkedAccounts {
 
     /// Carries out the change of owner that a sign-in or a deletion asked for.
     public func settle() -> Outcome {
+        for id in owner.goneAway { erase(id) }
+        store.remove(DeviceOwner.gone)
         guard var c = owner.pending else { return .nothing }
         let language = store.string("uiLanguage")
         do {
@@ -80,8 +82,15 @@ public struct ParkedAccounts {
         owner.finish(c)
         flush()
         if returning, let to = c.to { drop(to) }
-        if c.erases { secrets.remove(Self.parkedSecrets + c.from); try? files.removeItem(at: place(c.from)) }
+        if c.erases { erase(c.from) }
         return .changed(arrived: arrives)
+    }
+
+    /// All that is put away of an account that is gone.
+    private func erase(_ account: String) {
+        secrets.remove(Self.parkedSecrets + account)
+        try? files.removeItem(at: place(account))
+        owner.note(account, away: false)
     }
 
     private func advance(_ c: DeviceOwner.Change) {

@@ -97,6 +97,10 @@ function fixture(options = {}) {
     return exports;
   }
   modules["@/lib/profile-sync/keys"] = load("src/lib/profile-sync/keys.ts");
+  modules["@/lib/secret-store"] = {
+    getSecret: (key) => storage.get(key) ?? null,
+    setSecret: (key, value) => void storage.set(key, value),
+  };
   modules["@/lib/account/device-owner"] = load("src/lib/account/device-owner.ts");
   const auth = load("src/lib/theme-auth.ts");
   modules["@/lib/theme-auth"] = auth;

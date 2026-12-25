@@ -1,4 +1,5 @@
 import { ACCOUNT_KEY } from "@/lib/profile-sync/keys";
+import { getSecret, setSecret } from "@/lib/secret-store";
 
 /**
  * Whose things this device holds. Signing out hides them and leaves them where they are, so
@@ -100,8 +101,36 @@ export function takeArrival(): string | null {
 
 /** The account was deleted: what it kept here goes with it. */
 export function eraseWithAccount(accountId: string): void {
-  writeOwnerChange({ from: accountId, to: null, stage: "parked" });
+  const change = ownerChange();
+  const leaving = change?.from === accountId ? change : { from: accountId, to: null };
+  writeOwnerChange({ stage: "parked", ...leaving });
 }
+
+/**
+ * The accounts deleted in one of the two Mac editions, for the other to clear what it holds of
+ * them at its next start. Kept with the secrets, the one place both read (SharedSession.swift).
+ */
+const ERASED_THERE = "harbor.account.erased.react";
+const ERASED_HERE = "harbor.account.erased.swift";
+
+function erasedIn(key: string): string[] {
+  try {
+    const ids = JSON.parse(getSecret(key) ?? "[]") as unknown;
+    return Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Only where the Swift edition has been: elsewhere nobody would ever take the word away. */
+export function tellSwiftEditionOfDeletion(accountId: string): void {
+  if (getSecret(ERASED_HERE) === null) return;
+  const ids = new Set([...erasedIn(ERASED_HERE), accountId]);
+  setSecret(ERASED_HERE, JSON.stringify([...ids]));
+}
+
+export const accountsDeletedInSwiftEdition = () => erasedIn(ERASED_THERE);
+export const forgetDeletedInSwiftEdition = () => setSecret(ERASED_THERE, null);
 
 /** What a finished change leaves behind: the new owner, and their sign-in in its usual place. */
 export function finishOwnerChange(to: string | null, sessionKey: string): void {

@@ -6,7 +6,11 @@ import { isPrunable, setItemWithRecovery } from "@/lib/storage-recovery";
 import { SESSION_KEY } from "@/lib/theme-auth";
 import {
   PARKED_SECRETS_PREFIX,
+  accountsDeletedInSwiftEdition,
+  deviceOwner,
+  eraseWithAccount,
   finishOwnerChange,
+  forgetDeletedInSwiftEdition,
   notePutAway,
   ownerChange,
   takeArrival,
@@ -200,11 +204,37 @@ function keepLanguage(uiLanguage: string, region: string | undefined): void {
   localStorage.setItem(MIRROR_KEY, seed);
 }
 
+/** Deleted in the Swift edition: what is put away of it goes now, and what is in place by the change. */
+async function clearDeletedAccounts(): Promise<void> {
+  const gone = accountsDeletedInSwiftEdition();
+  if (gone.length === 0) return;
+  for (const id of gone) {
+    if (ownerChange() ? ownerChange()?.from === id : deviceOwner() === id) eraseWithAccount(id);
+    if (sessionOf(localStorage.getItem(SESSION_KEY)) === id) localStorage.removeItem(SESSION_KEY);
+    for (const key of Object.keys(getAllSecrets())) {
+      if (key.startsWith("harbor.vault-") && key.endsWith(`.${id}`)) setSecret(key, null);
+    }
+    await dropParked(id);
+    notePutAway(id, false);
+  }
+  forgetDeletedInSwiftEdition();
+  await flushSecrets();
+}
+
+function sessionOf(raw: string | null): string | undefined {
+  try {
+    return (JSON.parse(raw ?? "null") as { user?: { id?: string } } | null)?.user?.id;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Carries out the change of owner that a sign-in or a deletion asked for. Returns whether the
  * page has to load again: what was read while it started belongs to the account that left.
  */
 export async function settleOwnerChange(): Promise<boolean> {
+  await clearDeletedAccounts();
   const change = ownerChange();
   if (!change) return false;
   const { from, to } = change;

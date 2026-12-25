@@ -5,8 +5,8 @@ import Security
 /// leaves the other what it has now, or that one would come back with a dead one.
 ///
 /// The React edition keeps all its secrets in one Keychain item, a JSON object of texts (secret-store.ts,
-/// secret_vault.rs). Of these only the session and the two keys of its account are touched here. An item that can't be
-/// read is never written, and where there is none, none is made.
+/// secret_vault.rs). Of these only the session, the two keys of its account and word of deleted accounts are touched here.
+/// An item that can't be read is never written, and where there is none, none is made.
 public struct SharedSession: Sendable {
     static let account = "secrets", field = "harbor.theme-session.shared"
     static func vaultKey(_ id: String) -> String { "harbor.vault-key.v2.\(id)" }
@@ -16,6 +16,12 @@ public struct SharedSession: Sendable {
     static let refreshedAt = "harborRefreshedAt"
     /// The account whose session was last left in the item.
     static let left = "harborLeft"
+
+    /// The accounts deleted in one edition, for the other to clear what it holds of them at its next start
+    /// (device-owner.ts). This edition's is there once it has been here: without it nobody would ever take the word away.
+    static let forThem = "harbor.account.erased.react", forUs = "harbor.account.erased.swift"
+    /// Deleted here, and not in the item yet.
+    static let erasedHere = "harborErased"
 
     private let service: String
     private let store: any Store
@@ -48,8 +54,10 @@ public struct SharedSession: Sendable {
     /// account waits for this Mac to change hands, as every such sign-in does. Signed out there is signed out here.
     public func take() {
         Self.turn.withLock { _ in
-            guard let item = read() else { return }
-            let id = store.string("harborUserId"), owner = DeviceOwner(store: store, secrets: secrets)
+            guard var item = read() else { return }
+            let owner = DeviceOwner(store: store, secrets: secrets)
+            clearDeleted(&item, owner)
+            let id = store.string("harborUserId")
             guard let theirs = Theirs(item) else {
                 // Without its key too it was signed out of. A session the service refused leaves the key where it is.
                 if let id, store.string(Self.left) == id, item[Self.vaultKey(id)] == nil { leave(id, owner) }
@@ -68,6 +76,44 @@ public struct SharedSession: Sendable {
             if store.string("harborUserId") == theirs.id { keys(of: theirs.id, from: item, over: false) }
         }
     }
+
+    /// Deleted in the React edition: what it kept here goes by the road of a deletion made here.
+    private func clearDeleted(_ item: inout JSON.Object, _ owner: DeviceOwner) {
+        let gone = Self.ids(item[Self.forUs]?.string)
+        guard !gone.isEmpty else { return }
+        owner.settle(store.string("harborUserId"))
+        for id in gone {
+            if store.string("harborUserId") == id {
+                HarborAccount.forgetSession(store, secrets)
+                Vault.forget(store, secrets)
+                store.set("false", for: HarborAccount.knownKey)
+                store.remove(Self.left)
+            }
+            owner.eraseLeft(id)
+        }
+        item[Self.forUs] = "[]"
+        _ = save(item)
+    }
+
+    /// The account was deleted here.
+    public func erased(_ account: String) {
+        store.set(Self.list(Self.ids(store.string(Self.erasedHere)) + [account]), for: Self.erasedHere)
+        write()
+    }
+
+    private func passOnDeleted() {
+        let gone = Self.ids(store.string(Self.erasedHere))
+        guard !gone.isEmpty else { return }
+        if var item = read() {
+            let known = Self.ids(item[Self.forThem]?.string)
+            item[Self.forThem] = .string(Self.list(known + gone.filter { !known.contains($0) }))
+            guard save(item) else { return }
+        } else if items.read(service, Self.account).status != errSecItemNotFound { return }
+        store.remove(Self.erasedHere)
+    }
+
+    static func ids(_ text: String?) -> [String] { text.flatMap { try? JSON(parsing: $0) }?.array?.compactMap(\.string) ?? [] }
+    private static func list(_ ids: [String]) -> String { JSON.array(ids.map(JSON.string)).serialized }
 
     private func leave(_ id: String, _ owner: DeviceOwner) {
         owner.settle(id)
@@ -92,6 +138,7 @@ public struct SharedSession: Sendable {
     /// from getting there does at the next one, the next start at the latest. Off the main thread.
     public func write() {
         Self.turn.withLock { _ in
+            passOnDeleted()
             guard var item = read() else { return }
             let before = item, theirs = Theirs(item)
             guard let id = store.string("harborUserId") else {
@@ -124,6 +171,7 @@ public struct SharedSession: Sendable {
                 item[Self.field] = .string(JSON.object(session).serialized)
             }
             for (own, name) in Self.names(id) { if let v = secrets.string(own) { item[name] = .string(v) } }
+            if item[Self.forUs] == nil { item[Self.forUs] = "[]" }
             if item != before {
                 store.remove(Self.left)
                 guard save(item) else { return }

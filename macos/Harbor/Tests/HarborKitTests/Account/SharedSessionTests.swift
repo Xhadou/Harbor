@@ -46,7 +46,7 @@ struct SharedSessionTests {
     /// The React edition has signed in or renewed.
     private func react(_ id: String, _ token: String, _ refresh: String, at: Int?, more: String = "") {
         let session = #"{"token":"\#(token)","refresh":"\#(refresh)","user":{"id":"\#(id)","username":"\#(id.capitalized)","avatar":"https://a/b.png","badges":[{"id":"x"}]}\#(at.map { ",\"refreshedAt\":\($0)" } ?? "")}"#
-        items.text = "{\(others),\"harbor.theme-session.shared\":\(JSON.string(session).serialized)\(more)}"
+        items.text = "{\(others),\"harbor.account.erased.swift\":\"[]\",\"harbor.theme-session.shared\":\(JSON.string(session).serialized)\(more)}"
     }
 
     /// Signed in here.
@@ -271,6 +271,99 @@ struct SharedSessionTests {
         #expect(store.string("collections.v1") == nil && secrets.string("vaultKey.bob") == "key")
         #expect(theirs?["token"] == "t2" && theirs?["refreshedAt"]?.int == 2000 && items.writes == 0)
         #expect(store.string(SharedSession.left) == "bob")
+    }
+
+    // MARK: Deleting an account
+
+    private func inAFolder(_ work: (URL) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "shared-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try work(folder)
+    }
+
+    private func left(_ folder: URL) -> [String] { (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? ["unread"] }
+
+    @Test func deletedHereTheOtherIsTold() {
+        react("ann", "t1", "s.1", at: 1000)
+        here("ann", "t1", "s.1")
+        HarborAccount.forgetSession(store, secrets)
+        owner.erase("ann")
+        items.takes = false
+        shared.erased("ann")
+        #expect(items.item["harbor.account.erased.react"] == nil && store.string("harborErased") != nil)
+        items.takes = true
+        shared.write()
+        #expect(items.item["harbor.account.erased.react"] == #"["ann"]"# && theirs == nil && store.string("harborErased") == nil)
+        otherFieldsStand()
+        shared.erased("bob")
+        #expect(items.item["harbor.account.erased.react"] == #"["ann","bob"]"#)
+    }
+
+    @Test func withNoOtherEditionNothingIsKeptOfIt() {
+        shared.erased("ann")
+        #expect(items.writes == 0 && store.keys.isEmpty)
+        items.text = "{\(others)}"; items.shut = true
+        shared.erased("ann")
+        #expect(store.string("harborErased") == #"["ann"]"#, "it can be there: said later")
+    }
+
+    @Test func theOtherKnowsThisOneHasBeenHere() {
+        items.text = "{\(others)}"
+        shared.write()
+        #expect(items.writes == 0, "nobody's")
+        here("ann", "t1", "s.1")
+        shared.write()
+        #expect(items.item["harbor.account.erased.swift"] == "[]")
+    }
+
+    @Test func deletedThereItIsClearedHere() throws {
+        try inAFolder { folder in
+            here("ann", "t1", "s.1")
+            store.set("[dune]", for: "collections.v1"); store.set("ann", for: SharedSession.left)
+            secrets.set("key", for: "vaultKey.ann"); secrets.set("st", for: "stremio.p1")
+            try Data("film".utf8).write(to: folder.appending(path: "local-library.json"))
+            items.text = "{\(others),\"harbor.account.erased.swift\":\"[\\\"ann\\\"]\"}"
+            shared.take()
+            #expect(mine == [nil, nil, nil])
+            #expect(ParkedAccounts(store: store, secrets: secrets, folder: folder).settle() == .changed(arrived: false))
+            #expect(owner.current == nil && owner.away.isEmpty && store.string("collections.v1") == nil && store.string("harborKnown") != "true")
+            #expect(secrets.keys.isEmpty)
+            #expect(left(folder).isEmpty)
+            #expect(items.item["harbor.account.erased.swift"] == "[]")
+            otherFieldsStand()
+        }
+    }
+
+    /// Deleted there, and Bob signed in there since.
+    @Test func theNextAccountThereComesInCleanly() throws {
+        try inAFolder { folder in
+            here("ann", "t1", "s.1")
+            store.set("[dune]", for: "collections.v1"); store.set("1000", for: SharedSession.refreshedAt)
+            react("bob", "t2", "s.2", at: 2000)
+            items.text = items.text?.replacingOccurrences(of: #""harbor.account.erased.swift":"[]""#, with: #""harbor.account.erased.swift":"[\"ann\"]""#)
+            shared.take()
+            #expect(ParkedAccounts(store: store, secrets: secrets, folder: folder).settle() == .changed(arrived: true))
+            #expect(mine == ["bob", "t2", "s.2"] && owner.current == "bob" && owner.away.isEmpty && store.string("collections.v1") == nil)
+            #expect(secrets.string("parked.ann") == nil)
+            #expect(left(folder).isEmpty)
+        }
+    }
+
+    @Test func whatWasPutAwayOfItGoesToo() throws {
+        try inAFolder { folder in
+            here("ann", "t1", "s.1")
+            store.set("[dune]", for: "collections.v1"); secrets.set("st", for: "stremio.p1")
+            owner.hold(SignedSession(token: "t2", refresh: "s.2", id: "bob", username: "Bob"))
+            let work = ParkedAccounts(store: store, secrets: secrets, folder: folder)
+            #expect(work.settle() == .changed(arrived: true) && owner.away == ["ann"] && secrets.string("parked.ann") != nil)
+            store.set("[heat]", for: "collections.v1")
+            items.text = "{\(others),\"harbor.account.erased.swift\":\"[\\\"ann\\\"]\"}"
+            shared.take()
+            #expect(work.settle() == .nothing)
+            #expect(mine == ["bob", "t2", "s.2"] && store.string("collections.v1") == "[heat]")
+            #expect(owner.away.isEmpty && secrets.string("parked.ann") == nil && !FileManager.default.fileExists(atPath: work.place("ann").path(percentEncoded: false)))
+        }
     }
 
     // MARK: Renewing, by the service's rules

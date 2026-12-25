@@ -68,6 +68,8 @@ const IMMEDIATE_KEY_PREFIXES = [
   "harbor.iptv.playlists.v1",
   "harbor.settings-secrets.v1",
   "harbor.profile-keys.v1",
+  // Word of a deleted account, right before a restart.
+  "harbor.account.erased",
 ];
 
 function isImmediateKey(key: string): boolean {

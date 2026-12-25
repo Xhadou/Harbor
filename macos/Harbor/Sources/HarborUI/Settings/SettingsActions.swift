@@ -444,6 +444,7 @@ extension AppModel {
                 await sessions.forget(account)
                 await edits.forgetPrivileges(account)
                 owner.erase(account)
+                harbor.shared?.erased(account)
                 gate?.restart()
             }
             return nil

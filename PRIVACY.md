@@ -148,7 +148,8 @@ services you connect are meant for adults.
   profile page, status, activity and friends, collections sent or received that are still waiting,
   and reports about it. A report you sent about someone else is kept without your name until it is
   deleted as described above. The account's profiles are also removed from the device you delete it on;
-  videos you downloaded stay in their folder. Your other devices are signed out.
+  videos you downloaded stay in their folder. If you have used both Mac editions on that Mac, the one you
+  didn't delete it in removes its copy the next time you open it. Your other devices are signed out.
   Cloudflare, which hosts the database, keeps its recent history for up to 30 days so it can be
   restored after a fault; what you deleted is gone from there too once that time is over.
 - If you have an older version of the app, or have lost both your password and your recovery key,

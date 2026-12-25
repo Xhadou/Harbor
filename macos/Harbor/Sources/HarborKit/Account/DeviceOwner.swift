@@ -36,7 +36,7 @@ public struct DeviceOwner: Sendable {
     }
 
     static let owner = "accountOwner", change = "accountChange", away = "accountsAway"
-    static let arriving = "accountArriving"
+    static let arriving = "accountArriving", gone = "accountsGone"
 
     private let store: Store
     private let secrets: Store
@@ -100,6 +100,20 @@ public struct DeviceOwner: Sendable {
 
     /// The account was deleted: what it kept here goes with it.
     public func erase(_ account: String) { write(Change(from: account, stage: .parked, erases: true)) }
+
+    /// The account was deleted in the other edition, whoever is signed in here: its things go wherever they are.
+    func eraseLeft(_ account: String) {
+        if var c = pending, c.from == account {
+            c.erases = true
+            c.stage = c.stage ?? .parked
+            write(c)
+        } else if pending == nil, current == account { erase(account) } else if away.contains(account) {
+            store.set(JSON.array((goneAway + [account]).map(JSON.string)).serialized, for: Self.gone)
+        }
+    }
+
+    /// Deleted accounts whose things are still put away here.
+    var goneAway: [String] { store.string(Self.gone).flatMap { try? JSON(parsing: $0) }?.array?.compactMap(\.string) ?? [] }
 
     /// What a finished change leaves behind: the new owner, and their sign-in in its usual place.
     func finish(_ c: Change) {
