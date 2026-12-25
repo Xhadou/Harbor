@@ -7,7 +7,7 @@ final class TrailerFinder {
     unowned let app: AppModel
     private let tmdb = Tmdb()
     private var ids: [String: [String]] = [:]
-    private var gate: (profile: String, gate: KidsGate)?
+    private var gate: (who: String, gate: KidsGate)?
 
     init(app: AppModel) { self.app = app }
 
@@ -17,12 +17,13 @@ final class TrailerFinder {
     /// As `candidates`, and nil where there may be some but nobody could be asked.
     func ask(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String]? {
         guard let p = app.active else { return [] }
-        let key = "\(p.syncId)|\(ref.id)|\(addonFirst)"
+        // A child whose age was changed is asked for anew.
+        let who = "\(p.syncId)|\(Viewer(p).kidAge ?? 0)", key = "\(who)|\(ref.id)|\(addonFirst)"
         if let hit = ids[key] { return hit }
         let tmdbKey = await app.tmdbKey()
         if p.kid {
             guard let tmdbKey else { return [] }
-            if gate?.profile != p.syncId { gate = (p.syncId, KidsGate(tmdb: TmdbBrowse(key: tmdbKey), viewer: Viewer(p))) }
+            if gate?.who != who { gate = (who, KidsGate(tmdb: TmdbBrowse(key: tmdbKey), viewer: Viewer(p))) }
             do { guard let gate, try await gate.gate.knows(id: ref.id, type: ref.type) else { return [] } } catch BrowseFailure.refused(401) { return [] } catch { return nil }
         }
         var meta = known, failed = false
