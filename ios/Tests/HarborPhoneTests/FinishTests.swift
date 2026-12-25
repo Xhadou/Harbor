@@ -1,5 +1,6 @@
 import Foundation
 import HarborKit
+import SwiftUI
 import Testing
 @testable import HarborPhone
 
@@ -126,5 +127,19 @@ struct FinishTests {
     @Test func thePhonesWordsForAStepStandForAStepThereIs() {
         let steps = [KeyGuide.tmdb, .tvdb].flatMap(\.steps).flatMap { [$0.title, $0.body] }
         #expect(KeyGuide.onPhone.keys.filter { !steps.contains($0) } == [])
+    }
+}
+
+/// What is written and drawn the same on every phone.
+@MainActor
+struct PageLookTests {
+    @Test func aPictureIsFoundInMemoryAtWhateverSizeItIsThere() async throws {
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 200)).pngData { UIColor.red.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 300, height: 200)) }
+        let url = "data:image/png;base64," + png.base64EncodedString()
+        #expect(Art.largest(url) == nil)
+        _ = await ImageCache.shared.image(url, pixels: 128)
+        #expect(Art.largest(url)?.width == 128)
+        _ = await ImageCache.shared.image(url, pixels: 256)
+        #expect(Art.largest(url)?.width == 256)
     }
 }

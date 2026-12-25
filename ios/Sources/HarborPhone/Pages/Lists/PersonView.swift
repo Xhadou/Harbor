@@ -37,7 +37,7 @@ struct PersonView: View {
     private func load() { if let it, let b = app.browse { Task { await it.load(b) } } }
 
     private var head: some View {
-        Banner(url: photo ?? it?.page?.backdrop, height: tall) {
+        Banner(url: photo ?? it?.page?.backdrop, before: person.photo, height: tall) {
             VStack(spacing: 8) {
                 if photo == nil { Image(systemName: "person.fill").font(.system(size: 64)).foregroundStyle(Theme.inkSubtle).padding(.bottom, 8).accessibilityHidden(true) }
                 Text(ref.name).font(.largeTitle.bold()).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)

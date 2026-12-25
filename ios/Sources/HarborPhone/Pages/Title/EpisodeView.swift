@@ -48,7 +48,7 @@ private struct EpisodePage: View {
 
     private var hero: some View {
         let v = ref.video
-        return Banner(url: veiled ? ref.title.backdrop : it?.art ?? v.thumbnail ?? ref.title.backdrop, height: tall) {
+        return Banner(url: veiled ? ref.title.backdrop : it?.art ?? v.thumbnail ?? ref.title.backdrop, before: veiled ? nil : v.thumbnail, height: tall) {
             VStack(spacing: 12) {
                 Button { app.open(ref.title) } label: { Text(ref.title.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.sinks).padding(.vertical, -7)
                 Text(it?.name ?? v.label).font(.title.bold()).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).contentTransition(.opacity).accessibilityAddTraits(.isHeader)

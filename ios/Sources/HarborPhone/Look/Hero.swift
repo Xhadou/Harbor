@@ -7,6 +7,8 @@ struct Banner<Words: View>: View {
     let url: String?
     /// Where the first leads to nothing.
     var or: String?
+    /// That of the card the page grows out of, where it is another one.
+    var before: String?
     let height: CGFloat
     var stretches = true
     /// A standing picture, as wide as the page.
@@ -22,7 +24,7 @@ struct Banner<Words: View>: View {
 
     var body: some View {
         let height = height, stretches = stretches, room = room, side = bannerSide(tall: tall, height: height, width: width)
-        Art(url: bannerFile(url, tall: tall, side: side, scale), or: or, first: url, waits: Art.waits(beside: beside, DownloadNet.shared.way), side: side, keeps: .top)
+        Art(url: bannerFile(url, tall: tall, side: side, scale), or: or, first: url, before: before, waits: Art.waits(beside: beside, DownloadNet.shared.way), side: side, keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay { if let trailer { TrailerBehind(spot: trailer) } }
             .overlay {
