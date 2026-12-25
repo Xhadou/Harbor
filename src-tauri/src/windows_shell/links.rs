@@ -118,10 +118,7 @@ impl Links {
             .open(&self.own)
             .and_then(|key| key.get_string(scheme))
             .ok();
-        let choice = match scheme {
-            RETURNS_TO_US => Choice::Take,
-            _ => Choice::read(saved.as_deref()),
-        };
+        let choice = Choice::read(scheme, saved.as_deref());
         self.take(scheme, at_start(choice, self.holder(scheme)))
     }
 
@@ -271,7 +268,7 @@ mod tests {
     #[test]
     fn free_links_are_taken_once() {
         let corner = Corner::new("free");
-        for scheme in ["harbor", "stremio", "harbor-mac"] {
+        for scheme in ["harbor", "harbor-mac"] {
             assert!(corner.1.start(scheme).unwrap());
             assert_eq!(corner.1.holder(scheme), Holder::Us);
             assert!(
@@ -279,6 +276,17 @@ mod tests {
                 "a second start writes again"
             );
         }
+    }
+
+    #[test]
+    fn stremio_links_are_taken_when_switched_on_and_not_before() {
+        let corner = Corner::new("asked");
+        assert!(!corner.1.start("stremio").unwrap());
+        assert!(corner.dump("stremio").is_empty());
+        assert!(corner.1.choose("stremio", true).unwrap());
+        assert_eq!(corner.1.holder("stremio"), Holder::Us);
+        assert!(corner.1.choose("stremio", false).unwrap());
+        assert!(corner.dump("stremio").is_empty());
     }
 
     #[test]
@@ -299,16 +307,14 @@ mod tests {
         let mut old = Links {
             classes: corner.1.classes.clone(),
             own: corner.1.own.clone(),
-            exe: r"C:
-o such folder\harbor-windows.exe"
-                .into(),
+            exe: r"C:\no such folder\harbor-windows.exe".into(),
         };
-        old.claim("stremio").unwrap();
-        assert!(corner.1.start("stremio").unwrap());
-        assert_eq!(corner.1.holder("stremio"), Holder::Us);
-        assert!(CURRENT_USER.open(corner.1.kept("stremio")).is_err());
+        old.claim("harbor").unwrap();
+        assert!(corner.1.start("harbor").unwrap());
+        assert_eq!(corner.1.holder("harbor"), Holder::Us);
+        assert!(CURRENT_USER.open(corner.1.kept("harbor")).is_err());
         old.exe = corner.1.exe.clone();
-        assert_eq!(old.holder("stremio"), Holder::Us);
+        assert_eq!(old.holder("harbor"), Holder::Us);
     }
 
     #[test]

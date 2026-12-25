@@ -113,8 +113,9 @@ Another app called Harbor may be installed. Tauri's installer names things after
 | Desktop | `Harbor` | `Harbor for Windows` |
 | Temporary files | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\` |
 
-Links: `harbor-mac://` is always ours. `harbor://` and `stremio://` are taken at a start only while no
-other app has them, or when switched on in Settings; switching off or uninstalling gives them back.
+Links: `harbor-mac://` is always ours. `harbor://` is taken at a start only while no other app has it,
+or when switched on in Settings, and `stremio://` only when switched on. Switching off or
+uninstalling gives them back.
 Videos list Harbor under "Open with" and it never becomes the default by itself.
 
 One thing can't be helped from here: installing, updating or removing the other Harbor ends every

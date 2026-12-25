@@ -7,17 +7,19 @@ use std::path::{Path, PathBuf};
 /// What the person said about a kind of link in Settings.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Choice {
-    /// Nothing: Harbor takes the links while no other app has them.
+    /// Nothing: Harbor takes the links while no other app has them. Not said of Stremio's, which
+    /// Harbor only takes when asked to.
     Unsaid,
     Take,
     Leave,
 }
 
 impl Choice {
-    pub(crate) fn read(saved: Option<&str>) -> Self {
-        match saved {
-            Some("on") => Self::Take,
-            Some("off") => Self::Leave,
+    pub(crate) fn read(scheme: &str, saved: Option<&str>) -> Self {
+        match (scheme, saved) {
+            // Where MyAnimeList's sign-in returns.
+            ("harbor-mac", _) | (_, Some("on")) => Self::Take,
+            ("stremio", _) | (_, Some("off")) => Self::Leave,
             _ => Self::Unsaid,
         }
     }
@@ -145,10 +147,21 @@ mod tests {
 
     #[test]
     fn a_saved_choice_is_read_and_anything_else_counts_as_unsaid() {
-        assert_eq!(Choice::read(Some("on")), Choice::Take);
-        assert_eq!(Choice::read(Some("off")), Choice::Leave);
+        assert_eq!(Choice::read("harbor", Some("on")), Choice::Take);
+        assert_eq!(Choice::read("harbor", Some("off")), Choice::Leave);
         for saved in [None, Some("maybe")] {
-            assert_eq!(Choice::read(saved), Choice::Unsaid);
+            assert_eq!(Choice::read("harbor", saved), Choice::Unsaid);
+        }
+    }
+
+    #[test]
+    fn stremio_links_are_only_taken_when_asked_and_the_sign_in_link_always() {
+        assert_eq!(Choice::read("stremio", Some("on")), Choice::Take);
+        for saved in [None, Some("off"), Some("maybe")] {
+            let choice = Choice::read("stremio", saved);
+            assert_eq!(at_start(choice, Holder::Nobody), Step::Nothing);
+            assert_eq!(at_start(choice, Holder::Other), Step::Nothing);
+            assert_eq!(Choice::read("harbor-mac", saved), Choice::Take);
         }
     }
 }
