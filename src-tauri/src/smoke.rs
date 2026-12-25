@@ -6,11 +6,16 @@ mod pixels;
 #[cfg(all(windows, feature = "smoke"))]
 mod run;
 #[cfg(all(windows, feature = "smoke"))]
-pub(crate) use run::start;
-#[cfg(all(windows, feature = "smoke"))]
-pub(crate) mod update;
+mod update;
 
 use std::path::PathBuf;
+
+/// Each run looks for its own arguments and does nothing without them.
+#[cfg(all(windows, feature = "smoke"))]
+pub(crate) fn start(app: &tauri::AppHandle) {
+    run::start(app);
+    update::start(app);
+}
 
 /// Something broken on purpose, to prove that the check notices.
 #[derive(Debug, Clone, Copy, PartialEq)]

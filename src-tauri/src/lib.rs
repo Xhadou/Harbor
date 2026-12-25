@@ -551,10 +551,7 @@ pub fn run() {
             {
                 let _ = webview.window().show();
                 #[cfg(all(windows, feature = "smoke"))]
-                {
-                    smoke::start(tauri::Manager::app_handle(webview));
-                    smoke::update::start(tauri::Manager::app_handle(webview));
-                }
+                smoke::start(tauri::Manager::app_handle(webview));
             }
         })
         .setup(move |app| {
