@@ -59,6 +59,7 @@ const ALLOWED = [
   /^plugin:webview\|set_webview_zoom$/,
   /^(harbor_page_started|harbor_startup_ready|harbor_flush_done)$/,
   /^windows_maximize_button_set$/,
+  /^mac_native_(sidebar|toolbar|search)_set$/,
   /^window_fullscreen/,
 ];
 

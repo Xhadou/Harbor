@@ -52,11 +52,17 @@ test("the native side is asked for the window and for nothing that could go out"
     "plugin:fs|write_file",
     "secrets_read",
     "secrets_write",
+    "mac_native_dock_save",
   ];
   for (const cmd of refused) await assert.rejects(invoke(cmd), /refused by the demo build/, cmd);
   assert.deepEqual(reached, []);
 
-  const allowed = ["harbor_page_started", "plugin:event|listen", "plugin:window|set_title"];
+  const allowed = [
+    "harbor_page_started",
+    "plugin:event|listen",
+    "plugin:window|set_title",
+    "mac_native_sidebar_set",
+  ];
   for (const cmd of allowed) await invoke(cmd);
   assert.deepEqual(
     reached.splice(0),
