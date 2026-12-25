@@ -23,8 +23,27 @@ struct ComesBack: ViewModifier {
             .task(id: homeShows) {
                 guard homeShows else { return }
                 if model.home.isEmpty { await model.cameBack() }
-                await ComingBack().whileHomeShows { await model.homeTurn() }
+                await ComingBack().whileHomeShows { await model.homeTurn(beside: true) }
             }
+            .onChange(of: model.watchedFilms) { _, all in model.browse?.watchedElsewhere(all) }
+    }
+}
+
+/// Home gone down: no row comes, goes or changes by itself over what is seen, until it is at its top again.
+struct HomeStays: ViewModifier {
+    let model: AppModel
+    @State private var isDown = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, down in isDown = down; stays(down) }
+            .onAppear { if isDown { stays(true) } }
+            .onDisappear { stays(false) }
+    }
+
+    private func stays(_ down: Bool) {
+        model.keepsStill = down ? { $0 ? .inPlace : .free } : nil
+        if !down { model.settleHome() }
     }
 }
 

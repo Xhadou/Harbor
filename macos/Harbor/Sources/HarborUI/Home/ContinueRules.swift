@@ -96,11 +96,15 @@ extension AppModel {
         return Array(out.prefix(20))
     }
 
-    /// The shows' pages, each asked for once in six hours.
-    func showPages(_ items: [LibItem]) async -> [String: Meta] {
+    /// The shows' pages, each asked for once in six hours, or `anew`. The last one stands in for one that doesn't answer.
+    func showPages(_ items: [LibItem], anew: Bool = false) async -> [String: Meta] {
         let now = nowMs()
         var out: [String: Meta] = [:], missing: [LibItem] = []
-        for i in items { if let k = keptShows[i.id], now - k.at < 21_600_000 { out[i.id] = k.meta } else { missing.append(i) } }
+        for i in items {
+            let k = keptShows[i.id]
+            out[i.id] = k?.meta
+            if anew || now - (k?.at ?? 0) >= 21_600_000 { missing.append(i) }
+        }
         guard !missing.isEmpty else { return out }
         let client = client, addons = MetaSources.ordered(addons, settings), cinemeta = flag("cinemetaEnabled"), strict = browse?.sources(addons).strict == true
         await withTaskGroup(of: (String, Meta?).self) { group in

@@ -41,18 +41,18 @@ final class LaterHome {
             let who = of, lists = await b.browsing.firstTitles(specs)
             guard who == of else { return [] }
             let rows = zip(specs, lists).filter { !$1.isEmpty }.map(shelf)
-            if !rows.isEmpty { tongue = (Date(), rows) }
+            if !rows.isEmpty { tongue = (Date(), AppModel.filled(rows, tongue.rows.filter { r in specs.contains { $0.key == r.id } })) }
         }
         return tongue.rows + mine
     }
 
-    /// Anime, once Home stands; the rows it had stay until then, and six hours without being asked for.
-    func loadAnime(byItself: Bool = false) async {
+    /// Anime, once Home stands; the rows it had stay until then, and six hours without being asked for but `anew`.
+    func loadAnime(byItself: Bool = false, anew: Bool = false) async {
         guard let b = app.browse, !b.isKid else { return }
         enter(b)
         let hidden = app.homeArrangement.hidden
         let specs = app.curatesHome ? b.browsing.homeAnime() : [], want = specs.filter { !hidden.contains($0.key) }
-        guard Date().timeIntervalSince(animeAt) > 21_600 || Set(want.map(\.key)) != Set(anime.map(\.id)) else { return }
+        guard anew || Date().timeIntervalSince(animeAt) > 21_600 || Set(want.map(\.key)) != Set(anime.map(\.id)) else { return }
         let who = of
         var next: [ShelfRow] = []
         for s in want {

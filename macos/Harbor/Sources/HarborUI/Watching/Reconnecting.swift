@@ -6,13 +6,14 @@ extension AppModel {
     func cameBack() async {
         guard let p = active, phase == .main else { return }
         watching.send()
-        if home.isEmpty || home.rows.isEmpty && !p.kid {
-            if !homeLoading, watching.online { refreshHome() }
-            return
-        }
+        if !homeLoading, home.isEmpty || home.rows.isEmpty && !p.kid { if watching.online { refreshHome() }; return }
         // The account's own documents, as often as the released app asks for them.
         if harbor.signedIn, privateWatching ? nowMs() - accountRead > 60_000 : nowMs() - accountRead > 5 * 60_000 { try? await pullAccount() }
-        await readLibraryAgain()
+        // Home on its way read the library before Harbor came to the front.
+        while homeFills, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
+        guard !Task.isCancelled, active?.syncId == p.syncId, phase == .main else { return }
+        await readLibraryAgain(beside: true)
+        rowsAgain()
     }
 
     func cameOnline() { if let whenOnline { whenOnline() } else { Task { await cameBack() } } }

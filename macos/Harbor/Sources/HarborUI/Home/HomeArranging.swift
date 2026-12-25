@@ -89,7 +89,8 @@ extension AppModel {
 
     // MARK: New episodes
 
-    func findNewEpisodes(_ p: Profile, byItself: Bool = false) async {
+    /// `anew`: the shows' pages are asked for whatever their age.
+    func findNewEpisodes(_ p: Profile, byItself: Bool = false, anew: Bool = false) async {
         frames.kept.tidy(days: KeptFrames.days(settings), now: nowMs())
         guard flag("homeNewEpisodes"), !p.kid, !homeArrangement.hidden.contains("new-episodes") else {
             if !newEpisodes.isEmpty { withAnimation(Motion.quick) { newEpisodes = [] } }
@@ -97,7 +98,7 @@ extension AppModel {
         }
         let places = privateWatching ? await vault.privatePlaces(p.syncId) : library.filter { !$0.removed || $0.temp }
         let shows = Array(places.filter { $0.type == "series" && $0.id.hasPrefix("tt") && $0.state?.lastWatched ?? $0.mtime != "" }.prefix(NewEpisodes.maxSeries))
-        let pages = await showPages(shows)
+        let pages = await showPages(shows, anew: anew)
         var seen: [String: Set<String>] = [:]
         for s in shows { if let m = pages[s.id] { seen[s.id] = await watched(m, place: s).episodes } }
         let gone = NewEpisodes.dismissed(store, owner: p.syncId)

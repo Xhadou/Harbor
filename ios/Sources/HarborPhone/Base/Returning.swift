@@ -135,6 +135,8 @@ extension AppModel {
             await readLibraryAgain(beside: true)
             // The Library page looks its titles up at leisure: the opening is through without that.
             if still(), let b = browse, b.libraryState == .ready { let read = activeKey == nil || libraryUnread ? nil : library; aside { await b.loadLibrary(read) } }
+            // Whoever asked for less data has the rows when they pull for them, or start Harbor.
+            if still(), !Reach.shared.sparing { rowsAgain() }
             return
         }
         // Read once Home has it.

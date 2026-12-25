@@ -31,7 +31,7 @@ public final class AppModel {
     /// Goes up when the place is asked for anew.
     private(set) var placeBuilt = 0
     public private(set) var pages: [PageEntry] = []
-    public private(set) var playback: PlaybackRequest?
+    public internal(set) var playback: PlaybackRequest?
     /// Asked before a source comes from peers.
     var peerQuestion: PeerQuestion?
     /// The trailer screen, over everything.
@@ -132,6 +132,10 @@ public final class AppModel {
     @ObservationIgnored var owedEpisodes: [NewEpisode]?
     /// The big picture is a film's trailer just now.
     @ObservationIgnored var heroPlays = false { didSet { if oldValue, !heroPlays { settleHome() } } }
+    /// When Home's rows were last read and something answered; what reads them again by itself, and after how long.
+    @ObservationIgnored var rowsRead = 0
+    @ObservationIgnored private(set) var rowsTask: Task<Void, Never>?
+    @ObservationIgnored private(set) lazy var rowsLast = environment["HARBOR_DEV_ROWS_LAST"].flatMap(Int.init).map { $0 * 1000 } ?? 4 * 3_600_000
     /// How often Stremio was told something.
     @ObservationIgnored var tellings = 0
     /// Home is asked for again without a word of it: there was nothing on it, and that may still be so.
@@ -501,7 +505,7 @@ public final class AppModel {
     }
 
     /// One profile's rows are never arranged under another.
-    private func dropRows() { allRows = []; rowsOf = nil; heroPool = []; askedRows = []; owesRows = false; owesHero = false; owedEpisodes = nil }
+    private func dropRows() { rowsTask?.cancel(); rowsTask = nil; rowsRead = 0; allRows = []; rowsOf = nil; heroPool = []; askedRows = []; owesRows = false; owesHero = false; owedEpisodes = nil }
 
     /// Leaves what the profile that is on was doing.
     func stepOut() {
@@ -612,6 +616,7 @@ public final class AppModel {
     func loadHome(notBefore settled: ContinuousClock.Instant = .now, byItself: Bool = false) async {
         guard let p = active else { return }
         homeLoads += 1
+        rowsTask?.cancel(); rowsTask = nil
         let mine = homeLoads
         homeLoading = true; homeStands = false
         // One that was cancelled for the next may end after that began.
@@ -667,8 +672,9 @@ public final class AppModel {
         next.continueWatching = browse?.named(await gatherContinue(p)) ?? []
         next.saved = libraryUnread ? home.saved : savedTitles()
         async let picked = heroPicks()
-        let rows = await catalogueRows(found), pool = await picked
+        let (rows, answered) = await catalogueRows(found), pool = await picked
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        if answered { rowsRead = nowMs() }
         allRows = rows; rowsOf = p.syncId; heroPool = pool
         if byItself {
             homeStands = true
@@ -686,11 +692,49 @@ public final class AppModel {
             homeStands = true
         }
         Timing.mark("home loaded")
-        browseReady()
+        browseReady(byItself)
         await languagesLearnt(p, byItself)
         await animeNamed(p)
         await findNewEpisodes(p, byItself: byItself)
         await extras.later.loadAnime(byItself: byItself)
+    }
+
+    /// Home's rows, its big picture and New Episodes once more, where they were last read more than four hours ago. They are
+    /// read out of sight: nothing says so, and what doesn't answer stays as it was.
+    func rowsAgain() {
+        guard let p = active, phase == .main, !p.kid, playback == nil, watching.online, libraryIsOurs, rowsOf == p.syncId, !homeLoading, rowsTask == nil, nowMs() - rowsRead > rowsLast else { return }
+        rowsTask = Task {
+            await readRows(p)
+            if !Task.isCancelled { rowsTask = nil }
+        }
+    }
+
+    private func readRows(_ p: Profile) async {
+        let had = allRows
+        async let picked = heroPicks()
+        let (rows, answered) = await catalogueRows(addons, had: had), pool = await picked
+        guard active?.syncId == p.syncId, !Task.isCancelled, answered else { return }
+        // Something of Home was changed by hand meanwhile.
+        guard allRows == had else { return refreshHome(byItself: true) }
+        allRows = rows; rowsRead = nowMs()
+        if !pool.isEmpty { heroPool = pool }
+        await languagesLearnt(p, true)
+        await findNewEpisodes(p, byItself: true, anew: true)
+        await showWatched(p)
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        arrangeRows(byItself: true)
+        await extras.later.loadAnime(byItself: true, anew: true)
+        await extras.trackerRows.refresh(byItself: true)
+    }
+
+    /// `new`, with those of `had` that it lacks where they stood: they didn't answer.
+    static func filled(_ new: [ShelfRow], _ had: [ShelfRow]) -> [ShelfRow] {
+        var out = new, before: String?
+        for r in had {
+            if !out.contains(where: { $0.id == r.id }) { out.insert(r, at: before.flatMap { b in out.firstIndex { $0.id == b } }.map { $0 + 1 } ?? 0) }
+            before = r.id
+        }
+        return out
     }
 
     /// The profile's `BrowseSession`, made again only where what it is made from has changed.
@@ -732,7 +776,7 @@ public final class AppModel {
     /// Goes on by itself; what it is for (`BrowseSession`, the desks) is there until it is through.
     func aside(_ work: @escaping @MainActor () async -> Void) { Task { await work(); withExtendedLifetime(self) {} } }
 
-    private func browseReady() {
+    private func browseReady(_ byItself: Bool = false) {
         guard let b = browse else { return }
         openLinked()
         extras.sports.check()
@@ -741,7 +785,7 @@ public final class AppModel {
         aside { await b.warm() }
         aside { [self] in
             await b.readElsewhere()
-            await extras.trackerRows.refresh()
+            await extras.trackerRows.refresh(byItself: byItself)
         }
     }
 
@@ -752,8 +796,9 @@ public final class AppModel {
     ])
 
     /// Each addon's browsable film and show catalogues, in the addons' order; Cinemeta's top lists
-    /// when none has any, so Home is never bare.
-    private func catalogueRows(_ addons: [Addon]) async -> [ShelfRow] {
+    /// when none has any, so Home is never bare. `had`: rows that stand there; one that doesn't answer stays.
+    /// `answered`: at least one did, where any was asked.
+    private func catalogueRows(_ addons: [Addon], had: [ShelfRow] = []) async -> (rows: [ShelfRow], answered: Bool) {
         var wanted: [(Addon, Catalog)] = []
         for a in addons {
             for c in a.catalogs where c.browsable && !CuratedHome.leftOut.contains(c.id) && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
@@ -769,8 +814,11 @@ public final class AppModel {
         let tracked = await extras.trackerRows.shelves()
         async let readTop = extras.later.top()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let curated = await curatedRows(), pins = await readPins, films = await readFilms, top = await readTop, anime = extras.later.anime
-        guard !Task.isCancelled else { return [] }
+        let foundCurated = await curatedRows(), foundPins = await readPins, foundFilms = await readFilms, top = await readTop, anime = extras.later.anime
+        guard !Task.isCancelled else { return ([], false) }
+        let keys = had.isEmpty || !curatesHome ? [] : Set(browse?.browsing.homeRows().map(\.key) ?? [])
+        let curated = Self.filled(foundCurated, had.filter { keys.contains($0.id) }), pins = Self.filled(foundPins, had.filter { $0.addon == tr("Pinned") })
+        let films = extras.sites.letterboxdOn ? Self.filled(foundFilms, had.filter { $0.addon == "Letterboxd" }) : foundFilms
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
             named.removeAll { !fresh.contains($0.0) }
@@ -783,22 +831,26 @@ public final class AppModel {
         wanted = kept.map { ($0.1, $0.2) }
         let client = client
         askedRows = Set(kept.map(\.0))
-        let lists = await withTaskGroup(of: (Int, [Meta]).self) { group in
-            var out = [[Meta]](repeating: [], count: wanted.count), rest = wanted.enumerated().makeIterator()
-            func ask() { if let (i, (a, c)) = rest.next() { group.addTask { (i, (try? await client.catalog(a.base, type: c.type, id: c.id, name: c.name)) ?? []) } } }
+        let lists = await withTaskGroup(of: (Int, [Meta]?).self) { group in
+            var out = [[Meta]?](repeating: nil, count: wanted.count), rest = wanted.enumerated().makeIterator()
+            func ask() { if let (i, (a, c)) = rest.next() { group.addTask { (i, try? await client.catalog(a.base, type: c.type, id: c.id, name: c.name)) } } }
             // With every catalogue asked for there can be a great many.
             for _ in 0..<16 { ask() }
             for await (i, list) in group { out[i] = list; ask() }
             return out
         }
+        guard !Task.isCancelled else { return ([], false) }
         trackedAt = groups.count + sources.count + own.count + pins.count
-        return groups + sources + own + pins + tracked + top + films + curated + wanted.enumerated().compactMap { i, pair in
-            let (a, c) = pair
+        let answered = lists.contains { $0 != nil } || !foundCurated.isEmpty || !foundPins.isEmpty || !foundFilms.isEmpty || lists.isEmpty && !curatesHome
+        let theirs = wanted.enumerated().compactMap { i, pair -> ShelfRow? in
+            let (a, c) = pair, id = "\(a.base)|\(c.type)|\(c.id)"
+            guard let list = lists[i] else { return had.first { $0.id == id } }
             var seen = Set<String>()
-            let items = lists[i].filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
+            let items = list.filter { seen.insert($0.id).inserted }.prefix(40).map(TitleRef.init)
             guard !items.isEmpty else { return nil }
-            return ShelfRow(id: "\(a.base)|\(c.type)|\(c.id)", title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
-        } + anime
+            return ShelfRow(id: id, title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
+        }
+        return (groups + sources + own + pins + tracked + top + films + curated + theirs + anime, answered)
     }
 
     /// How many of the addons' catalogues Home shows (addons.ts).
