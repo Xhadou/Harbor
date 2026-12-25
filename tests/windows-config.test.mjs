@@ -96,9 +96,7 @@ test("the main window has no frame and starts black", () => {
 
 test("the player's library ships, the parts Windows leaves out do not", () => {
   const { resources } = config.bundle;
-  assert.equal(resources["libmpv/libmpv-2.dll"], "libmpv-2.dll");
-  // The library names it, and only a graphics card's driver would bring it.
-  assert.equal(resources["libmpv/vulkan-1.dll"], "vulkan-1.dll");
+  assert.equal(resources["libmpv/*.dll"], "");
   assert.equal("resources/capstan/" in resources, false);
   for (const path of Object.entries(resources).flat()) assert.doesNotMatch(path, /stream-blocker/);
 });
