@@ -69,7 +69,7 @@ function sendTheRest(before: number): void {
   pushesStuck = left < before ? 0 : pushesStuck + 1;
   if (left === 0) return;
   const wait = PUSH_RETRY_MS * 2 ** Math.min(pushesStuck - 2, 8);
-  scheduleFlush(pushesStuck < 2 ? DEBOUNCE_MS : Math.min(wait, PUSH_RETRY_MAX_MS));
+  scheduleFlush(pushesStuck < 2 ? PUSH_FLOOR_MS : Math.min(wait, PUSH_RETRY_MAX_MS));
 }
 
 async function flush(): Promise<void> {

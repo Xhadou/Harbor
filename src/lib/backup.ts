@@ -10,6 +10,7 @@ import {
   setSecret,
 } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
+import { noteSettingsRestored } from "@/lib/layout-sync/restored-settings";
 import { isRemovedFeatureKey, REMOVED_FEATURES_PURGED_KEY } from "@/lib/removed-feature-keys";
 import { PARKED_SECRETS_PREFIX } from "@/lib/account/device-owner";
 import { localLibraryReady, readLocalLibrary, restoreLocalLibrary } from "@/lib/local-library";
@@ -654,13 +655,10 @@ export async function applyBackup(backup: Backup): Promise<void> {
   await flushSecrets();
   // The copy on disk is read back at launch when it is the newer one, and settings from a
   // backup carry the time they were saved: without this they would be undone by it.
+  if (!Object.keys(data).some((key) => key.startsWith(SETTINGS_KEY) && !isSecretKey(key))) return;
+  noteSettingsRestored();
   const settings = localStorage.getItem(SETTINGS_KEY);
-  if (
-    settings != null &&
-    Object.keys(data).some((key) => key.startsWith(SETTINGS_KEY) && !isSecretKey(key))
-  ) {
-    await writeSettingsFile(settings);
-  }
+  if (settings != null) await writeSettingsFile(settings);
 }
 
 /** The settings in use, which the copy on disk mirrors (`MIRROR_KEY` in settings/profile-store). */
