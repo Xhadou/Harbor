@@ -3092,9 +3092,10 @@ mod script_pre_init_tests {
         let (init_only, _) =
             split_extra_option_pairs("scripts=a.lua\nscripts=\nload-script=b.lua\n");
         let joined = join_init_only_pairs(&init_only);
+        let sep = if cfg!(windows) { ";" } else { ":" };
         assert_eq!(
             joined,
-            vec![("scripts".to_string(), "a.lua:b.lua".to_string())]
+            vec![("scripts".to_string(), format!("a.lua{sep}b.lua"))]
         );
     }
 

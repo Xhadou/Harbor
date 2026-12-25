@@ -67,6 +67,15 @@ jobs:
           export PATH="$PWD/src-tauri/libmpv:$PATH"
           cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --test-threads=1
 
+      # Ignored by default because it opens a real window; the runner has a desktop.
+      - name: The video window through minimise and restore
+        shell: bash
+        env:
+          TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
+        run: |
+          export PATH="$PWD/src-tauri/libmpv:$PATH"
+          cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --ignored --nocapture native_mpv_keeps_surface
+
   installer:
     name: Installer
     runs-on: windows-latest
