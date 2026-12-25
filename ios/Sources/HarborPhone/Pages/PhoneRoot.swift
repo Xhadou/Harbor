@@ -33,7 +33,7 @@ final class Running {
     init(reads: @escaping () -> Bool, save: @escaping () -> Void = {}, inFront: @escaping () -> Bool, notices: NotificationCenter = .default, make: @escaping () -> AppModel) {
         self.reads = reads; self.save = save; self.inFront = inFront; self.make = make
         for n in [UIApplication.protectedDataDidBecomeAvailableNotification, UIApplication.didBecomeActiveNotification] {
-            watches.append(notices.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.save(); self?.look() } })
+            watches.append(notices.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.save(); self?.look(); self?.app?.watching.unlocked() } })
         }
         look()
     }

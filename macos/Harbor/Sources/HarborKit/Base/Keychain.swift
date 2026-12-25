@@ -169,6 +169,12 @@ public final class KeychainStore: Store {
         }
     }
 
+    /// Asked of the keychain itself, with an empty item beside the others. One that fails for any other reason than being locked counts as open, as ever.
+    public var keeps: Bool {
+        guard let memory else { return true }
+        return memory.withLock { _ in items.write(service + ".open", "open", Data()) != errSecInteractionNotAllowed }
+    }
+
     public var keys: [String] {
         guard let memory else { return items.keys(service).keys }
         return memory.withLock { m in

@@ -30,6 +30,13 @@ final class WatchingDesk {
     @ObservationIgnored private var noted: (at: Int, ms: Int) = (0, 0)
     @ObservationIgnored private let monitor = NWPathMonitor()
     @ObservationIgnored private var sending: Task<Void, Never>?
+    /// The wait before the next try, how many tries there were, and whether they begin again at once.
+    @ObservationIgnored private var resting: Task<Void, Never>?
+    @ObservationIgnored private var tries = 0
+    @ObservationIgnored private var anew = false
+    private static let waits = [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200)
+    /// What found the phone locked and is kept nowhere else. Each says whether it is through.
+    @ObservationIgnored private var owed: [String: () async -> Bool] = [:]
 
     init(app: AppModel) {
         self.app = app
@@ -152,14 +159,38 @@ final class WatchingDesk {
     /// Sends everything that is left, and tries again while something is. Nothing runs when nothing waits.
     func send() {
         guard sending == nil else { return }
+        tries = 0
         sending = Task { [weak self] in
-            for wait in [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200) {
-                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-                guard let self, online, await !sendOnce() else { break }
+            while let wait = self?.nextWait() {
+                if wait > 0 {
+                    let rest = Task { _ = try? await Task.sleep(for: .seconds(wait)) }
+                    self?.resting = rest
+                    await rest.value
+                    self?.resting = nil
+                    if self?.anew == true { continue }
+                }
+                guard let self, online, await !sendOnce() || anew else { break }
             }
             self?.sending = nil
         }
     }
+
+    private func nextWait() -> Int? {
+        if anew { anew = false; tries = 0 }
+        guard tries < Self.waits.count else { return nil }
+        defer { tries += 1 }
+        return Self.waits[tries]
+    }
+
+    /// The phone was opened: what couldn't go while it was locked goes now, not when its next turn comes.
+    func unlocked() {
+        guard sending != nil else { return send() }
+        anew = true
+        resting?.cancel()
+    }
+
+    /// Sent with the rest, once the phone is open.
+    func owe(_ what: String, _ send: @escaping () async -> Bool) { owed[what] = send }
 
     /// True once nothing is left.
     private func sendOnce() async -> Bool {
@@ -174,6 +205,12 @@ final class WatchingDesk {
         for p in app.profiles where await app.trackers.anyWaiting(p.syncId) {
             for t in [Tracker.trakt, .simkl] { await app.trackers.sendWaiting(p.syncId, t) }
             if await app.trackers.anyWaiting(p.syncId) { left = true }
+        }
+        for p in app.profiles where await !app.extras.lists.sendWaiting(p.syncId) { left = true }
+        if await !app.signins.sendWaiting() { left = true }
+        for (what, send) in owed {
+            owed[what] = nil
+            if await !send() { left = true; if owed[what] == nil { owed[what] = send } }
         }
         await count()
         stuck = left && online

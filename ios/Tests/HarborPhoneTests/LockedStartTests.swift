@@ -96,12 +96,12 @@ struct LockedStartTests {
         store.set(encodeRoster([Profile(syncId: "p1", name: "Sam", color: "#888888", isPrimary: true, kid: false), Profile(syncId: "p2", name: "Lea", color: "#888888", isPrimary: false, kid: false)]), for: "roster")
     }
 
-    private func running(_ items: LockedItems, _ made: Made, _ phone: PhoneFetcher) -> Running {
+    private func running(_ items: LockedItems, _ made: Made, _ phone: PhoneFetcher, service: String = "http://127.0.0.1:1") -> Running {
         let secrets = KeychainStore(service: "test.\(UUID().uuidString)", items: items, locks: true), store = store, folder = folder
         return Running(reads: { secrets.learn() }, save: { secrets.save() }, inFront: { false }, notices: notices) {
             made.count += 1
-            // Nobody answers there.
-            let app = AppModel(environment: ["HARBOR_SERVICE_URL": "http://127.0.0.1:1"], store: store, secrets: secrets)
+            // Nobody answers there, unless a test does.
+            let app = AppModel(environment: ["HARBOR_SERVICE_URL": service, "HARBOR_DEV_OUTSIDE": "http://127.0.0.1:1"], store: store, secrets: secrets)
             let c = DownloadCenter(extras: app.extras, host: DownloadHost(extras: app.extras, place: DownloadPlace(folder: folder), fetcher: phone, net: DownloadNet(.wifi)))
             app.extras.downloads = c
             made.center = c
@@ -154,6 +154,39 @@ struct LockedStartTests {
         // Never stopped nor begun again.
         #expect(film.requests == [0] && app.phase == .who && items.there["harborToken"] == "t")
         down.cancel()
+    }
+
+    /// The hour the session lasts ends while something plays on a locked phone.
+    @Test func whatWasWatchedOnALockedPhoneIsSentOnceItIsOpened() async throws {
+        signIn()
+        let state = Locked((good: "t", renewals: 0, pushed: [String](), refused: 0)), roster = try #require(store.string("roster"))
+        let service = try await Loopback { r in
+            if r.path.hasSuffix("/token/refresh") {
+                return state.withLock { s in s.renewals += 1; s.good = "t\(s.renewals)"; return .text(#"{"token":"\#(s.good)","refresh":"r\#(s.renewals)"}"#) }
+            }
+            guard state.withLock({ s in let ok = r.headers["authorization"] == "Bearer \(s.good)"; if !ok { s.refused += 1 }; return ok }) else { return .text(#"{"error":"auth_required"}"#, status: 401) }
+            if r.path.hasSuffix("/sync/v1/state") { return .text(#"{"rev":1,"docs":[{"key":"account:profiles","rev":1,"value":\#(roster)}]}"#) }
+            if r.path.hasSuffix("/sync/v1/push") { state.withLock { $0.pushed.append(r.body) }; return .text(#"{"results":[{"ok":true,"rev":1}]}"#) }
+            return .text("{}", status: 404)
+        }
+        let items = LockedItems(["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": Data(repeating: 7, count: 32).base64EncodedString()]), made = Made()
+        let r = running(items, made, PhoneFetcher(folder, way: { .wifi }) { _ in .ephemeral }, service: service.origin), app = try #require(r.app)
+        try await until { app.accountRead > 0 }
+        items.locked = true
+        state.withLock { $0.good = "none"; $0.pushed = []; $0.refused = 0 }
+        #expect(await app.vault.keep("p1", [.marks(id: "tt9", episodes: [], on: true, t: 1)]))
+        await app.watching.settled()
+        // Tried so often that the next turn is half a minute away.
+        try await until { state.withLock { $0.refused } >= 4 }
+        #expect(state.withLock { $0.renewals == 0 && $0.pushed.isEmpty } && app.harbor.signedIn && !app.harbor.ended && app.phase == .who)
+        try await Task.sleep(for: .milliseconds(300))
+        items.locked = false
+        let opened = ContinuousClock.now
+        notices.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        try await until { state.withLock { $0.pushed.contains { $0.contains("p1:sealed.watched") } } }
+        #expect(opened.duration(to: .now) < .seconds(10) && state.withLock { $0.renewals } == 1)
+        #expect(items.there["harborToken"] == "t1" && items.there["harborRefresh"] == "r1" && !app.harbor.ended)
+        try await until { app.watching.unsent == 0 }
     }
 
     @Test func whoeverIsTrulySignedOutSignsIn() async throws {

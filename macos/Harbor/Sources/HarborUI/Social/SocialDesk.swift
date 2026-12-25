@@ -167,6 +167,7 @@ final class SocialDesk {
 
     private func tellWatched() async {
         guard hasPage, let b = app.browse, let handle else { return }
+        if !app.secrets.keeps { app.watching.owe("page") { [weak self] in self?.watchedChanged(); return true } }
         if b.libraryState != .ready { await b.loadLibrary() }
         guard b.libraryState == .ready, app.browse === b else { return }
         let list = ActivityTold.of(b.library.history)
