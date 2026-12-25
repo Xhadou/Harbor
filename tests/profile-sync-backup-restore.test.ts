@@ -84,6 +84,43 @@ for (const newestFirst of [false, true]) {
     });
   }
 
+  test(`a restore gives a profile with its own settings its own back (${order})`, async () => {
+    newAccount(newestFirst);
+    const own = profile("Kid", { settingsLinked: false });
+    const mac = new Device([profile("Mum", primary), profile("Dad"), own]);
+    await mac.sync();
+    mac.set({ region: "IT" });
+    mac.use("Kid");
+    mac.set({ region: "JP" });
+    await mac.sync();
+    const pc = new Device([profile("Guest", primary)]);
+    await pc.sync();
+    const file = await mac.backup(ALL);
+    mac.set({ region: "KR" });
+    mac.use("Mum");
+    mac.set({ region: "FR" });
+    for (const d of [mac, pc]) await d.sync();
+    await mac.restore(file);
+    for (const d of [mac, pc, mac, pc]) await d.sync();
+    for (const d of [mac, pc])
+      assert.deepEqual(
+        ["Mum", "Dad", "Kid"].map((n) => d.settings(n).region),
+        ["IT", "IT", "JP"],
+      );
+  });
+
+  test(`the Mac's backup on the PC, after both changed, loses no profile (${order})`, async () => {
+    const { mac, pc, file } = await household(ALL, newestFirst);
+    pc.set({ region: "FR", navCustomization: nav(["later"]) });
+    for (const d of [pc, mac]) await d.sync();
+    await pc.restore(file);
+    for (const d of [pc, mac, pc, mac]) await d.sync();
+    for (const list of [names(mac), names(pc), inAccount()]) assert.deepEqual(list, ["Dad", "Mum"]);
+    const restored = ["IT", "backup"];
+    assert.deepEqual(show(mac), [restored, restored]);
+    assert.deepEqual(show(pc), [restored, restored]);
+  });
+
   test(`a backup without settings queues nothing (${order})`, async () => {
     const { mac, file } = await household(["profiles"], newestFirst);
     await mac.restore(file);
