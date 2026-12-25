@@ -295,12 +295,12 @@ struct ScrobblesWaitingTests {
         }
     }
 
-    @Test func theNewestFiftyAreKeptAndDisconnectingLetsThemGo() async {
+    @Test func theNewestFiveHundredAreKeptAndDisconnectingLetsThemGo() async {
         let store = MemoryStore(), w = ScrobblesWaiting(store)
-        for i in 1...60 { w.note(.init(profile: "me", tracker: .trakt, owner: "me", name: nil, target: .init(imdb: "tt\(i)", tmdb: nil, movie: true), t: i)) }
-        w.note(.init(profile: "me", tracker: .trakt, owner: "me", name: nil, target: .init(imdb: "tt20", tmdb: nil, movie: true), t: 61))
+        for i in 1...510 { w.note(.init(profile: "me", tracker: .trakt, owner: "me", name: nil, target: .init(imdb: "tt\(i)", tmdb: nil, movie: true), t: i)) }
+        w.note(.init(profile: "me", tracker: .trakt, owner: "me", name: nil, target: .init(imdb: "tt20", tmdb: nil, movie: true), t: 511))
         let left = ScrobblesWaiting(store).of("me", .trakt)
-        #expect(left.count == 50 && left.first?.target.imdb == "tt20" && left.last?.target.imdb == "tt11")
+        #expect(left.count == 500 && left.first?.target.imdb == "tt20" && left.last?.target.imdb == "tt11")
         let tr = await trackers(store, Locked(0), Locked([]))
         await tr.disconnect("me", .trakt)
         #expect(await tr.anyWaiting("me") == false)
