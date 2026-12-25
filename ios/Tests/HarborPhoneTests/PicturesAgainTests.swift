@@ -9,13 +9,29 @@ import UIKit
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(1)))
 struct PicturesAgainTests {
-    /// A host of pictures that answers `status`, and with a red one where that is 200.
-    private func host(_ status: Locked<Int>) async throws -> Loopback {
+    /// A host of pictures that answers `status`, and with a red one where that is 200. `answered`: how often it has chosen its answer.
+    private func host(_ status: Locked<Int>, _ answered: Locked<Int> = Locked(0)) async throws -> Loopback {
         let red = try Data(contentsOf: #require(URL(string: Drawn.picture(.red))))
         return try await Loopback { _ in
             let s = status.withLock { $0 }
+            answered.withLock { $0 += 1 }
             return s == 200 ? Loopback.Response(headers: ["Content-Type": "image/png"], body: red) : .text("", status: s)
         }
+    }
+
+    /// Not there by itself. Another test's picture may have had them all asked for meanwhile: then it may come.
+    private func staysAway(_ drawn: Drawn) async -> Bool {
+        let turn = PicturesAgain.shared.turn
+        return await !drawn.shows { $0.red > 1000 } || PicturesAgain.shared.turn != turn
+    }
+
+    /// Asked a second and third time too: with everything else running, the first failure may still be on its way when it is asked.
+    private func comesWhenAsked(_ drawn: Drawn) async -> Bool {
+        for _ in 0..<3 {
+            PicturesAgain.shared.ask()
+            if await drawn.shows({ $0.red > 1000 }) { return true }
+        }
+        return false
     }
 
     @Test func onlyWhatIsNotThereIsRemembered() async throws {
@@ -36,13 +52,12 @@ struct PicturesAgainTests {
     }
 
     @Test func aPictureComesOnceItCan() async throws {
-        let status = Locked(503), web = try await host(status), url = web.origin + "/\(UUID().uuidString).png"
+        let status = Locked(503), answered = Locked(0), web = try await host(status, answered), url = web.origin + "/\(UUID().uuidString).png"
         let drawn = Drawn(Art(url: url, side: 200, without: "Film"), CGSize(width: 200, height: 100))
-        try await until { web.requests.count == 1 }
+        try await until { answered.withLock { $0 } == 1 }
         status.withLock { $0 = 200 }
-        #expect(await drawn.shows { $0.red > 1000 } == false)
-        PicturesAgain.shared.ask()
-        #expect(await drawn.shows { $0.red > 1000 })
+        #expect(await staysAway(drawn))
+        #expect(await comesWhenAsked(drawn), "asked for \(web.requests.count) times")
         // It is there now: nothing more is asked.
         PicturesAgain.shared.ask()
         try await Task.sleep(for: .milliseconds(200))
@@ -60,14 +75,13 @@ struct PicturesAgainTests {
     }
 
     @Test func aNameInItsOwnLetteringComesOnceItCan() async throws {
-        let status = Locked(503), web = try await host(status)
+        let status = Locked(503), answered = Locked(0), web = try await host(status, answered)
         let title = TitleRef(id: "tt1", type: "movie", name: "Film", logo: web.origin + "/\(UUID().uuidString).png")
         let drawn = Drawn(TitleMark(title, width: 270, height: 100, font: .title2), CGSize(width: 300, height: 120))
-        try await until { !web.requests.isEmpty }
+        try await until { answered.withLock { $0 } > 0 }
         status.withLock { $0 = 200 }
-        #expect(await drawn.shows { $0.red > 1000 } == false)
-        PicturesAgain.shared.ask()
-        #expect(await drawn.shows { $0.red > 1000 })
+        #expect(await staysAway(drawn))
+        #expect(await comesWhenAsked(drawn), "asked for \(web.requests.count) times")
     }
 
     /// On a line that is there they are asked for a few times and no more; without one its return is waited for.

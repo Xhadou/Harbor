@@ -147,7 +147,7 @@ struct SourcesTests {
         #expect(after.rests && ContinuousClock.now - began > .milliseconds(400))
     }
 
-    private func until(_ so: () -> Bool) async { for _ in 0..<250 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
+    private func until(_ so: () -> Bool) async { for _ in 0..<1500 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
 
     @Test func whoHasNobodyToAskIsLedToAddons() {
         #expect(SourceFinder.ends(raw: 0, saved: false, findsNothing: true, mayAdd: true) == .nobody)

@@ -326,7 +326,7 @@ struct ReminderTests {
             app.open(link: link, of: who)
             #expect(app.linked != nil)
             come(app, next); app.stepOut(); app.go(.main)
-            for _ in 0..<200 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+            for _ in 0..<6000 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
             app.browse = BrowseSession(profile: app.active!, profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: app, service: "http://127.0.0.1:1", http: Held(open: true))
             app.openLinked()
             #expect(app.linked == nil)

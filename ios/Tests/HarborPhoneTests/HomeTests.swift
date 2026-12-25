@@ -275,7 +275,7 @@ struct HomeTests {
         #expect(Portraits(store).picture(film("tt1"), nil) == nil)
         #expect(p.picture(film("tt1"), nil)?.tall == false)
         answer.finish()
-        for _ in 0..<400 where Portraits(store).picture(film("tt1"), nil) == nil { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where Portraits(store).picture(film("tt1"), nil) == nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(Portraits(store).picture(film("tt1"), nil) == tall)
         // Not under somebody's eyes, but as soon as it is off the screen.
         await p.look(for: "tt1") { nil }

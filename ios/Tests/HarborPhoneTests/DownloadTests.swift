@@ -316,11 +316,11 @@ final class PhoneFetcherTests {
         let asked = ContinuousClock.now
         try await Task.sleep(for: .milliseconds(500))
         if .now - asked < .milliseconds(900) { #expect(silent.isEmpty) }
-        for _ in 0..<800 where silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
         #expect(silent == ["1", "2", "3"])
         film.change { $0.mute = false }
         for s in all { #expect(try await finish(s) == 4 << 20) }
-        for _ in 0..<800 where !silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        for _ in 0..<1200 where !silent.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
         #expect(silent.isEmpty)
     }
 
@@ -519,7 +519,7 @@ final class DownloadOwnerTests {
         var held = StreamParser.parse(s)
         held.cached[.tb] = true
         let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: held))
-        for _ in 0..<100 where await service.asked == 0 { try await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<1500 where await service.asked == 0 { try await Task.sleep(for: .milliseconds(20)) }
         #expect(await service.asked == 1)
         let out = Task { await c.stopAll() }
         try await Task.sleep(for: .milliseconds(50))

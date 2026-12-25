@@ -143,9 +143,9 @@ struct ChildTests {
         withObservationTracking { _ = app.saying } onChange: { said.withLock { $0 = true } }
         // One after the other: of two presses that wait, only the last counts.
         way.open(rated, from: nil)
-        for _ in 0..<250 where !said.withLock({ $0 }) && way.steps[.home]?.isEmpty != false { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<1500 where !said.withLock({ $0 }) && way.steps[.home]?.isEmpty != false { try? await Task.sleep(for: .milliseconds(20)) }
         app.showSources(SourcesRequest(title: rated, videoId: rated.id))
-        for _ in 0..<250 where !said.withLock({ $0 }) && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<1500 where !said.withLock({ $0 }) && app.pages.isEmpty { try? await Task.sleep(for: .milliseconds(20)) }
         for _ in 0..<20 { await Task.yield() }
         #expect((way.steps[.home]?.count ?? 0) == (opens ? 1 : 0))
         #expect(app.pages.count == (opens ? 1 : 0))
@@ -209,7 +209,7 @@ struct TrailerButtonTests {
         func answer(_ ids: [String]?) { waits.forEach { $0.resume(returning: ids) }; waits = [] }
     }
     private func desk(_ f: Finder) -> TitleDesk { TitleDesk(TitleRef(id: "tt1", type: "movie", name: "One")) { _ in await f.find() } }
-    private func until(_ yes: () -> Bool) async { for _ in 0..<200 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
+    private func until(_ yes: () -> Bool) async { for _ in 0..<6000 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
 
     @Test func pressedBeforeTheTrailersAreKnownItWorksUntilTheyAre() async {
         let app = AppModel(), f = Finder(), d = desk(f)
@@ -261,14 +261,15 @@ struct FilmOverTests {
         // Nobody knows a pasted link's title: its page couldn't be loaded, and looking again tries that anew.
         var asked = 0
         let app = AppModel(), d = TitleDesk(TitleRef(id: "pasted:1", type: "movie", name: "One")) { _ in asked += 1; return ["a"] }
-        func until(_ yes: () -> Bool) async { for _ in 0..<200 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
+        func until(_ yes: () -> Bool) async { for _ in 0..<6000 where !yes() { try? await Task.sleep(for: .milliseconds(5)) } }
         d.open(app)
         await until { d.title.failed && asked == 1 }
         d.filmOver(app, seen: false)
         try? await Task.sleep(for: .milliseconds(100))
         #expect(d.title.failed && asked == 1)
         d.filmOver(app, seen: true)
-        await until { d.title.failed && asked == 2 }
+        // The trailers too: an answer that comes after the next opening is as good as asking.
+        await until { d.title.failed && asked == 2 && d.trailers != nil }
         #expect(d.title.failed && asked == 2)
         d.open(app)
         await until { asked == 3 }

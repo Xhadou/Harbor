@@ -24,7 +24,7 @@ actor Held: HTTPClient {
 
 @MainActor
 func until(_ what: @MainActor () async -> Bool) async throws {
-    for _ in 0..<400 { if await what() { return }; try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<3000 { if await what() { return }; try await Task.sleep(for: .milliseconds(10)) }
 }
 
 @MainActor

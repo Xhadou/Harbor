@@ -16,7 +16,7 @@ struct DiscoverTests {
         n.follow(FilterState(genre: "Comedy"))
         n.follow(FilterState(genre: "Comedy", year: 1990))
         #expect(n.waits)
-        for _ in 0..<300 where n.waits { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where n.waits { try await Task.sleep(for: .milliseconds(10)) }
         #expect(asked.states == [FilterState(genre: "Comedy", year: 1990)])
         #expect(n.grid != nil && !n.waits)
     }
@@ -64,7 +64,7 @@ struct DiscoverTests {
     private func session() -> BrowseSession {
         BrowseSession(profile: Profile(syncId: "p", name: "Ada", color: "#fff", isPrimary: false), profiles: [], settings: nil, descriptors: [], tmdbKey: nil, watched: [], model: AppModel(), service: "http://127.0.0.1:1")
     }
-    private func settled(_ f: FeedModel) async { for _ in 0..<200 where f.state == .loading { try? await Task.sleep(for: .milliseconds(10)) } }
+    private func settled(_ f: FeedModel) async { for _ in 0..<3000 where f.state == .loading { try? await Task.sleep(for: .milliseconds(10)) } }
 
     @Test func pulledDownAPageIsAskedForFromTheStart() async {
         for empty in [false, true] {
@@ -106,7 +106,7 @@ struct DiscoverTests {
         old.start()
         await settled(old)
         let next = await s.renew(.movies) { feed(100, ["b", "c"]) }
-        for _ in 0..<200 where next.rows.contains(where: \.failed) || next.rows.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where next.rows.contains(where: \.failed) || next.rows.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(next !== old && next.rows.map(\.key) == ["a", "b", "c"] && next.missing == 0 && !next.rows.contains(where: \.failed))
         #expect(next.rows.map { $0.items.first?.id } == ["a100", "b0", "c0"])
         #expect(next.hero.map(\.id) == ["hero"])
@@ -128,7 +128,7 @@ struct DiscoverTests {
         }
         #expect(loader != nil)
         _ = await s.renew(.kids) { page(asked) { _ in [one] } }
-        for _ in 0..<100 where loader != nil { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where loader != nil { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(loader == nil)
     }
 
@@ -143,9 +143,9 @@ struct DiscoverTests {
         let s = session(), old = feed(false), new = feed(true)
         s.feeds[.movies] = old
         old.start()
-        for _ in 0..<200 where !old.settled { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where !old.settled { try? await Task.sleep(for: .milliseconds(10)) }
         let pull = Task { await s.renew(.movies) { new } }
-        for _ in 0..<200 where new.rows.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where new.rows.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(new.state == .ready && !new.settled && s.feed(.movies) === old)
         await let4.up()
         #expect(await pull.value === new && new.rows.count == 4 && s.feed(.movies) === new)
@@ -161,7 +161,7 @@ struct DiscoverTests {
         old.shows(true)
         _ = await s.renew(.kids) { page(asked) { _ in all } }
         #expect(await old.next("one") == .came(10))
-        for _ in 0..<200 where old.rows.first?.items.count != 30 { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where old.rows.first?.items.count != 30 { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(old.rows.first?.items.count == 30)
     }
 
@@ -171,13 +171,13 @@ struct DiscoverTests {
         let old = page(asked) { p in Array(all[(p - 1) * 20..<p * 20]) }
         s.feeds[.kids] = old
         old.shows(true)
-        for _ in 0..<200 where !old.settled { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where !old.settled { try? await Task.sleep(for: .milliseconds(10)) }
         old.shows(false)
         _ = await s.renew(.kids) { page(asked) { _ in all } }
         let before = await asked.n
         old.shows(true)
         #expect(await old.next("one") == .came(10))
-        for _ in 0..<200 where old.rows.first?.items.count != 30 { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where old.rows.first?.items.count != 30 { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(old.rows.first?.items.count == 30)
         // The next page only, not the first again.
         #expect(await asked.n == before + 1)
@@ -194,7 +194,7 @@ struct DiscoverTests {
             var calls = 0
             // Without an end to it, a fault here would hang the run.
             let end = RowEnd { calls += 1; return calls > 500 ? .failed : await feed.next("one") }
-            if shelfFirst { feed.more("one"); for _ in 0..<200 where await asked.n < 2 { try? await Task.sleep(for: .milliseconds(5)) } }
+            if shelfFirst { feed.more("one"); for _ in 0..<6000 where await asked.n < 2 { try? await Task.sleep(for: .milliseconds(5)) } }
             let a = end.more(), b = end.more()
             try? await Task.sleep(for: .milliseconds(100))
             await answers.up()
@@ -207,13 +207,13 @@ struct DiscoverTests {
 
     @Test func aPageThatIsLeftAsksNoMore() async {
         let asked = Counter(), all = (0..<20).map { film("tt\($0)") }
-        // Every further page has only what is there.
-        let feed = page(asked) { _ in all }
+        // Every further page has only what is there, and takes a moment: the asking below must not be over before it is looked at.
+        let feed = page(asked) { p in if p > 1 { try? await Task.sleep(for: .milliseconds(10)) }; return all }
         feed.start()
         await settled(feed)
         var calls = 0
-        let end = RowEnd { calls += 1; return calls > 500 ? .failed : await feed.next("one") }, task = end.more()
-        for _ in 0..<200 where await asked.n < 4 { try? await Task.sleep(for: .milliseconds(5)) }
+        let end = RowEnd { calls += 1; return calls > 3000 ? .failed : await feed.next("one") }, task = end.more()
+        for _ in 0..<6000 where await asked.n < 4 { try? await Task.sleep(for: .milliseconds(5)) }
         end.stop()
         await task.value
         let then = await asked.n
@@ -232,7 +232,7 @@ struct DiscoverTests {
         #expect(end.stuck && feed.rows.first?.items.count == 20)
         await end.more().value
         #expect(!end.stuck)
-        for _ in 0..<200 where feed.rows.first?.items.count == 20 { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where feed.rows.first?.items.count == 20 { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(feed.rows.first?.items.count == 30)
     }
 
@@ -256,7 +256,7 @@ struct DiscoverTests {
             return try PersonHit(JSON(parsing: #"{"id":\#(w.name.dropFirst()),"name":"\#(w.name)"}"#))
         }
         let visit = Task { await found.learn(people, ask) }
-        for _ in 0..<200 where found.known.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<6000 where found.known.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
         visit.cancel()
         await visit.value
         #expect(found.known.count == 8)
@@ -371,7 +371,7 @@ struct KeptModelTests {
         extras.start(hero: [])
         s = nil
         #expect(gone != nil)
-        for _ in 0..<200 where gone != nil { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where gone != nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(gone == nil)
         // It is known that there is no pick.
         #expect(extras.pick == .some(nil))

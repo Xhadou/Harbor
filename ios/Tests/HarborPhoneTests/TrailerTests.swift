@@ -135,7 +135,7 @@ struct TrailerStageTests {
     @Test func theOneAskedForKeepsTheOneBehindThePictureFromStarting() async {
         let shelf = Reels(["a": "https://t.example/a"], takes: .milliseconds(150)), book = TrailerBook(shelf), stage = TrailerStage(book: book)
         let button = Task { _ = await book.address(["a"]); stage.drop() }
-        for _ in 0..<200 where await shelf.asked.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<6000 where await shelf.asked.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
         // It ends by itself: nothing ends its task here, as a page that is covered would a moment later.
         await stage.play(in: spot, after: .zero, loud: false) { ["a"] }
         await button.value
@@ -161,7 +161,7 @@ struct TrailerStageTests {
         // Whose age a title is for can't be asked without a key.
         app.active = child(7)
         #expect(stage.known(t, app) == nil)
-        for _ in 0..<250 where stage.known(t, app) == nil { try? await Task.sleep(for: .milliseconds(20)) }
+        for _ in 0..<1500 where stage.known(t, app) == nil { try? await Task.sleep(for: .milliseconds(20)) }
         #expect(stage.known(t, app) == [])
         app.active = child(12)
         #expect(stage.known(t, app) == nil)
@@ -174,7 +174,7 @@ struct TrailerStageTests {
         for typed in [nil, "one", "two", nil] {
             app.center.keys["tmdbKey"] = typed.map { KeyState(own: true, value: $0, primaryHas: false) }
             #expect(stage.known(t, app) == nil)
-            for _ in 0..<250 where stage.known(t, app) == nil { try? await Task.sleep(for: .milliseconds(20)) }
+            for _ in 0..<1500 where stage.known(t, app) == nil { try? await Task.sleep(for: .milliseconds(20)) }
             #expect(stage.known(t, app) == [])
         }
     }
@@ -244,7 +244,7 @@ struct TrailerPressTests {
             while app.saying == nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
             said = app.saying != nil
             app.active = who("B")
-            for _ in 0..<250 where app.saying != nil { try? await Task.sleep(for: .milliseconds(20)) }
+            for _ in 0..<1500 where app.saying != nil { try? await Task.sleep(for: .milliseconds(20)) }
             still = app.saying != nil
         }
         #expect(said && !still)

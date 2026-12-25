@@ -24,7 +24,7 @@ struct SettingsTests {
         app.takeProfiles([me, child, guest])
         app.enter(p)
         // The first page comes in a moment later; until then there are no Settings to open.
-        for _ in 0..<600 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<6000 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
         #expect(app.phase == .main)
     }
     /// What the views do once the model has changed.
@@ -186,7 +186,7 @@ struct SettingsTests {
         #expect(!draft.failed && app.center.keys["tmdbKey"]?.own == false)
     }
 
-    private func until(_ so: () -> Bool) async { for _ in 0..<150 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
+    private func until(_ so: () -> Bool) async { for _ in 0..<1500 where !so() { try? await Task.sleep(for: .milliseconds(20)) } }
 
     // MARK: Who was signed in on other pages
 

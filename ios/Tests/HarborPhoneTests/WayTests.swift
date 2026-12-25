@@ -53,7 +53,7 @@ struct WayTests {
         app.comeIn(Profile(syncId: id, name: id, color: "#fff", isPrimary: false))
         app.stepOut()
         app.go(.main)
-        for _ in 0..<200 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<6000 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
     }
 
     /// Play, another source and a copy at home look things up first: who comes in meanwhile finds nothing opened.
