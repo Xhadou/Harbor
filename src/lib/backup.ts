@@ -10,7 +10,7 @@ import {
   setSecret,
 } from "@/lib/secret-store";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
-import { noteSettingsRestored } from "@/lib/layout-sync/restored-settings";
+import { keepSettingsProgress, noteSettingsRestored } from "@/lib/layout-sync/restored-settings";
 import { isRemovedFeatureKey, REMOVED_FEATURES_PURGED_KEY } from "@/lib/removed-feature-keys";
 import { PARKED_SECRETS_PREFIX } from "@/lib/account/device-owner";
 import { localLibraryReady, readLocalLibrary, restoreLocalLibrary } from "@/lib/local-library";
@@ -591,6 +591,7 @@ function retargetProfileKeys(data: Record<string, string>): Record<string, strin
 
 export async function applyBackup(backup: Backup): Promise<void> {
   const data = retargetProfileKeys(backup.data);
+  keepSettingsProgress(data);
   const localLibrary = data["harbor.library.local.v1"];
   if (localLibrary != null) {
     restoreLocalLibrary(localLibrary);
