@@ -2,6 +2,8 @@
 //! without a person in front of it can tell whether the picture shows through. Only in debug
 //! builds with the `smoke` feature (lib.rs); scripts/windows-smoke.mjs judges what it writes.
 
+#[cfg(all(windows, feature = "smoke"))]
+mod hands;
 mod pixels;
 #[cfg(all(windows, feature = "smoke"))]
 mod run;

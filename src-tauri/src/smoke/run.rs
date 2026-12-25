@@ -5,10 +5,12 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
+use super::hands::{self, Button, Hands};
 use super::pixels::{self, Findings, Photo};
 use super::{Fault, Request};
 use crate::fullscreen::FullscreenState;
 use crate::mpv::MpvState;
+use crate::pip::PipState;
 
 /// Long enough for the page, mpv and Windows' own animations to come to rest.
 const SETTLE: Duration = Duration::from_millis(1800);
@@ -27,6 +29,8 @@ struct Step {
     scale: f64,
     maximized: bool,
     fullscreen: bool,
+    /// No other window lies over this one, so the photograph is of Harbor alone.
+    uncovered: bool,
     #[serde(flatten)]
     findings: Findings,
 }
@@ -35,6 +39,7 @@ struct Step {
 struct Report {
     screen: Option<(u32, u32)>,
     steps: Vec<Step>,
+    checks: Vec<hands::Check>,
     error: Option<String>,
 }
 
@@ -69,7 +74,12 @@ pub(crate) fn start(app: &AppHandle) {
             eprintln!("[harbor::smoke] result not written: {error}");
         }
         eprintln!("[harbor::smoke] finished");
-        app.exit(0);
+        match app.get_webview_window("main") {
+            Some(window) if request.fault.is_none() && report.error.is_none() => {
+                hands::close(&app, &Hands { window: &window }).await;
+            }
+            _ => app.exit(0),
+        }
     });
 }
 
@@ -91,8 +101,6 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     };
     let text = |e: tauri::Error| e.to_string();
 
-    // Nothing else on the machine may cover what is photographed.
-    window.set_always_on_top(true).map_err(text)?;
     window.set_size(size(0.7)).map_err(text)?;
     window
         .set_position(PhysicalPosition { x: 0, y: 0 })
@@ -115,6 +123,10 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
         report,
     };
     take.photograph("play").await?;
+    let hands = Hands { window: &window };
+    if request.fault.is_none() {
+        take.shell_over_video(&hands).await?;
+    }
 
     window.set_size(size(0.85)).map_err(text)?;
     take.photograph("resize").await?;
@@ -138,9 +150,33 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     window.unminimize().map_err(text)?;
     take.photograph("restore").await?;
 
+    let pip = || app.state::<PipState>();
+    crate::pip::window_pip_enter(app.clone(), pip()).await?;
+    take.photograph("picture-in-picture").await?;
+    crate::pip::window_pip_exit(app.clone(), pip()).await?;
+    take.photograph("leave-picture-in-picture").await?;
+
     crate::mpv::mpv_stop(app.clone(), app.state::<MpvState>()).await?;
-    take.photograph("stop").await
+    take.photograph("stop").await?;
+    if request.fault.is_some() {
+        return Ok(());
+    }
+
+    window.eval(SHOW_APP).map_err(text)?;
+    hands.step_aside()?;
+    tokio::time::sleep(SETTLE).await;
+    save(&photo(&window)?, &request.out.join("app.png"))?;
+    hands.rest_on(Button::Maximise).await?;
+    save(&photo(&window)?, &request.out.join("maximise-hover.png"))?;
+    hands::try_window(&hands, &mut take.report.checks).await
 }
+
+/// Puts the app back that `control_page` hid. The shell measures its buttons on a resize.
+const SHOW_APP: &str = r#"(() => {
+  document.querySelectorAll("[data-smoke]").forEach((element) => element.remove());
+  delete document.documentElement.dataset.mpvEmbed;
+  dispatchEvent(new Event("resize"));
+})()"#;
 
 struct Take<'a> {
     app: &'a AppHandle,
@@ -157,6 +193,10 @@ impl Take<'_> {
             tokio::time::sleep(BETWEEN_PHOTOS).await;
         }
         let text = |e: tauri::Error| e.to_string();
+        // The page's own settings switch this off again, so it is asked for each time.
+        self.window.set_always_on_top(true).map_err(text)?;
+        crate::windows_shell::force_show_foreground(self.window);
+        tokio::time::sleep(BETWEEN_PHOTOS).await;
         let first = photo(self.window)?;
         tokio::time::sleep(BETWEEN_PHOTOS).await;
         let second = photo(self.window)?;
@@ -173,10 +213,30 @@ impl Take<'_> {
             scale,
             maximized: self.window.is_maximized().map_err(text)?,
             fullscreen: self.window.is_fullscreen().map_err(text)?,
+            uncovered: hands::uncovered(self.window)?,
             findings: pixels::study(&first, &second, scale),
         };
         self.report.steps.push(step);
         Ok(())
+    }
+
+    /// The page's own shell over the video: the pointer on Close turns it red.
+    async fn shell_over_video(&mut self, hands: &Hands<'_>) -> Result<(), String> {
+        let shell = |on: bool| {
+            let script = format!(
+                "document.documentElement.toggleAttribute('data-smoke-shell', {on}); \
+                 dispatchEvent(new Event('resize'))"
+            );
+            self.window.eval(script).map_err(|e| e.to_string())
+        };
+        shell(true)?;
+        hands.rest_on(Button::Close).await?;
+        let seen = photo(self.window)?;
+        save(&seen, &self.request.out.join("shell-over-video.png"))?;
+        let scale = self.window.scale_factor().map_err(|e| e.to_string())?;
+        self.report.checks.push(hands::close_is_red(&seen, scale));
+        hands.step_aside()?;
+        shell(false)
     }
 
     async fn property(&self, name: &str) -> Option<serde_json::Value> {
@@ -202,7 +262,10 @@ fn control_page() -> String {
         r#"(() => {{
   document.documentElement.dataset.mpvEmbed = "1";
   const style = document.createElement("style");
-  style.textContent = "body > :not([data-smoke]) {{ display: none !important; }}";
+  style.dataset.smoke = "";
+  style.textContent = `
+    body > :not([data-smoke]):not(.windows-shell),
+    html:not([data-smoke-shell]) .windows-shell {{ display: none !important; }}`;
   document.head.append(style);
   const add = (css, text) => {{
     const element = document.createElement("div");
