@@ -26,6 +26,7 @@ function load(
   const live = new Map<number, () => void>();
   const listeners = new Map<string, () => void>();
   const calls = { pull: 0, push: 0 };
+  const dirty: string[] = [];
   const document = { visibilityState: "visible" };
   const window = {
     setTimeout: (fn: () => void, delay: number) => {
@@ -56,7 +57,7 @@ function load(
     "./parked": { clearParked: () => {}, readParked: () => null },
     "./queue": {
       enqueueClear: () => {},
-      enqueueDirty: () => {},
+      enqueueDirty: (key: string) => void dirty.push(key),
       queueSize: options.queued ?? (() => 0),
       queuedSince: () => null,
     },
@@ -64,7 +65,7 @@ function load(
     "./roster-section": { registerRosterSection: () => {} },
     "./sections": {
       docKey: (section: string, scope: string) => `${scope}:${section}`,
-      isAccountSection: () => false,
+      isAccountSection: (section: string) => section === "profiles",
       sectionAdapter: () => null,
     },
     "./status": { patchSyncStatus: () => {} },
@@ -89,6 +90,7 @@ function load(
     scheduler: module.exports as Scheduler,
     timers,
     calls,
+    dirty,
     document,
     /** Runs the one timer still waiting, if there is exactly one such. */
     fire: () => {
@@ -331,4 +333,13 @@ test("an app about to end does not ask a server that has just refused", async ()
   scheduler.startProfileSync();
   await scheduler.sendQueued();
   assert.equal(calls.push, 0);
+});
+
+test("a changed profile is sent without waiting for the next pull", () => {
+  const { scheduler, dirty, emit, pending } = load([]);
+  scheduler.startProfileSync();
+  emit("harbor:profiles-updated");
+  assert.deepEqual(dirty, ["account:profiles"]);
+  assert.ok(pending().includes(2500));
+  scheduler.stopProfileSync();
 });

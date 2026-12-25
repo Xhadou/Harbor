@@ -237,15 +237,18 @@ export function startProfileSync(): () => void {
   };
   const onHide = () => flushSyncNow();
   const onProfileChanged = () => schedulePull(0);
+  const onProfilesEdited = () => markSectionDirty("profiles");
   const offAuthor = subscribeAuthor(() => schedulePull(0));
 
   window.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("pagehide", onHide);
   window.addEventListener("harbor:active-profile-changed", onProfileChanged);
+  window.addEventListener("harbor:profiles-updated", onProfilesEdited);
   cleanups.push(
     () => window.removeEventListener("visibilitychange", onVisibility),
     () => window.removeEventListener("pagehide", onHide),
     () => window.removeEventListener("harbor:active-profile-changed", onProfileChanged),
+    () => window.removeEventListener("harbor:profiles-updated", onProfilesEdited),
     offAuthor,
   );
 
