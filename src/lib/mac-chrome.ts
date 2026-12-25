@@ -1,11 +1,10 @@
-import type { OsClass } from "./platform";
+import { hasHarborLook, type OsClass } from "./platform";
 
-// The macOS build always runs inside the system window frame, has a single
-// navigation layout and one artwork-led dark look, so these choices are
-// decided here instead of by settings.
+// The Mac and Windows apps have a single navigation layout and one artwork-led
+// dark look, so these choices are decided here instead of by settings.
 
-/** The fixed macOS palette: near-black, so artwork carries the colour. */
-export const MAC_COLORS = {
+/** The fixed palette: near-black, so artwork carries the colour. */
+export const HARBOR_COLORS = {
   canvas: "#0b0b0d",
   surface: "#141416",
   elevated: "#1d1d20",
@@ -18,20 +17,20 @@ export const MAC_COLORS = {
   danger: "#ff453a",
 } as const;
 
-type MacCoercible = {
+type DesktopCoercible = {
   heroFull?: boolean;
   resumeDetailScroll?: boolean;
   _macDetailTopV1?: boolean;
   uiScale?: number;
 };
 
-export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsClass): T {
-  if (os !== "macos") return settings;
+export function coerceDesktopSettings<T extends DesktopCoercible>(settings: T, os: OsClass): T {
+  if (!hasHarborLook(os)) return settings;
   const wantsFullHero = "heroFull" in settings && settings.heroFull !== true;
   // A title page opens at its top. Off once; the switch in Settings turns
   // "reopen where I left it" back on and the flag keeps it on.
   const opensAtTop = !settings._macDetailTopV1 && "resumeDetailScroll" in settings;
-  // The Mac app has no interface zoom: rows size themselves to the window instead
+  // The app has no interface zoom: rows size themselves to the window instead
   // (`macRowFit`), so a scale saved by an earlier build is put back to 100%.
   const zoomed = "uiScale" in settings && settings.uiScale !== 1;
   if (!wantsFullHero && !opensAtTop && !zoomed) {
@@ -45,14 +44,15 @@ export function coerceMacSettings<T extends MacCoercible>(settings: T, os: OsCla
   };
 }
 
-export function macLayout<L extends string>(layout: L, os: OsClass): L | "sidebar" {
-  return os === "macos" ? "sidebar" : layout;
+export function desktopLayout<L extends string>(layout: L, os: OsClass): L | "sidebar" {
+  return hasHarborLook(os) ? "sidebar" : layout;
 }
 
-// Harbor's "borderless" fullscreen works by removing window decorations, which
-// would throw away the system frame. macOS has real full screen instead.
-export function macFullscreenMode<M extends string>(mode: M, os: OsClass): M | "fullscreen" {
-  return os === "macos" && mode === "borderless" ? "fullscreen" : mode;
+// Harbor's "borderless" fullscreen works by removing window decorations. On a Mac that
+// would throw away the system frame, and the Windows window has none to remove: both have
+// real full screen instead.
+export function desktopFullscreenMode<M extends string>(mode: M, os: OsClass): M | "fullscreen" {
+  return hasHarborLook(os) && mode === "borderless" ? "fullscreen" : mode;
 }
 
 // Harbor's shortcuts were written for Ctrl. The ones a Mac user reaches for
@@ -64,23 +64,44 @@ export const MAC_DEFAULT_BINDINGS: Readonly<Record<string, string>> = {
   playerScreenLock: "meta+l",
 };
 
-/** Shortcuts that do nothing on a Mac and are not listed there: it has no interface zoom. */
-export const MAC_ABSENT_HOTKEYS: ReadonlySet<string> = new Set([
+/** Shortcuts that do nothing in Harbor's look and are not listed: it has no interface zoom. */
+export const ABSENT_HOTKEYS: ReadonlySet<string> = new Set([
   "globalUiScaleUp",
   "globalUiScaleDown",
   "globalUiScaleReset",
 ]);
 
-/** Settings, by the label Settings search knows them by, that the Mac app does not offer. */
-export const MAC_ABSENT_SETTINGS: ReadonlySet<string> = new Set([
+/** Settings that Harbor's look has no use for: no interface zoom, and still sidebar icons. */
+const ABSENT_SETTINGS = [
   "Interface scale",
   "Interface scale (accessibility)",
+  "Animated sidebar icons",
+];
+const ABSENT_ON_MAC: ReadonlySet<string> = new Set([
+  ...ABSENT_SETTINGS,
   // Closing the window always leaves the Mac app running (`mac_native::window_close`).
   "Close to the system tray",
   "System tray",
-  // The Mac sidebar is the system's own and draws its own icons.
-  "Animated sidebar icons",
 ]);
+const ABSENT_ON_WINDOWS: ReadonlySet<string> = new Set([
+  ...ABSENT_SETTINGS,
+  // HDR is always mapped to SDR there (`lib/player/hdr.ts`).
+  "True HDR, embedded",
+  "HDR-to-SDR tonemapping",
+  "Display panel",
+  "HDR tone-mapping (hdr-toys)",
+  "Color & HDR",
+  "Color & HDR tone-mapping",
+  "Tone-mapping curve",
+  "Boost SDR video toward HDR",
+]);
+const NONE_ABSENT: ReadonlySet<string> = new Set();
+
+/** Settings, by the label Settings search knows them by, that the app does not offer on `os`. */
+export function absentSettings(os: OsClass): ReadonlySet<string> {
+  if (os === "macos") return ABSENT_ON_MAC;
+  return os === "windows" ? ABSENT_ON_WINDOWS : NONE_ABSENT;
+}
 
 export function macDefaultBinding(id: string, binding: string, os: OsClass): string {
   return os === "macos" && Object.hasOwn(MAC_DEFAULT_BINDINGS, id)

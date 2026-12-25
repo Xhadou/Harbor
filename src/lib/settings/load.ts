@@ -1,7 +1,7 @@
 import { languageName } from "@/lib/subtitles/language";
 import { ORIGINAL_AUDIO_LANG } from "@/lib/player/audio-language";
 import { sanitizeSeekStep } from "@/lib/seek-step";
-import { coerceMacSettings } from "@/lib/mac-chrome";
+import { coerceDesktopSettings } from "@/lib/mac-chrome";
 import { osClass } from "@/lib/platform";
 import { migrateModelId, providerTabFor } from "@/lib/ai-models";
 import {
@@ -135,7 +135,7 @@ export function parseStoredSettings(
   if (blobKey) {
     putSecrets(parsed.settings as unknown as Record<string, unknown>, readSettingsSecrets(blobKey));
   }
-  const settings = coerceMacSettings(parsed.settings, osClass());
+  const settings = coerceDesktopSettings(parsed.settings, osClass());
   return settings === parsed.settings ? parsed : { ...parsed, settings };
 }
 

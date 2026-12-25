@@ -236,7 +236,10 @@ function harness(
         },
       },
       "@/lib/config/endpoints": { HARBOR_API_BASE: "https://example.test" },
-      "@/lib/platform": { isMacDesktop: () => githubPlatform.startsWith("darwin") },
+      "@/lib/platform": {
+        isHarborDesktop: () => githubPlatform.startsWith("darwin"),
+        isMacDesktop: () => githubPlatform.startsWith("darwin"),
+      },
       "@tauri-apps/plugin-os": {
         platform: () => (githubPlatform.startsWith("darwin") ? "macos" : "linux"),
         arch: () => githubPlatform.split("-")[1],

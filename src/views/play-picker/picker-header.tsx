@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { ChevronDown, ChevronLeft, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
@@ -21,7 +21,7 @@ export function PickerNav({
   const { settings } = useSettings();
   const groupLeft = settings.pickerRefreshNextToBack;
   // The Mac window has its own Back button in the toolbar for this screen.
-  const ownBack = !isMacDesktop();
+  const ownBack = !isHarborDesktop();
   return (
     <div className="mt-6">
       <div

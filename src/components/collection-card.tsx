@@ -10,7 +10,7 @@ import {
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { useContextMenu } from "@/lib/context-menu";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { MacCollectionCard, MacCollectionPoster } from "./mac-collection-card";
 
 export function CollectionCard({
@@ -108,7 +108,7 @@ export function CollectionCard({
     if (resolvedId > 0) openCollection(resolvedId);
   };
 
-  if (asPoster && isMacDesktop()) {
+  if (asPoster && isHarborDesktop()) {
     return (
       <MacCollectionPoster
         cardRef={ref}
@@ -123,7 +123,7 @@ export function CollectionCard({
     );
   }
 
-  if (isMacDesktop()) {
+  if (isHarborDesktop()) {
     return (
       <MacCollectionCard
         cardRef={ref}

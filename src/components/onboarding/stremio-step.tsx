@@ -3,7 +3,7 @@ import { useState } from "react";
 import stremioLogo from "@/assets/stremio-wordmark.png";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { openUrl } from "@/lib/window";
 
 const STREMIO_REGISTER = "https://www.stremio.com/register";
@@ -23,7 +23,7 @@ export function StremioStep() {
   const { user, signIn } = useAuth();
   const t = useT();
   // macOS opens on the form: the step is the sign-in, with nothing to press first.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const [mode, setMode] = useState<"intro" | "form">(mac ? "form" : "intro");
   const [direction, setDirection] = useState<"forward" | "back" | null>(null);
   const [email, setEmail] = useState("");
@@ -151,7 +151,7 @@ export function StremioStep() {
           className="mac-btn mac-btn-lg mac-btn-main flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-transform hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
           // macOS: the shared main button; an inline fill would outrank its states.
           style={
-            isMacDesktop()
+            isHarborDesktop()
               ? undefined
               : {
                   background: "linear-gradient(135deg, #6c5cff 0%, #8b5cff 100%)",

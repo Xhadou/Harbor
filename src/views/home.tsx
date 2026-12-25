@@ -128,7 +128,7 @@ import { useLocalWatchlist } from "@/lib/local-watchlist";
 import { useScrollMemory, useHomeResetTick } from "@/lib/view";
 import { CustomizableRows, RowAddonTag } from "./home/customizable-rows";
 import { CustomizeBar } from "./home/customize-bar";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { reachedWatched } from "@/lib/watched-threshold";
 import { usePageEditRequest } from "@/lib/page-edit-request";
 import { CWSection } from "./home/cw-section";
@@ -189,7 +189,7 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
   const uiLang = useUiLanguage();
   const [editMode, setEditMode] = useState(false);
   usePageEditRequest("home", () => setEditMode(true));
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const [isAddSourceModalOpen, setAddSourceModalOpen] = useState(false);
   const [rows, setRows] = useState<HomeRow[]>([]);
   const [animeRows, setAnimeRows] = useState<HomeRow[]>([]);

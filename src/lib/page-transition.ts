@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { isMacDesktop } from "./platform";
+import { isHarborDesktop } from "./platform";
 
 /**
  * Page changes on macOS cross-fade: the page being left stays on screen as a
@@ -46,7 +46,7 @@ function canTransition(): boolean {
   return (
     typeof document !== "undefined" &&
     typeof document.startViewTransition === "function" &&
-    isMacDesktop() &&
+    isHarborDesktop() &&
     // A window that is not being drawn takes no pictures; its change must not wait for one.
     document.visibilityState === "visible" &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -58,7 +58,7 @@ export function pageTransitionsSupported(): boolean {
   return (
     typeof document !== "undefined" &&
     typeof document.startViewTransition === "function" &&
-    isMacDesktop()
+    isHarborDesktop()
   );
 }
 

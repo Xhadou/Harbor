@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { shouldHandleGlobalKeyboardEvent } from "@/lib/hotkeys";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { SFX } from "@/lib/sfx";
 import { isModalOverlayOpen, modalOverlayClose } from "@/lib/modal-overlay";
 import { stableCardNavigationRect } from "@/lib/poster-backdrop-expansion";
@@ -179,10 +179,10 @@ function reflectModalityAttr() {
   document.documentElement.setAttribute("data-input-modality", inputModality);
 }
 
-/** Whether this is a platform used with a pointer from the start (the Mac app). */
+/** Whether this is a platform used with a pointer from the start (the Mac and Windows apps). */
 function startsWithPointer(): boolean {
   try {
-    return isMacDesktop();
+    return isHarborDesktop();
   } catch {
     // Asked where there is no app to answer; leave the modality undecided.
     return false;

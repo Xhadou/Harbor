@@ -4,64 +4,64 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  coerceMacSettings,
+  coerceDesktopSettings,
   macBindingLabel,
   macDefaultBinding,
-  macFullscreenMode,
-  macLayout,
+  desktopFullscreenMode,
+  desktopLayout,
 } from "../src/lib/mac-chrome";
 
-test("coerceMacSettings leaves other platforms alone", () => {
+test("coerceDesktopSettings leaves other platforms alone", () => {
   const input = { heroFull: false };
-  assert.equal(coerceMacSettings(input, "windows"), input);
+  assert.equal(coerceDesktopSettings(input, "linux"), input);
 });
 
-test("coerceMacSettings keeps the same object when nothing changes", () => {
+test("coerceDesktopSettings keeps the same object when nothing changes", () => {
   const input = { heroFull: true, other: 1 };
-  assert.equal(coerceMacSettings(input, "macos"), input);
+  assert.equal(coerceDesktopSettings(input, "macos"), input);
 });
 
-test("macLayout forces sidebar on macOS", () => {
-  assert.equal(macLayout("royal", "macos"), "sidebar");
-  assert.equal(macLayout("royal", "linux"), "royal");
+test("desktopLayout forces sidebar on macOS", () => {
+  assert.equal(desktopLayout("royal", "macos"), "sidebar");
+  assert.equal(desktopLayout("royal", "linux"), "royal");
 });
 
-test("macFullscreenMode never strips the system frame on macOS", () => {
-  assert.equal(macFullscreenMode("borderless", "macos"), "fullscreen");
-  assert.equal(macFullscreenMode("maximized", "macos"), "maximized");
-  assert.equal(macFullscreenMode("fullscreen", "macos"), "fullscreen");
-  assert.equal(macFullscreenMode("borderless", "windows"), "borderless");
+test("desktopFullscreenMode never strips the system frame on macOS", () => {
+  assert.equal(desktopFullscreenMode("borderless", "macos"), "fullscreen");
+  assert.equal(desktopFullscreenMode("maximized", "macos"), "maximized");
+  assert.equal(desktopFullscreenMode("fullscreen", "macos"), "fullscreen");
+  assert.equal(desktopFullscreenMode("borderless", "linux"), "borderless");
 });
 
-test("coerceMacSettings turns on the full-bleed hero on macOS when the setting exists", () => {
+test("coerceDesktopSettings turns on the full-bleed hero on macOS when the setting exists", () => {
   const input = { heroFull: false };
-  assert.deepEqual(coerceMacSettings(input, "macos"), { ...input, heroFull: true });
-  assert.equal(coerceMacSettings(input, "linux"), input);
+  assert.deepEqual(coerceDesktopSettings(input, "macos"), { ...input, heroFull: true });
+  assert.equal(coerceDesktopSettings(input, "linux"), input);
   const without = {};
-  assert.equal("heroFull" in coerceMacSettings(without, "macos"), false);
+  assert.equal("heroFull" in coerceDesktopSettings(without, "macos"), false);
 });
 
-test("coerceMacSettings opens title pages at the top once, then respects the switch", () => {
+test("coerceDesktopSettings opens title pages at the top once, then respects the switch", () => {
   const base = {};
-  const first = coerceMacSettings({ ...base, resumeDetailScroll: true }, "macos");
+  const first = coerceDesktopSettings({ ...base, resumeDetailScroll: true }, "macos");
   assert.equal(first.resumeDetailScroll, false);
   assert.equal((first as { _macDetailTopV1?: boolean })._macDetailTopV1, true);
 
   // The owner turns "reopen where I left it" back on; it stays on.
   const reopened = { ...first, resumeDetailScroll: true };
-  assert.equal(coerceMacSettings(reopened, "macos"), reopened);
+  assert.equal(coerceDesktopSettings(reopened, "macos"), reopened);
 
   const elsewhere = { ...base, resumeDetailScroll: true };
-  assert.equal(coerceMacSettings(elsewhere, "linux"), elsewhere);
-  assert.equal("resumeDetailScroll" in coerceMacSettings(base, "macos"), false);
+  assert.equal(coerceDesktopSettings(elsewhere, "linux"), elsewhere);
+  assert.equal("resumeDetailScroll" in coerceDesktopSettings(base, "macos"), false);
 });
 
-test("coerceMacSettings puts a saved interface zoom back to 100% on macOS only", () => {
+test("coerceDesktopSettings puts a saved interface zoom back to 100% in Harbor's look only", () => {
   const zoomed = { uiScale: 0.8 };
-  assert.equal(coerceMacSettings(zoomed, "macos").uiScale, 1);
-  assert.equal(coerceMacSettings(zoomed, "windows"), zoomed);
+  assert.equal(coerceDesktopSettings(zoomed, "macos").uiScale, 1);
+  assert.equal(coerceDesktopSettings(zoomed, "linux"), zoomed);
   const plain = { uiScale: 1 };
-  assert.equal(coerceMacSettings(plain, "macos"), plain);
+  assert.equal(coerceDesktopSettings(plain, "macos"), plain);
 });
 
 test("macDefaultBinding gives Command defaults on macOS only", () => {

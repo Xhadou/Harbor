@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSectionBack } from "@/lib/section-back";
 import { nativeBackState } from "./native-back-state";
 
@@ -27,7 +27,7 @@ export function NativeBackScope({ front, children }: { front: boolean; children:
 export function useNativeBack(onBack: () => void, enabled = true, front?: boolean): boolean {
   const scope = useContext(PageFront);
   const { handled, listening } = nativeBackState({
-    mac: isMacDesktop(),
+    mac: isHarborDesktop(),
     front: front ?? scope,
     enabled,
   });

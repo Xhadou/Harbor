@@ -19,7 +19,7 @@ import {
 import type { ReactNode } from "react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { Section, ToggleRow } from "../shared";
 import { SettingGroup, SettingRow, Nested } from "../kit";
 import { PosterCardSection } from "./display/poster-card-section";
@@ -34,7 +34,7 @@ export function AmbienceSection() {
   return (
     <>
       {/* The Mac sidebar is the system's own and draws its own icons. */}
-      {!isMacDesktop() && (
+      {!isHarborDesktop() && (
         <Section title={t("Sidebar")} subtitle={t("How the navigation icons behave.")}>
           <SettingGroup>
             <ToggleRow
@@ -188,7 +188,7 @@ export function DisplaySection() {
       </Section>
 
       {/* The Mac app has no interface zoom: rows size themselves to the window. */}
-      {!isMacDesktop() && (
+      {!isHarborDesktop() && (
         <Section
           title={t("Accessibility")}
           subtitle={t(

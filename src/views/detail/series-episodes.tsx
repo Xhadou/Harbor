@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { MacEpisodesMore } from "./mac-episodes-more";
 import { Eye, EyeOff } from "lucide-react";
 import { EpisodeJumper } from "@/components/episode-jumper";
@@ -684,7 +684,7 @@ export function SeriesEpisodes({
     allowProxy: false,
   });
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
 
   return (
     <div data-episodes className="flex scroll-mt-24 flex-col gap-6">

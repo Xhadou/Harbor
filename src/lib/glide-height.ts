@@ -1,6 +1,6 @@
 import { useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { isMacDesktop } from "./platform";
+import { isHarborDesktop } from "./platform";
 
 /**
  * A block that grows to show more, and shrinks back, with the change seen
@@ -17,7 +17,9 @@ const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 const running = new WeakMap<HTMLElement, Animation>();
 
 function glides(box: HTMLElement | null): box is HTMLElement {
-  return !!box && isMacDesktop() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    !!box && isHarborDesktop() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 /** Where the block is now, mid-glide included, and the end of any glide it was in. */

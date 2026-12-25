@@ -1,5 +1,5 @@
 import { useGlideOpen } from "@/lib/glide-height";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Play } from "@/components/icons/play-filled";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -91,7 +91,7 @@ export function TitlePanel({
   const ratingSource: "imdb" | "tmdb" = imdbRating ? "imdb" : "tmdb";
   const tmdbRating = !anime && detail?.rating ? detail.rating : null;
   // On macOS a title carries one score here, as it does on its own page.
-  const oneRating = isMacDesktop();
+  const oneRating = isHarborDesktop();
 
   const liveAwards = useAwards(imdbId ?? undefined, meta.type === "series");
   const awards = useMemo(

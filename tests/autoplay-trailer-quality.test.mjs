@@ -40,7 +40,8 @@ function trailers(invoke, connection) {
       if (name === "@/lib/stream-proxy") {
         return { registerStreamProxy: async (url) => ({ url, sessionId: "test-session" }) };
       }
-      if (name === "@/lib/platform") return { isMacDesktop: () => false };
+      if (name === "@/lib/platform")
+        return { isHarborDesktop: () => false, isMacDesktop: () => false };
       return {};
     },
     { __TAURI_INTERNALS__: {} },
@@ -120,7 +121,8 @@ function settingsViews(settings) {
       return { useSettings: () => ({ settings, update: (patch) => patches.push(patch) }) };
     if (name === "@/lib/i18n") return { useT: () => (value) => value };
     if (name === "../autoplay-trailer-quality") return control;
-    if (name === "@/lib/platform") return { isMacDesktop: () => false };
+    if (name === "@/lib/platform")
+      return { isHarborDesktop: () => false, isMacDesktop: () => false };
     return placeholders;
   };
   control = evaluate("views/settings/autoplay-trailer-quality.tsx", resolve);

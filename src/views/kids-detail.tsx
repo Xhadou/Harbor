@@ -8,7 +8,7 @@ import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { episodesFromMeta } from "@/lib/kids-episodes";
 import { tmdbDetails, type TmdbDetail } from "@/lib/providers/tmdb";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { CollectionRow } from "./detail/collection-row";
@@ -84,7 +84,7 @@ export function KidsDetailView({
     : [...new Set(own.map((ep) => ep.season))];
 
   const facts = [year, runtime, ...genres.slice(0, 2).map((g) => t(g))].filter(Boolean);
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
 
   return (
     <main

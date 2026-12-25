@@ -1,5 +1,5 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { addonLogoSrc, resolveAddonLogo } from "@/components/addon-logo";
@@ -54,7 +54,7 @@ export function StremioLayout({
   const [builderOpen, setBuilderOpen] = useState(false);
   // On macOS the row of filter menus stays folded away until asked for, or
   // while one of them is narrowing the list.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const [filtersShown, setFiltersShown] = useState(false);
   const [editingFilter, setEditingFilter] = useState<CustomStreamFilter | null>(null);
   const addonLogoMap = useMemo(() => {

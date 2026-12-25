@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 
 export function BackToTop({
   scrollRef,
@@ -27,7 +27,7 @@ export function BackToTop({
   }, [scrollRef, threshold]);
 
   // A Mac window keeps floating controls off its content.
-  if (isMacDesktop()) return null;
+  if (isHarborDesktop()) return null;
 
   return (
     <button

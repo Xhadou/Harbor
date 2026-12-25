@@ -1,5 +1,6 @@
 import { togglePictureBar } from "@/lib/player/picture-bar";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
+import { offersHdrChoices } from "@/lib/player/hdr";
 import { t as translate } from "@/lib/i18n";
 import { StremioVolume } from "./stremio-volume";
 import {
@@ -414,7 +415,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       const iconSize = ctx.tight ? 28 : ctx.compact ? 32 : 36;
       // The stock icon is an outline; on macOS only an icon the user chose
       // themselves replaces the filled glyph.
-      const playIconUrl = isMacDesktop()
+      const playIconUrl = isHarborDesktop()
         ? ((state && ctx.customIcons?.[iconKey(id, state)]) ?? ctx.customIcons?.[id])
         : iconUrl;
       return (
@@ -439,7 +440,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
               >
                 {playIconUrl ? (
                   <CustomIcon url={playIconUrl} size={iconSize} />
-                ) : isMacDesktop() ? (
+                ) : isHarborDesktop() ? (
                   // The filled glyphs the rest of the Mac app uses for Play.
                   ctx.playing ? (
                     <Pause size={iconSize - 6} fill="currentColor" strokeWidth={0} />
@@ -608,7 +609,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "hdr-toggle": {
-      if (ctx.tight || ctx.engine === "html5") return null;
+      if (ctx.tight || ctx.engine === "html5" || !offersHdrChoices()) return null;
       return <HdrToggleBigBtn />;
     }
     case "draw-toggle": {

@@ -1,7 +1,8 @@
 import { Check, Download, Loader2, RefreshCw } from "../icons";
 import { useState } from "react";
 import { downloadShader } from "@/lib/shaders";
-import { SHADER_CATALOG, type ShaderCatalogEntry } from "@/lib/player/shader-catalog";
+import { offeredShaders } from "@/lib/player/hdr";
+import type { ShaderCatalogEntry } from "@/lib/player/shader-catalog";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { ExtLink, RowDesc, RowNote, RowText, RowTitle } from "../shared";
@@ -120,7 +121,7 @@ export function ShaderLibraryModal({ open, onClose }: { open: boolean; onClose: 
       actions={<ModalButton onClick={onClose}>{t("Done")}</ModalButton>}
     >
       {STAGE_SEQUENCE.map((stage) => {
-        const items = SHADER_CATALOG.filter((e) => e.stage === stage);
+        const items = offeredShaders().filter((e) => e.stage === stage);
         if (items.length === 0) return null;
         return (
           <SettingGroup key={stage} label={t(STAGE_LABEL[stage])}>

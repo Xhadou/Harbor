@@ -1,3 +1,4 @@
+import { offersHdrChoices } from "@/lib/player/hdr";
 import { SoftDiv } from "@/components/soft-swap";
 import { Film, Maximize, Minimize, Plus, Save, Tv, Users, X } from "../icons";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -446,6 +447,7 @@ const NOT_IN_LIVE_CONTROLS = new Set<PlayerControlId>([
 ]);
 
 function controlAppliesToMode(id: PlayerControlId, mode: PlayerMode): boolean {
+  if (id === "hdr-toggle" && !offersHdrChoices()) return false;
   if (mode === "live") return !NOT_IN_LIVE_CONTROLS.has(id);
   return !LIVE_ONLY_CONTROLS.has(id);
 }

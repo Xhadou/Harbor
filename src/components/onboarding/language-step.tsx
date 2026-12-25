@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isRtl, LANGUAGES, setUiLanguage, useT, type UiLanguage } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -15,7 +15,7 @@ export function LanguageStep() {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   // macOS shows one heading, not a greeting above it, so nothing drifts there.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const settled = reduce || picked || mac;
   const activeIdx = Math.max(
     LANGUAGES.findIndex((l) => l.code === settings.uiLanguage),

@@ -36,7 +36,7 @@ import { providerTabFor } from "@/lib/ai-models";
 import { getSearchDisplayState } from "@/lib/search-display-state";
 import { AiExampleHint, SEARCH_EXAMPLES } from "@/components/ai-example-hint";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useExitPresence } from "@/lib/use-exit-presence";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
 import { isMagnetInput, isDirectVideoUrl } from "@/lib/torrent/magnet";
@@ -86,7 +86,7 @@ export function SearchOverlay() {
   // The scrim and the panel fade out by their own styles for this long (index.css), and
   // the overlay is taken away once they have. It leaves no fading copy besides: a copy
   // starts those fades again, so the panel went, came back whole, and went a second time.
-  const { mounted, closing } = useExitPresence(open, isMacDesktop() ? MAC_EXIT_MS : 150);
+  const { mounted, closing } = useExitPresence(open, isHarborDesktop() ? MAC_EXIT_MS : 150);
   // Opening onto results already there lays all of them out in the frame the fades start
   // in, and that frame is long: the first one drawn was most of the way through the scrim's
   // fade. Every fade in the overlay waits at its first frame (index.css) until the overlay

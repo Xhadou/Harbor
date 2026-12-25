@@ -16,8 +16,8 @@ import {
 import { isBackKey } from "@/lib/keyboard-navigation/geometry";
 import { SEEK_STEP_OPTIONS } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
-import { MAC_ABSENT_HOTKEYS } from "@/lib/mac-chrome";
-import { isMacDesktop } from "@/lib/platform";
+import { ABSENT_HOTKEYS } from "@/lib/mac-chrome";
+import { isHarborDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import { Dropdown } from "@/components/dropdown";
 import { Section, settingsAnchor, ToggleRow } from "./shared";
@@ -62,9 +62,9 @@ export function HotkeysPanel() {
 
   const grouped = useMemo(() => {
     const scopes: Record<HotkeyScope, HotkeyDef[]> = { Global: [], Player: [] };
-    const mac = isMacDesktop();
+    const mac = isHarborDesktop();
     for (const def of HOTKEYS) {
-      if (mac && MAC_ABSENT_HOTKEYS.has(def.id)) continue;
+      if (mac && ABSENT_HOTKEYS.has(def.id)) continue;
       scopes[def.scope].push(def);
     }
     return scopes;
@@ -233,13 +233,13 @@ export function HotkeysPanel() {
           <Section
             title={t("Navigation")}
             subtitle={
-              isMacDesktop()
+              isHarborDesktop()
                 ? t("Move focus with the arrow keys and Return.")
                 : t("Move focus with the keyboard, like a TV remote.")
             }
           >
             <ToggleRow
-              label={isMacDesktop() ? t("Keyboard navigation") : t("TV navigation")}
+              label={isHarborDesktop() ? t("Keyboard navigation") : t("TV navigation")}
               sub={t(
                 "Use the arrow keys and Enter to move focus through Harbor. Turn this off to keep arrow keys free and disable focus navigation everywhere.",
               )}
@@ -248,7 +248,7 @@ export function HotkeysPanel() {
             />
             <ToggleRow
               label={
-                isMacDesktop()
+                isHarborDesktop()
                   ? t("Keyboard navigation in the player")
                   : t("TV navigation in player")
               }
@@ -259,7 +259,7 @@ export function HotkeysPanel() {
               onChange={(v) => update({ playerTvNavigation: v })}
               lockReason={
                 !settings.tvNavigation
-                  ? isMacDesktop()
+                  ? isHarborDesktop()
                     ? t("Turn on keyboard navigation above to use it in the player.")
                     : t("Enable TV navigation above to use focus navigation in the player.")
                   : undefined
@@ -270,7 +270,7 @@ export function HotkeysPanel() {
           {/* The title differs on the Mac; search entries jump to one anchor on every platform. */}
           <Section
             id={settingsAnchor("Behavior")}
-            title={isMacDesktop() ? t("During playback") : t("Behavior")}
+            title={isHarborDesktop() ? t("During playback") : t("Behavior")}
             subtitle={t("How keys behave during playback.")}
           >
             <ToggleRow

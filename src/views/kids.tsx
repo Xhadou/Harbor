@@ -11,7 +11,7 @@ import { listPager } from "@/lib/list-pager";
 import { DEFAULT_KID, useActiveKid } from "@/lib/profiles";
 import { closeKidsPlay, useKidsPlayOpen } from "@/lib/kids-play";
 import { resetPageRows } from "@/lib/page-rows";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useScrollMemory } from "@/lib/view";
 import { KidsContinue } from "./kids/kids-continue";
@@ -160,7 +160,7 @@ export function Kids({ active = true }: { active?: boolean }) {
       .filter((r) => r.metas.length >= 4);
   }, [rows, hero]);
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
 
   return (
     <div className="relative h-full">

@@ -1,7 +1,7 @@
 import { useMemo, useState, type RefObject } from "react";
 import { useSettings } from "@/lib/settings";
-import { MAC_ABSENT_SETTINGS } from "@/lib/mac-chrome";
-import { isMacDesktop } from "@/lib/platform";
+import { absentSettings } from "@/lib/mac-chrome";
+import { isHarborDesktop, osClass } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import {
   matchesSettingsSearch,
@@ -10120,10 +10120,10 @@ export function useNavSearch(trimmed: string) {
   }, [t, trimmed]);
   const optionMatches = useMemo<SettingsOption[] | null>(() => {
     if (!trimmed) return null;
-    const mac = isMacDesktop();
+    const absent = absentSettings(osClass());
     return SETTINGS_OPTIONS.filter(
       (o) =>
-        !(mac && MAC_ABSENT_SETTINGS.has(o.label)) &&
+        !absent.has(o.label) &&
         matchesSettingsSearch(
           trimmed,
           o.anchorTitle ? [o.label, o.anchorTitle] : [o.label],
@@ -10240,7 +10240,7 @@ function SearchField({
             else if (e.key === "Escape") {
               setQuery("");
               // As Escape leaves the catalogue search: the keyboard goes back to the page.
-              if (isMacDesktop()) e.currentTarget.blur();
+              if (isHarborDesktop()) e.currentTarget.blur();
             }
           }}
         />

@@ -11,13 +11,14 @@ export function isWeb(): boolean {
 export type OsClass = "linux" | "macos" | "windows" | "android" | "web";
 
 /**
- * Lets the macOS layout be previewed in an ordinary browser, where there is
- * no native window: set `localStorage["dev.os"] = "macos"`. It is only read
- * outside the desktop app, so it cannot change a real installation.
+ * Lets a desktop layout be previewed in an ordinary browser, where there is
+ * no native window: set `localStorage["dev.os"]` to "macos" or "windows". It is
+ * only read outside the desktop app, so it cannot change a real installation.
  */
 function browserOsOverride(): OsClass | null {
   if (typeof localStorage === "undefined") return null;
-  return localStorage.getItem("dev.os") === "macos" ? "macos" : null;
+  const wanted = localStorage.getItem("dev.os");
+  return wanted === "macos" || wanted === "windows" ? wanted : null;
 }
 
 function detectOs(): OsClass {
@@ -39,11 +40,31 @@ export function osClass(): OsClass {
 
 export function applyOsDataset(): void {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.os = osClass();
+  const root = document.documentElement;
+  root.dataset.os = osClass();
+  // What the stylesheet's shared rules start from; `data-os` is for what one system has alone.
+  if (isHarborDesktop()) root.dataset.look = "harbor";
+}
+
+/**
+ * Whether this system shows Harbor's own look: its pages, sidebar, motion and Settings.
+ * Kept apart from `isMacDesktop`, which is about the Mac itself (Command, the Dock, Finder,
+ * AVFoundation, the Swift chrome).
+ */
+export function hasHarborLook(os: OsClass): boolean {
+  return os === "macos" || os === "windows";
+}
+
+export function isHarborDesktop(): boolean {
+  return hasHarborLook(osClass());
 }
 
 export function isMacDesktop(): boolean {
   return osClass() === "macos";
+}
+
+export function isWindowsDesktop(): boolean {
+  return osClass() === "windows";
 }
 
 export function isAndroid(): boolean {

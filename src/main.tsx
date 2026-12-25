@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
-import { applyOsDataset, isMacDesktop } from "@/lib/platform";
+import { applyOsDataset, isHarborDesktop } from "@/lib/platform";
 import { firstScreenPainted } from "@/lib/first-screen";
 import { loadLottie } from "@/lib/lottie-lazy";
 import { settleOwnerChange } from "@/lib/account/parked-data";
@@ -193,7 +193,7 @@ function MainRoot() {
         setTimeout(() => boot.remove(), 280);
       }
     };
-    if (isMacDesktop()) {
+    if (isHarborDesktop()) {
       let cancelled = false;
       void firstScreenPainted(MAC_FIRST_SCREEN_CAP_MS).then(() => {
         if (!cancelled) reveal();

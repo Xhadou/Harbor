@@ -1,7 +1,7 @@
 import { Check, Layers } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ANIME4K_MODES } from "@/lib/player/anime4k-modes";
-import { SHADER_CATALOG } from "@/lib/player/shader-catalog";
+import { offeredShaders } from "@/lib/player/hdr";
 import { smartPictureOn, type Anime4kChoice } from "@/views/player/hooks/use-anime4k";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -57,7 +57,7 @@ export function ShaderMenu({
   }, [open]);
 
   const shaderMap = settings.playerShaders ?? {};
-  const installed = SHADER_CATALOG.filter((e) => shaderMap[e.id]?.dir);
+  const installed = offeredShaders().filter((e) => shaderMap[e.id]?.dir);
   const smartOn = smartPictureOn(settings);
   const smartRunning = useSmartPictureRunning();
   // Smart picture replaces the upscalers and sharpeners; tone mapping still runs.

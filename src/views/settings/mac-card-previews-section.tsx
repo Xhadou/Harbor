@@ -1,5 +1,5 @@
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { SettingGroup } from "./kit";
 import { Section, ToggleRow } from "./shared";
@@ -8,7 +8,7 @@ import { Section, ToggleRow } from "./shared";
 export function MacCardPreviewsSection() {
   const t = useT();
   const { settings, update } = useSettings();
-  if (!isMacDesktop()) return null;
+  if (!isHarborDesktop()) return null;
   return (
     <Section title={t("Card previews")}>
       <SettingGroup>

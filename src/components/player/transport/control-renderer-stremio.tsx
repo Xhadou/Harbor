@@ -37,6 +37,7 @@ import { ChapterMenu } from "./chapter-menu";
 import { AspectMenu } from "./aspect-menu";
 import { Anime4kMenu } from "./anime4k-menu";
 import { ShaderMenu } from "./shader-menu";
+import { offersHdrChoices } from "@/lib/player/hdr";
 import { HdrToggleStremioBtn } from "./hdr-toggle-btn";
 import { QualityInfo } from "./quality-badge";
 import type { Anime4kChoice } from "@/views/player/hooks/use-anime4k";
@@ -439,7 +440,7 @@ export function RenderedStremioControl({
         />
       );
     case "hdr-toggle":
-      if (ctx.engine === "html5") return null;
+      if (ctx.engine === "html5" || !offersHdrChoices()) return null;
       return <HdrToggleStremioBtn />;
     case "cast":
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;

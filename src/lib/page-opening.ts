@@ -1,5 +1,5 @@
 import type { CarriedPicture } from "./page-transition";
-import { isMacDesktop } from "./platform";
+import { isHarborDesktop } from "./platform";
 
 /**
  * On macOS a page opens out of the thing that was pressed to open it and, on
@@ -111,7 +111,7 @@ const openedFrom = new Map<string, Origin>();
 
 /** Starts noting what was pressed. Called once at start, so the first press counts too. */
 export function watchOpeningPresses(): void {
-  if (watching || typeof document === "undefined" || !isMacDesktop()) return;
+  if (watching || typeof document === "undefined" || !isHarborDesktop()) return;
   watching = true;
   document.addEventListener(
     "click",
@@ -145,7 +145,7 @@ export function watchOpeningPresses(): void {
  * which opens out of the row's cards.
  */
 export function noteOpeningPress(picture: HTMLElement): void {
-  if (!isMacDesktop()) return;
+  if (!isHarborDesktop()) return;
   pressed = { picture, again: null, label: null, bare: false, at: performance.now() };
 }
 
@@ -345,7 +345,7 @@ export function pageOpening(
   fromKey: string | null,
   toKey: () => string | null,
 ): CarriedPicture | undefined {
-  if (!isMacDesktop()) return undefined;
+  if (!isHarborDesktop()) return undefined;
   let leaving: "card" | "page" | null = null;
   let again: string | null = null;
   let label: string | null = null;

@@ -1,8 +1,8 @@
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { normalizeFullscreenMode, type FullscreenMode } from "@/lib/fullscreen-state";
-import { macFullscreenMode } from "@/lib/mac-chrome";
-import { osClass } from "@/lib/platform";
+import { desktopFullscreenMode } from "@/lib/mac-chrome";
+import { hasHarborLook, osClass } from "@/lib/platform";
 import { SettingRow, SettingsWorkbench } from "../kit";
 import { Section, Segmented, ToggleRow } from "../shared";
 import { Anchored } from "../player-panel/choice";
@@ -13,7 +13,7 @@ export function PlayerWindowOptions() {
   const { settings, update } = useSettings();
   const t = useT();
   const os = osClass();
-  const mode = macFullscreenMode(normalizeFullscreenMode(settings.fullscreenMode), os);
+  const mode = desktopFullscreenMode(normalizeFullscreenMode(settings.fullscreenMode), os);
   return (
     <>
       <Section title={t("Fullscreen")}>
@@ -30,7 +30,9 @@ export function PlayerWindowOptions() {
                   className="h-11 w-full max-w-[300px] rounded-[8px] border border-edge-soft bg-elevated px-3 text-[15px] text-ink"
                 >
                   <option value="fullscreen">{t("True fullscreen")}</option>
-                  {os !== "macos" && <option value="borderless">{t("Borderless window")}</option>}
+                  {!hasHarborLook(os) && (
+                    <option value="borderless">{t("Borderless window")}</option>
+                  )}
                   <option value="maximized">{t("Maximize")}</option>
                 </select>
               </SettingRow>

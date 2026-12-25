@@ -164,7 +164,7 @@ function harness() {
         </>
       ),
     },
-    "@/lib/platform": { isMacDesktop: () => mac },
+    "@/lib/platform": { isHarborDesktop: () => mac, isMacDesktop: () => mac },
     "@/lib/smart-play": {
       smartPlayEpisode: (meta: { type: string }) =>
         meta.type === "series" ? { season: 1, episode: 1 } : undefined,

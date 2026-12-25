@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { PlayerCapabilities, PlayerSnapshot } from "@/lib/player/bridge";
 import type { VolumeStyle } from "@/lib/player-chrome";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { Tooltip } from "./tooltip";
 import {
@@ -46,7 +46,7 @@ export function VolumeControl({
   // The slider's range is fixed for the length of a drag, so the point under
   // the pointer does not change value when the volume crosses 100%.
   const dragBoost = useRef(false);
-  const liveBoost = sliderShowsBoost({ boostAllowed, volume: v, mac: isMacDesktop() });
+  const liveBoost = sliderShowsBoost({ boostAllowed, volume: v, mac: isHarborDesktop() });
   const allowBoost = pinned ? dragBoost.current : liveBoost;
 
   const setFromClientX = (clientX: number) => {

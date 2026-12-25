@@ -1,7 +1,7 @@
 import { CollectionCard } from "@/components/collection-card";
 import { COLLECTIONS_CATALOG } from "@/lib/collections-catalog";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { Row } from "./row";
@@ -12,7 +12,7 @@ export function CollectionsRow({ title }: { title?: string }) {
   const t = useT();
   if (!settings.tmdbKey) return null;
   // macOS: a collection is a poster among the posters of the rows around it.
-  const posters = isMacDesktop();
+  const posters = isHarborDesktop();
   return (
     <Row
       title={title ?? t("Collections")}

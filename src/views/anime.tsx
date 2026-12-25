@@ -12,7 +12,7 @@ import {
 import { AnimeGenrePicker } from "@/components/anime-genre-picker";
 import { AnimeHero, AnimeHeroSkeleton } from "@/components/anime-hero";
 import { MacPageHero } from "@/components/mac-page-hero";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { FloatingPageActions } from "@/components/floating-page-actions";
 import { usePageEditRequest } from "@/lib/page-edit-request";
 import { BackToTop } from "@/components/back-to-top";
@@ -897,7 +897,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
     return () => window.removeEventListener("harbor:anime-focus-row", handler as EventListener);
   }, []);
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const animeTools = (
     <>
       {mac && (

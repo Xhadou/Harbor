@@ -4,7 +4,7 @@ import { observe, usePageVisible } from "@/lib/visibility";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { isRtl, useT, useUiLanguage } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useSlideTimer } from "@/lib/use-slide-timer";
 import { HeroDots } from "./hero/hero-dots";
 import { Hero } from "./hero";
@@ -88,7 +88,7 @@ export function HeroCarousel({
   const widthRef = useRef(0);
   const downRef = useRef(false);
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const period = billboard ? BILLBOARD_ROTATE_MS : ROTATE_MS;
   // Whether the slide on show is playing its trailer. macOS holds the slide
   // until the trailer has finished, then carries on with the time that was left.

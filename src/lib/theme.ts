@@ -1,5 +1,5 @@
-import { MAC_COLORS } from "./mac-chrome";
-import { osClass } from "./platform";
+import { HARBOR_COLORS } from "./mac-chrome";
+import { isHarborDesktop, isWindowsDesktop } from "./platform";
 
 // Harbor has one look. This file applies it at startup: the palette and the typeface as
 // custom properties on the root element, and the fixed layout / card / button markers the
@@ -7,7 +7,7 @@ import { osClass } from "./platform";
 
 export type ThemeTokens = Record<string, string>;
 
-/** The palette on Windows and Linux. The same values are the stylesheet's own defaults. */
+/** The palette where Harbor's own look is not shown. The same values are the stylesheet's own defaults. */
 export const DEFAULT_TOKENS: ThemeTokens = {
   "--color-canvas": "oklch(0.18 0.004 260)",
   "--color-surface": "oklch(0.22 0.004 260)",
@@ -30,13 +30,19 @@ const DEFAULT_FONTS: FontFamilies = {
   sans: '"Switzer", "Inter", system-ui, sans-serif',
 };
 
+/** Named, not `system-ui`: that follows Windows' display language and is not Segoe UI in all of them. */
+const WINDOWS_FONTS: FontFamilies = {
+  display: '"Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif',
+  sans: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
+};
+
 const SYSTEM_FONTS: FontFamilies = {
   display: 'system-ui, -apple-system, "Segoe UI", sans-serif',
   sans: 'system-ui, -apple-system, "Segoe UI", sans-serif',
 };
 
-function macTokens(): ThemeTokens {
-  const c = MAC_COLORS;
+function harborTokens(): ThemeTokens {
+  const c = HARBOR_COLORS;
   return {
     "--color-canvas": c.canvas,
     "--color-surface": c.surface,
@@ -55,7 +61,12 @@ function macTokens(): ThemeTokens {
 
 /** The palette this platform shows. */
 export function activeTokens(): ThemeTokens {
-  return osClass() === "macos" ? macTokens() : DEFAULT_TOKENS;
+  return isHarborDesktop() ? harborTokens() : DEFAULT_TOKENS;
+}
+
+function activeFonts(): FontFamilies {
+  if (isWindowsDesktop()) return WINDOWS_FONTS;
+  return isHarborDesktop() ? SYSTEM_FONTS : DEFAULT_FONTS;
 }
 
 export function isLightColor(value: string | undefined): boolean {
@@ -92,7 +103,7 @@ export function applyTheme(): void {
   // light-dark() is how album-art colours pick a readable lightness. Without a real
   // color-scheme it always resolves dark, so light themes got an invisible tint.
   root.style.colorScheme = root.dataset.themeMode;
-  const fonts = osClass() === "macos" ? SYSTEM_FONTS : DEFAULT_FONTS;
+  const fonts = activeFonts();
   root.style.setProperty("--font-display", fonts.display);
   root.style.setProperty("--font-sans", fonts.sans);
   root.dataset.themeLayout = "sidebar";

@@ -45,8 +45,11 @@ async function fullscreenHarness(mode, maximized = false) {
     "src/lib/fullscreen-state.ts",
     {
       "@/lib/settings/load": { loadStoredSettings: () => settings },
-      "@/lib/mac-chrome": load("src/lib/mac-chrome.ts", {}),
-      "@/lib/platform": { osClass: () => "windows" },
+      "@/lib/mac-chrome": load("src/lib/mac-chrome.ts", {
+        "./platform": { hasHarborLook: (os) => os === "macos" || os === "windows" },
+      }),
+      // Borderless is only for a system without Harbor's own look.
+      "@/lib/platform": { osClass: () => "linux" },
       "@tauri-apps/api/core": { invoke: async (command) => calls.push(["invoke", command]) },
       "@tauri-apps/api/window": {
         getCurrentWindow: () => win,

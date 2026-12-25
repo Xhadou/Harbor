@@ -3,7 +3,7 @@ import { createMpvBridge, probeMpv, type MpvRect } from "@/lib/player/mpv";
 import { createExternalMpvBridge, type ExternalMpvOptions } from "@/lib/player/external-mpv";
 import type { MpvDiskCache } from "@/lib/player/disk-cache";
 import type { PlayerBridge } from "@/lib/player/bridge";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 
 export const SYNC_DRIFT_TOLERANCE_S = 0.6;
 export const SYNC_SUPPRESS_MS = 1400;
@@ -37,7 +37,7 @@ export function embedFlags(
 ): { stageBg: string } {
   const embedOn = engine === "mpv" && mpvEmbed;
   const hasFrame = videoWidth > 0 && videoHeight > 0;
-  const macShowing = embedOn && isMacDesktop() && hasFrame;
+  const macShowing = embedOn && isHarborDesktop() && hasFrame;
   return { stageBg: macShowing ? "" : "bg-black" };
 }
 

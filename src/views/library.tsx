@@ -29,7 +29,7 @@ import { useScrollMemory, useView } from "@/lib/view";
 import { useSettings } from "@/lib/settings";
 import { useContentDrag } from "@/lib/window-drag";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { NativeBackScope } from "@/chrome/mac/native-back";
 import { watchlistHas } from "@/lib/watchlist";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
@@ -364,7 +364,7 @@ function Header({
             {t("My library")}
           </span>
           <h1 className="mac-page-title font-display text-[44px] font-medium leading-[1.05] text-ink">
-            {isMacDesktop() ? t("My Library") : t("Your collection.")}
+            {isHarborDesktop() ? t("My Library") : t("Your collection.")}
           </h1>
           <p className="mac-page-sub text-[14px] leading-snug text-ink-muted">
             {t(

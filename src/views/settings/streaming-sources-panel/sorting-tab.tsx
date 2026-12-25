@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { Check, Info } from "../icons";
 import { useSettings } from "@/lib/settings";
 import { Section } from "../shared";
@@ -14,7 +14,7 @@ export function SortingTab() {
     <Section
       title={t("Result order")}
       subtitle={
-        isMacDesktop()
+        isHarborDesktop()
           ? t(
               "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, as Stremio does. Stream priority below decides which addon leads, in both modes.",
             )
@@ -26,7 +26,7 @@ export function SortingTab() {
       <StreamSortPicker value={settings.streamSort} onChange={(v) => update({ streamSort: v })} />
       <StreamPriorityCard />
       {/* An explanation with nothing to set; a Mac's Settings keeps to settings. */}
-      {!isMacDesktop() && (
+      {!isHarborDesktop() && (
         <SettingRow
           icon={<Info size={18} strokeWidth={2.2} className="text-ink-subtle" />}
           label={t("Aggregator addons")}
@@ -56,7 +56,7 @@ function StreamSortPicker({
     {
       id: "addon",
       label: t("Addon order"),
-      sub: isMacDesktop()
+      sub: isHarborDesktop()
         ? t(
             "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.",
           )
