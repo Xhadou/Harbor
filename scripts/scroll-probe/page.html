@@ -1,0 +1,64 @@
+<!doctype html>
+<html class="mac-page-vt">
+  <style>
+    body {
+      margin: 0;
+      background: transparent;
+    }
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 235;
+      overflow-y: auto;
+      background: #0b0b0d;
+      color: #fff;
+      scrollbar-width: thin;
+    }
+    .gate > div {
+      height: 774px;
+    }
+    .window-buttons {
+      position: fixed;
+      z-index: 2147483600;
+      inset: 0 0 auto auto;
+      display: flex;
+      transition: opacity 220ms ease;
+      view-transition-name: window-buttons;
+    }
+    .window-button {
+      width: 46px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      color: #fff;
+    }
+    .window-edge {
+      position: fixed;
+      z-index: 2147483601;
+      pointer-events: auto;
+    }
+  </style>
+  <body>
+    <div
+      style="position: fixed; inset: 0; z-index: -30; background: #0b0b0d; pointer-events: none"
+    ></div>
+    <div class="gate" data-sign-in-page><div>Welcome</div></div>
+    <div class="windows-shell">
+      <div class="window-buttons">
+        <button class="window-button">
+          <svg width="10" height="10" stroke="currentColor"><path d="M0 5.5h10" /></svg></button
+        ><button class="window-button">o</button><button class="window-button">x</button>
+      </div>
+      <div class="window-edge" style="left: 0; right: 0; top: 0; height: 4px"></div>
+      <div class="window-edge" style="left: 0; right: 0; bottom: 0; height: 4px"></div>
+      <div class="window-edge" style="top: 0; bottom: 0; left: 0; width: 4px"></div>
+      <div class="window-edge" style="top: 0; bottom: 0; right: 0; width: 2px"></div>
+      <div class="window-edge" style="left: 0; top: 0; width: 10px; height: 10px"></div>
+      <div class="window-edge" style="right: 0; top: 0; width: 10px; height: 10px"></div>
+      <div class="window-edge" style="left: 0; bottom: 0; width: 10px; height: 10px"></div>
+      <div class="window-edge" style="right: 0; bottom: 0; width: 10px; height: 10px"></div>
+    </div>
+  </body>
+</html>
