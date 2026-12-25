@@ -7,7 +7,8 @@ Every program and library in it may load only macOS's own files and the ones it 
 built for the macOS the app says it needs, and must be signed. The app has to say that it is the
 Swift edition, and under the released id nothing in it may carry the name of a copy beside that one.
 It may not read the development switches (HarborEnvironment.current), except in a package made to try
-them. Then the app is started with Homebrew out of reach and asked for its engine and its player.
+them. Then a copy of the app is started with Homebrew and the build out of reach and asked for its
+engine and its player. A copy, because package-app.sh leaves the app itself among the build's files.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from macos_macho import is_macho, minimum_os, rpaths, verify_macho, version_text, version_tuple  # noqa: E402
 
-# Where Homebrew and MacPorts keep their files; nothing under them can be read while this holds.
+# Where Homebrew, MacPorts and the build keep their files; nothing under them can be read while this holds.
 SEALED = """(version 1)
 (allow default)
 (deny file-read* (subpath "/opt/homebrew") (subpath "/usr/local") (subpath "/opt/local") (subpath "{cache}"))
@@ -70,6 +71,10 @@ def main() -> None:
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
 
     with tempfile.TemporaryDirectory() as home:
+        away = Path(home).resolve() / app.name
+        subprocess.run(["cp", "-Rc", str(app), str(away)], check=True)
+        carried = away / "Contents"
+
         def sealed(*command: str) -> str:
             rules = SEALED.format(cache=ROOT / "macos" / "Harbor" / ".build")
             environment = {"HOME": home, "PATH": "/usr/bin:/bin", "TMPDIR": home}
@@ -78,9 +83,9 @@ def main() -> None:
                 sys.exit(f"[check] {Path(command[0]).name} does not run on its own:\n{done.stdout}{done.stderr}")
             return done.stdout
 
-        print(sealed(str(contents / "MacOS" / info["CFBundleExecutable"]), "--package-check").strip())
+        print(sealed(str(carried / "MacOS" / info["CFBundleExecutable"]), "--package-check").strip())
         for tool, flag in (("MacOS/ffmpeg", "-version"), ("MacOS/ffprobe", "-version"), ("Helpers/mpv", "--version"), ("Helpers/yt-dlp", "--version")):
-            print(f"{Path(tool).name}: {sealed(str(contents / tool), flag).splitlines()[0]}")
+            print(f"{Path(tool).name}: {sealed(str(carried / tool), flag).splitlines()[0]}")
 
     size = sum(p.stat().st_size for p in app.rglob("*") if p.is_file() and not p.is_symlink())
     print(f"[check] {len(files)} programs and libraries, built for macOS {version_text(newest)} or older; {size / 1e6:.0f} MB")
