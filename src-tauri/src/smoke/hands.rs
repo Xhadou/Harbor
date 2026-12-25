@@ -12,8 +12,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     MOUSEEVENTF_WHEEL, MOUSEINPUT, MOUSE_EVENT_FLAGS,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetAncestor, GetCursorInfo, LoadCursorW, SetCursorPos, WindowFromPoint, CURSORINFO, GA_ROOT,
-    IDC_SIZEWE,
+    GetAncestor, GetCursorInfo, LoadCursorW, SetCursorPos, WindowFromPoint, CURSORINFO,
+    CURSOR_SHOWING, GA_ROOT, IDC_SIZEWE,
 };
 
 use super::pixels::Photo;
@@ -305,7 +305,7 @@ pub(super) async fn try_edge_beside_scroll_bar(
     let from = hands.scroll_bar().await?.top;
     let before = window.inner_size().map_err(text)?;
     let place = hands.rest_on_scroll_bar(1.0).await?;
-    let arrows = sideways_arrows()?;
+    let (arrows, cursor) = sideways_arrows(hands).await?;
     hands.drag(place, (60, 0)).await?;
     let after = window.inner_size().map_err(text)?;
     // A thumb that is still held would follow the pointer.
@@ -315,22 +315,34 @@ pub(super) async fn try_edge_beside_scroll_bar(
     let grown = after.width as i32 - before.width as i32;
     checks.push(Check::new(
         "edge-beside-scroll-bar",
-        (grown - 60).abs() <= 12 && (from - to).abs() < 2.0,
-        format!("{before:?} to {after:?}, page {from:.0} to {to:.0}, arrows {arrows}"),
+        arrows && (grown - 60).abs() <= 12 && (from - to).abs() < 2.0,
+        format!("{before:?} to {after:?}, page {from:.0} to {to:.0}, {cursor}"),
     ));
     Ok(())
 }
 
-/// Whether the pointer has the shape that promises a wider or narrower window.
-fn sideways_arrows() -> Outcome<bool> {
+/// Whether the pointer, resting on the right edge, promises a wider or narrower window: the page
+/// has to ask for that shape and Windows to show it. A machine without a mouse shows none at all.
+async fn sideways_arrows(hands: &Hands<'_>) -> Outcome<(bool, String)> {
+    const ASKED: &str = "getComputedStyle(document.elementFromPoint(innerWidth - 2, \
+                         innerHeight / 2) ?? document.documentElement).cursor";
+    let asked = hands.asks(ASKED).await?;
     let mut seen = CURSORINFO {
         cbSize: std::mem::size_of::<CURSORINFO>() as u32,
         ..Default::default()
     };
-    unsafe {
+    let wanted = unsafe {
         GetCursorInfo(&mut seen).map_err(text)?;
-        Ok(seen.hCursor == LoadCursorW(None, IDC_SIZEWE).map_err(text)?)
-    }
+        LoadCursorW(None, IDC_SIZEWE).map_err(text)?
+    };
+    let shown = seen.flags == CURSOR_SHOWING;
+    Ok((
+        asked == "\"ew-resize\"" && (!shown || seen.hCursor == wanted),
+        format!(
+            "cursor asked {asked}, shown {shown} ({}), {:?} of {wanted:?}",
+            seen.flags.0, seen.hCursor
+        ),
+    ))
 }
 
 /// Everything but Close, which ends the run.
@@ -369,14 +381,14 @@ pub(super) async fn try_window(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Ou
     let edge = (before.width as i32 - 2, before.height as i32 / 2);
     hands.point(edge.0, edge.1)?;
     tokio::time::sleep(SHORT * 5).await;
-    let arrows = sideways_arrows()?;
+    let (arrows, cursor) = sideways_arrows(hands).await?;
     hands.drag(edge, (-120, 0)).await?;
     let after = window.inner_size().map_err(text)?;
     let shrunk = before.width as i32 - after.width as i32;
     note(
         "edge-resize",
         arrows && (shrunk - 120).abs() <= 12 && after.height == before.height,
-        format!("{before:?} to {after:?}, arrows {arrows}"),
+        format!("{before:?} to {after:?}, {cursor}"),
     );
 
     hands.press(Button::Minimise).await?;
