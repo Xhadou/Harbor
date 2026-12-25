@@ -12,14 +12,19 @@ import Testing
     }
 
     private static func feed(_ v: String) -> String { #"{"version":"\#(v)","notes":"- one","platforms":{"darwin-aarch64-app":{"url":"https://x/\#(v).tar.gz","signature":"S"}}}"# }
-    private static let list = """
-    [{"tag_name":"tv-v0.10.9","published_at":"2026-12-22T00:00:00Z"},{"tag_name":"v1.0.54","prerelease":true,"published_at":"2026-12-23T00:00:00Z"},
-     {"tag_name":"v1.0.55","draft":true},{"tag_name":"v1.0.52","body":"- old","published_at":"2026-12-20T00:00:00Z"},{"tag_name":"v1.0.53"},{"tag_name":"v1.0.51"}]
-    """
+    /// Every release here holds this edition but the last, which is from before there were two.
+    private static let list: String = {
+        let has = #""assets":[{"name":"latest-swift.json"}]"#
+        return """
+        [{"tag_name":"tv-v0.10.9","published_at":"2026-12-22T00:00:00Z",\(has)},{"tag_name":"v1.0.54","prerelease":true,"published_at":"2026-12-23T00:00:00Z",\(has)},
+         {"tag_name":"v1.0.55","draft":true,\(has)},{"tag_name":"v1.0.52","body":"- old","published_at":"2026-12-20T00:00:00Z",\(has)},{"tag_name":"v1.0.53",\(has)},
+         {"tag_name":"v1.0.51",\(has)},{"tag_name":"v1.0.50","assets":[{"name":"latest.json"}]}]
+        """
+    }()
     private let updates = UpdateFeed(
         UpdateSource(feed: URL(string: "https://f/latest.json")!, key: "k", list: URL(string: "https://f/list")!, downloads: URL(string: "https://f/get")!),
-        http: Site(pages: ["https://f/latest.json": (200, feed("1.0.53")), "https://f/list": (200, list), "https://f/get/v1.0.54/latest.json": (200, feed("1.0.54")),
-                           "https://f/get/v1.0.52/latest.json": (200, feed("1.0.40")), "https://f/get/v1.0.53/latest.json": (200, feed("1.0.53"))]))
+        http: Site(pages: ["https://f/latest.json": (200, feed("1.0.53")), "https://f/list": (200, list), "https://f/get/v1.0.54/latest-swift.json": (200, feed("1.0.54")),
+                           "https://f/get/v1.0.52/latest-swift.json": (200, feed("1.0.40")), "https://f/get/v1.0.53/latest-swift.json": (200, feed("1.0.53"))]))
 
     @Test func earlyBuildsAreOfferedOnlyWhenAskedFor() async throws {
         #expect(try await updates.newer(than: "1.0.53") == nil)

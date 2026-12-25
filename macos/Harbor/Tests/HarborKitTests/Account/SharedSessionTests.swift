@@ -196,6 +196,28 @@ struct SharedSessionTests {
     }
 
     /// The session never got there, so its absence says nothing.
+    @Test func bothAreOneDeviceInTheList() {
+        let key = "harbor.device-session.v1.ann"
+        react("ann", "t1", "s.1", at: 1000, more: #","\#(key)":"{\"id\":\"d1\",\"signedInAt\":5}""#)
+        here("ann", "t1", "s.1")
+        store.set(#"{"id":"mine","signedInAt":9,"lastActive":9}"#, for: "session.ann")
+        shared.take()
+        let taken = store.string("session.ann").map { JSON.parse($0) }
+        #expect(taken?["id"] == "d1" && taken?["signedInAt"]?.int == 5 && taken?["lastActive"]?.int == clock.now)
+        shared.write()
+        #expect(items.writes == 0, "nothing to say")
+        // One begun here is left for the other.
+        store.set(#"{"id":"d2","signedInAt":7,"lastActive":8}"#, for: "session.ann")
+        shared.write()
+        #expect(items.item[key]?.string.map { JSON.parse($0) } == JSON.parse(#"{"id":"d2","signedInAt":7}"#))
+        otherFieldsStand()
+        // And goes with the sign-in.
+        store.remove("session.ann")
+        HarborAccount.forgetSession(store, secrets)
+        shared.write()
+        #expect(items.item[key] == nil && theirs == nil)
+    }
+
     @Test func whatNeverArrivedIsNotTakenForASignOut() {
         react("ann", "t1", "s.1", at: 1000)
         items.takes = false

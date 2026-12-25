@@ -42,11 +42,11 @@ public actor Sessions {
         self.now = now
     }
 
-    private func ownKey(_ account: String) -> String { "session.\(account)" }
-    private func orderKey(_ account: String) -> String { "sessionOrder.\(account)" }
+    static func ownKey(_ account: String) -> String { "session.\(account)" }
+    static func orderKey(_ account: String) -> String { "sessionOrder.\(account)" }
 
     /// The account was deleted: nothing of its sessions stays on this Mac.
-    public func forget(_ account: String) { for k in [ownKey(account), orderKey(account)] { store.remove(k) } }
+    public func forget(_ account: String) { for k in [Self.ownKey(account), Self.orderKey(account)] { store.remove(k) } }
 
     struct Own {
         let id: String
@@ -55,24 +55,24 @@ public actor Sessions {
     }
 
     func readOwn(_ account: String) -> Own? {
-        guard let o = store.string(ownKey(account)).flatMap({ try? JSON(parsing: $0) })?.object,
+        guard let o = store.string(Self.ownKey(account)).flatMap({ try? JSON(parsing: $0) })?.object,
               let id = Self.str(o, "id"), let at = Self.num(o, "signedInAt") else { return nil }
         return Own(id: id, signedInAt: at, lastActive: Self.num(o, "lastActive") ?? 0)
     }
 
     private func writeOwn(_ account: String, _ own: Own?) {
         guard let own else {
-            store.remove(ownKey(account))
-            store.remove(orderKey(account))
+            store.remove(Self.ownKey(account))
+            store.remove(Self.orderKey(account))
             return
         }
-        store.set(JSON.object(["id": .string(own.id), "signedInAt": JSON(own.signedInAt), "lastActive": JSON(own.lastActive)]).serialized, for: ownKey(account))
+        store.set(JSON.object(["id": .string(own.id), "signedInAt": JSON(own.signedInAt), "lastActive": JSON(own.lastActive)]).serialized, for: Self.ownKey(account))
     }
 
     /// Session id → the place it first appeared in; sessions seen in the same pull share one.
     func readOrder(_ account: String) -> [String: Int] {
         var out: [String: Int] = [:]
-        for (k, v) in store.string(orderKey(account)).flatMap({ try? JSON(parsing: $0) })?.object ?? JSON.Object() { out[k] = v.looseInt ?? 0 }
+        for (k, v) in store.string(Self.orderKey(account)).flatMap({ try? JSON(parsing: $0) })?.object ?? JSON.Object() { out[k] = v.looseInt ?? 0 }
         return out
     }
 
@@ -85,7 +85,7 @@ public actor Sessions {
             for id in fresh { order[id] = next }
             var o = JSON.Object()
             for (k, v) in order.sorted(by: { $0.key < $1.key }) { o[k] = JSON(v) }
-            store.set(JSON.object(o).serialized, for: orderKey(account))
+            store.set(JSON.object(o).serialized, for: Self.orderKey(account))
         }
         return order
     }

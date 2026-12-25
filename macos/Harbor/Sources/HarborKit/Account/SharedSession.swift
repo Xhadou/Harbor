@@ -11,6 +11,8 @@ public struct SharedSession: Sendable {
     static let account = "secrets", field = "harbor.theme-session.shared"
     static func vaultKey(_ id: String) -> String { "harbor.vault-key.v2.\(id)" }
     static func passwordKey(_ id: String) -> String { "harbor.vault-password.v1.\(id)" }
+    /// This Mac in the account's list of devices (`Sessions`, sessions.ts): one, whichever edition is open.
+    static func deviceKey(_ id: String) -> String { "harbor.device-session.v1.\(id)" }
 
     /// When this edition's session was last renewed, as the React edition's `refreshedAt`.
     static let refreshedAt = "harborRefreshedAt"
@@ -73,7 +75,12 @@ public struct SharedSession: Sendable {
                 owner.claim(theirs.id)
                 HarborAccount.take(session, store, secrets)
             }
-            if store.string("harborUserId") == theirs.id { keys(of: theirs.id, from: item, over: false) }
+            if store.string("harborUserId") == theirs.id {
+                keys(of: theirs.id, from: item, over: false)
+                if let both = Self.device(item[Self.deviceKey(theirs.id)]?.string), both.string("id") != device(of: theirs.id)?.string("id") {
+                    store.set(JSON.object(both.setting([("lastActive", JSON(now()))])).serialized, for: Sessions.ownKey(theirs.id))
+                }
+            }
         }
     }
 
@@ -121,7 +128,14 @@ public struct SharedSession: Sendable {
         HarborAccount.forgetSession(store, secrets)
         Vault.forget(store, secrets)
         // Ended there: the next sign-in is another device in the account's list.
-        for k in ["session.\(id)", "sessionOrder.\(id)", Self.left] { store.remove(k) }
+        for k in [Sessions.ownKey(id), Sessions.orderKey(id), Self.left] { store.remove(k) }
+    }
+
+    private func device(of id: String) -> JSON.Object? { Self.device(store.string(Sessions.ownKey(id))) }
+
+    private static func device(_ text: String?) -> JSON.Object? {
+        guard let o = text.flatMap({ try? JSON(parsing: $0) })?.object, let id = o["id"]?.string, let at = o["signedInAt"]?.looseInt else { return nil }
+        return ["id": .string(id), "signedInAt": JSON(at)]
     }
 
     private func keys(of id: String, from item: JSON.Object, over: Bool) {
@@ -146,6 +160,7 @@ public struct SharedSession: Sendable {
                 guard let theirs, theirs.id == DeviceOwner(store: store, secrets: secrets).current else { return }
                 store.remove(Self.left)
                 item[Self.field] = nil
+                item[Self.deviceKey(theirs.id)] = nil
                 return _ = save(item)
             }
             // Couldn't be read just now.
@@ -171,6 +186,9 @@ public struct SharedSession: Sendable {
                 item[Self.field] = .string(JSON.object(session).serialized)
             }
             for (own, name) in Self.names(id) { if let v = secrets.string(own) { item[name] = .string(v) } }
+            if let mine = device(of: id), mine != Self.device(item[Self.deviceKey(id)]?.string) {
+                item[Self.deviceKey(id)] = .string(JSON.object(mine).serialized)
+            }
             if item[Self.forUs] == nil { item[Self.forUs] = "[]" }
             if item != before {
                 store.remove(Self.left)

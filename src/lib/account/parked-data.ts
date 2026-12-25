@@ -39,6 +39,7 @@ const DEVICE_PREFIXES = [
   // Each account's own already, and forgotten when it signs out.
   "harbor.vault-key.",
   "harbor.vault-password.",
+  "harbor.device-session.",
   PARKED_SECRETS_PREFIX,
 ];
 
