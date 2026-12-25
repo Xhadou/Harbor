@@ -32,7 +32,7 @@ public actor TitleLibrary {
     public struct Locked: Error, Sendable { public init() {} }
 
     private let profile: Profile
-    private let profiles: [Profile]
+    private var profiles: [Profile]
     private let settings: JSON.Object?
     private let vault: Vault
     private let stremio: StremioAPI
@@ -49,6 +49,9 @@ public actor TitleLibrary {
         self.profile = profile; self.profiles = profiles; self.settings = settings; self.vault = vault; self.stremio = stremio; self.gate = gate
         self.point = point; self.now = now
     }
+
+    /// The household as it is now: who else is on the login decides whose a title is.
+    public func use(_ now: [Profile]) { profiles = now }
 
     private var shared: LibraryShare? { LibraryShare(profile, profiles, settings: settings) }
 

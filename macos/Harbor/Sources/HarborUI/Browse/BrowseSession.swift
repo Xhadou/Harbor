@@ -37,7 +37,7 @@ final class BrowseSession {
     @ObservationIgnored private let local: LocalFiles
     @ObservationIgnored let tmdb: Tmdb
     @ObservationIgnored let people: People
-    @ObservationIgnored let titles: TitleLibrary
+    @ObservationIgnored private let titles: TitleLibrary
     @ObservationIgnored let collections: MyCollections
     @ObservationIgnored let collectionRows: CollectionRows
     @ObservationIgnored let trackers: Trackers
@@ -316,11 +316,22 @@ final class BrowseSession {
     func loadLibrary(_ read: [LibItem]? = nil) async {
         if libraryState == .failed { libraryState = .loading }
         do {
-            take(try await titles.load(read))
+            take(try await ownLibrary().load(read))
             libraryState = .ready
         } catch is CancellationError {
         } catch { if libraryState != .ready { libraryState = .failed } }
         await learnIds()
+    }
+
+    /// The library, among those who are on its login now. `changing`: whose a title is is only known once the account was
+    /// read, and until then nothing is put in or taken out; throws where the profile was left before.
+    func ownLibrary(changing: Bool = false) async throws -> TitleLibrary {
+        while changing, app.homeAwaited {
+            guard app.isStillIn(profile.syncId) else { throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        if app.profiles.contains(where: { $0.syncId == profile.syncId }) { await titles.use(app.profiles) }
+        return titles
     }
 
     /// What was kept of the library stands there until it is read, or for as long as it can't be.
@@ -417,7 +428,7 @@ final class BrowseSession {
         var meta = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
         meta.imdbId = known.id.hasPrefix("tt") ? known.id : nil
         do {
-            let next = try await titles.set(meta, on: on)
+            let next = try await ownLibrary(changing: true).set(meta, on: on)
             // Its card goes from the library, or comes.
             withAnimation(Motion.open) { take(next) }
             tellTrackers(t, known, on)

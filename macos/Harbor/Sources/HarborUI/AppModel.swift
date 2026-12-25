@@ -1129,6 +1129,9 @@ public final class AppModel {
 
     @ObservationIgnored private var fitting: Task<Void, Never>?
 
+    /// Somebody pressed, and what decides on it is still being read.
+    func saysItLoads() -> Task<Void, Never> { Task { if (try? await Task.sleep(for: .seconds(1))) != nil { say(tr("Loading..."), "hourglass") } } }
+
     /// Whatever way a title was come by, a child gets only what suits its age.
     func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
         guard active?.kid == true else { return go() }
@@ -1140,7 +1143,7 @@ public final class AppModel {
             // In only just: what says so is being made.
             while browse == nil, isStillIn(who), !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
             guard let b = browse, !Task.isCancelled else { return }
-            let slow = Task { if (try? await Task.sleep(for: .seconds(1))) != nil { say(tr("Loading..."), "hourglass") } }
+            let slow = saysItLoads()
             let fits = await b.fits(title)
             slow.cancel()
             guard isStillIn(who), !Task.isCancelled else { return }

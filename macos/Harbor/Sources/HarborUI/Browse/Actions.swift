@@ -55,7 +55,10 @@ extension AppModel {
     func save(_ t: TitleRef, _ on: Bool) {
         guard let b = browse else { return }
         Task {
-            switch await b.save(t, on) {
+            let slow = b.early ? saysItLoads() : nil
+            let answer = await b.save(t, on)
+            slow?.cancel()
+            switch answer {
             case .done:
                 if on { extras.taste.note(t, .watchlist) }
                 say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")

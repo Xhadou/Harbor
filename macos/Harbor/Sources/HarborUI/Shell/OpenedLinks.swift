@@ -1,6 +1,11 @@
 import Foundation
 import HarborKit
 
+private extension OpenedLink {
+    /// Sports' playlists, the addons and one's own page come with it.
+    var needsTheAccount: Bool { switch self { case .match, .addon, .ownProfile: true; default: false } }
+}
+
 /// Links and files opened from outside. Until someone is in, the last one waits for whoever goes in.
 extension AppModel {
     /// `profile`: whose it is, where it is one's alone. Whoever else is in, or comes in next, finds only Harbor open.
@@ -18,6 +23,8 @@ extension AppModel {
         if own, linkedFor != active?.syncId { return linked = nil }
         // An addon is asked about when the film is over.
         if case .addon = l, covered { return }
+        // Known by the addons alone, a title waits for them too.
+        if browse.early, l.needsTheAccount || flag("addonOnlyMetadata") { return }
         linked = nil
         switch l {
         case .party(let link):
