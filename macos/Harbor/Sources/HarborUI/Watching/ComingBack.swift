@@ -33,20 +33,42 @@ enum Stillness {
 }
 
 extension ContinueItem {
-    /// The cards that stand there, each with what is known of it now.
-    static func inPlace(_ shown: [ContinueItem], _ now: [ContinueItem]) -> [ContinueItem] {
+    /// The cards that stand there, each with what is known of it now. `left`: where one that is out of the list was left.
+    static func inPlace(_ shown: [ContinueItem], _ now: [ContinueItem], left: (ContinueItem) -> Int) -> [ContinueItem] {
         let known = Dictionary(now.map { ($0.id, $0) }) { a, _ in a }
-        return shown.map { known[$0.id] ?? $0 }
+        return shown.map { i in
+            if let k = known[i.id] { return k }
+            var i = i
+            i.offsetMs = left(i)
+            return i
+        }
     }
 }
 
 extension AppModel {
     /// Home's own turn. A profile without Stremio has nothing there to ask.
-    func homeTurn(beside: Bool = false) async { if activeKey != nil, !privateWatching, watching.online { await readLibraryAgain(beside: beside) } }
+    func homeTurn(beside: Bool = false) async {
+        settleHome()
+        if activeKey != nil, !privateWatching, watching.online { await readLibraryAgain(beside: beside) }
+    }
 
     /// What came in while Home was held (`keepsStill`) is shown.
     func settleHome() {
-        guard owesHome, let p = active, phase == .main, !homeFills else { return }
-        Task { await showWatched(p) }
+        guard owesHome || owesRows || owesHero || owedEpisodes != nil, let p = active, phase == .main, !homeFills else { return }
+        Task {
+            if owesHome || owesRows { await showWatched(p) }
+            guard active?.syncId == p.syncId else { return }
+            if owesRows || owesHero { arrangeRows(byItself: true) }
+            if let e = owedEpisodes { show(e, byItself: true) }
+        }
+    }
+
+    /// Whether a page whose rows would change by themselves is left as it is.
+    var rowsHeld: Bool { playback != nil || (keepsStill?(true) ?? .free) != .free }
+
+    /// New Episodes as they are now.
+    func show(_ next: [NewEpisode], byItself: Bool) {
+        owedEpisodes = byItself && next != newEpisodes && rowsHeld ? next : nil
+        if owedEpisodes == nil, next != newEpisodes { withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { newEpisodes = next } }
     }
 }

@@ -157,13 +157,13 @@ final class Extras {
 extension AppPaths {
     /// What can't be fetched again.
     static var support: URL {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(bundleId, isDirectory: true)
+        let base = (testFolder?.appending(path: "Support") ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]).appendingPathComponent(bundleId, isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }
 
     /// Where downloads go unless the profile's settings name a folder.
     static var downloads: URL {
-        FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0].appendingPathComponent("Harbor", isDirectory: true)
+        (testFolder ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]).appendingPathComponent("Harbor", isDirectory: true)
     }
 }

@@ -34,8 +34,17 @@ private final class Hours {
         await quiet()
     }
 
-    /// Whatever is under way comes to its next wait.
-    private func quiet() async { for _ in 0..<60 { await Task.yield() } }
+    /// Whatever is under way comes to its next wait: until nothing has changed for a while.
+    private func quiet() async {
+        var same = 0, was = Set(waits.keys)
+        while same < 4 {
+            for _ in 0..<20 { await Task.yield() }
+            try? await Task.sleep(for: .milliseconds(1))
+            let now = Set(waits.keys)
+            same = now == was ? same + 1 : 0
+            was = now
+        }
+    }
 }
 
 /// A film runs, as Play leaves it.
@@ -47,6 +56,7 @@ private func plays(_ app: AppModel) {
 }
 
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 struct ReturningTests {
     private final class Told { var opened = 0, read = 0, turns = 0, may = true, reads: () -> Void = {} }
     private let hours = Hours(), told = Told()
@@ -204,6 +214,7 @@ struct ReturningTests {
 }
 
 @MainActor
+@Suite(.timeLimit(.minutes(1)))
 struct HandTests {
     private func item(_ id: String, _ ms: Int = 60_000) -> ContinueItem { ContinueItem(title: TitleRef(id: id, type: "movie", name: id), videoId: id, offsetMs: ms, durationMs: 600_000) }
 
@@ -229,240 +240,266 @@ struct HandTests {
     }
 
     @Test func cardsKeepTheirPlacesAndSayWhatIsNew() {
-        #expect(ContinueItem.inPlace([item("a"), item("b"), item("c")], [item("new"), item("c", 9), item("a")]).map { "\($0.id)\($0.offsetMs)" } == ["a60000", "b60000", "c9"])
-        #expect(ContinueItem.inPlace([], [item("a")]).isEmpty)
+        // One that is out of the list says where it was left by now: at its start, seen to the end.
+        #expect(ContinueItem.inPlace([item("a"), item("b"), item("c")], [item("new"), item("c", 9), item("a")], left: { $0.id == "b" ? 0 : 7 }).map { "\($0.id)\($0.offsetMs)" } == ["a60000", "b0", "c9"])
+        #expect(ContinueItem.inPlace([], [item("a")], left: { _ in 0 }).isEmpty)
     }
 }
 
-/// Harbor on the phone and on the TV, with one account between them and Stremio beside it.
-@MainActor
-@Suite(.serialized, .timeLimit(.minutes(3)))
-struct OpenedAgainTests {
-    private struct Cloud { var docs: [String: (rev: Int, value: JSON)] = [:], states = 0, libraries = 0, films: [String: Int] = [:], held = false, down = false
-        /// Requests with this in their path wait, and how many do.
-        var holds: String?, waiting = 0
-    }
-    private let cloud = Locked(Cloud()), key = Data(repeating: 7, count: 32).base64EncodedString()
-    private let me = Profile(syncId: "m_\(UUID().uuidString)", name: "Sam", color: "#888888", isPrimary: true, kid: false)
-    private let other = Profile(syncId: "o_\(UUID().uuidString)", name: "Lea", color: "#888888", isPrimary: false, kid: false)
-    private let child = Profile(syncId: "c_\(UUID().uuidString)", name: "Mia", color: "#888888", isPrimary: false, kid: true)
+extension Households {
+    /// Harbor on the phone and on the TV, with one account between them and Stremio beside it.
+    @MainActor
+    @Suite(.serialized, .timeLimit(.minutes(3)))
+    struct OpenedAgainTests {
+        private let house = Household()
+        private var cloud: Locked<Household.Cloud> { house.cloud }
+        private var me: Profile { house.me }
+        private var other: Profile { house.other }
+        private var child: Profile { house.child }
+        private func serve() async throws -> Loopback { try await house.serve() }
+        private func phone(_ web: Loopback, on p: Profile) async throws -> AppModel { try await house.app(web, on: p) }
+        private func until(_ done: () -> Bool) async throws { try await house.until(done) }
 
-    private func serve() async throws -> Loopback {
-        let cloud = cloud, roster = try JSON(parsing: encodeRoster([me, other, child]))
-        cloud.withLock { $0.docs["account:profiles"] = (1, roster) }
-        return try await Loopback { r in
-            if cloud.withLock({ $0.down }) { return .text("{}", status: 503) }
-            let body = (try? JSON(parsing: r.body))?.object ?? [:]
-            if let part = cloud.withLock({ $0.holds }), r.path.contains(part) {
-                cloud.withLock { $0.waiting += 1 }
-                while cloud.withLock({ $0.holds != nil }) { usleep(5_000) }
+        /// Without a Stremio login, a child's, and one that has its own library on the owner's login.
+        @Test func whatWasWatchedOnTheTVIsThere() async throws {
+            cloud.withLock { $0.films = ["tt1": 1_000_000] }
+            let web = try await serve(), set = try await house.tv(web)
+            #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
+            // Without settings of its own a child has the owner's: each gets another value here.
+            for (p, step) in [(other, 45), (child, 60), (house.guest, 75)] {
+                let app = try await phone(web, on: p)
+                #expect(app.home.continueWatching.isEmpty && app.watchedFilms.isEmpty)
+                await house.watch("tt100", 1_200_000, p, set)
+                _ = await set.vault.keep(p.syncId, [.marks(id: "tt200", episodes: [], on: true, t: nowMs())])
+                #expect(await VaultProfileSettings(vault: set.vault).write(p.syncId, ["seekForwardStepSec": JSON(step)]))
+                #expect(app.setting("seekForwardStepSec")?.looseInt != step)
+                let states = cloud.withLock { $0.states }
+                await app.openedAgain()
+                try await until { !app.homeLoading && !app.watchedFilms.isEmpty && (p.kid || !app.home.continueWatching.isEmpty) }
+                #expect(cloud.withLock { $0.states } == states + 1)
+                // A child has only what is known to be for its age, and nothing says so here.
+                if !p.kid { #expect(app.home.continueWatching.map(\.id) == ["tt100"] && app.home.continueWatching.first?.offsetMs == 1_200_000) }
+                #expect(app.watchedFilms == ["tt200"] && app.setting("seekForwardStepSec")?.looseInt == step)
             }
-            func film(_ id: String, _ ms: Int) -> JSON {
-                let t = JSON.string(isoOf(1_700_000_000_000 + ms))
-                return ["_id": .string(id), "name": .string(id), "type": .string(id.hasPrefix("tt7") ? "series" : "movie"), "removed": false, "temp": false, "_ctime": t, "_mtime": t,
-                        "state": ["lastWatched": t, "timeOffset": JSON(ms), "duration": 6_000_000, "timesWatched": 0, "flaggedWatched": 0, "video_id": .string(id)]]
-            }
-            if r.path.hasSuffix("/sync/v1/state") {
-                let docs = cloud.withLock { c in c.states += 1; return c.docs }
-                while cloud.withLock({ $0.held }) { usleep(5_000) }
-                return .text(JSON.object(["rev": 1, "docs": .array(docs.map { ["key": .string($0.key), "rev": JSON($0.value.rev), "value": $0.value.value] })]).serialized)
-            }
-            if r.path.hasSuffix("/sync/v1/push") {
-                let results = (body["writes"]?.array ?? []).map { w in
-                    cloud.withLock { c -> JSON in
-                        let key = w["key"]!.string!, had = c.docs[key]
-                        if (had?.rev ?? 0) != w["baseRev"]?.looseInt ?? 0 { return ["key": .string(key), "ok": false, "current": ["key": .string(key), "rev": JSON(had?.rev ?? 0), "value": had?.value ?? .null]] }
-                        c.docs[key] = ((had?.rev ?? 0) + 1, w["value"] ?? .null)
-                        return ["key": .string(key), "ok": true, "rev": JSON((had?.rev ?? 0) + 1)]
-                    }
-                }
-                return .text(JSON.object(["results": .array(results)]).serialized)
-            }
-            if r.path.hasSuffix("/datastoreMeta") { return cloud.withLock { c in c.libraries += 1; return .text(JSON.object(["result": .array(c.films.map { [.string($0.key), JSON($0.value)] })]).serialized) } }
-            if r.path.hasSuffix("/datastoreGet") { return cloud.withLock { c in .text(JSON.object(["result": .array(c.films.map { film($0.key, $0.value) })]).serialized) } }
-            // The Stremio account's one addon, here too.
-            if r.path.hasSuffix("/addonCollectionGet") {
-                let addon: JSON = ["transportUrl": .string("http://\(r.headers["host"] ?? "")/manifest.json"), "manifest": ["id": "here", "name": "Here", "version": "1.0.0", "types": ["movie", "series"], "resources": ["catalog", "meta"], "catalogs": [["type": "movie", "id": "top", "name": "Top"]]]]
-                return .text(JSON.object(["result": ["addons": [addon]]]).serialized)
-            }
-            if r.path.contains("/catalog/movie/top") { return .text(#"{"metas":[{"id":"tt9","type":"movie","name":"x"}]}"#) }
-            return .text("{}", status: 404)
         }
-    }
 
-    private func signIn(_ store: Store, _ secrets: Store) {
-        store.set("sam", for: "harborUser"); store.set("acct-1", for: "harborUserId"); store.set(encodeRoster([me, other, child]), for: "roster")
-        for (k, v) in ["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": key] { secrets.set(v, for: k) }
-    }
-
-    private func phone(_ web: Loopback, on p: Profile) async throws -> AppModel {
-        let app = try await enters(web, p)
-        try await until { app.phase == .main && app.browse != nil && app.libraryOf != nil && !app.homeLoading }
-        return app
-    }
-
-    private func enters(_ web: Loopback, _ p: Profile) async throws -> AppModel {
-        let store = DefaultsStore(try #require(UserDefaults(suiteName: "opened-\(UUID().uuidString)"))), secrets = MemoryStore()
-        signIn(store, secrets)
-        let app = AppModel(environment: ["HARBOR_SERVICE_URL": web.origin, "HARBOR_DEV_OUTSIDE": web.origin, "HARBOR_DEV_LANGUAGE": "en"], store: store, secrets: secrets)
-        try await until { app.accountRead > 0 }
-        app.enter(p)
-        return app
-    }
-
-    private struct TV { let account: HarborAccount, vault: Vault }
-    private func tv(_ web: Loopback) async throws -> TV {
-        let store = MemoryStore(), secrets = MemoryStore()
-        signIn(store, secrets)
-        let account = HarborAccount(store: store, secrets: secrets, api: web.origin), vault = Vault(store: store, secrets: secrets, harbor: account)
-        await vault.ingest(try await account.state())
-        return TV(account: account, vault: vault)
-    }
-
-    private func until(_ done: () -> Bool) async throws { while !done() { try await Task.sleep(for: .milliseconds(10)) } }
-
-    private func watch(_ id: String, _ ms: Int, _ p: Profile, _ tv: TV) async {
-        let t = nowMs()
-        #expect(await tv.vault.keep(p.syncId, VaultEdit.of(OwnProgress.make(id: id, type: "movie", name: id, poster: nil, videoId: id, offsetMs: ms, durationMs: 6_000_000, point: nil, now: t), now: t)))
-        await tv.vault.sendAllWaiting()
-    }
-
-    /// Without a Stremio login, a child's, and one that has its own library on the owner's login.
-    @Test func whatWasWatchedOnTheTVIsThere() async throws {
-        let web = try await serve(), set = try await tv(web)
-        // Without settings of its own a child has the owner's: each gets another value here.
-        for (p, step) in [(me, 45), (child, 60)] {
-            let app = try await phone(web, on: p)
-            #expect(app.home.continueWatching.isEmpty && app.watchedFilms.isEmpty)
-            await watch("tt100", 1_200_000, p, set)
-            _ = await set.vault.keep(p.syncId, [.marks(id: "tt200", episodes: [], on: true, t: nowMs())])
-            #expect(await VaultProfileSettings(vault: set.vault).write(p.syncId, ["seekForwardStepSec": JSON(step)]))
-            #expect(app.setting("seekForwardStepSec")?.looseInt != step)
-            let states = cloud.withLock { $0.states }
+        @Test func aStremioLibraryIsReadAgainAndAHeldRowStays() async throws {
+            cloud.withLock { $0.films = ["tt1": 1_000_000, "tt2": 2_000_000, "tt3": 3_000_000] }
+            let web = try await serve(), set = try await house.tv(web)
+            #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
+            let app = try await phone(web, on: me)
+            #expect(app.activeKey == "k" && app.home.continueWatching.map(\.id) == ["tt3", "tt2", "tt1"])
+            app.home.rows = [ShelfRow(id: "r", title: "r", addon: nil, type: "movie", items: [TitleRef(id: "tt9", type: "movie", name: "x")], key: "r")]
+            // Nothing changed: nothing is drawn anew.
+            let before = app.home
             await app.openedAgain()
-            try await until { !app.homeLoading && !app.watchedFilms.isEmpty && (p.kid || !app.home.continueWatching.isEmpty) }
-            #expect(cloud.withLock { $0.states } == states + 1)
-            // A child has only what is known to be for its age, and nothing says so here.
-            if !p.kid { #expect(app.home.continueWatching.map(\.id) == ["tt100"] && app.home.continueWatching.first?.offsetMs == 1_200_000) }
-            #expect(app.watchedFilms == ["tt200"] && app.setting("seekForwardStepSec")?.looseInt == step)
+            #expect(app.home == before)
+            var still = Stillness.all
+            app.keepsStill = { _ in still }
+            cloud.withLock { $0.films = ["tt1": 4_500_000, "tt2": 2_000_000, "tt3": 5_000_000, "tt4": 4_000_000]; $0.over = ["tt3"] }
+            await app.openedAgain()
+            #expect(app.home == before && app.owesHome && app.library.count == 4)
+            still = .inPlace
+            app.settleHome()
+            try await until { app.home != before }
+            #expect(app.home.continueWatching.map(\.id) == ["tt3", "tt2", "tt1"] && app.home.continueWatching.last?.offsetMs == 4_500_000 && app.owesHome)
+            // Seen to its end on the TV: pressed here it starts over.
+            #expect(app.home.continueWatching.first?.offsetMs == 0)
+            still = .free
+            app.settleHome()
+            try await until { !app.owesHome }
+            #expect(app.home.continueWatching.map(\.id) == ["tt1", "tt4", "tt2"] && app.home.rows.count == 1)
         }
-    }
 
-    @Test func aStremioLibraryIsReadAgainAndAHeldRowStays() async throws {
-        cloud.withLock { $0.films = ["tt1": 1_000_000, "tt2": 2_000_000, "tt3": 3_000_000] }
-        let web = try await serve(), set = try await tv(web)
-        #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
-        let app = try await phone(web, on: me)
-        #expect(app.activeKey == "k" && app.home.continueWatching.map(\.id) == ["tt3", "tt2", "tt1"])
-        app.home.rows = [ShelfRow(id: "r", title: "r", addon: nil, type: "movie", items: [TitleRef(id: "tt9", type: "movie", name: "x")], key: "r")]
-        // Nothing changed: nothing is drawn anew.
-        let before = app.home
-        await app.openedAgain()
-        #expect(app.home == before)
-        var still = Stillness.all
-        app.keepsStill = { _ in still }
-        cloud.withLock { $0.films = ["tt1": 4_500_000, "tt2": 2_000_000, "tt4": 4_000_000] }
-        await app.openedAgain()
-        #expect(app.home == before && app.owesHome && app.library.count == 3)
-        still = .inPlace
-        app.settleHome()
-        try await until { app.home != before }
-        #expect(app.home.continueWatching.map(\.id) == ["tt3", "tt2", "tt1"] && app.home.continueWatching.last?.offsetMs == 4_500_000 && app.owesHome)
-        still = .free
-        app.settleHome()
-        try await until { !app.owesHome }
-        #expect(app.home.continueWatching.map(\.id) == ["tt1", "tt4", "tt2"] && app.home.rows.count == 1)
-    }
-
-    /// Left soon after a start: Home was still on its way ("/catalog/"), or stood while what follows it went on ("/meta/series/").
-    @Test(arguments: ["/catalog/", "/meta/series/"]) func leftRightAfterAStartItIsReadToo(_ part: String) async throws {
-        cloud.withLock { $0.films = ["tt1": 1_000_000, "tt7": 2_000_000]; $0.holds = part }
-        let web = try await serve(), set = try await tv(web)
-        #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
-        #expect(await VaultProfileSettings(vault: set.vault).write(me.syncId, ["homeNewEpisodes": true]))
-        let app = try await enters(web, me)
-        try await until { cloud.withLock { $0.waiting } > 0 }
-        #expect(app.homeLoading && app.homeStands == (part != "/catalog/"))
-        let states = cloud.withLock { $0.films["tt2"] = 3_000_000; return $0.states }
-        let opened = Task { await app.openedAgain() }
-        if part == "/catalog/" {
-            try await until { cloud.withLock { $0.states } > states }
+        /// Left soon after a start: Home was still on its way ("/catalog/"), or stood while what follows it went on ("/meta/series/").
+        @Test(arguments: ["/catalog/", "/meta/series/"]) func leftRightAfterAStartItIsReadToo(_ part: String) async throws {
+            cloud.withLock { $0.films = ["tt1": 1_000_000, "tt7": 2_000_000]; $0.holds = part }
+            let web = try await serve(), set = try await house.tv(web)
+            #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
+            #expect(await VaultProfileSettings(vault: set.vault).write(me.syncId, ["homeNewEpisodes": true]))
+            let app = try await house.enters(web, me)
+            try await until { cloud.withLock { $0.waiting } > 0 }
+            #expect(app.homeLoading && app.homeStands == (part != "/catalog/"))
+            let states = cloud.withLock { $0.films["tt2"] = 3_000_000; return $0.states }
+            let opened = Task { await app.openedAgain() }
+            if part == "/catalog/" {
+                try await until { cloud.withLock { $0.states } > states }
+                cloud.withLock { $0.holds = nil }
+            }
+            await opened.value
+            #expect(app.home.continueWatching.map(\.id) == ["tt2", "tt7", "tt1"])
             cloud.withLock { $0.holds = nil }
+            try await until { !app.homeLoading }
+            #expect(app.home.continueWatching.map(\.id) == ["tt2", "tt7", "tt1"])
         }
-        await opened.value
-        #expect(app.home.continueWatching.map(\.id) == ["tt2", "tt7", "tt1"])
-        cloud.withLock { $0.holds = nil }
-        try await until { !app.homeLoading }
-        #expect(app.home.continueWatching.map(\.id) == ["tt2", "tt7", "tt1"])
-    }
 
-    @Test func oneOpeningAsksOnceAndNoneWhileOffline() async throws {
-        let web = try await serve(), app = try await phone(web, on: me), hours = Hours()
-        let r = Returning(front: true, rule: ComingBack(sleep: { try await hours.sleep($0) }), now: { hours.now }, .of(app))
-        let before = cloud.withLock { $0.states }
-        r.leaves()
-        await hours.pass(.seconds(2))
-        r.opens()
-        await hours.pass(.seconds(2))
-        #expect(cloud.withLock { $0.states } == before)
-        r.leaves()
-        await hours.pass(.seconds(60))
-        r.opens(); r.opens()
-        await hours.pass(.seconds(2))
-        try await until { cloud.withLock { $0.states } > before }
-        try await until { !app.homeLoading }
-        #expect(cloud.withLock { $0.states } == before + 1)
-        // The service doesn't answer: nothing is said, and nothing goes.
-        cloud.withLock { $0.down = true }
-        let home = app.home, settings = app.settings
-        await app.openedAgain()
-        try await until { !app.homeLoading }
-        #expect(app.saying == nil && app.home == home && app.settings == settings && app.phase == .main && app.harbor.signedIn)
-    }
+        @Test func oneOpeningAsksOnceAndNoneWhileOffline() async throws {
+            let web = try await serve(), app = try await phone(web, on: me), hours = Hours()
+            let r = Returning(front: true, rule: ComingBack(sleep: { try await hours.sleep($0) }), now: { hours.now }, .of(app))
+            let before = cloud.withLock { $0.states }
+            r.leaves()
+            await hours.pass(.seconds(2))
+            r.opens()
+            await hours.pass(.seconds(2))
+            #expect(cloud.withLock { $0.states } == before)
+            r.leaves()
+            await hours.pass(.seconds(60))
+            r.opens(); r.opens()
+            await hours.pass(.seconds(2))
+            try await until { cloud.withLock { $0.states } > before }
+            try await until { !app.homeLoading }
+            // A second one would have come by now.
+            await hours.pass(.seconds(5))
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(cloud.withLock { $0.states } == before + 1)
+            // The service doesn't answer: nothing is said, and nothing goes.
+            cloud.withLock { $0.down = true }
+            let home = app.home, settings = app.settings
+            await app.openedAgain()
+            try await until { !app.homeLoading }
+            #expect(app.saying == nil && app.home == home && app.settings == settings && app.phase == .main && app.harbor.signedIn)
+        }
 
-    @Test func anotherProfileMeanwhileGetsNothingOfTheFirst() async throws {
-        let web = try await serve(), set = try await tv(web), app = try await phone(web, on: me)
-        await watch("tt100", 1_200_000, me, set)
-        _ = await set.vault.keep(me.syncId, [.marks(id: "tt200", episodes: [], on: true, t: nowMs())])
-        #expect(await VaultProfileSettings(vault: set.vault).write(other.syncId, ["seekForwardStepSec": 20]))
-        #expect(await VaultProfileSettings(vault: set.vault).write(me.syncId, ["seekForwardStepSec": 45]))
-        let states = cloud.withLock { $0.states }
-        cloud.withLock { $0.held = true }
-        let opened = Task { await app.openedAgain() }
-        try await until { cloud.withLock { $0.states } > states }
-        app.enter(other)
-        cloud.withLock { $0.held = false }
-        await opened.value
-        try await until { app.phase == .main && app.browse != nil && !app.homeLoading && app.libraryOf?.hasPrefix(other.syncId) == true }
-        #expect(app.active?.syncId == other.syncId && app.watchedFilms.isEmpty && app.home.continueWatching.isEmpty && app.library.isEmpty)
-        #expect(app.setting("seekForwardStepSec") != 45)
-    }
+        /// The Library page has what Home has, without a request of its own; what hasn't changed isn't fetched.
+        @Test func anOpeningReadsTheLibraryOnce() async throws {
+            cloud.withLock { $0.films = ["tt1": 1_000_000, "tt2": 2_000_000] }
+            let web = try await serve(), set = try await house.tv(web)
+            #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
+            let app = try await phone(web, on: me)
+            try await until { app.browse?.libraryState == .ready }
+            func asked() -> [Int] { cloud.withLock { [$0.libraries, $0.gets] } }
+            let before = asked()
+            #expect(before == [1, 1])
+            await app.openedAgain()
+            #expect(asked() == [2, 1])
+            cloud.withLock { $0.films["tt1"] = 3_000_000 }
+            await app.openedAgain()
+            #expect(asked() == [3, 2] && app.home.continueWatching.map(\.id) == ["tt1", "tt2"])
+            try await until { app.browse?.library.history.first?.item.state?.timeOffset == 3_000_000 }
+            #expect(asked() == [3, 2])
+        }
 
-    /// "Who's watching" every quarter of an hour: asked as Harbor is opened, and never over a film.
-    @Test func whoIsWatchingIsAskedOnceItsTimeIsUp() async throws {
-        let web = try await serve(), app = try await phone(web, on: me), deeds = Returning.Deeds.of(app)
-        deeds.opened()
-        #expect(app.phase == .main)
-        WhoPrompt(app.store).keep(interval: "15m")
-        deeds.opened()
-        #expect(app.phase == .main)
-        WhoPrompt(app.store).chose(me.syncId, now: nowMs() - 16 * 60_000)
-        plays(app)
-        deeds.opened()
-        #expect(app.phase == .main && !deeds.may())
-        app.closePlayer()
-        #expect(deeds.may())
-        deeds.opened()
-        try await until { app.phase == .who }
-    }
+        /// The library was asked for, then a film went on here: the answer from before doesn't take that back.
+        @Test func whatIsWatchedMeanwhileStays() async throws {
+            cloud.withLock { $0.films = ["tt1": 1_000_000] }
+            let web = try await serve(), set = try await house.tv(web)
+            #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
+            let app = try await phone(web, on: me)
+            cloud.withLock { $0.holds = "/datastoreMeta" }
+            let read = Task { await app.readLibraryAgain() }
+            try await until { cloud.withLock { $0.waiting } > 0 }
+            app.keepPlace(PlaceNow(id: "tt1", type: "movie", name: "tt1", poster: nil, videoId: "tt1", offsetMs: 2_000_000, durationMs: 6_000_000, t: nowMs()), videos: nil, resting: false)
+            await app.progressSaved()
+            cloud.withLock { $0.holds = nil }
+            await read.value
+            #expect(app.library.first?.state?.timeOffset == 2_000_000 && app.home.continueWatching.first?.offsetMs == 2_000_000)
+        }
 
-    /// A held child's way out is its parent's PIN, however often Harbor is opened over the question.
-    @Test func aHeldChildStaysWhereItIs() async throws {
-        let web = try await serve(), app = try await phone(web, on: child), deeds = Returning.Deeds.of(app)
-        app.pins.set(PinStore.parent(child.syncId), "1234")
-        WhoPrompt(app.store).keep(interval: "15m")
-        WhoPrompt(app.store).chose(child.syncId, now: nowMs() - 16 * 60_000)
-        for _ in 0..<3 { deeds.opened() }
-        #expect(app.phase == .main && app.active?.syncId == child.syncId && app.center.asksParent)
+        @Test func anOpeningIsThroughOnceHomeStands() async throws {
+            let web = try await serve(), app = try await phone(web, on: me)
+            app.home.rows = []
+            cloud.withLock { $0.holds = "/catalog/" }
+            var through = false
+            let opened = Task { await app.openedAgain(); through = true }
+            try await until { cloud.withLock { $0.waiting } > 0 }
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(!through)
+            cloud.withLock { $0.holds = nil }
+            await opened.value
+            #expect(app.homeStands && app.home.rows.count == 2)
+        }
+
+        /// Home loaded anew for a change elsewhere: its rows wait for the hand, and its picture for the trailer in it.
+        @Test func aLoadNobodyAskedForWaitsForTheHand() async throws {
+            let web = try await serve(), app = try await phone(web, on: me)
+            func rows() -> [[String]] { app.home.rows.map { $0.items.map(\.id) } }
+            func loads(_ byItself: Bool) async throws {
+                let n = app.homeLoads
+                app.refreshHome(byItself: byItself)
+                try await until { app.homeLoads > n && !app.homeLoading }
+            }
+            #expect(rows() == [["tt9"], ["tt8"]] && app.home.hero.map(\.id) == ["tt9"])
+            var still = Stillness.inPlace
+            app.keepsStill = { _ in still }
+            cloud.withLock { $0.row = ["tt10"] }
+            try await loads(true)
+            #expect(rows() == [["tt9"], ["tt8"]] && app.owesRows)
+            app.settleHome()
+            try await Task.sleep(for: .milliseconds(100))
+            #expect(rows() == [["tt9"], ["tt8"]] && app.owesRows)
+            still = .free; app.heroPlays = true
+            app.settleHome()
+            try await until { !app.owesRows }
+            #expect(rows() == [["tt10"], ["tt8"]] && app.home.hero.map(\.id) == ["tt9"])
+            app.heroPlays = false
+            try await until { app.home.hero.map(\.id) == ["tt10"] }
+            #expect(HomeContent.cached(me.syncId)?.rows == app.home.rows)
+            // Pulled down, or by a press in Settings: at once.
+            still = .all
+            cloud.withLock { $0.row = ["tt11"] }
+            try await loads(false)
+            #expect(rows() == [["tt11"], ["tt8"]] && !app.owesRows)
+        }
+
+        @Test func anotherProfileMeanwhileGetsNothingOfTheFirst() async throws {
+            let web = try await serve(), set = try await house.tv(web), app = try await phone(web, on: me)
+            await house.watch("tt100", 1_200_000, me, set)
+            _ = await set.vault.keep(me.syncId, [.marks(id: "tt200", episodes: [], on: true, t: nowMs())])
+            #expect(await VaultProfileSettings(vault: set.vault).write(other.syncId, ["seekForwardStepSec": 20]))
+            #expect(await VaultProfileSettings(vault: set.vault).write(me.syncId, ["seekForwardStepSec": 45]))
+            let states = cloud.withLock { $0.states }
+            cloud.withLock { $0.held = true }
+            let opened = Task { await app.openedAgain() }
+            try await until { cloud.withLock { $0.states } > states }
+            app.enter(other)
+            cloud.withLock { $0.held = false }
+            await opened.value
+            try await until { app.phase == .main && app.browse != nil && !app.homeLoading && app.libraryOf?.hasPrefix(other.syncId) == true }
+            #expect(app.active?.syncId == other.syncId && app.watchedFilms.isEmpty && app.home.continueWatching.isEmpty && app.library.isEmpty)
+            #expect(app.setting("seekForwardStepSec") != 45)
+        }
+
+        /// "Who's watching" every quarter of an hour: asked as Harbor is opened, and never over a film.
+        @Test func whoIsWatchingIsAskedOnceItsTimeIsUp() async throws {
+            let web = try await serve(), app = try await phone(web, on: me), deeds = Returning.Deeds.of(app)
+            deeds.opened()
+            #expect(app.phase == .main)
+            WhoPrompt(app.store).keep(interval: "15m")
+            deeds.opened()
+            #expect(app.phase == .main)
+            WhoPrompt(app.store).chose(me.syncId, now: nowMs() - 16 * 60_000)
+            plays(app)
+            deeds.opened()
+            #expect(app.phase == .main && !deeds.may())
+            app.closePlayer()
+            #expect(deeds.may())
+            deeds.opened()
+            try await until { app.phase == .who }
+        }
+
+        /// The limit's page stands in place of the tabs: the question would wait behind it.
+        @Test func whoseTimeIsUpIsNotAskedWhoTheyAre() async throws {
+            let web = try await serve(), app = try await phone(web, on: child)
+            app.pins.set(PinStore.parent(child.syncId), "1234")
+            WhoPrompt(app.store).keep(interval: "15m")
+            WhoPrompt(app.store).chose(child.syncId, now: nowMs() - 16 * 60_000)
+            var over = true
+            let deeds = Returning.Deeds.of(app) { over }
+            deeds.opened()
+            #expect(app.phase == .main && !app.center.asksParent)
+            over = false
+            deeds.opened()
+            #expect(app.center.asksParent)
+        }
+
+        /// A held child's way out is its parent's PIN, however often Harbor is opened over the question.
+        @Test func aHeldChildStaysWhereItIs() async throws {
+            let web = try await serve(), app = try await phone(web, on: child), deeds = Returning.Deeds.of(app)
+            app.pins.set(PinStore.parent(child.syncId), "1234")
+            WhoPrompt(app.store).keep(interval: "15m")
+            WhoPrompt(app.store).chose(child.syncId, now: nowMs() - 16 * 60_000)
+            for _ in 0..<3 { deeds.opened() }
+            #expect(app.phase == .main && app.active?.syncId == child.syncId && app.center.asksParent)
+        }
     }
 }

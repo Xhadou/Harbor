@@ -78,10 +78,10 @@ extension AppModel {
     }
 
     /// Home's parts that a setting changes without loading it anew.
-    func homeFollows(_ keys: Set<String>) {
+    func homeFollows(_ keys: Set<String>, byItself: Bool = false) {
         if !keys.isDisjoint(with: ["cwAdvanceNext", "cwHideCaughtUp", "animeCwEnd", "cwSources"]) { refreshContinue() }
         if keys.contains("cwSnapshotRetentionDays") { frames.kept.tidy(days: KeptFrames.days(settings), now: nowMs()); framesChanged() }
-        if keys.contains("homeNewEpisodes"), let p = active { Task { await findNewEpisodes(p) } }
+        if keys.contains("homeNewEpisodes"), let p = active { Task { await findNewEpisodes(p, byItself: byItself) } }
     }
 
     /// The cards ask for their pictures again.
@@ -89,7 +89,8 @@ extension AppModel {
 
     // MARK: New episodes
 
-    func findNewEpisodes(_ p: Profile) async {
+    /// `anew`: the shows' pages are asked for whatever their age.
+    func findNewEpisodes(_ p: Profile, byItself: Bool = false, anew: Bool = false) async {
         frames.kept.tidy(days: KeptFrames.days(settings), now: nowMs())
         guard flag("homeNewEpisodes"), !p.kid, !homeArrangement.hidden.contains("new-episodes") else {
             if !newEpisodes.isEmpty { withAnimation(Motion.quick) { newEpisodes = [] } }
@@ -97,19 +98,20 @@ extension AppModel {
         }
         let places = privateWatching ? await vault.privatePlaces(p.syncId) : library.filter { !$0.removed || $0.temp }
         let shows = Array(places.filter { $0.type == "series" && $0.id.hasPrefix("tt") && $0.state?.lastWatched ?? $0.mtime != "" }.prefix(NewEpisodes.maxSeries))
-        let pages = await showPages(shows)
+        let pages = await showPages(shows, anew: anew)
         var seen: [String: Set<String>] = [:]
         for s in shows { if let m = pages[s.id] { seen[s.id] = await watched(m, place: s).episodes } }
         let gone = NewEpisodes.dismissed(store, owner: p.syncId)
         let watched = seen
         let found = await NewEpisodes.find(shows, now: nowMs(), episodesOf: { i in pages[i.id].map { ShowEpisodes(videos: $0.videos, poster: $0.poster) } }) { @Sendable i, _ in watched[i.id] ?? [] }
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { newEpisodes = found.filter { !gone.contains($0.key) } }
+        show(found.filter { !gone.contains($0.key) }, byItself: byItself)
     }
 
     func dismissEpisodes(_ keys: [String]) {
         guard let p = active else { return }
         NewEpisodes.dismiss(store, owner: p.syncId, keys: keys)
+        owedEpisodes?.removeAll { keys.contains($0.key) }
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { newEpisodes.removeAll { keys.contains($0.key) } }
     }
 
