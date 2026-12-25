@@ -34,8 +34,12 @@ final class ContinueFacts {
     func played(_ r: PlaybackRequest) {
         guard let p = app.active, app.profiles.count > 1, !r.isChannel, !r.isPlaylistFilm, !AppModel.isCloudFile(r.title.id), watchers[r.title.id] != p.syncId else { return }
         watchers[r.title.id] = p.syncId
-        let vault = app.vault, id = r.title.id, who = p.syncId
-        Task { _ = try? await vault.recordWatchedBy(who, title: id) }
+        let vault = app.vault, watching = app.watching, id = r.title.id, who = p.syncId, t = nowMs()
+        Task {
+            do { _ = try await vault.recordWatchedBy(who, title: id, at: t) } catch where isPhoneLocked(error) {
+                watching.owe("by \(id)") { do { _ = try await vault.recordWatchedBy(who, title: id, at: t) } catch { return !mayPassLater(error) }; return true }
+            } catch {}
+        }
     }
 
     func learn(_ items: [ContinueItem]) async {

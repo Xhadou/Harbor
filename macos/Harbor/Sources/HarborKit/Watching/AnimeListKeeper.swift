@@ -14,6 +14,7 @@ public enum ListSync: Hashable, Sendable {
 
 public actor AnimeListKeeper {
     private let trackers: Trackers
+    private let store: Store
     private let finished: FinishedEpisodes
     private let sleep: @Sendable (Int) async throws -> Void
     private let said: @Sendable (Tracker, ListSync) -> Void
@@ -22,7 +23,35 @@ public actor AnimeListKeeper {
 
     public init(_ trackers: Trackers, store: Store, sleep: @escaping @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .milliseconds($0)) },
                 said: @escaping @Sendable (Tracker, ListSync) -> Void) {
-        self.trackers = trackers; finished = FinishedEpisodes(store); self.sleep = sleep; self.said = said
+        self.trackers = trackers; self.store = store; finished = FinishedEpisodes(store); self.sleep = sleep; self.said = said
+    }
+
+    /// What a list wasn't told because the phone was locked and its connection had to be renewed. It waits over a restart, too.
+    private struct Waiting: Codable, Hashable {
+        var profile, tracker: String
+        /// Episode 0: the title is being watched, no more.
+        var at: AnimeAt
+        var title: String, rewatches: Bool
+    }
+    private static let waitingKey = "animeLists.waiting.v1", mostWaiting = 50
+
+    private var waiting: [Waiting] {
+        get { store.string(Self.waitingKey).flatMap { try? JSONDecoder().decode([Waiting].self, from: Data($0.utf8)) } ?? [] }
+        set {
+            if newValue.isEmpty { store.remove(Self.waitingKey) } else if let d = try? JSONEncoder().encode(newValue.suffix(Self.mostWaiting)) { store.set(String(decoding: d, as: UTF8.self), for: Self.waitingKey) }
+        }
+    }
+
+    private func keep(_ w: Waiting) { if !waiting.contains(w) { waiting.append(w) } }
+    private func settle(_ w: Waiting) { if waiting.contains(w) { waiting.removeAll { $0 == w } } }
+
+    /// Tells the lists what they weren't told, each once. True when nothing of the profile's is left.
+    public func sendWaiting(_ profile: String) async -> Bool {
+        for w in waiting where w.profile == profile {
+            guard let t = Tracker(rawValue: w.tracker), !(await trackers.shut) else { continue }
+            if w.at.episode > 0 { await watched(profile, t, w.at, title: w.title, countRewatches: w.rewatches, tries: [0]) } else { settle(w); await watching(profile, t, w.at.ids, title: w.title) }
+        }
+        return !waiting.contains { $0.profile == profile }
     }
 
     private struct State { var total = 0; var entry: ListEntry?; var media: MediaNode? }
@@ -63,19 +92,23 @@ public actor AnimeListKeeper {
             if t == .mal { _ = try await trackers.ask(profile, .mal, "PATCH", "/anime/\(id)/my_list_status", form: [("status", "watching")]) }
             else { _ = try await aniList(profile, AniListQueries.saveStatus, ["mediaId": JSON(id), "status": "CURRENT"]) }
             said(t, .watching(title: title))
-        } catch { marked.remove("\(profile)|\(t.name)|\(id)") }
+        } catch {
+            marked.remove("\(profile)|\(t.name)|\(id)")
+            if await trackers.shut { keep(.init(profile: profile, tracker: t.rawValue, at: AnimeAt(ids: ids, episode: 0), title: title, rewatches: false)) }
+        }
     }
 
-    /// The episode as the entry's progress. What can't be reached is tried again a few times.
-    public func watched(_ profile: String, _ t: Tracker, _ at: AnimeAt, title: String, countRewatches: Bool) async {
+    /// The episode as the entry's progress. What can't be reached is tried again a few times; on a locked phone it waits for that to be opened.
+    public func watched(_ profile: String, _ t: Tracker, _ at: AnimeAt, title: String, countRewatches: Bool, tries: [Int] = [0, 3_000, 15_000, 60_000]) async {
         guard let id = at.ids.on(t), at.episode >= 1 else { return }
         let flight = "\(profile)|\(t.name)|\(id)|\(at.episode)"
         guard busy.insert(flight).inserted else { return }
         defer { busy.remove(flight) }
-        for wait in [0, 3_000, 15_000, 60_000] {
+        let mine = Waiting(profile: profile, tracker: t.rawValue, at: at, title: title, rewatches: countRewatches)
+        for wait in tries {
             if wait > 0, (try? await sleep(wait)) == nil { return }
-            guard await trackers.session(profile, t) != nil else { return }
-            if await write(profile, t, id, at, title, countRewatches) { return }
+            guard await trackers.session(profile, t) != nil, await !write(profile, t, id, at, title, countRewatches) else { return settle(mine) }
+            if await trackers.shut { keep(mine) }
         }
     }
 

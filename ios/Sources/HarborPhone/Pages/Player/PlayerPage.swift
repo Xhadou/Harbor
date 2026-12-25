@@ -67,6 +67,21 @@ struct PlayerPage: View {
     }
 }
 
+/// Counts the lines of what is said while the controls need to know. A view of its own: the stage isn't drawn again for each cue.
+private struct CueMeter: View {
+    let model: PlayerModel, room: CGSize, on: Bool
+    @Binding var lines: Int
+    @State private var last: BarsRoom.Said?
+
+    var body: some View {
+        Color.clear.onChange(of: on ? BarsRoom.Cue(model, room) : nil, initial: true) { _, cue in
+            let said = cue?.said
+            if let said, case let now = said.kept(lines, since: last), now != lines { lines = now }
+            last = said
+        }
+    }
+}
+
 /// The picture and what stands over it.
 struct PlayerStage: View {
     let model: PlayerModel
@@ -117,8 +132,7 @@ struct PlayerStage: View {
         .modifier(RateKeeper(model: model))
         .onChange(of: bars ? stands.cover : 0) { model.coverShare = $1 }
         .onChange(of: bars ? stands.shrink : 1, initial: true) { model.subtitleShrink = $1 }
-        .onChange(of: BarsRoom.said(model, room), initial: true) { lines = $1.kept(lines, since: $0, up: bars) }
-        .onChange(of: bars) { if !$1 { lines = max(2, BarsRoom.said(model, room).lines) } }
+        .background { CueMeter(model: model, room: room, on: bars, lines: $lines) }
         .onChange(of: bars && drawn == 0, initial: true) { model.input.bars(up: $1, model) }
         .foregroundStyle(Theme.ink)
         .animation(quick, value: covered)

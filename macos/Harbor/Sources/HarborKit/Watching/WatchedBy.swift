@@ -44,8 +44,8 @@ extension Vault {
     public func watchedBy() -> [String: String] { WatchedBy.read(open("account", "sealed.watchedby")?.object) }
 
     /// False when this Mac can't seal for the account.
-    public func recordWatchedBy(_ syncId: String, title: String) async throws -> Bool {
-        let t = now()
+    public func recordWatchedBy(_ syncId: String, title: String, at t: Int? = nil) async throws -> Bool {
+        let t = t ?? now()
         return try await editSealedIf("account", "sealed.watchedby") { WatchedBy.note(&$0, title: title, profile: syncId, at: t) }
     }
 }

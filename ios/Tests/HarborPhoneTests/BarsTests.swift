@@ -85,11 +85,12 @@ struct BarsRoomTests {
         let upright = BarsRoom.Said(lines: 9, wide: 402, line: 60), across = BarsRoom.Said(lines: 3, wide: 874, line: 60)
         var short = across, small = across
         short.lines = 1; small.line = 30; small.lines = 1
-        #expect(upright.kept(2, since: upright, up: true) == 9)
-        #expect(across.kept(9, since: upright, up: true) == 3)
-        #expect(short.kept(3, since: across, up: true) == 3)
-        #expect(short.kept(3, since: across, up: false) == 2)
-        #expect(small.kept(3, since: across, up: true) == 2)
+        #expect(upright.kept(2, since: nil) == 9)
+        #expect(across.kept(9, since: upright) == 3)
+        #expect(short.kept(3, since: across) == 3)
+        // The controls were away meanwhile.
+        #expect(short.kept(3, since: nil) == 2)
+        #expect(small.kept(3, since: across) == 2)
     }
 
     /// Another language stands over the first by a part of the screen, however small the words are.

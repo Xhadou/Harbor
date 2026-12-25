@@ -80,7 +80,8 @@ final class DownloadCenter {
         if host.folderPerTitle { dir.append(path: DownloadName.clean(title.name).isEmpty ? "download" : DownloadName.clean(title.name), directoryHint: .isDirectory) }
         let name = DownloadName.file(title: title.name, releaseInfo: title.releaseInfo, season: numbers?.0, episode: numbers?.1, label: label, ext: DownloadName.ext(of: from))
         let file = place ?? DownloadName.free(dir.appending(path: name)) { f in
-            all.contains { $0.path == f.path } || FileManager.default.fileExists(atPath: f.path)
+            // The part of one that isn't known any more is another download's, not the beginning of this one.
+            all.contains { $0.path == f.path } || [f.path, f.path + ".part"].contains { FileManager.default.fileExists(atPath: $0) }
         }
         var d = DownloadItem(id: UUID().uuidString, titleId: title.id, type: title.type, name: title.name, videoId: videoId, source: from, path: file.path, startedAt: nowMs())
         d.poster = title.poster; d.background = title.backdrop; d.logo = title.logoArt; d.releaseInfo = title.releaseInfo; d.genres = title.genres

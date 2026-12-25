@@ -88,22 +88,30 @@ extension BarsRoom {
     /// One line of subtitles: mpv reckons with 720 lines to the screen.
     static func line(_ size: Double, _ height: CGFloat) -> CGFloat { min(128, max(12.8, size)) / 720 * height }
 
-    /// What is said now, as large as the viewer wants it.
-    @MainActor static func said(_ model: PlayerModel, _ size: CGSize) -> Said {
-        let s = model.state, shape = s.videoWidth.flatMap { w in s.videoHeight.map { CGFloat(w) / CGFloat(max($0, 1)) } } ?? 0
-        // Words stay inside the picture.
-        let wide = shape > 0 && !model.fills ? min(size.width, size.height * shape) : size.width, look = model.subtitleLook
-        // One with places of its own stays in them, and can say much more than stands at the foot.
-        return Said(lines: model.styledSubtitle ? 2 : lines(s.subtitleText, look, CGSize(width: wide, height: size.height)), wide: wide, line: line(look.size, size.height))
+    /// What is said now, and what its lines depend on.
+    struct Cue: Equatable {
+        let text: String, look: SubtitleLook, wide: CGFloat, height: CGFloat
+
+        @MainActor init(_ model: PlayerModel, _ size: CGSize) {
+            let s = model.state, shape = s.videoWidth.flatMap { w in s.videoHeight.map { CGFloat(w) / CGFloat(max($0, 1)) } } ?? 0
+            // One with places of its own stays in them, and can say much more than stands at the foot.
+            text = model.styledSubtitle ? "" : s.subtitleText
+            look = model.subtitleLook; height = size.height
+            // Words stay inside the picture.
+            wide = shape > 0 && !model.fills ? min(size.width, size.height * shape) : size.width
+        }
+
+        /// As large as the viewer wants it.
+        var said: Said { Said(lines: lines(text, look, CGSize(width: wide, height: height)), wide: wide, line: line(look.size, height)) }
     }
 
     /// How many lines it takes, where a line is so wide and so tall.
     struct Said: Equatable {
         var lines: Int, wide: CGFloat, line: CGFloat
 
-        /// The lines room is made for, two at least. Never fewer than before while the controls are up, they would go up and
+        /// The lines room is made for, two at least. Never fewer than `old` had while the controls are up, they would go up and
         /// down with what is said; but before the phone was turned the same words took many more.
-        func kept(_ before: Int, since old: Said, up: Bool) -> Int { max(up && old.wide == wide && old.line == line ? before : 2, lines) }
+        func kept(_ before: Int, since old: Said?) -> Int { max(old?.wide == wide && old?.line == line ? before : 2, lines) }
     }
 
     /// Broken where they are too long for the picture, which keeps mpv's 25 of its 720 lines free at each side.
