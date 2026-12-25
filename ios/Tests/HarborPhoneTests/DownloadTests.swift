@@ -162,6 +162,23 @@ struct DownloadRuleTests {
         #expect(!DownloadHost.mayUseMobileData(MemoryStore()))
     }
 
+    /// What stands in for the connection and the room in a test run is no switch of a released app.
+    @Test func theTestSwitchesAreADevelopmentBuildsAlone() throws {
+        let set = ["HARBOR_DEV_NET": "mobile", "HARBOR_DEV_FREE": "7"], released = HarborEnvironment.withoutSwitches(set)
+        #expect(DownloadNet.said(set)?.rawValue == "mobile" && DownloadRoom.free(set) == 7)
+        #expect(DownloadNet.said(released) == nil && DownloadRoom.free(released) != 7)
+        // Nor does any other file of the phone read them past `HarborEnvironment`.
+        let sources = (0..<4).reduce(URL(filePath: #filePath)) { u, _ in u.deletingLastPathComponent() }.appending(path: "ios/Sources")
+        var files = 0
+        for part in ["HarborPhone", "PhonePlayer"] {
+            for case let f as URL in FileManager.default.enumerator(at: sources.appending(path: part), includingPropertiesForKeys: nil) ?? .init() where f.pathExtension == "swift" {
+                files += 1
+                #expect(try !String(contentsOf: f, encoding: .utf8).contains("processInfo.environment"), "\(f.lastPathComponent)")
+            }
+        }
+        #expect(files > 100)
+    }
+
     /// An address that ran out: the addon is asked again, and only the same file will do.
     @Test func theSameFileIsFoundUnderItsNewAddress() {
         func stream(_ url: String, _ file: String? = nil, _ size: Double? = nil, addon: String = "Ember") -> AddonStream {
