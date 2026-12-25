@@ -1,0 +1,31 @@
+name: windows-fonts
+# Measures which weights the system's fonts have in a page on Windows.
+on:
+  push:
+    branches: [windows-app]
+    paths: ["scripts/windows-fonts.html", ".github/workflows/windows-fonts.yml"]
+permissions:
+  contents: read
+jobs:
+  fonts:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - shell: pwsh
+        run: |
+          Get-ChildItem C:\Windows\Fonts\segoe*, C:\Windows\Fonts\Segui* | ForEach-Object Name
+          $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          $page = "file:///" + (Resolve-Path scripts/windows-fonts.html).Path.Replace('\', '/')
+          New-Item -ItemType Directory fonts | Out-Null
+          $flags = '--headless=new', '--disable-gpu', '--no-first-run', '--virtual-time-budget=5000', '--window-size=1500,700'
+          & $edge @flags "--user-data-dir=$env:RUNNER_TEMP\a" --dump-dom $page | Out-File fonts/dom.html
+          & $edge @flags "--user-data-dir=$env:RUNNER_TEMP\b" "--screenshot=$PWD\fonts\fonts.png" $page | Out-Null
+          Start-Sleep 5
+          Select-String -Path fonts/dom.html -Pattern ' \| (weight|axis) \| ' | ForEach-Object Line
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: harbor-fonts
+          path: fonts
+          retention-days: 7

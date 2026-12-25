@@ -104,7 +104,8 @@ function Get-Picture([IntPtr] $Window) {
   [void][Pages]::GetWindowRect($Window, [ref] $rect)
   $size = New-Object Drawing.Size ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
   if ($size.Width -lt 100 -or $size.Height -lt 100) { throw "the window is $size" }
-  $picture = New-Object Drawing.Bitmap $size.Width, $size.Height
+  # Without transparency: with it, CopyFromScreen leaves holes where the screen is 13,11,12.
+  $picture = New-Object Drawing.Bitmap $size.Width, $size.Height, ([Drawing.Imaging.PixelFormat]::Format24bppRgb)
   $canvas = [Drawing.Graphics]::FromImage($picture)
   try { $canvas.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $size) } finally { $canvas.Dispose() }
   return $picture
