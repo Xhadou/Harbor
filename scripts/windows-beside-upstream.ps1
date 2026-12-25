@@ -67,7 +67,10 @@ function Add-Link([string] $Scheme, [string] $Label, [string] $Exe) {
 function Get-Theirs {
   foreach ($path in $theirFiles) {
     if (-not (Test-Path $path)) { continue }
-    foreach ($file in @(Get-Item $path; Get-ChildItem $path -Recurse -Force)) {
+    $found = @(Get-Item $path)
+    # Asked about a file, -Recurse would look for its name in every folder beside it.
+    if ($found[0].PSIsContainer) { $found += Get-ChildItem $path -Recurse -Force }
+    foreach ($file in $found) {
       if ($file.PSIsContainer) { "folder $($file.FullName)" }
       else { "file $($file.FullName) $((Get-FileHash $file.FullName).Hash) $($file.LastWriteTimeUtc.Ticks)" }
     }
