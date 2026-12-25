@@ -30,7 +30,7 @@ import { useParental } from "@/lib/parental";
 import { useT } from "@/lib/i18n";
 import { useSearch } from "@/lib/search-context";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { placeShownForSearch } from "@/lib/search-sections";
 import { surpriseMe } from "@/lib/surprise-me";
 import { tmdbDiscover } from "@/lib/providers/tmdb";
@@ -237,7 +237,7 @@ export function EmptyState({
   const exhausted = items.length > 0 && (!wantMovies || movieDone) && (!wantSeries || tvDone);
 
   const placeShown = (navId: string) =>
-    placeShownForSearch(navId, settings.navCustomization.hidden, isMacDesktop());
+    placeShownForSearch(navId, settings.navCustomization.hidden, isHarborDesktop());
   const visibleJumps = JUMP_TARGETS.filter((j) => {
     if (j.parentalKey && hiddenTabs[j.parentalKey]) return false;
     return placeShown(j.view);

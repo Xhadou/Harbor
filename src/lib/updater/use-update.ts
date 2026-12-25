@@ -174,8 +174,8 @@ export async function checkForUpdate(manual = false): Promise<void> {
     // downloads it, swaps the app in place and relaunches, as Mac apps update. A release
     // without one keeps the link to its page.
     try {
-      const { isMacDesktop } = await import("@/lib/platform");
-      if (isMacDesktop()) {
+      const { isHarborDesktop } = await import("@/lib/platform");
+      if (isHarborDesktop()) {
         candidate = (await check({ timeout: NATIVE_CHECK_TIMEOUT_MS })) as UpdateHandle | null;
         if (!currentRequest(request, selected)) return;
         if (candidate && candidate.version === release.version) {
@@ -289,10 +289,10 @@ export async function downloadUpdate(): Promise<void> {
     clearStagedUpdate();
     return;
   }
-  const { isMacDesktop } = await import("@/lib/platform");
+  const { isHarborDesktop } = await import("@/lib/platform");
   // A second click, or a new check, may have arrived while that loaded.
   if (!currentRequest(request, selected) || state.status !== "available") return;
-  if (!handle && !isMacDesktop()) {
+  if (!handle && !isHarborDesktop()) {
     await openManualDownload();
     return;
   }

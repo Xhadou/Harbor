@@ -4,6 +4,7 @@ import { Info } from "./icons";
 import { useEffect, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
+import { offeredShaders } from "@/lib/player/hdr";
 import { SHADER_CATALOG } from "@/lib/player/shader-catalog";
 import { shaderDir } from "@/lib/shaders";
 import { smartPictureOn } from "@/views/player/hooks/use-anime4k";
@@ -144,7 +145,7 @@ export function ShadersPanel() {
           )}
         >
           {STAGE_SEQUENCE.map((stage) => {
-            const items = SHADER_CATALOG.filter((e) => e.stage === stage && !ANIME_IDS.has(e.id));
+            const items = offeredShaders().filter((e) => e.stage === stage && !ANIME_IDS.has(e.id));
             if (items.length === 0) return null;
             return (
               <SettingGroup key={stage} label={t(STAGE_LABEL[stage])}>

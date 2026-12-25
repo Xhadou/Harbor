@@ -53,7 +53,7 @@ import { setMovieWatchedWithConfirmation } from "@/lib/movie-watched-action";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { MyListSubmenu } from "./context-menu/my-list-submenu";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { smartPlayEpisode, titleInProgress } from "@/lib/smart-play";
 import { DropShowConfirmModal } from "@/components/drop-show-confirm-modal";
 import { getAnimeCanonicalId, getAnimeCwId } from "@/lib/anime-cw-ids";
@@ -422,7 +422,7 @@ export function ContextMenu() {
   // On macOS a title's menu opens with what the poster is for. Play resumes
   // where the title was left, or starts the episode the menu was opened on.
   if (
-    isMacDesktop() &&
+    isHarborDesktop() &&
     state.target.kind === "meta" &&
     !playerActions &&
     ["movie", "series", "anime"].includes(state.target.meta.type)

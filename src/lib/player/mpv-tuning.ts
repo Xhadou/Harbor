@@ -1,5 +1,6 @@
 import type { Settings } from "@/lib/settings";
 import { bufferMpvLines, bufferSizeFor } from "./buffer-profile";
+import { mapsHdrToSdr } from "./hdr";
 
 const QUALITY_LINES: Record<Settings["mpvQuality"], string[]> = {
   balanced: [],
@@ -45,7 +46,7 @@ export function compileMpvOptions(
   lines.push(...bufferMpvLines(bufferSizeFor(s), opts?.totalPhysBytes));
   if (s.mpvDownmixStereo) lines.push("audio-channels=stereo");
   if (s.audioDevice && s.audioDevice !== "auto") lines.push(`audio-device=${s.audioDevice}`);
-  if (s.playerDisplayPanel === "oled" && s.playerHdrToSdr) lines.push("target-contrast=inf");
+  if (s.playerDisplayPanel === "oled" && mapsHdrToSdr(s)) lines.push("target-contrast=inf");
   for (const [k, v] of Object.entries(s.mpvTweaks ?? {})) {
     if (v !== "" && v != null) lines.push(`${k}=${v}`);
   }

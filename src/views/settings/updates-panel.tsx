@@ -1,5 +1,5 @@
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { Section } from "./shared";
 import { BetaChannelRow, UpdatesRow } from "./advanced-panel";
 import { RollbackRow } from "./rollback-row";
@@ -21,7 +21,7 @@ export function UpdatesPanel() {
         <Section
           title={t("Updates")}
           subtitle={
-            isMacDesktop()
+            isHarborDesktop()
               ? t(
                   "Harbor checks its releases on GitHub for new versions. Nothing downloads until you choose to, and a dismissed update never nags you again.",
                 )
@@ -33,7 +33,7 @@ export function UpdatesPanel() {
           <UpdatesRow />
           <BetaChannelRow />
           <RollbackRow />
-          {!isMacDesktop() && <BuildFeedback />}
+          {!isHarborDesktop() && <BuildFeedback />}
         </Section>
       )}
 

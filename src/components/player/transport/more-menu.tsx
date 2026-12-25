@@ -28,7 +28,7 @@ import {
 } from "@/lib/player/more-menu-rows";
 import { setLayoutEditorOpen } from "@/lib/player/layout-editor";
 import { watchEscape, watchOutsideMouseDown } from "@/lib/player/overlay-dismiss";
-import { SHADER_CATALOG } from "@/lib/player/shader-catalog";
+import { offeredShaders } from "@/lib/player/hdr";
 import type { PlayerControlId } from "@/lib/player-chrome";
 import { useSettings } from "@/lib/settings";
 import { smartPictureOn } from "@/views/player/hooks/use-anime4k";
@@ -128,7 +128,7 @@ export function MoreMenu({
       canShade: !!ctx.onAnime4kMode,
       anime4kAvailable: !!ctx.anime4kAvailable,
       anime4kLabel: anime4k ? t(anime4k.label) : null,
-      hasInstalledShaders: SHADER_CATALOG.some((e) => settings.playerShaders?.[e.id]?.dir),
+      hasInstalledShaders: offeredShaders().some((e) => settings.playerShaders?.[e.id]?.dir),
       smartPicture: smartPictureOn(settings),
       download,
       canDownload: !!(

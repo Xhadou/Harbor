@@ -88,7 +88,7 @@ import { StremioLayout } from "./play-picker/stremio-layout";
 import { SourceDrawer } from "./play-picker/source-drawer";
 import { TierStrip } from "./play-picker/tier-strip";
 import { usePickHandler, type ResolvingSelection } from "./play-picker/use-pick-handler";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useActiveKid } from "@/lib/profiles";
 import { expandOriginalAudioLang } from "@/lib/player/audio-language";
 import { useAutoCandidates } from "./play-picker/use-auto-candidates";
@@ -1078,7 +1078,7 @@ export function PlayPicker({
   }
 
   if (noSourcesConfigured) {
-    return isMacDesktop() ? (
+    return isHarborDesktop() ? (
       <AddSourceDialog meta={meta} backdropSrc={backdropSrc} onCancel={backToDetail} />
     ) : (
       <NoSourcesConfiguredModal meta={meta} />

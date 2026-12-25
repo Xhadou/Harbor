@@ -6,7 +6,7 @@ import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
 import { useSettings } from "@/lib/settings";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useScrollMemory, type GridSpec } from "@/lib/view";
 
 const PAGE_CAP = 40;
@@ -69,7 +69,7 @@ export function GridView({ grid }: { grid: GridSpec }) {
         style={{
           // macOS: posters here are the size they are in the row this grid was opened from.
           gridTemplateColumns: `repeat(auto-fill, minmax(${
-            settings.rowCardStyle === "tv" && !kids ? TV_CARD_MIN : isMacDesktop() ? 168 : 150
+            settings.rowCardStyle === "tv" && !kids ? TV_CARD_MIN : isHarborDesktop() ? 168 : 150
           }px, 1fr))`,
         }}
       >

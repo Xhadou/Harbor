@@ -5,7 +5,7 @@ import { Row } from "@/components/row";
 import type { Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import type { NewEpisode } from "@/lib/new-episodes";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useView } from "@/lib/view";
 
 type Props = {
@@ -29,7 +29,7 @@ const EpisodeCard = memo(function EpisodeCard({
   const t = useT();
   const { openMeta, openPicker } = useView();
   const art = ep.still ?? ep.poster;
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const series: Meta = {
     id: ep.seriesId,
     type: "series",

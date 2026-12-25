@@ -1,4 +1,4 @@
-import { macFullscreenMode } from "@/lib/mac-chrome";
+import { desktopFullscreenMode } from "@/lib/mac-chrome";
 import { osClass } from "@/lib/platform";
 import { loadStoredSettings } from "@/lib/settings/load";
 
@@ -74,7 +74,10 @@ export function normalizeFullscreenMode(value: string | null | undefined): Fulls
 }
 
 export function fullscreenMode(): FullscreenMode {
-  return macFullscreenMode(normalizeFullscreenMode(loadStoredSettings().fullscreenMode), osClass());
+  return desktopFullscreenMode(
+    normalizeFullscreenMode(loadStoredSettings().fullscreenMode),
+    osClass(),
+  );
 }
 
 export function isBorderlessFullscreen(): boolean {

@@ -162,7 +162,7 @@ function harness(
     "@/lib/active-profile-id": { isNuvioProviderActive: () => false },
     "@/lib/dock-menu": { registerDockCard: () => () => {} },
     // These tests press the card the way every platform but macOS draws it.
-    "@/lib/platform": { isMacDesktop: () => false },
+    "@/lib/platform": { isHarborDesktop: () => false, isMacDesktop: () => false },
   };
   const load = (path: string) => {
     const mod = { exports: {} as any };

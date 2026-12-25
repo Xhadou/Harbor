@@ -42,7 +42,7 @@ function searchHarness() {
     "@/lib/settings": { useSettings: () => ({ settings: { aiSearchKey: "", aiGroqKey: "" } }) },
     "@/lib/profiles": { useProfiles: () => ({ activeProfile: { id: state.profile } }) },
     "@/lib/use-exit-presence": { useExitPresence: () => state },
-    "@/lib/platform": { isMacDesktop: () => false },
+    "@/lib/platform": { isHarborDesktop: () => false, isMacDesktop: () => false },
     "@/lib/use-window-fullscreen": { useWindowFullscreen: () => false },
     "./use-collection-hits": { useCollectionHits: () => [] },
     "./person-top-match": { matchPersonForQuery: () => null },

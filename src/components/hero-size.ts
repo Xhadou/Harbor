@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 
 /**
  * Height of the full-bleed hero: 78% of the window. `--mac-vh` is the viewport
@@ -12,5 +12,5 @@ export const HERO_FULL_HEIGHT = "h-[calc(78*var(--mac-vh,1vh))]";
  * ratings card, which is what the hero would show first; macOS only.
  */
 export function heroTrailerLeadIn(): number {
-  return isMacDesktop() ? 7 : 0;
+  return isHarborDesktop() ? 7 : 0;
 }

@@ -1,6 +1,6 @@
 import { DefaultAvatar } from "@/components/icons/default-avatar";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 
 export function AvatarRing({
   src,
@@ -20,7 +20,7 @@ export function AvatarRing({
       type="button"
       aria-label={t("Change your picture")}
       className={
-        isMacDesktop()
+        isHarborDesktop()
           ? // macOS: one ring in the person's colour, and nothing added to it under the pointer.
             "mac-avatar group relative shrink-0 overflow-hidden rounded-full"
           : `group relative shrink-0 overflow-hidden rounded-full ring-2 transition hover:ring-ink focus-visible:ring-ink ${color ? "border-[3px] ring-canvas" : "ring-edge-soft"}`

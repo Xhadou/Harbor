@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useEffect, useRef, useState } from "react";
 import {
   Award,
@@ -91,7 +91,7 @@ export function CardsTab() {
         value={layout}
         options={[
           { value: "poster", label: t("Poster") },
-          { value: "tv", label: isMacDesktop() ? t("Wide") : t("TV") },
+          { value: "tv", label: isHarborDesktop() ? t("Wide") : t("TV") },
         ]}
         onChange={(v) => setLayout(v as "poster" | "tv")}
       />
@@ -99,7 +99,7 @@ export function CardsTab() {
         title={
           layout === "poster"
             ? t("On the poster")
-            : isMacDesktop()
+            : isHarborDesktop()
               ? t("On the wide card")
               : t("On the TV")
         }

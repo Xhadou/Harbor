@@ -19,7 +19,7 @@ function switcherHarness() {
     "src/views/player/hooks/use-stream-switcher.ts",
     "useStreamSwitcher",
     {
-      "@/lib/platform": { isMacDesktop: () => true },
+      "@/lib/platform": { isHarborDesktop: () => true, isMacDesktop: () => true },
       "@/lib/player/playback-clock": {
         getPlaybackPosition: () => 0,
         usePlaybackFlag: () => false,

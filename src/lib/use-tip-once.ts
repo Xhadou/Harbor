@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useOnboarding } from "@/lib/onboarding";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useView } from "@/lib/view";
 
 /**
@@ -15,7 +15,7 @@ export function useTipOnce(
 ): { visible: boolean; close: () => void } {
   const { isDismissed, dismiss } = useOnboarding();
   const { topPath } = useView();
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const dismissed = isDismissed(key);
   // The page the tip first appeared on; "" once that visit is over.
   const shownAt = useRef<string | null>(null);

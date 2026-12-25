@@ -1,7 +1,8 @@
 import { AlertTriangle } from "../icons";
 import { useEffect, useState } from "react";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop, isMacDesktop } from "@/lib/platform";
 import { probeMpv, type MpvProbe } from "@/lib/player/mpv";
+import { offersHdrChoices } from "@/lib/player/hdr";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { ROW_DESC, SettingGroup, SettingRow } from "../kit";
@@ -97,10 +98,10 @@ export function PlayerEnginePanel() {
 
         {/* On a Mac these two are rare enough to leave out, except to turn back what someone has
             already turned away from the default. */}
-        {(!isMacDesktop() || settings.playerExternalMpv) && <ExternalPlayerSection />}
+        {(!isHarborDesktop() || settings.playerExternalMpv) && <ExternalPlayerSection />}
 
         {/* These only change Harbor's built-in mpv, so they are hidden when the user's own mpv is on. */}
-        {!settings.playerExternalMpv && (!isMacDesktop() || !settings.playerMpvEmbed) && (
+        {!settings.playerExternalMpv && (!isHarborDesktop() || !settings.playerMpvEmbed) && (
           <SettingGroup label={t("mpv window")}>
             <ToggleRow
               label={t("Embed mpv inside Harbor window")}
@@ -113,24 +114,26 @@ export function PlayerEnginePanel() {
           </SettingGroup>
         )}
 
-        <SettingGroup label={t("HDR")}>
-          <ToggleRow
-            label={t("HDR-to-SDR tonemapping")}
-            sub={t("Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.")}
-            value={settings.playerHdrToSdr}
-            onChange={(v) => update({ playerHdrToSdr: v })}
-          />
-          {isMacDesktop() && (
+        {offersHdrChoices() && (
+          <SettingGroup label={t("HDR")}>
             <ToggleRow
-              label={t("True HDR, embedded")}
-              sub={macEdrSub}
-              lockReason={settings.playerHdrToSdr ? macEdrSub : undefined}
-              value={settings.playerMacEdr}
-              onChange={(v) => update({ playerMacEdr: v })}
+              label={t("HDR-to-SDR tonemapping")}
+              sub={t("Maps HDR sources to SDR using bt.2446a. Recommended on SDR displays.")}
+              value={settings.playerHdrToSdr}
+              onChange={(v) => update({ playerHdrToSdr: v })}
             />
-          )}
-          <DisplayPanelSelector />
-        </SettingGroup>
+            {isMacDesktop() && (
+              <ToggleRow
+                label={t("True HDR, embedded")}
+                sub={macEdrSub}
+                lockReason={settings.playerHdrToSdr ? macEdrSub : undefined}
+                value={settings.playerMacEdr}
+                onChange={(v) => update({ playerMacEdr: v })}
+              />
+            )}
+            <DisplayPanelSelector />
+          </SettingGroup>
+        )}
 
         <SettingGroup label={t("Casting")}>
           <SettingRow

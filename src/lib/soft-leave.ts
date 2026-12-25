@@ -1,6 +1,6 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { isChangingPage } from "./page-transition";
-import { isMacDesktop } from "./platform";
+import { isHarborDesktop } from "./platform";
 
 /**
  * An exit for a thing that is unmounted the moment it is no longer wanted
@@ -35,12 +35,12 @@ const LEAVES_AT_ONCE = '[data-leave="at-once"]';
 const leftNow = new Map<HTMLElement, HTMLElement>();
 
 /**
- * Whether this is the Mac app. An unmount can come where there is no app to ask
+ * Whether this is an app with Harbor's look (the Mac and Windows ones). An unmount can come where there is no app to ask
  * (a test's page, a window being torn down), and an exit must never throw.
  */
-function onMac(): boolean {
+function hasExits(): boolean {
   try {
-    return typeof window !== "undefined" && isMacDesktop();
+    return typeof window !== "undefined" && isHarborDesktop();
   } catch {
     return false;
   }
@@ -95,7 +95,7 @@ function standIn(parent: Element): { outer: HTMLElement; inner: HTMLElement } {
  * page, just before it is removed.
  */
 export function leaveSoftly(el: HTMLElement, ms: number = LEAVE_MS): void {
-  if (!onMac() || reducedMotion() || isChangingPage()) return;
+  if (!hasExits() || reducedMotion() || isChangingPage()) return;
   const parent = el.parentElement;
   if (!parent || !el.isConnected) return;
   const r = el.getBoundingClientRect();

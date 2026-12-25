@@ -61,7 +61,7 @@ import { isCardPreviewPlaying, subscribeCardPreviewPlaying } from "@/lib/card-pr
 import { toggleWatchlist, useInWatchlist } from "@/lib/watchlist";
 import { useHeroContext } from "@/lib/context-menu";
 import { heroFacts } from "@/lib/hero-facts";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { smartPlayEpisode } from "@/lib/smart-play";
 
 const HERO_VIDEO_CLASS =
@@ -101,7 +101,7 @@ export const Hero = memo(function Hero({
 }) {
   const { settings } = useSettings();
   const { openMeta, openPicker, meta: activeDetail, player, picker, view } = useView();
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const { pickerOpen: profilePickerOpen } = useProfiles();
   const t = useT();
   // Hero-feed items carry IMDb ids, so translateDescriptions has to resolve them to TMDB ids.

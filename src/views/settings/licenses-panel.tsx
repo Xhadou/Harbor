@@ -656,6 +656,13 @@ const LICENSES: LicenseDoc[] = [
     file: "mac-app",
   },
   {
+    // The Windows build's own list. Shown, like the Mac's, where the build has written it.
+    id: "windows-app",
+    title: "Windows app notices",
+    used: "Every component in this build, with its version, its notices and where to get the source.",
+    file: "windows-app",
+  },
+  {
     id: "harbor",
     title: "Harbor, MIT License",
     used: "The licence Harbor itself is released under.",

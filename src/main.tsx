@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
-import { applyOsDataset, isMacDesktop } from "@/lib/platform";
+import { registerWording } from "@/lib/i18n/translate";
+import { WINDOWS_WORDING } from "@/lib/windows-wording";
+import { applyOsDataset, isHarborDesktop, isWindowsDesktop } from "@/lib/platform";
 import { firstScreenPainted } from "@/lib/first-screen";
 import { loadLottie } from "@/lib/lottie-lazy";
 import { settleOwnerChange } from "@/lib/account/parked-data";
@@ -30,6 +32,11 @@ const ModalOverlayApp = lazy(() =>
 const PipApp = lazy(() => import("@/views/pip").then((module) => ({ default: module.PipApp })));
 const VideoPipApp = lazy(() =>
   import("@/views/video-pip").then((module) => ({ default: module.VideoPipApp })),
+);
+
+// Drawn by the page on Windows, where a Mac has its native sidebar and window buttons.
+const WindowsShell = lazy(() =>
+  import("@/chrome/windows/windows-shell").then((module) => ({ default: module.WindowsShell })),
 );
 
 // The awards table is 2.6 MB of data that has to be in place before the first card is drawn.
@@ -90,6 +97,7 @@ const isModal = detectModalOverlay();
 const isCaptions = detectCaptions();
 const isRemote = detectRemoteMode();
 applyOsDataset();
+if (isWindowsDesktop()) registerWording(WINDOWS_WORDING);
 // Ask for the window now: the splash is on the page already. Waiting for the page to finish
 // loading would wait for whatever it has fetched by then (see harbor_page_started in lib.rs).
 if ("__TAURI_INTERNALS__" in window && !isRemote && getCurrentWindow().label === "main") {
@@ -193,7 +201,7 @@ function MainRoot() {
         setTimeout(() => boot.remove(), 280);
       }
     };
-    if (isMacDesktop()) {
+    if (isHarborDesktop()) {
       let cancelled = false;
       void firstScreenPainted(MAC_FIRST_SCREEN_CAP_MS).then(() => {
         if (!cancelled) reveal();
@@ -252,7 +260,14 @@ async function mount() {
           <StartupReady />
         </Suspense>
       ) : (
-        <MainRoot />
+        <>
+          <MainRoot />
+          {isWindowsDesktop() && !isRemote && (
+            <Suspense fallback={null}>
+              <WindowsShell />
+            </Suspense>
+          )}
+        </>
       )}
     </StrictMode>,
   );

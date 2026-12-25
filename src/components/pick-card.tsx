@@ -1,6 +1,6 @@
 import { ScoreStack } from "./card-score-stack";
 import { oneCardBadge } from "@/lib/card-one-badge";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { cardBadgeCaption } from "@/lib/card-badge-caption";
 import { heroFacts } from "@/lib/hero-facts";
 import { Bookmark } from "lucide-react";
@@ -191,7 +191,7 @@ const PosterCard = memo(function PosterCard({
         findTopAward(meta.name, awardYear))
       : null;
   // macOS puts one badge on a poster; elsewhere each kind shows when it applies.
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const onlyBadge = mac
     ? oneCardBadge({
         status: statusBadge,

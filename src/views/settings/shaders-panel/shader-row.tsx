@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from "../icons";
 import type { ShaderCatalogEntry } from "@/lib/player/shader-catalog";
+import { mapsHdrToSdr } from "@/lib/player/hdr";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { Segmented, ToggleRow } from "../shared";
@@ -13,7 +14,7 @@ export function ShaderRow({ entry }: { entry: ShaderCatalogEntry }) {
   const enabled = !!state?.enabled;
 
   const conflicted = entry.conflictsWith?.some((c) =>
-    c === "hdrToSdr" ? settings.playerHdrToSdr : false,
+    c === "hdrToSdr" ? mapsHdrToSdr(settings) : false,
   );
   const lockReason = conflicted
     ? t(

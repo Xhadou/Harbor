@@ -16,7 +16,7 @@ import { tmdbLiteMeta } from "@/lib/providers/tmdb/tmdb-lite";
 import { tmdbIdFromImdb } from "@/lib/providers/tmdb";
 import { useContextMenu } from "@/lib/context-menu";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { readSnapshot, useSnapshotVersion } from "@/lib/snapshots";
 import {
   episodeFromVideoId,
@@ -831,7 +831,7 @@ export const ContinueCard = memo(function ContinueCard({
     // Shared commands report errors for both original controls and context-menu execution.
     void command().catch(() => {});
   };
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   // The line under the title on macOS: which episode, and what is left of it.
   const macCaption = [
     sub,

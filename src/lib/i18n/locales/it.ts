@@ -35,6 +35,7 @@ import brands from "./it/brands";
 import bpSports from "./it/bp-sports";
 import queueBasket from "./it/queue-basket";
 import smartPicture from "./it/smart-picture";
+import windowsWords from "./it/windows";
 import liveWeb from "./it/live-web";
 import newStrings from "./it/new-strings";
 
@@ -85,6 +86,7 @@ const it: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...newStrings,
   ...watching,

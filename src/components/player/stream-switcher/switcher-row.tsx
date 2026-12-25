@@ -6,7 +6,7 @@ import { CopyLinkButton, resolveStreamLink } from "@/components/player/copy-link
 import { FlagStack } from "@/components/flag";
 import { FormatBadge, RuleBadges, streamBadges } from "@/components/format-badge";
 import { SourceFactsText } from "@/components/source-facts-text";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import type { ScoredStream } from "@/lib/streams/types";
 import { useT } from "@/lib/i18n";
 
@@ -91,7 +91,7 @@ export function SwitcherRow({
   const interactive = !isCurrent && !resolving;
   // On macOS the row is written from the parsed facts, so the addon's own
   // text and the badges that repeat it are left out.
-  const facts = isMacDesktop();
+  const facts = isHarborDesktop();
 
   useLayoutEffect(() => {
     if (more.shown) return;

@@ -7,7 +7,7 @@ import { DiscoveryQueueCta } from "@/components/discovery-queue-cta";
 import { TopPeopleCta } from "@/components/top-people-cta";
 import { FeaturedBanner } from "@/components/featured-banner";
 import { MacPageHero } from "@/components/mac-page-hero";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { usePageEditRequest } from "@/lib/page-edit-request";
 import { AwardTiles } from "@/components/award-tiles";
 import { GenreTiles } from "@/components/genre-tiles";
@@ -476,7 +476,7 @@ export function Discover({ active = true }: { active?: boolean }) {
       hasChanges={hasPageRowChanges(pageRows.custom)}
       onToggleEdit={() => pageRows.setEditMode((v) => !v)}
       onReset={() => pageRows.persist(resetPageRows())}
-      onlyWhileEditing={isMacDesktop()}
+      onlyWhileEditing={isHarborDesktop()}
     />
   );
 
@@ -529,7 +529,7 @@ export function Discover({ active = true }: { active?: boolean }) {
     }
   };
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
 
   return (
     <main

@@ -8,7 +8,7 @@ import { groupForSection, TOP_GROUPS } from "./settings/groups";
 import { requestTracker } from "./settings/tracker-request";
 import { SubTabsProvider, type SubTabReg } from "./settings/sub-tabs";
 import { SettingsSidebar } from "./settings/settings-sidebar";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { macLandingTab, macReachable } from "./settings/mac-pages";
 import {
   MacSettingsNav,
@@ -552,7 +552,7 @@ export function Settings({ visible = true }: { visible?: boolean }) {
   // macOS lists only some pages and tabs (mac-pages.ts). Whatever opens one it does not list
   // (an old link, a tracker id) lands on the nearest one it does, before anything is painted.
   useLayoutEffect(() => {
-    if (!isMacDesktop()) return;
+    if (!isHarborDesktop()) return;
     if (!macReachable(active)) {
       handleNav("player", undefined, "play");
       return;

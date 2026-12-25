@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import type { Settings } from "@/lib/settings";
 import { defaultSeekColor } from "./transport-utils";
 
@@ -13,7 +13,7 @@ export function clamp(n: number, min: number, max: number): number {
 }
 
 export function resolveAccent(settings: Settings): string {
-  return (settings.seekBarColor || "").trim() || defaultSeekColor(isMacDesktop());
+  return (settings.seekBarColor || "").trim() || defaultSeekColor(isHarborDesktop());
 }
 
 export type SeekSegmentSpan = { startPct: number; endPct: number; color?: string };

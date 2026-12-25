@@ -38,6 +38,7 @@ import brands from "./ko/brands";
 import bpSports from "./ko/bp-sports";
 import queueBasket from "./ko/queue-basket";
 import smartPicture from "./ko/smart-picture";
+import windowsWords from "./ko/windows";
 import liveWeb from "./ko/live-web";
 
 import nytTv from "./ko/nyt-tv";
@@ -90,6 +91,7 @@ const ko: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...watching,
 };

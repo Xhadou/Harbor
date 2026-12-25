@@ -200,7 +200,7 @@ import {
 import { UiIcon } from "@/components/ui-icon";
 import { HeroActionOverflow, useHeroActionOverflow } from "./detail/hero-action-overflow";
 import { MacTitleButton } from "./detail/mac-title-button";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { TitleHeroWash } from "./detail/title-hero-wash";
 import { useTvdbCastFallback } from "./detail/use-tvdb-cast-fallback";
 import { HeroRatings } from "./detail/hero-ratings";
@@ -446,7 +446,7 @@ export function DetailView({
   // page gone back to still returns to where it was left.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per title shown
   const reachedByBack = useMemo(wasReachedByBack, [meta.id]);
-  const macTitle = isMacDesktop();
+  const macTitle = isHarborDesktop();
   useScrollMemory(
     `meta:${meta.id}`,
     scrollRef,
@@ -1760,7 +1760,9 @@ export function DetailView({
   // macOS shows one row of recommendations: the two lists, joined.
   const oneRecommendationRow = useMemo(
     () =>
-      isMacDesktop() ? joinById(reasonedRecommendations, reasonedSimilar) : reasonedRecommendations,
+      isHarborDesktop()
+        ? joinById(reasonedRecommendations, reasonedSimilar)
+        : reasonedRecommendations,
     [reasonedRecommendations, reasonedSimilar],
   );
   const liveAwards = useAwards(detail?.imdbId ?? undefined, meta.type === "series");
@@ -2476,7 +2478,7 @@ export function DetailView({
     isAnime && lastPlay
       ? animePlayEpisode(animeEpisodes, lastPlay, idAnime, animeCanonicalId)
       : undefined;
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const [heroArtDrawn, setHeroArtDrawn] = useState(false);
   const markHeroArtDrawn = useCallback(() => setHeroArtDrawn(true), []);
   const toggleTitleWatchlist = () =>

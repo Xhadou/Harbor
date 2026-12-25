@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from "react";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import type { PlayerSrc } from "@/lib/view";
 
 /**
@@ -12,7 +12,7 @@ export const PLAYER_LEAVE_MS = 340;
 const LEAVING_ATTR = "data-player-leaving";
 
 function fades(): boolean {
-  return isMacDesktop() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return isHarborDesktop() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**

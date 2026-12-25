@@ -66,6 +66,7 @@ function fixture() {
   }
   dependencies["./defaults"] = load("../src/lib/settings/defaults.ts");
   dependencies["@/lib/platform"] = { osClass: () => "web" };
+  dependencies["./platform"] = { hasHarborLook: () => false };
   dependencies["@/lib/mac-chrome"] = load("../src/lib/mac-chrome.ts");
   const settings = load(
     "../src/lib/settings/load.ts",

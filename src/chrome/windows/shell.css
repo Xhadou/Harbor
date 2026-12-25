@@ -1,0 +1,430 @@
+/* The Windows shell: what HarborNative (Swift) draws on a Mac, at the same measures. The
+   layers: the sidebar and Back over the page and its top bar, under dialogs; the window's
+   buttons over everything. */
+
+html[data-os="windows"] {
+  --shell-slide: 340ms cubic-bezier(0.3, 0, 0.1, 1);
+  --shell-glass: rgb(46 46 49 / 0.82);
+  --shell-edge: rgb(255 255 255 / 0.1);
+  /* The window's buttons, 3 × 46 px, and the air beside them. */
+  --shell-buttons: 146px;
+}
+
+.windows-shell {
+  font-family: var(--font-sans);
+  color: rgb(255 255 255 / 0.92);
+  user-select: none;
+}
+.windows-shell button {
+  cursor: default;
+}
+.windows-shell :is(button, input) {
+  outline: none;
+}
+.windows-shell button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+
+.shell-pane {
+  position: fixed;
+  z-index: 64;
+  inset-block: 8px;
+  inset-inline-start: 8px;
+  inline-size: 240px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  visibility: hidden;
+  border-radius: 18px;
+  background: var(--shell-glass);
+  box-shadow:
+    inset 0 0 0 1px var(--shell-edge),
+    0 8px 32px rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(36px) saturate(1.5);
+  /* Coming down from over the search results waits for them to have faded. */
+  transition:
+    background-color 300ms ease,
+    z-index 0s 320ms;
+}
+.shell-pane[data-on-screen] {
+  visibility: visible;
+}
+/* The results are laid out beside the field they belong to, and their dimming runs under it. */
+body:has(> [data-search-overlay]) > .windows-shell .shell-pane {
+  z-index: 201;
+  transition-delay: 0s;
+}
+/* Blurring a moving picture costs a frame's work on every frame of it. */
+html:has(video.harbor-hero-video) .shell-pane {
+  background: rgb(40 40 43);
+  backdrop-filter: none;
+}
+
+.shell-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: 44px;
+  padding-inline: 12px;
+}
+.shell-head-button {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-inline-end: -5px;
+  border-radius: 7px;
+  color: rgb(255 255 255 / 0.55);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+.shell-head-button:hover,
+.shell-gear:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.85);
+}
+
+.shell-search {
+  flex: none;
+  block-size: 0;
+  margin-inline: 12px;
+  opacity: 0;
+  transition:
+    block-size var(--shell-slide),
+    opacity var(--shell-slide);
+}
+.shell-search[data-shown] {
+  block-size: 36px;
+  opacity: 1;
+}
+.shell-search-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 28px;
+  margin-block-start: 2px;
+  padding-inline: 9px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.6);
+  transition: box-shadow 150ms ease;
+}
+.shell-search-field:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.shell-search-field > svg {
+  flex: none;
+}
+.shell-search-field > input {
+  min-inline-size: 0;
+  flex: 1;
+  background: none;
+  color: rgb(255 255 255 / 0.92);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.shell-search-field > input::placeholder {
+  color: rgb(255 255 255 / 0.55);
+}
+.shell-search-field > input::-webkit-search-cancel-button {
+  inline-size: 14px;
+  block-size: 14px;
+  appearance: none;
+  background: currentColor;
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' d='M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zM4.6 3.8 7 6.2l2.4-2.4.8.8L7.8 7l2.4 2.4-.8.8L7 7.8l-2.4 2.4-.8-.8L6.2 7 3.8 4.6z'/%3E%3C/svg%3E");
+}
+
+.shell-list-scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  /* Rows scrolling out above the foot fade instead of being cut through. */
+  mask-image: linear-gradient(to top, transparent, #000 18px);
+}
+.shell-list {
+  position: relative;
+  padding: 0 10px 18px;
+  transition: opacity 240ms cubic-bezier(0, 0, 0.2, 1);
+}
+@starting-style {
+  .shell-list {
+    opacity: 0;
+  }
+}
+.shell-list[data-leaving] {
+  opacity: 0;
+  transition: opacity 140ms cubic-bezier(0.4, 0, 1, 1);
+}
+.shell-gap {
+  block-size: 10px;
+}
+.shell-gap ~ .shell-gap {
+  block-size: 13px;
+}
+.shell-heading {
+  display: flex;
+  align-items: end;
+  block-size: 32px;
+  padding: 0 4px 4px;
+  color: rgb(255 255 255 / 0.42);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.shell-item {
+  block-size: 32px;
+}
+.shell-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  block-size: 32px;
+  padding-inline: 9px 10px;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: start;
+}
+.shell-row[aria-current] {
+  background: rgb(255 255 255 / 0.14);
+}
+.shell-row > :is(svg, .shell-row-mark):first-child {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  /* The muted blue the Mac's rows have. */
+  color: rgb(86 107 118);
+}
+.shell-row-mark {
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+.shell-row-title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+.shell-row-badge,
+.shell-row > svg:last-child {
+  flex: none;
+  color: rgb(255 255 255 / 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.shell-account {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  border-radius: 13px;
+  color: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.shell-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 1.5px solid transparent;
+  outline-offset: -1.5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.shell-gear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-inline-start: auto;
+  border-radius: 8px;
+  color: rgb(255 255 255 / 0.55);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+.shell-gear[aria-current] {
+  color: var(--color-accent);
+}
+
+/* ── Back and Show sidebar ───────────────────────────────────────────────── */
+
+.shell-buttons {
+  --shell-start: 16px;
+}
+/* Right to left, the sidebar's side is the one with the window's buttons on it. */
+[dir="rtl"] .shell-buttons {
+  --shell-start: 150px;
+}
+.shell-round {
+  position: fixed;
+  z-index: 64;
+  inset-block-start: 12px;
+  inset-inline-start: var(--shell-start);
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--shell-glass);
+  box-shadow: inset 0 0 0 1px var(--shell-edge);
+  backdrop-filter: blur(24px) saturate(1.5);
+  color: rgb(255 255 255 / 0.92);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s 200ms;
+}
+.shell-round:hover {
+  background: rgb(64 64 68 / 0.86);
+}
+.shell-round[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 260ms cubic-bezier(0, 0, 0.2, 1);
+}
+.shell-buttons[data-beside="toggle"] > [data-place="back"] {
+  inset-inline-start: calc(var(--shell-start) + 44px);
+}
+.shell-buttons[data-beside="sidebar"] > [data-place="back"] {
+  inset-inline-start: 260px;
+}
+/* Back keeps beside the sidebar while that slides. */
+.shell-buttons[data-slides] > [data-place="back"][data-shown] {
+  transition:
+    opacity 260ms cubic-bezier(0, 0, 0.2, 1),
+    inset-inline-start var(--shell-slide);
+}
+
+/* ── The window's own buttons and edges ──────────────────────────────────── */
+
+.window-buttons {
+  position: fixed;
+  z-index: 2147483600;
+  inset: 0 0 auto auto;
+  /* Close is in the corner in every language. */
+  direction: ltr;
+  display: flex;
+  transition: opacity 220ms ease;
+}
+.window-buttons[data-hidden],
+html[data-player-quiet] .window-buttons {
+  opacity: 0;
+  pointer-events: none;
+}
+.window-button {
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 32px;
+  color: rgb(255 255 255 / 0.9);
+  transition: background-color 120ms ease;
+}
+.window-button > svg {
+  /* Readable over a bright picture as well. */
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.55));
+}
+.window-button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.window-button:active {
+  background: rgb(255 255 255 / 0.08);
+}
+.window-button[data-close]:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.window-button[data-close]:active {
+  background: #b3271a;
+}
+.window-edges {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483601;
+  pointer-events: none;
+}
+
+/* ── While a page changes ────────────────────────────────────────────────── */
+
+/* The page changes under the sidebar and the buttons, which stay as they are, as the native
+   ones do. Named, each is drawn live over the pictures of the two pages. */
+html.mac-page-vt .shell-pane[data-on-screen] {
+  view-transition-name: shell-pane;
+}
+html.mac-page-vt .shell-round[data-place="back"][data-shown] {
+  view-transition-name: shell-back;
+}
+html.mac-page-vt .shell-round[data-place="toggle"][data-shown] {
+  view-transition-name: shell-toggle;
+}
+html.mac-page-vt .window-buttons {
+  view-transition-name: window-buttons;
+}
+html.mac-page-vt::view-transition-group(shell-pane),
+html.mac-page-vt::view-transition-group(shell-back),
+html.mac-page-vt::view-transition-group(shell-toggle) {
+  z-index: 2;
+  animation: none;
+}
+html.mac-page-vt::view-transition-group(window-buttons) {
+  z-index: 3;
+  animation: none;
+}
+/* The blur behind a named element is lost in its picture, so its frame has it. */
+html.mac-page-vt::view-transition-group(shell-pane) {
+  border-radius: 18px;
+  backdrop-filter: blur(36px) saturate(1.5);
+}
+html.mac-page-vt::view-transition-old(shell-pane),
+html.mac-page-vt::view-transition-old(window-buttons) {
+  display: none;
+}
+html.mac-page-vt::view-transition-new(shell-pane),
+html.mac-page-vt::view-transition-new(window-buttons) {
+  animation: none;
+}
+
+/* ── The page beside them ────────────────────────────────────────────────── */
+
+/* What sits in the page's top right corner starts beside the window's buttons. */
+html[data-os="windows"][dir="ltr"] [data-harbor-topbar-content] {
+  padding-inline-end: calc(var(--shell-buttons) + 8px);
+}
+/* The player is laid out left to right in every language. */
+html[data-os="windows"] [data-player-top="windowed"] {
+  padding-inline: 16px calc(var(--shell-buttons) + 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .windows-shell,
+  .windows-shell * {
+    transition: none !important;
+  }
+}

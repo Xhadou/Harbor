@@ -2,7 +2,7 @@ import { SoftDiv } from "@/components/soft-swap";
 import { Check, AlertCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { useActiveKid } from "@/lib/profiles";
 
 /** How long the "does this look right" question stays when nobody answers it. */
@@ -27,7 +27,7 @@ export function StreamCheckPill({
 }) {
   const t = useT();
   const kid = useActiveKid();
-  if (isMacDesktop()) {
+  if (isHarborDesktop()) {
     return (
       <MacStreamCheck
         variant={variant}

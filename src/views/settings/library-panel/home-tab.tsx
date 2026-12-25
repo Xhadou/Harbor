@@ -1,4 +1,4 @@
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { AutoplayTrailerQuality } from "../autoplay-trailer-quality";
 import { SliderRow } from "../theme-panel/display-section";
 import { useEffect, useRef, useState } from "react";
@@ -61,8 +61,8 @@ export function HomeTab() {
               }
             />
           </SettingRow>
-          {/* The Mac's hero is always full (coerceMacSettings sets it at each launch). */}
-          {!isMacDesktop() && (
+          {/* The Mac's hero is always full (coerceDesktopSettings sets it at each launch). */}
+          {!isHarborDesktop() && (
             <ToggleRow
               label={t("Full hero banner")}
               sub={t("Stretch the featured hero edge to edge and taller, across every layout.")}

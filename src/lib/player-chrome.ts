@@ -4,7 +4,7 @@ import {
   type SaveResult,
 } from "./player-chrome-profiles";
 import { DEFAULT_PLAYER_ICONS } from "./default-player-icons";
-import { isMacDesktop } from "./platform";
+import { isHarborDesktop } from "./platform";
 
 export type PlayerSlot =
   | "top-left"
@@ -354,7 +354,7 @@ export const CONTROL_META: Record<
 
 export type ThemeId = "default" | "stremio";
 
-export function baselineFor(theme: ThemeId, mac = isMacDesktop()): PlayerChromeConfig {
+export function baselineFor(theme: ThemeId, mac = isHarborDesktop()): PlayerChromeConfig {
   if (theme === "stremio") return DEFAULT_STREMIO_CONFIG;
   return mac ? DEFAULT_MAC_CONFIG : DEFAULT_DEFAULT_CONFIG;
 }

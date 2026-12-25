@@ -38,7 +38,7 @@ import {
 import { useCwAdvance } from "./home/hooks/use-cw-advance";
 import { useScrollMemory } from "@/lib/view";
 import { buildShowHero, bucketCopy } from "./shows/hero-curation";
-import { isMacDesktop } from "@/lib/platform";
+import { isHarborDesktop } from "@/lib/platform";
 import { usePageEditRequest } from "@/lib/page-edit-request";
 import { showSpecs } from "./shows/show-specs";
 import { useCollectionRowsForPage } from "@/lib/page-collection-rows";
@@ -60,8 +60,7 @@ export function Shows({ active = true }: { active?: boolean }) {
   const { settings } = useSettings();
   const { authKey } = useAuth();
   const { activeProfile, profiles } = useProfiles();
-  const hideSharedCw =
-    hidesSharedCw(settings, activeProfile, profiles);
+  const hideSharedCw = hidesSharedCw(settings, activeProfile, profiles);
   const cwVersion = useCwDismissVersion();
   const t = useT();
   const pageRows = usePageRows("shows");
@@ -324,7 +323,7 @@ export function Shows({ active = true }: { active?: boolean }) {
     ];
   }, [top10, rows, allRestRows]);
 
-  const mac = isMacDesktop();
+  const mac = isHarborDesktop();
   const customizeBar = (
     <CatalogCustomizeBar
       editMode={pageRows.editMode}

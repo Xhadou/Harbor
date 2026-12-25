@@ -194,7 +194,7 @@ export function NativeSidebarBridge({
           align="start"
           showSettings
           onOpenSettings={() => setView("settings")}
-          triggerClassName="pointer-events-none block h-px w-px overflow-hidden opacity-0"
+          triggerClassName="pointer-events-none invisible block h-px w-px overflow-hidden opacity-0"
         />
       </div>
     </>
