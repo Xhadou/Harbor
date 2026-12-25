@@ -2011,14 +2011,23 @@ pub async fn mpv_gif_stop(out_path: String) -> Result<GifResult, String> {
 
 async fn run_gif_ffmpeg(ffmpeg: &std::path::Path, args: &[&str]) -> Result<(), String> {
     let mut cmd = tokio::process::Command::new(ffmpeg);
+/// Quitting ends the encoder too where helpers are tied to Harbor (Windows): it would
+/// otherwise hold on to files that an update replaces.
+async fn run_to_end(
+    mut cmd: tokio::process::Command,
+) -> std::io::Result<std::process::ExitStatus> {
+    let mut child = cmd.spawn()?;
+    crate::proc_guard::adopt(&child);
+    child.wait().await
+}
+
     cmd.args(args)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
-    let status = cmd
-        .status()
+    let status = run_to_end(cmd)
         .await
         .map_err(|e| format!("spawn ffmpeg: {}", e))?;
     if !status.success() {
@@ -2122,8 +2131,7 @@ pub async fn mpv_clip_save(
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
 
-    let status = cmd
-        .status()
+    let status = run_to_end(cmd)
         .await
         .map_err(|e| format!("spawn mpv encode: {}", e))?;
     if !status.success() {
