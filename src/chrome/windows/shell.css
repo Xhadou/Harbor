@@ -366,13 +366,22 @@ html[data-player-quiet] .window-buttons {
 .window-button[data-close]:active {
   background: #b3271a;
 }
-/* Each edge is placed by itself. In a box over the whole window, even one that lets the pointer
-   through, WebView2 no longer finds the scroll bars below it: they don't widen and can't be
-   dragged (seen on Windows as long as the window's buttons were there as well). */
-.window-edge {
-  position: fixed;
-  z-index: 2147483601;
-  pointer-events: auto;
+/* The pointer is on an edge that resizes the window (window-edges.ts). What lies there is not
+   pointed at, so nothing lights up that a press would not reach. */
+html[data-window-edge] body {
+  pointer-events: none;
+}
+html[data-window-edge="ns"] {
+  cursor: ns-resize;
+}
+html[data-window-edge="ew"] {
+  cursor: ew-resize;
+}
+html[data-window-edge="nwse"] {
+  cursor: nwse-resize;
+}
+html[data-window-edge="nesw"] {
+  cursor: nesw-resize;
 }
 
 /* ── While a page changes ────────────────────────────────────────────────── */

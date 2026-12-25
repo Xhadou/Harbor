@@ -12,7 +12,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     MOUSEEVENTF_WHEEL, MOUSEINPUT, MOUSE_EVENT_FLAGS,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetAncestor, SetCursorPos, WindowFromPoint, GA_ROOT,
+    GetAncestor, GetCursorInfo, LoadCursorW, SetCursorPos, WindowFromPoint, CURSORINFO, GA_ROOT,
+    IDC_SIZEWE,
 };
 
 use super::pixels::Photo;
@@ -254,21 +255,27 @@ const SCROLL_BAR: &str = r#"(() => {
 
 /// Drags the scroll bar's thumb up. It is thin and lies against the edge that also resizes the
 /// window, so each distance a person would aim at is tried: 3 px is on the line as it is drawn.
-pub(super) async fn try_scroll_bar(
-    hands: &Hands<'_>,
-    out: &std::path::Path,
-    checks: &mut Vec<Check>,
-) -> Outcome<()> {
+/// The last time the pointer goes too far first, onto the edge, and comes back.
+pub(super) async fn try_scroll_bar(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Outcome<()> {
     let window = hands.window;
     let before = (
         window.outer_position().map_err(text)?,
         window.inner_size().map_err(text)?,
     );
     let (mut all, mut seen) = (true, Vec::new());
-    for from_edge in [3.0, 6.0, 8.0, 10.0] {
+    for (from_edge, too_far) in [
+        (3.0, false),
+        (6.0, false),
+        (8.0, false),
+        (10.0, false),
+        (6.0, true),
+    ] {
         hands.scroll().await?;
         hands.scroll().await?;
         let from = hands.scroll_bar().await?.top;
+        if too_far {
+            hands.rest_on_scroll_bar(1.0).await?;
+        }
         let place = hands.rest_on_scroll_bar(from_edge).await?;
         hands.drag(place, (0, -60)).await?;
         let to = hands.scroll_bar().await?.top;
@@ -284,84 +291,46 @@ pub(super) async fn try_scroll_bar(
         all && after == before,
         format!("{}; window {before:?} to {after:?}", seen.join(", ")),
     ));
-    why_not(hands, out).await?;
     Ok(())
 }
 
-/// How many pixels of a row's last 14 are not the page's ground: 0 for a bar that has faded.
-fn bar_width(photo: &Photo, row: usize) -> usize {
-    let grey = |x: usize| photo.rgb[(row * photo.width + x) * 3];
-    let ground = grey(photo.width - 20);
-    (photo.width - 14..photo.width)
-        .filter(|x| grey(*x).abs_diff(ground) > 40)
-        .count()
+/// The outermost pixels resize the window even where the scroll bar is, and leave it alone.
+pub(super) async fn try_edge_beside_scroll_bar(
+    hands: &Hands<'_>,
+    checks: &mut Vec<Check>,
+) -> Outcome<()> {
+    let window = hands.window;
+    hands.scroll().await?;
+    hands.scroll().await?;
+    let from = hands.scroll_bar().await?.top;
+    let before = window.inner_size().map_err(text)?;
+    let place = hands.rest_on_scroll_bar(1.0).await?;
+    let arrows = sideways_arrows()?;
+    hands.drag(place, (60, 0)).await?;
+    let after = window.inner_size().map_err(text)?;
+    // A thumb that is still held would follow the pointer.
+    hands.point(place.0 - 40, place.1 - 120)?;
+    tokio::time::sleep(SHORT * 5).await;
+    let to = hands.scroll_bar().await?.top;
+    let grown = after.width as i32 - before.width as i32;
+    checks.push(Check::new(
+        "edge-beside-scroll-bar",
+        (grown - 60).abs() <= 12 && (from - to).abs() < 2.0,
+        format!("{before:?} to {after:?}, page {from:.0} to {to:.0}, arrows {arrows}"),
+    ));
+    Ok(())
 }
 
-/// Under which conditions the scroll bar is found. Every try but the marked ones starts with the
-/// page loaded anew, so that one can't carry over to the next.
-async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
-    const OVER: &str = r#"[...document.querySelectorAll("body *")].filter((e) => {
-        const box = e.getBoundingClientRect();
-        return box.left <= innerWidth - 6 && box.right > innerWidth - 6 && box.top < 367 && box.bottom > 367;
-      }).map((e) => {
-        const s = getComputedStyle(e);
-        return [e.tagName, String(e.className?.baseVal ?? e.className).slice(0, 50), s.position, s.zIndex,
-          s.pointerEvents, s.opacity, s.visibility, s.willChange, s.transform, s.backdropFilter].join("|");
-      })"#;
-    const RELOAD: &str = "location.reload()";
-    const WAIT: &str = "";
-    // The full-window box the edges used to be in, put back with and without them.
-    const BOX: &str = "const box = document.createElement('div');
-        box.style.cssText = 'position:fixed;inset:0;z-index:2147483601;pointer-events:none';
-        document.querySelector('.windows-shell').append(box);";
-    let with_edges = format!("{BOX} box.append(...document.querySelectorAll('.window-edge'))");
-    let tries = [
-        ("as-it-is", Some(RELOAD), ""),
-        ("box-with-edges", Some(RELOAD), with_edges.as_str()),
-        ("box-empty", Some(RELOAD), BOX),
-        ("as-it-is-again", Some(RELOAD), ""),
-        ("by-hand", Some(RELOAD), ""),
-        ("waited", Some(WAIT), ""),
-    ];
-    for (name, start, change) in tries {
-        if let Some(start) = start {
-            hands.window.eval(start).map_err(text)?;
-            let pause = if start.is_empty() { 25 } else { 7 };
-            tokio::time::sleep(Duration::from_secs(pause)).await;
-        }
-        hands.window.eval(change).map_err(text)?;
-        tokio::time::sleep(ANSWER).await;
-        let above = hands.scroll_bar().await?.top;
-        for _ in 0..3 {
-            hands.scroll().await?;
-        }
-        let bar = hands.scroll_bar().await?;
-        let from = bar.top;
-        if name.starts_with("by-hand") {
-            // A hand goes there, it does not jump.
-            for step in 0..=24 {
-                hands.point(
-                    480 + (954 - 480) * step / 24,
-                    320 + (bar.thumb as i32 - 320) * step / 24,
-                )?;
-                tokio::time::sleep(Duration::from_millis(16)).await;
-            }
-        }
-        let place = hands.rest_on_scroll_bar(6.0).await?;
-        let photo = super::run::photo(hands.window)?;
-        super::run::save(&photo, &out.join(format!("bar-{name}.png")))?;
-        let width = bar_width(&photo, place.1 as usize);
-        hands.drag(place, (0, -60)).await?;
-        let to = hands.scroll_bar().await?.top;
-        eprintln!(
-            "[harbor::smoke] {name}: the wheel {above:.0} to {from:.0}, bar {width} px wide, the drag {from:.0} to {to:.0}"
-        );
-        let over = hands.asks(OVER).await?;
-        eprintln!("[harbor::smoke]   over it: {over}");
+/// Whether the pointer has the shape that promises a wider or narrower window.
+fn sideways_arrows() -> Outcome<bool> {
+    let mut seen = CURSORINFO {
+        cbSize: std::mem::size_of::<CURSORINFO>() as u32,
+        ..Default::default()
+    };
+    unsafe {
+        GetCursorInfo(&mut seen).map_err(text)?;
+        Ok(seen.hCursor == LoadCursorW(None, IDC_SIZEWE).map_err(text)?)
     }
-    hands.window.eval(RELOAD).map_err(text)?;
-    tokio::time::sleep(Duration::from_secs(7)).await;
-    Ok(())
 }
 
 /// Everything but Close, which ends the run.
@@ -398,13 +367,16 @@ pub(super) async fn try_window(hands: &Hands<'_>, checks: &mut Vec<Check>) -> Ou
 
     let before = window.inner_size().map_err(text)?;
     let edge = (before.width as i32 - 2, before.height as i32 / 2);
+    hands.point(edge.0, edge.1)?;
+    tokio::time::sleep(SHORT * 5).await;
+    let arrows = sideways_arrows()?;
     hands.drag(edge, (-120, 0)).await?;
     let after = window.inner_size().map_err(text)?;
     let shrunk = before.width as i32 - after.width as i32;
     note(
         "edge-resize",
-        (shrunk - 120).abs() <= 12 && after.height == before.height,
-        format!("{before:?} to {after:?}"),
+        arrows && (shrunk - 120).abs() <= 12 && after.height == before.height,
+        format!("{before:?} to {after:?}, arrows {arrows}"),
     );
 
     hands.press(Button::Minimise).await?;

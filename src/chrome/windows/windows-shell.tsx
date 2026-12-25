@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useWindowFullscreen } from "@/lib/use-window-fullscreen";
-import { ResizeEdges } from "./resize-edges";
 import { ShellBack } from "./shell-back";
 import { startShellPane } from "./shell-pane";
 import { ShellSidebar } from "./shell-sidebar";
 import { useMaximized } from "./window-actions";
 import { WindowButtons } from "./window-buttons";
 import { useWindowDrag } from "./window-drag";
+import { useWindowEdges } from "./window-edges";
 import "./shell.css";
 
 /**
@@ -19,13 +19,14 @@ import "./shell.css";
 export function WindowsShell() {
   useEffect(startShellPane, []);
   const maximized = useMaximized();
-  useWindowDrag(!useWindowFullscreen());
+  const fullscreen = useWindowFullscreen();
+  useWindowDrag(!fullscreen);
+  useWindowEdges(!fullscreen && !maximized);
   return createPortal(
     <div className="windows-shell">
       <ShellSidebar />
       <ShellBack />
       <WindowButtons maximized={maximized} />
-      <ResizeEdges maximized={maximized} />
     </div>,
     document.body,
   );
