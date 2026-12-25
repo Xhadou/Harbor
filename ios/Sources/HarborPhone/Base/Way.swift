@@ -10,6 +10,14 @@ struct Step: Hashable, Identifiable {
     let what: What
     /// The card it grew out of (`growsPage`).
     var from: String?
+
+    /// The place it is a page of, where it is one's.
+    var place: Place? {
+        switch what {
+        case .place(let p), .page(.list(.row(let p, _, _))): p
+        default: nil
+        }
+    }
 }
 
 /// What a press on Search in the bar does.
@@ -148,6 +156,11 @@ final class Way {
             if i == 10, !s.isBeingDismissed { s.presentingViewController?.dismiss(animated: true) }
             try? await Task.sleep(for: .milliseconds(20))
         }
+    }
+
+    /// What a PIN holds from now on is left, with all that was opened from there.
+    func leave(_ held: Set<Place>) {
+        for (tab, way) in steps { if let i = way.firstIndex(where: { $0.place.map(held.contains) == true }) { steps[tab] = Array(way[..<i]) } }
     }
 
     /// The way back, from a page that closes itself.

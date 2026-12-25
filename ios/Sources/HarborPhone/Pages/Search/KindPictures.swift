@@ -23,7 +23,7 @@ final class KindPictures {
     @ObservationIgnored private let image: (String) async -> CGImage?
     /// Asked already, and nothing came of it.
     @ObservationIgnored private var without: Set<String> = []
-    /// Pictures that didn't come when they were asked for.
+    /// Titles and pictures that didn't come when they were asked for.
     @ObservationIgnored private var missed: Set<String> = []
     @ObservationIgnored private var running = false
     /// So many of a kind are looked at for one that will do.
@@ -93,8 +93,10 @@ final class KindPictures {
         do {
             // One that stands is shown as it was composed; a lying one has to be cut, and is taken where there is no other.
             for t in free.filter({ Self.name($0) == had }) + free.filter({ Self.name($0) != had }) {
-                guard let a = try await art(t) else { continue }
+                let a: Art?
+                do { a = try await art(t) } catch { try giveUp(on: t.id); continue }
                 try Task.checkCancellation()
+                guard let a else { continue }
                 if !a.whole { lying.append((t, a)) } else if try await take(k, t, a) { return }
             }
             for (t, a) in lying { if try await take(k, t, a) { return } }
@@ -104,16 +106,17 @@ final class KindPictures {
         }
     }
 
+    /// What doesn't come a second time isn't there; the first time it is waited for, and nothing kept in its place.
+    private func giveUp(on what: String) throws {
+        try Task.checkCancellation()
+        if !Reach.shared.on || missed.insert(what).inserted { throw BrowseFailure.unreachable }
+    }
+
     private func take(_ k: SearchKind, _ t: TitleRef, _ a: Art) async throws -> Bool {
         let mark = SHA256.hash(data: Data(a.url.utf8)).prefix(4).map { String(format: "%02x", $0) }.joined()
         // Two films of a series can share one.
         guard !chosen.contains(where: { $0.key != k.id && $0.value.file.contains("-\(mark)-") }) else { return false }
-        guard let p = await image(a.url) else {
-            try Task.checkCancellation()
-            // One that doesn't come a second time isn't there.
-            if Reach.shared.on, !missed.insert(a.url).inserted { return false }
-            throw BrowseFailure.unreachable
-        }
+        guard let p = await image(a.url) else { try giveUp(on: a.url); return false }
         try Task.checkCancellation()
         let tones = k.tones, file = "\(k.id)-\(mark)-\(Self.look(k))", to = folder.appending(path: file)
         guard await Task.detached(priority: .userInitiated, operation: { Duotone.make(p, deep: tones.deep, light: tones.light).map { Self.write($0, to) } ?? false }).value else { return false }
@@ -140,14 +143,14 @@ extension KindPictures {
 
     /// What this profile may see just now decides; its titles come from the lists its tiles lead to.
     convenience init(_ session: BrowseSession, _ held: Set<Place>) {
-        let browsing = session.browsing(held), extras = session.extras, keyed = session.hasKey
+        let browsing = session.browsing(held), extras = session.extras, keyed = session.hasKey, check = HeldCheck(held, browsing)
         self.init(rules: Self.rules(session, held), store: FileStore("kinds"), folder: AppPaths.caches.appending(path: "kind-pictures", directoryHint: .isDirectory),
                   find: { [weak session] k in
                       if let s = k.shows { return try await browsing.known(for: s, as: k.of).map(TitleRef.init) }
                       if case .list(.row(let place, let key, _)) = k.goes { return session?.feeds[place]?.rows.first { $0.key == key }?.items ?? [] }
                       guard case .kind(.awards) = k.goes else { return [] }
                       for a in await extras.lists.awards() where !a.isAnime {
-                          let films = try await Prizes.open(await extras.history.summary(a).films.map(TitleRef.init), held, Prizes.asks(browsing))
+                          let films = try await check.first(Prizes.most, of: await extras.history.summary(a).films.map(TitleRef.init))
                           if !films.isEmpty { return films }
                       }
                       return []
