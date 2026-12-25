@@ -194,6 +194,19 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     if (!adapter) continue;
     const profileId = resolveProfileId(parsed.scope, parsed.section);
     if (profileId == null) continue;
+    const repaired = adapter.repair?.(profileId, doc.value, {
+      seen: revOf(doc.key) === doc.rev,
+      queued: queueEntries().some((entry) => entry.key === doc.key),
+      agreed: (value) => matchesSent(doc.key, serialize(value)),
+    });
+    if (repaired != null) {
+      if (adapter.write(profileId, repaired) === false) continue;
+      setRev(doc.key, doc.rev);
+      markSent(doc.key, serialize(doc.value));
+      enqueueDirty(doc.key);
+      applied.add(doc.key);
+      continue;
+    }
     const mine = adapter.merge ? undefined : safeRead(adapter.read, profileId);
     if (
       mine !== undefined &&

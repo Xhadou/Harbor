@@ -13,6 +13,7 @@ type Queue = typeof import("../src/lib/profile-sync/queue.ts");
 type Revs = typeof import("../src/lib/profile-sync/revs.ts");
 type Parked = typeof import("../src/lib/profile-sync/parked.ts");
 type PushResponse = import("../src/lib/profile-sync/types.ts").PushResponse;
+type SyncDoc = import("../src/lib/profile-sync/types.ts").SyncDoc;
 type PushWrite = import("../src/lib/profile-sync/types.ts").PushWrite;
 
 /**
@@ -35,6 +36,7 @@ function load(options: { wire?: boolean } = {}) {
     /** With `wire`, what the service answers a push with, as parsed JSON. */
     post: async (_body: { writes: PushWrite[] }): Promise<unknown> => ({ results: [] }),
   };
+  const state: { docs: SyncDoc[] } = { docs: [] };
   const wired: Record<string, unknown> = {
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://h", HARBOR_VAULT_SYNC_BASE: "https://h" },
     "@/lib/social/client": {
@@ -66,7 +68,7 @@ function load(options: { wire?: boolean } = {}) {
       ? {}
       : {
           "./client": {
-            fetchSyncState: async () => ({ rev: 0, serverTime: "", docs: [] }),
+            fetchSyncState: async () => ({ rev: 0, serverTime: "", docs: state.docs }),
             httpStatusOf: (e: { status?: number }) => e?.status ?? 0,
             isAuthFailure: () => false,
             isRateLimited: () => false,
@@ -124,6 +126,7 @@ function load(options: { wire?: boolean } = {}) {
     revs: require("./revs") as Revs,
     parked: require("./parked") as Parked,
     server,
+    state,
   };
 }
 
@@ -151,6 +154,31 @@ test("a document too large for the account is set aside and shown, until one fit
   await engine.runPush();
   assert.equal(server.sent.length, 1);
   assert.equal(status.getSyncStatus().notSyncing, 0);
+});
+
+test("a section that is repaired takes in what the repair says and sends what it then holds", async () => {
+  const { engine, sections, queue, revs, server, state } = load();
+  let value: Record<string, unknown> = { a: 1, b: 2 };
+  let repairs = 1;
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = { ...value, ...(next as object) }),
+    repair: (_id, _doc, arriving) => {
+      assert.equal(arriving.seen, false);
+      return repairs-- > 0 ? { b: 3 } : null;
+    },
+  });
+  state.docs = [{ key: "s1:settings", rev: 7, at: "", value: { b: 3 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 1, b: 3 });
+  assert.equal(revs.revOf("s1:settings"), 7);
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) => ({ key: w.key, ok: true as const, rev: 8 })),
+  });
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 7, value: { a: 1, b: 3 } }]);
+  assert.equal(queue.queueSize(), 0);
 });
 
 test("a batch the server refuses as too large shows the write it set aside", async () => {
