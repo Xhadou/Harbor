@@ -92,6 +92,8 @@ export function HotkeysPanel() {
       }
       if (DPAD_KEYCODES.has(e.keyCode)) return;
       if (isModifierOnly(e)) return;
+      // Windows takes these for itself, and a Mac reads the key as Command.
+      if (isWindowsDesktop() && e.metaKey) return;
       const binding = eventToBinding(e);
       const dupe = HOTKEYS.find(
         (h) => h.id !== capturing && effectiveBinding(h.id, overrides) === binding,

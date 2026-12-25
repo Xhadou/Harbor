@@ -1,3 +1,4 @@
+import { isWindowsDesktop } from "@/lib/platform";
 import { SECRET_SETTING_FIELDS } from "@/lib/settings/secret-fields";
 
 /**
@@ -138,6 +139,12 @@ const NOT_PLAIN = new Set<string>([
   "traktUsername",
 ]);
 
+/**
+ * Folders. The Mac app sends and takes these, which does for two Macs; between a Mac and a PC
+ * the folder never exists on the other side, so a PC keeps its own and sends none.
+ */
+const FOLDERS = new Set(["playerDiskCacheDir", "playerSmartDirs"]);
+
 const SEALED = new Set<string>(SEALED_SETTING_FIELDS);
 
 /** Whether a settings field travels sealed in the account vault. */
@@ -147,7 +154,7 @@ export function isSealedSetting(field: string): boolean {
 
 /** Whether a settings field travels in the readable `settings` section. */
 export function isPlainSyncedSetting(field: string): boolean {
-  return !NOT_PLAIN.has(field);
+  return !NOT_PLAIN.has(field) && !(FOLDERS.has(field) && isWindowsDesktop());
 }
 
 /**

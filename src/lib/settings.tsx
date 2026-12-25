@@ -35,6 +35,7 @@ import type { Settings, StreamingService } from "./settings/types";
 import { mergeRecoveredSettings, recoveryMatchesSource } from "./settings/recovery";
 import { markSectionDirty } from "./profile-sync/scheduler";
 import { configureLayoutStore } from "./layout-sync/store";
+import { readLocalRoster } from "./profile-sync/roster-store";
 import { SYNCED_SETTINGS_FIELDS } from "./layout-sync/sections";
 import { isPlainSyncedSetting, isSealedSetting } from "./layout-sync/settings-fields";
 import { scheduleVaultRefresh } from "./layout-sync/vault-section";
@@ -489,6 +490,8 @@ export function SettingsProvider({
     // A profile other than the primary keeps its own keys apart from the (often shared) settings.
     const rest = routeKeyPatch(patch, sourceRef.current.profileId);
     if (rest !== patch) setKeysRev((r) => r + 1);
+    // At once, so a push that ends before the next render sees there is more to send.
+    settingsRef.current = { ...settingsRef.current, ...rest };
     setSettings((s) => ({ ...s, ...rest }));
     // The write-side trigger for account sync. Without it a layout change is persisted
     // locally and never queued, so the section only ever travels device-to-server by
@@ -508,9 +511,15 @@ export function SettingsProvider({
     configureLayoutStore({
       activeProfileId: () => sourceRef.current.profileId,
       isLinked: (profileId) =>
-        profileId === sourceRef.current.profileId ? sourceRef.current.linked : true,
+        profileId === sourceRef.current.profileId
+          ? sourceRef.current.linked
+          : readLocalRoster().find((p) => p.id === profileId)?.settingsLinked !== false,
       readActive: () => settingsRef.current,
-      writeActive: (patch) => setSettings((s) => ({ ...s, ...patch })),
+      writeActive: (patch) => {
+        // Read back before the next render, so what is sent next already holds it.
+        settingsRef.current = { ...settingsRef.current, ...patch };
+        setSettings((s) => ({ ...s, ...patch }));
+      },
     });
     return () => configureLayoutStore(null);
   }, []);

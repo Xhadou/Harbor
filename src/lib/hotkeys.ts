@@ -638,9 +638,28 @@ export function shouldHandleGlobalKeyboardEvent(e: KeyboardEvent): boolean {
   return !e.isComposing && e.key !== "Process" && !isTypingTarget(e);
 }
 
+const LEADING_MODIFIERS = /^(?:(?:ctrl|shift|alt|meta)\+)+/;
+
+/**
+ * Shortcuts travel with the account. Windows keeps the Windows key for itself, so one set on a
+ * Mac with Command is read with Ctrl there. What is stored stays as the Mac wrote it.
+ */
+function commandAsCtrl(binding: string): string {
+  const mods = LEADING_MODIFIERS.exec(binding)?.[0].slice(0, -1).split("+") ?? [];
+  if (!mods.includes("meta")) return binding;
+  const key = binding.slice(mods.join("+").length + 1);
+  const held = ["ctrl", "shift", "alt"].filter((mod) => mod === "ctrl" || mods.includes(mod));
+  return [...held, key].join("+");
+}
+
 function bindingOverride(id: HotkeyId, overrides: Record<string, string>): string | undefined {
   const override = overrides[id];
-  return typeof override === "string" && override.length > 0 ? override : undefined;
+  if (typeof override !== "string" || override.length === 0) return undefined;
+  if (osClass() !== "windows") return override;
+  const own = commandAsCtrl(override);
+  // The person gave that key to something else, with Ctrl itself.
+  if (own !== override && Object.values(overrides).includes(own)) return undefined;
+  return own;
 }
 
 export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>): string {
@@ -649,8 +668,11 @@ export function effectiveBinding(id: HotkeyId, overrides: Record<string, string>
   const def = HOTKEY_MAP[id];
   // A key the user picked for another action wins over a default, so a new default never steals it.
   // Global keys stay live inside the player, so both scopes share one key space.
-  const claimed = Object.entries(overrides).some(
-    ([other, binding]) => other !== id && other in HOTKEY_MAP && binding === def.defaultBinding,
+  const claimed = Object.keys(overrides).some(
+    (other) =>
+      other !== id &&
+      other in HOTKEY_MAP &&
+      bindingOverride(other as HotkeyId, overrides) === def.defaultBinding,
   );
   return claimed ? "" : def.defaultBinding;
 }

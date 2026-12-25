@@ -9,6 +9,8 @@ use windows::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
+use super::held::patiently;
+
 pub(super) const FILE_NAME: &str = "secrets.bin";
 /// Goes in front of the content, so that empty content is not empty for Windows and a later
 /// format can be told apart.
@@ -80,7 +82,7 @@ unsafe fn take(output: CRYPT_INTEGER_BLOB) -> Vec<u8> {
 /// and what is signed in from then on is encrypted again. One that can't be read just now, as
 /// when a virus scanner holds it, stays where it is.
 pub(super) fn read(path: &Path) -> Result<Option<String>, String> {
-    let sealed = match std::fs::read(path) {
+    let sealed = match patiently(|| std::fs::read(path)) {
         Ok(sealed) => sealed,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.to_string()),
@@ -92,7 +94,7 @@ pub(super) fn read(path: &Path) -> Result<Option<String>, String> {
         Err(error) => {
             let aside = free_name(path);
             eprintln!("[secrets] {error}; kept as {:?}", aside.file_name());
-            match std::fs::rename(path, aside) {
+            match patiently(|| std::fs::rename(path, &aside)) {
                 // Another window was first.
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
                 _ => Ok(None),
@@ -151,6 +153,33 @@ mod tests {
             read(&path).unwrap().as_deref(),
             Some(r#"{"token":"plain-text-token"}"#)
         );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_file_another_program_holds_is_not_taken_for_damaged() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = folder("held");
+        let path = dir.join(FILE_NAME);
+        write(&path, "one").unwrap();
+        let hold = |path: &Path| {
+            let mut options = std::fs::OpenOptions::new();
+            options.read(true).share_mode(0).open(path).unwrap()
+        };
+
+        let holder = hold(&path);
+        assert!(write(&path, "two").is_err());
+        drop(holder);
+        assert!(!dir.join("secrets.damaged.bin").exists());
+        assert_eq!(read(&path).unwrap().as_deref(), Some("one"));
+
+        let holder = hold(&path);
+        let letting_go = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            drop(holder);
+        });
+        assert_eq!(read(&path).unwrap().as_deref(), Some("one"));
+        letting_go.join().unwrap();
         std::fs::remove_dir_all(dir).unwrap();
     }
 

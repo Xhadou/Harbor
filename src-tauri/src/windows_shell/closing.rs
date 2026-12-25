@@ -11,8 +11,9 @@ const APP_CLOSING_EVENT: &str = "harbor://app-closing";
 /// Tells the page that the window is put away while Harbor runs on, as on a Mac.
 const WINDOW_CLOSED_EVENT: &str = "harbor://window-closed";
 const POLL: Duration = Duration::from_millis(50);
-/// A page that hangs must not keep Harbor from closing.
-const MAX_POLLS: u32 = 30;
+/// A page that hangs must not keep Harbor from closing. A little longer than the page allows
+/// itself for sending what was just watched (src/lib/updater/save-before-exit.ts).
+const MAX_POLLS: u32 = 65;
 /// Nor must an mpv that hangs. Pausing makes the page save where the film was left.
 const PAUSE_LIMIT: Duration = Duration::from_millis(500);
 

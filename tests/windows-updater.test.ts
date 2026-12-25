@@ -245,7 +245,7 @@ test("on Windows everything is saved before the installer ends Harbor", async ()
   }
 });
 
-test("saving before the installer tells the page it is going, and waits for the servers", async () => {
+test("saving before Harbor ends tells the page it is going, and waits for the servers", async () => {
   const events: string[] = [];
   let finish = () => {};
   let signInsSaved = false;
@@ -263,14 +263,23 @@ test("saving before the installer tells the page it is going, and waits for the 
           throw new Error("offline");
         },
       },
+      "@/lib/profile-sync/sealed-section": { sealWaiting: async () => void events.push("sealed") },
+      "@/lib/profile-sync/scheduler": { sendQueued: async () => void events.push("sent") },
     },
     { window: { dispatchEvent: (event: Event) => void events.push(event.type) } },
   );
   const done = saveBeforeExit().then(() => events.push("done"));
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(events, ["pagehide"]);
+  // The resume point is written as the page goes, then sealed, then sent.
+  assert.deepEqual(events, ["pagehide", "sealed", "sent"]);
   assert.ok(signInsSaved);
   finish();
   await done;
-  assert.deepEqual(events, ["pagehide", "done"]);
+  assert.equal(events.at(-1), "done");
+});
+
+test("closing Harbor on Windows saves as the installer does", () => {
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const closing = app.slice(app.indexOf('listen("harbor://app-closing"'));
+  assert.match(closing.slice(0, 500), /isWindowsDesktop\(\)[\s\S]*saveBeforeExit\(\)/);
 });

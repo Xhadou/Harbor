@@ -1,5 +1,5 @@
 import { SoftDiv } from "@/components/soft-swap";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useProfiles } from "@/lib/profiles";
 import { useT } from "@/lib/i18n";
 import { useSubTabs } from "../sub-tabs";
@@ -10,7 +10,7 @@ import { TvDevicesSection } from "./devices-section";
 import { TvMirrorSection } from "./mirror-section";
 import { TvSubLookSection } from "./look-section";
 import { TvOnDeviceSection } from "./on-tv-section";
-import { pullTvNow, registerTvSyncSections, useTvBundle } from "./store";
+import { useTvBundle } from "./store";
 
 type Tab = "devices" | "look" | "watching" | "content";
 
@@ -36,11 +36,6 @@ export function TvPanel() {
     { id: "content" as const, label: t("Content") },
   ];
   useSubTabs(tabs, tab, (id) => setTab(id as Tab));
-
-  useEffect(() => {
-    registerTvSyncSections();
-    pullTvNow();
-  }, []);
 
   const groups = TV_GROUPS.filter((group) =>
     tab === "watching" ? !SPOKEN_FOR.has(group.id) : CLAIMED[tab].includes(group.id),

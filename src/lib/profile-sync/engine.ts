@@ -10,7 +10,9 @@ import {
   resultKey,
   syncArm,
 } from "./client";
-import { ACCOUNT_KEY, removeKey } from "./keys";
+import { activeProfileId, primaryProfileId } from "@/lib/active-profile-id";
+import { ACCOUNT_KEY, SETTINGS_AGREED_PREFIX, removeKey, syncKeys } from "./keys";
+import { sameValue } from "./same-value";
 import { knownSyncIds, localIdFor } from "./id-map";
 import { clearAllParked, clearParked, park, readParked } from "./parked";
 import { OWN_BACKEND_SECTIONS } from "./own-backend";
@@ -80,6 +82,7 @@ export function resetSyncState(): void {
   clearQueue();
   clearAllParked();
   clearRosterSectionState();
+  for (const key of syncKeys()) if (key.startsWith(SETTINGS_AGREED_PREFIX)) removeKey(key);
   removeKey(ACCOUNT_KEY);
   clearNotSyncing();
   patchSyncStatus({
@@ -157,6 +160,17 @@ function rankOf(key: string): number {
   return parsed ? applyRank(parsed.section) : Number.MAX_SAFE_INTEGER;
 }
 
+/**
+ * Profiles can share their settings, and a document says nothing about the others'. Taken in
+ * together on a new device, the profile on screen has the last word, and the primary before it.
+ */
+function lastWord(key: string): number {
+  const scope = parseDocKey(key)?.scope;
+  const profileId = scope && scope !== ACCOUNT_SCOPE ? localIdFor(scope) : null;
+  if (!profileId) return 0;
+  return profileId === activeProfileId() ? 2 : profileId === primaryProfileId() ? 1 : 0;
+}
+
 function refreshQueueStatus(): void {
   patchSyncStatus({ queued: queueSize(), queuedSince: queuedSince() });
 }
@@ -186,7 +200,9 @@ function safeRead(read: (profileId: string) => unknown, profileId: string): unkn
  */
 function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
   const applied = new Set<string>();
-  const sorted = [...docs].sort((a, b) => rankOf(a.key) - rankOf(b.key));
+  const sorted = [...docs].sort(
+    (a, b) => rankOf(a.key) - rankOf(b.key) || lastWord(a.key) - lastWord(b.key),
+  );
   for (const doc of sorted) {
     const parsed = parseDocKey(doc.key);
     if (!parsed) continue;
@@ -194,6 +210,28 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     if (!adapter) continue;
     const profileId = resolveProfileId(parsed.scope, parsed.section);
     if (profileId == null) continue;
+    const queued = queueEntries().some((entry) => entry.key === doc.key);
+    // Only within one account: what this device holds from another is not to be sent to this one.
+    const repaired = adopting
+      ? null
+      : adapter.repair?.(profileId, doc.value, {
+          seen: revOf(doc.key) === doc.rev,
+          queued,
+          agreed: (value) => matchesSent(doc.key, serialize(value)),
+        });
+    if (repaired != null) {
+      try {
+        if (adapter.write(profileId, repaired) === false) continue;
+      } catch {
+        continue;
+      }
+      setRev(doc.key, doc.rev);
+      markSent(doc.key, serialize(doc.value));
+      adapter.agreed?.(profileId, doc.value);
+      enqueueDirty(doc.key);
+      applied.add(doc.key);
+      continue;
+    }
     const mine = adapter.merge ? undefined : safeRead(adapter.read, profileId);
     if (
       mine !== undefined &&
@@ -202,11 +240,18 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
       !isStructurallyEmpty(mine) &&
       !matchesSent(doc.key, serialize(mine))
     ) {
+      // Without a change waiting this copy may be one the document never reached (1.0.54 with
+      // another profile on screen), which must not pass for something chosen here.
+      if (queued) adapter.agreed?.(profileId, doc.value);
       markHydrated(doc.key);
       continue;
     }
     const before = adopting && !adapter.merge ? safeRead(adapter.read, profileId) : undefined;
-    const next = adapter.merge ? adapter.merge(adapter.read(profileId), doc.value) : doc.value;
+    const next = adapter.merge
+      ? adapter.merge(adapter.read(profileId), doc.value)
+      : adapter.keep && !adopting
+        ? adapter.keep(profileId, doc.value)
+        : doc.value;
     let outcome: void | boolean;
     try {
       outcome = adapter.write(profileId, next);
@@ -226,6 +271,8 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     // and will not be re-pushed; a merge section deliberately does not match, so the
     // merged result goes back up on the next flush.
     markSent(doc.key, serialize(doc.value));
+    adapter.agreed?.(profileId, doc.value);
+    if (adapter.keep && !sameValue(next, doc.value)) enqueueDirty(doc.key);
     applied.add(doc.key);
   }
   return applied;
@@ -482,7 +529,9 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   }
   const next = adapter.merge
     ? adapter.merge(adapter.read(prepared.profileId), current.value)
-    : current.value;
+    : adapter.keep
+      ? adapter.keep(prepared.profileId, current.value)
+      : current.value;
   let outcome: void | boolean;
   try {
     outcome = adapter.write(prepared.profileId, next);
@@ -498,8 +547,9 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   }
   setRev(key, current.rev);
   markSent(key, serialize(current.value));
+  adapter.agreed?.(prepared.profileId, current.value);
   dropFromQueue(key);
-  if (prepared.section === "profiles" || adapter.merge) {
+  if (prepared.section === "profiles" || adapter.merge || adapter.keep) {
     enqueueDirty(key);
     return;
   }
@@ -507,6 +557,15 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   // into the adapter if the user ever chose "restore my version", wiping the section.
   if (mine === undefined) return;
   park(key, mine, current.rev);
+}
+
+/** Whether the section was changed after `sent` was read from it. */
+function changedSince(sent: Prepared): boolean {
+  const key = sent.write.key;
+  if ("clear" in sent.write) return queueEntries().some((e) => e.key === key && !e.clear);
+  const adapter = sectionAdapter(sent.section);
+  const now = adapter && safeRead(adapter.read, sent.profileId);
+  return now != null && !isStructurallyEmpty(now) && serialize(now) !== sent.serialized;
 }
 
 export async function runPush(): Promise<PushOutcome> {
@@ -565,10 +624,12 @@ export async function runPush(): Promise<PushOutcome> {
       setRev(key, result.rev);
       if (entry.serialized) markSent(key, entry.serialized);
       if ("value" in entry.write) {
-        sectionAdapter(entry.section)?.accepted?.(entry.profileId, entry.write.value);
+        const adapter = sectionAdapter(entry.section);
+        adapter?.accepted?.(entry.profileId, entry.write.value);
+        adapter?.agreed?.(entry.profileId, entry.write.value);
       }
       clearParked(key);
-      dropFromQueue(key);
+      if (!changedSince(entry)) dropFromQueue(key);
       setNotSyncing(key, false);
       accepted += 1;
       continue;

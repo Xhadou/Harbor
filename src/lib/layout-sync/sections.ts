@@ -1,6 +1,7 @@
 // Concrete modules, never the @/lib/profile-sync barrel. The barrel re-exports
 // ProfileSyncRunner, which imports this layer's register module, so going through it
 // would close a cycle whose only protection is evaluation order.
+import { dropFromQueue, queueEntries } from "@/lib/profile-sync/queue";
 import { registerSection } from "@/lib/profile-sync/sections";
 import type { ProfileSectionKey, SectionAdapter } from "@/lib/profile-sync/types";
 import { DEFAULT as DEFAULT_SETTINGS } from "@/lib/settings/defaults";
@@ -11,6 +12,8 @@ import { vaultKeysSection, vaultLinkSection } from "@/lib/profile-sync/vault-key
 import { devicesSection } from "@/lib/profile-sync/sessions";
 import { privateSections } from "./private-sections";
 import type { Settings } from "@/lib/settings";
+import { agreeSettings, keepUnsent } from "./settings-agreed";
+import { repairSettings, settingsRepaired } from "./settings-repair";
 import { layoutWired, readSettingsFor, writeSettingsFor } from "./store";
 
 /**
@@ -57,7 +60,8 @@ function carries(profileId: string): (field: string) => boolean {
 
 /**
  * Every setting that is neither the machine's own, nor sealed, nor carried by a section
- * above. Replaced whole on pull like the other settings sections.
+ * above. Each is a choice of its own, so one changed here outlives another device's change to
+ * a different one.
  */
 const plainSettingsSection: SectionAdapter = {
   read: (profileId) => {
@@ -69,6 +73,22 @@ const plainSettingsSection: SectionAdapter = {
     if (value == null || typeof value !== "object" || Array.isArray(value)) return false;
     const patch = pickKnownSettings(value, DEFAULT_SETTINGS, carries(profileId));
     return writeSettingsFor(profileId, patch as Partial<Settings>);
+  },
+  repair: (profileId, value, arriving) => {
+    const settings = readSettingsFor(profileId);
+    if (!settings) return null;
+    const mine = pickKnownSettings(settings, DEFAULT_SETTINGS, carries(profileId));
+    return repairSettings(profileId, mine, value, DEFAULT_SETTINGS, arriving);
+  },
+  keep: (profileId, value) => {
+    const settings = readSettingsFor(profileId);
+    if (!settings) return value;
+    const mine = pickKnownSettings(settings, DEFAULT_SETTINGS, carries(profileId));
+    return keepUnsent(profileId, mine, value);
+  },
+  agreed: (profileId, value) => {
+    agreeSettings(profileId, value);
+    settingsRepaired(profileId);
   },
 };
 
@@ -82,6 +102,8 @@ export function registerLayoutSections(): void {
     registerSection(section, adapter);
   }
   registerSection("settings", plainSettingsSection);
+  // Only the TV Settings page ever sent this one, and it no longer does (settings-repair.ts).
+  for (const { key } of queueEntries()) if (key.endsWith(":playerlayout")) dropFromQueue(key);
   registerSection("vault", vaultSection);
   registerSection("vaultkeys", vaultKeysSection);
   registerSection("vaultlink", vaultLinkSection);

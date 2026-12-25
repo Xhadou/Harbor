@@ -1,12 +1,13 @@
-import { loadEffective, persistEffective } from "@/lib/settings/profile-store";
+import { loadEffective, sourceKeyFor, storeBlobFor } from "@/lib/settings/profile-store";
 import type { Settings } from "@/lib/settings";
 
 /**
  * Injected by SettingsProvider, for the same reason the roster store is injected by
  * ProfilesProvider: the provider holds settings in React state and rewrites its own blob
  * on every change, so an external localStorage write to the ACTIVE profile is silently
- * clobbered on the next render. A write for any other profile is safe to do on disk,
- * because no live state is holding it.
+ * clobbered on the next render. That goes for every profile sharing the active one's
+ * settings too. A write for any other profile is safe to do on disk, because no live state
+ * is holding it.
  */
 export type LayoutStore = {
   activeProfileId: () => string;
@@ -25,9 +26,19 @@ export function layoutWired(): boolean {
   return store != null;
 }
 
+/** Whether the live state holds `profileId`'s settings: it is the active profile, or shares them. */
+function isLive(from: LayoutStore, profileId: string): boolean {
+  const active = from.activeProfileId();
+  if (profileId === active) return true;
+  return (
+    sourceKeyFor(profileId, from.isLinked(profileId)) ===
+    sourceKeyFor(active, from.isLinked(active))
+  );
+}
+
 export function readSettingsFor(profileId: string): Settings | null {
   if (!store) return null;
-  if (profileId === store.activeProfileId()) return store.readActive();
+  if (isLive(store, profileId)) return store.readActive();
   try {
     return loadEffective(profileId, store.isLinked(profileId));
   } catch {
@@ -43,13 +54,13 @@ export function readSettingsFor(profileId: string): Settings | null {
  */
 export function writeSettingsFor(profileId: string, patch: Partial<Settings>): boolean {
   if (!store) return false;
-  if (profileId === store.activeProfileId()) {
+  if (isLive(store, profileId)) {
     store.writeActive(patch);
     return true;
   }
   try {
     const linked = store.isLinked(profileId);
-    persistEffective({ ...loadEffective(profileId, linked), ...patch }, profileId, linked);
+    storeBlobFor({ ...loadEffective(profileId, linked), ...patch }, profileId, linked);
     return true;
   } catch {
     return false;
