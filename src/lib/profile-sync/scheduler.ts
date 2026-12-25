@@ -26,6 +26,8 @@ const PUSH_RETRY_MAX_MS = 10 * 60000;
 
 let started = false;
 let busy = false;
+/** The pull or push that is under way, and the last one before that. */
+let underWay: Promise<unknown> = Promise.resolve();
 let flushTimer = 0;
 let pullTimer = 0;
 let lastPushAt = 0;
@@ -61,6 +63,11 @@ async function flush(): Promise<void> {
     scheduleFlush(1000);
     return;
   }
+  underWay = push();
+  await underWay;
+}
+
+async function push(): Promise<void> {
   busy = true;
   try {
     const outcome = await runPush();
@@ -88,10 +95,23 @@ async function flush(): Promise<void> {
  * is already waiting for that time stays where it is.
  */
 export function flushSyncNow(): void {
+  if (mayPush()) void flush();
+}
+
+function mayPush(): boolean {
   const now = Date.now();
-  if (rateLimitRemaining(now) > 0 || retryAt > now) return;
+  if (rateLimitRemaining(now) > 0 || retryAt > now) return false;
   window.clearTimeout(flushTimer);
-  void flush();
+  return true;
+}
+
+/**
+ * For an app that is about to end and can wait a moment: what is under way finishes, and what
+ * is queued after it goes too. Never fails; what could not go is sent on the next launch.
+ */
+export async function sendQueued(): Promise<void> {
+  await underWay.catch(() => {});
+  if (started && mayPush()) await flush().catch(() => {});
 }
 
 function schedulePull(delay: number): void {
@@ -112,6 +132,11 @@ async function pull(): Promise<void> {
     schedulePull(2000);
     return;
   }
+  underWay = pullNow();
+  await underWay;
+}
+
+async function pullNow(): Promise<void> {
   busy = true;
   // Owed until a pull actually runs: a pull that had to wait, or was skipped, still is.
   pullSkipped = false;

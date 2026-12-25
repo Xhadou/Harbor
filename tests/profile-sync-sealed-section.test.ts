@@ -112,7 +112,7 @@ function device(opts: {
       }
     },
   });
-  return { state, section, data };
+  return { state, section, data, mod };
 }
 
 test("nothing readable leaves the device, and nothing leaves without the key", async () => {
@@ -371,4 +371,27 @@ test("a pull handing back this device's own seal shows the server has it", async
   a.section.adapter.write("kid", other.section.adapter.read("kid"));
   await a.section.openInbox("kid");
   assert.deepEqual(a.state.seen, [{ a: 1 }]);
+});
+
+test("an app about to end seals a change that is still waiting", async () => {
+  const idle: Array<() => void> = [];
+  const a = device({
+    hasKey: true,
+    store: { film: 40 },
+    idle: (run) => idle.push(run),
+    cancelIdle: () => {},
+  });
+  a.section.schedule("kid", 15_000);
+  await a.mod.sealWaiting();
+  assert.ok(crypto_.isSealedVault(a.section.adapter.read("kid")));
+  assert.deepEqual(a.state.dirty, ["watching:kid"]);
+
+  a.state.store = { film: 90 };
+  a.section.schedule("kid", 0);
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(idle.length, 1, "past its delay, waiting for idle");
+  await a.mod.sealWaiting();
+  assert.equal(a.state.dirty.length, 2);
+  await a.mod.sealWaiting();
+  assert.equal(a.state.dirty.length, 2, "nothing waits any more");
 });

@@ -33,7 +33,8 @@ import { synchronizeMediaServer } from "@/lib/media-server/sync";
 import { startMediaSessionWindowTracking } from "@/lib/media-session-windows";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { useOverlayPinned } from "@/lib/overlay-pin";
-import { isHarborDesktop, isMobileWeb, isRemoteRoute } from "@/lib/platform";
+import { isHarborDesktop, isMobileWeb, isRemoteRoute, isWindowsDesktop } from "@/lib/platform";
+import { saveBeforeExit } from "@/lib/updater/save-before-exit";
 import { NativeMenuBridge } from "@/chrome/mac/native-menu-bridge";
 import { WindowClosedBridge } from "@/chrome/mac/window-closed-bridge";
 import { NativeSidebarBridge } from "@/chrome/mac/native-sidebar-bridge";
@@ -1224,10 +1225,13 @@ function Shell({ onReady }: { onReady?: () => void }) {
     let cancelled = false;
     void import("@tauri-apps/api/event").then(({ listen }) =>
       listen("harbor://app-closing", async () => {
-        await Promise.all([
-          flushCloudSync().catch(() => {}),
-          flushPendingTorrentRemovals().catch(() => {}),
-        ]);
+        if (isWindowsDesktop()) await saveBeforeExit();
+        else {
+          await Promise.all([
+            flushCloudSync().catch(() => {}),
+            flushPendingTorrentRemovals().catch(() => {}),
+          ]);
+        }
         const { invoke } = await import("@tauri-apps/api/core");
         await invoke("harbor_flush_done").catch(() => {});
       }).then((rawUnlisten) => {

@@ -70,6 +70,8 @@ export type SealedSection = {
   adapter: SectionAdapter;
   /** Reseal when the local stores changed. `profileId` omitted: every profile. */
   schedule: (profileId?: string, delayMs?: number) => void;
+  /** Runs a reseal that is waiting now, and waits for it. */
+  sealNow: () => Promise<void>;
   /** Cancels a reseal that is waiting. */
   stop: () => void;
   refresh: (profileId: string) => Promise<void>;
@@ -270,12 +272,12 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
 
   // What is due is read when the idle moment comes, so a change made while one is waiting
   // joins it instead of queueing a second.
-  const runDue = () => {
+  const runDue = async () => {
     cancelIdle = null;
     const list = dueAll ? ids() : [...due];
     dueAll = false;
     due.clear();
-    for (const id of list) void refresh(id);
+    await Promise.allSettled(list.map(refresh));
   };
 
   const schedule = (profileId?: string, delayMs = 1500) => {
@@ -289,12 +291,23 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
     }, delayMs);
   };
 
-  /** Drops what is waiting: the sync stopped, so nothing should be sealed for it. */
-  const stop = () => {
+  const cancelWait = () => {
     if (timer) clearTimeout(timer);
     timer = null;
     cancelIdle?.();
     cancelIdle = null;
+  };
+
+  const sealNow = async () => {
+    cancelWait();
+    await runDue();
+    // One that had started already.
+    await Promise.allSettled(chains.values());
+  };
+
+  /** Drops what is waiting: the sync stopped, so nothing should be sealed for it. */
+  const stop = () => {
+    cancelWait();
     dueAll = false;
     due.clear();
   };
@@ -322,7 +335,7 @@ export function makeSealedSection(spec: SealedSpec): SealedSection {
     accepted: confirm,
   };
 
-  const handle: SealedSection = { adapter, schedule, stop, refresh, openInbox, peek };
+  const handle: SealedSection = { adapter, schedule, sealNow, stop, refresh, openInbox, peek };
   all.push({ spec, handle });
   return handle;
 }
@@ -334,6 +347,11 @@ export function settleSealedSections(): void {
     for (const id of ids) void handle.openInbox(id);
     handle.schedule();
   }
+}
+
+/** Seals every change still waiting for its quiet moment, for an app that is about to end. */
+export async function sealWaiting(): Promise<void> {
+  await Promise.allSettled(all.map(({ handle }) => handle.sealNow()));
 }
 
 /**

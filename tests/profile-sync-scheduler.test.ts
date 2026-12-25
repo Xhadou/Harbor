@@ -308,3 +308,27 @@ test("a pull skipped while hidden stays owed until one actually runs", async () 
   assert.deepEqual(s.pending(), [0], "showing still makes up the pull that never ran");
   s.scheduler.stopProfileSync();
 });
+
+test("an app about to end waits for the push on its way, then sends what came after it", async () => {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const { scheduler, calls, emit } = load([], { pushGate: gate });
+  scheduler.startProfileSync();
+  emit("pagehide");
+  await settle();
+  assert.equal(calls.push, 1);
+  let sent = false;
+  const done = scheduler.sendQueued().then(() => (sent = true));
+  await settle();
+  assert.deepEqual([calls.push, sent], [1, false]);
+  release();
+  await done;
+  assert.equal(calls.push, 2);
+});
+
+test("an app about to end does not ask a server that has just refused", async () => {
+  const { scheduler, calls } = load([], { rateLimited: () => 5000 });
+  scheduler.startProfileSync();
+  await scheduler.sendQueued();
+  assert.equal(calls.push, 0);
+});

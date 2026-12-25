@@ -10,8 +10,9 @@ const APP_CLOSING_EVENT: &str = "harbor://app-closing";
 /// Tells the page that the window is put away while Harbor runs on, as on a Mac.
 const WINDOW_CLOSED_EVENT: &str = "harbor://window-closed";
 const POLL: Duration = Duration::from_millis(50);
-/// A page that hangs must not keep Harbor from closing.
-const MAX_POLLS: u32 = 30;
+/// A page that hangs must not keep Harbor from closing. A little longer than the page allows
+/// itself for sending what was just watched (src/lib/updater/save-before-exit.ts).
+const MAX_POLLS: u32 = 65;
 
 /// Call from the main window's close request, after preventing the close.
 pub(crate) fn requested(window: &Window) {
