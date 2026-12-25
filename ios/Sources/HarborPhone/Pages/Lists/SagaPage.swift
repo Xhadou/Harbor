@@ -21,6 +21,8 @@ private struct Films: View {
     @State private var found: TmdbCollection?
     @State private var failure: BrowseFailure?
     @State private var nothing = false
+    /// The first picture there was: that of the tile it was opened from. One that comes to be known later would be a jump.
+    @State private var first: String?
 
     private var films: [TitleRef] { found?.parts.map(TitleRef.init) ?? [] }
     private var tall: CGFloat { min(480, width * 1.05) }
@@ -46,14 +48,13 @@ private struct Films: View {
         .task { await load() }
     }
 
-    /// The picture of the tile it was opened from stays: another one after it would be a jump.
     private var art: String? {
-        let usual = found?.backdrop ?? app.browse?.sagas.art(saga)
+        let usual = app.browse?.sagas.art(saga) ?? found?.backdrop
         return Portraits.shared.wide(Portraits.id(saga), or: usual, app.browse) ?? usual
     }
 
     private var head: some View {
-        Banner(url: art, height: tall) {
+        Banner(url: first ?? art, or: art, height: tall) {
             VStack(spacing: 10) {
                 Text(saga.name).font(.largeTitle.bold()).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
                 Text((found?.parts.count ?? app.browse?.sagas.count(saga)).map { tr("{count} films", ["count": $0]) } ?? " ").font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).contentTransition(.opacity)
@@ -63,6 +64,7 @@ private struct Films: View {
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }
+        .onChange(of: art, initial: true) { if first == nil { first = $1 } }
     }
 
     /// A collection of the profile's own out of these films.

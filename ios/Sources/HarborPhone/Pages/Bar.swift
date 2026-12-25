@@ -115,13 +115,23 @@ struct PageSpot: Equatable {
 
 /// Laid around a tab's first page and every page opened from there: whatever scrolls down it tells the bar.
 struct MovesBar: ViewModifier {
-    /// Where the page stood last. Not a state of its own: nothing is drawn from it.
-    private final class Last { var spot: PageSpot? }
+    let tab: PhoneTab
+    /// The way to it; nil for the tab's first page.
+    var step: Step?
+    /// Not states of their own: nothing is drawn from them.
+    private final class Last { var spot: PageSpot?, shown = false }
     @State private var id = UUID()
     @State private var last = Last()
+    @State private var way = Way.shared
+
     func body(content: Content) -> some View {
-        content.onScrollGeometryChange(for: PageSpot.self) { PageSpot($0) } action: { _, now in last.spot = now; BarDesk.shared.moved(now, on: id) }
-            .onAppear { if let s = last.spot { BarDesk.shared.comesBack(s, on: id) } }
+        let front = way.steps[tab]?.last == step
+        content.onScrollGeometryChange(for: PageSpot.self) { PageSpot($0) } action: { _, now in last.spot = now; if front { BarDesk.shared.moved(now, on: id) } }
+            // A swipe back shows it while the finger still decides, and it tells how it stands: it is in front once the other page has gone, too.
+            .onAppear { last.shown = true; if front { comes() } }.onDisappear { last.shown = false }
+            .onChange(of: front) { _, on in if on, last.shown { comes() } }
             .onScrollPhaseChange { _, now in if now == .interacting { BarDesk.shared.touched() } }
     }
+
+    private func comes() { if let s = last.spot { BarDesk.shared.comesBack(s, on: id) } }
 }

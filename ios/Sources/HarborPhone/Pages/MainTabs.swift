@@ -8,8 +8,7 @@ struct MainTabs: View {
     /// The film whose page is up. One in the small window has none, and runs on: only the player ends it.
     @State private var film: PlaybackRequest?
     @Environment(\.scenePhase) private var phase
-    /// The page a film came out of has stood again for a moment.
-    @State private var rests = true
+    @State private var after = AfterFilm()
 
     var body: some View {
         let places = Set(app.places)
@@ -31,10 +30,7 @@ struct MainTabs: View {
             if let film { PlayerPage(request: film, leaves: !app.playerCovers) { still { self.film = nil } }.environment(app) }
         }
         .onChange(of: phase) { _, now in if now == .active { Task { await app.extras.ahead.returned() } } }
-        .task(id: film == nil) {
-            guard film == nil else { return rests = false }
-            if !rests, (try? await Task.sleep(for: .milliseconds(450))) != nil { rests = true }
-        }
+        .task(id: film == nil) { await after.follow(film: film != nil) }
         .onChange(of: app.playerCovers ? app.playback : nil, initial: true) { _, r in if let r { still { film = r } } }
     }
 
@@ -49,12 +45,23 @@ struct MainTabs: View {
     private var sources: Binding<OpenSources?> {
         Binding {
             // After a film they wait a moment: coming up as its page goes, they filled the screen, with nothing to close them.
-            guard film == nil, rests, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
+            guard film == nil, after.rests, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
             return OpenSources(id: top.id, request: r)
         } set: { if $0 == nil, !app.playerCovers, app.pages.last?.isSources == true { app.back() } }
     }
 
     private struct OpenSources: Identifiable { let id: UUID; let request: SourcesRequest }
+}
+
+/// Whether the page a film came out of has stood again for a moment.
+@MainActor @Observable
+final class AfterFilm {
+    private(set) var rests = true
+
+    /// Told as the film comes and as it goes; ended where another one comes before that moment is over.
+    func follow(film: Bool) async {
+        if film { rests = false } else if !rests, (try? await Task.sleep(for: .milliseconds(450))) != nil { rests = true }
+    }
 }
 
 /// A tab's first page and what was opened from there.
@@ -66,9 +73,9 @@ struct TabPage<First: View>: View {
 
     var body: some View {
         NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.steps[tab] = $0 }) {
-            first().modifier(MovesBar()).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
+            first().modifier(MovesBar(tab: tab)).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
                 .navigationDestination(for: Step.self) { s in
-                    StepPage(step: s).modifier(MovesBar()).modifier(GrowsOut(from: s.from, zoom: zoom))
+                    StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom))
                 }
         }
         .environment(\.zoom, zoom)
