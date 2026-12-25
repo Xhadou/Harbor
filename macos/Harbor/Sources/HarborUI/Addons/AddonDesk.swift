@@ -221,7 +221,9 @@ final class AddonDesk {
     }
 
     func read(_ url: String) async -> JSON.Object? {
-        guard let r = try? await app.outside.send(HTTPRequest("GET", url)), (200..<300).contains(r.status), let m = r.json?.object else { return nil }
+        var q = HTTPRequest("GET", url)
+        q.most = System.mostOfAnAddon
+        guard let r = try? await app.outside.send(q), (200..<300).contains(r.status), let m = r.json?.object else { return nil }
         return AddonManager.descriptor(url: url, manifest: m)
     }
 
@@ -233,11 +235,13 @@ final class AddonDesk {
     /// Once the list holds it, there already included. A new one the Stremio account wouldn't take stays on this Mac.
     func apply(_ found: JSON.Object, managed: String?) async -> Kept? {
         var there = false
+        let who = app.active?.syncId
         let done = await app.changeAddons(quietly: app.activeKey != nil) { list in
             let m = AddonInstall.match(found, in: list, managed: managed)
             there = m == .there
             return AddonInstall.apply(found, m, to: list)
         }
+        guard app.active?.syncId == who else { return done || there ? .shelf : nil }
         if done || there { app.dropHere(found, managed: managed); return .shelf }
         guard app.activeKey != nil, AddonInstall.match(found, in: app.center.shelf ?? [], managed: managed) == .new else { return nil }
         app.keepHere(found, managed: managed)

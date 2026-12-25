@@ -23,8 +23,7 @@ extension Vault {
             doc = Self.recoveryWrap(raw, code: code, account: account, over: JSON.Object())
         }
         guard try await sync.push(Self.keys, baseRev: 0, value: .object(doc)) == nil else { return nil }
-        docs[Self.keys] = .object(doc)
-        saveDocs()
+        wrote(Self.keys, .object(doc), over: 0)
         storeKey(raw)
         return code
     }
@@ -36,10 +35,10 @@ extension Vault {
         var current = try await sync.state().first { Self.keyOf($0) == Self.keys }?.object
         for _ in 0..<4 {
             let next = Self.recoveryWrap(raw, code: code, account: account, over: current?["value"]?.object ?? JSON.Object())
-            current = try await sync.push(Self.keys, baseRev: current?["rev"]?.looseInt ?? 0, value: .object(next))
+            let rev = current?["rev"]?.looseInt ?? 0
+            current = try await sync.push(Self.keys, baseRev: rev, value: .object(next))
             if current == nil {
-                docs[Self.keys] = .object(next)
-                saveDocs()
+                wrote(Self.keys, .object(next), over: rev)
                 return code
             }
             // Another device put a different key in meanwhile: this one is no longer the account's.

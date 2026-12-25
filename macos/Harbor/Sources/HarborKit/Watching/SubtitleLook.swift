@@ -103,7 +103,7 @@ public struct SubtitleLook: Hashable, Sendable {
             // mpv's "yes" lets the one style line below swap the typeface and nothing else.
             ("sub-ass-override", own == "font" ? "yes" : own),
             ("sub-ass-style-overrides", own == "font" ? "FontName=\(family)" : ""),
-            ("sub-scale", number(min(4, max(0.4, size / 32)))),
+            ("sub-scale", scale(by: 1)),
             ("sub-color", Self.color(color, opacity)),
             ("sub-border-color", Self.color(borderColor, opacity)),
             ("sub-border-size", number(borderSize)),
@@ -118,6 +118,8 @@ public struct SubtitleLook: Hashable, Sendable {
             ("sub-filter-sdh", hideSdh ? "yes" : "no"),
         ]
     }
+
+    public func scale(by share: Double) -> String { number(min(4, max(0.4, size / 32)) * share) }
 
     /// mpv's `sub-pos` with the lowest `coverShare` of the window under the controls. Subtitles that
     /// carry their own layout (`styled`) stay where they were put unless the controls reach them.

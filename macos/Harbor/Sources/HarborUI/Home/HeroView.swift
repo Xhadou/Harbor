@@ -57,6 +57,8 @@ struct HeroView: View {
             }
         }
         .frame(height: height)
+        .onChange(of: trailer.showing) { _, on in if home { model.heroPlays = on } }
+        .onDisappear { if home { model.heroPlays = false } }
         // A hairline of artwork shows along the bottom edge otherwise; cover it.
         .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
         .contentShape(Rectangle())

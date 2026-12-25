@@ -4,7 +4,7 @@ import Foundation
 // (streams/anime-identity-core.ts, anime-tracker-entry.ts): a show's seasons are entries of their own there.
 
 /// An entry's numbers on the sites that list anime.
-public struct AnimeEntryIds: Hashable, Sendable {
+public struct AnimeEntryIds: Hashable, Codable, Sendable {
     public var kitsu: Int?
     public var aniList: Int?
     public var mal: Int?
@@ -15,7 +15,7 @@ public struct AnimeEntryIds: Hashable, Sendable {
 }
 
 /// An episode where the lists count it.
-public struct AnimeAt: Hashable, Sendable {
+public struct AnimeAt: Hashable, Codable, Sendable {
     public var ids: AnimeEntryIds
     public var episode: Int
 

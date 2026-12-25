@@ -149,8 +149,8 @@ public actor Trackers {
     private let waiting: ScrobblesWaiting
     /// Bumped on every change, so what shows the connections redraws.
     public private(set) var revision = 0
-    private var simklRenewal: Task<TrackerSession?, Never>?
-    private var malRenewal: Task<TrackerSession?, Never>?
+    private var simklRenewal: Task<TrackerSession?, any Error>?
+    private var malRenewal: Task<TrackerSession?, any Error>?
 
     private static let signinsKey = "signins.v2"
     private static let sourcesKey = "signinSources"
@@ -160,11 +160,9 @@ public actor Trackers {
     private static let simklApi = "https://api.simkl.com"
     static let malApi = "https://api.myanimelist.net/v2"
     private static let aniListApi = "https://graphql.anilist.co"
-    /// Simkl's token lasts 7 days and is renewed in its last one.
-    private static let renewMs = 24 * 3600 * 1000
-    /// Refreshed in its last day. A token lasts 7 days, and each refresh spends the refresh token
+    /// Simkl's and Trakt's tokens last 7 days and are renewed in their last one: each renewal ends what
     /// the profile's other devices hold.
-    private static let traktRefreshMs = 24 * 3600 * 1000
+    private static let renewMs = 24 * 3600 * 1000
 
     /// `malApp`: this build's MyAnimeList client id; empty when it has none, and then no MyAnimeList
     /// connection is used. `sleep` waits that many milliseconds (a test hands in one that doesn't).
@@ -190,7 +188,9 @@ public actor Trackers {
             var entries: [String: SigninEntry] = [:]
             for (k, e) in inner {
                 guard let eo = e.object, let t = eo["t"]?.looseInt else { continue }
-                entries[k] = SigninEntry(t: t, v: eo["v"]?.text)
+                var entry = SigninEntry(t: t, v: eo["v"]?.text)
+                entry.lost = eo["lost"]?.bool == true
+                entries[k] = entry
             }
             out[p] = entries
         }
@@ -201,12 +201,17 @@ public actor Trackers {
         var doc = JSON.Object()
         for (p, m) in all.sorted(by: { $0.key < $1.key }) {
             var inner = JSON.Object()
-            for (k, e) in m.sorted(by: { $0.key < $1.key }) { inner[k] = ["t": JSON(e.t), "v": JSON(e.v)] }
+            for (k, e) in m.sorted(by: { $0.key < $1.key }) { inner[k] = e.lost ? ["t": JSON(e.t), "v": JSON(e.v), "lost": true] : ["t": JSON(e.t), "v": JSON(e.v)] }
             doc[p] = .object(inner)
         }
         to.set(JSON.object(doc).serialized, for: key)
         revision += 1
     }
+
+    /// The phone is locked. A renewal spends the token it is asked with, so none is made until what comes back can be kept.
+    public var shut: Bool { !secrets.keeps }
+
+    private func mayRenew() throws { if shut { throw phoneLocked() } }
 
     private func signins() -> Entries { readMap(secrets, Self.signinsKey) }
     private func choices() -> Entries { readMap(store, Self.sourcesKey) }
@@ -277,6 +282,10 @@ public actor Trackers {
         signins()[serving(profile, t)]?[t.key]?.v.flatMap { MacSession.decode(t, $0, malApp: malApp) }
     }
 
+    /// The connection is out only because its token was refused, most often spent by another device: the newer one comes
+    /// with the account, and what waits for it waits on.
+    public func isLost(_ profile: String, _ t: Tracker) -> Bool { signins()[serving(profile, t)]?[t.key].map { $0.v == nil && $0.lost } ?? false }
+
     /// `quiet`: the tracker refused this Mac's copy, often because another device refreshed first and
     /// holds the live token. Cleared here only, keeping its old time, so the newer one from the vault
     /// replaces it (account-signins.ts expireQuietly).
@@ -284,7 +293,9 @@ public actor Trackers {
         var all = signins()
         var mine = all[owner] ?? [:]
         let at = quiet ? mine[t.key]?.t ?? 0 : now()
-        mine[t.key] = SigninEntry(t: at, v: s.map { MacSession.encode(t, $0, nowMs: now(), malApp: malApp) })
+        var entry = SigninEntry(t: at, v: s.map { MacSession.encode(t, $0, nowMs: now(), malApp: malApp) })
+        entry.lost = quiet && s == nil
+        mine[t.key] = entry
         all[owner] = mine
         writeMap(secrets, Self.signinsKey, all)
         if !quiet { changed(owner) }
@@ -389,6 +400,8 @@ public actor Trackers {
         var interval = max(d.intervalSec, 1)
         while now() < d.expiresAt {
             do { try await sleep(interval * 1000) } catch { return Self.ranOut }
+            // The code is good for one sign-in, too.
+            if shut { continue }
             let poll: Poll
             do {
                 switch d.tracker {
@@ -502,11 +515,12 @@ public actor Trackers {
         return told
     }
 
-    /// Sends what a tracker didn't get while it couldn't be reached. Whatever is left is kept.
+    /// Sends what a tracker didn't get while it couldn't be reached. Whatever is left is kept; only what is for an account
+    /// that isn't the one connected any more goes.
     public func sendWaiting(_ profile: String, _ t: Tracker) async {
         for w in waiting.of(profile, t) {
             guard let s = session(profile, t), serving(profile, t) == w.owner, w.name == nil || s.username == nil || s.username == w.name else {
-                if session(profile, t) != nil { waiting.settle(profile, t, w.target) }
+                if !isLost(profile, t) || serving(profile, t) != w.owner { waiting.settle(profile, t, w.target) }
                 continue
             }
             // Trakt knows a stop it already has; Simkl's history takes one twice without counting it again.
@@ -521,7 +535,8 @@ public actor Trackers {
         }
     }
 
-    public func anyWaiting(_ profile: String) -> Bool { [Tracker.trakt, .simkl].contains { !waiting.of(profile, $0).isEmpty } }
+    /// Not what waits for a new sign-in: that is another device's to bring, or the viewer's to make.
+    public func anyWaiting(_ profile: String) -> Bool { [Tracker.trakt, .simkl].contains { !waiting.of(profile, $0).isEmpty && !isLost(profile, $0) } }
 
     private func tell(_ owner: String, _ t: Tracker, _ s: TrackerSession, _ path: String, _ body: JSON.Object, _ action: String) async -> Told {
         do {
@@ -539,7 +554,9 @@ public actor Trackers {
     public func addWatched(_ profile: String, _ all: [ScrobbleTarget]) async {
         for t in [Tracker.trakt, .simkl] {
             guard let s = session(profile, t), let body = ScrobbleTarget.history(all, t, at: t == .simkl ? now() : nil) else { continue }
-            _ = await tell(serving(profile, t), t, s, "/sync/history", body, "history")
+            let owner = serving(profile, t)
+            guard await tell(owner, t, s, "/sync/history", body, "history") == .failed, shut else { continue }
+            for x in all { waiting.note(.init(profile: profile, tracker: t, owner: owner, name: s.username, target: x, t: now())) }
         }
     }
 
@@ -603,8 +620,9 @@ public actor Trackers {
         } catch is CancellationError { throw CancellationError() } catch { throw BrowseFailure.unreachable }
     }
 
-    /// MyAnimeList's may last only an hour, so it is renewed when it is as good as over.
-    private func due(_ t: Tracker, _ s: TrackerSession) -> Bool { s.refresh != nil && s.expiresAt - now() < (t == .mal ? 5 * 60_000 : Self.renewMs) }
+    /// MyAnimeList's may last only an hour, so it is renewed when it is as good as over. On a locked phone the old one
+    /// is used for as long as it is taken.
+    private func due(_ t: Tracker, _ s: TrackerSession) -> Bool { s.refresh != nil && s.expiresAt - now() < (t == .mal ? 5 * 60_000 : Self.renewMs) && !shut }
 
     /// The connection with a token that works now, for whoever makes the calls themselves.
     public func live(_ profile: String, _ t: Tracker) async -> TrackerSession? {
@@ -616,19 +634,20 @@ public actor Trackers {
         switch t {
         case .trakt: try await refreshTrakt(owner, s)
         case .simkl: try await renewSimkl(owner, s)
-        case .mal: await renewMal(owner, s)
+        case .mal: try await renewMal(owner, s)
         // AniList's lasts a year and can't be renewed.
         case .aniList: nil
         }
     }
 
     /// As `renewSimkl`: one at a time, and one already made by another call is used.
-    private func renewMal(_ owner: String, _ s: TrackerSession) async -> TrackerSession? {
-        while let r = malRenewal { _ = await r.value }
-        let task = Task { () -> TrackerSession? in
+    private func renewMal(_ owner: String, _ s: TrackerSession) async throws -> TrackerSession? {
+        while let r = malRenewal { _ = try? await r.value }
+        let task = Task { () throws -> TrackerSession? in
             defer { malRenewal = nil }
             guard let held = signins()[owner]?[Tracker.mal.key]?.v.flatMap({ MacSession.decode(.mal, $0, malApp: malApp) }) else { return nil }
             if held.access != s.access { return held }
+            try mayRenew()
             guard let refresh = held.refresh, let r = try? await http.send(HTTPRequest(
                 "POST", "https://myanimelist.net/v1/oauth2/token", headers: ["Content-Type": "application/x-www-form-urlencoded"],
                 body: Data(malRefreshForm(clientId: malApp, refresh: refresh).utf8))) else { return nil }
@@ -639,13 +658,13 @@ public actor Trackers {
             return next
         }
         malRenewal = task
-        return await task.value
+        return try await task.value
     }
 
     /// A call as the profile's Trakt, renewing its token when due or refused.
     private func traktPost(_ owner: String, _ s: TrackerSession, _ path: String, _ body: JSON.Object) async throws -> Int {
         func post(_ with: TrackerSession) async throws -> Int { try await call("POST", Self.traktApi + path, .object(body), traktHeaders(with)).0 }
-        let live = s.refresh != nil && s.expiresAt - now() < Self.traktRefreshMs ? try await refreshTrakt(owner, s) ?? s : s
+        let live = due(.trakt, s) ? try await refreshTrakt(owner, s) ?? s : s
         let code = try await post(live)
         guard code == 401, let renewed = try await refreshTrakt(owner, live) else { return code }
         return try await post(renewed)
@@ -663,6 +682,7 @@ public actor Trackers {
     /// A new Trakt token for the old (it rotates); a refused one is cleared here only.
     private func refreshTrakt(_ owner: String, _ s: TrackerSession) async throws -> TrackerSession? {
         guard let refresh = s.refresh else { return nil }
+        try mayRenew()
         let request: JSON = [
             "refresh_token": .string(refresh), "client_id": .string(traktClientId),
             "redirect_uri": "urn:ietf:wg:oauth:2.0:oob", "grant_type": "refresh_token",
@@ -681,7 +701,7 @@ public actor Trackers {
     /// A call as the profile's Simkl, renewing its week-long token when due or refused.
     func simklPost(_ owner: String, _ s: TrackerSession, _ path: String, _ body: JSON.Object) async throws -> Int {
         func post(_ with: TrackerSession) async throws -> Int { try await call("POST", simkl(path), .object(body), simklHeaders(with)).0 }
-        let live = s.expiresAt - now() < Self.renewMs ? try await renewSimkl(owner, s) ?? s : s
+        let live = due(.simkl, s) ? try await renewSimkl(owner, s) ?? s : s
         let code = try await post(live)
         if code != 401 { return code }
         guard let renewed = try await renewSimkl(owner, live) else { return code }
@@ -692,19 +712,20 @@ public actor Trackers {
     /// token already differs from `s` (another device or call renewed it), that one is used. One
     /// renewal at a time.
     private func renewSimkl(_ owner: String, _ s: TrackerSession) async throws -> TrackerSession? {
-        while let r = simklRenewal { _ = await r.value }
-        let task = Task { () -> TrackerSession? in
+        while let r = simklRenewal { _ = try? await r.value }
+        let task = Task { () throws -> TrackerSession? in
             defer { simklRenewal = nil }
-            return try? await renewSimklNow(owner, s)
+            do { return try await renewSimklNow(owner, s) } catch { if isPhoneLocked(error) { throw error } else { return nil } }
         }
         simklRenewal = task
-        return await task.value
+        return try await task.value
     }
 
     private func renewSimklNow(_ owner: String, _ s: TrackerSession) async throws -> TrackerSession? {
         guard let held = signins()[owner]?[Tracker.simkl.key]?.v.flatMap({ MacSession.decode(.simkl, $0, malApp: malApp) }) else { return nil }
         if held.access != s.access { return held }
         guard let refresh = held.refresh else { return nil }
+        try mayRenew()
         let (code, o) = try await simklOauth("/oauth2/token", [("grant_type", "refresh_token"), ("refresh_token", refresh)])
         if str(o, "error") == "invalid_grant" {
             save(owner, .simkl, nil, quiet: true)

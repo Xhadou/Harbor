@@ -73,6 +73,13 @@ final class SettingsCenter {
         showMore = store.string("settings.showMore") == "1"
     }
 
+    /// Another profile comes in: what is shown of the last one's connections, keys, login and addons goes with it.
+    func dropTheirs() {
+        connections = [:]; keys = [:]; stremioUser = nil
+        homeDoc = nil; animeDoc = nil; homeChoices = []
+        shelf = nil; shelfRead = nil; here = []
+    }
+
     fileprivate func set(open: Bool) {
         isOpen = open
         query = ""
@@ -84,7 +91,7 @@ final class SettingsCenter {
     }
 
     private func animate(_ change: () -> Void) {
-        withAnimation(Motion.pick(Motion.open, reduce: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion), change)
+        withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion), change)
     }
 
     func show(page id: String, tab: String? = nil, row: String? = nil) {
@@ -262,6 +269,8 @@ extension AppModel {
         await task.value
     }
 
+    func settingsSaved() async { await center.saving?.value }
+
     /// The profile's settings with this Mac's beside them, and what hasn't been sent yet over both.
     func readSettings(_ syncId: String) async -> JSON.Object {
         // Without a document of its own a profile uses the primary's, which its first change starts from.
@@ -274,22 +283,21 @@ extension AppModel {
     }
 
     /// What a change does right away.
-    func settingsChanged(_ keys: Set<String>) {
-        if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l); refreshHome() }
+    /// `byItself`: on another device.
+    func settingsChanged(_ keys: Set<String>, byItself: Bool = false) {
+        if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l); refreshHome(byItself: byItself) }
         if keys.contains("trayAlwaysOnTop") { applyWindowLevel() }
         // After the write, so what is read again has it.
-        if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
-        if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome(byItself: byItself) } }
+        if !keys.isDisjoint(with: Self.homeSettings) { refreshHome(byItself: byItself) }
         if !keys.isDisjoint(with: SimklShelves.fields) { Task { await trackersOnHome(); await extras.trackerRows.refresh() } }
-        homeFollows(keys)
+        homeFollows(keys, byItself: byItself)
         extras.settingsChanged(keys)
     }
 
     private static let homeSettings: Set<String> = ["nonAnimeWatchedThreshold", "animeWatchedThreshold", "hideWatchedInCatalogs", "hideWatchedInHero", "hideUnreleased", "heroFeed", "homeMode", "homeShowAllAddonRows"]
 
-    func applyWindowLevel() {
-        for w in NSApp.windows where w.identifier?.rawValue == "main" { w.level = flag("trayAlwaysOnTop") ? .floating : .normal }
-    }
+    func applyWindowLevel() { System.keepOnTop(flag("trayAlwaysOnTop")) }
 
     /// Re-reads the account after a change made to its profiles or its vault.
     func profilesChanged(_ list: [Profile]) {

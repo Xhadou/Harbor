@@ -1,4 +1,3 @@
-import AppKit
 import AuthenticationServices
 import CryptoKit
 import HarborKit
@@ -27,6 +26,8 @@ struct OutsideHTTP: HTTPClient {
 final class SigninSync: Sendable {
     private let vault: Vault
     private let held = Mutex<Trackers?>(nil)
+    /// Profiles whose sign-ins found the phone locked on their way.
+    private let unsent = Mutex<Set<String>>([])
 
     init(vault: Vault) { self.vault = vault }
 
@@ -45,10 +46,19 @@ final class SigninSync: Sendable {
         }
     }
 
-    private func write(_ profile: String) async {
+    /// Sends what found the phone locked. True when nothing of it is left.
+    func sendWaiting() async -> Bool {
+        for p in unsent.withLock({ all in defer { all = [] }; return all }) { await write(p, again: true) }
+        return unsent.withLock(\.isEmpty)
+    }
+
+    private func write(_ profile: String, again: Bool = false) async {
         guard let trackers else { return }
         let mine = await trackers.entries(profile), choices = await trackers.choicesOf(profile)
-        do { _ = try await vault.writeSignins(profile, mine: mine, choices: choices) } catch { log.warning("sign-ins not sent") }
+        do { _ = try await vault.writeSignins(profile, mine: mine, choices: choices) } catch {
+            log.warning("sign-ins not sent")
+            if isPhoneLocked(error) || again && mayPassLater(error) { unsent.withLock { _ = $0.insert(profile) } }
+        }
     }
 }
 
@@ -70,7 +80,7 @@ enum BrowserSignIn {
     static let aniListPage = URL(string: "https://anilist.co/api/v2/oauth/authorize?client_id=59748&response_type=token")!
 
     /// A stand-in takes the calls: its test must not open anybody's real page.
-    static func open(_ page: URL) { if !standsIn { NSWorkspace.shared.open(page) } }
+    static func open(_ page: URL) { if !standsIn { System.open(page) } }
     private static var standsIn: Bool { HarborEnvironment.current["HARBOR_DEV_OUTSIDE"]?.isEmpty == false }
 
     /// One try at MyAnimeList: its page, and what turns the code it gives into tokens.
@@ -132,7 +142,10 @@ enum BrowserSignIn {
     private static let anchor = Anchor()
 
     private static func sheet(_ url: URL, scheme: String) async throws -> URL? {
-        try await withCheckedThrowingContinuation { done in
+        #if targetEnvironment(simulator)
+        return nil // SafariViewService crashes there (the phone's `SafariOnly`).
+        #else
+        return try await withCheckedThrowingContinuation { done in
             let session = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) { back, error in
                 if let back {
                     done.resume(returning: back)
@@ -143,15 +156,17 @@ enum BrowserSignIn {
                 }
             }
             session.presentationContextProvider = anchor
+            session.prefersEphemeralWebBrowserSession = System.signsInAnew
             anchor.session = session
             session.start()
         }
+        #endif
     }
 
     @MainActor private final class Anchor: NSObject, ASWebAuthenticationPresentationContextProviding {
         var session: ASWebAuthenticationSession?
         func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-            NSApp.windows.first { $0.identifier?.rawValue == "main" } ?? ASPresentationAnchor()
+            System.signInWindow
         }
     }
 }

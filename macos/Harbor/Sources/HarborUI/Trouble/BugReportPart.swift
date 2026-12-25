@@ -53,8 +53,8 @@ struct BugReportPart: View {
 
     private var helping: some View {
         part(trKey("Want to fix it yourself?"), nil, said: tr("{app} is open source. Browse existing fixes or contribute a patch for the problem you found.", ["app": "Harbor"])) {
-            link("bug.repo", tr("Open repo on {service}", ["service": "GitHub"]), tr("Read the source, file an issue, or fork it and send a patch."), LicencesPart.repo)
-            link("bug.pulls", tr("Browse pull requests"), tr("See which fixes are already in review before you start on one."), LicencesPart.repo + "/pulls")
+            link("bug.repo", tr("Open repo on {service}", ["service": "GitHub"]), tr("Read the source, file an issue, or fork it and send a patch."), HarborPages.repo)
+            link("bug.pulls", tr("Browse pull requests"), tr("See which fixes are already in review before you start on one."), HarborPages.repo + "/pulls")
         }
     }
 
@@ -125,7 +125,7 @@ struct BugReportPart: View {
             DialogText(title: tr("Report received"), text: "\(tr("Tracked as")) \(id). \(tr("If you left a {service} username, you'll be tagged in the release notes when this lands.", ["service": "GitHub"]))")
             HStack(spacing: 10) {
                 Button(tr("File another"), action: another).buttonStyle(.settingMain)
-                Button(tr("Pitch a fix as a PR")) { Self.open(LicencesPart.repo + "/pulls") }.buttonStyle(.setting)
+                Button(tr("Pitch a fix as a PR")) { Self.open(HarborPages.repo + "/pulls") }.buttonStyle(.setting)
             }
         }
     }

@@ -19,6 +19,9 @@ final class HomeDesk {
         withAnimation(corner ? Motion.open : Motion.quick) { dialog = SettingsDialog(content: view) }
     }
 
+    /// A word on something, with nothing to choose.
+    func tell(_ title: String, _ text: String) { ask { close in ToldDialog(title: title, text: text, close: close) } }
+
     func close() { withAnimation(corner ? Motion.close : Motion.quick) { dialog = nil } }
 
     /// Gone at once, where the player opens over it: what fades out under that is left standing.

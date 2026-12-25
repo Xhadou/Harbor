@@ -32,6 +32,8 @@ public struct OwnerRecord: Hashable, Sendable {
 public struct SigninEntry: Hashable, Sendable {
     public var t: Int
     public var v: String?
+    /// Taken out here because its token was refused, not signed out of by anybody. Said on this device alone.
+    var lost = false
 
     public init(t: Int, v: String?) { self.t = t; self.v = v }
 }
@@ -55,6 +57,9 @@ public actor Vault {
     var held: [String: [VaultEdit]] = [:]
     var heldFor: String?
     var sending: Set<String> = []
+    /// Counts what is asked of the account and written to it, in order: the last answer taken in, and what was written by when.
+    private var turn = 0, taken = 0
+    private var written: [String: (at: Int, over: Int)] = [:]
     /// How many entries of a document stayed behind because it was too large (status.ts notSyncing).
     public internal(set) var leftBehind: [String: Int] = [:]
     /// When something last reached the account from here (status.ts lastPushAt).
@@ -82,11 +87,27 @@ public actor Vault {
 
     static func keyOf(_ d: JSON) -> String? { d["key"]?.text }
 
-    /// Keeps the documents the vault needs from a fresh pull; everything else is ignored.
-    public func ingest(_ state: [JSON]) {
+    /// Before the account is asked: `ingest` then knows what was written here while the answer was on its way.
+    public func asks() -> Int { turn += 1; return turn }
+
+    /// A document as the account took it from here, in place of revision `rev`.
+    func wrote(_ key: String, _ doc: JSON, over rev: Int) {
+        docs[key] = doc
+        written[key] = (asks(), rev)
+        saveDocs()
+    }
+
+    /// Keeps the documents the vault needs from a fresh pull; everything else is ignored. `asked`: from before the pull. One
+    /// written here since stays where the answer doesn't know of it yet, and an answer older than the last is let go.
+    public func ingest(_ state: [JSON], asked: Int? = nil) {
+        let asked = asked ?? asks()
+        guard asked > taken else { return }
+        taken = asked
+        written = written.filter { $0.value.at > asked }
         var kept = JSON.Object()
+        for (key, w) in written where (state.first { Self.keyOf($0) == key }?["rev"]?.looseInt ?? 0) <= w.over { kept[key] = docs[key] }
         for d in state {
-            guard let key = Self.keyOf(d), let value = d["value"] else { continue }
+            guard let key = Self.keyOf(d), let value = d["value"], kept[key] == nil else { continue }
             if key == Self.keys || Self.sections.contains(where: { key.hasSuffix(":\($0)") }) { kept[key] = value }
         }
         docs = kept
@@ -132,9 +153,9 @@ public actor Vault {
               openedWithPassword(account) == nil else { return }
         let kid = VaultCrypto.keyId(of: raw), wrap = VaultCrypto.wrapWithPassword(raw, wrapKey: wrapKey, accountId: account)
         let next = doc.setting([("password", ["v": 1, "kid": .string(kid), "iv": .string(wrap.iv), "ct": .string(wrap.ct)])])
-        guard try await sync.push(Self.keys, baseRev: current["rev"]?.looseInt ?? 0, value: .object(next)) == nil, harbor.accountId == account else { return }
-        docs[Self.keys] = .object(next)
-        saveDocs()
+        let rev = current["rev"]?.looseInt ?? 0
+        guard try await sync.push(Self.keys, baseRev: rev, value: .object(next)) == nil, harbor.accountId == account else { return }
+        wrote(Self.keys, .object(next), over: rev)
     }
 
     private func storedKey() -> Data? {
@@ -164,6 +185,7 @@ public actor Vault {
         store.remove(Self.docsKey)
         for k in secrets.keys where k.startsWith("vaultKey.") || k.startsWith("passwordKey.") { secrets.remove(k) }
         docs = JSON.Object()
+        written = [:]
         pending = nil
         leftBehind = [:]
     }
@@ -298,8 +320,7 @@ public actor Vault {
             current = try await sync.push(key, baseRev: rev, value: doc)
             if current == nil {
                 sentAt = now()
-                docs[key] = doc
-                saveDocs()
+                wrote(key, doc, over: rev)
                 return true
             }
         }
@@ -511,8 +532,7 @@ public actor Vault {
             current = try await sync.push(key, baseRev: rev, value: .object(next))
             if current == nil {
                 sentAt = now()
-                docs[key] = .object(next)
-                saveDocs()
+                wrote(key, .object(next), over: rev)
                 return true
             }
         }

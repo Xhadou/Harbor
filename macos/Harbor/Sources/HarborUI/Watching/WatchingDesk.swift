@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import HarborKit
 import Network
 import Observation
@@ -30,6 +30,16 @@ final class WatchingDesk {
     @ObservationIgnored private var noted: (at: Int, ms: Int) = (0, 0)
     @ObservationIgnored private let monitor = NWPathMonitor()
     @ObservationIgnored private var sending: Task<Void, Never>?
+    /// The wait before the next try, how many tries there were, and whether they begin again at once.
+    @ObservationIgnored private var resting: Task<Void, Never>?
+    @ObservationIgnored private var tries = 0
+    @ObservationIgnored var rest: @Sendable (_ seconds: Int) async -> Void = { _ = try? await Task.sleep(for: .seconds($0)) }
+    @ObservationIgnored private var anew = false
+    /// When the phone was last opened: another device may have renewed a sign-in before that, which ends the token kept here.
+    @ObservationIgnored private var opened = 0
+    private static let waits = [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200)
+    /// What found the phone locked and is kept nowhere else. Each says whether it is through.
+    @ObservationIgnored private var owed: [String: () async -> Bool] = [:]
 
     init(app: AppModel) {
         self.app = app
@@ -77,8 +87,8 @@ final class WatchingDesk {
         guard let p = app.active else { return }
         var next = places
         next.note(await app.vault.keptPlaces(p.syncId))
+        guard app.active?.syncId == p.syncId, app.libraryIsOurs else { return }
         if !app.privateWatching { next.note(KeptPlaces(library: app.library)) }
-        guard app.active?.syncId == p.syncId else { return }
         next.note(places)
         take(next)
         // What played when the app went down, as if it had been closed then.
@@ -152,38 +162,82 @@ final class WatchingDesk {
     /// Sends everything that is left, and tries again while something is. Nothing runs when nothing waits.
     func send() {
         guard sending == nil else { return }
-        sending = Task { [weak self] in
-            for wait in [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200) {
-                if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
-                guard let self, online, await !sendOnce() else { break }
+        tries = 0
+        sending = Task { [weak self, weak app] in
+            while let wait = self?.nextWait() {
+                if wait > 0 {
+                    let resting = self?.rests(wait)
+                    self?.resting = resting
+                    await resting?.value
+                    self?.resting = nil
+                    if self?.anew == true { continue }
+                }
+                guard let self, let app, online, await !sendOnce(app) || anew else { break }
             }
             self?.sending = nil
         }
     }
 
-    /// True once nothing is left.
-    private func sendOnce() async -> Bool {
+    private func rests(_ seconds: Int) -> Task<Void, Never> { Task { [rest] in await rest(seconds) } }
+
+    private func nextWait() -> Int? {
+        if anew { anew = false; tries = 0 }
+        guard tries < Self.waits.count else { return nil }
+        defer { tries += 1 }
+        return Self.waits[tries]
+    }
+
+    /// The phone was opened: what couldn't go while it was locked goes now, not when its next turn comes.
+    func unlocked() {
+        opened = nowMs()
+        guard sending != nil else { return send() }
+        anew = true
+        resting?.cancel()
+    }
+
+    /// Sent with the rest, once the phone is open.
+    func owe(_ what: String, _ send: @escaping () async -> Bool) { owed[what] = send }
+
+    /// True once nothing is left. Holds `app` until then: the sending would outlive it.
+    private func sendOnce(_ app: AppModel) async -> Bool {
         pushing = true
-        defer { pushing = false }
+        defer { pushing = false; withExtendedLifetime(app) {} }
         await app.vault.sendAllWaiting()
         var left = await app.vault.anyWaiting
         for holder in Set(waiting.all.map(\.holder)) {
             guard let key = await app.vault.stremioKey(holder) else { continue }
             if await !waiting.send(holder, key, app.stremio) { left = true }
         }
-        for p in app.profiles where await app.trackers.anyWaiting(p.syncId) {
-            for t in [Tracker.trakt, .simkl] { await app.trackers.sendWaiting(p.syncId, t) }
-            if await app.trackers.anyWaiting(p.syncId) { left = true }
+        if await !tellTrackers(app) { left = true }
+        if await !app.signins.sendWaiting() { left = true }
+        for (what, send) in owed {
+            owed[what] = nil
+            if await !send() { left = true; if owed[what] == nil { owed[what] = send } }
         }
         await count()
         stuck = left && online
         return !left
     }
 
+    /// What the trackers weren't told, once the account with its newer tokens was read. True when nothing is left.
+    private func tellTrackers(_ app: AppModel) async -> Bool {
+        var those: [Profile] = []
+        for p in app.profiles { if await app.trackers.anyWaiting(p.syncId) { those.append(p) } else if await app.extras.lists.anyWaiting(p.syncId) { those.append(p) } }
+        guard !those.isEmpty else { return true }
+        if app.harbor.signedIn, app.accountRead <= opened, await !app.refreshAccount() { return false }
+        var through = true
+        for p in those {
+            for t in [Tracker.trakt, .simkl] { await app.trackers.sendWaiting(p.syncId, t) }
+            if await app.trackers.anyWaiting(p.syncId) { through = false }
+            if await !app.extras.lists.sendWaiting(p.syncId) { through = false }
+        }
+        return through
+    }
+
     /// Settings' Sync now: what waits goes out, and what other devices sent comes in.
     func syncNow() async {
         guard !pushing else { return }
-        _ = await sendOnce()
+        _ = await sendOnce(app)
         pushing = true
         let reached = await app.refreshAccount()
         pushing = false

@@ -195,6 +195,7 @@ struct SubtitleLookTests {
         let look = SubtitleLook(settings: ["subFontSize": 48, "subStyle": "box", "subBoxOpacity": 0.5, "subLiftAboveControls": false])
         let props = Dictionary(uniqueKeysWithValues: look.properties)
         #expect(props["sub-scale"] == "1.50")
+        #expect(look.scale(by: 0.5) == "0.75")
         #expect(props["sub-shadow-color"] == "#80000000")
         #expect(props["sub-border-style"] == "background-box")
         #expect(look.position(coverShare: 0.3, area: nil, styled: false) == 88)

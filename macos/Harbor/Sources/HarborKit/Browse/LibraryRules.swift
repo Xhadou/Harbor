@@ -64,7 +64,7 @@ public struct LibraryShare: Hashable, Sendable {
 }
 
 /// A title on the Library page.
-public struct LibraryEntry: Hashable, Sendable, Identifiable {
+public struct LibraryEntry: Hashable, Codable, Sendable, Identifiable {
     public var item: LibItem
     /// Every id it is kept under.
     public var ids: [String]

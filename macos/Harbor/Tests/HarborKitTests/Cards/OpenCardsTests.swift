@@ -42,7 +42,7 @@ struct OpenCardsTests {
     @Test func whoWatchedATitleLast() {
         var doc: JSON.Object = ["tt1": "old-way", "tt2": ["p": "mum", "t": 5, "new": "kept"], "tt3": 7]
         #expect(WatchedBy.read(doc) == ["tt1": "old-way", "tt2": "mum"])
-        #expect(!WatchedBy.note(&doc, title: "tt2", profile: "mum", at: 9))
+        #expect(!WatchedBy.note(&doc, title: "tt2", profile: "mum", at: 5))
         #expect(doc["tt2"]?.object?["new"] == "kept")
         #expect(WatchedBy.note(&doc, title: "tt2", profile: "dad", at: 9))
         #expect(doc["tt2"]?.object?["p"] == "dad" && doc["tt2"]?.object?["t"] == 9)

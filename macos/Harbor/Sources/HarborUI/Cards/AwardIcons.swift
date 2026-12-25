@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import Observation
 import SwiftUI
@@ -31,7 +30,7 @@ final class AwardIcons {
 
     func logo(_ type: String) -> String? { marks[type.hasSuffix("_logo") ? String(type.dropLast(5)) : type] }
 
-    func image(_ type: String) -> NSImage? { packs.icon(type).flatMap { drawn[$0] } }
+    func image(_ type: String) -> SystemPicture? { packs.icon(type).flatMap { drawn[$0] } }
 
     private func save(_ change: (inout AwardIconPacks) -> Void) {
         var next = packs
@@ -87,19 +86,19 @@ final class AwardIcons {
 @MainActor
 @Observable
 final class LinkedPictures {
-    private var images: [String: NSImage] = [:]
+    private var images: [String: SystemPicture] = [:]
     @ObservationIgnored private var asked: Set<String> = []
     @ObservationIgnored private let http: HTTPClient
 
     init(http: HTTPClient) { self.http = http }
 
-    subscript(from: String) -> NSImage? {
+    subscript(from: String) -> SystemPicture? {
         if let i = images[from] { return i }
         guard asked.insert(from).inserted else { return nil }
         Task {
             var data = Self.inline(from)
             if data == nil, from.hasPrefix("http"), let r = try? await http.send(HTTPRequest("GET", from)), r.ok { data = r.body }
-            if let i = data.flatMap(NSImage.init(data:)) { images[from] = i }
+            if let i = data.flatMap(SystemPicture.init(data:)) { images[from] = i }
         }
         return nil
     }
@@ -119,7 +118,7 @@ enum Pictures {
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: most,
               ] as CFDictionary) else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return System.png(image)
     }
 }
 

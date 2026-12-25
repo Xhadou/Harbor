@@ -201,7 +201,7 @@ private final class OldLibrary {
         ])
         #expect(MyCollections(store, profile: "sync-1").all.map(\.name) == ["Mine"])
         #expect(MyCollections(store, profile: "sync-2").all.map(\.name) == ["His"])
-        #expect(CollectionRows(store).ids(.movies) == ["c1"])
+        #expect(CollectionRows(store).ids(.movies, of: ["c1"]) == ["c1"])
         #expect(PageRows.load(store, page: "movies", profile: "sync-3") == PageRows(order: ["b", "a"], hidden: ["c"], renamed: ["a": "Mine"]))
         #expect(PinnedCatalogues(store).sections("k") == [.shows])
         #expect(NewEpisodes.dismissed(store, owner: "sync-1") == ["tt1:1:2", "tt1:1:3"])

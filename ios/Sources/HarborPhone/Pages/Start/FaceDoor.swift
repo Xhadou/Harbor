@@ -1,0 +1,155 @@
+import HarborKit
+import LocalAuthentication
+import SwiftUI
+
+/// Where the right of a face to stand in for a PIN is kept: per profile, the moment its PIN was set. Never the PIN or its hash.
+protocol FaceKeys: Sendable {
+    /// What is kept, readable without a face.
+    var kept: [String: Int] { get }
+    func keep(_ id: String, _ stamp: Int) -> Bool
+    /// The stamp, given only to a face this phone knew when it was kept.
+    func open(_ id: String, with face: LAContext) -> Int?
+    func drop(_ id: String)
+    /// Everything, also what no list knows of any more.
+    func clear()
+}
+
+/// In the keychain, on this phone alone; gone by itself when another face is enrolled or the phone's code is taken off.
+/// Which profiles have one stands beside it, in `names`: the keychain may not say without a face, and what isn't known
+/// couldn't be taken away.
+struct FaceKeychain: FaceKeys {
+    private static let service = "app.harbor.phone.face", list = "facePins"
+    nonisolated(unsafe) var names = UserDefaults.standard
+
+    private func query(_ id: String? = nil) -> [String: Any] {
+        var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: Self.service]
+        if let id { q[kSecAttrAccount as String] = id }
+        return q
+    }
+
+    var kept: [String: Int] { names.dictionary(forKey: Self.list) as? [String: Int] ?? [:] }
+    private func note(_ id: String, _ stamp: Int?) {
+        var all = kept
+        all[id] = stamp
+        names.set(all, forKey: Self.list)
+    }
+
+    func keep(_ id: String, _ stamp: Int) -> Bool {
+        drop(id)
+        guard let door = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .biometryCurrentSet, nil) else { return false }
+        var q = query(id)
+        q[kSecAttrAccessControl as String] = door
+        q[kSecValueData as String] = Data(String(stamp).utf8)
+        guard SecItemAdd(q as CFDictionary, nil) == errSecSuccess else { return false }
+        note(id, stamp)
+        return true
+    }
+
+    func open(_ id: String, with face: LAContext) -> Int? {
+        var q = query(id), out: CFTypeRef?
+        q[kSecReturnData as String] = true
+        q[kSecUseAuthenticationContext as String] = face
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
+        return Int(String(decoding: data, as: UTF8.self))
+    }
+
+    func drop(_ id: String) { SecItemDelete(query(id) as CFDictionary); note(id, nil) }
+
+    func clear() {
+        kept.keys.forEach(drop)
+        SecItemDelete(query() as CFDictionary)
+    }
+}
+
+/// Face ID in place of a profile's PIN on the way into it, on this phone, once the PIN itself was typed here. It opens
+/// nothing else: Settings, a child's profile and whatever else asks for a PIN want it typed. A PIN that changes, a
+/// profile that goes and an account that signs out take it with them.
+@MainActor
+@Observable
+final class FaceDoor {
+    static let shared = FaceDoor()
+    private(set) var kept: [String: Int]
+    @ObservationIgnored private let keys: any FaceKeys
+    @ObservationIgnored private let look: @MainActor () async -> LAContext?
+
+    init(keys: any FaceKeys = FaceKeychain(), look: @escaping @MainActor () async -> LAContext? = FaceDoor.look) {
+        self.keys = keys; self.look = look
+        kept = keys.kept
+    }
+
+    /// When the PIN was set that opens `p`. None where a face may not stand in for it: a child's is its parent's.
+    func stamp(_ app: AppModel, _ p: Profile) -> Int? { p.kid ? nil : app.pins.entry(p.syncId).flatMap { $0.hash == nil ? nil : $0.t } }
+
+    func isOn(_ app: AppModel, _ p: Profile) -> Bool {
+        _ = app.center.pinsChanged
+        return kept[p.syncId] != nil && kept[p.syncId] == stamp(app, p)
+    }
+
+    /// `typed`: the stamp of the PIN that was typed here, taken as it was. Another device may have set a new one since.
+    @discardableResult
+    func allow(_ app: AppModel, _ p: Profile, typed: Int?) -> Bool {
+        guard let typed, typed == stamp(app, p), keys.keep(p.syncId, typed) else { return false }
+        kept[p.syncId] = typed
+        return true
+    }
+
+    func forbid(_ p: Profile) { drop(p.syncId) }
+
+    private func drop(_ id: String) { keys.drop(id); kept[id] = nil }
+
+    /// Whether a face opened it. Not while wrong tries make the PIN wait.
+    func opens(_ app: AppModel, _ p: Profile) async -> Bool {
+        guard isOn(app, p), app.pinWaitMs(p) == 0, let face = await look() else { return false }
+        let id = p.syncId, keys = keys
+        guard let t = await Task.detached(operation: { keys.open(id, with: face) }).value, t == stamp(app, p) else {
+            // Another face was enrolled since, or the PIN changed meanwhile.
+            drop(id)
+            return false
+        }
+        app.pinGuard.forget(p.syncId)
+        return true
+    }
+
+    /// Puts away what no longer stands for a PIN there is.
+    func settle(_ app: AppModel, signedIn: Bool) {
+        guard signedIn else {
+            keys.clear(); kept = [:]
+            return app.store.remove(Self.asked)
+        }
+        // None yet: they have still to come.
+        guard !app.profiles.isEmpty else { return }
+        let stamps = Dictionary(app.profiles.map { ($0.syncId, stamp(app, $0)) }, uniquingKeysWith: { a, _ in a })
+        for (id, t) in kept where stamps[id] != t { drop(id) }
+        let known = askedOf(app), there = known.intersection(stamps.keys)
+        if there != known { app.store.set(there.sorted().joined(separator: "|"), for: Self.asked) }
+    }
+
+    // MARK: The offer
+
+    private static let asked = "faceAsked"
+    private func askedOf(_ app: AppModel) -> Set<String> { Set((app.store.string(Self.asked) ?? "").split(separator: "|").map(String.init)) }
+
+    /// Whether `p` was never asked about its face. It is from now on.
+    func asksFirst(_ app: AppModel, _ p: Profile) -> Bool {
+        let known = askedOf(app)
+        guard !known.contains(p.syncId) else { return false }
+        app.store.set((known.union([p.syncId])).sorted().joined(separator: "|"), for: Self.asked)
+        return true
+    }
+
+    // MARK: The phone's own
+
+    /// Nil where the phone has none set up.
+    static var kind: (name: String, symbol: String)? {
+        let c = LAContext()
+        guard c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return nil }
+        return c.biometryType == .touchID ? ("Touch ID", "touchid") : ("Face ID", "faceid")
+    }
+
+    private static func look() async -> LAContext? {
+        let c = LAContext()
+        // The way round it is the PIN, on the page under it.
+        c.localizedFallbackTitle = ""
+        return (try? await c.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: tr("Open the profile without typing its PIN."))) == true ? c : nil
+    }
+}

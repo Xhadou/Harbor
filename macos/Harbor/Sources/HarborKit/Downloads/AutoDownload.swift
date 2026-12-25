@@ -135,16 +135,22 @@ public enum AutoText {
 
 /// Which sources a download that nobody picks may use, in the order to try them (auto-download/resolve.ts).
 public enum BestDownload {
-    public static func candidates(_ ranked: [ScoredStream], services: [DebridSlug], maxHeight: Int? = nil, peers: Bool) -> [ScoredStream] {
+    /// `links`: also what an addon links to by itself, where that is a file.
+    public static func candidates(_ ranked: [ScoredStream], services: [DebridSlug], maxHeight: Int? = nil, peers: Bool, links: Bool = false) -> [ScoredStream] {
         let fit = ranked.filter { s in
             let name = s.parsed.stream.behaviorHints?.filename ?? s.parsed.stream.behaviorHints?.fileName ?? ""
             return maxHeight.map { height(s.parsed.resolution) <= $0 } ?? true
                 && name.range(of: #"\bsample\b"#, options: [.regularExpression, .caseInsensitive]) == nil
                 && s.parsed.size.map { $0 >= 10 * 1024 * 1024 } ?? true
         }.stableSorted { $0.score > $1.score }
-        let held = fit.filter { SourceRoute.isHeld($0.parsed, by: services) }.prefix(8)
+        let held = fit.filter { SourceRoute.isHeld($0.parsed, by: services) || links && isFile($0.parsed.stream) }.prefix(8)
         guard peers else { return Array(held) }
         return Array(held) + fit.filter { TorrentSource($0.parsed.stream) != nil && !SourceRoute.isHeld($0.parsed, by: services) }.prefix(4)
+    }
+
+    private static func isFile(_ s: AddonStream) -> Bool {
+        guard TorrentSource(s) == nil, let url = s.url.flatMap({ URL(string: $0) }), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return false }
+        return !DownloadName.isInPieces(url)
     }
 
     private static func height(_ r: Resolution) -> Int {

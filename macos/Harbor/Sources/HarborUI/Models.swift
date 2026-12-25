@@ -195,3 +195,13 @@ public struct PlaybackRequest: Hashable, Sendable, Identifiable {
     /// It is a file on this Mac's disk.
     public var file: LocalFile?
 }
+
+extension TitleRef {
+    init(_ d: DownloadItem) {
+        self.init(id: d.titleId, type: d.type, name: d.name, poster: d.poster, background: d.background, logo: d.logo, releaseInfo: d.releaseInfo, genres: d.genres)
+    }
+}
+
+extension TitleRef {
+    init(_ q: WatchQueue.Item) { self.init(id: q.titleId, type: q.type, name: q.name, poster: q.poster, background: q.background, genres: q.genres) }
+}

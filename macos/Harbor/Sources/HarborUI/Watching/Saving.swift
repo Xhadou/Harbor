@@ -13,9 +13,10 @@ extension AppModel {
     /// A place worth keeping: channels, playlist films, files of a debrid service and files nobody knows have their own.
     func keepsPlace(_ r: PlaybackRequest) -> Bool { !r.isChannel && !r.isPlaylistFilm && !r.isCloudFile && !LocalFile.isOwnId(r.title.id) }
 
-    /// The library as it was just read, with what Stremio hasn't been told yet; nil: it couldn't be read.
+    /// The library as it was just read for `p`, with what Stremio hasn't been told yet; nil: it couldn't be read.
     func takeLibrary(_ read: [LibItem]?, _ p: Profile) {
-        let owner = "\(p.syncId)|\(activeKey ?? "")"
+        guard active?.syncId == p.syncId else { return }
+        let owner = Self.owner(p, activeKey)
         libraryUnread = read == nil && activeKey != nil
         guard let read else {
             if libraryOf != owner { library = activeKey == nil ? [] : watching.waiting.over([], of: holder(p)); libraryOf = owner }
@@ -28,9 +29,10 @@ extension AppModel {
     /// The films seen, and marks another app took off (stremio-watched-pull.ts).
     func readMarks(_ p: Profile) async {
         let marks = marksInVault ? await vault.watchedMarks(p.syncId) : WatchedMarks()
+        guard active?.syncId == p.syncId, libraryIsOurs else { return }
         guard marksInStremio else { watchedFilms = marks.movies; return }
         let gone = marksInVault ? unmarkedElsewhere(library, marks: await vault.watchedTimes(p.syncId)) : []
-        guard active?.syncId == p.syncId else { return }
+        guard active?.syncId == p.syncId, libraryIsOurs else { return }
         let films = filmsWatched(library, marks: marks, unmarked: gone)
         if films != watchedFilms { watchedFilms = films }
         // Said at the time Stremio says it, so a newer mark from anywhere stays.
@@ -90,6 +92,7 @@ extension AppModel {
         guard let key = activeKey, let p = active else { return nil }
         let who = holder(p), waiting = watching.waiting, stremio = stremio, before = saving
         waiting.keep(who, edit)
+        tellings += 1
         library = edit.over(library)
         let task = Task { () -> Bool in
             await before?.value
@@ -103,7 +106,7 @@ extension AppModel {
                     waiting.settle(who, edit)
                     there = true
                     // Another device is further on: its place is the one to show.
-                    if !wrote, visit != nil, let read = try? await stremio.library(key), activeKey == key { library = waiting.over(read, of: who) }
+                    if !wrote, visit != nil, let read = try? await stremio.library(key), activeKey == key, active?.syncId == p.syncId, libraryIsOurs { library = waiting.over(read, of: who) }
                 } catch { log.warning("Stremio was not told, kept for later") }
             } else { there = true }
             await watching.settled()
@@ -199,6 +202,52 @@ extension AppModel {
             await trackers.addWatched(p.syncId, targets)
             await elsewhere.changed(p.syncId)
         }
+    }
+
+    // MARK: Out of the history
+
+    /// Takes a title out of the profile's history, with every place in it: from Stremio where the history is kept there,
+    /// from the account, from this device and from Continue Watching. False where it couldn't be.
+    func forgetHistory(_ t: TitleRef, ids: [String] = []) async -> Bool {
+        guard let p = active, let b = browse else { return false }
+        let vault = vault, own = [t.id] + names(t.id) + ids
+        return await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.titles.clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+    }
+
+    /// `inStremio` clears one item there; nil for a profile whose history is its own record.
+    func forgetHistory(_ title: TitleRef, _ ids: [String], of p: Profile, inStremio: ((String) async -> Bool)?, keep: ([VaultEdit]) async -> Bool) async -> Bool {
+        // A save still under way would put the place back.
+        await progressSaved()
+        if let inStremio {
+            guard await inStremio(title.id) else { return false }
+            // It may be there under its other number too.
+            for i in library where i.id != title.id && ids.contains(i.id) && (i.type == "movie") == title.isMovie && i.state != nil { guard await inStremio(i.id) else { return false } }
+        }
+        let t = nowMs()
+        // Episodes' places are on the account whichever way the history is kept.
+        guard await keep([.cleared(ids: ids, t: t)]) || inStremio != nil else { return false }
+        guard active?.syncId == p.syncId else { return true }
+        watching.forget(ids, nil, whole: true, t: t)
+        if inStremio != nil {
+            library = library.map { i in
+                guard ids.contains(i.id), (i.type == "movie") == title.isMovie, let s = i.state else { return i }
+                var i = i
+                i.state = LibState(duration: s.duration)
+                i.mtime = isoOf(t)
+                return i
+            }
+            let seen = watchedFilms
+            await readMarks(p)
+            for id in seen.subtracting(watchedFilms) { browse?.markedWatched(id, false) }
+        }
+        let gone = home.continueWatching.filter { ids.contains($0.title.id) && $0.title.isMovie == title.isMovie }
+        if !gone.isEmpty {
+            gone.forEach(forgetAtTrackers)
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching.removeAll { gone.contains($0) } }
+            home.keep(p.syncId)
+        }
+        await watching.settled()
+        return true
     }
 
     // MARK: Off Continue Watching

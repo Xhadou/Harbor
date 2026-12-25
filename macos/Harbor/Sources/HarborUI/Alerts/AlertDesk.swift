@@ -26,9 +26,9 @@ final class AlertDesk {
 
     init(app: AppModel) {
         self.app = app
-        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.back() } }
+        NotificationCenter.default.addObserver(forName: System.becameActive, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.back() } }
         // The network takes a moment to be there again.
-        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.back(after: .seconds(5)) } }
+        System.whenWoken { [weak self] in self?.back(after: .seconds(5)) }
     }
 
     func turn(to p: Profile?) {

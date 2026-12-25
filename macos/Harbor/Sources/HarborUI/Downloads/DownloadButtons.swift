@@ -3,15 +3,6 @@ import HarborKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension AppModel {
-    /// Not for children: what is saved here is everyone's.
-    var canDownload: Bool { active?.kid != true }
-
-    func download(_ s: ScoredStream, for request: SourcesRequest) {
-        extras.downloads.add(request.title, video: request.episode, videoId: request.videoId, source: s.parsed)
-    }
-}
-
 /// A film's or episode's download on its page (episode-download-button.tsx): asks for a source, then
 /// shows how far it is; a click stops it.
 struct DownloadButton: View {
@@ -68,28 +59,6 @@ struct DownloadButton: View {
 
 }
 
-/// What a press on it does, wherever it stands.
-@MainActor struct DownloadPress {
-    let model: AppModel
-    let title: TitleRef
-    let videoId: String
-    var video: Video?
-
-    var item: DownloadItem? { model.extras.downloads.item(title: title.id, video: videoId) }
-
-    func press() {
-        let center = model.extras.downloads, d = item
-        switch d?.status {
-        case .downloading, .paused: center.cancel(d!.id)
-        case .error, .interrupted: if center.can(d!).retry { center.retry(d!.id) } else { pick() }
-        case .done: model.backToPlace(.downloads)
-        default: pick()
-        }
-    }
-
-    private func pick() { model.showSources(SourcesRequest(title: title, videoId: videoId, episode: video, download: true)) }
-}
-
 struct DownloadRing: View {
     let ratio: Double
     var body: some View {
@@ -119,6 +88,38 @@ struct SourceDownloadLabel: View {
 }
 
 // MARK: The player's
+
+struct DownloadControl: View {
+    let model: PlayerModel
+    var body: some View {
+        let d = model.download
+        Button { model.downloadPressed() } label: {
+            ZStack {
+                let posed = model.pose(.download), state = posed ?? (d == nil ? "idle" : d?.active == true ? "downloading" : d?.status == .done ? "complete" : "error")
+                let ratio = posed == nil ? d?.ratio ?? 0 : 0.42
+                if model.layout.icon(.download, state) != nil { BarIcon(model: model, control: .download, state: state, symbol: "", size: 18) } else if state == "downloading" {
+                    DownloadRing(ratio: ratio).frame(width: 30, height: 30)
+                    Text("\(Int(ratio * 100))").font(.system(size: 10, weight: .bold).monospacedDigit())
+                } else {
+                    Image(systemName: state == "complete" ? "checkmark.circle" : state == "idle" ? "arrow.down.to.line" : "exclamationmark.triangle")
+                        .font(.system(size: 18, weight: .medium)).contentTransition(.symbolEffect(.replace))
+                }
+            }
+        }
+        .buttonStyle(BarButton()).help(model.downloadTip).accessibilityLabel(model.downloadLabel)
+    }
+}
+
+struct DownloadRow: View {
+    let model: PlayerModel
+    var body: some View {
+        let d = model.download
+        PanelRow(icon: d?.status == .done ? "checkmark.circle" : "arrow.down.to.line", title: d?.active == true ? "\(tr("Downloading...")) \(Int((d?.ratio ?? 0) * 100))%" : model.downloadLabel, ticks: false) {
+            model.tools.closePanel()
+            model.downloadPressed()
+        }
+    }
+}
 
 extension PlayerModel {
     var canDownload: Bool { !kid && !request.isLive && !request.fromPlaylist && (request.source.map { $0.stream.url != nil || $0.stream.infoHash != nil } ?? false) }
@@ -174,38 +175,6 @@ extension PlayerModel {
         case .done: tr("Saved to {folder} · open folder", ["folder": d.file.deletingLastPathComponent().lastPathComponent])
         case .error: tr("Failed: {message}", ["message": d.error ?? tr("download error")])
         default: downloadLabel
-        }
-    }
-}
-
-struct DownloadControl: View {
-    let model: PlayerModel
-    var body: some View {
-        let d = model.download
-        Button { model.downloadPressed() } label: {
-            ZStack {
-                let posed = model.pose(.download), state = posed ?? (d == nil ? "idle" : d?.active == true ? "downloading" : d?.status == .done ? "complete" : "error")
-                let ratio = posed == nil ? d?.ratio ?? 0 : 0.42
-                if model.layout.icon(.download, state) != nil { BarIcon(model: model, control: .download, state: state, symbol: "", size: 18) } else if state == "downloading" {
-                    DownloadRing(ratio: ratio).frame(width: 30, height: 30)
-                    Text("\(Int(ratio * 100))").font(.system(size: 10, weight: .bold).monospacedDigit())
-                } else {
-                    Image(systemName: state == "complete" ? "checkmark.circle" : state == "idle" ? "arrow.down.to.line" : "exclamationmark.triangle")
-                        .font(.system(size: 18, weight: .medium)).contentTransition(.symbolEffect(.replace))
-                }
-            }
-        }
-        .buttonStyle(BarButton()).help(model.downloadTip).accessibilityLabel(model.downloadLabel)
-    }
-}
-
-struct DownloadRow: View {
-    let model: PlayerModel
-    var body: some View {
-        let d = model.download
-        PanelRow(icon: d?.status == .done ? "checkmark.circle" : "arrow.down.to.line", title: d?.active == true ? "\(tr("Downloading...")) \(Int((d?.ratio ?? 0) * 100))%" : model.downloadLabel, ticks: false) {
-            model.tools.closePanel()
-            model.downloadPressed()
         }
     }
 }

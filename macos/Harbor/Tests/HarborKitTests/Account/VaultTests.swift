@@ -348,6 +348,33 @@ struct VaultTests {
         #expect(service.value("account:vaultlink") == nil)
     }
 
+    /// The account was asked, then something was written here, and only then did the answer come.
+    @Test func anAnswerOlderThanAWriteTakesNothingBack() async throws {
+        let (_, _, service, vault) = unlockedVault()
+        #expect(try await vault.recordWatched(profile, id: "tt1", season: nil, episode: nil))
+        let asked = await vault.asks(), old = try await service.state()
+        #expect(try await vault.recordWatched(profile, id: "tt2", season: nil, episode: nil))
+        #expect(try await vault.recordOwnership(profile, ids: ["tt3"], on: true, t: 5))
+        await vault.ingest(old, asked: asked)
+        #expect(await vault.watchedMarks(profile).movies == ["tt1", "tt2"])
+        #expect(await vault.owners(profile)["tt3"] != nil)
+        // The write got there before the answer was made, and another device has written over it since.
+        let (_, _, _, theirs) = unlockedVault(service: service)
+        let again = await vault.asks()
+        #expect(try await vault.recordWatched(profile, id: "tt4", season: nil, episode: nil))
+        #expect(try await theirs.recordWatched(profile, id: "tt5", season: nil, episode: nil))
+        await vault.ingest(try await service.state(), asked: again)
+        #expect(await vault.watchedMarks(profile).movies == ["tt1", "tt2", "tt4", "tt5"])
+        // Of two answers the older comes last.
+        let first = await vault.asks(), second = await vault.asks()
+        await vault.ingest(try await service.state(), asked: second)
+        await vault.ingest(old, asked: first)
+        #expect(await vault.watchedMarks(profile).movies.count == 4)
+        // A later one that doesn't have a document says that it is gone.
+        await vault.ingest([])
+        #expect(await vault.watchedMarks(profile).movies.isEmpty)
+    }
+
     /// The other side of a link: what `respondToLink` in vault-crypto.ts sends.
     private func answerLink(raw: Data, code: String, id: String, pub: String) throws -> JSON.Object {
         let key = P256Peer()

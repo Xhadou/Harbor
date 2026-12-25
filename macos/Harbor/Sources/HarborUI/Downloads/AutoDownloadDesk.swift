@@ -131,7 +131,7 @@ extension AppModel {
     func bestDownload(_ title: TitleRef, _ v: Video, maxHeight: Int? = nil, peers: Bool) async -> ScoredStream? {
         let ranked = await sources(SourcesRequest(title: title, videoId: v.id, episode: v), balanced: true)
         let desk = await extras.debrids.current(), torrents = extras.debrids.torrents
-        for s in BestDownload.candidates(ranked, services: desk.slugs, maxHeight: maxHeight, peers: peers) {
+        for s in BestDownload.candidates(ranked, services: desk.slugs, maxHeight: maxHeight, peers: peers, links: DownloadHost.savesLinks) {
             if Task.isCancelled { return nil }
             if TorrentSource(s.parsed.stream) == nil { return s }
             if !SourceRoute.isHeld(s.parsed, by: desk.slugs), torrents.allows(s.parsed) { return s }

@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import Observation
 import SwiftUI
@@ -36,7 +35,7 @@ final class SocialDesk {
         self.app = app
         service = Social(app.harbor)
         picked = app.store.string(Self.presenceKey).flatMap(Presence.init(rawValue:)) ?? .online
-        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+        NotificationCenter.default.addObserver(forName: System.becameActive, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.rest() }
         }
     }
@@ -78,7 +77,7 @@ final class SocialDesk {
     /// Away once nothing was touched for a quarter of an hour and nothing plays; back with the first touch.
     private func rest() {
         guard hasPage else { return }
-        let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+        let idle = System.idleSeconds
         let now = picked == .online && idle >= Self.restAfter && !playing
         guard now != resting else { return }
         withAnimation(Motion.quick) { resting = now }
@@ -163,11 +162,13 @@ final class SocialDesk {
     func counts() async -> WatchedCounts? {
         guard let p = app.active, p.isPrimary else { return nil }
         let places = await app.vault.privatePlaces(p.syncId), marks = await app.vault.watchedMarks(p.syncId)
+        guard app.active?.syncId == p.syncId, app.libraryIsOurs else { return nil }
         return WatchedCounts.of(library: app.library, marks: marks, places: places)
     }
 
     private func tellWatched() async {
         guard hasPage, let b = app.browse, let handle else { return }
+        if !app.secrets.keeps { app.watching.owe("page") { [weak self] in self?.watchedChanged(); return true } }
         if b.libraryState != .ready { await b.loadLibrary() }
         guard b.libraryState == .ready, app.browse === b else { return }
         let list = ActivityTold.of(b.library.history)
@@ -205,12 +206,12 @@ final class SocialDesk {
     }
 
     private static func picture(_ address: String) async -> Data? {
-        let from: NSImage? = if let b = BundledAvatars.image(address) { b } else if address.hasPrefix("https://"), let u = URL(string: address), let (d, _) = try? await URLSession.shared.data(from: u) { NSImage(data: d) } else { nil }
-        guard let image = from?.cgImage(forProposedRect: nil, context: nil, hints: nil), image.width > 0, image.height > 0,
+        let from: SystemPicture? = if let b = BundledAvatars.image(address) { b } else if address.hasPrefix("https://"), let u = URL(string: address), let (d, _) = try? await URLSession.shared.data(from: u) { SystemPicture(data: d) } else { nil }
+        guard let image = from?.pixels, image.width > 0, image.height > 0,
               let c = CGContext(data: nil, width: 256, height: 256, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
         c.interpolationQuality = .high
         let scale = max(256 / CGFloat(image.width), 256 / CGFloat(image.height)), w = CGFloat(image.width) * scale, h = CGFloat(image.height) * scale
         c.draw(image, in: CGRect(x: (256 - w) / 2, y: (256 - h) / 2, width: w, height: h))
-        return c.makeImage().flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .jpeg, properties: [.compressionFactor: 0.88]) }
+        return c.makeImage().flatMap { System.jpeg($0, quality: 0.88) }
     }
 }

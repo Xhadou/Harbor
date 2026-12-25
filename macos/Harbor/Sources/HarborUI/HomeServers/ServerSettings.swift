@@ -29,12 +29,3 @@ extension SettingsCatalog {
                     get: { m in .some(m.setting("preferredMediaServerId").flatMap { id in m.servers.enabled.contains { .string($0.id) == id } ? id : nil } ?? .null) }),
     ]
 }
-
-extension AppModel {
-    var playbackPlace: PlaybackPlace { PlaybackPlace(settings: settings) }
-
-    func choose(_ p: PlaybackPlace) {
-        // What keeps a download from being played, or lets it.
-        change(p.changes.merging(["localPlaybackMode": p == .online ? "stream" : p == .local ? "local" : "ask"]) { $1 })
-    }
-}

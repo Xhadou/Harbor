@@ -16,10 +16,12 @@ public enum WatchedBy {
         (doc ?? JSON.Object()).reduce(into: [:]) { out, e in if let w = who(e.value) { out[e.key] = w.profile } }
     }
 
-    /// The title is this profile's now. Unchanged where it was already; past `most`, the longest ago go.
-    static func note(_ doc: inout JSON.Object, title: String, profile: String, at t: Int) -> Bool {
-        if doc[title].flatMap(who)?.profile == profile { return false }
-        doc[title] = .object(["p": .string(profile), "t": JSON(t)])
+    /// The title is this profile's now, and its time goes on as it watches on. `waited`: since `t`, so whoever watched it
+    /// meanwhile stays; what plays now counts also where another device's clock runs ahead. Past `most`, the longest ago go.
+    static func note(_ doc: inout JSON.Object, title: String, profile: String, at t: Int, waited: Bool = false) -> Bool {
+        let had = doc[title].flatMap(who)
+        if let had, had.at >= t, waited || had.profile == profile { return false }
+        doc[title] = .object(["p": .string(profile), "t": JSON(max(t, (had?.at ?? 0) + 1))])
         trim(&doc, to: most)
         return true
     }
@@ -43,9 +45,9 @@ public enum WatchedBy {
 extension Vault {
     public func watchedBy() -> [String: String] { WatchedBy.read(open("account", "sealed.watchedby")?.object) }
 
-    /// False when this Mac can't seal for the account.
-    public func recordWatchedBy(_ syncId: String, title: String) async throws -> Bool {
-        let t = now()
-        return try await editSealedIf("account", "sealed.watchedby") { WatchedBy.note(&$0, title: title, profile: syncId, at: t) }
+    /// False when this Mac can't seal for the account. `since`: where it couldn't be said then.
+    public func recordWatchedBy(_ syncId: String, title: String, since: Int? = nil) async throws -> Bool {
+        let t = since ?? now()
+        return try await editSealedIf("account", "sealed.watchedby") { WatchedBy.note(&$0, title: title, profile: syncId, at: t, waited: since != nil) }
     }
 }

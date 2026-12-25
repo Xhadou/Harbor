@@ -42,8 +42,14 @@ final class TrackerRows {
         return out.map { var r = $0; r.title = tr(r.title); return r }
     }
 
+    /// What each of the kept rows is called.
+    func names(_ words: Words) -> [String: String] {
+        guard let p = app.active, !p.kid else { return [:] }
+        return Dictionary(kept(p).values.flatMap(\.rows).map { ($0.id, words.text($0.title)) }) { a, _ in a }
+    }
+
     /// Asks again when half an hour has passed, or for another sign-in, key or choice.
-    func refresh() async {
+    func refresh(byItself: Bool = false) async {
         guard let p = app.active, !p.kid, let b = app.browse else { return }
         let want = SimklShelves(settings: app.settings)
         let trakt = await app.trackers.session(p.syncId, .trakt), simkl = want.on ? await app.trackers.session(p.syncId, .simkl) : nil
@@ -62,7 +68,7 @@ final class TrackerRows {
         // Nothing at all is what it looks like when Trakt couldn't be asked.
         if let trakt, !a.isEmpty { keep(p, .trakt, Kept(name: trakt.username ?? "", rows: rows(a))) }
         if let simkl, let z { keep(p, .simkl, Kept(name: simkl.username ?? "", rows: rows(z))) }
-        await app.trackersOnHome()
+        await app.trackersOnHome(byItself: byItself)
     }
 
     /// A profile that is gone: its rows, and Simkl's list as it was read.
@@ -102,14 +108,14 @@ extension ShelfRow {
 
 extension AppModel {
     /// Trakt's and Simkl's rows have come, or are different: into Home where they stand, after what is pinned.
-    func trackersOnHome() async {
-        let next = await extras.trackerRows.shelves()
-        guard next != allRows.filter(\.isTracked), !allRows.isEmpty else { return }
+    func trackersOnHome(byItself: Bool = false) async {
+        let who = active?.syncId, next = await extras.trackerRows.shelves()
+        guard who == active?.syncId, who == rowsOf, next != allRows.filter(\.isTracked), !allRows.isEmpty else { return }
         let had = Set(allRows.filter(\.isTracked).map { $0.key ?? $0.id }), at = trackedAt
         allRows.removeAll(where: \.isTracked)
         allRows.insert(contentsOf: next, at: min(at, allRows.count))
         center.homeChoices.removeAll { had.contains($0.key) }
         center.homeChoices.insert(contentsOf: next.map(\.trackedChoice), at: min(at, center.homeChoices.count))
-        arrangeRows()
+        arrangeRows(byItself: byItself)
     }
 }

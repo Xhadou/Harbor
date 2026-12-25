@@ -13,10 +13,11 @@ extension AppModel {
         return left
     }
 
-    /// What the shelf holds, then those on this Mac alone; a shelf that can't be read leaves those.
-    func withThoseHere(_ shelf: AddonShelf) async -> [JSON.Object] {
+    /// What `p`'s shelf holds, then those on this Mac alone; a shelf that can't be read leaves those.
+    func withThoseHere(_ shelf: AddonShelf, _ p: Profile) async -> [JSON.Object] {
         let list = try? await shelf.read()
-        guard shelf.stremio else { return list ?? [] }
+        // Another profile's own would be held against this one's account, and dropped where it has them.
+        guard shelf.stremio, active?.syncId == p.syncId else { return list ?? [] }
         return (list ?? []) + addonsHere(besides: list)
     }
 

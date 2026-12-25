@@ -2,11 +2,6 @@ import AppKit
 import HarborKit
 import SwiftUI
 
-extension AppModel {
-    /// A profile on the primary's Stremio login sees that account only when the primary lets it.
-    var seesStremio: Bool { Permissions.topicShown(active, center.privileges, .addons) }
-}
-
 /// Settings › Account › Stremio: whose login the profile uses, and signing in or out (stremio-card.tsx).
 /// Stremio is optional: without a login the profile's library and addons live in its Harbor account.
 struct StremioPart: View {

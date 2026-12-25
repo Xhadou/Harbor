@@ -53,8 +53,8 @@ public struct TitleCollection: Hashable, Sendable, Identifiable {
 
     public func contains(_ itemId: String) -> Bool { items.contains { $0.id == itemId } }
 
-    /// As stored; nil for what isn't a collection.
-    init?(json: JSON) {
+    /// As stored; nil for what isn't a collection. `files`: its pictures may be files of the app's own.
+    init?(json: JSON, files: Bool = false) {
         guard let o = json.object, let id = o.string("id"), let name = o.string("name") else { return nil }
         var tags: [String] = []
         for t in o.array("tags")?.compactMap(\.string) ?? [] where tags.count < MyCollections.mostTags {
@@ -62,7 +62,7 @@ public struct TitleCollection: Hashable, Sendable, Identifiable {
             if !t.isEmpty, !tags.contains(where: { $0.lowercased() == t.lowercased() }) { tags.append(t) }
         }
         // An image kept by a server has an address relative to it; there is no such server now.
-        func image(_ k: String) -> String? { o.string(k).flatMap { i in ["https:", "http:", "data:"].contains(where: i.startsWith) ? i : nil } }
+        func image(_ k: String) -> String? { o.string(k).flatMap { i in (files ? ["https:", "http:", "data:", "file:"] : ["https:", "http:", "data:"]).contains(where: i.startsWith) ? i : nil } }
         self.init(
             id: id, name: name, description: o.string("description"), coverImage: image("coverImage"), bgImage: image("bgImage"), tags: tags,
             numbered: o.bool("numbered") == true,
@@ -89,6 +89,10 @@ public final class MyCollections: Sendable {
         case full
         /// It needs a name, or a title an id.
         case invalid
+        /// The page has as many rows as it takes.
+        case pageFull
+        /// It couldn't be written down.
+        case unsaved
     }
 
     public enum Change: Hashable, Sendable { case added, alreadyThere, moved, removed, updated, unchanged }
@@ -107,13 +111,20 @@ public final class MyCollections: Sendable {
     private let now: @Sendable () -> Int
     private let newId: @Sendable () -> String
     private let turn = Locked(())
+    private let pictures: CollectionPictures?
 
+    /// `pictures` keeps chosen pictures as files, where a stored value has to be small.
     /// `profile` for a profile whose settings are its own (`settingsLinked` false); without one,
     /// the collections the profiles share.
-    public init(_ store: Store, profile: String? = nil, now: @escaping @Sendable () -> Int = nowMs, newId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }) {
-        self.store = store; self.now = now; self.newId = newId
-        key = profile.map { "harbor.collections.\($0)" } ?? Self.sharedKey
+    public init(_ store: Store, profile: String? = nil, now: @escaping @Sendable () -> Int = nowMs, newId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }, pictures: CollectionPictures? = nil) {
+        self.store = store; self.now = now; self.newId = newId; self.pictures = pictures
+        key = profile.map(Self.key) ?? Self.sharedKey
     }
+
+    private static func key(_ profile: String) -> String { "harbor.collections.\(profile)" }
+
+    /// The profile is gone. The pictures in its collections go with `CollectionPictures.tidy`.
+    public static func forget(_ store: Store, profile: String) { store.remove(key(profile)) }
 
     public static func tag(_ raw: String) -> String {
         String(decoding: raw.split(whereSeparator: \.isWhitespace).joined(separator: " ").filter { $0 != "<" && $0 != ">" }.utf16.prefix(longestTag), as: UTF16.self)
@@ -124,9 +135,11 @@ public final class MyCollections: Sendable {
     // MARK: Reading
 
     /// Last edited first.
-    public var all: [TitleCollection] { ((try? stored()) ?? []).compactMap(TitleCollection.init(json:)).stableSorted { $0.updatedAt > $1.updatedAt } }
+    public var all: [TitleCollection] { ((try? stored()) ?? []).compactMap(read).stableSorted { $0.updatedAt > $1.updatedAt } }
 
     public func collection(_ id: String) -> TitleCollection? { all.first { $0.id == id } }
+
+    private func read(_ j: JSON) -> TitleCollection? { TitleCollection(json: pictures?.shown(j) ?? j, files: pictures != nil) }
 
     /// The collections a title is in.
     public func containing(_ itemId: String) -> Set<String> { Set(all.filter { $0.contains(itemId) }.map(\.id)) }
@@ -158,11 +171,21 @@ public final class MyCollections: Sendable {
             do throws(Failure) {
                 var list = try stored()
                 let (out, changed) = try change(&list)
-                if changed { store.set(JSON.array(list).serialized, for: key) }
+                if changed { try write(list) }
                 return .success(out)
             } catch { return .failure(error) }
         }
         return try r.get()
+    }
+
+    private func write(_ list: [JSON]) throws(Failure) {
+        guard let pictures else { return store.set(JSON.array(list).serialized, for: key) }
+        var small: [JSON] = []
+        for c in list { small.append(try pictures.kept(c)) }
+        let text = JSON.array(small).serialized
+        // Said as kept and gone at the next start, otherwise.
+        guard text.utf8.count <= CollectionPictures.mostStored else { throw .unsaved }
+        store.set(text, for: key)
     }
 
     /// Changes one collection's stored fields; `change` says what came of it.
@@ -220,7 +243,7 @@ public final class MyCollections: Sendable {
             o["tags"] = tags.isEmpty ? nil : .array(tags.prefix(Self.mostTags).map(JSON.string))
             o["numbered"] = draft.numbered ? true : nil
             // An image this build can't show comes back from the editor as none: it stays.
-            let was = i.flatMap { TitleCollection(json: list[$0]) }
+            let was = i.flatMap { read(list[$0]) }
             if was == nil || was?.coverImage != draft.coverImage { Self.put(&o, "coverImage", draft.coverImage) }
             if was == nil || was?.bgImage != draft.bgImage { Self.put(&o, "bgImage", draft.bgImage) }
             let t = now()
@@ -247,10 +270,22 @@ public final class MyCollections: Sendable {
     }
 
     /// `pages` drops its rows too: `CollectionRows.purge`.
-    public func delete(_ id: String) throws(Failure) {
+    /// What it gives back is the collection as it was stored, for `putBack`.
+    @discardableResult
+    public func delete(_ id: String) throws(Failure) -> JSON {
         try edit { list throws(Failure) in
             guard let i = list.firstIndex(where: { $0.object?.string("id") == id }) else { throw .missing }
-            list.remove(at: i)
+            return (list.remove(at: i), true)
+        }
+    }
+
+    /// Just as it was before `delete`, times and all.
+    public func putBack(_ stored: JSON) throws(Failure) {
+        guard let id = stored.object?.string("id") else { throw .invalid }
+        try edit { list throws(Failure) in
+            if list.contains(where: { $0.object?.string("id") == id }) { return ((), false) }
+            if list.count >= Self.most { throw .full }
+            list.append(stored)
             return ((), true)
         }
     }
@@ -274,6 +309,35 @@ public final class MyCollections: Sendable {
             guard Self.at(itemId, items) != nil else { return .unchanged }
             o["items"] = .array(items.filter { $0.object?.string("id") != itemId })
             return .removed
+        }
+    }
+
+    /// A title taken out, as it was stored, and where it stood.
+    public struct Taken: Hashable, Sendable { let item: JSON; let at: Int; let after: String? }
+
+    public func take(_ itemId: String, from id: String) throws(Failure) -> Taken {
+        var out: Taken?
+        try edit(id) { o throws(Failure) in
+            var items = Self.items(o)
+            guard let at = Self.at(itemId, items) else { throw .missing }
+            out = Taken(item: items.remove(at: at), at: at, after: at > 0 ? items[at - 1].object?.string("id") : nil)
+            o["items"] = .array(items)
+            return .removed
+        }
+        guard let out else { throw .missing }
+        return out
+    }
+
+    /// Back behind the title it followed; everything else stays as it is now.
+    @discardableResult
+    public func putBack(_ t: Taken, in id: String) throws(Failure) -> Change {
+        try edit(id) { o throws(Failure) in
+            var items = Self.items(o)
+            if let i = t.item.object?.string("id"), Self.at(i, items) != nil { return .alreadyThere }
+            if items.count >= Self.mostItems { throw .full }
+            items.insert(t.item, at: t.after.flatMap { Self.at($0, items) }.map { $0 + 1 } ?? min(t.at, items.count))
+            o["items"] = .array(items)
+            return .added
         }
     }
 
@@ -383,13 +447,37 @@ public final class CollectionRows: Sendable {
 
     public init(_ store: Store) { self.store = store }
 
-    public func ids(_ page: Page) -> [String] {
-        guard let o = try? stored() else { return [] }
+    /// The rows of a page among `known`, the collections there are. Another profile's, or one that
+    /// is gone, takes no place from the six, just as in `set`.
+    public func ids(_ page: Page, of known: [String]) -> [String] {
+        let known = Set(known)
         var seen = Set<String>()
-        return Array((o.array(page.rawValue) ?? []).compactMap(\.string).filter { seen.insert($0).inserted }.prefix(Self.most))
+        return Array(kept(page).filter { known.contains($0) && seen.insert($0).inserted }.prefix(Self.most))
     }
 
-    public func pages(with id: String) -> Set<Page> { Set(Page.allCases.filter { ids($0).contains(id) }) }
+    public func pages(with id: String) -> Set<Page> { Set(Page.allCases.filter { kept($0).contains(id) }) }
+
+    /// No room on the page for one more; one that is there already may stay.
+    public func isFull(_ page: Page, for id: String, of known: [String]) -> Bool {
+        !kept(page).contains(id) && kept(page).filter(known.contains).count >= Self.most
+    }
+
+    /// Whether `set` would put it on all of these, asked before anything else is written.
+    public func check(_ id: String, on pages: Set<Page>, known: [String]) throws(MyCollections.Failure) {
+        _ = try checked()
+        if pages.contains(where: { isFull($0, for: id, of: known) }) { throw .pageFull }
+    }
+
+    private func checked() throws(MyCollections.Failure) -> JSON.Object {
+        let o = try stored()
+        for p in Page.allCases {
+            guard let v = o[p.rawValue] else { continue }
+            guard let list = v.array, list.allSatisfy({ $0.string?.nilIfBlank != nil }), Set(list).count == list.count else { throw .unreadable }
+        }
+        return o
+    }
+
+    private func kept(_ page: Page) -> [String] { ((try? stored())?.array(page.rawValue) ?? []).compactMap(\.string) }
 
     private func stored() throws(MyCollections.Failure) -> JSON.Object {
         guard let text = store.string(Self.key) else { return JSON.Object() }
@@ -404,14 +492,10 @@ public final class CollectionRows: Sendable {
         guard known.contains(id) else { throw .missing }
         let r: Result<MyCollections.Change, MyCollections.Failure> = turn.withLock { _ in
             do throws(MyCollections.Failure) {
-                var o = try stored()
-                for p in Page.allCases {
-                    guard let v = o[p.rawValue] else { continue }
-                    guard let list = v.array, list.allSatisfy({ $0.string?.nilIfBlank != nil }), Set(list).count == list.count else { throw .unreadable }
-                }
+                var o = try checked()
                 let list = o.strings(page.rawValue) ?? []
                 if list.contains(id) == present { return .success(present ? .alreadyThere : .unchanged) }
-                if present, list.filter(known.contains).count >= Self.most { throw .full }
+                if present, list.filter(known.contains).count >= Self.most { throw .pageFull }
                 o[page.rawValue] = .array((present ? list + [id] : list.filter { $0 != id }).map(JSON.string))
                 store.set(JSON.object(o).serialized, for: Self.key)
                 return .success(present ? .added : .removed)
@@ -446,7 +530,7 @@ extension Browsing {
     /// The rows of the collections put on a page, for `movies(lead:)`, `shows(lead:)` and `anime(own:)`.
     public func rows(_ page: CollectionRows.Page, _ rows: CollectionRows, _ collections: MyCollections) -> [RowSpec] {
         let all = Dictionary(collections.all.map { ($0.id, $0) }) { a, _ in a }
-        return rows.ids(page).compactMap { all[$0] }.filter { !$0.items.isEmpty }.map { c in
+        return rows.ids(page, of: Array(all.keys)).compactMap { all[$0] }.filter { !$0.items.isEmpty }.map { c in
             RowSpec("collection-\(c.id)", c.name, ranked: c.numbered, own: true, pages: false) { [gate] _ in await gate.allowed(c.items.compactMap(\.meta)) }
         }
     }

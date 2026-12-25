@@ -18,6 +18,30 @@ struct DownloadsTests {
         #expect(DownloadName.file(title: "../..", releaseInfo: nil, season: nil, episode: nil, label: nil, ext: "mkv") == "video.mkv")
     }
 
+    /// 180 letters are more than the file system takes where they are made of several marks.
+    @Test(arguments: ["श्री ", "क्षि", "각", "が", "é", "a"]) func aLongNameCanBeWritten(letter: String) throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "names-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let title = String(repeating: letter, count: 100)
+        for (year, season, label) in [("2024", nil, "1080p WEB-DL"), (nil, 1, "2160p REMUX · A long name of an addon that goes on"), (nil, nil, nil)] as [(String?, Int?, String?)] {
+            var file = dir.appending(path: DownloadName.file(title: title, releaseInfo: year, season: season, episode: season, label: label, ext: "mkv"))
+            for _ in 0..<2 {
+                #expect(file.lastPathComponent.hasPrefix(String(title.prefix(20))) && file.pathExtension == "mkv")
+                for f in [file, URL(filePath: file.path + ".part")] { try Data(count: 1).write(to: f); #expect(FileManager.default.fileExists(atPath: f.path)) }
+                file = DownloadName.free(file) { FileManager.default.fileExists(atPath: $0.path) }
+            }
+        }
+        let folder = dir.appending(path: DownloadName.clean(title), directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    @Test func aNameThatFitsStaysAsItIs() {
+        let hindi = String(String(repeating: "समुद्र ", count: 40).prefix(100)).trimmingCharacters(in: .whitespaces), latin = String(repeating: "a", count: 180)
+        #expect(DownloadName.file(title: hindi, releaseInfo: "2024", season: nil, episode: nil, label: "1080p", ext: "mkv") == "\(hindi) (2024) [1080p].mkv")
+        #expect(DownloadName.file(title: latin + "b", releaseInfo: nil, season: 1, episode: 2, label: String(repeating: "q", count: 40), ext: "mkv") == "\(latin) - S01E02 [\(String(repeating: "q", count: 40))].mkv")
+    }
+
     @Test func theKindOfFileComesFromTheLinkThenTheName() {
         var s = AddonStream(addonId: "a", addonName: "A")
         s.url = "https://host/film.MP4?token=1"

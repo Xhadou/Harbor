@@ -219,6 +219,13 @@ public actor TmdbBrowse {
 
     public nonisolated var hasKey: Bool { key != nil }
 
+    /// The same key and settings, with no anime in any list.
+    nonisolated var withoutAnime: TmdbBrowse {
+        var o = options
+        o.hideAnime = true
+        return TmdbBrowse(http: http, key: key, options: o, clock: clock, sleep: sleep)
+    }
+
     /// An answer whole. The extra parameters are sent in the order of their names.
     func get(_ path: String, _ params: [String: String] = [:]) async throws -> JSON.Object {
         guard let key else { throw BrowseFailure.noKey }
@@ -242,6 +249,9 @@ public actor TmdbBrowse {
         if order.count > Self.mostKept { kept[order.removeFirst()] = nil }
         return page
     }
+
+    /// The lists kept so far go: whoever asks for a page anew wants TMDB's answer of now.
+    public func forget() { kept = [:]; order = [] }
 
     private func ask(_ url: String) async throws -> JSON.Object {
         var last = BrowseFailure.unreachable

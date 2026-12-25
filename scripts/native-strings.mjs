@@ -6,6 +6,7 @@
 // Words the bundled lists bring along come from native-lists.mjs.
 //
 // Words the current app doesn't have go in macos/Harbor/Strings/own.json as { key: { de: "…", … } }.
+// "de!" there stands also where the current app has a word.
 // --check writes nothing, and fails when a table is out of date or a translation is missing.
 // --golden also writes what the TypeScript answers, for WordsTests.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -31,7 +32,9 @@ const swiftFiles = (dir) =>
 
 const used = new Set();
 const interpolated = [];
-for (const file of swiftFiles(path.join(root, "macos/Harbor/Sources"))) {
+// The iPhone app reads the same tables.
+const sources = ["macos/Harbor/Sources", "ios/Sources/HarborPhone"].map((d) => path.join(root, d));
+for (const file of sources.filter((d) => existsSync(d)).flatMap(swiftFiles)) {
   const code = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
   for (const m of code.matchAll(/\btr(?:Key)?\(\s*"((?:[^"\\]|\\.)*)"/g)) {
     if (m[1].includes("\\(")) interpolated.push(`${path.relative(root, file)}: ${m[1]}`);
@@ -68,8 +71,10 @@ for (const code of codes) {
     for (const k of [key, ...FORMS.map((f) => `${key}#${f}`)]) {
       // A table that repeats the English words has no translation yet.
       const theirs = tables[code][k] === key ? undefined : tables[code][k];
-      const value = theirs ?? own[k]?.[code] ?? tables[code][k];
-      if (value === undefined) continue;
+      const said = own[k]?.[`${code}!`] ?? theirs ?? own[k]?.[code] ?? tables[code][k];
+      if (said === undefined) continue;
+      // Some locale files repeat the form's mark at the end of the words.
+      const value = said.replace(/#(one|few|many)$/, "");
       if (k === key || code !== "en") found = true;
       table[k] = value;
     }

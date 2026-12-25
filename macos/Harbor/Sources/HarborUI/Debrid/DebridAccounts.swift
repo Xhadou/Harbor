@@ -1,0 +1,141 @@
+import HarborEngine
+import HarborKit
+import Observation
+import SwiftUI
+
+/// The debrid services of the profile that is on, and what the lists of sources ask of them.
+@MainActor
+@Observable
+final class DebridCenter {
+    @ObservationIgnored private unowned let app: AppModel
+    /// By the keys as they stood when something last asked; `current()` looks again.
+    private(set) var desk: DebridDesk
+    @ObservationIgnored private var keys: [DebridSlug: String] = [:]
+    /// The services that couldn't be asked what they hold, the last time a list was made.
+    private(set) var troubles: [DebridDesk.Trouble] = []
+    /// Torrents a service was told to fetch, and the one it is being told of.
+    private(set) var queued: Set<String> = []
+    private(set) var sending: String?
+    /// The services' own failures in a row: two, and it is said that they are down.
+    @ObservationIgnored var failures = 0
+
+    init(app: AppModel, desk: DebridDesk = DebridDesk()) { self.app = app; self.desk = desk }
+
+    func current() async -> DebridDesk {
+        guard let profile = app.active?.syncId else { return DebridDesk() }
+        var now: [DebridSlug: String] = [:]
+        for slug in DebridSlug.allCases { now[slug] = await app.keyInUse(slug.keyField) }
+        guard now != keys, app.active?.syncId == profile else { return desk }
+        keys = now
+        desk = DebridDesk(keys: now, http: app.outside)
+        (troubles, queued, failures) = ([], [], 0)
+        return desk
+    }
+
+    /// Which services couldn't say what they hold, unless the keys changed since they were asked.
+    func note(_ found: [DebridDesk.Trouble], of desk: DebridDesk) {
+        if desk === self.desk, troubles != found { withAnimation(Motion.quick) { troubles = found } }
+    }
+
+    var torrents: TorrentRules { TorrentRules(settings: app.settings) }
+
+    /// Links asked for ahead, where the profile wants Play to be quick.
+    func prepare(_ list: [ScoredStream], for r: SourcesRequest) {
+        guard app.flag("instantPlaybackPreparation"), !desk.isEmpty else { return }
+        let desk = desk, hint = r.hint
+        Task { await desk.prepare(list.map(\.parsed), episode: hint) }
+    }
+
+    // MARK: Told to fetch
+
+    func canQueue(_ s: ParsedStream) -> Bool {
+        desk.fetcher != nil && s.stream.infoHash != nil && (s.stream.url ?? "").isEmpty && !SourceRoute.isHeld(s, by: desk.slugs)
+    }
+
+    func isQueued(_ s: ParsedStream) -> Bool { s.stream.infoHash.map { queued.contains($0.lowercased()) } ?? false }
+
+    func queue(_ s: ParsedStream) {
+        guard let service = desk.fetcher, let hash = s.stream.infoHash?.lowercased(), sending == nil, !queued.contains(hash) else { return }
+        withAnimation(Motion.quick) { sending = hash }
+        Task {
+            var refused: String?
+            do { try await service.queue(hash: hash) } catch { refused = (error as? DebridFailure)?.code ?? "error" }
+            withAnimation(Motion.quick) { sending = nil; if refused == nil { queued.insert(hash) } }
+            if let refused { app.say(tr(DebridWords.key(refused)), "exclamationmark.triangle") } else { app.say(tr("Queued on {provider}", ["provider": service.name]), "checkmark") }
+        }
+    }
+
+    // MARK: A download
+
+    /// A link for a torrent a service is to be asked for; nil where it comes from peers.
+    func link(_ d: DownloadItem) async throws -> String? {
+        let desk = await current(), s = StreamParser.parse(d.source.stream)
+        guard case .services = SourceRoute.ofDownload(s, held: d.source.held == true, by: desk.slugs, torrents: torrents) else { return nil }
+        do {
+            return try await desk.link(s, episode: d.season.flatMap { s in d.episode.map { EpisodeHint(season: s, episode: $0) } }).link.url
+        } catch let r as DebridDesk.Refused { throw Said(words: tr(DebridWords.key(r.code))) }
+    }
+
+    struct Said: LocalizedError {
+        var words: String
+        var errorDescription: String? { words }
+    }
+}
+
+extension AppModel {
+    /// The key the active profile uses for a service, from the vault itself: Settings needn't have been open.
+    func keyInUse(_ field: String) async -> String? {
+        guard let p = active else { return nil }
+        let main = profiles.first(where: \.isPrimary)?.syncId ?? p.syncId
+        return await vault.sealedSetting(await trackers.source(p.syncId, field) == "own" ? p.syncId : main, field)
+    }
+}
+
+extension SourcesRequest {
+    var hint: EpisodeHint? {
+        guard !title.isMovie else { return nil }
+        if let e = episode { return EpisodeHint(season: e.season, episode: e.episode) }
+        return seasonEpisode(title.id, videoId).map { EpisodeHint(season: $0.season, episode: $0.episode) }
+    }
+}
+
+extension SourceOpener {
+    /// A torrent from a service that has it or can get it, or from peers; `peers` is told which it is.
+    func open(_ torrent: TorrentSource, _ source: ParsedStream, for r: PlaybackRequest, attempt: SourceAttempt, highBitrate: Bool,
+              peers: @MainActor (Bool) -> Void) async throws -> OpenedSource {
+        let center = extras.debrids, desk = await center.current()
+        let route = SourceRoute.of(source, by: desk.slugs, torrents: center.torrents)
+        func shared() async throws -> OpenedSource {
+            peers(true)
+            return try await self.open(torrent, for: r, highBitrate: highBitrate)
+        }
+        switch route {
+        case .peers: return try await shared()
+        case .peersFirst:
+            do { return try await shared() } catch is CancellationError { throw CancellationError() } catch { try Task.checkCancellation(); peers(false) }
+        case .services: break
+        }
+        let hint = r.numbers.map { EpisodeHint(season: $0.season, episode: $0.episode) }
+        if attempt != .first { await desk.forget(source, episode: hint) }
+        do {
+            let link = try await desk.link(source, episode: hint).link
+            center.failures = 0
+            guard attempt == .proxied || attempt == .repacked, let engine = extras.engine() else {
+                return OpenedSource(url: link.url, highBitrate: highBitrate)
+            }
+            var ask = StreamProxy.Source(link.url, headers: [:])
+            ask.transcode = attempt == .repacked
+            let session = try await engine.proxy.open(ask)
+            return OpenedSource(url: session.url, highBitrate: highBitrate, proxy: session)
+        } catch let refused as DebridDesk.Refused {
+            guard route == .services(orPeers: true) else { throw refused }
+            return try await shared()
+        }
+    }
+}
+
+enum Clipboard {
+    @MainActor static func copy(_ text: String) {
+        System.copy(text)
+    }
+}

@@ -180,9 +180,14 @@ public struct TorrentRules: Hashable, Sendable {
 
     /// Off until they are switched on in Settings, as on a fresh install of the released app.
     public init(settings: JSON.Object?) {
+        #if os(iOS)
+        // The settings are the Mac's as well: a phone plays torrents through a debrid service alone.
+        local = false; enabled = false
+        #else
         let on = !(settings?.bool("torrentsDisabled") ?? true), remote = RemoteServer(settings: settings)
         local = on && (settings?.bool("directTorrentStream") ?? true) && remote?.strict != true
         enabled = local || on && remote != nil
+        #endif
     }
 
     /// One seeder or none never gets a film started.
@@ -228,8 +233,9 @@ public enum SourceAttempt: Int, Hashable, Sendable {
     }
 }
 
-/// An end too early to be the film's own: the connection broke off (playback-end.ts).
-public func endedEarly(positionSec: Double, durationSec: Double?) -> Bool {
+/// An end too early to be the film's own: the connection broke off (playback-end.ts). `cameBack`: the app was stopped
+/// for a while, and its server may have let go of it in the last minutes too.
+public func endedEarly(positionSec: Double, durationSec: Double?, cameBack: Bool = false) -> Bool {
     guard let d = durationSec, d.isFinite, d > 0 else { return false }
-    return positionSec / d < 0.85
+    return positionSec / d < 0.85 || cameBack && d - positionSec > 15
 }

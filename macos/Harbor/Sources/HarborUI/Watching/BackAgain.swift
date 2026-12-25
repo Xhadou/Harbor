@@ -4,52 +4,6 @@ import SwiftUI
 
 // What changed while Harbor wasn't looked at turns up by itself (home.tsx:405-431, 640-697).
 
-extension AppModel {
-    /// Harbor is in front again, or the connection is back.
-    func cameBack() async {
-        guard let p = active, phase == .main else { return }
-        watching.send()
-        if home.isEmpty || home.rows.isEmpty && !p.kid {
-            if !homeLoading, watching.online { refreshHome() }
-            return
-        }
-        // The account's own documents, as often as the released app asks for them.
-        if harbor.signedIn, privateWatching ? nowMs() - accountRead > 60_000 : nowMs() - accountRead > 5 * 60_000 { try? await pullAccount() }
-        await readLibraryAgain()
-    }
-
-    func cameOnline() { Task { await cameBack() } }
-
-    /// The library as Stremio has it now; the page moves only where something changed.
-    func readLibraryAgain() async {
-        guard let p = active, playback == nil, !homeLoading else { return }
-        let key = activeKey, before = library, places = watching.places
-        await progressSaved()
-        if let key {
-            guard let read = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key, playback == nil else { return }
-            takeLibrary(read, p)
-        } else {
-            takeLibrary(await vault.titles(p.syncId).map(\.item), p)
-        }
-        await readMarks(p)
-        await watching.read()
-        guard library != before || watching.places != places || privateWatching else { return }
-        let items = await gatherContinue(p)
-        guard active?.syncId == p.syncId, playback == nil else { return }
-        var next = home
-        next.continueWatching = p.kid ? items : browse?.named(items) ?? items
-        if !p.kid { next.saved = savedTitles() }
-        guard next != home else { return }
-        withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next }
-        next.keep(p.syncId)
-    }
-
-    func savedTitles() -> [TitleRef] {
-        var seen = Set<String>()
-        return library.filter { seen.insert($0.id).inserted }.filter { !$0.removed && !$0.temp }.sorted { $0.mtimeMs > $1.mtimeMs }.map(TitleRef.init)
-    }
-}
-
 /// Reads again as Harbor comes to the front, and every half minute while Home is what is seen.
 struct ComesBack: ViewModifier {
     let model: AppModel
@@ -63,17 +17,33 @@ struct ComesBack: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in front = false }
             // One coming to the front, however many notices of it there are.
             .task(id: front) {
-                guard front, (try? await Task.sleep(for: .milliseconds(600))) != nil else { return }
-                await model.cameBack()
+                guard front else { return }
+                _ = await ComingBack().opened { await model.cameBack() }
             }
             .task(id: homeShows) {
                 guard homeShows else { return }
                 if model.home.isEmpty { await model.cameBack() }
-                while (try? await Task.sleep(for: .seconds(30))) != nil {
-                    // A profile without Stremio has nothing there to ask.
-                    if model.activeKey != nil, !model.privateWatching, model.watching.online { await model.readLibraryAgain() }
-                }
+                await ComingBack().whileHomeShows { await model.homeTurn(beside: true) }
             }
+            .onChange(of: model.watchedFilms) { _, all in model.browse?.watchedElsewhere(all) }
+    }
+}
+
+/// Home gone down: no row comes, goes or changes by itself over what is seen, until it is at its top again.
+struct HomeStays: ViewModifier {
+    let model: AppModel
+    @State private var isDown = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, down in isDown = down; stays(down) }
+            .onAppear { if isDown { stays(true) } }
+            .onDisappear { stays(false) }
+    }
+
+    private func stays(_ down: Bool) {
+        model.keepsStill = down ? { $0 ? .inPlace : .free } : nil
+        if !down { model.settleHome() }
     }
 }
 

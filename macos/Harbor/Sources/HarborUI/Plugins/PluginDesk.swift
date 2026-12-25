@@ -35,7 +35,7 @@ final class PluginDesk {
     @ObservationIgnored private var workers: [String: PluginWorker] = [:]
     @ObservationIgnored private var sweeping: Task<Void, Never>?
     @ObservationIgnored private let gate = PluginLanes(8)
-    @ObservationIgnored private var icons: [String: NSImage] = [:]
+    @ObservationIgnored private var icons: [String: SystemPicture] = [:]
     @ObservationIgnored private var daily: Task<Void, Never>?
 
     init(folder: URL, secrets: Store, files: PluginFiles?, environment: [String: String] = [:]) {
@@ -320,9 +320,9 @@ final class PluginDesk {
 
     // MARK: Pictures and the daily look
 
-    func icon(_ url: String) async -> NSImage? {
+    func icon(_ url: String) async -> SystemPicture? {
         if let have = icons[url] { return have }
-        guard let data = await box?.http.icon(url), let image = NSImage(data: data) else { return nil }
+        guard let data = await box?.http.icon(url), let image = SystemPicture(data: data) else { return nil }
         icons[url] = image
         return image
     }

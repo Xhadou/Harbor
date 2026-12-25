@@ -153,7 +153,11 @@ public actor AccountEdits {
         let removal: @Sendable (JSON.Object, Int) -> JSON.Object? = { v, now in removeProfile(v, syncId: p.syncId, active: activeId, heir: heir, now: now) }
         guard let heir else { return await change(removal) }
         if await vault.status() == .locked {
+            #if os(iOS)
+            return .refused(tr("Others use {name}'s Stremio account. Unlock this device first, so it can be passed on", ["name": p.name]))
+            #else
             return .refused(tr("Others use {name}'s Stremio account. Unlock this Mac first, so it can be passed on", ["name": p.name]))
+            #endif
         }
         guard begin() else { return .ignored }
         defer { working = false }

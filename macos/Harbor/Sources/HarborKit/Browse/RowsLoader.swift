@@ -115,6 +115,17 @@ public struct RowRules: Sendable {
 public actor RowsLoader {
     private struct Loaded { var items: [Meta], page: Int, hasMore: Bool }
 
+    /// What asking for a row's next page came to.
+    public enum More: Hashable, Sendable {
+        /// So many titles more stand in the row: none where others on the page had them all.
+        case came(Int)
+        case failed
+        /// It is being fetched already, for somebody else.
+        case busy
+        /// The row has no more to give.
+        case end
+    }
+
     /// What the page is made of, whatever stands in for it now.
     private let made: [RowSpec]
     private var specs: [RowSpec]
@@ -129,6 +140,11 @@ public actor RowsLoader {
     private var shownHero: [Meta] = []
     private var state: BrowsePage.State = .loading
     private var busy: Set<String> = []
+    private var waiting: [String: [CheckedContinuation<More, Never>]] = [:]
+    /// What the page had before it was asked for anew, the rows of it that stand in here, and what this loader couldn't get of them.
+    private var before: (rows: [String: Loaded], hero: [Meta]) = ([:], [])
+    private var stood: Set<String> = []
+    private var owed: [String: BrowseFailure] = [:]
     private var listeners: [Int: AsyncStream<BrowsePage>.Continuation] = [:]
     private var nextListener = 0
 
@@ -152,6 +168,18 @@ public actor RowsLoader {
     /// What the page's own rows have, as it came, before they took titles from each other.
     public func held(_ of: @Sendable (String) -> Bool) -> [Meta] { specs.filter { !$0.own && of($0.key) }.flatMap { rows[$0.key]?.items ?? [] } }
 
+    /// Before `load`, for a page asked for anew: what this loader can't get stays as the old one had it, once
+    /// anything has come at all.
+    public func follows(_ old: RowsLoader) async { before = await old.had }
+    private var had: (rows: [String: Loaded], hero: [Meta]) { (rows, shownHero) }
+
+    private func standIn() {
+        guard rows.keys.contains(where: { !stood.contains($0) }) else { return }
+        for k in owed.keys where rows[k] == nil { rows[k] = before.rows[k]; stood.insert(k) }
+        if shownHero.isEmpty, heroOwed { shownHero = before.hero }
+    }
+    private var heroOwed = false
+
     public func updates() -> AsyncStream<BrowsePage> {
         let (stream, out) = AsyncStream.makeStream(of: BrowsePage.self, bufferingPolicy: .bufferingNewest(1))
         let id = nextListener
@@ -174,7 +202,7 @@ public actor RowsLoader {
         async let picture: Void = showHero(hero)
         await ask(specs)
         await picture
-        if !specs.contains(where: { !$0.own && rows[$0.key] != nil }), !fallback.isEmpty, !Task.isCancelled {
+        if !specs.contains(where: { !$0.own && rows[$0.key] != nil }), !fallback.isEmpty, owed.isEmpty, !Task.isCancelled {
             let first = failures
             failures = [:]
             specs = fallback
@@ -214,20 +242,21 @@ public actor RowsLoader {
     /// Asks again for one of them. False when it didn't come this time either.
     public func retry(_ key: String) async -> Bool {
         guard let spec = specs.first(where: { $0.key == key }), failures[key] != nil, busy.insert(key).inserted else { return true }
-        defer { busy.remove(key) }
         await ask([spec])
+        free(key, failures[key] == nil ? .came(0) : .failed)
         if !Task.isCancelled, state != .loading { settle() }
         return failures[key] == nil
     }
 
     private func settle() {
-        state = !rows.isEmpty ? .ready : (failures.isEmpty ? .empty : .failed(specs.lazy.compactMap { self.failures[$0.key] }.first ?? .unreachable))
+        state = !rows.isEmpty ? .ready : (failures.isEmpty && owed.isEmpty ? .empty : .failed(specs.lazy.compactMap { self.failures[$0.key] ?? self.owed[$0.key] }.first ?? .unreachable))
         tell()
     }
 
     private func showHero(_ from: @Sendable () async throws -> [Meta]) async {
-        guard let list = try? await from(), !Task.isCancelled, !list.isEmpty else { return }
-        shownHero = list
+        let list = (try? await from()) ?? []
+        guard !Task.isCancelled, !list.isEmpty || !before.hero.isEmpty else { return }
+        if list.isEmpty { heroOwed = true; standIn() } else { shownHero = list }
         tell()
     }
 
@@ -240,30 +269,48 @@ public actor RowsLoader {
                 if Task.isCancelled { continue }
                 switch answer {
                 case .success(let items):
-                    failures[s.key] = nil
+                    failures[s.key] = nil; owed[s.key] = nil; stood.remove(s.key)
                     var seen = Set<String>()
                     let own = items.filter { seen.insert($0.id).inserted }
                     rows[s.key] = own.isEmpty ? nil : Loaded(items: Array(own.prefix(rules.most)), page: 1, hasMore: s.pages && items.count >= rules.fullPage && own.count < rules.most)
                 case .failure(let e):
-                    failures[s.key] = .of(e)
+                    if before.rows[s.key] != nil { owed[s.key] = .of(e) } else { failures[s.key] = .of(e) }
                 }
+                standIn()
                 tell()
             }
         }
     }
 
     /// The next page of a row, when its end comes into view. Asked twice at once, it is fetched
-    /// once; one that fails can be asked again.
-    public func more(_ key: String) async {
-        guard let spec = specs.first(where: { $0.key == key }), let row = rows[key], row.hasMore, busy.insert(key).inserted else { return }
-        defer { busy.remove(key) }
-        guard let got = try? await spec.fetch(row.page + 1), !Task.isCancelled, var now = rows[key], now.page == row.page else { return }
+    /// once, and the second is told so, or waits for what comes of it (`joining`); one that fails can be asked again.
+    @discardableResult
+    public func more(_ key: String, joining: Bool = false) async -> More {
+        guard let spec = specs.first(where: { $0.key == key }), let row = rows[key], row.hasMore else { return .end }
+        guard busy.insert(key).inserted else { return joining ? await withCheckedContinuation { waiting[key, default: []].append($0) } : .busy }
+        let answer = await next(spec, row)
+        free(key, answer)
+        return answer
+    }
+
+    private func free(_ key: String, _ answer: More) {
+        busy.remove(key)
+        for w in waiting.removeValue(forKey: key) ?? [] { w.resume(returning: answer) }
+    }
+
+    private func next(_ spec: RowSpec, _ row: Loaded) async -> More {
+        let key = spec.key
+        guard let got = try? await spec.fetch(row.page + 1) else { return Task.isCancelled ? .came(0) : .failed }
+        guard !Task.isCancelled, var now = rows[key], now.page == row.page else { return .came(0) }
+        func shown() -> Int { page.rows.first { $0.key == key }?.items.count ?? 0 }
+        let had = shown()
         var ids = Set(now.items.map(\.id))
         now.items = Array((now.items + got.filter { ids.insert($0.id).inserted }).prefix(rules.most))
         now.page += 1
         now.hasMore = got.count >= rules.leastPage && now.items.count < rules.most && now.page < rules.mostPages
         rows[key] = now
         tell()
+        return .came(max(0, shown() - had))
     }
 }
 

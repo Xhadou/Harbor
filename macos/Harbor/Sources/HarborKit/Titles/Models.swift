@@ -5,7 +5,7 @@ import Foundation
 // titles arrive by the hundred. A value that isn't an object (or lacks a required id) is nil.
 
 /// Where a title was left, from the library item's `state`.
-public struct LibState: Hashable, Sendable {
+public struct LibState: Hashable, Codable, Sendable {
     public var timeOffset: Int = 0
     public var duration: Int = 0
     public var videoId: String?
@@ -46,7 +46,7 @@ public struct LibState: Hashable, Sendable {
     }
 }
 
-public struct LibItem: Hashable, Sendable {
+public struct LibItem: Hashable, Codable, Sendable {
     public var id: String
     public var name: String = ""
     public var type: String = ""

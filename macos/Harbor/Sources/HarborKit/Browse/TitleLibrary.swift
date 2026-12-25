@@ -1,7 +1,7 @@
 import Foundation
 
 /// A profile's library as last read.
-public struct ProfileLibrary: Hashable, Sendable {
+public struct ProfileLibrary: Hashable, Codable, Sendable {
     /// What the profile saved, newest first.
     public var saved: [LibraryEntry] = []
     /// What it watched or began, last watched first.
@@ -63,11 +63,12 @@ public actor TitleLibrary {
         return s
     }
 
-    /// Reads it again. Throws when Stremio can't be reached; what was read before stays with the caller.
+    /// Reads it again. Throws when Stremio can't be reached; what was read before stays with the caller. `read`: the login's
+    /// library, where it was just read.
     @discardableResult
-    public func load() async throws -> ProfileLibrary {
+    public func load(_ read: [LibItem]? = nil) async throws -> ProfileLibrary {
         let key = await key()
-        if let key { cloud = try await stremio.library(key) } else { cloud = [] }
+        if let key { if let read { cloud = read } else { cloud = try await stremio.library(key) } } else { cloud = [] }
         return await library(signedIn: key != nil)
     }
 

@@ -1,4 +1,3 @@
-import AppKit
 import HarborKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -45,19 +44,25 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        #if os(iOS)
+        // Planned ahead, so nothing else says it.
+        return [.banner, .list, .sound]
+        #else
         // In front, Harbor has said it itself.
         await MainActor.run { app.inView ? [.list] : [.banner, .list] }
+        #endif
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        let link = (response.notification.request.content.userInfo["link"] as? String).flatMap(URL.init)
-        await MainActor.run { app.showWindow(); if let link { app.open(link: link) } }
+        let info = response.notification.request.content.userInfo
+        let link = (info["link"] as? String).flatMap(URL.init), profile = info["profile"] as? String
+        await MainActor.run { app.showWindow(); if let link { app.open(link: link, of: profile) } }
     }
 }
 
 extension AppModel {
     /// The window is in front with nothing over it, so what `say` shows is seen.
-    var inView: Bool { NSApp.isActive && !covered && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
+    var inView: Bool { !covered && System.inView }
 }
 
 /// A poster as Notification Center takes one: a file of its own, which it moves away.

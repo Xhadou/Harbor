@@ -60,6 +60,32 @@ struct StremioAPITests {
         #expect(await stremio.api.user("gone") == nil)
     }
 
+    @Test func onlyWhatChangedInTheLibraryIsAskedForAgain() async throws {
+        let all = Locked<[(String, Int)]>([("tt1", 1), ("tt2", 2)]), asked = Locked<[String]>([])
+        let api = StremioAPI(http: StubHTTP { r in
+            let body = try JSON(parsing: r.body ?? Data()), now = all.withLock { $0 }
+            if r.url.hasSuffix("datastoreMeta") { return HTTPResponse(200, JSON.object(["result": .array(now.map { [.string($0.0), JSON($0.1)] })]).serialized) }
+            if r.url.hasSuffix("datastorePut") { return HTTPResponse(200, #"{"result":{"success":true}}"#) }
+            let ids = body["ids"]!.array!.compactMap(\.string)
+            asked.withLock { $0.append((body["all"] == true ? "all " : "") + ids.joined(separator: " ")) }
+            return HTTPResponse(200, JSON.object(["result": .array(now.filter { ids.contains($0.0) }.map { ["_id": .string($0.0), "name": .string("\($0.0) \($0.1)"), "type": "movie", "state": [:]] })]).serialized)
+        })
+        func names(_ key: String = "a") async throws -> [String] { try await api.library(key).map(\.name) }
+        #expect(try await names() == ["tt1 1", "tt2 2"])
+        #expect(try await names() == ["tt1 1", "tt2 2"])
+        #expect(asked.withLock { $0 } == ["all tt1 tt2"])
+        all.withLock { $0 = [("tt3", 4), ("tt2", 3)] }
+        #expect(try await names() == ["tt3 4", "tt2 3"])
+        // Another login's is its own.
+        #expect(try await names("b") == ["tt3 4", "tt2 3"])
+        // Written from here: whatever its time says.
+        try await api.put("a", ["_id": "tt2"])
+        #expect(try await names() == ["tt3 4", "tt2 3"])
+        all.withLock { $0 = [] }
+        #expect(try await names() == [])
+        #expect(asked.withLock { $0 } == ["all tt1 tt2", "tt3 tt2", "all tt3 tt2", "tt2"])
+    }
+
     @Test func playingANewTitleKeepsItOutOfTheLibrary() async throws {
         try await stremio.api.saveProgress("key-1", type: "series", id: "tt2", name: "Show", poster: "p", videoId: "tt2:1:2", offsetMs: 600_000, durationMs: 3_000_000, videos: videos, point: nil)
         let item = try #require(stremio.item("tt2"))
@@ -214,6 +240,27 @@ struct TmdbTests {
         // Found once: the second time asks for the title alone.
         #expect(http.sent.filter { $0.url.contains("/find/") }.count == 1)
         #expect(http.sent.allSatisfy { $0.url.contains("api_key=KEY") })
+    }
+
+    /// None there is one thing, and nobody to ask another: only the first is an answer.
+    @Test func aTitlesVideosAreNoneOnlyWhereTmdbSaysSo() async throws {
+        let film = Meta(id: "tmdb:movie:1", type: "movie", name: "Film")
+        func tmdb(_ status: Int, _ body: String = "{}") -> Tmdb { Tmdb(http: StubHTTP { _ in HTTPResponse(status, body) }) }
+        #expect(try await tmdb(200, #"{"results":[{"site":"YouTube","type":"Trailer","key":"a"}]}"#).videos("KEY", film).map(\.ytId) == ["a"])
+        #expect(try await tmdb(200, #"{"results":[]}"#).videos("KEY", film).isEmpty)
+        #expect(try await tmdb(404).videos("KEY", film).isEmpty)
+        #expect(try await tmdb(200, #"{"movie_results":[]}"#).videos("KEY", Meta(id: "tt1", type: "movie", name: "Film")).isEmpty)
+        await #expect(throws: BrowseFailure.refused(503)) { try await tmdb(503).videos("KEY", film) }
+        await #expect(throws: BrowseFailure.unreachable) { try await Tmdb(http: StubHTTP { _ in throw URLError(.notConnectedToInternet) }).videos("KEY", film) }
+    }
+
+    @Test func aChildsTitleIsRefusedOnlyOnceItIsKnown() async throws {
+        func gate(_ status: Int, _ body: String = "{}") -> KidsGate { KidsGate(tmdb: browsing(StubHTTP { _ in HTTPResponse(status, body) }).tmdb, viewer: .kid(age: 7)) }
+        let good = #"{"adult":false,"release_date":"2001-01-01","release_dates":{"results":[{"iso_3166_1":"US","release_dates":[{"type":3,"certification":"G"}]}]}}"#
+        #expect(try await gate(200, good).knows(id: "tmdb:movie:1", type: "movie"))
+        #expect(try await !gate(404).knows(id: "tmdb:movie:1", type: "movie"))
+        await #expect(throws: (any Error).self) { try await gate(503).knows(id: "tmdb:movie:1", type: "movie") }
+        #expect(await !gate(503).allows(id: "tmdb:movie:1", type: "movie"))
     }
 
     @Test func cameosAreLeftOutOfTheActing() {

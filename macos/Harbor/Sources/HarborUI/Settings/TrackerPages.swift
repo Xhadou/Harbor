@@ -5,41 +5,6 @@ import SwiftUI
 // Settings › Trackers: a tab for each service, whose sign-in the profile uses, who is signed in and
 // what the service is told (trackers-panel.tsx and its panels).
 
-extension AppModel {
-    func connected(_ t: Tracker) -> Bool { center.connections[t]?.connected == true }
-    /// MyAnimeList needs an app of this build's own; without one there is nothing to connect with.
-    func offers(_ t: Tracker) -> Bool { t != .mal || !BrowserSignIn.malClientId.isEmpty || connected(.mal) }
-
-    /// "2 of 6 connected", once one is.
-    var trackersConnected: String? {
-        let all = SettingsCatalog.trackerTabs.filter { $0.shown(self) }, on = all.count { $0.dot(self) }
-        return on == 0 ? nil : tr("{n} of {total} connected", ["n": on, "total": all.count])
-    }
-}
-
-extension Tracker {
-    var logo: String { "services/\(name).\(self == .trakt ? "svg" : "png")" }
-
-    fileprivate var home: String {
-        switch self {
-        case .trakt: "https://trakt.tv"
-        case .simkl: "https://simkl.com"
-        case .mal: "https://myanimelist.net"
-        case .aniList: "https://anilist.co"
-        }
-    }
-
-    fileprivate func page(of name: String) -> URL? {
-        guard let n = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(.init(charactersIn: "-_.!~*'()"))) else { return nil }
-        return switch self {
-        case .trakt: URL(string: "https://trakt.tv/users/\(n)")
-        case .simkl: URL(string: "https://simkl.com/\(n)")
-        case .mal: URL(string: "https://myanimelist.net/profile/\(n)")
-        case .aniList: URL(string: "https://anilist.co/user/\(n)")
-        }
-    }
-}
-
 /// A tracker's logo from the released app's files.
 struct TrackerLogo: View {
     let file: String
@@ -56,29 +21,10 @@ struct TrackerPart: View {
     /// Pictures already asked for, for as long as the app runs.
     @State private var face: String?
 
-    private static let about: [Tracker: String] = [
-        .trakt: trKey("Track what you watch, bring in your watchlist, and see recommendations on Home. Connect with a short code at trakt.tv."),
-        .simkl: trKey("Keep your movie, show, and anime lists in sync. Connect with a short code to update Simkl as you watch."),
-        .mal: trKey("Bring your anime list into Harbor and update your episode count as you watch. Your existing progress is kept."),
-        .aniList: trKey("Browse your anime lists in Harbor and update your episode progress as you watch. Sign in to AniList to connect."),
-    ]
-    private static let works: [Tracker: String] = [
-        .trakt: trKey("Harbor scrobbles your playback to Trakt and keeps your watchlist in sync."),
-        .simkl: trKey("Harbor will mark what you finish as watched on Simkl and sync your plan-to-watch list."),
-        .mal: trKey("Harbor keeps your MyAnimeList watch progress in sync."),
-        .aniList: trKey("Harbor shows your AniList lists on the Anime page and keeps your progress in sync."),
-    ]
-    private static let leaving: [Tracker: String] = [
-        .trakt: trKey("Disconnect Trakt? Scrobbles and syncs will stop until you reconnect."),
-        .simkl: trKey("Disconnect Simkl? Syncing will stop until you reconnect."),
-        .mal: trKey("Disconnect MyAnimeList? Your progress will stop syncing until you reconnect."),
-        .aniList: trKey("Disconnect AniList? Your lists will stop showing on the Anime page until you reconnect."),
-    ]
-
     var body: some View {
         let state = model.center.connections[tracker] ?? Connection(own: true, connected: false, name: nil)
         VStack(alignment: .leading, spacing: 12) {
-            SettingHeading(title: tracker.label, subtitle: tr((state.connected ? Self.works : Self.about)[tracker] ?? ""))
+            SettingHeading(title: tracker.label, subtitle: tr(state.connected ? tracker.works : tracker.about))
             SettingLines {
                 if !model.isMain, let other = model.primary {
                     SettingLine(id: "\(tracker.name).whose", title: tr("Account"),
@@ -167,7 +113,7 @@ struct TrackerPart: View {
 
     private func leave() {
         let model = model, t = tracker
-        model.center.confirm(tr("Disconnect"), tr(Self.leaving[t] ?? ""), tr("Disconnect")) {
+        model.center.confirm(tr("Disconnect"), tr(t.leaving), tr("Disconnect")) {
             if model.flag(t.wears), let p = model.active { model.wear(nil, p) }
             await model.disconnect(t)
         }
@@ -193,85 +139,6 @@ struct TrackerPart: View {
 }
 
 // MARK: The watchlist, there and back
-
-/// Copies the profile's library to Trakt's watchlist, or Trakt's into the library (watchlist-sync.tsx).
-/// Lives with the session, so it goes on while another tab is looked at.
-@MainActor
-@Observable
-final class WatchlistMover {
-    enum Way { case out, back }
-    enum Now: Equatable { case idle, reading(Way), moving(String), done(String, good: Bool) }
-
-    private(set) var now = Now.idle
-    @ObservationIgnored private unowned let browse: BrowseSession
-
-    init(_ browse: BrowseSession) { self.browse = browse }
-
-    var busy: Bool { switch now { case .idle, .done: false; default: true } }
-
-    private func turn(_ next: Now) { withAnimation(Motion.quick) { now = next } }
-    func dismiss() { turn(.idle) }
-
-    private func failed(_ e: Error) {
-        let w = WatchlistMove.words(e)
-        turn(.done(tr(w.text, ["n": w.n]), good: false))
-    }
-
-    func export(_ center: SettingsCenter) {
-        guard !busy else { return }
-        turn(.reading(.out))
-        Task {
-            guard let mine = try? await browse.titles.load() else { return turn(.done(tr("Couldn't read your watchlist. Try again."), good: false)) }
-            let plan = WatchlistMove(mine.saved.map { e in (id: e.ids.first { $0.hasPrefix("tt") } ?? e.id, type: e.item.type) })
-            if plan.count == 0 {
-                return turn(.done(plan.anime > 0 ? tr("Nothing to send. All {n} watchlist items are anime, which Trakt can't track.", ["n": plan.anime])
-                    : tr("Your watchlist is empty, nothing to send."), good: false))
-            }
-            turn(.idle)
-            var text = tr("Add {n} titles from your Harbor watchlist to Trakt? Trakt skips any it already has.", ["n": plan.count])
-            if plan.anime > 0 { text += "\n" + tr("{n} anime titles will be left out (Trakt has no IDs for them).", ["n": plan.anime]) }
-            center.confirm(tr("Export to Trakt"), text, tr("Continue"), danger: false) { [self] in Task { await send(plan) } }
-        }
-    }
-
-    private func send(_ plan: WatchlistMove) async {
-        turn(.moving(tr("Sending to Trakt…")))
-        do {
-            let sent = try await browse.lists.lists.export(plan)
-            var bits = [tr("Sent {n} to Trakt", ["n": sent])]
-            if plan.anime > 0 { bits.append(tr("skipped {n} anime", ["n": plan.anime])) }
-            if plan.count > sent { bits.append(tr("{n} not matched", ["n": plan.count - sent])) }
-            turn(.done(bits.joined(separator: " · "), good: true))
-            await browse.readElsewhere(again: true)
-        } catch { failed(error) }
-    }
-
-    func bring(_ center: SettingsCenter) {
-        guard !busy else { return }
-        turn(.reading(.back))
-        Task {
-            do {
-                let found = try await browse.lists.lists.traktWatchlist().compactMap(\.meta)
-                if found.isEmpty { return turn(.done(tr("Your Trakt watchlist is empty, nothing to import."), good: false)) }
-                turn(.idle)
-                center.confirm(tr("Import from Trakt"), tr("Add {n} titles from your Trakt watchlist to Harbor?", ["n": found.count]), tr("Continue"), danger: false) { [self] in Task { await keep(found) } }
-            } catch { failed(error) }
-        }
-    }
-
-    private func keep(_ found: [Meta]) async {
-        turn(.moving(tr("Importing {done} / {total}", ["done": 0, "total": found.count])))
-        do {
-            let n = try await browse.titles.add(found) { done, all in
-                await MainActor.run { self.now = .moving(tr("Importing {done} / {total}", ["done": done, "total": all])) }
-            }
-            Task { await browse.loadLibrary() }
-            turn(.done(tr("Added {n} to your Harbor watchlist", ["n": n]), good: true))
-        } catch is TitleLibrary.Locked {
-            turn(.done(tr("Something went wrong. Try again."), good: false))
-        } catch { turn(.done(tr("Couldn't read your watchlist. Try again."), good: false)) }
-    }
-}
 
 struct WatchlistMovePart: View {
     let model: AppModel
@@ -314,6 +181,19 @@ struct WatchlistMovePart: View {
 }
 
 // MARK: Rows
+
+struct PublicMetaTab: View {
+    let model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 34) {
+            SettingLines { PublicMetaLine(model: model) }
+            if model.extras.sites.publicMetaState.connected { PublicMetaLines(model: model).transition(.opacity) }
+        }
+        .animation(Motion.quick, value: model.extras.sites.publicMetaState.connected)
+        .task(id: model.active?.syncId) { await model.readConnections() }
+    }
+}
 
 extension SettingsCatalog {
     static let trackers = SettingsPage(id: "trackers", label: trKey("Trackers"), symbol: "arrow.triangle.2.circlepath", says: { $0.trackersConnected }, tabs: trackerTabs)
@@ -422,17 +302,4 @@ extension SettingsCatalog {
         "simklUpNextRailEnabled": false, "simklTrendingRailEnabled": false, "showSimklBadge": true,
         "simklGranularFilters": ["movies": ["plantowatch": true], "shows": ["watching": true, "plantowatch": true], "anime": ["watching": true, "plantowatch": true]],
     ]
-}
-
-struct PublicMetaTab: View {
-    let model: AppModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 34) {
-            SettingLines { PublicMetaLine(model: model) }
-            if model.extras.sites.publicMetaState.connected { PublicMetaLines(model: model).transition(.opacity) }
-        }
-        .animation(Motion.quick, value: model.extras.sites.publicMetaState.connected)
-        .task(id: model.active?.syncId) { await model.readConnections() }
-    }
 }

@@ -2,34 +2,6 @@ import HarborKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A collection being made or changed. Nothing is written until it is saved.
-public struct CollectionDraft: Identifiable, Hashable, Sendable {
-    public let id = UUID()
-    var of: String?
-    /// The title it was begun with, from that title's menu.
-    var adding: TitleRef?
-    var held = Held()
-
-    /// What Save writes; anything else in it isn't a change.
-    struct Held: Hashable, Sendable {
-        var name = ""
-        var about = ""
-        var tags: [String] = []
-        var numbered = false
-        var cover: String?
-        var background: String?
-        var pages: Set<CollectionRows.Page> = []
-        var items: [TitleCollection.Item] = []
-    }
-
-    init(adding: TitleRef? = nil) { self.adding = adding; held.items = adding.map { [.init(ref: $0)] } ?? [] }
-
-    init(_ c: TitleCollection, pages: Set<CollectionRows.Page>) {
-        of = c.id
-        held = Held(name: c.name, about: c.description ?? "", tags: c.tags, numbered: c.numbered, cover: c.coverImage, background: c.bgImage, pages: pages, items: c.items)
-    }
-}
-
 /// The page a collection is made and changed on (community-editor.tsx): its titles, searched for
 /// and put in order here, with its pictures and words beside them.
 struct CollectionEditorPage: View {
@@ -157,8 +129,10 @@ struct CollectionEditorPage: View {
             var c = draft.of.flatMap(all.collection) ?? TitleCollection(id: id)
             c.name = held.name.trimmingCharacters(in: .whitespaces).isEmpty ? tr("Untitled collection") : held.name
             c.description = held.about; c.tags = held.tags; c.numbered = held.numbered; c.coverImage = held.cover; c.bgImage = held.background; c.items = held.items
+            // Asked first, or the collection would be saved and its row not.
+            let known = all.all.map(\.id) + [id], had = session.collectionRows.pages(with: id)
+            try session.collectionRows.check(id, on: held.pages, known: known)
             try all.save(c)
-            let known = all.all.map(\.id), had = session.collectionRows.pages(with: id)
             for p in CollectionRows.Page.allCases where had.contains(p) != held.pages.contains(p) { _ = try session.collectionRows.set(id, on: p, held.pages.contains(p), known: known) }
             withAnimation(quick) { session.reloadCollections() }
             model.collectionsOnHome()

@@ -1,8 +1,6 @@
 import HarborKit
 import SwiftUI
 
-enum LibraryTab: Hashable { case saved, history, local, servers, torbox, groups, trakt, aniList, mal, simkl, publicMeta, letterboxd }
-
 /// My Library: what the profile saved, what it watched, and its lists elsewhere (library.tsx).
 struct LibraryPage: View {
     let model: AppModel
@@ -449,7 +447,7 @@ struct LibraryPage: View {
             return [at, day].compactMap { $0 }.joined(separator: " · ")
         }
         let year = e.year ?? e.ids.lazy.compactMap { session.ids.year($0) }.first
-        return year.map(String.init) ?? (e.isMovie ? tr("Movie") : tr("Show"))
+        return year.map(String.init) ?? (e.isMovie ? tr("Movie") : tr("TV show"))
     }
 
     static func shown(_ group: String) -> String { Words.current.text(group) }
@@ -474,7 +472,7 @@ struct LibraryPage: View {
 
     private func clear(_ t: TitleRef) {
         Task {
-            if (try? await session.titles.clearHistory(t.id)) == true {
+            if await model.forgetHistory(t) {
                 await session.loadLibrary()
                 model.say(tr("History cleared"), "clock.badge.xmark")
             } else { model.say(tr("Couldn't clear it. Its history isn't kept in Stremio, or Stremio didn't answer."), "exclamationmark.triangle") }

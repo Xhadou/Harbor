@@ -6,6 +6,8 @@ public struct BrandHead: Hashable, Sendable {
     public var logo: String?
     /// From the best known of its titles that has one.
     public var backdrop: String?
+    /// That title's number at TMDB.
+    public var pictured: Int?
     public var count = 0
     /// The years of its best known titles, the first and the last.
     public var years: ClosedRange<Int>?
@@ -13,7 +15,9 @@ public struct BrandHead: Hashable, Sendable {
     init(images: JSON.Object?, top: JSON.Object?) {
         logo = (images?.array("logos") ?? []).lazy.compactMap { $0["file_path"]?.content }.first.map { tmdbImage($0, "w500") }
         let titles = (top?.array("results") ?? []).compactMap(\.object)
-        backdrop = titles.lazy.filter { $0.bool("adult") != true }.compactMap { $0.content("backdrop_path") }.first.map { tmdbImage($0, "w1280") }
+        let best = titles.first { $0.bool("adult") != true && $0.content("backdrop_path") != nil }
+        backdrop = best?.content("backdrop_path").map { tmdbImage($0, "w1280") }
+        pictured = best?.int("id")
         count = top?.int("total_results") ?? 0
         let when = titles.compactMap { ($0.content("release_date") ?? $0.content("first_air_date"))?.take(4).toInt }.filter { $0 > 1880 }
         if let a = when.min(), let b = when.max() { years = a...b }

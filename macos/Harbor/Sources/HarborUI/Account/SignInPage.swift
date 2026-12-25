@@ -151,7 +151,7 @@ struct AccountTerms: View {
     private var words: AttributedString {
         let said = tr("By creating an account you agree to the {terms} and the {privacy}.", ["terms": "{terms}", "privacy": "{privacy}"])
         var out = AttributedString(said)
-        for (mark, name, page) in [("{terms}", tr("Terms of Use"), LicencesPart.terms), ("{privacy}", tr("Privacy Policy"), LicencesPart.privacy)] {
+        for (mark, name, page) in [("{terms}", tr("Terms of Use"), HarborPages.terms), ("{privacy}", tr("Privacy Policy"), HarborPages.privacy)] {
             guard let at = out.range(of: mark) else { continue }
             var link = AttributedString(name)
             link.link = URL(string: page)

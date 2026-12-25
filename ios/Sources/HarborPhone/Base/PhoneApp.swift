@@ -1,0 +1,95 @@
+import HarborKit
+import SwiftUI
+
+// What the shared app model leaves to the app it runs in, as the phone does it.
+
+extension AppModel {
+    var isRightToLeft: Bool { Words.languages.first { $0.code == language }?.isRightToLeft == true }
+    static func entrySound(_ syncId: String) -> String { "entrySound.\(syncId)" }
+
+    /// In as `p`, from the picker or straight from another profile.
+    func comeIn(_ p: Profile, from: CGRect? = nil, _ entry: ProfileEntry? = nil) {
+        guard phase == .main else { return enter(p) }
+        dropFilm()
+        searching = false
+        withAnimation(Motion.pick(Motion.screen, reduce: reduceMotion)) {
+            stepOut()
+            enter(p)
+        }
+    }
+
+    /// The account changed hands: what was the other person's is put away, and the app begins anew without
+    /// being closed (`PhoneRoot` makes a new model).
+    func openAfresh() { NotificationCenter.default.post(name: .harborAfresh, object: nil) }
+
+    /// A phone's icon is the system's to change.
+    func wearIcon() {}
+
+    func chooseCopy(of r: SourcesRequest, _ copies: [HeldCopy], poster: String? = nil, saving: Bool = false, online: (@MainActor () -> Void)? = nil) {
+        desk.copies = CopyQuestion(request: r, copies: copies, saving: saving, online: online)
+    }
+
+    /// Files on this device that no list knows aren't looked for.
+    func onDisk(_ r: SourcesRequest) async -> [LocalFile] { [] }
+}
+
+extension LocalFile { var isThere: Bool { FileManager.default.fileExists(atPath: path) } }
+
+extension Notification.Name { static let harborAfresh = Notification.Name("harborAfresh") }
+
+/// The Mac covers its window with a profile's light on the way in; the phone moves as the system does.
+struct ProfileEntry {
+    var commitAt = 0.0, endAt = 0.0
+    static let change = ProfileEntry()
+}
+enum EntryLight { nonisolated static func prepare() {} }
+
+/// A crash is told to the system, which the phone shares with its maker only when asked to.
+@MainActor final class TroubleDesk {
+    static let shared = TroubleDesk()
+    let crash: Never? = nil
+    func playerLog() -> PlayerLog { PlayerLog(AppPaths.support.appending(path: PlayerLog.name)) }
+}
+
+/// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
+/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747", "people",
+/// "person/6384/Keanu Reeves", "saga/2344/The Matrix", "calendar", "collections", "downloads", "history", "watchlist"),
+/// `HARBOR_DEV_PLAY` plays there and then, from addresses or torrent hashes set apart by commas, each giving way to the
+/// next ("movie/tt0133093/tt0133093 http://127.0.0.1:8977/plain/show.mkv"), from the second in `HARBOR_DEV_AT`, and `HARBOR_DEV_LANGUAGE` sets the language.
+@MainActor
+enum DevRun {
+    static func begin(_ app: AppModel) {
+        let e = app.environment
+        guard e[HarborEnvironment.serviceVariable] != nil, e["HARBOR_DEV_USER"] != nil || e["HARBOR_DEV_WHO"] != nil else { return }
+        Task {
+            if app.phase == .signIn, let name = e["HARBOR_DEV_USER"], let word = e["HARBOR_DEV_PASSWORD"] {
+                if case .refused = await app.signIn(username: name, password: word) { _ = await app.signUp(username: name, password: word, again: word) }
+                app.arrive()
+            }
+            if app.phase == .who, let who = e["HARBOR_DEV_WHO"], let p = app.profiles.first(where: { $0.name == who }) ?? app.profiles.first { app.enter(p) }
+            let film = e["HARBOR_DEV_PLAY"]?.split(separator: " ", maxSplits: 1).map(String.init) ?? []
+            guard let path = film.first ?? e["HARBOR_DEV_OPEN"] else { return }
+            for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
+            let parts = path.split(separator: "/").map(String.init)
+            if path == "people" { return app.open(.people) }
+            if path == "history" || path == "watchlist" { return Way.shared.open(path == "history" ? LibraryTab.history : .saved) }
+            if let place = Place(rawValue: path), [.calendar, .collections, .downloads].contains(place) { return app.backToPlace(place) }
+            if parts.count == 1 { Way.shared.tab = PhoneTab(rawValue: parts[0]) ?? .home; return }
+            if parts[0] == "person" { return app.open(.person(PersonRef(number: Int(parts[1]) ?? 0, name: parts.last ?? "", photo: nil))) }
+            if parts[0] == "saga" { return app.open(.saga(Saga(id: Int(parts[1]) ?? 0, name: parts.last ?? ""))) }
+            var title = TitleRef(id: parts[1], type: parts[0], name: "")
+            let meta = try? await app.meta(title)
+            if let meta { title = TitleRef(meta) }
+            guard parts.count > 2 else { return app.open(title) }
+            guard film.count > 1 else { return app.showSources(SourcesRequest(title: title, videoId: parts[2], episode: meta?.videos.first { $0.id == parts[2] })) }
+            let all = film[1].split(separator: ",").map { (from: Substring) -> ScoredStream in
+                var s = AddonStream(addonId: "dev", addonName: "Harbourlight")
+                if from.hasPrefix("http") { s.url = String(from) } else { s.infoHash = String(from) }
+                s.title = "The.Film.2024.1080p.WEB-DL.x265"
+                return StreamScoring.score(StreamParser.parse(s), ScoreOptions(activeDebrids: []), clock: StreamClock(now: .now, year: 2026, timeZone: .current))
+            }
+            let r = SourcesRequest(title: title, videoId: parts[2], startMs: e["HARBOR_DEV_AT"].flatMap(Int.init).map { $0 * 1000 })
+            app.play(all[0], for: r, meta: try? await app.meta(title), others: all.count > 1 ? Array(all.dropFirst()) : nil)
+        }
+    }
+}

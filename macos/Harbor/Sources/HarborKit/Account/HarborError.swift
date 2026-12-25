@@ -82,6 +82,11 @@ private func primitiveText(_ v: JSON) -> String? { v.text }
 
 public func networkFailure() -> HarborError { HarborError(status: 0, code: "network", message: networkText) }
 
+/// The phone is locked, and a renewed session couldn't be kept: nothing was asked for, and the same request gets
+/// through once it is open. To whoever asked it is as if there were no connection.
+public func phoneLocked() -> HarborError { HarborError(status: 0, code: "locked", message: networkText) }
+public func isPhoneLocked(_ e: Error) -> Bool { (e as? HarborError)?.code == "locked" }
+
 public func unexpectedAnswer() -> HarborError { HarborError(status: 0, code: "unexpected", message: genericText) }
 
 /// Every attempt met a newer revision of the document: others keep writing it.
@@ -102,7 +107,8 @@ public func mayPassLater(_ e: Error) -> Bool { (e as? HarborError)?.retryable ??
 ///
 /// A renewal the server refused for good is remembered for `rememberFailureMs`, so a run of saves
 /// against a dead session does not ask again each time; a signing in forgets it. A renewal that
-/// could not reach the server throws instead and is not remembered: the session is still good.
+/// could not reach the server, or wasn't asked for as the phone is locked, throws instead and is
+/// not remembered: the session is still good.
 ///
 /// A `reset` (signing in or out) ends the session a renewal was started for: that renewal's
 /// result, whichever way it went, is discarded. `renew` is given the epoch it runs in and stores

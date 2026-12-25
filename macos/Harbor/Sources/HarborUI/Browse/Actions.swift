@@ -1,13 +1,5 @@
-import AppKit
 import HarborKit
 import SwiftUI
-
-/// A short word on what just happened, at the bottom of the window for a moment.
-public struct Saying: Hashable, Sendable {
-    var id = UUID()
-    var text: String
-    var symbol: String
-}
 
 /// What cards, their menus and the pages of Browse ask of the app.
 extension AppModel {
@@ -16,7 +8,7 @@ extension AppModel {
     func say(_ text: String, _ symbol: String) {
         let s = Saying(text: text, symbol: symbol)
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { saying = s }
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+        System.announce(text)
         Task {
             try? await Task.sleep(for: .seconds(3))
             if saying == s { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { saying = nil } }
@@ -30,9 +22,11 @@ extension AppModel {
     func playTitle(_ t: TitleRef) {
         guard let b = browse else { return }
         if t.members != nil { return open(t) }
+        let who = active?.syncId
         Task {
-            let known = await b.resolved(t), who = active?.syncId
-            guard let r = await whatPlays(known), who == active?.syncId else { return open(t) }
+            let r = await whatPlays(await b.resolved(t))
+            guard isStillIn(who) else { return }
+            guard let r else { return open(t) }
             launch(r)
         }
     }
@@ -44,6 +38,10 @@ extension AppModel {
         guard let v = opening(m, t, place: place, watched: await watched(m, place: place).episodes)?.episode else { return nil }
         return SourcesRequest(title: t, videoId: v.id, episode: v, startMs: resumeMs(t, videoId: v.id))
     }
+
+    /// Whoever asked for something is in still: what was looked up meanwhile opens nothing under another profile,
+    /// nor behind the picker.
+    func isStillIn(_ who: String?) -> Bool { who == active?.syncId && phase == .main }
 
     /// Play's word on a card: whether it carries on from a place.
     func playWord(_ t: TitleRef) -> String { isPartWay(t) ? tr("Resume") : tr("Play") }
@@ -61,7 +59,7 @@ extension AppModel {
             case .done:
                 if on { extras.taste.note(t, .watchlist) }
                 say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
-            case .locked: say(tr("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more."), "lock")
+            case .locked: say(tr(System.cannotWrite), "lock")
             case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
             }
         }
@@ -110,9 +108,7 @@ extension AppModel {
     }
 
     func copy(link: String) {
-        NSPasteboard.general.clearContents()
-        let went = NSPasteboard.general.setString(link, forType: .string)
-        went ? say(tr("Link copied"), "link") : say(tr("Could not copy to the clipboard."), "exclamationmark.triangle")
+        System.copy(link) ? say(tr("Link copied"), "link") : say(tr("Could not copy to the clipboard."), "exclamationmark.triangle")
     }
 
     // MARK: Collections
@@ -126,9 +122,6 @@ extension AppModel {
             say(on ? tr("Added to \"{name}\"", ["name": c.name]) : tr("Removed from \"{name}\"", ["name": c.name]), "rectangle.stack")
         } catch { say(CollectionWords.why(error), "exclamationmark.triangle") }
     }
-
-    /// Sends a friend a copy of it.
-    func send(_ c: TitleCollection) { desk.ask { close in SendCollectionDialog(model: self, collection: c, close: close) } }
 
     func edit(_ c: TitleCollection) { open(.editCollection(CollectionDraft(c, pages: browse?.collectionRows.pages(with: c.id) ?? []))) }
 
@@ -161,21 +154,9 @@ extension AppModel {
     }
 }
 
-struct SayingView: View {
-    let saying: Saying
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Label(saying.text, systemImage: saying.symbol)
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 11)
-            .fixedSize(horizontal: false, vertical: true)
-            .glassEffect(.regular, in: .capsule)
-            .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
-            .padding(.horizontal, Theme.pageInset)
-            .padding(.bottom, 28)
-            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 24)))
-    }
+/// A short word on what just happened, at the bottom of the window for a moment.
+public struct Saying: Hashable, Sendable {
+    var id = UUID()
+    var text: String
+    var symbol: String
 }

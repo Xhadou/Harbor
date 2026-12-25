@@ -1,4 +1,3 @@
-import AppKit
 import CoreAudio
 import HarborKit
 import SwiftUI
@@ -34,7 +33,10 @@ extension AppModel {
         let user = await vault.stremioLogin(holder(p))?.user
         let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
         guard active?.syncId == p.syncId else { return }
+        let came = connections.contains { $0.value.connected && center.connections[$0.key]?.connected != true }
         if center.connections != connections { center.connections = connections }
+        // What waited for a sign-in that wasn't taken any more.
+        if came { watching.send() }
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }
@@ -98,12 +100,14 @@ extension AppModel {
         await extras.liveDesk.forget(ids)
         await trackers.forget(ids)
         await servers.forget(ids)
+        await extras.downloads.forget(ids)
         for id in ids {
             pinGuard.forget(id)
             device.forget(id)
             sourceMemory.forget(id)
             SourceHistory(store).forget(id)
             LocalPlaces.forget(store, profile: id)
+            MyCollections.forget(store, profile: id)
             watching.forget(profile: id)
             extras.trackerRows.forget(profile: id)
             SportsStores(store, profile: id).forget()
@@ -112,6 +116,9 @@ extension AppModel {
             store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
             try? FileManager.default.removeItem(at: HomeContent.file(id))
+            #if os(iOS)
+            LibraryKeeper.forget(id)
+            #endif
         }
     }
 
@@ -195,6 +202,7 @@ extension AppModel {
         guard let p = active else { return }
         let name = await trackers.session(p.syncId, t)?.username
         await trackers.disconnect(p.syncId, t)
+        guard active?.syncId == p.syncId else { return }
         if t == .simkl {
             change(SettingsCatalog.simklUsual)
             browse?.lists.lists.forgetSimkl(name)
@@ -298,11 +306,13 @@ extension AppModel {
     }
 
     func readShelf() async {
-        guard let shelf = await addonShelf() else { return }
+        guard let p = active, let shelf = await addonShelf() else { return }
         do {
             let list = try await shelf.read()
+            guard active?.syncId == p.syncId else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = list; center.shelfRead = Date(); center.here = addonsHere(besides: shelf.stremio ? list : nil) }
         } catch {
+            guard active?.syncId == p.syncId else { return }
             if center.shelf == nil { center.shelf = [] }
             center.here = addonsHere(besides: shelf.stremio ? center.shelf : nil)
             center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
@@ -314,18 +324,22 @@ extension AppModel {
     /// is never written over. One change waits for the one before.
     @discardableResult
     func changeAddons(quietly: Bool = false, _ change: @escaping ([JSON.Object]) -> [JSON.Object]?) async -> Bool {
+        // It is this profile's shelf, whoever is on by the time it is its turn.
+        guard let p = active else { return false }
         let earlier = center.shelfTurn
+        @MainActor func still() -> Bool { active?.syncId == p.syncId }
         let me = Task {
             _ = await earlier?.value
-            guard let shelf = await addonShelf() else { return false }
-            let shown = center.shelf
-            @MainActor func show(_ l: [JSON.Object]?) { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = l } }
+            let shelf = await shelf(of: holder(p))
+            let shown = still() ? center.shelf : nil
+            @MainActor func show(_ l: [JSON.Object]?) { if still() { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { center.shelf = l } } }
             if let next = shown.flatMap(change) { show(next) }
             do {
                 let before = try await shelf.read()
                 guard let next = change(before), next != before else { show(before); return false }
                 show(next)
                 try await shelf.write(before: before, next: next)
+                guard still() else { return true }
                 // What was taken off doesn't come back from this Mac's own list.
                 let kept = Set(next.compactMap(AddonManager.urlOf))
                 for a in before where !kept.contains(AddonManager.urlOf(a) ?? "") { dropHere(a) }
@@ -333,7 +347,7 @@ extension AppModel {
                 return true
             } catch {
                 show(shown)
-                if !quietly { center.say(tr("Couldn't save the change. Try again."), bad: true) }
+                if !quietly, still() { center.say(tr("Couldn't save the change. Try again."), bad: true) }
                 return false
             }
         }
@@ -405,44 +419,5 @@ extension AppModel {
         case .refused(let why): return tr(why)
         case .ignored: return tr("Something went wrong. Try again.")
         }
-    }
-}
-
-/// The Mac's sound outputs, as mpv names them.
-enum AudioOutputs {
-    private static let picked = "audioDeviceName"
-    /// Said again when it is unplugged, as the system no longer knows it then.
-    static func remember(_ id: String) { UserDefaults.standard.set(all().first { $0.id == id }?.name, forKey: picked) }
-    static func name(of id: String) -> String {
-        UserDefaults.standard.string(forKey: picked) ?? (id.hasPrefix("coreaudio/") ? String(id.dropFirst(10)) : id)
-    }
-
-    static func all() -> [(id: String, name: String)] {
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        var size: UInt32 = 0
-        let system = AudioObjectID(kAudioObjectSystemObject)
-        guard AudioObjectGetPropertyDataSize(system, &address, 0, nil, &size) == noErr else { return [] }
-        var ids = [AudioDeviceID](repeating: 0, count: Int(size) / MemoryLayout<AudioDeviceID>.size)
-        guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &ids) == noErr else { return [] }
-        return ids.compactMap { id in
-            guard plays(id), let uid = text(id, kAudioDevicePropertyDeviceUID), let name = text(id, kAudioObjectPropertyName) else { return nil }
-            return ("coreaudio/\(uid)", name)
-        }
-    }
-
-    private static func plays(_ id: AudioDeviceID) -> Bool {
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyStreams, mScope: kAudioObjectPropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
-        var size: UInt32 = 0
-        return AudioObjectGetPropertyDataSize(id, &address, 0, nil, &size) == noErr && size > 0
-    }
-
-    private static func text(_ id: AudioDeviceID, _ selector: AudioObjectPropertySelector) -> String? {
-        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        var value: Unmanaged<CFString>?
-        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
-        guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &value) == noErr else { return nil }
-        return value?.takeRetainedValue() as String?
     }
 }

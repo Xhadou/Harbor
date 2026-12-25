@@ -46,7 +46,7 @@ final class BrowseSession {
     @ObservationIgnored let wikidata: WikidataAwards
     @ObservationIgnored let backgrounds: TitleBackgrounds
     @ObservationIgnored let fillers: AnimeFillers
-    @ObservationIgnored private var feeds: [Place: FeedModel] = [:]
+    @ObservationIgnored var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
     @ObservationIgnored private(set) lazy var search = SearchModel(self, whole: true)
@@ -68,15 +68,18 @@ final class BrowseSession {
     @ObservationIgnored let libraryKept: LibraryKept
     @ObservationIgnored var libraryFeatured = LibraryFeatured()
     /// What My Library's open tab is showing, kept while the profile is in use. The sort is one for all of them.
-    var libraryView: LibraryView {
+    var libraryView: LibraryView { get { self[libraryTab] } set { self[libraryTab] = newValue } }
+
+    /// The same of any tab, open or not.
+    subscript(tab: LibraryTab) -> LibraryView {
         get {
-            var v = libraryViews[libraryTab] ?? LibraryView()
+            var v = libraryViews[tab] ?? LibraryView()
             v.sort = librarySort
             return v
         }
         set {
-            if (libraryTab == .saved || libraryTab == .history), newValue != libraryView { libraryKept.keep(newValue, history: libraryTab == .history) }
-            libraryViews[libraryTab] = newValue
+            if (tab == .saved || tab == .history), newValue != self[tab] { libraryKept.keep(newValue, history: tab == .history) }
+            libraryViews[tab] = newValue
             if librarySort != newValue.sort { librarySort = newValue.sort }
         }
     }
@@ -167,7 +170,7 @@ final class BrowseSession {
     }
 
     init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
-         model: AppModel, service: String) {
+         model: AppModel, service: String, http: HTTPClient = DevTmdb.http) {
         app = model
         self.profile = profile
         self.settings = settings
@@ -177,7 +180,6 @@ final class BrowseSession {
         self.watched = watched
         store = model.store
         local = model.local
-        let http = DevTmdb.http
         self.http = http
         browsing = Browsing(profile: profile, settings: settings, tmdbKey: tmdbKey, http: http)
         tmdb = Tmdb(http: http)
@@ -185,7 +187,11 @@ final class BrowseSession {
         let points = WatchedPoints(settings: settings)
         titles = TitleLibrary(profile: profile, profiles: profiles, settings: settings, vault: model.vault, stremio: model.stremio,
                               gate: browsing.gate, point: { points.of(anime: animeId($0)) })
+        #if os(iOS)
+        collections = MyCollections(model.store, profile: profile.syncId, pictures: AppPaths.collectionPictures)
+        #else
         collections = MyCollections(model.store, profile: profile.syncId)
+        #endif
         collectionRows = CollectionRows(model.store)
         trackers = model.trackers
         sites = model.extras.sites
@@ -215,6 +221,13 @@ final class BrowseSession {
 
     func feed(_ place: Place) -> FeedModel {
         if let f = feeds[place] { return f }
+        let f = made(place)
+        feeds[place] = f
+        return f
+    }
+
+    /// The page's rows, not asked for yet.
+    func made(_ place: Place) -> FeedModel {
         let seen = seen
         let pinned = PinnedCatalogues(store)
         let loader: RowsLoader = switch place {
@@ -225,7 +238,6 @@ final class BrowseSession {
         default: drawDiscover()
         }
         let f = FeedModel(loader, tells: true) { [weak self] t in await self?.resolved(t) ?? t }
-        feeds[place] = f
         if place == .discover { f.again = { [weak self, picture] in self.map { picture.choose($0.app.extras.taste.taste, $0.seen, .max) } ?? [] } }
         if place == .anime {
             shelves(into: f)
@@ -234,7 +246,7 @@ final class BrowseSession {
             }
         }
         if place == .movies || place == .discover {
-            Task { [sites] in
+            app.aside { [sites] in
                 let rows = await sites.rows()
                 if !rows.isEmpty { f.lead(rows.map { BrowseRow(key: $0.id, title: $0.name, addon: "Letterboxd", items: $0.items) }) }
             }
@@ -246,7 +258,7 @@ final class BrowseSession {
     /// The profile's MyAnimeList and AniList, over Anime's own rows, where it is signed in there.
     private func shelves(into feed: FeedModel) {
         let id = profile.syncId
-        Task { [browsing, trackers] in
+        app.aside { [browsing, trackers] in
             async let mal = trackers.live(id, .mal)
             async let aniList = trackers.live(id, .aniList)
             let (m, a) = await (mal, aniList)
@@ -266,15 +278,18 @@ final class BrowseSession {
 
     // MARK: The library
 
-    func loadLibrary() async {
+    func loadLibrary(_ read: [LibItem]? = nil) async {
         if libraryState == .failed { libraryState = .loading }
         do {
-            take(try await titles.load())
+            take(try await titles.load(read))
             libraryState = .ready
         } catch is CancellationError {
         } catch { if libraryState != .ready { libraryState = .failed } }
         await learnIds()
     }
+
+    /// What was kept of the library stands there until it is read, or for as long as it can't be.
+    func stand(in kept: ProfileLibrary) { if libraryState != .ready, library == ProfileLibrary() { take(kept) } }
 
     private func take(_ next: ProfileLibrary) {
         library = next
@@ -309,6 +324,13 @@ final class BrowseSession {
     func isSaved(_ t: TitleRef) -> Bool { savedIds.contains(t.id) || (ids.imdb(t.id).map(savedIds.contains) ?? false) }
 
     func isWatched(_ t: TitleRef) -> Bool { t.isMovie && (watchedIds.contains(t.id) || (ids.imdb(t.id).map(watchedIds.contains) ?? false)) }
+
+    /// What the profile has seen by now, wherever that was.
+    func watchedElsewhere(_ all: Set<String>) {
+        guard all != watched else { return }
+        watched = all
+        refreshIds()
+    }
 
     func markedWatched(_ id: String, _ on: Bool) {
         if on { watched.insert(id) } else { watched.remove(id) }
