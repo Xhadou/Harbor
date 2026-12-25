@@ -25,6 +25,23 @@ struct HomeTests {
         #expect(ids(app) == ["c", "a"])
     }
 
+    @Test func aNeighboursLargePictureIsForWiFiAlone() {
+        #expect(Art.waits(beside: true, .mobile))
+        #expect(!Art.waits(beside: false, .mobile) && !Art.waits(beside: true, .wifi))
+    }
+
+    /// The small one stands in for a sharp one that couldn't be had, until the page is come back to.
+    @Test func aPictureThatFailedIsAskedForAgainWhenItsPageAppears() async throws {
+        let small = try Drawn.picture(.red), blue = try Drawn.picture(.blue), sharp = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+        let drawn = Drawn(Art(url: sharp.absoluteString, first: small, side: 200), CGSize(width: 200, height: 100))
+        #expect(await drawn.shows { $0.red > 500 && $0.blue == 0 })
+        try FileManager.default.copyItem(at: #require(URL(string: blue)), to: sharp)
+        drawn.leaves()
+        try await Task.sleep(for: .milliseconds(100))
+        drawn.comes()
+        #expect(await drawn.shows { $0.blue > 500 && $0.red == 0 })
+    }
+
     /// The three only the Mac's Home has: a drag here must not send them to the end there.
     @Test func aDragKeepsThePlaceOfTheRowsOnlyTheMacHas() {
         let all = ["trending", "tmdb-now-playing", "popular", "anime-airing", "anime-new", "anime-popular", "anime-upcoming"], listed = all.filter { !System.notOnHome.contains($0) }
@@ -283,6 +300,9 @@ final class Drawn {
     }
 
     func show(_ view: some View) { host.rootView = AnyView(view) }
+    /// As a page under another one, which keeps what it has.
+    func leaves() { window.rootViewController = nil }
+    func comes() { window.rootViewController = host }
 
     /// Waits a few seconds for it.
     func shows(_ what: ((red: Int, blue: Int)) -> Bool) async -> Bool {

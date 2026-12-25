@@ -170,6 +170,17 @@ struct TrailerButton: View {
     }
 }
 
+/// "Trailer" in a title's menu, once the title is known to have one. Last in its menu, as it may come while that is open.
+struct TrailerDeed: View {
+    let title: TitleRef
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let ids = TrailerStage.shared.known(title, app)
+        if !ids.isEmpty { Button(tr("Trailer"), systemImage: "film") { Task { await TrailerPlayer.shared.press(title, on: title.id, from: nil, app) { ids } } } }
+    }
+}
+
 /// Where the button is, for the player to grow out of.
 private struct TrailerFrom: UIViewRepresentable {
     let desk: TitleDesk

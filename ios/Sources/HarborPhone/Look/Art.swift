@@ -10,6 +10,8 @@ struct Art: View {
     var or: String?
     /// The same picture as a smaller file, shown until this one is there.
     var first: String?
+    /// Only that smaller file is fetched for now.
+    var waits = false
     /// The longer side it is shown at, in points.
     let side: CGFloat
     /// The part that stays where the picture is taller or wider than its place.
@@ -24,6 +26,7 @@ struct Art: View {
     @State private var early: Got?
     @State private var missing = false
 
+    private struct Ask: Equatable { let url: String?, waits: Bool }
     private struct Got { let url: String; let image: CGImage; var band: CGImage? }
     private var pixels: Int { Self.pixels(side, scale) }
     /// What a picture of this size is kept as: asked for ahead at another one, it would be decoded twice.
@@ -51,13 +54,17 @@ struct Art: View {
             .overlay { if melts, let band = here?.band { Image(decorative: band, scale: 1).resizable().interpolation(.high).transition(.opacity) } }
             .clipped()
             .accessibilityHidden(true)
-            .task(id: url) { await fetch() }
+            .task(id: Ask(url: url, waits: waits)) { await fetch() }
     }
 
+    /// A picture beside the one in front is fetched as large as it is drawn over Wi-Fi only.
+    static func waits(beside: Bool, _ net: DownloadNet.Way) -> Bool { beside && net == .mobile }
+
     private func fetch() async {
-        guard let url, got == nil || got?.url != url && got?.url != or else { return }
+        guard let url, got == nil || got?.url != url && got?.url != or else { return early = nil }
         missing = false
         if early?.url != first { early = nil }
+        if waits, let first, first != url, kept(url) == nil { return await quick(first) }
         let small = first.flatMap { f in f == url ? nil : Task { await quick(f) } }
         defer { small?.cancel() }
         for address in [url, or].compactMap({ $0 }) {
@@ -75,7 +82,12 @@ struct Art: View {
                 guard early == nil, !Task.isCancelled else { return }
                 Portraits.shared.gone(first ?? address)
             }
-            if let image { return withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image, band: band) } }
+            if let image {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image, band: band) }
+                // Covered by now, and megabytes large.
+                if (try? await Task.sleep(for: .milliseconds(350))) != nil { early = nil }
+                return
+            }
         }
         withAnimation(Motion.quick) { missing = true }
     }
