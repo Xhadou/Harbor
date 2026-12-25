@@ -1360,6 +1360,9 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
       const target = e.target instanceof HTMLElement ? e.target : null;
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
+      // The Windows sidebar's field has its own keys while it is typed in, as the Mac's has.
+      if (active?.matches("[data-shell-search]:not([data-search-nav-mode])")) return;
+
       const activeIsSearch = isSearchLikeField(active);
       const isEditingSearch = !!activeSearchEditEl && activeSearchEditEl === active;
       const isNavigatingSearch =

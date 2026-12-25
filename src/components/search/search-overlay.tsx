@@ -159,6 +159,8 @@ export function SearchOverlay() {
     return () => {
       window.clearTimeout(id);
       document.body.style.overflow = "";
+      // The Windows sidebar's field opens this by taking focus; given it back, it would again.
+      if (prevFocused?.matches("[data-shell-search]")) return;
       if (prevFocused && document.body.contains(prevFocused)) {
         tvFocus(prevFocused);
       }

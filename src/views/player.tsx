@@ -1,3 +1,4 @@
+import { usePlayerQuiet } from "@/chrome/windows/player-quiet";
 import { WheelVolume, type WheelSample } from "@/lib/player/wheel-volume";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { writePlayerPrefs } from "@/lib/player-prefs";
@@ -1609,6 +1610,7 @@ function NativePlayerView({ src, leaving }: { src: PlayerSrc; leaving: boolean }
     cast.castDevice && !cast.audioRouting
       ? { ...snap, status: (cast.castPlaying ? "playing" : "paused") as typeof snap.status }
       : snap;
+  usePlayerQuiet(!docked && !src.pipDocked && !showChrome && !loaderActive && !loaderShowing);
   if (showChrome) shellSnapRef.current = liveShellSnap;
   const shellSnap = showChrome ? liveShellSnap : shellSnapRef.current;
   const volumeRef = useRef(snap.volume);

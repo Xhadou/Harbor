@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
-import { applyOsDataset, isHarborDesktop } from "@/lib/platform";
+import { applyOsDataset, isHarborDesktop, isWindowsDesktop } from "@/lib/platform";
 import { firstScreenPainted } from "@/lib/first-screen";
 import { loadLottie } from "@/lib/lottie-lazy";
 import { settleOwnerChange } from "@/lib/account/parked-data";
@@ -30,6 +30,11 @@ const ModalOverlayApp = lazy(() =>
 const PipApp = lazy(() => import("@/views/pip").then((module) => ({ default: module.PipApp })));
 const VideoPipApp = lazy(() =>
   import("@/views/video-pip").then((module) => ({ default: module.VideoPipApp })),
+);
+
+// Drawn by the page on Windows, where a Mac has its native sidebar and window buttons.
+const WindowsShell = lazy(() =>
+  import("@/chrome/windows/windows-shell").then((module) => ({ default: module.WindowsShell })),
 );
 
 // The awards table is 2.6 MB of data that has to be in place before the first card is drawn.
@@ -252,7 +257,14 @@ async function mount() {
           <StartupReady />
         </Suspense>
       ) : (
-        <MainRoot />
+        <>
+          <MainRoot />
+          {isWindowsDesktop() && !isRemote && (
+            <Suspense fallback={null}>
+              <WindowsShell />
+            </Suspense>
+          )}
+        </>
       )}
     </StrictMode>,
   );

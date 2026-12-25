@@ -9,7 +9,7 @@ import { planDockLaunch, playFromDock, type DockChoice } from "@/lib/dock-menu";
 import { useProfiles } from "@/lib/profiles";
 import { menuCommand } from "./menu-command";
 import { useDockMenuState } from "./native-dock-state";
-import { IS_TAURI, onNativeEvent, pushNativeState } from "./native-events";
+import { hasNativeShell, onNativeEvent, pushNativeState } from "./native-events";
 import { settingsSearchTarget } from "./settings-sidebar";
 import { useGatedNavigation, useSidebarToggle } from "./native-navigation";
 import { searchAllowed } from "./native-search-state";
@@ -63,7 +63,7 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
 
   // What was chosen from the Dock menu while Harbor was quit.
   useEffect(() => {
-    if (!IS_TAURI) return;
+    if (!hasNativeShell()) return;
     void invoke<DockChoice | null>("mac_native_dock_take")
       .then((choice) => {
         if (!choice) return;
