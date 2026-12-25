@@ -119,6 +119,9 @@ function rawRemove(key: string): void {
   else localStorage.removeItem(key);
 }
 
+/** How the Windows app begins its answer when the saved file is there but can't be read yet. */
+const NOT_NOW = "not now: ";
+
 /** What this window changed since its last write: a removal is `null`. */
 const changed = new Map<string, string | null>();
 
@@ -144,7 +147,12 @@ async function persist(): Promise<void> {
   let saved: Record<string, string>;
   try {
     saved = parseStore(await invoke<string | null>("secrets_read"));
-  } catch {
+  } catch (error) {
+    // The file may open again in a moment, with what another window has saved in it.
+    if (String(error).startsWith(NOT_NOW)) {
+      keepForNextWrite(mine);
+      return;
+    }
     saved = { ...store };
   }
   for (const [key, value] of mine) {
@@ -160,9 +168,12 @@ async function persist(): Promise<void> {
   try {
     await invoke("secrets_write", { content: JSON.stringify(saved) });
   } catch {
-    // Kept for the next write.
-    for (const [key, value] of mine) if (!changed.has(key)) changed.set(key, value);
+    keepForNextWrite(mine);
   }
+}
+
+function keepForNextWrite(mine: Map<string, string | null>): void {
+  for (const [key, value] of mine) if (!changed.has(key)) changed.set(key, value);
 }
 
 /** Writes in order, so an old snapshot can never land after a newer one. */

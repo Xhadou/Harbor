@@ -24,6 +24,11 @@ mod windows_vault;
 #[path = "secret_vault_held.rs"]
 mod held;
 
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+#[path = "secret_vault_unseal.rs"]
+mod unseal;
+
 #[cfg(windows)]
 use windows_vault::FILE_NAME;
 #[cfg(not(windows))]
@@ -148,7 +153,8 @@ pub(crate) fn read(app: &tauri::AppHandle) -> Result<Option<String>, String> {
         return read_keychain(app);
     }
     #[cfg(windows)]
-    return windows_vault::read(&file_path(app)?);
+    // The page (secret-store.ts) knows by these words not to write over the file.
+    return windows_vault::read(&file_path(app)?).map_err(|e| format!("not now: {e}"));
     #[cfg(not(windows))]
     read_file(&file_path(app)?)
 }

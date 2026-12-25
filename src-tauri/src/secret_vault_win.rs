@@ -10,6 +10,7 @@ use windows::Win32::Security::Cryptography::{
 };
 
 use super::held::patiently;
+use super::unseal::{unseal, Unopened};
 
 pub(super) const FILE_NAME: &str = "secrets.bin";
 /// Goes in front of the content, so that empty content is not empty for Windows and a later
@@ -37,10 +38,23 @@ pub(crate) fn seal(bytes: &[u8]) -> Result<Vec<u8>, String> {
     }
 }
 
-pub(crate) fn open(bytes: &[u8]) -> Result<Vec<u8>, String> {
-    let input = blob(bytes)?;
+fn open(bytes: &[u8]) -> Result<Vec<u8>, Unopened> {
+    if bytes.is_empty() {
+        return Err(Unopened::Lost("the sign-ins' file is empty".to_string()));
+    }
+    let mut content = unseal(|| decrypt(bytes))?;
+    if content.first() != Some(&VERSION) {
+        let words = "sign-ins were saved by another version of Harbor";
+        return Err(Unopened::Lost(words.to_string()));
+    }
+    content.remove(0);
+    Ok(content)
+}
+
+fn decrypt(bytes: &[u8]) -> Result<Vec<u8>, (i32, String)> {
+    let input = blob(bytes).map_err(|e| (0, e))?;
     let mut output = CRYPT_INTEGER_BLOB::default();
-    let mut content = unsafe {
+    unsafe {
         CryptUnprotectData(
             &input,
             None,
@@ -50,14 +64,9 @@ pub(crate) fn open(bytes: &[u8]) -> Result<Vec<u8>, String> {
             CRYPTPROTECT_UI_FORBIDDEN,
             &mut output,
         )
-        .map_err(|e| format!("decrypting sign-ins failed: {e}"))?;
-        take(output)
-    };
-    if content.first() != Some(&VERSION) {
-        return Err("sign-ins were saved by another version of Harbor".to_string());
+        .map_err(|e| (e.code().0, format!("decrypting sign-ins failed: {e}")))?;
+        Ok(take(output))
     }
-    content.remove(0);
-    Ok(content)
 }
 
 fn blob(bytes: &[u8]) -> Result<CRYPT_INTEGER_BLOB, String> {
@@ -80,18 +89,22 @@ unsafe fn take(output: CRYPT_INTEGER_BLOB) -> Vec<u8> {
 /// `None` where nothing is saved. A file that is there but can't be opened any more (damaged, or
 /// the Windows password was reset from outside) is put aside, so that Harbor starts signed out
 /// and what is signed in from then on is encrypted again. One that can't be read just now, as
-/// when a virus scanner holds it, stays where it is.
+/// when a virus scanner holds it or Windows can't decrypt yet, stays where it is.
 pub(super) fn read(path: &Path) -> Result<Option<String>, String> {
     let sealed = match patiently(|| std::fs::read(path)) {
         Ok(sealed) => sealed,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.to_string()),
     };
-    let content =
-        open(&sealed).and_then(|bytes| String::from_utf8(bytes).map_err(|e| e.to_string()));
+    let content = open(&sealed)
+        .and_then(|bytes| String::from_utf8(bytes).map_err(|e| Unopened::Lost(e.to_string())));
     match content {
         Ok(content) => Ok(Some(content)),
-        Err(error) => {
+        Err(Unopened::NotNow(error)) => {
+            eprintln!("[secrets] {error}; left as it is");
+            Err(error)
+        }
+        Err(Unopened::Lost(error)) => {
             let aside = free_name(path);
             eprintln!("[secrets] {error}; kept as {:?}", aside.file_name());
             match patiently(|| std::fs::rename(path, &aside)) {
@@ -105,7 +118,8 @@ pub(super) fn read(path: &Path) -> Result<Option<String>, String> {
 
 pub(super) fn write(path: &Path, content: &str) -> Result<(), String> {
     let sealed = seal(content.as_bytes())?;
-    // Never at the cost of a file that can't be opened: reading puts that one aside.
+    // Never at the cost of a file that can't be opened: reading puts that one aside, or fails
+    // where it may open later.
     read(path)?;
     super::write_private_file(path, &sealed)
 }

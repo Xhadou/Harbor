@@ -13,7 +13,12 @@ const ROSTER = JSON.stringify({
   profiles: [{ id: "p_main", isPrimary: true }, { id: "p_second" }],
 });
 
-function harness({ store: initial = {}, roster = ROSTER, shared = null } = {}) {
+function harness({
+  store: initial = {},
+  roster = ROSTER,
+  shared = null,
+  fails = { read: "" },
+} = {}) {
   const writes = [];
   const timers = [];
   // Two harnesses given the same `shared` object are two windows over one saved store.
@@ -21,7 +26,11 @@ function harness({ store: initial = {}, roster = ROSTER, shared = null } = {}) {
   const mocks = {
     "@tauri-apps/api/core": {
       invoke: async (command, args) => {
-        if (command === "secrets_read") return JSON.stringify(state);
+        if (command === "secrets_read") {
+          // A command's error reaches the page as the bare text.
+          if (fails.read) throw fails.read;
+          return JSON.stringify(state);
+        }
         if (command === "secrets_write") {
           const parsed = JSON.parse(args.content);
           writes.push(parsed);
@@ -159,6 +168,50 @@ test("sign-ins kept in browser storage by older builds count as secrets; their m
     ]) {
       assert.equal(h.api.isSecretKey(key), false, key);
     }
+  } finally {
+    h.restore();
+  }
+});
+
+test("a store that can't be read just now is not written over", async () => {
+  const saved = { "harbor.trakt.session.v1": "old" };
+  const fails = { read: "" };
+  const h = harness({ shared: saved, fails });
+  try {
+    await h.api.loadSecrets();
+    fails.read = "not now: decrypting sign-ins failed";
+    // Another window's, which this one has not seen.
+    saved["harbor.trakt.session.v1"] = "newer";
+    h.api.setSecret("harbor.simkl.session.v1", "mine");
+    await h.api.flushSecrets();
+    assert.equal(h.writes.length, 0);
+    assert.equal(h.api.secretsSaved(), false);
+    assert.equal(h.api.getSecret("harbor.simkl.session.v1"), "mine");
+    fails.read = "";
+    await h.api.flushSecrets();
+    assert.deepEqual(saved, {
+      "harbor.trakt.session.v1": "newer",
+      "harbor.simkl.session.v1": "mine",
+    });
+    assert.equal(h.api.secretsSaved(), true);
+  } finally {
+    h.restore();
+  }
+});
+
+test("any other failed read still leads to a write of all this window knows", async () => {
+  const saved = { "harbor.trakt.session.v1": "old" };
+  const fails = { read: "" };
+  const h = harness({ shared: saved, fails });
+  try {
+    await h.api.loadSecrets();
+    fails.read = "keychain read failed: denied";
+    h.api.setSecret("harbor.simkl.session.v1", "mine");
+    await h.api.flushSecrets();
+    assert.deepEqual(saved, {
+      "harbor.trakt.session.v1": "old",
+      "harbor.simkl.session.v1": "mine",
+    });
   } finally {
     h.restore();
   }
