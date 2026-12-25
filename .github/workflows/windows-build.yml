@@ -126,6 +126,15 @@ jobs:
           cargo build --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS,smoke,tauri/custom-protocol
           cp src-tauri/libmpv/*.dll src-tauri/target/debug/
 
+      - name: Keep the build for the first starts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: harbor-smoke-build
+          path: |
+            src-tauri/target/debug/harbor.exe
+            src-tauri/target/debug/*.dll
+          retention-days: 1
+
       - name: Use a larger screen
         continue-on-error: true
         shell: powershell
@@ -163,6 +172,41 @@ jobs:
         with:
           name: harbor-smoke
           path: smoke
+          retention-days: 7
+
+  # The first film on a PC finds nothing in any cache, and a machine has only one of those.
+  first-starts:
+    name: First film ${{ matrix.machine }}
+    needs: playback
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: harbor-smoke-build
+          path: harbor
+
+      - name: Use a larger screen
+        continue-on-error: true
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: The first film begins, and the next ones
+        run: node scripts/windows-begin.mjs harbor/harbor.exe tests/fixtures/smoke.mp4 begin 3
+
+      - name: Keep the times
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: harbor-first-${{ matrix.machine }}
+          path: begin
           retention-days: 7
 
   # Harbor with invented titles and no way to reach a service (src/lib/demo).
