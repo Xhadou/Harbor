@@ -168,6 +168,17 @@ async fn run(app: &AppHandle, request: &Request, report: &mut Report) -> Result<
     save(&photo(&window)?, &request.out.join("app.png"))?;
     hands.rest_on(Button::Maximise).await?;
     save(&photo(&window)?, &request.out.join("maximise-hover.png"))?;
+
+    // Too low for the whole page, so it scrolls. Whether the bars look right is for the eye.
+    let smallest = tauri::LogicalSize::new(960.0, 600.0);
+    window.set_size(smallest).map_err(text)?;
+    tokio::time::sleep(SETTLE).await;
+    hands.scroll().await?;
+    save(&photo(&window)?, &request.out.join("scrolling.png"))?;
+    hands.rest_on_scroll_bar().await?;
+    save(&photo(&window)?, &request.out.join("scroll-bar.png"))?;
+    window.set_size(size(0.85)).map_err(text)?;
+    tokio::time::sleep(SETTLE).await;
     hands::try_window(&hands, &mut take.report.checks).await
 }
 

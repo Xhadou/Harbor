@@ -8,8 +8,8 @@ use tauri::{AppHandle, PhysicalPosition, WebviewWindow};
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEINPUT,
-    MOUSE_EVENT_FLAGS,
+    SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP,
+    MOUSEEVENTF_WHEEL, MOUSEINPUT, MOUSE_EVENT_FLAGS,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetAncestor, SetCursorPos, WindowFromPoint, GA_ROOT,
@@ -81,11 +81,16 @@ impl Hands<'_> {
     }
 
     fn mouse(&self, flags: MOUSE_EVENT_FLAGS) -> Outcome<()> {
+        self.send(flags, 0)
+    }
+
+    fn send(&self, flags: MOUSE_EVENT_FLAGS, data: i32) -> Outcome<()> {
         let input = INPUT {
             r#type: INPUT_MOUSE,
             Anonymous: INPUT_0 {
                 mi: MOUSEINPUT {
                     dwFlags: flags,
+                    mouseData: data as u32,
                     ..Default::default()
                 },
             },
@@ -129,6 +134,27 @@ impl Hands<'_> {
     pub(super) fn step_aside(&self) -> Outcome<()> {
         let size = self.window.inner_size().map_err(text)?;
         self.point(size.width as i32 / 2, size.height as i32 / 2)
+    }
+
+    /// Turns the wheel one notch down, which moves the page while its scroll bar shows.
+    pub(super) async fn scroll(&self) -> Outcome<()> {
+        self.step_aside()?;
+        tokio::time::sleep(SHORT * 4).await;
+        self.send(MOUSEEVENTF_WHEEL, -120)?;
+        tokio::time::sleep(SHORT * 5).await;
+        Ok(())
+    }
+
+    /// Rests where a scroll bar at the window's right edge is, clear of the edge itself.
+    pub(super) async fn rest_on_scroll_bar(&self) -> Outcome<()> {
+        let scale = self.window.scale_factor().map_err(text)?;
+        let size = self.window.inner_size().map_err(text)?;
+        self.point(
+            size.width as i32 - (8.0 * scale) as i32,
+            size.height as i32 / 3,
+        )?;
+        tokio::time::sleep(ANSWER).await;
+        Ok(())
     }
 
     pub(super) async fn press(&self, button: Button) -> Outcome<()> {
