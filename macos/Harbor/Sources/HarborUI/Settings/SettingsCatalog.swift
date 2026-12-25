@@ -549,7 +549,8 @@ enum SettingsCatalog {
         ]),
         SettingsTab(id: "about", label: trKey("About"), sections: [
             SettingsSection(title: trKey("About"), subtitle: trKey("Build identity. Useful when filing a bug report."),
-                            rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build")), toggle("about", trKey("Get beta updates")), toggle("about", trKey("Roll back to an earlier build"))], view: .about),
+                            rows: [toggle("about", trKey("Version")), toggle("about", trKey("Build")), toggle("about", trKey("Edition"), trKey("Swift: made for the Mac, lighter and quicker\nReact: the Harbor you know")),
+                                   toggle("about", trKey("Get beta updates")), toggle("about", trKey("Roll back to an earlier build"))], view: .about),
             onboardingSection,
             SettingsSection(rows: [toggle("about.made", trKey("Know more"))], view: .made { _ in AnyView(Signature()) }),
         ]),

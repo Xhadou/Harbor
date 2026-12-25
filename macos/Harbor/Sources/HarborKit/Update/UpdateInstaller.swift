@@ -12,6 +12,16 @@ public struct UpdateInstaller: Sendable {
 
     public init(app: URL, current: String, bundleId: String) { self.app = app; self.current = current; self.bundleId = bundleId }
 
+    /// What the archive is wanted for: the next version, an earlier one somebody chose, or the React edition.
+    public enum Aim: Sendable {
+        case update, back, edition
+
+        var edition: HarborEdition { self == .edition ? .react : .swift }
+        func takes(_ new: UpdateVersion, over mine: UpdateVersion) -> Bool {
+            switch self { case .update: mine < new; case .back: new < mine; case .edition: mine <= new }
+        }
+    }
+
     /// An app checked and ready, on the installed one's own disk.
     public struct Ready: Sendable {
         public let app: URL
@@ -26,10 +36,30 @@ public struct UpdateInstaller: Sendable {
         if path.contains("/AppTranslocation/") || access(path, W_OK) != 0 || access(app.appending(path: "Contents").path(percentEncoded: false), W_OK) != 0 { throw .place }
     }
 
+    /// Fetches the archive, checks its signature against `key` and prepares it. `checking`: all of it is here.
+    public func fetch(_ archive: UpdateRelease.Archive, key: String, version: String, for aim: Aim, to file: URL,
+                      tell: @escaping @Sendable (UpdateDownload.Progress) -> Void, checking: @Sendable () async -> Void) async throws -> Ready {
+        defer { try? FileManager.default.removeItem(at: file) }
+        let shown = Locked(ContinuousClock.now)
+        _ = try await UpdateDownload.fetch(archive.url, to: file) { progress in
+            // It reports far more often than anything is drawn.
+            let due = shown.withLock { last in
+                let now = ContinuousClock.now
+                guard now - last > .milliseconds(80) || progress.received == progress.total else { return false }
+                last = now
+                return true
+            }
+            if due { tell(progress) }
+        }
+        await checking()
+        let genuine = await Task.detached(priority: .userInitiated) { (try? Minisign(publicKey: key).check(file, signature: archive.signature)) != nil }.value
+        guard genuine else { throw UpdateFailure.notGenuine }
+        return try await prepare(file, version: version, for: aim)
+    }
+
     /// Unpacks `archive`, whose signature is good, and checks that it holds `version` of this app.
     /// The version in the feed is not signed, so an old archive under a new number stops here.
-    /// `older` where someone chose to go back to one.
-    public func prepare(_ archive: URL, version: String, older: Bool = false) async throws -> Ready {
+    public func prepare(_ archive: URL, version: String, for aim: Aim = .update) async throws -> Ready {
         try checkPlace()
         let folder: URL
         do { folder = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true) } catch { throw UpdateFailure.place }
@@ -39,7 +69,7 @@ public struct UpdateInstaller: Sendable {
             }
             let found = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.pathExtension == "app" }
             guard found.count == 1, let new = found.first else { throw UpdateFailure.notGenuine }
-            try check(new, version: version, older: older)
+            try check(new, version: version, aim)
             return Ready(app: new, folder: folder)
         } catch {
             try? FileManager.default.removeItem(at: folder)
@@ -47,11 +77,12 @@ public struct UpdateInstaller: Sendable {
         }
     }
 
-    private func check(_ bundle: URL, version: String, older: Bool) throws {
+    private func check(_ bundle: URL, version: String, _ aim: Aim) throws {
         let plist = try? Data(contentsOf: bundle.appending(path: "Contents/Info.plist"))
         guard let info = plist.flatMap({ try? PropertyListSerialization.propertyList(from: $0, format: nil) }) as? [String: Any],
-              info["CFBundleIdentifier"] as? String == bundleId, let theirs = info["CFBundleShortVersionString"] as? String, theirs == version,
-              let new = UpdateVersion(theirs), let mine = UpdateVersion(current), older ? new < mine : mine < new else { throw UpdateFailure.notGenuine }
+              info["CFBundleIdentifier"] as? String == bundleId, info["HarborEdition"] as? String == aim.edition.rawValue,
+              let theirs = info["CFBundleShortVersionString"] as? String, theirs == version,
+              let new = UpdateVersion(theirs), let mine = UpdateVersion(current), aim.takes(new, over: mine) else { throw UpdateFailure.notGenuine }
         if let needs = info["LSMinimumSystemVersion"] as? String {
             let v = ProcessInfo.processInfo.operatingSystemVersion
             if [v.majorVersion, v.minorVersion, v.patchVersion].lexicographicallyPrecedes(needs.split(separator: ".").compactMap { Int($0) }) {
@@ -65,7 +96,8 @@ public struct UpdateInstaller: Sendable {
     }
 
     /// Puts the new version in the installed app's own folder. The folder itself stays, because the
-    /// Dock knows an app by it: a new one there would leave the pinned icon on the old copy.
+    /// Dock knows an app by it: a new one there would leave the pinned icon on the old copy. Done once
+    /// more, it puts the version before back.
     public func install(_ ready: Ready) throws(UpdateFailure) {
         let new = ready.app.appending(path: "Contents").path(percentEncoded: false), old = app.appending(path: "Contents").path(percentEncoded: false)
         guard renamex_np(new, old, UInt32(RENAME_SWAP)) == 0 else {
@@ -76,16 +108,33 @@ public struct UpdateInstaller: Sendable {
         utimes(app.path(percentEncoded: false), nil)
     }
 
-    /// Opens the app again once this process has ended, and deletes the version before. `environment`: a test build's
-    /// switches, which it would lose otherwise.
-    public func relaunch(after pid: Int32 = getpid(), clearing folder: URL?, environment: [String: String] = [:]) throws {
+    /// The first apps were called Harbor Mac, beside one of another maker called Harbor.
+    var newName: URL? {
+        app.lastPathComponent == "Harbor Mac.app" ? app.deletingLastPathComponent().appending(path: "Harbor.app", directoryHint: .notDirectory) : nil
+    }
+
+    /// Opens the app again once this process has ended, and deletes the version before. `renames`: called
+    /// `Harbor Mac.app`, it is `Harbor.app` from then on, unless there is one of that name. `environment`: a test
+    /// build's switches, which it would lose otherwise.
+    public func relaunch(after pid: Int32 = getpid(), clearing folder: URL?, renames: Bool = false, environment: [String: String] = [:]) throws {
+        try reopening(after: pid, clearing: folder, renames: renames, environment: environment).run()
+    }
+
+    func reopening(after pid: Int32, clearing folder: URL?, renames: Bool, environment: [String: String], with open: String = "/usr/bin/open") -> Process {
         let helper = Process()
         helper.executableURL = URL(filePath: "/bin/sh")
         helper.arguments = [
-            "-c", #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done; [ -n "$3" ] && /bin/rm -rf "$3"; app="$2"; shift 3; exec /usr/bin/open "$@" "$app""#, "harbor-relaunch",
+            "-c", #"""
+            while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.1; done
+            [ -n "$3" ] && /bin/rm -rf "$3"
+            app="${2%/}"; new="$4"; open="$5"; shift 5
+            [ -n "$new" ] && [ ! -e "$new" ] && [ ! -L "$new" ] && /bin/mv "$app" "$new" 2>/dev/null && app="$new"
+            exec "$open" "$@" "$app"
+            """#, "harbor-relaunch",
             String(pid), app.path(percentEncoded: false), folder?.path(percentEncoded: false) ?? "",
+            renames ? newName?.path(percentEncoded: false) ?? "" : "", open,
         ] + environment.flatMap { ["--env", "\($0.key)=\($0.value)"] }
-        try helper.run()
+        return helper
     }
 
     private static func run(_ tool: String, _ arguments: [String]) async throws -> Int32 {

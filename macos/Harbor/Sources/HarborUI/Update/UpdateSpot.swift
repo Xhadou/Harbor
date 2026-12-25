@@ -122,7 +122,7 @@ private struct UpdatePill: View {
     }
 }
 
-private struct UpdateCard: View {
+struct UpdateCard: View {
     let updater: Updater
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -264,7 +264,7 @@ private struct UpdateCard: View {
         case .notGenuine: tr("The download is not a genuine Harbor release, so it was not installed.")
         case .place: tr("Harbor can't replace itself in this folder. Move it to Applications, or download the new version from GitHub.")
         case .system(let needs): tr("Harbor {version} needs macOS {system} or newer.", ["version": version, "system": needs])
-        case .install: tr("Harbor {version} downloaded but did not install on its own.", ["version": version])
+        case .install, .older: tr("Harbor {version} downloaded but did not install on its own.", ["version": version])
         }
     }
 
@@ -329,12 +329,14 @@ struct UpdateLine: View {
                 switch updater.phase {
                 case .checking, .installing: ProgressView().controlSize(.small)
                 default: Button(ready ? tr("Update now") : tr("Check for updates"), action: press).buttonStyle(SettingButtonStyle(main: ready))
+                    .disabled(EditionSwitch.shared.busy)
                 }
             }
         }
     }
 
     private func press() {
+        if EditionSwitch.shared.busy { return }
         if updater.offered { updater.open = true } else { Task { await updater.check(asked: true) } }
     }
 

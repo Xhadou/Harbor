@@ -41,6 +41,9 @@ final class Updater {
     @ObservationIgnored private var prepared: UpdateInstaller.Ready?
     @ObservationIgnored private var looking: Task<Void, Never>?
 
+    /// Whether the other edition is being fetched: nothing else is then.
+    @ObservationIgnored var held: () -> Bool = { EditionSwitch.shared.busy }
+
     /// False for a build no release stands for; then nothing is ever asked.
     var follows: Bool { source != nil }
     var version: String { installer.current }
@@ -102,7 +105,7 @@ final class Updater {
     // MARK: Looking
 
     func check(asked: Bool) async {
-        guard let source else { return }
+        guard let source, !held() else { return }
         switch phase {
         case .idle, .upToDate, .available, .failed: break
         default: return
@@ -122,7 +125,7 @@ final class Updater {
             if new != release { size = nil }
             release = new
             phase = .available
-            if asked || (new.version != dismissed && before != .available) { open = true; finished = nil }
+            if !held(), asked || (new.version != dismissed && before != .available) { open = true; finished = nil }
             if size == nil, let archive = new.archive { size = await Self.length(archive.url) }
         } catch {
             phase = asked || before != .available ? .failed(.offline, whileFetching: false) : before
@@ -146,7 +149,23 @@ final class Updater {
 
     /// Nothing is under way that a change of channel would pull from under.
     var settled: Bool {
-        switch phase { case .checking, .downloading, .checkingDownload, .ready, .installing: false; default: true }
+        if held() { return false }
+        switch phase { case .checking, .downloading, .checkingDownload, .ready, .installing: return false; default: return true }
+    }
+
+    /// An update on its way or going in.
+    var busy: Bool {
+        switch phase { case .downloading, .checkingDownload, .installing: true; default: false }
+    }
+
+    /// The other edition comes in its place: one that only waited to go in is let go. False while an update is under way.
+    func makeWay() -> Bool {
+        if busy { return false }
+        if let prepared { try? FileManager.default.removeItem(at: prepared.folder) }
+        prepared = nil
+        if phase == .ready { phase = .available }
+        open = false
+        return true
     }
 
     func take(beta on: Bool) {
@@ -180,33 +199,17 @@ final class Updater {
     // MARK: Fetching
 
     func fetch() {
-        guard phase == .available, download == nil, let source, let release else { return }
+        guard phase == .available, download == nil, !held(), let source, let release else { return }
         guard let archive = release.archive else { return openPage() }
         do { try installer.checkPlace() } catch { phase = .failed(error, whileFetching: true); return }
         phase = .downloading(.init(received: 0, total: size))
         download = Task {
             defer { download = nil }
             do {
-                let file = AppPaths.caches.appending(path: "update/harbor.app.tar.gz")
-                defer { try? FileManager.default.removeItem(at: file) }
-                let shown = Locked(ContinuousClock.now)
-                _ = try await UpdateDownload.fetch(archive.url, to: file) { progress in
-                    // It reports far more often than anything is drawn.
-                    let due = shown.withLock { last in
-                        let now = ContinuousClock.now
-                        guard now - last > .milliseconds(80) || progress.received == progress.total else { return false }
-                        last = now
-                        return true
-                    }
-                    if due { Task { @MainActor in self.moved(progress) } }
-                }
-                phase = .checkingDownload
-                let key = source.key
-                let genuine = await Task.detached(priority: .userInitiated) { () -> Bool in
-                    (try? Minisign(publicKey: key).check(file, signature: archive.signature)) != nil
-                }.value
-                guard genuine else { throw UpdateFailure.notGenuine }
-                prepared = try await installer.prepare(file, version: release.version, older: goingBack)
+                prepared = try await installer.fetch(archive, key: source.key, version: release.version, for: goingBack ? .back : .update,
+                                                     to: AppPaths.caches.appending(path: "update/harbor.app.tar.gz")) { progress in
+                    Task { @MainActor in self.moved(progress) }
+                } checking: { await self.checks() }
                 phase = .ready
                 open = true
             } catch is CancellationError {
@@ -217,6 +220,7 @@ final class Updater {
         }
     }
 
+    private func checks() { phase = .checkingDownload }
     private func moved(_ progress: UpdateDownload.Progress) { if case .downloading = phase { phase = .downloading(progress) } }
 
     /// Looks again, and goes on to the download if that is what had failed.
@@ -230,13 +234,13 @@ final class Updater {
     // MARK: Changing over
 
     func install() {
-        guard phase == .ready, let prepared, let release else { return }
+        guard phase == .ready, !held(), let prepared, let release else { return }
         phase = .installing
         let note: JSON.Object = ["version": .string(release.version), "from": .string(version), "notes": JSON(release.notes), "at": JSON(nowMs()), "back": JSON(goingBack)]
         store.set(JSON.object(note).serialized, for: Self.pending)
         do {
             try installer.install(prepared)
-            try installer.relaunch(clearing: prepared.folder)
+            try installer.relaunch(clearing: prepared.folder, renames: true)
             NSApp.terminate(nil)
         } catch {
             store.remove(Self.pending)

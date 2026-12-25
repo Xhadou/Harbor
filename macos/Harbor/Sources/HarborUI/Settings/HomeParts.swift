@@ -157,6 +157,7 @@ struct AboutPart: View {
             line("version", tr("Version"), AppModel.version)
             line("build", tr("Build"), Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–")
             UpdateLine()
+            EditionLine(model: model)
             UpdateChannelLines(model: model)
         }
     }
