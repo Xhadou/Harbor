@@ -56,6 +56,7 @@ import brands from "./ja/brands";
 import bpSports from "./ja/bp-sports";
 import queueBasket from "./ja/queue-basket";
 import smartPicture from "./ja/smart-picture";
+import windowsWords from "./ja/windows";
 import liveWeb from "./ja/live-web";
 
 import nytTv from "./ja/nyt-tv";
@@ -126,6 +127,7 @@ const ja: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...watching,
 };

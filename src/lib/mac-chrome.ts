@@ -64,6 +64,10 @@ export const MAC_DEFAULT_BINDINGS: Readonly<Record<string, string>> = {
   playerScreenLock: "meta+l",
 };
 
+const WINDOWS_DEFAULT_BINDINGS: Readonly<Record<string, string>> = {
+  globalSettingsOpen: "ctrl+,",
+};
+
 /** Shortcuts that do nothing in Harbor's look and are not listed: it has no interface zoom. */
 export const ABSENT_HOTKEYS: ReadonlySet<string> = new Set([
   "globalUiScaleUp",
@@ -103,10 +107,10 @@ export function absentSettings(os: OsClass): ReadonlySet<string> {
   return os === "windows" ? ABSENT_ON_WINDOWS : NONE_ABSENT;
 }
 
-export function macDefaultBinding(id: string, binding: string, os: OsClass): string {
-  return os === "macos" && Object.hasOwn(MAC_DEFAULT_BINDINGS, id)
-    ? MAC_DEFAULT_BINDINGS[id]
-    : binding;
+export function desktopDefaultBinding(id: string, binding: string, os: OsClass): string {
+  const own =
+    os === "macos" ? MAC_DEFAULT_BINDINGS : os === "windows" ? WINDOWS_DEFAULT_BINDINGS : {};
+  return Object.hasOwn(own, id) ? own[id] : binding;
 }
 
 const MAC_KEY_SYMBOLS: Readonly<Record<string, string>> = {

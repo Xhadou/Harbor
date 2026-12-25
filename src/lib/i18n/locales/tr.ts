@@ -37,6 +37,7 @@ import brands from "./tr/brands";
 import bpSports from "./tr/bp-sports";
 import queueBasket from "./tr/queue-basket";
 import smartPicture from "./tr/smart-picture";
+import windowsWords from "./tr/windows";
 import liveWeb from "./tr/live-web";
 
 import nytTv from "./tr/nyt-tv";
@@ -89,6 +90,7 @@ const tr: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...newStrings,
   ...watching,

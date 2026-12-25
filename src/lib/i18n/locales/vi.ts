@@ -58,6 +58,7 @@ import brands from "./vi/brands";
 import bpSports from "./vi/bp-sports";
 import queueBasket from "./vi/queue-basket";
 import smartPicture from "./vi/smart-picture";
+import windowsWords from "./vi/windows";
 import liveWeb from "./vi/live-web";
 
 import nytTv from "./vi/nyt-tv";
@@ -130,6 +131,7 @@ const vi: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...watching,
 };

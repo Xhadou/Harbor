@@ -13,11 +13,16 @@ import { hasNativeShell, onNativeEvent, pushNativeState } from "./native-events"
 import { settingsSearchTarget } from "./settings-sidebar";
 import { useGatedNavigation, useSidebarToggle } from "./native-navigation";
 import { searchAllowed } from "./native-search-state";
+import { shellBus } from "@/chrome/windows/shell-bus";
+import { useMenuKeys } from "@/chrome/windows/use-menu-keys";
 
 /** A cold start has Home's library still to load before the chosen card exists. */
 const LAUNCH_PLAY_WAIT_MS = 20_000;
 /** Search only needs the first view up, not a loaded library. */
 const LAUNCH_SEARCH_WAIT_MS = 8_000;
+
+/** Windows has no menu bar; its keys ask for the same commands. */
+const runMenuKey = (action: string) => shellBus.report("menu", { action });
 
 /**
  * Carries out the macOS menu bar's Harbor commands, and the Dock icon's menu. They are ignored while
@@ -59,6 +64,7 @@ export function NativeMenuBridge({ playerActive }: { playerActive: boolean }) {
   const runDock = useRef<(choice: { action: string; id?: string }, waitMs?: number) => void>(
     () => {},
   );
+  useMenuKeys(runMenuKey);
   const atLaunch = useRef({ profiles, selectProfile });
 
   // What was chosen from the Dock menu while Harbor was quit.

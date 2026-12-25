@@ -65,6 +65,7 @@ import brands from "./ru/brands";
 import bpSports from "./ru/bp-sports";
 import queueBasket from "./ru/queue-basket";
 import smartPicture from "./ru/smart-picture";
+import windowsWords from "./ru/windows";
 import liveWeb from "./ru/live-web";
 
 import nytTv from "./ru/nyt-tv";
@@ -143,6 +144,7 @@ const ru: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...watching,
 };

@@ -6,7 +6,7 @@ import test from "node:test";
 import {
   coerceDesktopSettings,
   macBindingLabel,
-  macDefaultBinding,
+  desktopDefaultBinding,
   desktopFullscreenMode,
   desktopLayout,
 } from "../src/lib/mac-chrome";
@@ -64,14 +64,16 @@ test("coerceDesktopSettings puts a saved interface zoom back to 100% in Harbor's
   assert.equal(coerceDesktopSettings(plain, "macos"), plain);
 });
 
-test("macDefaultBinding gives Command defaults on macOS only", () => {
-  assert.equal(macDefaultBinding("globalSettingsOpen", "ctrl+s", "macos"), "meta+,");
-  assert.equal(macDefaultBinding("globalSettingsOpen", "ctrl+s", "windows"), "ctrl+s");
+test("desktopDefaultBinding gives each system its own keys", () => {
+  assert.equal(desktopDefaultBinding("globalSettingsOpen", "ctrl+s", "macos"), "meta+,");
+  assert.equal(desktopDefaultBinding("globalSettingsOpen", "ctrl+s", "windows"), "ctrl+,");
+  assert.equal(desktopDefaultBinding("globalSettingsOpen", "ctrl+s", "linux"), "ctrl+s");
+  assert.equal(desktopDefaultBinding("playerScreenLock", "ctrl+l", "windows"), "ctrl+l");
   // The Mac app has no interface zoom, so its shortcuts get no Command default.
-  assert.equal(macDefaultBinding("globalUiScaleUp", "ctrl+=", "macos"), "ctrl+=");
+  assert.equal(desktopDefaultBinding("globalUiScaleUp", "ctrl+=", "macos"), "ctrl+=");
   // Not in the table: Command+1 belongs to the Go menu, so this one stays.
-  assert.equal(macDefaultBinding("playerAnime4kOn", "ctrl+1", "macos"), "ctrl+1");
-  assert.equal(macDefaultBinding("playerPlayPause", "Space", "macos"), "Space");
+  assert.equal(desktopDefaultBinding("playerAnime4kOn", "ctrl+1", "macos"), "ctrl+1");
+  assert.equal(desktopDefaultBinding("playerPlayPause", "Space", "macos"), "Space");
 });
 
 test("macBindingLabel writes a binding the Mac way", () => {

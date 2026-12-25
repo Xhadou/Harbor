@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { getUiLanguage } from "@/lib/i18n/store";
 import { ensureUiLocale } from "@/lib/i18n/load-locale";
+import { registerWording } from "@/lib/i18n/translate";
+import { WINDOWS_WORDING } from "@/lib/windows-wording";
 import { applyOsDataset, isHarborDesktop, isWindowsDesktop } from "@/lib/platform";
 import { firstScreenPainted } from "@/lib/first-screen";
 import { loadLottie } from "@/lib/lottie-lazy";
@@ -95,6 +97,7 @@ const isModal = detectModalOverlay();
 const isCaptions = detectCaptions();
 const isRemote = detectRemoteMode();
 applyOsDataset();
+if (isWindowsDesktop()) registerWording(WINDOWS_WORDING);
 // Ask for the window now: the splash is on the page already. Waiting for the page to finish
 // loading would wait for whatever it has fetched by then (see harbor_page_started in lib.rs).
 if ("__TAURI_INTERNALS__" in window && !isRemote && getCurrentWindow().label === "main") {

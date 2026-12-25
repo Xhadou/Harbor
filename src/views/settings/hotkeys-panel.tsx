@@ -17,7 +17,8 @@ import { isBackKey } from "@/lib/keyboard-navigation/geometry";
 import { SEEK_STEP_OPTIONS } from "@/lib/seek-step";
 import { useSettings } from "@/lib/settings";
 import { ABSENT_HOTKEYS } from "@/lib/mac-chrome";
-import { isHarborDesktop } from "@/lib/platform";
+import { isHarborDesktop, isWindowsDesktop } from "@/lib/platform";
+import { MENU_KEYS } from "@/chrome/windows/menu-keys";
 import { useT } from "@/lib/i18n";
 import { Dropdown } from "@/components/dropdown";
 import { Section, settingsAnchor, ToggleRow } from "./shared";
@@ -212,6 +213,9 @@ export function HotkeysPanel() {
                         }}
                       />
                     ))}
+                    {scope === "Global" && groupName === "Navigation" && isWindowsDesktop() && (
+                      <MenuKeyRows />
+                    )}
                     {scope === "Global" && groupName === "Interface" && (
                       <ReadOnlyHotkeyRow
                         label={t("Adjust interface scale with wheel")}
@@ -367,6 +371,19 @@ function SeekStepPicker({
       </div>
     </div>
   );
+}
+
+/** The keys a Mac shows in its menu bar, which Windows has no other place to show. */
+function MenuKeyRows() {
+  const t = useT();
+  return MENU_KEYS.map(({ action, label, bindings }) => (
+    <ReadOnlyHotkeyRow
+      key={action}
+      label={t(label)}
+      description={t("This one can't be changed.")}
+      binding={formatBindingForDisplay(bindings[0])}
+    />
+  ));
 }
 
 function ReadOnlyHotkeyRow({

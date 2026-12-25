@@ -32,6 +32,7 @@ import brands from "./hi/brands";
 import bpSports from "./hi/bp-sports";
 import queueBasket from "./hi/queue-basket";
 import smartPicture from "./hi/smart-picture";
+import windowsWords from "./hi/windows";
 import liveWeb from "./hi/live-web";
 
 import nytTv from "./hi/nyt-tv";
@@ -78,6 +79,7 @@ const hi: Record<string, string> = {
   ...reviews,
   ...queueBasket,
   ...smartPicture,
+  ...windowsWords,
   ...liveWeb,
   ...newStrings,
   ...watching,

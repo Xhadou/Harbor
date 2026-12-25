@@ -1621,6 +1621,7 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
       "fullscreen mode",
       "hide dock",
       "keep menu bar",
+      "taskbar",
       "windowed gaps",
       "fill screen",
       "multitasking",

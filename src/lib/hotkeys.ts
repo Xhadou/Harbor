@@ -1,4 +1,4 @@
-import { macBindingLabel, macDefaultBinding } from "./mac-chrome";
+import { desktopDefaultBinding, macBindingLabel } from "./mac-chrome";
 import { osClass } from "./platform";
 
 export type HotkeyScope = "Player" | "Global";
@@ -577,11 +577,11 @@ const BASE_HOTKEYS: HotkeyDef[] = [
   },
 ];
 
-// Defaults are per platform (Command on a Mac), so everything that reads a
+// Defaults are per platform (Command on a Mac, Ctrl+, for Settings on Windows), so everything that reads a
 // default, matches a key or resets a binding agrees on the same one.
 export const HOTKEYS: HotkeyDef[] = BASE_HOTKEYS.map((def) => ({
   ...def,
-  defaultBinding: macDefaultBinding(def.id, def.defaultBinding, osClass()),
+  defaultBinding: desktopDefaultBinding(def.id, def.defaultBinding, osClass()),
 }));
 
 export const HOTKEY_MAP: Record<HotkeyId, HotkeyDef> = Object.fromEntries(
@@ -675,7 +675,7 @@ export function formatBindingForDisplay(binding: string): string {
       if (p === "ctrl") return "Ctrl";
       if (p === "shift") return "Shift";
       if (p === "alt") return "Alt";
-      if (p === "meta") return "⌘";
+      if (p === "meta") return osClass() === "windows" ? "Win" : "⌘";
       return keyLabel(p);
     })
     .join(" + ");
