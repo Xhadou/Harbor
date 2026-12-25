@@ -20,6 +20,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Ocultar barra lateral",
   "Show or hide the sidebar": "Mostrar ou ocultar a barra lateral",
   "This one can't be changed.": "Este atalho não pode ser alterado.",
+  "Harbor links": "Links do Harbor",
+  "Open harbor:// links in this app": "Abrir links harbor:// neste aplicativo",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Convites e títulos e listas compartilhados usam esses links. Se você desativar, eles voltam a ser abertos pelo aplicativo que os abria antes.",
 };
 
 export default windows;

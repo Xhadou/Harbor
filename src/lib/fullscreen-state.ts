@@ -1,5 +1,5 @@
 import { desktopFullscreenMode } from "@/lib/mac-chrome";
-import { osClass } from "@/lib/platform";
+import { isWindowsDesktop, osClass } from "@/lib/platform";
 import { loadStoredSettings } from "@/lib/settings/load";
 
 export type FullscreenMode = "fullscreen" | "borderless" | "maximized";
@@ -279,6 +279,16 @@ export async function toggleWindowFullscreen(): Promise<void> {
   else await enterWindowFullscreen();
 }
 
+/**
+ * Full screen on Windows always goes through Harbor's own commands: they put the window back
+ * where it was, maximised or not, which the window's plain switch forgets.
+ */
+export async function setWindowsFullscreen(on: boolean): Promise<void> {
+  setWindowFullscreen(on);
+  const { invoke } = await import("@tauri-apps/api/core");
+  await invoke(on ? "window_fullscreen_enter" : "window_fullscreen_exit").catch(() => {});
+}
+
 async function osWindowFullscreen(): Promise<boolean> {
   if (!isTauri()) return false;
   try {
@@ -309,7 +319,9 @@ export async function exitAnyFullscreen(): Promise<void> {
     try {
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
       const w = getCurrentWindow();
-      if (await w.isFullscreen().catch(() => false)) await w.setFullscreen(false).catch(() => {});
+      if (!(await w.isFullscreen().catch(() => false))) return;
+      if (isWindowsDesktop()) await setWindowsFullscreen(false);
+      else await w.setFullscreen(false).catch(() => {});
     } catch {
       /* ignore */
     }

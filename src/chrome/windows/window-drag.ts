@@ -15,8 +15,8 @@ export function pressesTopStrip(target: Element, y: number): boolean {
 
 /**
  * The top of the window moves it and a double click there maximises it, on every layer: the
- * page, a dialog, the sign-in page. Listened for on the way down, as nothing the press lands
- * on is asked to know about it.
+ * page, a dialog, the sign-in page. The small picture-in-picture window is only moved.
+ * Listened for on the way down, as nothing the press lands on is asked to know about it.
  */
 export function useWindowDrag(enabled: boolean): void {
   useEffect(() => {
@@ -25,8 +25,10 @@ export function useWindowDrag(enabled: boolean): void {
       if (e.button !== 0 || !(e.target instanceof Element)) return;
       if (!pressesTopStrip(e.target, e.clientY)) return;
       e.preventDefault();
-      if (e.detail === 2) toggleMaximize();
-      else dragWindow();
+      // Beside a dialog a press closes it, but this one only takes hold of the window.
+      if (!document.getElementById("root")?.contains(e.target)) e.stopPropagation();
+      if (e.detail !== 2) dragWindow();
+      else if (document.documentElement.dataset.playerSmall === undefined) toggleMaximize();
     };
     window.addEventListener("mousedown", onDown, true);
     return () => window.removeEventListener("mousedown", onDown, true);

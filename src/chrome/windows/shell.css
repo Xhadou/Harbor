@@ -419,6 +419,10 @@ html.mac-page-vt::view-transition-new(window-buttons) {
 html[data-os="windows"][dir="ltr"] [data-harbor-topbar-content] {
   padding-inline-end: calc(var(--shell-buttons) + 8px);
 }
+/* The top row of a layer that fills the window. The buttons are on the right in every language. */
+html[data-os="windows"] [data-window-top] {
+  padding-right: calc(var(--shell-buttons) + 8px);
+}
 /* The player is laid out left to right in every language. */
 html[data-os="windows"] [data-player-top="windowed"] {
   padding-inline: 16px calc(var(--shell-buttons) + 8px);

@@ -9,7 +9,7 @@ use windows::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
-use super::held::{in_use, patiently};
+use super::held::patiently;
 
 pub(super) const FILE_NAME: &str = "secrets.bin";
 /// Goes in front of the content, so that empty content is not empty for Windows and a later
@@ -77,41 +77,36 @@ unsafe fn take(output: CRYPT_INTEGER_BLOB) -> Vec<u8> {
     copy
 }
 
+/// `None` where nothing is saved. A file that is there but can't be opened any more (damaged, or
+/// the Windows password was reset from outside) is put aside, so that Harbor starts signed out
+/// and what is signed in from then on is encrypted again. One that can't be read just now, as
+/// when a virus scanner holds it, stays where it is.
 pub(super) fn read(path: &Path) -> Result<Option<String>, String> {
     let sealed = match patiently(|| std::fs::read(path)) {
         Ok(sealed) => sealed,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.to_string()),
     };
-    text(&sealed).map(Some)
-}
-
-fn text(sealed: &[u8]) -> Result<String, String> {
-    String::from_utf8(open(sealed)?).map_err(|e| e.to_string())
-}
-
-/// Whether the file is there but can't be used. One that another program holds is not that:
-/// it is an error, and the page saves again with its next change.
-fn damaged(path: &Path) -> Result<bool, String> {
-    match patiently(|| std::fs::read(path)) {
-        Ok(sealed) => Ok(text(&sealed).is_err()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
-        Err(e) if in_use(&e) => Err(e.to_string()),
-        Err(_) => Ok(true),
+    let content =
+        open(&sealed).and_then(|bytes| String::from_utf8(bytes).map_err(|e| e.to_string()));
+    match content {
+        Ok(content) => Ok(Some(content)),
+        Err(error) => {
+            let aside = free_name(path);
+            eprintln!("[secrets] {error}; kept as {:?}", aside.file_name());
+            match patiently(|| std::fs::rename(path, &aside)) {
+                // Another window was first.
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+                _ => Ok(None),
+            }
+        }
     }
 }
 
 pub(super) fn write(path: &Path, content: &str) -> Result<(), String> {
     let sealed = seal(content.as_bytes())?;
-    // Harbor may start afresh after a file it can't read, but never at that file's cost.
-    if damaged(path)? {
-        let aside = free_name(path);
-        eprintln!(
-            "[secrets] unreadable sign-ins kept as {:?}",
-            aside.file_name()
-        );
-        patiently(|| std::fs::rename(path, &aside)).map_err(|e| e.to_string())?;
-    }
+    // Never at the cost of a file that can't be opened: reading puts that one aside.
+    read(path)?;
     super::write_private_file(path, &sealed)
 }
 
@@ -189,7 +184,7 @@ mod tests {
     }
 
     #[test]
-    fn a_damaged_file_is_an_error_and_is_kept() {
+    fn a_damaged_file_is_put_aside_and_kept() {
         let dir = folder("damaged");
         let path = dir.join(FILE_NAME);
         write(&path, "one").unwrap();
@@ -198,18 +193,37 @@ mod tests {
         raw[middle] ^= 0xFF;
         std::fs::write(&path, &raw).unwrap();
 
-        assert!(read(&path).is_err());
-        assert_eq!(std::fs::read(&path).unwrap(), raw);
+        assert_eq!(read(&path), Ok(None));
+        assert!(!path.exists());
+        assert_eq!(std::fs::read(dir.join("secrets.damaged.bin")).unwrap(), raw);
 
         write(&path, "two").unwrap();
         assert_eq!(read(&path).unwrap().as_deref(), Some("two"));
-        assert_eq!(std::fs::read(dir.join("secrets.damaged.bin")).unwrap(), raw);
 
         // A second accident does not take the first one's place.
         std::fs::write(&path, b"").unwrap();
         write(&path, "three").unwrap();
         assert_eq!(std::fs::read(dir.join("secrets.damaged.bin")).unwrap(), raw);
         assert!(dir.join("secrets.damaged-2.bin").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_file_another_program_holds_is_left_where_it_is() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = folder("held");
+        let path = dir.join(FILE_NAME);
+        write(&path, "one").unwrap();
+        // Shared with nobody.
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&path)
+            .unwrap();
+        assert!(read(&path).is_err());
+        assert!(write(&path, "two").is_err());
+        drop(held);
+        assert_eq!(read(&path).unwrap().as_deref(), Some("one"));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

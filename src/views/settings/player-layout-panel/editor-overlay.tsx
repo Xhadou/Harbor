@@ -21,6 +21,8 @@ import {
   type StremioRenderCtx,
 } from "@/components/player/transport/control-renderer-stremio";
 import { setPlaybackClock } from "@/lib/player/playback-clock";
+import { setWindowsFullscreen } from "@/lib/fullscreen-state";
+import { isWindowsDesktop } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
 import {
   DefaultLayout,
@@ -254,7 +256,8 @@ export function EditorOverlay({
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
       const win = getCurrentWindow();
       const current = await win.isFullscreen();
-      await win.setFullscreen(!current);
+      if (isWindowsDesktop()) await setWindowsFullscreen(!current);
+      else await win.setFullscreen(!current);
       setIsFs(!current);
     } catch {
       try {
@@ -278,6 +281,7 @@ export function EditorOverlay({
     >
       <header
         ref={headerRef}
+        data-window-top=""
         className={`flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 px-8 py-4 ${
           overVideo ? "bg-black/80 backdrop-blur-md" : ""
         }`}

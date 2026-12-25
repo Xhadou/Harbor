@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { defineConfig, type Plugin, type ViteDevServer, type HttpProxy } from "vite";
+import { build, defineConfig, type Plugin, type ViteDevServer, type HttpProxy } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import pkg from "./package.json" with { type: "json" };
@@ -122,6 +122,65 @@ function desktopEditionDiet(): Plugin {
   };
 }
 
+// What the demo build's page may load: its own files, pictures written into it and the window.
+const DEMO_POLICY = [
+  "default-src 'self' data: blob:",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "connect-src 'self' data: blob: ipc: http://ipc.localhost",
+].join("; ");
+
+/**
+ * The demo build (`VITE_HARBOR_DEMO=1`), only for taking pictures of the pages: see
+ * src/lib/demo. Its script stands in the page before everything else, so that Harbor starts on
+ * its storage and answers, and the native side is reached through it alone.
+ */
+function demoBuild(): Plugin {
+  const nativeCall = "window.__TAURI_INTERNALS__.invoke(cmd, args, options)";
+  return {
+    name: "harbor-demo",
+    enforce: "pre",
+    config: () => ({ optimizeDeps: { exclude: ["@tauri-apps/api"] } }),
+    transform(code, id) {
+      if (!id.split("?")[0].endsWith("/@tauri-apps/api/core.js")) return null;
+      if (!code.includes(nativeCall)) throw new Error("harbor-demo: no native call to guard");
+      return {
+        code: code.replace(nativeCall, "window.__harborDemo.invoke(cmd, args, options)"),
+        map: null,
+      };
+    },
+    transformIndexHtml: {
+      order: "pre",
+      async handler(html) {
+        const output = await build({
+          configFile: false,
+          logLevel: "warn",
+          resolve: { alias: { "@": "/src" } },
+          build: {
+            write: false,
+            copyPublicDir: false,
+            lib: { entry: "src/lib/demo/index.ts", formats: ["iife"], name: "harborDemo" },
+          },
+        });
+        const script = [output].flat().flatMap((o) => ("output" in o ? o.output : []))[0];
+        if (script?.type !== "chunk") throw new Error("harbor-demo: no script");
+        return {
+          // Connections opened ahead of time are connections too.
+          html: html.replace(/<link rel="(?:preconnect|dns-prefetch)"[^>]*>\s*/g, ""),
+          tags: [
+            {
+              tag: "meta",
+              attrs: { "http-equiv": "Content-Security-Policy", content: DEMO_POLICY },
+              injectTo: "head-prepend",
+            },
+            { tag: "script", children: script.code, injectTo: "head-prepend" },
+          ],
+        };
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const android = mode === "android" || process.env.HARBOR_TARGET === "android";
   const devHost = process.env.TAURI_DEV_HOST;
@@ -138,6 +197,7 @@ export default defineConfig(({ mode }) => {
       silenceMediapipeSourcemap(),
       servePublicMediapipe(),
       ...(lean ? [desktopEditionDiet()] : []),
+      ...(process.env.VITE_HARBOR_DEMO === "1" ? [demoBuild()] : []),
     ],
     clearScreen: false,
     define: {

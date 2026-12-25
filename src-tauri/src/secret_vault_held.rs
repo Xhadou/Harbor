@@ -7,7 +7,7 @@ use std::time::Duration;
 const WAITS_MS: [u64; 5] = [20, 50, 100, 200, 400];
 
 /// Another program has the file open (ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION).
-pub(super) fn in_use(error: &Error) -> bool {
+fn in_use(error: &Error) -> bool {
     matches!(error.raw_os_error(), Some(32 | 33))
 }
 

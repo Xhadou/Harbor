@@ -387,6 +387,8 @@ fn capture(window: &WebviewWindow, normalize: bool) {
     let Some(lock) = MEMORY.get() else { return };
     let suppressed = Instant::now() < lock.lock().unwrap().suspended_until;
     if suppressed
+        // Picture in picture made it small; that is not the size to open with next time.
+        || crate::pip::window_pip_is_active(window.app_handle())
         || window.is_fullscreen().unwrap_or(false)
         || window.is_minimized().unwrap_or(false)
     {

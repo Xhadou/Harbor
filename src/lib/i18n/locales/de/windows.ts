@@ -22,6 +22,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "Seitenleiste ausblenden",
   "Show or hide the sidebar": "Seitenleiste ein- oder ausblenden",
   "This one can't be changed.": "Dieses Kürzel lässt sich nicht ändern.",
+  "Harbor links": "Harbor-Links",
+  "Open harbor:// links in this app": "harbor://-Links in dieser App öffnen",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "Einladungen sowie geteilte Titel und Listen nutzen diese Links. Schalte dies aus, dann öffnet sie wieder die App, die sie vorher geöffnet hat.",
 };
 
 export default windows;

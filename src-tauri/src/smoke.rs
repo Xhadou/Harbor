@@ -2,13 +2,22 @@
 //! without a person in front of it can tell whether the picture shows through. Only in debug
 //! builds with the `smoke` feature (lib.rs); scripts/windows-smoke.mjs judges what it writes.
 
+#[cfg(all(windows, feature = "smoke"))]
+mod hands;
 mod pixels;
 #[cfg(all(windows, feature = "smoke"))]
 mod run;
 #[cfg(all(windows, feature = "smoke"))]
-pub(crate) use run::start;
+mod update;
 
 use std::path::PathBuf;
+
+/// Each run looks for its own arguments and does nothing without them.
+#[cfg(all(windows, feature = "smoke"))]
+pub(crate) fn start(app: &tauri::AppHandle) {
+    run::start(app);
+    update::start(app);
+}
 
 /// Something broken on purpose, to prove that the check notices.
 #[derive(Debug, Clone, Copy, PartialEq)]

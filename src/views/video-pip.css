@@ -12,7 +12,6 @@
 .vpip-drag {
   position: absolute;
   inset: 0;
-  -webkit-app-region: drag;
 }
 .vpip-drag * {
   pointer-events: none;

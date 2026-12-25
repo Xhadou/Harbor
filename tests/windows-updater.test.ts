@@ -164,7 +164,7 @@ test("the Mac never lists a Windows release or the Windows feed", async () => {
     list.map((entry) => entry.version),
     ["1.1.0", "1.0.54"],
   );
-  assert.ok(list.every((entry) => /\.dmg$/.test(versions.installerUrl(entry)!)));
+  assert.ok(list.every((entry) => versions.installerUrl(entry)?.endsWith(".dmg")));
   assert.match(urls[0], /per_page=30$/);
 });
 
@@ -248,9 +248,13 @@ test("on Windows everything is saved before the installer ends Harbor", async ()
 test("saving before Harbor ends tells the page it is going, and waits for the servers", async () => {
   const events: string[] = [];
   let finish = () => {};
+  let signInsSaved = false;
   const { saveBeforeExit } = load<typeof import("../src/lib/updater/save-before-exit")>(
     "save-before-exit",
     {
+      "@/lib/secret-store": {
+        flushSecrets: async () => void (signInsSaved = true),
+      },
       "@/views/player/hooks/use-stremio-sync": {
         flushCloudSync: () => new Promise<void>((resolve) => (finish = resolve)),
       },
@@ -259,7 +263,6 @@ test("saving before Harbor ends tells the page it is going, and waits for the se
           throw new Error("offline");
         },
       },
-      "@/lib/secret-store": { flushSecrets: async () => void events.push("secrets") },
       "@/lib/profile-sync/sealed-section": { sealWaiting: async () => void events.push("sealed") },
       "@/lib/profile-sync/scheduler": { sendQueued: async () => void events.push("sent") },
     },
@@ -268,11 +271,8 @@ test("saving before Harbor ends tells the page it is going, and waits for the se
   const done = saveBeforeExit().then(() => events.push("done"));
   await new Promise((resolve) => setImmediate(resolve));
   // The resume point is written as the page goes, then sealed, then sent.
-  assert.deepEqual(
-    events.filter((event) => event !== "secrets"),
-    ["pagehide", "sealed", "sent"],
-  );
-  assert.ok(events.includes("secrets"));
+  assert.deepEqual(events, ["pagehide", "sealed", "sent"]);
+  assert.ok(signInsSaved);
   finish();
   await done;
   assert.equal(events.at(-1), "done");

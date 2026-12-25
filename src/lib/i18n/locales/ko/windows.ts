@@ -19,6 +19,10 @@ const windows: Record<string, string> = {
   "Hide sidebar": "사이드바 숨기기",
   "Show or hide the sidebar": "사이드바 표시 또는 숨기기",
   "This one can't be changed.": "이 단축키는 변경할 수 없습니다.",
+  "Harbor links": "Harbor 링크",
+  "Open harbor:// links in this app": "harbor:// 링크를 이 앱에서 열기",
+  "Invites and shared titles and lists use these links. Turn this off and the app that had them before opens them again.":
+    "초대와 공유된 작품 및 목록이 이 링크를 사용합니다. 끄면 이전에 이 링크를 열던 앱이 다시 엽니다.",
 };
 
 export default windows;
