@@ -17,7 +17,7 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 
 ## Global Constraints
 
-- Work in `/Users/pratyush/Developer/stremio-better-windows`, branch `windows-app`. Push only that branch. No tag, no release, no other branch.
+- Work in the `stremio-better-windows` worktree, branch `windows-app`. Push only that branch. No tag, no release, no other branch.
 - The Mac app does not change: `pnpm run typecheck`, `pnpm test`, `cargo check --manifest-path src-tauri/Cargo.toml` stay as green as on `571cb1644` (record that baseline first).
 - Never run `tsc -b` for a type check. Formatting: `pnpm dlx vite-plus@1.5.1 check <files>` on changed source files only.
 - Identifier `app.harbor.windows`; x64 only; Windows 10 22H2 or later; NSIS, `currentUser`.
