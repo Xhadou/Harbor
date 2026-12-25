@@ -1543,6 +1543,15 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
       if (!alreadyMarked) focusElement(field, "nearest");
     };
 
+    // Search is over once the Windows sidebar's field is left, however that came about. Coming
+    // back to it is then navigation again, not editing.
+    const onFocusOut = (e: FocusEvent) => {
+      const field = e.target instanceof HTMLElement ? e.target : null;
+      if (!field || field !== activeSearchEditEl || !field.matches("[data-shell-search]")) return;
+      field.removeAttribute("data-search-editing");
+      activeSearchEditEl = null;
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       setPointerModality();
       const pointerTarget = e.target instanceof HTMLElement ? e.target : null;
@@ -1587,6 +1596,7 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
     window.addEventListener("focusin", onFocusIn, true);
     window.addEventListener("focusin", reflectCardFocus, true);
     window.addEventListener("focusout", reflectCardFocus, true);
+    window.addEventListener("focusout", onFocusOut, true);
     window.addEventListener("pointerdown", onPointerDown, true);
 
     return () => {
@@ -1595,6 +1605,7 @@ export function useKeyboardNavigation(options: TVNavigationOptions = {}) {
       window.removeEventListener("focusin", onFocusIn, true);
       window.removeEventListener("focusin", reflectCardFocus, true);
       window.removeEventListener("focusout", reflectCardFocus, true);
+      window.removeEventListener("focusout", onFocusOut, true);
       window.removeEventListener("pointerdown", onPointerDown, true);
       if (remoteBackOwner === owner) {
         remoteBackFns = {};

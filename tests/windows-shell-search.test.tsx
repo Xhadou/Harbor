@@ -45,6 +45,7 @@ window.HTMLElement.prototype.getClientRects = function (this: HTMLElement) {
 // Only now: React looks at the document while it loads, to see which events there are.
 const { createRoot } = await import("react-dom/client");
 const { dispatchTvNav, useKeyboardNavigation } = await import("../src/lib/keyboard-navigation.ts");
+const { shellBus } = await import("../src/chrome/windows/shell-bus.ts");
 const { ShellSearch } = await import("../src/chrome/windows/shell-search.tsx");
 
 function Page() {
@@ -110,3 +111,27 @@ test("a field focused by the pointer or a shortcut opens search at once", async 
   assert.deepEqual(heard, ["search-begin"]);
   await done();
 });
+
+// Escape leaves the field from inside; the page takes the focus away when search closes.
+for (const leave of ["Escape", "the page"]) {
+  test(`after a search left by ${leave}, moving to the field still opens nothing`, async () => {
+    const { heard, field, row, done } = await shown();
+    row.focus();
+    await React.act(async () => dispatchTvNav("up"));
+    await React.act(async () => dispatchTvNav("select"));
+    await React.act(async () => {
+      if (leave === "Escape")
+        field.dispatchEvent(
+          new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+        );
+      else shellBus.push("mac_native_search_set", JSON.stringify({ focused: false }));
+    });
+    assert.ok(document.activeElement !== field);
+    heard.length = 0;
+    row.focus();
+    await React.act(async () => dispatchTvNav("up"));
+    assert.ok(document.activeElement === field);
+    assert.deepEqual(heard, []);
+    await done();
+  });
+}
