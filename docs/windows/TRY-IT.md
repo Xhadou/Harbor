@@ -32,42 +32,42 @@ Mark each one: fine, odd, or broken. "Odd" counts: a flash, a stutter, something
 
 **Playing**
 
-| Try | It should |
-| --- | --- |
-| Play a film, press `I` | List "HW decode" with a name such as `d3d11va`. If the line is missing or says `no`, tell us |
-| Leave a 4K film on for five minutes, press `I` again | Play smoothly, with "Dropped" hardly growing |
-| Play an HDR film, with HDR on in Windows if your screen has it | Show natural colours, not grey or glaring |
-| Skip about, change the subtitles and the sound track | Follow at once, sound and picture together |
-| Press the play and pause key on your keyboard | Pause and go on |
+| Try                                                            | It should                                                                                    |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Play a film, press `I`                                         | List "HW decode" with a name such as `d3d11va`. If the line is missing or says `no`, tell us |
+| Leave a 4K film on for five minutes, press `I` again           | Play smoothly, with "Dropped" hardly growing                                                 |
+| Play an HDR film, with HDR on in Windows if your screen has it | Show natural colours, not grey or glaring                                                    |
+| Skip about, change the subtitles and the sound track           | Follow at once, sound and picture together                                                   |
+| Press the play and pause key on your keyboard                  | Pause and go on                                                                              |
 
 **The window, while a film plays**
 
-| Try | It should |
-| --- | --- |
+| Try                                                         | It should                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
 | Drag an edge, maximise, restore, minimise and bring it back | Keep the picture filling the window, with the controls on top |
-| Press `F` for full screen, then again | Cover the taskbar, then return to the same size and place |
-| Press `U` for the small window, then again | Stay on top of other windows, then return |
-| Rest the pointer on the maximise button | Show Windows' choice of layouts (Windows 11) |
-| Set the display scale to 125% or 150% | Stay sharp, with picture and controls lined up |
-| Drag the window to a second screen, best with another scale | Do the same there |
+| Press `F` for full screen, then again                       | Cover the taskbar, then return to the same size and place     |
+| Press `U` for the small window, then again                  | Stay on top of other windows, then return                     |
+| Rest the pointer on the maximise button                     | Show Windows' choice of layouts (Windows 11)                  |
+| Set the display scale to 125% or 150%                       | Stay sharp, with picture and controls lined up                |
+| Drag the window to a second screen, best with another scale | Do the same there                                             |
 
 **Interruptions, while a film plays**
 
-| Try | It should |
-| --- | --- |
-| Lock the PC (Win+L), wait a minute, unlock | Show the picture again |
-| Put the PC to sleep, wake it | Show the picture again |
-| Leave it playing and don't touch anything | Never let the screen go dark |
-| Pause it and don't touch anything | Let the screen go dark as usual |
+| Try                                        | It should                       |
+| ------------------------------------------ | ------------------------------- |
+| Lock the PC (Win+L), wait a minute, unlock | Show the picture again          |
+| Put the PC to sleep, wake it               | Show the picture again          |
+| Leave it playing and don't touch anything  | Never let the screen go dark    |
+| Pause it and don't touch anything          | Let the screen go dark as usual |
 
 **The rest**
 
-| Try | It should |
-| --- | --- |
-| Walk through Home, Discover, Library and Settings | Feel quick, scroll smoothly, with sharp text |
-| Change a setting, then look on your Mac or TV | Show the same there |
-| Close Harbor in the middle of a film, start it again | Offer to go on where you were |
-| Uninstall it, when you are done | Leave nothing in the Start menu or on the desktop |
+| Try                                                  | It should                                         |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| Walk through Home, Discover, Library and Settings    | Feel quick, scroll smoothly, with sharp text      |
+| Change a setting, then look on your Mac or TV        | Show the same there                               |
+| Close Harbor in the middle of a film, start it again | Offer to go on where you were                     |
+| Uninstall it, when you are done                      | Leave nothing in the Start menu or on the desktop |
 
 If you were sent two versions, install the older one first and let Harbor update itself. You should
 still be signed in afterwards.

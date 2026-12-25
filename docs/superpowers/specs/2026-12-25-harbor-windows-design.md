@@ -52,11 +52,11 @@ the starting point for the native parts. It cannot simply be switched back on:
 
 ## Approaches
 
-| | Trade-off |
-|---|---|
+|                                                                   | Trade-off                                                                                                                                                                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **A. Build Windows from today's React app (picked by the owner)** | Has the look and the backend already. The Mac-only chrome is rebuilt in React and the old Windows player comes back from history. Needs care to separate "our look" from "Mac only". |
-| B. Restyle upstream's Windows app | A complete Windows app, but every change made here would be redone on a codebase that no longer shares history with this one. |
-| C. A fully native Windows app | Could be the lightest, but every screen is rebuilt, and it is the hardest to do without a PC. |
+| B. Restyle upstream's Windows app                                 | A complete Windows app, but every change made here would be redone on a codebase that no longer shares history with this one.                                                        |
+| C. A fully native Windows app                                     | Could be the lightest, but every screen is rebuilt, and it is the hardest to do without a PC.                                                                                        |
 
 ## Constraints
 
@@ -150,17 +150,17 @@ same order. New components in `src/chrome/windows/` draw them:
 
 ### 4. The rest of the system
 
-| On the Mac | On Windows |
-|---|---|
-| Keychain | A file encrypted for the Windows user (DPAPI). The removed version kept secrets in a plain file; that is not carried over |
-| Closing the window keeps Harbor running | Call: closing quits, as is usual on Windows. "Close to tray" in Settings, off by default |
-| Dock menu | Taskbar menu: up to the same number of recent titles, Search, Settings. When the last profile has a PIN: only Search and Settings |
-| "Show in Finder" and similar | "Show in File Explorer", in all 15 languages |
-| `harbor-mac://` | Kept under that name: MyAnimeList's sign-in returns to it |
-| `harbor://` (invites, shared titles and lists) | Call: claimed only when no other app has it, so upstream's Harbor keeps its links. Settings has a switch to hand them to this app |
-| `stremio://` | Only when switched on, as on the Mac |
-| Opening video files | Offered under "Open with"; never made the default |
-| Notifications, gamepad, external player, tray, Discord | Restored from history where Windows needs its own code |
+| On the Mac                                             | On Windows                                                                                                                        |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Keychain                                               | A file encrypted for the Windows user (DPAPI). The removed version kept secrets in a plain file; that is not carried over         |
+| Closing the window keeps Harbor running                | Call: closing quits, as is usual on Windows. "Close to tray" in Settings, off by default                                          |
+| Dock menu                                              | Taskbar menu: up to the same number of recent titles, Search, Settings. When the last profile has a PIN: only Search and Settings |
+| "Show in Finder" and similar                           | "Show in File Explorer", in all 15 languages                                                                                      |
+| `harbor-mac://`                                        | Kept under that name: MyAnimeList's sign-in returns to it                                                                         |
+| `harbor://` (invites, shared titles and lists)         | Call: claimed only when no other app has it, so upstream's Harbor keeps its links. Settings has a switch to hand them to this app |
+| `stremio://`                                           | Only when switched on, as on the Mac                                                                                              |
+| Opening video files                                    | Offered under "Open with"; never made the default                                                                                 |
+| Notifications, gamepad, external player, tray, Discord | Restored from history where Windows needs its own code                                                                            |
 
 - Child processes (yt-dlp, ffmpeg) open no console window and end with Harbor.
 - Torrents, casting and the local network server make Windows ask about the firewall. That may only
@@ -214,7 +214,7 @@ touch the same files are built side by side.
    resize, full screen, minimise and stop work. The page may look wrong. GitHub's machine can only
    show that it plays in software. No real PC can be borrowed
    (owner, 2026-12-25), so whether video is dependable on real graphics cards stays open until
-   stage 5. *Stop here if video under the web view fails even on GitHub's machine.*
+   stage 5. _Stop here if video under the web view fails even on GitHub's machine._
 2. **The look.** Section 1 and 2, with the before/after check on the Mac. Screenshots go to the owner.
 3. **The system.** Section 4, picture in picture, media keys, all player extras, every kind of
    profile, two-way sync with the Mac and TV.

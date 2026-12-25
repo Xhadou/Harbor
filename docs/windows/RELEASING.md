@@ -3,12 +3,12 @@
 The installer is built on GitHub's Windows machine, signed for updating on the owner's Mac, and
 published by hand. The Mac's and the TV's releases are not involved.
 
-| | |
-|---|---|
-| Tag of a release | `win-v<version>`, never marked "latest" |
-| Installer | `harbor-v<version>-windows-x64.exe` |
+|                    |                                                                     |
+| ------------------ | ------------------------------------------------------------------- |
+| Tag of a release   | `win-v<version>`, never marked "latest"                             |
+| Installer          | `harbor-v<version>-windows-x64.exe`                                 |
 | What the app reads | `latest.json` in the release `win-feed`, always at the same address |
-| Update key | `~/.tauri/harbor-windows-updater.key` on the owner's Mac |
+| Update key         | `~/.tauri/harbor-windows-updater.key` on the owner's Mac            |
 
 ## Until there is a key
 
@@ -64,6 +64,7 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    It stops if the installer is another app's or another version, if the program inside does not
    carry the update key or looks at another feed, or if the signature would not be accepted. The
    files are in `src-tauri/target/windows-release/`.
+
 6. Publish the release. `--latest=false` matters: the Mac app reads its updates from the latest one.
 
    ```sh
@@ -126,14 +127,14 @@ hand in both files.
 Another app called Harbor may be installed. Tauri's installer names things after `productName` and
 `mainBinaryName`, so ours are "Harbor for Windows" and `harbor-windows.exe`:
 
-| | The other one | Ours |
-|---|---|---|
-| Folder in `%LOCALAPPDATA%` | `Harbor` | `Harbor for Windows` |
-| Uninstall entry | `Harbor` | `Harbor for Windows` |
-| Data | `app.harbor` | `app.harbor.windows` |
-| Start menu | `Harbor` | `Harbor`, in a folder "Harbor for Windows" |
-| Desktop | `Harbor` | `Harbor for Windows` |
-| Temporary files | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\` |
+|                            | The other one     | Ours                                       |
+| -------------------------- | ----------------- | ------------------------------------------ |
+| Folder in `%LOCALAPPDATA%` | `Harbor`          | `Harbor for Windows`                       |
+| Uninstall entry            | `Harbor`          | `Harbor for Windows`                       |
+| Data                       | `app.harbor`      | `app.harbor.windows`                       |
+| Start menu                 | `Harbor`          | `Harbor`, in a folder "Harbor for Windows" |
+| Desktop                    | `Harbor`          | `Harbor for Windows`                       |
+| Temporary files            | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\`               |
 
 Links: `harbor-mac://` is always ours. `harbor://` is taken at a start only while no other app has it,
 or when switched on in Settings, and `stremio://` only when switched on. Switching off or
