@@ -150,6 +150,10 @@ pub async fn pip_window_enter(
     #[cfg(not(windows))]
     place_bottom_right(&pip)?;
     pip.show().map_err(|e| format!("show: {e}"))?;
+    #[cfg(windows)]
+    if let Err(error) = crate::pip_window_win::open(&app).await {
+        eprintln!("[harbor::pip] {error}");
+    }
 
     if let Err(error) = move_video(&app, "main", PIP_LABEL).await {
         let _ = pip.hide();

@@ -86,6 +86,12 @@ pub(crate) async fn place(app: &AppHandle, pip: &WebviewWindow) -> Result<(), St
             .map_err(|e| format!("leave full screen: {e}"))?;
     }
     learn_shape(app).await;
+    open(app).await
+}
+
+/// Also for right after the window is shown: on a screen of another scale than the one it was
+/// on before, Windows may tell it so, and Tao change its size, only then.
+pub(crate) async fn open(app: &AppHandle) -> Result<(), String> {
     let main = handle(app, "main")?.0 as isize;
     on_window_thread(app, PIP_LABEL, move |_, hwnd| {
         let screen = screen_of(HWND(main as *mut _)).ok_or_else(|| "no screen".to_string())?;

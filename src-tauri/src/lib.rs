@@ -50,6 +50,9 @@ mod transcode;
 mod web_server;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
+mod window_opening;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
 mod window_rect;
 
 // Desktop-only. Each of these either drives a window, drives a tray or menu,

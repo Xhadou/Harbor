@@ -96,13 +96,18 @@ unsafe extern "system" fn main_subclass_proc(
     use windows::Win32::UI::Shell::DefSubclassProc;
     use windows::Win32::UI::WindowsAndMessaging::{
         WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENTERSIZEMOVE, WM_ERASEBKGND, WM_EXITSIZEMOVE,
-        WM_GETMINMAXINFO, WM_NCACTIVATE, WM_NCDESTROY, WM_NCPAINT, WM_SIZING,
+        WM_GETMINMAXINFO, WM_NCACTIVATE, WM_NCDESTROY, WM_NCPAINT, WM_SHOWWINDOW, WM_SIZING,
     };
     match msg {
         WM_ENTERSIZEMOVE => MAIN_IN_SIZE_MOVE.store(true, Ordering::Relaxed),
         WM_EXITSIZEMOVE => {
             if MAIN_IN_SIZE_MOVE.swap(false, Ordering::Relaxed) {
                 crate::window_placement::mark_user_placement_complete();
+            }
+        }
+        WM_SHOWWINDOW if wparam.0 != 0 => {
+            if let Some(app) = APP.get() {
+                crate::window_placement::shown(app);
             }
         }
         WM_NCDESTROY => MAIN_IN_SIZE_MOVE.store(false, Ordering::Relaxed),

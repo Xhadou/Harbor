@@ -50,13 +50,14 @@ Mark each one: fine, odd, or broken. "Odd" counts: a flash, a stutter, something
 | Rest the pointer on the maximise button                     | Show Windows' choice of layouts (Windows 11)                  |
 | Set the display scale to 125% or 150%                       | Stay sharp, with picture and controls lined up                |
 | Drag the window to a second screen, best with another scale | Do the same there                                             |
+| Close Harbor on that second screen, start it three times    | Open there each time, in the same size                        |
 
 **Interruptions, while a film plays**
 
 | Try                                        | It should                       |
 | ------------------------------------------ | ------------------------------- |
 | Lock the PC (Win+L), wait a minute, unlock | Show the picture again          |
-| Put the PC to sleep, wake it               | Show the picture again          |
+| Put the PC to sleep mid-film, wake it      | Show the picture again          |
 | Leave it playing and don't touch anything  | Never let the screen go dark    |
 | Pause it and don't touch anything          | Let the screen go dark as usual |
 

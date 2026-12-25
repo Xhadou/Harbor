@@ -10,6 +10,8 @@ use std::{
 };
 use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow, WindowEvent};
 
+use crate::window_opening::{decide, settle, Opening, Place, Shown};
+
 const DEBOUNCE: Duration = Duration::from_millis(550);
 const TRANSITION_GRACE: Duration = Duration::from_millis(2500);
 const DEFAULT_W: f64 = 1280.0;
@@ -44,6 +46,8 @@ struct WorkRect {
 struct Memory {
     path: PathBuf,
     geometry: Option<Geometry>,
+    /// Where the window opens, until it was seen there. Nothing else is saved before that.
+    opening: Option<(Geometry, WorkArea)>,
     revision: u64,
     suspended_until: Instant,
     user_placement_pending: bool,
@@ -313,7 +317,40 @@ fn relax_minimum(window: &WebviewWindow, area: WorkArea, frame: (u32, u32)) {
     }
 }
 
+fn place_of(window: &WebviewWindow) -> Option<Place> {
+    let at = window.outer_position().ok()?;
+    let size = window.inner_size().ok()?;
+    Some(Place {
+        at: (at.x, at.y),
+        size: (size.width, size.height),
+    })
+}
+
+impl Geometry {
+    fn place(self) -> Place {
+        Place {
+            at: (self.x, self.y),
+            size: (self.width, self.height),
+        }
+    }
+}
+
 fn apply_geometry(window: &WebviewWindow, saved: Option<Geometry>, area: WorkArea) -> Geometry {
+    let mut applied = None;
+    let put = || {
+        applied
+            .insert(apply_geometry_once(window, saved, area))
+            .place()
+    };
+    settle(put, || place_of(window));
+    applied.expect("settle puts the window at least once")
+}
+
+fn apply_geometry_once(
+    window: &WebviewWindow,
+    saved: Option<Geometry>,
+    area: WorkArea,
+) -> Geometry {
     if window.is_maximized().unwrap_or(false) {
         let _ = window.unmaximize();
     }
@@ -383,6 +420,38 @@ fn write_cached() {
     }
 }
 
+/// Whether the window has been seen where it was to open. Showing it may change its size, which
+/// is then put right here, once.
+fn opened(window: &WebviewWindow) -> bool {
+    let Some(lock) = MEMORY.get() else {
+        return false;
+    };
+    let (opening, dragged) = {
+        let memory = lock.lock().unwrap();
+        (memory.opening, memory.user_placement_pending)
+    };
+    let Some((wanted, area)) = opening else {
+        return true;
+    };
+    let shown = Shown {
+        visible: window.is_visible().unwrap_or(false),
+        dragging: crate::windows_shell::MAIN_IN_SIZE_MOVE
+            .load(std::sync::atomic::Ordering::Relaxed),
+        changed_by_hand: dragged
+            || window.is_maximized().unwrap_or(false)
+            || window.is_fullscreen().unwrap_or(false),
+    };
+    let next = decide(shown, wanted.place(), place_of(window));
+    if next == Opening::Undecided {
+        return false;
+    }
+    lock.lock().unwrap().opening = None;
+    if next == Opening::PutBack {
+        apply_geometry(window, Some(wanted), area);
+    }
+    true
+}
+
 fn capture(window: &WebviewWindow, normalize: bool) {
     let Some(lock) = MEMORY.get() else { return };
     let suppressed = Instant::now() < lock.lock().unwrap().suspended_until;
@@ -391,6 +460,7 @@ fn capture(window: &WebviewWindow, normalize: bool) {
         || crate::pip::window_pip_is_active(window.app_handle())
         || window.is_fullscreen().unwrap_or(false)
         || window.is_minimized().unwrap_or(false)
+        || !opened(window)
     {
         return;
     }
@@ -552,6 +622,22 @@ pub fn pause_for_transition(app: &tauri::AppHandle, record_before: bool) {
     }
 }
 
+fn is_opening() -> bool {
+    MEMORY
+        .get()
+        .is_some_and(|lock| lock.lock().unwrap().opening.is_some())
+}
+
+/// Called by the native WM_SHOWWINDOW path. Being shown need not bring any other event, and a
+/// later one may be the person's own doing.
+pub fn shown(app: &tauri::AppHandle) {
+    if is_opening() {
+        if let Some(window) = app.get_webview_window("main") {
+            schedule(window);
+        }
+    }
+}
+
 pub fn install(app: &tauri::AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         return;
@@ -572,6 +658,7 @@ pub fn install(app: &tauri::AppHandle) {
     // If a user deliberately left a window partly outside a monitor, use
     // that same work area only while the display layout still matches.
     let area = restored_area(&areas, valid, frame);
+    let mut opening = None;
     let restored = if let Some(area) = area {
         let normal_position = normal_bounds_for_maximized_target(valid, area, &areas);
         let mut result = apply_geometry(&window, normal_position, area);
@@ -579,6 +666,8 @@ pub fn install(app: &tauri::AppHandle) {
             let _ = window.maximize();
             result.maximized = true;
             result.maximized_monitor = Some(area.rect());
+        } else {
+            opening = Some((result, area));
         }
         Some(result)
     } else {
@@ -590,6 +679,7 @@ pub fn install(app: &tauri::AppHandle) {
     let _ = MEMORY.set(Mutex::new(Memory {
         path,
         geometry: restored,
+        opening,
         revision: 0,
         suspended_until: Instant::now(),
         user_placement_pending: false,
@@ -599,6 +689,12 @@ pub fn install(app: &tauri::AppHandle) {
     write_cached();
     let observed = window.clone();
     window.on_window_event(move |event| match event {
+        WindowEvent::ScaleFactorChanged { .. } if is_opening() => {
+            // Tao sets the new size only after this. Waiting for `schedule` would show it.
+            let window = observed.clone();
+            tauri::async_runtime::spawn(async move { opened(&window) });
+            schedule(observed.clone());
+        }
         WindowEvent::Moved(_)
         | WindowEvent::Resized(_)
         | WindowEvent::ScaleFactorChanged { .. }
