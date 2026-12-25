@@ -26,6 +26,10 @@ function load(options: { wire?: boolean } = {}) {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
+    key: (i: number) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
   };
   const server = {
     push: async (_writes: PushWrite[]): Promise<PushResponse> => ({
@@ -37,6 +41,7 @@ function load(options: { wire?: boolean } = {}) {
     post: async (_body: { writes: PushWrite[] }): Promise<unknown> => ({ results: [] }),
   };
   const state: { docs: SyncDoc[] } = { docs: [] };
+  const account = { id: "acct" };
   const wired: Record<string, unknown> = {
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://h", HARBOR_VAULT_SYNC_BASE: "https://h" },
     "@/lib/social/client": {
@@ -62,7 +67,7 @@ function load(options: { wire?: boolean } = {}) {
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => (storage.setItem(k, v), true),
     },
-    "@/lib/theme-auth": { currentAuthor: () => ({ id: "acct" }) },
+    "@/lib/theme-auth": { currentAuthor: () => account },
     ...(options.wire ? wired : {}),
     ...(options.wire
       ? {}
@@ -127,6 +132,8 @@ function load(options: { wire?: boolean } = {}) {
     parked: require("./parked") as Parked,
     server,
     state,
+    storage,
+    account,
   };
 }
 
@@ -168,6 +175,7 @@ test("a section that is repaired takes in what the repair says and sends what it
       return repairs-- > 0 ? { b: 3 } : null;
     },
   });
+  revs.bindAccount("acct");
   state.docs = [{ key: "s1:settings", rev: 7, at: "", value: { b: 3 } }];
   await engine.runPull();
   assert.deepEqual(value, { a: 1, b: 3 });
@@ -365,4 +373,106 @@ test("signing in to an account takes its document whole", async () => {
   state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1 } }];
   await engine.runPull();
   assert.deepEqual(value, { a: 1 });
+});
+
+const accept = async (writes: PushWrite[]): Promise<PushResponse> => ({
+  serverTime: "",
+  results: writes.map((w) => ({ key: w.key, ok: true as const, rev: 50 })),
+});
+
+test("a repair that could not be written is tried again, and does not end the pull", async () => {
+  const { engine, sections, state, revs } = load();
+  let value: Record<string, unknown> = { a: 1 };
+  let fail: "refuse" | "throw" | null = "throw";
+  const agreed: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => {
+      if (fail === "throw") throw new Error("store not ready");
+      if (fail) return false;
+      value = { ...value, ...(next as object) };
+    },
+    repair: () => (agreed.length === 0 ? { b: 3 } : null),
+    agreed: (_id, doc) => void agreed.push(doc),
+  });
+  revs.bindAccount("acct");
+  state.docs = [{ key: "s1:settings", rev: 7, at: "", value: { a: 0, b: 3 } }];
+  assert.equal((await engine.runPull()).ok, true);
+  fail = "refuse";
+  await engine.runPull();
+  assert.deepEqual([value, revs.revOf("s1:settings"), agreed], [{ a: 1 }, 0, []]);
+  fail = null;
+  await engine.runPull();
+  assert.deepEqual([value, agreed], [{ a: 1, b: 3 }, [{ a: 0, b: 3 }]]);
+});
+
+test("another account gets nothing of what the last one had", async () => {
+  const { engine, sections, state, revs, queue, storage, account } = load();
+  let value: Record<string, unknown> = { a: 2 };
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    repair: () => assert.fail("a repair is for the account the changes were made in"),
+    agreed: () => storage.setItem("harbor.sync.settings.agreed.p1", "new"),
+  });
+  revs.bindAccount("acct");
+  storage.setItem("harbor.sync.settings.agreed.p1", "old");
+  storage.setItem("harbor.sync.settings.agreed.p2", "old");
+  account.id = "other";
+  state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 1 });
+  assert.equal(queue.queueSize(), 0);
+  assert.equal(storage.getItem("harbor.sync.settings.agreed.p1"), "new");
+  assert.equal(storage.getItem("harbor.sync.settings.agreed.p2"), null);
+});
+
+test("a change that was kept on a pull is sent even when nothing had queued it", async () => {
+  const { engine, sections, state, revs, queue, server } = load();
+  let value: Record<string, unknown> = { a: 2, b: 1 };
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    keep: (_id, doc) => ({ ...(doc as object), a: 2 }),
+  });
+  revs.bindAccount("acct");
+  state.docs = [{ key: "s1:settings", rev: 4, at: "", value: { b: 5, a: 1 } }];
+  await engine.runPull();
+  assert.equal(queue.queueSize(), 1);
+  server.push = accept;
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 4, value: { b: 5, a: 2 } }]);
+
+  state.docs = [{ key: "s1:settings", rev: 51, at: "", value: { a: 2, b: 6 } }];
+  await engine.runPull();
+  assert.equal(queue.queueSize(), 0, "nothing was kept, so nothing is sent");
+});
+
+test("a change made while a push is on its way is sent after it", async () => {
+  const { engine, sections, revs, queue, server } = load();
+  let value: Record<string, unknown> = { a: 1 };
+  sections.registerSection("settings", { read: () => value, write: () => true });
+  revs.markHydrated("s1:settings");
+  queue.enqueueDirty("s1:settings");
+  server.push = async (writes) => {
+    value = { a: 2 };
+    queue.enqueueDirty("s1:settings");
+    return accept(writes);
+  };
+  await engine.runPush();
+  assert.equal(queue.queueSize(), 1);
+  server.push = accept;
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 50, value: { a: 2 } }]);
+  assert.equal(queue.queueSize(), 0);
+
+  // A reset that something was chosen after.
+  queue.enqueueClear("s1:settings");
+  server.push = async (writes) => {
+    value = { a: 3 };
+    queue.enqueueDirty("s1:settings");
+    return accept(writes);
+  };
+  await engine.runPush();
+  assert.deepEqual(queue.queueEntries(), [{ key: "s1:settings" }]);
 });

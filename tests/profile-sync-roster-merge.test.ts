@@ -77,6 +77,7 @@ function device(profiles: LocalProfileLike[]) {
   };
   return {
     storage,
+    read,
     all: () => list,
     named: (name: string) => list.find((p) => p.name === name),
     edit: (name: string, patch: Partial<LocalProfileLike>) => {
@@ -286,4 +287,35 @@ test("a device updated from an earlier version keeps the change it had not sent"
   a.pull(account);
   assert.ok(a.named("Tess"));
   assert.equal(a.named("Three")?.color, "#0a84ff");
+});
+
+test("a picture chosen before the update and never sent is not read as taken off", () => {
+  const { account, a, b } = household();
+  a.edit("Three", { avatar: "/avatars/two.webp" });
+  a.read();
+  a.storage.removeItem("harbor.sync.roster.agreed");
+  b.edit("Two", { name: "Tess" });
+  b.push(account);
+  a.pull(account);
+  assert.equal(a.named("Three")?.avatar, "/avatars/two.webp");
+  a.push(account);
+  b.pull(account);
+  assert.equal(b.named("Three")?.avatar, "/avatars/two.webp");
+});
+
+test("limits whose keys come in another order are not a change", () => {
+  const { account, a, b } = household();
+  a.edit("Two", { lockedTabs: { live: true, search: true } });
+  a.push(account);
+  b.pull(account);
+  b.edit("Two", { lockedTabs: { search: true, live: true } });
+  a.edit("Two", { lockedTabs: { live: false, search: true } });
+  b.edit("Three", { color: "#0a84ff" });
+  b.push(account);
+  a.push(account);
+  b.pull(account);
+  for (const d of [a, b]) {
+    assert.deepEqual(d.named("Two")?.lockedTabs, { live: false, search: true });
+    assert.equal(d.named("Three")?.color, "#0a84ff");
+  }
 });

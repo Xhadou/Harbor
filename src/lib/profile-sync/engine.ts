@@ -10,7 +10,8 @@ import {
   resultKey,
   syncArm,
 } from "./client";
-import { ACCOUNT_KEY, removeKey } from "./keys";
+import { ACCOUNT_KEY, SETTINGS_AGREED_PREFIX, removeKey, syncKeys } from "./keys";
+import { sameValue } from "./same-value";
 import { knownSyncIds, localIdFor } from "./id-map";
 import { clearAllParked, clearParked, park, readParked } from "./parked";
 import { OWN_BACKEND_SECTIONS } from "./own-backend";
@@ -80,6 +81,7 @@ export function resetSyncState(): void {
   clearQueue();
   clearAllParked();
   clearRosterSectionState();
+  for (const key of syncKeys()) if (key.startsWith(SETTINGS_AGREED_PREFIX)) removeKey(key);
   removeKey(ACCOUNT_KEY);
   clearNotSyncing();
   patchSyncStatus({
@@ -194,13 +196,20 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     if (!adapter) continue;
     const profileId = resolveProfileId(parsed.scope, parsed.section);
     if (profileId == null) continue;
-    const repaired = adapter.repair?.(profileId, doc.value, {
-      seen: revOf(doc.key) === doc.rev,
-      queued: queueEntries().some((entry) => entry.key === doc.key),
-      agreed: (value) => matchesSent(doc.key, serialize(value)),
-    });
+    // Only within one account: what this device holds from another is not to be sent to this one.
+    const repaired = adopting
+      ? null
+      : adapter.repair?.(profileId, doc.value, {
+          seen: revOf(doc.key) === doc.rev,
+          queued: queueEntries().some((entry) => entry.key === doc.key),
+          agreed: (value) => matchesSent(doc.key, serialize(value)),
+        });
     if (repaired != null) {
-      if (adapter.write(profileId, repaired) === false) continue;
+      try {
+        if (adapter.write(profileId, repaired) === false) continue;
+      } catch {
+        continue;
+      }
       setRev(doc.key, doc.rev);
       markSent(doc.key, serialize(doc.value));
       adapter.agreed?.(profileId, doc.value);
@@ -246,6 +255,7 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     // merged result goes back up on the next flush.
     markSent(doc.key, serialize(doc.value));
     adapter.agreed?.(profileId, doc.value);
+    if (adapter.keep && !sameValue(next, doc.value)) enqueueDirty(doc.key);
     applied.add(doc.key);
   }
   return applied;
@@ -532,6 +542,15 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   park(key, mine, current.rev);
 }
 
+/** Whether the section was changed after `sent` was read from it. */
+function changedSince(sent: Prepared): boolean {
+  const key = sent.write.key;
+  if ("clear" in sent.write) return queueEntries().some((e) => e.key === key && !e.clear);
+  const adapter = sectionAdapter(sent.section);
+  const now = adapter && safeRead(adapter.read, sent.profileId);
+  return now != null && !isStructurallyEmpty(now) && serialize(now) !== sent.serialized;
+}
+
 export async function runPush(): Promise<PushOutcome> {
   const arm = syncArm();
   if (arm !== "ok") {
@@ -593,7 +612,7 @@ export async function runPush(): Promise<PushOutcome> {
         adapter?.agreed?.(entry.profileId, entry.write.value);
       }
       clearParked(key);
-      dropFromQueue(key);
+      if (!changedSince(entry)) dropFromQueue(key);
       setNotSyncing(key, false);
       accepted += 1;
       continue;

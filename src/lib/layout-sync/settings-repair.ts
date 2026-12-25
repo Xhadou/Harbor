@@ -6,7 +6,9 @@
  *
  * Once per profile, on the first pull, this device's own values are told apart and sent.
  */
+import { sameValue } from "@/lib/profile-sync/same-value";
 import type { Arriving } from "@/lib/profile-sync/types";
+import { setItemWithRecovery } from "@/lib/storage-recovery";
 
 type Fields = Record<string, unknown>;
 
@@ -14,7 +16,6 @@ const TV_COPY = "harbor.tvsettings.v1.";
 const DONE = "harbor.tvsettings.repaired.v1.";
 
 const isFields = (v: unknown): v is Fields => !!v && typeof v === "object" && !Array.isArray(v);
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** What the TV page's copy could not hold. */
 const leftOut = (v: unknown) => v === null || typeof v === "number" || isFields(v);
@@ -25,9 +26,19 @@ export function cutShort(doc: Fields, whole: Fields): boolean {
   return kinds.filter((f) => Object.hasOwn(doc, f)).length * 2 < kinds.length;
 }
 
+/** The profile's settings and the account's are in step: there is nothing left to repair. */
+export function settingsRepaired(profileId: string): void {
+  try {
+    if (localStorage.getItem(DONE + profileId)) return;
+  } catch {
+    return;
+  }
+  setItemWithRecovery(DONE + profileId, "1");
+}
+
 /**
  * What to take from the account's `doc` over this device's settings, or null when there is
- * nothing to repair. `mine` is to be sent afterwards.
+ * nothing to repair. `mine` is to be sent afterwards. Asked again until `settingsRepaired`.
  */
 export function repairSettings(
   profileId: string,
@@ -42,7 +53,6 @@ export function repairSettings(
     if (localStorage.getItem(DONE + profileId)) return null;
     last = (JSON.parse(localStorage.getItem(TV_COPY + profileId) ?? "null") as Fields | null)
       ?.settings;
-    localStorage.setItem(DONE + profileId, "1");
   } catch {
     return null;
   }
@@ -59,8 +69,8 @@ export function repairSettings(
   return Object.fromEntries(
     Object.entries(doc).filter(([f]) => {
       const held = Object.hasOwn(base, f);
-      if (held && same(mine[f], base[f])) return true;
-      return !(held && sentLast) && same(mine[f], defaults[f]);
+      if (held && sameValue(mine[f], base[f])) return true;
+      return !(held && sentLast) && sameValue(mine[f], defaults[f]);
     }),
   );
 }

@@ -1,4 +1,7 @@
+import { SETTINGS_AGREED_PREFIX } from "@/lib/profile-sync/keys";
+import { sameValue } from "@/lib/profile-sync/same-value";
 import { setItemWithRecovery } from "@/lib/storage-recovery";
+import { cutShort } from "./settings-repair";
 
 /**
  * The settings a profile and the account last both held, field by field. What this device holds
@@ -6,39 +9,45 @@ import { setItemWithRecovery } from "@/lib/storage-recovery";
  */
 type Fields = Record<string, unknown>;
 
-const AGREED = "harbor.sync.settings.agreed.";
-
 const isFields = (v: unknown): v is Fields => !!v && typeof v === "object" && !Array.isArray(v);
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 function agreedSettings(profileId: string): Fields {
   try {
-    const kept: unknown = JSON.parse(localStorage.getItem(AGREED + profileId) ?? "null");
+    const kept: unknown = JSON.parse(
+      localStorage.getItem(SETTINGS_AGREED_PREFIX + profileId) ?? "null",
+    );
     return isFields(kept) ? kept : {};
   } catch {
     return {};
   }
 }
 
-/** A document from 1.0.54 can miss fields; what was agreed about those still stands. */
+/** An older version's document can miss fields; what was agreed about those still stands. */
 export function agreeSettings(profileId: string, doc: unknown): void {
   if (!isFields(doc)) return;
   const before = agreedSettings(profileId);
+  if (cutShort(doc, before)) return;
   const next = { ...before, ...doc };
-  if (!same(before, next)) setItemWithRecovery(AGREED + profileId, JSON.stringify(next));
+  if (sameValue(before, next)) return;
+  setItemWithRecovery(SETTINGS_AGREED_PREFIX + profileId, JSON.stringify(next));
 }
 
-/** `doc`, with the settings only this device has changed since. Changed on both, `doc`'s stands. */
+/**
+ * `doc`, with the settings only this device has changed since. Changed on both, `doc`'s stands.
+ * A document cut short by 1.0.54 (settings-repair.ts) holds switches as they once were, not what
+ * someone chose, so nothing is taken from it.
+ */
 export function keepUnsent(profileId: string, mine: Fields, doc: unknown): unknown {
   if (!isFields(doc)) return doc;
   const base = agreedSettings(profileId);
+  if (Object.keys(base).length > 0 && cutShort(doc, mine)) return mine;
   return Object.fromEntries(
     Object.entries(doc).map(([field, theirs]) => {
       const onlyHere =
         Object.hasOwn(base, field) &&
         Object.hasOwn(mine, field) &&
-        same(base[field], theirs) &&
-        !same(base[field], mine[field]);
+        sameValue(base[field], theirs) &&
+        !sameValue(base[field], mine[field]);
       return [field, onlyHere ? mine[field] : theirs];
     }),
   );

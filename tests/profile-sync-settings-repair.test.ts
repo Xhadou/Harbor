@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 // @ts-expect-error Node test types are outside the browser tsconfig.
 import test from "node:test";
-import { cutShort, repairSettings } from "../src/lib/layout-sync/settings-repair.ts";
+import {
+  cutShort,
+  repairSettings,
+  settingsRepaired,
+} from "../src/lib/layout-sync/settings-repair.ts";
 
 const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 
@@ -100,7 +104,17 @@ test("it runs once, and not where the TV page never held anything", () => {
   const sent = tvCopy(OLD);
   mac(sent);
   assert.ok(repair(CHANGED, sent, true, sent));
+  assert.ok(repair(CHANGED, sent, true, sent), "until it is written");
+  settingsRepaired("p1");
   assert.equal(repair(CHANGED, sent, true, sent), null);
   mac(null);
   assert.equal(repair(CHANGED, OLD, false, OLD), null);
+});
+
+test("a group whose keys come in another order is the same group", () => {
+  const last = { ...tvCopy(OLD), hotkeys: { mute: "q", full: "f" } };
+  mac(last);
+  const doc = { ...OLD, volume: 80, hotkeys: { mute: "e", full: "g" } };
+  const mine = { ...OLD, hotkeys: { full: "f", mute: "q" } };
+  assert.deepEqual(repair(mine, doc, false, last)?.hotkeys, doc.hotkeys);
 });
