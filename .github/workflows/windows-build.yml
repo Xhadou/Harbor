@@ -267,6 +267,14 @@ jobs:
       - name: Install packages
         run: pnpm install --frozen-lockfile
 
+      - name: Cache fonts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            src-tauri/fonts/*.otf
+            src-tauri/fonts/*.ttf
+          key: fonts-${{ hashFiles('scripts/fetch-fonts.mjs') }}
+
       - name: Fetch mpv, ffmpeg, yt-dlp and fonts
         run: pnpm run setup
 
@@ -354,6 +362,14 @@ jobs:
 
       - name: Install packages
         run: pnpm install --frozen-lockfile
+
+      - name: Cache fonts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            src-tauri/fonts/*.otf
+            src-tauri/fonts/*.ttf
+          key: fonts-${{ hashFiles('scripts/fetch-fonts.mjs') }}
 
       - name: Fetch mpv, ffmpeg, yt-dlp and fonts
         run: pnpm run setup
