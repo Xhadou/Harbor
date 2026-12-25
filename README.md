@@ -66,7 +66,7 @@ the screens you watch on.
 ## What you get
 
 This is what Harbor does on the Mac. The other apps have most of it: the iPhone leaves out live TV,
-sports, watch parties and torrents, and the TV leaves out torrents.
+sports, watch parties, home servers, casting, Auto Sync and torrents, and the TV leaves out torrents.
 
 ### Watching
 
