@@ -29,14 +29,14 @@ your library, your add-ons and your watch progress together.
 > are allowed to access.
 
 <p align="center">
-  <img src="docs/media/screenshots/mac-library.png" width="900" alt="My Library in Harbor on the Mac, showing four classic film posters beside the native sidebar">
+  <img src="docs/media/screenshots/mac-movies.png" width="900" alt="The Movies page in Harbor on the Mac: a still from The Mark of Zorro behind its title, with a row of classic film posters below">
 </p>
 
 | <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Harbor on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Harbor on the Mac"> |
 | :-------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
 |                                                 Subtitles, set up your way                                                  |                                        Pick the icon you like                                         |
 
-<sub>Harbor on the Mac (React edition) with a demo library of public-domain films.</sub>
+<sub>Harbor on the Mac (Swift edition) with a demo list of public-domain films.</sub>
 
 | <img src="docs/media/screenshots/tv-title.png" alt="A title page for Nosferatu (1922) in Harbor TV"> | <img src="docs/media/screenshots/tv-settings.png" alt="Playback settings in Harbor TV"> |
 | :--------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
