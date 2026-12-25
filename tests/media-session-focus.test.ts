@@ -35,6 +35,7 @@ function fixture(
         return options.invoke?.(call) ?? Promise.resolve();
       },
     },
+    "@/lib/media-session-windows": { refusesMediaKey: () => false, staleOnWindows: () => false },
     "@/lib/player/interaction-lock": { isPlayerInteractionLocked: () => locked },
   };
   const source = readFileSync(new URL("../src/lib/media-session.ts", import.meta.url), "utf8");

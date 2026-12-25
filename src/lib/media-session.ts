@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { refusesMediaKey, staleOnWindows } from "@/lib/media-session-windows";
 import { isPlayerInteractionLocked } from "@/lib/player/interaction-lock";
 
 const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -26,6 +27,7 @@ function withdrawSession(): void {
 
 export function mediaKeyGate(): boolean {
   if (isPlayerInteractionLocked()) return false;
+  if (isTauri() && refusesMediaKey(lastState !== "", lastPlaying)) return false;
   const now = Date.now();
   if (now - lastActionAt < 350) return false;
   lastActionAt = now;
@@ -69,7 +71,7 @@ export function updateMediaControls(
     } else if (playing) {
       const elapsed = (now - lastPositionAt) / 1000;
       const expected = lastPositionSec + elapsed;
-      if (Math.abs(pos - expected) > 1.2) {
+      if (Math.abs(pos - expected) > 1.2 || staleOnWindows(now - lastPositionAt)) {
         positionDrift = true;
       }
     } else {

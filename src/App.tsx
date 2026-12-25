@@ -30,6 +30,7 @@ import {
   updateMediaServerConnection,
 } from "@/lib/media-server/connections";
 import { synchronizeMediaServer } from "@/lib/media-server/sync";
+import { startMediaSessionWindowTracking } from "@/lib/media-session-windows";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { useOverlayPinned } from "@/lib/overlay-pin";
 import { isHarborDesktop, isMobileWeb, isRemoteRoute } from "@/lib/platform";
@@ -692,6 +693,7 @@ function NuvioSyncLoopRunner() {
 
 function IdleAwayRunner() {
   useEffect(() => startIdleAway(), []);
+  useEffect(() => startMediaSessionWindowTracking(), []);
   return null;
 }
 
