@@ -67,35 +67,35 @@ struct PrimaryTests {
     @Test func signInsMoveWithTheRoleAndAreNeverCopied() async throws {
         let (vault, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add(named("Tiya", list))))
-        let (sam, tiya) = (list[0], list[1])
+        list = try #require(done(await edits.add(named("Nora", list))))
+        let (sam, nora) = (list[0], list[1])
         let main = sam.syncId
         let trackers = Trackers(store: store, secrets: secrets, version: "test", primary: { main })
         let trakt = TrackerSession(access: "acc", refresh: "ref", expiresAt: 2_000_000_000_000, username: "sam")
         let simkl = TrackerSession(access: "s1", refresh: "r1", expiresAt: 2_000_000_000_000, username: "sam")
-        let hers = TrackerSession(access: "s2", refresh: "r2", expiresAt: 2_000_000_000_000, username: "tiya")
+        let hers = TrackerSession(access: "s2", refresh: "r2", expiresAt: 2_000_000_000_000, username: "nora")
         await trackers.save(sam.syncId, .trakt, trakt)
         await trackers.save(sam.syncId, .simkl, simkl)
-        await trackers.setSource(tiya.syncId, Tracker.simkl.key, "own")
-        await trackers.save(tiya.syncId, .simkl, hers)
+        await trackers.setSource(nora.syncId, Tracker.simkl.key, "own")
+        await trackers.save(nora.syncId, .simkl, hers)
         #expect(try await vault.writeSealedSetting(sam.syncId, "tmdbKey", "household"))
         #expect(await edits.setPrivilege("canAddProfiles", true, active: sam, profiles: list))
 
         // Only the primary may, and never to itself.
         #expect(await edits.makePrimary(sam, trackers: trackers, active: sam, profiles: list) == .ignored)
-        #expect(await edits.makePrimary(tiya, trackers: trackers, active: tiya, profiles: list) == .ignored)
-        let after = try #require(done(await edits.makePrimary(tiya, trackers: trackers, active: sam, profiles: list)))
-        #expect(after.first(where: \.isPrimary)?.syncId == tiya.syncId)
-        #expect(await vault.sealedSetting(tiya.syncId, "tmdbKey") == "household")
+        #expect(await edits.makePrimary(nora, trackers: trackers, active: nora, profiles: list) == .ignored)
+        let after = try #require(done(await edits.makePrimary(nora, trackers: trackers, active: sam, profiles: list)))
+        #expect(after.first(where: \.isPrimary)?.syncId == nora.syncId)
+        #expect(await vault.sealedSetting(nora.syncId, "tmdbKey") == "household")
         #expect(await edits.privileges(after)["canAddProfiles"])
 
-        let now = Trackers(store: store, secrets: secrets, version: "test", primary: { tiya.syncId })
+        let now = Trackers(store: store, secrets: secrets, version: "test", primary: { nora.syncId })
         // Trakt was the household's: hers now, and Sam goes on with it through her.
         #expect(await now.entries(sam.syncId)[Tracker.trakt.key]?.v == nil)
-        #expect(await now.session(tiya.syncId, .trakt)?.username == "sam")
+        #expect(await now.session(nora.syncId, .trakt)?.username == "sam")
         #expect(await now.session(sam.syncId, .trakt)?.username == "sam")
         // Simkl each had of their own, and each keeps it.
-        #expect(await now.session(tiya.syncId, .simkl)?.username == "tiya")
+        #expect(await now.session(nora.syncId, .simkl)?.username == "nora")
         #expect(await now.session(sam.syncId, .simkl)?.username == "sam")
         #expect(await now.source(sam.syncId, "tmdbKey") == "primary")
     }
@@ -103,24 +103,24 @@ struct PrimaryTests {
     @Test func anImportAddsAndNeverTakesAway() async throws {
         let (vault, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add(named("Tiya", list))))
-        let (sam, tiya) = (list[0].syncId, list[1].syncId)
+        list = try #require(done(await edits.add(named("Nora", list))))
+        let (sam, nora) = (list[0].syncId, list[1].syncId)
         #expect(try await vault.recordWatched(sam, id: "tt1", season: nil, episode: nil))
         #expect(try await vault.recordWatched(sam, id: "tt2", season: 1, episode: 2))
-        #expect(try await vault.recordWatched(tiya, id: "tt3", season: nil, episode: nil))
-        #expect(try await vault.copy(from: sam, to: tiya, [.watched]))
-        let marks = await vault.watchedMarks(tiya), sams = await vault.watchedMarks(sam)
+        #expect(try await vault.recordWatched(nora, id: "tt3", season: nil, episode: nil))
+        #expect(try await vault.copy(from: sam, to: nora, [.watched]))
+        let marks = await vault.watchedMarks(nora), sams = await vault.watchedMarks(sam)
         #expect(marks.movies == ["tt1", "tt3"] && marks.episodes == sams.episodes && !marks.episodes.isEmpty)
         #expect(await vault.watchedMarks(sam).movies == ["tt1"])
-        #expect(try await vault.copy(from: sam, to: tiya, [.watchlist]))
+        #expect(try await vault.copy(from: sam, to: nora, [.watchlist]))
     }
 
     /// A profile with a Stremio login has its marks and places there, not in its vault.
     @Test func whatStremioKeepsIsCopiedToo() async throws {
         let (vault, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add(named("Tiya", list))))
-        let (sam, tiya) = (list[0].syncId, list[1].syncId), day = "2026-12-01T10:00:00.000Z"
+        list = try #require(done(await edits.add(named("Nora", list))))
+        let (sam, nora) = (list[0].syncId, list[1].syncId), day = "2026-12-01T10:00:00.000Z"
         let videos = (1...3).map { Video(id: "tt2:1:\($0)", season: 1, episode: $0, released: "2020-01-0\($0)T00:00:00.000Z") }
         let library = [
             LibItem(id: "tt1", name: "Film", type: "movie", removed: true, state: LibState(flaggedWatched: 1, lastWatched: day)),
@@ -130,11 +130,11 @@ struct PrimaryTests {
         ]
         #expect(ProfileCopy.ticked(library).map(\.id) == ["tt2", "tt4"])
         let all = ProfileCopy.history(library, [.watched, .places], episodes: ["tt2": videos]) { _ in nil }
-        #expect(try await vault.copy(from: sam, to: tiya, [.watched, .places], elsewhere: all))
-        let marks = await vault.watchedMarks(tiya)
+        #expect(try await vault.copy(from: sam, to: nora, [.watched, .places], elsewhere: all))
+        let marks = await vault.watchedMarks(nora)
         #expect(marks.movies == ["tt1"] && marks.episodes == ["tt2|1|1", "tt2|1|2"])
-        #expect(await vault.privateContinue(tiya) { _ in nil }.map(\.id) == ["tt2"])
-        #expect(await vault.keptPlaces(tiya).place(["tt2"], SeasonEpisode(season: 1, episode: 3))?.ms == 600_000)
+        #expect(await vault.privateContinue(nora) { _ in nil }.map(\.id) == ["tt2"])
+        #expect(await vault.keptPlaces(nora).place(["tt2"], SeasonEpisode(season: 1, episode: 3))?.ms == 600_000)
         #expect(await vault.watchedMarks(sam).movies.isEmpty)
         #expect(ProfileCopy.history(library, [.settings], episodes: [:]) { _ in nil }.isEmpty)
     }

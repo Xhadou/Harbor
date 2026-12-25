@@ -12,7 +12,7 @@ import org.junit.Test
 class RosterShareTest {
     private val roster = Parser.parseToJsonElement(
         """{"profiles":[{"syncId":"main","name":"Mum","isPrimary":true,"updatedAt":1},""" +
-            """{"syncId":"kid","name":"Tiya","shareStremioWith":"main","kid":null,"updatedAt":2}],"v":3}""",
+            """{"syncId":"kid","name":"Nora","shareStremioWith":"main","kid":null,"updatedAt":2}],"v":3}""",
     ).jsonObject
 
     private fun profile(v: JsonObject, id: String) = v["profiles"]!!.jsonArray.first { it.jsonObject["syncId"]!!.jsonPrimitive.content == id }.jsonObject
@@ -22,7 +22,7 @@ class RosterShareTest {
         val kid = profile(next, "kid")
         assertEquals(JsonNull, kid["shareStremioWith"])
         assertEquals(99L, kid["updatedAt"]!!.jsonPrimitive.content.toLong())
-        assertEquals("Tiya", kid["name"]!!.jsonPrimitive.content)
+        assertEquals("Nora", kid["name"]!!.jsonPrimitive.content)
         assertEquals(profile(roster, "main"), profile(next, "main"))
         assertEquals(roster["v"], next["v"])
     }

@@ -26,8 +26,8 @@ struct AccountEditsTests {
         #expect(first.map(\.name) == ["Sam"] && first[0].isPrimary)
         // An account that has profiles after all gets none added.
         #expect(done(await edits.firstProfile())?.count == 1)
-        let two = try #require(done(await edits.add(named("Tiya", first))))
-        #expect(two.map(\.name) == ["Sam", "Tiya"])
+        let two = try #require(done(await edits.add(named("Nora", first))))
+        #expect(two.map(\.name) == ["Sam", "Nora"])
         #expect(two[1].color != two[0].color)
         #expect(await edits.add(named("   ", two)) == .refused("Couldn't change that profile. It may have changed on another device."))
     }
@@ -77,7 +77,7 @@ struct AccountEditsTests {
     @Test func onlyTheRightProfilesMayRemoveOrDelete() async throws {
         let (_, _, _, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add(named("Tiya", list))))
+        list = try #require(done(await edits.add(named("Nora", list))))
         #expect(await edits.remove(list[0], active: list[1], profiles: list) == .ignored)
         #expect(await edits.deleteAccount(password: "correct horse", active: list[1], profiles: list) == .ignored)
         // The primary can't remove itself, nor the profile that is on.
@@ -88,14 +88,14 @@ struct AccountEditsTests {
     @Test func privilegesFollowThePrimarysSettings() async throws {
         let (_, _, settings, edits) = try await setup()
         var list = try #require(done(await edits.firstProfile()))
-        list = try #require(done(await edits.add(named("Tiya", list))))
-        let (main, tiya) = (list[0], list[1])
+        list = try #require(done(await edits.add(named("Nora", list))))
+        let (main, nora) = (list[0], list[1])
         #expect(await edits.privileges(list) == .default)
-        #expect(await !edits.allows(.addProfiles, active: tiya, profiles: list))
+        #expect(await !edits.allows(.addProfiles, active: nora, profiles: list))
         // Only who may change permissions does.
-        #expect(await !edits.setPrivilege("canAddProfiles", true, active: tiya, profiles: list))
+        #expect(await !edits.setPrivilege("canAddProfiles", true, active: nora, profiles: list))
         #expect(await edits.setPrivilege("canAddProfiles", true, active: main, profiles: list))
-        #expect(await edits.allows(.addProfiles, active: tiya, profiles: list))
+        #expect(await edits.allows(.addProfiles, active: nora, profiles: list))
         let sent = try #require(await settings.read(main.syncId)?[SecondaryPrivileges.setting])
         #expect(sent["canAddProfiles"] == true && sent["canSignOutRoot"] == false)
         #expect(store.string("privileges.acct-1") != nil)

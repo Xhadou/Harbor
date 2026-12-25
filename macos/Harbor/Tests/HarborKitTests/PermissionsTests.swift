@@ -5,7 +5,7 @@ struct PermissionsTests {
     private let primary = Profile(syncId: "main", name: "Mum", color: "#7dd3fc", isPrimary: true)
     private let sharing = Profile(syncId: "dev", name: "Dev", color: "#60a5fa", isPrimary: false, shareWith: "main")
     private let ownLogin = Profile(syncId: "ana", name: "Ana", color: "#a78bfa", isPrimary: false)
-    private let kid = Profile(syncId: "riya", name: "Riya", color: "#f472b6", isPrimary: false, shareWith: "main", kid: true)
+    private let kid = Profile(syncId: "rosa", name: "Rosa", color: "#f472b6", isPrimary: false, shareWith: "main", kid: true)
 
     @Test func secondaryHidesManagement() {
         let p = SecondaryPrivileges.default

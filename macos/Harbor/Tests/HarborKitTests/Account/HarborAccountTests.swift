@@ -161,7 +161,7 @@ struct HarborAccountTests {
         #expect(try await account.editRoster { addProfile($0, syncId: "main", name: "Sam", colour: "#7dd3fc", avatar: nil, now: 1) }?.map(\.syncId) == ["main"])
         // Another device adds one meanwhile; the next edit lands on top of it.
         var theirs = harbor.docs.value("account:profiles")!.object!
-        theirs = addProfile(theirs, syncId: "kid", name: "Tiya", colour: "#60a5fa", avatar: nil, now: 2)!
+        theirs = addProfile(theirs, syncId: "kid", name: "Nora", colour: "#60a5fa", avatar: nil, now: 2)!
         theirs["fromANewerMac"] = "kept"
         harbor.docs.put("account:profiles", rev: 5, .object(theirs))
         let calls = Locked(0)
@@ -169,10 +169,10 @@ struct HarborAccountTests {
             calls.withLock { $0 += 1 }
             return renameProfile(v, syncId: "main", name: "Samuel", now: 3)
         }
-        #expect(list?.map(\.name) == ["Samuel", "Tiya"])
+        #expect(list?.map(\.name) == ["Samuel", "Nora"])
         #expect(calls.withLock { $0 } == 1)
         #expect(harbor.docs.value("account:profiles")?["fromANewerMac"] == "kept")
-        #expect(account.cachedRoster().map(\.name) == ["Samuel", "Tiya"])
+        #expect(account.cachedRoster().map(\.name) == ["Samuel", "Nora"])
         // A refused edit sends nothing.
         #expect(try await account.editRoster { _ in nil } == nil)
 

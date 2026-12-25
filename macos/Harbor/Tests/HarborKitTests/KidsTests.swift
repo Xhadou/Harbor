@@ -20,7 +20,7 @@ struct KidsTests {
     }
 
     @Test func leavingAKidProfileWithAParentPinAsksForIt() {
-        let kid = profile("tiya", kid: true)
+        let kid = profile("nora", kid: true)
         let mum = profile("mum", kid: false)
         #expect(needsParentPin(from: kid, to: mum, held: true))
         #expect(!needsParentPin(from: kid, to: kid, held: true), "staying")
@@ -31,7 +31,7 @@ struct KidsTests {
 
     @Test func theRosterCarriesTheDailyLimit() throws {
         let roster = parseRoster(.object(json(
-            #"{"profiles":[{"syncId":"k","name":"Tiya","kid":{"age":7,"curfewMinutes":60}},{"syncId":"m","name":"Mum","kid":null,"lockedTabs":{"anime":true,"movies":false}},{"syncId":"f","name":"Ria","kid":{"age":9,"curfewMinutes":null}}]}"#
+            #"{"profiles":[{"syncId":"k","name":"Nora","kid":{"age":7,"curfewMinutes":60}},{"syncId":"m","name":"Mum","kid":null,"lockedTabs":{"anime":true,"movies":false}},{"syncId":"f","name":"Ria","kid":{"age":9,"curfewMinutes":null}}]}"#
         )))
         #expect(roster.map(\.kid) == [true, false, true])
         #expect(roster.map(\.curfewMinutes) == [60, nil, nil])

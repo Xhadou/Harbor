@@ -12,7 +12,7 @@ class PermissionsTest {
     private val primary = TvProfile("main", "Mum", null, "#7dd3fc", isPrimary = true)
     private val sharing = TvProfile("dev", "Dev", null, "#60a5fa", isPrimary = false, shareWith = "main")
     private val ownLogin = TvProfile("ana", "Ana", null, "#a78bfa", isPrimary = false)
-    private val kid = TvProfile("riya", "Riya", null, "#f472b6", isPrimary = false, shareWith = "main", kid = true)
+    private val kid = TvProfile("rosa", "Rosa", null, "#f472b6", isPrimary = false, shareWith = "main", kid = true)
 
     @Test fun secondaryHidesManagement() {
         val p = SecondaryPrivileges.Default
