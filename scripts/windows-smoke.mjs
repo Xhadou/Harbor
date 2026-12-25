@@ -11,7 +11,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LIMIT_MS = 300_000;
+const LIMIT_MS = 420_000;
 const PLAYING = [
   "play",
   "resize",

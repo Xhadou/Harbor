@@ -290,74 +290,67 @@ pub(super) async fn try_scroll_bar(
     Ok(())
 }
 
-/// What the page hears of the press, and under which conditions the scroll bar is found: on this
-/// page or a plain one, with and without what Harbor lays over it.
+/// Under which conditions the scroll bar is found. Every try but the marked ones starts with the
+/// page loaded anew, so that one can't carry over to the next.
 async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
-    const PREPARE: &str = r#"(() => {
-      window.heard = [];
-      for (const type of ["pointerdown", "mousedown", "pointerup", "pointercancel", "lostpointercapture", "scroll"])
-        window.addEventListener(type, (e) => {
-          const note = [type, String(e.target?.className ?? "").slice(0, 40), e.clientX, e.clientY];
-          window.heard.push(note);
-          setTimeout(() => note.push(e.defaultPrevented), 0);
-        }, true);
-      const page = document.querySelector("[data-sign-in-page]");
-      const plain = document.createElement("div");
-      plain.className = "plain";
-      plain.style.cssText = "position:fixed;inset:0;z-index:235;overflow-y:auto;background:#222";
-      plain.innerHTML = "<div style='height:774px'>plain</div>";
-      document.body.append(plain);
-      window.arrange = (how) => {
-        const show = (e, on) => (e.style.display = on ? "" : "none");
-        show(plain, how.includes("plain"));
-        plain.style.right = how.includes("inset") ? "100px" : "0";
-        show(page, !how.includes("plain"));
-        show(document.querySelector(".window-edges"), !how.includes("no-edges"));
-        show(document.querySelector(".windows-shell"), !how.includes("no-shell"));
-        page.toggleAttribute("data-tauri-drag-region", !how.includes("no-drag"));
-        for (const e of [plain, page]) {
-          e.style.scrollbarWidth = how.includes("wide") ? "auto" : "";
-          e.style.scrollbarColor = how.includes("wide") ? "silver transparent" : "";
-          e.scrollTop = 0;
-        }
-      };
-      return document.elementsFromPoint(innerWidth - 6, innerHeight * 0.6)
-        .map((e) => `${e.tagName}.${String(e.className).slice(0, 60)}`);
-    })()"#;
-    const TRIES: [&str; 9] = [
-        "as-it-is",
-        "plain",
-        "plain-inset",
-        "plain-wide",
-        "no-edges",
-        "no-shell",
-        "no-drag",
-        "wide",
-        "plain-wide-no-shell",
+    const OVER: &str = r#"[...document.querySelectorAll("body *")].filter((e) => {
+        const box = e.getBoundingClientRect();
+        return box.left <= innerWidth - 6 && box.right > innerWidth - 6 && box.top < 367 && box.bottom > 367;
+      }).map((e) => {
+        const s = getComputedStyle(e);
+        return [e.tagName, String(e.className?.baseVal ?? e.className).slice(0, 50), s.position, s.zIndex,
+          s.pointerEvents, s.opacity, s.visibility, s.willChange, s.transform, s.backdropFilter].join("|");
+      })"#;
+    const RELOAD: &str = "location.reload()";
+    const WAIT: &str = "";
+    const HIDE: &str = "window.hide = (...names) => names.forEach((name) =>
+        document.querySelectorAll(name).forEach((e) => (e.style.display = 'none')));";
+    let tries = [
+        ("first", None, ""),
+        ("reloaded", Some(RELOAD), ""),
+        ("waited", Some(WAIT), ""),
+        (
+            "edges-off-and-on",
+            Some(RELOAD),
+            "hide('.window-edges'); setTimeout(() => (document.querySelector('.window-edges').style.display = ''), 200)",
+        ),
+        ("no-edges", Some(RELOAD), "hide('.window-edges')"),
+        ("no-east-edge", Some(RELOAD), "hide('.window-edges > :nth-child(4)')"),
+        ("no-buttons", Some(RELOAD), "hide('.window-buttons')"),
+        ("no-pane", Some(RELOAD), "hide('.shell-pane', '.shell-buttons')"),
+        (
+            "edges-in-one",
+            Some(RELOAD),
+            "document.querySelectorAll('.window-edges > *').forEach((e) => (e.style.willChange = 'auto'))",
+        ),
     ];
-    eprintln!("[harbor::smoke] at the bar: {}", hands.asks(PREPARE).await?);
-    for name in TRIES {
+    for (name, start, change) in tries {
+        if let Some(start) = start {
+            hands.window.eval(start).map_err(text)?;
+            let pause = if start.is_empty() { 25 } else { 7 };
+            tokio::time::sleep(Duration::from_secs(pause)).await;
+        }
         hands
             .window
-            .eval(format!("arrange('{name}')"))
+            .eval(format!("{HIDE} {change}"))
             .map_err(text)?;
         tokio::time::sleep(ANSWER).await;
-        hands.scroll().await?;
-        hands.scroll().await?;
-        hands.scroll().await?;
+        for _ in 0..3 {
+            hands.scroll().await?;
+        }
         let from = hands.scroll_bar().await?.top;
         let place = hands.rest_on_scroll_bar(6.0).await?;
-        let photo = super::run::photo(hands.window)?;
-        super::run::save(&photo, &out.join(format!("bar-{name}-soon.png")))?;
-        // Long enough for any widening, before the press.
         tokio::time::sleep(ANSWER * 2).await;
         let photo = super::run::photo(hands.window)?;
         super::run::save(&photo, &out.join(format!("bar-{name}.png")))?;
         hands.drag(place, (0, -60)).await?;
         let to = hands.scroll_bar().await?.top;
-        let heard = hands.asks("JSON.stringify(window.heard.splice(0))").await?;
-        eprintln!("[harbor::smoke] {name} at {place:?}: {from:.0} to {to:.0}, {heard}");
+        eprintln!("[harbor::smoke] {name} at {place:?}: {from:.0} to {to:.0}");
+        let over = hands.asks(OVER).await?;
+        eprintln!("[harbor::smoke]   over it: {over}");
     }
+    hands.window.eval(RELOAD).map_err(text)?;
+    tokio::time::sleep(Duration::from_secs(7)).await;
     Ok(())
 }
 
