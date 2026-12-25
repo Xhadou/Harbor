@@ -59,7 +59,16 @@ test("the native side is asked for the window and for nothing that could go out"
   const allowed = ["harbor_page_started", "plugin:event|listen", "plugin:window|set_title"];
   for (const cmd of allowed) await invoke(cmd);
   assert.deepEqual(
-    reached,
+    reached.splice(0),
     allowed.map((cmd) => `native ${cmd}`),
   );
+});
+
+test("a native command gets through on Windows, where it is sent as a web request", async () => {
+  await page.fetch("http://ipc.localhost/plugin%3Awindow%7Cset_title", { method: "POST" });
+  assert.deepEqual(reached.splice(0), ["page http://ipc.localhost/plugin%3Awindow%7Cset_title"]);
+  for (const url of ["http://ipc.localhost.example.com/x", "http://localhost/x"]) {
+    assert.equal((await page.fetch(url)).status, 404, url);
+  }
+  assert.deepEqual(reached, []);
 });

@@ -17,6 +17,9 @@ declare global {
   }
 }
 
+/** On Windows this is how Tauri itself carries a command, one `ALLOWED` has already let through. */
+const TAURI_ORIGIN = "http://ipc.localhost";
+
 const isWeb = (url: URL) => url.protocol === "http:" || url.protocol === "https:";
 
 /** Where a request is really going: the preview server passes some on under `/api-proxy`. */
@@ -37,7 +40,8 @@ function answerPageRequests(): void {
   const original = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const url = destination(input instanceof Request ? input.url : String(input));
-    if (!isWeb(url) || url.origin === window.location.origin) return original(input, init);
+    const own = url.origin === window.location.origin || url.origin === TAURI_ORIGIN;
+    if (!isWeb(url) || own) return original(input, init);
     const body = input instanceof Request ? await input.clone().text() : init?.body;
     const reply = local(url, typeof body === "string" ? body : "");
     return new Response(reply.body, {

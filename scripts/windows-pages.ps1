@@ -15,9 +15,10 @@ $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 
-Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 Add-Type @'
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 public static class Pages {
@@ -29,6 +30,30 @@ public static class Pages {
     IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)]
   static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+  static extern int GetClassName(IntPtr window, StringBuilder text, int size);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+  delegate bool Visit(IntPtr window, IntPtr extra);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Visit visit, IntPtr extra);
+  public static string Class(IntPtr window) {
+    var text = new StringBuilder(256);
+    GetClassName(window, text, text.Capacity);
+    return text.ToString();
+  }
+  public static uint Owner(IntPtr window) {
+    uint process;
+    GetWindowThreadProcessId(window, out process);
+    return process;
+  }
+  public static IntPtr[] Visible() {
+    var found = new List<IntPtr>();
+    EnumWindows((window, extra) => {
+      if (IsWindowVisible(window)) found.Add(window);
+      return true;
+    }, IntPtr.Zero);
+    return found.ToArray();
+  }
   public static string Title(IntPtr window) {
     var text = new StringBuilder(256);
     GetWindowText(window, text, text.Capacity);
@@ -37,6 +62,41 @@ public static class Pages {
 }
 '@
 [void][Pages]::SetProcessDPIAware()
+
+# Harbor's own window: the largest one it shows. A debug build can have a console as well, which
+# Windows counts as the program's.
+function Find-Window([int] $Process) {
+  $best = [IntPtr]::Zero
+  $most = 100 * 100
+  foreach ($window in [Pages]::Visible()) {
+    if ([Pages]::Owner($window) -ne $Process -or [Pages]::Class($window) -like '*Console*') { continue }
+    $rect = New-Object Pages+Rect
+    [void][Pages]::GetWindowRect($window, [ref] $rect)
+    $area = ($rect.Right - $rect.Left) * ($rect.Bottom - $rect.Top)
+    if ($area -gt $most) { $best = $window; $most = $area }
+  }
+  return $best
+}
+
+# What there is to see when nothing happens: every window, and the whole screen.
+function Save-Scene {
+  foreach ($window in [Pages]::Visible()) {
+    $rect = New-Object Pages+Rect
+    [void][Pages]::GetWindowRect($window, [ref] $rect)
+    $place = "$($rect.Left),$($rect.Top) to $($rect.Right),$($rect.Bottom)"
+    Write-Host "window of $([Pages]::Owner($window)), $([Pages]::Class($window)), $place, '$([Pages]::Title($window))'"
+  }
+  $bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $screen = New-Object Drawing.Bitmap $bounds.Width, $bounds.Height
+  $canvas = [Drawing.Graphics]::FromImage($screen)
+  try {
+    $canvas.CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
+    $screen.Save((Join-Path $Out 'stuck.png'), [Drawing.Imaging.ImageFormat]::Png)
+  } finally {
+    $canvas.Dispose()
+    $screen.Dispose()
+  }
+}
 
 # The window as it stands on the screen, so also what Windows itself puts together.
 function Get-Picture([IntPtr] $Window) {
@@ -70,7 +130,7 @@ function Get-Spread([Drawing.Bitmap] $Picture) {
 
 $problems = @()
 $taken = @()
-$harbor = Start-Process $Exe -PassThru -RedirectStandardError (Join-Path $Out 'harbor.log')
+$harbor = Start-Process $Exe -PassThru -NoNewWindow -RedirectStandardError (Join-Path $Out 'harbor.log')
 try {
   $window = [IntPtr]::Zero
   $last = ''
@@ -81,10 +141,12 @@ try {
     $harbor.Refresh()
     if ($harbor.HasExited) { throw "Harbor ended by itself with code $($harbor.ExitCode)" }
     if (((Get-Date) - $since).TotalSeconds -gt $patience) {
+      Write-Host "Harbor is $($harbor.Id), its window '$([Pages]::Title($window))'"
+      try { Save-Scene } catch { Write-Host "no picture of the screen: $_" }
       throw "nothing new for $patience s after '$last'"
     }
     if ($window -eq [IntPtr]::Zero) {
-      $window = $harbor.MainWindowHandle
+      $window = Find-Window $harbor.Id
       if ($window -eq [IntPtr]::Zero) { continue }
       # In front of everything, or the picture shows what covers it.
       [void][Pages]::SetWindowPos($window, [IntPtr](-1), 0, 0, 0, 0, 0x0003)
