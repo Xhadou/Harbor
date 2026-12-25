@@ -2,7 +2,14 @@ import { setItemWithRecovery } from "@/lib/storage-recovery";
 import { readJson, removeKey } from "./keys";
 import { clearIdMap, dropLocalMapping, readIdMap, setMappings } from "./id-map";
 import { applyRoster, readLocalRoster, readStashedRoster, rosterWired } from "./roster-store";
-import { buildRosterValue, newSyncId, parseRoster, planRoster, toWire } from "./roster";
+import {
+  buildRosterValue,
+  mergeRoster,
+  newSyncId,
+  parseRoster,
+  planRoster,
+  toWire,
+} from "./roster";
 import { registerSection } from "./sections";
 import type { RosterValue, WireProfile } from "./types";
 
@@ -11,9 +18,21 @@ const TOMBSTONE_KEY = "harbor.sync.tombstones";
 // stamps for unchanged profiles, which is what keeps the section's serialization stable
 // between reads and lets the engine's sent-hash suppress the re-push loop.
 const KNOWN_KEY = "harbor.sync.roster.known";
+// The last roster the account and this device both held. Unlike the one above it never
+// includes a change that is still to be sent, so it tells such a change from an old value.
+const AGREED_KEY = "harbor.sync.roster.agreed";
 
 function knownRoster(): WireProfile[] {
   return readJson<WireProfile[]>(KNOWN_KEY, []);
+}
+
+/** Earlier versions kept no such copy; the last roster read here is the nearest to it. */
+function agreedRoster(): WireProfile[] {
+  return readJson<WireProfile[] | null>(AGREED_KEY, null) ?? knownRoster();
+}
+
+function rememberAgreed(list: WireProfile[]): void {
+  setItemWithRecovery(AGREED_KEY, JSON.stringify(list));
 }
 
 function rememberRoster(list: WireProfile[]): void {
@@ -67,6 +86,7 @@ export function noteProfileDeleted(localId: string): void {
 export function clearRosterSectionState(): void {
   removeKey(TOMBSTONE_KEY);
   removeKey(KNOWN_KEY);
+  removeKey(AGREED_KEY);
   clearIdMap();
 }
 
@@ -119,11 +139,13 @@ function mintMissingSyncIds(localIds: string[]): void {
  * believing it is in step with a roster it never adopted.
  */
 function writeRosterValue(_profileId: string, value: unknown): boolean {
-  const server = parseRoster(value);
+  const arrived = parseRoster(value);
+  const mine = buildRosterValue(readLocalRoster(), readIdMap(), tombstones(), knownRoster());
+  const server = mergeRoster(agreedRoster(), mine.profiles, arrived);
   writeTombstones(server.filter((p) => p.deletedAt != null));
   // Adopt their stamps as well as their content, so the next read does not decide every
   // profile changed and push the whole roster straight back at them.
-  rememberRoster(server);
+  rememberRoster(arrived);
   const plan = planRoster({
     local: readLocalRoster(),
     server,
@@ -145,6 +167,7 @@ function writeRosterValue(_profileId: string, value: unknown): boolean {
   const applied = applyRoster({ ...plan.apply, syncIdByLocalId: withNew });
   if (!applied) return false;
   setMappings(withNew);
+  rememberAgreed(arrived);
   firstPullPending = false;
   return true;
 }
@@ -156,5 +179,9 @@ function writeRosterValue(_profileId: string, value: unknown): boolean {
  * (adopt theirs, push the profiles they do not have) where two row orderings do not.
  */
 export function registerRosterSection(): void {
-  registerSection("profiles", { read: readRosterValue, write: writeRosterValue });
+  registerSection("profiles", {
+    read: readRosterValue,
+    write: writeRosterValue,
+    accepted: (_profileId, value) => rememberAgreed(parseRoster(value)),
+  });
 }
