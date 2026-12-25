@@ -96,8 +96,8 @@ enum DownloadRoom {
     }
 
     /// What iOS would make free for something the person asked for.
-    static func free() -> Int64 {
-        if let said = ProcessInfo.processInfo.environment["HARBOR_DEV_FREE"].flatMap(Int64.init) { return said }
+    static func free(_ environment: [String: String] = HarborEnvironment.current) -> Int64 {
+        if let said = environment["HARBOR_DEV_FREE"].flatMap(Int64.init) { return said }
         // Not a URL that is kept: that one would go on saying what it said first.
         return (try? URL.applicationSupportDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? .max
     }

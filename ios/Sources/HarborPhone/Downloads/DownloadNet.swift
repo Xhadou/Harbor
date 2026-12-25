@@ -1,4 +1,5 @@
 import Foundation
+import HarborKit
 import Network
 import Observation
 
@@ -19,13 +20,15 @@ final class DownloadNet {
     private init() {
         way = .wifi
         // For test runs: "none", "mobile" or "wifi", whatever the simulator has.
-        if let said = ProcessInfo.processInfo.environment["HARBOR_DEV_NET"].flatMap(Way.init) { way = said; return }
+        if let said = Self.said(HarborEnvironment.current) { way = said; return }
         monitor.pathUpdateHandler = { path in
             let way = path.status == .satisfied ? path.usesInterfaceType(.cellular) ? Way.mobile : .wifi : .none
             Task { @MainActor in if DownloadNet.shared.way != way { DownloadNet.shared.way = way } }
         }
         monitor.start(queue: .global(qos: .utility))
     }
+
+    nonisolated static func said(_ environment: [String: String]) -> Way? { environment["HARBOR_DEV_NET"].flatMap(Way.init) }
 
     nonisolated static func wait(_ way: Way, mobile allowed: Bool) -> Wait? {
         switch way {
