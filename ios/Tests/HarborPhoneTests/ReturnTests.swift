@@ -144,6 +144,18 @@ struct ReturningTests {
         #expect(told.read == 3)
     }
 
+    /// On a train the network comes and goes while the film itself reconnects.
+    @Test func theNetworksReturnAsksNothingBesideAFilm() async {
+        let r = returning()
+        told.may = false
+        for _ in 0..<3 { r.online(); await hours.pass(.seconds(60)) }
+        #expect(told.read == 0)
+        told.may = true
+        r.resumes()
+        await hours.pass(.seconds(1))
+        #expect(told.read == 1)
+    }
+
     /// iOS made the app for a download, hours before anybody opened it.
     @Test func startedInTheBackgroundItIsOpenedTheFirstTime() async {
         let r = returning(front: false)

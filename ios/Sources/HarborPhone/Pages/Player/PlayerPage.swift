@@ -44,12 +44,15 @@ struct PlayerPage: View {
     }
 
     private func go() async {
-        await fade(0.28) { keeper.filmSeen = false }
-        await turned(false)
-        await fade(0.32) { black = false }
-        guard !Task.isCancelled else { return }
+        guard await Self.through({ await fade(0.28) { keeper.filmSeen = false } }, { await turned(false) }, { await fade(0.32) { black = false } }) else { return }
         keeper.pageUp = false
         gone()
+    }
+
+    /// One step after another. Called off, as when the film is asked back, it does none of those left: false.
+    static func through(_ steps: @MainActor () async -> Void...) async -> Bool {
+        for step in steps where !Task.isCancelled { await step() }
+        return !Task.isCancelled
     }
 
     /// Till it is seen, not only asked for: a turn under half a black shows.

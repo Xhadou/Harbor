@@ -495,4 +495,60 @@ struct AwayAndBackTests {
         try await settled(p, paused: true)
         await p.shutdown()
     }
+
+    /// iOS's sound service began anew: a running film has a new output at once, a resting one as it goes on.
+    @Test func soundThatIOSStartedAnewIsOpenedAgain() async throws {
+        let p = PhonePlayer(PlayerConfiguration(), sound: FilmSound {}), log = PlayerLog(FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).log"))
+        var opened: Int { log.heard.count { $0.text.hasPrefix("AO: [") } }
+        func reset() { NotificationCenter.default.post(name: AVAudioSession.mediaServicesWereResetNotification, object: nil) }
+        p.keep(log)
+        p.load(try Self.file(), start: 20)
+        try await until { p.state.position >= 20 && opened == 1 }
+        reset()
+        try await until { opened == 2 }
+        let at = p.state.position
+        try await until { p.state.position > at + 0.3 }
+        #expect(p.state.files == 1 && p.state.position < at + 3 && !p.state.paused)
+        p.pause()
+        try await settled(p, paused: true)
+        reset()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(opened == 2)
+        p.play()
+        try await until { opened == 3 && !p.state.paused }
+        // Once for each time.
+        p.pause(); p.play()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(opened == 3 && p.state.files == 1)
+        await p.shutdown()
+    }
+}
+
+/// The way out of a film.
+@MainActor
+struct WayOutTests {
+    @Test func calledOffItDoesNothingMore() async {
+        var did: [Int] = [], waits: CheckedContinuation<Void, Never>?
+        let way = Task { await PlayerPage.through({ did.append(1) }, { did.append(2); await withCheckedContinuation { waits = $0 } }, { did.append(3) }) }
+        while waits == nil { await Task.yield() }
+        way.cancel()
+        waits?.resume()
+        #expect(await way.value == false)
+        #expect(did == [1, 2])
+    }
+
+    @Test func calledOffInItsLastStepItIsNotThrough() async {
+        var waits: CheckedContinuation<Void, Never>?
+        let way = Task { await PlayerPage.through({ await withCheckedContinuation { waits = $0 } }) }
+        while waits == nil { await Task.yield() }
+        way.cancel()
+        waits?.resume()
+        #expect(await way.value == false)
+    }
+
+    @Test func leftAloneItGoesToItsEnd() async {
+        var did: [Int] = []
+        #expect(await PlayerPage.through({ did.append(1) }, { await Task.yield(); did.append(2) }, { did.append(3) }))
+        #expect(did == [1, 2, 3])
+    }
 }

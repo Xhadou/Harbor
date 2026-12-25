@@ -145,7 +145,7 @@ public final class PhonePlayer {
         // Not as the file's own option: mpv would put back what was before once that file goes, and pause the next.
         if paused { core.set("pause", "yes") }
         core.command(["loadfile", url, "replace"] + (options.isEmpty ? [] : ["-1", options.joined(separator: ",")]))
-        if !paused { core.set("pause", "no") }
+        if !paused { if soundLost { renewSound() }; core.set("pause", "no") }
         // The window's layer has the first picture, so that iOS knows there is a film; then the screen takes over.
         if draws, first, !inWindow { showFirst() }
     }
@@ -265,6 +265,7 @@ public final class PhonePlayer {
         on(UIApplication.didBecomeActiveNotification, .front)
         on(UIApplication.protectedDataWillBecomeUnavailableNotification, .locked)
         on(UIApplication.protectedDataDidBecomeAvailableNotification, .unlocked)
+        watches.append(NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.soundReset() } })
         watches.append(NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.fits(scarce: true) } })
         for (n, e) in [(UIScene.didEnterBackgroundNotification, FilmAudience.Event.windowHidden), (UIScene.willEnterForegroundNotification, .windowSeen)] {
             watches.append(NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { [weak self] note in
@@ -329,9 +330,24 @@ public final class PhonePlayer {
     /// iOS took the sound for a call, and gives it back only when asked.
     private var soundTaken = false
     private func takeSound() {
+        if soundLost { return renewSound() }
         guard soundTaken else { return }
         soundTaken = false
         try? AVAudioSession.sharedInstance().setActive(true)
+    }
+
+    /// iOS started its sound service again, and what mpv plays through is dead. A film that rests gets a new one only as
+    /// it goes on: opening it takes the sound from other apps.
+    private var soundLost = false
+    private func soundReset() {
+        soundLost = true
+        if !state.paused, !state.idle { renewSound() }
+    }
+
+    /// mpv sets the session up and switches it on as it opens its output, and goes on at the same place.
+    private func renewSound() {
+        (soundLost, soundTaken) = (false, false)
+        core.command(["ao-reload"])
     }
 
     // MARK: Where the pictures go
