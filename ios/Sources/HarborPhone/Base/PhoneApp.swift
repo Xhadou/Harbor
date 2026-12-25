@@ -52,7 +52,7 @@ enum EntryLight { nonisolated static func prepare() {} }
 }
 
 /// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
-/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747", "people",
+/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "continue", "series/tt0903747", "people",
 /// "person/6384/Keanu Reeves", "saga/2344/The Matrix", "calendar", "collections", "downloads", "history", "watchlist"),
 /// `HARBOR_DEV_PLAY` plays there and then, from addresses or torrent hashes set apart by commas, each giving way to the
 /// next ("movie/tt0133093/tt0133093 http://127.0.0.1:8977/plain/show.mkv"), from the second in `HARBOR_DEV_AT`, and `HARBOR_DEV_LANGUAGE` sets the language.
@@ -72,6 +72,7 @@ enum DevRun {
             for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
             let parts = path.split(separator: "/").map(String.init)
             if path == "people" { return app.open(.people) }
+            if path == "continue" { return app.open(.list(.home(OwnList.again(.titles), title: tr("Continue Watching")))) }
             if path == "history" || path == "watchlist" { return Way.shared.open(path == "history" ? LibraryTab.history : .saved) }
             if let place = Place(rawValue: path), [.calendar, .collections, .downloads].contains(place) { return app.backToPlace(place) }
             if parts.count == 1 { Way.shared.tab = PhoneTab(rawValue: parts[0]) ?? .home; return }

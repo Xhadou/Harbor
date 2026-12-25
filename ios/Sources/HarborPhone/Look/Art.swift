@@ -137,7 +137,7 @@ struct Art: View {
 /// Any other address is as large as it comes.
 func sharpBackdrop(_ url: String?, _ pixels: CGFloat) -> String? { pixels > 1280 * 1.1 ? tmdbSize(url, "original") : tmdbSize(url, "w1280") }
 
-/// The lower part of a card's picture, blurred and darkened, over nothing at its upper edge. Made once as a small picture:
+/// The foot of a card's picture, blurred and dimmed in its own colours, over nothing at its upper edge. Made once as a small picture:
 /// a blur the system makes anew for each frame of a scrolling row isn't free.
 enum SoftBand {
     private final class Box: @unchecked Sendable { let image: CGImage; init(_ i: CGImage) { image = i } }
@@ -158,14 +158,26 @@ enum SoftBand {
     nonisolated static func make(_ image: CGImage, size: CGSize = CGSize(width: 180, height: 126)) -> CGImage? {
         let from = CIImage(cgImage: image), by = max(size.width / from.extent.width, size.height / from.extent.height), room = CGRect(origin: .zero, size: size)
         let small = from.transformed(by: CGAffineTransform(scaleX: by, y: by)).transformed(by: CGAffineTransform(translationX: (size.width - from.extent.width * by) / 2, y: (size.height - from.extent.height * by) / 2))
-        // Bright pictures are darkened further than dark ones, so white words are read on both.
-        let soft = small.cropped(to: room).clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 9])
-            .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 1.1, kCIInputBrightnessKey: 0, kCIInputContrastKey: 1])
-            .applyingFilter("CIToneCurve", parameters: ["inputPoint0": CIVector(x: 0, y: 0.02), "inputPoint1": CIVector(x: 0.25, y: 0.13), "inputPoint2": CIVector(x: 0.5, y: 0.22), "inputPoint3": CIVector(x: 0.75, y: 0.28), "inputPoint4": CIVector(x: 1, y: 0.32)])
-        let ramp = CIFilter(name: "CISmoothLinearGradient", parameters: ["inputPoint0": CIVector(x: 0, y: size.height * 0.2), "inputColor0": CIColor.white, "inputPoint1": CIVector(x: 0, y: size.height * 0.46), "inputColor1": CIColor.clear])?.outputImage
-        guard let ramp else { return nil }
+        let blurred = small.cropped(to: room).clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 7])
+        // The whole band is dimmed by one measure, so its colours stay. How far goes by its brightest spot: white words are read on that too.
+        let most = Double(brightest(blurred.cropped(to: CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.25)))), dim = min(0.74, 0.44 / max(most, 0.01))
+        func grey(_ g: Double) -> CIColor { CIColor(red: g, green: g, blue: g) }
+        func rise(_ from: Double, _ low: CIColor, _ to: Double, _ high: CIColor) -> CIImage? {
+            CIFilter(name: "CISmoothLinearGradient", parameters: ["inputPoint0": CIVector(x: 0, y: size.height * from), "inputColor0": low, "inputPoint1": CIVector(x: 0, y: size.height * to), "inputColor1": high])?.outputImage
+        }
+        // Clear above the line of words, whole behind it.
+        guard let shade = rise(0, grey(dim * 0.82), 0.3, grey(dim)), let ramp = rise(0.17, .white, 0.34, .clear) else { return nil }
+        let soft = blurred.applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 1.12]).applyingFilter("CIMultiplyCompositing", parameters: [kCIInputBackgroundImageKey: shade])
         let out = soft.applyingFilter("CIBlendWithAlphaMask", parameters: [kCIInputBackgroundImageKey: CIImage.empty(), kCIInputMaskImageKey: ramp]).cropped(to: room)
         return context.createCGImage(out, from: room)
+    }
+
+    /// How light the lightest spot of a picture is, 0 to 1.
+    nonisolated private static func brightest(_ image: CIImage) -> Float {
+        let spot = image.applyingFilter("CIAreaMaximum", parameters: [kCIInputExtentKey: CIVector(cgRect: image.extent)])
+        var px = [UInt8](repeating: 0, count: 4)
+        context.render(spot, toBitmap: &px, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+        return (0.3 * Float(px[0]) + 0.59 * Float(px[1]) + 0.11 * Float(px[2])) / 255
     }
 }
 

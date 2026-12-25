@@ -168,6 +168,19 @@ struct HomeTests {
         #expect(at(0.9).light < 110)
     }
 
+    @Test func aCardsBandKeepsThePicturesColours() throws {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let orange = UIGraphicsImageRenderer(size: CGSize(width: 1280, height: 720), format: format).image { UIColor(red: 0.9, green: 0.5, blue: 0.1, alpha: 1).setFill(); $0.fill(CGRect(x: 0, y: 0, width: 1280, height: 720)) }
+        let picture = try #require(orange.cgImage), band = try #require(SoftBand.make(picture))
+        var px = [UInt8](repeating: 0, count: band.width * band.height * 4)
+        px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: band.width, height: band.height, bitsPerComponent: 8, bytesPerRow: band.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.draw(band, in: CGRect(x: 0, y: 0, width: band.width, height: band.height)) }
+        func at(_ y: Double) -> (red: Int, blue: Int, there: Int) { let i = (Int(Double(band.height) * y) * band.width + band.width / 2) * 4; return (Int(px[i]), Int(px[i + 2]), Int(px[i + 3])) }
+        // Dimmed, and still orange.
+        #expect(at(0.9).red < 200 && at(0.9).red > 90 && at(0.9).blue * 3 < at(0.9).red)
+        // It begins just above the line of words.
+        #expect(at(0.6).there == 0 && at(0.86).there > 250)
+    }
+
     @Test func aLyingPictureInATallFrameIsAskedForAsLargeAsItIsDrawn() {
         let card = "https://image.tmdb.org/t/p/w780/a.jpg"
         // A title's page at 402 points: 531 high, so 944 wide.
