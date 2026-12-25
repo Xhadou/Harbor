@@ -1,4 +1,6 @@
 import { isWindowsDesktop } from "@/lib/platform";
+import type { ProfileSectionKey } from "@/lib/profile-sync/types";
+import type { Settings } from "@/lib/settings/types";
 import { SECRET_SETTING_FIELDS } from "@/lib/settings/secret-fields";
 
 /**
@@ -126,14 +128,32 @@ export const SEALED_SETTING_FIELDS = [
  */
 export const PRIMARY_SETTING_FIELDS: readonly string[] = ["secondaryPrivileges"];
 
-/** Synced through their own sections (layout-sync/sections.ts SETTINGS_SECTIONS). */
-const OWN_SECTION_FIELDS = ["homeRows", "animeRows", "navCustomization", "streaming"];
+/**
+ * Which Settings field each synced section carries. Only fields that live INSIDE the
+ * settings blob are here. The install-global stores (pinned catalogs, page collection
+ * rows, detail layout, per-page row configs) have no profile scope
+ * at all on disk yet, so adapting them would sync one device's layout onto every
+ * profile of every other device. They stay unregistered until they are scoped, and an
+ * unregistered section is never transmitted and never applied.
+ */
+export const SETTINGS_SECTIONS = {
+  home: "homeRows",
+  anime: "animeRows",
+  nav: "navCustomization",
+  services: "streaming",
+} as const satisfies Partial<Record<ProfileSectionKey, keyof Settings>>;
+
+/** Every section made of settings: those above, and the one with all the plain ones. */
+export const SETTINGS_SECTION_KEYS: readonly ProfileSectionKey[] = [
+  ...(Object.keys(SETTINGS_SECTIONS) as (keyof typeof SETTINGS_SECTIONS)[]),
+  "settings",
+];
 
 const NOT_PLAIN = new Set<string>([
   ...DEVICE_SETTING_FIELDS,
   ...SECRET_SETTING_FIELDS,
   ...SEALED_SETTING_FIELDS,
-  ...OWN_SECTION_FIELDS,
+  ...Object.values(SETTINGS_SECTIONS),
   // Belong to the Trakt sign-in, which stays per device.
   "traktExpiresAt",
   "traktUsername",

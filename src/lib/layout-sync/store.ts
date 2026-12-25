@@ -1,3 +1,5 @@
+import { isNuvioProviderActive } from "@/lib/active-profile-id";
+import { readLocalRoster } from "@/lib/profile-sync/roster-store";
 import { loadEffective, sourceKeyFor, storeBlobFor } from "@/lib/settings/profile-store";
 import type { Settings } from "@/lib/settings";
 
@@ -16,6 +18,42 @@ export type LayoutStore = {
   writeActive: (patch: Partial<Settings>) => void;
 };
 
+/** What SettingsProvider holds: the live settings and whose they are. */
+export type LiveSettings = {
+  source: () => { profileId: string; linked: boolean };
+  switchTo: (profileId: string, linked: boolean) => void;
+  read: () => Settings;
+  write: (patch: Partial<Settings>) => void;
+};
+
+/**
+ * A pull brings the profiles before their settings, and nothing is rendered in between. So a
+ * switch between shared and own settings made on another device is followed as soon as the
+ * store is asked, or one profile's settings would be written into another's.
+ */
+export function liveLayoutStore(live: LiveSettings): LayoutStore {
+  const linkedOf = (profileId: string) => {
+    const profile = readLocalRoster().find((p) => p.id === profileId);
+    return profile && profile.settingsLinked !== false;
+  };
+  const source = () => {
+    const { profileId, linked } = live.source();
+    // With Nuvio every profile uses the same settings (settings-profile-bridge.tsx).
+    const now = isNuvioProviderActive() ? linked : (linkedOf(profileId) ?? linked);
+    if (now !== linked) live.switchTo(profileId, now);
+    return live.source();
+  };
+  return {
+    activeProfileId: () => source().profileId,
+    isLinked: (profileId) => {
+      const { profileId: active, linked } = source();
+      return profileId === active ? linked : (linkedOf(profileId) ?? true);
+    },
+    readActive: live.read,
+    writeActive: live.write,
+  };
+}
+
 let store: LayoutStore | null = null;
 
 export function configureLayoutStore(next: LayoutStore | null): void {
@@ -26,14 +64,22 @@ export function layoutWired(): boolean {
   return store != null;
 }
 
+const keyOf = (from: LayoutStore, id: string) => sourceKeyFor(id, from.isLinked(id));
+
 /** Whether the live state holds `profileId`'s settings: it is the active profile, or shares them. */
 function isLive(from: LayoutStore, profileId: string): boolean {
   const active = from.activeProfileId();
-  if (profileId === active) return true;
-  return (
-    sourceKeyFor(profileId, from.isLinked(profileId)) ===
-    sourceKeyFor(active, from.isLinked(active))
-  );
+  return profileId === active || keyOf(from, profileId) === keyOf(from, active);
+}
+
+/** The profiles that use the same settings as `profileId`, itself included. */
+export function sharingSettings(profileId: string): string[] {
+  const from = store;
+  if (!from) return [];
+  const key = keyOf(from, profileId);
+  return readLocalRoster()
+    .map((p) => p.id)
+    .filter((id) => keyOf(from, id) === key);
 }
 
 export function readSettingsFor(profileId: string): Settings | null {

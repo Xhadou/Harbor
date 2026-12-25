@@ -10,10 +10,9 @@ import {
   resultKey,
   syncArm,
 } from "./client";
-import { activeProfileId, primaryProfileId } from "@/lib/active-profile-id";
 import { ACCOUNT_KEY, SETTINGS_AGREED_PREFIX, removeKey, syncKeys } from "./keys";
 import { sameValue } from "./same-value";
-import { knownSyncIds, localIdFor } from "./id-map";
+import { knownSyncIds, localIdFor, syncIdFor } from "./id-map";
 import { clearAllParked, clearParked, park, readParked } from "./parked";
 import { OWN_BACKEND_SECTIONS } from "./own-backend";
 import { MAX_PUSH_BYTES, MAX_WRITES_PER_PUSH, byteLength, sectionLimit } from "./limits";
@@ -161,14 +160,80 @@ function rankOf(key: string): number {
 }
 
 /**
- * Profiles can share their settings, and a document says nothing about the others'. Taken in
- * together on a new device, the profile on screen has the last word, and the primary before it.
+ * Profiles that share their settings each have a document with them. Where they differ, because
+ * 1.0.54 or the TV app wrote only one, the one written last is right, so it is taken in last.
+ * `at` is the service's clock, never a device's. The key decides between equal ones, so that
+ * every device ends with the same.
  */
-function lastWord(key: string): number {
-  const scope = parseDocKey(key)?.scope;
-  const profileId = scope && scope !== ACCOUNT_SCOPE ? localIdFor(scope) : null;
-  if (!profileId) return 0;
-  return profileId === activeProfileId() ? 2 : profileId === primaryProfileId() ? 1 : 0;
+function applyOrder(a: SyncDoc, b: SyncDoc): number {
+  const by = a.at === b.at ? [a.key, b.key] : [a.at, b.at];
+  return rankOf(a.key) - rankOf(b.key) || (by[0] < by[1] ? -1 : 1);
+}
+
+type Fields = Record<string, unknown>;
+const isFields = (v: unknown): v is Fields => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Whether two documents say the same wherever both say something: versions differ in their fields. */
+function alike(a: unknown, b: unknown): boolean {
+  if (!isFields(a) || !isFields(b)) return sameValue(a, b);
+  return Object.keys(a).every((f) => !Object.hasOwn(b, f) || sameValue(a[f], b[f]));
+}
+
+/** The documents of the profiles whose section is the same as `profileId`'s, its own included. */
+function sharedKeys(section: SectionKey, profileId: string): string[] {
+  const ids = sectionAdapter(section)?.sharedWith?.(profileId) ?? [];
+  return ids.flatMap((id) => syncIdFor(id) ?? []).map((syncId) => docKey(section, syncId));
+}
+
+/**
+ * Sends what this device holds to every one of these documents, also to one that has it already.
+ * Two devices doing this at once then meet at each, and the second takes in the first's. If each
+ * sent only what the other did not, they would go on exchanging theirs.
+ */
+function sendAll(keys: string[]): void {
+  for (const key of keys) {
+    forgetSent(key);
+    enqueueDirty(key);
+  }
+}
+
+const SHARED_KEY = "harbor.sync.shared-settings.v1";
+
+/**
+ * Once per device. 1.0.54 sent a shared setting for the profile on screen alone, so the sharing
+ * profiles' documents can differ, and a setting put back to what one of them still held was not
+ * sent at all. Only a device that holds something else than the document written last has such a
+ * change; one that merely took that document in must not send it over the other's. Nor one that is
+ * `adopting`: what it holds came from the account just now.
+ */
+function sendUnsentShared(docs: SyncDoc[], adopting: boolean): void {
+  try {
+    if (localStorage.getItem(SHARED_KEY)) return;
+    localStorage.setItem(SHARED_KEY, "1");
+  } catch {
+    return;
+  }
+  if (adopting) return;
+  const byKey = new Map(docs.map((d) => [d.key, d]));
+  for (const section of registeredProfileSections()) {
+    const adapter = sectionAdapter(section);
+    if (!adapter?.sharedWith) continue;
+    const seen = new Set<string>();
+    for (const syncId of knownSyncIds()) {
+      const keys = sharedKeys(section, resolveProfileId(syncId, section) ?? "");
+      if (keys.length === 0 || seen.has(keys[0])) continue;
+      seen.add(keys[0]);
+      const last = keys
+        .flatMap((key) => byKey.get(key) ?? [])
+        .sort(applyOrder)
+        .at(-1);
+      const profileId = last && localIdFor(parseDocKey(last.key)?.scope ?? "");
+      if (!last || !profileId) continue;
+      const mine = safeRead(adapter.read, profileId);
+      if (isStructurallyEmpty(mine)) continue;
+      if (!alike(mine, last.value) || adapter.cutShort?.(profileId, last.value)) sendAll(keys);
+    }
+  }
 }
 
 function refreshQueueStatus(): void {
@@ -200,10 +265,8 @@ function safeRead(read: (profileId: string) => unknown, profileId: string): unkn
  */
 function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
   const applied = new Set<string>();
-  const sorted = [...docs].sort(
-    (a, b) => rankOf(a.key) - rankOf(b.key) || lastWord(a.key) - lastWord(b.key),
-  );
-  for (const doc of sorted) {
+  const changed: Array<[SyncDoc, string[]]> = [];
+  for (const doc of [...docs].sort(applyOrder)) {
     const parsed = parseDocKey(doc.key);
     if (!parsed) continue;
     const adapter = sectionAdapter(parsed.section);
@@ -273,7 +336,14 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     markSent(doc.key, serialize(doc.value));
     adapter.agreed?.(profileId, doc.value);
     if (adapter.keep && !sameValue(next, doc.value)) enqueueDirty(doc.key);
+    if (adapter.sharedWith && !adopting && !sameValue(mine, safeRead(adapter.read, profileId)))
+      changed.push([doc, sharedKeys(parsed.section, profileId)]);
     applied.add(doc.key);
+  }
+  // A change another app wrote for one profile goes to those sharing its settings.
+  for (const [doc, keys] of changed) {
+    const others = docs.filter((d) => keys.includes(d.key));
+    if (others.some((d) => !alike(d.value, doc.value))) sendAll(keys);
   }
   return applied;
 }
@@ -405,6 +475,7 @@ export async function runPull(signal?: AbortSignal): Promise<PullOutcome> {
   markHydrationAfterPull(state.docs, applied);
   seedAbsentSections(state.docs);
   requeueMovedSections();
+  sendUnsentShared(state.docs, firstPull);
   bindAccount(account);
   await settleAccountSections(state.docs);
   markPulledNow();
@@ -614,6 +685,7 @@ export async function runPush(): Promise<PushOutcome> {
   const byKey = new Map(prepared.map((p) => [p.write.key, p]));
   let accepted = 0;
   let rejected = 0;
+  const refused: Prepared[] = [];
   // The server is not built yet. If it echoes results positionally without a key, fall
   // back to the request order rather than silently re-pushing every accepted write.
   for (const [index, result] of response.results.entries()) {
@@ -636,6 +708,17 @@ export async function runPush(): Promise<PushOutcome> {
     }
     rejected += 1;
     onRejected(entry, result.current);
+    refused.push(entry);
+  }
+  // What was taken in is every sharing profile's, and another of their documents may just have
+  // been given this device's instead.
+  for (const { section, profileId } of refused) {
+    const stale = sharedKeys(section, profileId).filter((key) => {
+      const id = localIdFor(parseDocKey(key)?.scope ?? "");
+      const mine = id && safeRead(sectionAdapter(section)!.read, id);
+      return mine && !matchesSent(key, serialize(mine));
+    });
+    if (stale.length > 0) sendAll(sharedKeys(section, profileId));
   }
   patchSyncStatus({ phase: "idle", lastPushAt: Date.now(), lastError: null });
   refreshQueueStatus();

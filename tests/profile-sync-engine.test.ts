@@ -64,7 +64,6 @@ function load(options: { wire?: boolean } = {}) {
     },
   };
   const mocks: Record<string, unknown> = {
-    "@/lib/active-profile-id": { activeProfileId: () => "p1", primaryProfileId: () => "p2" },
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => (storage.setItem(k, v), true),
     },
@@ -91,6 +90,7 @@ function load(options: { wire?: boolean } = {}) {
     "./id-map": {
       knownSyncIds: () => ["s1"],
       localIdFor: (id: string) => ({ s1: "p1", s2: "p2", s3: "p3" })[id] ?? null,
+      syncIdFor: (id: string) => ({ p1: "s1", p2: "s2", p3: "s3" })[id] ?? null,
     },
     ...(options.wire ? {} : { "./own-backend": { OWN_BACKEND_SECTIONS: new Set() } }),
     "./roster-section": {
@@ -478,17 +478,17 @@ test("a change made while a push is on its way is sent after it", async () => {
   assert.deepEqual(queue.queueEntries(), [{ key: "s1:settings" }]);
 });
 
-test("of profiles sharing their settings, the one on screen has the last word", async () => {
+test("of a section's documents the one written last is taken in last", async () => {
   const { engine, sections, state } = load();
   const written: string[] = [];
   sections.registerSection("settings", {
     read: () => null,
     write: (id) => void written.push(id),
   });
-  state.docs = ["s1", "s2", "s3"].map((id) => ({
+  state.docs = ["s1", "s2", "s3"].map((id, i) => ({
     key: `${id}:settings`,
     rev: 1,
-    at: "",
+    at: `2026-12-2${5 - i}T10:00:00.000Z`,
     value: { a: id },
   }));
   await engine.runPull();
