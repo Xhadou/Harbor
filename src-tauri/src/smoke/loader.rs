@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 use super::hands::{Check, Hands};
 use super::run::{photo, save};
-use super::{begin, pixels, Request};
+use super::{begin, handover, pixels, Request};
 
 const PROBE: Duration = Duration::from_millis(120);
 const START: Duration = Duration::from_secs(90);
@@ -157,12 +157,9 @@ pub(super) async fn run(
             waiting.len()
         ),
     ));
-    let black: Vec<u128> = seen.iter().filter(|s| s.black()).map(|s| s.ms).collect();
-    checks.push(Check::new(
-        "never-black",
-        opened.is_some() && black.is_empty(),
-        format!("{} looks, black at {black:?}", seen.len()),
-    ));
+    let looks: Vec<(u128, bool)> = seen.iter().map(|s| (s.ms, s.black())).collect();
+    let (fine, detail) = handover::judge(&looks, first);
+    checks.push(Check::new("never-black", opened.is_some() && fine, detail));
     let end = seen.last().ok_or("nothing seen")?;
     checks.push(Check::new(
         "film-after-loader",

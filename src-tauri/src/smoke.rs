@@ -6,6 +6,7 @@
 mod begin;
 #[cfg(all(windows, feature = "smoke"))]
 mod hands;
+mod handover;
 #[cfg(all(windows, feature = "smoke"))]
 mod loader;
 mod pixels;
