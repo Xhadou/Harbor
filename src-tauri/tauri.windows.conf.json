@@ -4,6 +4,8 @@
     "targets": ["nsis"],
     "resources": {
       "resources/capstan/": null,
+      "THIRD-PARTY-NOTICES.txt": null,
+      "../src/assets/licenses/windows-app.txt": "licenses/THIRD-PARTY-NOTICES.txt",
       "libmpv/libmpv-2.dll": "libmpv-2.dll",
       "binaries/mpv-x86_64-pc-windows-msvc.exe": "mpv.exe",
       "binaries/ffmpeg/avcodec-63.dll": "avcodec-63.dll",

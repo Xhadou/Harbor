@@ -111,6 +111,13 @@ jobs:
       - name: Fetch mpv, ffmpeg, yt-dlp and fonts
         run: pnpm run setup
 
+      - name: Write the license notices
+        shell: bash
+        run: |
+          python -X utf8 tests/test_windows_third_party.py
+          cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+          python scripts/windows-third-party.py notices --out src/assets/licenses/windows-app.txt
+
       - name: Use the faster build settings
         if: ${{ !inputs.full-optimisation }}
         shell: bash

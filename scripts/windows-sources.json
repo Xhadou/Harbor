@@ -1,0 +1,2225 @@
+{
+  "note": [
+    "Everything built into the programs windows-binaries.json pins, at the exact revisions used.",
+    "mpv: zhongfly/mpv-winbuild run 51580637064 built the pinned release with shinchiro/mpv-winbuild-cmake. Run 46059189341 (2026-11-27) had cloned every library afresh; the 38 runs from there to the release each printed the branch heads they moved to. A library no run moved is still at the head its branch had at that first clone, by the push times GitHub keeps. curl is one of those: the recipe never updates it.",
+    "ffmpeg: the recipe itself pins every library (scripts.d), so its commit at the release tag names them all. The GCC and Rust versions are the ones written into the DLLs.",
+    "yt-dlp: the versions its release pins in bundle/requirements; its THIRD_PARTY_LICENSES.txt covers Python and the other permissively licensed parts of yt-dlp.exe.",
+    "\"paths\" names the only folders of a huge repository that are used, \"without\" the folders of test recordings left out."
+  ],
+  "repositories": [
+    {
+      "name": "amf-headers",
+      "license": "MIT",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
+      "commit": "57ee0cfb0e1a08d9041f77435653794c1b012be0",
+      "paths": [
+        "LICENSE.txt",
+        "amf/public/include"
+      ]
+    },
+    {
+      "name": "angle-headers",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/google/angle.git",
+      "commit": "21308bf0c1fd6f65095e5017a05a8ac0701dc2b8",
+      "paths": [
+        "include",
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "aom",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://aomedia.googlesource.com/aom",
+      "commit": "aac27b8f291ed449fac576bcce0ad0ca189be851"
+    },
+    {
+      "name": "aom",
+      "license": "BSD-2-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://aomedia.googlesource.com/aom",
+      "commit": "e0998479b3383b3e7f1cc62b5d8d44594e99287e"
+    },
+    {
+      "name": "aribb24",
+      "license": "LGPL-2.1-or-later (its license file is version 3)",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/nkoriyama/aribb24.git",
+      "commit": "5e9be272f96e00f15a2f3c5f8ba7e124862aec38"
+    },
+    {
+      "name": "avisynth",
+      "license": "GPL-2.0-or-later WITH AviSynth exception",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/AviSynth/AviSynthPlus.git",
+      "commit": "21fdc997f9724b994896ba5520ddf64d677976b3",
+      "texts": [
+        "avs_core/include/avisynth.h"
+      ]
+    },
+    {
+      "name": "avisynth",
+      "license": "GPL-2.0-or-later WITH AviSynth exception",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/AviSynth/AviSynthPlus.git",
+      "commit": "5da089a5889a69ebacc25139c7718b4ab12f3cfb",
+      "texts": [
+        "avs_core/include/avisynth.h"
+      ]
+    },
+    {
+      "name": "brotli",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/google/brotli.git",
+      "commit": "3dce8720b74194027c7b4cf42dee5bd159786df5"
+    },
+    {
+      "name": "brotli",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/google/brotli.git",
+      "commit": "eb91887887564007363be8e098a1809bae3967b0"
+    },
+    {
+      "name": "bzip2",
+      "license": "bzip2-1.0.6",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://gitlab.com/bzip2/bzip2.git",
+      "commit": "66c46b8c9436613fd81bc5d03f63a61933a4dcc3"
+    },
+    {
+      "name": "c-ares",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/c-ares/c-ares.git",
+      "commit": "1211eb61c99326d987a4deb008df8f1ccf8eebb0"
+    },
+    {
+      "name": "cairo",
+      "license": "LGPL-2.1-only OR MPL-1.1",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://gitlab.freedesktop.org/cairo/cairo.git",
+      "commit": "07adef44b00a9765e9bdb92c4e6f3772debc83c2"
+    },
+    {
+      "name": "chromaprint",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/acoustid/chromaprint.git",
+      "commit": "3b38c100022bdfb49be7797c4828a476f1621d55",
+      "texts": [
+        "src/3rdparty/kissfft/COPYING"
+      ]
+    },
+    {
+      "name": "crosstool-ng",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/crosstool-ng/crosstool-ng.git",
+      "commit": "fbb637297fef385204304f5ee32a168ea6145280",
+      "recipe": true
+    },
+    {
+      "name": "curl",
+      "license": "curl",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/curl/curl.git",
+      "commit": "23256cf755a998b633bd86b91e0c371ee29133df"
+    },
+    {
+      "name": "curl",
+      "license": "curl",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/curl/curl.git",
+      "commit": "d999cc6c6bb1f73ca60593355e522f97240317ad"
+    },
+    {
+      "name": "dav1d",
+      "license": "BSD-2-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://code.videolan.org/videolan/dav1d.git",
+      "commit": "5d6387559f488f5f5216b8d057a917979c768e2b"
+    },
+    {
+      "name": "dav1d",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/dav1d.git",
+      "commit": "6c7bee685677fd997a431302be4fea8ea4017606"
+    },
+    {
+      "name": "davs2",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/pkuvcl/davs2.git",
+      "commit": "b41cf117452e2d73d827f02d3e30aa20f1c721ac"
+    },
+    {
+      "name": "davs2",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/saindriches/davs2.git",
+      "commit": "f50435051b72c168c2b566c544e27fcff71ba61a"
+    },
+    {
+      "name": "fast_float",
+      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/fastfloat/fast_float.git",
+      "commit": "59cafef0c72a1d341484d89675eb97ef39efb370"
+    },
+    {
+      "name": "ffmpeg",
+      "license": "GPL-3.0-or-later as built; its own code is mostly LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/FFmpeg/FFmpeg.git",
+      "commit": "2e805fa820716a8576a967d7dd919cbc56bd5345",
+      "version": "N-130659-g2e805fa82"
+    },
+    {
+      "name": "ffmpeg",
+      "license": "GPL-3.0-or-later as built; its own code is mostly LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/FFmpeg/FFmpeg.git",
+      "commit": "b19b76de5528db185d0887a931957afbb16d3194",
+      "version": "n9.1-7-gb19b76de55"
+    },
+    {
+      "name": "ffmpeg-builds",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/BtbN/FFmpeg-Builds.git",
+      "commit": "c749f2e6531ef8ff4b83c5babe7af739d5243aa6",
+      "recipe": true
+    },
+    {
+      "name": "fftw",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/FFTW/fftw3.git",
+      "commit": "a7b679c528330cf6258253d6dcf5ec90552e6c93"
+    },
+    {
+      "name": "fontconfig",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
+      "commit": "170b98cfabfb988b9e83b5e2b79f57b1b0e24f7a"
+    },
+    {
+      "name": "fontconfig",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
+      "commit": "bb21be622280981392c0335fc22202fbba46d247"
+    },
+    {
+      "name": "freetype",
+      "license": "FTL OR GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/freetype/freetype.git",
+      "commit": "84255ea20269cfc0f92fd15cdfcd8afa1e7e9c8c",
+      "texts": [
+        "docs/FTL.TXT",
+        "docs/GPLv2.TXT"
+      ]
+    },
+    {
+      "name": "freetype",
+      "license": "FTL OR GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://gitlab.freedesktop.org/freetype/freetype.git",
+      "commit": "dbb00e529e69a2be629a9ef98498e4f9b188aab1",
+      "submodules": [
+        {
+          "path": "subprojects/dlg",
+          "repo": "https://github.com/nyorain/dlg.git",
+          "commit": "395ccad2c1e0daae535c4d20bb0a3f2424648e17"
+        }
+      ],
+      "texts": [
+        "docs/FTL.TXT",
+        "docs/GPLv2.TXT"
+      ]
+    },
+    {
+      "name": "frei0r",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/dyne/frei0r.git",
+      "commit": "f09dad3aeb8160244febac49589e47a1513549d4"
+    },
+    {
+      "name": "fribidi",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/fribidi/fribidi.git",
+      "commit": "15393e4937aa95bcf865d92143735746aeb654fa"
+    },
+    {
+      "name": "game-music-emu",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/libgme/game-music-emu.git",
+      "commit": "8238afd9503a59ffcec0e2685584d5ce819ad7c6"
+    },
+    {
+      "name": "gcc-runtimes",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/gcc-mirror/gcc.git",
+      "commit": "78d4ac73dd391005b895a6148cd9831e28e1208b",
+      "tag": "releases/gcc-16.2.0",
+      "paths": [
+        "COPYING",
+        "COPYING.LIB",
+        "COPYING.RUNTIME",
+        "COPYING3",
+        "COPYING3.LIB",
+        "config",
+        "include",
+        "libgcc",
+        "libgomp",
+        "libstdc++-v3"
+      ],
+      "version": "16.2.0"
+    },
+    {
+      "name": "glad",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/Dav1dde/glad.git",
+      "commit": "77b3de37c6ab0bb4ceec49927e1fc8b30634f7a6"
+    },
+    {
+      "name": "glib",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/GNOME/glib.git",
+      "commit": "5cf924587ed152260d85c6ca8733546bcad5ee42",
+      "submodules": [
+        {
+          "path": "subprojects/gvdb",
+          "repo": "https://github.com/GNOME/gvdb.git",
+          "commit": "93b9891602b0428e1303ba6e94b46de6a11314f8"
+        }
+      ]
+    },
+    {
+      "name": "glslang",
+      "license": "BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/KhronosGroup/glslang.git",
+      "commit": "9ca251cdc6cc97f1e464eae7f2a5bf152ca0bcb6"
+    },
+    {
+      "name": "gmp",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/BtbN/gmplib.git",
+      "commit": "f9095918ead819c0a2340232891b5acac24b8085"
+    },
+    {
+      "name": "graphengine",
+      "license": "WTFPL",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/sekrit-twc/graphengine.git",
+      "commit": "d75930072c16c4165403ddcbf40d901617daea38"
+    },
+    {
+      "name": "harfbuzz",
+      "license": "MIT-Modern-Variant",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/harfbuzz/harfbuzz.git",
+      "commit": "8b91135df759d0a43ae1774ca9a9f4d2e07eb7fd"
+    },
+    {
+      "name": "harfbuzz",
+      "license": "MIT-Modern-Variant",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/harfbuzz/harfbuzz.git",
+      "commit": "8f1a4e0634a35182e5dd04401edcf57acf5eb12e"
+    },
+    {
+      "name": "highway",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/google/highway.git",
+      "commit": "fd647c28e405dc590de3761544da11520ed0861e"
+    },
+    {
+      "name": "kvazaar",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/ultravideo/kvazaar.git",
+      "commit": "ec7562da7f5971f9fa3f984db358371e74bf3c7d"
+    },
+    {
+      "name": "lame",
+      "license": "LGPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://gitlab.com/shinchiro/lame.git",
+      "commit": "9a5b35c430a2e6d150d65a96c7d7acdd64962a8f"
+    },
+    {
+      "name": "lcevcdec",
+      "license": "BSD-3-Clause-Clear, with the added terms of its COPYING file",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/v-novaltd/LCEVCdec.git",
+      "commit": "e295d8438ba554bc541fb269baa9cbd567b626a8"
+    },
+    {
+      "name": "lcms2",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/mm2/Little-CMS.git",
+      "commit": "98220431139b5d71a9543fa8505e94846dc8fcdf"
+    },
+    {
+      "name": "lcms2",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/mm2/Little-CMS.git",
+      "commit": "ed288c301bd85eaabcb9e1ae0f73540c5f129e1e"
+    },
+    {
+      "name": "libarchive",
+      "license": "BSD-2-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/libarchive/libarchive.git",
+      "commit": "2d3a853910193791ca11e71784542603e17f4924"
+    },
+    {
+      "name": "libaribcaption",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/xqq/libaribcaption.git",
+      "commit": "d59c9d6403645dd7e8098b02b887a6723b15259b"
+    },
+    {
+      "name": "libaribcaption",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/xqq/libaribcaption.git",
+      "commit": "f1fb3be467dab1418a114439e2e74924d93bfbb0"
+    },
+    {
+      "name": "libass",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/libass/libass.git",
+      "commit": "21b5a54fceff49c126c201d4b51c6445287a5072"
+    },
+    {
+      "name": "libass",
+      "license": "ISC",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/libass/libass.git",
+      "commit": "cd8fce77b7d7886cee431d8a8b168779df518596"
+    },
+    {
+      "name": "libbluray",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/libbluray.git",
+      "commit": "4613535451af402c6d72665e8cd88be1b29c9158"
+    },
+    {
+      "name": "libbluray",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://code.videolan.org/videolan/libbluray.git",
+      "commit": "c0aaaab2150192aa329dd11c5531db545e5d902b"
+    },
+    {
+      "name": "libbs2b",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/alexmarsev/libbs2b.git",
+      "commit": "5ca2d59888df047f1e4b028e3a2fd5be8b5a7277"
+    },
+    {
+      "name": "libdvdcss",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/libdvdcss.git",
+      "commit": "811ce97a1d4d1c9d936f4b2707f533a9ef768251"
+    },
+    {
+      "name": "libdvdnav",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://code.videolan.org/videolan/libdvdnav.git",
+      "commit": "39e8c210d07b718779f9b5cf316219bdf3350bb3"
+    },
+    {
+      "name": "libdvdnav",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/libdvdnav.git",
+      "commit": "8147ccd35e5aae4afdd21171cf7b6b4d8f179d28"
+    },
+    {
+      "name": "libdvdread",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/libdvdread.git",
+      "commit": "0f30df53125b564ef45903714403ce0a1e6c5e9e"
+    },
+    {
+      "name": "libdvdread",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://code.videolan.org/videolan/libdvdread.git",
+      "commit": "9acbe44df417baad08c4b8d896d876d8f8bce6e8"
+    },
+    {
+      "name": "libffi",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/libffi/libffi.git",
+      "commit": "de7afe7aa9e8ab7ac36429428a7222caae1e7988"
+    },
+    {
+      "name": "libiconv",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://git.savannah.gnu.org/git/libiconv.git",
+      "commit": "baaba39736e3b498e1597bf0e5e899b1f753fb01",
+      "submodules": [
+        {
+          "path": "gnulib",
+          "repo": "https://git.savannah.gnu.org/git/gnulib.git",
+          "commit": "f9e4c24e9bf3f878a11505a8d06bec965f0fca02"
+        }
+      ]
+    },
+    {
+      "name": "libjpeg-turbo",
+      "license": "IJG AND BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/libjpeg-turbo/libjpeg-turbo.git",
+      "commit": "a09e1684e478f24a7d37b2413e4e4367b0157541",
+      "texts": [
+        "README.ijg"
+      ]
+    },
+    {
+      "name": "libjxl",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/libjxl/libjxl.git",
+      "commit": "191cf7e134add38459a460624ddb5fe7a16a176c"
+    },
+    {
+      "name": "libjxl",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/libjxl/libjxl.git",
+      "commit": "a14f4e0ff32c07cbd19eae144c850e8bbfee2261",
+      "submodules": [
+        {
+          "path": "third_party/highway",
+          "repo": "https://github.com/google/highway",
+          "commit": "457c891775a7397bdb0376bb1031e6e027af1c48"
+        }
+      ]
+    },
+    {
+      "name": "libmodplug",
+      "license": "public domain",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/Konstanty/libmodplug.git",
+      "commit": "e1930a2f23607ae1af0ed2362bcc9e49293e2fc7"
+    },
+    {
+      "name": "libmysofa",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/hoene/libmysofa.git",
+      "commit": "648eed03472e6720a1ea45d1a1f86c4efb569ff9",
+      "without": [
+        "tests"
+      ]
+    },
+    {
+      "name": "libopenmpt",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/OpenMPT/openmpt.git",
+      "commit": "ad7ba02b3fd1212e65cca02c41476af4368491ce"
+    },
+    {
+      "name": "libplacebo",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/haasn/libplacebo.git",
+      "commit": "aaafef9d3f42daadb89511a04a83f6355443abae"
+    },
+    {
+      "name": "libplacebo",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/libplacebo.git",
+      "commit": "e608e5b799b6515af2689fddbbed66ffae7b724c",
+      "submodules": [
+        {
+          "path": "3rdparty/Vulkan-Headers",
+          "repo": "https://github.com/KhronosGroup/Vulkan-Headers",
+          "commit": "74d8a6cb930c68ef617b202c3ff3c59d919e086b"
+        },
+        {
+          "path": "3rdparty/fast_float",
+          "repo": "https://github.com/fastfloat/fast_float.git",
+          "commit": "97b54ca9e75f5303507699d27c6b4f4efe4641a1"
+        },
+        {
+          "path": "3rdparty/glad",
+          "repo": "https://github.com/Dav1dde/glad",
+          "commit": "73db193f853e2ee079bf3ca8a64aa2eaf6459043"
+        },
+        {
+          "path": "3rdparty/jinja",
+          "repo": "https://github.com/pallets/jinja",
+          "commit": "15206881c006c79667fe5154fe80c01c65410679"
+        },
+        {
+          "path": "3rdparty/markupsafe",
+          "repo": "https://github.com/pallets/markupsafe",
+          "commit": "297fc8e356e6836a62087949245d09a28e9f1b13"
+        }
+      ]
+    },
+    {
+      "name": "libpng",
+      "license": "libpng-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/glennrp/libpng.git",
+      "commit": "5408ee7a2e56555cc4b0acc4051ae241fee38cf3"
+    },
+    {
+      "name": "libpng",
+      "license": "libpng-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/glennrp/libpng.git",
+      "commit": "ee7100989ae8d66b35ba400ee489d9cfb8d72dc2"
+    },
+    {
+      "name": "libpsl",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/rockdaboot/libpsl.git",
+      "commit": "06ea770deae17bb2bd4551d3390fe2ef53826a22",
+      "submodules": [
+        {
+          "path": "list",
+          "repo": "https://github.com/publicsuffix/list",
+          "commit": "e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20"
+        }
+      ]
+    },
+    {
+      "name": "libpsl",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/rockdaboot/libpsl.git",
+      "commit": "88331dae18f1824ab033f7e77880cf65814fc21a",
+      "submodules": [
+        {
+          "path": "list",
+          "repo": "https://github.com/publicsuffix/list.git",
+          "commit": "ee4f2faaca9387a7cf3d433e68484b82c9542543"
+        }
+      ]
+    },
+    {
+      "name": "librist",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/rist/librist.git",
+      "commit": "a911bee8904d88beb1ccd3349ff9a3de1cadc1a6"
+    },
+    {
+      "name": "librsvg",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/GNOME/librsvg.git",
+      "commit": "a6ab2529560de5e17551a9ca3ed9e8a9b9bc9a2e",
+      "cargo": {
+        "lock": "Cargo.lock",
+        "root": "librsvg-c"
+      }
+    },
+    {
+      "name": "libsamplerate",
+      "license": "BSD-2-Clause",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/libsndfile/libsamplerate.git",
+      "commit": "0844c208f683527c08ea8a80acc13b398aa9c8bf"
+    },
+    {
+      "name": "libsixel",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/saitoha/libsixel.git",
+      "commit": "af12e5bc6f3f69ad83479da85ddb371420da9b17"
+    },
+    {
+      "name": "libsoxr",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://gitlab.com/shinchiro/soxr.git",
+      "commit": "945b592b70470e29f917f4de89b4281fbbd540c0"
+    },
+    {
+      "name": "libsrt",
+      "license": "MPL-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/Haivision/srt.git",
+      "commit": "23af65f7dafb0f65b80312b859f80aeece557924"
+    },
+    {
+      "name": "libsrt",
+      "license": "MPL-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/Haivision/srt.git",
+      "commit": "562958a9947b6fb08cdd5cf4a5b6698dcd7afa36"
+    },
+    {
+      "name": "libssh",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://gitlab.com/libssh/libssh-mirror.git",
+      "commit": "5138d46fd3b844d525b05938bf55a6d0d924c8d2"
+    },
+    {
+      "name": "libssh",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://gitlab.com/libssh/libssh-mirror.git",
+      "commit": "61243d661d938c8aada4983039ec05ce31822b2d"
+    },
+    {
+      "name": "libudfread",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://code.videolan.org/videolan/libudfread.git",
+      "commit": "8394f9d70c83138e87a688b65af07f4caa6119ec"
+    },
+    {
+      "name": "libudfread",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/libudfread.git",
+      "commit": "b0bc6957e7e07d5f35391f210596d9eb71cffdd9"
+    },
+    {
+      "name": "libunibreak",
+      "license": "Zlib",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/adah1972/libunibreak.git",
+      "commit": "9266fa15190eb2017476e6315b5176143a8f80b3"
+    },
+    {
+      "name": "libunibreak",
+      "license": "Zlib",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/adah1972/libunibreak.git",
+      "commit": "ff24f284a567a006c183b3507b6c650d6ec68b94"
+    },
+    {
+      "name": "libva",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/intel/libva.git",
+      "commit": "ef55beca983c7a6b0fa43ca6ae45a5a8e27a5a42"
+    },
+    {
+      "name": "libva",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/intel/libva.git",
+      "commit": "f052e984e0c8bf10784198cc311b23c567b1367f"
+    },
+    {
+      "name": "libvpl",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/intel/libvpl.git",
+      "commit": "412c5cffe3022d5ebb8a955c3b30afe7bd2e3929"
+    },
+    {
+      "name": "libvpl",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/intel/libvpl.git",
+      "commit": "ec718e8ede859f16d29c3cdeba3a3025031bc83d"
+    },
+    {
+      "name": "libvpx",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://chromium.googlesource.com/webm/libvpx.git",
+      "commit": "58d53b38c782b67b774b31a4701cfb0890aa6c40"
+    },
+    {
+      "name": "libvpx",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://chromium.googlesource.com/webm/libvpx",
+      "commit": "7e000a41a7727d5b9477dbbe5727431560d6a16c"
+    },
+    {
+      "name": "libwebp",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://chromium.googlesource.com/webm/libwebp",
+      "commit": "67b8354c37d21f36d6d5cdd027ca0bcf94d3243d"
+    },
+    {
+      "name": "libwebp",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://chromium.googlesource.com/webm/libwebp.git",
+      "commit": "7dbad401961690e1803006f638add386ac38e6c4"
+    },
+    {
+      "name": "libxml2",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/GNOME/libxml2.git",
+      "commit": "21c8223ac091b81d5914c52eb20b1b063e29cb92"
+    },
+    {
+      "name": "libxml2",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/GNOME/libxml2.git",
+      "commit": "83ef3a465137a5cbddd9a41a3f426ffb105d6510"
+    },
+    {
+      "name": "libzmq",
+      "license": "MPL-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/zeromq/libzmq.git",
+      "commit": "46493370217ac135246617fa2f6ac819d8b61bfc"
+    },
+    {
+      "name": "lilv",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/lv2/lilv.git",
+      "commit": "4b8f30055fa5cb4134a2eb45fc1555bc04289314"
+    },
+    {
+      "name": "llvm-runtimes",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/llvm/llvm-project.git",
+      "commit": "f4215f9f611b0561ba3e66f571e29daefa20ab89",
+      "paths": [
+        "LICENSE.TXT",
+        "cmake",
+        "runtimes",
+        "compiler-rt",
+        "libcxx",
+        "libcxxabi",
+        "libunwind"
+      ],
+      "version": "23.1.7"
+    },
+    {
+      "name": "luajit2",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/openresty/luajit2.git",
+      "commit": "c1abd73cceb8b1decb1d0a1db04103e5850b0999"
+    },
+    {
+      "name": "lv2",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/lv2/lv2.git",
+      "commit": "3c57dae600a5ad8d05acd53ee3490f7d91cb7be6"
+    },
+    {
+      "name": "mbedtls",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/ARMmbed/mbedtls.git",
+      "commit": "eafb4a72592addfd5ba1326caad2f3e9adef49ad",
+      "tag": "v4.3.0",
+      "submodules": [
+        {
+          "path": "framework",
+          "repo": "https://github.com/Mbed-TLS/mbedtls-framework",
+          "commit": "ced31491c5ec907a6be533512f19dc1779230ac1"
+        },
+        {
+          "path": "tf-psa-crypto",
+          "repo": "https://github.com/Mbed-TLS/TF-PSA-Crypto.git",
+          "commit": "1161f3fc92b07e4d9f88a80ea735891de20308a7"
+        },
+        {
+          "path": "tf-psa-crypto/framework",
+          "repo": "https://github.com/Mbed-TLS/mbedtls-framework",
+          "commit": "ced31491c5ec907a6be533512f19dc1779230ac1"
+        },
+        {
+          "path": "tf-psa-crypto/drivers/pqcp/mldsa-native",
+          "repo": "https://github.com/Mbed-TLS/mldsa-native",
+          "commit": "5772b4f4a0105694b1203abb582273f78fa951b7"
+        }
+      ]
+    },
+    {
+      "name": "mingw-std-threads",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/meganz/mingw-std-threads.git",
+      "commit": "c931bac289dd431f1dd30fc4a5d1a7be36668073"
+    },
+    {
+      "name": "mingw-w64",
+      "license": "ZPL-2.1 and other permissive terms",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://git.code.sf.net/p/mingw-w64/mingw-w64.git",
+      "commit": "41eb042358a52011b35350392130dcdc94a8ead8"
+    },
+    {
+      "name": "mingw-w64",
+      "license": "ZPL-2.1 and other permissive terms",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/mingw-w64/mingw-w64.git",
+      "commit": "73d4c0c5bccccbd92eb434dedf9551865dfec7b0"
+    },
+    {
+      "name": "mpv",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/mpv-player/mpv.git",
+      "commit": "af4a2cd74959d5f734f3d772dae7362c661cf740",
+      "version": "0.42.0-303-gaf4a2cd74"
+    },
+    {
+      "name": "mpv-winbuild",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/zhongfly/mpv-winbuild.git",
+      "commit": "1379aa1e4041613cf63c2b98a0bb4faddce84128",
+      "recipe": true
+    },
+    {
+      "name": "mpv-winbuild-cmake",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/shinchiro/mpv-winbuild-cmake.git",
+      "commit": "75033c1e5b207aee88d0c44a5839331ba64dfb5d",
+      "recipe": true
+    },
+    {
+      "name": "mujs",
+      "license": "ISC",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://codeberg.org/ccxvii/mujs.git",
+      "commit": "a968144dcf3516635e3cb02d1849ccb4401d3668"
+    },
+    {
+      "name": "nghttp2",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/nghttp2/nghttp2.git",
+      "commit": "9abd276f53fe5d92642bd9cdd1209340b9abf300"
+    },
+    {
+      "name": "nghttp2",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/nghttp2/nghttp2.git",
+      "commit": "c785bf23f9d77966085ae1b32717f3e8c8d12090"
+    },
+    {
+      "name": "nghttp3",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/ngtcp2/nghttp3.git",
+      "commit": "9f2c6106d253655de74b3ac5283e5be36100c90a",
+      "submodules": [
+        {
+          "path": "lib/sfparse",
+          "repo": "https://github.com/ngtcp2/sfparse",
+          "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2"
+        }
+      ]
+    },
+    {
+      "name": "nghttp3",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/ngtcp2/nghttp3.git",
+      "commit": "e06a63ac6a0267149b480cd7fe04c8ea9a366d9e",
+      "submodules": [
+        {
+          "path": "lib/sfparse",
+          "repo": "https://github.com/ngtcp2/sfparse",
+          "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2"
+        }
+      ]
+    },
+    {
+      "name": "ngtcp2",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/ngtcp2/ngtcp2.git",
+      "commit": "560ed2ec1ecc30c853a46da203276734f86e136a"
+    },
+    {
+      "name": "ngtcp2",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/ngtcp2/ngtcp2.git",
+      "commit": "9595a0dda7990b95cc2ff728d2524d7db0a8b7f3"
+    },
+    {
+      "name": "nvcodec-headers",
+      "license": "MIT",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+      "commit": "f2053071ea93137255b6dcf42e9b4c9e0965a44e",
+      "texts": [
+        "include/ffnvcodec/dynlink_loader.h",
+        "include/ffnvcodec/nvEncodeAPI.h"
+      ]
+    },
+    {
+      "name": "nvcodec-headers-11.1",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+      "commit": "833faee5f7b8d3f56444347c587f4aed11ee213f",
+      "texts": [
+        "include/ffnvcodec/dynlink_loader.h",
+        "include/ffnvcodec/nvEncodeAPI.h"
+      ]
+    },
+    {
+      "name": "nvcodec-headers-13.0",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+      "commit": "ced4f8eba3ba5dd431932cba17928f0dffdaeb2b",
+      "texts": [
+        "include/ffnvcodec/dynlink_loader.h",
+        "include/ffnvcodec/nvEncodeAPI.h"
+      ]
+    },
+    {
+      "name": "ogg",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/xiph/ogg.git",
+      "commit": "06a5e0262cdc28aa4ae6797627a783b5010440f0"
+    },
+    {
+      "name": "ogg",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/xiph/ogg.git",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822"
+    },
+    {
+      "name": "openal-soft",
+      "license": "LGPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/kcat/openal-soft.git",
+      "commit": "0609c8df5848040a13d67d790ac65ed95fad265f"
+    },
+    {
+      "name": "openal-soft",
+      "license": "LGPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/kcat/openal-soft.git",
+      "commit": "a4e571f67b1a0315d31585aea88609260d7402ab"
+    },
+    {
+      "name": "openapv",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/AcademySoftwareFoundation/openapv.git",
+      "commit": "3f0291391dbb1fbc27229b2543aad4ce778b0d72",
+      "without": [
+        "test/bitstream",
+        "test/sequence"
+      ]
+    },
+    {
+      "name": "opencl-headers",
+      "license": "Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/KhronosGroup/OpenCL-Headers.git",
+      "commit": "82f60316cc142e7b21dc1d8983b26de18858fbd9"
+    },
+    {
+      "name": "opencl-icd-loader",
+      "license": "Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/KhronosGroup/OpenCL-ICD-Loader.git",
+      "commit": "d0be526adb156de7f701024acc811182c984d4c5"
+    },
+    {
+      "name": "opencore-amr",
+      "license": "Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://git.code.sf.net/p/opencore-amr/code",
+      "commit": "7dba8c32238418ce0b316a852b2224df586ca896"
+    },
+    {
+      "name": "openh264",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/cisco/openh264.git",
+      "commit": "1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
+      "without": [
+        "res"
+      ]
+    },
+    {
+      "name": "openjpeg",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/uclouvain/openjpeg.git",
+      "commit": "8314119b067c0fc77834731168daaebd379fdb12"
+    },
+    {
+      "name": "openssl",
+      "license": "Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/openssl/openssl.git",
+      "commit": "7c7d4fdd966d4b73fb65ca769f433797120854b3"
+    },
+    {
+      "name": "openssl",
+      "license": "Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/openssl/openssl.git",
+      "commit": "c8bd5a57108599ac650bbae77fcabe3109dab2e8",
+      "tag": "openssl-3.6.5"
+    },
+    {
+      "name": "opus",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/xiph/opus.git",
+      "commit": "02ba31e11009478dfde4a0604f2e56a8cefd7548"
+    },
+    {
+      "name": "opus",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/xiph/opus.git",
+      "commit": "f1afc4222aff7c5456d27581ec618ae64158fbe1"
+    },
+    {
+      "name": "pango",
+      "license": "LGPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/GNOME/pango.git",
+      "commit": "6bd640fdbdfe4d751cc17e0fff25caa6a372d303"
+    },
+    {
+      "name": "pcre2",
+      "license": "BSD-3-Clause WITH PCRE2-exception",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/PCRE2Project/pcre2.git",
+      "commit": "49d26bca00694ae940adde6d8bd056d8bfc168fa",
+      "submodules": [
+        {
+          "path": "deps/sljit",
+          "repo": "https://github.com/zherczeg/sljit.git",
+          "commit": "23d64b71b8f5fa51d774a01459770f7e1b68d371"
+        }
+      ]
+    },
+    {
+      "name": "pixman",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://gitlab.freedesktop.org/pixman/pixman.git",
+      "commit": "b88b92e512a33a222e08352e87ff90a57d33c7b5"
+    },
+    {
+      "name": "rav1e",
+      "license": "BSD-2-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/xiph/rav1e.git",
+      "commit": "31435de9d76fddd38f6dcc31d4014574cebb2092",
+      "cargo": {
+        "lock": "Cargo.lock",
+        "root": "rav1e"
+      }
+    },
+    {
+      "name": "rubberband",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/breakfastquay/rubberband.git",
+      "commit": "da48b9ac0961c3ce31b85ee3f51473e1300a86fa"
+    },
+    {
+      "name": "rubberband",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/breakfastquay/rubberband.git",
+      "commit": "e4296ac80b1170018a110bc326fd0d45a0eb27d6"
+    },
+    {
+      "name": "rust-std",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/rust-lang/rust.git",
+      "commit": "0ef1bc386059596dada8fb65b50425aab2ea637a",
+      "paths": [
+        "library",
+        "COPYRIGHT",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "submodules": [
+        {
+          "path": "library/backtrace",
+          "repo": "https://github.com/rust-lang/backtrace-rs.git",
+          "commit": "d902726a1dcdc1e1c66f73d1162181b5423c645b"
+        }
+      ],
+      "cargo": {
+        "lock": "library/Cargo.lock",
+        "root": "std"
+      }
+    },
+    {
+      "name": "rust-std",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/rust-lang/rust.git",
+      "commit": "6c709eb428d472a3c3d93681c1ba37d44a1c27cf",
+      "paths": [
+        "library",
+        "COPYRIGHT",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "submodules": [
+        {
+          "path": "library/backtrace",
+          "repo": "https://github.com/rust-lang/backtrace-rs.git",
+          "commit": "d902726a1dcdc1e1c66f73d1162181b5423c645b"
+        }
+      ],
+      "cargo": {
+        "lock": "library/Cargo.lock",
+        "root": "std"
+      }
+    },
+    {
+      "name": "sdl2",
+      "license": "Zlib",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/libsdl-org/SDL.git",
+      "commit": "e6b2d02cab7a6e0948a607deeb9bcca795cc43f1"
+    },
+    {
+      "name": "sdl2",
+      "license": "Zlib",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/libsdl-org/SDL.git",
+      "commit": "fe30456e94e89ef2cab50172121bffb7f7f50830"
+    },
+    {
+      "name": "serd",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/drobilla/serd.git",
+      "commit": "b621b0bc790d1e8102d3138ead16b974ddda8432"
+    },
+    {
+      "name": "shaderc",
+      "license": "Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/google/shaderc.git",
+      "commit": "05814952134d09f8b54ae925afe578fc341cf6c1",
+      "submodules": [
+        {
+          "path": "third_party/glslang",
+          "repo": "https://github.com/KhronosGroup/glslang.git",
+          "commit": "385445a87d21d7a5c7bee2f7bef8a87850f6bf28"
+        },
+        {
+          "path": "third_party/spirv-headers",
+          "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+          "commit": "5c6004e758e0c80185ef2cee93ae5c10fa342a5b"
+        },
+        {
+          "path": "third_party/spirv-tools",
+          "repo": "https://github.com/KhronosGroup/SPIRV-Tools.git",
+          "commit": "45d4e0402a9900af83e97fe8ed6786f4c33bf65c"
+        }
+      ]
+    },
+    {
+      "name": "shaderc",
+      "license": "Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/google/shaderc.git",
+      "commit": "3a6c74a0bd91523d55f9b7a134a5e87a353743c1"
+    },
+    {
+      "name": "snappy",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/google/snappy.git",
+      "commit": "946606459314e55d029c85f9a8c46f8809467f0f"
+    },
+    {
+      "name": "sord",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/drobilla/sord.git",
+      "commit": "4b5232bb91e7f2f1b84df384494d073fabbcd312"
+    },
+    {
+      "name": "speex",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/xiph/speex.git",
+      "commit": "09b569d1b437e5edccf3406a38714ad795e46d38"
+    },
+    {
+      "name": "spirv-cross",
+      "license": "Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/KhronosGroup/SPIRV-Cross.git",
+      "commit": "41c2648c7d1d45b9c97922af2f6ad75e26802c29"
+    },
+    {
+      "name": "spirv-cross",
+      "license": "Apache-2.0",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/KhronosGroup/SPIRV-Cross.git",
+      "commit": "57e4efcc84112abcd426dc5ec248b5339bee04f2"
+    },
+    {
+      "name": "spirv-headers",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+      "commit": "5c6004e758e0c80185ef2cee93ae5c10fa342a5b"
+    },
+    {
+      "name": "spirv-headers",
+      "license": "MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+      "commit": "ce4f29cd5a7b810166292fcf2bb0f7fb9918c60e"
+    },
+    {
+      "name": "spirv-tools",
+      "license": "Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/KhronosGroup/SPIRV-Tools.git",
+      "commit": "8d1dab26c05c1074957935926f234ebc7f70c0f2"
+    },
+    {
+      "name": "sratom",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/lv2/sratom.git",
+      "commit": "9e8ee84eed502e6030ce8bb49694fd28542b08fc"
+    },
+    {
+      "name": "subrandr",
+      "license": "MPL-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/afishhh/subrandr.git",
+      "commit": "caf1dc6b85ed47da45a0e33185c4fbfb1adb5616",
+      "cargo": {
+        "lock": "Cargo.lock",
+        "root": "subrandr"
+      }
+    },
+    {
+      "name": "svtav1",
+      "license": "BSD-3-Clause-Clear",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/AOMediaCodec/SVT-AV1.git",
+      "commit": "5fdf6b2f373bd96256bb6b45f892077b1b4431d9"
+    },
+    {
+      "name": "svtav1",
+      "license": "BSD-3-Clause-Clear",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/AOMediaCodec/SVT-AV1.git",
+      "commit": "997cac9ccb55ca91e763019df61d89e5981a490e"
+    },
+    {
+      "name": "theora",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/xiph/theora.git",
+      "commit": "28fd5ec77f0ad0e07a371cef1047828116f6bd8a"
+    },
+    {
+      "name": "twolame",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/njh/twolame.git",
+      "commit": "6fced852d4d5cfad58cf9dbe3ea619b08e87d398"
+    },
+    {
+      "name": "uavs3d",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/uavs3/uavs3d.git",
+      "commit": "0e20d2c291853f196c68922a264bcd8471d75b68"
+    },
+    {
+      "name": "uchardet",
+      "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://gitlab.freedesktop.org/uchardet/uchardet.git",
+      "commit": "06029ec3340cdf6bf9a6a537dafb3f39eda0560e"
+    },
+    {
+      "name": "vapoursynth",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/vapoursynth/vapoursynth.git",
+      "commit": "e0fadcc1c8977e99b11ce2e478996a867a939874",
+      "tag": "R82"
+    },
+    {
+      "name": "vapoursynth",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/vapoursynth/vapoursynth.git",
+      "commit": "e46204429041e95a881b61eedddd46c08f9a307c"
+    },
+    {
+      "name": "vid.stab",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/georgmartius/vid.stab.git",
+      "commit": "e2445c4081658318223762a696eb1c645c2d7168"
+    },
+    {
+      "name": "vmaf",
+      "license": "BSD-2-Clause-Patent",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/Netflix/vmaf.git",
+      "commit": "cf677baaa039723876fff8c2677164f25102e684"
+    },
+    {
+      "name": "vorbis",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/xiph/vorbis.git",
+      "commit": "1b75110b5a2754ba1931d82dd83cb822b266a21d"
+    },
+    {
+      "name": "vorbis",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/xiph/vorbis.git",
+      "commit": "c2aa86b05e981c96bf381fc6aa11cdd03eccc2fb"
+    },
+    {
+      "name": "vulkan-headers",
+      "license": "Apache-2.0 OR MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "commit": "88487f687f3100ebe1d3559a8a34d971ee85b977",
+      "tag": "v1.4.368"
+    },
+    {
+      "name": "vulkan-headers",
+      "license": "Apache-2.0 OR MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "commit": "b32b336a4e540ca06c830c48deee337b6f5bca20"
+    },
+    {
+      "name": "vulkan-loader",
+      "license": "Apache-2.0",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/KhronosGroup/Vulkan-Loader.git",
+      "commit": "b56f13ff99988510f25a1a902ad24b78baee49cf"
+    },
+    {
+      "name": "vulkan-shim-loader",
+      "license": "MIT",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/BtbN/Vulkan-Shim-Loader.git",
+      "commit": "65b3936528cd92eb4ea3de485d03f858a3850484"
+    },
+    {
+      "name": "vvenc",
+      "license": "BSD-3-Clause-Clear",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/fraunhoferhhi/vvenc.git",
+      "commit": "7804c92e133983e5d81c88d0ae642201d73ee457"
+    },
+    {
+      "name": "x264",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://code.videolan.org/videolan/x264.git",
+      "commit": "0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee"
+    },
+    {
+      "name": "x265",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/Multicorewareinc/x265.git",
+      "commit": "217c4f9b88a06513afb7ea44d55b832d6618f80c"
+    },
+    {
+      "name": "x265",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/Multicorewareinc/x265.git",
+      "commit": "39debe9af6a462ca1c6bd091cb58e05c08af96f8"
+    },
+    {
+      "name": "xavs2",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/pkuvcl/xavs2.git",
+      "commit": "eae1e8b9d12468059bdd7dee893508e470fa83d8"
+    },
+    {
+      "name": "xxhash",
+      "license": "BSD-2-Clause",
+      "in": [
+        "mpv",
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/Cyan4973/xxHash.git",
+      "commit": "2ec67caeb18ec15ae60c0853174331089acddfc0"
+    },
+    {
+      "name": "xz",
+      "license": "0BSD",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/tukaani-project/xz.git",
+      "commit": "59fe283691c0d18793e3aad43cdf45ea700a3972"
+    },
+    {
+      "name": "xz",
+      "license": "0BSD",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/tukaani-project/xz.git",
+      "commit": "f54febc540607b3bdee0a0e6793355df2a7e9f61"
+    },
+    {
+      "name": "yt-dlp",
+      "version": "2026.12.12",
+      "license": "GPL-3.0-or-later as packaged; its own code is Unlicense",
+      "in": [
+        "yt-dlp"
+      ],
+      "repo": "https://github.com/yt-dlp/yt-dlp.git",
+      "commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
+      "tag": "2026.12.12",
+      "texts": [
+        "THIRD_PARTY_LICENSES.txt"
+      ]
+    },
+    {
+      "name": "zimg",
+      "license": "WTFPL",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/sekrit-twc/zimg.git",
+      "commit": "61d7ab240bcb28a8f3161d36a7d27fb1a0576167",
+      "submodules": [
+        {
+          "path": "graphengine",
+          "repo": "https://github.com/sekrit-twc/graphengine.git",
+          "commit": "d75930072c16c4165403ddcbf40d901617daea38"
+        }
+      ]
+    },
+    {
+      "name": "zimg",
+      "license": "WTFPL",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/sekrit-twc/zimg.git",
+      "commit": "67e0603271c080e22c8429856dd4a8a56587e61e",
+      "submodules": [
+        {
+          "path": "graphengine",
+          "repo": "https://github.com/sekrit-twc/graphengine.git",
+          "commit": "cb5b2ce13384ec2491f0c37256ea210034799f69"
+        }
+      ]
+    },
+    {
+      "name": "zix",
+      "license": "ISC",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/drobilla/zix.git",
+      "commit": "17d632393f5addb6fa24dda2927b96515407cca7"
+    },
+    {
+      "name": "zlib",
+      "license": "Zlib",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/madler/zlib.git",
+      "commit": "99623ef7097352da7993ba614161fd6a311e046e"
+    },
+    {
+      "name": "zlib-ng",
+      "license": "Zlib",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/zlib-ng/zlib-ng.git",
+      "commit": "172f7a72b58576ccd02ee20a2c7e423910fca826"
+    },
+    {
+      "name": "zstd",
+      "license": "BSD-3-Clause OR GPL-2.0-only",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/meta/zstd.git",
+      "commit": "9943ea1f2693dc150750b9b90ab728544431091d"
+    },
+    {
+      "name": "zstd",
+      "license": "BSD-3-Clause OR GPL-2.0-only",
+      "in": [
+        "ffmpeg"
+      ],
+      "repo": "https://github.com/facebook/zstd.git",
+      "commit": "de6359d7ea2949afa1407ed2fc2423777ebf1e23"
+    },
+    {
+      "name": "zvbi",
+      "license": "LGPL-2.0-or-later AND GPL-2.0-or-later AND BSD-2-Clause AND MIT",
+      "in": [
+        "mpv"
+      ],
+      "repo": "https://github.com/zapping-vbi/zvbi.git",
+      "commit": "a6d4b371440e1e43952b8cb2fab0050f1249e23a"
+    }
+  ],
+  "subversion": [
+    {
+      "name": "lame",
+      "license": "LGPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "url": "https://svn.code.sf.net/p/lame/svn/trunk/lame",
+      "revision": 7153,
+      "sha256": "40767fc3bbc7f0c34a32a59b75d69bcc0d31a9c642b9cca707799afbed2b6b08"
+    },
+    {
+      "name": "xvid",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "url": "https://svn.xvid.org/trunk/xvidcore",
+      "revision": 2204,
+      "username": "anonymous",
+      "sha256": "8d061631fe3ca9d6d8a586e8b5023a2b375f61e0ab07a7fd7a8e94e4daab6bf5",
+      "texts": [
+        "src/xvid.h"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "name": "libiconv",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "mpv"
+      ],
+      "url": "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.19.1.tar.gz",
+      "sha256": "9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab",
+      "version": "1.19.1"
+    },
+    {
+      "name": "libopenmpt",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "url": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.autotools.tar.gz",
+      "sha256": "976d259288c40cd285771f77d09eff3d02514511d5677ecfcfb53be5013317e2",
+      "version": "0.8.10"
+    },
+    {
+      "name": "lzo",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "mpv"
+      ],
+      "url": "https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz",
+      "sha256": "c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072",
+      "version": "2.10"
+    },
+    {
+      "name": "opus-model",
+      "license": "BSD-3-Clause",
+      "in": [
+        "mpv"
+      ],
+      "url": "https://media.xiph.org/opus/models/opus_data-8a07d57c4fce6fb30f23b3e0d264004e04f1d7b421f5392ef61543d021a439af.tar.gz",
+      "sha256": "8a07d57c4fce6fb30f23b3e0d264004e04f1d7b421f5392ef61543d021a439af",
+      "license-from": "opus"
+    },
+    {
+      "name": "opus-model",
+      "license": "BSD-3-Clause",
+      "in": [
+        "ffmpeg"
+      ],
+      "url": "https://media.xiph.org/opus/models/opus_data-a5177ec6fb7d15058e99e57029746100121f68e4890b1467d4094aa336b6013e.tar.gz",
+      "sha256": "a5177ec6fb7d15058e99e57029746100121f68e4890b1467d4094aa336b6013e",
+      "license-from": "opus"
+    },
+    {
+      "name": "proxy-libintl",
+      "license": "LGPL-2.0-or-later",
+      "in": [
+        "ffmpeg"
+      ],
+      "url": "https://github.com/frida/proxy-libintl/archive/refs/tags/0.5.tar.gz",
+      "sha256": "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303",
+      "version": "0.5"
+    },
+    {
+      "name": "brotli",
+      "license": "MIT",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/cf/81/1546c983678a9b4e77cb4718eaedd1b2caf24a6cdbf1eb8775938d22aff7/brotli-1.2.1.tar.gz",
+      "sha256": "02b2f7b5a83485efe448a44ddf7983def05c3bb1dcf917d4f7154070260e13de",
+      "version": "1.2.1"
+    },
+    {
+      "name": "certifi",
+      "license": "MPL-2.0",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
+      "sha256": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e",
+      "version": "2026.11.20"
+    },
+    {
+      "name": "cffi",
+      "license": "MIT-0",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz",
+      "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+      "version": "2.1.1"
+    },
+    {
+      "name": "charset-normalizer",
+      "license": "MIT",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/c2/c3/cae6d3bdefd96a941ffc247c714ac4babc488a69012e11c058f6c17c6c47/charset_normalizer-3.5.3.tar.gz",
+      "sha256": "a250888753faa289e2997962fbb17c4960cbdb58575533ca6fceee68c224bdff",
+      "version": "3.5.3"
+    },
+    {
+      "name": "curl-cffi",
+      "license": "MIT",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/96/4c/69074f9797d83a5401b3c6bc58c5de5aad6d1a085d0497b87a093a152e87/curl_cffi-0.17.0.tar.gz",
+      "sha256": "31ee8500d06d6502ce1ec0b7ded1c5aa8e8f3401bbe37ccd78d6153d859d8f3c",
+      "version": "0.17.0"
+    },
+    {
+      "name": "idna",
+      "license": "BSD-3-Clause",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/7b/f2/49de8a3ad60ecb57466235a74f9446cf644604ae187b9d8bde736ba95a62/idna-3.21.tar.gz",
+      "sha256": "13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb",
+      "version": "3.21"
+    },
+    {
+      "name": "mutagen",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/df/70/1675da133ea92227da41bf5b24e1c66be597ff736a1533ade41da986852f/mutagen-1.48.1.tar.gz",
+      "sha256": "8f95637ab9f6f305cec6bd1294e197debe207998e3e068596563c74f86b0a173",
+      "version": "1.48.1"
+    },
+    {
+      "name": "pycparser",
+      "license": "BSD-3-Clause",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz",
+      "sha256": "f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6",
+      "version": "3.12"
+    },
+    {
+      "name": "pycryptodomex",
+      "license": "BSD-2-Clause AND public domain",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/f3/c2/f5855412372e47d635599a97c00cfcf9fc40accac9436a11bf9ded19f859/pycryptodomex-3.24.2.tar.gz",
+      "sha256": "e4dbc29e2575365d15e272f769329106277649aea081e2119cf43d66950f8f8f",
+      "version": "3.24.2"
+    },
+    {
+      "name": "pyinstaller",
+      "license": "GPL-2.0-or-later WITH Bootloader-exception",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/63/41/f90302845945abd4ed647933ff5ee7c6ac93983187be67f897b6cb613331/pyinstaller-6.22.3.tar.gz",
+      "sha256": "05eb2f5615503e72939a7224d68b4aff572c6b0438ee4a17d0a4b481f399362d",
+      "version": "6.22.3"
+    },
+    {
+      "name": "pyinstaller-hooks-contrib",
+      "license": "Apache-2.0 AND GPL-2.0-only",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/45/87/9a32062fb1296b43e866ec78313f887e12b09e6bc344c694647856bcd907/pyinstaller_hooks_contrib-2026.10.tar.gz",
+      "sha256": "7e906c659522e592a1680f30f709ffb6333277141a695926aa7190592205c5e3",
+      "version": "2026.10"
+    },
+    {
+      "name": "requests",
+      "license": "Apache-2.0",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz",
+      "sha256": "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed",
+      "version": "2.34.2"
+    },
+    {
+      "name": "urllib3",
+      "license": "MIT",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz",
+      "sha256": "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63",
+      "version": "2.8.0"
+    },
+    {
+      "name": "websockets",
+      "license": "BSD-3-Clause",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/75/79/590c5f0cc7d1661195aeefccb0e342b79f4c77d368d526d028821a390332/websockets-17.4.tar.gz",
+      "sha256": "09d3939b70df0c8ad2da145ebd50978bccaee1d565e838b0e7921a34d38571eb",
+      "version": "17.4"
+    },
+    {
+      "name": "yt-dlp-ejs",
+      "license": "Unlicense AND MIT AND ISC",
+      "in": [
+        "yt-dlp"
+      ],
+      "url": "https://files.pythonhosted.org/packages/27/96/c5f49d5956321b53527da3081dba59f09b9485916e03208a66456045b734/yt_dlp_ejs-0.9.0.tar.gz",
+      "sha256": "2a2c83c142f2db31bb088bbd40eb29ea3cd4740d501d7d4d895a7d29f3582561",
+      "version": "0.9.0"
+    }
+  ]
+}

@@ -51,3 +51,12 @@ test("the libraries ffmpeg.exe and ffprobe.exe share are installed beside them",
   );
   for (const path of shipped) assert.equal(`binaries/ffmpeg/${resources[path]}`, path);
 });
+
+test("the installer carries the notices written for Windows, not the old shared file", () => {
+  const { resources } = JSON.parse(read("src-tauri/tauri.windows.conf.json")).bundle;
+  assert.equal(resources["THIRD-PARTY-NOTICES.txt"], null);
+  assert.equal(
+    resources["../src/assets/licenses/windows-app.txt"],
+    "licenses/THIRD-PARTY-NOTICES.txt",
+  );
+});
