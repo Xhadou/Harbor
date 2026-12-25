@@ -20,7 +20,7 @@ import {
 import { useT } from "@/lib/i18n";
 import { useActiveKid } from "@/lib/profiles";
 import { useSearchActions } from "@/lib/search-context";
-import { isHarborDesktop } from "@/lib/platform";
+import { isHarborDesktop, isWindowsDesktop } from "@/lib/platform";
 import { pushBackHandler } from "@/lib/back-intercept";
 import { searchHiddenFor } from "@/chrome/mac/toolbar-payload";
 import { useSettings } from "@/lib/settings";
@@ -182,7 +182,8 @@ export function Topbar({ connecting = false }: { connecting?: boolean } = {}) {
               <RecordingPill />
               {settings.navbarSleepTimer && <SleepTimerButton />}
               <DownloadsButton />
-              {!kid && <NotificationCenter />}
+              {/* On Windows the bell is in the sidebar (ShellBell). */}
+              {!kid && !isWindowsDesktop() && <NotificationCenter />}
               {!onLiveRoot && !kid && <TogetherButton />}
             </div>
           )}

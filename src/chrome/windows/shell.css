@@ -4,7 +4,8 @@
 
 html[data-os="windows"] {
   --shell-slide: 340ms cubic-bezier(0.3, 0, 0.1, 1);
-  --shell-glass: rgb(46 46 49 / 0.82);
+  /* Over the page's black it comes to the Mac sidebar's rgb(28 28 30). */
+  --shell-glass: rgb(30 30 32 / 0.9);
   --shell-edge: rgb(255 255 255 / 0.1);
   /* The window's buttons, 3 × 46 px, and the air beside them. */
   --shell-buttons: 146px;
@@ -59,7 +60,7 @@ body:has(> [data-search-overlay]) > .windows-shell .shell-pane {
 }
 /* Blurring a moving picture costs a frame's work on every frame of it. */
 html:has(video.harbor-hero-video) .shell-pane {
-  background: rgb(40 40 43);
+  background: rgb(28 28 30);
   backdrop-filter: none;
 }
 
@@ -84,6 +85,7 @@ html:has(video.harbor-hero-video) .shell-pane {
     background-color 150ms ease;
 }
 .shell-head-button:hover,
+.shell-bell:hover,
 .shell-gear:hover {
   background: rgb(255 255 255 / 0.08);
   color: rgb(255 255 255 / 0.85);
@@ -110,7 +112,7 @@ html:has(video.harbor-hero-video) .shell-pane {
   margin-block-start: 2px;
   padding-inline: 9px;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.08);
   color: rgb(255 255 255 / 0.6);
   transition: box-shadow 150ms ease;
 }
@@ -256,13 +258,22 @@ html:has(video.harbor-hero-video) .shell-pane {
   font-size: 11px;
   font-weight: 600;
 }
+.shell-bell-place {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* Empty for a kids profile and before the app is there: no gap for it then. */
+.shell-bell-place:empty {
+  margin-inline-end: -8px;
+}
+.shell-bell,
 .shell-gear {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
   inline-size: 28px;
   block-size: 28px;
-  margin-inline-start: auto;
   border-radius: 8px;
   color: rgb(255 255 255 / 0.55);
   transition:
@@ -271,6 +282,43 @@ html:has(video.harbor-hero-video) .shell-pane {
 }
 .shell-gear[aria-current] {
   color: var(--color-accent);
+}
+.shell-bell-count {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: -3px;
+  min-inline-size: 14px;
+  block-size: 14px;
+  padding-inline: 3.5px;
+  border-radius: 7px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  text-align: center;
+}
+/* What the bell opens grows out of it: 168 px in is the bell's middle. */
+.shell-notices {
+  inset-block-end: 60px;
+  inset-inline-start: 16px;
+  transform-origin: 168px calc(100% + 24px);
+  animation: shell-notices-in 260ms cubic-bezier(0.3, 0, 0.1, 1) backwards;
+}
+[dir="rtl"] .shell-notices {
+  transform-origin: calc(100% - 168px) calc(100% + 24px);
+}
+@keyframes shell-notices-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-notices {
+    animation: none;
+  }
 }
 
 /* ── Back and Show sidebar ───────────────────────────────────────────────── */
@@ -303,7 +351,7 @@ html:has(video.harbor-hero-video) .shell-pane {
     visibility 0s 200ms;
 }
 .shell-round:hover {
-  background: rgb(64 64 68 / 0.86);
+  background: rgb(50 50 53 / 0.92);
 }
 .shell-round[data-shown] {
   opacity: 1;

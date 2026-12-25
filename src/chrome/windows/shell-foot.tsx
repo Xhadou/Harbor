@@ -1,6 +1,7 @@
 import { Lock, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { NativeOriginRect } from "@/chrome/mac/native-events";
+import { offerBellPlace } from "./shell-bell-place";
 import { shellBus } from "./shell-bus";
 import type { ShellAccount, ShellRow } from "./shell-types";
 
@@ -16,7 +17,7 @@ function originOf(el: HTMLElement): NativeOriginRect {
   };
 }
 
-/** The foot of the sidebar: the profile, and Settings, which opens out of its gear. */
+/** The foot of the sidebar: the profile, the bell, and Settings, which opens out of its gear. */
 export function ShellFoot({
   account,
   settings,
@@ -39,6 +40,7 @@ export function ShellFoot({
           <span className="shell-row-title">{account.name}</span>
         </button>
       )}
+      <span className="shell-bell-place" ref={offerBellPlace} />
       {settings && (
         <button
           type="button"

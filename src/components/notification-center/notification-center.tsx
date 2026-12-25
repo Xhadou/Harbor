@@ -1,6 +1,7 @@
 import { SoftDiv } from "@/components/soft-swap";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import { UiIcon } from "@/components/ui-icon";
+import { pushBackHandler } from "@/lib/back-intercept";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { currentAuthor } from "@/lib/theme-auth";
@@ -11,7 +12,12 @@ import { useNotificationCenter } from "@/lib/social/use-notification-center";
 import { useT } from "@/lib/i18n";
 import { FeedRow, NotificationDetail, RequestRow } from "./notification-rows";
 
-export function NotificationCenter({ trigger = true }: { trigger?: boolean } = {}) {
+/**
+ * The bell and the panel it opens. With `foot` the bell goes into that part of the sidebar (once
+ * there is one) and the panel opens upwards from it; otherwise both are at the page's top corner.
+ */
+export function NotificationCenter({ foot }: { foot?: HTMLElement | null } = {}) {
+  const inFoot = foot !== undefined;
   const nc = useNotificationCenter();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -41,13 +47,21 @@ export function NotificationCenter({ trigger = true }: { trigger?: boolean } = {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+    const back = () => {
       if (detail) setDetail(null);
       else setOpen(false);
+      return true;
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") back();
+    };
+    // Keyboard navigation takes Escape and Back before the listener hears them.
+    const removeBack = pushBackHandler(back);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      removeBack();
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, detail]);
 
   if (!nc.authed) return null;
@@ -62,27 +76,33 @@ export function NotificationCenter({ trigger = true }: { trigger?: boolean } = {
   };
 
   const badge = nc.badge;
+  const bell = (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      title={inFoot ? t("Notifications") : undefined}
+      aria-label={t("Notifications")}
+      className={
+        inFoot
+          ? "shell-bell no-press"
+          : "harbor-navbtn relative grid h-9 w-9 place-items-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
+      }
+    >
+      <UiIcon name="notification" className={inFoot ? "h-4 w-4" : "h-[17px] w-[17px]"} />
+      {badge > 0 && (
+        <span
+          key={badge}
+          className={`animate-badge-pop ${inFoot ? "shell-bell-count" : "absolute -end-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold tabular-nums text-canvas"}`}
+        >
+          {badge > 9 ? "9+" : badge}
+        </span>
+      )}
+    </button>
+  );
 
   return (
     <>
-      {trigger && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={t("Notifications")}
-          className="harbor-navbtn relative grid h-9 w-9 place-items-center rounded-full text-ink-muted transition-colors hover:bg-elevated/60 hover:text-ink"
-        >
-          <UiIcon name="notification" className="h-[17px] w-[17px]" />
-          {badge > 0 && (
-            <span
-              key={badge}
-              className="animate-badge-pop absolute -end-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold tabular-nums text-canvas"
-            >
-              {badge > 9 ? "9+" : badge}
-            </span>
-          )}
-        </button>
-      )}
+      {inFoot ? foot && createPortal(bell, foot) : bell}
 
       {open &&
         createPortal(
@@ -96,7 +116,7 @@ export function NotificationCenter({ trigger = true }: { trigger?: boolean } = {
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="harbor-together-surface animate-panel-in absolute end-4 top-[88px] flex max-h-[74vh] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-md shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]"
+              className={`harbor-together-surface ${inFoot ? "shell-notices" : "animate-panel-in end-4 top-[88px]"} absolute flex max-h-[74vh] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-md shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]`}
             >
               <div className="flex items-center justify-between px-4 py-3">
                 {detail ? (

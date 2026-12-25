@@ -39,6 +39,7 @@ import { NativeMenuBridge } from "@/chrome/mac/native-menu-bridge";
 import { WindowClosedBridge } from "@/chrome/mac/window-closed-bridge";
 import { NativeSidebarBridge } from "@/chrome/mac/native-sidebar-bridge";
 import { NativeToolbarBridge } from "@/chrome/mac/native-toolbar-bridge";
+import { ShellBell } from "@/chrome/windows/shell-bell";
 import { sidebarVisible } from "@/chrome/mac/sidebar-items";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { DevErrorTrigger } from "@/components/dev-error-trigger";
@@ -1573,6 +1574,7 @@ function Shell({ onReady }: { onReady?: () => void }) {
             <NativeToolbarBridge playerActive={playerActive} immersive={immersive} />
             <NativeMenuBridge playerActive={playerActive} />
             <WindowClosedBridge />
+            {isWindowsDesktop() && !playerActive && <ShellBell />}
             <NativeSidebarBridge
               pickerTop={pickerTop}
               playerTop={playerActive}
