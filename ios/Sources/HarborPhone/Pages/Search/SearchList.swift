@@ -69,17 +69,14 @@ struct SearchList: Equatable {
     @MainActor init(_ f: SearchFound, scope: SearchScope, locked: Set<Place> = []) {
         // An addon can have channels and matches among its own: neither is anywhere on the phone.
         func may(_ t: TitleRef) -> Bool {
-            guard t.type == "movie" || t.type == "series" || t.type == "anime" else { return false }
-            if AnimeEntry(t.id) != nil || t.type == "anime", locked.contains(.anime) { return false }
-            return !locked.contains(t.isMovie ? .movies : .shows)
+            (t.type == "movie" || t.type == "series" || t.type == "anime") && !t.held(by: locked)
         }
         func group(_ k: SearchModel.Kind) -> [TitleRef] { f.groups.filter { $0.kind == k }.flatMap(\.items).filter(may) }
         let addons = f.groups.filter { if case .addon = $0.kind { true } else { false } }
         let anime = locked.contains(.anime) ? [] : group(.anime)
         // One's own shows what isn't held of it, and isn't there where that is nothing; a series is films.
         let own = f.own.compactMap { c -> TitleCollection? in
-            var open = c
-            open.items = c.items.filter { i in i.meta.map { may(TitleRef($0)) } ?? true }
+            let open = c.open(locked)
             return open.items.isEmpty && !c.items.isEmpty ? nil : open
         }
         let collections = own.map(Item.own) + (locked.contains(.movies) ? [] : f.sagas.map(Item.saga))
@@ -114,9 +111,45 @@ struct SearchList: Equatable {
     }
 }
 
+extension TitleRef {
+    /// Whether it belongs to one of these places, which a PIN holds.
+    func held(by locked: Set<Place>) -> Bool {
+        if AnimeEntry(id) != nil || type == "anime", locked.contains(.anime) { return true }
+        return locked.contains(isMovie ? .movies : .shows)
+    }
+}
+
+extension Set<Place> {
+    /// Of "movie" and "tv", what isn't held.
+    func leaves(_ kinds: [String]) -> [String] { kinds.filter { !TitleRef(id: "", type: $0 == "movie" ? "movie" : "series", name: "").held(by: self) } }
+}
+
+extension BrowseSession {
+    /// What lists are asked of while these places are held: with Anime among them there is none in any.
+    func browsing(_ held: Set<Place>) -> Browsing { held.contains(.anime) ? browsing.withoutAnime : browsing }
+}
+
+/// A page made of titles is another one once something else is held: nothing it had stays.
+struct HeldPage: Hashable {
+    let session: ObjectIdentifier, held: Set<Place>
+    init(_ s: BrowseSession, _ held: Set<Place>) { session = ObjectIdentifier(s); self.held = held }
+}
+
+extension TitleCollection {
+    /// What of it isn't held.
+    @MainActor func open(_ locked: Set<Place>) -> TitleCollection {
+        var c = self
+        c.items = items.filter { i in i.meta.map { !TitleRef($0).held(by: locked) } ?? true }
+        return c
+    }
+}
+
 extension AppModel {
     /// The places the profile's PIN holds just now.
     var heldPlaces: Set<Place> { locksHold ? Set(Place.allCases.filter { $0.lock.map { active?.lockedTabs.contains($0) == true } ?? false }) : [] }
+
+    /// Of those, the ones a title can belong to.
+    var heldTitles: Set<Place> { heldPlaces.intersection([.movies, .shows, .anime]) }
 
     /// What is looked for while the locks are lifted isn't written down where it can be read once they hold again.
     var keepsSearches: Bool { locksHold || active.map { $0.lockedTabs.isEmpty || !pins.has($0.syncId) } ?? false }

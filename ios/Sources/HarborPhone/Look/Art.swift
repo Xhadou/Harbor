@@ -83,7 +83,7 @@ struct Art: View {
                 Portraits.shared.gone(first ?? address)
             }
             if let image {
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { got = Got(url: address, image: image, band: band) }
+                withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { got = Got(url: address, image: image, band: band) }
                 // Covered by now, and megabytes large.
                 if (try? await Task.sleep(for: .milliseconds(350))) != nil { early = nil }
                 return
@@ -94,7 +94,7 @@ struct Art: View {
 
     private func quick(_ address: String) async {
         guard let image = await ImageCache.shared.image(address, pixels: ImageCache.bucket(min(side * scale, 1280))), !Task.isCancelled, got?.url != url else { return }
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { early = Got(url: address, image: image) }
+        withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { early = Got(url: address, image: image) }
     }
 }
 
