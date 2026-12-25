@@ -10,7 +10,7 @@ struct ArtPage: ViewModifier {
     func body(content: Content) -> some View {
         content
             .ignoresSafeArea(edges: .top).background(Theme.canvas).scrollIndicators(.hidden)
-            .scrollEdgeEffectStyle(.soft, for: .top).scrollEdgeEffectHidden(!past, for: .top)
+            .bareTop(until: until)
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > until } action: { _, now in withAnimation(Motion.quick) { past = now } }
             .navigationTitle(name).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .principal) { Text(name).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) } }

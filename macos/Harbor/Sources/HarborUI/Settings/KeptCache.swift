@@ -14,7 +14,8 @@ enum KeptCache: CaseIterable {
         case .pages:
             let homes = ((try? FileManager.default.contentsOfDirectory(at: all, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("home-") && $0.pathExtension == "json" }
             return Self.pageFolders.map { all.appending(path: $0, directoryHint: .isDirectory) } + homes
-        case .pictures: return [all.appending(path: "images", directoryHint: .isDirectory)]
+        // The phone's Search has pictures of its own making, and beside them which is whose.
+        case .pictures: return ["images", "kind-pictures", "kinds"].map { all.appending(path: $0, directoryHint: .isDirectory) }
         case .temporary: return ["subtitles", "update", "mpv-cache"].map { all.appending(path: $0, directoryHint: .isDirectory) }
         }
     }

@@ -1,17 +1,23 @@
 import HarborKit
 import SwiftUI
 
+extension [RowSpec] {
+    /// Without the rows this app's Home doesn't have (`System.notOnHome`).
+    @MainActor var onHome: [RowSpec] { filter { !System.notOnHome.contains($0.key) } }
+}
+
 extension AppModel {
     var curatesHome: Bool { setting("homeMode")?.string != "classic" }
 
     func curatedRows() async -> [ShelfRow] {
         guard curatesHome, let b = browse, !b.isKid else { return [] }
         let specs = b.browsing.homeRows(), hidden = homeArrangement.hidden
-        let lists = await b.browsing.firstTitles(specs)
-        return zip(specs, lists).compactMap { s, list in
+        // The ones this Home doesn't have are only offered, so that they keep their place among the others.
+        let lists = Dictionary(zip(specs.onHome.map(\.key), await b.browsing.firstTitles(specs.onHome))) { a, _ in a }
+        return specs.compactMap { s in
             var seen = Set<String>()
-            let items = list.filter { seen.insert($0.id).inserted }.prefix(30).map(TitleRef.init)
-            guard !items.isEmpty || hidden.contains(s.key) else { return nil }
+            let items = (lists[s.key] ?? []).filter { seen.insert($0.id).inserted }.prefix(30).map(TitleRef.init)
+            guard !items.isEmpty || hidden.contains(s.key) || System.notOnHome.contains(s.key) else { return nil }
             return ShelfRow(id: s.key, title: tr(s.title), addon: nil, type: items.first?.type ?? "movie", items: Array(items), key: s.key,
                             whole: CuratedHome.repeating.contains(s.key) ? true : nil)
         }
@@ -24,8 +30,7 @@ extension AppModel {
         func own(_ r: ShelfRow) -> Bool { !r.isTitles || r.isOwnList || r.addon == tr("Pinned") || LaterHome.isLater(r.id) }
         if !look.hidden.contains("top10"), let i = rows.firstIndex(where: { !own($0) }), rows[i].items.count >= 10, rows[i].ranked != true {
             let r = rows[i]
-            let name = r.title.localizedCaseInsensitiveContains("top") ? r.title : tr("Top 10 {name}", ["name": r.title])
-            rows[i] = ShelfRow(id: r.id, title: name, addon: r.addon, type: r.type, items: Array(r.items.prefix(10)), key: r.key, ranked: true, whole: true)
+            rows[i] = ShelfRow(id: r.id, title: Self.topTen(r.title), addon: r.addon, type: r.type, items: Array(r.items.prefix(10)), key: r.key, ranked: true, whole: true)
         }
         let all = flag("homeShowAllAddonRows")
         return CuratedHome.apart(rows, id: { $0.items.map(\.id) }, whole: { own($0) || $0.whole == true || $0.ranked == true || all && !$0.id.hasPrefix("tmdb-") && !$0.id.hasPrefix("cinemeta-") }) { r, seen in
@@ -33,6 +38,43 @@ extension AppModel {
             r.items.removeAll { seen.contains($0.id) }
             return r
         }
+    }
+
+    private static func topTen(_ title: String, _ words: Words = .current) -> String {
+        title.localizedCaseInsensitiveContains("top") ? title : words.text("Top 10 {name}", ["name": title])
+    }
+
+    /// Home's rows by their names in `words`: they are kept as they were loaded, for the next launch too, and loading them anew takes a while.
+    /// `old` is what was spoken until now.
+    func nameRows(_ words: Words = .current, after old: Words? = nil) {
+        var names = extras.trackerRows.names(words)
+        names[MyList.row] = words.text("My Watchlist")
+        if let b = browse?.browsing { for s in b.homeRows() + b.homeAnime() + b.homeLanguageRows("ar") + b.homeLanguageRows("ru") { names[s.key] = words.text(s.title) } }
+        for a in addons + [Self.cinemeta] { for c in a.catalogs { names[HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id)] = Self.rowTitle(c, words) } }
+        let labels = Dictionary(old.map { o in ["Pinned", "Your collections", "My Groups"].map { (o.text($0), words.text($0)) } } ?? []) { a, _ in a }
+        func named(_ r: ShelfRow) -> ShelfRow {
+            var r = r
+            if let n = names[r.key ?? r.id] { r.title = n }
+            r.addon = r.addon.map { labels[$0] ?? $0 }
+            return r
+        }
+        let choices = center.homeChoices.map { HomeChoice(key: $0.key, name: names[$0.key] ?? $0.name, addon: $0.addon.map { labels[$0] ?? $0 }) }
+        if choices != center.homeChoices { center.homeChoices = choices }
+        if !allRows.isEmpty, rowsOf == active?.syncId {
+            let rows = allRows.map(named)
+            if rows != allRows { allRows = rows; arrangeRows() }
+            return
+        }
+        // Those of the last run, arranged already.
+        let look = homeArrangement
+        let rows = home.rows.map { r in
+            let key = r.key ?? r.id
+            guard look.renamed[key] == nil else { return r }
+            var n = named(r)
+            if r.ranked == true, !look.numerals.contains(key), names[key] != nil { n.title = Self.topTen(n.title, words) }
+            return n
+        }
+        if rows != home.rows { home.rows = rows }
     }
 
     /// Home's parts that a setting changes without loading it anew.

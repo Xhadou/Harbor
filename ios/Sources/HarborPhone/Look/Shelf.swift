@@ -12,6 +12,10 @@ extension EnvironmentValues {
 enum CardSize {
     static func poster(_ page: CGFloat) -> CGFloat { min(150, max(104, ((page - Theme.inset - Theme.gap * 3) / 2.8).rounded())) }
     static func wide(_ page: CGFloat) -> CGFloat { min(340, max(230, ((page - Theme.inset - Theme.gap) / 1.38).rounded())) }
+    /// What goes on, and what came out: smaller than a wide card and a little higher, as its line of words stands in the picture.
+    static func again(_ page: CGFloat) -> CGFloat { min(310, max(220, (page * 0.6).rounded())) }
+    /// Its height to its width.
+    static let againHeight: CGFloat = 0.7
     /// A grid across the page: how many stand beside each other.
     static func across(_ page: CGFloat) -> Int { max(3, Int((page - Theme.inset * 2 + Theme.gap) / (118 + Theme.gap))) }
 }

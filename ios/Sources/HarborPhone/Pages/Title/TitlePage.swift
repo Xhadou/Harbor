@@ -3,10 +3,9 @@ import SwiftUI
 
 /// What lies over a title's page.
 enum TitleSheet: Identifiable {
-    case trailer(String), episodes, comments, threads, letterboxd, reviews(ReviewsModel, String)
+    case episodes, comments, threads, letterboxd, reviews(ReviewsModel, String)
     var id: String {
         switch self {
-        case .trailer: "trailer"
         case .episodes: "episodes"
         case .comments: "comments"
         case .threads: "threads"
@@ -24,7 +23,12 @@ struct TitlePage: View {
     @Environment(\.dynamicTypeSize) private var type
     @State private var desk: TitleDesk?
     @State private var sheet: TitleSheet?
+    @State private var place = UUID()
+    /// Its picture is on screen, and not gone past.
+    @State private var seen = true
+    @State private var here = false
 
+    private var spot: TrailerStage.Spot { .init(place: place, title: title.id) }
     private var kid: Bool { app.active?.kid == true }
     /// The names and pictures as far as they are known: the card's own at first, so the page has them from its first frame.
     private var ref: TitleRef { desk?.title.ref ?? title }
@@ -37,7 +41,7 @@ struct TitlePage: View {
             VStack(alignment: .leading, spacing: Theme.rows) {
                 VStack(spacing: 20) {
                     hero
-                    if failed { EmptyView() } else if let desk { TitleButtons(desk: desk, sheet: $sheet) } else { TitleButtons.room }
+                    if failed { EmptyView() } else if let desk { TitleButtons(desk: desk) } else { TitleButtons.room }
                 }
                 if let desk {
                     if failed { retry(desk) } else { TitleBody(desk: desk, sheet: $sheet) }
@@ -68,16 +72,20 @@ struct TitlePage: View {
     }
 
     private var hero: some View {
-        Banner(url: art, height: tall) {
+        Banner(url: art, height: tall, trailer: spot) {
             VStack(spacing: 14) {
                 let long = ref.logoArt == nil && ref.name.count > 40
                 TitleMark(ref, width: long ? 340 : 270, height: 100, font: long ? .title2.bold() : .largeTitle.bold())
                 Text(desk?.facts(kid: kid) ?? TitleLine.words(kind: title.isMovie ? tr("Movie") : tr("TV show"), genres: title.genres.map(GenreNames.shown), year: title.releaseInfo, length: nil, rated: nil, seen: nil))
                     .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(type.isAccessibilitySize ? 4 : 1).minimumScaleFactor(0.75).contentTransition(.opacity)
+                    // Over the end of the line, which may be as wide as the page.
+                    .frame(maxWidth: .infinity).overlay(alignment: .topTrailing) { TrailerSign(spot: spot).offset(x: 14, y: -38) }
                 if !failed { main }
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }
+        .onScrollVisibilityChange(threshold: 0.45) { seen = $0 }.onAppear { here = true }.onDisappear { here = false }
+        .playsTrailer(title, in: spot, after: .milliseconds(1500), rests: here && seen && sheet == nil && !failed) { await desk?.trailerIds(app) ?? [] }
     }
 
     private var main: some View {

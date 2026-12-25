@@ -10,7 +10,7 @@ struct GridPage: View {
         if let b = app.browse {
             switch list {
             // Another session is another page: its rows are asked for again.
-            case .filter(let filter, let kind): FilterPage(session: b, filter: filter, kind: kind).id(ObjectIdentifier(b))
+            case .filter(let filter, let kind): FilterPage(session: b, held: app.heldTitles, filter: filter, kind: kind).id(HeldPage(b, app.heldTitles))
             case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title).id(ObjectIdentifier(b))
             case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
             case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }
@@ -173,9 +173,12 @@ private struct CataloguePage: View {
 }
 
 /// Everything of a genre, a language, a studio: what stands out in it, in rows, or narrowed to one grid.
-private struct FilterPage: View {
+struct FilterPage: View {
     let session: BrowseSession
+    /// Films or shows a PIN holds aren't here, nor is there a switch to them.
+    let held: Set<Place>
     let filter: TitleFilter
+    private let kinds: [String]
     @State private var kind: String
     @State private var feeds: [String: FeedModel] = [:]
     @State private var state = FilterState()
@@ -185,21 +188,16 @@ private struct FilterPage: View {
     @State private var into = false
     @Environment(AppModel.self) private var app
 
-    init(session: BrowseSession, filter: TitleFilter, kind: String) { self.session = session; self.filter = filter; _kind = State(initialValue: kind) }
+    init(session: BrowseSession, held: Set<Place>, filter: TitleFilter, kind: String) {
+        self.session = session; self.held = held; self.filter = filter
+        kinds = held.leaves(filter.kinds)
+        _kind = State(initialValue: kinds.contains(kind) ? kind : kinds.first ?? kind)
+    }
 
     /// Shows have genres of their own, by other numbers.
     private var asked: TitleFilter {
         guard case .genre(_, let name) = filter else { return filter }
         return (kind == "movie" ? Genres.movieId(name) : Genres.tvId(name)).map { .genre(id: $0, name: name) } ?? filter
-    }
-
-    private var kinds: [String] {
-        switch filter {
-        case .genre(_, let name): [Genres.movieId(name) != nil ? "movie" : nil, Genres.tvId(name) != nil ? "tv" : nil].compactMap { $0 }
-        case .runtime: ["movie"]
-        case .network: ["tv"]
-        case .studio, .year, .country, .language: ["movie", "tv"]
-        }
     }
 
     private var offer: FilterOffer {
@@ -222,14 +220,15 @@ private struct FilterPage: View {
 
     var body: some View {
         let around = session.around(asked, kind), feed = feeds[kind]
-        let head = around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
+        let head = held.contains(.anime) ? (asked.hasFacts ? feed.flatMap { Self.pictured($0.rows, held) } : nil) : kinds.isEmpty ? nil : around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(ListWords.line(asked, kind: kind, name: name)).font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset)
                 if kinds.count > 1 {
                     Picker(tr("Type"), selection: $kind) { ForEach(kinds, id: \.self) { Text(FilterState.kind($0)).tag($0) } }.pickerStyle(.segmented).padding(.horizontal, Theme.inset)
                 }
-                if let narrowed, narrowed.grid != nil || narrowed.waits { GridView(id: "grid", grid: narrowed.waits ? nil : narrowed.grid) } else if let feed { rows(feed).id(kind) }
+                if kinds.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 380) }
+                else if let narrowed, narrowed.grid != nil || narrowed.waits { GridView(id: "grid", grid: narrowed.waits ? nil : narrowed.grid) } else if let feed { rows(feed).id(kind) }
             }
             .padding(.top, 4).padding(.bottom, 40)
         }
@@ -239,18 +238,25 @@ private struct FilterPage: View {
         .seeksArt(of: head)
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 90 } action: { _, now in withAnimation(Motion.quick) { into = now } }
         .background(Theme.canvas).navigationTitle(name).navigationBarTitleDisplayMode(.large)
-        .modifier(OffersFilter(state: $state, offer: session.hasKey ? offer : nil, open: $asks))
+        .modifier(OffersFilter(state: $state, offer: session.hasKey && !kinds.isEmpty ? offer : nil, open: $asks))
         .onChange(of: kind, initial: true) {
+            guard !kinds.isEmpty else { return }
             around.start(app)
-            if feeds[kind] == nil { feeds[kind] = FeedModel(session.browsing.titles(by: asked, kind: kind)) }
+            if feeds[kind] == nil { feeds[kind] = FeedModel(session.browsing(held).titles(by: asked, kind: kind)) }
             feeds[kind]?.start()
             if state.genre.map({ !offer.genres.contains($0) }) == true { state.genre = nil }
-            let filter = asked, browsing = session.browsing, kind = kind
+            let filter = asked, browsing = session.browsing(held), kind = kind
             let next = Narrowed { GridModel(browsing.grid($0.wish([kind]), of: filter)) }
             next.follow(state)
             narrowed = next
         }
         .onChange(of: state) { narrowed?.follow(state) }
+    }
+
+    /// The head picture's title with Anime held: whether the usual one is an anime isn't said, and none in the rows is.
+    static func pictured(_ rows: [FeedModel.Row], _ held: Set<Place>) -> TitleRef? {
+        for r in rows { if let t = r.shown.first(where: { $0.backdrop != nil && !$0.held(by: held) }) { return t } }
+        return nil
     }
 
     @ViewBuilder private func rows(_ feed: FeedModel) -> some View {
@@ -260,7 +266,8 @@ private struct FilterPage: View {
         case .empty: Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 380)
         case .ready:
             LazyVStack(alignment: .leading, spacing: Theme.rows) {
-                ForEach(feed.rows) { r in TitleShelf(id: r.key, title: r.called(r.title), items: r.shown, ranked: r.isTen, goesOn: r.isTen ? nil : { feed.more(r.key) }) }
+                // A film's genre has rows of shows too, and the other way round.
+                ForEach(feed.rows.filter { r in r.shown.contains { !$0.held(by: held) } }) { r in TitleShelf(id: r.key, title: r.called(r.title), items: r.shown.filter { !$0.held(by: held) }, ranked: r.isTen, goesOn: r.isTen ? nil : { feed.more(r.key) }) }
             }
         }
     }

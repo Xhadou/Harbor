@@ -20,7 +20,9 @@ enum HomePart: Hashable, Identifiable {
 
 extension AppModel {
     var homeParts: [HomePart] {
-        let look = homeArrangement, rows = home.rows
+        let look = homeArrangement
+        // What was kept for the launch may still have them.
+        let rows = home.rows.filter { !System.notOnHome.contains($0.id) }
         let again: [HomePart] = (look.shows(.again) && !continueWatching(.titles).isEmpty ? [.again] : []) + (look.shows(.newEpisodes) && !newEpisodes.isEmpty ? [.episodes] : [])
         let hero: [HomePart] = shownHero.isEmpty ? [] : [.hero]
         // Groups are for watching together, which the phone hasn't yet.

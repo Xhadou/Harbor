@@ -350,6 +350,17 @@ struct ReminderTests {
     }
 }
 
+/// A TMDB that is out of order until it is mended.
+private actor Flaky: HTTPClient {
+    private var works = false
+    func mend() { works = true }
+    func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+        guard works else { return HTTPResponse(503, "") }
+        guard request.url.contains("search/movie") || request.url.contains("search/multi") else { return HTTPResponse(200, #"{"results":[]}"#) }
+        return HTTPResponse(200, #"{"results":[{"id":438631,"media_type":"movie","title":"Dune","poster_path":"/d.jpg","backdrop_path":"/b.jpg","release_date":"2021-10-22","vote_average":8,"vote_count":5997,"popularity":899,"genre_ids":[28]}]}"#)
+    }
+}
+
 @MainActor
 struct CollectionTests {
     private func t(_ id: String) -> TitleCollection.Item { .init(ref: TitleRef(id: id, type: "movie", name: id)) }
@@ -392,6 +403,41 @@ struct CollectionTests {
         #expect(all.collection(other)?.name == "Other")
         held.pages = []
         #expect(try old.write(held, all, rows) == "Changed")
+    }
+
+    /// Its page lists, counts and plays only what no PIN holds.
+    @Test func aCollectionsPageLeavesOutWhatIsHeld() {
+        func title(_ id: String, _ type: String) -> TitleCollection.Item { .init(ref: TitleRef(id: id, type: type, name: id)) }
+        let c = TitleCollection(id: "c", name: "Rainy days", items: [title("tt1", "movie"), title("tt2", "series"), title("kitsu:3", "series"), title("tt4", "movie")])
+        #expect(c.open([]) == c)
+        #expect(c.open([.movies]).titles.map(\.id) == ["tt2", "kitsu:3"])
+        #expect(c.open([.movies, .anime]).titles.map(\.id) == ["tt2"])
+        #expect(c.open([.movies, .shows, .anime]).items.isEmpty)
+    }
+
+    /// Its chosen pictures are files that only this key names, and go once it is gone. Signing out leaves it.
+    @Test func aDeletedProfileTakesItsCollectionsAlong() async throws {
+        let app = AppModel(), ada = UUID().uuidString, ben = UUID().uuidString
+        for id in [ada, ben] { _ = try MyCollections(app.store, profile: id).create("Of \(id)") }
+        defer { app.store.remove("harbor.collections.\(ben)") }
+        app.comeIn(Profile(syncId: ada, name: "Ada", color: "#fff", isPrimary: true))
+        app.stepOut()
+        #expect(app.store.string("harbor.collections.\(ada)") != nil)
+        await app.forget([ada])
+        #expect(app.store.string("harbor.collections.\(ada)") == nil)
+        #expect(MyCollections(app.store, profile: ben).all.count == 1)
+    }
+
+    /// The same words are asked again where they had no answer.
+    @Test func addingTitlesTriesAgain() async throws {
+        let app = AppModel(), http = Flaky()
+        let b = BrowseSession(profile: Profile(syncId: UUID().uuidString, name: "Ada", color: "#fff", isPrimary: true), profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app, service: "http://127.0.0.1:1", http: http)
+        let finds = TitleFinds()
+        await finds.look("dune", b)
+        #expect(finds.state == .failed && finds.hits.isEmpty)
+        await http.mend()
+        await finds.look("dune", b)
+        #expect(finds.state == .done && finds.hits.map(\.name) == ["Dune"])
     }
 
     @Test func aRowIsOfferedOnlyOnPagesTheProfileHas() {

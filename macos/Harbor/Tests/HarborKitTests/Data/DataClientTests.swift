@@ -216,6 +216,27 @@ struct TmdbTests {
         #expect(http.sent.allSatisfy { $0.url.contains("api_key=KEY") })
     }
 
+    /// None there is one thing, and nobody to ask another: only the first is an answer.
+    @Test func aTitlesVideosAreNoneOnlyWhereTmdbSaysSo() async throws {
+        let film = Meta(id: "tmdb:movie:1", type: "movie", name: "Film")
+        func tmdb(_ status: Int, _ body: String = "{}") -> Tmdb { Tmdb(http: StubHTTP { _ in HTTPResponse(status, body) }) }
+        #expect(try await tmdb(200, #"{"results":[{"site":"YouTube","type":"Trailer","key":"a"}]}"#).videos("KEY", film).map(\.ytId) == ["a"])
+        #expect(try await tmdb(200, #"{"results":[]}"#).videos("KEY", film).isEmpty)
+        #expect(try await tmdb(404).videos("KEY", film).isEmpty)
+        #expect(try await tmdb(200, #"{"movie_results":[]}"#).videos("KEY", Meta(id: "tt1", type: "movie", name: "Film")).isEmpty)
+        await #expect(throws: BrowseFailure.refused(503)) { try await tmdb(503).videos("KEY", film) }
+        await #expect(throws: BrowseFailure.unreachable) { try await Tmdb(http: StubHTTP { _ in throw URLError(.notConnectedToInternet) }).videos("KEY", film) }
+    }
+
+    @Test func aChildsTitleIsRefusedOnlyOnceItIsKnown() async throws {
+        func gate(_ status: Int, _ body: String = "{}") -> KidsGate { KidsGate(tmdb: browsing(StubHTTP { _ in HTTPResponse(status, body) }).tmdb, viewer: .kid(age: 7)) }
+        let good = #"{"adult":false,"release_date":"2001-01-01","release_dates":{"results":[{"iso_3166_1":"US","release_dates":[{"type":3,"certification":"G"}]}]}}"#
+        #expect(try await gate(200, good).knows(id: "tmdb:movie:1", type: "movie"))
+        #expect(try await !gate(404).knows(id: "tmdb:movie:1", type: "movie"))
+        await #expect(throws: (any Error).self) { try await gate(503).knows(id: "tmdb:movie:1", type: "movie") }
+        #expect(await !gate(503).allows(id: "tmdb:movie:1", type: "movie"))
+    }
+
     @Test func cameosAreLeftOutOfTheActing() {
         #expect(Tmdb.cameo("Himself", tv: false, episodes: 0))
         #expect(Tmdb.cameo("Self - Host", tv: true, episodes: 3))

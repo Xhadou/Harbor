@@ -139,24 +139,99 @@ struct NameTile: View {
     }
 }
 
+/// A card that plays: the title's lettering on its picture, which goes over into a soft band of itself with one line of
+/// words, and at the line's end what else can be done. Set very large, the line stands under the picture.
+private struct PlayCard<Line: View, Deeds: View>: View {
+    let title: TitleRef
+    let url: String?
+    let or: String?
+    var logo: String?
+    let width: CGFloat
+    let source: String
+    /// The line as VoiceOver reads it.
+    let said: String
+    let go: () -> Void
+    @ViewBuilder let line: () -> Line
+    @ViewBuilder let deeds: () -> Deeds
+    @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.zoom) private var zoom
+    @State private var sunk = false
+
+    var body: some View {
+        let under = size.isAccessibilitySize, shape = RoundedRectangle(cornerRadius: Theme.poster)
+        VStack(alignment: .leading, spacing: 4) {
+            Button(action: go) {
+                Art(url: url, or: or, side: width, melts: true)
+                    .overlay(alignment: .bottom) { TitleMark(title, logo: logo, width: width * 0.62, height: width * 0.24, font: .title3.bold()).padding(.bottom, width * 0.17) }
+                    .overlay(alignment: .bottomLeading) { if !under { line().frame(height: 36).padding(.leading, 13).padding(.trailing, 44) } }
+                    .frame(width: width, height: (width * CardSize.againHeight).rounded())
+                    .clipShape(shape).overlay { shape.strokeBorder(.white.opacity(0.15), lineWidth: 0.5) }
+                    // The picture is wider than the card, and would be pressed through its neighbour's edge.
+                    .contentShape(shape).growsPage(source, zoom)
+            }
+            .buttonStyle(Tells(sunk: $sunk)).accessibilityLabel(title.name).accessibilityValue(said)
+            .overlay(alignment: .bottomTrailing) { if !under { more } }
+            .contentShape(.contextMenuPreview, shape)
+            .contextMenu { deeds() }
+            if under { HStack(alignment: .top, spacing: 0) { line(); Spacer(minLength: 0); more } }
+        }
+        .frame(width: width, alignment: .leading)
+        .scaleEffect(sunk ? 0.96 : 1).animation(Motion.press, value: sunk)
+    }
+
+    /// Beside the card's own button and not in it: this one never plays.
+    private var more: some View {
+        Menu { deeds() } label: {
+            Image(systemName: "ellipsis").font(.footnote.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).frame(height: 36)
+                .padding(.trailing, 14).frame(width: 52, height: 44, alignment: .bottomTrailing).contentShape(.rect)
+        }
+        .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityLabel("\(tr("More")), \(title.name)")
+    }
+}
+
+/// Leaves it to what the button stands on to sink with it.
+private struct Tells: ButtonStyle {
+    @Binding var sunk: Bool
+    func makeBody(configuration: Configuration) -> some View { configuration.label.onChange(of: configuration.isPressed) { _, now in sunk = now } }
+}
+
+/// The line in a card's band: a sign, how far, and the words.
+private struct BandLine: View {
+    let symbol: String
+    var progress: Double?
+    let words: String
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        let big = size.isAccessibilitySize
+        HStack(alignment: big ? .firstTextBaseline : .center, spacing: 6) {
+            Image(systemName: symbol).font(.caption)
+            if let progress {
+                Capsule().fill(.white.opacity(0.28)).frame(width: 26, height: 4)
+                    .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: max(4, 26 * progress)) }
+            }
+            Text(verbatim: words).font(.footnote).lineLimit(big ? 3 : 1).minimumScaleFactor(big ? 1 : 0.85).multilineTextAlignment(.leading)
+        }
+        .foregroundStyle(.white.opacity(0.82))
+    }
+}
+
 /// A Continue Watching card: goes on with the film; its page is in the menu.
 struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
     @Environment(AppModel.self) private var app
-    @Environment(\.dynamicTypeSize) private var size
 
     private var source: String { "continue|\(item.title.id)" }
 
     var body: some View {
-        let fact = app.extras.continued.fact(item), may = app.mayPlay(item), own = app.continuePicture(item)
-        Button { if may { app.resume(item) } else { Way.shared.next(from: source); app.openContinued(item) } } label: {
-            WideCard(url: own ?? Portraits.shared.wide(item.title, app.browse), or: item.title.backdrop, logo: TitleMark(item.title, logo: fact?.logo, width: width * 0.56, height: width * 0.2, font: .headline, side: .center), width: width, source: source) {
-                TimelineView(.everyMinute) { foot(fact, $0.date) }
-            }
-        }
-        .buttonStyle(.sinks)
-        .contextMenu {
+        let may = app.mayPlay(item), own = app.continuePicture(item)
+        PlayCard(title: item.title, url: own ?? Portraits.shared.wide(item.title, app.browse), or: item.title.backdrop, logo: app.extras.continued.fact(item)?.logo, width: width, source: source,
+                 said: item.line(episode: app.extras.continued.fact(item)?.episode, now: .now)) {
+            if may { app.resume(item) } else { Way.shared.next(from: source); app.openContinued(item) }
+        } line: {
+            TimelineView(.everyMinute) { BandLine(symbol: item.airs == nil ? "play.fill" : "clock", progress: part, words: item.line(episode: nil, now: $0.date)) }
+        } deeds: {
             Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }.disabled(!may)
             Button(tr("Choose another source"), systemImage: "list.bullet") { app.chooseSource(item) }.disabled(!may)
             Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openContinued(item) }
@@ -166,22 +241,10 @@ struct ContinueCard: View {
             Button(tr("Remove from Continue Watching"), systemImage: "minus.circle", role: .destructive) { app.removeFromContinue(item) }
         }
         .seeksArt(of: own == nil ? item.title : nil)
-        .accessibilityLabel(item.title.name).accessibilityValue(item.line(episode: fact?.episode, now: .now))
     }
 
-    private func foot(_ fact: ContinueFacts.Fact?, _ now: Date) -> some View {
-        let big = size.isAccessibilitySize
-        return (big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))) {
-            HStack(spacing: 8) {
-                Image(systemName: item.airs == nil ? "play.fill" : "clock").font(.footnote)
-                if item.progress > 0, item.upNext != true, item.airs == nil {
-                    Capsule().fill(.white.opacity(0.3)).frame(width: 54, height: 4)
-                        .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 54 * item.progress) }.clipShape(.capsule)
-                }
-            }
-            Text(item.line(episode: item.upNext == true ? nil : fact?.episode, now: now)).font(.footnote.weight(.semibold)).lineLimit(big ? 2 : 1, reservesSpace: big)
-        }
-    }
+    /// Nil where nothing of it was seen: the next episode, or one that isn't out.
+    private var part: Double? { item.progress > 0 && item.upNext != true && item.airs == nil ? item.progress : nil }
 }
 
 /// An episode that came out since its show was last watched: plays it.
@@ -195,25 +258,18 @@ struct NewEpisodeCard: View {
 
     var body: some View {
         let still = episodeStill(episode.still, sharp: true)
-        Button { app.play(episode) } label: {
-            WideCard(url: still ?? Portraits.shared.wide(episode.show, app.browse), or: episode.show.backdrop, width: width, source: source) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: episode.seriesName).font(.headline)
-                    Text(verbatim: line).font(.footnote.weight(.medium)).opacity(0.8)
-                }
-                .lineLimit(1)
-            }
-        }
-        .buttonStyle(.sinks)
-        .contextMenu {
+        PlayCard(title: episode.show, url: still ?? Portraits.shared.wide(episode.show, app.browse), or: episode.show.backdrop, width: width, source: source, said: line) { app.play(episode) } line: {
+            BandLine(symbol: "play.fill", words: line)
+        } deeds: {
             Button(tr("Play"), systemImage: "play") { app.play(episode) }
             Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openEpisode(episode, from: nil) }
             Divider()
             Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
             if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
+            Divider()
+            TrailerDeed(title: episode.show)
         }
         .seeksArt(of: still == nil ? episode.show : nil)
-        .accessibilityLabel(episode.seriesName).accessibilityValue(line)
     }
 }
 
@@ -245,6 +301,7 @@ struct TitleMenu: View {
             }
             ShareLink(item: SharedTitle(type: title.type, id: title.id).address) { Label(tr("Share"), systemImage: "square.and.arrow.up") }
         }
+        TrailerDeed(title: title)
     }
 }
 

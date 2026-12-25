@@ -28,6 +28,8 @@ struct SourcesSheet: View {
         }
         .presentationDetents(heights, selection: $height)
         .presentationDragIndicator(.visible)
+        // Glass would let the page's white button shine through behind the words.
+        .presentationBackground(Theme.surface)
         .onChange(of: heights, initial: true) { height = looks ? Self.low : request.season.isEmpty ? .medium : .height(tall) }
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
         .task(id: finder?.turn) {

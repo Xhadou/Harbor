@@ -25,7 +25,7 @@ struct CuratedPage: View {
                 .padding(.bottom, 40)
             } else if app.browse?.extras.awards.isEmpty == false { Nothing(symbol: "list.star", title: tr("Nothing here yet.")).frame(minHeight: 480) }
         }
-        .ignoresSafeArea(edges: list == nil ? [] : .top).background(Theme.canvas).scrollEdgeEffectStyle(list == nil ? .automatic : .soft, for: .top)
+        .ignoresSafeArea(edges: list == nil ? [] : .top).background(Theme.canvas).bareTop(list != nil, until: 200)
         .navigationTitle(list?.shownTitle ?? "").navigationBarTitleDisplayMode(.inline).toolbar(removing: .title)
         .toolbar {
             if let list {

@@ -62,7 +62,7 @@ struct FeedRows: View {
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .scrollEdgeEffectStyle(art ? .soft : .automatic, for: .top)
+        .bareTop(art, until: heroHeight(height) - 120)
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)

@@ -60,7 +60,13 @@ public actor KidsGate {
 
     public func allowed(_ items: [LibItem]) async -> [LibItem] { await filter(items) { ($0.id, $0.type) } }
 
-    public func allows(id: String, type: String) async -> Bool { !(await filter([(id, type)]) { $0 }).isEmpty }
+    public func allows(id: String, type: String) async -> Bool { (try? await knows(id: id, type: type)) ?? false }
+
+    /// As `allows`, and throws where TMDB couldn't be asked.
+    public func knows(id: String, type: String) async throws -> Bool {
+        guard let age = viewer.kidAge else { return true }
+        return try await facts(id, type).map { suits($0, age: age, today: tmdb.clock.utcDate()) } ?? false
+    }
 
     /// The items whose title may be seen; `title` gives its id and type.
     public func filter<T: Sendable>(_ items: [T], _ title: @Sendable (T) -> (String, String)) async -> [T] {
@@ -68,7 +74,7 @@ public actor KidsGate {
         let today = tmdb.clock.utcDate()
         let ids = items.map(title)
         let facts = await withTaskGroup(of: (Int, KidFacts?).self) { group in
-            for (i, t) in ids.enumerated() { group.addTask { (i, await self.facts(t.0, t.1)) } }
+            for (i, t) in ids.enumerated() { group.addTask { (i, try? await self.facts(t.0, t.1)) } }
             var out = [KidFacts?](repeating: nil, count: items.count)
             for await (i, f) in group { out[i] = f }
             return out
@@ -76,18 +82,16 @@ public actor KidsGate {
         return zip(items, facts).filter { _, f in f.map { suits($0, age: age, today: today) } ?? false }.map(\.0)
     }
 
-    private func facts(_ id: String, _ type: String) async -> KidFacts? {
+    /// Nil when TMDB doesn't know it; throws when it couldn't be asked, so it is asked again.
+    private func facts(_ id: String, _ type: String) async throws -> KidFacts? {
         let kind = type == "movie" ? "movie" : "tv"
         let cacheKey = "\(kind):\(id)"
         if let hit = known[cacheKey] { return hit }
-        do {
-            let found = try await ask(id, kind)
-            known[cacheKey] = .some(found)
-            return found
-        } catch { return nil }
+        let found = try await ask(id, kind)
+        known[cacheKey] = .some(found)
+        return found
     }
 
-    /// Nil when TMDB doesn't know it; throws when it couldn't be asked, so it is asked again.
     private func ask(_ id: String, _ kind: String) async throws -> KidFacts? {
         var number: String?
         if let t = Tmdb.tmdbId(id) { number = t.kind == kind ? t.id : nil } else if id.startsWith("tmdb:"), Int(id.dropFirst(5)) != nil { number = String(id.dropFirst(5)) } else if id.startsWith("tt") {

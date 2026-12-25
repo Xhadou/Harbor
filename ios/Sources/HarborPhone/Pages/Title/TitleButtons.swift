@@ -4,7 +4,6 @@ import SwiftUI
 /// Under Play: Watchlist, Sources, Trailer and Download, each a picture over its word.
 struct TitleButtons: View {
     let desk: TitleDesk
-    @Binding var sheet: TitleSheet?
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var type
 
@@ -18,10 +17,7 @@ struct TitleButtons: View {
         shape {
             if !kid { watchlist }
             Button { desk.play(app, list: true) } label: { ActLabel(symbol: "list.bullet", words: tr("Sources")) }.disabled(desk.title.meta == nil && !desk.title.ref.isMovie)
-            if desk.trailers?.isEmpty != true, !kid {
-                Button { if let id = desk.trailers?.first { sheet = .trailer(id) } } label: { ActLabel(symbol: "film", words: tr("Trailer")) }
-                    .disabled(desk.trailers == nil).opacity(desk.trailers == nil ? 0.4 : 1).transition(.opacity)
-            }
+            if desk.trailers?.isEmpty != true { TrailerButton(desk: desk).transition(.opacity) }
             if app.canDownload { DownloadButton(desk: desk) }
         }
         .buttonStyle(.sinks).padding(.horizontal, 12).frame(maxWidth: 560).frame(maxWidth: .infinity)
@@ -60,10 +56,13 @@ private struct TwoAcross: Layout {
 struct ActLabel: View {
     let symbol: String
     let words: String
+    /// At work on what it was pressed for.
+    var busy = false
 
     var body: some View {
         VStack(spacing: 7) {
             Image(systemName: symbol).font(.title3.weight(.medium)).frame(height: 26).contentTransition(.symbolEffect(.replace))
+                .opacity(busy ? 0 : 1).overlay { if busy { ProgressView().transition(.opacity) } }
             Text(words).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.75).contentTransition(.opacity)
         }
         .foregroundStyle(Theme.ink).frame(maxWidth: .infinity, minHeight: 56).contentShape(.rect)

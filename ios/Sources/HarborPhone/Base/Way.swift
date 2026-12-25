@@ -5,11 +5,32 @@ enum PhoneTab: String, CaseIterable { case home, discover, library, search }
 
 /// One page on a tab's way: a page of the shared model, or one of its places that isn't a tab of its own.
 struct Step: Hashable, Identifiable {
-    enum What: Hashable { case page(Page), place(Place), list(LibraryTab) }
+    enum What: Hashable { case page(Page), place(Place), list(LibraryTab), kind(KindList) }
     let id = UUID()
     let what: What
     /// The card it grew out of (`growsPage`).
     var from: String?
+
+    /// The place it is a page of, where it is one's.
+    var place: Place? {
+        switch what {
+        case .place(let p), .page(.list(.row(let p, _, _))): p
+        // A series is films.
+        case .page(.saga): .movies
+        default: nil
+        }
+    }
+}
+
+/// What a press on Search in the bar does.
+enum SearchPress {
+    /// Its page as it was left, with the kinds there are to look through.
+    case page
+    /// Its field, with the keyboard up.
+    case field
+
+    /// Whoever scrolled down and goes for the glass wants to type; so does whoever presses it on its own page.
+    static func of(from tab: PhoneTab, deep: Bool, shrunk: Bool) -> SearchPress { shrunk || (tab == .search && !deep) ? .field : .page }
 }
 
 /// Where in the app someone is: the tab, and how far each tab was gone into. The shared model asks for pages
@@ -20,6 +41,8 @@ final class Way {
     static let shared = Way()
     var tab = PhoneTab.home
     var steps: [PhoneTab: [Step]] = [:]
+    /// Search is to put the caret in its field; it does so and takes this back.
+    var wantsKeys = false
     /// Settings, over whatever is open, and the page to begin on.
     var settings: SettingsOpening?
     /// A collection being made or changed, over whatever is open.
@@ -46,12 +69,22 @@ final class Way {
 
     /// Home, with nothing open: what one profile had open is never another's.
     func startOver() {
-        tab = .home; steps = [:]; settings = nil; editing = nil; from = nil
+        tab = .home; steps = [:]; wantsKeys = false; settings = nil; editing = nil; from = nil
         door.startOver()
         app?.extras.addons.sheet = nil
         app?.desk.close()
+        app?.trailer = nil
+        TrailerStage.shared.forget()
         // Nor is who was signed in on the pages of Trakt, Stremio and the others.
         Task { [forgets] in await forgets() }
+    }
+
+    /// A tab in the bar was pressed, the one that is open or another. `shrunk`: only its symbol and Search's were there.
+    func press(_ next: PhoneTab, shrunk: Bool) {
+        guard next == .search else { tab = next; return }
+        let press = SearchPress.of(from: tab, deep: steps[.search]?.isEmpty == false, shrunk: shrunk)
+        tab = .search
+        if press == .field { steps[.search] = []; wantsKeys = true }
     }
 
     /// A title's page out of the card it was pressed on. A child's may have to be asked about first.
@@ -73,6 +106,9 @@ final class Way {
 
     /// My Library's own lists: what was saved, and what was watched.
     func open(_ list: LibraryTab) { steps[tab, default: []].append(Step(what: .list(list))) }
+
+    /// One of search's own lists.
+    func open(_ list: KindList, from card: String?) { steps[tab, default: []].append(Step(what: .kind(list), from: card)) }
 
     /// The page on top turns out to be another. False where something else is on top by now.
     func turn(_ page: Page, into next: Page) -> Bool {
@@ -122,6 +158,11 @@ final class Way {
             if i == 10, !s.isBeingDismissed { s.presentingViewController?.dismiss(animated: true) }
             try? await Task.sleep(for: .milliseconds(20))
         }
+    }
+
+    /// What a PIN holds from now on is left, with all that was opened from there.
+    func leave(_ held: Set<Place>) {
+        for (tab, way) in steps { if let i = way.firstIndex(where: { $0.place.map(held.contains) == true }) { steps[tab] = Array(way[..<i]) } }
     }
 
     /// The way back, from a page that closes itself.

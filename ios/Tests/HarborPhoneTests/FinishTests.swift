@@ -4,7 +4,7 @@ import Testing
 @testable import HarborPhone
 
 /// No word the phone shows speaks of a Mac, a window, a click, a menu bar or a beta, in any language.
-@MainActor
+/// Off the main actor: reading every word takes seconds, and the other tests wait there.
 struct FinishTests {
     /// Keys in files the phone compiles that no screen of the phone says.
     private static let unshown = [
@@ -52,7 +52,7 @@ struct FinishTests {
     }
 
     /// The code without what only the Mac compiles.
-    private nonisolated static func phones(_ code: String) -> String {
+    private static func phones(_ code: String) -> String {
         var keep: [(here: Bool, known: Bool)] = [], out = ""
         for line in code.split(separator: "\n", omittingEmptySubsequences: false) {
             let t = line.trimmingCharacters(in: .whitespaces)
@@ -92,7 +92,7 @@ struct FinishTests {
         return found
     }
 
-    private nonisolated static func unescaped(_ s: Substring) -> String {
+    private static func unescaped(_ s: Substring) -> String {
         String(s).replacing(#/\\u\{([0-9a-fA-F]+)\}/#) { m in UInt32(m.1, radix: 16).flatMap(Unicode.Scalar.init).map { String($0) } ?? "" }
             .replacingOccurrences(of: "\\n", with: "\n").replacing(#/\\(["\\])/#) { String($0.1) }
     }
@@ -118,7 +118,7 @@ struct FinishTests {
         #expect(needless.sorted() == [], "listed, but says nothing forbidden")
     }
 
-    @Test func theListedRowsHaveNoLineOnThePhone() {
+    @MainActor @Test func theListedRowsHaveNoLineOnThePhone() {
         let lines = SettingsCatalog.pages.flatMap(\.tabs).flatMap(\.sections).flatMap(\.rows).compactMap(\.desc)
         #expect(lines.filter(Self.unshown.contains) == [])
     }

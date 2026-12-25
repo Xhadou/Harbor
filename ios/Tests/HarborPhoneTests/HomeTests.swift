@@ -25,6 +25,71 @@ struct HomeTests {
         #expect(ids(app) == ["c", "a"])
     }
 
+    /// Another language is spoken: the rows that are there are called anew, not only the ones that are loaded next.
+    @Test func rowsAreCalledAnewInANewLanguage() {
+        let german = Words(language: "de", table: ["Popular Movies": "Beliebte Filme", "Popular Series": "Beliebte Serien", "Pinned": "Angeheftet", "Top 10 {name}": "Top 10: {name}"], english: [:])
+        func with(_ app: AppModel) -> AppModel {
+            app.browse = BrowseSession(profile: Profile(syncId: "p", name: "Ada", color: "#fff", isPrimary: true), profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app,
+                                       service: "http://127.0.0.1:1", http: Held(open: true))
+            return app
+        }
+        func called(_ key: String, _ title: String, _ addon: String? = nil) -> ShelfRow { ShelfRow(id: key, title: title, addon: addon, type: "movie", items: (0..<4).map { film("\(key)\($0)") }, key: key) }
+        let series = HomeArrangement.key(addonId: AppModel.cinemeta.base, type: "series", catalog: "top")
+        let app = with(home([called("tmdb-popular-movies", "Popular Movies"), called(series, "Popular Series"), called("pin", "Popular Movies", "Pinned"), called("collection-1", "Popular Movies")]))
+        app.nameRows(german, after: Words(language: "en", table: [:], english: [:]))
+        #expect(app.allRows.map(\.title) == ["Beliebte Filme", "Beliebte Serien", "Popular Movies", "Popular Movies"])
+        #expect(app.allRows[2].addon == "Angeheftet")
+        #expect(app.home.rows.first?.title.contains("Beliebte Filme") == true)
+        // Those of the last run, before any are loaded; the profile's own name for one stays.
+        let next = with(AppModel())
+        next.center.homeDoc = ["renamed": .object([series: "Mine"])]
+        var ten = called("tmdb-popular-movies", "Top 10 Popular Movies")
+        ten.ranked = true
+        next.home.rows = [ten, called(series, "Mine")]
+        next.nameRows(german)
+        #expect(next.home.rows.map(\.title) == ["Top 10: Beliebte Filme", "Mine"])
+    }
+
+    @Test func aNeighboursLargePictureIsForWiFiAlone() {
+        #expect(Art.waits(beside: true, .mobile))
+        #expect(!Art.waits(beside: false, .mobile) && !Art.waits(beside: true, .wifi))
+    }
+
+    /// The small one stands in for a sharp one that couldn't be had, until the page is come back to.
+    @Test func aPictureThatFailedIsAskedForAgainWhenItsPageAppears() async throws {
+        let small = try Drawn.picture(.red), blue = try Drawn.picture(.blue), sharp = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+        let drawn = Drawn(Art(url: sharp.absoluteString, first: small, side: 200), CGSize(width: 200, height: 100))
+        #expect(await drawn.shows { $0.red > 500 && $0.blue == 0 })
+        try FileManager.default.copyItem(at: #require(URL(string: blue)), to: sharp)
+        drawn.leaves()
+        try await Task.sleep(for: .milliseconds(100))
+        drawn.comes()
+        #expect(await drawn.shows { $0.blue > 500 && $0.red == 0 })
+    }
+
+    /// The three only the Mac's Home has: a drag here must not send them to the end there.
+    @Test func aDragKeepsThePlaceOfTheRowsOnlyTheMacHas() {
+        let all = ["trending", "tmdb-now-playing", "popular", "anime-airing", "anime-new", "anime-popular", "anime-upcoming"], listed = all.filter { !System.notOnHome.contains($0) }
+        #expect(listed == ["trending", "popular", "anime-airing", "anime-popular"])
+        func order(_ from: Int, _ to: Int) -> [String] { HomeArrangement(HomeRowsPage.moved(["order": .array(all.map(JSON.string))], listed, [from], to, among: all)).order }
+        #expect(order(3, 2) == ["trending", "tmdb-now-playing", "popular", "anime-popular", "anime-airing", "anime-new", "anime-upcoming"])
+        #expect(order(0, 2) == ["tmdb-now-playing", "popular", "trending", "anime-airing", "anime-new", "anime-popular", "anime-upcoming"])
+    }
+
+    /// They are offered for their place, and nobody is asked for what is in them.
+    @Test func theRowsOnlyTheMacHasAreOfferedAndNotLoaded() async {
+        let app = AppModel(), http = Held(open: true)
+        app.browse = BrowseSession(profile: Profile(syncId: "p", name: "Ada", color: "#fff", isPrimary: true), profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app,
+                                   service: "http://127.0.0.1:1", http: http)
+        let rows = await app.curatedRows()
+        #expect(rows.map(\.id) == ["tmdb-now-playing"] && rows.allSatisfy(\.items.isEmpty))
+        let asked = await http.asked
+        #expect(!asked.isEmpty && !asked.contains { $0.contains("now_playing") })
+        await app.extras.later.loadAnime()
+        #expect(app.center.homeChoices.map(\.key) == ["anime-new", "anime-upcoming"] && app.home.rows.isEmpty)
+        #expect(await !http.asked.contains { $0.contains("/seasons/upcoming") })
+    }
+
     /// Trakt's rows, come late, arrange Home once more: under who is in by then, whose own rows aren't there yet.
     @Test func oneProfilesRowsAreNeverArrangedUnderAnother() async {
         func who(_ id: String) -> Profile { Profile(syncId: id, name: id, color: "#fff", isPrimary: false) }
@@ -44,6 +109,54 @@ struct HomeTests {
 
     @Test func anEmptyRowIsNotShown() {
         #expect(ids(home([row("a"), row("empty", 0), row("b")], ["hidden": ["hero"]])) == ["a", "b"])
+    }
+
+    /// They stand in Discover alone. The Mac's Home has them, and so may what was kept for the launch.
+    @Test func threeListsAreNotOnThePhonesHomeAndNothingAsksForThem() async throws {
+        let left = ["anime-new", "anime-upcoming", "tmdb-now-playing"]
+        #expect(ids(home([row("a")] + left.map { row($0) } + [row("b")], ["hidden": ["hero"]])) == ["a", "b"])
+        let me = Profile(syncId: "me", name: "Me", color: "#fff", isPrimary: true)
+        let all = Browsing(profile: me, settings: nil, tmdbKey: "k"), asked = (all.homeRows().onHome + all.homeAnime().onHome).map(\.key)
+        #expect(Set((all.homeRows() + all.homeAnime()).map(\.key)).subtracting(asked) == Set(left))
+        #expect(asked.contains("tmdb-popular-movies") && asked.contains("anime-airing"))
+    }
+
+    @Test func aCardGoesOverIntoADarkSoftBandAndStaysSharpAbove() throws {
+        let white = UIGraphicsImageRenderer(size: CGSize(width: 1280, height: 720), format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f }()).image { UIColor.white.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 1280, height: 720)) }
+        let picture = try #require(white.cgImage), band = try #require(SoftBand.make(picture))
+        #expect(abs(CGFloat(band.height) / CGFloat(band.width) - CardSize.againHeight) < 0.01)
+        var px = [UInt8](repeating: 0, count: band.width * band.height * 4)
+        px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: band.width, height: band.height, bitsPerComponent: 8, bytesPerRow: band.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.draw(band, in: CGRect(x: 0, y: 0, width: band.width, height: band.height)) }
+        func at(_ y: Double) -> (light: UInt8, there: UInt8) { let i = (Int(Double(band.height) * y) * band.width + band.width / 2) * 4; return (px[i], px[i + 3]) }
+        #expect(at(0.2).there == 0)
+        #expect(at(0.95).there > 250)
+        // White words are read even on a white picture.
+        #expect(at(0.9).light < 110)
+    }
+
+    @Test func aLyingPictureInATallFrameIsAskedForAsLargeAsItIsDrawn() {
+        let card = "https://image.tmdb.org/t/p/w780/a.jpg"
+        // A title's page at 402 points: 531 high, so 944 wide.
+        #expect(bannerFile(card, tall: false, side: 944, 3) == "https://image.tmdb.org/t/p/original/a.jpg")
+        #expect(bannerFile(card, tall: false, side: 400, 3) == "https://image.tmdb.org/t/p/w1280/a.jpg")
+        // A poster stands in where there is no other picture.
+        #expect(bannerFile("https://image.tmdb.org/t/p/w342/a.jpg", tall: false, side: 944, 3) == "https://image.tmdb.org/t/p/w1280/a.jpg")
+        #expect(bannerFile("https://image.tmdb.org/t/p/w1280/a.jpg", tall: true, side: 603, 3) == "https://image.tmdb.org/t/p/w1280/a.jpg")
+        #expect(bannerFile("https://pictures.example/a.jpg", tall: false, side: 944, 3) == "https://pictures.example/a.jpg")
+        #expect(Art.pixels(944, 3) >= 2560)
+    }
+
+    /// The first frame, drawn before anything could be fetched.
+    @Test func aNameStandsInTypeUntilItsLetteringIsThere() throws {
+        func ink(_ name: String) throws -> Int {
+            let t = TitleRef(id: "x", type: "movie", name: name, logo: "http://127.0.0.1:9/never.png")
+            let image = try #require(ImageRenderer(content: TitleMark(t).environment(AppModel()).frame(width: 300, height: 100).background(.black)).cgImage)
+            var px = [UInt8](repeating: 0, count: 300 * 100)
+            px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: 300, height: 100, bitsPerComponent: 8, bytesPerRow: 300, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)?.draw(image, in: CGRect(x: 0, y: 0, width: 300, height: 100)) }
+            return px.count { $0 > 150 }
+        }
+        #expect(try ink("MMMMMM") > 600)
+        #expect(try ink("") == 0)
     }
 
     @Test func continueWatchingIsHiddenOrLeadsAsAsked() {
@@ -212,6 +325,9 @@ final class Drawn {
     }
 
     func show(_ view: some View) { host.rootView = AnyView(view) }
+    /// As a page under another one, which keeps what it has.
+    func leaves() { window.rootViewController = nil }
+    func comes() { window.rootViewController = host }
 
     /// Waits a few seconds for it.
     func shows(_ what: ((red: Int, blue: Int)) -> Bool) async -> Bool {
