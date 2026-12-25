@@ -123,15 +123,28 @@ pub fn burn_filter(path: &str, force_style: &str) -> String {
     format!("subtitles={}:force_style='{}'", escaped, force_style)
 }
 
+/// ffmpeg reads a filter's path twice, once splitting the filters and once splitting this
+/// filter's options, and drops one layer of backslashes each time. A Windows path always has
+/// a drive colon, which would otherwise end the path.
 pub fn escape_subtitles_path(path: &Path) -> String {
-    let raw = path.to_string_lossy().replace('\\', "/");
-    let drive_fixed = if raw.len() >= 2 && raw.as_bytes()[1] == b':' {
-        let (drive, rest) = raw.split_at(1);
-        format!("{}\\:{}", drive, &rest[1..])
+    let path = path.to_string_lossy();
+    let path = if cfg!(windows) {
+        path.replace('\\', "/")
     } else {
-        raw
+        path.into_owned()
     };
-    drive_fixed.replace('\'', "\\'")
+    escape_chars(&escape_chars(&path, "\\':"), "\\'[],;")
+}
+
+fn escape_chars(text: &str, special: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if special.contains(c) {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
 }
 
 fn castsubs_dir() -> PathBuf {
@@ -229,6 +242,10 @@ async fn convert_to_srt(input: &Path, dir: &Path) -> Option<PathBuf> {
         .arg("-i")
         .arg(input)
         .arg(&out);
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
@@ -261,6 +278,10 @@ async fn extract_embedded(
         .arg("-c:s")
         .arg("srt")
         .arg(&out);
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
@@ -343,6 +364,10 @@ async fn shift_subtitle(input: &Path, seek_start: f64, dir: &Path) -> Option<Pat
         .arg("-c:s")
         .arg("srt")
         .arg(&out);
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
@@ -356,4 +381,29 @@ async fn shift_subtitle(input: &Path, seek_start: f64, dir: &Path) -> Option<Pat
 
 pub fn cleanup() {
     let _ = std::fs::remove_dir_all(castsubs_dir());
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn a_subtitle_path_survives_both_of_ffmpegs_readings() {
+        let escape = |path: &str| escape_subtitles_path(Path::new(path));
+        assert_eq!(escape("/tmp/harbor/a.srt"), "/tmp/harbor/a.srt");
+        assert_eq!(
+            escape("C:/Users/Zoë Müller/Фильмы/a b.srt"),
+            r"C\\:/Users/Zoë Müller/Фильмы/a b.srt"
+        );
+        assert_eq!(escape("C:/O'Brien, x/a.srt"), r"C\\:/O\\\'Brien\, x/a.srt");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_separators_become_forward_slashes() {
+        assert_eq!(
+            escape_subtitles_path(Path::new(r"C:\Temp\a.srt")),
+            r"C\\:/Temp/a.srt"
+        );
+    }
 }
