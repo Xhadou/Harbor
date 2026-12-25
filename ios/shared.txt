@@ -102,6 +102,7 @@ Titles/LetterboxdModel.swift
 Titles/ReviewsModel.swift
 Titles/TitleStanding.swift
 Trailers/TrailerRequest.swift
+Watching/ComingBack.swift
 Watching/Reconnecting.swift
 Watching/Saving.swift
 Watching/TrackerLists.swift

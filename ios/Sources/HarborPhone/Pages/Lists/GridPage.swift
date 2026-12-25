@@ -148,7 +148,7 @@ private struct OwnListPage<Cards: View>: View {
             if empty { Nothing(symbol: "play.circle", title: tr("Nothing here yet."), text: tr("Nothing in progress yet. Press Play on something.")).frame(minHeight: 420) }
             else { LazyVStack(spacing: 16) { cards(page - Theme.inset * 2) } }
         }
-        .animation(Motion.open, value: empty)
+        .holdsStill(all: true).animation(Motion.open, value: empty)
     }
 }
 

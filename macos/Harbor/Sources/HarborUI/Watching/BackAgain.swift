@@ -17,16 +17,13 @@ struct ComesBack: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in front = false }
             // One coming to the front, however many notices of it there are.
             .task(id: front) {
-                guard front, (try? await Task.sleep(for: .milliseconds(600))) != nil else { return }
-                await model.cameBack()
+                guard front else { return }
+                _ = await ComingBack().opened { await model.cameBack() }
             }
             .task(id: homeShows) {
                 guard homeShows else { return }
                 if model.home.isEmpty { await model.cameBack() }
-                while (try? await Task.sleep(for: .seconds(30))) != nil {
-                    // A profile without Stremio has nothing there to ask.
-                    if model.activeKey != nil, !model.privateWatching, model.watching.online { await model.readLibraryAgain() }
-                }
+                await ComingBack().whileHomeShows { await model.homeTurn() }
             }
     }
 }

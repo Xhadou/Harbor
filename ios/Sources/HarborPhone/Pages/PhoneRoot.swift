@@ -13,8 +13,9 @@ final class Running {
     static let shared = Running(reads: { UIApplication.shared.isProtectedDataAvailable && secrets.learn() }, save: { secrets.save() }, inFront: { UIApplication.shared.applicationState != .background }) { made() }
     private static var secrets: KeychainStore { KeychainStore(service: AppPaths.bundleId) }
 
-    private(set) var app: AppModel? { didSet { curfew = app.map { Curfew($0) } } }
+    private(set) var app: AppModel? { didSet { curfew = app.map { Curfew($0) }; returning = app.map { Returning($0, front: inFront()) } } }
     private(set) var curfew: Curfew?
+    @ObservationIgnored private(set) var returning: Returning?
     /// In front of somebody, and the keychain still gives nothing.
     private(set) var refused = false
 
@@ -33,9 +34,16 @@ final class Running {
     init(reads: @escaping () -> Bool, save: @escaping () -> Void = {}, inFront: @escaping () -> Bool, notices: NotificationCenter = .default, make: @escaping () -> AppModel) {
         self.reads = reads; self.save = save; self.inFront = inFront; self.make = make
         for n in [UIApplication.protectedDataDidBecomeAvailableNotification, UIApplication.didBecomeActiveNotification] {
-            watches.append(notices.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.save(); self?.look(); self?.app?.watching.unlocked() } })
+            watches.append(notices.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.woken(opened: n == UIApplication.didBecomeActiveNotification) } })
         }
+        watches.append(notices.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.returning?.leaves() } })
         look()
+    }
+
+    /// What the phone still has to send goes before anything is read again.
+    private func woken(opened: Bool) {
+        save(); look(); app?.watching.unlocked()
+        if opened { returning?.opens() }
     }
 
     /// Makes what is wanted, if it can be read now.
@@ -69,7 +77,7 @@ final class Running {
     private static func made() -> AppModel {
         Handover.settle()
         let app = AppModel()
-        Way.shared.app = app; Way.shared.follow(app)
+        Way.shared.app = app; Way.shared.follow(app); Hand.shared.follow(app)
         app.extras.downloads.follow(app)
         Task.detached(priority: .background) { AppPaths.collectionPictures.tidy(DefaultsStore()) }
         return app
@@ -103,7 +111,7 @@ public struct PhoneRoot: View {
     }
 
     private func stage(_ app: AppModel, _ count: CurfewCount) -> some View {
-        AppStage(app: app, count: count)
+        AppStage(app: app, count: count).modifier(Returns(app: app))
         .id(ObjectIdentifier(app))
         .environment(app)
         .environment(\.cardLook, app.cardLook)

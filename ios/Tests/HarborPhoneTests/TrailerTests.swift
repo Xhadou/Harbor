@@ -34,7 +34,7 @@ private actor Reels: TrailerSource {
 @MainActor
 struct TrailerBookTests {
     @Test func theFirstThatCanBeHadIsTaken() async {
-        let shelf = Reels(["b": nil, "c": "https://t.example/c"]), book = TrailerBook(shelf)
+        let shelf = Reels(["b": nil, "c": "https://t.example/c"]), book = TrailerBook(shelf, limit: .seconds(60))
         #expect(await book.address(["a", "b", "c", "d"])?.id == "c")
         #expect(await shelf.asked == ["a", "b", "c"])
         // The one that failed may be there now; the one that is there for nobody isn't asked for again.
@@ -44,7 +44,7 @@ struct TrailerBookTests {
 
     @Test func anAddressIsKeptUntilItRunsOut() async {
         var now = Date.now
-        let shelf = Reels(["a": "https://t.example/a"]), book = TrailerBook(shelf) { now }
+        let shelf = Reels(["a": "https://t.example/a"]), book = TrailerBook(shelf, limit: .seconds(60)) { now }
         let first = await book.address(["a"])
         #expect(await book.address(["a"]) == first)
         #expect(await shelf.asked.count == 1)
@@ -54,7 +54,7 @@ struct TrailerBookTests {
     }
 
     @Test func oneThatLedToNothingIsAskedForAnew() async throws {
-        let shelf = Reels(["a": "https://t.example/a"]), book = TrailerBook(shelf)
+        let shelf = Reels(["a": "https://t.example/a"]), book = TrailerBook(shelf, limit: .seconds(60))
         let bad = try #require(await book.address(["a"]))
         let next = await book.another(for: bad, ["a"])
         #expect(next?.id == "a" && next != bad)
@@ -64,7 +64,7 @@ struct TrailerBookTests {
     }
 
     @Test func whatIsForNobodyHereIsAskedForAgainOnAnotherNetwork() async {
-        let shelf = Reels(["a": nil]), book = TrailerBook(shelf)
+        let shelf = Reels(["a": nil]), book = TrailerBook(shelf, limit: .seconds(60))
         for _ in 0..<2 { #expect(await book.address(["a"]) == nil) }
         #expect(await shelf.asked.count == 1)
         book.moved()
@@ -79,7 +79,7 @@ struct TrailerBookTests {
     }
 
     @Test func twoWhoAskAtOnceAskOnce() async {
-        let shelf = Reels(["a": "https://t.example/a"], takes: .milliseconds(60)), book = TrailerBook(shelf)
+        let shelf = Reels(["a": "https://t.example/a"], takes: .milliseconds(60)), book = TrailerBook(shelf, limit: .seconds(60))
         async let x = book.address(["a"]), y = book.address(["a"])
         #expect(await x == y)
         #expect(await shelf.asked.count == 1)

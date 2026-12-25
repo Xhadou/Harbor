@@ -28,6 +28,7 @@ extension AppModel {
     /// The films seen, and marks another app took off (stremio-watched-pull.ts).
     func readMarks(_ p: Profile) async {
         let marks = marksInVault ? await vault.watchedMarks(p.syncId) : WatchedMarks()
+        guard active?.syncId == p.syncId else { return }
         guard marksInStremio else { watchedFilms = marks.movies; return }
         let gone = marksInVault ? unmarkedElsewhere(library, marks: await vault.watchedTimes(p.syncId)) : []
         guard active?.syncId == p.syncId else { return }

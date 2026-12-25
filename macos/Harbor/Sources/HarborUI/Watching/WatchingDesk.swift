@@ -33,6 +33,7 @@ final class WatchingDesk {
     /// The wait before the next try, how many tries there were, and whether they begin again at once.
     @ObservationIgnored private var resting: Task<Void, Never>?
     @ObservationIgnored private var tries = 0
+    @ObservationIgnored var rest: @Sendable (_ seconds: Int) async -> Void = { _ = try? await Task.sleep(for: .seconds($0)) }
     @ObservationIgnored private var anew = false
     private static let waits = [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200)
     /// What found the phone locked and is kept nowhere else. Each says whether it is through.
@@ -160,20 +161,22 @@ final class WatchingDesk {
     func send() {
         guard sending == nil else { return }
         tries = 0
-        sending = Task { [weak self] in
+        sending = Task { [weak self, weak app] in
             while let wait = self?.nextWait() {
                 if wait > 0 {
-                    let rest = Task { _ = try? await Task.sleep(for: .seconds(wait)) }
-                    self?.resting = rest
-                    await rest.value
+                    let resting = self?.rests(wait)
+                    self?.resting = resting
+                    await resting?.value
                     self?.resting = nil
                     if self?.anew == true { continue }
                 }
-                guard let self, online, await !sendOnce() || anew else { break }
+                guard let self, let app, online, await !sendOnce(app) || anew else { break }
             }
             self?.sending = nil
         }
     }
+
+    private func rests(_ seconds: Int) -> Task<Void, Never> { Task { [rest] in await rest(seconds) } }
 
     private func nextWait() -> Int? {
         if anew { anew = false; tries = 0 }
@@ -192,10 +195,10 @@ final class WatchingDesk {
     /// Sent with the rest, once the phone is open.
     func owe(_ what: String, _ send: @escaping () async -> Bool) { owed[what] = send }
 
-    /// True once nothing is left.
-    private func sendOnce() async -> Bool {
+    /// True once nothing is left. Holds `app` until then: the sending would outlive it.
+    private func sendOnce(_ app: AppModel) async -> Bool {
         pushing = true
-        defer { pushing = false }
+        defer { pushing = false; withExtendedLifetime(app) {} }
         await app.vault.sendAllWaiting()
         var left = await app.vault.anyWaiting
         for holder in Set(waiting.all.map(\.holder)) {
@@ -220,7 +223,7 @@ final class WatchingDesk {
     /// Settings' Sync now: what waits goes out, and what other devices sent comes in.
     func syncNow() async {
         guard !pushing else { return }
-        _ = await sendOnce()
+        _ = await sendOnce(app)
         pushing = true
         let reached = await app.refreshAccount()
         pushing = false
