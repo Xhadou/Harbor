@@ -103,6 +103,10 @@ export type SectionAdapter = {
   keep?: (profileId: string, value: unknown) => unknown;
   /** This device and the account both hold this value now, but for changes still to be sent. */
   agreed?: (profileId: string, value: unknown) => void;
+  /** The profiles whose section is one and the same as this one's, itself included. */
+  sharedWith?: (profileId: string) => string[];
+  /** Whether the account's value misses much of what the section holds (settings-repair.ts). */
+  cutShort?: (profileId: string, value: unknown) => boolean;
   /** The server stored this value as it was sent. */
   accepted?: (profileId: string, value: unknown) => void;
   /**

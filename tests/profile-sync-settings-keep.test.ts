@@ -61,10 +61,7 @@ test("each profile has its own", () => {
 // A push can follow a pull before React has rendered what the pull brought. Read back from an
 // older render, it would be sent over what had just arrived.
 test("what sync writes is what it reads back at once", () => {
-  assert.match(
-    source("lib/settings.tsx"),
-    /writeActive: \(patch\) => \{[^}]*settingsRef\.current = /,
-  );
+  assert.match(source("lib/settings.tsx"), /write: \(patch\) => \{[^}]*settingsRef\.current = /);
   assert.match(
     source("lib/profiles.tsx"),
     /profilesRef\.current = adopted\(profilesRef\.current\);\s*setState\(/,
