@@ -6,6 +6,8 @@ import Testing
 /// A phone's keychain: locked, it gives nothing and takes nothing.
 private final class PhoneItems: KeychainItems {
     private let state: Locked<(locked: Bool, items: [String: Data])>
+    /// How often it was tried, and whether something of that is left.
+    let trial = Locked((count: 0, left: false))
     init(_ items: [String: String] = [:]) { state = Locked((false, items.mapValues { Data($0.utf8) })) }
     var locked: Bool { get { state.withLock { $0.locked } } set { state.withLock { $0.locked = newValue } } }
     subscript(key: String) -> String? { state.withLock { $0.items[key].map { String(decoding: $0, as: UTF8.self) } } }
@@ -18,11 +20,17 @@ private final class PhoneItems: KeychainItems {
     func write(_ service: String, _ key: String, _ data: Data) -> OSStatus {
         state.withLock { s in
             if s.locked { return errSecInteractionNotAllowed }
-            if !service.hasSuffix(".open") { s.items[key] = data }
+            if service.hasSuffix(".open") { trial.withLock { $0 = ($0.count + 1, true) } } else { s.items[key] = data }
             return errSecSuccess
         }
     }
-    func delete(_ service: String, _ key: String) -> OSStatus { state.withLock { s in if s.locked { return errSecInteractionNotAllowed }; s.items[key] = nil; return errSecSuccess } }
+    func delete(_ service: String, _ key: String) -> OSStatus {
+        state.withLock { s in
+            if s.locked { return errSecInteractionNotAllowed }
+            if service.hasSuffix(".open") { trial.withLock { $0.left = false } } else { s.items[key] = nil }
+            return errSecSuccess
+        }
+    }
 
     func store(locks: Bool = true) -> KeychainStore {
         let s = KeychainStore(service: "test.\(UUID().uuidString)", items: self, locks: locks)
@@ -47,6 +55,7 @@ struct LockedPhoneTests {
         #expect(!s.keeps && mac.keeps)
         items.locked = false
         #expect(s.keeps && s.keys == ["a"])
+        #expect(items.trial.withLock { $0.count == 2 && !$0.left })
     }
 
     @Test func aSessionThatRanOutWaitsForThePhoneToBeOpened() async throws {
@@ -162,5 +171,94 @@ struct LockedPhoneTests {
         #expect(await next.sendWaiting("me"))
         #expect(renewals(http) == 1 && http.sent.filter { $0.method == "PATCH" }.map(\.bodyText) == ["num_watched_episodes=3&status=watching"])
         #expect(!store.keys.contains("animeLists.waiting.v1"))
+    }
+
+    // MARK: What waited, against what happened meanwhile
+
+    /// MyAnimeList as it stands, and what it was told; `down` leaves it unreachable.
+    private func mal(_ status: String, _ seen: Int, _ items: PhoneItems) -> (Trackers, list: Locked<(status: String, seen: Int, down: Bool)>, http: StubHTTP) {
+        let list = Locked((status: status, seen: seen, down: false))
+        let http = StubHTTP { r in
+            let path = URL(string: r.url)!.path, l = list.withLock { $0 }
+            if l.down { throw Unreachable() }
+            if path.hasSuffix("/token") { return HTTPResponse(200, #"{"access_token":"new","refresh_token":"ref-2","expires_in":604800}"#) }
+            guard r.headers["Authorization"] == "Bearer new" else { return HTTPResponse(401, "{}") }
+            if r.method == "PATCH" {
+                let f = URLComponents(string: "?" + r.bodyText)!.queryItems!
+                list.withLock { x in for i in f { if i.name == "status" { x.status = i.value! }; if i.name == "num_watched_episodes" { x.seen = Int(i.value!)! } } }
+                return HTTPResponse(200, #"{"num_episodes_watched":\#(list.withLock { $0.seen })}"#)
+            }
+            return HTTPResponse(200, l.status.isEmpty ? #"{"num_episodes":12}"# : #"{"num_episodes":12,"my_list_status":{"status":"\#(l.status)","num_episodes_watched":\#(l.seen)}}"#)
+        }
+        return (Trackers(store: store, secrets: items.store(), version: "test", primary: { "me" }, http: http, malApp: "ours", sleep: { _ in }), list, http)
+    }
+    private func keeper(_ tr: Trackers) -> AnimeListKeeper { AnimeListKeeper(tr, store: store, sleep: { _ in }) { _, _ in } }
+    private func told(_ http: StubHTTP) -> [String] { http.sent.filter { $0.method == "PATCH" }.map(\.bodyText) }
+    private var waits: Bool { store.keys.contains("animeLists.waiting.v1") }
+    private let third = AnimeAt(ids: AnimeEntryIds(mal: 5), episode: 3)
+
+    /// Finished, or gone further, on the TV before the phone was opened.
+    @Test(arguments: [("completed", 12), ("watching", 7), ("completed", 0)]) func whatWaitedNeverTakesAListBack(_ status: String, _ seen: Int) async {
+        let items = PhoneItems(), (tr, list, http) = mal("watching", 2, items)
+        await tr.save("me", .mal, session(expiresIn: -1000))
+        items.locked = true
+        await keeper(tr).watched("me", .mal, third, title: "S", countRewatches: true)
+        #expect(waits)
+        list.withLock { $0.status = status; $0.seen = seen }
+        items.locked = false
+        #expect(await keeper(tr).sendWaiting("me"))
+        #expect(told(http).isEmpty && !waits && list.withLock { $0.status == status && $0.seen == seen })
+    }
+
+    /// The app sleeps in the middle of trying again, for a day perhaps, and goes on when it is opened.
+    @Test func norDoesATryThatWentOnAfterTheLock() async {
+        let items = PhoneItems(), (tr, list, http) = mal("watching", 2, items)
+        await tr.save("me", .mal, session(expiresIn: -1000))
+        items.locked = true
+        let k = AnimeListKeeper(tr, store: store, sleep: { _ in list.withLock { $0.status = "completed"; $0.seen = 12 }; items.locked = false }) { _, _ in }
+        await k.watched("me", .mal, third, title: "S", countRewatches: true)
+        #expect(told(http).isEmpty && !waits)
+    }
+
+    /// Watched again with the phone in hand it is a rewatch, as ever.
+    @Test func aRewatchThatDidNotWaitCounts() async {
+        let (tr, _, http) = mal("completed", 12, PhoneItems())
+        await tr.save("me", .mal, session(expiresIn: 60_000_000, access: "new"))
+        await keeper(tr).watched("me", .mal, third, title: "S", countRewatches: true)
+        #expect(told(http) == ["num_watched_episodes=3&status=watching&is_rewatching=true"])
+    }
+
+    @Test(arguments: [0, 3]) func whatWaitedForOneAccountIsNotToldToAnother(_ episode: Int) async {
+        let items = PhoneItems(), (tr, _, http) = mal("", 0, items), at = AnimeAt(ids: third.ids, episode: episode)
+        await tr.save("me", .mal, session(expiresIn: -1000))
+        items.locked = true
+        if episode == 0 { await keeper(tr).watching("me", .mal, at.ids, title: "S") } else { await keeper(tr).watched("me", .mal, at, title: "S", countRewatches: true) }
+        #expect(waits)
+        items.locked = false
+        await tr.save("me", .mal, TrackerSession(access: "new", refresh: "x", expiresAt: nowMs() + 60_000_000, username: "someone else"))
+        #expect(await keeper(tr).sendWaiting("me"))
+        #expect(told(http).isEmpty && !waits)
+    }
+
+    @Test(arguments: [0, 3]) func whatWaitsGoesOnlyOnceItWasTaken(_ episode: Int) async {
+        let items = PhoneItems(), (tr, list, http) = mal("", 0, items), at = AnimeAt(ids: third.ids, episode: episode)
+        await tr.save("me", .mal, session(expiresIn: -1000))
+        items.locked = true
+        let k = keeper(tr)
+        if episode == 0 { await k.watching("me", .mal, at.ids, title: "S") } else { await k.watched("me", .mal, at, title: "S", countRewatches: true) }
+        // Opened, without a connection.
+        items.locked = false
+        list.withLock { $0.down = true }
+        #expect(await !k.sendWaiting("me"))
+        #expect(waits)
+        list.withLock { $0.down = false }
+        #expect(await k.sendWaiting("me"))
+        #expect(told(http) == [episode == 0 ? "status=watching" : "num_watched_episodes=3&status=watching"] && !waits)
+    }
+
+    @Test func whoWatchedLastIsNotTakenBackByWhatWaited() {
+        var doc: JSON.Object = ["tt1": ["p": "mum", "t": 50]]
+        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 40) && WatchedBy.read(doc) == ["tt1": "mum"])
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 60) && WatchedBy.read(doc) == ["tt1": "dad"])
     }
 }

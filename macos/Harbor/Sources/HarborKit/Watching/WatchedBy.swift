@@ -16,9 +16,10 @@ public enum WatchedBy {
         (doc ?? JSON.Object()).reduce(into: [:]) { out, e in if let w = who(e.value) { out[e.key] = w.profile } }
     }
 
-    /// The title is this profile's now. Unchanged where it was already; past `most`, the longest ago go.
+    /// The title is this profile's now. Unchanged where it was already, and where someone watched it since: this may
+    /// have waited. Past `most`, the longest ago go.
     static func note(_ doc: inout JSON.Object, title: String, profile: String, at t: Int) -> Bool {
-        if doc[title].flatMap(who)?.profile == profile { return false }
+        if let w = doc[title].flatMap(who), w.profile == profile || w.at >= t { return false }
         doc[title] = .object(["p": .string(profile), "t": JSON(t)])
         trim(&doc, to: most)
         return true
