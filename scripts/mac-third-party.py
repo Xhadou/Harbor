@@ -245,7 +245,19 @@ def checkout(url: str, revision: str) -> Path:
     return path
 
 
-def sources_of(text: str) -> list[Path]:
+def homebrew_patch(name: str, keg: Path) -> Path:
+    """A patch Homebrew keeps beside its recipes, as it was when the package was built."""
+    built = json.loads((keg / "sbom.spdx.json").read_text())["creationInfo"]["created"]
+    repo = "Homebrew/homebrew-core"
+    last = download(f"https://api.github.com/repos/{repo}/commits?path={name}&until={built}&per_page=1", None)
+    commits = json.loads(last.read_text())
+    if not commits:
+        last.unlink()
+        sys.exit(f"[third-party] {name} is not in {repo}")
+    return download(f"https://raw.githubusercontent.com/{repo}/{commits[0]['sha']}/{name}", None)
+
+
+def sources_of(text: str, keg: Path) -> list[Path]:
     """Every source the recipe names: the main one, its patches and its extra resources."""
     # A bottle's checksum and a development head are not sources of what was built.
     text = re.sub(r"^( *)(?:bottle|head|livecheck) do\n.*?^\1end\n", "", text, flags=re.M | re.S)
@@ -266,7 +278,7 @@ def sources_of(text: str) -> list[Path]:
             out.append(download(url, match["sha"], re.findall(r'mirror "([^"]+)"', match["extra"])))
     if not out:
         sys.exit("[third-party] a recipe names no source")
-    return out
+    return out + [homebrew_patch(name, keg) for name in re.findall(r'^\s*file "(Patches/[^"]+)"', text, re.M)]
 
 
 def packed(folder: Path, name: str) -> Path:
@@ -331,7 +343,7 @@ def write_source(frameworks: Path, out: Path) -> None:
             tar.add(own_source(), f"{root}/harbor/harbor-{v}.tar.gz")
         for formula, ver, keg, _ in kegs(frameworks):
             rb = recipe(keg, formula)
-            for path in sources_of(rb.read_text()):
+            for path in sources_of(rb.read_text(), keg):
                 tar.add(path, f"{root}/{formula}-{ver}/{path.name.split('-', 1)[1] if re.match(r'[0-9a-f]{10}-', path.name) else path.name}")
             tar.add(rb, f"{root}/{formula}-{ver}/{formula}.rb")
             print(f"[third-party] {formula} {ver}")
