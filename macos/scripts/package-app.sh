@@ -13,8 +13,8 @@
 #                       app.harbor.mac.
 #   HARBOR_VERSION      package.json's version
 #   HARBOR_UPDATE_URL, HARBOR_UPDATE_KEY, and for the Beta channel and earlier versions
-#   HARBOR_UPDATE_LIST, HARBOR_UPDATE_DOWNLOADS
-#                       another update feed and public key, for testing updates
+#   HARBOR_UPDATE_LIST, HARBOR_UPDATE_DOWNLOADS, and HARBOR_UPDATE_OTHER for the React edition
+#                       other update feeds and another public key, for testing updates
 #   HARBOR_TEST_PACKAGE=1
 #                       keeps the development switches (HARBOR_DEV_…, HARBOR_SERVICE_URL, HARBOR_DRIVE),
 #                       to try the package itself out. Never for a release.
@@ -30,7 +30,8 @@ pkg="$macos/Harbor"
 out="${1:-$pkg/.build/package}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
-app="$out/Harbor.app"
+name=Harbor
+app="$out/$name.app"
 contents="$app/Contents"
 minimum=26.0
 id="${HARBOR_BUNDLE_ID:-app.harbor.mac.native}"
@@ -82,29 +83,31 @@ swiftc -O -parse-as-library -emit-library -Xlinker -bundle -module-name HarborDo
 python3 "$repo/scripts/mac-third-party.py" notices --native --homebrew "$libraries" \
   --frameworks "$contents/Frameworks" --out "$contents/Resources/licenses/THIRD-PARTY-NOTICES.txt"
 
-python3 - "$app" "$id" "$version" "$minimum" <<'PY'
+python3 - "$app" "$name" "$id" "$version" "$minimum" <<'PY'
 import os, plistlib, sys
 from pathlib import Path
 
-app, bundle_id, version, minimum = Path(sys.argv[1]), *sys.argv[2:]
+app, name, bundle_id, version, minimum = Path(sys.argv[1]), *sys.argv[2:]
 file = app / "Contents/Info.plist"
 info = plistlib.loads(file.read_bytes())
 switch = bundle_id == "app.harbor.mac"
-name = "Harbor" if switch else "Harbor Native"
+shown = name if switch else f"{name} Native"
 info |= {
     "CFBundleIdentifier": bundle_id,
-    "CFBundleName": name,
-    "CFBundleDisplayName": name,
+    "CFBundleName": shown,
+    "CFBundleDisplayName": shown,
     "CFBundleExecutable": "harbor",
     "CFBundleShortVersionString": version,
     "CFBundleVersion": version,
     "LSMinimumSystemVersion": minimum,
     "LSApplicationCategoryType": "public.app-category.video",
+    # The other edition is the React app (src-tauri); each can put the other in its place.
+    "HarborEdition": "swift",
     "NSDockTilePlugIn": "HarborDockTile.docktileplugin",
     # Addons may be on plain http, which macOS otherwise refuses an app for names on the internet.
     "NSAppTransportSecurity": {"NSAllowsArbitraryLoads": True},
     # The reason macOS gives when it asks whether Harbor may look around the network.
-    "NSLocalNetworkUsageDescription": "Harbor looks for TVs, speakers and media servers at home, and plays from and to them.",
+    "NSLocalNetworkUsageDescription": f"{name} looks for TVs, speakers and media servers at home, and plays from and to them.",
     # What the released app opens (tauri.conf.json). A copy beside the released app claims none of
     # it, or macOS might hand that one's links and films to it.
     **({} if os.environ.get("HARBOR_TEST_PACKAGE") or not switch else {
@@ -121,10 +124,11 @@ info |= {
         }],
     }),
 }
-for key, name in (("HarborUpdateFeed", "HARBOR_UPDATE_URL"), ("HarborUpdateKey", "HARBOR_UPDATE_KEY"),
-                  ("HarborUpdateList", "HARBOR_UPDATE_LIST"), ("HarborUpdateDownloads", "HARBOR_UPDATE_DOWNLOADS")):
-    if os.environ.get(name):
-        info[key] = os.environ[name]
+for key, variable in (("HarborUpdateFeed", "HARBOR_UPDATE_URL"), ("HarborUpdateKey", "HARBOR_UPDATE_KEY"),
+                      ("HarborUpdateList", "HARBOR_UPDATE_LIST"), ("HarborUpdateDownloads", "HARBOR_UPDATE_DOWNLOADS"),
+                      ("HarborUpdateOther", "HARBOR_UPDATE_OTHER")):
+    if os.environ.get(variable):
+        info[key] = os.environ[variable]
 file.write_bytes(plistlib.dumps(info))
 
 (app / "Contents/PlugIns/HarborDockTile.docktileplugin/Contents/Info.plist").write_bytes(plistlib.dumps({

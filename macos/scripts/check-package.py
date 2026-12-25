@@ -4,9 +4,10 @@
   check-package.py APP [--sdk-minimum 26.0] [--test-package]
 
 Every program and library in it may load only macOS's own files and the ones it carries, must be
-built for the macOS the app says it needs, and must be signed. The app may not read the development
-switches (HarborEnvironment.current), except in a package made to try them. Then the app is started with
-Homebrew out of reach and asked for its engine and its player.
+built for the macOS the app says it needs, and must be signed. The app has to say that it is the
+Swift edition, and under the released id nothing in it may carry the name of a copy beside that one.
+It may not read the development switches (HarborEnvironment.current), except in a package made to try
+them. Then the app is started with Homebrew out of reach and asked for its engine and its player.
 """
 
 from __future__ import annotations
@@ -30,6 +31,8 @@ SEALED = """(version 1)
 
 # Names only a build with the development switches, or with scripted input, has in it.
 DEVELOPMENT = (b"HARBOR_DEVELOPMENT_BUILD", b"HARBOR_DEV_DRIVE")
+# What package-app.sh calls a package with an id of its own.
+BESIDE = "Harbor Native"
 
 
 def main() -> None:
@@ -42,6 +45,13 @@ def main() -> None:
     contents = app / "Contents"
     info = plistlib.loads((contents / "Info.plist").read_bytes())
     advertised = version_tuple(info["LSMinimumSystemVersion"])
+
+    if info.get("HarborEdition") != "swift":
+        sys.exit(f"[check] the app's edition is {info.get('HarborEdition')}, not swift")
+    if info["CFBundleIdentifier"] == "app.harbor.mac":
+        for file in app.rglob("*"):
+            if BESIDE in file.name or (file.is_file() and BESIDE.encode() in file.read_bytes()):
+                sys.exit(f"[check] {file.relative_to(app)} says {BESIDE}")
 
     files = sorted(p for p in contents.rglob("*") if p.is_file() and not p.is_symlink() and is_macho(p))
     newest = (0, 0, 0)
