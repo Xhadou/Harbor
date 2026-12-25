@@ -95,5 +95,8 @@ struct WhoTests {
         let two = try picture { $0.setFillColor(.init(red: 0.8, green: 0, blue: 0, alpha: 1)); $0.fill(CGRect(x: 0, y: 100, width: 200, height: 100)); $0.setFillColor(.init(red: 0, green: 0.6, blue: 0, alpha: 1)); $0.fill(CGRect(x: 0, y: 0, width: 200, height: 100)) }
         let all = try dots(#require(FaceWash.colours(two, on: blue)))
         #expect(all[0].x > all[0].y && all[all.count - 1].y > all[all.count - 1].x)
+        // The one that stands there at once goes over into it unseen.
+        let rough = try dots(#require(FaceWash.colours(two, on: blue, fine: false)))
+        for (r, f) in [(rough[0], all[0]), (rough[rough.count - 1], all[all.count - 1])] { #expect(abs(r.x - f.x) < 0.03 && abs(r.y - f.y) < 0.03 && abs(r.z - f.z) < 0.03) }
     }
 }

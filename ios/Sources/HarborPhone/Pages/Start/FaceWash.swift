@@ -9,13 +9,17 @@ struct FaceWash: View {
     /// Those before stay whole under the one that comes: no black between two.
     @State private var layers: [Layer]
     @MainActor private static var kept: [String: CGImage] = [:]
+    /// The same without its grain, at once: as the app starts Home is made behind this page, and the fine one comes late.
+    @MainActor private static var rough: [String: CGImage] = [:]
 
     private struct Layer: Identifiable { var id = UUID(); let key: String, wash: CGImage, comes: Bool }
 
     init(profile: Profile) {
         self.profile = profile
         let key = Self.key(profile)
-        _layers = State(initialValue: Self.kept[key].map { [Layer(key: key, wash: $0, comes: false)] } ?? [])
+        if let wash = Self.kept[key] { _layers = State(initialValue: [Layer(key: key, wash: wash, comes: false)]); return }
+        if Self.rough[key] == nil { Self.rough[key] = Self.colours(Face.picture(profile)?.cgImage, on: Color(css: profile.color).resolve(in: EnvironmentValues()), fine: false) }
+        _layers = State(initialValue: Self.rough[key].map { [Layer(key: "", wash: $0, comes: false)] } ?? [])
     }
 
     /// Another picture or colour of the same profile is another one.
@@ -66,6 +70,7 @@ struct FaceWash: View {
     static func keep(only profile: Profile?) {
         let key = profile.map(key)
         kept = kept.filter { $0.key == key }
+        rough = [:]
     }
 
     private static let fall = (0...8).map { i in let t = Double(i) / 8; return Gradient.Stop(color: .black.opacity(0.72 * t * t * (3 - 2 * t)), location: t) }
@@ -74,7 +79,7 @@ struct FaceWash: View {
     nonisolated static let lightest: Float = 0.075
 
     /// The picture on its colour, blurred till only the colours are left.
-    nonisolated static func colours(_ face: CGImage?, on back: Color.Resolved) -> CGImage? {
+    nonisolated static func colours(_ face: CGImage?, on back: Color.Resolved, fine: Bool = true) -> CGImage? {
         let n = 24, info = CGImageAlphaInfo.noneSkipLast.rawValue
         guard let space = CGColorSpace(name: CGColorSpace.sRGB), let small = CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: space, bitmapInfo: info) else { return nil }
         small.setFillColor(red: CGFloat(back.red), green: CGFloat(back.green), blue: CGFloat(back.blue), alpha: 1)
@@ -100,7 +105,9 @@ struct FaceWash: View {
         // Blurred, colours turn grey: some of them comes back.
         px = px.map { p in let grey = (p * SIMD3(0.2126, 0.7152, 0.0722)).sum(); return (SIMD3(repeating: grey) + (p - grey) * 1.3).clamped(lowerBound: SIMD3(), upperBound: SIMD3(repeating: 1)) }
         let most = px.map(light).max() ?? 0, dim = most > lightest ? pow(lightest / most, 1 / 2.4) * 0.98 : 1
-        return large(px.map { $0 * dim }, n, space)
+        guard !fine else { return large(px.map { $0 * dim }, n, space) }
+        for (i, p) in px.enumerated() { for k in 0..<3 { bytes[i * 4 + k] = UInt8((p[k] * dim * 255).rounded()) } }
+        return small.makeImage()
     }
 
     /// Drawn larger along soft curves, with a grain too fine to see: over a whole screen the steps of eight bits would show in anything this dark.
