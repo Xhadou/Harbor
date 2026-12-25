@@ -11,6 +11,7 @@ import type {
   RosterApply,
   SyncDoc,
 } from "../../src/lib/profile-sync/types.ts";
+import type { BackupSectionKey } from "../../src/lib/backup.ts";
 import type { Settings } from "../../src/lib/settings/types.ts";
 
 /**
@@ -108,6 +109,8 @@ const { configureLayoutStore, liveLayoutStore } =
 const { markSettingsChanged, registerLayoutSections } =
   await import("../../src/lib/layout-sync/sections.ts");
 const { markLinkChanged } = await import("../../src/lib/layout-sync/link-change.ts");
+const { queueRestoredSettings } = await import("../../src/lib/layout-sync/restored-settings.ts");
+const { applyBackup, buildBackup, parseBackup } = await import("../../src/lib/backup.ts");
 const { registerSection } = await import("../../src/lib/profile-sync/sections.ts");
 const { DEFAULT } = await import("../../src/lib/settings/defaults.ts");
 const stored = await import("../../src/lib/settings/profile-store.ts");
@@ -249,6 +252,32 @@ export class Device {
     markSectionDirty("profiles");
     this.render();
     return this;
+  }
+
+  /** backup-row.tsx: the file "Export your setup" writes, with these parts of it. */
+  async backup(parts: BackupSectionKey[]) {
+    this.on().render();
+    return JSON.stringify(await buildBackup(parts));
+  }
+
+  /** "Restore from a backup": the page is loaded again, and sends what waits as it goes. */
+  async restore(file: string, online = true) {
+    this.on();
+    const parsed = parseBackup(file);
+    assert.ok(parsed.ok);
+    await applyBackup(parsed.backup);
+    if (online) await runPush();
+    resetHydration();
+    this.pulled = [];
+    configureRosterStore(null);
+    queueRestoredSettings();
+    const saved = JSON.parse(this.data.get("harbor.profiles.v1")!);
+    this.profiles = saved.profiles;
+    this.activeId = saved.activeId;
+    const linked = shares(this.profiles.find((p) => p.id === this.activeId));
+    this.source = { profileId: this.activeId, linked };
+    this.live = stored.loadEffective(this.activeId, linked);
+    return this.on();
   }
 
   /** How many documents wait to be sent. */
