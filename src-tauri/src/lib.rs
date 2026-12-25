@@ -18,6 +18,9 @@ mod fonts;
 mod gamepad;
 mod http_fetch;
 mod http_redirect;
+#[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod launch_action;
 mod local_lib;
 mod log_privacy;
 mod media_server;
@@ -399,6 +402,8 @@ compile_error!("the smoke feature is for the playback check only and never goes 
 pub fn run() {
     let context = tauri::generate_context!();
     context_review::prepare(context.config()).expect("unsafe context review configuration");
+    #[cfg(windows)]
+    windows_shell::jump_list::name_process(&context.config().identifier);
     if !cfg!(feature = "context-review") {
         let args: Vec<String> = std::env::args().skip(1).collect();
         if let Some(p) = media_file_from_args(&args) {
@@ -454,6 +459,8 @@ pub fn run() {
         if let Some(path) = media_file_from_args(&args) {
             let _ = app.emit("harbor:open-file", path);
         }
+        #[cfg(windows)]
+        windows_shell::jump_list::report(app, &args);
     }));
     let app_builder = app_builder
         // tauri-plugin-opener injects a page script that itself opens target="_blank" anchors, duplicating Harbor's own openUrl.
@@ -597,6 +604,11 @@ pub fn run() {
                     api.prevent_close();
                     mac_native::window_close::put_away(window);
                 }
+                #[cfg(windows)]
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    api.prevent_close();
+                    windows_shell::closing::requested(window);
+                }
                 tauri::WindowEvent::Focused(focused) => {
                     use tauri::Emitter;
                     gamepad::set_window_focused(*focused);
@@ -638,6 +650,10 @@ pub fn run() {
             mac_native::mac_native_dock_take,
             #[cfg(target_os = "macos")]
             cursor_mac::mac_cursor_hide_until_moved,
+            #[cfg(windows)]
+            windows_shell::jump_list::windows_jump_list_set,
+            #[cfg(windows)]
+            windows_shell::jump_list::windows_jump_list_take,
             crash_report::take_startup_crash_report,
             fonts::install_sub_font,
             fonts::remove_sub_font,
