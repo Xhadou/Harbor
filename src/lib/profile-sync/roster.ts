@@ -1,3 +1,4 @@
+import { sameValue } from "./same-value";
 import type { LocalProfileLike, RosterPlan, RosterValue, WireProfile } from "./types";
 
 /**
@@ -85,17 +86,24 @@ export function toWire(
  * `existing` is the local profile this wire record is replacing, and it is what carries
  * the device-local secrets across. The wire deliberately has no passwordHash and no
  * kid.parentPinHash, so without this the adopted profile comes back unlocked and
- * refuseProfileSelect stops refusing.
+ * refuseProfileSelect stops refusing. `agreed` is the picture this device and the account last
+ * both held: it tells a picture chosen or taken off elsewhere from one that simply stands.
  */
 export function fromWire(
   wire: WireProfile,
   localId: string,
   existing?: LocalProfileLike,
+  agreed: string | null = null,
 ): LocalProfileLike {
+  const here = existing?.avatar ?? null;
+  const arriving = portableAvatar(wire.avatar);
+  // A photo of this device's own never travels, so it only gives way to a picture chosen since.
+  const photo = !!here && !portableAvatar(here);
+  const stays = photo ? !arriving || arriving === agreed : !arriving && !agreed;
   return {
     id: localId,
     name: wire.name,
-    avatar: portableAvatar(wire.avatar) ?? existing?.avatar ?? null,
+    avatar: stays ? here : arriving,
     // An adopted profile with no colour must not render colourless. parseRoster cannot
     // invent one without importing the palette from profiles.tsx and reopening the
     // cycle, so an empty colour is handed to the store, whose apply assigns one.
@@ -197,6 +205,8 @@ export function buildRosterValue(
     if (!syncId) continue;
     const wire = toWire(p, syncId, now, (id) => syncIdByLocalId[id]);
     const before = prev.get(syncId);
+    // A photo can't travel. Said as "no picture", it would take the others' picture away.
+    if (p.avatar && !wire.avatar) wire.avatar = before?.avatar ?? null;
     live.push(before && sameWire(before, wire) ? { ...wire, updatedAt: before.updatedAt } : wire);
   }
   const liveIds = new Set(live.map((p) => p.syncId));
@@ -204,11 +214,66 @@ export function buildRosterValue(
   return { profiles: [...live, ...kept] };
 }
 
+const MERGED_FIELDS = [
+  "name",
+  "avatar",
+  "color",
+  "kid",
+  "hideContent",
+  "lockedTabs",
+  "settingsLinked",
+  "shareStremioWith",
+] as const satisfies readonly (keyof WireProfile)[];
+
+function sameField(a: unknown, b: unknown): boolean {
+  return sameValue(a ?? null, b ?? null);
+}
+
+/**
+ * The account's roster with this device's unsent changes on top. `base` is what both last
+ * agreed on, so a field that differs from it was changed on that side. Changed on both, the
+ * account's stands. Without this every change made here since the last push was undone as soon
+ * as another device had changed any profile at all.
+ */
+export function mergeRoster(
+  base: WireProfile[],
+  mine: WireProfile[],
+  theirs: WireProfile[],
+): WireProfile[] {
+  const baseById = new Map(base.map((p) => [p.syncId, p]));
+  const mineById = new Map(mine.map((p) => [p.syncId, p]));
+  const merged = theirs.map((wire) => {
+    const before = baseById.get(wire.syncId);
+    const here = mineById.get(wire.syncId);
+    if (!before || !here || before.deletedAt != null || wire.deletedAt != null) return wire;
+    if (here.deletedAt != null) return here;
+    const next: WireProfile = { ...wire };
+    for (const field of MERGED_FIELDS) {
+      // An absent link means "not said", never "none".
+      if (before[field] === undefined || here[field] === undefined) continue;
+      if (sameField(before[field], here[field]) || !sameField(before[field], wire[field])) continue;
+      Object.assign(next, { [field]: here[field] });
+    }
+    return next;
+  });
+  // Who is the primary is one choice about the whole household, so it is taken whole.
+  const primaryOf = (list: WireProfile[]) =>
+    list.find((p) => p.isPrimary && p.deletedAt == null)?.syncId;
+  const chosen = primaryOf(mine);
+  const stands = primaryOf(base) === primaryOf(theirs) && chosen !== primaryOf(base);
+  if (!stands || !merged.some((p) => p.syncId === chosen && p.deletedAt == null)) return merged;
+  return merged.map((p) =>
+    p.isPrimary === (p.syncId === chosen) ? p : { ...p, isPrimary: p.syncId === chosen },
+  );
+}
+
 export type PlanInput = {
   local: LocalProfileLike[];
   server: WireProfile[];
   firstPull: boolean;
   mapping: Record<string, string>;
+  /** The pictures this device and the account last both held, by syncId. */
+  agreedPictures?: ReadonlyMap<string, string | null>;
   /** Profiles a Harbor sign-out removed from this device; they keep their old local ids. */
   stashed?: LocalProfileLike[];
 };
@@ -259,7 +324,7 @@ export function planRoster(input: PlanInput): RosterPlan {
   for (const wire of live) {
     const existing = localBySyncId.get(wire.syncId);
     const localId = existing ? existing.id : newLocalId();
-    const profile = fromWire(wire, localId, existing);
+    const profile = fromWire(wire, localId, existing, input.agreedPictures?.get(wire.syncId));
     replaceWith.push(profile);
     adopted.push(profile);
     syncIdByLocalId[localId] = wire.syncId;

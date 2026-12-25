@@ -22,6 +22,8 @@ import { isRemovedBuiltinAvatar } from "./avatars/catalog";
 // whole sync layer in from the profile provider is how a cycle gets built by accident.
 import { configureRosterStore } from "./profile-sync/roster-store";
 import { noteProfileDeleted } from "./profile-sync/roster-section";
+import { markLinkChanged } from "./layout-sync/link-change";
+import { forkNewlyOwn } from "./settings/profile-store";
 import { launchProfile, refuseProfileSelect } from "./profile-sync/profile-lock";
 import { secretsUnreadable, subscribeSecretsReady } from "./secret-store";
 import { moveSignedOutProgress } from "./signed-out-progress";
@@ -1004,6 +1006,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       updateNuvioProfile(slot, nuvioPatch);
       return;
     }
+    if (patch.settingsLinked !== undefined) markLinkChanged(id);
     // Whoever puts a PIN on the profile that is on has just typed it.
     const before = profilesRef.current.find((p) => p.id === id);
     if (
@@ -1123,11 +1126,17 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
         if (signedOut.some((p) => back.has(p.id))) {
           writeSignedOut(signedOut.filter((p) => !back.has(p.id)));
         }
-        setState((s) => {
-          const byId = new Map([...signedOut, ...s.profiles].map((p) => [p.id, p]));
-          const profiles = plan.replaceWith.map((next) =>
-            adoptProfile(next, byId.get(next.id), pickColor(s.profiles)),
+        const adopted = (current: Profile[]) => {
+          const byId = new Map([...signedOut, ...current].map((p) => [p.id, p]));
+          return plan.replaceWith.map((next) =>
+            adoptProfile(next, byId.get(next.id), pickColor(current)),
           );
+        };
+        forkNewlyOwn(profilesRef.current, plan.replaceWith);
+        // Read back before the next render, so what is sent next already holds it.
+        profilesRef.current = adopted(profilesRef.current);
+        setState((s) => {
+          const profiles = adopted(s.profiles);
           const stillHere = profiles.some((p) => p.id === s.activeId);
           return { profiles, activeId: stillHere ? s.activeId : (profiles[0]?.id ?? null) };
         });

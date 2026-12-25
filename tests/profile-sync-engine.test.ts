@@ -13,6 +13,7 @@ type Queue = typeof import("../src/lib/profile-sync/queue.ts");
 type Revs = typeof import("../src/lib/profile-sync/revs.ts");
 type Parked = typeof import("../src/lib/profile-sync/parked.ts");
 type PushResponse = import("../src/lib/profile-sync/types.ts").PushResponse;
+type SyncDoc = import("../src/lib/profile-sync/types.ts").SyncDoc;
 type PushWrite = import("../src/lib/profile-sync/types.ts").PushWrite;
 
 /**
@@ -25,6 +26,10 @@ function load(options: { wire?: boolean } = {}) {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
+    key: (i: number) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
   };
   const server = {
     push: async (_writes: PushWrite[]): Promise<PushResponse> => ({
@@ -35,6 +40,8 @@ function load(options: { wire?: boolean } = {}) {
     /** With `wire`, what the service answers a push with, as parsed JSON. */
     post: async (_body: { writes: PushWrite[] }): Promise<unknown> => ({ results: [] }),
   };
+  const state: { docs: SyncDoc[] } = { docs: [] };
+  const account = { id: "acct" };
   const wired: Record<string, unknown> = {
     "@/lib/config/endpoints": { HARBOR_API_BASE: "https://h", HARBOR_VAULT_SYNC_BASE: "https://h" },
     "@/lib/social/client": {
@@ -60,13 +67,13 @@ function load(options: { wire?: boolean } = {}) {
     "@/lib/storage-recovery": {
       setItemWithRecovery: (k: string, v: string) => (storage.setItem(k, v), true),
     },
-    "@/lib/theme-auth": { currentAuthor: () => ({ id: "acct" }) },
+    "@/lib/theme-auth": { currentAuthor: () => account },
     ...(options.wire ? wired : {}),
     ...(options.wire
       ? {}
       : {
           "./client": {
-            fetchSyncState: async () => ({ rev: 0, serverTime: "", docs: [] }),
+            fetchSyncState: async () => ({ rev: 0, serverTime: "", docs: state.docs }),
             httpStatusOf: (e: { status?: number }) => e?.status ?? 0,
             isAuthFailure: () => false,
             isRateLimited: () => false,
@@ -82,7 +89,8 @@ function load(options: { wire?: boolean } = {}) {
         }),
     "./id-map": {
       knownSyncIds: () => ["s1"],
-      localIdFor: (id: string) => (id === "s1" ? "p1" : null),
+      localIdFor: (id: string) => ({ s1: "p1", s2: "p2", s3: "p3" })[id] ?? null,
+      syncIdFor: (id: string) => ({ p1: "s1", p2: "s2", p3: "s3" })[id] ?? null,
     },
     ...(options.wire ? {} : { "./own-backend": { OWN_BACKEND_SECTIONS: new Set() } }),
     "./roster-section": {
@@ -124,6 +132,9 @@ function load(options: { wire?: boolean } = {}) {
     revs: require("./revs") as Revs,
     parked: require("./parked") as Parked,
     server,
+    state,
+    storage,
+    account,
   };
 }
 
@@ -151,6 +162,32 @@ test("a document too large for the account is set aside and shown, until one fit
   await engine.runPush();
   assert.equal(server.sent.length, 1);
   assert.equal(status.getSyncStatus().notSyncing, 0);
+});
+
+test("a section that is repaired takes in what the repair says and sends what it then holds", async () => {
+  const { engine, sections, queue, revs, server, state } = load();
+  let value: Record<string, unknown> = { a: 1, b: 2 };
+  let repairs = 1;
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = { ...value, ...(next as object) }),
+    repair: (_id, _doc, arriving) => {
+      assert.equal(arriving.seen, false);
+      return repairs-- > 0 ? { b: 3 } : null;
+    },
+  });
+  revs.bindAccount("acct");
+  state.docs = [{ key: "s1:settings", rev: 7, at: "", value: { b: 3 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 1, b: 3 });
+  assert.equal(revs.revOf("s1:settings"), 7);
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) => ({ key: w.key, ok: true as const, rev: 8 })),
+  });
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 7, value: { a: 1, b: 3 } }]);
+  assert.equal(queue.queueSize(), 0);
 });
 
 test("a batch the server refuses as too large shows the write it set aside", async () => {
@@ -276,4 +313,202 @@ test("a section is told which of its documents the server accepted", async () =>
   });
   await engine.runPush();
   assert.deepEqual(taken, [["p1", { a: 1 }]]);
+});
+
+test("a section that keeps this device's unsent changes sends them again after losing to another", async () => {
+  const { engine, sections, queue, revs, parked, server, state } = load();
+  let value: Record<string, unknown> = { a: 1, b: 1 };
+  const agreed: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    keep: (_id, doc) => ({ ...(doc as object), a: value.a }),
+    agreed: (_id, doc) => void agreed.push(doc),
+  });
+  state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1, b: 1 } }];
+  await engine.runPull();
+  value = { ...value, a: 2 };
+  queue.enqueueDirty("s1:settings");
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) =>
+      w.baseRev === 2
+        ? { key: w.key, ok: true as const, rev: 3 }
+        : {
+            key: w.key,
+            ok: false as const,
+            current: { key: w.key, rev: 2, at: "", value: { a: 1, b: 2 } },
+          },
+    ),
+  });
+  await engine.runPush();
+  assert.deepEqual(value, { a: 2, b: 2 });
+  assert.equal(parked.readParked("s1:settings"), null);
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 2, value: { a: 2, b: 2 } }]);
+  assert.equal(revs.revOf("s1:settings"), 3);
+  assert.equal(queue.queueSize(), 0);
+  assert.deepEqual(agreed, [
+    { a: 1, b: 1 },
+    { a: 1, b: 2 },
+    { a: 2, b: 2 },
+  ]);
+
+  // The same on a pull.
+  value = { a: 5, b: 2 };
+  queue.enqueueDirty("s1:settings");
+  state.docs = [{ key: "s1:settings", rev: 4, at: "", value: { a: 2, b: 7 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 5, b: 7 });
+  assert.equal(queue.queueSize(), 1);
+});
+
+test("signing in to an account takes its document whole", async () => {
+  const { engine, sections, state } = load();
+  let value: Record<string, unknown> = { a: 2 };
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    keep: () => assert.fail("nothing was agreed with this account yet"),
+  });
+  state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 1 });
+});
+
+const accept = async (writes: PushWrite[]): Promise<PushResponse> => ({
+  serverTime: "",
+  results: writes.map((w) => ({ key: w.key, ok: true as const, rev: 50 })),
+});
+
+test("a repair that could not be written is tried again, and does not end the pull", async () => {
+  const { engine, sections, state, revs } = load();
+  let value: Record<string, unknown> = { a: 1 };
+  let fail: "refuse" | "throw" | null = "throw";
+  const agreed: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => {
+      if (fail === "throw") throw new Error("store not ready");
+      if (fail) return false;
+      value = { ...value, ...(next as object) };
+    },
+    repair: () => (agreed.length === 0 ? { b: 3 } : null),
+    agreed: (_id, doc) => void agreed.push(doc),
+  });
+  revs.bindAccount("acct");
+  state.docs = [{ key: "s1:settings", rev: 7, at: "", value: { a: 0, b: 3 } }];
+  assert.equal((await engine.runPull()).ok, true);
+  fail = "refuse";
+  await engine.runPull();
+  assert.deepEqual([value, revs.revOf("s1:settings"), agreed], [{ a: 1 }, 0, []]);
+  fail = null;
+  await engine.runPull();
+  assert.deepEqual([value, agreed], [{ a: 1, b: 3 }, [{ a: 0, b: 3 }]]);
+});
+
+test("another account gets nothing of what the last one had", async () => {
+  const { engine, sections, state, revs, queue, storage, account } = load();
+  let value: Record<string, unknown> = { a: 2 };
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    repair: () => assert.fail("a repair is for the account the changes were made in"),
+    agreed: () => storage.setItem("harbor.sync.settings.agreed.p1", "new"),
+  });
+  revs.bindAccount("acct");
+  storage.setItem("harbor.sync.settings.agreed.p1", "old");
+  storage.setItem("harbor.sync.settings.agreed.p2", "old");
+  account.id = "other";
+  state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 1 });
+  assert.equal(queue.queueSize(), 0);
+  assert.equal(storage.getItem("harbor.sync.settings.agreed.p1"), "new");
+  assert.equal(storage.getItem("harbor.sync.settings.agreed.p2"), null);
+});
+
+test("a change that was kept on a pull is sent even when nothing had queued it", async () => {
+  const { engine, sections, state, revs, queue, server } = load();
+  let value: Record<string, unknown> = { a: 2, b: 1 };
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    keep: (_id, doc) => ({ ...(doc as object), a: 2 }),
+  });
+  revs.bindAccount("acct");
+  state.docs = [{ key: "s1:settings", rev: 4, at: "", value: { b: 5, a: 1 } }];
+  await engine.runPull();
+  assert.equal(queue.queueSize(), 1);
+  server.push = accept;
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 4, value: { b: 5, a: 2 } }]);
+
+  state.docs = [{ key: "s1:settings", rev: 51, at: "", value: { a: 2, b: 6 } }];
+  await engine.runPull();
+  assert.equal(queue.queueSize(), 0, "nothing was kept, so nothing is sent");
+});
+
+test("a change made while a push is on its way is sent after it", async () => {
+  const { engine, sections, revs, queue, server } = load();
+  let value: Record<string, unknown> = { a: 1 };
+  sections.registerSection("settings", { read: () => value, write: () => true });
+  revs.markHydrated("s1:settings");
+  queue.enqueueDirty("s1:settings");
+  server.push = async (writes) => {
+    value = { a: 2 };
+    queue.enqueueDirty("s1:settings");
+    return accept(writes);
+  };
+  await engine.runPush();
+  assert.equal(queue.queueSize(), 1);
+  server.push = accept;
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 50, value: { a: 2 } }]);
+  assert.equal(queue.queueSize(), 0);
+
+  // A reset that something was chosen after.
+  queue.enqueueClear("s1:settings");
+  server.push = async (writes) => {
+    value = { a: 3 };
+    queue.enqueueDirty("s1:settings");
+    return accept(writes);
+  };
+  await engine.runPush();
+  assert.deepEqual(queue.queueEntries(), [{ key: "s1:settings" }]);
+});
+
+test("of a section's documents the one written last is taken in last", async () => {
+  const { engine, sections, state } = load();
+  const written: string[] = [];
+  sections.registerSection("settings", {
+    read: () => null,
+    write: (id) => void written.push(id),
+  });
+  state.docs = ["s1", "s2", "s3"].map((id, i) => ({
+    key: `${id}:settings`,
+    rev: 1,
+    at: `2026-12-2${5 - i}T10:00:00.000Z`,
+    value: { a: id },
+  }));
+  await engine.runPull();
+  assert.deepEqual(written, ["p3", "p2", "p1"]);
+});
+
+test("a copy that differs without a change waiting is not taken for a change", async () => {
+  const { engine, sections, state, revs, queue } = load();
+  const agreed: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => ({ a: "old" }),
+    write: () => assert.fail("this device may know better, so it is left alone"),
+    agreed: (_id, doc) => void agreed.push(doc),
+  });
+  revs.bindAccount("acct");
+  revs.setRev("s1:settings", 3);
+  state.docs = [{ key: "s1:settings", rev: 3, at: "", value: { a: "new" } }];
+  await engine.runPull();
+  assert.deepEqual(agreed, []);
+  queue.enqueueDirty("s1:settings");
+  await engine.runPull();
+  assert.deepEqual(agreed, [{ a: "new" }]);
 });

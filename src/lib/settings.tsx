@@ -32,10 +32,9 @@ import {
 } from "./settings/profile-store";
 import type { Settings, StreamingService } from "./settings/types";
 import { mergeRecoveredSettings, recoveryMatchesSource } from "./settings/recovery";
-import { markSectionDirty } from "./profile-sync/scheduler";
-import { configureLayoutStore } from "./layout-sync/store";
-import { SYNCED_SETTINGS_FIELDS } from "./layout-sync/sections";
-import { isPlainSyncedSetting, isSealedSetting } from "./layout-sync/settings-fields";
+import { configureLayoutStore, liveLayoutStore } from "./layout-sync/store";
+import { markSettingsChanged } from "./layout-sync/sections";
+import { isSealedSetting } from "./layout-sync/settings-fields";
 import { scheduleVaultRefresh } from "./layout-sync/vault-section";
 import { subscribeSources } from "./profile-sync/account-signins";
 import {
@@ -487,49 +486,15 @@ export function SettingsProvider({
     // A profile other than the primary keeps its own keys apart from the (often shared) settings.
     const rest = routeKeyPatch(patch, sourceRef.current.profileId);
     if (rest !== patch) setKeysRev((r) => r + 1);
+    // At once, so a push that ends before the next render sees there is more to send.
+    settingsRef.current = { ...settingsRef.current, ...rest };
     setSettings((s) => ({ ...s, ...rest }));
     // The write-side trigger for account sync. Without it a layout change is persisted
     // locally and never queued, so the section only ever travels device-to-server by
     // accident. Marking on the patch rather than diffing the whole blob keeps this off
     // the hot path: update is called for every settings toggle in the app.
-    for (const [section, field] of SYNCED_SETTINGS_FIELDS) {
-      if (field in patch) markSectionDirty(section);
-    }
-    if (Object.keys(patch).some(isPlainSyncedSetting)) markSectionDirty("settings");
+    markSettingsChanged(sourceRef.current.profileId, patch);
     if (Object.keys(patch).some(isSealedSetting)) scheduleVaultRefresh();
-  }, []);
-
-  // Same contract as the roster store: sync reads and writes through the provider for
-  // the ACTIVE profile, and straight to disk for any other, because only the active
-  // profile has live React state that a direct write would lose.
-  useEffect(() => {
-    configureLayoutStore({
-      activeProfileId: () => sourceRef.current.profileId,
-      isLinked: (profileId) =>
-        profileId === sourceRef.current.profileId ? sourceRef.current.linked : true,
-      readActive: () => settingsRef.current,
-      writeActive: (patch) => setSettings((s) => ({ ...s, ...patch })),
-    });
-    return () => configureLayoutStore(null);
-  }, []);
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("harbor.migrate.tvdbpanel.v1")) return;
-      localStorage.setItem("harbor.migrate.tvdbpanel.v1", "1");
-      if (!settingsRef.current.tvdbOrderPanel) {
-        update({ tvdbOrderPanel: true, episodeOrderProvider: "tvdb" });
-      }
-    } catch {
-      /* noop */
-    }
-  }, [update]);
-
-  const toggleStreaming = useCallback((svc: StreamingService) => {
-    setSettings((s) => ({
-      ...s,
-      streaming: { ...s.streaming, [svc]: !s.streaming[svc] },
-    }));
   }, []);
 
   const switchProfile = useCallback((profileId: string, linked: boolean) => {
@@ -554,6 +519,45 @@ export function SettingsProvider({
       setSettings(next);
     }
   }, []);
+
+  // Same contract as the roster store: sync reads and writes through the provider for
+  // the ACTIVE profile, and straight to disk for any other, because only the active
+  // profile has live React state that a direct write would lose.
+  useEffect(() => {
+    configureLayoutStore(
+      liveLayoutStore({
+        source: () => sourceRef.current,
+        switchTo: switchProfile,
+        read: () => settingsRef.current,
+        write: (patch) => {
+          // Read back before the next render, so what is sent next already holds it.
+          settingsRef.current = { ...settingsRef.current, ...patch };
+          setSettings((s) => ({ ...s, ...patch }));
+        },
+      }),
+    );
+    return () => configureLayoutStore(null);
+  }, [switchProfile]);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("harbor.migrate.tvdbpanel.v1")) return;
+      localStorage.setItem("harbor.migrate.tvdbpanel.v1", "1");
+      if (!settingsRef.current.tvdbOrderPanel) {
+        update({ tvdbOrderPanel: true, episodeOrderProvider: "tvdb" });
+      }
+    } catch {
+      /* noop */
+    }
+  }, [update]);
+
+  const toggleStreaming = useCallback(
+    (svc: StreamingService) => {
+      const { streaming } = settingsRef.current;
+      update({ streaming: { ...streaming, [svc]: !streaming[svc] } });
+    },
+    [update],
+  );
 
   useEffect(() => {
     const onProviderChange = (e: Event) => {

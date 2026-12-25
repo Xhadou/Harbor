@@ -1,4 +1,5 @@
 import { registerRosterSection } from "@/lib/profile-sync/roster-section";
+import { queueRestoredSettings } from "./restored-settings";
 import { registerLayoutSections } from "./sections";
 
 // Imported for side effect by ProfileSyncRunner. A section whose adapter never
@@ -14,6 +15,7 @@ export function registerAllSyncSections(): void {
   done = true;
   registerRosterSection();
   registerLayoutSections();
+  queueRestoredSettings();
 }
 
 registerAllSyncSections();

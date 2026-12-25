@@ -26,6 +26,7 @@ function load(
   const live = new Map<number, () => void>();
   const listeners = new Map<string, () => void>();
   const calls = { pull: 0, push: 0 };
+  const dirty: string[] = [];
   const document = { visibilityState: "visible" };
   const window = {
     setTimeout: (fn: () => void, delay: number) => {
@@ -56,7 +57,7 @@ function load(
     "./parked": { clearParked: () => {}, readParked: () => null },
     "./queue": {
       enqueueClear: () => {},
-      enqueueDirty: () => {},
+      enqueueDirty: (key: string) => void dirty.push(key),
       queueSize: options.queued ?? (() => 0),
       queuedSince: () => null,
     },
@@ -64,7 +65,7 @@ function load(
     "./roster-section": { registerRosterSection: () => {} },
     "./sections": {
       docKey: (section: string, scope: string) => `${scope}:${section}`,
-      isAccountSection: () => false,
+      isAccountSection: (section: string) => section === "profiles",
       sectionAdapter: () => null,
     },
     "./status": { patchSyncStatus: () => {} },
@@ -89,6 +90,7 @@ function load(
     scheduler: module.exports as Scheduler,
     timers,
     calls,
+    dirty,
     document,
     /** Runs the one timer still waiting, if there is exactly one such. */
     fire: () => {
@@ -306,5 +308,46 @@ test("a pull skipped while hidden stays owed until one actually runs", async () 
   s.document.visibilityState = "visible";
   s.emit("visibilitychange");
   assert.deepEqual(s.pending(), [0], "showing still makes up the pull that never ran");
+  s.scheduler.stopProfileSync();
+});
+
+test("a changed profile is sent without waiting for the next pull", () => {
+  const { scheduler, dirty, emit, pending } = load([]);
+  scheduler.startProfileSync();
+  emit("harbor:profiles-updated");
+  assert.deepEqual(dirty, ["account:profiles"]);
+  assert.ok(pending().includes(2500));
+  scheduler.stopProfileSync();
+});
+
+test("what one push could not hold goes in the next, not 15 minutes later", async () => {
+  const s = load([ok, ok], { queued: () => [25, 9, 0][s.calls.push] });
+  s.scheduler.startProfileSync();
+  s.scheduler.scheduleFlush(0);
+  s.fire();
+  await settle();
+  assert.deepEqual([s.calls.push, s.pending().includes(5_000)], [1, true]);
+  s.fire();
+  await settle();
+  assert.equal(s.calls.push, 2);
+  assert.ok(!s.pending().includes(5_000), "nothing is left to send");
+  s.scheduler.stopProfileSync();
+});
+
+test("what is refused every time is tried again further and further apart", async () => {
+  const refused: Outcome = { ok: true, accepted: 0, rejected: 1 };
+  const s = load(Array(9).fill(refused), { queued: () => 1 });
+  s.scheduler.startProfileSync();
+  const delays: Array<number | null> = [];
+  for (let i = 0; i < 8; i += 1) delays.push(await attempt(s));
+  const min = 60_000;
+  assert.deepEqual(delays, [5_000, 30_000, min, 2 * min, 4 * min, 8 * min, 10 * min, 10 * min]);
+  s.scheduler.stopProfileSync();
+});
+
+test("a push with nothing it may send doesn't come back for what waits", async () => {
+  const s = load([{ ok: true, accepted: 0, rejected: 0 }], { queued: () => 1 });
+  s.scheduler.startProfileSync();
+  assert.equal(await attempt(s), null);
   s.scheduler.stopProfileSync();
 });

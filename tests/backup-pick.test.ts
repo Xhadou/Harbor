@@ -23,6 +23,10 @@ function loadBackup(overrides: Record<string, unknown>): BackupModule {
     "@/lib/active-profile-id": { activeProfileId: () => "local" },
     "@/lib/secret-store": { isSecretKey },
     "@/lib/storage-recovery": empty,
+    "@/lib/layout-sync/restored-settings": {
+      keepSettingsProgress: () => {},
+      noteSettingsRestored: () => {},
+    },
     "@/lib/removed-feature-keys": {
       isRemovedFeatureKey: () => false,
       REMOVED_FEATURES_PURGED_KEY: "harbor.removed-features.purged.v1",

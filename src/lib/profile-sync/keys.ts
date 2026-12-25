@@ -4,6 +4,8 @@ export const QUEUE_KEY = "harbor.sync.queue";
 export const IDMAP_KEY = "harbor.sync.idmap";
 export const SENT_KEY = "harbor.sync.sent";
 export const LAST_PULL_KEY = "harbor.sync.lastPullAt";
+/** The settings each profile last agreed on with the account (layout-sync/settings-agreed.ts). */
+export const SETTINGS_AGREED_PREFIX = "harbor.sync.settings.agreed.";
 export const PARKED_PREFIX = "harbor.sync.parked.";
 
 export const SYNC_KEY_PREFIX = "harbor.sync.";

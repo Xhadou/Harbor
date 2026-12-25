@@ -10,8 +10,9 @@ import {
   resultKey,
   syncArm,
 } from "./client";
-import { ACCOUNT_KEY, removeKey } from "./keys";
-import { knownSyncIds, localIdFor } from "./id-map";
+import { ACCOUNT_KEY, SETTINGS_AGREED_PREFIX, removeKey, syncKeys } from "./keys";
+import { sameValue } from "./same-value";
+import { knownSyncIds, localIdFor, syncIdFor } from "./id-map";
 import { clearAllParked, clearParked, park, readParked } from "./parked";
 import { OWN_BACKEND_SECTIONS } from "./own-backend";
 import { MAX_PUSH_BYTES, MAX_WRITES_PER_PUSH, byteLength, sectionLimit } from "./limits";
@@ -52,6 +53,7 @@ import { clearNotSyncing, patchSyncStatus, setNotSyncing } from "./status";
 import {
   ACCOUNT_SCOPE,
   type PushWrite,
+  type SectionAdapter,
   type SectionKey,
   type SyncDoc,
   type SyncErrorKind,
@@ -80,6 +82,7 @@ export function resetSyncState(): void {
   clearQueue();
   clearAllParked();
   clearRosterSectionState();
+  for (const key of syncKeys()) if (key.startsWith(SETTINGS_AGREED_PREFIX)) removeKey(key);
   removeKey(ACCOUNT_KEY);
   clearNotSyncing();
   patchSyncStatus({
@@ -157,6 +160,70 @@ function rankOf(key: string): number {
   return parsed ? applyRank(parsed.section) : Number.MAX_SAFE_INTEGER;
 }
 
+/**
+ * Profiles that share their settings each have a document with them. Where they differ, because
+ * 1.0.54 or the TV app wrote only one, the one written last is right, so it is taken in last.
+ * `at` is the service's clock, never a device's. The key decides between equal ones, so that
+ * every device ends with the same.
+ */
+function applyOrder(a: SyncDoc, b: SyncDoc): number {
+  const by = a.at === b.at ? [a.key, b.key] : [a.at, b.at];
+  return rankOf(a.key) - rankOf(b.key) || (by[0] < by[1] ? -1 : 1);
+}
+
+type Fields = Record<string, unknown>;
+const isFields = (v: unknown): v is Fields => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Whether two documents say the same wherever both say something: versions differ in their fields. */
+function alike(a: unknown, b: unknown): boolean {
+  if (!isFields(a) || !isFields(b)) return sameValue(a, b);
+  return Object.keys(a).every((f) => !Object.hasOwn(b, f) || sameValue(a[f], b[f]));
+}
+
+/** The documents of the profiles whose section is the same as `profileId`'s, its own included. */
+function sharedKeys(section: SectionKey, profileId: string): string[] {
+  const ids = sectionAdapter(section)?.sharedWith?.(profileId) ?? [];
+  return ids.flatMap((id) => syncIdFor(id) ?? []).map((syncId) => docKey(section, syncId));
+}
+
+/**
+ * Sends what this device holds to every one of these documents, also to one that has it already.
+ * Two devices doing this at once then meet at each, and the second takes in the first's. If each
+ * sent only what the other did not, they would go on exchanging theirs.
+ */
+function sendAll(keys: string[]): void {
+  for (const key of keys) {
+    forgetSent(key);
+    enqueueDirty(key);
+  }
+}
+
+/**
+ * Whether there is nothing to send. Settings can be empty by choice, as the sidebar is once every
+ * page is shown again; while they are still being read they are null.
+ */
+function nothing(adapter: SectionAdapter, value: unknown): boolean {
+  return adapter.sharedWith ? value == null : isStructurallyEmpty(value);
+}
+
+/**
+ * 1.0.54 and the TV app write a change for one profile alone. Once it is taken in, it goes to the
+ * others sharing that profile's settings.
+ */
+function evenOut(docs: SyncDoc[]): void {
+  const done = new Set<string>();
+  for (const { key } of docs) {
+    const parsed = parseDocKey(key);
+    const profileId = parsed && resolveProfileId(parsed.scope, parsed.section);
+    if (!profileId || done.has(key)) continue;
+    const keys = sharedKeys(parsed.section, profileId);
+    for (const k of keys) done.add(k);
+    // One that could not be taken in says nothing.
+    const [first, ...others] = docs.filter((d) => keys.includes(d.key) && revOf(d.key) === d.rev);
+    if (others.some((d) => !alike(d.value, first.value))) sendAll(keys);
+  }
+}
+
 function refreshQueueStatus(): void {
   patchSyncStatus({ queued: queueSize(), queuedSince: queuedSince() });
 }
@@ -186,7 +253,7 @@ function safeRead(read: (profileId: string) => unknown, profileId: string): unkn
  */
 function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
   const applied = new Set<string>();
-  const sorted = [...docs].sort((a, b) => rankOf(a.key) - rankOf(b.key));
+  const sorted = [...docs].sort(applyOrder);
   for (const doc of sorted) {
     const parsed = parseDocKey(doc.key);
     if (!parsed) continue;
@@ -194,19 +261,58 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     if (!adapter) continue;
     const profileId = resolveProfileId(parsed.scope, parsed.section);
     if (profileId == null) continue;
+    const queued = queueEntries().some((entry) => entry.key === doc.key);
+    // Only within one account: what this device holds from another is not to be sent to this one.
+    const repaired = adopting
+      ? null
+      : adapter.repair?.(profileId, doc.value, {
+          seen: revOf(doc.key) === doc.rev,
+          queued,
+          agreed: (value) => matchesSent(doc.key, serialize(value)),
+        });
+    if (repaired != null) {
+      try {
+        if (adapter.write(profileId, repaired) === false) continue;
+      } catch {
+        continue;
+      }
+      setRev(doc.key, doc.rev);
+      markSent(doc.key, serialize(doc.value));
+      adapter.agreed?.(profileId, doc.value);
+      enqueueDirty(doc.key);
+      applied.add(doc.key);
+      continue;
+    }
     const mine = adapter.merge ? undefined : safeRead(adapter.read, profileId);
+    // Of the documents of profiles sharing their settings, the one written last counts, also where
+    // this device saw it and showed another's.
+    const sharing = sharedKeys(parsed.section, profileId);
+    const counts =
+      !queued &&
+      sharing.length > 1 &&
+      // One too large to send is parked as it is, and stays. What a first sign-in parked is not in use.
+      !sameValue(readParked(doc.key)?.value, mine) &&
+      sorted.filter((d) => sharing.includes(d.key)).at(-1) === doc;
     if (
+      !counts &&
       mine !== undefined &&
       revOf(doc.key) > 0 &&
       revOf(doc.key) === doc.rev &&
-      !isStructurallyEmpty(mine) &&
+      !nothing(adapter, mine) &&
       !matchesSent(doc.key, serialize(mine))
     ) {
+      // Without a change waiting this copy may be one the document never reached (1.0.54 with
+      // another profile on screen), which must not pass for something chosen here.
+      if (queued) adapter.agreed?.(profileId, doc.value);
       markHydrated(doc.key);
       continue;
     }
     const before = adopting && !adapter.merge ? safeRead(adapter.read, profileId) : undefined;
-    const next = adapter.merge ? adapter.merge(adapter.read(profileId), doc.value) : doc.value;
+    const next = adapter.merge
+      ? adapter.merge(adapter.read(profileId), doc.value)
+      : adapter.keep && !adopting
+        ? adapter.keep(profileId, doc.value)
+        : doc.value;
     let outcome: void | boolean;
     try {
       outcome = adapter.write(profileId, next);
@@ -226,8 +332,11 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     // and will not be re-pushed; a merge section deliberately does not match, so the
     // merged result goes back up on the next flush.
     markSent(doc.key, serialize(doc.value));
+    adapter.agreed?.(profileId, doc.value);
+    if (adapter.keep && !sameValue(next, doc.value)) enqueueDirty(doc.key);
     applied.add(doc.key);
   }
+  if (!adopting) evenOut(sorted);
   return applied;
 }
 
@@ -419,7 +528,7 @@ function prepareWrites(): Prepared[] {
     // costs a pending entry that clears itself as soon as the store has real content.
     // A deliberate reset to default is a CLEAR and must come through markSectionCleared;
     // an adapter cannot express it by writing an empty value.
-    if (isStructurallyEmpty(value)) continue;
+    if (nothing(adapter, value)) continue;
     const serialized = serialize(value);
     if (matchesSent(key, serialized)) {
       dropFromQueue(key);
@@ -482,7 +591,9 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   }
   const next = adapter.merge
     ? adapter.merge(adapter.read(prepared.profileId), current.value)
-    : current.value;
+    : adapter.keep
+      ? adapter.keep(prepared.profileId, current.value)
+      : current.value;
   let outcome: void | boolean;
   try {
     outcome = adapter.write(prepared.profileId, next);
@@ -498,8 +609,9 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   }
   setRev(key, current.rev);
   markSent(key, serialize(current.value));
+  adapter.agreed?.(prepared.profileId, current.value);
   dropFromQueue(key);
-  if (prepared.section === "profiles" || adapter.merge) {
+  if (prepared.section === "profiles" || adapter.merge || adapter.keep) {
     enqueueDirty(key);
     return;
   }
@@ -507,6 +619,15 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   // into the adapter if the user ever chose "restore my version", wiping the section.
   if (mine === undefined) return;
   park(key, mine, current.rev);
+}
+
+/** Whether the section was changed after `sent` was read from it. */
+function changedSince(sent: Prepared): boolean {
+  const key = sent.write.key;
+  if ("clear" in sent.write) return queueEntries().some((e) => e.key === key && !e.clear);
+  const adapter = sectionAdapter(sent.section);
+  const now = adapter && safeRead(adapter.read, sent.profileId);
+  return !!adapter && !nothing(adapter, now) && serialize(now) !== sent.serialized;
 }
 
 export async function runPush(): Promise<PushOutcome> {
@@ -555,6 +676,7 @@ export async function runPush(): Promise<PushOutcome> {
   const byKey = new Map(prepared.map((p) => [p.write.key, p]));
   let accepted = 0;
   let rejected = 0;
+  const refused: SyncDoc[] = [];
   // The server is not built yet. If it echoes results positionally without a key, fall
   // back to the request order rather than silently re-pushing every accepted write.
   for (const [index, result] of response.results.entries()) {
@@ -565,16 +687,28 @@ export async function runPush(): Promise<PushOutcome> {
       setRev(key, result.rev);
       if (entry.serialized) markSent(key, entry.serialized);
       if ("value" in entry.write) {
-        sectionAdapter(entry.section)?.accepted?.(entry.profileId, entry.write.value);
+        const adapter = sectionAdapter(entry.section);
+        adapter?.accepted?.(entry.profileId, entry.write.value);
+        adapter?.agreed?.(entry.profileId, entry.write.value);
       }
       clearParked(key);
-      dropFromQueue(key);
+      if (!changedSince(entry)) dropFromQueue(key);
       setNotSyncing(key, false);
       accepted += 1;
       continue;
     }
     rejected += 1;
-    onRejected(entry, result.current);
+    // It may be the settings of a profile that has its own by now, which only the profiles tell.
+    if (sectionAdapter(entry.section)?.sharedWith && result.current.value != null)
+      refused.push({ ...result.current, key });
+    else onRejected(entry, result.current);
+  }
+  if (refused.length > 0) {
+    // A pull brings the profiles first. What was refused waits, and is compared with what came in.
+    const pulled = await runPull();
+    if (!pulled.ok) return pulled;
+    // Still not taken in: sending it once more would only be refused once more.
+    for (const { key, rev } of refused) if (revOf(key) < rev) dropFromQueue(key);
   }
   patchSyncStatus({ phase: "idle", lastPushAt: Date.now(), lastError: null });
   refreshQueueStatus();

@@ -32,8 +32,8 @@ function household(activeId: "main" | "other") {
     JSON.stringify({
       activeId,
       profiles: [
-        { id: "main", isPrimary: true, settingsLinked: false },
-        { id: "other", settingsLinked: false },
+        { id: "main", name: "Main", isPrimary: true, settingsLinked: false },
+        { id: "other", name: "Other", settingsLinked: false },
       ],
     }),
   );
