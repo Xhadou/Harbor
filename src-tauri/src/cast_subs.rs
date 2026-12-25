@@ -249,7 +249,7 @@ async fn convert_to_srt(input: &Path, dir: &Path) -> Option<PathBuf> {
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    let status = cmd.status().await.ok()?;
+    let status = crate::proc_guard::status(&mut cmd).await.ok()?;
     if status.success() && out.is_file() {
         Some(out)
     } else {
@@ -285,7 +285,7 @@ async fn extract_embedded(
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    let status = cmd.status().await.ok()?;
+    let status = crate::proc_guard::status(&mut cmd).await.ok()?;
     if status.success() && out.is_file() {
         Some(out)
     } else {
@@ -371,7 +371,7 @@ async fn shift_subtitle(input: &Path, seek_start: f64, dir: &Path) -> Option<Pat
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    let status = cmd.status().await.ok()?;
+    let status = crate::proc_guard::status(&mut cmd).await.ok()?;
     if status.success() && out.is_file() {
         Some(out)
     } else {

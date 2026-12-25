@@ -408,7 +408,7 @@ async fn probe_source(url: &str, headers: &HashMap<String, String>) -> Result<Pr
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
     cmd.kill_on_drop(true);
-    let output = match tokio::time::timeout(PROBE_TIMEOUT, cmd.output()).await {
+    let output = match tokio::time::timeout(PROBE_TIMEOUT, crate::proc_guard::output(&mut cmd)).await {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => return Err(format!("ffprobe spawn: {}", e)),
         Err(_) => return Err("ffprobe timed out".to_string()),
@@ -497,7 +497,7 @@ async fn can_pace(ffmpeg: &std::path::Path) -> bool {
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
     crate::proc_guard::configure_command(&mut cmd);
-    cmd.output()
+    crate::proc_guard::output(&mut cmd)
         .await
         .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("readrate_initial_burst"))
 }

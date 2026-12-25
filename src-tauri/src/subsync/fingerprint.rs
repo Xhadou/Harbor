@@ -139,10 +139,13 @@ async fn decode_window_wav(
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000 | 0x0000_4000);
 
-    let status = tokio::time::timeout(Duration::from_secs(FPCALC_TIMEOUT_SECS), cmd.status())
-        .await
-        .map_err(|_| "ffmpeg timeout".to_string())?
-        .map_err(|e| format!("ffmpeg: {}", e))?;
+    let status = tokio::time::timeout(
+        Duration::from_secs(FPCALC_TIMEOUT_SECS),
+        crate::proc_guard::status(&mut cmd),
+    )
+    .await
+    .map_err(|_| "ffmpeg timeout".to_string())?
+    .map_err(|e| format!("ffmpeg: {}", e))?;
     if !status.success() {
         return Err("ffmpeg decode failed".into());
     }
@@ -185,10 +188,13 @@ async fn run_fpcalc(path: &Path, len_sec: f64) -> Result<Fingerprint, String> {
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
 
-    let out = tokio::time::timeout(Duration::from_secs(FPCALC_TIMEOUT_SECS), cmd.output())
-        .await
-        .map_err(|_| "fpcalc timeout".to_string())?
-        .map_err(|e| format!("fpcalc: {}", e))?;
+    let out = tokio::time::timeout(
+        Duration::from_secs(FPCALC_TIMEOUT_SECS),
+        crate::proc_guard::output(&mut cmd),
+    )
+    .await
+    .map_err(|_| "fpcalc timeout".to_string())?
+    .map_err(|e| format!("fpcalc: {}", e))?;
     if !out.status.success() {
         return Err("fpcalc failed".into());
     }
@@ -271,7 +277,9 @@ pub async fn compressed_fingerprint(path: &str, len_sec: f64) -> Result<(f64, St
     cmd.stderr(Stdio::null());
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
-    let out = cmd.output().await.map_err(|e| format!("fpcalc: {}", e))?;
+    let out = crate::proc_guard::output(&mut cmd)
+        .await
+        .map_err(|e| format!("fpcalc: {}", e))?;
     if !out.status.success() {
         return Err("fpcalc failed".into());
     }

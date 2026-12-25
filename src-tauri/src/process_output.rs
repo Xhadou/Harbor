@@ -49,6 +49,7 @@ pub async fn output(mut command: Command, timeout: Duration) -> io::Result<Outpu
         .stderr(Stdio::piped());
 
     let mut child = ChildGuard::new(command.spawn()?);
+    crate::proc_guard::adopt_std(child.child_mut());
     let stdout = child.child_mut().stdout.take().expect("stdout is piped");
     let stderr = child.child_mut().stderr.take().expect("stderr is piped");
 

@@ -287,6 +287,7 @@ async fn collect_sidecar_output(
         .args(args)
         .spawn()
         .map_err(|error| format!("yt-dlp {label} could not start: {error}"))?;
+    crate::proc_guard::adopt_id(child.pid());
     let mut child = KillProcessOnDrop(Some(child));
     let mut stdout = Vec::new();
     let mut stderr = Vec::new();
