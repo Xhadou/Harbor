@@ -109,13 +109,14 @@ struct OwnTile: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        let from = "own|\(collection.id)", first = collection.titles.first
+        // Like its page: what a PIN holds is neither counted nor pictured.
+        let whole = collection, collection = whole.open(app.heldPlaces), from = "own|\(collection.id)", first = collection.titles.first
         Button { Way.shared.open(.collection(collection.id), from: from) } label: {
-            NameTile(name: collection.name, note: titleCount(collection.titles.count), art: collection.coverImage ?? collection.bgImage ?? first.flatMap { Portraits.shared.wide($0, app.browse) }, or: collection.cover, source: from)
+            NameTile(name: collection.name, note: collection.items.isEmpty && !whole.items.isEmpty ? tr("Locked by this profile's PIN") : titleCount(collection.titles.count), art: collection.coverImage ?? collection.bgImage ?? first.flatMap { Portraits.shared.wide($0, app.browse) }, or: collection.cover, source: from)
         }
         .buttonStyle(.sinks).seeksArt(of: collection.coverImage == nil && collection.bgImage == nil ? first : nil)
         .contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.card))
-        .contextMenu { CollectionMenu(collection: collection) }
+        .contextMenu { CollectionMenu(collection: whole) }
     }
 }
 

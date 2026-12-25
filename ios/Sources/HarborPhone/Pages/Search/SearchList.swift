@@ -139,9 +139,112 @@ extension TitleCollection {
     /// What of it isn't held.
     @MainActor func open(_ locked: Set<Place>) -> TitleCollection {
         var c = self
-        c.items = items.filter { i in i.meta.map { !TitleRef($0).held(by: locked) } ?? true }
+        c.items = items.filter { $0.isOpen(locked) }
         return c
     }
+}
+
+extension TitleCollection.Item {
+    @MainActor func isOpen(_ locked: Set<Place>) -> Bool { meta.map { !TitleRef($0).held(by: locked) } ?? true }
+}
+
+/// Changed by someone who doesn't see what is held: that stays, and stays where it is.
+extension [TitleCollection.Item] {
+    @MainActor private func slots(_ locked: Set<Place>) -> [Int] { indices.filter { self[$0].isOpen(locked) } }
+
+    @MainActor mutating func move(_ from: IndexSet, to: Int, behind locked: Set<Place>) {
+        let slots = slots(locked)
+        var open = slots.map { self[$0] }
+        open.move(fromOffsets: from, toOffset: to)
+        for (at, item) in zip(slots, open) { self[at] = item }
+    }
+
+    @MainActor mutating func remove(_ at: IndexSet, behind locked: Set<Place>) {
+        let slots = slots(locked)
+        remove(atOffsets: IndexSet(at.map { slots[$0] }))
+    }
+}
+
+/// What of a list isn't held where its titles go by IMDb's numbers, which don't say what is Japanese animation: with Anime
+/// held that is asked, once for each title.
+@MainActor
+final class HeldCheck {
+    let held: Set<Place>
+    private let isAnime: @Sendable (TitleRef) async throws -> Bool
+    private var known: [String: Bool] = [:]
+
+    init(_ held: Set<Place>, isAnime: @escaping @Sendable (TitleRef) async throws -> Bool) { self.held = held; self.isAnime = isAnime }
+
+    /// Asks TMDB; without a key nobody can say.
+    convenience init(_ held: Set<Place>, _ browsing: Browsing) {
+        self.init(held) { t in browsing.tmdb.hasKey ? try await browsing.title(imdb: t.id, type: t.type)?.isAnime == true : false }
+    }
+
+    /// Whether anything has to be asked at all.
+    var asks: Bool { held.contains(.anime) }
+
+    func open(_ all: [TitleRef]) async throws -> [TitleRef] {
+        let left = all.filter { !$0.held(by: held) }
+        guard asks else { return left }
+        let isAnime = isAnime, new = Dictionary(left.filter { known[$0.id] == nil }.map { ($0.id, $0) }) { a, _ in a }
+        let answers = await withTaskGroup(of: (String, Result<Bool, any Error>).self) { group in
+            for (id, t) in new { group.addTask { do { return (id, .success(try await isAnime(t))) } catch { return (id, .failure(error)) } } }
+            var out: [(String, Result<Bool, any Error>)] = []
+            for await a in group { out.append(a) }
+            return out
+        }
+        for case (let id, .success(let anime)) in answers { known[id] = anime }
+        for case (_, .failure(let why)) in answers { throw why }
+        return left.filter { known[$0.id] != true }
+    }
+
+    /// The first so many that aren't held.
+    func first(_ n: Int, of all: [TitleRef]) async throws -> [TitleRef] {
+        let left = all.filter { !$0.held(by: held) }
+        guard asks else { return Array(left.prefix(n)) }
+        var out: [TitleRef] = []
+        for from in stride(from: 0, to: left.count, by: n) where out.count < n { out += try await open(Array(left[from..<min(from + n, left.count)])) }
+        return Array(out.prefix(n))
+    }
+}
+
+/// A long list looked through piece by piece before any of it is shown.
+@MainActor
+@Observable
+final class Sifted<T: Sendable> {
+    private(set) var shown: [T] = []
+    /// All of it has been looked through.
+    private(set) var done = false
+    /// The next piece couldn't be; asked for more, it is tried again.
+    private(set) var stuck = false
+    @ObservationIgnored private var rest: ArraySlice<[T]>
+    @ObservationIgnored private let sift: @MainActor ([T]) async throws -> [T]
+    @ObservationIgnored private var running: Task<Void, Never>?
+
+    init(_ pieces: [[T]], sift: @escaping @MainActor ([T]) async throws -> [T]) { rest = pieces[...]; self.sift = sift }
+
+    /// Goes on until there are so many. Asked again meanwhile, it is the same asking.
+    @discardableResult
+    func more(until enough: Int) -> Task<Void, Never> {
+        if let running { return running }
+        stuck = false
+        let task = Task {
+            while shown.count < enough, let next = rest.first {
+                let some = try? await sift(next)
+                guard !Task.isCancelled else { return }
+                guard let some else { stuck = true; break }
+                rest.removeFirst()
+                if !some.isEmpty { withAnimation(Motion.quick) { shown += some } }
+            }
+            running = nil
+            if rest.isEmpty { withAnimation(Motion.quick) { done = true } }
+        }
+        running = task
+        return task
+    }
+
+    /// The page is left.
+    func stop() { running?.cancel(); running = nil }
 }
 
 extension AppModel {
