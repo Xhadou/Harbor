@@ -20,9 +20,10 @@ extension AppModel {
     /// The library as Stremio has it now; the page moves only where something changed. `beside`: also while what follows
     /// Home's own loading goes on.
     func readLibraryAgain(beside: Bool = false) async {
-        guard let p = active, playback == nil, !(beside ? homeFills : homeLoading) else { return }
+        guard let p = active, libraryIsOurs, playback == nil, !(beside ? homeFills : homeLoading) else { return }
         let key = activeKey, before = library, places = watching.places
         await progressSaved()
+        guard active?.syncId == p.syncId else { return }
         if let key {
             guard let read = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key, playback == nil else { return }
             takeLibrary(read, p)
@@ -40,8 +41,9 @@ extension AppModel {
 
     /// What the library and the places say now, on Home; as far as that may change (`keepsStill`).
     func showWatched(_ p: Profile) async {
+        guard active?.syncId == p.syncId, libraryIsOurs else { return }
         let items = await gatherContinue(p)
-        guard active?.syncId == p.syncId, playback == nil else { return }
+        guard active?.syncId == p.syncId, libraryIsOurs, playback == nil else { return }
         var next = home
         next.continueWatching = p.kid ? items : browse?.named(items) ?? items
         if !p.kid { next.saved = savedTitles() }

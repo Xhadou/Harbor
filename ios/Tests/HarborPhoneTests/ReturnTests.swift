@@ -238,103 +238,23 @@ struct HandTests {
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(3)))
 struct OpenedAgainTests {
-    private struct Cloud { var docs: [String: (rev: Int, value: JSON)] = [:], states = 0, libraries = 0, films: [String: Int] = [:], held = false, down = false
-        /// Requests with this in their path wait, and how many do.
-        var holds: String?, waiting = 0
-    }
-    private let cloud = Locked(Cloud()), key = Data(repeating: 7, count: 32).base64EncodedString()
-    private let me = Profile(syncId: "m_\(UUID().uuidString)", name: "Sam", color: "#888888", isPrimary: true, kid: false)
-    private let other = Profile(syncId: "o_\(UUID().uuidString)", name: "Lea", color: "#888888", isPrimary: false, kid: false)
-    private let child = Profile(syncId: "c_\(UUID().uuidString)", name: "Mia", color: "#888888", isPrimary: false, kid: true)
-
-    private func serve() async throws -> Loopback {
-        let cloud = cloud, roster = try JSON(parsing: encodeRoster([me, other, child]))
-        cloud.withLock { $0.docs["account:profiles"] = (1, roster) }
-        return try await Loopback { r in
-            if cloud.withLock({ $0.down }) { return .text("{}", status: 503) }
-            let body = (try? JSON(parsing: r.body))?.object ?? [:]
-            if let part = cloud.withLock({ $0.holds }), r.path.contains(part) {
-                cloud.withLock { $0.waiting += 1 }
-                while cloud.withLock({ $0.holds != nil }) { usleep(5_000) }
-            }
-            func film(_ id: String, _ ms: Int) -> JSON {
-                let t = JSON.string(isoOf(1_700_000_000_000 + ms))
-                return ["_id": .string(id), "name": .string(id), "type": .string(id.hasPrefix("tt7") ? "series" : "movie"), "removed": false, "temp": false, "_ctime": t, "_mtime": t,
-                        "state": ["lastWatched": t, "timeOffset": JSON(ms), "duration": 6_000_000, "timesWatched": 0, "flaggedWatched": 0, "video_id": .string(id)]]
-            }
-            if r.path.hasSuffix("/sync/v1/state") {
-                let docs = cloud.withLock { c in c.states += 1; return c.docs }
-                while cloud.withLock({ $0.held }) { usleep(5_000) }
-                return .text(JSON.object(["rev": 1, "docs": .array(docs.map { ["key": .string($0.key), "rev": JSON($0.value.rev), "value": $0.value.value] })]).serialized)
-            }
-            if r.path.hasSuffix("/sync/v1/push") {
-                let results = (body["writes"]?.array ?? []).map { w in
-                    cloud.withLock { c -> JSON in
-                        let key = w["key"]!.string!, had = c.docs[key]
-                        if (had?.rev ?? 0) != w["baseRev"]?.looseInt ?? 0 { return ["key": .string(key), "ok": false, "current": ["key": .string(key), "rev": JSON(had?.rev ?? 0), "value": had?.value ?? .null]] }
-                        c.docs[key] = ((had?.rev ?? 0) + 1, w["value"] ?? .null)
-                        return ["key": .string(key), "ok": true, "rev": JSON((had?.rev ?? 0) + 1)]
-                    }
-                }
-                return .text(JSON.object(["results": .array(results)]).serialized)
-            }
-            if r.path.hasSuffix("/datastoreMeta") { return cloud.withLock { c in c.libraries += 1; return .text(JSON.object(["result": .array(c.films.map { [.string($0.key), JSON($0.value)] })]).serialized) } }
-            if r.path.hasSuffix("/datastoreGet") { return cloud.withLock { c in .text(JSON.object(["result": .array(c.films.map { film($0.key, $0.value) })]).serialized) } }
-            // The Stremio account's one addon, here too.
-            if r.path.hasSuffix("/addonCollectionGet") {
-                let addon: JSON = ["transportUrl": .string("http://\(r.headers["host"] ?? "")/manifest.json"), "manifest": ["id": "here", "name": "Here", "version": "1.0.0", "types": ["movie", "series"], "resources": ["catalog", "meta"], "catalogs": [["type": "movie", "id": "top", "name": "Top"]]]]
-                return .text(JSON.object(["result": ["addons": [addon]]]).serialized)
-            }
-            if r.path.contains("/catalog/movie/top") { return .text(#"{"metas":[{"id":"tt9","type":"movie","name":"x"}]}"#) }
-            return .text("{}", status: 404)
-        }
-    }
-
-    private func signIn(_ store: Store, _ secrets: Store) {
-        store.set("sam", for: "harborUser"); store.set("acct-1", for: "harborUserId"); store.set(encodeRoster([me, other, child]), for: "roster")
-        for (k, v) in ["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": key] { secrets.set(v, for: k) }
-    }
-
-    private func phone(_ web: Loopback, on p: Profile) async throws -> AppModel {
-        let app = try await enters(web, p)
-        try await until { app.phase == .main && app.browse != nil && app.libraryOf != nil && !app.homeLoading }
-        return app
-    }
-
-    private func enters(_ web: Loopback, _ p: Profile) async throws -> AppModel {
-        let store = DefaultsStore(try #require(UserDefaults(suiteName: "opened-\(UUID().uuidString)"))), secrets = MemoryStore()
-        signIn(store, secrets)
-        let app = AppModel(environment: ["HARBOR_SERVICE_URL": web.origin, "HARBOR_DEV_OUTSIDE": web.origin, "HARBOR_DEV_LANGUAGE": "en"], store: store, secrets: secrets)
-        try await until { app.accountRead > 0 }
-        app.enter(p)
-        return app
-    }
-
-    private struct TV { let account: HarborAccount, vault: Vault }
-    private func tv(_ web: Loopback) async throws -> TV {
-        let store = MemoryStore(), secrets = MemoryStore()
-        signIn(store, secrets)
-        let account = HarborAccount(store: store, secrets: secrets, api: web.origin), vault = Vault(store: store, secrets: secrets, harbor: account)
-        await vault.ingest(try await account.state())
-        return TV(account: account, vault: vault)
-    }
-
-    private func until(_ done: () -> Bool) async throws { while !done() { try await Task.sleep(for: .milliseconds(10)) } }
-
-    private func watch(_ id: String, _ ms: Int, _ p: Profile, _ tv: TV) async {
-        let t = nowMs()
-        #expect(await tv.vault.keep(p.syncId, VaultEdit.of(OwnProgress.make(id: id, type: "movie", name: id, poster: nil, videoId: id, offsetMs: ms, durationMs: 6_000_000, point: nil, now: t), now: t)))
-        await tv.vault.sendAllWaiting()
-    }
+    private let house = Household()
+    private var cloud: Locked<Household.Cloud> { house.cloud }
+    private var me: Profile { house.me }
+    private var other: Profile { house.other }
+    private var child: Profile { house.child }
+    private func serve() async throws -> Loopback { try await house.serve() }
+    private func phone(_ web: Loopback, on p: Profile) async throws -> AppModel { try await house.app(web, on: p) }
+    private func until(_ done: () -> Bool) async throws { try await house.until(done) }
 
     /// Without a Stremio login, a child's, and one that has its own library on the owner's login.
     @Test func whatWasWatchedOnTheTVIsThere() async throws {
-        let web = try await serve(), set = try await tv(web)
+        let web = try await serve(), set = try await house.tv(web)
         // Without settings of its own a child has the owner's: each gets another value here.
         for (p, step) in [(me, 45), (child, 60)] {
             let app = try await phone(web, on: p)
             #expect(app.home.continueWatching.isEmpty && app.watchedFilms.isEmpty)
-            await watch("tt100", 1_200_000, p, set)
+            await house.watch("tt100", 1_200_000, p, set)
             _ = await set.vault.keep(p.syncId, [.marks(id: "tt200", episodes: [], on: true, t: nowMs())])
             #expect(await VaultProfileSettings(vault: set.vault).write(p.syncId, ["seekForwardStepSec": JSON(step)]))
             #expect(app.setting("seekForwardStepSec")?.looseInt != step)
@@ -350,7 +270,7 @@ struct OpenedAgainTests {
 
     @Test func aStremioLibraryIsReadAgainAndAHeldRowStays() async throws {
         cloud.withLock { $0.films = ["tt1": 1_000_000, "tt2": 2_000_000, "tt3": 3_000_000] }
-        let web = try await serve(), set = try await tv(web)
+        let web = try await serve(), set = try await house.tv(web)
         #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
         let app = try await phone(web, on: me)
         #expect(app.activeKey == "k" && app.home.continueWatching.map(\.id) == ["tt3", "tt2", "tt1"])
@@ -377,10 +297,10 @@ struct OpenedAgainTests {
     /// Left soon after a start: Home was still on its way ("/catalog/"), or stood while what follows it went on ("/meta/series/").
     @Test(arguments: ["/catalog/", "/meta/series/"]) func leftRightAfterAStartItIsReadToo(_ part: String) async throws {
         cloud.withLock { $0.films = ["tt1": 1_000_000, "tt7": 2_000_000]; $0.holds = part }
-        let web = try await serve(), set = try await tv(web)
+        let web = try await serve(), set = try await house.tv(web)
         #expect(try await set.vault.writeStremio(me.syncId, authKey: "k", user: [:]))
         #expect(await VaultProfileSettings(vault: set.vault).write(me.syncId, ["homeNewEpisodes": true]))
-        let app = try await enters(web, me)
+        let app = try await house.enters(web, me)
         try await until { cloud.withLock { $0.waiting } > 0 }
         #expect(app.homeLoading && app.homeStands == (part != "/catalog/"))
         let states = cloud.withLock { $0.films["tt2"] = 3_000_000; return $0.states }
@@ -421,8 +341,8 @@ struct OpenedAgainTests {
     }
 
     @Test func anotherProfileMeanwhileGetsNothingOfTheFirst() async throws {
-        let web = try await serve(), set = try await tv(web), app = try await phone(web, on: me)
-        await watch("tt100", 1_200_000, me, set)
+        let web = try await serve(), set = try await house.tv(web), app = try await phone(web, on: me)
+        await house.watch("tt100", 1_200_000, me, set)
         _ = await set.vault.keep(me.syncId, [.marks(id: "tt200", episodes: [], on: true, t: nowMs())])
         #expect(await VaultProfileSettings(vault: set.vault).write(other.syncId, ["seekForwardStepSec": 20]))
         #expect(await VaultProfileSettings(vault: set.vault).write(me.syncId, ["seekForwardStepSec": 45]))

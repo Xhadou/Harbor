@@ -26,7 +26,8 @@ public actor AnimeListKeeper {
         self.trackers = trackers; self.store = store; finished = FinishedEpisodes(store); self.sleep = sleep; self.said = said
     }
 
-    /// What a list wasn't told because the phone was locked and its connection had to be renewed. It waits over a restart, too.
+    /// What a list wasn't told because the phone was locked and its connection had to be renewed, or because its token was
+    /// refused. It waits over a restart, too.
     private struct Waiting: Codable, Hashable {
         var profile, tracker: String
         /// Whose sign-in was in use, and the account it was for: another list isn't told.
@@ -53,20 +54,51 @@ public actor AnimeListKeeper {
         return Waiting(profile: profile, tracker: t.rawValue, owner: await trackers.serving(profile, t), name: s.username, at: at, title: title)
     }
 
-    /// Whether the account it was meant for is still the one that is connected.
-    private func stands(_ w: Waiting, _ t: Tracker) async -> Bool {
-        guard let s = await trackers.session(w.profile, t) else { return false }
-        return await trackers.serving(w.profile, t) == w.owner && (w.name == nil || s.username == nil || s.username == w.name)
+    private enum Standing {
+        /// The account it was meant for is still the one that is connected.
+        case stands
+        /// Its connection was refused: the account brings the next.
+        case lost
+        /// It is another one, or somebody signed out.
+        case gone
     }
 
-    /// Tells the lists what they weren't told. It goes from here once a list took it, or never will. True when nothing of the profile's is left.
+    private func standing(_ w: Waiting, _ t: Tracker) async -> Standing {
+        guard await trackers.serving(w.profile, t) == w.owner else { return .gone }
+        guard let s = await trackers.session(w.profile, t) else { return await trackers.isLost(w.profile, t) ? .lost : .gone }
+        return w.name == nil || s.username == nil || s.username == w.name ? .stands : .gone
+    }
+
+    public func anyWaiting(_ profile: String) -> Bool { waiting.contains { $0.profile == profile } }
+
+    /// Tells the lists what they weren't told. It goes from here once a list took it, or never will. True when nothing is left
+    /// that another try may bring there: what waits for a new sign-in is asked about again when there is one.
     public func sendWaiting(_ profile: String) async -> Bool {
+        var through = true
         for w in waiting where w.profile == profile {
-            guard let t = Tracker(rawValue: w.tracker), await stands(w, t) else { settle(w); continue }
-            guard await !trackers.shut else { continue }
-            if w.at.episode > 0 { await tell(w, t, countRewatches: false, tries: [0]) } else if await begin(w, t) { settle(w) }
+            guard let t = Tracker(rawValue: w.tracker) else { settle(w); continue }
+            switch await standing(w, t) {
+            case .gone: settle(w); continue
+            case .lost: continue
+            case .stands: break
+            }
+            guard await !trackers.shut else { through = false; continue }
+            let told = w.at.episode > 0 ? await tell(w, t, countRewatches: false, tries: [0]) : await begin(w, t)
+            switch told {
+            case .done: settle(w)
+            case .refused: break
+            case .failed: through = false
+            }
         }
-        return !waiting.contains { $0.profile == profile }
+        return through
+    }
+
+    private enum Told {
+        /// There is nothing more to do.
+        case done
+        /// The sign-in doesn't hold, and couldn't be renewed.
+        case refused
+        case failed
     }
 
     private struct State { var total = 0; var entry: ListEntry?; var media: MediaNode? }
@@ -100,86 +132,100 @@ public actor AnimeListKeeper {
 
     /// A title not on the list, or only planned, is being watched from here on.
     public func watching(_ profile: String, _ t: Tracker, _ ids: AnimeEntryIds, title: String) async {
-        guard let mine = await made(profile, t, AnimeAt(ids: ids, episode: 0), title), await !begin(mine, t), await trackers.shut else { return }
-        keep(mine)
+        guard let mine = await made(profile, t, AnimeAt(ids: ids, episode: 0), title) else { return }
+        switch await begin(mine, t) {
+        case .done: break
+        case .refused: keep(mine)
+        case .failed: if await trackers.shut { keep(mine) }
+        }
     }
 
-    /// True when there is nothing more to do.
-    private func begin(_ w: Waiting, _ t: Tracker) async -> Bool {
-        guard let id = w.at.ids.on(t) else { return true }
+    private func begin(_ w: Waiting, _ t: Tracker) async -> Told {
+        guard let id = w.at.ids.on(t) else { return .done }
         let profile = w.profile, key = "\(profile)|\(t.name)|\(id)"
         // Under way it isn't told yet.
-        guard marked.insert(key).inserted else { return !busy.contains(key) }
+        guard marked.insert(key).inserted else { return busy.contains(key) ? .failed : .done }
         busy.insert(key)
         defer { busy.remove(key) }
         do {
             let s = try await read(profile, t, id)
-            guard ListPlan.marksWatching(s.entry, total: s.total) else { return true }
+            guard ListPlan.marksWatching(s.entry, total: s.total) else { return .done }
             if t == .mal { _ = try await trackers.ask(profile, .mal, "PATCH", "/anime/\(id)/my_list_status", form: [("status", "watching")]) }
             else { _ = try await aniList(profile, AniListQueries.saveStatus, ["mediaId": JSON(id), "status": "CURRENT"]) }
             said(t, .watching(title: w.title))
-            return true
+            return .done
         } catch {
             marked.remove(key)
-            return Self.isFinal(error)
+            return Self.outcome(error)
         }
     }
 
-    /// Signed out there, or a title it doesn't have: asking again changes nothing.
-    private static func isFinal(_ e: any Error) -> Bool {
-        if case .refused(let code)? = e as? BrowseFailure { (400..<500).contains(code) && code != 429 } else { false }
+    /// A title it doesn't have: asking again changes nothing. A token that isn't taken says nothing of the episode.
+    private static func outcome(_ e: any Error) -> Told {
+        guard case .refused(let code)? = e as? BrowseFailure else { return .failed }
+        return code == 401 ? .refused : (400..<500).contains(code) && code != 429 ? .done : .failed
     }
 
     /// The episode as the entry's progress. What can't be reached is tried again a few times; on a locked phone it waits for that to be opened.
     public func watched(_ profile: String, _ t: Tracker, _ at: AnimeAt, title: String, countRewatches: Bool) async {
         guard at.episode >= 1, let mine = await made(profile, t, at, title) else { return }
-        await tell(mine, t, countRewatches: countRewatches, tries: [0, 3_000, 15_000, 60_000])
-    }
-
-    private func tell(_ w: Waiting, _ t: Tracker, countRewatches: Bool, tries: [Int]) async {
-        guard let id = w.at.ids.on(t) else { return settle(w) }
-        let flight = "\(w.profile)|\(t.name)|\(id)|\(w.at.episode)"
-        guard busy.insert(flight).inserted else { return }
-        defer { busy.remove(flight) }
-        var rewatches = countRewatches
-        for wait in tries {
-            if wait > 0, (try? await sleep(wait)) == nil { return }
-            guard await stands(w, t), await !write(w.profile, t, id, w.at, w.title, rewatches) else { return settle(w) }
-            // By the time it goes, the show may have been finished elsewhere: that is no rewatch of it. An app asleep waits in here, too.
-            if await trackers.shut { keep(w); rewatches = false }
+        switch await tell(mine, t, countRewatches: countRewatches, tries: [0, 3_000, 15_000, 60_000]) {
+        case .done: settle(mine)
+        case .refused: keep(mine)
+        case .failed: break
         }
     }
 
-    /// True when there is nothing more to do.
-    private func write(_ profile: String, _ t: Tracker, _ id: Int, _ at: AnimeAt, _ title: String, _ rewatches: Bool) async -> Bool {
+    private func tell(_ w: Waiting, _ t: Tracker, countRewatches: Bool, tries: [Int]) async -> Told {
+        guard let id = w.at.ids.on(t) else { return .done }
+        let flight = "\(w.profile)|\(t.name)|\(id)|\(w.at.episode)"
+        guard busy.insert(flight).inserted else { return .failed }
+        defer { busy.remove(flight) }
+        var rewatches = countRewatches
+        for wait in tries {
+            if wait > 0, (try? await sleep(wait)) == nil { return .failed }
+            switch await standing(w, t) {
+            case .gone: return .done
+            case .lost: return .refused
+            case .stands: break
+            }
+            let told = await write(w.profile, t, id, w.at, w.title, rewatches)
+            if told != .failed { return told }
+            // By the time it goes, the show may have been finished elsewhere: that is no rewatch of it. An app asleep waits in here, too.
+            if await trackers.shut { keep(w); rewatches = false }
+        }
+        return .failed
+    }
+
+    private func write(_ profile: String, _ t: Tracker, _ id: Int, _ at: AnimeAt, _ title: String, _ rewatches: Bool) async -> Told {
         let key = Self.key(profile, t, at.ids)
         do {
             let s = try await read(profile, t, id)
-            guard let what = ListPlan.progress(s.entry, total: s.total, episode: at.episode, countRewatches: rewatches, finishedAt: finished.finishedAt(key)) else { return true }
+            guard let what = ListPlan.progress(s.entry, total: s.total, episode: at.episode, countRewatches: rewatches, finishedAt: finished.finishedAt(key)) else { return .done }
             switch what {
             case .progress(let e, let done):
                 let ok = try await save(profile, t, id, title, e, form: [("num_watched_episodes", String(e)), ("status", done ? "completed" : "watching")], status: done ? "COMPLETED" : "CURRENT")
                 // The end of the film goes on reporting: that isn't watching it again.
                 if ok, done { finished.remember(key, episode: e) }
-                return ok
+                return ok ? .done : .failed
             case .rewatch(let e):
                 finished.forget(key)
-                return try await save(profile, t, id, title, e, rewatch: true, form: [("num_watched_episodes", String(e)), ("status", "watching"), ("is_rewatching", "true")], status: "REPEATING")
+                return try await save(profile, t, id, title, e, rewatch: true, form: [("num_watched_episodes", String(e)), ("status", "watching"), ("is_rewatching", "true")], status: "REPEATING") ? .done : .failed
             case .rewatchDone(let e, let times):
                 let ok = try await save(profile, t, id, title, e, rewatch: true, times: times,
                                         form: [("num_watched_episodes", String(e)), ("status", "completed"), ("is_rewatching", "false"), ("num_times_rewatched", String(times))], status: "COMPLETED")
                 if ok { finished.remember(key, episode: at.episode) }
-                return ok
+                return ok ? .done : .failed
             case .beyond:
                 guard t == .aniList, let m = s.media, let cour = await splitEntry(m, target: at.episode, fetch: { [trackers] in try? await Self.node(trackers, profile, $0) }),
-                      cour.entry.map({ !$0.completed && !$0.rewatching && cour.episode > $0.progress }) ?? true else { return true }
+                      cour.entry.map({ !$0.completed && !$0.rewatching && cour.episode > $0.progress }) ?? true else { return .done }
                 let done = cour.total > 0 && cour.episode >= cour.total
-                return try await save(profile, t, cour.mediaId, title, cour.episode, form: [], status: done ? "COMPLETED" : "CURRENT")
+                return try await save(profile, t, cour.mediaId, title, cour.episode, form: [], status: done ? "COMPLETED" : "CURRENT") ? .done : .failed
             }
         } catch {
-            if Self.isFinal(error) { return true }
-            if error is BrowseFailure { said(t, .failed(title: title, unreachable: true)) }
-            return false
+            let told = Self.outcome(error)
+            if told == .failed, error is BrowseFailure { said(t, .failed(title: title, unreachable: true)) }
+            return told
         }
     }
 

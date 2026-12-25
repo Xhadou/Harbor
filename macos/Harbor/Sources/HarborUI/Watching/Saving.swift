@@ -13,9 +13,10 @@ extension AppModel {
     /// A place worth keeping: channels, playlist films, files of a debrid service and files nobody knows have their own.
     func keepsPlace(_ r: PlaybackRequest) -> Bool { !r.isChannel && !r.isPlaylistFilm && !r.isCloudFile && !LocalFile.isOwnId(r.title.id) }
 
-    /// The library as it was just read, with what Stremio hasn't been told yet; nil: it couldn't be read.
+    /// The library as it was just read for `p`, with what Stremio hasn't been told yet; nil: it couldn't be read.
     func takeLibrary(_ read: [LibItem]?, _ p: Profile) {
-        let owner = "\(p.syncId)|\(activeKey ?? "")"
+        guard active?.syncId == p.syncId else { return }
+        let owner = Self.owner(p, activeKey)
         libraryUnread = read == nil && activeKey != nil
         guard let read else {
             if libraryOf != owner { library = activeKey == nil ? [] : watching.waiting.over([], of: holder(p)); libraryOf = owner }
@@ -28,10 +29,10 @@ extension AppModel {
     /// The films seen, and marks another app took off (stremio-watched-pull.ts).
     func readMarks(_ p: Profile) async {
         let marks = marksInVault ? await vault.watchedMarks(p.syncId) : WatchedMarks()
-        guard active?.syncId == p.syncId else { return }
+        guard active?.syncId == p.syncId, libraryIsOurs else { return }
         guard marksInStremio else { watchedFilms = marks.movies; return }
         let gone = marksInVault ? unmarkedElsewhere(library, marks: await vault.watchedTimes(p.syncId)) : []
-        guard active?.syncId == p.syncId else { return }
+        guard active?.syncId == p.syncId, libraryIsOurs else { return }
         let films = filmsWatched(library, marks: marks, unmarked: gone)
         if films != watchedFilms { watchedFilms = films }
         // Said at the time Stremio says it, so a newer mark from anywhere stays.
@@ -104,7 +105,7 @@ extension AppModel {
                     waiting.settle(who, edit)
                     there = true
                     // Another device is further on: its place is the one to show.
-                    if !wrote, visit != nil, let read = try? await stremio.library(key), activeKey == key { library = waiting.over(read, of: who) }
+                    if !wrote, visit != nil, let read = try? await stremio.library(key), activeKey == key, active?.syncId == p.syncId, libraryIsOurs { library = waiting.over(read, of: who) }
                 } catch { log.warning("Stremio was not told, kept for later") }
             } else { there = true }
             await watching.settled()

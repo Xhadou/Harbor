@@ -35,6 +35,8 @@ final class WatchingDesk {
     @ObservationIgnored private var tries = 0
     @ObservationIgnored var rest: @Sendable (_ seconds: Int) async -> Void = { _ = try? await Task.sleep(for: .seconds($0)) }
     @ObservationIgnored private var anew = false
+    /// When the phone was last opened: another device may have renewed a sign-in before that, which ends the token kept here.
+    @ObservationIgnored private var opened = 0
     private static let waits = [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200)
     /// What found the phone locked and is kept nowhere else. Each says whether it is through.
     @ObservationIgnored private var owed: [String: () async -> Bool] = [:]
@@ -85,8 +87,8 @@ final class WatchingDesk {
         guard let p = app.active else { return }
         var next = places
         next.note(await app.vault.keptPlaces(p.syncId))
+        guard app.active?.syncId == p.syncId, app.libraryIsOurs else { return }
         if !app.privateWatching { next.note(KeptPlaces(library: app.library)) }
-        guard app.active?.syncId == p.syncId else { return }
         next.note(places)
         take(next)
         // What played when the app went down, as if it had been closed then.
@@ -187,6 +189,7 @@ final class WatchingDesk {
 
     /// The phone was opened: what couldn't go while it was locked goes now, not when its next turn comes.
     func unlocked() {
+        opened = nowMs()
         guard sending != nil else { return send() }
         anew = true
         resting?.cancel()
@@ -205,11 +208,7 @@ final class WatchingDesk {
             guard let key = await app.vault.stremioKey(holder) else { continue }
             if await !waiting.send(holder, key, app.stremio) { left = true }
         }
-        for p in app.profiles where await app.trackers.anyWaiting(p.syncId) {
-            for t in [Tracker.trakt, .simkl] { await app.trackers.sendWaiting(p.syncId, t) }
-            if await app.trackers.anyWaiting(p.syncId) { left = true }
-        }
-        for p in app.profiles where await !app.extras.lists.sendWaiting(p.syncId) { left = true }
+        if await !tellTrackers(app) { left = true }
         if await !app.signins.sendWaiting() { left = true }
         for (what, send) in owed {
             owed[what] = nil
@@ -218,6 +217,21 @@ final class WatchingDesk {
         await count()
         stuck = left && online
         return !left
+    }
+
+    /// What the trackers weren't told, once the account with its newer tokens was read. True when nothing is left.
+    private func tellTrackers(_ app: AppModel) async -> Bool {
+        var those: [Profile] = []
+        for p in app.profiles { if await app.trackers.anyWaiting(p.syncId) { those.append(p) } else if await app.extras.lists.anyWaiting(p.syncId) { those.append(p) } }
+        guard !those.isEmpty else { return true }
+        if app.harbor.signedIn, app.accountRead <= opened, await !app.refreshAccount() { return false }
+        var through = true
+        for p in those {
+            for t in [Tracker.trakt, .simkl] { await app.trackers.sendWaiting(p.syncId, t) }
+            if await app.trackers.anyWaiting(p.syncId) { through = false }
+            if await !app.extras.lists.sendWaiting(p.syncId) { through = false }
+        }
+        return through
     }
 
     /// Settings' Sync now: what waits goes out, and what other devices sent comes in.

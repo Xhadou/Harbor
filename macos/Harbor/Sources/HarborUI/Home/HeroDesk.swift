@@ -15,6 +15,9 @@ final class HeroDesk {
 
     init(app: AppModel) { self.app = app }
 
+    /// A child sees no scores learnt for a grown-up, nor anybody another's places.
+    func dropTheirs() { facts = [:]; places = nil; asked = nil }
+
     /// What Settings' choice fills it from, each title by the id addons know it by. Home doesn't wait long for it.
     func lists(_ feed: HeroFeed, _ b: BrowseSession) async -> [[TitleRef]] {
         let end = Date() + 4, trackers = app.trackers, outside = app.outside
@@ -49,7 +52,7 @@ final class HeroDesk {
                 f.rt = found.first { $0.source == .rt }.map { TitleScore(.rt, "\(Int($0.value))%", number: $0.value) }
             }
         }
-        guard !Task.isCancelled, m != nil || f.imdb != nil else { return }
+        guard !Task.isCancelled, app.browse === b, m != nil || f.imdb != nil else { return }
         withAnimation(Motion.pick(Motion.quick, reduce: app.reduceMotion)) { facts[id] = f }
     }
 

@@ -245,13 +245,13 @@ public final class AppModel {
 
     /// Profiles and the vault's sealed documents, from one pull.
     func pullAccount() async throws {
-        let account = harbor.accountId
+        let account = harbor.accountId, asked = await vault.asks()
         let docs = try await harbor.state()
         if harbor.accountId != account { return }
         accountRead = nowMs()
         profiles = harbor.roster(docs)
         if let a = active { active = profiles.first { $0.syncId == a.syncId } ?? a }
-        await vault.ingest(docs)
+        await vault.ingest(docs, asked: asked)
         do { try await vault.settlePassword(docs) } catch { log.warning("vault key not locked with the password: \(String(describing: error), privacy: .public)") }
         vaultStatus = await vault.status()
         for p in profiles {
@@ -371,6 +371,7 @@ public final class AppModel {
         homeTask?.cancel()
         extras.party.stepOut()
         active = nil
+        dropTheirs()
         extras.reminders.turn(to: nil)
         extras.social.turn(to: nil)
         extras.lineup.turn(to: nil)
@@ -474,6 +475,22 @@ public final class AppModel {
         playback = nil; choosingSubtitles = nil
     }
 
+    /// `library`, with the key, the places and the marks that came with it, was read for the profile that is on, from the
+    /// login it uses now. Until then nothing of it is shown, kept or written on: it could be the last one's.
+    var libraryIsOurs: Bool { active.map { libraryOf == Self.owner($0, activeKey) } ?? false }
+    static func owner(_ p: Profile, _ key: String?) -> String { "\(p.syncId)|\(key ?? "")" }
+
+    /// What was read for the last profile goes as it does. The next one's comes once the account was asked, which can take long.
+    private func dropTheirs() {
+        library = []; libraryOf = nil; libraryUnread = false
+        activeKey = nil; privateWatching = true
+        watchedFilms = []; addons = []
+        center.dropTheirs()
+        extras.hero.dropTheirs()
+        // What was asked or offered of them, too: an "Undo" would put it into the next one's library.
+        desk.close(); deleting = nil
+    }
+
     /// One profile's rows are never arranged under another.
     private func dropRows() { allRows = []; rowsOf = nil; heroPool = []; askedRows = [] }
 
@@ -506,6 +523,8 @@ public final class AppModel {
     func enter(_ p: Profile, under entry: ProfileEntry? = nil) {
         homeTask?.cancel()
         settings = nil
+        owesHome = false
+        if libraryOf?.hasPrefix("\(p.syncId)|") != true { dropTheirs() }
         active = p
         keptPlaces = [:]
         newEpisodes = []
@@ -536,6 +555,7 @@ public final class AppModel {
         homeTask = Task { [weak self] in
             guard let self else { return }
             await readHomeLook(p)
+            await readLogin(p)
             if entry == nil {
                 // One turn for the main window to be built, out of sight, before anything moves.
                 try? await Task.sleep(for: .milliseconds(20))
@@ -546,14 +566,16 @@ public final class AppModel {
             }
             // What the network brings waits for the movement to finish.
             let settled = ContinuousClock.now + .milliseconds(entry.map { Int($0.endAt - $0.commitAt) } ?? 600)
+            await readConnections()
             if harbor.signedIn { try? await pullAccount() }
+            guard active?.syncId == p.syncId else { return }
             if entry == nil { extras.greetings.greet(p) } else {
                 Task {
                     try? await Task.sleep(until: settled)
                     if active?.syncId == p.syncId, phase == .main { extras.greetings.greet(p) }
                 }
             }
-            await loadHome(notBefore: settled)
+            if !Task.isCancelled { await loadHome(notBefore: settled) }
         }
     }
 
@@ -569,6 +591,14 @@ public final class AppModel {
         if active?.syncId == p.syncId, center.homeDoc != look { center.homeDoc = look }
     }
 
+    /// The login as it is kept here: what is watched or ticked before the account has answered goes to this profile's own.
+    private func readLogin(_ p: Profile) async {
+        let key = await vault.stremioKey(holder(p)), settings = await readSettings(p.syncId)
+        guard active?.syncId == p.syncId, !libraryIsOurs else { return }
+        activeKey = key
+        privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
+    }
+
     func loadHome(notBefore settled: ContinuousClock.Instant = .now) async {
         guard let p = active else { return }
         homeLoads += 1
@@ -576,7 +606,9 @@ public final class AppModel {
         homeLoading = true; homeStands = false
         // One that was cancelled for the next may end after that began.
         defer { if mine == homeLoads { homeLoading = false; loadsQuietly = false } }
-        settings = Self.devSettings(await readSettings(p.syncId), environment)
+        let read = Self.devSettings(await readSettings(p.syncId), environment)
+        guard active?.syncId == p.syncId else { return }
+        settings = read
         applyWindowLevel()
         wearIcon()
         noteWho()
@@ -586,19 +618,20 @@ public final class AppModel {
         extras.party.offerRejoin()
         let source = holder(p)
         let key = await vault.stremioKey(source)
+        guard active?.syncId == p.syncId else { return }
         activeKey = key
         privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
         let shelf: AddonShelf = key.map { StremioShelf(key: $0, api: stremio) } ?? HarborShelf(vault: vault, syncId: source)
         if key == nil { await seedDevAddons(shelf) }
         if let key { await carryIntoStremio(source, key) }
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
-        async let readAddons = withThoseHere(shelf).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
+        async let readAddons = withThoseHere(shelf, p).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem]? = key != nil ? try? await stremio.library(key!) : await vault.titles(p.syncId).map(\.item)
-        let descriptors = await readAddons
+        let descriptors = await readAddons, items = await readLibrary
         let found = descriptors.compactMap(Stremio.addonOf)
-        guard active?.syncId == p.syncId else { return }
+        guard active?.syncId == p.syncId, activeKey == key else { return }
         addons = found
-        takeLibrary(await readLibrary, p)
+        takeLibrary(items, p)
         if let key { repairNamesOnce(key, library) }
         await readMarks(p)
         await watching.read()
@@ -646,14 +679,16 @@ public final class AppModel {
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
         if !browseStale, let b = browse, b.tmdbKey == key, b.reads == BrowseSession.reads(settings), b.descriptors == descriptors, b.profile == p { return }
         browseStale = false
-        browse = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
+        let b = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
                                model: self, service: HarborEnvironment.serviceURL(environment))
+        // Its keys are read one after the other: by then another profile's may be on.
+        browse = b
         for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey), ("fanartKey", \BrowseSession.fanartKey)] {
             let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
-            browse?[keyPath: path] = await vault.sealedSetting(from, field)
+            b[keyPath: path] = await vault.sealedSetting(from, field)
         }
         let rpdb = await trackers.source(p.syncId, "rpdbKey") == "own" ? p.syncId : main ?? p.syncId
-        browse?.usePosters(rpdbKey: await vault.sealedSetting(rpdb, "rpdbKey"), settings: settings)
+        b.usePosters(rpdbKey: await vault.sealedSetting(rpdb, "rpdbKey"), settings: settings)
     }
 
     /// The keys or the sign-ins changed: every page is asked for anew with them.
@@ -1309,8 +1344,9 @@ public final class AppModel {
         Task {
             // Read before the save lands, the vault would put the old place back.
             await saving?.value
+            guard active?.syncId == p.syncId, libraryIsOurs else { return }
             let items = await gatherContinue(p)
-            guard playback == nil, active?.syncId == p.syncId, !items.isEmpty || privateWatching else { return }
+            guard playback == nil, active?.syncId == p.syncId, libraryIsOurs, !items.isEmpty || privateWatching else { return }
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching = items }
             home.keep(p.syncId)
             browse?.sawMore()

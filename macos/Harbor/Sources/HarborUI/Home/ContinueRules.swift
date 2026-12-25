@@ -40,10 +40,14 @@ extension AppModel {
         }
         var places: [TrackerPlace] = []
         for t in [Tracker.trakt, .simkl] where rules.trackers.contains(t) {
-            if let found = await trackers.places(p.syncId, t) { places += found; keptPlaces[t] = found } else { places += keptPlaces[t] ?? [] }
+            let found = await trackers.places(p.syncId, t)
+            guard active?.syncId == p.syncId else { return [] }
+            if let found { places += found; keptPlaces[t] = found } else { places += keptPlaces[t] ?? [] }
         }
         if rules.publicMeta {
-            if let found = await publicMetaPlaces(p) { places += found; keptPlaces[nil] = found } else { places += keptPlaces[nil] ?? [] }
+            let found = await publicMetaPlaces(p)
+            guard active?.syncId == p.syncId else { return [] }
+            if let found { places += found; keptPlaces[nil] = found } else { places += keptPlaces[nil] ?? [] }
         }
         let gone = places.isEmpty ? [:] : TrackerDismissals(store, profile: p.syncId).all
         let all = TrackerPlaces.merged(own, places, gone: gone) { !$0.inProgress(point: point($0.id)) }

@@ -73,6 +73,13 @@ final class SettingsCenter {
         showMore = store.string("settings.showMore") == "1"
     }
 
+    /// Another profile comes in: what is shown of the last one's connections, keys, login and addons goes with it.
+    func dropTheirs() {
+        connections = [:]; keys = [:]; stremioUser = nil
+        homeDoc = nil; animeDoc = nil; homeChoices = []
+        shelf = nil; shelfRead = nil; here = []
+    }
+
     fileprivate func set(open: Bool) {
         isOpen = open
         query = ""

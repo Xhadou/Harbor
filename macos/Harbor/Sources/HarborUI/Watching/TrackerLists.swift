@@ -126,6 +126,7 @@ final class ListsDesk {
 
     /// What the lists weren't told while the phone was locked. True when nothing is left.
     func sendWaiting(_ profile: String) async -> Bool { await keeper.sendWaiting(profile) }
+    func anyWaiting(_ profile: String) async -> Bool { await keeper.anyWaiting(profile) }
 
     // MARK: The badge
 
