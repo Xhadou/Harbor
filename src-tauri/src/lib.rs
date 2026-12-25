@@ -110,6 +110,9 @@ mod mac_native;
 mod media_controls;
 #[cfg(windows)]
 mod media_controls_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod media_panel_win;
 #[cfg(desktop)]
 mod modal_overlay;
 #[cfg(desktop)]
