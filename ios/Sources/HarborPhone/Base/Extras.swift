@@ -18,7 +18,7 @@ final class Extras {
     @ObservationIgnored private(set) lazy var later = LaterHome(app: app)
     @ObservationIgnored private(set) lazy var homeMore = HomeMore(app: app)
     @ObservationIgnored private(set) lazy var hero = HeroDesk(app: app)
-    @ObservationIgnored lazy var debrids = DebridCenter(app: app)
+    @ObservationIgnored private(set) lazy var debrids = DebridCenter(app: app)
     @ObservationIgnored private(set) lazy var reminders = {
         let d = ReminderDesk(app: app)
         d.changed = { [weak self] in self?.ahead.plan() }
@@ -41,7 +41,7 @@ final class Extras {
     let sleep = SleepDesk(), shaders = ShaderDesk()
     let layoutStage: LayoutStage.Opened? = nil
 
-    init(app: AppModel) { self.app = app }
+    init(app: AppModel, debrids: DebridCenter? = nil) { self.app = app; if let debrids { self.debrids = debrids } }
 
     /// Torrents play through a debrid service: a phone has no engine of its own.
     func warmTorrents() {}

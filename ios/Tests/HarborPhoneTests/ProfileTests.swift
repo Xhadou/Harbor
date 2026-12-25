@@ -253,6 +253,23 @@ struct ProfileTests {
         })
     }
 
+    /// Harbor open on another day, but nothing playing: that day has no time used, and a grown-up's unlocking of the one before is over.
+    @Test func aDaySeenWithNoFilmOpenCountsNothingAndEndsAnUnlocking() async {
+        var kid = limited, now = "2026-12-25"
+        kid.curfewMinutes = 1
+        await isIn(app, kid)
+        app.store.set(CurfewRecord(day: now, seconds: 60, unlocked: true).write(), for: "curfew.\(kid.syncId)")
+        let count = CurfewCount(app) { now }
+        count.begin(kid)
+        #expect(!count.over && count.record.unlocked)
+        now = "2026-12-26"
+        for _ in 0..<5 { count.tick(kid) }
+        #expect(!count.over && count.record.seconds == 0 && !count.record.unlocked)
+        now = "2026-12-25"
+        count.tick(kid)
+        #expect(count.over && count.record.seconds == 60)
+    }
+
     @Test func aClockSetBackBringsNoNewDay() async {
         let (count, kid, goes) = await counts(on: "2026-12-25")
         count.begin(kid)

@@ -23,14 +23,15 @@ struct DownloadPlace: Sendable {
         try? f.setResourceValues(v)
     }
 
-    /// iOS moves an app's folder with every update, so a file is written down by its name alone.
-    func kept() throws(Shut) -> [DownloadItem] {
+    /// iOS moves an app's folder with every update, so a file is written down by its name alone. `now`: what was saved
+    /// while the list couldn't be read, and isn't in it.
+    func kept(besides now: [DownloadItem] = []) throws(Shut) -> [DownloadItem] {
         guard FileManager.default.fileExists(atPath: list.path) else { return [] }
         guard let data = try? Data(contentsOf: list) else { throw Shut() }
         guard var all = try? JSONDecoder().decode([DownloadItem].self, from: data) else { putAside(); return [] }
         // One of nobody's could be neither seen nor deleted.
         all.removeAll { $0.owner == nil }
-        sweep(all)
+        sweep(all + now)
         return all.map { var d = $0; d.path = folder.appending(path: $0.path).path(percentEncoded: false); return d }
     }
 
@@ -50,12 +51,34 @@ struct DownloadPlace: Sendable {
     /// Files no download stands for any more: the app was ended between the two. What lay here before a list that
     /// made no sense may be somebody's film, and stays.
     private func sweep(_ all: [DownloadItem]) {
-        let known = Set(all.flatMap { [$0.path, $0.partPath] } + [list, aside].map(\.lastPathComponent))
         let since = (try? FileManager.default.attributesOfItem(atPath: aside.path))?[.modificationDate] as? Date ?? .distantPast
-        for f in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey])) ?? [] where !known.contains(f.lastPathComponent) {
+        for f in strays(all) {
             if let made = try? f.resourceValues(forKeys: [.creationDateKey]).creationDate, made > since { try? FileManager.default.removeItem(at: f) }
         }
     }
+
+    private func strays(_ all: [DownloadItem]) -> [URL] {
+        let known = Set(all.flatMap { [$0.file.lastPathComponent, URL(filePath: $0.partPath).lastPathComponent] } + [list, aside].map(\.lastPathComponent))
+        return ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey, .fileSizeKey])) ?? []).filter { !known.contains($0.lastPathComponent) }
+    }
+
+    // MARK: What a list that made no sense left
+
+    /// The files of it, each with what is there of the rest of it, by name.
+    func left(besides all: [DownloadItem]) -> [LeftFile] {
+        guard FileManager.default.fileExists(atPath: aside.path) else { return [] }
+        return Dictionary(grouping: strays(all)) { $0.pathExtension == PhoneFetcher.ext ? $0.deletingPathExtension().lastPathComponent : $0.lastPathComponent }
+            .map { LeftFile(name: $0, files: $1, bytes: $1.reduce(0) { $0 + PhoneFetcher.size($1) }) }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// With the last of them the list goes too: it stands for nothing any more.
+    func forgetAside(besides all: [DownloadItem]) { if left(besides: all).isEmpty { try? FileManager.default.removeItem(at: aside) } }
+}
+
+/// A file no list says anything of but its name.
+struct LeftFile: Identifiable, Equatable {
+    let name: String, files: [URL], bytes: Int64
+    var id: String { name }
 }
 
 /// Whether there is room, and what is said where there isn't.

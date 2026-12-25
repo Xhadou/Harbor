@@ -10,10 +10,14 @@ final class DownloadNet {
     /// Why nothing comes for now.
     enum Wait: Equatable { case offline, wifi }
 
-    var way = Way.wifi
+    private(set) var way: Way
     @ObservationIgnored private let monitor = NWPathMonitor()
 
+    /// One that stays as it is.
+    init(_ way: Way) { self.way = way }
+
     private init() {
+        way = .wifi
         // For test runs: "none", "mobile" or "wifi", whatever the simulator has.
         if let said = ProcessInfo.processInfo.environment["HARBOR_DEV_NET"].flatMap(Way.init) { way = said; return }
         monitor.pathUpdateHandler = { path in

@@ -12,7 +12,7 @@ struct DownloadsPage: View {
     private var center: DownloadCenter { app.extras.downloads }
 
     var body: some View {
-        let list = DownloadsList(center.items)
+        let list = DownloadsList(center.items), isEmpty = list.isEmpty && center.left.isEmpty
         List {
             if let note = Self.note(waits: center.waits, coming: !list.coming.isEmpty, free: free) { DownloadNote(note: note, center: center) }
             if !list.coming.isEmpty {
@@ -24,11 +24,12 @@ struct DownloadsPage: View {
             ForEach(list.shows) { g in
                 Section { ForEach(g.items) { d in row(d) } } header: { head(g.items[0].name) { app.open(TitleRef(g.items[0])) } }
             }
-            if !list.isEmpty { room(list.bytes) }
+            if !center.left.isEmpty, !editing { Section { ForEach(center.left) { LeftRow(file: $0, center: center) } } header: { head(tr("Other files")) } }
+            if !isEmpty { room(center.bytes) }
         }
         .listStyle(.plain).scrollContentBackground(.hidden)
         .overlay {
-            if list.isEmpty {
+            if isEmpty {
                 Nothing(symbol: "arrow.down.circle", title: tr("No downloads yet"), text: tr("Download a movie or episode and it will appear here with its progress and offline status."), action: tr("nav.discover")) { app.backToPlace(.discover) }
             }
         }
@@ -127,6 +128,27 @@ struct DownloadsList {
     var ids: Set<String> { Set((coming + here).map(\.id)) }
     /// What lies on the phone, whole or in part.
     var bytes: Int64 { here.reduce(0) { $0 + $1.bytes } + coming.reduce(0) { $0 + $1.received } }
+}
+
+/// All that is known of it is its name.
+private struct LeftRow: View {
+    let file: LeftFile
+    let center: DownloadCenter
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "doc").font(.title3).foregroundStyle(Theme.inkMuted).frame(width: 104, height: 58).background(Theme.surface, in: .rect(cornerRadius: 10)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: file.name).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2).truncationMode(.middle)
+                Text(DownloadWords.size(file.bytes)).font(.footnote).foregroundStyle(Theme.inkMuted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect).accessibilityElement(children: .combine)
+        .swipeActions { delete.tint(Theme.danger) }.contextMenu { delete }
+        .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 8, leading: Theme.inset, bottom: 8, trailing: Theme.inset)).listRowSeparator(.hidden)
+    }
+
+    private var delete: some View { Button(tr("Delete"), systemImage: "trash", role: .destructive) { center.delete(file) } }
 }
 
 /// One that is stuck says more, and the list measures a row again only when it is another.

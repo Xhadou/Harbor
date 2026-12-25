@@ -85,6 +85,30 @@ struct DownloadRuleTests {
         #expect(try Data(contentsOf: p.folder.appending(path: "list-unread.json")) == Data("[{".utf8))
     }
 
+    /// What such a list leaves is known by its name, and gone once it is deleted; what a download stands for isn't among it.
+    @Test func filesOfAListThatCannotBeReadAreFoundByName() throws {
+        let p = DownloadPlace(folder: folder())
+        p.make()
+        func lay(_ name: String, _ bytes: Int) throws { try Data(count: bytes).write(to: p.folder.appending(path: name)) }
+        try lay("film.mkv", 10); try lay("half.mkv", 5); try lay("half.mkv.part", 3)
+        #expect(p.left(besides: []).isEmpty)
+        try Data("[{".utf8).write(to: p.folder.appending(path: "list.json"))
+        #expect(try p.kept().isEmpty)
+        let new = item("new", in: p.folder)
+        try lay("new.mkv", 10)
+        p.keep([new])
+        #expect(p.left(besides: [new]).map(\.name) == ["film.mkv", "half.mkv"] && p.left(besides: [new]).map(\.bytes) == [10, 8])
+        p.forgetAside(besides: [new])
+        #expect(FileManager.default.fileExists(atPath: p.folder.appending(path: "list-unread.json").path))
+        for f in p.left(besides: [new]).flatMap(\.files) { try FileManager.default.removeItem(at: f) }
+        p.forgetAside(besides: [new])
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: p.folder.path)) == ["list.json", "new.mkv"])
+    }
+
+    @Test func nothingIsSaidInTheUnitOfTheRest() {
+        #expect(DownloadWords.size(0) == "0 kB" && DownloadWords.size(1_200_000_000) == "1.2 GB")
+    }
+
     @Test func whatIsNobodysGoesWithItsFile() throws {
         let p = DownloadPlace(folder: folder())
         var lost = item("lost", in: p.folder)
@@ -325,13 +349,17 @@ final class DownloadOwnerTests {
     private let app = AppModel()
     private let folder = FileManager.default.temporaryDirectory.appending(path: "owner-\(UUID().uuidString)", directoryHint: .isDirectory)
 
-    private func center() -> DownloadCenter {
-        let f = PhoneFetcher(folder) { _ in .ephemeral }
-        app.extras.downloads = DownloadCenter(extras: app.extras, host: DownloadHost(extras: app.extras, place: DownloadPlace(folder: folder), fetcher: f))
-        return app.extras.downloads
+    /// Lives as long as the test: what is made from it doesn't hold it.
+    private var held: Extras?
+
+    private func center(_ net: DownloadNet.Way = .wifi, debrids: DebridCenter? = nil) -> DownloadCenter {
+        let f = PhoneFetcher(folder, way: { net }) { _ in .ephemeral }, extras = debrids.map { Extras(app: app, debrids: $0) } ?? app.extras
+        held = extras
+        extras.downloads = DownloadCenter(extras: extras, host: DownloadHost(extras: extras, place: DownloadPlace(folder: folder), fetcher: f, net: DownloadNet(net)))
+        return extras.downloads
     }
 
-    private func person(_ id: String, kid: Bool = false) -> Profile { Profile(syncId: id, name: id, color: "#888888", isPrimary: false, kid: kid) }
+    private func person(_ id: String, main: Bool = false, kid: Bool = false) -> Profile { Profile(syncId: id, name: id, color: "#888888", isPrimary: main, kid: kid) }
 
     private func source(_ url: String) -> ParsedStream {
         var s = AddonStream(addonId: "a", addonName: "Ember")
@@ -461,8 +489,7 @@ final class DownloadOwnerTests {
     }
 
     @Test func signedOutWhileALinkIsAskedForNothingBegins() async throws {
-        let film = try await SlowFilm(.init(pause: .zero)), service = Service(film.address), c = center()
-        app.extras.debrids = DebridCenter(app: app, desk: DebridDesk([service]))
+        let film = try await SlowFilm(.init(pause: .zero)), service = Service(film.address), c = center(debrids: DebridCenter(app: app, desk: DebridDesk([service])))
         app.active = person("p1")
         var s = AddonStream(addonId: "a", addonName: "Ember")
         s.infoHash = String(repeating: "a", count: 40); s.title = "Film 1080p"
@@ -483,10 +510,8 @@ final class DownloadOwnerTests {
     }
 
     @Test func signingOutDoesNotWaitForTheNetwork() async throws {
-        let c = center()
+        let c = center(.none)
         app.active = person("p1")
-        DownloadNet.shared.way = .none
-        defer { DownloadNet.shared.way = .wifi }
         let id = try #require(c.add(TitleRef(id: "tt1", type: "movie", name: "Film"), video: nil, videoId: "tt1", source: source("http://127.0.0.1:1/film.mkv")))
         try await Task.sleep(for: .milliseconds(1700))
         #expect(c.isRunning(id))
@@ -549,7 +574,47 @@ final class DownloadOwnerTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: list)
         c.readAgain()
         #expect(Set(c.items.map(\.id)) == [id, other])
+        // Nor is what came meanwhile taken for something no download stands for.
+        #expect(c.items.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
         #expect(Set(center().items.map(\.id)) == [id, other])
+    }
+
+    /// Whose they were nobody knows: the one the account belongs to sees them, and can delete them.
+    @Test func whatAnUnreadableListLeftIsDeletedByTheAccountsOwn() async throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (name, text) in [("list.json", "[{"), ("film.mkv", "0123456789")] { try Data(text.utf8).write(to: folder.appending(path: name)) }
+        let c = center()
+        for who in [person("p2"), person("p3", main: true, kid: true), nil] {
+            app.active = who
+            #expect(c.left.isEmpty && c.bytes == 0)
+        }
+        app.active = person("p1", main: true)
+        let film = try #require(c.left.first)
+        #expect(c.left.count == 1 && film.name == "film.mkv" && c.bytes == 10)
+        app.active = person("p2")
+        try await c.host.delete(film)
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "film.mkv").path))
+        app.active = person("p1", main: true)
+        try await c.host.delete(film)
+        #expect(c.left.isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0 != "list.json" } == [])
+    }
+
+    /// The system went on with it while the app was closed, and at the start nobody is signed in.
+    @Test func whatStillRunsAtASignedOutStartIsStopped() async throws {
+        let film = try await SlowFilm(.init(size: 64 << 20)), c = center(), file = folder.appending(path: "film.mkv")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try #require(app.phase == .signIn)
+        let steps = c.host.phone.start(.init(id: "1", url: film.address, destination: file))
+        var last: Downloads.Progress?
+        for try await step in steps {
+            last = step
+            if case .received = step, !c.resting { c.follow(app); try await until { c.resting } }
+        }
+        guard case .cancelled(let got) = last else { Issue.record("went on: \(String(describing: last))"); return }
+        // It goes on from there once somebody is in again.
+        #expect(got > 0 && FileManager.default.fileExists(atPath: file.path + ".part"))
+        await c.leave()
     }
 
     // MARK: Whoever is there when a film is ready
