@@ -50,6 +50,25 @@ struct HomeTests {
         #expect(next.home.rows.map(\.title) == ["Top 10: Beliebte Filme", "Mine"])
     }
 
+    /// The account doesn't answer at the start: the arrangement kept here counts, not the one of the profile before.
+    @Test func ownRowNamesStayWhereTheAccountDoesNotAnswer() async {
+        let p = Profile(syncId: "t_\(UUID().uuidString)", name: "Ada", color: "#fff", isPrimary: true), store = DefaultsStore(), kept = store.string("vaultDocs"), app = AppModel()
+        defer { if let kept { store.set(kept, for: "vaultDocs") } else { store.remove("vaultDocs") } }
+        await app.vault.ingest([["key": .string("\(p.syncId):home"), "value": ["renamed": ["tmdb-popular-movies": "Mine"]]]])
+        app.center.homeDoc = ["renamed": ["tmdb-popular-movies": "Theirs"]]
+        app.active = p
+        app.browse = BrowseSession(profile: p, profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app, service: "http://127.0.0.1:1", http: Held(open: true))
+        app.home.rows = [ShelfRow(id: "tmdb-popular-movies", title: "Mine", addon: nil, type: "movie", items: (0..<4).map { film("a\($0)") }, key: "tmdb-popular-movies")]
+        await app.readHomeLook(p)
+        app.nameRows()
+        #expect(app.home.rows.map(\.title) == ["Mine"])
+        // As a finished load arranges them.
+        app.active = nil
+        app.allRows = [ShelfRow(id: "tmdb-popular-movies", title: "Popular Movies", addon: nil, type: "movie", items: (0..<4).map { film("a\($0)") }, key: "tmdb-popular-movies")]
+        app.arrangeRows()
+        #expect(app.home.rows.map(\.title) == ["Mine"])
+    }
+
     @Test func aNeighboursLargePictureIsForWiFiAlone() {
         #expect(Art.waits(beside: true, .mobile))
         #expect(!Art.waits(beside: false, .mobile) && !Art.waits(beside: true, .wifi))

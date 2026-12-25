@@ -61,6 +61,11 @@ final class Curfew {
     }
 }
 
+extension CurfewCount {
+    /// As kept, for one who doesn't count along.
+    var isUp: Bool { kid.map(begin); return over }
+}
+
 extension AppModel {
     /// The film is kept at its place and ends, on its page or in its window; what was being asked goes too.
     func timeIsUp() {

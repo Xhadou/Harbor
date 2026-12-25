@@ -263,11 +263,10 @@ struct NewEpisodeCard: View {
         } deeds: {
             Button(tr("Play"), systemImage: "play") { app.play(episode) }
             Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openEpisode(episode, from: nil) }
+            TrailerDeed(title: episode.show)
             Divider()
             Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
             if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
-            Divider()
-            TrailerDeed(title: episode.show)
         }
         .seeksArt(of: still == nil ? episode.show : nil)
     }
@@ -281,6 +280,7 @@ struct TitleMenu: View {
 
     var body: some View {
         if plays { Button(app.playWord(title), systemImage: "play") { app.playTitle(title) } }
+        TrailerDeed(title: title)
         if let b = app.browse, !b.isKid {
             let saved = b.isSaved(title)
             Button(saved ? tr("Remove from watchlist") : tr("Add to watchlist"), systemImage: saved ? "bookmark.slash" : "bookmark") { if saved { app.takeOff(title) } else { app.save(title, true) } }
@@ -301,7 +301,6 @@ struct TitleMenu: View {
             }
             ShareLink(item: SharedTitle(type: title.type, id: title.id).address) { Label(tr("Share"), systemImage: "square.and.arrow.up") }
         }
-        TrailerDeed(title: title)
     }
 }
 
