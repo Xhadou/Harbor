@@ -10,8 +10,9 @@ its source.
   notices --frameworks DIR --out FILE    the notices file that goes inside the app
   source  --frameworks DIR --out FILE    the source archive attached to a release
 
-The native app (macos/scripts/package-app.sh) adds --native, for its own Rust crates and no
-JavaScript, and --homebrew with the folder macos/scripts/libraries.py laid its packages out in.
+The Swift edition (macos/scripts/package-app.sh) adds --native, for its own Rust crates and no
+JavaScript, and --homebrew with the folder macos/scripts/libraries.py laid its packages out in. Its
+source archive also holds this repository as committed.
 """
 
 import argparse
@@ -41,6 +42,11 @@ def run(*cmd: str) -> str:
 
 def version() -> str:
     return json.loads((ROOT / "package.json").read_text())["version"]
+
+
+def archive_name() -> str:
+    """The source archive's name on the release, without .tar (scripts/mac-edition.sh)."""
+    return "Harbor-source" if NATIVE else f"harbor-react-v{version()}-macos-source"
 
 
 def host_target() -> str:
@@ -161,8 +167,8 @@ def write_notices(frameworks: Path, out: Path) -> None:
         "SOURCE CODE. The matching source is offered for download, at no charge, beside the app:\n\n"
         f"  {REPO}/releases/tag/v{v}\n\n"
         f"  - Harbor itself: the tag v{v} ({REPO}/tree/v{v}), with the scripts that build it\n"
-        f"  - The libraries, tools and {packages}: harbor-v{v}-macos-source.tar\n"
-        "    on that page\n",
+        f"  - The libraries, tools and {packages}{', and Harbor once more' if NATIVE else ''}:\n"
+        f"    {archive_name()}.tar on that page\n",
         rule("Native libraries and tools (built by Homebrew)"),
     ]
     texts: dict[str, list[str]] = {}
@@ -264,12 +270,23 @@ def packed(folder: Path, name: str) -> Path:
     return path
 
 
+def own_source() -> Path:
+    """This repository as committed, which has to be what was built."""
+    if run("git", "status", "--porcelain", "--untracked-files=no").strip():
+        sys.exit("[third-party] there are changes that aren't committed, so the source would not be the app's")
+    path = CACHE / f"harbor-{run('git', 'rev-parse', '--short=12', 'HEAD').strip()}.tar.gz"
+    if not path.is_file():
+        run("git", "archive", "--format=tar.gz", f"--prefix=harbor-{version()}/", "-o", f"{path}.part", "HEAD")
+        os.replace(f"{path}.part", path)
+    return path
+
+
 def add_packages(tar: tarfile.TarFile, root: str) -> None:
     """The Rust crates and JavaScript packages, from the copies the build used."""
     crates = rust_packages((None, "build"))
     for name, ver, _, folder in crates:
         if folder.is_relative_to(ROOT):
-            continue  # kept in the repository, so already in the release's tag
+            continue  # kept in the repository, so in the release's tag
         published = folder.parents[1].parent / "cache" / folder.parent.name / f"{name}-{ver}.crate"
         if "registry/src" in folder.as_posix():
             if not published.is_file():
@@ -287,7 +304,7 @@ def add_packages(tar: tarfile.TarFile, root: str) -> None:
 def write_source(frameworks: Path, out: Path) -> None:
     v = version()
     ytdlp = run(f"src-tauri/binaries/yt-dlp-{host_target()}", "--version").strip()
-    root = f"harbor-v{v}-macos-source"
+    root = archive_name()
     out.parent.mkdir(parents=True, exist_ok=True)
     readme = CACHE / "README.txt"
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -297,10 +314,12 @@ def write_source(frameworks: Path, out: Path) -> None:
         "with. Each other folder holds one component: the source its Homebrew package was built from, any\n"
         "patches, and the recipe (.rb) with the build commands. `brew install --build-from-source`\n"
         f"builds a recipe. Harbor's own source and build scripts ({'macos/scripts/package-app.sh' if NATIVE else 'scripts/mac-build.sh'}) are at\n"
-        f"{REPO}/tree/v{v}.\n"
+        f"{REPO}/tree/v{v}{' and in harbor/' if NATIVE else ''}.\n"
     )
     with tarfile.open(out, "w") as tar:
         tar.add(readme, f"{root}/README.txt")
+        if NATIVE:
+            tar.add(own_source(), f"{root}/harbor/harbor-{v}.tar.gz")
         for formula, ver, keg, _ in kegs(frameworks):
             rb = recipe(keg, formula)
             for path in sources_of(rb.read_text()):
