@@ -3,12 +3,12 @@
 The installer is built on GitHub's Windows machine, signed for updating on the owner's Mac, and
 published by hand. The Mac's and the TV's releases are not involved.
 
-| | |
-|---|---|
-| Tag of a release | `win-v<version>`, never marked "latest" |
-| Installer | `harbor-v<version>-windows-x64.exe` |
+|                    |                                                                     |
+| ------------------ | ------------------------------------------------------------------- |
+| Tag of a release   | `win-v<version>`, never marked "latest"                             |
+| Installer          | `harbor-v<version>-windows-x64.exe`                                 |
 | What the app reads | `latest.json` in the release `win-feed`, always at the same address |
-| Update key | `~/.tauri/harbor-windows-updater.key` on the owner's Mac |
+| Update key         | `~/.tauri/harbor-windows-updater.key` on the owner's Mac            |
 
 ## Until there is a key
 
@@ -64,6 +64,7 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
    It stops if the installer is another app's or another version, if the program inside does not
    carry the update key or looks at another feed, or if the signature would not be accepted. The
    files are in `src-tauri/target/windows-release/`.
+
 6. Publish the release. `--latest=false` matters: the Mac app reads its updates from the latest one.
 
    ```sh
@@ -74,7 +75,15 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
      --title "Harbor for Windows $V" --notes-file <notes.md>
    ```
 
-   The source archive and notices go beside it, as the licences ask.
+   The notices are in the installer. The matching source goes beside it, made from the same commit
+   (Python 3.14 or later; about 1 GB of downloads the first time):
+
+   ```sh
+   cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+   python3 scripts/windows-third-party.py source --out "/tmp/harbor-v$V-windows-source.tar"
+   gh release upload "win-v$V" "/tmp/harbor-v$V-windows-source.tar" --repo Xhadou/Harbor
+   ```
+
 7. Only then let installed apps know, since the feed points at the file of step 6:
 
    ```sh
@@ -99,19 +108,33 @@ keep it; nobody else gets it.
 The installer has no certificate from Microsoft's list, so Windows says "unrecognised app" the first
 time. The download page has to say so.
 
+## mpv, FFmpeg and yt-dlp
+
+`scripts/windows-binaries.json` names each file by address and SHA-256, and
+`scripts/windows-sources.json` its source. To take newer versions:
+
+```sh
+node scripts/update-windows-pins.mjs          # mpv, FFmpeg and their libraries, from MSYS2
+python3 scripts/windows-third-party.py licenses
+node scripts/fetch-libmpv.mjs --force         # unpacks them on a Mac and checks nothing is missing
+```
+
+`update-windows-pins.mjs` leaves yt-dlp alone: its version, checksum and sources are changed by
+hand in both files.
+
 ## Beside another Harbor
 
 Another app called Harbor may be installed. Tauri's installer names things after `productName` and
 `mainBinaryName`, so ours are "Harbor for Windows" and `harbor-windows.exe`:
 
-| | The other one | Ours |
-|---|---|---|
-| Folder in `%LOCALAPPDATA%` | `Harbor` | `Harbor for Windows` |
-| Uninstall entry | `Harbor` | `Harbor for Windows` |
-| Data | `app.harbor` | `app.harbor.windows` |
-| Start menu | `Harbor` | `Harbor`, in a folder "Harbor for Windows" |
-| Desktop | `Harbor` | `Harbor for Windows` |
-| Temporary files | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\` |
+|                            | The other one     | Ours                                       |
+| -------------------------- | ----------------- | ------------------------------------------ |
+| Folder in `%LOCALAPPDATA%` | `Harbor`          | `Harbor for Windows`                       |
+| Uninstall entry            | `Harbor`          | `Harbor for Windows`                       |
+| Data                       | `app.harbor`      | `app.harbor.windows`                       |
+| Start menu                 | `Harbor`          | `Harbor`, in a folder "Harbor for Windows" |
+| Desktop                    | `Harbor`          | `Harbor for Windows`                       |
+| Temporary files            | `%TEMP%\harbor-…` | `%TEMP%\Harbor for Windows\`               |
 
 Links: `harbor-mac://` is always ours. `harbor://` is taken at a start only while no other app has it,
 or when switched on in Settings, and `stremio://` only when switched on. Switching off or

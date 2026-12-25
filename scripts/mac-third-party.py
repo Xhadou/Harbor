@@ -31,6 +31,8 @@ TOOLS = ("ffmpeg", "ffprobe", "mpv")
 
 
 def run(*cmd: str) -> str:
+    # On Windows pnpm is a .cmd file, which is only found by its full name.
+    cmd = (shutil.which(cmd[0]) or cmd[0], *cmd[1:])
     return subprocess.run(cmd, check=True, capture_output=True, text=True, cwd=ROOT).stdout
 
 
@@ -92,8 +94,10 @@ def texts_in(folder: Path) -> list[str]:
     return out
 
 
-def rust_packages(kinds: tuple[str | None, ...] = (None,)) -> list[tuple[str, str, str, Path]]:
-    """The crates linked into this Mac build: this target, the Mac edition's features.
+def rust_packages(
+    kinds: tuple[str | None, ...] = (None,), target: str | None = None
+) -> list[tuple[str, str, str, Path]]:
+    """The crates linked into the app: `target` or this machine's, the features both apps use.
 
     `kinds` is the kinds of dependency to follow; None is the ordinary one, which reaches the
     app, and "build" adds what only runs while it is built.
@@ -101,7 +105,7 @@ def rust_packages(kinds: tuple[str | None, ...] = (None,)) -> list[tuple[str, st
     meta = json.loads(
         run(
             "cargo", "metadata", "--format-version", "1", "--offline", "--locked",
-            "--manifest-path", "src-tauri/Cargo.toml", "--filter-platform", host_target(),
+            "--manifest-path", "src-tauri/Cargo.toml", "--filter-platform", target or host_target(),
             "--no-default-features", "--features", "plugins,silero-vad",
         )
     )  # fmt: skip
@@ -254,9 +258,9 @@ def packed(folder: Path, name: str) -> Path:
     return path
 
 
-def add_packages(tar: tarfile.TarFile, root: str) -> None:
+def add_packages(tar: tarfile.TarFile, root: str, target: str | None = None) -> None:
     """The Rust crates and JavaScript packages, from the copies the build used."""
-    crates = rust_packages((None, "build"))
+    crates = rust_packages((None, "build"), target)
     for name, ver, _, folder in crates:
         if folder.is_relative_to(ROOT):
             continue  # kept in the repository, so already in the release's tag

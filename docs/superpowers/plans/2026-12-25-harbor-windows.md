@@ -38,22 +38,24 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 
 ## Who works on what
 
-| Track | Tasks | Files | Runs |
-|---|---|---|---|
-| Native | 1, 2, 3, 8, 9 | `src-tauri/`, `scripts/`, `.github/workflows/` | in order |
-| Look | 5, 6, 7 | `src/`, `tests/` | in order, beside Native |
-| Together | 4, 10, 11, 12 | both | 4 after 3 and 6; the rest after 9 |
+| Track    | Tasks         | Files                                          | Runs                              |
+| -------- | ------------- | ---------------------------------------------- | --------------------------------- |
+| Native   | 1, 2, 3, 8, 9 | `src-tauri/`, `scripts/`, `.github/workflows/` | in order                          |
+| Look     | 5, 6, 7       | `src/`, `tests/`                               | in order, beside Native           |
+| Together | 4, 10, 11, 12 | both                                           | 4 after 3 and 6; the rest after 9 |
 
 ---
 
 ### Task 1: Windows build setup
 
 **Files:**
+
 - Create: `src-tauri/tauri.windows.conf.json`, `scripts/fetch-libmpv.mjs`, `scripts/windows-check.sh`, `.github/workflows/windows-build.yml`
 - Modify: `src-tauri/Cargo.toml`, `src-tauri/build.rs`, `scripts/tauri-args.mjs`, `scripts/tauri.mjs`, `vite.config.ts`, `package.json`
 - Test: `tests/tauri-mac-edition-args.test.mjs`, `tests/windows-config.test.mjs`
 
 **Interfaces:**
+
 - Produces: `sh scripts/windows-check.sh [cargo args]` runs `cargo xwin check --target x86_64-pc-windows-msvc` with the shipped features; `pnpm run setup:libmpv`; `shouldBuildDesktopEdition(platform, args, env)` replacing `shouldBuildMacEdition` (true for `darwin` and `win32`); `HARBOR_EDITION` is `mac` or `windows`.
 
 - [ ] **Step 1: Failing tests.** `windows-config.test.mjs` asserts of the merged config: `identifier === "app.harbor.windows"`, `bundle.targets` is `["nsis"]`, `bundle.windows.nsis.installMode === "currentUser"`, main window `decorations === false`, `backgroundColor` `[0,0,0,255]`, `resources` contains `libmpv/libmpv-2.dll` and no `resources/capstan/`, and no path matches `/stream-blocker/`. The edition test asserts `win32` + `build` gives `--no-default-features --features plugins,silero-vad`.
@@ -66,11 +68,13 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 2: The native side compiles and its tests pass on Windows
 
 **Files:**
+
 - Modify: files under `src-tauri/src/` that `380c81589` touched and that still exist; `lib.rs`
 - Restore: `process_output.rs`; not `privacy.rs`, `hdr_overlay.rs`, `song_id.rs`, `multiview.rs`, `win_graphics.rs`, `monitors.rs`, `native_context_menu.rs`, `svp` parts
 - Create: `src-tauri/src/windows_shell/mod.rs` (maximise guard, transparent web view, no-activate; taken from old `lib.rs`)
 
 **Interfaces:**
+
 - Consumes: `scripts/windows-check.sh`.
 - Produces: `windows_shell::install(app: &AppHandle)`, called in `setup`; `crate::proc_guard::adopt(child)` ends children with Harbor; every spawned process uses `CREATE_NO_WINDOW` (0x08000000).
 
@@ -82,10 +86,12 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 3: The video window
 
 **Files:**
+
 - Create: `src-tauri/src/mpv_window_win.rs`
 - Modify: `src-tauri/src/mpv.rs`
 
 **Interfaces:**
+
 - Produces, all `pub(crate)`: `main_hwnd(app) -> Option<isize>`, `place(app, css: MpvGeometry) -> Result<(), String>`, `set_visible(app, bool) -> Result<(), String>`, `install_size_guard(app) -> Result<(), String>`, `force_below(app) -> Result<(), String>`, and the pure `child_rect(css: &MpvGeometry, client_w: f64, client_h: f64) -> (i32, i32, i32, i32)`.
 - `mpv_set_geometry`, `mpv_force_below`, `mpv_restore_media_surface` call these on Windows.
 
@@ -97,10 +103,12 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 4: Playback proof on GitHub's machine
 
 **Files:**
+
 - Create: `scripts/windows-smoke.ps1`, `src-tauri/src/smoke.rs` (feature `smoke`, never in a release), `tests/fixtures/smoke.mp4` (generated test pattern, under 300 KB)
 - Modify: `.github/workflows/windows-build.yml`
 
 **Interfaces:**
+
 - Produces: `harbor.exe --smoke <clip> --out <dir>` in a `smoke` build: plays the clip under the page, then resize, maximise, full screen, minimise and restore, stop. Writes `result.json` (`{ step, timePos, vo, frameMean, controlsVisible }[]`) and a PNG of the real window per step.
 
 - [ ] **Step 1:** The script fails unless: `timePos` grows between steps, `vo` is `gpu` or `gpu-next`, the middle of each playing PNG is neither black nor one flat colour, a known control's pixels show on top of the video, and the process ends by itself within 90 s.
@@ -110,11 +118,13 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 5: "Our look" apart from "a Mac"
 
 **Files:**
+
 - Modify: `src/lib/platform.ts`, `src/lib/mac-chrome.ts`, `src/lib/theme.ts`, `src/index.css`, and the files that call `isMacDesktop()`
 - Create: `docs/windows/mac-checks.md` (the table: file, meaning, what was done)
 - Test: `tests/platform-look.test.ts`; existing `mac-*.test.ts` stay green
 
 **Interfaces:**
+
 - Produces: `isWindowsDesktop(): boolean`, `isHarborDesktop(): boolean` (macOS or Windows), `hasHarborLook(os: OsClass): boolean`; `document.documentElement.dataset.look === "harbor"` on both, set in `applyOsDataset()`; `localStorage["dev.os"]` accepts `"macos"` and `"windows"`.
 - `coerceMacSettings`, `macLayout`, `macFullscreenMode` become `coerceDesktopSettings`, `desktopLayout`, `desktopFullscreenMode`; `MAC_COLORS` becomes `HARBOR_COLORS`.
 
@@ -127,11 +137,13 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 6: The Windows shell in React
 
 **Files:**
+
 - Create: `src/chrome/windows/shell-bus.ts`, `windows-shell.tsx`, `shell-sidebar.tsx`, `shell-search.tsx`, `shell-foot.tsx`, `shell-back.tsx`, `window-buttons.tsx`, `resize-edges.tsx`, `nav-icons.tsx`, `shell.css`
 - Modify: `src/chrome/mac/native-events.ts`, `src/App.tsx`, `src/components/account-gate/account-gate.tsx`, `src/components/profile-picker/picker-modal.tsx`
 - Test: `tests/windows-shell-bus.test.ts`, `tests/windows-shell-sidebar.test.tsx`
 
 **Interfaces:**
+
 - Consumes: the payloads of `buildNativeSidebar`, `toolbarPayload`, search and layout as in `native-events.ts` and `Payloads.swift`.
 - Produces: `hasNativeShell(): boolean` (Tauri on macOS). When false, `pushNativeJson` writes to `shellBus.push(command, json)` and `onNativeEvent` listens on the page; `shellBus.read(command)`, `shellBus.subscribe(listener)`, `shellBus.report(kind, payload)`. The bus keeps the last state per command.
 
@@ -145,6 +157,7 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 7: Words, keys and Settings on Windows
 
 **Files:**
+
 - Modify: locale files, `src/lib/hotkeys.ts`, `src/lib/mac-chrome.ts`, Settings panels from the Task 5 table
 - Test: `tests/windows-wording.test.ts`, `tests/windows-hotkeys.test.ts`
 
@@ -154,10 +167,12 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 8: Sign-ins encrypted, closing, tray, taskbar menu
 
 **Files:**
+
 - Create: `src-tauri/src/secret_vault_win.rs`, `src-tauri/src/windows_shell/jump_list.rs`
 - Modify: `secret_vault.rs`, `tray.rs`, `lib.rs`, `src/chrome/mac/native-dock-state.ts`, `src/chrome/windows/shell-bus.ts`
 
 **Interfaces:**
+
 - Produces: `seal(bytes: &[u8]) -> Result<Vec<u8>, String>`, `open(bytes: &[u8]) -> Result<Vec<u8>, String>` over `CryptProtectData`/`CryptUnprotectData` for the current user, file `secrets.bin`; `windows_jump_list_set(payload: String)` taking the Dock payload; launch arguments `--harbor-action=resume:<id>|search|settings`, passed to a running app through single-instance and reported as the `dock` event.
 
 - [ ] **Step 1: Failing tests** (`#[cfg(windows)]`): `open(seal(x)) == x` for empty, 1 MB and non-Latin content; the file does not contain the plain text; a damaged file gives an error and is kept, not overwritten. Parsing of launch arguments refuses anything else.
@@ -166,6 +181,7 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 9: Picture in picture, media panel, awake, firewall
 
 **Files:**
+
 - Modify: `pip_window.rs`, `media_controls.rs`, `power.rs`, `fullscreen.rs`, `cast_server.rs`, `torrent_engine/*`, `src/lib/media-session.ts`
 - Test: module tests; `tests/media-session-windows.test.ts`
 
@@ -175,11 +191,13 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 10: Installer, identity, links, updates
 
 **Files:**
+
 - Modify: `tauri.windows.conf.json`, `lib.rs`, `src/lib/updater/*`
 - Create: `scripts/windows-update-artifacts.sh`, `src-tauri/installer/hooks.nsh`
 - Test: `tests/windows-updater.test.ts`
 
 **Interfaces:**
+
 - Produces: feed address `https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json`; release tags `win-v<version>`; asset `harbor-v<version>-windows-x64.exe`.
 
 - [ ] **Step 1: Failing tests:** on Windows the version list has only `win-v*`; on the Mac `win-v*` never appears and is never offered; the manifest has `windows-x86_64-nsis` and `windows-x86_64`.
@@ -190,6 +208,7 @@ libmpv 2 with Direct3D 11, NSIS, GitHub Actions `windows-latest`.
 ### Task 11: Notices, source archive, sample pages
 
 **Files:**
+
 - Create: `scripts/windows-third-party.py`, `src/lib/demo/` (loaded only when `VITE_HARBOR_DEMO=1`), `scripts/windows-pages.ps1`
 - Test: `tests/demo-left-out.test.mjs`
 

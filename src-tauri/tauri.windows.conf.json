@@ -8,9 +8,9 @@
     "fileAssociations": null,
     "resources": {
       "resources/capstan/": null,
-      "libmpv/libmpv-2.dll": "libmpv-2.dll",
-      "libmpv/vulkan-1.dll": "vulkan-1.dll",
-      "libmpv/vulkan-1-license.txt": "vulkan-1-license.txt",
+      "THIRD-PARTY-NOTICES.txt": null,
+      "../src/assets/licenses/windows-app.txt": "licenses/THIRD-PARTY-NOTICES.txt",
+      "libmpv/*.dll": "",
       "binaries/mpv-x86_64-pc-windows-msvc.exe": "mpv.exe",
       "vcruntime/msvcp140.dll": "msvcp140.dll",
       "vcruntime/msvcp140_1.dll": "msvcp140_1.dll",

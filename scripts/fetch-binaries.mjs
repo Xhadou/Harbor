@@ -1,8 +1,8 @@
 /*
  * fetch-binaries.mjs
  *
- * Downloads the Tauri "externalBin" sidecars (yt-dlp, ffmpeg, ffprobe) for the
- * CURRENT OS + arch and writes them to src-tauri/binaries/<name>-<triple>[.exe],
+ * Downloads the Tauri "externalBin" sidecars (yt-dlp, ffmpeg, ffprobe; on Windows only
+ * yt-dlp, the others come with mpv from fetch-libmpv.mjs) for the CURRENT OS + arch and writes them to src-tauri/binaries/<name>-<triple>[.exe],
  * which is exactly the path tauri.conf.json externalBin resolves to at build time.
  *
  * Why this script exists:
@@ -12,10 +12,11 @@
  *   `pnpm run setup`) before building.
  *
  * ----------------------------------------------------------------------------
- * SOURCES - PLEASE VERIFY THESE URLS. They are "latest/rolling" upstream builds,
- * so they are intentionally NOT checksum pinned (unlike fetch-fonts,
- * which pins a fixed asset). They also could NOT be test-downloaded in the
- * environment that wrote this script. VERIFY EACH ONE AT RUNTIME.
+ * SOURCES. Windows takes the exact build pinned in windows-binaries.json, checked
+ * against its SHA-256, because the source offered beside the installer has to match
+ * it. The others are "latest/rolling" upstream builds, so they are intentionally NOT
+ * checksum pinned (unlike fetch-fonts, which pins a fixed asset). They also could NOT be
+ * test-downloaded in the environment that wrote this script. VERIFY EACH ONE AT RUNTIME.
  * ----------------------------------------------------------------------------
  *
  * yt-dlp  (single self-contained binary, no archive)
@@ -23,7 +24,7 @@
  *   linux  aarch64: github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux_aarch64
  *   macOS  (both) : github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
  *                   (universal2; needs macOS 12+. For macOS 11 use yt-dlp_macos_legacy.)
- *   windows x86_64: github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe
+ *   windows x86_64: pinned in windows-binaries.json
  *
  * ffmpeg + ffprobe  (extracted from an archive)
  *   linux  x86_64 : github.com/BtbN/FFmpeg-Builds latest ffmpeg-master-latest-linux64-gpl.tar.xz
@@ -34,16 +35,16 @@
  *                   (the old /getrelease endpoint is gone (410); the info API returns
  *                    JSON with versioned zip URLs. evermeet ships x86_64; on Apple
  *                    Silicon it runs under Rosetta.)
- *   windows x86_64: gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
- *                   (alt: github.com/BtbN/FFmpeg-Builds latest win64-gpl zip)
+ *   windows x86_64: fetch-libmpv.mjs, since they share their libraries with mpv
  *
  * Extraction tools (documented external dependency):
  *   .tar.xz -> `tar -xJf`  (linux; GNU tar + xz-utils)
- *   .zip    -> macOS: `unzip`   windows: System32 tar.exe   (both built in)
+ *   .zip    -> `unzip`     (macOS, built in)
  *
  * Env overrides (mirrors / air-gapped): HARBOR_YTDLP_URL, HARBOR_FFMPEG_URL,
  * HARBOR_FFPROBE_URL replace the resolved URL for the current platform. Or just
- * drop the finished binary into src-tauri/binaries/<name>-<triple>[.exe] by hand.
+ * drop the finished binary into src-tauri/binaries/<name>-<triple>[.exe] by hand. On
+ * Windows the checksum still decides what a replacement address may hand over.
  */
 
 import { execFileSync } from "node:child_process";
@@ -54,13 +55,15 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { checked, PINS } from "./windows-pins.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const binDir = join(root, "src-tauri", "binaries");
@@ -79,7 +82,6 @@ const mb = (p) => (statSync(p).size / 1048576).toFixed(0);
 const YTDLP = "https://github.com/yt-dlp/yt-dlp/releases/latest/download";
 const BTBN = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest";
 const EVERMEET_INFO = "https://evermeet.cx/ffmpeg/info";
-const GYAN = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
@@ -99,13 +101,17 @@ async function resolveEvermeetUrl(name) {
   return zipUrl;
 }
 
-const SOURCES = {
+export const SOURCES = {
   "yt-dlp": {
     "x86_64-unknown-linux-gnu": { kind: "raw", url: `${YTDLP}/yt-dlp_linux` },
     "aarch64-unknown-linux-gnu": { kind: "raw", url: `${YTDLP}/yt-dlp_linux_aarch64` },
     "x86_64-apple-darwin": { kind: "raw", url: `${YTDLP}/yt-dlp_macos` },
     "aarch64-apple-darwin": { kind: "raw", url: `${YTDLP}/yt-dlp_macos` },
-    "x86_64-pc-windows-msvc": { kind: "raw", url: `${YTDLP}/yt-dlp.exe` },
+    "x86_64-pc-windows-msvc": {
+      kind: "raw",
+      url: PINS["yt-dlp"].url,
+      sha256: PINS["yt-dlp"].sha256,
+    },
   },
   ffmpeg: {
     "x86_64-unknown-linux-gnu": {
@@ -120,7 +126,6 @@ const SOURCES = {
     },
     "x86_64-apple-darwin": { kind: "evermeet", infoName: "ffmpeg", member: "ffmpeg" },
     "aarch64-apple-darwin": { kind: "evermeet", infoName: "ffmpeg", member: "ffmpeg" },
-    "x86_64-pc-windows-msvc": { kind: "zip", url: GYAN, member: "ffmpeg.exe" },
   },
   ffprobe: {
     "x86_64-unknown-linux-gnu": {
@@ -135,7 +140,6 @@ const SOURCES = {
     },
     "x86_64-apple-darwin": { kind: "evermeet", infoName: "ffprobe", member: "ffprobe" },
     "aarch64-apple-darwin": { kind: "evermeet", infoName: "ffprobe", member: "ffprobe" },
-    "x86_64-pc-windows-msvc": { kind: "zip", url: GYAN, member: "ffprobe.exe" },
   },
 };
 
@@ -197,11 +201,6 @@ function extractMember(buf, kind, member, dest) {
     mkdirSync(outDir, { recursive: true });
     if (kind === "tar.xz") {
       execFileSync("tar", ["-xJf", archive, "-C", outDir], { stdio: "inherit" });
-    } else if (process.platform === "win32") {
-      // Windows' own tar reads zip files. Expand-Archive fails when this runs inside
-      // PowerShell 7, which hands its module path on to the older powershell.exe.
-      const tar = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
-      execFileSync(tar, ["-xf", archive, "-C", outDir], { stdio: "inherit" });
     } else {
       execFileSync("unzip", ["-oq", archive, "-d", outDir], { stdio: "inherit" });
     }
@@ -214,6 +213,9 @@ function extractMember(buf, kind, member, dest) {
 }
 
 function hint(name) {
+  if (process.platform === "win32") {
+    return `[binaries] fix: set ${ENVVAR[name]} to a copy of the pinned file; its checksum has to match.`;
+  }
   const lines = [
     `[binaries] fix: set ${ENVVAR[name]} to a mirror URL, or drop a working`,
     `[binaries]      ${name}-${triple}${EXE} into src-tauri/binaries/ by hand.`,
@@ -222,52 +224,65 @@ function hint(name) {
     lines.push("[binaries]      source: github.com/yt-dlp/yt-dlp/releases/latest");
   else
     lines.push(
-      "[binaries]      static builds: johnvansickle.com (linux), evermeet.cx / osxexperts.net (macOS), gyan.dev or BtbN (windows)",
+      "[binaries]      static builds: johnvansickle.com (linux), evermeet.cx / osxexperts.net (macOS)",
     );
   return lines.join("\n");
 }
 
-if (!existsSync(binDir)) mkdirSync(binDir, { recursive: true });
+async function main() {
+  if (!existsSync(binDir)) mkdirSync(binDir, { recursive: true });
+  // Names the pinned builds the files came from, so that a new pin replaces them.
+  const stamp = join(binDir, "build.txt");
+  const stamped = existsSync(stamp) ? JSON.parse(readFileSync(stamp, "utf8")) : {};
 
-let ok = true;
-for (const name of ["yt-dlp", "ffmpeg", "ffprobe"]) {
-  const dest = join(binDir, `${name}-${triple}${EXE}`);
-  if (existsSync(dest) && statSync(dest).size > 0) {
-    console.log(`[binaries] ${name}-${triple}${EXE} already present (${mb(dest)} MB)`);
-    continue;
-  }
-  const spec = SOURCES[name][triple];
-  if (!spec) {
-    console.error(`[binaries] no known source for ${name} on ${triple}`);
-    console.error(hint(name));
-    ok = false;
-    continue;
-  }
-  let url = OVERRIDE[name];
-  let effectiveKind = spec.kind;
-  if (!url) {
-    if (spec.kind === "evermeet") {
-      url = await resolveEvermeetUrl(spec.infoName);
-      effectiveKind = "zip";
-    } else {
-      url = spec.url;
+  let ok = true;
+  for (const name of process.platform === "win32" ? ["yt-dlp"] : Object.keys(SOURCES)) {
+    const dest = join(binDir, `${name}-${triple}${EXE}`);
+    const spec = SOURCES[name][triple];
+    if (!spec) {
+      console.error(`[binaries] no known source for ${name} on ${triple}`);
+      console.error(hint(name));
+      ok = false;
+      continue;
+    }
+    const present = existsSync(dest) && statSync(dest).size > 0;
+    if (present && (!spec.sha256 || stamped[name] === spec.sha256)) {
+      console.log(`[binaries] ${name}-${triple}${EXE} already present (${mb(dest)} MB)`);
+      continue;
+    }
+    let url = OVERRIDE[name];
+    let effectiveKind = spec.kind;
+    if (!url) {
+      if (spec.kind === "evermeet") {
+        url = await resolveEvermeetUrl(spec.infoName);
+        effectiveKind = "zip";
+      } else {
+        url = spec.url;
+      }
+    }
+    try {
+      const buf = await download(url);
+      if (spec.sha256) checked(buf, spec.sha256);
+      if (effectiveKind === "raw") writeFileSync(dest, buf);
+      else extractMember(buf, effectiveKind, spec.member, dest);
+      if (process.platform !== "win32") chmodSync(dest, 0o755);
+      if (spec.sha256) {
+        stamped[name] = spec.sha256;
+        writeFileSync(stamp, `${JSON.stringify(stamped, null, 2)}\n`);
+      }
+      console.log(`[binaries] wrote ${name}-${triple}${EXE} (${mb(dest)} MB)`);
+    } catch (err) {
+      console.error(`[binaries] ${name} failed: ${err.message}`);
+      console.error(hint(name));
+      ok = false;
     }
   }
-  try {
-    const buf = await download(url);
-    if (effectiveKind === "raw") writeFileSync(dest, buf);
-    else extractMember(buf, effectiveKind, spec.member, dest);
-    if (process.platform !== "win32") chmodSync(dest, 0o755);
-    console.log(`[binaries] wrote ${name}-${triple}${EXE} (${mb(dest)} MB)`);
-  } catch (err) {
-    console.error(`[binaries] ${name} failed: ${err.message}`);
-    console.error(hint(name));
-    ok = false;
+
+  if (!ok) {
+    console.error("[binaries] one or more sidecars are missing; see messages above");
+    process.exit(1);
   }
+  console.log(`[binaries] all sidecars ready for ${triple}`);
 }
 
-if (!ok) {
-  console.error("[binaries] one or more sidecars are missing; see messages above");
-  process.exit(1);
-}
-console.log(`[binaries] all sidecars ready for ${triple}`);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();

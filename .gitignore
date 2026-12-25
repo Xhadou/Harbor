@@ -39,6 +39,7 @@ pnpm-debug.log*
 /src-tauri/binaries/ffmpeg*
 /src-tauri/binaries/ffprobe*
 /src-tauri/binaries/mpv-*
+/src-tauri/binaries/build.txt
 /src-tauri/libmpv/
 /src-tauri/vcruntime/
 /src-tauri/resources/capstan/
@@ -139,3 +140,6 @@ macos/HarborNative/.build/
 
 # Written by scripts/mac-build.sh from what that build ships
 src/assets/licenses/mac-app.txt
+
+# Written by scripts/windows-third-party.py from what the installer ships
+src/assets/licenses/windows-app.txt
