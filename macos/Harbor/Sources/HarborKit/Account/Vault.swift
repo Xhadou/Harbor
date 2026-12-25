@@ -117,7 +117,8 @@ public actor Vault {
         unlockWithPassword()
     }
 
-    private func keyName(_ account: String) -> String { "vaultKey.\(account)" }
+    static func keyName(_ account: String) -> String { "vaultKey.\(account)" }
+    private func keyName(_ account: String) -> String { Self.keyName(account) }
     static func passwordKeyName(_ account: String) -> String { "passwordKey.\(account)" }
     func passwordKeyName(_ account: String) -> String { Self.passwordKeyName(account) }
 
@@ -125,6 +126,7 @@ public actor Vault {
     public func rememberPasswordKey(_ wrapKey: Data) {
         guard let account = harbor.accountId else { return }
         secrets.set(wrapKey.base64EncodedString(), for: passwordKeyName(account))
+        harbor.shared?.write()
     }
 
     /// What the password of the account that is on unlocks the vault with.
@@ -180,16 +182,30 @@ public actor Vault {
     func storeKey(_ raw: Data) {
         guard let account = harbor.accountId else { return }
         secrets.set(raw.base64EncodedString(), for: keyName(account))
+        harbor.shared?.write()
     }
 
     /// A Harbor sign-out forgets the key and the documents, as the Mac does.
     public func forget() {
-        store.remove(Self.docsKey)
-        for k in secrets.keys where k.startsWith("vaultKey.") || k.startsWith("passwordKey.") { secrets.remove(k) }
+        let gone = Self.forget(store, secrets)
+        harbor.shared?.forgetKeys(of: gone)
         docs = JSON.Object()
         written = [:]
         pending = nil
         leftBehind = [:]
+    }
+
+    /// The accounts whose keys went.
+    @discardableResult
+    static func forget(_ store: Store, _ secrets: Store) -> Set<String> {
+        store.remove(docsKey)
+        var gone: Set<String> = []
+        for k in secrets.keys {
+            guard let kind = ["vaultKey.", "passwordKey."].first(where: k.hasPrefix) else { continue }
+            secrets.remove(k)
+            gone.insert(String(k.dropFirst(kind.count)))
+        }
+        return gone
     }
 
     // MARK: Opening

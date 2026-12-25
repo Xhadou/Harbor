@@ -74,6 +74,8 @@ public actor HarborAccount: SyncDocs {
     /// protocol and the same Harbor sign-in. Mirrors own-backend.ts on the Mac.
     private let ownSync: String
     private let renewals: Renewals
+    /// Where the React edition finds this session; nil wherever there is none beside this app.
+    public nonisolated let shared: SharedSession?
     /// Read by every request, written by sign-in and by a renewal that `Renewals.commitIf` lets store.
     private let session = Locked<(token: String?, refresh: String?)>((nil, nil))
     private var onEndedChange: (@Sendable (Bool) -> Void)?
@@ -85,12 +87,13 @@ public actor HarborAccount: SyncDocs {
     private static let roster = "account:profiles"
     private static let vaultKeys = "account:vaultkeys"
     private static let leaving = "harborLeaving"
-    private static let knownKey = "harborKnown"
+    static let knownKey = "harborKnown"
     private static let endedUser = "harborEndedUser"
     private static let userAgent = "Mozilla/5.0 (Macintosh) Harbor"
 
     public init(store: Store, secrets: Store, http: HTTPClient = URLSessionHTTP(), api: String = harborService, ownSync: String? = nil,
-                now: @escaping @Sendable () -> Int = nowMs) {
+                shared: SharedSession? = nil, now: @escaping @Sendable () -> Int = nowMs) {
+        self.shared = shared
         self.store = store
         self.secrets = secrets
         self.http = http
@@ -185,6 +188,7 @@ public actor HarborAccount: SyncDocs {
         session.withLock { $0 = (s.token, s.refresh) }
         setEnded(false)
         Self.put(s, store, secrets)
+        shared?.write()
     }
 
     /// The session that is on, to be handed to another `HarborAccount`.
@@ -201,6 +205,12 @@ public actor HarborAccount: SyncDocs {
         store.set(s.username, for: "harborUser")
         if let id = s.id { store.set(id, for: "harborUserId") } else { store.remove("harborUserId") }
         if let key = s.wrapKey, let id = s.id { secrets.set(key, for: Vault.passwordKeyName(id)) }
+    }
+
+    /// One the React edition had renewed or made since: whatever had happened to the one before is over.
+    static func take(_ s: SignedSession, _ store: Store, _ secrets: Store) {
+        for k in [leaving, "harborEnded"] { store.remove(k) }
+        put(s, store, secrets)
     }
 
     /// Nothing of a session stays; what the account keeps here isn't touched.
@@ -286,6 +296,7 @@ public actor HarborAccount: SyncDocs {
         setEnded(false)
         for k in [Self.leaving, "harborUser", "harborUserId", "roster"] { store.remove(k) }
         for k in ["harborToken", "harborRefresh"] { secrets.remove(k) }
+        shared?.write()
         guard let token else { return }
         let request = HTTPRequest.json("POST", "\(api)/auth/logout", [:], headers: ["User-Agent": Self.userAgent, "Authorization": "Bearer \(token)"])
         Task.detached { [http] in _ = try? await http.send(request) }
@@ -303,11 +314,12 @@ public actor HarborAccount: SyncDocs {
             let a = try await http.send(HTTPRequest("POST", url, headers: ["Content-Type": "application/json; charset=utf-8"], body: Data(body.utf8)))
             return (a.status, a.text)
         }) else { return false }
-        let session = self.session, secrets = self.secrets
+        let session = self.session, secrets = self.secrets, shared = self.shared
         return await renewals.commitIf(started) {
             session.withLock { $0 = (renewed.token, renewed.refresh) }
             secrets.set(renewed.token, for: "harborToken")
             secrets.set(renewed.refresh, for: "harborRefresh")
+            shared?.write()
         }
     }
 

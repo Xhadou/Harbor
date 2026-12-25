@@ -59,6 +59,23 @@ private final class OldLibrary {
         #expect(throws: LocalStorageFile.Failure.self) { try LocalStorageFile.read(file) { _ in true } }
     }
 
+    /// Whether a sign-in may be put there without meeting another account's things.
+    @Test func takesASignInOnlyForItsOwner() throws {
+        let nobodys = try OldLibrary()
+        #expect(OldApp.takes("ann", bundleId: nobodys.id, library: nobodys.folder))
+        nobodys.set("harbor.account.away", #"["ann"]"#)
+        #expect(!OldApp.takes("ann", bundleId: nobodys.id, library: nobodys.folder))
+        #expect(OldApp.takes("bob", bundleId: nobodys.id, library: nobodys.folder))
+        nobodys.set("harbor.sync.account", "ann")
+        #expect(OldApp.takes("ann", bundleId: nobodys.id, library: nobodys.folder))
+        nobodys.set("harbor.account.owner", "bob")
+        #expect(!OldApp.takes("ann", bundleId: nobodys.id, library: nobodys.folder))
+        #expect(OldApp.takes("bob", bundleId: nobodys.id, library: nobodys.folder))
+        nobodys.set("harbor.account.change", #"{"from":"bob","to":"ann"}"#)
+        #expect(!OldApp.takes("bob", bundleId: nobodys.id, library: nobodys.folder))
+        #expect(OldApp.takes("ann", bundleId: "app.harbor.other", library: nobodys.folder))
+    }
+
     private func snapshot(_ old: OldLibrary) throws -> [String: Data] {
         let folder = old.file.deletingLastPathComponent()
         return try Dictionary(uniqueKeysWithValues: FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)

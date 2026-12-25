@@ -33,6 +33,17 @@ public struct OldApp: Sendable {
         return OldApp(local: local, secrets: secrets(bundleId), settingsFile: settings)
     }
 
+    /// Whether a sign-in of `account` can be put there: its things are that account's, or nobody's yet (device-owner.ts
+    /// `belongsToAnother`). What can't be read says no.
+    static func takes(_ account: String, bundleId: String, library: URL = .libraryDirectory) -> Bool {
+        guard let storage = LocalStorageFile.find(library: library, bundleId: bundleId) else { return true }
+        let names: Set<String> = ["harbor.account.owner", "harbor.sync.account", "harbor.account.change", "harbor.account.away"]
+        guard let kept = try? LocalStorageFile.read(storage, wanted: names.contains), kept["harbor.account.change"] == nil else { return false }
+        if let owner = kept["harbor.account.owner"]?.nilIfBlank ?? kept["harbor.sync.account"]?.nilIfBlank { return owner == account }
+        let away = kept["harbor.account.away"].flatMap { try? JSON(parsing: $0) }?.array ?? []
+        return !away.contains(.string(account))
+    }
+
     /// One JSON object under the account "secrets" (secret_vault.rs); empty when it signed in to nothing.
     static func secrets(_ service: String) -> JSON.Object {
         let query: [String: Any] = [

@@ -21,6 +21,10 @@ public enum Handover {
         case .failed: failed = true
         }
         DeviceOwner(store: store, secrets: secrets).settle(store.string("harborUserId"))
+        // What a crash kept from the React edition, and a change of owner.
+        if let shared = SharedSession(bundleId: AppPaths.bundleId, environment: HarborEnvironment.current, store: store, secrets: secrets) {
+            Task.detached(priority: .utility) { shared.write() }
+        }
     }
 
     static func takeArrived() -> Bool { defer { arrived = false }; return arrived }

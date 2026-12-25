@@ -103,7 +103,7 @@ private struct Reopens: ViewModifier {
 }
 
 PackageCheck.runIfAsked()
-TakeOver.ifFirst()
+TakeOver.run()
 Handover.settle()
 TroubleDesk.begin()
 ScrollBars.float()

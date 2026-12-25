@@ -193,7 +193,8 @@ public final class AppModel {
         spoken = language
         Words.current = Self.words(language)
         let service = HarborEnvironment.serviceURL(environment)
-        let harbor = HarborAccount(store: store, secrets: secrets, api: service)
+        let harbor = HarborAccount(store: store, secrets: secrets, api: service,
+                                   shared: SharedSession(bundleId: AppPaths.bundleId, environment: environment, store: store, secrets: secrets))
         let vault = Vault(store: store, secrets: secrets, harbor: harbor)
         let main: @Sendable () -> String? = { harbor.cachedRoster().first(where: \.isPrimary)?.syncId }
         let settings = VaultProfileSettings(vault: vault, primary: main, local: store)
