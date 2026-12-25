@@ -77,7 +77,9 @@ harbor-core = { path = "../harbor-core" }
 librqbit = { version = "=8.1.1", default-features = false, features = ["rust-tls"] }
 url = "2"
 realfft = "3"
-ort = { version = "=2.0.0-rc.10", optional = true }
+# Without its default `copy-dylibs`: the library is linked statically, and that step panics on
+# Windows because it expects an older layout of Cargo's target folder.
+ort = { version = "=2.0.0-rc.10", optional = true, default-features = false, features = ["std", "ndarray", "tracing", "download-binaries"] }
 ndarray = { version = "0.16", optional = true }
 whisper-rs = { version = "0.14", optional = true }
 # Shared: the thumbnail cache (http_fetch) uses it on every platform, Android included.
@@ -126,6 +128,8 @@ windows = { version = "0.62", features = [
   "Win32_System_Power",
   "Win32_System_JobObjects",
   "Win32_System_ProcessStatus",
+  "Win32_System_RemoteDesktop",
+  "Win32_System_SystemInformation",
   "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_WinRT",
   "Media",

@@ -20,6 +20,9 @@ fn main() {
             // statically bound comctl32 leaves every cargo test binary unable to start.
             println!("cargo:rustc-link-arg=delayimp.lib");
             println!("cargo:rustc-link-arg=/DELAYLOAD:comctl32.dll");
+            // The speech model runs on the processor. Its library also names DirectML, which
+            // must not keep Harbor from starting where it is missing.
+            println!("cargo:rustc-link-arg=/DELAYLOAD:DirectML.dll");
             // The main thread runs the window event loop, and WebView2 nests that loop
             // while a second window is created. On the default 1 MB reserve that nesting
             // overflowed the stack and took the process down with no panic to catch.
