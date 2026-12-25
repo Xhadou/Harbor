@@ -89,6 +89,8 @@ pub async fn captions_open(app: AppHandle, window: WebviewWindow) -> Result<(), 
             .shadow(false)
             .visible(true)
             .focused(false);
+        #[cfg(windows)]
+        let builder = builder.transparent(true);
         let builder = crate::browser_args::match_main(&app_clone, builder);
         match builder.build() {
             Ok(_) => {

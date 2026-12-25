@@ -154,6 +154,8 @@ pub async fn subsync_embedded_reference(
                 .arg(&map_spec)
                 .args(["-an", "-vn", "-dn", "-c:s", "srt", "-f", "srt", "-"]);
             cmd.kill_on_drop(true);
+            #[cfg(windows)]
+            cmd.creation_flags(0x0800_0000 | 0x0000_4000);
             let output = super::analysis_control::run(
                 session_id.as_deref(),
                 tokio::time::timeout(WINDOW_DEADLINE, cmd.output()),

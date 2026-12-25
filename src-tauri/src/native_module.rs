@@ -89,6 +89,8 @@ async fn spawn(app: &AppHandle, spec: ModuleSpec) -> Result<Arc<Bridge>, String>
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
     crate::proc_guard::configure_command(&mut cmd);
 
     let mut child = cmd.spawn().map_err(|e| {
@@ -97,6 +99,7 @@ async fn spawn(app: &AppHandle, spec: ModuleSpec) -> Result<Arc<Bridge>, String>
             module.display()
         )
     })?;
+    crate::proc_guard::adopt(&child);
     eprintln!("[native-module] native module started");
 
     let mut stdin = child.stdin.take().ok_or("bridge stdin unavailable")?;

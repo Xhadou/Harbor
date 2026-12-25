@@ -62,10 +62,21 @@ struct PlayerState {
 
 fn ipc_path(session: u64) -> String {
     let pid = std::process::id();
-    std::env::temp_dir()
-        .join(format!("harbor-external-mpv-{pid}-{session}.sock"))
-        .to_string_lossy()
-        .into_owned()
+    if cfg!(windows) {
+        format!(r"\\.\pipe\harbor-external-mpv-{pid}-{session}")
+    } else {
+        std::env::temp_dir()
+            .join(format!("harbor-external-mpv-{pid}-{session}.sock"))
+            .to_string_lossy()
+            .into_owned()
+    }
+}
+
+#[cfg(windows)]
+fn connect(path: &str) -> io::Result<(Box<dyn Read + Send>, Box<dyn Write + Send>)> {
+    let pipe = std::fs::OpenOptions::new().read(true).write(true).open(path)?;
+    let writer = pipe.try_clone()?;
+    Ok((Box::new(pipe), Box::new(writer)))
 }
 
 #[cfg(unix)]
@@ -107,6 +118,55 @@ fn session_pid(session: u64) -> Option<u32> {
     guard.as_ref().filter(|s| s.id == session).map(|s| s.child.id())
 }
 
+/// Brings the mpv window to the front, so the user doesn't have to Alt+Tab to it.
+/// Windows only allows this because Harbor is usually the active window right now.
+/// Returns false while the mpv window isn't open yet.
+#[cfg(windows)]
+fn bring_to_front(pid: u32) -> bool {
+    use windows::core::BOOL;
+    use windows::Win32::Foundation::{HWND, LPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SetForegroundWindow,
+        SetWindowPos, ShowWindow, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE,
+        SW_RESTORE,
+    };
+
+    struct Search {
+        pid: u32,
+        found: Option<isize>,
+    }
+    unsafe extern "system" fn enum_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let search = &mut *(lparam.0 as *mut Search);
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid == search.pid && IsWindowVisible(hwnd).as_bool() {
+            search.found = Some(hwnd.0 as isize);
+            return BOOL(0);
+        }
+        BOOL(1)
+    }
+
+    let mut search = Search { pid, found: None };
+    unsafe {
+        let _ = EnumWindows(Some(enum_proc), LPARAM(&mut search as *mut Search as isize));
+    }
+    let Some(raw) = search.found else { return false };
+    let hwnd = HWND(raw as *mut _);
+    unsafe {
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        // Briefly pin it "always on top" and unpin it, so it lands above Harbor even if
+        // Windows refuses to switch the focus.
+        let flags = SWP_NOMOVE | SWP_NOSIZE;
+        let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags);
+        let _ = SetWindowPos(hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, flags);
+        let _ = SetForegroundWindow(hwnd);
+    }
+    true
+}
+
+#[cfg(not(windows))]
 fn bring_to_front(_pid: u32) -> bool {
     true
 }
@@ -253,27 +313,9 @@ fn follow(app: AppHandle, session: u64, path: String) {
     let _ = app.emit("external-player://exit", &state);
 }
 
-/// Starts the user's mpv for `url`, closing any external mpv Harbor started before.
-/// Returns the ticket number (session id) that every update and the exit message carry.
-#[tauri::command]
-pub async fn external_player_start(
-    app: AppHandle,
-    args: ExternalPlayerStartArgs,
-) -> Result<u64, String> {
-    kill_current();
-    let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
-    let path = ipc_path(session);
-    let binary = args
-        .binary
-        .as_deref()
-        .map(str::trim)
-        .filter(|b| !b.is_empty())
-        .unwrap_or("mpv")
-        .trim_matches('"')
-        .to_string();
-
-    let mut cmd = Command::new(&binary);
-    cmd.arg(format!("--input-ipc-server={path}"))
+fn player_command(binary: &str, ipc_path: &str, args: &ExternalPlayerStartArgs) -> Command {
+    let mut cmd = Command::new(binary);
+    cmd.arg(format!("--input-ipc-server={ipc_path}"))
         .arg("--force-window=immediate");
     if let Some(start) = args.start_at_sec.filter(|s| *s > 0.0) {
         cmd.arg(format!("--start={start:.3}"));
@@ -296,7 +338,35 @@ pub async fn external_player_start(
     }
     cmd.arg("--").arg(&args.url);
     cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // Stops a black console window from flashing up when the path points at mpv.com.
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd
+}
 
+/// Starts the user's mpv for `url`, closing any external mpv Harbor started before.
+/// Returns the ticket number (session id) that every update and the exit message carry.
+#[tauri::command]
+pub async fn external_player_start(
+    app: AppHandle,
+    args: ExternalPlayerStartArgs,
+) -> Result<u64, String> {
+    kill_current();
+    let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
+    let path = ipc_path(session);
+    let binary = args
+        .binary
+        .as_deref()
+        .map(str::trim)
+        .filter(|b| !b.is_empty())
+        .unwrap_or("mpv")
+        .trim_matches('"')
+        .to_string();
+
+    let mut cmd = player_command(&binary, &path, &args);
     let child = cmd
         .spawn()
         .map_err(|e| {
@@ -360,4 +430,29 @@ pub async fn external_player_stop(session: Option<u64>) {
 
 pub fn shutdown() {
     kill_current();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_windows_path_with_spaces_and_other_letters_reaches_mpv_unchanged() {
+        let path = r"C:\Users\Zoë Müller\Фильмы\a b.mkv";
+        let args = ExternalPlayerStartArgs {
+            url: path.into(),
+            binary: None,
+            start_at_sec: Some(12.0),
+            start_paused: None,
+            title: Some("Zoë, Фильмы".into()),
+            headers: None,
+            extra_args: None,
+        };
+        let binary = r"C:\Users\Zoë Müller\mpv player\mpv.exe";
+        let command = player_command(binary, "pipe", &args);
+        assert_eq!(command.get_program(), binary);
+        let sent: Vec<_> = command.get_args().collect();
+        assert_eq!(sent[sent.len() - 2..], ["--", path]);
+        assert!(sent.contains(&std::ffi::OsStr::new("--force-media-title=Zoë, Фильмы")));
+    }
 }

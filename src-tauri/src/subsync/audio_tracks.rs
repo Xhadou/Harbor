@@ -209,6 +209,8 @@ pub async fn probe_audio_streams(
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
 
     let fut = async { cmd.output().await.ok() };
     let out = match tokio::time::timeout(Duration::from_secs(PROBE_TIMEOUT_SECS), fut).await {

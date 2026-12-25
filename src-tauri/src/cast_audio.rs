@@ -234,9 +234,14 @@ async fn prepare(input: &AudioCastInput) -> Result<Prepared, String> {
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
         .kill_on_drop(true);
+    #[cfg(windows)]
+    {
+        command.creation_flags(0x0800_0000);
+    }
     let mut child = command
         .spawn()
         .map_err(|_| "Could not start speaker audio conversion")?;
+    crate::proc_guard::adopt(&child);
     let mut stdout = child
         .stdout
         .take()

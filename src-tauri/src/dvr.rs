@@ -9,6 +9,9 @@ use tokio::process::{Child, Command};
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 const PROGRESS_TICK_MS: u64 = 2000;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -60,14 +63,23 @@ impl DvrState {
 }
 
 pub(crate) fn locate_mpv() -> Option<PathBuf> {
-    let candidates = [
-        PathBuf::from("/opt/homebrew/bin/mpv"),
-        PathBuf::from("/usr/local/bin/mpv"),
-        PathBuf::from("mpv"),
-    ];
+    let candidates = if cfg!(windows) {
+        vec![PathBuf::from("mpv.exe"), PathBuf::from("mpv")]
+    } else {
+        vec![
+            PathBuf::from("/opt/homebrew/bin/mpv"),
+            PathBuf::from("/usr/local/bin/mpv"),
+            PathBuf::from("mpv"),
+        ]
+    };
     for c in candidates {
         let mut cmd = std::process::Command::new(&c);
         cmd.arg("--version");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
         if let Ok(out) = cmd.output() {
             if out.status.success() {
                 return Some(c);
@@ -132,8 +144,11 @@ pub async fn dvr_start(
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
     cmd.kill_on_drop(true);
+    #[cfg(windows)]
+    cmd.creation_flags(CREATE_NO_WINDOW);
     crate::proc_guard::configure_command(&mut cmd);
     let child = cmd.spawn().map_err(|e| format!("spawn mpv: {}", e))?;
+    crate::proc_guard::adopt(&child);
 
     let id = Uuid::new_v4().to_string();
     let started_at = Instant::now();
@@ -360,6 +375,7 @@ pub async fn dvr_reveal(_app: AppHandle, path: String) -> Result<(), String> {
     let p = Path::new(&path);
     let parent = p.parent().unwrap_or(p);
     let target = parent.to_string_lossy().to_string();
-    let _ = std::process::Command::new("open").arg(&target).spawn();
+    let opener = if cfg!(windows) { "explorer" } else { "open" };
+    let _ = std::process::Command::new(opener).arg(&target).spawn();
     Ok(())
 }

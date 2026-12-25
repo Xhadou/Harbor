@@ -238,6 +238,8 @@ fn extraction_error(stderr: &[u8]) -> String {
 async fn execute(path: &Path, args: &[String], timeout: Duration) -> Result<YtDlpOutput, ()> {
     let mut command = tokio::process::Command::new(path);
     command.args(args).kill_on_drop(true);
+    #[cfg(windows)]
+    command.creation_flags(0x08000000); // CREATE_NO_WINDOW
     let output = tokio::time::timeout(timeout, command.output())
         .await
         .map_err(|_| ())?
@@ -390,6 +392,16 @@ impl FileStamp {
                 metadata.ino(),
                 metadata.ctime(),
                 metadata.ctime_nsec(),
+            )
+        };
+        #[cfg(windows)]
+        let identity = {
+            use std::os::windows::fs::MetadataExt;
+            (
+                metadata.creation_time(),
+                metadata.last_write_time(),
+                i64::from(metadata.file_attributes()),
+                0,
             )
         };
         Self {
@@ -598,6 +610,8 @@ async fn atomic_write(path: &Path, bytes: &[u8], executable: bool) -> Result<(),
     file.write_all(bytes).await.map_err(|_| ())?;
     file.flush().await.map_err(|_| ())?;
     drop(file);
+    #[cfg(not(unix))]
+    let _ = executable;
     #[cfg(unix)]
     if executable {
         use std::os::unix::fs::PermissionsExt;
@@ -657,6 +671,7 @@ fn now_seconds() -> u64 {
 fn platform_asset() -> Option<&'static str> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
         ("macos", "x86_64" | "aarch64") => Some("yt-dlp_macos"),
+        ("windows", "x86_64") => Some("yt-dlp.exe"),
         _ => None,
     }
 }

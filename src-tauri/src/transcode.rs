@@ -3,6 +3,8 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use serde::Deserialize;
 use std::collections::HashMap;
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct TranscodeProfile {
@@ -39,7 +41,80 @@ fn default_max_height() -> u32 {
 
 pub fn locate_ffmpeg() -> Option<std::path::PathBuf> {
     let mut owned: Vec<String> = Vec::new();
-    if cfg!(target_os = "macos") {
+    if cfg!(windows) {
+        owned.push("ffmpeg.exe".into());
+        owned.push("ffmpeg".into());
+        // Bundled / dev tree relative to harbor.exe
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                owned.push(dir.join("ffmpeg.exe").to_string_lossy().to_string());
+                owned.push(
+                    dir.join(r"..\binaries\ffmpeg.exe")
+                        .to_string_lossy()
+                        .to_string(),
+                );
+                owned.push(
+                    dir.join(r"..\..\binaries\ffmpeg.exe")
+                        .to_string_lossy()
+                        .to_string(),
+                );
+                owned.push(
+                    dir.join(r"..\..\..\binaries\ffmpeg.exe")
+                        .to_string_lossy()
+                        .to_string(),
+                );
+            }
+        }
+        // Dev tree relative to cwd
+        owned.push(r"src-tauri\binaries\ffmpeg.exe".into());
+        owned.push(r"binaries\ffmpeg.exe".into());
+        // Common manual installs
+        for base in [
+            r"C:\ffmpeg\bin",
+            r"C:\Program Files\ffmpeg\bin",
+            r"C:\Program Files (x86)\ffmpeg\bin",
+        ] {
+            owned.push(format!(r"{base}\ffmpeg.exe"));
+        }
+        // Chocolatey
+        owned.push(r"C:\ProgramData\chocolatey\bin\ffmpeg.exe".into());
+        // Scoop (per-user)
+        if let Some(home) = std::env::var_os("USERPROFILE") {
+            let h = std::path::PathBuf::from(home);
+            owned.push(
+                h.join(r"scoop\shims\ffmpeg.exe")
+                    .to_string_lossy()
+                    .to_string(),
+            );
+            owned.push(
+                h.join(r"scoop\apps\ffmpeg\current\bin\ffmpeg.exe")
+                    .to_string_lossy()
+                    .to_string(),
+            );
+        }
+        // WinGet — installs under %LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_*\ffmpeg-*-essentials_build\bin
+        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+            let winget = std::path::PathBuf::from(&local).join(r"Microsoft\WinGet\Packages");
+            if let Ok(entries) = std::fs::read_dir(&winget) {
+                for e in entries.flatten() {
+                    if e.file_name()
+                        .to_string_lossy()
+                        .to_lowercase()
+                        .contains("ffmpeg")
+                    {
+                        if let Ok(subs) = std::fs::read_dir(e.path()) {
+                            for s in subs.flatten() {
+                                let candidate = s.path().join(r"bin\ffmpeg.exe");
+                                if candidate.is_file() {
+                                    owned.push(candidate.to_string_lossy().to_string());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else if cfg!(target_os = "macos") {
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
                 owned.push(dir.join("ffmpeg").to_string_lossy().to_string());
@@ -85,6 +160,11 @@ pub fn locate_ffmpeg() -> Option<std::path::PathBuf> {
         let p = std::path::PathBuf::from(*c);
         let mut cmd = std::process::Command::new(&p);
         cmd.arg("-version");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
         if let Ok(out) = cmd.output() {
             if out.status.success() {
                 return Some(p);
@@ -126,7 +206,11 @@ pub fn ffmpeg_present() -> bool {
 }
 
 pub fn locate_ffprobe() -> Option<std::path::PathBuf> {
-    let name = "ffprobe";
+    let name = if cfg!(windows) {
+        "ffprobe.exe"
+    } else {
+        "ffprobe"
+    };
     if let Some(ffmpeg) = locate_ffmpeg() {
         if let Some(parent) = ffmpeg.parent() {
             let candidate = parent.join(name);
@@ -139,6 +223,11 @@ pub fn locate_ffprobe() -> Option<std::path::PathBuf> {
     cmd.arg("-version")
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
     if matches!(cmd.status(), Ok(s) if s.success()) {
         return Some(std::path::PathBuf::from(name));
     }
@@ -172,6 +261,9 @@ pub async fn probe_codecs(url: &str, headers: &HashMap<String, String>) -> Probe
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
+
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
 
     let fut = async {
         let output =
@@ -428,6 +520,9 @@ pub async fn handle_transcode(
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
 
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
+
     // Log the full command so we can debug what ffmpeg is being asked to do.
     let args_dbg: Vec<String> = cmd
         .as_std()
@@ -452,6 +547,7 @@ pub async fn handle_transcode(
                 .into_response();
         }
     };
+    crate::proc_guard::adopt(&child);
 
     let stdout = match child.stdout.take() {
         Some(s) => s,
@@ -509,4 +605,20 @@ pub async fn handle_transcode(
 #[tauri::command]
 pub fn cast_ffmpeg_present() -> bool {
     ffmpeg_present()
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn a_windows_path_with_spaces_and_other_letters_reaches_ffmpeg_unchanged() {
+        let path = r"C:\Users\Zoë Müller\Фильмы\a b.mkv";
+        let mut command = tokio::process::Command::new("ffmpeg");
+        push_reconnect_args(&mut command, path);
+        push_http_input(&mut command, path, &HashMap::new());
+        let args: Vec<_> = command.as_std().get_args().collect();
+        assert_eq!(args[args.len() - 2..], ["-i", path]);
+        assert!(!args.contains(&std::ffi::OsStr::new("-reconnect")));
+    }
 }

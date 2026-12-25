@@ -41,8 +41,12 @@ pub fn locate_fpcalc() -> Option<PathBuf> {
             return Some(pb);
         }
     }
-    let names: &[&str] = &["fpcalc"];
-    let sep = ':';
+    let names: &[&str] = if cfg!(windows) {
+        &["fpcalc.exe"]
+    } else {
+        &["fpcalc"]
+    };
+    let sep = if cfg!(windows) { ';' } else { ':' };
     if let Ok(path) = std::env::var("PATH") {
         for dir in path.split(sep) {
             for n in names {
@@ -132,6 +136,8 @@ async fn decode_window_wav(
         .arg("pcm_s16le")
         .arg(&out);
     cmd.stdout(Stdio::null()).stderr(Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000 | 0x0000_4000);
 
     let status = tokio::time::timeout(Duration::from_secs(FPCALC_TIMEOUT_SECS), cmd.status())
         .await
@@ -176,6 +182,8 @@ async fn run_fpcalc(path: &Path, len_sec: f64) -> Result<Fingerprint, String> {
         .arg(format!("{}", (len_sec.max(1.0)) as u64))
         .arg(path);
     cmd.stderr(Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
 
     let out = tokio::time::timeout(Duration::from_secs(FPCALC_TIMEOUT_SECS), cmd.output())
         .await
@@ -261,6 +269,8 @@ pub async fn compressed_fingerprint(path: &str, len_sec: f64) -> Result<(f64, St
         .arg(format!("{}", (len_sec.max(1.0)) as u64))
         .arg(path);
     cmd.stderr(Stdio::null());
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
     let out = cmd.output().await.map_err(|e| format!("fpcalc: {}", e))?;
     if !out.status.success() {
         return Err("fpcalc failed".into());

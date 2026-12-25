@@ -400,6 +400,10 @@ async fn probe_source(url: &str, headers: &HashMap<String, String>) -> Result<Pr
         .arg("default=noprint_wrappers=1:nokey=0")
         .arg("-i")
         .arg(url);
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -587,6 +591,10 @@ async fn spawn_continuous_ffmpeg(
         .arg(&segment_pattern)
         .arg(&playlist_path);
 
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
     cmd.kill_on_drop(true)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
@@ -594,6 +602,7 @@ async fn spawn_continuous_ffmpeg(
 
     crate::proc_guard::configure_command(&mut cmd);
     let mut child = cmd.spawn().map_err(|e| format!("ffmpeg spawn: {}", e))?;
+    crate::proc_guard::adopt(&child);
     eprintln!("[cast-hls] ffmpeg spawned for seek={seek_start:.1}");
 
     if let Some(stderr) = child.stderr.take() {

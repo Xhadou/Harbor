@@ -15,9 +15,20 @@ pub fn stop() {
 }
 
 fn kill_orphan_sidecars() {
-    let _ = std::process::Command::new("pkill")
-        .args(["-f", "stremio-server"])
-        .output();
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("taskkill")
+            .args(["/F", "/T", "/FI", "IMAGENAME eq stremio-server*"])
+            .creation_flags(0x0800_0000)
+            .output();
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = std::process::Command::new("pkill")
+            .args(["-f", "stremio-server"])
+            .output();
+    }
 }
 
 pub fn ensure_started_on_setup(_app: &AppHandle) {

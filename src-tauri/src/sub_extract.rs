@@ -1,8 +1,51 @@
 use std::collections::HashMap;
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 use std::time::Duration;
 
 const EXTRACT_TIMEOUT: Duration = Duration::from_secs(90);
 const MAX_SRT_BYTES: usize = 4 * 1024 * 1024;
+
+fn is_remote(source: &str) -> bool {
+    source.starts_with("https://") || source.starts_with("http://")
+}
+
+fn extract_command(
+    ffmpeg: &std::path::Path,
+    source: &str,
+    map: &str,
+    headers: &Option<HashMap<String, String>>,
+) -> std::process::Command {
+    let mut cmd = std::process::Command::new(ffmpeg);
+    cmd.arg("-nostdin").arg("-loglevel").arg("error");
+    if is_remote(source) {
+        let (ua, _) = crate::mpv::stream_http_options(headers);
+        cmd.arg("-user_agent").arg(ua);
+        if let Some(h) = headers {
+            let fields = crate::subsync::url_guard::safe_header_blob(h);
+            if !fields.is_empty() {
+                cmd.arg("-headers").arg(fields);
+            }
+        }
+        cmd.arg("-rw_timeout")
+            .arg(EXTRACT_TIMEOUT.as_micros().to_string());
+    }
+    cmd.arg("-i")
+        .arg(source)
+        .arg("-map")
+        .arg(map)
+        .arg("-f")
+        .arg("srt")
+        .arg("-");
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    cmd
+}
 
 #[tauri::command]
 pub async fn subtitle_extract(
@@ -14,31 +57,8 @@ pub async fn subtitle_extract(
     // Auto Sync's short samples but add a round trip for each cue in a full export.
     let ffmpeg = crate::transcode::locate_ffmpeg().ok_or_else(|| "ffmpeg not found".to_string())?;
     let map = format!("0:s:{}", stream_index.unwrap_or(0));
-    let mut cmd = std::process::Command::new(&ffmpeg);
-    cmd.arg("-nostdin").arg("-loglevel").arg("error");
-    let remote = source.starts_with("https://") || source.starts_with("http://");
-    if remote {
-        let (ua, _) = crate::mpv::stream_http_options(&headers);
-        cmd.arg("-user_agent").arg(ua);
-        if let Some(h) = &headers {
-            let fields = crate::subsync::url_guard::safe_header_blob(h);
-            if !fields.is_empty() {
-                cmd.arg("-headers").arg(fields);
-            }
-        }
-        cmd.arg("-rw_timeout")
-            .arg(EXTRACT_TIMEOUT.as_micros().to_string());
-    }
-    cmd.arg("-i")
-        .arg(&source)
-        .arg("-map")
-        .arg(&map)
-        .arg("-f")
-        .arg("srt")
-        .arg("-");
-    cmd.stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped());
+    let remote = is_remote(&source);
+    let cmd = extract_command(&ffmpeg, &source, &map, &headers);
     // Full remote track extraction can run longer than an individual network read.
     // Keep the remote Windows-safe process reader so cancellation reaps ffmpeg.
     let deadline = if remote {
@@ -90,7 +110,7 @@ pub async fn subtitle_extract_ass(
 ) -> Result<String, String> {
     let ffmpeg = crate::transcode::locate_ffmpeg().ok_or_else(|| "ffmpeg not found".to_string())?;
     let map = format!("0:s:{}", stream_index.unwrap_or(0));
-    let remote = source.starts_with("https://") || source.starts_with("http://");
+    let remote = is_remote(&source);
     let mut cmd = std::process::Command::new(&ffmpeg);
     cmd.arg("-nostdin").arg("-loglevel").arg("error");
     if remote {
@@ -122,6 +142,10 @@ pub async fn subtitle_extract_ass(
         .arg("-f")
         .arg("ass")
         .arg("-");
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(0x0800_0000);
+    }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -148,4 +172,20 @@ pub async fn subtitle_extract_ass(
         ));
     }
     Err("no ass header extracted".to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_windows_path_with_spaces_and_other_letters_reaches_ffmpeg_unchanged() {
+        let path = r"C:\Users\Zoë Müller\Фильмы\a b.mkv";
+        let ffmpeg = std::path::Path::new(r"C:\Program Files\Harbor\ffmpeg.exe");
+        let command = extract_command(ffmpeg, path, "0:s:0", &None);
+        assert_eq!(command.get_program(), ffmpeg.as_os_str());
+        let args: Vec<_> = command.get_args().collect();
+        let input = args.iter().position(|arg| *arg == "-i").unwrap();
+        assert_eq!(args[input + 1], path);
+    }
 }
