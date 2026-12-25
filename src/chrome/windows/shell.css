@@ -185,10 +185,10 @@ html:has(video.harbor-hero-video) .shell-pane {
 .shell-row {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   inline-size: 100%;
   block-size: 32px;
-  padding-inline: 10px;
+  padding-inline: 9px 10px;
   border-radius: 8px;
   color: inherit;
   font-size: 13.5px;
@@ -200,8 +200,8 @@ html:has(video.harbor-hero-video) .shell-pane {
 }
 .shell-row > :is(svg, .shell-row-mark):first-child {
   flex: none;
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: 20px;
+  block-size: 20px;
   /* The muted blue the Mac's rows have. */
   color: rgb(86 107 118);
 }

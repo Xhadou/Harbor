@@ -39,7 +39,7 @@ import {
   Tag,
   Blocks,
   Trophy,
-  Tv,
+  TvMinimal,
   Volleyball,
   WandSparkles,
   type LucideIcon,
@@ -60,7 +60,7 @@ export const SHELL_ICONS: Readonly<Record<string, LucideIcon>> = {
   "puzzlepiece.extension": Blocks,
   puzzlepiece: Puzzle,
   film: Film,
-  tv: Tv,
+  tv: TvMinimal,
   popcorn: Popcorn,
   "dot.radiowaves.left.and.right": Radio,
   sportscourt: Volleyball,
@@ -111,5 +111,5 @@ export function ShellIcon({ symbol }: { symbol: string }) {
     );
   }
   const Icon = SHELL_ICONS[symbol] ?? Circle;
-  return <Icon aria-hidden size={18} strokeWidth={1.75} />;
+  return <Icon aria-hidden size={20} strokeWidth={1.6} />;
 }
