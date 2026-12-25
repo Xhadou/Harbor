@@ -350,7 +350,7 @@ struct FilmLine: View {
                     }.onEnded { _ in
                         let to = model.scrubbing
                         letGo()
-                        if let to, model.input.barsUp { model.settle(at: to) }
+                        if let to, model.input.barsUp { model.settle(at: to) } else { model.scrubbing = nil }
                     })
                     // Taken away by the system, the finger moves nothing.
                     .onChange(of: touched) { _, on in if !on, from != nil { letGo(); model.scrubbing = nil }; model.input.hold(.line, on, model) }

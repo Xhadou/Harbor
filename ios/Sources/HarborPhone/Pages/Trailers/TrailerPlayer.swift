@@ -16,14 +16,26 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
     /// A trailer is seen any way up; what lies under it stands again as soon as it goes.
     public var ways: UIInterfaceOrientationMask? { page.map { $0.isBeingDismissed ? .portrait : .allButUpsideDown } }
 
-    enum Outcome { case opened, left, none }
+    /// From the press on `button`, or in a menu: looks the trailer up and opens it, or says that it can't be played. Neither once
+    /// whoever pressed has gone on, to another page or profile or into a film. `name` is what the page under it calls the title;
+    /// `find` says nil where nobody could be asked for its trailers.
+    func press(_ title: TitleRef, on name: String, from button: UIView?, _ app: AppModel, _ find: () async -> [String]?) async {
+        let who = app.active?.syncId, tab = Way.shared.tab, step = Way.shared.steps[tab]?.last?.id
+        func waits() -> Bool {
+            page == nil && app.active?.syncId == who && Way.shared.tab == tab && Way.shared.steps[tab]?.last?.id == step && !app.liesUnder
+                && (button == nil || button?.window != nil) && System.window?.rootViewController?.presentedViewController?.isBeingDismissed != false
+        }
+        let ids = await find()
+        guard waits() else { return }
+        guard let ids else { return app.noTrailer([]) }
+        guard !ids.isEmpty else { return }
+        let a = await book.address(ids)
+        guard waits() else { return }
+        if let a { open(a, ids, of: title, on: name, from: button, app) } else { app.noTrailer(ids) }
+    }
 
-    /// The first of these that can be had; `name` is what the page under it calls the title. `none`: it can't be played, and whoever pressed is to be told.
-    func open(_ ids: [String], of title: TitleRef, on name: String, from button: UIView?, _ app: AppModel) async -> Outcome {
-        guard page == nil else { return .left }
-        guard let a = await book.address(ids) else { return .none }
-        // Gone back meanwhile, or on to something else.
-        guard page == nil, !app.liesUnder, button?.window != nil, let under = Self.top else { return .left }
+    private func open(_ a: TrailerAddress, _ ids: [String], of title: TitleRef, on name: String, from button: UIView?, _ app: AppModel) {
+        guard let under = Self.top else { return }
         TrailerStage.shared.drop()
         // Two sounds at once are none: the film in the small window waits.
         let film = FilmKeeper.shared.model.flatMap { $0.player.state.paused ? nil : $0 }
@@ -37,7 +49,7 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
         c.updatesNowPlayingInfoCenter = false
         c.modalPresentationStyle = .fullScreen
         // VoiceOver presses the X without touching it, which `closes` would miss.
-        c.preferredTransition = System.reducesMotion || UIAccessibility.isVoiceOverRunning ? .crossDissolve : .zoom { [weak button] _ in button }
+        c.preferredTransition = button == nil || System.reducesMotion || UIAccessibility.isVoiceOverRunning ? .crossDissolve : .zoom { [weak button] _ in button }
         let touches = UITapGestureRecognizer()
         touches.delegate = self
         c.view.addGestureRecognizer(touches)
@@ -49,26 +61,14 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
             await follow(c, p, a, ids, name, app)
             if let film, film === FilmKeeper.shared.model { film.player.play() }
         }
-        return .opened
     }
 
-    /// Until it is closed, over, or turns out not to play.
-    private func follow(_ c: AVPlayerViewController, _ p: AVPlayer, _ first: TrailerAddress, _ ids: [String], _ name: String, _ app: AppModel) async {
-        var a: TrailerAddress? = first, broken = false
-        while c.presentingViewController != nil, app.trailer != nil {
-            if let i = p.currentItem {
-                if i.status == .failed {
-                    // Once more, with a fresh address.
-                    let next = a.map { $0 == first } == true ? await book.another(for: first, ids) : nil
-                    a = next
-                    if let next { p.replaceCurrentItem(with: AVPlayerItem(url: next.url)); p.play() } else { broken = true; break }
-                }
-                let length = i.duration.seconds
-                if length.isFinite, length > 0, p.timeControlStatus != .playing, i.currentTime().seconds >= length - 0.3 { TrailerStage.shared.saw(name); break }
-            }
-            try? await Task.sleep(for: .milliseconds(100))
-        }
+    private func follow(_ c: AVPlayerViewController, _ p: AVPlayer, _ a: TrailerAddress, _ ids: [String], _ name: String, _ app: AppModel) async {
+        let broken = await fails(p, a, ids, on: name) { c.presentingViewController != nil && app.trailer != nil }
+        // Whoever is closing it needn't be told that it wouldn't have played.
+        let left = c.isBeingDismissed
         await goes(c)
+        let told = broken && !left && app.trailer != nil
         p.pause()
         c.player = nil
         page = nil
@@ -76,7 +76,41 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
         TrailerStage.shared.free()
         app.closeTrailer()
         stand()
-        if broken { app.noTrailer(ids) }
+        if told { app.noTrailer(ids) }
+    }
+
+    /// Runs until it is over, no longer `up`, or turns out not to play, which alone is true: an address may also say nothing at all,
+    /// and has `limit` to get ready.
+    func fails(_ p: AVPlayer, _ first: TrailerAddress, _ ids: [String], on name: String, within limit: Duration = .seconds(10), while up: @MainActor () -> Bool) async -> Bool {
+        let begun = p.currentItem
+        var last = begun, since = ContinuousClock.now
+        // Looked for beside it: it can be closed meanwhile, and nobody waits for the answer then.
+        var second: Task<Void, Never>?
+        defer { second?.cancel() }
+        while up(), !Task.isCancelled {
+            // A second address was looked for, and there is none.
+            guard let i = p.currentItem else { return true }
+            if i !== last { last = i; since = .now }
+            if i.status == .readyToPlay {
+                // Only slow: it stays.
+                second?.cancel()
+                second = nil
+            } else if i.status == .failed || .now - since > limit {
+                guard i === begun else { return true }
+                if second == nil {
+                    second = Task { [book] in
+                        let next = await book.another(for: first, ids)
+                        guard !Task.isCancelled else { return }
+                        p.replaceCurrentItem(with: next.map { AVPlayerItem(url: $0.url) })
+                        p.play()
+                    }
+                }
+            }
+            let length = i.duration.seconds
+            if length.isFinite, length > 0, p.timeControlStatus != .playing, i.currentTime().seconds >= length - 0.3 { TrailerStage.shared.saw(name); return false }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return false
     }
 
     /// Told by the page under it, so that a menu open over it goes as well. One that is on its way already may never say
@@ -126,15 +160,24 @@ struct TrailerButton: View {
 
     var body: some View {
         Button {
+            guard !opens else { return }
+            withAnimation(Motion.quick) { opens = true }
             Task {
-                guard let ids = await desk.pressTrailer(app) else { return app.noTrailer([]) }
-                guard !ids.isEmpty, !opens else { return }
-                withAnimation(Motion.quick) { opens = true }
-                let how = await TrailerPlayer.shared.open(ids, of: desk.title.ref, on: desk.title.asked, from: desk.trailerFrom, app)
+                await TrailerPlayer.shared.press(desk.title.ref, on: desk.title.asked, from: desk.trailerFrom, app) { await desk.pressTrailer(app) }
                 withAnimation(Motion.quick) { opens = false }
-                if how == .none { app.noTrailer(ids) }
             }
         } label: { ActLabel(symbol: "film", words: tr("Trailer"), busy: desk.seeksTrailer || opens).background { TrailerFrom(desk: desk) } }
+    }
+}
+
+/// "Trailer" in a title's menu, once the title is known to have one. Last in its menu, as it may come while that is open.
+struct TrailerDeed: View {
+    let title: TitleRef
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let ids = TrailerStage.shared.known(title, app)
+        if !ids.isEmpty { Button(tr("Trailer"), systemImage: "film") { Task { await TrailerPlayer.shared.press(title, on: title.id, from: nil, app) { ids } } } }
     }
 }
 

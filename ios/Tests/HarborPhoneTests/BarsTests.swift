@@ -36,8 +36,8 @@ struct BarsRoomTests {
         return CGRect(x: 0, y: end - tall, width: size.width, height: tall)
     }
 
-    private func room(_ size: CGSize, _ foot: CGFloat, _ pills: CGSize, _ look: SubtitleLook, panel: Bool = false) -> BarsRoom {
-        BarsRoom(size, foot: foot, pills: pills, words: BarsRoom.line(look.size, size.height) * 2, low: size.height * (look.marginY / 100 + (1 - look.marginY / 100) * look.marginY / 720), panel: panel)
+    private func room(_ size: CGSize, _ foot: CGFloat, _ pills: CGSize, _ look: SubtitleLook, lines: CGFloat = 2, panel: Bool = false) -> BarsRoom {
+        BarsRoom(size, foot: foot, pills: pills, words: BarsRoom.line(look.size, size.height) * lines, low: size.height * (look.marginY / 100 + (1 - look.marginY / 100) * look.marginY / 720), panel: panel)
     }
 
     @Test(arguments: screens, sizes) func nothingLiesOnTheSubtitlesNorOnAnythingElse(_ size: CGSize, _ letters: Double) {
@@ -52,6 +52,54 @@ struct BarsRoomTests {
             // The words give way last, and with the controls of a film never.
             #expect(r.shrink == 1, said)
         } } } }
+    }
+
+    /// Long lines at large sizes break: what then stands there is kept clear as well, smaller where it has to be.
+    @Test(arguments: screens, sizes) func threeAndFourLinesAreClearToo(_ size: CGSize, _ letters: Double) {
+        for foot in Self.feet { for pills in Self.pills { for lines in [3.0, 4] { for panel in [false, true] where !panel || pills == .zero {
+            var look = SubtitleLook()
+            look.size = letters
+            let r = room(size, foot, pills, look, lines: lines, panel: panel), all = controls(r, size, foot, pills, panel: panel), said: Comment = "\(size) letters \(letters) lines \(lines) foot \(foot) pills \(pills) panel \(panel): \(r)"
+            let w = words(r, size, foot, pills, look, lines: lines)
+            #expect(!all.contains { $0.intersects(w) } && r.play >= 44 && r.shrink > 0.5, said)
+        } } } }
+    }
+
+    /// As they were seen on a phone 812 wide, in Helvetica Neue at 110.
+    @Test func aLineIsAsLongAsItsLetters() {
+        let size = CGSize(width: 812, height: 375)
+        var look = SubtitleLook()
+        look.font = "system"
+        #expect(BarsRoom.lines("", look, size) == 0)
+        #expect(BarsRoom.lines("There is a boat at six.\nWe should be on it before anyone wakes up.", look, size) == 2)
+        look.size = 110
+        #expect(BarsRoom.lines("- Did you hear that?\n- It came from the harbour.", look, size) == 2)
+        #expect(BarsRoom.lines("There is a boat at six.\nWe should be on it before anyone wakes up.", look, size) == 3)
+        // Inside a picture that is narrower than the screen.
+        #expect(BarsRoom.lines("- Did you hear that?\n- It came from the harbour.", look, CGSize(width: 500, height: 375)) == 3)
+        #expect(BarsRoom.lines(String(repeating: "\u{6E2F}", count: 40), look, size) == 3)
+    }
+
+    /// The phone is upright when a film opens: what broke into nine lines there stands on three once it lies down.
+    @Test func linesAreKeptOnlyWhileTheyBreakAtTheSamePlaces() {
+        let upright = BarsRoom.Said(lines: 9, wide: 402, line: 60), across = BarsRoom.Said(lines: 3, wide: 874, line: 60)
+        var short = across, small = across
+        short.lines = 1; small.line = 30; small.lines = 1
+        #expect(upright.kept(2, since: nil) == 9)
+        #expect(across.kept(9, since: upright) == 3)
+        #expect(short.kept(3, since: across) == 3)
+        // The controls were away meanwhile.
+        #expect(short.kept(3, since: nil) == 2)
+        #expect(small.kept(3, since: across) == 2)
+    }
+
+    /// Another language stands over the first by a part of the screen, however small the words are.
+    @Test func whatStaysBetweenTwoLanguagesIsNotReckonedToShrink() {
+        let size = CGSize(width: 812, height: 375), line = BarsRoom.line(120, 375) * 2
+        let r = BarsRoom(size, foot: 185, pills: CGSize(width: 163, height: 50), words: line + 30, fixed: 30, low: 51)
+        #expect(r.shrink < 1)
+        let top = r.at.y + r.play / 2 + BarsRoom.gap, end = 375 - (185 + BarsRoom.gap + 3.75)
+        #expect(abs(end - (line * r.shrink + 30) - top) < 0.1)
     }
 
     /// The order in which things give way.

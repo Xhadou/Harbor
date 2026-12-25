@@ -293,9 +293,11 @@ public actor HarborAccount: SyncDocs {
 
     /// Trades the refresh secret for a new token. False when the server refused it for good (the
     /// session is over) or when the session changed meanwhile; a failure to reach the server, or a
-    /// busy one, throws a retryable `HarborError` and leaves the session as it was.
+    /// busy one, throws a retryable `HarborError` and leaves the session as it was. So does a locked
+    /// phone: the secret is good for one trade, and what comes back for it couldn't be kept.
     private func renew(_ started: Int) async throws -> Bool {
         guard let r = session.withLock({ $0.refresh }) else { return false }
+        guard secrets.keeps else { throw phoneLocked() }
         let http = self.http, url = "\(api)/identity/api/token/refresh"
         guard let renewed = try await requestRenewal(r, send: { body in
             let a = try await http.send(HTTPRequest("POST", url, headers: ["Content-Type": "application/json; charset=utf-8"], body: Data(body.utf8)))

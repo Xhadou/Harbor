@@ -7,6 +7,13 @@ public protocol Store: Sendable {
     func remove(_ key: String)
     /// Every key held, in no particular order (`SharedPreferences.all.keys`).
     var keys: [String] { get }
+    /// Whether what is set now is kept. A locked phone's keychain takes nothing, and what may be asked for only once
+    /// (a renewed sign-in) isn't asked for then.
+    var keeps: Bool { get }
+}
+
+extension Store {
+    public var keeps: Bool { true }
 }
 
 /// A store that forgets when it goes, for tests and for what need not outlive the run.

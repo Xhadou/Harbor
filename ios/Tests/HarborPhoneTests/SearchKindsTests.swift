@@ -42,11 +42,15 @@ struct SearchKindsTests {
 
     @Test func whatAPinHoldsHasNoTile() {
         func ids(_ held: Set<Place>, key: Bool = true) -> [String] { grown(all.subtracting(held), held: held, key: key).map(\.id) }
+        #expect(ids([]).prefix(3) == ["bollywood", "regional", "Action"] && ids([]).last == "black-and-white")
         #expect(ids([.shows]) == grown().map(\.id))
         #expect(Set(ids([])).subtracting(ids([.anime])) == ["anime", "Animation"])
         // Of these there are only films.
         #expect(Set(ids([])).subtracting(ids([.movies])) == ["Horror", "Romance", "Thriller", "History", "Music", "black-and-white"])
         #expect(ids([.movies, .shows]) == ["anime"] && ids([.movies, .shows, .anime]).isEmpty)
+        // Its lists are of all three.
+        #expect(ids([], key: false).contains("catalogs") && ids([.library], key: false).contains("catalogs"))
+        for held in [.movies, .shows, .anime] as [Place] { #expect(!ids([held], key: false).contains("catalogs"), "\(held)") }
         #expect(ids([.movies], key: false).contains("Action") && !ids([.movies], key: false).contains("black-and-white"))
     }
 
@@ -78,7 +82,7 @@ struct SearchKindsTests {
     /// A page that stands when something is held is made anew.
     @Test func aHoldMakesAnotherPage() {
         let app = AppModel()
-        let session = BrowseSession(profile: Profile(syncId: "p", name: "Mia", avatar: nil, color: "#fff", isPrimary: false, shareWith: nil, kid: false, age: nil), profiles: [], settings: nil, descriptors: [], tmdbKey: "k", watched: [], model: app, service: "http://127.0.0.1:1", http: NoHTTP())
+        let session = HeldTests.session(app)
         #expect(HeldPage(session, []) == HeldPage(session, []) && HeldPage(session, []) != HeldPage(session, [.shows]))
         #expect(KindPictures.rules(session, []) != KindPictures.rules(session, [.anime]))
         #expect(KindPictures.rules(session, [.anime, .shows]) == KindPictures.rules(session, [.shows, .anime]))
@@ -91,7 +95,12 @@ struct SearchKindsTests {
             func part(_ c: UInt32, _ s: UInt32) -> Double { Double((c >> s) & 0xFF) }
             return [16, 8, 0].map { s in pow(part(a.deep, s) - part(b.deep, s), 2) }.reduce(0, +).squareRoot()
         }
-        for kinds in [grown(), grown(key: false), SearchKinds.offered(all, held: [], kid: true, key: true, shelves: shelves)] {
+        var all = [SearchKinds.offered(self.all, held: [], kid: true, key: true, shelves: shelves)]
+        // Whatever is left out.
+        for held in [[], [.movies], [.shows], [.anime], [.movies, .anime], [.shows, .anime], [.movies, .shows]] as [Set<Place>] {
+            for key in [true, false] { all.append(grown(self.all.subtracting(held), held: held, key: key)) }
+        }
+        for kinds in all {
             for across in [3, 4] {
                 for i in kinds.indices {
                     for j in [(i + 1) % across == 0 ? kinds.count : i + 1, i + across] where j < kinds.count {
@@ -122,7 +131,7 @@ struct PrizesTests {
     @Test func heldTitlesAreInNoShelf() async throws {
         let awards = [try award("a"), try award("b")], films = ["a": [t("Film"), t("Spirited"), t("Show", "series")], "b": [t("Series", "series")]]
         func shelves(_ held: Set<Place>) async -> [[String]] {
-            let p = Prizes(held: held, awards: { awards }, films: { films[$0.id] ?? [] }, isAnime: { $0.name == "Spirited" })
+            let p = Prizes(HeldCheck(held) { $0.name == "Spirited" }, awards: { awards }, films: { films[$0.id] ?? [] })
             await p.load()
             #expect(p.state == (p.shelves.isEmpty ? .empty : .ready))
             return p.shelves.map { $0.films.map(\.name) }
@@ -137,7 +146,7 @@ struct PrizesTests {
     /// What a held anime leaves open is made up for by the next.
     @Test func aShelfIsFullWithoutTheAnime() async throws {
         let all = (0..<60).map { t(String($0)) }
-        let open = try await Prizes.open(all, [.anime]) { Int($0.name)! % 2 == 0 }
+        let open = try await HeldCheck([.anime]) { Int($0.name)! % 2 == 0 }.first(20, of: all)
         let odd: [String] = stride(from: 1, to: 40, by: 2).map { String($0) }
         #expect(open.map(\.name) == odd)
     }
@@ -146,11 +155,11 @@ struct PrizesTests {
         let awards = [try award("a"), try award("b"), try award("c")]
         var asked: [String] = []
         var page: Task<Void, Never>?
-        let p = Prizes(held: [], awards: { awards }, films: { a in
+        let p = Prizes(HeldCheck([]) { _ in false }, awards: { awards }, films: { a in
             asked.append(a.id)
             if asked == ["a", "b"] { page?.cancel() }
             return [self.t(a.id)]
-        }, isAnime: { _ in false })
+        })
         page = Task { await p.load() }
         await page?.value
         #expect(p.shelves.map(\.id) == ["a"] && p.state == .loading)
@@ -161,7 +170,7 @@ struct PrizesTests {
     /// Where TMDB can't say what is anime, nothing is shown that might be.
     @Test func whatCantBeToldIsAskedAgain() async throws {
         let awards = [try award("a")], down = Mutex(true)
-        let p = Prizes(held: [.anime], awards: { awards }, films: { _ in [self.t("Film")] }, isAnime: { _ in if down.withLock({ $0 }) { throw Down() }; return false })
+        let p = Prizes(HeldCheck([.anime]) { _ in if down.withLock({ $0 }) { throw Down() }; return false }, awards: { awards }, films: { _ in [self.t("Film")] })
         await p.load()
         #expect(p.shelves.isEmpty && p.state == .failed)
         down.withLock { $0 = false }
@@ -230,8 +239,8 @@ struct KindPicturesTests {
         let p = KindPictures(rules: "all", store: store, folder: f, find: { _ in [self.t("Best"), self.t("Lesser")] }, art: { t in
             asked += 1
             if artDown, t.name == "Best" { throw BrowseFailure.unreachable }
-            return .init(url: t.name, whole: true)
-        }, image: { imageDown && $0 == "Best" ? nil : Self.picture() })
+            return .init(url: "\(t.name).jpg", whole: true)
+        }, image: { imageDown && $0 == "Best.jpg" ? nil : Self.picture() })
         await p.fill(a)
         #expect(p.chosen.isEmpty && store.keys.isEmpty && asked == 1)
         artDown = false; imageDown = true
@@ -271,6 +280,37 @@ struct KindPicturesTests {
         #expect(files().contains(file))
     }
 
+    /// TMDB says no to one film each time it is asked: the tile doesn't wait for it for ever.
+    @Test func aTitleThatCanNeverBeAskedMakesWay() async {
+        let f = folder(), a = [kind("a")]
+        defer { try? FileManager.default.removeItem(at: f) }
+        let p = KindPictures(rules: "all", store: MemoryStore(), folder: f, find: { _ in [self.t("Gone"), self.t("There")] }, art: { t in
+            if t.name == "Gone" { throw BrowseFailure.refused(404) }
+            return .init(url: t.name, whole: true)
+        }, image: { _ in Self.picture() })
+        await p.fill(a)
+        #expect(p.chosen.isEmpty)
+        await p.fill(a)
+        #expect(p.chosen["a"]?.title == "there")
+    }
+
+    /// Two tiles want the same film while TMDB is away for a moment: it is the first time for each of them.
+    @Test func aShortFaultCostsNoTileItsBestTitle() async {
+        let f = folder(), store = MemoryStore(), kinds = ["a", "b"].map(kind)
+        defer { try? FileManager.default.removeItem(at: f) }
+        var down = true
+        let lists = ["a": [t("Best"), t("Second")], "b": [t("Best"), t("Lesser")]]
+        let p = KindPictures(rules: "all", store: store, folder: f, find: { lists[$0.id] ?? [] }, art: { t in
+            if down, t.name == "Best" { throw BrowseFailure.unreachable }
+            return .init(url: "\(t.name).jpg", whole: true)
+        }, image: { _ in Self.picture() })
+        await p.fill(kinds)
+        #expect(p.chosen.isEmpty && store.keys.isEmpty)
+        down = false
+        await p.fill(kinds)
+        #expect(p.chosen.mapValues(\.title) == ["a": "best", "b": "lesser"])
+    }
+
     @Test func settingsClearsThemWithTheOtherPictures() {
         #expect(Set(KeptCache.pictures.places.map(\.lastPathComponent)).isSuperset(of: ["kind-pictures", "kinds"]))
     }
@@ -299,5 +339,124 @@ struct KindPicturesTests {
         for y in 20..<80 { for x in 100..<130 { grey[y * w + x] = (x + y) % 2 == 0 ? 230 : 60 } }
         let at = Duotone.place(grey, w, h, across: 60)
         #expect(at <= 100 && at + 60 >= 130)
+    }
+}
+
+/// What stands while a PIN comes to hold a place.
+@MainActor
+struct HeldTests {
+    private struct Down: Error {}
+    static func session(_ app: AppModel) -> BrowseSession {
+        BrowseSession(profile: Profile(syncId: "p", name: "Mia", avatar: nil, color: "#fff", isPrimary: false, shareWith: nil, kid: false, age: nil), profiles: [], settings: nil, descriptors: [], tmdbKey: "k", watched: [], model: app, service: "http://127.0.0.1:1", http: NoHTTP())
+    }
+    private func item(_ id: String, _ type: String = "movie") -> TitleCollection.Item { .init(id: id, type: type, name: id) }
+
+    @Test func pagesOfAHeldPlaceAreLeft() {
+        let way = Way(), film = Step(what: .page(.title(TitleRef(id: "tt1", type: "movie", name: "Film"))))
+        let row = Step(what: .page(.list(.row(.movies, key: "black-and-white", title: "In Black and White")))), anime = Step(what: .place(.anime)), drama = Step(what: .page(.list(.filter(.genre(id: 18, name: "Drama"), kind: "movie"))))
+        let saga = Step(what: .page(.saga(Saga(id: 7, name: "Dune Collection"))))
+        way.steps = [.search: [drama, row, film], .discover: [anime], .home: [film], .library: [Step(what: .place(.collections)), saga, film]]
+        way.leave([.shows])
+        #expect(way.steps[.search] == [drama, row, film] && way.steps[.discover] == [anime] && way.steps[.library]?.count == 3)
+        way.leave([.movies, .anime])
+        #expect(way.steps[.search] == [drama])
+        #expect(way.steps[.discover] == [])
+        #expect(way.steps[.home] == [film])
+        #expect(way.steps[.library]?.map(\.what) == [.place(.collections)])
+    }
+
+    @Test func aTileCountsWhatIsOpen() {
+        let both = TitleCollection(id: "c", name: "Mine", items: [item("a"), item("S", "series"), item("b")]), empty = TitleCollection(id: "e", name: "New", items: [])
+        #expect(OwnTile.note(both, []) == titleCount(3) && OwnTile.note(both, [.shows]) == titleCount(2) && OwnTile.note(both, [.movies]) == titleCount(1))
+        #expect(OwnTile.note(both, [.movies, .shows]) == tr("Locked by this profile's PIN"))
+        #expect(OwnTile.note(empty, [.movies, .shows]) == titleCount(0))
+    }
+
+    /// With Anime held a studio's page has the first title that may be shown and has a picture, from whichever row.
+    @Test func theHeadPictureIsOfAnOpenTitle() {
+        func row(_ key: String, _ items: [TitleRef]) -> FeedModel.Row {
+            var r = FeedModel.Row(BrowseRow(key: key, title: key, items: []))
+            r.items = items
+            return r
+        }
+        func t(_ id: String, _ type: String = "movie", _ picture: String? = "p") -> TitleRef { TitleRef(id: id, type: type, name: id, background: picture) }
+        let rows = [row("a", []), row("b", [t("kitsu:1", "series"), t("bare", "movie", nil)]), row("c", [t("show", "series"), t("film")])]
+        #expect(FilterPage.pictured(rows, [.anime])?.id == "show")
+        #expect(FilterPage.pictured(rows, [.anime, .shows])?.id == "film")
+        #expect(FilterPage.pictured(rows, [.anime, .shows, .movies]) == nil && FilterPage.pictured([], [.anime]) == nil)
+    }
+
+    /// A PIN is named only where it is what keeps the winners back.
+    @Test func aPrizeWithoutWinnersIsntCalledLocked() async {
+        let none = Sifted<Int>([]) { $0 }, bare = Sifted<Int>([[]]) { $0 }, held = Sifted([[1], [2]]) { _ in [] }, some = Sifted([[1], [2]]) { $0.filter { $0 == 2 } }
+        #expect(!held.holdsAll)
+        for l in [none, bare, held, some] { await l.more(until: .max).value }
+        #expect(none.done && bare.done && held.done && some.done)
+        #expect(held.holdsAll && !none.holdsAll && !bare.holdsAll && !some.holdsAll)
+    }
+
+    /// In the editor what is held isn't seen, and nothing done there moves or removes it.
+    @Test func whatIsHeldStaysInItsCollection() {
+        let start = [item("a"), item("S", "series"), item("b"), item("T", "series"), item("c")]
+        var items = start
+        items.move([0], to: 3, behind: [.shows])
+        #expect(items.map(\.id) == ["b", "S", "c", "T", "a"])
+        items.remove([1], behind: [.shows])
+        #expect(items.map(\.id) == ["b", "S", "T", "a"])
+        items = start
+        items.move([0], to: 5, behind: [])
+        #expect(items.map(\.id) == ["S", "b", "T", "c", "a"])
+        let c = TitleCollection(id: "c", name: "Mine", items: start)
+        #expect(c.open([.shows]).items.map(\.id) == ["a", "b", "c"] && c.open([.shows, .movies]).items.isEmpty)
+    }
+
+    @Test func aTitleIsAskedAboutOnce() async throws {
+        let asked = Mutex<[String]>([]), down = Mutex(true)
+        let films = ["a", "b", "c"].map { TitleRef(id: "tt\($0)", type: "movie", name: $0) }
+        let check = HeldCheck([.anime]) { t in
+            asked.withLock { $0.append(t.name) }
+            if t.name == "c", down.withLock({ $0 }) { throw Down() }
+            return t.name == "b"
+        }
+        await #expect(throws: Down.self) { try await check.open(films) }
+        down.withLock { $0 = false }
+        #expect(try await check.open(films).map(\.name) == ["a", "c"])
+        #expect(asked.withLock { $0.sorted() } == ["a", "b", "c", "c"])
+    }
+
+    @Test func aLongListIsSiftedAsFarAsIsAskedFor() async {
+        var down = false
+        let list = Sifted([[1, 2], [3, 4], [5, 6], [7, 8]]) { p in
+            if down { throw Down() }
+            return p.filter { $0 % 4 != 0 && $0 != 3 }
+        }
+        await list.more(until: 3).value
+        #expect(list.shown == [1, 2, 5, 6] && !list.done && !list.stuck)
+        down = true
+        await list.more(until: 5).value
+        #expect(list.stuck && !list.done && list.shown.count == 4)
+        down = false
+        await list.more(until: .max).value
+        #expect(list.shown == [1, 2, 5, 6, 7] && list.done && !list.stuck)
+    }
+
+    /// A prize's full list: whole categories go, and with Anime held whoever can't be asked about.
+    @Test func aPrizesListHasNothingHeld() async throws {
+        try #require(FileManager.default.fileExists(atPath: DiscoverTests.inApp.path), "The app's lists aren't beside the tests")
+        let lists = BundledLists(BundledFiles(folder: DiscoverTests.inApp))
+        let prizes = await lists.awards()
+        let oscars = try #require(prizes.first), anime = try #require(await lists.animeAwards().first)
+        var films = try #require(await Awards(lists).history(oscars).first { !$0.isSeries && $0.winners.count > 2 })
+        films.winners = zip([1, 2, 3], films.winners).map { i, w in
+            var w = w
+            w.id = i; w.imdb = i == 3 ? nil : "tt\(i)"
+            return w
+        }
+        func left(_ held: Set<Place>, _ a: Award) async throws -> [Int]? { try await films.open(a, HeldCheck(held) { $0.id == "tt2" })?.winners.map(\.id) }
+        #expect(try await left([], oscars) == [1, 2, 3])
+        #expect(try await left([.shows], oscars) == [1, 2, 3])
+        #expect(try await left([.movies], oscars) == nil)
+        #expect(try await left([.anime], oscars) == [1])
+        #expect(try await left([.anime], anime) == nil)
     }
 }

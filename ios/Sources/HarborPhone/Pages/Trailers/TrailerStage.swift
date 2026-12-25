@@ -10,8 +10,8 @@ import SwiftUI
 final class TrailerStage {
     static let shared = TrailerStage()
 
-    /// Which picture it plays in the place of.
-    struct Spot: Hashable { var place: UUID; var title: String }
+    /// Which picture it plays in the place of: among a page's slides also which one, as a title comes round again.
+    struct Spot: Hashable { var place: UUID; var title: String; var slide = 0 }
 
     private(set) var spot: Spot?
     private(set) var player: AVPlayer?
@@ -39,6 +39,24 @@ final class TrailerStage {
     func ids(_ t: TitleRef, _ app: AppModel) async -> [String] {
         if finder?.app.app !== app { finder = (Weak(app), TrailerFinder(app: app)) }
         return await finder?.finder.candidates(t) ?? []
+    }
+
+    /// What the menus found out, by profile and title.
+    private var found: [String: [String]] = [:]
+    @ObservationIgnored private var asks: Set<String> = []
+
+    /// A title's trailers for its menu: none until they were asked for, which this does.
+    func known(_ t: TitleRef, _ app: AppModel) -> [String] {
+        let key = "\(app.active?.syncId ?? "")|\(t.id)"
+        if let had = found[key] { return had }
+        if asks.insert(key).inserted {
+            Task {
+                let ids = await ids(t, app)
+                asks.remove(key)
+                if !ids.isEmpty { found[key] = ids }
+            }
+        }
+        return []
     }
 
     func forget() { loud = nil }

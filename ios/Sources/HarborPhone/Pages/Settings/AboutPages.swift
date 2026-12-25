@@ -10,7 +10,7 @@ struct StoragePage: View {
         let downloads = app.extras.downloads
         List {
             Section {
-                Button { Way.shared.tab = .library; Way.shared.steps[.library] = [Step(what: .place(.downloads))]; Way.shared.settings = nil } label: { HStack { Standing(tr("Downloads"), DownloadWords.size(DownloadsList(downloads.items).bytes)); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) } }
+                Button { Way.shared.tab = .library; Way.shared.steps[.library] = [Step(what: .place(.downloads))]; Way.shared.settings = nil } label: { HStack { Standing(tr("Downloads"), DownloadWords.size(downloads.bytes)); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) } }
                 Toggle(tr("Use mobile data"), isOn: Binding { downloads.usesMobileData } set: { downloads.usesMobileData = $0 })
             }
             Section { ForEach(KeptCache.allCases, id: \.self) { c in Standing(name(c), sizes[c].map { DownloadWords.size(Int64($0.bytes)) }) } } header: { Text(tr("Cache")) }

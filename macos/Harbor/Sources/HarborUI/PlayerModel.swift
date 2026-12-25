@@ -847,7 +847,7 @@ final class PlayerModel {
     }
 
     /// It keeps a layout of its own, which "Use my style" puts aside.
-    private var styledSubtitle: Bool {
+    var styledSubtitle: Bool {
         !["force", "strip"].contains(look.own) && ["ass", "ssa"].contains(shownCodec ?? "")
     }
 

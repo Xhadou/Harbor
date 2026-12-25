@@ -3,18 +3,68 @@ import SwiftUI
 
 /// The one model that runs. Held here and not by the view: making it reads and writes what views watch, so a view
 /// that made it would be drawn again for it, and make the next.
+///
+/// It is made only once the keychain can be read. iOS also starts the app while the phone is locked (a download is
+/// through), and one made then would find nobody signed in, no keys and no sign-ins, and act on that. The system goes
+/// on with the downloads meanwhile; when the phone is unlocked all of it is read as at any start.
 @MainActor
 @Observable
 final class Running {
-    static let shared = Running()
-    private(set) var app: AppModel { didSet { curfew = Curfew(app) } }
-    private(set) var curfew: Curfew
+    static let shared = Running(reads: { UIApplication.shared.isProtectedDataAvailable && secrets.learn() }, save: { secrets.save() }, inFront: { UIApplication.shared.applicationState != .background }) { made() }
+    private static var secrets: KeychainStore { KeychainStore(service: AppPaths.bundleId) }
 
-    private init() {
-        let first = Running.made()
-        curfew = Curfew(first)
-        app = first
+    private(set) var app: AppModel? { didSet { curfew = app.map { Curfew($0) } } }
+    private(set) var curfew: Curfew?
+    /// In front of somebody, and the keychain still gives nothing.
+    private(set) var refused = false
+
+    @ObservationIgnored private let reads: () -> Bool
+    @ObservationIgnored private let save: () -> Void
+    @ObservationIgnored private let inFront: () -> Bool
+    @ObservationIgnored private let make: () -> AppModel
+    /// What is there is another account's by now.
+    @ObservationIgnored private var turns = false
+    @ObservationIgnored private var misses = 0
+    @ObservationIgnored private var again: Task<Void, Never>?
+    @ObservationIgnored private var watches: [any NSObjectProtocol] = []
+    /// Came while there was no app to open it.
+    @ObservationIgnored private var link: URL?
+
+    init(reads: @escaping () -> Bool, save: @escaping () -> Void = {}, inFront: @escaping () -> Bool, notices: NotificationCenter = .default, make: @escaping () -> AppModel) {
+        self.reads = reads; self.save = save; self.inFront = inFront; self.make = make
+        for n in [UIApplication.protectedDataDidBecomeAvailableNotification, UIApplication.didBecomeActiveNotification] {
+            watches.append(notices.addObserver(forName: n, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.save(); self?.look(); self?.app?.watching.unlocked() } })
+        }
+        look()
     }
+
+    /// Makes what is wanted, if it can be read now.
+    func look() {
+        guard app == nil || turns else { return }
+        guard reads() else { return insist() }
+        turns = false; misses = 0; refused = false
+        let next = make()
+        withAnimation(Motion.screen) { app = next }
+        if let link { self.link = nil; next.open(link: link) }
+    }
+
+    /// Whoever looks at it doesn't lock the phone again for it to be asked anew.
+    private func insist() {
+        guard inFront(), again == nil else { return }
+        again = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard let self else { return }
+            again = nil
+            misses += 1
+            if misses == 6 {
+                Words.current = AppModel.words(Words.normalize(DefaultsStore().string("uiLanguage")))
+                withAnimation(Motion.quick) { refused = true }
+            }
+            look()
+        }
+    }
+
+    func open(_ url: URL) { if let app { app.open(link: url) } else { link = url } }
 
     private static func made() -> AppModel {
         Handover.settle()
@@ -27,12 +77,12 @@ final class Running {
 
     /// What was the other account's is put away, and everything is read anew.
     func afresh() {
-        let before = app
+        guard let before = app else { return }
         Task {
             // Before what it holds is put away under its owner.
             await before.extras.downloads.leave()
-            let next = Running.made()
-            withAnimation(Motion.screen) { app = next }
+            turns = true
+            look()
         }
     }
 }
@@ -41,22 +91,31 @@ public struct PhoneRoot: View {
     public init() {}
 
     public var body: some View {
-        let app = Running.shared.app
-        AppStage(app: app)
+        ZStack {
+            Theme.canvas.ignoresSafeArea()
+            if let app = Running.shared.app, let curfew = Running.shared.curfew { stage(app, curfew.count).transition(.opacity) } else if Running.shared.refused {
+                Nothing(symbol: "lock", title: tr("Something went wrong. Try again."), action: tr("Try again")) { Running.shared.look() }.transition(.opacity)
+            }
+        }
+        .preferredColorScheme(.dark)
+        .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
+        .onOpenURL { Running.shared.open($0) }
+    }
+
+    private func stage(_ app: AppModel, _ count: CurfewCount) -> some View {
+        AppStage(app: app, count: count)
         .id(ObjectIdentifier(app))
         .environment(app)
         .environment(\.cardLook, app.cardLook)
         .environment(\.layoutDirection, app.isRightToLeft ? .rightToLeft : .leftToRight)
         .onChange(of: app.isRightToLeft, initial: true) { _, right in System.face(right: right) }
         .environment(\.locale, Locale(identifier: app.language))
-        .foregroundStyle(Theme.ink).tint(Theme.ink).preferredColorScheme(.dark)
+        .foregroundStyle(Theme.ink).tint(Theme.ink)
         .asks(Binding { app.desk.question } set: { app.desk.question = $0 })
         .onChange(of: Doors(pins: app.center.pinsChanged, there: app.profiles.map(\.syncId), out: app.phase == .signIn), initial: true) { FaceDoor.shared.settle(app, signedIn: app.harbor.signedIn) }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .environment(\.pageWidth, width)
-        .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
         .onChange(of: app.profiles.map(\.syncId)) { app.extras.ahead.profilesChanged() }
-        .onOpenURL { app.open(link: $0) }
     }
 
     /// What Face ID's stand-ins for a PIN are checked against.
@@ -67,6 +126,7 @@ public struct PhoneRoot: View {
 /// Which page there is: the sign-in, who is watching, or everything else.
 private struct AppStage: View {
     let app: AppModel
+    let count: CurfewCount
     @State private var settled: Part
     /// How far the page that asks who is watching has opened to Home.
     @State private var open: CGFloat
@@ -77,8 +137,8 @@ private struct AppStage: View {
         init(_ p: AppModel.Phase) { self = switch p { case .signIn: .signIn; case .who, .pin: .who; case .main: .main } }
     }
 
-    init(app: AppModel) {
-        self.app = app
+    init(app: AppModel, count: CurfewCount) {
+        self.app = app; self.count = count
         let now = Part(app.phase)
         _settled = State(initialValue: now)
         _open = State(initialValue: now == .main ? 1 : 0)
@@ -93,7 +153,7 @@ private struct AppStage: View {
             if now == .signIn, let gate = app.gate { SignInPage(gate: gate).id(app.language).transition(.opacity) }
             // Another profile's are other pages: what was typed, scrolled to and laid open goes with the one who did.
             if now == .main || door {
-                CurfewDoor(app: app, count: Running.shared.curfew.count) { MainTabs().id(app.active?.syncId) }.id(app.language).allowsHitTesting(now == .main).accessibilityHidden(now != .main).transition(door ? .identity : .opacity)
+                CurfewDoor(app: app, count: count) { MainTabs().id(app.active?.syncId) }.id(app.language).allowsHitTesting(now == .main).accessibilityHidden(now != .main).transition(door ? .identity : .opacity)
             }
             if now == .who || door { WhoPage(front: WhoOrder.front(app), pin: app.phase.pinned).modifier(Doorway(open: open)).zIndex(1).transition(door ? .identity : .opacity) }
         }

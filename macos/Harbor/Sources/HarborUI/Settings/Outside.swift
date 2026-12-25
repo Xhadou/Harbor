@@ -26,6 +26,8 @@ struct OutsideHTTP: HTTPClient {
 final class SigninSync: Sendable {
     private let vault: Vault
     private let held = Mutex<Trackers?>(nil)
+    /// Profiles whose sign-ins found the phone locked on their way.
+    private let unsent = Mutex<Set<String>>([])
 
     init(vault: Vault) { self.vault = vault }
 
@@ -44,10 +46,19 @@ final class SigninSync: Sendable {
         }
     }
 
-    private func write(_ profile: String) async {
+    /// Sends what found the phone locked. True when nothing of it is left.
+    func sendWaiting() async -> Bool {
+        for p in unsent.withLock({ all in defer { all = [] }; return all }) { await write(p, again: true) }
+        return unsent.withLock(\.isEmpty)
+    }
+
+    private func write(_ profile: String, again: Bool = false) async {
         guard let trackers else { return }
         let mine = await trackers.entries(profile), choices = await trackers.choicesOf(profile)
-        do { _ = try await vault.writeSignins(profile, mine: mine, choices: choices) } catch { log.warning("sign-ins not sent") }
+        do { _ = try await vault.writeSignins(profile, mine: mine, choices: choices) } catch {
+            log.warning("sign-ins not sent")
+            if isPhoneLocked(error) || again && mayPassLater(error) { unsent.withLock { _ = $0.insert(profile) } }
+        }
     }
 }
 

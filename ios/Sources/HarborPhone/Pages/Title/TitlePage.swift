@@ -80,7 +80,9 @@ struct TitlePage: View {
                     .font(.subheadline.weight(.medium)).foregroundStyle(.white.opacity(0.72)).multilineTextAlignment(.center).lineLimit(type.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.75).contentTransition(.opacity)
                     // Any larger, the name would be pushed under the bar.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                if !failed { main.overlay(alignment: .topTrailing) { TrailerSign(spot: spot).offset(x: 14, y: type.isAccessibilitySize ? -150 : -84) } }
+                    // Over the end of the line, which may be as wide as the page.
+                    .frame(maxWidth: .infinity).overlay(alignment: .topTrailing) { TrailerSign(spot: spot).offset(x: 14, y: -38) }
+                if !failed { main }
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }

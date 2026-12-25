@@ -42,6 +42,12 @@ final class TrackerRows {
         return out.map { var r = $0; r.title = tr(r.title); return r }
     }
 
+    /// What each of the kept rows is called.
+    func names(_ words: Words) -> [String: String] {
+        guard let p = app.active, !p.kid else { return [:] }
+        return Dictionary(kept(p).values.flatMap(\.rows).map { ($0.id, words.text($0.title)) }) { a, _ in a }
+    }
+
     /// Asks again when half an hour has passed, or for another sign-in, key or choice.
     func refresh() async {
         guard let p = app.active, !p.kid, let b = app.browse else { return }

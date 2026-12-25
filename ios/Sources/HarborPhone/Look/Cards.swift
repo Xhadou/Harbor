@@ -266,6 +266,8 @@ struct NewEpisodeCard: View {
             Divider()
             Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
             if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
+            Divider()
+            TrailerDeed(title: episode.show)
         }
         .seeksArt(of: still == nil ? episode.show : nil)
     }
@@ -299,6 +301,7 @@ struct TitleMenu: View {
             }
             ShareLink(item: SharedTitle(type: title.type, id: title.id).address) { Label(tr("Share"), systemImage: "square.and.arrow.up") }
         }
+        TrailerDeed(title: title)
     }
 }
 

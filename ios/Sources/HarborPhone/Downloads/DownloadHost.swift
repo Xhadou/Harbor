@@ -9,10 +9,11 @@ final class DownloadHost {
     @ObservationIgnored private unowned let extras: Extras
     @ObservationIgnored private let place: DownloadPlace
     @ObservationIgnored let phone: PhoneFetcher
+    @ObservationIgnored fileprivate let net: DownloadNet
     @ObservationIgnored fileprivate var following: Task<Void, Never>?
 
-    init(extras: Extras, place: DownloadPlace = .own, fetcher: PhoneFetcher = .shared) {
-        self.extras = extras; self.place = place; phone = fetcher
+    init(extras: Extras, place: DownloadPlace = .own, fetcher: PhoneFetcher = .shared, net: DownloadNet = .shared) {
+        self.extras = extras; self.place = place; phone = fetcher; self.net = net
         mobile = Self.mayUseMobileData(extras.app.store)
         fetcher.silent = { [weak self] in self?.silent = $0 }
     }
@@ -37,7 +38,7 @@ final class DownloadHost {
 
     /// Asked with its owner's addons and services, so only while that profile is on, and once there is a connection.
     func mayAsk(_ d: DownloadItem) async throws -> Bool {
-        while DownloadNet.shared.way == .none {
+        while net.way == .none {
             guard extras.downloads[d.id]?.status == .downloading, !extras.downloads.resting else { return false }
             try await Task.sleep(for: .milliseconds(300))
         }
@@ -101,10 +102,27 @@ final class DownloadHost {
     func show(_ p: DownloadProgress?) {}
     /// The list couldn't be read yet: nothing is written over it.
     @ObservationIgnored private(set) var shut = false
-    func kept() -> [DownloadItem] {
-        do { let all = try place.kept(); shut = false; return all } catch { shut = true; return [] }
+    /// `now`: what was saved since, while it couldn't be.
+    func kept(besides now: [DownloadItem] = []) -> [DownloadItem] {
+        do {
+            let all = try place.kept(besides: now)
+            shut = false
+            lost = place.left(besides: all + now)
+            return all
+        } catch { shut = true; return [] }
     }
     func keep(_ all: [DownloadItem]) { if !shut { place.keep(all) } }
+
+    /// Files of a list that made no sense. Whose they were nobody knows, so only whoever the account belongs to sees their names.
+    private var lost: [LeftFile] = []
+    var left: [LeftFile] { extras.app.active.map { $0.isPrimary && !$0.kid } == true ? lost : [] }
+    func delete(_ f: LeftFile) async throws {
+        guard left.contains(f) else { return }
+        defer { lost = place.left(besides: extras.downloads.all) }
+        // As it is now: a download may stand for some of it since the list was read.
+        for file in place.left(besides: extras.downloads.all).first(where: { $0.name == f.name })?.files ?? [] { try await phone.delete(file, playing: nil, inUse: [], expected: nil) }
+        place.forgetAside(besides: extras.downloads.all)
+    }
 
     /// Counts what was asked for, for the tap that is felt.
     fileprivate(set) var asked = 0
@@ -122,6 +140,13 @@ final class DownloadHost {
 }
 
 extension DownloadCenter {
+    /// Files with no more to them than a name (`LeftFile`).
+    var left: [LeftFile] { host.left }
+    func delete(_ f: LeftFile) { Task { do { try await host.delete(f) } catch { complain(error) } } }
+
+    /// What the profile's downloads take up here.
+    var bytes: Int64 { DownloadsList(items).bytes + left.reduce(0) { $0 + $1.bytes } }
+
     /// Whether films are saved over the mobile network as well, for this page and Settings'.
     var usesMobileData: Bool {
         get { host.mobile }
@@ -132,7 +157,7 @@ extension DownloadCenter {
     func isSilent(_ d: DownloadItem) -> Bool { d.status == .downloading && host.silent.contains(d.id) }
 
     /// Why what is under way doesn't come for now.
-    var waits: DownloadNet.Wait? { DownloadNet.wait(DownloadNet.shared.way, mobile: usesMobileData) }
+    var waits: DownloadNet.Wait? { DownloadNet.wait(host.net.way, mobile: usesMobileData) }
 
     /// Felt under the finger that asked for it.
     var asked: Int { host.asked }
@@ -151,7 +176,7 @@ extension DownloadCenter {
 
     /// The list, once the phone lets it be read.
     func readAgain() {
-        let late = host.kept()
+        let late = host.kept(besides: all)
         if !host.shut { take(late) }
     }
 
@@ -164,7 +189,8 @@ extension DownloadCenter {
             var stopping: Task<Void, Never>?
             for await now in Observations({ app.map { Standing(signedIn: $0.phase != .signIn, who: $0.active?.syncId, roster: Set($0.profiles.map(\.syncId))) } }) {
                 guard let self, let now else { return }
-                guard now.signedIn else { stopping = Task { await stopAll() }; continue }
+                // Truly nobody: the app isn't made before the keychain can be read (`Running`).
+                guard now.signedIn else { stopping = Task { await stopAll(); await host.phone.stopAll() }; continue }
                 await stopping?.value
                 stopping = nil
                 resting = false

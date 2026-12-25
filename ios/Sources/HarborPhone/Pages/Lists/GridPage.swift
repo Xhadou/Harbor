@@ -173,7 +173,7 @@ private struct CataloguePage: View {
 }
 
 /// Everything of a genre, a language, a studio: what stands out in it, in rows, or narrowed to one grid.
-private struct FilterPage: View {
+struct FilterPage: View {
     let session: BrowseSession
     /// Films or shows a PIN holds aren't here, nor is there a switch to them.
     let held: Set<Place>
@@ -220,8 +220,7 @@ private struct FilterPage: View {
 
     var body: some View {
         let around = session.around(asked, kind), feed = feeds[kind]
-        // Whether the picture's title is an anime isn't known.
-        let head = kinds.isEmpty || held.contains(.anime) ? nil : around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
+        let head = held.contains(.anime) ? (asked.hasFacts ? feed.flatMap { Self.pictured($0.rows, held) } : nil) : kinds.isEmpty ? nil : around.head.flatMap { h in h.pictured.map { TitleRef(id: "tmdb:\(kind):\($0)", type: kind == "movie" ? "movie" : "series", name: name, background: h.backdrop) } }
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(ListWords.line(asked, kind: kind, name: name)).font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset)
@@ -252,6 +251,12 @@ private struct FilterPage: View {
             narrowed = next
         }
         .onChange(of: state) { narrowed?.follow(state) }
+    }
+
+    /// The head picture's title with Anime held: whether the usual one is an anime isn't said, and none in the rows is.
+    static func pictured(_ rows: [FeedModel.Row], _ held: Set<Place>) -> TitleRef? {
+        for r in rows { if let t = r.shown.first(where: { $0.backdrop != nil && !$0.held(by: held) }) { return t } }
+        return nil
     }
 
     @ViewBuilder private func rows(_ feed: FeedModel) -> some View {
