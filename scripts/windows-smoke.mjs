@@ -10,7 +10,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const LIMIT_MS = 90_000;
+const LIMIT_MS = 150_000;
 const PLAYING = [
   "play",
   "resize",
@@ -19,6 +19,19 @@ const PLAYING = [
   "fullscreen",
   "leave-fullscreen",
   "restore",
+  "picture-in-picture",
+  "leave-picture-in-picture",
+];
+// What is tried with the pointer. Close comes last and has to end Harbor by itself.
+export const CHECKS = [
+  "shell-over-video",
+  "maximise-button",
+  "restore-button",
+  "drag",
+  "double-click",
+  "double-click-back",
+  "edge-resize",
+  "minimise-button",
 ];
 
 // What each fault must be caught by, in every step that plays.
@@ -30,6 +43,7 @@ export const FAULTS = {
 /** What is wrong with one step in which the video plays. */
 function problemsOf(step) {
   const problems = [];
+  if (!step.uncovered) problems.push("another window covers Harbor");
   if (!["gpu", "gpu-next"].includes(step.vo)) problems.push(`video output is ${step.vo}`);
   if (step.frameMean < 20) problems.push("nothing but black in the middle");
   else if (step.frameSpread < 10) problems.push("one flat colour in the middle");
@@ -42,7 +56,7 @@ function problemsOf(step) {
 }
 
 /** Everything wrong with a run, as "step: problem". An empty list is a pass. */
-export function judge({ screen, steps, error }) {
+export function judge({ screen, steps, checks, error }) {
   const problems = error ? [`run: ${error}`] : [];
   const named = new Map(steps.map((step) => [step.step, step]));
   let last = 0;
@@ -68,11 +82,25 @@ export function judge({ screen, steps, error }) {
   expect(size("leave-fullscreen") === size("resize"), "leave-fullscreen: another size than before");
   expect(size("restore") === size("resize"), "restore: another size than before");
 
+  expect(
+    size("picture-in-picture") !== size("restore"),
+    "picture-in-picture: the window kept its size",
+  );
+  expect(
+    size("leave-picture-in-picture") === size("restore"),
+    "leave-picture-in-picture: another size than before",
+  );
+
   const stop = named.get("stop");
   if (!stop) problems.push("stop: missing");
   else {
+    expect(stop.uncovered, "stop: another window covers Harbor");
     expect(stop.frameMean < 5, "stop: the picture is still there");
     expect(stop.controlsVisible, "stop: the page is gone");
+  }
+  for (const name of CHECKS) {
+    const check = checks.find((one) => one.name === name);
+    expect(check?.ok, `${name}: ${check?.detail ?? "missing"}`);
   }
   return problems;
 }
@@ -120,6 +148,7 @@ async function main() {
   const report = JSON.parse(readFileSync(join(out, "result.json"), "utf8"));
   console.log("screen", report.screen?.join("x"));
   console.table(report.steps);
+  console.table(report.checks);
   const problems = judge(report);
   for (const problem of problems) console.log(`- ${problem}`);
   if (fault) {

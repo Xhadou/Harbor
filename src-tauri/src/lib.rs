@@ -45,6 +45,9 @@ mod thumb_cache;
 mod torrent_engine;
 mod transcode;
 mod web_server;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod window_rect;
 
 // Desktop-only. Each of these either drives a window, drives a tray or menu,
 // links libmpv, or exists purely to serve one of those. `desktop` is a cfg
@@ -107,6 +110,9 @@ mod mac_native;
 mod media_controls;
 #[cfg(windows)]
 mod media_controls_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod media_panel_win;
 #[cfg(desktop)]
 mod modal_overlay;
 #[cfg(desktop)]
@@ -117,6 +123,14 @@ mod mpv_preload;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod mpv_resume_win;
+#[cfg(windows)]
+mod mpv_session_win;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod awake;
+#[cfg(all(desktop, any(windows, test)))]
+#[cfg_attr(not(windows), allow(dead_code))]
+mod picture_watch;
 #[cfg(all(desktop, any(windows, test)))]
 #[cfg_attr(not(windows), allow(dead_code))]
 mod mpv_window_win;
@@ -130,6 +144,8 @@ mod cursor_mac;
 mod pip_mac;
 #[cfg(desktop)]
 mod pip_window;
+#[cfg(windows)]
+mod pip_win;
 #[cfg(windows)]
 mod pip_window_win;
 #[cfg(desktop)]
@@ -223,6 +239,8 @@ fn harbor_flush_done() {
 fn harbor_page_started(window: tauri::WebviewWindow) {
     if window.label() == "main" {
         let _ = window.show();
+        #[cfg(windows)]
+        windows_shell::closing::page_started(tauri::Manager::app_handle(&window));
     }
 }
 
@@ -442,6 +460,10 @@ pub fn run() {
     #[cfg(not(debug_assertions))]
     let app_builder = app_builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
         use tauri::{Emitter, Manager};
+        #[cfg(windows)]
+        if windows_shell::closing::keep_for_next(&args) {
+            return;
+        }
         if let Some(w) = app.get_webview_window("main") {
             let _ = w.show();
             let _ = w.unminimize();
@@ -883,6 +905,8 @@ pub fn run() {
             }
             if matches!(event, tauri::RunEvent::Exit) {
                 shutdown_services(app_handle);
+                #[cfg(windows)]
+                windows_shell::closing::open_again();
             }
         });
 }

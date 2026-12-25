@@ -96,6 +96,19 @@ test("a video paused behind another window doesn't start from the media keys", a
   assert.equal(h.mediaKeyGate(), true);
 });
 
+test("a click in the media panel starts a paused video from behind, but not one that is gone", async () => {
+  const h = fixture();
+  h.start();
+  await settle();
+  h.updateMediaControls(false, "Film", "", null, 180, 13);
+  h.focus(false);
+  assert.equal(h.mediaKeyGate(), false);
+  assert.equal(h.mediaKeyGate(true), true);
+  h.advance();
+  h.clearMediaControls();
+  assert.equal(h.mediaKeyGate(true), false);
+});
+
 test("a playing video answers the media keys from behind, and stays on the card once paused", async () => {
   const h = fixture();
   h.start();

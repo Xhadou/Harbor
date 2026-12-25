@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { addDesktopEditionArgs } from "../scripts/tauri-args.mjs";
-import { caught, FAULTS, judge } from "../scripts/windows-smoke.mjs";
+import { caught, CHECKS, FAULTS, judge } from "../scripts/windows-smoke.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), "utf8");
@@ -17,8 +17,15 @@ function goodRun() {
     "fullscreen",
     "leave-fullscreen",
     "restore",
+    "picture-in-picture",
+    "leave-picture-in-picture",
   ];
-  const sizes = { play: [1200, 700], maximise: [1920, 1040], fullscreen: [1920, 1080] };
+  const sizes = {
+    play: [1200, 700],
+    maximise: [1920, 1040],
+    fullscreen: [1920, 1080],
+    "picture-in-picture": [480, 320],
+  };
   const steps = names.map((step, i) => {
     const [width, height] = sizes[step] ?? [1500, 850];
     return {
@@ -33,11 +40,20 @@ function goodRun() {
       frameSpread: 60,
       frameMotion: 8,
       controlsVisible: true,
+      uncovered: true,
       greenEdges: 4,
     };
   });
-  steps.push({ step: "stop", timePos: null, vo: null, frameMean: 0, controlsVisible: true });
-  return { screen: [1920, 1080], steps, error: null };
+  steps.push({
+    step: "stop",
+    timePos: null,
+    vo: null,
+    frameMean: 0,
+    controlsVisible: true,
+    uncovered: true,
+  });
+  const checks = CHECKS.map((name) => ({ name, ok: true, detail: "" }));
+  return { screen: [1920, 1080], steps, checks, error: null };
 }
 
 const spoiled = (change) => {
@@ -70,6 +86,27 @@ test("a frozen, flat, misplaced or unaccelerated picture fails", () => {
     { timePos: null },
   ]) {
     assert.notEqual(spoiled(change).length, 0, JSON.stringify(change));
+  }
+});
+
+test("a photograph with another window in it is not taken for Harbor's", () => {
+  const run = goodRun();
+  run.steps.find((step) => step.step === "restore").uncovered = false;
+  run.steps.at(-1).uncovered = false;
+  assert.deepEqual(judge(run), [
+    "restore: another window covers Harbor",
+    "stop: another window covers Harbor",
+  ]);
+});
+
+test("each thing tried with the pointer has to have worked", () => {
+  for (const [i, name] of CHECKS.entries()) {
+    const failed = goodRun();
+    failed.checks[i] = { name, ok: false, detail: "nothing happened" };
+    assert.deepEqual(judge(failed), [`${name}: nothing happened`]);
+    const missing = goodRun();
+    missing.checks.splice(i, 1);
+    assert.deepEqual(judge(missing), [`${name}: missing`]);
   }
 });
 
