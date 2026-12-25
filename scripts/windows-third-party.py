@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """The license notices and the source download for the Windows app.
 
-The Windows installer carries builds made by others: mpv, FFmpeg and yt-dlp, with some hundred
-libraries linked into them. windows-binaries.json pins those builds, windows-sources.json names
-the exact source of everything in them, and windows-licenses.json keeps their license texts, so
-that writing the notices needs no network. The Rust crates and JavaScript packages are read from
-the build, as for the Mac.
+The Windows installer carries builds made by others: mpv and FFmpeg with some hundred libraries,
+all packages of MSYS2, and yt-dlp. windows-binaries.json pins those builds, windows-sources.json
+names the exact source of everything in them, and windows-licenses.json keeps their license texts,
+so that writing the notices needs no network. The Rust crates and JavaScript packages are read
+from the build, as for the Mac.
 
   notices  --out FILE    the notices file that goes inside the installer
   source   --out FILE    the source archive attached to a release
   licenses               collects windows-licenses.json again, after windows-sources.json changed
+
+The last two unpack MSYS2's source packages, which takes Python 3.14 or later.
 """
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -39,10 +42,10 @@ BINARIES = json.loads((SCRIPTS / "windows-binaries.json").read_text(encoding="ut
 SOURCES = json.loads((SCRIPTS / "windows-sources.json").read_text(encoding="utf-8"))
 LICENSES = SCRIPTS / "windows-licenses.json"
 GPL = ROOT / "src/assets/licenses/GPL-3.0-or-later.txt"
-SHIPPED = {
-    "mpv": "libmpv-2.dll, mpv.exe",
-    "ffmpeg": f"ffmpeg.exe, ffprobe.exe, {', '.join(BINARIES['ffmpeg']['libraries'])}",
-    "yt-dlp": "yt-dlp.exe",
+PACKAGES = {package["name"]: package for package in BINARIES["msys2"]["packages"]}
+PROGRAMS = {
+    "msys2": "mpv, FFmpeg and the libraries they share",
+    "yt-dlp": f"yt-dlp {BINARIES['yt-dlp']['version']}, and what is built into it",
 }
 TOKEN = re.compile(r"@[A-Z][A-Z0-9_]+@|<CONTACT[^>]*>")
 
@@ -61,14 +64,12 @@ def pinned_version(part: dict) -> str:
         return part["version"]
     if "tag" in part:
         return part["tag"]
-    if "revision" in part:
-        return f"r{part['revision']}"
     return f"commit {part['commit'][:12]}" if "commit" in part else f"sha256 {part['sha256'][:12]}"
 
 
 def every_part() -> list[dict]:
     return sorted(
-        [*SOURCES["repositories"], *SOURCES["subversion"], *SOURCES["files"]],
+        [*SOURCES["repositories"], *SOURCES["files"]],
         key=lambda part: (part["name"].lower(), identity(part)),
     )
 
@@ -129,15 +130,6 @@ def digest_of(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:8]
 
 
-def tree_digest(folder: Path) -> str:
-    """One SHA-256 over the names and contents of a folder, for sources that have no commit."""
-    total = hashlib.sha256()
-    for path in sorted(folder.rglob("*"), key=lambda p: p.relative_to(folder).as_posix()):
-        if path.is_file():
-            content = hashlib.sha256(path.read_bytes()).hexdigest()
-            total.update(f"{content}  {path.relative_to(folder).as_posix()}\n".encode())
-    return total.hexdigest()
-
 
 # ---------------------------------------------------------------- fetching
 
@@ -177,27 +169,6 @@ def repository(repo: str, commit: str, paths: list[str] | None = None) -> Path:
     return folder
 
 
-def subversion(part: dict) -> Path:
-    folder = CACHE / "svn" / f"{part['name']}-{part['revision']}"
-    if not folder.is_dir():
-        if not shutil.which("svn"):
-            sys.exit(f"[third-party] {part['name']} is kept in Subversion: install svn")
-        folder.parent.mkdir(parents=True, exist_ok=True)
-        work = Path(tempfile.mkdtemp(dir=folder.parent))
-        # A server open to everyone can still ask for a name; its recipe gives this one.
-        anonymous = ["--username", part["username"], "--password", "", "--no-auth-cache"] if "username" in part else []
-        subprocess.run(
-            ["svn", "export", "--quiet", "--force", "--non-interactive", "--ignore-keywords",
-             "--native-eol", "LF", *anonymous, f"{part['url']}@{part['revision']}", str(work)],
-            check=True,
-        )  # fmt: skip
-        os.replace(work, folder)
-    if tree_digest(folder) != part["sha256"]:
-        shutil.rmtree(folder)
-        sys.exit(f"[third-party] checksum mismatch for {part['url']}@{part['revision']}")
-    return folder
-
-
 def pieces(part: dict) -> list[tuple[str, str, str, list[str] | None]]:
     """(folder inside the component, repository, commit, paths): the component, then its submodules."""
     return [
@@ -223,9 +194,40 @@ def fetch_repositories() -> None:
         sys.exit("[third-party] could not fetch:\n" + "\n".join(failures))
 
 
+def archives_in(path: Path):
+    """The archives an MSYS2 source package holds beside its recipe and patches, opened in turn."""
+    with tarfile.open(path) as package:
+        for member in package:
+            if member.isreg() and member.name.count("/") == 1 and not member.name.endswith((".sig", ".asc", ".sign")):
+                with contextlib.suppress(tarfile.ReadError), tarfile.open(fileobj=package.extractfile(member)) as tar:
+                    yield tar
+
+
+def cargo_files(part: dict) -> dict[str, str]:
+    """The Cargo.lock and every Cargo.toml in a component, by their paths."""
+
+    def wanted(name: str) -> bool:
+        return name == part["cargo"]["lock"] or name.endswith("Cargo.toml")
+
+    out = {}
+    if "repo" in part:
+        for prefix, repo, commit, paths in pieces(part):
+            folder = repository(repo, commit, paths)
+            listed = git(folder, "ls-tree", "-r", "--name-only", commit, "--", *(paths or []), text=True).stdout
+            for name in listed.splitlines():
+                if wanted(path := "/".join(filter(None, [prefix, name]))):
+                    out[path] = git(folder, "show", f"{commit}:{name}", text=True, encoding="utf-8").stdout
+        return out
+    for tar in archives_in(shared.download(part["url"], part["sha256"])):
+        for member in tar:
+            name = member.name.removeprefix("./").split("/", 1)[-1]
+            if member.isreg() and wanted(name):
+                out[name] = tar.extractfile(member).read().decode()
+    return out
+
+
 def lock_of(part: dict) -> str:
-    folder = repository(part["repo"], part["commit"], part.get("paths"))
-    return git(folder, "show", f"{part['commit']}:{part['cargo']['lock']}", text=True, encoding="utf-8").stdout
+    return cargo_files(part)[part["cargo"]["lock"]]
 
 
 def crate(name: str, version: str, checksum: str) -> Path:
@@ -234,15 +236,13 @@ def crate(name: str, version: str, checksum: str) -> Path:
 
 def linked_crates(part: dict) -> list[tuple[str, str, str, Path]]:
     """(name, version, license, file) for the crates built into a component."""
-    lock = lock_of(part)
-    folder, commit = repository(part["repo"], part["commit"], part.get("paths")), part["commit"]
+    files = cargo_files(part)
+    lock = files.pop(part["cargo"]["lock"])
     checksums = {(name, version): checksum for name, version, checksum in crates_in(lock)}
     own = {}
-    listed = git(folder, "ls-tree", "-r", "--name-only", commit, "--", *part.get("paths", []), text=True).stdout
-    for name in listed.splitlines():
-        if name.endswith("Cargo.toml"):
-            manifest = tomllib.loads(git(folder, "show", f"{commit}:{name}", text=True, encoding="utf-8").stdout)
-            own[manifest.get("package", {}).get("name")] = manifest
+    for content in files.values():
+        manifest = tomllib.loads(content)
+        own[manifest.get("package", {}).get("name")] = manifest
     published = {}
 
     def manifest_of(package: dict) -> dict:
@@ -283,10 +283,9 @@ def add_folders(out: tarfile.TarFile, source: Path, commit: str, paths: list[str
 
 def packed_repository(part: dict) -> Path:
     """The component at its commit, with the submodules its build uses in their places."""
-    path = CACHE / f"{digest_of(pieces(part) + part.get('without', []))}-{identity(part)}.tar.gz"
+    path = CACHE / f"{digest_of(pieces(part))}-{identity(part)}.tar.gz"
     if path.is_file():
         return path
-    left_out = tuple(f"{identity(part)}/{folder}/" for folder in part.get("without", []))
     with tarfile.open(f"{path}.part", "w:gz", compresslevel=6) as out:
         for folder, repo, commit, paths in pieces(part):
             prefix = "/".join(filter(None, [identity(part), folder])) + "/"
@@ -300,8 +299,7 @@ def packed_repository(part: dict) -> Path:
                 raw.seek(0)
                 with tarfile.open(fileobj=raw) as tar:
                     for member in tar:
-                        if not f"{member.name}/".startswith(left_out):
-                            out.addfile(member, tar.extractfile(member) if member.isreg() else None)
+                        out.addfile(member, tar.extractfile(member) if member.isreg() else None)
     os.replace(f"{path}.part", path)
     return path
 
@@ -333,14 +331,42 @@ def texts_at(part: dict, folder: str, commit: str, repo: str, paths: list[str] |
     return [notice_in(name, git(where, "show", f"{commit}:{name}").stdout) for name in found]
 
 
-def texts_in_tar(path: Path, wanted: list[str]) -> list[str]:
+def texts_in_tar(tar: tarfile.TarFile, wanted: list[str]) -> list[str]:
     out = []
-    with tarfile.open(path) as tar:
-        for member in tar:
-            name = member.name.removeprefix("./").split("/", 1)[-1]
-            if member.isreg() and (name in wanted or shared.LICENSE_NAME.match(name.split("/")[0])):
-                out.append(notice_in(name, tar.extractfile(member).read()))
+    for member in tar:
+        name = member.name.removeprefix("./").split("/", 1)[-1]
+        if member.isreg() and (name in wanted or shared.LICENSE_NAME.match(name.split("/")[0])):
+            out.append(notice_in(name, tar.extractfile(member).read()))
     return out
+
+
+def texts_in_clones(path: Path, wanted: list[str]) -> list[str]:
+    """The license files of the Git repositories an MSYS2 source package holds in place of an archive."""
+    out = []
+    with tempfile.TemporaryDirectory() as folder:
+        with tarfile.open(path) as package:
+            package.extractall(folder, filter="data")
+        for clone in Path(folder).glob("*/*/HEAD"):
+            listed = git(clone.parent, "ls-tree", "--name-only", "HEAD", text=True).stdout
+            for name in [*filter(shared.LICENSE_NAME.match, listed.splitlines()), *wanted]:
+                out.append(notice_in(name, git(clone.parent, "cat-file", "blob", f"HEAD:{name}").stdout))
+    return out
+
+
+def texts_in_download(part: dict) -> list[str]:
+    path = shared.download(part["url"], part["sha256"])
+    if not path.name.endswith(".src.tar.zst"):
+        with tarfile.open(path) as tar:
+            return texts_in_tar(tar, part.get("texts", []))
+    out = [text for tar in archives_in(path) for text in texts_in_tar(tar, part.get("texts", []))]
+    for name in part.get("packages", []):
+        package = PACKAGES[name]
+        url = f"{BINARIES['msys2']['repository']}{name}-{package['version']}-any.pkg.tar.zst"
+        with tarfile.open(shared.download(url, package["sha256"])) as tar:
+            for member in tar:
+                if member.isreg() and "/share/licenses/" in member.name:
+                    out.append(tar.extractfile(member).read().decode("utf-8", errors="replace"))
+    return out or texts_in_clones(path, part.get("texts", []))
 
 
 def tidy(text: str) -> str:
@@ -366,19 +392,16 @@ def write_licenses() -> None:
             continue
         if "repo" in part:
             raw = [text for folder, repo, commit, paths in pieces(part) for text in texts_at(part, folder, commit, repo, paths)]
-        elif "revision" in part:
-            folder = subversion(part)
-            raw = shared.texts_in(folder) + [notice_in(name, (folder / name).read_bytes()) for name in part.get("texts", [])]
         else:
-            raw = texts_in_tar(shared.download(part["url"], part["sha256"]), part.get("texts", []))
+            raw = texts_in_download(part)
         of[identity(part)] = kept(raw)
-        if not raw and "license-from" not in part:
+        if not raw:
             sys.exit(f"[third-party] found no license text for {identity(part)}; name its file under \"texts\"")
         if "cargo" in part:
-            crates[identity(part)] = [
-                [name, version, license_name, kept(texts_in_tar(path, []))]
-                for name, version, license_name, path in linked_crates(part)
-            ]
+            crates[identity(part)] = []
+            for name, version, license_name, path in linked_crates(part):
+                with tarfile.open(path) as tar:
+                    crates[identity(part)].append([name, version, license_name, kept(texts_in_tar(tar, []))])
     found = {"of": of, "crates": crates, "texts": dict(sorted(texts.items()))}
     body = json.dumps(found, indent=1, ensure_ascii=False)
     LICENSES.write_text(body + "\n", encoding="utf-8", newline="\n")
@@ -407,26 +430,34 @@ def write_notices(out: Path) -> None:
         "It comes with NO WARRANTY, to the extent the law allows. You may copy, change and share it\n"
         "under that license, whose full text is below.\n\n"
         "SOURCE CODE. The matching source is offered for download, at no charge, beside the app:\n\n"
-        f"  {REPO}/releases/tag/v{v}\n\n"
-        f"  - Harbor itself: the tag v{v} ({REPO}/tree/v{v}), with the scripts that build it\n"
+        f"  {REPO}/releases/tag/{release_tag(v)}\n\n"
+        f"  - Harbor itself: the tag {release_tag(v)} ({REPO}/tree/{release_tag(v)}),\n"
+        "    with the scripts that build it\n"
         "  - mpv, FFmpeg, yt-dlp and what is built into them, the Rust crates and the JavaScript\n"
         f"    packages: {source_root(v)}.tar on that page\n",
     ]
     texts: dict[str, list[str]] = {}
-    for key, title in (("mpv", "mpv"), ("ffmpeg", "FFmpeg"), ("yt-dlp", "yt-dlp")):
-        build = BINARIES[key]
-        parts.append(rule(f"{title} {build['version']}, and what is built into it"))
-        parts.append(f"Files: {SHIPPED[key]}\nBuilt by others, and shipped unchanged: {build['page']}\n\n")
+    for key, title in PROGRAMS.items():
+        parts.append(rule(title))
+        parts.append(f"Built by others, and shipped unchanged: {BINARIES[key]['page']}\n\n")
         for part in every_part():
             if key not in part["in"] or part.get("recipe"):
                 continue
             parts.append(f"{part['name']} {pinned_version(part)}  [{part['license']}]\n")
+            if files := [file for name in part.get("packages", []) for file in PACKAGES[name]["files"]]:
+                parts.append(f"  {', '.join(files)}\n")
             for text in collected["of"][identity(part)]:
                 texts.setdefault(collected["texts"][text], []).append(part["name"])
             for name, ver, license_name, keys in collected["crates"].get(identity(part), []):
                 parts.append(f"  with the crate {name} {ver}  [{license_name}]\n")
                 for text in keys:
                     texts.setdefault(collected["texts"][text], []).append(f"{name} {ver}")
+    parts.append(rule("Files in place of libraries"))
+    parts.append(
+        f"{', '.join(BINARIES['msys2']['absent'])}\n"
+        "Harbor plays no DVDs. These are files of its own, which answer mpv that there is no disc;\n"
+        "their source is scripts/windows-no-dvd.c.\n"
+    )
     parts.append(rule("Microsoft Visual C++ runtime"))
     parts.append(
         "Files: msvcp140.dll, msvcp140_1.dll, vcruntime140.dll, vcruntime140_1.dll\n"
@@ -446,19 +477,23 @@ def write_notices(out: Path) -> None:
             for text in shared.texts_in(folder):
                 texts.setdefault(tidy(text), []).append(f"{name} {ver}")
     parts += [rule("GNU General Public License, version 3"), gpl, "\n"]
+    # Before the components' own texts, some of which name a build file's @TOKEN@ themselves.
+    if left := TOKEN.findall("".join(parts)):
+        sys.exit(f"[third-party] the notices still hold placeholders: {', '.join(sorted(set(left)))}")
     parts.append(rule("Copyright notices and license texts of the components above"))
     for text, owners in texts.items():
         if text.split() != gpl.split():
             parts.append(f"\n{'-' * 80}\n{', '.join(dict.fromkeys(owners))}\n{'-' * 80}\n{text}\n")
-    written = "".join(parts)
-    if left := TOKEN.findall(written):
-        sys.exit(f"[third-party] the notices still hold placeholders: {', '.join(sorted(set(left)))}")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(written, encoding="utf-8")
+    out.write_text("".join(parts), encoding="utf-8")
     print(f"[third-party] notices -> {out}")
 
 
 # ---------------------------------------------------------------- source
+
+
+def release_tag(version: str) -> str:
+    return f"win-v{version}"
 
 
 def source_root(version: str) -> str:
@@ -470,23 +505,21 @@ def readme(version: str) -> str:
         f"Source for what is built into Harbor {version} for Windows.",
         "",
         "Harbor's own source and build scripts are at",
-        f"{REPO}/tree/v{version}.",
+        f"{REPO}/tree/{release_tag(version)}.",
         "",
-        "native/       the source of mpv, FFmpeg, yt-dlp and every library built into them, one file",
-        "              each, named after the exact commit or checksum",
-        "recipes/      the build scripts, with their patches, that made the shipped programs from it",
-        "crates/       the Rust crates that librsvg, rav1e, subrandr and Rust's own library use",
+        "native/       the source of mpv, FFmpeg, yt-dlp and every library they use, one file each. A",
+        "              .src.tar.zst is what MSYS2 built its package from: the source with the recipe",
+        "              (PKGBUILD) and the patches",
+        "recipes/      the recipe of a package whose source is here at its commit instead",
+        "crates/       the Rust crates that librsvg, rav1e, libdovi and Rust's own library use",
         "rust/         the Rust crates in Harbor itself, as published",
         "javascript/   the JavaScript packages in Harbor itself, as published",
         "windows-sources.json  where each file came from, and which program it is part of",
         "",
-        "The builds these sources belong to:",
-        "",
-        *(f"  {name} {build['version']}: {build['page']}" for name, build in BINARIES.items() if name != "note"),
-        "",
-        "mpv was built with recipes/mpv-winbuild-cmake after recipes/mpv-winbuild had applied its",
-        "patches to it; FFmpeg with recipes/ffmpeg-builds (`./makeimage.sh win64 gpl-shared 9.1`,",
-        "then `./build.sh win64 gpl-shared 9.1`); yt-dlp with the scripts in its own archive.",
+        "`makepkg-mingw` in MSYS2 builds a package from its .src.tar.zst; yt-dlp is built with the",
+        "scripts in its own archive. Harbor ships the packages of",
+        f"{BINARIES['msys2']['repository']} that windows-binaries.json names, beside",
+        f"Harbor's own scripts, and {BINARIES['yt-dlp']['page']}.",
         "",
     ]
     return "\n".join(lines)
@@ -511,14 +544,11 @@ def write_source(out: Path) -> None:
             if "repo" in part:
                 path = packed_repository(part)
                 name = f"{identity(part)}.tar.gz"
-                if "cargo" in part:
-                    crates.update(crates_in(lock_of(part)))
-            elif "revision" in part:
-                name = f"{identity(part)}.tar.gz"
-                path = shared.packed(subversion(part), name)
             else:
                 path = shared.download(part["url"], part["sha256"])
                 name = path.name.split("-", 1)[1]
+            if "cargo" in part:
+                crates.update(crates_in(lock_of(part)))
             tar.add(path, f"{root}/{folder}/{name}")
         for name, version, checksum in sorted(crates):
             tar.add(crate(name, version, checksum), f"{root}/crates/{name}-{version}.crate")

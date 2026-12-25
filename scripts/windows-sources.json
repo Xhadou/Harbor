@@ -1,1887 +1,138 @@
 {
   "note": [
-    "Everything built into the programs windows-binaries.json pins, at the exact revisions used.",
-    "mpv: zhongfly/mpv-winbuild run 51580637064 built the pinned release with shinchiro/mpv-winbuild-cmake. Run 46059189341 (2026-11-27) had cloned every library afresh; the 38 runs from there to the release each printed the branch heads they moved to. A library no run moved is still at the head its branch had at that first clone, by the push times GitHub keeps. curl is one of those: the recipe never updates it.",
-    "ffmpeg: the recipe itself pins every library (scripts.d), so its commit at the release tag names them all. The GCC and Rust versions are the ones written into the DLLs.",
+    "The source of everything that others built for the Windows app, at the exact revisions used.",
+    "msys2: the source package of each MSYS2 package that windows-binaries.json names, and of those with code built into them that leaves no file of its own (shaderc, libplacebo, FFmpeg), at the versions each package's .BUILDINFO lists. scripts/update-windows-pins.mjs writes these.",
+    "The source packages of whisper.cpp and the AMF headers hold the whole history of their projects, so here are the one commit used and, for whisper.cpp, the recipe.",
+    "librsvg's recipe moves windows-sys from 0.61.2 to 0.60.2, which brings two more crates; all three stand beside it.",
+    "rust-std: Rust's own library as built into librsvg, rav1e and libdovi, one for each version of Rust they were built with.",
     "yt-dlp: the versions its release pins in bundle/requirements; its THIRD_PARTY_LICENSES.txt covers Python and the other permissively licensed parts of yt-dlp.exe.",
-    "\"paths\" names the only folders of a huge repository that are used, \"without\" the folders of test recordings left out."
+    "\"paths\" names the only folders of a huge repository that are used."
   ],
   "repositories": [
     {
-      "name": "amf-headers",
+      "name": "rust-std",
+      "version": "1.87.0",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "repo": "https://github.com/rust-lang/rust.git",
+      "commit": "17067e9ac6d7ecb70e50f92c1944e545188d2359",
+      "paths": [
+        "library",
+        "COPYRIGHT",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "submodules": [
+        {
+          "path": "library/backtrace",
+          "repo": "https://github.com/rust-lang/backtrace-rs.git",
+          "commit": "9d2c34e7e63afe1e71c333b247065e3b7ba4d883"
+        },
+        {
+          "path": "library/stdarch",
+          "repo": "https://github.com/rust-lang/stdarch.git",
+          "commit": "9426bb56586c6ae4095a2dcbd66c570253e6fb32"
+        }
+      ],
+      "cargo": {
+        "lock": "library/Cargo.lock",
+        "root": "std"
+      }
+    },
+    {
+      "name": "rust-std",
+      "version": "1.97.0",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "repo": "https://github.com/rust-lang/rust.git",
+      "commit": "2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+      "paths": [
+        "library",
+        "COPYRIGHT",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "submodules": [
+        {
+          "path": "library/backtrace",
+          "repo": "https://github.com/rust-lang/backtrace-rs.git",
+          "commit": "28ec93b503bf0410745bc3d571bf3dc1caac3019"
+        }
+      ],
+      "cargo": {
+        "lock": "library/Cargo.lock",
+        "root": "std"
+      }
+    },
+    {
+      "name": "rust-std",
+      "version": "1.100.1",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "repo": "https://github.com/rust-lang/rust.git",
+      "commit": "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+      "paths": [
+        "library",
+        "COPYRIGHT",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "submodules": [
+        {
+          "path": "library/backtrace",
+          "repo": "https://github.com/rust-lang/backtrace-rs.git",
+          "commit": "d902726a1dcdc1e1c66f73d1162181b5423c645b"
+        }
+      ],
+      "cargo": {
+        "lock": "library/Cargo.lock",
+        "root": "std"
+      }
+    },
+    {
+      "name": "whisper.cpp",
+      "version": "1~1.9.6.r305.gc331e9ca3-1",
       "license": "MIT",
       "in": [
-        "mpv",
-        "ffmpeg"
+        "msys2"
+      ],
+      "repo": "https://github.com/ggml-org/whisper.cpp.git",
+      "commit": "c331e9ca30b539cb5104150cabd654b6d6cd011c",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-whisper.cpp"
+      ]
+    },
+    {
+      "name": "whisper.cpp-package",
+      "in": [
+        "msys2"
+      ],
+      "recipe": true,
+      "repo": "https://github.com/msys2/MINGW-packages.git",
+      "commit": "1393f2080099ff1097cd09c42cadaaf847ba5816",
+      "paths": [
+        "mingw-w64-whisper.cpp"
+      ]
+    },
+    {
+      "name": "amf-headers",
+      "version": "1.5.3-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
       ],
       "repo": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
       "commit": "57ee0cfb0e1a08d9041f77435653794c1b012be0",
       "paths": [
-        "LICENSE.txt",
-        "amf/public/include"
+        "amf/public/include",
+        "LICENSE.txt"
       ]
-    },
-    {
-      "name": "angle-headers",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/google/angle.git",
-      "commit": "21308bf0c1fd6f65095e5017a05a8ac0701dc2b8",
-      "paths": [
-        "include",
-        "LICENSE"
-      ]
-    },
-    {
-      "name": "aom",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://aomedia.googlesource.com/aom",
-      "commit": "aac27b8f291ed449fac576bcce0ad0ca189be851"
-    },
-    {
-      "name": "aom",
-      "license": "BSD-2-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://aomedia.googlesource.com/aom",
-      "commit": "e0998479b3383b3e7f1cc62b5d8d44594e99287e"
-    },
-    {
-      "name": "aribb24",
-      "license": "LGPL-2.1-or-later (its license file is version 3)",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/nkoriyama/aribb24.git",
-      "commit": "5e9be272f96e00f15a2f3c5f8ba7e124862aec38"
-    },
-    {
-      "name": "avisynth",
-      "license": "GPL-2.0-or-later WITH AviSynth exception",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/AviSynth/AviSynthPlus.git",
-      "commit": "21fdc997f9724b994896ba5520ddf64d677976b3",
-      "texts": [
-        "avs_core/include/avisynth.h"
-      ]
-    },
-    {
-      "name": "avisynth",
-      "license": "GPL-2.0-or-later WITH AviSynth exception",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/AviSynth/AviSynthPlus.git",
-      "commit": "5da089a5889a69ebacc25139c7718b4ab12f3cfb",
-      "texts": [
-        "avs_core/include/avisynth.h"
-      ]
-    },
-    {
-      "name": "brotli",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/google/brotli.git",
-      "commit": "3dce8720b74194027c7b4cf42dee5bd159786df5"
-    },
-    {
-      "name": "brotli",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/google/brotli.git",
-      "commit": "eb91887887564007363be8e098a1809bae3967b0"
-    },
-    {
-      "name": "bzip2",
-      "license": "bzip2-1.0.6",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://gitlab.com/bzip2/bzip2.git",
-      "commit": "66c46b8c9436613fd81bc5d03f63a61933a4dcc3"
-    },
-    {
-      "name": "c-ares",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/c-ares/c-ares.git",
-      "commit": "1211eb61c99326d987a4deb008df8f1ccf8eebb0"
-    },
-    {
-      "name": "cairo",
-      "license": "LGPL-2.1-only OR MPL-1.1",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://gitlab.freedesktop.org/cairo/cairo.git",
-      "commit": "07adef44b00a9765e9bdb92c4e6f3772debc83c2"
-    },
-    {
-      "name": "chromaprint",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/acoustid/chromaprint.git",
-      "commit": "3b38c100022bdfb49be7797c4828a476f1621d55",
-      "texts": [
-        "src/3rdparty/kissfft/COPYING"
-      ]
-    },
-    {
-      "name": "crosstool-ng",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/crosstool-ng/crosstool-ng.git",
-      "commit": "fbb637297fef385204304f5ee32a168ea6145280",
-      "recipe": true
-    },
-    {
-      "name": "curl",
-      "license": "curl",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/curl/curl.git",
-      "commit": "23256cf755a998b633bd86b91e0c371ee29133df"
-    },
-    {
-      "name": "curl",
-      "license": "curl",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/curl/curl.git",
-      "commit": "d999cc6c6bb1f73ca60593355e522f97240317ad"
-    },
-    {
-      "name": "dav1d",
-      "license": "BSD-2-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://code.videolan.org/videolan/dav1d.git",
-      "commit": "5d6387559f488f5f5216b8d057a917979c768e2b"
-    },
-    {
-      "name": "dav1d",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/dav1d.git",
-      "commit": "6c7bee685677fd997a431302be4fea8ea4017606"
-    },
-    {
-      "name": "davs2",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/pkuvcl/davs2.git",
-      "commit": "b41cf117452e2d73d827f02d3e30aa20f1c721ac"
-    },
-    {
-      "name": "davs2",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/saindriches/davs2.git",
-      "commit": "f50435051b72c168c2b566c544e27fcff71ba61a"
-    },
-    {
-      "name": "fast_float",
-      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/fastfloat/fast_float.git",
-      "commit": "59cafef0c72a1d341484d89675eb97ef39efb370"
-    },
-    {
-      "name": "ffmpeg",
-      "license": "GPL-3.0-or-later as built; its own code is mostly LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/FFmpeg/FFmpeg.git",
-      "commit": "2e805fa820716a8576a967d7dd919cbc56bd5345",
-      "version": "N-130659-g2e805fa82"
-    },
-    {
-      "name": "ffmpeg",
-      "license": "GPL-3.0-or-later as built; its own code is mostly LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/FFmpeg/FFmpeg.git",
-      "commit": "b19b76de5528db185d0887a931957afbb16d3194",
-      "version": "n9.1-7-gb19b76de55"
-    },
-    {
-      "name": "ffmpeg-builds",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/BtbN/FFmpeg-Builds.git",
-      "commit": "c749f2e6531ef8ff4b83c5babe7af739d5243aa6",
-      "recipe": true
-    },
-    {
-      "name": "fftw",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/FFTW/fftw3.git",
-      "commit": "a7b679c528330cf6258253d6dcf5ec90552e6c93"
-    },
-    {
-      "name": "fontconfig",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
-      "commit": "170b98cfabfb988b9e83b5e2b79f57b1b0e24f7a"
-    },
-    {
-      "name": "fontconfig",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
-      "commit": "bb21be622280981392c0335fc22202fbba46d247"
-    },
-    {
-      "name": "freetype",
-      "license": "FTL OR GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/freetype/freetype.git",
-      "commit": "84255ea20269cfc0f92fd15cdfcd8afa1e7e9c8c",
-      "texts": [
-        "docs/FTL.TXT",
-        "docs/GPLv2.TXT"
-      ]
-    },
-    {
-      "name": "freetype",
-      "license": "FTL OR GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://gitlab.freedesktop.org/freetype/freetype.git",
-      "commit": "dbb00e529e69a2be629a9ef98498e4f9b188aab1",
-      "submodules": [
-        {
-          "path": "subprojects/dlg",
-          "repo": "https://github.com/nyorain/dlg.git",
-          "commit": "395ccad2c1e0daae535c4d20bb0a3f2424648e17"
-        }
-      ],
-      "texts": [
-        "docs/FTL.TXT",
-        "docs/GPLv2.TXT"
-      ]
-    },
-    {
-      "name": "frei0r",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/dyne/frei0r.git",
-      "commit": "f09dad3aeb8160244febac49589e47a1513549d4"
-    },
-    {
-      "name": "fribidi",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/fribidi/fribidi.git",
-      "commit": "15393e4937aa95bcf865d92143735746aeb654fa"
-    },
-    {
-      "name": "game-music-emu",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/libgme/game-music-emu.git",
-      "commit": "8238afd9503a59ffcec0e2685584d5ce819ad7c6"
-    },
-    {
-      "name": "gcc-runtimes",
-      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/gcc-mirror/gcc.git",
-      "commit": "78d4ac73dd391005b895a6148cd9831e28e1208b",
-      "tag": "releases/gcc-16.2.0",
-      "paths": [
-        "COPYING",
-        "COPYING.LIB",
-        "COPYING.RUNTIME",
-        "COPYING3",
-        "COPYING3.LIB",
-        "config",
-        "include",
-        "libgcc",
-        "libgomp",
-        "libstdc++-v3"
-      ],
-      "version": "16.2.0"
-    },
-    {
-      "name": "glad",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/Dav1dde/glad.git",
-      "commit": "77b3de37c6ab0bb4ceec49927e1fc8b30634f7a6"
-    },
-    {
-      "name": "glib",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/GNOME/glib.git",
-      "commit": "5cf924587ed152260d85c6ca8733546bcad5ee42",
-      "submodules": [
-        {
-          "path": "subprojects/gvdb",
-          "repo": "https://github.com/GNOME/gvdb.git",
-          "commit": "93b9891602b0428e1303ba6e94b46de6a11314f8"
-        }
-      ]
-    },
-    {
-      "name": "glslang",
-      "license": "BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/KhronosGroup/glslang.git",
-      "commit": "9ca251cdc6cc97f1e464eae7f2a5bf152ca0bcb6"
-    },
-    {
-      "name": "gmp",
-      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/BtbN/gmplib.git",
-      "commit": "f9095918ead819c0a2340232891b5acac24b8085"
-    },
-    {
-      "name": "graphengine",
-      "license": "WTFPL",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/sekrit-twc/graphengine.git",
-      "commit": "d75930072c16c4165403ddcbf40d901617daea38"
-    },
-    {
-      "name": "harfbuzz",
-      "license": "MIT-Modern-Variant",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/harfbuzz/harfbuzz.git",
-      "commit": "8b91135df759d0a43ae1774ca9a9f4d2e07eb7fd"
-    },
-    {
-      "name": "harfbuzz",
-      "license": "MIT-Modern-Variant",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/harfbuzz/harfbuzz.git",
-      "commit": "8f1a4e0634a35182e5dd04401edcf57acf5eb12e"
-    },
-    {
-      "name": "highway",
-      "license": "Apache-2.0 OR BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/google/highway.git",
-      "commit": "fd647c28e405dc590de3761544da11520ed0861e"
-    },
-    {
-      "name": "kvazaar",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/ultravideo/kvazaar.git",
-      "commit": "ec7562da7f5971f9fa3f984db358371e74bf3c7d"
-    },
-    {
-      "name": "lame",
-      "license": "LGPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://gitlab.com/shinchiro/lame.git",
-      "commit": "9a5b35c430a2e6d150d65a96c7d7acdd64962a8f"
-    },
-    {
-      "name": "lcevcdec",
-      "license": "BSD-3-Clause-Clear, with the added terms of its COPYING file",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/v-novaltd/LCEVCdec.git",
-      "commit": "e295d8438ba554bc541fb269baa9cbd567b626a8"
-    },
-    {
-      "name": "lcms2",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/mm2/Little-CMS.git",
-      "commit": "98220431139b5d71a9543fa8505e94846dc8fcdf"
-    },
-    {
-      "name": "lcms2",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/mm2/Little-CMS.git",
-      "commit": "ed288c301bd85eaabcb9e1ae0f73540c5f129e1e"
-    },
-    {
-      "name": "libarchive",
-      "license": "BSD-2-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/libarchive/libarchive.git",
-      "commit": "2d3a853910193791ca11e71784542603e17f4924"
-    },
-    {
-      "name": "libaribcaption",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/xqq/libaribcaption.git",
-      "commit": "d59c9d6403645dd7e8098b02b887a6723b15259b"
-    },
-    {
-      "name": "libaribcaption",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/xqq/libaribcaption.git",
-      "commit": "f1fb3be467dab1418a114439e2e74924d93bfbb0"
-    },
-    {
-      "name": "libass",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/libass/libass.git",
-      "commit": "21b5a54fceff49c126c201d4b51c6445287a5072"
-    },
-    {
-      "name": "libass",
-      "license": "ISC",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/libass/libass.git",
-      "commit": "cd8fce77b7d7886cee431d8a8b168779df518596"
-    },
-    {
-      "name": "libbluray",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/libbluray.git",
-      "commit": "4613535451af402c6d72665e8cd88be1b29c9158"
-    },
-    {
-      "name": "libbluray",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://code.videolan.org/videolan/libbluray.git",
-      "commit": "c0aaaab2150192aa329dd11c5531db545e5d902b"
-    },
-    {
-      "name": "libbs2b",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/alexmarsev/libbs2b.git",
-      "commit": "5ca2d59888df047f1e4b028e3a2fd5be8b5a7277"
-    },
-    {
-      "name": "libdvdcss",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/libdvdcss.git",
-      "commit": "811ce97a1d4d1c9d936f4b2707f533a9ef768251"
-    },
-    {
-      "name": "libdvdnav",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://code.videolan.org/videolan/libdvdnav.git",
-      "commit": "39e8c210d07b718779f9b5cf316219bdf3350bb3"
-    },
-    {
-      "name": "libdvdnav",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/libdvdnav.git",
-      "commit": "8147ccd35e5aae4afdd21171cf7b6b4d8f179d28"
-    },
-    {
-      "name": "libdvdread",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/libdvdread.git",
-      "commit": "0f30df53125b564ef45903714403ce0a1e6c5e9e"
-    },
-    {
-      "name": "libdvdread",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://code.videolan.org/videolan/libdvdread.git",
-      "commit": "9acbe44df417baad08c4b8d896d876d8f8bce6e8"
-    },
-    {
-      "name": "libffi",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/libffi/libffi.git",
-      "commit": "de7afe7aa9e8ab7ac36429428a7222caae1e7988"
-    },
-    {
-      "name": "libiconv",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://git.savannah.gnu.org/git/libiconv.git",
-      "commit": "baaba39736e3b498e1597bf0e5e899b1f753fb01",
-      "submodules": [
-        {
-          "path": "gnulib",
-          "repo": "https://git.savannah.gnu.org/git/gnulib.git",
-          "commit": "f9e4c24e9bf3f878a11505a8d06bec965f0fca02"
-        }
-      ]
-    },
-    {
-      "name": "libjpeg-turbo",
-      "license": "IJG AND BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/libjpeg-turbo/libjpeg-turbo.git",
-      "commit": "a09e1684e478f24a7d37b2413e4e4367b0157541",
-      "texts": [
-        "README.ijg"
-      ]
-    },
-    {
-      "name": "libjxl",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/libjxl/libjxl.git",
-      "commit": "191cf7e134add38459a460624ddb5fe7a16a176c"
-    },
-    {
-      "name": "libjxl",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/libjxl/libjxl.git",
-      "commit": "a14f4e0ff32c07cbd19eae144c850e8bbfee2261",
-      "submodules": [
-        {
-          "path": "third_party/highway",
-          "repo": "https://github.com/google/highway",
-          "commit": "457c891775a7397bdb0376bb1031e6e027af1c48"
-        }
-      ]
-    },
-    {
-      "name": "libmodplug",
-      "license": "public domain",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/Konstanty/libmodplug.git",
-      "commit": "e1930a2f23607ae1af0ed2362bcc9e49293e2fc7"
-    },
-    {
-      "name": "libmysofa",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/hoene/libmysofa.git",
-      "commit": "648eed03472e6720a1ea45d1a1f86c4efb569ff9",
-      "without": [
-        "tests"
-      ]
-    },
-    {
-      "name": "libopenmpt",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/OpenMPT/openmpt.git",
-      "commit": "ad7ba02b3fd1212e65cca02c41476af4368491ce"
-    },
-    {
-      "name": "libplacebo",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/haasn/libplacebo.git",
-      "commit": "aaafef9d3f42daadb89511a04a83f6355443abae"
-    },
-    {
-      "name": "libplacebo",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/libplacebo.git",
-      "commit": "e608e5b799b6515af2689fddbbed66ffae7b724c",
-      "submodules": [
-        {
-          "path": "3rdparty/Vulkan-Headers",
-          "repo": "https://github.com/KhronosGroup/Vulkan-Headers",
-          "commit": "74d8a6cb930c68ef617b202c3ff3c59d919e086b"
-        },
-        {
-          "path": "3rdparty/fast_float",
-          "repo": "https://github.com/fastfloat/fast_float.git",
-          "commit": "97b54ca9e75f5303507699d27c6b4f4efe4641a1"
-        },
-        {
-          "path": "3rdparty/glad",
-          "repo": "https://github.com/Dav1dde/glad",
-          "commit": "73db193f853e2ee079bf3ca8a64aa2eaf6459043"
-        },
-        {
-          "path": "3rdparty/jinja",
-          "repo": "https://github.com/pallets/jinja",
-          "commit": "15206881c006c79667fe5154fe80c01c65410679"
-        },
-        {
-          "path": "3rdparty/markupsafe",
-          "repo": "https://github.com/pallets/markupsafe",
-          "commit": "297fc8e356e6836a62087949245d09a28e9f1b13"
-        }
-      ]
-    },
-    {
-      "name": "libpng",
-      "license": "libpng-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/glennrp/libpng.git",
-      "commit": "5408ee7a2e56555cc4b0acc4051ae241fee38cf3"
-    },
-    {
-      "name": "libpng",
-      "license": "libpng-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/glennrp/libpng.git",
-      "commit": "ee7100989ae8d66b35ba400ee489d9cfb8d72dc2"
-    },
-    {
-      "name": "libpsl",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/rockdaboot/libpsl.git",
-      "commit": "06ea770deae17bb2bd4551d3390fe2ef53826a22",
-      "submodules": [
-        {
-          "path": "list",
-          "repo": "https://github.com/publicsuffix/list",
-          "commit": "e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20"
-        }
-      ]
-    },
-    {
-      "name": "libpsl",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/rockdaboot/libpsl.git",
-      "commit": "88331dae18f1824ab033f7e77880cf65814fc21a",
-      "submodules": [
-        {
-          "path": "list",
-          "repo": "https://github.com/publicsuffix/list.git",
-          "commit": "ee4f2faaca9387a7cf3d433e68484b82c9542543"
-        }
-      ]
-    },
-    {
-      "name": "librist",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/rist/librist.git",
-      "commit": "a911bee8904d88beb1ccd3349ff9a3de1cadc1a6"
-    },
-    {
-      "name": "librsvg",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/GNOME/librsvg.git",
-      "commit": "a6ab2529560de5e17551a9ca3ed9e8a9b9bc9a2e",
-      "cargo": {
-        "lock": "Cargo.lock",
-        "root": "librsvg-c"
-      }
-    },
-    {
-      "name": "libsamplerate",
-      "license": "BSD-2-Clause",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/libsndfile/libsamplerate.git",
-      "commit": "0844c208f683527c08ea8a80acc13b398aa9c8bf"
-    },
-    {
-      "name": "libsixel",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/saitoha/libsixel.git",
-      "commit": "af12e5bc6f3f69ad83479da85ddb371420da9b17"
-    },
-    {
-      "name": "libsoxr",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://gitlab.com/shinchiro/soxr.git",
-      "commit": "945b592b70470e29f917f4de89b4281fbbd540c0"
-    },
-    {
-      "name": "libsrt",
-      "license": "MPL-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/Haivision/srt.git",
-      "commit": "23af65f7dafb0f65b80312b859f80aeece557924"
-    },
-    {
-      "name": "libsrt",
-      "license": "MPL-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/Haivision/srt.git",
-      "commit": "562958a9947b6fb08cdd5cf4a5b6698dcd7afa36"
-    },
-    {
-      "name": "libssh",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://gitlab.com/libssh/libssh-mirror.git",
-      "commit": "5138d46fd3b844d525b05938bf55a6d0d924c8d2"
-    },
-    {
-      "name": "libssh",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://gitlab.com/libssh/libssh-mirror.git",
-      "commit": "61243d661d938c8aada4983039ec05ce31822b2d"
-    },
-    {
-      "name": "libudfread",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://code.videolan.org/videolan/libudfread.git",
-      "commit": "8394f9d70c83138e87a688b65af07f4caa6119ec"
-    },
-    {
-      "name": "libudfread",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/libudfread.git",
-      "commit": "b0bc6957e7e07d5f35391f210596d9eb71cffdd9"
-    },
-    {
-      "name": "libunibreak",
-      "license": "Zlib",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/adah1972/libunibreak.git",
-      "commit": "9266fa15190eb2017476e6315b5176143a8f80b3"
-    },
-    {
-      "name": "libunibreak",
-      "license": "Zlib",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/adah1972/libunibreak.git",
-      "commit": "ff24f284a567a006c183b3507b6c650d6ec68b94"
-    },
-    {
-      "name": "libva",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/intel/libva.git",
-      "commit": "ef55beca983c7a6b0fa43ca6ae45a5a8e27a5a42"
-    },
-    {
-      "name": "libva",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/intel/libva.git",
-      "commit": "f052e984e0c8bf10784198cc311b23c567b1367f"
-    },
-    {
-      "name": "libvpl",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/intel/libvpl.git",
-      "commit": "412c5cffe3022d5ebb8a955c3b30afe7bd2e3929"
-    },
-    {
-      "name": "libvpl",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/intel/libvpl.git",
-      "commit": "ec718e8ede859f16d29c3cdeba3a3025031bc83d"
-    },
-    {
-      "name": "libvpx",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://chromium.googlesource.com/webm/libvpx.git",
-      "commit": "58d53b38c782b67b774b31a4701cfb0890aa6c40"
-    },
-    {
-      "name": "libvpx",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://chromium.googlesource.com/webm/libvpx",
-      "commit": "7e000a41a7727d5b9477dbbe5727431560d6a16c"
-    },
-    {
-      "name": "libwebp",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://chromium.googlesource.com/webm/libwebp",
-      "commit": "67b8354c37d21f36d6d5cdd027ca0bcf94d3243d"
-    },
-    {
-      "name": "libwebp",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://chromium.googlesource.com/webm/libwebp.git",
-      "commit": "7dbad401961690e1803006f638add386ac38e6c4"
-    },
-    {
-      "name": "libxml2",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/GNOME/libxml2.git",
-      "commit": "21c8223ac091b81d5914c52eb20b1b063e29cb92"
-    },
-    {
-      "name": "libxml2",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/GNOME/libxml2.git",
-      "commit": "83ef3a465137a5cbddd9a41a3f426ffb105d6510"
-    },
-    {
-      "name": "libzmq",
-      "license": "MPL-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/zeromq/libzmq.git",
-      "commit": "46493370217ac135246617fa2f6ac819d8b61bfc"
-    },
-    {
-      "name": "lilv",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/lv2/lilv.git",
-      "commit": "4b8f30055fa5cb4134a2eb45fc1555bc04289314"
-    },
-    {
-      "name": "llvm-runtimes",
-      "license": "Apache-2.0 WITH LLVM-exception",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/llvm/llvm-project.git",
-      "commit": "f4215f9f611b0561ba3e66f571e29daefa20ab89",
-      "paths": [
-        "LICENSE.TXT",
-        "cmake",
-        "runtimes",
-        "compiler-rt",
-        "libcxx",
-        "libcxxabi",
-        "libunwind"
-      ],
-      "version": "23.1.7"
-    },
-    {
-      "name": "luajit2",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/openresty/luajit2.git",
-      "commit": "c1abd73cceb8b1decb1d0a1db04103e5850b0999"
-    },
-    {
-      "name": "lv2",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/lv2/lv2.git",
-      "commit": "3c57dae600a5ad8d05acd53ee3490f7d91cb7be6"
-    },
-    {
-      "name": "mbedtls",
-      "license": "Apache-2.0 OR GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/ARMmbed/mbedtls.git",
-      "commit": "eafb4a72592addfd5ba1326caad2f3e9adef49ad",
-      "tag": "v4.3.0",
-      "submodules": [
-        {
-          "path": "framework",
-          "repo": "https://github.com/Mbed-TLS/mbedtls-framework",
-          "commit": "ced31491c5ec907a6be533512f19dc1779230ac1"
-        },
-        {
-          "path": "tf-psa-crypto",
-          "repo": "https://github.com/Mbed-TLS/TF-PSA-Crypto.git",
-          "commit": "1161f3fc92b07e4d9f88a80ea735891de20308a7"
-        },
-        {
-          "path": "tf-psa-crypto/framework",
-          "repo": "https://github.com/Mbed-TLS/mbedtls-framework",
-          "commit": "ced31491c5ec907a6be533512f19dc1779230ac1"
-        },
-        {
-          "path": "tf-psa-crypto/drivers/pqcp/mldsa-native",
-          "repo": "https://github.com/Mbed-TLS/mldsa-native",
-          "commit": "5772b4f4a0105694b1203abb582273f78fa951b7"
-        }
-      ]
-    },
-    {
-      "name": "mingw-std-threads",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/meganz/mingw-std-threads.git",
-      "commit": "c931bac289dd431f1dd30fc4a5d1a7be36668073"
-    },
-    {
-      "name": "mingw-w64",
-      "license": "ZPL-2.1 and other permissive terms",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://git.code.sf.net/p/mingw-w64/mingw-w64.git",
-      "commit": "41eb042358a52011b35350392130dcdc94a8ead8"
-    },
-    {
-      "name": "mingw-w64",
-      "license": "ZPL-2.1 and other permissive terms",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/mingw-w64/mingw-w64.git",
-      "commit": "73d4c0c5bccccbd92eb434dedf9551865dfec7b0"
-    },
-    {
-      "name": "mpv",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/mpv-player/mpv.git",
-      "commit": "af4a2cd74959d5f734f3d772dae7362c661cf740",
-      "version": "0.42.0-303-gaf4a2cd74"
-    },
-    {
-      "name": "mpv-winbuild",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/zhongfly/mpv-winbuild.git",
-      "commit": "1379aa1e4041613cf63c2b98a0bb4faddce84128",
-      "recipe": true
-    },
-    {
-      "name": "mpv-winbuild-cmake",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/shinchiro/mpv-winbuild-cmake.git",
-      "commit": "75033c1e5b207aee88d0c44a5839331ba64dfb5d",
-      "recipe": true
-    },
-    {
-      "name": "mujs",
-      "license": "ISC",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://codeberg.org/ccxvii/mujs.git",
-      "commit": "a968144dcf3516635e3cb02d1849ccb4401d3668"
-    },
-    {
-      "name": "nghttp2",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/nghttp2/nghttp2.git",
-      "commit": "9abd276f53fe5d92642bd9cdd1209340b9abf300"
-    },
-    {
-      "name": "nghttp2",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/nghttp2/nghttp2.git",
-      "commit": "c785bf23f9d77966085ae1b32717f3e8c8d12090"
-    },
-    {
-      "name": "nghttp3",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/ngtcp2/nghttp3.git",
-      "commit": "9f2c6106d253655de74b3ac5283e5be36100c90a",
-      "submodules": [
-        {
-          "path": "lib/sfparse",
-          "repo": "https://github.com/ngtcp2/sfparse",
-          "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2"
-        }
-      ]
-    },
-    {
-      "name": "nghttp3",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/ngtcp2/nghttp3.git",
-      "commit": "e06a63ac6a0267149b480cd7fe04c8ea9a366d9e",
-      "submodules": [
-        {
-          "path": "lib/sfparse",
-          "repo": "https://github.com/ngtcp2/sfparse",
-          "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2"
-        }
-      ]
-    },
-    {
-      "name": "ngtcp2",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/ngtcp2/ngtcp2.git",
-      "commit": "560ed2ec1ecc30c853a46da203276734f86e136a"
-    },
-    {
-      "name": "ngtcp2",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/ngtcp2/ngtcp2.git",
-      "commit": "9595a0dda7990b95cc2ff728d2524d7db0a8b7f3"
-    },
-    {
-      "name": "nvcodec-headers",
-      "license": "MIT",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
-      "commit": "f2053071ea93137255b6dcf42e9b4c9e0965a44e",
-      "texts": [
-        "include/ffnvcodec/dynlink_loader.h",
-        "include/ffnvcodec/nvEncodeAPI.h"
-      ]
-    },
-    {
-      "name": "nvcodec-headers-11.1",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
-      "commit": "833faee5f7b8d3f56444347c587f4aed11ee213f",
-      "texts": [
-        "include/ffnvcodec/dynlink_loader.h",
-        "include/ffnvcodec/nvEncodeAPI.h"
-      ]
-    },
-    {
-      "name": "nvcodec-headers-13.0",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
-      "commit": "ced4f8eba3ba5dd431932cba17928f0dffdaeb2b",
-      "texts": [
-        "include/ffnvcodec/dynlink_loader.h",
-        "include/ffnvcodec/nvEncodeAPI.h"
-      ]
-    },
-    {
-      "name": "ogg",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/xiph/ogg.git",
-      "commit": "06a5e0262cdc28aa4ae6797627a783b5010440f0"
-    },
-    {
-      "name": "ogg",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/xiph/ogg.git",
-      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822"
-    },
-    {
-      "name": "openal-soft",
-      "license": "LGPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/kcat/openal-soft.git",
-      "commit": "0609c8df5848040a13d67d790ac65ed95fad265f"
-    },
-    {
-      "name": "openal-soft",
-      "license": "LGPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/kcat/openal-soft.git",
-      "commit": "a4e571f67b1a0315d31585aea88609260d7402ab"
-    },
-    {
-      "name": "openapv",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/AcademySoftwareFoundation/openapv.git",
-      "commit": "3f0291391dbb1fbc27229b2543aad4ce778b0d72",
-      "without": [
-        "test/bitstream",
-        "test/sequence"
-      ]
-    },
-    {
-      "name": "opencl-headers",
-      "license": "Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/KhronosGroup/OpenCL-Headers.git",
-      "commit": "82f60316cc142e7b21dc1d8983b26de18858fbd9"
-    },
-    {
-      "name": "opencl-icd-loader",
-      "license": "Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/KhronosGroup/OpenCL-ICD-Loader.git",
-      "commit": "d0be526adb156de7f701024acc811182c984d4c5"
-    },
-    {
-      "name": "opencore-amr",
-      "license": "Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://git.code.sf.net/p/opencore-amr/code",
-      "commit": "7dba8c32238418ce0b316a852b2224df586ca896"
-    },
-    {
-      "name": "openh264",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/cisco/openh264.git",
-      "commit": "1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
-      "without": [
-        "res"
-      ]
-    },
-    {
-      "name": "openjpeg",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/uclouvain/openjpeg.git",
-      "commit": "8314119b067c0fc77834731168daaebd379fdb12"
-    },
-    {
-      "name": "openssl",
-      "license": "Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/openssl/openssl.git",
-      "commit": "7c7d4fdd966d4b73fb65ca769f433797120854b3"
-    },
-    {
-      "name": "openssl",
-      "license": "Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/openssl/openssl.git",
-      "commit": "c8bd5a57108599ac650bbae77fcabe3109dab2e8",
-      "tag": "openssl-3.6.5"
-    },
-    {
-      "name": "opus",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/xiph/opus.git",
-      "commit": "02ba31e11009478dfde4a0604f2e56a8cefd7548"
-    },
-    {
-      "name": "opus",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/xiph/opus.git",
-      "commit": "f1afc4222aff7c5456d27581ec618ae64158fbe1"
-    },
-    {
-      "name": "pango",
-      "license": "LGPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/GNOME/pango.git",
-      "commit": "6bd640fdbdfe4d751cc17e0fff25caa6a372d303"
-    },
-    {
-      "name": "pcre2",
-      "license": "BSD-3-Clause WITH PCRE2-exception",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/PCRE2Project/pcre2.git",
-      "commit": "49d26bca00694ae940adde6d8bd056d8bfc168fa",
-      "submodules": [
-        {
-          "path": "deps/sljit",
-          "repo": "https://github.com/zherczeg/sljit.git",
-          "commit": "23d64b71b8f5fa51d774a01459770f7e1b68d371"
-        }
-      ]
-    },
-    {
-      "name": "pixman",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://gitlab.freedesktop.org/pixman/pixman.git",
-      "commit": "b88b92e512a33a222e08352e87ff90a57d33c7b5"
-    },
-    {
-      "name": "rav1e",
-      "license": "BSD-2-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/xiph/rav1e.git",
-      "commit": "31435de9d76fddd38f6dcc31d4014574cebb2092",
-      "cargo": {
-        "lock": "Cargo.lock",
-        "root": "rav1e"
-      }
-    },
-    {
-      "name": "rubberband",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/breakfastquay/rubberband.git",
-      "commit": "da48b9ac0961c3ce31b85ee3f51473e1300a86fa"
-    },
-    {
-      "name": "rubberband",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/breakfastquay/rubberband.git",
-      "commit": "e4296ac80b1170018a110bc326fd0d45a0eb27d6"
-    },
-    {
-      "name": "rust-std",
-      "license": "MIT OR Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/rust-lang/rust.git",
-      "commit": "0ef1bc386059596dada8fb65b50425aab2ea637a",
-      "paths": [
-        "library",
-        "COPYRIGHT",
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "submodules": [
-        {
-          "path": "library/backtrace",
-          "repo": "https://github.com/rust-lang/backtrace-rs.git",
-          "commit": "d902726a1dcdc1e1c66f73d1162181b5423c645b"
-        }
-      ],
-      "cargo": {
-        "lock": "library/Cargo.lock",
-        "root": "std"
-      }
-    },
-    {
-      "name": "rust-std",
-      "license": "MIT OR Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/rust-lang/rust.git",
-      "commit": "6c709eb428d472a3c3d93681c1ba37d44a1c27cf",
-      "paths": [
-        "library",
-        "COPYRIGHT",
-        "LICENSE-APACHE",
-        "LICENSE-MIT"
-      ],
-      "submodules": [
-        {
-          "path": "library/backtrace",
-          "repo": "https://github.com/rust-lang/backtrace-rs.git",
-          "commit": "d902726a1dcdc1e1c66f73d1162181b5423c645b"
-        }
-      ],
-      "cargo": {
-        "lock": "library/Cargo.lock",
-        "root": "std"
-      }
-    },
-    {
-      "name": "sdl2",
-      "license": "Zlib",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/libsdl-org/SDL.git",
-      "commit": "e6b2d02cab7a6e0948a607deeb9bcca795cc43f1"
-    },
-    {
-      "name": "sdl2",
-      "license": "Zlib",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/libsdl-org/SDL.git",
-      "commit": "fe30456e94e89ef2cab50172121bffb7f7f50830"
-    },
-    {
-      "name": "serd",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/drobilla/serd.git",
-      "commit": "b621b0bc790d1e8102d3138ead16b974ddda8432"
-    },
-    {
-      "name": "shaderc",
-      "license": "Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/google/shaderc.git",
-      "commit": "05814952134d09f8b54ae925afe578fc341cf6c1",
-      "submodules": [
-        {
-          "path": "third_party/glslang",
-          "repo": "https://github.com/KhronosGroup/glslang.git",
-          "commit": "385445a87d21d7a5c7bee2f7bef8a87850f6bf28"
-        },
-        {
-          "path": "third_party/spirv-headers",
-          "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
-          "commit": "5c6004e758e0c80185ef2cee93ae5c10fa342a5b"
-        },
-        {
-          "path": "third_party/spirv-tools",
-          "repo": "https://github.com/KhronosGroup/SPIRV-Tools.git",
-          "commit": "45d4e0402a9900af83e97fe8ed6786f4c33bf65c"
-        }
-      ]
-    },
-    {
-      "name": "shaderc",
-      "license": "Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/google/shaderc.git",
-      "commit": "3a6c74a0bd91523d55f9b7a134a5e87a353743c1"
-    },
-    {
-      "name": "snappy",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/google/snappy.git",
-      "commit": "946606459314e55d029c85f9a8c46f8809467f0f"
-    },
-    {
-      "name": "sord",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/drobilla/sord.git",
-      "commit": "4b5232bb91e7f2f1b84df384494d073fabbcd312"
-    },
-    {
-      "name": "speex",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/xiph/speex.git",
-      "commit": "09b569d1b437e5edccf3406a38714ad795e46d38"
-    },
-    {
-      "name": "spirv-cross",
-      "license": "Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/KhronosGroup/SPIRV-Cross.git",
-      "commit": "41c2648c7d1d45b9c97922af2f6ad75e26802c29"
-    },
-    {
-      "name": "spirv-cross",
-      "license": "Apache-2.0",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/KhronosGroup/SPIRV-Cross.git",
-      "commit": "57e4efcc84112abcd426dc5ec248b5339bee04f2"
-    },
-    {
-      "name": "spirv-headers",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
-      "commit": "5c6004e758e0c80185ef2cee93ae5c10fa342a5b"
-    },
-    {
-      "name": "spirv-headers",
-      "license": "MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
-      "commit": "ce4f29cd5a7b810166292fcf2bb0f7fb9918c60e"
-    },
-    {
-      "name": "spirv-tools",
-      "license": "Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/KhronosGroup/SPIRV-Tools.git",
-      "commit": "8d1dab26c05c1074957935926f234ebc7f70c0f2"
-    },
-    {
-      "name": "sratom",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/lv2/sratom.git",
-      "commit": "9e8ee84eed502e6030ce8bb49694fd28542b08fc"
-    },
-    {
-      "name": "subrandr",
-      "license": "MPL-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/afishhh/subrandr.git",
-      "commit": "caf1dc6b85ed47da45a0e33185c4fbfb1adb5616",
-      "cargo": {
-        "lock": "Cargo.lock",
-        "root": "subrandr"
-      }
-    },
-    {
-      "name": "svtav1",
-      "license": "BSD-3-Clause-Clear",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/AOMediaCodec/SVT-AV1.git",
-      "commit": "5fdf6b2f373bd96256bb6b45f892077b1b4431d9"
-    },
-    {
-      "name": "svtav1",
-      "license": "BSD-3-Clause-Clear",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/AOMediaCodec/SVT-AV1.git",
-      "commit": "997cac9ccb55ca91e763019df61d89e5981a490e"
-    },
-    {
-      "name": "theora",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/xiph/theora.git",
-      "commit": "28fd5ec77f0ad0e07a371cef1047828116f6bd8a"
-    },
-    {
-      "name": "twolame",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/njh/twolame.git",
-      "commit": "6fced852d4d5cfad58cf9dbe3ea619b08e87d398"
-    },
-    {
-      "name": "uavs3d",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/uavs3/uavs3d.git",
-      "commit": "0e20d2c291853f196c68922a264bcd8471d75b68"
-    },
-    {
-      "name": "uchardet",
-      "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://gitlab.freedesktop.org/uchardet/uchardet.git",
-      "commit": "06029ec3340cdf6bf9a6a537dafb3f39eda0560e"
-    },
-    {
-      "name": "vapoursynth",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/vapoursynth/vapoursynth.git",
-      "commit": "e0fadcc1c8977e99b11ce2e478996a867a939874",
-      "tag": "R82"
-    },
-    {
-      "name": "vapoursynth",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/vapoursynth/vapoursynth.git",
-      "commit": "e46204429041e95a881b61eedddd46c08f9a307c"
-    },
-    {
-      "name": "vid.stab",
-      "license": "LGPL-2.1-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/georgmartius/vid.stab.git",
-      "commit": "e2445c4081658318223762a696eb1c645c2d7168"
-    },
-    {
-      "name": "vmaf",
-      "license": "BSD-2-Clause-Patent",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/Netflix/vmaf.git",
-      "commit": "cf677baaa039723876fff8c2677164f25102e684"
-    },
-    {
-      "name": "vorbis",
-      "license": "BSD-3-Clause",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/xiph/vorbis.git",
-      "commit": "1b75110b5a2754ba1931d82dd83cb822b266a21d"
-    },
-    {
-      "name": "vorbis",
-      "license": "BSD-3-Clause",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/xiph/vorbis.git",
-      "commit": "c2aa86b05e981c96bf381fc6aa11cdd03eccc2fb"
-    },
-    {
-      "name": "vulkan-headers",
-      "license": "Apache-2.0 OR MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/KhronosGroup/Vulkan-Headers.git",
-      "commit": "88487f687f3100ebe1d3559a8a34d971ee85b977",
-      "tag": "v1.4.368"
-    },
-    {
-      "name": "vulkan-headers",
-      "license": "Apache-2.0 OR MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/KhronosGroup/Vulkan-Headers.git",
-      "commit": "b32b336a4e540ca06c830c48deee337b6f5bca20"
-    },
-    {
-      "name": "vulkan-loader",
-      "license": "Apache-2.0",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/KhronosGroup/Vulkan-Loader.git",
-      "commit": "b56f13ff99988510f25a1a902ad24b78baee49cf"
-    },
-    {
-      "name": "vulkan-shim-loader",
-      "license": "MIT",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/BtbN/Vulkan-Shim-Loader.git",
-      "commit": "65b3936528cd92eb4ea3de485d03f858a3850484"
-    },
-    {
-      "name": "vvenc",
-      "license": "BSD-3-Clause-Clear",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/fraunhoferhhi/vvenc.git",
-      "commit": "7804c92e133983e5d81c88d0ae642201d73ee457"
-    },
-    {
-      "name": "x264",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://code.videolan.org/videolan/x264.git",
-      "commit": "0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee"
-    },
-    {
-      "name": "x265",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/Multicorewareinc/x265.git",
-      "commit": "217c4f9b88a06513afb7ea44d55b832d6618f80c"
-    },
-    {
-      "name": "x265",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/Multicorewareinc/x265.git",
-      "commit": "39debe9af6a462ca1c6bd091cb58e05c08af96f8"
-    },
-    {
-      "name": "xavs2",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/pkuvcl/xavs2.git",
-      "commit": "eae1e8b9d12468059bdd7dee893508e470fa83d8"
-    },
-    {
-      "name": "xxhash",
-      "license": "BSD-2-Clause",
-      "in": [
-        "mpv",
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/Cyan4973/xxHash.git",
-      "commit": "2ec67caeb18ec15ae60c0853174331089acddfc0"
-    },
-    {
-      "name": "xz",
-      "license": "0BSD",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/tukaani-project/xz.git",
-      "commit": "59fe283691c0d18793e3aad43cdf45ea700a3972"
-    },
-    {
-      "name": "xz",
-      "license": "0BSD",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/tukaani-project/xz.git",
-      "commit": "f54febc540607b3bdee0a0e6793355df2a7e9f61"
     },
     {
       "name": "yt-dlp",
@@ -1896,180 +147,1452 @@
       "texts": [
         "THIRD_PARTY_LICENSES.txt"
       ]
-    },
-    {
-      "name": "zimg",
-      "license": "WTFPL",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/sekrit-twc/zimg.git",
-      "commit": "61d7ab240bcb28a8f3161d36a7d27fb1a0576167",
-      "submodules": [
-        {
-          "path": "graphengine",
-          "repo": "https://github.com/sekrit-twc/graphengine.git",
-          "commit": "d75930072c16c4165403ddcbf40d901617daea38"
-        }
-      ]
-    },
-    {
-      "name": "zimg",
-      "license": "WTFPL",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/sekrit-twc/zimg.git",
-      "commit": "67e0603271c080e22c8429856dd4a8a56587e61e",
-      "submodules": [
-        {
-          "path": "graphengine",
-          "repo": "https://github.com/sekrit-twc/graphengine.git",
-          "commit": "cb5b2ce13384ec2491f0c37256ea210034799f69"
-        }
-      ]
-    },
-    {
-      "name": "zix",
-      "license": "ISC",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/drobilla/zix.git",
-      "commit": "17d632393f5addb6fa24dda2927b96515407cca7"
-    },
-    {
-      "name": "zlib",
-      "license": "Zlib",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/madler/zlib.git",
-      "commit": "99623ef7097352da7993ba614161fd6a311e046e"
-    },
-    {
-      "name": "zlib-ng",
-      "license": "Zlib",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/zlib-ng/zlib-ng.git",
-      "commit": "172f7a72b58576ccd02ee20a2c7e423910fca826"
-    },
-    {
-      "name": "zstd",
-      "license": "BSD-3-Clause OR GPL-2.0-only",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/meta/zstd.git",
-      "commit": "9943ea1f2693dc150750b9b90ab728544431091d"
-    },
-    {
-      "name": "zstd",
-      "license": "BSD-3-Clause OR GPL-2.0-only",
-      "in": [
-        "ffmpeg"
-      ],
-      "repo": "https://github.com/facebook/zstd.git",
-      "commit": "de6359d7ea2949afa1407ed2fc2423777ebf1e23"
-    },
-    {
-      "name": "zvbi",
-      "license": "LGPL-2.0-or-later AND GPL-2.0-or-later AND BSD-2-Clause AND MIT",
-      "in": [
-        "mpv"
-      ],
-      "repo": "https://github.com/zapping-vbi/zvbi.git",
-      "commit": "a6d4b371440e1e43952b8cb2fab0050f1249e23a"
-    }
-  ],
-  "subversion": [
-    {
-      "name": "lame",
-      "license": "LGPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "url": "https://svn.code.sf.net/p/lame/svn/trunk/lame",
-      "revision": 7153,
-      "sha256": "40767fc3bbc7f0c34a32a59b75d69bcc0d31a9c642b9cca707799afbed2b6b08"
-    },
-    {
-      "name": "xvid",
-      "license": "GPL-2.0-or-later",
-      "in": [
-        "ffmpeg"
-      ],
-      "url": "https://svn.xvid.org/trunk/xvidcore",
-      "revision": 2204,
-      "username": "anonymous",
-      "sha256": "8d061631fe3ca9d6d8a586e8b5023a2b375f61e0ab07a7fd7a8e94e4daab6bf5",
-      "texts": [
-        "src/xvid.h"
-      ]
     }
   ],
   "files": [
     {
-      "name": "libiconv",
-      "license": "LGPL-2.1-or-later",
+      "name": "aom",
+      "version": "3.15.3-1",
+      "license": "BSD-2-Clause",
       "in": [
-        "mpv"
+        "msys2"
       ],
-      "url": "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.19.1.tar.gz",
-      "sha256": "9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab",
-      "version": "1.19.1"
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-aom-3.15.3-1.src.tar.zst",
+      "sha256": "a5f213d508c47c0bf0ccd013fd338614d69e8c7610e54d2e06e616ecb340d1c8",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-aom"
+      ]
     },
     {
-      "name": "libopenmpt",
-      "license": "BSD-3-Clause",
+      "name": "brotli",
+      "version": "1.2.1-2",
+      "license": "MIT",
       "in": [
-        "mpv"
+        "msys2"
       ],
-      "url": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.autotools.tar.gz",
-      "sha256": "976d259288c40cd285771f77d09eff3d02514511d5677ecfcfb53be5013317e2",
-      "version": "0.8.10"
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-brotli-1.2.1-2.src.tar.zst",
+      "sha256": "44b8240951571f703c4429b4742374dc4eb389f94351cc223efa8edd56deb304",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-brotli"
+      ]
     },
     {
-      "name": "lzo",
+      "name": "bzip2",
+      "version": "1.0.8-4",
+      "license": "custom",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-bzip2-1.0.8-4.src.tar.zst",
+      "sha256": "fd9360917314d1cbccb3cb15ed8450d1e56b8a9f733b606504aba52c52159e54",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-bzip2"
+      ]
+    },
+    {
+      "name": "cairo",
+      "version": "1.18.6-2",
+      "license": "LGPL-2.1-or-later OR MPL-1.1",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-cairo-1.18.6-2.src.tar.zst",
+      "sha256": "ff7124c2155b1169fe102a1dcba1cd7a21f69dace3adf88f1dd8f85ef7ad1e19",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-cairo"
+      ]
+    },
+    {
+      "name": "curl",
+      "version": "8.24.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-curl-8.24.0-1.src.tar.zst",
+      "sha256": "d018d9caf82229399e57e1e1abf685b37ce8196619667e0502e7ab9d34ade5ed",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-curl-winssl"
+      ]
+    },
+    {
+      "name": "dav1d",
+      "version": "1.5.5-1",
+      "license": "BSD-2-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-dav1d-1.5.5-1.src.tar.zst",
+      "sha256": "6d1b95af045758d4266ed0accd97a1822b12dd98ed9df1fb5ae19f07c0fb18e5",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-dav1d"
+      ]
+    },
+    {
+      "name": "expat",
+      "version": "2.11.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-expat-2.11.0-1.src.tar.zst",
+      "sha256": "afc302f73fc25cde665ba49ab43f266d7943a86f57016bb7ac52e42548aca8ec",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-expat"
+      ]
+    },
+    {
+      "name": "fast_float",
+      "version": "8.3.2-1",
+      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-fast_float-8.3.2-1.src.tar.zst",
+      "sha256": "76b6ab85fdf2891c0f6f30edf294a87504b79e719dca5cbd115ea3ac960bc15e"
+    },
+    {
+      "name": "ffmpeg",
+      "version": "9.1-3",
+      "license": "GPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-ffmpeg-9.1-3.src.tar.zst",
+      "sha256": "72c67b3a9461d9c1a6e5df0c886b756e117f0dbcca83c53747fd1be5f6103a1f",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-ffmpeg"
+      ]
+    },
+    {
+      "name": "ffnvcodec-headers",
+      "version": "13.0.19.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-ffnvcodec-headers-13.0.19.0-1.src.tar.zst",
+      "sha256": "bbfe8b4bab915e862b6ea6f8a5a43e9d6a95348fc5a4efc71ffece5b349673ee",
+      "texts": [
+        "include/ffnvcodec/dynlink_loader.h",
+        "include/ffnvcodec/nvEncodeAPI.h"
+      ]
+    },
+    {
+      "name": "fftw",
+      "version": "3.3.11-2",
       "license": "GPL-2.0-or-later",
       "in": [
-        "mpv"
+        "msys2"
       ],
-      "url": "https://www.oberhumer.com/opensource/lzo/download/lzo-2.10.tar.gz",
-      "sha256": "c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072",
-      "version": "2.10"
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-fftw-3.3.11-2.src.tar.zst",
+      "sha256": "a2ff0d734d5a699e8d1beb5c1cd2740197dd254c5666704177cfb9b48017dfc4",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-fftw"
+      ]
     },
     {
-      "name": "opus-model",
+      "name": "fontconfig",
+      "version": "2.18.4-1",
+      "license": "custom",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-fontconfig-2.18.4-1.src.tar.zst",
+      "sha256": "7168fb268671f92ab62864302aaec737c93dbeff514509c31dbff38a717745b6",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-fontconfig"
+      ]
+    },
+    {
+      "name": "freetype",
+      "version": "2.15.0-1",
+      "license": "GPL-2.0-or-later OR FTL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-freetype-2.15.0-1.src.tar.zst",
+      "sha256": "2f09c60b72bd249642d055aa5a34edf2577392e592415f3f4730dd37990b47ad",
+      "texts": [
+        "docs/FTL.TXT",
+        "docs/GPLv2.TXT"
+      ],
+      "packages": [
+        "mingw-w64-ucrt-x86_64-freetype"
+      ]
+    },
+    {
+      "name": "fribidi",
+      "version": "1.0.18-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-fribidi-1.0.18-1.src.tar.zst",
+      "sha256": "7cd0b6290516a7d61b1508d79c18d2661170a0e3189582ded99bd9879cc159b2",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-fribidi"
+      ]
+    },
+    {
+      "name": "gcc",
+      "version": "16.2.0-8",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-16.2.0-8.src.tar.zst",
+      "sha256": "e259e3dcb45fa7bc91cc1012c4f1f3b3f39a7e30e7b6113bb3d332797b4557ec",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libgcc",
+        "mingw-w64-ucrt-x86_64-libgomp",
+        "mingw-w64-ucrt-x86_64-libstdc++"
+      ]
+    },
+    {
+      "name": "gdk-pixbuf2",
+      "version": "2.44.8-2",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gdk-pixbuf2-2.44.8-2.src.tar.zst",
+      "sha256": "a38e3d05d633d199190343f036ecc6491264d224bad33e3002c83b371472347d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-gdk-pixbuf2"
+      ]
+    },
+    {
+      "name": "gettext",
+      "version": "1.0-1",
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gettext-1.0-1.src.tar.zst",
+      "sha256": "cca0d0c8f60353faccc5ad40405240014e4a7ccc8b1c6ca9f4626aef3097d26e",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-gettext-runtime"
+      ]
+    },
+    {
+      "name": "ggml",
+      "version": "1.3.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-ggml-1.3.0-1.src.tar.zst",
+      "sha256": "5b6560ee44709a2f3fff81ab7d22b3e87eb428882112a0926f3172a938d0c7e4",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-ggml"
+      ]
+    },
+    {
+      "name": "glib2",
+      "version": "2.90.3-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-glib2-2.90.3-1.src.tar.zst",
+      "sha256": "36e77695c1eae8ea6c507b4121004e040c1adc754f5965e3a051b6da84dd86b4",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-glib2"
+      ]
+    },
+    {
+      "name": "glslang",
+      "version": "16.7.0-1",
       "license": "BSD-3-Clause",
       "in": [
-        "mpv"
+        "msys2"
       ],
-      "url": "https://media.xiph.org/opus/models/opus_data-8a07d57c4fce6fb30f23b3e0d264004e04f1d7b421f5392ef61543d021a439af.tar.gz",
-      "sha256": "8a07d57c4fce6fb30f23b3e0d264004e04f1d7b421f5392ef61543d021a439af",
-      "license-from": "opus"
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-glslang-16.7.0-1.src.tar.zst",
+      "sha256": "4cb0713403415d3ea667ca663ab011c1efd50442eeff56d79a1e5aed42268e0d"
     },
     {
-      "name": "opus-model",
+      "name": "gmp",
+      "version": "6.3.0-3",
+      "license": "LGPL-3.0-or-later AND GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gmp-6.3.0-3.src.tar.zst",
+      "sha256": "b6c3b65a1d7139fd143b1bc5dd210e59cf5ec8b846692a044732bddfcfe24770",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-gmp"
+      ]
+    },
+    {
+      "name": "gnutls",
+      "version": "3.8.14-3",
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gnutls-3.8.14-3.src.tar.zst",
+      "sha256": "09cd7711b79ed420f941f249c37d1034394f9aba132065a98f90213f4593754c",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-gnutls"
+      ]
+    },
+    {
+      "name": "graphite2",
+      "version": "1.3.15-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-graphite2-1.3.15-1.src.tar.zst",
+      "sha256": "eb76ce274c68ea6bad0883144c21e44a803ec94fed9dc0f6584feb0a8415a1d6",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-graphite2"
+      ]
+    },
+    {
+      "name": "gsm",
+      "version": "1.0.24-1",
+      "license": "custom",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gsm-1.0.24-1.src.tar.zst",
+      "sha256": "623729958cd0ca08e15ff6a51a54aa1bb73fe0356c29a42fc35342087497d61a",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-gsm"
+      ]
+    },
+    {
+      "name": "harfbuzz",
+      "version": "15.2.0-3",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-harfbuzz-15.2.0-3.src.tar.zst",
+      "sha256": "2b9f832b14ac4d5343b7bb10a8d5149e8c6f54af3b7c84dfbdab30852a7468c7",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-harfbuzz"
+      ]
+    },
+    {
+      "name": "highway",
+      "version": "1.4.0-3",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-highway-1.4.0-3.src.tar.zst",
+      "sha256": "ce2cbf7c1c2af92796a35250a3e3e5669968446656dc78b278d89ac650ed14bb",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-highway"
+      ]
+    },
+    {
+      "name": "jbigkit",
+      "version": "2.2-1",
+      "license": "GPL-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-jbigkit-2.2-1.src.tar.zst",
+      "sha256": "e178cb1bc49ff50d9a8d4040b61f9a4784baf0b25618e8a3a03c09b83f42c0cb",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-jbigkit"
+      ]
+    },
+    {
+      "name": "lame",
+      "version": "4.1-1",
+      "license": "LGPL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-lame-4.1-1.src.tar.zst",
+      "sha256": "3b8abb843ced7923663bb98d51ac2303298196582d1c01c2b78e95e12880f4f9",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-lame"
+      ]
+    },
+    {
+      "name": "lcms2",
+      "version": "2.20-1",
+      "license": "MIT AND GPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-lcms2-2.20-1.src.tar.zst",
+      "sha256": "bd64f180388f8389be37b6c1191b8f8d4d624affed963fc453c0fe2a3700d942",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-lcms2"
+      ]
+    },
+    {
+      "name": "leancrypto",
+      "version": "1.9.1-1",
+      "license": "GPL-2.0-or-later AND LicenseRef-BSDvariant AND LicenseRef-leancrypto",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-leancrypto-1.9.1-1.src.tar.zst",
+      "sha256": "36985fa99f9468095c1e73cdf3f315538ea78be3a2f29a0b577fb088c074e20c",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-leancrypto"
+      ]
+    },
+    {
+      "name": "lerc",
+      "version": "4.3.1-1",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-lerc-4.3.1-1.src.tar.zst",
+      "sha256": "b85a1351c54c9611e7ffe437ea5bd89e103f35335759b56f8eda4d72cadc1796",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-lerc"
+      ]
+    },
+    {
+      "name": "libarchive",
+      "version": "3.8.12-1",
+      "license": "BSD-2-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libarchive-3.8.12-1.src.tar.zst",
+      "sha256": "ff983a967c459b2d1e1ccf8197e433817dca43ba4b8a432506289fbee5a26083",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libarchive"
+      ]
+    },
+    {
+      "name": "libass",
+      "version": "0.17.5-1",
+      "license": "ISC",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libass-0.17.5-1.src.tar.zst",
+      "sha256": "4a68edae2c1454ffcf7cf0a6fccf6930c876caa5fe2422cdb0b34d1fc0f5fb03",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libass"
+      ]
+    },
+    {
+      "name": "libb2",
+      "version": "0.98.1-3",
+      "license": "custom:CC0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libb2-0.98.1-3.src.tar.zst",
+      "sha256": "2069710882bfe0b70872b32c558af9895a37f742a11e0cb15f80dd7eedaf5717",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libb2"
+      ]
+    },
+    {
+      "name": "libbluray",
+      "version": "1.5.0-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libbluray-1.5.0-1.src.tar.zst",
+      "sha256": "4dcdf8ceb22b2f249bccd06c7572b3e5edb4e6efd101ab440bf479b40ec60dcc",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libbluray"
+      ]
+    },
+    {
+      "name": "libcaca",
+      "version": "0.99.beta20-8",
+      "license": "LGPL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libcaca-0.99.beta20-8.src.tar.zst",
+      "sha256": "09b0b6f08a58ddb4ffd16d43641ccae526094ac48687109ff2c2b503cf9c5b3f",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libcaca"
+      ]
+    },
+    {
+      "name": "libcdio",
+      "version": "2.4.0-1",
+      "license": "GPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libcdio-2.4.0-1.src.tar.zst",
+      "sha256": "9e56942d5abe0064284d462d38cacd2c5d9293d5de43a136231a69d0b4e75fb6",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libcdio"
+      ]
+    },
+    {
+      "name": "libcdio-paranoia",
+      "version": "10.2+2.0.2-2",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libcdio-paranoia-10.2+2.0.2-2.src.tar.zst",
+      "sha256": "55042c7b2085083e2819804079b11dda96b86f4a658b71284b5476806bfac503",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libcdio-paranoia"
+      ]
+    },
+    {
+      "name": "libdatrie",
+      "version": "0.2.14-1",
+      "license": "LGPL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libdatrie-0.2.14-1.src.tar.zst",
+      "sha256": "da58ca439051a8cfb1d7f15cdd82af104e1ea1eeefdb090e608d2305a747df7d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libdatrie"
+      ]
+    },
+    {
+      "name": "libdeflate",
+      "version": "1.27-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libdeflate-1.27-1.src.tar.zst",
+      "sha256": "e876e2f3e00b852e4516db6cf7f83c8c314de98c55c8d90c9d449bbdf35a1912",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libdeflate"
+      ]
+    },
+    {
+      "name": "libdovi",
+      "version": "3.4.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libdovi-3.4.0-1.src.tar.zst",
+      "sha256": "50e7303249bd57b9bb543e87e5de4b6331d744b22d2d26861bc8968ee60a70a3",
+      "cargo": {
+        "lock": "dolby_vision/Cargo.lock",
+        "root": "dolby_vision"
+      },
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libdovi"
+      ]
+    },
+    {
+      "name": "libffi",
+      "version": "3.8.3-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libffi-3.8.3-1.src.tar.zst",
+      "sha256": "3739a70984138b1c3e87672d43320de2d7363f89f6d857c1fdf51786f7f64e42",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libffi"
+      ]
+    },
+    {
+      "name": "libgme",
+      "version": "0.6.6-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libgme-0.6.6-1.src.tar.zst",
+      "sha256": "3e43e6ca9673f210de3d19e6b686ea188985f914456633fd6e6b9b60024d5f90",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libgme"
+      ]
+    },
+    {
+      "name": "libiconv",
+      "version": "1.19.1-1",
+      "license": "LGPL-2.1-or-later AND documentation:GPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libiconv-1.19.1-1.src.tar.zst",
+      "sha256": "ed46bb1b524ad9bd9d843091bf7b18ab23e5cd21fef6de743c8c943bdc11dabe",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libiconv"
+      ]
+    },
+    {
+      "name": "libidn2",
+      "version": "2.3.8-5",
+      "license": "GPL-2.0-or-later AND LGPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libidn2-2.3.8-5.src.tar.zst",
+      "sha256": "0d8c964fc0a203bd982070c736e0fad9ca53db409c95e215b907f8a384d2e3ec",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libidn2"
+      ]
+    },
+    {
+      "name": "libjpeg-turbo",
+      "version": "3.2.2-1",
+      "license": "custom:BSD-like",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libjpeg-turbo-3.2.2-1.src.tar.zst",
+      "sha256": "b2726e49b7dec8a57767b13e1e2787d97097ff1a86bb0f2cf67b0bc2542f6c3a",
+      "texts": [
+        "README.ijg"
+      ],
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libjpeg-turbo"
+      ]
+    },
+    {
+      "name": "libjxl",
+      "version": "0.13.0-1",
       "license": "BSD-3-Clause",
       "in": [
-        "ffmpeg"
+        "msys2"
       ],
-      "url": "https://media.xiph.org/opus/models/opus_data-a5177ec6fb7d15058e99e57029746100121f68e4890b1467d4094aa336b6013e.tar.gz",
-      "sha256": "a5177ec6fb7d15058e99e57029746100121f68e4890b1467d4094aa336b6013e",
-      "license-from": "opus"
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libjxl-0.13.0-1.src.tar.zst",
+      "sha256": "5577890f3ca710db4fddad191c1a9673f82fbb57ddd3cabc0056b3a26b912bea",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libjxl"
+      ]
     },
     {
-      "name": "proxy-libintl",
-      "license": "LGPL-2.0-or-later",
+      "name": "liblc3",
+      "version": "1.1.3-1",
+      "license": "Apache-2.0",
       "in": [
-        "ffmpeg"
+        "msys2"
       ],
-      "url": "https://github.com/frida/proxy-libintl/archive/refs/tags/0.5.tar.gz",
-      "sha256": "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303",
-      "version": "0.5"
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-liblc3-1.1.3-1.src.tar.zst",
+      "sha256": "20e74ad319fd5da576e071a8b54dbb2c9891e7ddcf6f16a557a33011c2dc7262",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-liblc3"
+      ]
+    },
+    {
+      "name": "libmodplug",
+      "version": "0.8.9.2-1",
+      "license": "PublicDomain",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libmodplug-0.8.9.2-1.src.tar.zst",
+      "sha256": "87fba59a310a45ca921a616380a2c19a0e5d2c99f42ab995edf5efeec88e7374",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libmodplug"
+      ]
+    },
+    {
+      "name": "libogg",
+      "version": "1.3.6-1",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libogg-1.3.6-1.src.tar.zst",
+      "sha256": "af94ea3c4011694b7a68904144ec1ab73c6c649152c78cb93a7df2a6c386b351",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libogg"
+      ]
+    },
+    {
+      "name": "libplacebo",
+      "version": "7.387.0-1",
+      "license": "LGPL2.1",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libplacebo-7.387.0-1.src.tar.zst",
+      "sha256": "524698cf028391134e1ce199fe47ebbefb4e26b2d4cb68273365448103031942",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libplacebo"
+      ]
+    },
+    {
+      "name": "libpng",
+      "version": "1.6.59-2",
+      "license": "custom",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libpng-1.6.59-2.src.tar.zst",
+      "sha256": "7f7c029d119427fe7b36be8a79228f831062bedadee1f49c9e0919fe6d7a459a",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libpng"
+      ]
+    },
+    {
+      "name": "libpsl",
+      "version": "0.23.3-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libpsl-0.23.3-1.src.tar.zst",
+      "sha256": "be6c1c3e87945fbd2b2cc0df57a00410540fb2cea435968c82b67fa2ccc7b528",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libpsl"
+      ]
+    },
+    {
+      "name": "librsvg",
+      "version": "2.63.5-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-librsvg-2.63.5-1.src.tar.zst",
+      "sha256": "2e2365ac429e8578c50f6414b3d6596d2f8352dd9f5c105229cae73c43b90882",
+      "cargo": {
+        "lock": "Cargo.lock",
+        "root": "librsvg-c"
+      },
+      "packages": [
+        "mingw-w64-ucrt-x86_64-librsvg"
+      ]
+    },
+    {
+      "name": "libsamplerate",
+      "version": "0.2.2-1",
+      "license": "BSD-2-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libsamplerate-0.2.2-1.src.tar.zst",
+      "sha256": "7528af70b04da314fd5adc8c4ffe63d4bdc2f616ac7d3ac0d28876a1ac4eae52",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libsamplerate"
+      ]
+    },
+    {
+      "name": "libsixel",
+      "version": "1.8.7_r2-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libsixel-1.8.7_r2-1.src.tar.zst",
+      "sha256": "f6efcf33cb3edb0cd4863a3e58cd1a83f7c87577be7e8ba1cf09960d9f403fd4",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libsixel"
+      ]
+    },
+    {
+      "name": "libsoxr",
+      "version": "0.1.3-6",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libsoxr-0.1.3-6.src.tar.zst",
+      "sha256": "f6808c093eb32c771268933e3f23ab41ba3780a32fa6a07b7f8116e637fd8b69",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libsoxr"
+      ]
+    },
+    {
+      "name": "libssh",
+      "version": "0.12.2-2",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libssh-0.12.2-2.src.tar.zst",
+      "sha256": "e2c0bb2713326729e301333e6203dee061bfae4e36be02e04d774939dcea251a",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libssh"
+      ]
+    },
+    {
+      "name": "libssh2",
+      "version": "1.11.1-4",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libssh2-1.11.1-4.src.tar.zst",
+      "sha256": "454e838ede47a28229f32ec41f0a95ad39c328b4a1ca4ddd9af418a2200652c7",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libssh2-wincng"
+      ]
+    },
+    {
+      "name": "libtasn1",
+      "version": "4.21.0-2",
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libtasn1-4.21.0-2.src.tar.zst",
+      "sha256": "05f997ad59b7416a575be33e7cd5b1a1d0d46b4cb2872fc1eb4ce5eaf92ec324",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libtasn1"
+      ]
+    },
+    {
+      "name": "libthai",
+      "version": "0.1.30-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libthai-0.1.30-1.src.tar.zst",
+      "sha256": "e4f8d840fca132eb47aed311fc2c36dc59604b9ecd0aa310161b9d1e2cee4d03",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libthai"
+      ]
+    },
+    {
+      "name": "libtheora",
+      "version": "1.2.0-2",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libtheora-1.2.0-2.src.tar.zst",
+      "sha256": "932ce8332b49f1ba1390db9324258d212004e1bb07b6a4846eeed64157d78b63",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libtheora"
+      ]
+    },
+    {
+      "name": "libtiff",
+      "version": "4.7.2-2",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libtiff-4.7.2-2.src.tar.zst",
+      "sha256": "a4d55d313764640aaa2ba7b4b377af855877d31fe6fa040d63dc3647cc45622d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libtiff"
+      ]
+    },
+    {
+      "name": "libunibreak",
+      "version": "7.0-1",
+      "license": "Zlib",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libunibreak-7.0-1.src.tar.zst",
+      "sha256": "3d51ed18b20deb475c6947ea8fdabb7d6107962e2e6e690de90e5227537728ad",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libunibreak"
+      ]
+    },
+    {
+      "name": "libunistring",
+      "version": "1.5-1",
+      "license": "LGPL-3.0-or-later OR GPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libunistring-1.5-1.src.tar.zst",
+      "sha256": "fb3b29814966cc85ae2e44a4e66f59336d38fa597f3262de960d20e3984756ea",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libunistring"
+      ]
+    },
+    {
+      "name": "libva",
+      "version": "2.24.1-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libva-2.24.1-1.src.tar.zst",
+      "sha256": "7854d48806606fd1503444f3aba96a7aa19a3c6c07f74f4b0f50257dac9a1469",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libva"
+      ]
+    },
+    {
+      "name": "libvorbis",
+      "version": "1.3.7-3",
+      "license": "custom",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libvorbis-1.3.7-3.src.tar.zst",
+      "sha256": "429f3219de93435cbaa7737627b3b548ba8917d09c525f2005b9283ac5b39142",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libvorbis"
+      ]
+    },
+    {
+      "name": "libvpl",
+      "version": "2.17.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libvpl-2.17.0-1.src.tar.zst",
+      "sha256": "4bd392447f4a5f986462cfc412ab7ace3dfaa980e53b41f35d08c44b8b31cc9d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libvpl"
+      ]
+    },
+    {
+      "name": "libvpx",
+      "version": "1.17.0-1",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libvpx-1.17.0-1.src.tar.zst",
+      "sha256": "7b322fffe50501d26bbbb489135e5001f6096da2529ad992c712c00c94bb38dd",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libvpx"
+      ]
+    },
+    {
+      "name": "libwebp",
+      "version": "1.6.0-1",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libwebp-1.6.0-1.src.tar.zst",
+      "sha256": "c8c63f98e018a7595d22e8a3e65b7caf83345fed666866a6e67d153b16f48141",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libwebp"
+      ]
+    },
+    {
+      "name": "libxml2",
+      "version": "2.15.4-3",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libxml2-2.15.4-3.src.tar.zst",
+      "sha256": "a92f2956c25bf7250bb0271dad267fdc142d7c46b932664497c381f68136bba2",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libxml2"
+      ]
+    },
+    {
+      "name": "lua51",
+      "version": "5.1.5-6",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-lua51-5.1.5-6.src.tar.zst",
+      "sha256": "edc6b25d0ca9095f32912550594d0a6c947400be8ae192b41d7801df12e42805",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-lua51"
+      ]
+    },
+    {
+      "name": "lz4",
+      "version": "1.11.1-3",
+      "license": "BSD-2-Clause AND GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-lz4-1.11.1-3.src.tar.zst",
+      "sha256": "e2cf26dbb3163198e0dc24966fc8ab1b7265ed052256675931a9f961da17d512",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-lz4"
+      ]
+    },
+    {
+      "name": "mpg123",
+      "version": "1.34.1-1",
+      "license": "LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-mpg123-1.34.1-1.src.tar.zst",
+      "sha256": "0738455cb4c4f59c2981b7049987937aa6da0902f71e2b81f99d0ae8e23aa827",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-mpg123"
+      ]
+    },
+    {
+      "name": "mpv",
+      "version": "0.42.0-2",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-mpv-0.42.0-2.src.tar.zst",
+      "sha256": "5bc92114d62c9a8d1bb7d2100b928aaa827ebbb347ee7772a5cda9a04ae8e9d1",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-mpv"
+      ]
+    },
+    {
+      "name": "mujs",
+      "version": "1.3.11-1",
+      "license": "ISC",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-mujs-1.3.11-1.src.tar.zst",
+      "sha256": "622816e128c987cb96059c99b9c0ded2a70712ee9d07362d57bb769dcd7987b1",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-mujs"
+      ]
+    },
+    {
+      "name": "nettle",
+      "version": "4.0-1",
+      "license": "GPL-2.0-or-later AND LGPL-3.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-nettle-4.0-1.src.tar.zst",
+      "sha256": "453187e86139bce3c5b94542cc709ead7f523f0fc33ce4cc2b8fe9d5a9719cdd",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-nettle"
+      ]
+    },
+    {
+      "name": "openal",
+      "version": "1.25.2-1",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-openal-1.25.2-1.src.tar.zst",
+      "sha256": "303b60d2a227b97a667449e607991c74243a2f1225ad2e954b4c8d8e35172c10",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-openal"
+      ]
+    },
+    {
+      "name": "opencore-amr",
+      "version": "0.1.6-1",
+      "license": "Apache",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-opencore-amr-0.1.6-1.src.tar.zst",
+      "sha256": "359bb4bcea1f8f49f875898887c25ab5c3c95af5b34afeca00fffd7256e5bccb",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-opencore-amr"
+      ]
+    },
+    {
+      "name": "openjpeg2",
+      "version": "2.5.4-2",
+      "license": "BSD-2-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-openjpeg2-2.5.4-2.src.tar.zst",
+      "sha256": "88be024421b79a557ea9cc94932806f5daddcae5d917895d81ac974df7f38b24",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-openjpeg2"
+      ]
+    },
+    {
+      "name": "openssl",
+      "version": "4.1.1-3",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-openssl-4.1.1-3.src.tar.zst",
+      "sha256": "cdbbfa5700321b894940e6c1c6f7d4012fa872f180b8b12cf18bbeaec595d366",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-openssl"
+      ]
+    },
+    {
+      "name": "opus",
+      "version": "1.6.1-2",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-opus-1.6.1-2.src.tar.zst",
+      "sha256": "65af241b547b36a0b1b07561b41f35ea6f8825712a22707005b9e783bd9afc72",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-opus"
+      ]
+    },
+    {
+      "name": "p11-kit",
+      "version": "0.26.6-1",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-p11-kit-0.26.6-1.src.tar.zst",
+      "sha256": "88422fd04de790924798e82133e56dc6731b29d785f4e694b7a086d50f7c6ae2",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-p11-kit"
+      ]
+    },
+    {
+      "name": "pango",
+      "version": "1.59.0-1",
+      "license": "LGPL-2.1",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-pango-1.59.0-1.src.tar.zst",
+      "sha256": "99421bcb6c201325352833da83685fb94ffcab52073646ba9fcdb060ef808e31",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-pango"
+      ]
+    },
+    {
+      "name": "pcre2",
+      "version": "10.50-2",
+      "license": "BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-pcre2-10.50-2.src.tar.zst",
+      "sha256": "b0f7d8e35e348dae41eca74ac31b98cf68eac55393c594ed1cd812710d57d9cc",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-pcre2"
+      ]
+    },
+    {
+      "name": "pixman",
+      "version": "0.46.4-3",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-pixman-0.46.4-3.src.tar.zst",
+      "sha256": "2661cb135a6448f6d594e4642a643b2dec6fa0d773ac046aa786987a719160ed",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-pixman"
+      ]
+    },
+    {
+      "name": "python-glad",
+      "version": "2.0.8-3",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-python-glad-2.0.8-3.src.tar.zst",
+      "sha256": "98be4ed02dca83b0fec6e80db14441a37bdbfb0d47895f596cc841fffe7e567f"
+    },
+    {
+      "name": "rav1e",
+      "version": "0.8.1-1",
+      "license": "BSD-2-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-rav1e-0.8.1-1.src.tar.zst",
+      "sha256": "4a991f3a7d0e4ef23bc5e7eaae9ea0c83d16a18c48a3e621f1f3dfb10464b49d",
+      "cargo": {
+        "lock": "Cargo.lock",
+        "root": "rav1e"
+      },
+      "packages": [
+        "mingw-w64-ucrt-x86_64-rav1e"
+      ]
+    },
+    {
+      "name": "rtmpdump",
+      "version": "2.6-2",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-rtmpdump-2.6-2.src.tar.zst",
+      "sha256": "1f2b4eb1886b9934e60728cbe4b60fffa5a316b339e8ccae4b1eef9180d32cb5",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-rtmpdump"
+      ]
+    },
+    {
+      "name": "rubberband",
+      "version": "4.0.0-1",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-rubberband-4.0.0-1.src.tar.zst",
+      "sha256": "c9e7d72f81d3a83168e0266a18537a6ed6637ae51b101d1698f32412fa621de1",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-rubberband"
+      ]
+    },
+    {
+      "name": "shaderc",
+      "version": "2026.5-1",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-shaderc-2026.5-1.src.tar.zst",
+      "sha256": "7770057cc1e661530b2dc3be1ba70c154c80cfcac882f97b29a4a86dffd032e9",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-shaderc"
+      ]
+    },
+    {
+      "name": "speex",
+      "version": "1.2.1-1",
+      "license": "BSD",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-speex-1.2.1-1.src.tar.zst",
+      "sha256": "e1a419b525ee19d808c47fce97890a4cae610627c5a74e533a1c322d596f11ef",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-speex"
+      ]
+    },
+    {
+      "name": "spirv-cross",
+      "version": "1~1.4.370.0-1",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-spirv-cross-1~1.4.370.0-1.src.tar.zst",
+      "sha256": "7c1f460768dbb3adc9ad714e753ca3939fca4d3c53a44e30767a7c65a0d1f7c8",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-spirv-cross"
+      ]
+    },
+    {
+      "name": "spirv-headers",
+      "version": "2~1.4.363.0-1",
+      "license": "MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-spirv-headers-2~1.4.363.0-1.src.tar.zst",
+      "sha256": "261200e7faf30b0cdfd8a6987543c3ab62710e8eb29d727313518d3e7c363f07"
+    },
+    {
+      "name": "spirv-tools",
+      "version": "3~1.4.363.0-1",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-spirv-tools-3~1.4.363.0-1.src.tar.zst",
+      "sha256": "6110f9257bd8d63da9b8d981c1093fd28f99a7d51c34f067c3a1c5db5e46454a"
+    },
+    {
+      "name": "srt",
+      "version": "1.5.7-2",
+      "license": "MPL-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-srt-1.5.7-2.src.tar.zst",
+      "sha256": "bf2ab2a87f695c0e9c1c9ab13a9634a78c219d79fd2e34670abe2d584a06cdde",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-srt"
+      ]
+    },
+    {
+      "name": "svt-av1",
+      "version": "4.3.1-1",
+      "license": "BSD-3-Clause-Clear",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-svt-av1-4.3.1-1.src.tar.zst",
+      "sha256": "c9f4258741fdc80575cc59be9f9b74095d77e9bb9501300dffea1c27db9c4c6d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-svt-av1"
+      ]
+    },
+    {
+      "name": "uchardet",
+      "version": "0.0.8-2",
+      "license": "MPL-1.1",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-uchardet-0.0.8-2.src.tar.zst",
+      "sha256": "6c2636d95eb9b74a248469eb142da431d5b6543ca107fc08f196c73cd81a577c",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-uchardet"
+      ]
+    },
+    {
+      "name": "vid.stab",
+      "version": "1.1.2-1",
+      "license": "GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-vid.stab-1.1.2-1.src.tar.zst",
+      "sha256": "92ae7fc02dc582a9a40e6d02657c9579116d8fd8632b633a2082476363701a8d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-vid.stab"
+      ]
+    },
+    {
+      "name": "vulkan-headers",
+      "version": "1~1.4.363.0-1",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-vulkan-headers-1~1.4.363.0-1.src.tar.zst",
+      "sha256": "8becfcd6d5ec4a744adfcac7c12f6363e45a48abe3af75003baacf344e8caaa6"
+    },
+    {
+      "name": "vulkan-loader",
+      "version": "1~1.4.370.0-1",
+      "license": "Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-vulkan-loader-1~1.4.370.0-1.src.tar.zst",
+      "sha256": "2fa4bca860e9bad9dfa243f07ccdfb7936eee370f9543be5e83af48e2914fa5b",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-vulkan-loader"
+      ]
+    },
+    {
+      "name": "winpthreads",
+      "version": "14.0.0.r777.g38da246f8-2",
+      "license": "MIT AND BSD-3-Clause",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-winpthreads-14.0.0.r777.g38da246f8-2.src.tar.zst",
+      "sha256": "7d9ae822487749732b49471da08490e239f3d690ff23faf6e18fe4faa5913c7a",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libwinpthread"
+      ]
+    },
+    {
+      "name": "x264",
+      "version": "0.165.r3222.b35605a-3",
+      "license": "custom",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-x264-0.165.r3222.b35605a-3.src.tar.zst",
+      "sha256": "6a4d3620201074edec84681aeb25ffa1eceaa9451f7347ca1448f532634eed55",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-libx264"
+      ]
+    },
+    {
+      "name": "x265",
+      "version": "4.4-1",
+      "license": "GPL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-x265-4.4-1.src.tar.zst",
+      "sha256": "98c99d4f06a5a40c92d9831dfcd06c1972ba2609c3358a2d184715f0a92e78da",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-x265"
+      ]
+    },
+    {
+      "name": "xvidcore",
+      "version": "1.3.7-5",
+      "license": "GPL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-xvidcore-1.3.7-5.src.tar.zst",
+      "sha256": "400fb6859dcfbfa3f416098a3ff0cde2ca89daaae587b59dc34d150175d4841a",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-xvidcore"
+      ]
+    },
+    {
+      "name": "xxhash",
+      "version": "0.8.4-1",
+      "license": "BSD-2-Clause AND GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-xxhash-0.8.4-1.src.tar.zst",
+      "sha256": "a5dee4a8182393215c25b8d8458c4592a5e69e21e774d5dfee09617a6ff1c0cc"
+    },
+    {
+      "name": "xz",
+      "version": "5.8.5-1",
+      "license": "0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-xz-5.8.5-1.src.tar.zst",
+      "sha256": "6282f600288c6bcc476881abe892b47f3f8a5b17bec0f78eef4e17978a4935bc",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-xz"
+      ]
+    },
+    {
+      "name": "zimg",
+      "version": "3.0.6-3",
+      "license": "WTFPL",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zimg-3.0.6-3.src.tar.zst",
+      "sha256": "0e6026b3899ff49d109b89cbd51b9768b475f7c1b29c7655517da9c1a564a41e",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-zimg"
+      ]
+    },
+    {
+      "name": "zlib",
+      "version": "1.4-3",
+      "license": "Zlib",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zlib-1.4-3.src.tar.zst",
+      "sha256": "eb1622b2b3d51f1f9e9ad763a681338730a2a2b8c1adafdd4f3a5bd5388dca65",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-zlib"
+      ]
+    },
+    {
+      "name": "zstd",
+      "version": "1.6.0-1",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zstd-1.6.0-1.src.tar.zst",
+      "sha256": "cbb7c46ed61864321b58e272f7330d8c9926d19697d79398d24c91c05e8d459d",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-zstd"
+      ]
+    },
+    {
+      "name": "zvbi",
+      "version": "0.2.46-1",
+      "license": "GPL-2.0-or-later AND BSD-2-Clause AND LGPL-2.1-or-later AND MIT",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zvbi-0.2.46-1.src.tar.zst",
+      "sha256": "31eb2f5c92d50ef03e47dc96d9cf29b46089a3b86edbbcaf91097e44887cc937",
+      "packages": [
+        "mingw-w64-ucrt-x86_64-zvbi"
+      ]
     },
     {
       "name": "brotli",
@@ -2220,6 +1743,36 @@
       "url": "https://files.pythonhosted.org/packages/27/96/c5f49d5956321b53527da3081dba59f09b9485916e03208a66456045b734/yt_dlp_ejs-0.9.0.tar.gz",
       "sha256": "2a2c83c142f2db31bb088bbd40eb29ea3cd4740d501d7d4d895a7d29f3582561",
       "version": "0.9.0"
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.60.2",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://static.crates.io/crates/windows-sys/windows-sys-0.60.2.crate",
+      "sha256": "f2f500e4d28234f72040990ec9d39e3a6b950f9f22d3dba18416c35882612bcb"
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.53.5",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://static.crates.io/crates/windows-targets/windows-targets-0.53.5.crate",
+      "sha256": "4945f9f551b88e0d65f3db0bc25c33b8acea4d9e41163edf90dcd0b19f9069f3"
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "version": "0.53.1",
+      "license": "MIT OR Apache-2.0",
+      "in": [
+        "msys2"
+      ],
+      "url": "https://static.crates.io/crates/windows_x86_64_gnu/windows_x86_64_gnu-0.53.1.crate",
+      "sha256": "9c3842cdd74a865a8066ab39c8a7a473c0778a3f29370b5fd6b4b9aa7df4a499"
     }
   ]
 }

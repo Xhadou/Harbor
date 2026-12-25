@@ -74,7 +74,15 @@ chmod 600 ~/.tauri/harbor-windows-updater.key
      --title "Harbor for Windows $V" --notes-file <notes.md>
    ```
 
-   The source archive and notices go beside it, as the licences ask.
+   The notices are in the installer. The matching source goes beside it, made from the same commit
+   (Python 3.14 or later; about 1.5 GB of downloads the first time):
+
+   ```sh
+   cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+   python3 scripts/windows-third-party.py source --out "/tmp/harbor-v$V-windows-source.tar"
+   gh release upload "win-v$V" "/tmp/harbor-v$V-windows-source.tar" --repo Xhadou/Harbor
+   ```
+
 7. Only then let installed apps know, since the feed points at the file of step 6:
 
    ```sh
@@ -98,6 +106,20 @@ keep it; nobody else gets it.
 
 The installer has no certificate from Microsoft's list, so Windows says "unrecognised app" the first
 time. The download page has to say so.
+
+## mpv, FFmpeg and yt-dlp
+
+`scripts/windows-binaries.json` names each file by address and SHA-256, and
+`scripts/windows-sources.json` its source. To take newer versions:
+
+```sh
+node scripts/update-windows-pins.mjs          # mpv, FFmpeg and their libraries, from MSYS2
+python3 scripts/windows-third-party.py licenses
+node scripts/fetch-libmpv.mjs --force         # unpacks them on a Mac and checks nothing is missing
+```
+
+`update-windows-pins.mjs` leaves yt-dlp alone: its version, checksum and sources are changed by
+hand in both files.
 
 ## Beside another Harbor
 

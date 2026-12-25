@@ -61,7 +61,7 @@ class ManifestTests(unittest.TestCase):
         for part in windows.every_part():
             with self.subTest(part["name"]):
                 self.assertTrue(part["in"])
-                self.assertLessEqual(set(part["in"]), set(windows.SHIPPED))
+                self.assertLessEqual(set(part["in"]), set(windows.PROGRAMS))
                 self.assertTrue(part.get("license") or part.get("recipe"))
                 for piece in [part, *part.get("submodules", [])]:
                     if "repo" in piece:
@@ -73,15 +73,13 @@ class ManifestTests(unittest.TestCase):
         names = [windows.identity(part) for part in windows.every_part()]
         self.assertEqual(len(names), len(set(names)))
 
-    def test_the_sources_are_those_of_the_pinned_builds(self):
-        versions = {(part["name"], use): part.get("version", "") for part in windows.every_part() for use in part["in"]}
-        self.assertEqual(versions["mpv", "mpv"], windows.BINARIES["mpv"]["version"])
-        self.assertEqual(versions["ffmpeg", "ffmpeg"], f"n{windows.BINARIES['ffmpeg']['version']}")
-        self.assertEqual(versions["yt-dlp", "yt-dlp"], windows.BINARIES["yt-dlp"]["version"])
-        for name, build in windows.BINARIES.items():
-            if name != "note":
-                url = build.get("url") or build["library"]["url"]
-                self.assertIn(build["page"].rsplit("/", 1)[1], url)
+    def test_every_shipped_package_has_the_source_of_its_version(self):
+        versions = {name: part["version"] for part in windows.every_part() for name in part.get("packages", [])}
+        pinned = {name: package["version"] for name, package in windows.PACKAGES.items()}
+        self.assertEqual(versions, pinned)
+        (ytdlp,) = [part for part in windows.every_part() if part["name"] == "yt-dlp"]
+        self.assertEqual(ytdlp["version"], windows.BINARIES["yt-dlp"]["version"])
+        self.assertIn(f"/{ytdlp['version']}/", windows.BINARIES["yt-dlp"]["url"])
 
     def test_license_texts_were_collected_for_exactly_these_sources(self):
         collected = json.loads(windows.LICENSES.read_text(encoding="utf-8"))
@@ -91,7 +89,7 @@ class ManifestTests(unittest.TestCase):
         used |= {key for crates in collected["crates"].values() for crate in crates for key in crate[3]}
         self.assertEqual(used, set(collected["texts"]))
         for part in windows.every_part():
-            if not part.get("recipe") and "license-from" not in part:
+            if not part.get("recipe"):
                 self.assertTrue(collected["of"][windows.identity(part)], part["name"])
 
 
@@ -142,18 +140,6 @@ class ChecksumTests(unittest.TestCase):
                 windows.shared.download(source.as_uri(), "0" * 64)
             self.assertEqual(list((self.base / "cache").iterdir()), [])
 
-    def test_a_changed_subversion_folder_is_refused(self):
-        folder = self.base / "svn" / "codec-7"
-        folder.mkdir(parents=True)
-        (folder / "codec.c").write_text("one")
-        part = {"name": "codec", "url": "https://example.org/codec", "revision": 7, "sha256": windows.tree_digest(folder)}
-        with patch.object(windows, "CACHE", self.base):
-            self.assertEqual(windows.subversion(part), folder)
-            (folder / "codec.c").write_text("two")
-            with refusal(self, "checksum mismatch"):
-                windows.subversion(part)
-        self.assertFalse(folder.exists())
-
 
 class NoticesTests(unittest.TestCase):
     def written(self) -> str:
@@ -173,14 +159,17 @@ class NoticesTests(unittest.TestCase):
 
     def test_the_notices_name_what_ships_and_leave_no_placeholder(self):
         text = self.written()
-        self.assertIsNone(windows.TOKEN.search(text))
+        self.assertIsNone(windows.TOKEN.search(text.split("Copyright notices and license texts")[0]))
+        for name in windows.BINARIES["msys2"]["absent"]:
+            self.assertIn(name, text)
         self.assertNotIn("Mac", text.split("Models and other parts")[0])
-        for name, build in windows.BINARIES.items():
-            if name != "note":
-                self.assertIn(build["version"], text)
-                self.assertIn(build["page"], text)
-        for file in ("libmpv-2.dll", "mpv.exe", "avcodec-63.dll", "yt-dlp.exe", "vcruntime140.dll"):
-            self.assertIn(file, text)
+        for package in windows.PACKAGES.values():
+            self.assertIn(package["version"], text)
+            for file in package["files"]:
+                self.assertIn(file, text)
+        self.assertIn(f"yt-dlp {windows.BINARIES['yt-dlp']['version']}", text)
+        self.assertIn("vcruntime140.dll", text)
+        self.assertIn(f"/releases/tag/win-v{windows.shared.version()}\n", text)
         for words in ("tokio 1.2.3", "Copyright of the crate", "hls.js 4.5.6", "Silero VAD model", "SIL OPEN FONT LICENSE"):
             self.assertIn(words, text)
 
@@ -193,7 +182,53 @@ class NoticesTests(unittest.TestCase):
 class SourceTests(unittest.TestCase):
     def test_the_archive_is_named_like_the_mac_one(self):
         self.assertEqual(windows.source_root("1.2.3"), "harbor-v1.2.3-windows-source")
-        self.assertIn("/tree/v1.2.3", windows.readme("1.2.3"))
+        self.assertIn("/tree/win-v1.2.3", windows.readme("1.2.3"))
+
+    def test_a_source_package_is_read_through_the_archives_in_it(self):
+        def packed(entries: dict[str, bytes], mode: str) -> bytes:
+            out = io.BytesIO()
+            with tarfile.open(fileobj=out, mode=mode) as tar:
+                for name, content in entries.items():
+                    member = tarfile.TarInfo(name)
+                    member.size = len(content)
+                    tar.addfile(member, io.BytesIO(content))
+            return out.getvalue()
+
+        inner = packed({"lib-1/COPYING": b"Terms", "lib-1/Cargo.lock": b"lock", "lib-1/a/Cargo.toml": b"[package]"}, "w:gz")
+        package = packed({"mingw-w64-lib/PKGBUILD": b"build() {}", "mingw-w64-lib/lib-1.tar.gz": inner}, "w")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "mingw-w64-lib-1-1.src.tar.zst"
+            path.write_bytes(package)
+            part = {"name": "lib", "url": "u", "sha256": "0" * 64, "cargo": {"lock": "Cargo.lock"}}
+            with patch.object(windows.shared, "download", lambda *_: path):
+                self.assertEqual(windows.texts_in_download(part), ["Terms"])
+                self.assertEqual(windows.cargo_files(part), {"Cargo.lock": "lock", "a/Cargo.toml": "[package]"})
+
+    def test_the_archive_holds_the_crates_of_every_component_written_in_rust(self):
+        def lock(crate: str) -> str:
+            return f'[[package]]\nname = "{crate}"\nversion = "1.0.0"\nsource = "registry+x"\nchecksum = "aa"\n'
+
+        at_a_commit = {"name": "one", "repo": "r", "commit": "c" * 40, "cargo": {}}
+        as_a_file = {"name": "two", "url": "u", "sha256": "d" * 64, "cargo": {}}
+        with tempfile.TemporaryDirectory() as base:
+            file = Path(base) / "0123-file"
+            file.write_bytes(b"x")
+            with (
+                patch.object(windows, "CACHE", Path(base)),
+                patch.object(windows, "every_part", lambda: [at_a_commit, as_a_file]),
+                patch.object(windows, "fetch_repositories", lambda: None),
+                patch.object(windows, "packed_repository", lambda _: file),
+                patch.object(windows, "lock_of", lambda part: lock(f"crate-of-{part['name']}")),
+                patch.object(windows, "crate", lambda *_: file),
+                patch.object(windows.shared, "download", lambda *_: file),
+                patch.object(windows.shared, "add_packages", lambda *_: None),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                windows.write_source(Path(base) / "source.tar")
+            with tarfile.open(Path(base) / "source.tar") as tar:
+                names = tar.getnames()
+        for name in ("crate-of-one-1.0.0.crate", "crate-of-two-1.0.0.crate"):
+            self.assertTrue(any(entry.endswith(f"/crates/{name}") for entry in names), name)
 
     def test_a_component_is_packed_with_its_submodules_in_place(self):
         with tempfile.TemporaryDirectory() as base:
@@ -217,10 +252,6 @@ class SourceTests(unittest.TestCase):
             ):
                 path = windows.packed_repository(part)
                 some = windows.packed_repository({**part, "name": "some", "paths": ["docs"], "submodules": []})
-                bare = windows.packed_repository({**part, "without": ["docs"], "submodules": []})
-            with tarfile.open(bare) as tar:
-                names = [member.name for member in tar if member.isreg()]
-                self.assertEqual(names, [f"lib-{commits['outer'][:12]}/outer.c"])
             with tarfile.open(some) as tar:
                 (member,) = tar.getmembers()
                 self.assertEqual(member.name, f"some-{commits['outer'][:12]}/docs/manual.txt")
