@@ -23,11 +23,13 @@ extension AppModel {
         }
     }
 
-    /// Out of a collection, whose order comes back with it.
+    /// Out of a collection; brought back, it stands where it was, and what else changed since stays.
     func takeOut(_ id: String, of c: TitleCollection) {
-        changed(c) { b throws(MyCollections.Failure) in _ = try b.collections.remove(id, from: c.id) } then: {
+        var gone: MyCollections.Taken?
+        changed(c) { b throws(MyCollections.Failure) in gone = try b.collections.take(id, from: c.id) } then: {
+            guard let gone else { return }
             desk.offer(tr("Removed from \"{name}\"", ["name": c.name]), "rectangle.stack") { [weak self] in
-                self?.changed(c) { b throws(MyCollections.Failure) in try b.collections.save(c) } then: {}
+                self?.changed(c) { b throws(MyCollections.Failure) in _ = try b.collections.putBack(gone, in: c.id) } then: {}
             }
         }
     }
@@ -57,15 +59,8 @@ extension AppModel {
     /// A title's history, from where it is kept (`HistoryPlace`). There is no way back from it, so it is asked about.
     func clearHistory(_ e: LibraryEntry, at place: HistoryPlace) {
         desk.question = Question(title: tr("Remove from history?"), text: tr("Where you were in \"{name}\" is forgotten too.", ["name": e.item.name]), action: tr("Remove"), danger: true) { [weak self] in
-            guard let self, let b = browse, let p = active else { return }
-            let done: Bool
-            switch place {
-            case .stremio: done = (try? await b.titles.clearHistory(e.id)) == true
-            case .harbor:
-                let t = nowMs()
-                done = await vault.keep(p.syncId, [.forgotten(ids: e.ids, at: nil, t: t)])
-                if done { watching.forget(e.ids, nil, whole: true, t: t) }
-            }
+            guard let self, let b = browse else { return }
+            let done = await forgetHistory(TitleRef(e.item), ids: e.ids)
             guard browse === b else { return }
             if done { await b.loadLibrary() } else { say(place == .harbor ? tr(System.cannotWrite) : tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle") }
         }

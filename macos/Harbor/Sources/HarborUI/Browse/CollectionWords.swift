@@ -19,6 +19,8 @@ enum CollectionWords {
         case .missing: tr("This collection is no longer here.")
         case .full: tr("It is full. Take something out first.")
         case .invalid: tr("Give it a name first.")
+        case .pageFull: tr("This page already has {n} collections as rows.", ["n": CollectionRows.most])
+        case .unsaved: tr("Could not save. Try again.")
         }
     }
 

@@ -38,13 +38,46 @@ final class PlayerInput {
         })
     }
 
+    // MARK: How long the controls stay
+
+    /// Seconds after the last thing done with them.
+    static func controlsStay(paused: Bool) -> Double { 4 }
+
+    /// What is open on the controls or has a finger on it. They stay for as long, and the whole time again after it.
+    enum Hold: Hashable { case menu, line, volume }
+    private(set) var holds: Set<Hold> = []
+
+    func hold(_ what: Hold, _ on: Bool, _ model: PlayerModel) {
+        if on { holds.insert(what) } else if holds.remove(what) == nil { return }
+        if what == .menu, !on { menuGone = ProcessInfo.processInfo.systemUptime }
+        model.activity()
+    }
+
+    /// The controls stand there and nothing draws the film down. A finger that was on the line as they went moves nothing any more.
+    private(set) var barsUp = false
+    func bars(up: Bool, _ model: PlayerModel) {
+        barsUp = up
+        if !up { lineGone(model) }
+    }
+
+    /// Without the line nobody lets go of it: the time would stand still, and hold them for ever.
+    func lineGone(_ model: PlayerModel) {
+        guard holds.remove(.line) != nil else { return }
+        model.scrubbing = nil
+        model.lastActivity = Date()
+    }
+
+    /// The tap that put a menu away is the menu's: it may reach the film under it too.
+    var tapIsMenus: Bool { holds.contains(.menu) || ProcessInfo.processInfo.systemUptime - menuGone < 0.4 }
+    private var menuGone = -1.0
+
     /// A film that rests has its controls up, whoever paused it, till they are tapped away. And controls that leave
-    /// by themselves would take what VoiceOver stands on.
-    func tick(_ model: PlayerModel) {
+    /// by themselves would take what VoiceOver stands on, or an open panel or page of the system's leads back to.
+    func tick(_ model: PlayerModel, at now: Date) {
         let rests = model.state.paused && !model.awaitingFrame
         if rests, !rested { model.activity() }
         rested = rests
-        if model.controlsShown, rests || UIAccessibility.isVoiceOverRunning { model.lastActivity = Date() }
+        if model.controlsShown, rests || !holds.isEmpty || model.panel != nil || !System.isActive || UIAccessibility.isVoiceOverRunning { model.lastActivity = now }
     }
     private var rested = false
 
@@ -54,14 +87,13 @@ final class PlayerInput {
     }
 }
 
-extension PlayerModel {
-    /// Kept as the film goes out of sight, not only when it is closed: iOS may end the app before that.
-    fileprivate func keepPlace() {
-        let app = UIApplication.shared, held = Held()
-        held.id = app.beginBackgroundTask { held.end() }
-        save()
+extension AppModel {
+    /// iOS stops an app that is out of sight and silent: not before the film's place has reached the account.
+    func staysTillSaved() {
+        let held = Held()
+        held.id = UIApplication.shared.beginBackgroundTask { held.end() }
         Task {
-            await appModel?.progressSaved()
+            await progressSaved()
             held.end()
         }
     }
@@ -69,6 +101,14 @@ extension PlayerModel {
     @MainActor private final class Held {
         var id = UIBackgroundTaskIdentifier.invalid
         func end() { UIApplication.shared.endBackgroundTask(id); id = .invalid }
+    }
+}
+
+extension PlayerModel {
+    /// Kept as the film goes out of sight, not only when it is closed: iOS may end the app before that.
+    fileprivate func keepPlace() {
+        save()
+        appModel?.staysTillSaved()
     }
 
     /// An HDR film goes to the screen as HDR where that is asked for and the screen can; else it is mapped down.
@@ -139,7 +179,8 @@ final class PictureInPicture {
             model.player.aside = true
             withAnimation(Motion.film) { app.playingAside = true }
         }
-        if app.settings?["subShowInPip"]?.bool == false { model.player.set("sub-visibility", on ? "no" : "yes") }
+        // Back in any case: the setting may have been changed while the window was there.
+        if !on || app.settings?["subShowInPip"]?.bool == false { model.player.set("sub-visibility", on ? "no" : "yes") }
         model.showSecondByPlayer()
     }
 

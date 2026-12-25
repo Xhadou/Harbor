@@ -85,4 +85,7 @@ extension AppPaths {
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }
+
+    /// iOS keeps no large values in an app's settings, so pictures chosen for collections are files.
+    static var collectionPictures: CollectionPictures { CollectionPictures(support.appending(path: "collection-pictures", directoryHint: .isDirectory)) }
 }

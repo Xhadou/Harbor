@@ -28,7 +28,7 @@ final class Way {
     @ObservationIgnored private let door: SettingsWay
     @ObservationIgnored private let forgets: @MainActor () async -> Void
 
-    init(door: SettingsWay = .shared, forgets: @escaping @MainActor () async -> Void = SignInPages.forget) { self.door = door; self.forgets = forgets }
+    init(door: SettingsWay = .shared, forgets: @escaping @MainActor () async -> Void = { await SignInPages.shared.forget() }) { self.door = door; self.forgets = forgets }
 
     struct SettingsOpening: Identifiable, Equatable { let id = UUID(); var page: String? }
 

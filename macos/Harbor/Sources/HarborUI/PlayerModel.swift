@@ -682,10 +682,14 @@ final class PlayerModel {
 
         // The controls go away by themselves only while the film runs, and here: a television's stay.
         if cast.onScreen, !controlsShown { controlsShown = true }
-        input.tick(self)
+        letControlsGo(at: Date())
+    }
+
+    func letControlsGo(at now: Date) {
+        input.tick(self, at: now)
         // An open menu hangs from them.
-        if PanelDesk.hasKeys { lastActivity = Date() }
-        if controlsShown, controlsMayGo, Date().timeIntervalSince(lastActivity) > (state.paused ? 4.5 : 1.8) { controlsShown = false }
+        if PanelDesk.hasKeys { lastActivity = now }
+        if controlsShown, controlsMayGo, now.timeIntervalSince(lastActivity) > PlayerInput.controlsStay(paused: state.paused) { controlsShown = false }
     }
 
     /// A film ended with the sleep timer on, or nothing follows it by itself; it stays on its last picture.
@@ -774,8 +778,13 @@ final class PlayerModel {
 
     private func applyLook() {
         for (name, value) in look.properties where !ownOptions.contains(name) { player.set(name, value) }
+        if subtitleShrink != 1 { scaleSubtitles() }
         fitNotes(to: state.subtitleTracks.first(where: \.selected))
     }
+
+    /// Smaller than wanted while a phone's controls leave no room for them.
+    @ObservationIgnored var subtitleShrink = 1.0 { didSet { if subtitleShrink != oldValue { scaleSubtitles() } } }
+    private func scaleSubtitles() { if !ownOptions.contains("sub-scale") { player.set("sub-scale", look.scale(by: subtitleShrink)) } }
 
     @ObservationIgnored private var subtitlePos: Double? { didSet { if let p = subtitlePos, p != footPos { footPos = p } } }
     private var footPos = 100.0
@@ -827,6 +836,8 @@ final class PlayerModel {
     private var subtitleRoom = (foot: 0.0, height: 1.0)
     /// How far up from the foot of the window the main line stands, 0 to 1.
     var mainLineFoot: Double { subtitleRoom.foot + max(0, 1 - footPos / 100) * subtitleRoom.height + look.marginY / 720 }
+    /// The same without the controls.
+    var lineFootAtRest: Double { let up = styledSubtitle ? 0 : look.marginY / 100; return subtitleRoom.foot + up * subtitleRoom.height + (1 - up) * look.marginY / 720 }
     var secondOnTop: Bool { rules.secondOnTop }
     var secondScale: Double { rules.secondScale }
     /// mpv draws the second line only where this app can't: in the small window.

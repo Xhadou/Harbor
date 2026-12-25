@@ -177,7 +177,7 @@ private struct PlaceTiles: View {
     }
 }
 
-/// The services the profile ticked, by name: their marks are theirs.
+/// The services the profile ticked.
 struct ServicesShelf: View {
     let services: [StreamingService]
     @Environment(AppModel.self) private var app
@@ -199,12 +199,40 @@ struct ServiceTile: View {
     var body: some View {
         let from = "service|\(service.key)"
         Button { Way.shared.open(.service(service), from: from) } label: {
-            Text(verbatim: service.name).font(.headline).foregroundStyle(Theme.ink).multilineTextAlignment(.center).lineLimit(service.name.contains(" ") ? 2 : 1).minimumScaleFactor(0.5).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 10).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 76)
+            ServiceMark(service: service, width: 118)
+                .padding(.horizontal, 10).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 80)
                 .background(LinearGradient(colors: [Color(css: service.tint).mix(with: .black, by: 0.62), Theme.surface], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: Theme.card))
                 .clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
         }
         .buttonStyle(.sinks)
+    }
+}
+
+/// A service's own mark in white; its name where there is none.
+struct ServiceMark: View {
+    let service: StreamingService
+    /// How tall a word like Netflix' stands. Marks of another shape take the same room for the eye.
+    var height: CGFloat = 25
+    /// The widest it may be.
+    let width: CGFloat
+    var side = Alignment.center
+    @ScaledMetric(relativeTo: .headline) private var scale = 1.0
+
+    var body: some View {
+        if let mark = BundledArt.image("services/\(service.logo)") {
+            let size = Self.size(mark.size, height * min(scale, 1.5), within: width)
+            Image(uiImage: mark).resizable().renderingMode(.template).foregroundStyle(Theme.ink).frame(width: size.width, height: size.height)
+                .accessibilityElement().accessibilityLabel(service.name)
+        } else {
+            Text(verbatim: service.name).font(height > 30 ? .largeTitle.bold() : .headline).foregroundStyle(Theme.ink).multilineTextAlignment(side == .center ? .center : .leading)
+                .lineLimit(service.name.contains(" ") ? 2 : 1).minimumScaleFactor(0.5).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+    }
+
+    /// As much area as a mark of Netflix' shape has at that height.
+    static func size(_ mark: CGSize, _ height: CGFloat, within width: CGFloat) -> CGSize {
+        let shape = mark.width / max(mark.height, 1), w = min(height * (3.7 * shape).squareRoot(), width)
+        return CGSize(width: w, height: w / shape)
     }
 }
 

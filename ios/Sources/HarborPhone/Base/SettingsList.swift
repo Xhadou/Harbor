@@ -14,7 +14,7 @@ enum SettingsCatalog {
         sources, metadata,
         one("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", says: { $0.trackersConnected }, [SettingsSection(rows: trackerTabs.map { lead("trackers.\($0.id)", $0.label) })]),
         playback, subtitles, subtitleSources, subtitleLook, languages, home, homeRows, homeServices, homeContinue, titles, scores,
-        one("storage", trKey("Downloads and storage"), "arrow.down.circle", [places("storage", [trKey("Downloads"), trKey("App data cache"), trKey("Poster thumbnails")])]),
+        one("storage", trKey("Downloads and storage"), "arrow.down.circle", [places("storage", [trKey("Downloads"), trKey("Use mobile data"), trKey("App data cache"), trKey("Poster thumbnails")])]),
         advanced,
         one("about", trKey("About"), "info.circle", [places("about", [trKey("Version"), trKey("Terms of Use"), trKey("Privacy Policy"), trKey("Acknowledgements")])]),
     ] + trackerTabs.map { SettingsPage(id: "trackers.\($0.id)", label: $0.label, symbol: "", tabs: [$0]) }

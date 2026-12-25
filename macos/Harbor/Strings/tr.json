@@ -5843,6 +5843,7 @@
  "This order syncs to every Stremio app signed into this account.": "Bu sıralama, bu hesapla oturum açılmış tüm Stremio uygulamalarında eşitlenir.",
  "This pack has no images in it.": "Bu pakette görsel yok.",
  "This pack needs a newer version of Harbor.": "Bu paket daha yeni bir Harbor sürümü gerektiriyor.",
+ "This page already has {n} collections as rows.": "Bu sayfada zaten satır olarak {n} koleksiyon var.",
  "This page needs a TMDB key": "Bu sayfa için bir TMDB anahtarı gerekiyor",
  "This playlist has no movies. It may be live channels only, or an Xtream login that exposes movies separately.": "Bu oynatma listesinde film yok. Yalnızca canlı kanallar içeriyor olabilir veya filmleri ayrı sunan bir Xtream girişi olabilir.",
  "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.": "Bu oynatma listesinde dizi yok. Yalnızca canlı kanallar içeriyor olabilir veya dizileri ayrı sunan bir Xtream girişi olabilir.",

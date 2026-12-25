@@ -220,7 +220,7 @@ struct StremioSheet: View {
     @State private var browsing: Task<Void, Never>?
     /// Which try `browsing` is: one that was called off ends later, and must not end the next.
     @State private var turn = 0
-    @State private var page: OpenPage?
+    @State private var door = SignInDoor()
     @State private var error: String?
     @FocusState private var at: Field?
     private enum Field { case email, password }
@@ -241,8 +241,8 @@ struct StremioSheet: View {
             .settingsList().navigationTitle(tr("Sign in to Stremio"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } } }
         }
-        .shows(page: $page)
-        .onChange(of: page == nil) { _, shut in if shut { browsing?.cancel(); browsing = nil } }
+        .shows(page: $door.page)
+        .onChange(of: door.page == nil) { _, shut in if shut { browsing?.cancel(); browsing = nil } }
         .onDisappear { browsing?.cancel() }
     }
 
@@ -265,13 +265,17 @@ struct StremioSheet: View {
         let mine = turn
         browsing = Task {
             do {
-                // Whatever else on this device asks for the usual address isn't Stremio's page.
-                let key = try await StremioBrowser.key(path: "/cb/" + UUID().uuidString.lowercased()) { url in
-                    Task { page = await .signIn(url); if page == nil, mine == turn { browsing?.cancel() } }
+                let key = try await StremioBrowser.key { url in
+                    Task {
+                        await door.open(url)
+                        guard door.page == nil, mine == turn else { return }
+                        browsing?.cancel()
+                        if door.failed { error = door.why }
+                    }
                 }
-                browsing = nil; page = nil; busy = true
+                browsing = nil; door.page = nil; busy = true
                 finish(await app.signInStremio(profile, key: key))
-            } catch is CancellationError {} catch StremioBrowser.Failed.tookTooLong { page = nil; error = tr("Timed out waiting for the browser. Try again.") } catch { page = nil; self.error = tr("Something went wrong. Try again.") }
+            } catch is CancellationError {} catch StremioBrowser.Failed.tookTooLong { door.page = nil; error = tr("Timed out waiting for the browser. Try again.") } catch { door.page = nil; self.error = tr("Something went wrong. Try again.") }
             if mine == turn { browsing = nil }
         }
     }

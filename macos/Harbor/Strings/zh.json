@@ -5871,6 +5871,7 @@
  "This order syncs to every Stremio app signed into this account.": "此顺序会同步到所有已登录此账户的 Stremio 应用。",
  "This pack has no images in it.": "此包中没有图片。",
  "This pack needs a newer version of Harbor.": "此包需要更新版本的 Harbor。",
+ "This page already has {n} collections as rows.": "此页面已有 {n} 个合集行。",
  "This page needs a TMDB key": "此页面需要 TMDB 密钥",
  "This playlist has no movies. It may be live channels only, or an Xtream login that exposes movies separately.": "此播放列表中没有电影。它可能只有直播频道，或者 Xtream 登录会单独提供电影。",
  "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.": "此播放列表中没有剧集。它可能只有直播频道，或者 Xtream 登录会单独提供剧集。",

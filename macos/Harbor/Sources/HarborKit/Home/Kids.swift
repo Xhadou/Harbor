@@ -17,14 +17,47 @@ public struct CurfewRecord: Hashable, Sendable {
     public var seconds: Int
     public var unlocked: Bool
 
+    /// How many of its seconds an earlier day has taken along, with the clock set back.
+    public private(set) var carried = 0
+
     public init(day: String, seconds: Int, unlocked: Bool) { self.day = day; self.seconds = seconds; self.unlocked = unlocked }
 
-    public func write() -> String { "\(day)|\(seconds)|\(unlocked)" }
+    /// What is kept from now on, `stored` being what this was read from: the last ten days that were counted, this one
+    /// at the end. In the order they were counted: neither a clock set years ahead nor days laid far ahead push out the
+    /// one before. What later days had is in this one now,
+    /// and a grown-up's unlocking of another day has ended: the clock could be set back to it.
+    public func write(over stored: String? = nil) -> String {
+        let others = Self.days(stored).filter { $0.day != day }.map { d in
+            var d = d
+            d.unlocked = false
+            if Self.isBefore(day, d.day) { d.carried = d.seconds }
+            return d
+        }
+        return (others + (seconds > 0 || unlocked ? [self] : [])).suffix(10).map { "\($0.day)|\($0.seconds)|\($0.unlocked)|\($0.carried)" }.joined(separator: ",")
+    }
 
+    /// Days after `today` were counted before the clock was set back: what no earlier day has of their time yet is part
+    /// of today's, a grown-up's unlocking isn't.
     public static func read(_ stored: String?, today: String) -> CurfewRecord {
-        let parts = stored?.split(on: "|")
-        guard let parts, parts.count == 3, parts[0] == today else { return CurfewRecord(day: today, seconds: 0, unlocked: false) }
-        return CurfewRecord(day: today, seconds: parts[1].toInt ?? 0, unlocked: parts[2] == "true")
+        let days = days(stored)
+        var now = days.first { $0.day == today } ?? CurfewRecord(day: today, seconds: 0, unlocked: false)
+        for d in days where isBefore(today, d.day) { now.seconds += d.seconds - d.carried }
+        return now
+    }
+
+    public static func isBefore(_ a: String, _ b: String) -> Bool {
+        func parts(_ day: String) -> [Int] { day.split(on: "-").compactMap(\.toInt) }
+        return parts(a).lexicographicallyPrecedes(parts(b))
+    }
+
+    private static func days(_ stored: String?) -> [CurfewRecord] {
+        (stored ?? "").split(on: ",").compactMap {
+            let p = $0.split(on: "|")
+            guard p.count > 1 else { return nil }
+            var d = CurfewRecord(day: p[0], seconds: p[1].toInt ?? 0, unlocked: p.count > 2 && p[2] == "true")
+            d.carried = p.count > 3 ? p[3].toInt ?? 0 : 0
+            return d
+        }
     }
 }
 

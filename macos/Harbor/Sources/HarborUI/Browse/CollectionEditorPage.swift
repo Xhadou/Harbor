@@ -129,8 +129,10 @@ struct CollectionEditorPage: View {
             var c = draft.of.flatMap(all.collection) ?? TitleCollection(id: id)
             c.name = held.name.trimmingCharacters(in: .whitespaces).isEmpty ? tr("Untitled collection") : held.name
             c.description = held.about; c.tags = held.tags; c.numbered = held.numbered; c.coverImage = held.cover; c.bgImage = held.background; c.items = held.items
+            // Asked first, or the collection would be saved and its row not.
+            let known = all.all.map(\.id) + [id], had = session.collectionRows.pages(with: id)
+            try session.collectionRows.check(id, on: held.pages, known: known)
             try all.save(c)
-            let known = all.all.map(\.id), had = session.collectionRows.pages(with: id)
             for p in CollectionRows.Page.allCases where had.contains(p) != held.pages.contains(p) { _ = try session.collectionRows.set(id, on: p, held.pages.contains(p), known: known) }
             withAnimation(quick) { session.reloadCollections() }
             model.collectionsOnHome()

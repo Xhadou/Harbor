@@ -7,51 +7,45 @@ import SwiftUI
 struct PlayerBars: View {
     let model: PlayerModel
     let app: AppModel
-    @Binding var cover: Double
+    /// Where all of it stands: known before they come, so they come up in their places.
+    let stands: BarsRoom
+    /// How wide Skip Intro or Up Next are, where they stand beside the buttons at the foot.
+    let beside: CGFloat
+    @Binding var foot: BarsFoot
     @State private var volume = PhoneVolume()
-    @State private var room = CGSize.zero
-    @State private var foot: CGFloat = 0
     /// A finger moves the line: all else makes room for the time over it.
     @State private var sliding = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // A panel lies over the right of them: they make do with the rest, and go on working beside it.
+        let panel = model.panel != nil
         ZStack {
             VStack(spacing: 0) {
-                HStack(alignment: .top) { leading; Spacer(minLength: 20); if !app.isKidOn { VolumePill(model: model, volume: volume) } }.opacity(sliding ? 0 : 1)
+                HStack(alignment: .top) { leading; Spacer(minLength: 20); if !app.isKidOn, !panel { VolumePill(model: model, volume: volume).transition(.opacity) } }.opacity(sliding ? 0 : 1)
                 Spacer(minLength: 0)
                 VStack(spacing: 6) {
-                    HStack(alignment: .bottom, spacing: 20) { FilmName(model: model); Spacer(minLength: 0); buttons }.opacity(sliding ? 0 : 1)
-                    FilmLine(model: model, sliding: $sliding)
+                    HStack(alignment: .bottom, spacing: 20) { FilmName(model: model); Spacer(minLength: stands.inRow ? beside + 12 : 0); if !panel { buttons.onGeometryChange(for: CGFloat.self, of: \.size.width) { foot.buttons = $0 }.transition(.opacity) } }.opacity(sliding ? 0 : 1)
+                    FilmLine(model: model, sliding: $sliding).onGeometryChange(for: CGFloat.self, of: \.size.height) { foot.row = $0 + 6 + Self.low }
                 }
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { foot = $0; measure() }
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { foot.height = $0 + Self.low }
             }
-            .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 14)
-            middle.offset(x: aside).opacity(sliding ? 0 : 1)
+            .padding(.leading, 60).padding(.trailing, panel ? PlayerPanel.width + 82 : 60).padding(.top, 20).padding(.bottom, Self.low)
+            middle.position(stands.at).opacity(sliding ? 0 : 1)
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: sliding)
-        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: aside)
+        .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: stands)
         .background { if !app.isKidOn { VolumeAnchor(volume: volume).frame(width: 1, height: 1).accessibilityHidden(true) } }
-        .padding(.horizontal, 36)
         .background {
             LinearGradient(stops: [.init(color: .black.opacity(0.55), location: 0), .init(color: .black.opacity(0.12), location: 0.32), .init(color: .black.opacity(0.12), location: 0.52),
                                    .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea().allowsHitTesting(false)
         }
-        .background { Color.clear.onGeometryChange(for: CGSize.self, of: \.size) { room = $0; measure() } }
         // Words over a running film grow only so far, as in the system's own player; panels and questions grow on.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    /// The Up Next card and Skip Intro stand at the right of the buttons in the middle: on a narrow phone those give way.
-    private var aside: CGFloat { model.upNextLeftMs != nil || model.activeSkip != nil ? min(0, room.width / 2 - 430) : 0 }
-
-    /// What subtitles have to stay above while the controls are up: with large words the buttons in the middle too.
-    private func measure() {
-        guard room.height > 0, foot > 0 else { return }
-        let low = foot + 22, middle = room.height / 2
-        cover = (low > middle - 62 ? middle + 50 : low) / room.height
-    }
+    private static let low: CGFloat = 14
 
     private var leading: some View {
         GlassEffectContainer(spacing: 10) {
@@ -68,12 +62,13 @@ struct PlayerBars: View {
         }
     }
 
+    /// Where there is no room for three, the middle one stands alone.
     private var middle: some View {
         GlassEffectContainer(spacing: 20) {
-            HStack(spacing: 54) {
-                SkipButton(model: model, forward: false)
-                PlayButton(model: model)
-                SkipButton(model: model, forward: true)
+            HStack(spacing: stands.gap) {
+                if stands.skip > 0 { SkipButton(model: model, forward: false, size: stands.skip) }
+                PlayButton(model: model, size: stands.play)
+                if stands.skip > 0 { SkipButton(model: model, forward: true, size: stands.skip) }
             }
         }
     }
@@ -89,7 +84,7 @@ struct PlayerBars: View {
     }
 }
 
-extension AppModel { fileprivate var isKidOn: Bool { active?.kid == true } }
+extension AppModel { var isKidOn: Bool { active?.kid == true } }
 
 extension PlayerModel {
     /// A simulator of an iPhone has no small window; the button is there to be looked at all the same.
@@ -124,6 +119,7 @@ private struct BarSign: View {
 
 private struct PlayButton: View {
     let model: PlayerModel
+    let size: CGFloat
     var body: some View {
         let waits = model.state.buffering || model.state.seeking, resting = model.resting
         Button { model.resting ? model.run() : model.rest(); model.activity() } label: {
@@ -131,7 +127,7 @@ private struct PlayButton: View {
                 if waits { ProgressView().controlSize(.large).tint(.white).transition(.opacity) }
                 else { Image(systemName: resting ? "play.fill" : "pause.fill").font(.largeTitle).contentTransition(.symbolEffect(.replace)).transition(.opacity) }
             }
-            .frame(width: 84, height: 84).contentShape(.circle)
+            .scaleEffect(size / 84).frame(width: size, height: size).contentShape(.circle)
         }
         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel(resting ? tr("Play") : tr("Pause"))
@@ -141,6 +137,7 @@ private struct PlayButton: View {
 private struct SkipButton: View {
     let model: PlayerModel
     let forward: Bool
+    let size: CGFloat
     @State private var turns = 0
 
     var body: some View {
@@ -151,7 +148,7 @@ private struct SkipButton: View {
         } label: {
             Image(systemName: (forward ? "goforward" : "gobackward") + (drawn ? ".\(n)" : "")).font(.title.weight(.medium))
                 .symbolEffect(.rotate.byLayer, options: .speed(2.4), value: turns)
-                .frame(width: 62, height: 62).contentShape(.circle)
+                .scaleEffect(size / 62).frame(width: size, height: size).contentShape(.circle)
         }
         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel(forward ? tr("Forward {n}s", ["n": n]) : tr("Back {n}s", ["n": n]))
@@ -163,6 +160,7 @@ private struct VolumePill: View {
     let model: PlayerModel
     let volume: PhoneVolume
     @State private var from: Double?
+    @GestureState private var touched = false
 
     var body: some View {
         let l = volume.level
@@ -177,12 +175,14 @@ private struct VolumePill: View {
                     .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: g.size.width * l) }
                     .clipShape(.capsule).frame(height: from == nil ? 6 : 10).frame(maxHeight: .infinity)
                     .contentShape(.rect)
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                    .gesture(DragGesture(minimumDistance: 0).updating($touched) { _, on, _ in on = true }.onChanged { v in
                         let start = from ?? volume.level
                         from = start
                         volume.set(start + v.translation.width / g.size.width)
-                        model.activity()
-                    }.onEnded { _ in from = nil })
+                    })
+                    // Also when the system takes the finger away.
+                    .onChange(of: touched) { _, on in if !on { from = nil }; model.input.hold(.volume, on, model) }
+                    .onDisappear { model.input.hold(.volume, false, model) }
             }
             .frame(width: 118, height: 50)
             .animation(Motion.quick, value: from == nil)
@@ -216,32 +216,83 @@ private struct MoreMenu: View {
     let model: PlayerModel
 
     var body: some View {
-        let extras = model.extras, movie = model.request.title.isMovie
-        Menu {
-            Menu {
-                Picker(tr("Playback speed"), selection: Binding { model.speed } set: { model.setSpeed($0) }) {
-                    ForEach(extras.allSpeeds, id: \.self) { s in Text(s == 1 ? tr("Normal") : speedText(s)).tag(s) }
-                }
-            } label: { Label(tr("Playback speed"), systemImage: "gauge.with.dots.needle.67percent"); Text(model.speed == 1 ? tr("Normal") : speedText(model.speed)) }
-            Menu {
-                Picker(tr("Sleep timer"), selection: Binding { model.sleep.pick } set: { model.sleep = $0.timer }) {
-                    Text(tr("Off")).tag(SleepPick.off)
-                    ForEach(extras.allSleepMinutes, id: \.self) { Text(SleepTimer.label(minutes: $0)).tag(SleepPick.minutes($0)) }
-                    Text(movie ? tr("End of film") : tr("End of episode")).tag(SleepPick.episodes(1))
-                    if !movie { Text(tr("End of next episode")).tag(SleepPick.episodes(2)) }
-                }
-            } label: { Label(tr("Sleep timer"), systemImage: "moon"); if let s = model.sleep.status(Date()) { Text(s) } }
-            let chapters = model.state.chapters
-            if chapters.count > 1 {
-                Menu {
-                    ForEach(Array(chapters.enumerated()), id: \.offset) { i, c in
-                        Button { model.go(to: Double(c.startMs) / 1000); model.activity() } label: { Text(c.title.isEmpty ? tr("Chapter {n}", ["n": i + 1]) : c.title); Text(clockText(Double(c.startMs) / 1000)) }
-                    }
-                } label: { Label(tr("Chapters"), systemImage: "list.bullet") }
-            }
-            if model.request.hasOthers { Button(tr("Switch stream"), systemImage: "arrow.trianglehead.swap") { model.open(.sources) } }
-        } label: { BarSign(symbol: "ellipsis") }
-        .buttonStyle(.plain).accessibilityLabel(tr("More"))
+        MenuSign(symbol: "ellipsis", label: tr("More"), items: items) { model.input.hold(.menu, $0, model) }.frame(width: 48, height: 50)
+    }
+
+    /// Made as it opens; what is used most stands nearest to the finger.
+    private func items() -> [UIMenuElement] {
+        let extras = model.extras, movie = model.request.title.isMovie, speed = model.speed, timer = model.sleep.pick, chapters = model.state.chapters
+        func pick(_ title: String, on: Bool, _ go: @escaping () -> Void) -> UIAction { UIAction(title: title, state: on ? .on : .off) { _ in go() } }
+        func time(_ title: String, _ p: SleepPick) -> UIAction { pick(title, on: timer == p) { model.sleep = p.timer } }
+        func menu(_ title: String, _ now: String?, _ symbol: String, _ all: [UIMenuElement], one: Bool = true) -> UIMenu {
+            UIMenu(title: title, subtitle: now, image: UIImage(systemName: symbol), options: one ? .singleSelection : [], children: all)
+        }
+        var out: [UIMenuElement] = [
+            menu(tr("Playback speed"), speed == 1 ? tr("Normal") : speedText(speed), "gauge.with.dots.needle.67percent", extras.allSpeeds.map { s in pick(s == 1 ? tr("Normal") : speedText(s), on: s == speed) { model.setSpeed(s) } }),
+            menu(tr("Sleep timer"), model.sleep.status(Date()), "moon", [time(tr("Off"), .off)] + extras.allSleepMinutes.map { time(SleepTimer.label(minutes: $0), .minutes($0)) }
+                + [time(movie ? tr("End of film") : tr("End of episode"), .episodes(1))] + (movie ? [] : [time(tr("End of next episode"), .episodes(2))])),
+        ]
+        if chapters.count > 1 {
+            out.append(menu(tr("Chapters"), nil, "list.bullet", chapters.enumerated().map { i, c in
+                UIAction(title: c.title.isEmpty ? tr("Chapter {n}", ["n": i + 1]) : c.title, subtitle: clockText(Double(c.startMs) / 1000)) { _ in model.go(to: Double(c.startMs) / 1000) }
+            }, one: false))
+        }
+        if model.request.hasOthers { out.append(UIAction(title: tr("Switch stream"), image: UIImage(systemName: "arrow.trianglehead.swap")) { _ in model.open(.sources) }) }
+        return out.reversed()
+    }
+}
+
+/// A sign that opens a menu of the system's and says when it is up and when it goes: SwiftUI's own `Menu` doesn't.
+struct MenuSign: UIViewRepresentable {
+    let symbol: String, label: String
+    let items: () -> [UIMenuElement]
+    let up: (Bool) -> Void
+
+    func makeUIView(context: Context) -> Press {
+        let b = Press(type: .system)
+        var look = UIButton.Configuration.plain()
+        look.image = UIImage(systemName: symbol)
+        look.preferredSymbolConfigurationForImage = .init(textStyle: .body).applying(UIImage.SymbolConfiguration(weight: .semibold))
+        look.baseForegroundColor = .white
+        look.contentInsets = .zero
+        b.configuration = look
+        b.showsMenuAsPrimaryAction = true
+        // As it is given: the system turns a menu over that opens upwards, and the chapters in it too.
+        b.preferredMenuElementOrder = .fixed
+        b.menu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak b] done in done(b?.items?() ?? []) }])
+        return b
+    }
+
+    func updateUIView(_ b: Press, context: Context) { b.items = items; b.up = up; b.accessibilityLabel = label }
+
+    static func dismantleUIView(_ b: Press, coordinator: ()) { b.tell(false) }
+
+    final class Press: UIButton {
+        var items: (() -> [UIMenuElement])?
+        var up: ((Bool) -> Void)?
+        private(set) var isUp = false
+
+        func tell(_ now: Bool) {
+            guard now != isUp else { return }
+            isUp = now
+            up?(now)
+        }
+
+        override func contextMenuInteraction(_ i: UIContextMenuInteraction, willDisplayMenuFor c: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+            super.contextMenuInteraction(i, willDisplayMenuFor: c, animator: animator)
+            tell(true)
+        }
+
+        override func contextMenuInteraction(_ i: UIContextMenuInteraction, willEndFor c: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+            super.contextMenuInteraction(i, willEndFor: c, animator: animator)
+            tell(false)
+        }
+
+        /// Taken off the screen with its menu open: nobody says that it went.
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window == nil { tell(false) }
+        }
     }
 }
 
@@ -272,6 +323,7 @@ struct FilmLine: View {
     let model: PlayerModel
     @Binding var sliding: Bool
     @State private var from: Double?
+    @GestureState private var touched = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -289,17 +341,20 @@ struct FilmLine: View {
                         if from != nil { bubble(at).fixedSize().frame(width: 0).offset(x: min(max(w * share, 44), w - 44), y: -34).transition(.opacity) }
                     }
                     .contentShape(.rect)
-                    .gesture(DragGesture(minimumDistance: 4).onChanged { v in
-                        guard of > 0 else { return }
+                    .gesture(DragGesture(minimumDistance: 4).updating($touched) { _, on, _ in on = true }.onChanged { v in
+                        guard of > 0, model.input.barsUp else { return }
                         // From where the film is, not from where the finger came down: a touch moves nothing by itself.
                         let start = from ?? s.position
                         if from == nil { from = start; sliding = true; Touch.light() }
                         model.scrubbing = min(max(start + v.translation.width / w * of, 0), of)
-                        model.activity()
                     }.onEnded { _ in
-                        from = nil; sliding = false
-                        if let to = model.scrubbing { model.settle(at: to) }
+                        let to = model.scrubbing
+                        letGo()
+                        if let to, model.input.barsUp { model.settle(at: to) }
                     })
+                    // Taken away by the system, the finger moves nothing.
+                    .onChange(of: touched) { _, on in if !on, from != nil { letGo(); model.scrubbing = nil }; model.input.hold(.line, on, model) }
+                    .onDisappear { model.input.lineGone(model) }
             }
             // Taller for a finger than it looks.
             .frame(height: 44).padding(.vertical, -6)
@@ -314,6 +369,8 @@ struct FilmLine: View {
         .accessibilityElement().accessibilityLabel(tr("Timeline")).accessibilityValue(spoken(at) + " / " + spoken(of))
         .accessibilityAdjustableAction { model.seek(by: $0 == .increment ? model.seekForward : -model.seekBack) }
     }
+
+    private func letGo() { from = nil; sliding = false }
 
     private func bubble(_ at: Double) -> some View {
         let name = chapter(at)

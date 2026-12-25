@@ -201,6 +201,52 @@ extension AppModel {
         }
     }
 
+    // MARK: Out of the history
+
+    /// Takes a title out of the profile's history, with every place in it: from Stremio where the history is kept there,
+    /// from the account, from this device and from Continue Watching. False where it couldn't be.
+    func forgetHistory(_ t: TitleRef, ids: [String] = []) async -> Bool {
+        guard let p = active, let b = browse else { return false }
+        let vault = vault, own = [t.id] + names(t.id) + ids
+        return await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.titles.clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+    }
+
+    /// `inStremio` clears one item there; nil for a profile whose history is its own record.
+    func forgetHistory(_ title: TitleRef, _ ids: [String], of p: Profile, inStremio: ((String) async -> Bool)?, keep: ([VaultEdit]) async -> Bool) async -> Bool {
+        // A save still under way would put the place back.
+        await progressSaved()
+        if let inStremio {
+            guard await inStremio(title.id) else { return false }
+            // It may be there under its other number too.
+            for i in library where i.id != title.id && ids.contains(i.id) && (i.type == "movie") == title.isMovie && i.state != nil { guard await inStremio(i.id) else { return false } }
+        }
+        let t = nowMs()
+        // Episodes' places are on the account whichever way the history is kept.
+        guard await keep([.cleared(ids: ids, t: t)]) || inStremio != nil else { return false }
+        guard active?.syncId == p.syncId else { return true }
+        watching.forget(ids, nil, whole: true, t: t)
+        if inStremio != nil {
+            library = library.map { i in
+                guard ids.contains(i.id), (i.type == "movie") == title.isMovie, let s = i.state else { return i }
+                var i = i
+                i.state = LibState(duration: s.duration)
+                i.mtime = isoOf(t)
+                return i
+            }
+            let seen = watchedFilms
+            await readMarks(p)
+            for id in seen.subtracting(watchedFilms) { browse?.markedWatched(id, false) }
+        }
+        let gone = home.continueWatching.filter { ids.contains($0.title.id) && $0.title.isMovie == title.isMovie }
+        if !gone.isEmpty {
+            gone.forEach(forgetAtTrackers)
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching.removeAll { gone.contains($0) } }
+            home.keep(p.syncId)
+        }
+        await watching.settled()
+        return true
+    }
+
     // MARK: Off Continue Watching
 
     /// Takes titles off Continue Watching (cw-dismiss.ts, the TV's dropFromContinue): a profile that keeps its places to

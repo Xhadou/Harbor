@@ -5,13 +5,9 @@ import SwiftUI
 /// all that lay over them, until a parent's PIN or the next day.
 struct CurfewDoor<Tabs: View>: View {
     let app: AppModel
-    let tabs: Tabs
-    @State private var count: CurfewCount
+    let count: CurfewCount
+    @ViewBuilder let tabs: Tabs
     private let keeper = FilmKeeper.shared
-
-    init(app: AppModel, @ViewBuilder tabs: () -> Tabs) { self.app = app; self.tabs = tabs(); _count = State(initialValue: CurfewCount(app)) }
-
-    private struct Held: Equatable { let id: String, minutes: Int? }
 
     var body: some View {
         // The film's page turns the phone back first.
@@ -21,10 +17,47 @@ struct CurfewDoor<Tabs: View>: View {
         }
         .animation(Motion.screen, value: shut)
         // Known before anything is drawn: also when the app is started again.
-        .onChange(of: kid.map { Held(id: $0.syncId, minutes: $0.curfewMinutes) }, initial: true) { if let kid { count.begin(kid) } }
+        .onChange(of: kid.map(Curfew.Limit.init), initial: true) { if let kid { count.begin(kid) } }
         .onChange(of: over && app.playback != nil, initial: true) { _, on in if on { app.timeIsUp() } }
         .onChange(of: shut) { _, on in if on { Task { await Way.shared.closeSheets() } } }
-        .task(id: kid.map { Held(id: $0.syncId, minutes: $0.curfewMinutes) }) { if let kid { await count.run(kid) } }
+    }
+}
+
+/// Counts the seconds of a child's day and ends the film at the limit. `Running` holds it beside the model: no page has
+/// to be there or be drawn anew, and the film may be in the small window or only heard, with Harbor out of sight.
+@MainActor
+final class Curfew {
+    struct Limit: Equatable {
+        let id: String, minutes: Int?
+        init(_ kid: Profile) { id = kid.syncId; minutes = kid.curfewMinutes }
+    }
+
+    let count: CurfewCount
+    private let work: Task<Void, Never>
+
+    init(_ app: AppModel) {
+        let count = CurfewCount(app)
+        self.count = count
+        work = Task {
+            var last: Limit?, going: Task<Void, Never>?
+            defer { going?.cancel() }
+            for await kid in Observations({ count.kid }) where kid.map(Limit.init) != last {
+                last = kid.map(Limit.init)
+                going?.cancel()
+                going = kid.map { kid in Task { await Self.run(count, kid, app) } }
+            }
+        }
+    }
+
+    deinit { work.cancel() }
+
+    private static func run(_ count: CurfewCount, _ kid: Profile, _ app: AppModel) async {
+        count.begin(kid)
+        while !Task.isCancelled {
+            if count.over, app.playback != nil { app.timeIsUp() }
+            guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            count.tick(kid)
+        }
     }
 }
 
@@ -36,6 +69,7 @@ extension AppModel {
         if center.asksPin || center.asksParent { cancelSettingsPin() }
         leavePlayer?()
         if playback != nil { closePlayer() }
+        staysTillSaved()
     }
 }
 

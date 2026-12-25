@@ -48,6 +48,8 @@ enum System {
     static let cannotWrite = trKey("Nothing was changed: this device can't write to your account right now. Sign in to Harbor again, then try once more.")
     /// Whether a sign-in page opened over the app begins with nobody signed in.
     static let signsInAnew = true
+    /// How many bytes an addon may take to say what it is.
+    static let mostOfAnAddon: Int? = 4 << 20
 
     @discardableResult
     static func copy(_ text: String) -> Bool { UIPasteboard.general.string = text; return true }
@@ -74,7 +76,10 @@ enum System {
     /// A phone in use has the app in front.
     static var idleSeconds: Double { isActive ? 0 : 3600 }
 
-    static func picture(at file: URL) -> SystemPicture? { UIImage(contentsOfFile: file.path(percentEncoded: false)) }
+    /// iOS reads no drawings (SVG) from files: the build puts a picture of each in its place (scripts/marks.sh).
+    static func picture(at file: URL) -> SystemPicture? {
+        UIImage(contentsOfFile: (file.pathExtension == "svg" ? file.deletingPathExtension().appendingPathExtension("png") : file).path(percentEncoded: false))
+    }
 
     nonisolated static func picture(_ image: CGImage, _ size: CGSize) -> SystemPicture { UIImage(cgImage: image) }
 

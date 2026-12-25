@@ -62,12 +62,6 @@ struct TitleRow<More: View>: View {
     }
 }
 
-extension TitleRow where More == EmptyView {
-    init(title: TitleRef, row: String, line: String? = nil, number: Int? = nil, trailing: String? = nil, progress: Double? = nil, opens: @escaping () -> Void = {}) {
-        self.init(title: title, row: row, line: line, number: number, trailing: trailing, progress: progress, opens: opens) { EmptyView() }
-    }
-}
-
 enum LineWords {
     /// "TV show · 2011": what a title is, in a list of all kinds.
     @MainActor static func of(_ t: TitleRef) -> String { TitleLine.joined([t.isMovie ? tr("Movie") : tr("TV show"), t.releaseInfo.map(years)]) }

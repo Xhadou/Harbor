@@ -111,6 +111,18 @@ final class FilmLeftTests {
         m.close()
     }
 
+    /// Hidden for the window, and wanted there before it closed.
+    @Test func subtitlesComeBackWithThePage() async throws {
+        app.settings = ["subShowInPip": false]
+        let m = try await running(request(try AwayAndBackTests.file(seconds: 300)))
+        m.player.windowChanged?(true)
+        #expect(await m.player.property("sub-visibility") == "no")
+        app.settings = ["subShowInPip": true]
+        m.player.windowChanged?(false)
+        #expect(await m.player.property("sub-visibility") == "yes")
+        m.close()
+    }
+
     @Test func aClosedFilmHoldsTheNextOneBack() async throws {
         let m = try await running(request(try AwayAndBackTests.file(seconds: 300))), next = NSObject()
         m.close()

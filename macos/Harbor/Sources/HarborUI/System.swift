@@ -42,6 +42,8 @@ enum System {
     static let cannotWrite = trKey("Nothing was changed: this Mac can't write to your account right now. Sign in to Harbor again, then try once more.")
     /// Whether a sign-in page opened over the app begins with nobody signed in.
     static let signsInAnew = false
+    /// How many bytes an addon may take to say what it is; nil for any.
+    static let mostOfAnAddon: Int? = nil
 
     @discardableResult
     static func copy(_ text: String) -> Bool {

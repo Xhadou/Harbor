@@ -233,18 +233,16 @@ final class AddonEntry {
     func read(_ app: AppModel) async {
         guard !busy else { return }
         guard let url = AddonManager.normalise(link) else { return problem = tr("Couldn't read that addon URL.") }
+        let asked = link
         busy = true; problem = nil
         if app.center.shelf == nil { await app.readShelf() }
-        let a = await app.extras.addons.read(url, limit: AddonDesk.most)
+        let a = await app.extras.addons.read(url)
+        // Something else was typed or pasted meanwhile: what was read isn't what stands there.
+        guard link == asked else { return busy = false }
         if let a { match = AddonInstall.match(a, in: app.extras.addons.all, managed: nil) } else { problem = tr("Couldn't read that addon URL.") }
         found = a
         busy = false
     }
-}
-
-extension AddonDesk {
-    /// No addon says of itself what takes more bytes than this.
-    static let most = 4 << 20
 }
 
 /// An addon by its address: read, shown, and installed only when asked to.
@@ -263,7 +261,7 @@ struct InstallSheet: View {
             List {
                 Section {
                     TextField("https://…/manifest.json", text: $entry.link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go).focused($typing).onSubmit(read).environment(\.layoutDirection, .leftToRight).disabled(busy)
-                    if found == nil { PasteButton(payloadType: String.self) { s in Task { @MainActor in if let s = s.first { entry.link = s; read() } } }.buttonBorderShape(.capsule).tint(Theme.elevated) }
+                    if found == nil { PasteButton(payloadType: String.self) { s in Task { @MainActor in if let s = s.first { entry.link = s; read() } } }.buttonBorderShape(.capsule).tint(Theme.elevated).disabled(busy) }
                 } footer: { if let problem { Text(problem).foregroundStyle(Theme.danger) } else if found == nil { Foot(tr("Paste manifest URL or stremio:// link")) } }
                 if let found { preview(found) }
             }
@@ -353,7 +351,7 @@ struct SetupSheet: View {
         Task {
             let desk = app.extras.addons
             if app.center.shelf == nil { await app.readShelf() }
-            guard let a = await desk.read(url, limit: AddonDesk.most) else { busy = false; return app.say(tr("Couldn't read that addon URL."), "exclamationmark.triangle") }
+            guard let a = await desk.read(url) else { busy = false; return app.say(tr("Couldn't read that addon URL."), "exclamationmark.triangle") }
             guard let kept = await desk.apply(a, managed: managed) else { busy = false; return app.say(tr("Install failed."), "exclamationmark.triangle") }
             app.say("\(managed == nil ? AddonDesk.words(kept) : tr("Updated")) · \(AddonManager.nameOf(a))", "checkmark")
             dismiss()

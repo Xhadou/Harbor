@@ -5871,6 +5871,7 @@
  "This order syncs to every Stremio app signed into this account.": "이 순서는 이 계정으로 로그인한 모든 Stremio 앱에 동기화됩니다.",
  "This pack has no images in it.": "이 팩에는 이미지가 없습니다.",
  "This pack needs a newer version of Harbor.": "이 팩에는 더 새로운 버전의 Harbor가 필요합니다.",
+ "This page already has {n} collections as rows.": "이 페이지에는 이미 컬렉션 행이 {n}개 있습니다.",
  "This page needs a TMDB key": "이 페이지에는 TMDB 키가 필요합니다",
  "This playlist has no movies. It may be live channels only, or an Xtream login that exposes movies separately.": "이 재생목록에 영화가 없습니다. 라이브 채널만 있거나 영화가 별도로 제공되는 Xtream 로그인일 수 있습니다.",
  "This playlist has no shows. It may be live channels only, or an Xtream login that exposes shows separately.": "이 재생목록에 시리즈가 없습니다. 라이브 채널만 있거나 시리즈가 별도로 제공되는 Xtream 로그인일 수 있습니다.",

@@ -11,12 +11,14 @@ public enum VaultEdit: Hashable, Sendable {
     case forgotten(ids: [String], at: SeasonEpisode?, t: Int)
     case dismissed(ids: [String], videoId: String?, t: Int)
     case dropped(ids: [String], t: Int)
+    /// Out of the history: a title's every place goes, and what is watched of it from here on counts again.
+    case cleared(ids: [String], t: Int)
 
     public var section: String { if case .marks = self { "sealed.watched" } else { "sealed.watching" } }
 
     public var t: Int {
         switch self {
-        case .place(_, _, _, _, _, let t), .marks(_, _, _, let t), .forgotten(_, _, let t), .dismissed(_, _, let t), .dropped(_, let t): t
+        case .place(_, _, _, _, _, let t), .marks(_, _, _, let t), .forgotten(_, _, let t), .dismissed(_, _, let t), .dropped(_, let t), .cleared(_, let t): t
         }
     }
 
@@ -41,6 +43,7 @@ public enum VaultEdit: Hashable, Sendable {
         case .forgotten(let ids, let at, let t): editForgotten(&doc, ids: ids, at: at, t: t)
         case .dismissed(let ids, let video, let t): editDismissed(&doc, ids: ids.filter { keyedTime(doc["dismissed"], $0) ?? 0 <= t }, videoId: video, t: t)
         case .dropped(let ids, let t): editDropped(&doc, ids: ids, t: t)
+        case .cleared(let ids, let t): editCleared(&doc, ids: ids, t: t)
         }
     }
 
@@ -65,6 +68,7 @@ public enum VaultEdit: Hashable, Sendable {
         case .forgotten(let ids, let at, let t): return ["is": "forgotten", "ids": words(ids), "episodes": pairs(at.map { [$0] } ?? []), "t": JSON(t)]
         case .dismissed(let ids, let video, let t): return ["is": "dismissed", "ids": words(ids), "video": JSON(video), "t": JSON(t)]
         case .dropped(let ids, let t): return ["is": "dropped", "ids": words(ids), "t": JSON(t)]
+        case .cleared(let ids, let t): return ["is": "cleared", "ids": words(ids), "t": JSON(t)]
         }
     }
 
@@ -82,6 +86,7 @@ public enum VaultEdit: Hashable, Sendable {
         case "forgotten": self = .forgotten(ids: ids, at: episodes.first, t: t)
         case "dismissed": self = .dismissed(ids: ids, videoId: o["video"]?.text, t: t)
         case "dropped": self = .dropped(ids: ids, t: t)
+        case "cleared": self = .cleared(ids: ids, t: t)
         default: return nil
         }
     }
