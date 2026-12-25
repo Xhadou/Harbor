@@ -62,6 +62,12 @@ struct FaceWash: View {
         return wash
     }
 
+    /// Goes with the page, but for the one it comes back to: that one stands there from the first moment.
+    static func keep(only profile: Profile?) {
+        let key = profile.map(key)
+        kept = kept.filter { $0.key == key }
+    }
+
     private static let fall = (0...8).map { i in let t = Double(i) / 8; return Gradient.Stop(color: .black.opacity(0.72 * t * t * (3 - 2 * t)), location: t) }
 
     /// How light it may be anywhere, as WCAG measures it: white words have 8 to 1 on it, greyer ones more than 4.5.

@@ -1,11 +1,12 @@
 import CoreGraphics
 import HarborKit
+import UIKit
 
 /// How far up the foot of the controls reaches, its row over the line, and how wide the buttons in that are.
 struct BarsFoot: Equatable { var height: CGFloat = 118, row: CGFloat = 68, buttons: CGFloat = 150 }
 
 /// Where everything stands while the controls are up, so that nothing lies on anything: the buttons in the middle
-/// halfway between the top row and the foot, and out of the way of two lines of subtitles. Where all of it doesn't
+/// halfway between the top row and the foot, and out of the way of the subtitles, two lines of them at least. Where all of it doesn't
 /// fit, the buttons go up and get smaller; then Skip Intro and Up Next go down beside the buttons at the foot; last,
 /// the words are drawn smaller.
 struct BarsRoom: Equatable {
@@ -25,8 +26,8 @@ struct BarsRoom: Equatable {
     static let leading: CGFloat = 162, volume: CGFloat = 194
     private static let most: CGFloat = 84, skips: CGFloat = 62, apart: CGFloat = 54
 
-    /// `pills`: Skip Intro and Up Next as they stand over the foot. `words`: two lines; 0 without any. `low`: how far up those stand by themselves.
-    init(_ size: CGSize, foot: CGFloat, pills: CGSize = .zero, words: CGFloat = 0, low: CGFloat = 0, panel: Bool = false, volume: Bool = true) {
+    /// `pills`: Skip Intro and Up Next as they stand over the foot. `words`: how tall they are; 0 without any. `fixed`: what of that stays when they are drawn smaller. `low`: how far up they stand by themselves.
+    init(_ size: CGSize, foot: CGFloat, pills: CGSize = .zero, words: CGFloat = 0, fixed: CGFloat = 0, low: CGFloat = 0, panel: Bool = false, volume: Bool = true) {
         guard size.width > 0, size.height > 0, foot > 0 else { return }
         let h = size.height, end = panel ? size.width - PlayerPanel.width - 82 : size.width - Self.side
         cover = (foot + Self.gap) / h
@@ -53,7 +54,7 @@ struct BarsRoom: Equatable {
             inRow = pills.height > 0
             if let s = stand(0, words) { (y, play) = s } else {
                 let there = h - max(foot + Self.gap + h / 100, low) - Self.gap - Self.least - roof
-                shrink = min(1, max(0.2, there / words))
+                shrink = min(1, max(0.2, (there - fixed) / max(1, words - fixed)))
                 play = Self.least
                 y = roof + play / 2
             }
@@ -76,14 +77,51 @@ struct BarsRoom: Equatable {
 
 extension BarsRoom {
     /// As it is on this film now.
-    @MainActor init(_ model: PlayerModel, _ size: CGSize, foot: CGFloat, pills: CGSize, volume: Bool) {
+    @MainActor init(_ model: PlayerModel, _ size: CGSize, lines: Int, foot: CGFloat, pills: CGSize, volume: Bool) {
         let tracks = model.state.subtitleTracks, line = Self.line(model.subtitleLook.size, size.height)
-        var words = tracks.contains(where: \.selected) ? line * 2 : 0
+        let words = tracks.contains(where: \.selected) ? line * CGFloat(lines) : 0
         // Another language stands over the first line, by eight percent (TrackRules), and mpv draws both alike.
-        if words > 0, !model.secondOnTop, tracks.contains(where: \.second) { words += size.height * 0.08 }
-        self.init(size, foot: foot, pills: pills, words: words, low: model.lineFootAtRest * size.height, panel: model.panel != nil, volume: volume)
+        let second = words > 0 && !model.secondOnTop && tracks.contains(where: \.second) ? size.height * 0.08 : 0
+        self.init(size, foot: foot, pills: pills, words: words + second, fixed: second, low: model.lineFootAtRest * size.height, panel: model.panel != nil, volume: volume)
     }
 
     /// One line of subtitles: mpv reckons with 720 lines to the screen.
     static func line(_ size: Double, _ height: CGFloat) -> CGFloat { min(128, max(12.8, size)) / 720 * height }
+
+    /// What is said now, as large as the viewer wants it.
+    @MainActor static func said(_ model: PlayerModel, _ size: CGSize) -> Said {
+        let s = model.state, shape = s.videoWidth.flatMap { w in s.videoHeight.map { CGFloat(w) / CGFloat(max($0, 1)) } } ?? 0
+        // Words stay inside the picture.
+        let wide = shape > 0 && !model.fills ? min(size.width, size.height * shape) : size.width, look = model.subtitleLook
+        // One with places of its own stays in them, and can say much more than stands at the foot.
+        return Said(lines: model.styledSubtitle ? 2 : lines(s.subtitleText, look, CGSize(width: wide, height: size.height)), wide: wide, line: line(look.size, size.height))
+    }
+
+    /// How many lines it takes, where a line is so wide and so tall.
+    struct Said: Equatable {
+        var lines: Int, wide: CGFloat, line: CGFloat
+
+        /// The lines room is made for, two at least. Never fewer than before while the controls are up, they would go up and
+        /// down with what is said; but before the phone was turned the same words took many more.
+        func kept(_ before: Int, since old: Said, up: Bool) -> Int { max(up && old.wide == wide && old.line == line ? before : 2, lines) }
+    }
+
+    /// Broken where they are too long for the picture, which keeps mpv's 25 of its 720 lines free at each side.
+    static func lines(_ text: String, _ look: SubtitleLook, _ size: CGSize) -> Int {
+        guard !text.isEmpty, size.width > 0, size.height > 0 else { return 0 }
+        let plain = UIFont(name: look.family, size: 100) ?? UIFont(name: "Helvetica Neue", size: 100) ?? .systemFont(ofSize: 100)
+        let face = look.bold ? plain.fontDescriptor.withSymbolicTraits(.traitBold).map { UIFont(descriptor: $0, size: 100) } ?? plain : plain
+        // A line's height is what the size says, from the top of the letters to their foot.
+        let font = face.withSize(line(look.size, size.height) / (face.ascender - face.descender) * 100), room = size.width - 50 / 720 * size.height
+        return text.split(separator: "\n").reduce(0) { sum, part in
+            var here = 1, taken: CGFloat = 0
+            for word in part.split(separator: " ") {
+                let w = (String(word) as NSString).size(withAttributes: [.font: font]).width, gap = (" " as NSString).size(withAttributes: [.font: font]).width
+                if taken > 0, taken + gap + w > room { here += 1; taken = w } else { taken += (taken > 0 ? gap : 0) + w }
+                // Letters without spaces between words break anywhere.
+                if taken > room { here += Int(taken / room); taken = taken.truncatingRemainder(dividingBy: room) }
+            }
+            return sum + here
+        }
+    }
 }

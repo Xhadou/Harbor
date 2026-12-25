@@ -116,6 +116,8 @@ public final class PlayerState {
     /// What the second subtitle says now, and how many lines the first has on screen.
     public private(set) var secondText = ""
     public private(set) var subtitleLines = 0
+    /// What is said now, for whoever has to know how much room it takes.
+    public private(set) var subtitleText = ""
     /// The marks of an A-B loop.
     public private(set) var loopStart: Double?
     public private(set) var loopEnd: Double?
@@ -233,7 +235,8 @@ public final class PlayerState {
         case "audio-delay": audioDelay = value.double ?? 0
         case "secondary-sub-text": secondText = (value.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         case "sub-text":
-            let lines = (value.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "\n").count
+            let text = (value.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines), lines = text.split(separator: "\n").count
+            if text != subtitleText { subtitleText = text }
             if lines != subtitleLines { subtitleLines = lines }
         case "ab-loop-a": loopStart = value.double
         case "ab-loop-b": loopEnd = value.double

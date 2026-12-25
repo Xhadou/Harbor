@@ -2,7 +2,9 @@ import CoreGraphics
 import Foundation
 @testable import HarborKit
 import SwiftUI
+import Synchronization
 import Testing
+import UIKit
 @testable import HarborPhone
 
 @MainActor
@@ -46,6 +48,25 @@ struct WhoTests {
     }
 
     // MARK: Its colours
+
+    /// A web picture that didn't come leaves the colour alone, and is asked for again; what is made is kept till the page goes.
+    @Test func aPictureThatFailedOnceIsAskedForAgain() async throws {
+        let red = try picture { $0.setFillColor(.init(red: 0.9, green: 0, blue: 0, alpha: 1)); $0.fill(CGRect(x: 0, y: 0, width: 200, height: 200)) }
+        let png = try #require(UIImage(cgImage: red).pngData()), works = Mutex(false)
+        let web = try await Loopback { _ in works.withLock { $0 } ? .init(headers: ["Content-Type": "image/png"], body: png) : .text("", status: 503) }
+        var me = profile("Me", main: true)
+        me.avatar = "\(web.origin)/\(UUID().uuidString).png"
+        let before = try dots(#require(await FaceWash.make(me, 3)))
+        #expect(before[0].z > before[0].x)
+        works.withLock { $0 = true }
+        let after = try #require(await FaceWash.make(me, 3))
+        #expect(try dots(after)[0].x > dots(after)[0].z)
+        #expect(await FaceWash.make(me, 3) === after)
+        FaceWash.keep(only: me)
+        #expect(await FaceWash.make(me, 3) === after)
+        FaceWash.keep(only: nil)
+        #expect(await FaceWash.make(me, 3) !== after)
+    }
 
     private func picture(_ paint: (CGContext) -> Void) throws -> CGImage {
         let c = try #require(CGContext(data: nil, width: 200, height: 200, bitsPerComponent: 8, bytesPerRow: 800, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
