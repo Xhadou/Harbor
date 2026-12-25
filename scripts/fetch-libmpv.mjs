@@ -28,6 +28,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { download } from "./download.mjs";
 import { exportedNames, importedNames, unmetLibraries } from "./pe.mjs";
 import { checked, PINS } from "./windows-pins.mjs";
 import { inParallel, packageUrl, unpack } from "./msys2.mjs";
@@ -44,19 +45,6 @@ function destination(file) {
   return file.endsWith(".exe")
     ? join(NATIVE, "binaries", file.replace(".exe", "-x86_64-pc-windows-msvc.exe"))
     : join(LIBRARIES, file);
-}
-
-async function download(url) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      const response = await fetch(url, { redirect: "follow" });
-      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-      return Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      if (attempt === 4) throw new Error(`${url}: ${error.message}`, { cause: error });
-      await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
-    }
-  }
 }
 
 async function fetchPackage(entry) {

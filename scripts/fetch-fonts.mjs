@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { download } from "./download.mjs";
 
 const BASE =
   process.env.HARBOR_FONTS_BASE ??
@@ -51,15 +52,16 @@ for (const f of FONTS) {
     continue;
   }
   console.log(`[fonts] fetching ${f.url}`);
-  const res = await fetch(f.url, { redirect: "follow" });
-  if (!res.ok) {
-    console.error(`[fonts] download failed (${res.status} ${res.statusText}) for ${f.file}`);
+  let buf;
+  try {
+    buf = await download(f.url);
+  } catch (error) {
+    console.error(`[fonts] download failed for ${f.file} (${error.message})`);
     console.error(
       "[fonts] set HARBOR_FONTS_BASE to a mirror, or drop the .otf into src-tauri/fonts/ by hand",
     );
     process.exit(1);
   }
-  const buf = Buffer.from(await res.arrayBuffer());
   const got = digest(buf);
   if (got !== f.sha256) {
     console.error(`[fonts] checksum mismatch for ${f.file} (expected ${f.sha256}, got ${got})`);

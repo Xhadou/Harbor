@@ -63,6 +63,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { download } from "./download.mjs";
 import { checked, PINS } from "./windows-pins.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -156,15 +157,10 @@ const ENVVAR = {
 };
 
 const dlCache = new Map();
-async function download(url) {
+async function downloadOnce(url) {
   if (dlCache.has(url)) return dlCache.get(url);
   console.log(`[binaries] fetching ${url}`);
-  const res = await fetch(url, {
-    redirect: "follow",
-    headers: { "user-agent": UA, accept: "*/*" },
-  });
-  if (!res.ok) throw new Error(`download failed (${res.status} ${res.statusText})`);
-  const buf = Buffer.from(await res.arrayBuffer());
+  const buf = await download(url, { "user-agent": UA, accept: "*/*" });
   dlCache.set(url, buf);
   return buf;
 }
@@ -261,7 +257,7 @@ async function main() {
       }
     }
     try {
-      const buf = await download(url);
+      const buf = await downloadOnce(url);
       if (spec.sha256) checked(buf, spec.sha256);
       if (effectiveKind === "raw") writeFileSync(dest, buf);
       else extractMember(buf, effectiveKind, spec.member, dest);
