@@ -1,0 +1,80 @@
+//! A run that plays a clip under the page and photographs the real window, so that a machine
+//! without a person in front of it can tell whether the picture shows through. Only in debug
+//! builds with the `smoke` feature (lib.rs); scripts/windows-smoke.mjs judges what it writes.
+
+mod pixels;
+#[cfg(all(windows, feature = "smoke"))]
+mod run;
+#[cfg(all(windows, feature = "smoke"))]
+pub(crate) use run::start;
+
+use std::path::PathBuf;
+
+/// Something broken on purpose, to prove that the check notices.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Fault {
+    VideoHidden,
+    VideoOnTop,
+}
+
+#[derive(Debug, PartialEq)]
+struct Request {
+    clip: PathBuf,
+    out: PathBuf,
+    fault: Option<Fault>,
+}
+
+fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Request>, String> {
+    let (mut clip, mut out, mut fault) = (None, None, None);
+    for arg in args {
+        if let Some(path) = arg.strip_prefix("--smoke=") {
+            clip = Some(PathBuf::from(path));
+        } else if let Some(path) = arg.strip_prefix("--smoke-out=") {
+            out = Some(PathBuf::from(path));
+        } else if let Some(name) = arg.strip_prefix("--smoke-fault=") {
+            fault = Some(match name {
+                "video-hidden" => Fault::VideoHidden,
+                "video-on-top" => Fault::VideoOnTop,
+                _ => return Err(format!("unknown fault {name}")),
+            });
+        }
+    }
+    match (clip, out) {
+        (Some(clip), Some(out)) => Ok(Some(Request { clip, out, fault })),
+        (None, None) => Ok(None),
+        _ => Err("--smoke and --smoke-out go together".to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parsed(args: &[&str]) -> Result<Option<Request>, String> {
+        parse(args.iter().map(|arg| arg.to_string()))
+    }
+
+    #[test]
+    fn a_normal_start_asks_for_nothing() {
+        assert_eq!(parsed(&[]), Ok(None));
+        assert_eq!(parsed(&["harbor://x", r"C:\Фильмы\a b.mkv"]), Ok(None));
+    }
+
+    #[test]
+    fn a_run_names_its_clip_and_folder() {
+        assert_eq!(
+            parsed(&[
+                "--smoke=a b.mp4",
+                "--smoke-out=out",
+                "--smoke-fault=video-hidden"
+            ]),
+            Ok(Some(Request {
+                clip: "a b.mp4".into(),
+                out: "out".into(),
+                fault: Some(Fault::VideoHidden),
+            }))
+        );
+        assert!(parsed(&["--smoke=a.mp4"]).is_err());
+        assert!(parsed(&["--smoke=a", "--smoke-out=b", "--smoke-fault=c"]).is_err());
+    }
+}

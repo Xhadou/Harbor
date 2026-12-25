@@ -20,6 +20,8 @@ default = ["plugins"]
 # Native feature boundaries. Default builds keep existing functionality.
 plugins = []
 context-review = []
+# The playback check on GitHub (smoke.rs). lib.rs refuses it in a release build.
+smoke = []
 silero-vad = ["dep:ort", "dep:ndarray"]
 asr-whisper = ["dep:whisper-rs", "silero-vad"]
 chromaprint = []

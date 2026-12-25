@@ -76,6 +76,78 @@ jobs:
           export PATH="$PWD/src-tauri/libmpv:$PATH"
           cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --ignored --nocapture native_mpv_keeps_surface
 
+  playback:
+    name: Playback
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Cache mpv
+        uses: actions/cache@v4
+        with:
+          path: |
+            src-tauri/libmpv
+            src-tauri/binaries/mpv-x86_64-pc-windows-msvc.exe
+          key: mpv-windows-${{ hashFiles('scripts/fetch-libmpv.mjs') }}
+
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch mpv
+        run: node scripts/fetch-libmpv.mjs
+
+      - name: Build the page
+        run: pnpm run build:desktop
+
+      - name: Build Harbor with the playback check
+        shell: bash
+        env:
+          TAURI_CONFIG: '{"bundle":{"externalBin":[],"resources":[]}}'
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS,smoke,tauri/custom-protocol
+          cp src-tauri/libmpv/libmpv-2.dll src-tauri/target/debug/
+
+      - name: Use a larger screen
+        continue-on-error: true
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: The video plays under the page
+        id: real
+        run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/real
+
+      # A check that can't fail proves nothing, so it has to notice both ways of going wrong.
+      - name: A hidden video is noticed
+        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
+        run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/video-hidden video-hidden
+
+      - name: A video over the controls is noticed
+        if: ${{ !cancelled() && steps.real.outcome != 'skipped' }}
+        run: node scripts/windows-smoke.mjs src-tauri/target/debug/harbor.exe tests/fixtures/smoke.mp4 smoke/video-on-top video-on-top
+
+      - name: Keep the photographs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-smoke
+          path: smoke
+          retention-days: 7
+
   installer:
     name: Installer
     runs-on: windows-latest
@@ -130,3 +202,18 @@ jobs:
             src-tauri/target/release/harbor.exe
           retention-days: 7
           if-no-files-found: error
+
+      - name: Install, start, close and uninstall it
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          ./scripts/windows-installed.ps1 -Installer $setup.FullName -Out installed
+
+      - name: Keep the photograph
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-installed
+          path: installed
+          retention-days: 7
+          if-no-files-found: ignore

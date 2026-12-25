@@ -30,6 +30,9 @@ mod proc_mem;
 mod proc_mem_win;
 mod secret_vault;
 mod settings_store;
+#[cfg(all(desktop, any(test, all(windows, feature = "smoke"))))]
+#[cfg_attr(not(all(windows, feature = "smoke")), allow(dead_code))]
+mod smoke;
 mod stream_proxy;
 mod streams;
 mod stremio_auth;
@@ -389,6 +392,9 @@ pub fn run() {
     mobile::run();
 }
 
+#[cfg(all(feature = "smoke", not(debug_assertions)))]
+compile_error!("the smoke feature is for the playback check only and never goes in a release");
+
 #[cfg(desktop)]
 pub fn run() {
     let context = tauri::generate_context!();
@@ -514,6 +520,8 @@ pub fn run() {
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
             {
                 let _ = webview.window().show();
+                #[cfg(all(windows, feature = "smoke"))]
+                smoke::start(tauri::Manager::app_handle(webview));
             }
         })
         .setup(move |app| {
