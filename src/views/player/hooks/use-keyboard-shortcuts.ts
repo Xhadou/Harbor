@@ -27,6 +27,9 @@ import { useT } from "@/lib/i18n";
 import { subtitleTrackLanguageLabel } from "@/lib/subtitles/track-label";
 import { dismissChatHistory } from "@/lib/together/chat-history-dismiss";
 
+/** Marks what was clicked in Windows' media panel (`media_controls_win.rs`). */
+const PANEL = "panel:";
+
 export function useKeyboardShortcuts(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   snap: PlayerSnapshot;
@@ -736,22 +739,23 @@ export function useKeyboardShortcuts(params: {
         const m = mediaRef.current;
         const playing = m.status === "playing";
         tracePlayback(`media-key ${e.payload} status=${m.status}`);
-        switch (e.payload) {
+        const fromPanel = e.payload.startsWith(PANEL);
+        switch (fromPanel ? e.payload.slice(PANEL.length) : e.payload) {
           case "playpause":
-            if (mediaKeyGate()) togglePlayRef.current();
+            if (mediaKeyGate(fromPanel)) togglePlayRef.current();
             break;
           case "play":
-            if (!playing && mediaKeyGate()) togglePlayRef.current();
+            if (!playing && mediaKeyGate(fromPanel)) togglePlayRef.current();
             break;
           case "pause":
           case "stop":
-            if (playing && mediaKeyGate()) togglePlayRef.current();
+            if (playing && mediaKeyGate(fromPanel)) togglePlayRef.current();
             break;
           case "next":
-            if (m.hasNextEp && m.onNextEp && mediaKeyGate()) m.onNextEp();
+            if (m.hasNextEp && m.onNextEp && mediaKeyGate(fromPanel)) m.onNextEp();
             break;
           case "previous":
-            if (m.hasPrevEp && m.onPrevEp && mediaKeyGate()) m.onPrevEp();
+            if (m.hasPrevEp && m.onPrevEp && mediaKeyGate(fromPanel)) m.onPrevEp();
             break;
         }
       });
@@ -761,6 +765,7 @@ export function useKeyboardShortcuts(params: {
         }
       });
       const u3 = await listen<number>("harbor://media-seek-absolute", (e) => {
+        if (isPlayerInteractionLocked()) return;
         if (typeof e.payload === "number" && Number.isFinite(e.payload)) {
           mediaRef.current.seekTo(e.payload);
         }

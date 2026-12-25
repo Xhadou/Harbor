@@ -3,6 +3,7 @@
 //! and the taskbar button's menu.
 
 pub(crate) mod closing;
+pub(crate) mod frame;
 pub(crate) mod jump_list;
 pub(crate) mod maximize_button;
 pub(crate) mod webview;
@@ -92,8 +93,8 @@ unsafe extern "system" fn main_subclass_proc(
 ) -> LRESULT {
     use windows::Win32::UI::Shell::DefSubclassProc;
     use windows::Win32::UI::WindowsAndMessaging::{
-        WM_ENTERSIZEMOVE, WM_ERASEBKGND, WM_EXITSIZEMOVE, WM_GETMINMAXINFO, WM_NCACTIVATE,
-        WM_NCDESTROY, WM_NCPAINT,
+        WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENTERSIZEMOVE, WM_ERASEBKGND, WM_EXITSIZEMOVE,
+        WM_GETMINMAXINFO, WM_NCACTIVATE, WM_NCDESTROY, WM_NCPAINT, WM_SIZING,
     };
     match msg {
         WM_ENTERSIZEMOVE => MAIN_IN_SIZE_MOVE.store(true, Ordering::Relaxed),
@@ -103,6 +104,12 @@ unsafe extern "system" fn main_subclass_proc(
             }
         }
         WM_NCDESTROY => MAIN_IN_SIZE_MOVE.store(false, Ordering::Relaxed),
+        WM_SIZING
+            if APP.get().is_some_and(crate::pip::window_pip_is_active)
+                && crate::pip_win::on_main_sizing(hwnd, wparam, lparam) =>
+        {
+            return LRESULT(1)
+        }
         // Suppress repeated erases only during an interactive move or resize, where the web view
         // and mpv repaint asynchronously. Outside that loop Tao paints the black background
         // before transparent content appears.
@@ -114,6 +121,11 @@ unsafe extern "system" fn main_subclass_proc(
         if let Some(app) = APP.get() {
             crate::mpv_window_win::place_again_soon(app);
         }
+    }
+    match msg {
+        WM_DISPLAYCHANGE | WM_DPICHANGED => frame::cover_screen(hwnd),
+        WM_GETMINMAXINFO => limit_minimum(hwnd, lparam),
+        _ => {}
     }
     if CLAMP_TO_WORK_AREA.load(Ordering::Relaxed) {
         match msg {
@@ -129,13 +141,18 @@ unsafe extern "system" fn main_subclass_proc(
 fn disturbs_video(msg: u32, wparam: WPARAM) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{
         PBT_APMRESUMEAUTOMATIC, PBT_APMRESUMESUSPEND, SIZE_MINIMIZED, WM_DISPLAYCHANGE,
-        WM_DPICHANGED, WM_POWERBROADCAST, WM_SIZE, WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK,
+        WM_DPICHANGED, WM_POWERBROADCAST, WM_SIZE, WM_WTSSESSION_CHANGE, WTS_CONSOLE_CONNECT,
+        WTS_REMOTE_CONNECT, WTS_SESSION_UNLOCK,
     };
     let detail = wparam.0 as u32;
     match msg {
         WM_DPICHANGED | WM_DISPLAYCHANGE => true,
         WM_POWERBROADCAST => matches!(detail, PBT_APMRESUMEAUTOMATIC | PBT_APMRESUMESUSPEND),
-        WM_WTSSESSION_CHANGE => detail == WTS_SESSION_UNLOCK,
+        // Another person's turn at the PC, or Remote Desktop, ends with a connect.
+        WM_WTSSESSION_CHANGE => matches!(
+            detail,
+            WTS_SESSION_UNLOCK | WTS_CONSOLE_CONNECT | WTS_REMOTE_CONNECT
+        ),
         WM_SIZE => {
             let minimised = detail == SIZE_MINIMIZED;
             let restored = MINIMISED.swap(minimised, Ordering::Relaxed) && !minimised;
@@ -144,6 +161,23 @@ fn disturbs_video(msg: u32, wparam: WPARAM) -> bool {
         }
         _ => false,
     }
+}
+
+/// The window's smallest size is set in the page's units, so on a small screen at 200% it can
+/// be larger than the screen. Full screen would then hang over the edge.
+unsafe fn limit_minimum(hwnd: HWND, lparam: LPARAM) {
+    use windows::Win32::UI::WindowsAndMessaging::MINMAXINFO;
+    let Some(screen) = frame::screen_of(hwnd) else {
+        return;
+    };
+    let room = if frame::is_full_screen(hwnd) {
+        screen.whole
+    } else {
+        screen.work
+    };
+    let least = &mut (*(lparam.0 as *mut MINMAXINFO)).ptMinTrackSize;
+    least.x = least.x.min(room.w);
+    least.y = least.y.min(room.h);
 }
 
 unsafe fn clamp_maximised_size(hwnd: HWND, lparam: LPARAM) {

@@ -25,9 +25,10 @@ function withdrawSession(): void {
   if (wasPublished) send("media_controls_clear");
 }
 
-export function mediaKeyGate(): boolean {
+/** `fromPanel`: a click in Windows' media panel, which is always meant for the film it shows. */
+export function mediaKeyGate(fromPanel = false): boolean {
   if (isPlayerInteractionLocked()) return false;
-  if (isTauri() && refusesMediaKey(lastState !== "", lastPlaying)) return false;
+  if (isTauri() && refusesMediaKey(lastState !== "", lastPlaying || fromPanel)) return false;
   const now = Date.now();
   if (now - lastActionAt < 350) return false;
   lastActionAt = now;

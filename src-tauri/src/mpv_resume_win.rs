@@ -284,15 +284,8 @@ impl ResumeGuard {
     }
 }
 
-/// Whether an event is the guard's own and stays from the page.
-pub(crate) fn is_private(event: &Event<'_>, guard: &mut Option<ResumeGuard>) -> bool {
-    guard
-        .as_mut()
-        .is_some_and(|guard| guard.on_event(event, Instant::now()))
-}
-
 /// Does not wait for mpv, which may be the thing that hangs.
-fn queue(mpv: &Mpv, args: &[&str], reply_id: u64) -> Result<(), String> {
+pub(crate) fn queue(mpv: &Mpv, args: &[&str], reply_id: u64) -> Result<(), String> {
     let args: Vec<CString> = args
         .iter()
         .map(|arg| CString::new(*arg).map_err(|_| "invalid command".to_string()))

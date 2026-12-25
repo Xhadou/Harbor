@@ -7,8 +7,8 @@ use crate::mpv::{map_css_geometry, MpvGeometry};
 mod surface;
 #[cfg(windows)]
 pub(crate) use surface::{
-    fill, force_below, has_video, main_hwnd, place, place_again_soon, place_when_ready, reset,
-    set_visible, video_children,
+    fill, force_below, has_video, main_hwnd, place, place_again, place_again_soon,
+    place_when_ready, remember, reset, set_visible, video_changed, video_children,
 };
 
 /// The child window's box in whole pixels: x, y, width, height. The edges are rounded, not
