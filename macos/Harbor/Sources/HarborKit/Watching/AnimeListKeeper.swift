@@ -29,9 +29,11 @@ public actor AnimeListKeeper {
     /// What a list wasn't told because the phone was locked and its connection had to be renewed. It waits over a restart, too.
     private struct Waiting: Codable, Hashable {
         var profile, tracker: String
+        /// Whose sign-in was in use, and the account it was for: another list isn't told.
+        var owner: String, name: String?
         /// Episode 0: the title is being watched, no more.
         var at: AnimeAt
-        var title: String, rewatches: Bool
+        var title: String
     }
     private static let waitingKey = "animeLists.waiting.v1", mostWaiting = 50
 
@@ -45,11 +47,24 @@ public actor AnimeListKeeper {
     private func keep(_ w: Waiting) { if !waiting.contains(w) { waiting.append(w) } }
     private func settle(_ w: Waiting) { if waiting.contains(w) { waiting.removeAll { $0 == w } } }
 
-    /// Tells the lists what they weren't told, each once. True when nothing of the profile's is left.
+    /// Nil where the list isn't connected.
+    private func made(_ profile: String, _ t: Tracker, _ at: AnimeAt, _ title: String) async -> Waiting? {
+        guard let s = await trackers.session(profile, t) else { return nil }
+        return Waiting(profile: profile, tracker: t.rawValue, owner: await trackers.serving(profile, t), name: s.username, at: at, title: title)
+    }
+
+    /// Whether the account it was meant for is still the one that is connected.
+    private func stands(_ w: Waiting, _ t: Tracker) async -> Bool {
+        guard let s = await trackers.session(w.profile, t) else { return false }
+        return await trackers.serving(w.profile, t) == w.owner && (w.name == nil || s.username == nil || s.username == w.name)
+    }
+
+    /// Tells the lists what they weren't told. It goes from here once a list took it, or never will. True when nothing of the profile's is left.
     public func sendWaiting(_ profile: String) async -> Bool {
         for w in waiting where w.profile == profile {
-            guard let t = Tracker(rawValue: w.tracker), !(await trackers.shut) else { continue }
-            if w.at.episode > 0 { await watched(profile, t, w.at, title: w.title, countRewatches: w.rewatches, tries: [0]) } else { settle(w); await watching(profile, t, w.at.ids, title: w.title) }
+            guard let t = Tracker(rawValue: w.tracker), await stands(w, t) else { settle(w); continue }
+            guard await !trackers.shut else { continue }
+            if w.at.episode > 0 { await tell(w, t, countRewatches: false, tries: [0]) } else if await begin(w, t) { settle(w) }
         }
         return !waiting.contains { $0.profile == profile }
     }
@@ -85,30 +100,53 @@ public actor AnimeListKeeper {
 
     /// A title not on the list, or only planned, is being watched from here on.
     public func watching(_ profile: String, _ t: Tracker, _ ids: AnimeEntryIds, title: String) async {
-        guard let id = ids.on(t), await trackers.session(profile, t) != nil, marked.insert("\(profile)|\(t.name)|\(id)").inserted else { return }
+        guard let mine = await made(profile, t, AnimeAt(ids: ids, episode: 0), title), await !begin(mine, t), await trackers.shut else { return }
+        keep(mine)
+    }
+
+    /// True when there is nothing more to do.
+    private func begin(_ w: Waiting, _ t: Tracker) async -> Bool {
+        guard let id = w.at.ids.on(t) else { return true }
+        let profile = w.profile, key = "\(profile)|\(t.name)|\(id)"
+        // Under way it isn't told yet.
+        guard marked.insert(key).inserted else { return !busy.contains(key) }
+        busy.insert(key)
+        defer { busy.remove(key) }
         do {
             let s = try await read(profile, t, id)
-            guard ListPlan.marksWatching(s.entry, total: s.total) else { return }
+            guard ListPlan.marksWatching(s.entry, total: s.total) else { return true }
             if t == .mal { _ = try await trackers.ask(profile, .mal, "PATCH", "/anime/\(id)/my_list_status", form: [("status", "watching")]) }
             else { _ = try await aniList(profile, AniListQueries.saveStatus, ["mediaId": JSON(id), "status": "CURRENT"]) }
-            said(t, .watching(title: title))
+            said(t, .watching(title: w.title))
+            return true
         } catch {
-            marked.remove("\(profile)|\(t.name)|\(id)")
-            if await trackers.shut { keep(.init(profile: profile, tracker: t.rawValue, at: AnimeAt(ids: ids, episode: 0), title: title, rewatches: false)) }
+            marked.remove(key)
+            return Self.isFinal(error)
         }
     }
 
+    /// Signed out there, or a title it doesn't have: asking again changes nothing.
+    private static func isFinal(_ e: any Error) -> Bool {
+        if case .refused(let code)? = e as? BrowseFailure { (400..<500).contains(code) && code != 429 } else { false }
+    }
+
     /// The episode as the entry's progress. What can't be reached is tried again a few times; on a locked phone it waits for that to be opened.
-    public func watched(_ profile: String, _ t: Tracker, _ at: AnimeAt, title: String, countRewatches: Bool, tries: [Int] = [0, 3_000, 15_000, 60_000]) async {
-        guard let id = at.ids.on(t), at.episode >= 1 else { return }
-        let flight = "\(profile)|\(t.name)|\(id)|\(at.episode)"
+    public func watched(_ profile: String, _ t: Tracker, _ at: AnimeAt, title: String, countRewatches: Bool) async {
+        guard at.episode >= 1, let mine = await made(profile, t, at, title) else { return }
+        await tell(mine, t, countRewatches: countRewatches, tries: [0, 3_000, 15_000, 60_000])
+    }
+
+    private func tell(_ w: Waiting, _ t: Tracker, countRewatches: Bool, tries: [Int]) async {
+        guard let id = w.at.ids.on(t) else { return settle(w) }
+        let flight = "\(w.profile)|\(t.name)|\(id)|\(w.at.episode)"
         guard busy.insert(flight).inserted else { return }
         defer { busy.remove(flight) }
-        let mine = Waiting(profile: profile, tracker: t.rawValue, at: at, title: title, rewatches: countRewatches)
+        var rewatches = countRewatches
         for wait in tries {
             if wait > 0, (try? await sleep(wait)) == nil { return }
-            guard await trackers.session(profile, t) != nil, await !write(profile, t, id, at, title, countRewatches) else { return settle(mine) }
-            if await trackers.shut { keep(mine) }
+            guard await stands(w, t), await !write(w.profile, t, id, w.at, w.title, rewatches) else { return settle(w) }
+            // By the time it goes, the show may have been finished elsewhere: that is no rewatch of it. An app asleep waits in here, too.
+            if await trackers.shut { keep(w); rewatches = false }
         }
     }
 
@@ -138,12 +176,11 @@ public actor AnimeListKeeper {
                 let done = cour.total > 0 && cour.episode >= cour.total
                 return try await save(profile, t, cour.mediaId, title, cour.episode, form: [], status: done ? "COMPLETED" : "CURRENT")
             }
-        } catch let e as BrowseFailure {
-            // Signed out there, or a title it doesn't have: asking again changes nothing.
-            if case .refused(let code) = e, (400..<500).contains(code), code != 429 { return true }
-            said(t, .failed(title: title, unreachable: true))
+        } catch {
+            if Self.isFinal(error) { return true }
+            if error is BrowseFailure { said(t, .failed(title: title, unreachable: true)) }
             return false
-        } catch { return true }
+        }
     }
 
     private func save(_ profile: String, _ t: Tracker, _ id: Int, _ title: String, _ episode: Int, rewatch: Bool = false, times: Int? = nil, form: [(String, String)], status: String) async throws -> Bool {

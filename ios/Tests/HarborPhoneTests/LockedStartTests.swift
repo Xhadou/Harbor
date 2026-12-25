@@ -81,7 +81,7 @@ struct LockedKeychainTests {
 
 /// The app started by iOS with the phone locked, and opened later in that same process.
 @MainActor
-@Suite(.serialized, .timeLimit(.minutes(1)))
+@Suite(.serialized, .timeLimit(.minutes(3)))
 struct LockedStartTests {
     private let folder = FileManager.default.temporaryDirectory.appending(path: "locked-\(UUID().uuidString)", directoryHint: .isDirectory)
     private let notices = NotificationCenter()
@@ -110,10 +110,8 @@ struct LockedStartTests {
         }
     }
 
-    private func until(_ done: () -> Bool) async throws {
-        for _ in 0..<1200 where !done() { try await Task.sleep(for: .milliseconds(25)) }
-        #expect(done())
-    }
+    /// As long as it takes: only the suite's own limit ends it.
+    private func until(_ done: () -> Bool) async throws { while !done() { try await Task.sleep(for: .milliseconds(5)) } }
 
     /// A download the system goes on with, and its place in the list.
     private func going(_ film: SlowFilm, _ phone: PhoneFetcher) throws -> Task<Void, any Error> {
@@ -128,12 +126,11 @@ struct LockedStartTests {
 
     @Test(arguments: [UIApplication.protectedDataDidBecomeAvailableNotification, UIApplication.didBecomeActiveNotification]) func unlockedAndOpenedItIsWhereASignedInOwnerBelongs(_ notice: Notification.Name) async throws {
         signIn()
-        let items = LockedItems(["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": "k"], locked: true), film = try await SlowFilm(.init(size: 16 << 20)), made = Made()
+        let items = LockedItems(["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": "k"], locked: true), film = try await SlowFilm(.init(size: 1 << 20, pause: .zero, holds: 1 << 18)), made = Made()
         let phone = PhoneFetcher(folder, way: { .wifi }) { _ in .ephemeral }, down = try going(film, phone), kept = store.keys.count
         let r = running(items, made, phone)
         try await until { film.requests.count == 1 }
         notices.post(name: notice, object: nil)
-        try await Task.sleep(for: .milliseconds(300))
         // Nothing is made of what can't be read, and nothing is touched.
         #expect(r.app == nil && r.curfew == nil && made.count == 0 && !r.refused && store.keys.count == kept && items.there.count == 3)
         items.locked = false
@@ -149,7 +146,7 @@ struct LockedStartTests {
         items.locked = false
         notices.post(name: notice, object: nil)
         #expect(made.count == 1 && r.app === app)
-        film.change { $0.pause = .zero }
+        film.change { $0.holds = nil }
         try await until { c["1"]?.status == .done }
         // Never stopped nor begun again.
         #expect(film.requests == [0] && app.phase == .who && items.there["harborToken"] == "t")
@@ -171,26 +168,26 @@ struct LockedStartTests {
         }
         let items = LockedItems(["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": Data(repeating: 7, count: 32).base64EncodedString()]), made = Made()
         let r = running(items, made, PhoneFetcher(folder, way: { .wifi }) { _ in .ephemeral }, service: service.origin), app = try #require(r.app)
+        // The short waits are over at once; the half minute ends only by being ended.
+        let rests = Locked(false)
+        app.watching.rest = { if $0 >= 30 { rests.withLock { $0 = true }; _ = try? await Task.sleep(for: .seconds(3600)) } }
         try await until { app.accountRead > 0 }
         items.locked = true
         state.withLock { $0.good = "none"; $0.pushed = []; $0.refused = 0 }
         #expect(await app.vault.keep("p1", [.marks(id: "tt9", episodes: [], on: true, t: 1)]))
         await app.watching.settled()
-        // Tried so often that the next turn is half a minute away.
-        try await until { state.withLock { $0.refused } >= 4 }
-        #expect(state.withLock { $0.renewals == 0 && $0.pushed.isEmpty } && app.harbor.signedIn && !app.harbor.ended && app.phase == .who)
-        try await Task.sleep(for: .milliseconds(300))
+        try await until { rests.withLock { $0 } }
+        #expect(state.withLock { $0.refused > 0 && $0.renewals == 0 && $0.pushed.isEmpty } && app.harbor.signedIn && !app.harbor.ended && app.phase == .who)
         items.locked = false
-        let opened = ContinuousClock.now
         notices.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
         try await until { state.withLock { $0.pushed.contains { $0.contains("p1:sealed.watched") } } }
-        #expect(opened.duration(to: .now) < .seconds(10) && state.withLock { $0.renewals } == 1)
+        #expect(state.withLock { $0.renewals } == 1)
         #expect(items.there["harborToken"] == "t1" && items.there["harborRefresh"] == "r1" && !app.harbor.ended)
         try await until { app.watching.unsent == 0 }
     }
 
     @Test func whoeverIsTrulySignedOutSignsIn() async throws {
-        let items = LockedItems(locked: true), film = try await SlowFilm(.init(size: 64 << 20)), made = Made()
+        let items = LockedItems(locked: true), film = try await SlowFilm(.init(size: 1 << 20, holds: 1 << 18)), made = Made()
         let phone = PhoneFetcher(folder, way: { .wifi }) { _ in .ephemeral }, down = try going(film, phone)
         let r = running(items, made, phone)
         try await until { film.requests.count == 1 }

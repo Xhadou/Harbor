@@ -176,7 +176,7 @@ private struct PlayCard<Line: View, Deeds: View>: View {
             if under { HStack(alignment: .top, spacing: 0) { line(); Spacer(minLength: 0); more } }
         }
         .frame(width: width, alignment: .leading)
-        .scaleEffect(sunk ? 0.96 : 1).animation(Motion.press, value: sunk)
+        .scaleEffect(sunk ? 0.96 : 1).animation(Motion.press, value: sunk).holdsStill(pressed: sunk)
     }
 
     /// Beside the card's own button and not in it: this one never plays.

@@ -11,6 +11,8 @@ final class SlowFilm: Sendable {
         var breaks: [Int] = []
         /// Knows no place in the film but its beginning.
         var plain = false
+        /// Comes this far, and goes on once this is taken back.
+        var holds: Int?
         /// Takes the question and says nothing.
         var mute = false
     }
@@ -60,6 +62,7 @@ final class SlowFilm: Sendable {
         await send(c, "HTTP/1.1 \(part)\r\nContent-Type: \(w.kind)\r\nContent-Length: \(w.size - from)\r\n\(w.plain ? "" : "Accept-Ranges: bytes\r\nETag: \"one\"\r\nLast-Modified: Wed, 01 Jan 2025 00:00:00 GMT\r\n")Connection: close\r\n\r\n")
         var at = from
         while at < until, c.state == .ready {
+            while way.withLock({ $0.holds.map { at >= $0 } ?? false }), c.state == .ready { try? await Task.sleep(for: .milliseconds(5)) }
             let next = min(at + w.piece, until)
             await send(c, Self.bytes(at, next))
             at = next

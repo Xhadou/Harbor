@@ -325,6 +325,13 @@ final class BrowseSession {
 
     func isWatched(_ t: TitleRef) -> Bool { t.isMovie && (watchedIds.contains(t.id) || (ids.imdb(t.id).map(watchedIds.contains) ?? false)) }
 
+    /// What the profile has seen by now, wherever that was.
+    func watchedElsewhere(_ all: Set<String>) {
+        guard all != watched else { return }
+        watched = all
+        refreshIds()
+    }
+
     func markedWatched(_ id: String, _ on: Bool) {
         if on { watched.insert(id) } else { watched.remove(id) }
         refreshIds()

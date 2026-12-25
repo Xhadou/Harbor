@@ -15,27 +15,40 @@ extension AppModel {
         await readLibraryAgain()
     }
 
-    func cameOnline() { Task { await cameBack() } }
+    func cameOnline() { if let whenOnline { whenOnline() } else { Task { await cameBack() } } }
 
-    /// The library as Stremio has it now; the page moves only where something changed.
-    func readLibraryAgain() async {
-        guard let p = active, playback == nil, !homeLoading else { return }
+    /// The library as Stremio has it now; the page moves only where something changed. `beside`: also while what follows
+    /// Home's own loading goes on.
+    func readLibraryAgain(beside: Bool = false) async {
+        guard let p = active, playback == nil, !(beside ? homeFills : homeLoading) else { return }
         let key = activeKey, before = library, places = watching.places
         await progressSaved()
         if let key {
             guard let read = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key, playback == nil else { return }
             takeLibrary(read, p)
         } else {
-            takeLibrary(await vault.titles(p.syncId).map(\.item), p)
+            let read = await vault.titles(p.syncId).map(\.item)
+            // Another profile may be on by now: nothing of this one's is for it.
+            guard active?.syncId == p.syncId, activeKey == nil else { return }
+            takeLibrary(read, p)
         }
         await readMarks(p)
         await watching.read()
-        guard library != before || watching.places != places || privateWatching else { return }
+        guard active?.syncId == p.syncId, library != before || watching.places != places || privateWatching else { return }
+        await showWatched(p)
+    }
+
+    /// What the library and the places say now, on Home; as far as that may change (`keepsStill`).
+    func showWatched(_ p: Profile) async {
         let items = await gatherContinue(p)
         guard active?.syncId == p.syncId, playback == nil else { return }
         var next = home
         next.continueWatching = p.kid ? items : browse?.named(items) ?? items
         if !p.kid { next.saved = savedTitles() }
+        let still = keepsStill?(next.continueWatching.isEmpty != home.continueWatching.isEmpty) ?? .free
+        owesHome = still != .free
+        if still == .all { return }
+        if still == .inPlace { next.continueWatching = ContinueItem.inPlace(home.continueWatching, next.continueWatching); next.saved = home.saved }
         guard next != home else { return }
         withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next }
         next.keep(p.syncId)

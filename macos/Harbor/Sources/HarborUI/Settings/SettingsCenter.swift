@@ -262,6 +262,8 @@ extension AppModel {
         await task.value
     }
 
+    func settingsSaved() async { await center.saving?.value }
+
     /// The profile's settings with this Mac's beside them, and what hasn't been sent yet over both.
     func readSettings(_ syncId: String) async -> JSON.Object {
         // Without a document of its own a profile uses the primary's, which its first change starts from.

@@ -49,6 +49,11 @@ public final class AppModel {
     @ObservationIgnored public var showWindow: () -> Void = {}
     public internal(set) var home = HomeContent()
     public private(set) var homeLoading = false
+    /// Home is on the page. What follows (languages, names, new episodes) can take long, and changes only its own part.
+    @ObservationIgnored private(set) var homeStands = false
+    @ObservationIgnored private var homeLoads = 0
+    /// The page is still being put together: its end would undo what changes meanwhile.
+    var homeFills: Bool { homeLoading && !homeStands }
     /// The catalogues as they came, before the profile's arrangement.
     @ObservationIgnored var allRows: [ShelfRow] = []
     /// Whose they are. Until a profile's own have come, Home stays as it was kept for it.
@@ -116,6 +121,13 @@ public final class AppModel {
     @ObservationIgnored private(set) lazy var watching = WatchingDesk(app: self)
     /// When the account's documents were last read.
     @ObservationIgnored var accountRead = 0
+    /// The phone's: what follows when the connection is back, how still Home is to stay (asked with whether a whole
+    /// row would come or go), and whether something is still to be shown there for it.
+    @ObservationIgnored var whenOnline: (() -> Void)?
+    @ObservationIgnored var keepsStill: ((_ row: Bool) -> Stillness)?
+    @ObservationIgnored var owesHome = false
+    /// Home is asked for again without a word of it: there was nothing on it, and that may still be so.
+    var loadsQuietly = false
     /// Whose library `library` is.
     @ObservationIgnored var libraryOf: String?
     @ObservationIgnored var libraryUnread = false
@@ -559,8 +571,11 @@ public final class AppModel {
 
     func loadHome(notBefore settled: ContinuousClock.Instant = .now) async {
         guard let p = active else { return }
-        homeLoading = true
-        defer { homeLoading = false }
+        homeLoads += 1
+        let mine = homeLoads
+        homeLoading = true; homeStands = false
+        // One that was cancelled for the next may end after that began.
+        defer { if mine == homeLoads { homeLoading = false; loadsQuietly = false } }
         settings = Self.devSettings(await readSettings(p.syncId), environment)
         applyWindowLevel()
         wearIcon()
@@ -597,6 +612,7 @@ public final class AppModel {
             guard active?.syncId == p.syncId, !Task.isCancelled else { return }
             if kid != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = kid } }
             kid.keep(p.syncId)
+            homeStands = true
             browseReady()
             return
         }
@@ -613,6 +629,7 @@ public final class AppModel {
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
         if next != home { withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next } }
         next.keep(p.syncId)
+        homeStands = true
         Timing.mark("home loaded")
         browseReady()
         await languagesLearnt(p)
@@ -889,7 +906,7 @@ public final class AppModel {
     }
 
     /// `HARBOR_DEV_SETTINGS`, a JSON object laid over the profile's settings for one run.
-    private static func devSettings(_ s: JSON.Object?, _ environment: [String: String]) -> JSON.Object? {
+    static func devSettings(_ s: JSON.Object?, _ environment: [String: String]) -> JSON.Object? {
         guard let raw = environment["HARBOR_DEV_SETTINGS"], let over = (try? JSON(parsing: raw))?.object else { return s }
         var out = s ?? JSON.Object()
         for (k, v) in over { out[k] = v }

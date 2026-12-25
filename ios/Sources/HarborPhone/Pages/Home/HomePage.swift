@@ -29,14 +29,14 @@ private struct OwnHome: View {
                 if art { part(.hero) }
                 LazyVStack(alignment: .leading, spacing: Theme.rows) {
                     ForEach(art ? Array(parts.dropFirst()) : parts) { part($0) }
-                    if bare { if app.homeLoading || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
+                    if bare { if app.homeLoading && !app.loadsQuietly || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
                 }
             }
             .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
         .bareTop(art, until: heroNames(height))
-        .pulls(art: art) { await app.homeAgain() }
+        .pulls(art: art) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
         .onChange(of: Reach.shared.on) { _, on in if on { app.refreshHome() } }
@@ -95,6 +95,7 @@ struct ContinueShelf: View {
     var body: some View {
         let items = app.continueWatching(kind)
         Shelf(title, items: items, more: items.count > 3 ? { app.open(.list(.home(OwnList.again(kind), title: title))) } : nil) { ContinueCard(item: $0, width: CardSize.again(page)) }
+            .holdsStill(row: items.first?.id)
     }
 }
 

@@ -169,10 +169,14 @@ public final class KeychainStore: Store {
         }
     }
 
-    /// Asked of the keychain itself, with an empty item beside the others. One that fails for any other reason than being locked counts as open, as ever.
+    /// Asked of the keychain itself, with an empty item beside the others that goes again. One that fails for any other reason than being locked counts as open, as ever.
     public var keeps: Bool {
         guard let memory else { return true }
-        return memory.withLock { _ in items.write(service + ".open", "open", Data()) != errSecInteractionNotAllowed }
+        return memory.withLock { _ in
+            guard items.write(service + ".open", "open", Data()) != errSecInteractionNotAllowed else { return false }
+            _ = items.delete(service + ".open", "open")
+            return true
+        }
     }
 
     public var keys: [String] {
