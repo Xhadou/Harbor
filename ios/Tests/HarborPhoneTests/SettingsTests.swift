@@ -153,8 +153,12 @@ struct SettingsTests {
         return Drawn(NavigationStack { KeyPage(row: row, draft: draft) }.environment(app), CGSize(width: 402, height: 874))
     }
 
+    /// The profile's own keys come a moment after it does, and stand for whatever was put there before.
+    private func keysRead() async { await until { !app.center.keys.isEmpty } }
+
     @Test func aKeyLeftUnsavedIsThrownAway() async throws {
         await enter(me)
+        await keysRead()
         app.center.keys["tmdbKey"] = KeyState(own: true, value: "kept", primaryHas: false)
         let draft = KeyDraft("tmdbKey"), page = try shows(draft, "tmdbKey")
         await until { draft.text == "kept" }
@@ -172,6 +176,7 @@ struct SettingsTests {
 
     @Test func whileThePrimarysIsUsedNothingIsSaved() async throws {
         await enter(guest)
+        await keysRead()
         app.center.keys["tmdbKey"] = KeyState(own: true, value: nil, primaryHas: true)
         let draft = KeyDraft("tmdbKey"), page = try shows(draft, "tmdbKey")
         defer { _ = page }
