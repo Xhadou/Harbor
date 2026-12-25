@@ -163,7 +163,7 @@ private struct HonourSheet: View {
             .navigationTitle(Words.current.text(award.award.title)).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } } }
         }
-        .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+        .presentationBackground(Theme.surface).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
     }
 
     private func work(_ e: PersonAward.Entry) -> TitleRef? {

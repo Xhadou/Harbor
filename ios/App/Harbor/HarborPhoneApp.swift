@@ -9,7 +9,12 @@ import UIKit
 
 /// iOS asks which ways up are allowed; a film lies down, a trailer may, the rest of the app stands.
 final class Turning: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { PageNames.lineUp(); return true }
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        NotificationCenter.default.addObserver(self, selector: #selector(connects), name: UIScene.willConnectNotification, object: nil)
+        return true
+    }
+
+    @objc private func connects(_ note: Notification) { if let scene = note.object as? UIWindowScene { PageNames.lineUp(on: scene.screen.bounds.size) } }
 
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { TrailerPlayer.shared.ways ?? FilmKeeper.shared.ways }
 

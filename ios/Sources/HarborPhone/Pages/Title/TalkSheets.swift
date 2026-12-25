@@ -50,7 +50,7 @@ private struct TalkFrame<Order: Hashable, Rows: View>: View {
                     ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } }
                 }
         }
-        .presentationDetents([.medium, .large])
+        .presentationBackground(Theme.surface).presentationDetents([.medium, .large])
     }
 }
 

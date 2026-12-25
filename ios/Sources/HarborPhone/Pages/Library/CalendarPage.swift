@@ -222,7 +222,7 @@ private struct CustomCalendarSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done"), systemImage: "checkmark") { dismiss() }.tint(.white).foregroundStyle(.black) } }
         }
         .task { await session.lists.connect() }
-        .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).preferredColorScheme(.dark)
+        .presentationBackground(Theme.surface).presentationDetents([.medium, .large]).presentationDragIndicator(.visible).preferredColorScheme(.dark)
     }
 
     private func group(_ name: String, _ n: Int, @ViewBuilder _ lines: @escaping () -> some View) -> some View {

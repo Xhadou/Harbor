@@ -24,12 +24,12 @@ enum Theme {
     private static func ink(_ usual: CGFloat, _ strong: CGFloat) -> Color { Color(UIColor { UIColor(white: 1, alpha: $0.accessibilityContrast == .high ? strong : usual) }) }
 }
 
-/// A page's large name. iOS begins it at the bar's margin, a little outside of everything that stands under it.
+/// A page's large name. iOS begins it at the bar's margin, which on a narrow phone is a little outside of everything that stands under it.
 @MainActor
 public enum PageNames {
-    public static func lineUp() {
+    public static func lineUp(on screen: CGSize) {
         let bar = UINavigationBar.appearance(), style = NSMutableParagraphStyle()
-        style.firstLineHeadIndent = Theme.inset - 16
+        style.firstLineHeadIndent = Theme.inset - (min(screen.width, screen.height) < 414 ? 16 : 20)
         style.headIndent = style.firstLineHeadIndent
         bar.largeTitleTextAttributes = [.paragraphStyle: style]
     }

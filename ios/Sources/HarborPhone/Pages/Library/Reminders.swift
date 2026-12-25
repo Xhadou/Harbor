@@ -221,7 +221,7 @@ struct RemindersSheet: View {
             .navigationTitle(tr("Reminders")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done"), systemImage: "checkmark") { dismiss() }.tint(.white).foregroundStyle(.black) } }
         }
-        .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).preferredColorScheme(.dark)
+        .presentationBackground(Theme.surface).presentationDetents([.medium, .large]).presentationDragIndicator(.visible).preferredColorScheme(.dark)
     }
 
     private func line(_ r: Reminder) -> some View {

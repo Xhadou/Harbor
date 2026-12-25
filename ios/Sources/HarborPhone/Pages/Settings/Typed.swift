@@ -49,7 +49,7 @@ private struct AskSheet: View {
                 }
             }
         }
-        .presentationDetents(ask.danger || (ask.text?.count ?? 0) > 120 ? [.large] : [.medium, .large]).interactiveDismissDisabled(busy)
+        .presentationBackground(Theme.surface).presentationDetents(ask.danger || (ask.text?.count ?? 0) > 120 ? [.large] : [.medium, .large]).interactiveDismissDisabled(busy)
         .task { draft = ask.start; typing = true }
     }
 
