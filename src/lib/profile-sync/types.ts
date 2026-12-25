@@ -84,6 +84,7 @@ export type Arriving = {
  * A section without `merge` is replaced whole on pull. That is deliberate for every
  * layout section: two row orderings cannot be merged into a third ordering that either
  * person chose, so a positional merge is strictly worse than losing one edit.
+ * `keep` is for sections made of separate choices, such as the settings.
  * `merge` exists for `watchedby` alone, where per-key last-writer-wins is the correct
  * semantics rather than a compromise. Do not unify the two rules for tidiness.
  */
@@ -98,6 +99,10 @@ export type SectionAdapter = {
    * holds is sent. Null: the document is taken in like any other.
    */
   repair?: (profileId: string, value: unknown, arriving: Arriving) => unknown;
+  /** What to write of an arriving value so that this device's unsent changes stay. They are sent. */
+  keep?: (profileId: string, value: unknown) => unknown;
+  /** This device and the account both hold this value now, but for changes still to be sent. */
+  agreed?: (profileId: string, value: unknown) => void;
   /** The server stored this value as it was sent. */
   accepted?: (profileId: string, value: unknown) => void;
   /**

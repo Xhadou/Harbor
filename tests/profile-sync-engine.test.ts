@@ -305,3 +305,64 @@ test("a section is told which of its documents the server accepted", async () =>
   await engine.runPush();
   assert.deepEqual(taken, [["p1", { a: 1 }]]);
 });
+
+test("a section that keeps this device's unsent changes sends them again after losing to another", async () => {
+  const { engine, sections, queue, revs, parked, server, state } = load();
+  let value: Record<string, unknown> = { a: 1, b: 1 };
+  const agreed: unknown[] = [];
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    keep: (_id, doc) => ({ ...(doc as object), a: value.a }),
+    agreed: (_id, doc) => void agreed.push(doc),
+  });
+  state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1, b: 1 } }];
+  await engine.runPull();
+  value = { ...value, a: 2 };
+  queue.enqueueDirty("s1:settings");
+  server.push = async (writes) => ({
+    serverTime: "",
+    results: writes.map((w) =>
+      w.baseRev === 2
+        ? { key: w.key, ok: true as const, rev: 3 }
+        : {
+            key: w.key,
+            ok: false as const,
+            current: { key: w.key, rev: 2, at: "", value: { a: 1, b: 2 } },
+          },
+    ),
+  });
+  await engine.runPush();
+  assert.deepEqual(value, { a: 2, b: 2 });
+  assert.equal(parked.readParked("s1:settings"), null);
+  await engine.runPush();
+  assert.deepEqual(server.sent.at(-1), [{ key: "s1:settings", baseRev: 2, value: { a: 2, b: 2 } }]);
+  assert.equal(revs.revOf("s1:settings"), 3);
+  assert.equal(queue.queueSize(), 0);
+  assert.deepEqual(agreed, [
+    { a: 1, b: 1 },
+    { a: 1, b: 2 },
+    { a: 2, b: 2 },
+  ]);
+
+  // The same on a pull.
+  value = { a: 5, b: 2 };
+  queue.enqueueDirty("s1:settings");
+  state.docs = [{ key: "s1:settings", rev: 4, at: "", value: { a: 2, b: 7 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 5, b: 7 });
+  assert.equal(queue.queueSize(), 1);
+});
+
+test("signing in to an account takes its document whole", async () => {
+  const { engine, sections, state } = load();
+  let value: Record<string, unknown> = { a: 2 };
+  sections.registerSection("settings", {
+    read: () => value,
+    write: (_id, next) => void (value = next as Record<string, unknown>),
+    keep: () => assert.fail("nothing was agreed with this account yet"),
+  });
+  state.docs = [{ key: "s1:settings", rev: 1, at: "", value: { a: 1 } }];
+  await engine.runPull();
+  assert.deepEqual(value, { a: 1 });
+});

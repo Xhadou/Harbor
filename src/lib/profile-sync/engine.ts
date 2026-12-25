@@ -203,6 +203,7 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
       if (adapter.write(profileId, repaired) === false) continue;
       setRev(doc.key, doc.rev);
       markSent(doc.key, serialize(doc.value));
+      adapter.agreed?.(profileId, doc.value);
       enqueueDirty(doc.key);
       applied.add(doc.key);
       continue;
@@ -215,11 +216,16 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
       !isStructurallyEmpty(mine) &&
       !matchesSent(doc.key, serialize(mine))
     ) {
+      adapter.agreed?.(profileId, doc.value);
       markHydrated(doc.key);
       continue;
     }
     const before = adopting && !adapter.merge ? safeRead(adapter.read, profileId) : undefined;
-    const next = adapter.merge ? adapter.merge(adapter.read(profileId), doc.value) : doc.value;
+    const next = adapter.merge
+      ? adapter.merge(adapter.read(profileId), doc.value)
+      : adapter.keep && !adopting
+        ? adapter.keep(profileId, doc.value)
+        : doc.value;
     let outcome: void | boolean;
     try {
       outcome = adapter.write(profileId, next);
@@ -239,6 +245,7 @@ function applyDocs(docs: SyncDoc[], adopting: boolean): Set<string> {
     // and will not be re-pushed; a merge section deliberately does not match, so the
     // merged result goes back up on the next flush.
     markSent(doc.key, serialize(doc.value));
+    adapter.agreed?.(profileId, doc.value);
     applied.add(doc.key);
   }
   return applied;
@@ -495,7 +502,9 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   }
   const next = adapter.merge
     ? adapter.merge(adapter.read(prepared.profileId), current.value)
-    : current.value;
+    : adapter.keep
+      ? adapter.keep(prepared.profileId, current.value)
+      : current.value;
   let outcome: void | boolean;
   try {
     outcome = adapter.write(prepared.profileId, next);
@@ -511,8 +520,9 @@ function onRejected(prepared: Prepared, current: SyncDoc): void {
   }
   setRev(key, current.rev);
   markSent(key, serialize(current.value));
+  adapter.agreed?.(prepared.profileId, current.value);
   dropFromQueue(key);
-  if (prepared.section === "profiles" || adapter.merge) {
+  if (prepared.section === "profiles" || adapter.merge || adapter.keep) {
     enqueueDirty(key);
     return;
   }
@@ -578,7 +588,9 @@ export async function runPush(): Promise<PushOutcome> {
       setRev(key, result.rev);
       if (entry.serialized) markSent(key, entry.serialized);
       if ("value" in entry.write) {
-        sectionAdapter(entry.section)?.accepted?.(entry.profileId, entry.write.value);
+        const adapter = sectionAdapter(entry.section);
+        adapter?.accepted?.(entry.profileId, entry.write.value);
+        adapter?.agreed?.(entry.profileId, entry.write.value);
       }
       clearParked(key);
       dropFromQueue(key);
