@@ -562,6 +562,7 @@ public final class AppModel {
         noteWho()
         if browse == nil { await startBrowsing(p, descriptors: []) }
         if let l = setting("uiLanguage")?.string { speak(l) }
+        nameRows()
         extras.party.offerRejoin()
         let source = holder(p)
         let key = await vault.stremioKey(source)
@@ -582,6 +583,7 @@ public final class AppModel {
         await readMarks(p)
         await watching.read()
         await startBrowsing(p, descriptors: descriptors)
+        nameRows()
         if p.kid {
             // A child has the Kids page alone; of its own things only what it left part-way.
             var kid = HomeContent()
@@ -660,6 +662,12 @@ public final class AppModel {
         }
     }
 
+    /// What Home is made of where no addon has a catalogue.
+    static let cinemeta = Addon(base: Stremio.cinemeta, name: "Cinemeta", resources: [], catalogs: [
+        Catalog(type: "movie", id: "top", name: "Popular", genres: [], browsable: true),
+        Catalog(type: "series", id: "top", name: "Popular", genres: [], browsable: true),
+    ])
+
     /// Each addon's browsable film and show catalogues, in the addons' order; Cinemeta's top lists
     /// when none has any, so Home is never bare.
     private func catalogueRows(_ addons: [Addon]) async -> [ShelfRow] {
@@ -668,11 +676,7 @@ public final class AppModel {
             for c in a.catalogs where c.browsable && !CuratedHome.leftOut.contains(c.id) && (c.type == "movie" || c.type == "series") { wanted.append((a, c)) }
         }
         if wanted.isEmpty {
-            let cinemeta = Addon(base: Stremio.cinemeta, name: "Cinemeta", resources: [], catalogs: [
-                Catalog(type: "movie", id: "top", name: "Popular", genres: [], browsable: true),
-                Catalog(type: "series", id: "top", name: "Popular", genres: [], browsable: true),
-            ])
-            wanted = cinemeta.catalogs.map { (cinemeta, $0) }
+            wanted = Self.cinemeta.catalogs.map { (Self.cinemeta, $0) }
         }
         // Every row is offered in Settings; only the ones that show are asked for.
         let look = homeArrangement
@@ -854,8 +858,7 @@ public final class AppModel {
     }
 
     /// "Popular Movies", "Featured Series": Stremio's catalogue names say only what kind of list it is.
-    static func rowTitle(_ c: Catalog) -> String {
-        let words = Words.current
+    static func rowTitle(_ c: Catalog, _ words: Words = .current) -> String {
         let name = c.name.isEmpty ? trKey("Popular") : c.name
         let kind = c.type == "movie" ? trKey("Movies") : trKey("Series")
         if name.localizedCaseInsensitiveContains(kind) { return words.text(name) }
@@ -1302,8 +1305,10 @@ public final class AppModel {
         spoken = code
         store.set(code, for: "uiLanguage")
         func write(_ how: Animation?) {
+            let old = Words.current
             Words.current = Self.words(code)
             withAnimation(how) { language = code }
+            nameRows(after: old)
         }
         guard (code == "ar") != (language == "ar") else { return write(Motion.pick(Motion.quick, reduce: reduceMotion)) }
         // The other way round, the window is built again. Unseen: two split views at once leave the
