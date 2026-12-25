@@ -1,5 +1,10 @@
 import { safeFetch } from "@/lib/safe-fetch";
-import { normalizeReleaseTag, type GithubRelease } from "./github-release-format";
+import {
+  normalizeReleaseTag,
+  WINDOWS_INSTALLER,
+  type GithubRelease,
+  type ReleaseLine,
+} from "./github-release-format";
 import type { UpdateChannel } from "./channel";
 
 const API = "https://api.github.com/repos/Xhadou/Harbor/releases";
@@ -30,12 +35,13 @@ export function selectGithubUpdate(
   releases: GithubRelease[],
   installed: string,
   preference: UpdateChannel = "stable",
+  line: ReleaseLine = "mac",
 ) {
   return (
     releases
       .flatMap((raw) => {
         if (!raw || raw.draft || typeof raw.tag_name !== "string") return [];
-        const parsed = normalizeReleaseTag(raw.tag_name);
+        const parsed = normalizeReleaseTag(raw.tag_name, line);
         if (!parsed || compareReleaseVersions(parsed.version, installed) <= 0) return [];
         const channel = raw.prerelease ? ("beta" as const) : parsed.channel;
         if (preference === "stable" && channel === "beta") return [];
@@ -66,12 +72,17 @@ export function releaseIsComplete(raw: GithubRelease): boolean {
   );
 }
 
+function windowsInstaller(raw: GithubRelease): Asset | null {
+  return usableAssets(raw).find((asset) => WINDOWS_INSTALLER.test(asset.name!)) ?? null;
+}
+
 const MAC_ARCHITECTURES: Record<string, RegExp> = {
   "darwin-aarch64": /(?:^|[-_])(?:aarch64|arm64)(?=[-_.]|$)/i,
   "darwin-x86_64": /(?:^|[-_])(?:x64|x86_64|amd64|intel)(?=[-_.]|$)/i,
 };
 
 export function githubDownloadAsset(raw: GithubRelease, platformKey: string | null | undefined) {
+  if (platformKey === "windows-x86_64") return windowsInstaller(raw);
   const architecture = platformKey ? MAC_ARCHITECTURES[platformKey] : undefined;
   if (!architecture) return null;
   const candidates = usableAssets(raw).filter((asset) => /\.dmg$/i.test(asset.name!));
@@ -112,17 +123,23 @@ export async function discoverGithubUpdate(
     releases.push(...batch);
     if (batch.length < 100) break;
   }
-  const complete = releases.filter((raw) => releaseIsComplete(raw));
-  const selected = selectGithubUpdate(complete, installed, preference);
+  const line: ReleaseLine = platformKey?.startsWith("windows-") ? "windows" : "mac";
+  const complete = releases.filter((raw) =>
+    line === "windows" ? windowsInstaller(raw) !== null : releaseIsComplete(raw),
+  );
+  const selected = selectGithubUpdate(complete, installed, preference, line);
   if (!selected) return null;
   const { raw, version, channel } = selected;
   const asset = githubDownloadAsset(raw, platformKey);
   const url = asset?.browser_download_url ?? `${RELEASES}/tag/${encodeURIComponent(raw.tag_name!)}`;
   const notes = typeof raw.body === "string" ? raw.body : null;
-  // What the Mac's in-app update fetches, so the card can say how large it is.
+  // What the in-app update fetches, so the card can say how large it is: the app's archive on
+  // the Mac, the installer itself on Windows.
   const archive = platformKey?.startsWith("darwin-")
     ? usableAssets(raw).find((entry) => /\.app\.tar\.gz$/i.test(entry.name!))
-    : undefined;
+    : line === "windows"
+      ? asset
+      : undefined;
   const size = archive?.size ?? null;
   return { version, channel, notes, url, size };
 }

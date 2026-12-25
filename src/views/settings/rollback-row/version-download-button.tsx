@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
-import { isMacDesktop } from "@/lib/platform";
+import { isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 import { installerMode, resumedInstallerPhase } from "@/lib/updater/installer-plan";
 import {
   downloadVersionInstaller,
@@ -29,7 +29,11 @@ export function VersionDownloadButton({
 }) {
   const t = useT();
   const url = installerUrl(entry);
-  const mode = installerMode(entry, { tauri: IS_TAURI, mac: isMacDesktop() });
+  const mode = installerMode(entry, {
+    tauri: IS_TAURI,
+    mac: isMacDesktop(),
+    windows: isWindowsDesktop(),
+  });
   const session = versionDownloadSession(entry.version, url, mode);
   const { phase, progress, savedPath } = useSyncExternalStore(
     session.subscribe,

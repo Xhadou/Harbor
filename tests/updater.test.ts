@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as githubFormat from "../src/lib/updater/github-release-format.ts";
+import * as releaseLinks from "../src/lib/updater/release-links.ts";
 
 type Updater = typeof import("../src/lib/updater/use-update");
 type Channels = typeof import("../src/lib/updater/channel");
@@ -239,6 +240,7 @@ function harness(
       "@/lib/platform": {
         isHarborDesktop: () => githubPlatform.startsWith("darwin"),
         isMacDesktop: () => githubPlatform.startsWith("darwin"),
+        isWindowsDesktop: () => false,
       },
       "@tauri-apps/plugin-os": {
         platform: () => (githubPlatform.startsWith("darwin") ? "macos" : "linux"),
@@ -246,6 +248,7 @@ function harness(
       },
       "@/lib/i18n": { t: (s: string) => s },
       "./github-update": githubUpdate,
+      "./release-links": releaseLinks,
       "./channel": channel,
       "@tauri-apps/api/app": {
         async getVersion() {
