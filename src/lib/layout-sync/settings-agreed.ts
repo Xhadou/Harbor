@@ -35,12 +35,14 @@ export function agreeSettings(profileId: string, doc: unknown): void {
 /**
  * `doc`, with the settings only this device has changed since. Changed on both, `doc`'s stands.
  * A document cut short by 1.0.54 (settings-repair.ts) holds switches as they once were, not what
- * someone chose, so nothing is taken from it.
+ * someone chose, so nothing is taken from it. Unless one like it is what was agreed: then what
+ * differs from that is a choice made elsewhere, on the TV.
  */
 export function keepUnsent(profileId: string, mine: Fields, doc: unknown): unknown {
   if (!isFields(doc)) return doc;
   const base = agreedSettings(profileId);
-  if (Object.keys(base).length > 0 && cutShort(doc, mine)) return mine;
+  const knewCutShort = Object.keys(base).length > 0 && cutShort(base, mine);
+  if (cutShort(doc, mine) && !knewCutShort) return mine;
   return Object.fromEntries(
     Object.entries(doc).map(([field, theirs]) => {
       const onlyHere =

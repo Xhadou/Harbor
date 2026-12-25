@@ -212,6 +212,32 @@ test("a photo of this device's own, which never travels, is kept", () => {
   assert.equal(b.named("Three")?.color, "#0a84ff");
 });
 
+test("a photo of one device's own leaves the catalogue picture on the others", () => {
+  const { account, a, b } = household();
+  const photo = "data:image/png;base64,AAAA";
+  a.edit("Two", { avatar: photo });
+  a.push(account);
+  b.pull(account);
+  assert.equal(b.named("Two")?.avatar, "/avatars/one.webp");
+  b.edit("Two", { color: "#0a84ff" });
+  b.push(account);
+  a.pull(account);
+  assert.equal(a.named("Two")?.avatar, photo, "nobody chose another picture");
+  a.push(account);
+  b.pull(account);
+  assert.equal(b.named("Two")?.avatar, "/avatars/one.webp");
+  b.edit("Two", { avatar: "/avatars/two.webp" });
+  b.push(account);
+  a.pull(account);
+  assert.equal(a.named("Two")?.avatar, "/avatars/two.webp");
+  a.edit("Two", { avatar: photo });
+  a.push(account);
+  a.edit("Two", { avatar: null });
+  a.push(account);
+  b.pull(account);
+  assert.equal(b.named("Two")?.avatar, null);
+});
+
 test("a profile deleted here stays deleted when another device was first", () => {
   const { account, a, b } = household();
   a.remove("Three");

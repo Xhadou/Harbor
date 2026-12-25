@@ -147,6 +147,18 @@ export function forkToProfile(profileId: string): void {
   );
 }
 
+type Linkable = { id: string; settingsLinked?: boolean };
+
+/**
+ * Another device gave a profile settings of its own: they start from the shared ones here too.
+ * What is stored for it can be from an earlier time it had its own, and would pass for choices
+ * made on this device since.
+ */
+export function forkNewlyOwn(before: Linkable[], after: Linkable[]): void {
+  const shared = new Set(before.filter((p) => p.settingsLinked !== false).map((p) => p.id));
+  for (const p of after) if (p.settingsLinked === false && shared.has(p.id)) forkToProfile(p.id);
+}
+
 export function dropProfileBlob(profileId: string): void {
   try {
     localStorage.removeItem(profileKey(profileId));

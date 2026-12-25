@@ -144,7 +144,6 @@ function writeRosterValue(_profileId: string, value: unknown): boolean {
   // can hold a picture that was never sent, so it doesn't tell that one was taken off.
   const agreed = agreedRoster();
   const server = mergeRoster(agreed ?? knownRoster(), mine.profiles, arrived);
-  const pictures = new Set(agreed?.filter((p) => p.avatar).map((p) => p.syncId));
   writeTombstones(server.filter((p) => p.deletedAt != null));
   // Adopt their stamps as well as their content, so the next read does not decide every
   // profile changed and push the whole roster straight back at them.
@@ -155,9 +154,7 @@ function writeRosterValue(_profileId: string, value: unknown): boolean {
     firstPull: firstPullPending,
     mapping: readIdMap(),
     stashed: readStashedRoster(),
-    pictureTakenOff: new Set(
-      server.filter((p) => !p.avatar && pictures.has(p.syncId)).map((p) => p.syncId),
-    ),
+    agreedPictures: new Map(agreed?.map((p) => [p.syncId, p.avatar])),
   });
   if (plan.kind === "none") return true;
   if (plan.kind === "seed") {
