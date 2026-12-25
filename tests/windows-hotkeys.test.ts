@@ -63,3 +63,26 @@ test("no menu key is a shortcut's default, and one given to something else is le
 test("a key with the Windows key is written as such", () => {
   assert.equal(formatBindingForDisplay("meta+k"), "Win + K");
 });
+
+// Shortcuts travel with the account. Windows keeps its own key for itself, so a Mac's Command
+// would leave the action with no key at all.
+test("a shortcut set on a Mac with Command is pressed with Ctrl", () => {
+  const mac = { globalSearchFocus: "meta+k", playerMute: "shift+meta+m", playerSleep: "meta++" };
+  assert.equal(effectiveBinding("globalSearchFocus", mac), "ctrl+k");
+  assert.equal(effectiveBinding("playerMute", mac), "ctrl+shift+m");
+  assert.equal(effectiveBinding("playerSleep", mac), "ctrl++");
+  assert.equal(findHotkeyMatch(ctrl("k"), mac, "Global"), "globalSearchFocus");
+  assert.equal(findHotkeyMatch(press("k", { metaKey: true }), mac, "Global"), null);
+  assert.deepEqual(mac.globalSearchFocus, "meta+k", "what the Mac stored is left alone");
+});
+
+test("a Mac's Command never takes a key given to something else with Ctrl", () => {
+  const both = { globalSearchFocus: "meta+k", playerMute: "ctrl+k" };
+  assert.equal(effectiveBinding("playerMute", both), "ctrl+k");
+  assert.equal(effectiveBinding("globalSearchFocus", both), "/");
+  // It does win over a default, as a key the person chose always does.
+  const settings = { playerMute: "meta+," };
+  assert.equal(effectiveBinding("playerMute", settings), "ctrl+,");
+  assert.equal(effectiveBinding("globalSettingsOpen", settings), "");
+  assert.equal(menuKeyAction(ctrl("r"), { playerReloadSource: "meta+r" }), null);
+});
