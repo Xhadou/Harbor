@@ -284,9 +284,7 @@ pub(super) async fn try_scroll_bar(
         all && after == before,
         format!("{}; window {before:?} to {after:?}", seen.join(", ")),
     ));
-    if !all {
-        why_not(hands, out).await?;
-    }
+    why_not(hands, out).await?;
     Ok(())
 }
 
@@ -312,28 +310,18 @@ async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
       })"#;
     const RELOAD: &str = "location.reload()";
     const WAIT: &str = "";
-    const HIDE: &str = "window.hide = (...names) => names.forEach((name) =>
-        document.querySelectorAll(name).forEach((e) => (e.style.display = 'none')));";
+    // The full-window box the edges used to be in, put back with and without them.
+    const BOX: &str = "const box = document.createElement('div');
+        box.style.cssText = 'position:fixed;inset:0;z-index:2147483601;pointer-events:none';
+        document.querySelector('.windows-shell').append(box);";
+    let with_edges = format!("{BOX} box.append(...document.querySelectorAll('.window-edge'))");
     let tries = [
-        ("first", None, ""),
-        ("reloaded", Some(RELOAD), ""),
-        ("waited", Some(WAIT), ""),
+        ("as-it-is", Some(RELOAD), ""),
+        ("box-with-edges", Some(RELOAD), with_edges.as_str()),
+        ("box-empty", Some(RELOAD), BOX),
+        ("as-it-is-again", Some(RELOAD), ""),
         ("by-hand", Some(RELOAD), ""),
-        ("by-hand-later", None, ""),
-        (
-            "edges-off-and-on",
-            Some(RELOAD),
-            "hide('.window-edges'); setTimeout(() => (document.querySelector('.window-edges').style.display = ''), 200)",
-        ),
-        ("no-edges", Some(RELOAD), "hide('.window-edges')"),
-        ("no-east-edge", Some(RELOAD), "hide('.window-edges > :nth-child(4)')"),
-        ("no-buttons", Some(RELOAD), "hide('.window-buttons')"),
-        ("no-pane", Some(RELOAD), "hide('.shell-pane', '.shell-buttons')"),
-        (
-            "edges-in-one",
-            Some(RELOAD),
-            "document.querySelectorAll('.window-edges > *').forEach((e) => (e.style.willChange = 'auto'))",
-        ),
+        ("waited", Some(WAIT), ""),
     ];
     for (name, start, change) in tries {
         if let Some(start) = start {
@@ -341,10 +329,7 @@ async fn why_not(hands: &Hands<'_>, out: &std::path::Path) -> Outcome<()> {
             let pause = if start.is_empty() { 25 } else { 7 };
             tokio::time::sleep(Duration::from_secs(pause)).await;
         }
-        hands
-            .window
-            .eval(format!("{HIDE} {change}"))
-            .map_err(text)?;
+        hands.window.eval(change).map_err(text)?;
         tokio::time::sleep(ANSWER).await;
         let above = hands.scroll_bar().await?.top;
         for _ in 0..3 {
