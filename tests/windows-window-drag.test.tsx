@@ -19,7 +19,7 @@ Object.assign(globalThis, {
   getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   IS_REACT_ACT_ENVIRONMENT: true,
 });
-const { useWindowDrag } = await import("../src/chrome/windows/window-drag.ts");
+const { pressesScrollBar, useWindowDrag } = await import("../src/chrome/windows/window-drag.ts");
 
 test("taking hold of the window's top edge leaves an open dialog open", async () => {
   const heard: string[] = [];
@@ -50,4 +50,54 @@ test("taking hold of the window's top edge leaves an open dialog open", async ()
   assert.equal(press("backdrop", 200), "backdrop");
   // A menu open on the page still closes.
   assert.equal(press("page", 10), "page");
+});
+
+test("a scroll bar is told from the page it lies on", () => {
+  const page = document.createElement("div");
+  document.body.append(page);
+  page.getBoundingClientRect = () => ({ left: 100, right: 500 }) as DOMRect;
+  Object.defineProperties(page, {
+    clientHeight: { value: 600 },
+    scrollHeight: { value: 800, configurable: true },
+  });
+  page.style.overflowY = "auto";
+  assert.equal(pressesScrollBar(page, 493), true);
+  assert.equal(pressesScrollBar(page, 480), false);
+  assert.equal(pressesScrollBar(page, 107), false);
+  page.style.direction = "rtl";
+  assert.equal(pressesScrollBar(page, 107), true);
+  page.style.direction = "ltr";
+  page.style.overflowY = "hidden";
+  assert.equal(pressesScrollBar(page, 493), false);
+  page.style.overflowY = "auto";
+  Object.defineProperty(page, "scrollHeight", { value: 600 });
+  assert.equal(pressesScrollBar(page, 493), false);
+});
+
+test("dragging the scroll bar of a page that also moves the window only scrolls", async () => {
+  const page = document.createElement("div");
+  page.setAttribute("data-tauri-drag-region", "");
+  page.style.overflowY = "auto";
+  page.getBoundingClientRect = () => ({ left: 0, right: 960 }) as DOMRect;
+  Object.defineProperties(page, { clientHeight: { value: 600 }, scrollHeight: { value: 800 } });
+  document.body.append(page);
+  // Tauri listens here, and moves the window when it hears of the press.
+  let moves = 0;
+  const tauri = () => void moves++;
+  document.addEventListener("mousedown", tauri);
+  const press = (clientX: number) => {
+    const down = new dom.window.MouseEvent("mousedown", {
+      bubbles: true,
+      cancelable: true,
+      clientX,
+      clientY: 300,
+    });
+    page.dispatchEvent(down);
+    return down.defaultPrevented;
+  };
+  assert.equal(press(953), false, "the browser still has to hear of it");
+  assert.equal(moves, 0);
+  press(500);
+  assert.equal(moves, 1);
+  document.removeEventListener("mousedown", tauri);
 });
