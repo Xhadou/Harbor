@@ -138,6 +138,7 @@ both("a profile that shares again leaves nothing of its own in the shared settin
   await mac.sync();
   mac.share(true);
   await mac.sync();
+  assert.equal(mac.waiting(), 0);
   assert.equal(held(mac, "Dad").region, DEFAULT.region);
   const pc = fresh();
   await pc.sync();

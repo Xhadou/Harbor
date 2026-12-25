@@ -100,7 +100,7 @@ const { configureLayoutStore, liveLayoutStore } =
   await import("../../src/lib/layout-sync/store.ts");
 const { markSettingsChanged, registerLayoutSections } =
   await import("../../src/lib/layout-sync/sections.ts");
-const { SETTINGS_SECTION_KEYS } = await import("../../src/lib/layout-sync/settings-fields.ts");
+const { markLinkChanged } = await import("../../src/lib/layout-sync/link-change.ts");
 const { registerSection } = await import("../../src/lib/profile-sync/sections.ts");
 const { DEFAULT } = await import("../../src/lib/settings/defaults.ts");
 const stored = await import("../../src/lib/settings/profile-store.ts");
@@ -130,6 +130,7 @@ export function profile(name: string, over: Partial<LocalProfileLike> = {}): Loc
   };
 }
 
+const SECTIONS = ["home", "anime", "nav", "services", "settings"];
 const shares = (p?: LocalProfileLike) => p?.settingsLinked !== false;
 
 export class Device {
@@ -236,11 +237,16 @@ export class Device {
   edit(id: string, patch: Partial<LocalProfileLike>) {
     this.on();
     this.profiles = this.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p));
-    if (patch.settingsLinked !== undefined)
-      for (const section of SETTINGS_SECTION_KEYS) markSectionDirty(section, id);
+    if (patch.settingsLinked !== undefined) markLinkChanged(id, patch.settingsLinked);
     markSectionDirty("profiles");
     this.render();
     return this;
+  }
+
+  /** How many documents wait to be sent. */
+  waiting() {
+    this.on();
+    return queueSize();
   }
 
   /** Takes one document out of what waits to be sent. */
@@ -252,7 +258,7 @@ export class Device {
   async pull() {
     this.on();
     assert.ok((await runPull()).ok);
-    this.pulled = knownSyncIds().flatMap((id) => SETTINGS_SECTION_KEYS.map((s) => `${id}:${s}`));
+    this.pulled = knownSyncIds().flatMap((id) => SECTIONS.map((s) => `${id}:${s}`));
     this.pulled.push("account:profiles");
     this.render();
   }
