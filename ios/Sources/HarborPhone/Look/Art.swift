@@ -26,6 +26,8 @@ struct Art: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var got: Got?
     @State private var early: Got?
+    /// The address `held` was already asked for.
+    @State private var asked: String?
     @State private var missing = false
 
     private struct Ask: Equatable { let url: String?, waits: Bool }
@@ -41,6 +43,7 @@ struct Art: View {
         ImageCache.shared.cached(address, pixels: pixels).map { Got(url: address, image: $0, band: melts ? SoftBand.cached(address) : nil) }
     }
     /// What there is in memory of it at any size: a page that grows out of a card has its picture from the first frame.
+    /// That is up to 40 questions for each address, so it is looked up once, not with every drawing while it isn't there.
     private var held: Got? {
         url == nil ? nil : own.lazy.compactMap { a in Self.largest(a).map { Got(url: a, image: $0) } }.first
     }
@@ -52,9 +55,9 @@ struct Art: View {
     private func isOurs(_ g: Got?) -> Bool { g.map { own.contains($0.url) } ?? false }
 
     var body: some View {
+        let here = here, early = isOurs(early) ? early : here == nil && asked != url ? held : nil
         Theme.surface
             .overlay(alignment: keeps) {
-                let here = here, early = isOurs(early) ? early : here == nil ? held : nil
                 // Under the sharp one, which fades in over it.
                 if let early { Image(decorative: early.image, scale: 1).resizable().scaledToFill().transition(.asymmetric(insertion: .opacity, removal: .identity)) }
                 if let here { Image(decorative: here.image, scale: 1).resizable().scaledToFill().transition(.opacity) }
@@ -66,17 +69,19 @@ struct Art: View {
             .overlay { if melts, let band = here?.band { Image(decorative: band, scale: 1).resizable().interpolation(.high).transition(.opacity) } }
             .clipped()
             .accessibilityHidden(true)
-            .task(id: Ask(url: url, waits: waits)) { await fetch() }
+            .task(id: Ask(url: url, waits: waits)) { await fetch(early) }
     }
 
     /// A picture beside the one in front is fetched as large as it is drawn over Wi-Fi only.
     static func waits(beside: Bool, _ net: DownloadNet.Way) -> Bool { beside && net == .mobile }
 
-    private func fetch() async {
+    /// `held`: what was drawn before it began.
+    private func fetch(_ held: Got?) async {
         guard let url, got == nil || got?.url != url && got?.url != or else { return early = nil }
         missing = false
+        asked = url
         // Kept from here on: memory may let go of it, and the sharp one needs it below itself.
-        if !isOurs(early) { early = kept(url) == nil ? held : nil }
+        if !isOurs(early) { early = held }
         if waits, let first, first != url, kept(url) == nil { return await quick(first) }
         let small = first.flatMap { f in f == url ? nil : Task { await quick(f) } }
         defer { small?.cancel() }
