@@ -167,6 +167,18 @@ struct TrailerStageTests {
         #expect(stage.known(t, app) == nil)
     }
 
+    /// None is what was found with that TMDB key: one added, replaced or removed asks again.
+    @Test func aMenuAsksAnewWithAnotherKey() async {
+        let app = AppModel(), stage = TrailerStage(), t = TitleRef(id: "tt1", type: "movie", name: "One")
+        app.active = Profile(syncId: "t_\(UUID().uuidString)", name: "Kid", color: "#60a5fa", isPrimary: false, kid: true, age: 7)
+        for typed in [nil, "one", "two", nil] {
+            app.center.keys["tmdbKey"] = typed.map { KeyState(own: true, value: $0, primaryHas: false) }
+            #expect(stage.known(t, app) == nil)
+            for _ in 0..<250 where stage.known(t, app) == nil { try? await Task.sleep(for: .milliseconds(20)) }
+            #expect(stage.known(t, app) == [])
+        }
+    }
+
     /// What the sign was pressed to is one profile's, and gives way to a new choice in Settings.
     @Test func theSignIsForgottenWithTheChoiceAndTheProfile() {
         let app = AppModel(), stage = TrailerStage.shared, way = Way(), before = app.active
@@ -223,6 +235,19 @@ struct TrailerPressTests {
             app.store.set(CurfewRecord(day: CurfewCount.today(), seconds: 1800, unlocked: false).write(), for: "curfew.\(kid.syncId)")
         }
         #expect(over.phase == .main && over.trailer == nil && over.desk.question == nil)
+    }
+
+    /// The lookup is still out.
+    @Test func theNoteGoesAsSoonAsWhoeverPressedHasGoneOn() async {
+        var said = false, still = true
+        _ = await pressed(found: false, menu: true) { app, _ in
+            while app.saying == nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            said = app.saying != nil
+            app.active = who("B")
+            for _ in 0..<250 where app.saying != nil { try? await Task.sleep(for: .milliseconds(20)) }
+            still = app.saying != nil
+        }
+        #expect(said && !still)
     }
 
     @Test func aPressInAMenuShowsThatItIsLooking() async {

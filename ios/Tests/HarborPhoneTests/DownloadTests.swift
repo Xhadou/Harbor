@@ -4,6 +4,12 @@ import HarborEngine
 import Testing
 @testable import HarborPhone
 
+/// It was asked for again, more than once where the connection broke off again, and never again from nothing.
+private func wentOn(_ film: SlowFilm, at: SourceLocation = #_sourceLocation) {
+    let asked = film.requests
+    #expect(asked.count >= 2 && asked.dropFirst().allSatisfy { $0 > 0 }, "\(asked)", sourceLocation: at)
+}
+
 /// What is decided about a download before and after the system fetches it.
 @MainActor
 struct DownloadRuleTests {
@@ -256,7 +262,7 @@ final class PhoneFetcherTests {
         guard case .cancelled(let kept) = end else { Issue.record("not stopped: \(String(describing: end))"); return }
         #expect(kept > 0 && FileManager.default.fileExists(atPath: file.path + ".part"))
         #expect(try await finish(fetcher(folder).resume("1", file)) == 4 << 20)
-        #expect(film.requests.count == 2 && film.requests[1] > 0)
+        wentOn(film)
         #expect(try Data(contentsOf: file) == SlowFilm.bytes(0, 4 << 20))
         #expect(!FileManager.default.fileExists(atPath: file.path + ".part"))
     }
@@ -271,7 +277,7 @@ final class PhoneFetcherTests {
     @Test func aBrokenConnectionIsPickedUp() async throws {
         let film = try await SlowFilm(.init(breaks: [1 << 20])), folder = place(), file = folder.appending(path: "film.mkv")
         #expect(try await finish(fetcher(folder).start(.init(id: "1", url: film.address, destination: file))) == 4 << 20)
-        #expect(film.requests.count == 2)
+        wentOn(film)
         #expect(try Data(contentsOf: file) == SlowFilm.bytes(0, 4 << 20))
     }
 
@@ -322,7 +328,7 @@ final class PhoneFetcherTests {
         let film = try await SlowFilm(), folder = place(), file = folder.appending(path: "film.mkv"), f = fetcher(folder)
         let end = try await until(1 << 20, f.start(.init(id: "1", url: film.address, destination: file))) { f.allow(mobile: true) }
         #expect(end == .finished(4 << 20))
-        #expect(film.requests.count == 2 && film.requests[1] > 0)
+        wentOn(film)
         #expect(try Data(contentsOf: file) == SlowFilm.bytes(0, 4 << 20))
     }
 
@@ -540,7 +546,7 @@ final class DownloadOwnerTests {
             #expect(c[id]?.status == .paused && c[id]?.received == got)
             c.resume(id)
             try await until { c[id]?.status == .done }
-            #expect(film.requests.count == 2 && film.requests[1] > 0)
+            wentOn(film)
         }
     }
 

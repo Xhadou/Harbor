@@ -26,7 +26,7 @@ public final class TrailerPlayer: NSObject, UIGestureRecognizerDelegate {
                 && (button == nil || button?.window != nil) && System.window?.rootViewController?.presentedViewController?.isBeingDismissed != false
         }
         // A menu leaves no button behind to show that it is at work.
-        let sign = button == nil ? app.saysMeanwhile(tr("Loading trailer"), "film") : nil
+        let sign = button == nil ? app.saysMeanwhile(tr("Loading trailer"), "film", while: waits) : nil
         defer { sign?.cancel() }
         let ids = await find()
         guard waits() else { return }
@@ -171,14 +171,14 @@ struct Patience {
 }
 
 extension AppModel {
-    /// Says it for as long as the task isn't cancelled, and not at all where that is only a moment.
-    func saysMeanwhile(_ text: String, _ symbol: String) -> Task<Void, Never> {
+    /// Says it until the task is cancelled or `still` no longer holds, and not at all where that is only a moment.
+    func saysMeanwhile(_ text: String, _ symbol: String, while still: @escaping @MainActor () -> Bool) -> Task<Void, Never> {
         Task {
-            guard (try? await Task.sleep(for: .milliseconds(400))) != nil, !Task.isCancelled else { return }
+            guard (try? await Task.sleep(for: .milliseconds(400))) != nil, !Task.isCancelled, still() else { return }
             let s = Saying(text: text, symbol: symbol)
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { saying = s }
             System.announce(text)
-            while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)) }
+            while !Task.isCancelled, still() { try? await Task.sleep(for: .milliseconds(100)) }
             if saying == s { withAnimation(Motion.pick(Motion.close, reduce: reduceMotion)) { saying = nil } }
         }
     }
