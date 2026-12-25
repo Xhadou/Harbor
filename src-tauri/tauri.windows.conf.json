@@ -34,7 +34,7 @@
     },
     "updater": {
       "endpoints": ["https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json"],
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNFM0E4NTFGMjI5MkYyQjkKUldTNThwSWlINFU2UGxLV21td1I0WW5XcUFDUmt0NHQ3a0UvUzF0MWh0VmZrekJGTTBvU2ZxbGoK",
       "windows": {
         "installMode": "passive"
       }
