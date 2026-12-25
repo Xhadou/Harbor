@@ -17,16 +17,23 @@ struct Banner<Words: View>: View {
     var trailer: TrailerStage.Spot?
     /// Not in front yet, only beside what is.
     var beside = false
+    /// One of several side by side, which are swiped.
+    var slides = false
     @Environment(\.pageWidth) private var width
     @Environment(\.pullRoom) private var room
     @Environment(\.displayScale) private var scale
     @ViewBuilder let words: () -> Words
 
     var body: some View {
-        let height = height, stretches = stretches, room = room, side = bannerSide(tall: tall, height: height, width: width)
+        let height = height, stretches = stretches, slides = slides, room = room, side = bannerSide(tall: tall, height: height, width: width)
         Art(url: bannerFile(url, tall: tall, side: side, scale), or: or, first: url, before: before, waits: Art.waits(beside: beside, DownloadNet.shared.way), side: side, keeps: .top)
             .frame(height: height).frame(maxWidth: .infinity)
             .overlay { if let trailer { TrailerBehind(spot: trailer) } }
+            .visualEffect { c, g in
+                let f = g.frame(in: .scrollView(axis: .vertical)), up = stretches ? max(0, -f.minY - room) : 0
+                return c.offset(x: slides ? Depth.held(g.frame(in: .scrollView(axis: .horizontal)).minX) : 0, y: Depth.held(-up)).opacity(Depth.light(up, of: height))
+            }
+            .clipped()
             .overlay {
                 LinearGradient(stops: [.init(color: .black.opacity(0.4), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.4),
                                        .init(color: .black.opacity(0.55), location: 0.68), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom)
@@ -37,6 +44,14 @@ struct Banner<Words: View>: View {
             }
             .overlay(alignment: .bottom) { words() }
     }
+}
+
+/// The picture lies further back than the words on it: whichever way the page goes, it goes half as far. In Apple's TV app
+/// it went 159 points of a screenshot while its page went 318, and had lost a seventh of its light by then.
+enum Depth {
+    /// How far a picture is held back that has been moved this far.
+    nonisolated static func held(_ moved: CGFloat) -> CGFloat { -moved / 2 }
+    nonisolated static func light(_ up: CGFloat, of height: CGFloat) -> Double { 1 - 0.8 * Double(min(1, max(0, up / max(1, height)))) }
 }
 
 /// The longer side a banner's picture is drawn at.
@@ -66,6 +81,17 @@ struct HeroTurning: Equatable {
     /// Its title's trailer is seen in its place.
     var plays = false
     var goes: Bool { count > 1 && shown && !covered && !touched && !still && !spoken && !away && !plays }
+}
+
+extension View {
+    /// Whether at least this much of it is within the page that scrolls it. The system's `onScrollVisibilityChange` said no to a picture
+    /// that came in another one's place, and never again yes.
+    func onSeen(share: CGFloat, _ say: @escaping (Bool) -> Void) -> some View {
+        onGeometryChange(for: Bool.self) { g in
+            guard let page = g.bounds(of: .scrollView(axis: .vertical)), g.size.height > 0 else { return true }
+            return min(page.maxY, g.size.height) - max(page.minY, 0) >= g.size.height * share
+        } action: { say($0) }
+    }
 }
 
 /// The big picture of a page: a few titles, turned by hand and without an end, and by itself once it was left alone.
@@ -106,6 +132,10 @@ private struct HeroSlides: View {
     @State private var here = false
     @State private var place = UUID()
     @State private var stage = TrailerStage.shared
+    /// Those between the one that was in front and the one that was pressed for, while they go by.
+    @State private var passing: ClosedRange<Int>?
+    /// How much of a still picture's time has gone by.
+    @State private var gone = 0.0
 
     private var spot: TrailerStage.Spot? { titles.isEmpty ? nil : spot(of: at ?? middle) }
     /// Each slide's own: the one that was swiped away fades out where it is.
@@ -126,7 +156,7 @@ private struct HeroSlides: View {
             // until the next one is there. Only the one in front and its neighbours are made.
             HStack(spacing: 0) {
                 ForEach(0..<titles.count * rounds, id: \.self) { i in
-                    Group { if abs(i - (at ?? middle)) <= 1 { slide(title(i), at: i) } else { Color.clear } }
+                    Group { if abs(i - (at ?? middle)) <= 1 || passing?.contains(i) == true { slide(title(i), at: i).transition(.identity) } else { Color.clear } }
                         .frame(width: width, height: height).accessibilityHidden(i != (at ?? middle))
                         // Grown by a pull it is wider than the page: the next one would lie over its edge.
                         .zIndex(i == (at ?? middle) ? 1 : 0)
@@ -137,30 +167,56 @@ private struct HeroSlides: View {
         .scrollTargetBehavior(.paging).scrollPosition(id: $at).scrollIndicators(.hidden).scrollClipDisabled()
         .frame(height: height)
         .onScrollPhaseChange { _, p in touched = p == .tracking || p == .interacting || p == .decelerating }
-        .onScrollVisibilityChange(threshold: 0.3) { seen = $0 }
-        .overlay(alignment: .bottom) { if titles.count > 1 { dots.padding(.bottom, 2) } }
+        .onSeen(share: 0.3) { seen = $0 }
+        .overlay(alignment: .bottom) { if titles.count > 1 { HeroDots(count: titles.count, now: now, spot: spot, gone: reduceMotion || spoken ? 1 : gone, go: go).offset(y: HeroDots.below) } }
         .overlay(alignment: .bottomTrailing) { TrailerSign(spot: spot).padding(.trailing, 10).padding(.bottom, 25) }
-        .playsTrailer(titles.indices.contains(now) ? titles[now] : nil, in: spot, after: .seconds(2), rests: here && seen && !touched && !pulled && !covered)
+        .playsTrailer(titles.indices.contains(now) ? titles[now] : nil, in: spot, after: .seconds(1.5), rests: here && seen && !touched && !pulled && !covered, next: titles.count > 1 ? titles[(now + 1) % titles.count] : nil)
         .onAppear { here = true }.onDisappear { here = false }
         .onChange(of: rounds, initial: true) { at = middle + (titles.firstIndex { $0.id == front } ?? 0) }
-        .onChange(of: now, initial: true) { if titles.indices.contains(now) { front = titles[now].id } }
+        .onChange(of: now, initial: true) { was, now in
+            if titles.indices.contains(now) { front = titles[now].id }
+            if was != now, titles.indices.contains(was) { stage.again(titles[was].id) }
+        }
         // Again once there is a session: at launch the titles are there before it.
         .task(id: Learnt(at: now, keyed: app.browse?.hasKey)) { await learn() }
-        .task(id: Turn(at: now, goes: turning.goes)) {
+        .task(id: Turn(at: now, goes: turning.goes)) { await turn() }
+    }
+
+    private func turn() async {
+        withAnimation(Motion.quick) { gone = 0 }
+        guard turning.goes else { return }
+        var time = 8.0
+        if let spot {
             // One whose trailer was seen to the end has been looked at.
-            guard turning.goes, (try? await Task.sleep(for: .seconds(spot.map { stage.ended.contains($0.title) } == true ? 3 : 8))) != nil else { return }
-            step(1)
+            if stage.ended.contains(spot.title) { time = 0.8 }
+            // A trailer that is on its way is waited for, and only a picture that stays one has its time counted.
+            for _ in 0..<30 {
+                guard (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
+                if stage.awaited != spot { break }
+            }
         }
+        withAnimation(.linear(duration: time)) { gone = 1 }
+        guard (try? await Task.sleep(for: .seconds(time))) != nil else { return }
+        step(1)
+    }
+
+    /// To the one whose dot was pressed, the shorter way round.
+    private func go(to i: Int) {
+        let n = titles.count, ahead = (i - now + n) % n
+        step(rounds == 1 ? i - now : ahead * 2 > n ? ahead - n : ahead)
     }
 
     private struct Turn: Equatable { var at: Int, goes: Bool }
     private struct Learnt: Equatable { var at: Int, keyed: Bool? }
 
     private func step(_ by: Int) {
-        let next = (at ?? middle) + by
+        let from = at ?? middle, next = from + by
+        guard by != 0 else { return }
         // Past the last: the first of the round in the middle is the same title.
         guard (0..<titles.count * rounds).contains(next) else { return at = middle }
-        withAnimation(Motion.pick(.smooth(duration: 0.8), reduce: reduceMotion)) { at = next }
+        let way = min(from, next)...max(from, next)
+        passing = way
+        withAnimation(Motion.pick(.smooth(duration: 0.7 + 0.1 * Double(abs(by))), reduce: reduceMotion)) { at = next } completion: { if passing == way { passing = nil } }
     }
 
     /// What is shown, then what may be next, with its picture.
@@ -180,16 +236,9 @@ private struct HeroSlides: View {
         await app.extras.hero.learn(titles[(now + 1) % n])
     }
 
-    private var dots: some View {
-        HStack(spacing: 7) {
-            ForEach(titles.indices, id: \.self) { i in Capsule().fill(.white.opacity(i == now ? 1 : 0.35)).frame(width: i == now ? 20 : 6, height: 6) }
-        }
-        .animation(Motion.quick, value: now).accessibilityHidden(true)
-    }
-
     private func slide(_ t: TitleRef, at i: Int) -> some View {
         let source = "hero|\(i)", picture = Portraits.shared.picture(t, app.browse)
-        return Banner(url: picture?.url, or: t.backdrop, height: height, tall: picture?.tall == true, trailer: spot(of: i), beside: i != (at ?? middle)) {
+        return Banner(url: picture?.url, or: t.backdrop, height: height, tall: picture?.tall == true, trailer: spot(of: i), beside: i != (at ?? middle), slides: true) {
             VStack(spacing: 14) {
                 TitleMark(t, width: 270, height: 100)
                     .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
@@ -210,6 +259,38 @@ private struct HeroSlides: View {
         .contentShape(.rect).growsPage(source, zoom)
         .onTapGesture { Way.shared.open(t, from: source) }
         .accessibilityAction(named: tr("View details")) { Way.shared.open(t, from: source) }
+    }
+}
+
+/// Which one is in front, and how much of its time has gone by: its trailer's, or a still picture's. Pressed, a dot leads to its title.
+struct HeroDots: View {
+    let count: Int, now: Int
+    let spot: TrailerStage.Spot?
+    let gone: Double
+    let go: (Int) -> Void
+    @State private var stage = TrailerStage.shared
+    private static let dot: CGFloat = 7.5, pill: CGFloat = 25, gap: CGFloat = 9.5, side: CGFloat = 22, tall: CGFloat = 40
+    /// The dots are small, and what is pressed for them isn't: it reaches from the buttons to below the picture.
+    static let below: CGFloat = 16
+
+    /// The dot nearest to where the row was pressed.
+    static func nearest(_ x: CGFloat, count: Int, now: Int) -> Int {
+        let middles = (0..<count).map { i in side + CGFloat(i) * (dot + gap) + (i > now ? pill - dot : 0) + (i == now ? pill : dot) / 2 }
+        return middles.indices.min { abs(middles[$0] - x) < abs(middles[$1] - x) } ?? now
+    }
+
+    var body: some View {
+        let done = stage.shows(spot) ? stage.done : spot.map { stage.ended.contains($0.title) } == true ? 1 : gone
+        HStack(spacing: Self.gap) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule().fill(.white.opacity(0.35)).frame(width: i == now ? Self.pill : Self.dot, height: Self.dot)
+                    .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: i == now ? Self.dot + (Self.pill - Self.dot) * done : Self.dot).opacity(i == now ? 1 : 0) }
+            }
+        }
+        .animation(Motion.quick, value: now)
+        .padding(.horizontal, Self.side).frame(height: Self.tall).contentShape(.rect)
+        .onTapGesture { go(Self.nearest($0.x, count: count, now: now)) }
+        .accessibilityHidden(true)
     }
 }
 

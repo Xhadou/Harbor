@@ -168,6 +168,19 @@ struct HomeTests {
         #expect(at(0.9).light < 110)
     }
 
+    @Test func aCardsBandKeepsThePicturesColours() throws {
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let orange = UIGraphicsImageRenderer(size: CGSize(width: 1280, height: 720), format: format).image { UIColor(red: 0.9, green: 0.5, blue: 0.1, alpha: 1).setFill(); $0.fill(CGRect(x: 0, y: 0, width: 1280, height: 720)) }
+        let picture = try #require(orange.cgImage), band = try #require(SoftBand.make(picture))
+        var px = [UInt8](repeating: 0, count: band.width * band.height * 4)
+        px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: band.width, height: band.height, bitsPerComponent: 8, bytesPerRow: band.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.draw(band, in: CGRect(x: 0, y: 0, width: band.width, height: band.height)) }
+        func at(_ y: Double) -> (red: Int, blue: Int, there: Int) { let i = (Int(Double(band.height) * y) * band.width + band.width / 2) * 4; return (Int(px[i]), Int(px[i + 2]), Int(px[i + 3])) }
+        // Dimmed, and still orange.
+        #expect(at(0.9).red < 215 && at(0.9).red > 90 && at(0.9).blue * 3 < at(0.9).red)
+        // It begins just above the line of words.
+        #expect(at(0.6).there == 0 && at(0.92).there > 250)
+    }
+
     @Test func aLyingPictureInATallFrameIsAskedForAsLargeAsItIsDrawn() {
         let card = "https://image.tmdb.org/t/p/w780/a.jpg"
         // A title's page at 402 points: 531 high, so 944 wide.
@@ -220,6 +233,77 @@ struct HomeTests {
     }
 
     // MARK: The big picture
+
+    /// Moved up or aside, the picture goes half as far as its page, and the words on it as far.
+    @Test(arguments: [true, false]) func thePictureLiesFurtherBackThanItsWords(aside: Bool) async throws {
+        let size = CGSize(width: 400, height: 700), format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let halves = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 600), format: format).image {
+            UIColor.red.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 400, height: 600))
+            UIColor.blue.setFill(); $0.fill(aside ? CGRect(x: 200, y: 0, width: 200, height: 600) : CGRect(x: 0, y: 240, width: 400, height: 360))
+        }
+        let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+        try halves.pngData()?.write(to: file)
+        let banner = { Banner(url: file.absoluteString, height: 600, tall: true, slides: aside) { Color.green.frame(width: 100, height: 40) }.frame(width: 400) }
+        let page = Group {
+            if aside { ScrollView { ScrollView(.horizontal) { HStack(spacing: 0) { banner(); banner() } }.frame(height: 600) } } else { ScrollView { VStack(spacing: 0) { banner(); Color.black.frame(height: 900) } } }
+        }
+        let drawn = Drawn(page.ignoresSafeArea().environment(\.pageWidth, 400), size)
+        /// Where red goes over into blue, and where the words begin.
+        func edges() -> (picture: Int, words: Int)? {
+            let look = drawn.pixels(), line = { (i: Int) in aside ? look(i, 200) : look(20, i) }, words = { (i: Int) in aside ? look(i, 580) : look(200, i) }
+            guard let p = (1..<(aside ? 400 : 600)).first(where: { line($0 - 1).red > line($0 - 1).blue && line($0).blue > line($0).red }),
+                  let w = (0..<(aside ? 400 : 600)).first(where: { words($0).green > 180 && words($0).red < 60 }) else { return nil }
+            return (p, w)
+        }
+        func settled(_ want: (Int, Int)) async -> Bool {
+            for _ in 0..<300 {
+                if let e = edges(), abs(e.picture - want.0) <= 2, abs(e.words - want.1) <= 2 { return true }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            return false
+        }
+        try #require(await settled(aside ? (200, 150) : (240, 560)), "\(String(describing: edges()))")
+        drawn.scroll(to: aside ? CGPoint(x: 100, y: 0) : CGPoint(x: 0, y: 100))
+        try #require(await settled(aside ? (150, 50) : (190, 460)), "\(String(describing: edges()))")
+        drawn.scroll(to: .zero)
+        try #require(await settled(aside ? (200, 150) : (240, 560)), "\(String(describing: edges()))")
+    }
+
+    /// Home's titles come anew, and the picture that takes the other's place is seen, until it is scrolled away.
+    @Test func aPictureInAnothersPlaceIsSeen() async {
+        struct Page: View {
+            let said: Said
+            var body: some View {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ZStack { ScrollView(.horizontal) { Color.red.frame(width: 400, height: 600) }.frame(height: 600).onSeen(share: 0.3) { [which = said.which] in said.of[which] = $0 }.id(said.which).transition(.opacity) }
+                            .animation(.smooth(duration: 0.1), value: said.which)
+                        Color.black.frame(height: 1500)
+                    }
+                }
+            }
+        }
+        let said = Said(), drawn = Drawn(Page(said: said), CGSize(width: 400, height: 700))
+        func comes(_ which: Int, _ want: Bool) async -> Bool {
+            for _ in 0..<600 where said.of[which] != want { try? await Task.sleep(for: .milliseconds(50)); _ = drawn.pixels() }
+            return said.of[which] == want
+        }
+        #expect(await comes(0, true))
+        said.which = 1
+        #expect(await comes(1, true))
+        drawn.scroll(to: CGPoint(x: 0, y: 500))
+        #expect(await comes(1, false))
+        drawn.scroll(to: .zero)
+        #expect(await comes(1, true))
+    }
+
+    @Test func aPressAmongTheDotsMeansTheNearest() {
+        // The second of four is the long one: 22 free, a dot, a gap, the pill, a gap, a dot, a gap, a dot.
+        let of = { HeroDots.nearest($0, count: 4, now: 1) }
+        #expect([0, 25, 45, 60, 78, 95, 140].map { of($0) } == [0, 0, 1, 1, 2, 3, 3])
+        #expect(HeroDots.nearest(30, count: 1, now: 0) == 0)
+    }
 
     @Test func theHeroTurnsOnlyWhenLeftAlone() {
         let free = HeroTurning(count: 5)
@@ -343,6 +427,13 @@ struct HomeTests {
     }
 }
 
+/// What each picture in a place was told of being seen.
+@MainActor @Observable
+private final class Said {
+    var of: [Int: Bool] = [:]
+    var which = 0
+}
+
 actor Counter { private(set) var n = 0; func up() { n += 1 } }
 
 /// A view on a window of its own, looked at as it is drawn.
@@ -370,6 +461,28 @@ final class Drawn {
             if what(colours()) { return true }
         }
         return false
+    }
+
+    func scroll(to p: CGPoint) {
+        /// The one that goes that way.
+        func first(_ v: UIView) -> UIScrollView? {
+            if let s = v as? UIScrollView, p.x > 0 ? s.contentSize.width > s.bounds.width : p.y > 0 ? s.contentSize.height > s.bounds.height : s.contentOffset != .zero { return s }
+            return v.subviews.lazy.compactMap(first).first
+        }
+        first(host.view)?.setContentOffset(p, animated: false)
+    }
+
+    /// What colour is where.
+    func pixels() -> (Int, Int) -> (red: Int, green: Int, blue: Int) {
+        host.view.layoutIfNeeded()
+        let w = Int(window.bounds.width), h = Int(window.bounds.height)
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        px.withUnsafeMutableBytes { b in
+            guard let c = CGContext(data: b.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+            c.translateBy(x: 0, y: CGFloat(h)); c.scaleBy(x: 1, y: -1)
+            window.layer.render(in: c)
+        }
+        return { x, y in let i = (y * w + x) * 4; return (Int(px[i]), Int(px[i + 1]), Int(px[i + 2])) }
     }
 
     private func colours() -> (red: Int, blue: Int) {

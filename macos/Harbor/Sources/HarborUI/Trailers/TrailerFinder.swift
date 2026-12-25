@@ -9,7 +9,10 @@ final class TrailerFinder {
     private var ids: [String: [String]] = [:]
     private var gate: (who: String, gate: KidsGate)?
 
-    init(app: AppModel) { self.app = app }
+    /// How long the addons may still take once TMDB has answered.
+    private let patience: Duration
+
+    init(app: AppModel, patience: Duration = .seconds(1)) { self.app = app; self.patience = patience }
 
     /// The title's trailers on YouTube, best first (the addon's own before TMDB's with `addonFirst`); none for a kid whose age the title isn't for.
     func candidates(_ ref: TitleRef, meta known: Meta? = nil, addonFirst: Bool = false) async -> [String] { await ask(ref, meta: known, addonFirst: addonFirst) ?? [] }
@@ -26,14 +29,31 @@ final class TrailerFinder {
             if gate?.who != who { gate = (who, KidsGate(tmdb: TmdbBrowse(key: tmdbKey), viewer: Viewer(p))) }
             do { guard let gate, try await gate.gate.knows(id: ref.id, type: ref.type) else { return [] } } catch BrowseFailure.refused(401) { return [] } catch { return nil }
         }
-        var meta = known, failed = false
-        if meta == nil { do { meta = try await app.meta(ref) } catch is CancellationError {} catch { failed = true } }
+        let tmdb = tmdb, videos = tmdbKey.map { key in { (m: Meta) in TrailerRules.ids(try await tmdb.videos(key, m)) } }
+        let got = await Self.gather(ref, known, addonFirst: addonFirst, patience: patience, videos: videos) { [app] in try await app.meta(ref) }
+        if got.keeps { ids[key] = got.ids }
+        return got.ids.isEmpty && got.failed ? nil : got.ids
+    }
+
+    /// What the addons and TMDB (`videos`, without its key nil) have between them. The addons are asked one after another, and TMDB
+    /// beside them: once it has some, a slow addon isn't waited for much longer. `keeps`: another time there would be no more.
+    static func gather(_ ref: TitleRef, _ known: Meta?, addonFirst: Bool, patience: Duration, videos: ((Meta) async throws -> [String])?,
+                       told: @escaping @MainActor () async throws -> Meta) async -> (ids: [String], keeps: Bool, failed: Bool) {
+        let telling = known == nil ? Task { try await told() } : nil
+        var meta = known, failed = false, clips: [String] = []
+        if let videos { do { clips = try await videos(known ?? Meta(id: ref.id, type: ref.type)) } catch { failed = true } }
+        if let telling {
+            let late = clips.isEmpty ? nil : Task { if (try? await Task.sleep(for: patience)) != nil { telling.cancel() } }
+            defer { late?.cancel() }
+            do { meta = try await telling.value } catch is CancellationError {} catch { failed = true }
+            // Under a number TMDB doesn't know, which the addon may.
+            if clips.isEmpty, let videos, let meta, (meta.imdbId ?? meta.id) != ref.id {
+                do { clips = try await videos(meta) } catch { failed = true }
+            }
+        }
         let own = meta?.trailerStreams.map(\.ytId) ?? []
-        var clips: [String] = []
-        if let tmdbKey { do { clips = TrailerRules.ids(try await tmdb.videos(tmdbKey, meta ?? Meta(id: ref.id, type: ref.type))) } catch { failed = true } }
         let found = !addonFirst && (ref.id.hasPrefix("tmdb:") || known != nil) ? TrailerRules.merge(clips, own) : TrailerRules.merge(own, clips)
-        if !found.isEmpty || meta != nil && !failed { ids[key] = found }
-        return found.isEmpty && failed ? nil : found
+        return (found, !found.isEmpty || meta != nil && !failed, failed)
     }
 }
 

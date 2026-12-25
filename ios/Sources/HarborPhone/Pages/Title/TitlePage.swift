@@ -87,7 +87,7 @@ struct TitlePage: View {
             }
             .padding(.horizontal, Theme.inset).frame(maxWidth: 520)
         }
-        .onScrollVisibilityChange(threshold: 0.45) { seen = $0 }.onAppear { here = true }.onDisappear { here = false }
+        .onSeen(share: 0.45) { seen = $0 }.onAppear { here = true }.onDisappear { here = false }
         .playsTrailer(title, in: spot, after: .milliseconds(1500), rests: here && seen && sheet == nil && !failed) { await desk?.trailerIds(app) ?? [] }
     }
 

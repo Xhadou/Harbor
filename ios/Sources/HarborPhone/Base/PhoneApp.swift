@@ -52,8 +52,9 @@ enum EntryLight { nonisolated static func prepare() {} }
 }
 
 /// For test runs in the simulator: `HARBOR_DEV_USER` and `HARBOR_DEV_PASSWORD` sign in to a service given with
-/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "series/tt0903747", "people",
+/// `HARBOR_SERVICE_URL`, `HARBOR_DEV_WHO` picks the profile, `HARBOR_DEV_OPEN` opens a page ("discover", "continue", "series/tt0903747", "people",
 /// "person/6384/Keanu Reeves", "saga/2344/The Matrix", "calendar", "collections", "downloads", "history", "watchlist"),
+/// `HARBOR_DEV_MOVES` scrolls ("9:y160 11:y0 13:x200": seconds after the start, and how far down, or aside, the page's first row then is),
 /// `HARBOR_DEV_PLAY` plays there and then, from addresses or torrent hashes set apart by commas, each giving way to the
 /// next ("movie/tt0133093/tt0133093 http://127.0.0.1:8977/plain/show.mkv"), from the second in `HARBOR_DEV_AT`, and `HARBOR_DEV_LANGUAGE` sets the language.
 @MainActor
@@ -61,6 +62,10 @@ enum DevRun {
     static func begin(_ app: AppModel) {
         let e = app.environment
         guard e[HarborEnvironment.serviceVariable] != nil, e["HARBOR_DEV_USER"] != nil || e["HARBOR_DEV_WHO"] != nil else { return }
+        for m in e["HARBOR_DEV_MOVES"]?.split(separator: " ") ?? [] {
+            guard let (_, at, way, far) = m.wholeMatch(of: /(\d+):([xy])(\d+)/)?.output, let at = Int(at), let far = Int(far) else { continue }
+            Task { try? await Task.sleep(for: .seconds(at)); scroll(aside: way == "x", to: CGFloat(far)) }
+        }
         Task {
             if app.phase == .signIn, let name = e["HARBOR_DEV_USER"], let word = e["HARBOR_DEV_PASSWORD"] {
                 if case .refused = await app.signIn(username: name, password: word) { _ = await app.signUp(username: name, password: word, again: word) }
@@ -72,6 +77,7 @@ enum DevRun {
             for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
             let parts = path.split(separator: "/").map(String.init)
             if path == "people" { return app.open(.people) }
+            if path == "continue" { return app.open(.list(.home(OwnList.again(.titles), title: tr("Continue Watching")))) }
             if path == "history" || path == "watchlist" { return Way.shared.open(path == "history" ? LibraryTab.history : .saved) }
             if let place = Place(rawValue: path), [.calendar, .collections, .downloads].contains(place) { return app.backToPlace(place) }
             if parts.count == 1 { Way.shared.tab = PhoneTab(rawValue: parts[0]) ?? .home; return }
@@ -90,6 +96,25 @@ enum DevRun {
             }
             let r = SourcesRequest(title: title, videoId: parts[2], startMs: e["HARBOR_DEV_AT"].flatMap(Int.init).map { $0 * 1000 })
             app.play(all[0], for: r, meta: try? await app.meta(title), others: all.count > 1 ? Array(all.dropFirst()) : nil)
+        }
+    }
+
+    /// Slowly enough to be looked at.
+    private static func scroll(aside: Bool, to far: CGFloat) {
+        func first(_ v: UIView) -> UIScrollView? {
+            if let s = v as? UIScrollView, !s.isHidden, aside ? s.contentSize.width > s.bounds.width + 1 : s.contentSize.height > s.bounds.height + 1 { return s }
+            return v.subviews.lazy.compactMap(first).first
+        }
+        guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first, let s = first(window) else { return }
+        var from = s.contentOffset
+        let start = aside ? from.x : from.y, end = aside ? start + far : far
+        Task {
+            for i in 1...90 {
+                let p = CGFloat(i) / 90, along = start + (end - start) * p * p * (3 - 2 * p)
+                if aside { from.x = along } else { from.y = along }
+                s.setContentOffset(from, animated: false)
+                try? await Task.sleep(for: .milliseconds(16))
+            }
         }
     }
 }
