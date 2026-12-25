@@ -143,12 +143,6 @@ export const SETTINGS_SECTIONS = {
   services: "streaming",
 } as const satisfies Partial<Record<ProfileSectionKey, keyof Settings>>;
 
-/** Every section made of settings: those above, and the one with all the plain ones. */
-export const SETTINGS_SECTION_KEYS: readonly ProfileSectionKey[] = [
-  ...(Object.keys(SETTINGS_SECTIONS) as (keyof typeof SETTINGS_SECTIONS)[]),
-  "settings",
-];
-
 const NOT_PLAIN = new Set<string>([
   ...DEVICE_SETTING_FIELDS,
   ...SECRET_SETTING_FIELDS,
