@@ -38,7 +38,7 @@ private struct LibraryHome: View {
         }
         .background(Theme.canvas).navigationTitle(tr("Library")).toolbarTitleDisplayMode(.inlineLarge)
         .animation(Motion.open, value: shown.map(\.id)).animation(Motion.quick, value: session.libraryState)
-        .refreshable { await session.loadLibrary() }
+        .refreshes { await session.loadLibrary() }
         .readsLibrary(session).learnsYears(session, saved, on: view.sort == .year, $learnt)
     }
 

@@ -47,7 +47,7 @@ struct Pulls: ViewModifier {
             .environment(\.pullRoom, art ? room : 0).environment(\.pulledDown, down || asking)
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { _, now in room = now }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < -1 } action: { _, now in down = now }
-            .refreshable { asking = true; await work(); asking = false }
+            .refreshes { asking = true; await work(); asking = false }
             .overlay(alignment: .top) {
                 if art, asking { ProgressView().tint(.white).padding(9).glassEffect(.regular, in: .circle).padding(.top, 2).transition(.opacity.combined(with: .scale(scale: 0.6))) }
             }

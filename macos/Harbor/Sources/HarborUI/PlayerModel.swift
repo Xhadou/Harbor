@@ -46,6 +46,8 @@ final class PlayerModel {
     var starting: String?
     var startingVideo: Video?
     @ObservationIgnored var startWork: Task<Void, Never>?
+    @ObservationIgnored var ahead: Ahead?
+    @ObservationIgnored var unseen: () -> Bool = { System.sleepsUnseen }
 
     var controlsShown = true { didSet { if controlsShown != oldValue { placeSubtitles() } } }
     private(set) var segments: [SkipSegment] = []
@@ -176,7 +178,7 @@ final class PlayerModel {
 
     /// `paused`: the film stays as it stood, where only its quality changes.
     func load(_ req: PlaybackRequest, paused: Bool = false) {
-        connecting.cancel()
+        connecting.cancel(); dropAhead()
         let another = req.videoId != request.videoId || req.title.id != request.title.id
         if another { watch.another(); gaveWay = 0; tried = 1 } else { watch.anotherSource() }
         clipChecked = false
@@ -648,6 +650,8 @@ final class PlayerModel {
             }
         }
 
+        lookAhead(pos, dur)
+
         // Saves: on pause, and while playing every half minute to Stremio, every minute to the vault.
         if resting != wasPaused {
             wasPaused = resting
@@ -673,7 +677,7 @@ final class PlayerModel {
                 open(attempt: .again, startMs: pos)
                 return
             }
-            let then = FilmEnd.of(durationSec: state.duration, hasNext: hasNext, autoPlay: app?.autoPlayNext ?? true, queued: request.queueId != nil, nearEnd: watch.nearEnd ?? false)
+            let then = atEnd
             if then == .stay || sleep.episodeEnded() { sleptAtEnd = true; controlsShown = true; return }
             // The host goes on to something, or out; till then the last picture stays.
             if follows { controlsShown = true; return }
@@ -918,10 +922,18 @@ final class PlayerModel {
         if state.ended { sleptAtEnd = true; controlsShown = true }
     }
 
+    var atEnd: FilmEnd { FilmEnd.of(durationSec: state.duration, hasNext: hasNext, autoPlay: app?.autoPlayNext ?? true, queued: request.queueId != nil, nearEnd: watch.nearEnd ?? false) }
+
+    /// Nobody has touched a thing for as many episodes as the profile allows.
+    var asksIfWatched: Bool {
+        guard let app, app.flag("stillWatching"), room?.inRoom != true else { return false }
+        return unattended + 1 >= max(app.setting("stillWatchingAfter")?.looseInt ?? 3, 1)
+    }
+
     /// The next episode by itself, unless nobody has touched a thing for as many as the profile allows.
     private func goOn() {
-        guard prompt == nil, !startingNext, let app else { return }
-        if app.flag("stillWatching"), room?.inRoom != true, unattended + 1 >= max(app.setting("stillWatchingAfter")?.looseInt ?? 3, 1) {
+        guard prompt == nil, !startingNext else { return }
+        if asksIfWatched {
             rest()
             prompt = .stillWatching(until: Date().addingTimeInterval(45))
             Task { [weak self] in
@@ -1178,7 +1190,7 @@ final class PlayerModel {
         skipLookup?.cancel()
         opening?.cancel()
         connecting.cancel()
-        startWork?.cancel()
+        startWork?.cancel(); dropAhead()
         watchingSwarm?.cancel()
         input.stop()
         nowPlaying?.stop()

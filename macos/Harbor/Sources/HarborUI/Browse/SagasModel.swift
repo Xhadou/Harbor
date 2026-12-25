@@ -90,6 +90,8 @@ final class SagaListModel {
     }
 
     func stop() { task?.cancel(); task = nil }
+    /// On with what `stop` broke off.
+    func resume() { if loading { more() } }
 
     private func take(_ s: SagaFeed.Shown) {
         if picked.count != s.picked.count { picked = SagasModel.items(s.picked) }

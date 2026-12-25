@@ -50,6 +50,9 @@ public final class ImageCache: @unchecked Sendable {
     private let making = Locked<[String: Task<Surface?, Never>]>([:])
     private let folder: URL
     private let session: URLSession
+    /// Addresses whose host said that nothing is there. Whatever else kept a picture from coming is worth another try.
+    private let lost = Locked<Set<String>>([])
+    func isLost(_ url: String) -> Bool { lost.withLock { $0.contains(url) } }
     /// Hosts whose pictures are fetched another way: a home server wants a sign-in with it.
     let doors = Locked<[String: @Sendable (String) async -> Data?]>([:])
 
@@ -157,7 +160,10 @@ public final class ImageCache: @unchecked Sendable {
         if data == nil, let remote = URL(string: Self.address(url)) {
             var fetched: Data?
             if let door = doors.withLock({ all in all.first { url.hasPrefix($0.key) }?.value }) { fetched = await door(url) }
-            else if let (body, response) = try? await RequestLog.shared.timing(url, kind: "img", picture: true, { try await session.data(from: remote) }), (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true { fetched = body }
+            else if let (body, response) = try? await RequestLog.shared.timing(url, kind: "img", picture: true, { try await session.data(from: remote) }) {
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 200
+                if (200...299).contains(status) { fetched = body } else if status == 404 || status == 410 { lost.withLock { _ = $0.insert(url) } }
+            }
             guard let body = fetched, !body.isEmpty else { return nil }
             try? body.write(to: path, options: .atomic)
             data = body

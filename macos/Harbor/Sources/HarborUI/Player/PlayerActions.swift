@@ -157,15 +157,46 @@ extension PlayerModel {
         start(TitleRef(item), item.video, queued: item)
     }
 
+    /// The next one, found before this one is over.
+    struct Ahead { let id: String, at: ContinuousClock.Instant, work: Task<PlaybackRequest?, Never> }
+
+    /// Whether the end of this one begins the next without anybody asked.
+    var goesOnAlone: Bool {
+        hasNext && !follows && !asksIfWatched && sleep != .episodes(1) && !request.isLive && atEnd == .next
+    }
+
+    /// Out of sight only what sounds keeps the app going, and nothing sounds between two episodes: the search for the next
+    /// one's source is through by then, from the credits on or for the last two minutes.
+    func lookAhead(_ posMs: Int, _ durMs: Int) {
+        guard unseen(), durMs > 0, ahead == nil, starting == nil, posMs >= (plan.flatMap { $0.atCredits ? $0.showAtMs : nil } ?? durMs - 120_000),
+              goesOnAlone, let app, let next = upcoming else { return }
+        let now = request
+        ahead = Ahead(id: next.video?.id ?? next.title.id, at: .now, work: Task { await app.find(next.title, next.video, meta: next.title.id == now.title.id ? now.meta : nil, like: now) })
+    }
+
+    /// One is over, and the next neither plays yet nor is known not to come.
+    var isBetween: Bool { !closed && failure == nil && (starting != nil || awaitingFrame) }
+
+    func dropAhead() { ahead?.work.cancel(); ahead = nil }
+
+    /// What was found ahead, where it is this one and not from long ago: links run out.
+    private func takeAhead(_ id: String) -> Task<PlaybackRequest?, Never>? {
+        guard let a = ahead, a.id == id, a.at.duration(to: .now) < .seconds(900) else { dropAhead(); return nil }
+        ahead = nil
+        return a.work
+    }
+
     /// Finds the same release of another video, else its best source, and goes on with that.
     func start(_ title: TitleRef, _ video: Video?, queued item: WatchQueue.Item?) {
         guard starting == nil, let app else { return }
         connecting.cancel()
         starting = video?.id ?? title.id; startingVideo = video
         save()
-        let now = request
+        let now = request, early = takeAhead(video?.id ?? title.id)
+        System.staysAwake { [weak self] in self?.isBetween ?? false }
         startWork = Task {
-            let found = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now)
+            var found = await withTaskCancellationHandler { await early?.value ?? nil } onCancel: { early?.cancel() }
+            if found == nil, !Task.isCancelled { found = await app.find(title, video, meta: title.id == now.title.id ? now.meta : nil, like: now) }
             guard !Task.isCancelled else { return }
             if var next = found {
                 finishQueued()

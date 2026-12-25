@@ -14,6 +14,8 @@ private struct Collections: View {
     @State private var text = ""
     @State private var category: String?
     @State private var list: SagaListModel?
+    /// What it is a list of.
+    @State private var listed: Asked?
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var size
 
@@ -37,13 +39,17 @@ private struct Collections: View {
         .toolbar { if !session.isKid { ToolbarItem(placement: .topBarTrailing) { Button(tr("New collection"), systemImage: "plus") { app.make() } } } }
         .animation(Motion.open, value: own.map(\.id))
         .task(id: Asked(text: query, category: category, on: hasSeries)) {
-            guard hasSeries else { list?.stop(); list = nil; return }
+            let asked = Asked(text: query, category: category, on: hasSeries)
+            // Back from a series: the list as it was left, and on with it where it was left half way.
+            if let list, listed == asked { return list.resume() }
+            guard hasSeries else { list?.stop(); list = nil; listed = nil; return }
             guard session.hasKey else { return }
             let next = SagaListModel(session.browsing.sagas(query.count > 1 ? .search(query) : category.map(SagaView.category) ?? .all))
             next.more()
             // What stood there stays until the next is known.
             if list != nil { for _ in 0..<60 where next.loading { guard (try? await Task.sleep(for: .milliseconds(50))) != nil else { return next.stop() } } }
             list?.stop()
+            listed = asked
             withAnimation(Motion.quick) { list = next }
         }
         .onDisappear { list?.stop() }

@@ -24,9 +24,12 @@ struct Art: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var got: Got?
     @State private var early: Got?
-    @State private var missing = false
+    /// The address that couldn't be had.
+    @State private var failed: String?
+    private var missing: Bool { failed != nil && failed == url }
+    @State private var tries = 0
 
-    private struct Ask: Equatable { let url: String?, waits: Bool }
+    private struct Ask: Equatable { let url: String?, waits: Bool, tries: Int }
     private struct Got { let url: String; let image: CGImage; var band: CGImage? }
     private var pixels: Int { Self.pixels(side, scale) }
     /// What a picture of this size is kept as: asked for ahead at another one, it would be decoded twice.
@@ -54,7 +57,8 @@ struct Art: View {
             .overlay { if melts, let band = here?.band { Image(decorative: band, scale: 1).resizable().interpolation(.high).transition(.opacity) } }
             .clipped()
             .accessibilityHidden(true)
-            .task(id: Ask(url: url, waits: waits)) { await fetch() }
+            .task(id: Ask(url: url, waits: waits, tries: tries)) { await fetch() }
+            .asksAgain(missing) { tries += 1 }
     }
 
     /// A picture beside the one in front is fetched as large as it is drawn over Wi-Fi only.
@@ -62,32 +66,42 @@ struct Art: View {
 
     private func fetch() async {
         guard let url, got == nil || got?.url != url && got?.url != or else { return early = nil }
-        missing = false
         if early?.url != first { early = nil }
-        if waits, let first, first != url, kept(url) == nil { return await quick(first) }
+        if waits, let first, first != url, kept(url) == nil {
+            await quick(first)
+            if early == nil, !Task.isCancelled { fails(url) }
+            return
+        }
         let small = first.flatMap { f in f == url ? nil : Task { await quick(f) } }
         defer { small?.cancel() }
         for address in [url, or].compactMap({ $0 }) {
             // It may have come between drawing and asking, and the cache may let go of it later: held here, it is drawn and stays.
             if var k = kept(address) {
-                (got, early) = (k, nil)
+                (got, early, failed) = (k, nil, nil)
                 if melts, k.band == nil { k.band = await SoftBand.of(k.image, at: address); withAnimation(Motion.quick) { got = k } }
                 return
             }
-            let image = await ImageCache.shared.image(address, pixels: pixels)
+            let image = ImageCache.shared.isLost(address) ? nil : await ImageCache.shared.image(address, pixels: pixels)
             let band = if melts, let image { await SoftBand.of(image, at: address) } else { nil as CGImage? }
             guard !Task.isCancelled else { return }
             if image == nil, address == url {
                 await small?.value
-                guard early == nil, !Task.isCancelled else { return }
-                Portraits.shared.gone(first ?? address)
+                guard !Task.isCancelled else { return }
+                // The smaller file does till this one can be had.
+                guard early == nil else { return fails(url) }
+                if ImageCache.shared.isLost(address) { Portraits.shared.gone(first ?? address) }
             }
             if let image {
                 // The early one is megabytes large, and goes once it is covered.
-                return withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { got = Got(url: address, image: image, band: band) } completion: { if got?.url == address { early = nil } }
+                return withAnimation(Motion.pick(.easeOut(duration: 0.25), reduce: reduceMotion)) { got = Got(url: address, image: image, band: band); failed = nil } completion: { if got?.url == address { early = nil } }
             }
         }
-        withAnimation(Motion.quick) { missing = true }
+        fails(url)
+    }
+
+    private func fails(_ url: String) {
+        withAnimation(Motion.quick) { failed = url }
+        if [url, or].contains(where: { $0.map { !ImageCache.shared.isLost($0) } ?? false }) { PicturesAgain.shared.failed() }
     }
 
     private func quick(_ address: String) async {
@@ -144,6 +158,7 @@ struct TitleMark: View {
     @State private var got: Got?
     /// The lettering that couldn't be had.
     @State private var none: String?
+    @State private var tries = 0
     /// Its file is here and is only being read, which takes longer than thought.
     @State private var slow: String?
 
@@ -170,15 +185,17 @@ struct TitleMark: View {
         }
         .frame(maxWidth: width).frame(height: height, alignment: side)
         .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAddTraits(.isHeader)
-        .task(id: [name, logo]) {
+        .asksAgain(none != nil && none == logo) { tries += 1 }
+        .task(id: [name, logo, "\(tries)"]) {
             guard let logo, got?.name != name || got?.logo != logo else { return }
             let name = name
             if let image = ImageCache.shared.cached(logo, pixels: pixels) { got = Got(name: name, logo: logo, image: image); return }
             let late = Task { if (try? await Task.sleep(for: .milliseconds(150))) != nil { withAnimation(Motion.quick) { slow = logo } } }
-            let image = await ImageCache.shared.image(logo, pixels: pixels)
+            let image = ImageCache.shared.isLost(logo) ? nil : await ImageCache.shared.image(logo, pixels: pixels)
             late.cancel()
             guard !Task.isCancelled else { return }
             withAnimation(Motion.quick) { if let image { got = Got(name: name, logo: logo, image: image) } else { none = logo } }
+            if image == nil, !ImageCache.shared.isLost(logo) { PicturesAgain.shared.failed() }
         }
     }
 }

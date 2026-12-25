@@ -87,6 +87,23 @@ final class PlayerInput {
     }
 }
 
+extension System {
+    /// iOS is asked not to stop the app while `on` says so, for as long as it allows that.
+    static func staysAwake(while on: @escaping @MainActor () -> Bool) {
+        let held = Held()
+        held.id = UIApplication.shared.beginBackgroundTask { held.end() }
+        Task {
+            while on(), held.id != .invalid { try? await Task.sleep(for: .milliseconds(200)) }
+            held.end()
+        }
+    }
+}
+
+@MainActor private final class Held {
+    var id = UIBackgroundTaskIdentifier.invalid
+    func end() { UIApplication.shared.endBackgroundTask(id); id = .invalid }
+}
+
 extension AppModel {
     /// iOS stops an app that is out of sight and silent: not before the film's place has reached the account.
     func staysTillSaved() {
@@ -96,11 +113,6 @@ extension AppModel {
             await progressSaved()
             held.end()
         }
-    }
-
-    @MainActor private final class Held {
-        var id = UIBackgroundTaskIdentifier.invalid
-        func end() { UIApplication.shared.endBackgroundTask(id); id = .invalid }
     }
 }
 

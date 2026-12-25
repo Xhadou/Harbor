@@ -50,7 +50,7 @@ struct AddonsPage: View {
         }
         .settingsList().navigationTitle(tr("Addons")).animation(Motion.quick, value: all)
         .task { await desk.open() }
-        .refreshable { await app.readShelf() }
+        .refreshes { await app.readShelf() }
         // A link opened from outside leads here too, with its address.
         .sheet(item: $desk.sheet) { if case .install(let link) = $0 { InstallSheet(link: link).environment(app).says(app) } }
     }

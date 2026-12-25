@@ -48,7 +48,7 @@ final class Running {
     /// What the phone still has to send goes before anything is read again.
     private func woken(opened: Bool) {
         save(); look(); app?.watching.unlocked()
-        if opened { returning?.opens() }
+        if opened { PicturesAgain.shared.ask(); returning?.opens() }
     }
 
     /// Makes what is wanted, if it can be read now.
