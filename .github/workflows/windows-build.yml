@@ -79,7 +79,7 @@ jobs:
           export PATH="$PWD/src-tauri/libmpv:$PATH"
           cargo test --manifest-path src-tauri/Cargo.toml --locked $CARGO_FLAGS -- --ignored --nocapture native_mpv_keeps_surface | tee surface.log
           # A name that matches no test passes as well.
-          grep -q ' 1 passed' surface.log
+          grep -qE ' [1-9][0-9]* passed' surface.log
 
   playback:
     name: Playback
