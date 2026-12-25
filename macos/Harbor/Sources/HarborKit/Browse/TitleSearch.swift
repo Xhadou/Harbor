@@ -112,7 +112,12 @@ public actor TitleSearch {
     }
 
     /// The addons changed: the same query is asked of the new ones.
-    public func use(_ addons: [JSON.Object]) { catalogues = browsing.viewer.isKid ? [] : Self.asked(addons); retry() }
+    public func use(_ addons: [JSON.Object]) {
+        let next = browsing.viewer.isKid ? [] : Self.asked(addons)
+        guard next != catalogues else { return }
+        catalogues = next
+        retry()
+    }
 
     /// The same query again, for an addon that didn't answer.
     public func retry() { start(shown.query, after: 0) }

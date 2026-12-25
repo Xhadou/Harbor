@@ -14,19 +14,19 @@ final class BrowseSession {
     /// Of those, what a page is made from: another value of one of these, and the pages start again.
     @ObservationIgnored let reads: JSON.Object
     /// The addons' descriptors as the shelf holds them.
-    @ObservationIgnored let descriptors: [JSON.Object]
-    @ObservationIgnored let tmdbKey: String?
+    private(set) var descriptors: [JSON.Object]
+    /// Made from what is kept, while the account was still being asked: its addons have to come (`take(_:watched:)`).
+    @ObservationIgnored var early = false
+    @ObservationIgnored let keys: Keys
+    var tmdbKey: String? { keys.tmdb }
     @ObservationIgnored let store: Store
     /// The profile's keys for the rating services.
-    @ObservationIgnored var omdbKey: String?
+    var omdbKey: String? { keys.omdb }
     @ObservationIgnored private var listedScores: [String: Double] = [:]
-    @ObservationIgnored var mdblistKey: String?
-    @ObservationIgnored var tbKey: String?
-    @ObservationIgnored var tvdbKey: String? { didSet { if tvdbKey != oldValue { tvdb = Tvdb(http: outside, key: tvdbKey, service: service, kept: FileStore("tvdb")) } } }
-    @ObservationIgnored private(set) var tvdb: Tvdb
-    @ObservationIgnored var fanartKey: String? { didSet { if fanartKey != oldValue { fanart = Fanart(http: outside, key: fanartKey) } } }
+    var mdblistKey: String? { keys.mdblist }
+    @ObservationIgnored let tvdb: Tvdb
     /// Nil without a key.
-    @ObservationIgnored private(set) var fanart: Fanart?
+    @ObservationIgnored let fanart: Fanart?
     @ObservationIgnored private let service: String
     @ObservationIgnored let episodes: EpisodeBook
     @ObservationIgnored let http: HTTPClient
@@ -49,13 +49,19 @@ final class BrowseSession {
     @ObservationIgnored var feeds: [Place: FeedModel] = [:]
 
     @ObservationIgnored let ai: AiDesk
-    @ObservationIgnored private(set) lazy var search = SearchModel(self, whole: true)
+    @ObservationIgnored private var searching: SearchModel?
+    var search: SearchModel {
+        if let s = searching { return s }
+        let s = SearchModel(self, whole: true)
+        searching = s
+        return s
+    }
     @ObservationIgnored private(set) lazy var calendar = CalendarModel(self)
     @ObservationIgnored private(set) lazy var sagas = SagasModel(self)
     @ObservationIgnored private(set) lazy var ranks = PeopleModel(self)
     @ObservationIgnored private(set) lazy var extras = DiscoverModel(self)
     @ObservationIgnored private(set) lazy var picks = AnimePicksModel(self)
-    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, sites: sites, torbox: tbKey.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
+    @ObservationIgnored private(set) lazy var lists = ListsModel(trackers: trackers, profile: profile, sites: sites, torbox: keys.torbox.flatMap { $0.isEmpty ? nil : TorBoxCloud(key: $0, http: outside) }, naming: browsing.options.animeNaming)
     @ObservationIgnored private(set) lazy var mover = WatchlistMover(self)
     @ObservationIgnored private var arounds: [String: AroundModel] = [:]
     @ObservationIgnored let outside: HTTPClient
@@ -108,8 +114,32 @@ final class BrowseSession {
 
     var hasKey: Bool { browsing.tmdb.hasKey }
 
+    /// The services' keys it is made with, the profile's own or the primary's.
+    struct Keys: Equatable { var tmdb, omdb, mdblist, torbox, tvdb, fanart, rpdb: String? }
+
+    /// The addons have come, and nothing else is new: what is open, typed and scrolled to stays, and gets theirs too.
+    func take(_ next: [JSON.Object], watched: Set<String>) {
+        early = false
+        watchedElsewhere(watched)
+        guard next != descriptors else { return }
+        descriptors = next
+        searching?.use(next)
+        guard feeds[.anime] != nil else { return }
+        // Theirs are among its rows: the page as it is stands until the one with them does.
+        let f = made(.anime)
+        f.start()
+        app.aside { [weak self] in
+            for _ in 0..<100 where f.state == .loading { try? await Task.sleep(for: .milliseconds(100)) }
+            guard let self, f.state == .ready else { return }
+            feeds[.anime] = f
+            withAnimation(Motion.quick) { self.feedTurn += 1 }
+        }
+    }
+    /// Another feed took the place of one that may be open.
+    private var feedTurn = 0
+
     /// The profile's RPDB key, or its own poster service, draws the posters.
-    func usePosters(rpdbKey: String?, settings: JSON.Object?) {
+    private func usePosters(rpdbKey: String?, settings: JSON.Object?) {
         let art = browsing.options.art, wanted = art.wanted.compactMap { $0 }.first
         let language = wanted ?? settings?["tmdbLanguage"]?.string?.split(separator: "-").first.map { $0.lowercased() } ?? settings?["uiLanguage"]?.string ?? ""
         guard let service = PosterService(key: rpdbKey, base: settings?["posterBaseUrl"]?.string, language: language) else { return }
@@ -170,18 +200,20 @@ final class BrowseSession {
     }
 
     init(profile: Profile, profiles: [Profile], settings: JSON.Object?, descriptors: [JSON.Object], tmdbKey: String?, watched: Set<String>,
-         model: AppModel, service: String, http: HTTPClient = DevTmdb.http) {
+         model: AppModel, service: String, http: HTTPClient = DevTmdb.http, keys others: Keys = Keys()) {
         app = model
         self.profile = profile
         self.settings = settings
         reads = Self.reads(settings)
         self.descriptors = descriptors
-        self.tmdbKey = tmdbKey
+        var keys = others
+        keys.tmdb = tmdbKey
+        self.keys = keys
         self.watched = watched
         store = model.store
         local = model.local
         self.http = http
-        browsing = Browsing(profile: profile, settings: settings, tmdbKey: tmdbKey, http: http)
+        browsing = Browsing(profile: profile, settings: settings, tmdbKey: keys.tmdb, http: http)
         tmdb = Tmdb(http: http)
         people = browsing.people(service: service, saved: FileStore("people"))
         let points = WatchedPoints(settings: settings)
@@ -197,7 +229,8 @@ final class BrowseSession {
         sites = model.extras.sites
         outside = model.outside
         self.service = service
-        tvdb = Tvdb(http: outside, key: nil, service: service, kept: FileStore("tvdb"))
+        tvdb = Tvdb(http: outside, key: keys.tvdb, service: service, kept: FileStore("tvdb"))
+        fanart = Fanart(http: outside, key: keys.fanart)
         episodes = EpisodeBook(tmdb: browsing.tmdb, http: model.outside, service: service, clock: browsing.clock)
         ids = IdBook()
         fillers = AnimeFillers(http: outside, kept: FileStore("fillers"))
@@ -215,11 +248,13 @@ final class BrowseSession {
         }
         watchedIds = watched
         mine = profile.kid ? [] : collections.all
+        usePosters(rpdbKey: keys.rpdb, settings: settings)
     }
 
     // MARK: Pages of rows
 
     func feed(_ place: Place) -> FeedModel {
+        _ = feedTurn
         if let f = feeds[place] { return f }
         let f = made(place)
         feeds[place] = f

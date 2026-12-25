@@ -5,7 +5,7 @@ import UserNotifications
 
 /// What Harbor says through Notification Center. Pressing one opens the title it is about.
 @MainActor
-final class Notices: NSObject, UNUserNotificationCenterDelegate {
+final class Notices: NSObject {
     private unowned let app: AppModel
     /// Only a real app has a place in Notification Center.
     private let center = Bundle.main.bundlePath.hasSuffix(".app") ? UNUserNotificationCenter.current() : nil
@@ -15,8 +15,10 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
     init(app: AppModel) {
         self.app = app
         super.init()
-        // Set before the launch is over, or the press that started Harbor is never told.
+        #if os(macOS)
+        // Set before the launch is over, or the press that started Harbor is never told. The phone's is `NoticeDoor`.
         center?.delegate = self
+        #endif
     }
 
     /// Whether macOS lets Harbor speak; asks the first time.
@@ -43,22 +45,22 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
         do { try await center?.add(request) } catch { log.warning("notification refused: \(error.localizedDescription, privacy: .public)") }
     }
 
+    #if os(macOS)
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        #if os(iOS)
-        // Planned ahead, so nothing else says it.
-        return [.banner, .list, .sound]
-        #else
         // In front, Harbor has said it itself.
         await MainActor.run { app.inView ? [.list] : [.banner, .list] }
-        #endif
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        let info = response.notification.request.content.userInfo
-        let link = (info["link"] as? String).flatMap(URL.init), profile = info["profile"] as? String
-        await MainActor.run { app.showWindow(); if let link { app.open(link: link, of: profile) } }
+        let link = (response.notification.request.content.userInfo["link"] as? String).flatMap(URL.init)
+        await MainActor.run { app.showWindow(); if let link { app.open(link: link) } }
     }
+    #endif
 }
+
+#if os(macOS)
+extension Notices: UNUserNotificationCenterDelegate {}
+#endif
 
 extension AppModel {
     /// The window is in front with nothing over it, so what `say` shows is seen.

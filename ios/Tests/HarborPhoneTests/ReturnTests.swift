@@ -433,7 +433,8 @@ extension Households {
             #expect(rows() == [["tt10"], ["tt8"]] && app.home.hero.map(\.id) == ["tt9"])
             app.heroPlays = false
             try await until { app.home.hero.map(\.id) == ["tt10"] }
-            #expect(HomeContent.cached(me.syncId)?.rows == app.home.rows)
+            // Written beside all else, whenever there is room for it.
+            try await until { HomeContent.cached(me.syncId)?.rows == app.home.rows }
             // Pulled down, or by a press in Settings: at once.
             still = .all
             cloud.withLock { $0.row = ["tt11"] }

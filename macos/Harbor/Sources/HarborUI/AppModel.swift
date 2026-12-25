@@ -49,6 +49,8 @@ public final class AppModel {
     @ObservationIgnored public var showWindow: () -> Void = {}
     public internal(set) var home = HomeContent()
     public private(set) var homeLoading = false
+    /// Somebody came in, and the account is read before Home is.
+    private(set) var homeAwaited = false
     /// Home is on the page. What follows (languages, names, new episodes) can take long, and changes only its own part.
     @ObservationIgnored private(set) var homeStands = false
     @ObservationIgnored private(set) var homeLoads = 0
@@ -564,11 +566,13 @@ public final class AppModel {
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
         settingUp = entry == nil
+        homeAwaited = true
         if entry != nil { forward = true; phase = .main }
         homeTask = Task { [weak self] in
             guard let self else { return }
             await readHomeLook(p)
             await readLogin(p)
+            await browseAhead(p)
             if entry == nil {
                 // One turn for the main window to be built, out of sight, before anything moves.
                 try? await Task.sleep(for: .milliseconds(20))
@@ -579,6 +583,10 @@ public final class AppModel {
             }
             // What the network brings waits for the movement to finish.
             let settled = ContinuousClock.now + .milliseconds(entry.map { Int($0.endAt - $0.commitAt) } ?? 600)
+            aside { [weak self] in
+                try? await Task.sleep(until: settled)
+                if let self, active?.syncId == p.syncId { openLinked() }
+            }
             await readConnections()
             if harbor.signedIn { try? await pullAccount() }
             guard active?.syncId == p.syncId else { return }
@@ -614,13 +622,22 @@ public final class AppModel {
         privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
     }
 
+    /// The account can take long to answer. Until it has, the library, Discover and Search work from what is kept of this
+    /// profile here, by its own settings and limits.
+    private func browseAhead(_ p: Profile) async {
+        let kept = Self.devSettings(await readSettings(p.syncId), environment)
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        settings = kept
+        await startBrowsing(p, descriptors: [], early: true)
+    }
+
     /// `byItself`: nobody asked for it. Its rows then come when they move nothing under a hand.
     func loadHome(notBefore settled: ContinuousClock.Instant = .now, byItself: Bool = false) async {
         guard let p = active else { return }
         homeLoads += 1
         rowsTask?.cancel(); rowsTask = nil
         let mine = homeLoads
-        homeLoading = true; homeStands = false
+        homeLoading = true; homeStands = false; homeAwaited = false
         // One that was cancelled for the next may end after that began.
         defer { if mine == homeLoads { homeLoading = false; loadsQuietly = false } }
         let read = Self.devSettings(await readSettings(p.syncId), environment)
@@ -629,7 +646,8 @@ public final class AppModel {
         applyWindowLevel()
         wearIcon()
         noteWho()
-        if browse == nil { await startBrowsing(p, descriptors: []) }
+        // The account may have changed a child's age, or a key.
+        if browse?.early ?? true { await startBrowsing(p, descriptors: [], early: true) }
         if let l = setting("uiLanguage")?.string { speak(l) }
         nameRows()
         extras.party.offerRejoin()
@@ -739,24 +757,28 @@ public final class AppModel {
         return out
     }
 
-    /// The profile's `BrowseSession`, made again only where what it is made from has changed.
-    func startBrowsing(_ p: Profile, descriptors: [JSON.Object]) async {
-        let main = profiles.first(where: \.isPrimary)?.syncId
-        let from = await trackers.source(p.syncId, "tmdbKey") == "own" ? p.syncId : main ?? p.syncId
-        let key = await vault.sealedSetting(from, "tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"]
+    /// The profile's `BrowseSession`, made again only where what it is made from has changed. `early`: its addons have still to come.
+    func startBrowsing(_ p: Profile, descriptors: [JSON.Object], early: Bool = false) async {
+        let keys = await browseKeys(p)
+        // They are read one after the other: by now another profile's may be on.
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-        if !browseStale, let b = browse, b.tmdbKey == key, b.reads == BrowseSession.reads(settings), b.descriptors == descriptors, b.profile == p { return }
-        browseStale = false
-        let b = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
-                               model: self, service: HarborEnvironment.serviceURL(environment))
-        // Its keys are read one after the other: by then another profile's may be on.
-        browse = b
-        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey), ("fanartKey", \BrowseSession.fanartKey)] {
-            let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
-            b[keyPath: path] = await vault.sealedSetting(from, field)
+        if !browseStale, let b = browse, b.keys.tmdb == keys.tmdb, b.reads == BrowseSession.reads(settings), b.profile == p {
+            // Whoever is on one of its pages stays there.
+            if b.early, b.keys == keys { return early ? () : b.take(descriptors, watched: watchedFilms) }
+            if !b.early, b.descriptors == descriptors { return }
         }
-        let rpdb = await trackers.source(p.syncId, "rpdbKey") == "own" ? p.syncId : main ?? p.syncId
-        b.usePosters(rpdbKey: await vault.sealedSetting(rpdb, "rpdbKey"), settings: settings)
+        browseStale = false
+        let b = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: keys.tmdb, watched: watchedFilms,
+                               model: self, service: HarborEnvironment.serviceURL(environment), keys: keys)
+        b.early = early
+        browse = b
+    }
+
+    private func browseKeys(_ p: Profile) async -> BrowseSession.Keys {
+        let main = profiles.first(where: \.isPrimary)?.syncId
+        func key(_ field: String) async -> String? { await vault.sealedSetting(await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId, field) }
+        return await BrowseSession.Keys(tmdb: key("tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"], omdb: key("omdbKey"), mdblist: key("mdblistKey"), torbox: key("tbKey"),
+                                        tvdb: key("tvdbKey"), fanart: key("fanartKey"), rpdb: key("rpdbKey"))
     }
 
     /// The keys or the sign-ins changed: every page is asked for anew with them.
@@ -1105,15 +1127,23 @@ public final class AppModel {
     /// Turns when the place that is open is picked again.
     var placeTurn = 0
 
+    @ObservationIgnored private var fitting: Task<Void, Never>?
+
     /// Whatever way a title was come by, a child gets only what suits its age.
     func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
         guard active?.kid == true else { return go() }
-        guard let b = browse else { return }
-        if b.offered(title) { return go() }
+        // Of several presses that wait, the last counts.
+        fitting?.cancel()
+        if browse?.offered(title) == true { return go() }
         let who = active?.syncId
-        Task {
+        fitting = Task {
+            // In only just: what says so is being made.
+            while browse == nil, isStillIn(who), !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            guard let b = browse, !Task.isCancelled else { return }
+            let slow = Task { if (try? await Task.sleep(for: .seconds(1))) != nil { say(tr("Loading..."), "hourglass") } }
             let fits = await b.fits(title)
-            guard isStillIn(who) else { return }
+            slow.cancel()
+            guard isStillIn(who), !Task.isCancelled else { return }
             if fits { go() } else { say(tr("That isn't for this profile."), "hand.raised") }
         }
     }
