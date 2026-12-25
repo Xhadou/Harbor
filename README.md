@@ -5,13 +5,14 @@
   <img src="docs/media/harbor-wordmark-light.svg" width="300" alt="Harbor">
 </picture>
 
-### A media player for your Mac, your PC and your TV
+### A media player for your Mac, iPhone, PC and TV
 
-A native-feeling Mac app, the same app for Windows and a native Android TV app that bring<br/>
+Native apps for the Mac, the iPhone and Android TV, and an app for Windows, that bring<br/>
 your library, your add-ons and your watch progress together.
 
 [![Latest release](https://img.shields.io/github/v/release/Xhadou/Harbor?style=flat-square&label=Mac)](https://github.com/Xhadou/Harbor/releases/latest)
-![macOS](https://img.shields.io/badge/macOS-27%2B%20·%20Apple%20silicon-000000?style=flat-square&logo=apple)
+![macOS](https://img.shields.io/badge/macOS-26%2B%20·%20Apple%20silicon-000000?style=flat-square&logo=apple)
+![iPhone](https://img.shields.io/badge/iPhone-iOS%2026%2B-000000?style=flat-square&logo=apple)
 ![Windows](https://img.shields.io/badge/Windows-10%2022H2%2B%20·%20x64-0078D4?style=flat-square)
 ![Android TV](https://img.shields.io/badge/Android%20TV-9%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 [![License](https://img.shields.io/badge/code-MIT-blue?style=flat-square)](LICENSE)
@@ -28,14 +29,14 @@ your library, your add-ons and your watch progress together.
 > are allowed to access.
 
 <p align="center">
-  <img src="docs/media/screenshots/mac-library.png" width="900" alt="My Library in Harbor Mac, showing four classic film posters beside the native sidebar">
+  <img src="docs/media/screenshots/mac-library.png" width="900" alt="My Library in Harbor on the Mac, showing four classic film posters beside the native sidebar">
 </p>
 
-| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Harbor Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Harbor Mac"> |
+| <img src="docs/media/screenshots/mac-subtitles.png" alt="Subtitle style settings with a live preview in Harbor on the Mac"> | <img src="docs/media/screenshots/mac-appearance.png" alt="The app icon choices in Harbor on the Mac"> |
 | :------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: |
 |                                              Subtitles, set up your way                                              |                                     Pick the icon you like                                     |
 
-<sub>Harbor Mac with a demo library of public-domain films.</sub>
+<sub>Harbor on the Mac (React edition) with a demo library of public-domain films.</sub>
 
 | <img src="docs/media/screenshots/tv-title.png" alt="A title page for Nosferatu (1922) in Harbor TV"> | <img src="docs/media/screenshots/tv-settings.png" alt="Playback settings in Harbor TV"> |
 | :--------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
@@ -46,12 +47,15 @@ your library, your add-ons and your watch progress together.
 ## Why this Harbor
 
 This is an independent fork of [Harbor](https://github.com/Harborofficial/Harbor), rebuilt around
-two screens.
+the screens you watch on.
 
-- **On the Mac, it behaves like a Mac app.** The sidebar, search field, toolbar buttons, menus and
-  Dock menu are real AppKit and SwiftUI controls. Video plays through libmpv.
-- **On Windows, it is the same app.** The same pages, sidebar and player as on the Mac, with
-  Windows' own window buttons, taskbar menu and media keys.
+- **On the Mac, it is a Mac app.** Written in Swift, with the system's own sidebar, menus and
+  controls. Video plays through libmpv. The earlier edition, written in React, is still there, and
+  you can [switch between the two](#two-editions-on-the-mac).
+- **On the iPhone, it is made for one hand.** Four tabs, full-screen artwork, and films that go on
+  in picture in picture.
+- **On Windows, it is the React edition.** The same pages, sidebar and player, with Windows' own
+  window buttons, taskbar menu and media keys.
 - **On the TV, it is written for a remote.** Harbor TV is a native Kotlin app, not the desktop
   interface squeezed onto a television.
 - **Your profiles follow you.** A free Harbor account keeps profiles in step between them, with
@@ -60,6 +64,9 @@ two screens.
   rather than hidden.
 
 ## What you get
+
+This is what Harbor does on the Mac. The other apps have most of it: the iPhone leaves out live TV,
+sports, watch parties and torrents, and the TV leaves out torrents.
 
 ### Watching
 
@@ -93,19 +100,39 @@ Everything is on the [Releases page](https://github.com/Xhadou/Harbor/releases).
 
 ### Mac
 
-Requires Apple silicon and **macOS 27 or later**.
+Requires Apple silicon and **macOS 26 or later**.
 
-1. Download `harbor-v<version>-macos-arm64.dmg` from the
-   [latest release](https://github.com/Xhadou/Harbor/releases/latest).
-2. Open it and drag **Harbor Mac** into Applications.
+1. Download [`Harbor.dmg`](https://github.com/Xhadou/Harbor/releases/latest/download/Harbor.dmg)
+   from the [latest release](https://github.com/Xhadou/Harbor/releases/latest).
+2. Open it and drag **Harbor** into Applications.
 3. Open it. The app is not notarized by Apple, so macOS may block it the first time. Go to
    **System Settings › Privacy & Security** and choose **Open Anyway**, or run:
 
    ```bash
-   xattr -dr com.apple.quarantine "/Applications/Harbor Mac.app"
+   xattr -dr com.apple.quarantine "/Applications/Harbor.app"
    ```
 
 After that it updates itself from inside the app.
+
+#### Two editions on the Mac
+
+`Harbor.dmg` is the **Swift** edition. The **React** edition is the app Harbor has been on the Mac so
+far; it needs macOS 27 and lies on the same release as `harbor-react-v<version>-macos-arm64.dmg`. If
+you have it already, it stays and keeps getting updates.
+
+To change from one to the other, open **Settings** and look for **Edition**. Harbor downloads the
+other one, takes its place and opens again. You stay signed in, and your profiles, settings and
+progress come along with your Harbor account.
+
+### iPhone
+
+Requires **iOS 26 or later**.
+
+Harbor is not in the App Store. You put `Harbor-iPhone-<version>.ipa`, from the newest **Harbor for
+iPhone** release on the [Releases page](https://github.com/Xhadou/Harbor/releases?q=iphone&expanded=true),
+on your phone with a sideloading app that signs it with your own Apple ID. With a free Apple ID it
+stops opening after seven days unless you renew it. The [iPhone guide](docs/iphone.md) goes through it
+step by step.
 
 ### Windows
 
@@ -158,7 +185,16 @@ Using Harbor or making an account means agreeing to the [terms of use](TERMS.md)
 
 You need Node.js 24, [pnpm](https://pnpm.io), [Rust](https://rustup.rs) and Xcode's tools.
 
-### Mac
+### Mac, Swift edition
+
+```bash
+pnpm install
+macos/scripts/package-app.sh
+```
+
+It fetches and builds what the app runs on, and prints where the app is.
+
+### Mac, React edition
 
 ```bash
 brew install mpv pkgconf
@@ -176,6 +212,14 @@ use `pnpm tauri dev`.
 Built on a Windows machine by [windows-build.yml](https://github.com/Xhadou/Harbor/blob/windows-app/.github/workflows/windows-build.yml), on the
 `windows-app` branch. [RELEASING.md](https://github.com/Xhadou/Harbor/blob/windows-app/docs/windows/RELEASING.md)
 has the steps.
+
+### iPhone
+
+```bash
+ios/scripts/ipa.sh
+```
+
+It needs Xcode, and leaves an unsigned `.ipa` under `ios/build/`.
 
 ### Android TV
 
@@ -198,23 +242,31 @@ cargo check --manifest-path src-tauri/Cargo.toml
 
 ```mermaid
 flowchart LR
-  subgraph Mac["Harbor Mac"]
-    UI["React + TypeScript"] --> Shell["Tauri 2 · Rust"]
-    Native["AppKit + SwiftUI"] <--> UI
-    Shell --> MPV["libmpv"]
+  subgraph Swift["Mac, Swift edition"]
+    SwiftUI["SwiftUI + AppKit"] --> Engine["Rust helpers"]
+    SwiftUI --> MPV1["libmpv"]
   end
-  TV["Harbor TV · Kotlin"]
-  Mac <-. "optional sync" .-> Service["Harbor service<br/>Cloudflare Workers"]
-  TV <-. "optional sync" .-> Service
-  Mac --> Addons["Your add-ons and services"]
-  TV --> Addons
+  subgraph React["Mac, React edition, and Windows"]
+    UI["React + TypeScript"] --> Shell["Tauri 2 · Rust"]
+    Shell --> MPV2["libmpv"]
+  end
+  Phone["iPhone · SwiftUI"]
+  TV["Android TV · Kotlin"]
+  Service["Harbor service<br/>Cloudflare Workers"]
+  Swift <-. "sync" .-> Service
+  React <-. "sync" .-> Service
+  Phone <-. "sync" .-> Service
+  TV <-. "sync" .-> Service
 ```
 
 | Folder                | What is in it                                   |
 | --------------------- | ----------------------------------------------- |
-| `src/`                | The Mac and Windows apps' interface             |
-| `src-tauri/`          | Rust shell, player, casting and native commands |
-| `macos/HarborNative/` | The native Mac controls, in Swift               |
+| `macos/Harbor/`       | The Mac app, Swift edition                      |
+| `macos/HarborEngine/` | Its Rust helpers                                |
+| `ios/`                | The iPhone app                                  |
+| `src/`                | The React edition's interface, Mac and Windows  |
+| `src-tauri/`          | Its Rust shell, player and native commands      |
+| `macos/HarborNative/` | Its native Mac controls, in Swift               |
 | `harbor-core/`        | Stream parsing and ranking, in Rust             |
 | `android-tv/`         | Harbor TV                                       |
 | `service/`            | Accounts and sync, if you want to run your own  |
@@ -260,7 +312,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License and disclaimer
 
-Harbor's own code is [MIT](LICENSE). The downloads include GPL software, so the Mac and
+Harbor's own code is [MIT](LICENSE). The downloads include GPL software, so the Mac, iPhone and
 Windows builds are distributed under the **GNU GPL, version 3 or later** and the TV builds under **version 3**,
 with the matching source on each release. The TV app decodes Dolby and DTS sound with
 [FFmpeg](https://ffmpeg.org) (LGPL), built by the [Jellyfin project](https://github.com/jellyfin/jellyfin-androidx-media).

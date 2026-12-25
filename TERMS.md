@@ -1,10 +1,10 @@
 # Terms of Use
 
-Effective 26 December 2026. These terms cover **Harbor Mac**, **Harbor for Windows** and **Harbor TV**,
-the apps published at <https://github.com/Xhadou/Harbor>, and the Harbor account that goes with them. By creating a Harbor
+Effective 26 December 2026. These terms cover **Harbor** for the Mac (the Swift and the React edition), the iPhone, Windows and
+Android TV, the apps published at <https://github.com/Xhadou/Harbor>, and the Harbor account that goes with them. By creating a Harbor
 account or using the apps, you agree to them. If you don't agree, don't use Harbor.
 
-"We" is the individual developer behind that page. Harbor Mac, Harbor for Windows and Harbor TV are
+"We" is the individual developer behind that page. The apps are
 an independent fork of Harbor, and are not made or endorsed by Stremio, the original Harbor project or any service you
 can connect.
 
@@ -83,7 +83,7 @@ Nothing here takes away rights that the law says can't be taken away.
 ## The source code
 
 Harbor's own code is published under the licence in [LICENSE](LICENSE). Parts of the apps come under
-their own licences, listed in the app and the repository, and the Mac app and the Windows app are each, as
+their own licences, listed in the app and the repository, and the Mac, iPhone and Windows apps are each, as
 a whole, distributed under the GNU GPL, version 3 or later. Where these terms and one of those licences disagree about the
 software, the licence wins: nothing here limits what it lets you do.
 
