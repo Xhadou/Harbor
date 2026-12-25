@@ -47,7 +47,7 @@ final class LaterHome {
     }
 
     /// Anime, once Home stands; the rows it had stay until then, and six hours without being asked for.
-    func loadAnime() async {
+    func loadAnime(byItself: Bool = false) async {
         guard let b = app.browse, !b.isKid else { return }
         enter(b)
         let hidden = app.homeArrangement.hidden
@@ -65,7 +65,7 @@ final class LaterHome {
         animeAt = Date()
         guard next != anime else { return }
         anime = next
-        app.homeTakes(anime, in: { $0.hasPrefix("anime-") }, last: true)
+        app.homeTakes(anime, in: { $0.hasPrefix("anime-") }, last: true, byItself: byItself)
     }
 
     /// What Settings offer to arrange though it isn't loaded: rows that are hidden.

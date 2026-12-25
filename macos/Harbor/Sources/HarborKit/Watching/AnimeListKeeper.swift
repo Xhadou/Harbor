@@ -83,7 +83,7 @@ public actor AnimeListKeeper {
             case .stands: break
             }
             guard await !trackers.shut else { through = false; continue }
-            let told = w.at.episode > 0 ? await tell(w, t, countRewatches: false, tries: [0]) : await begin(w, t)
+            let told = w.at.episode > 0 ? await tell(w, t, countRewatches: false, tries: [0], late: true) : await begin(w, t)
             switch told {
             case .done: settle(w)
             case .refused: break
@@ -176,12 +176,12 @@ public actor AnimeListKeeper {
         }
     }
 
-    private func tell(_ w: Waiting, _ t: Tracker, countRewatches: Bool, tries: [Int]) async -> Told {
+    private func tell(_ w: Waiting, _ t: Tracker, countRewatches: Bool, tries: [Int], late: Bool = false) async -> Told {
         guard let id = w.at.ids.on(t) else { return .done }
         let flight = "\(w.profile)|\(t.name)|\(id)|\(w.at.episode)"
         guard busy.insert(flight).inserted else { return .failed }
         defer { busy.remove(flight) }
-        var rewatches = countRewatches
+        var late = late
         for wait in tries {
             if wait > 0, (try? await sleep(wait)) == nil { return .failed }
             switch await standing(w, t) {
@@ -189,22 +189,24 @@ public actor AnimeListKeeper {
             case .lost: return .refused
             case .stands: break
             }
-            let told = await write(w.profile, t, id, w.at, w.title, rewatches)
+            let told = await write(w.profile, t, id, w.at, w.title, rewatches: countRewatches && !late, late: late)
             if told != .failed { return told }
             // By the time it goes, the show may have been finished elsewhere: that is no rewatch of it. An app asleep waits in here, too.
-            if await trackers.shut { keep(w); rewatches = false }
+            if await trackers.shut { keep(w); late = true }
         }
         return .failed
     }
 
-    private func write(_ profile: String, _ t: Tracker, _ id: Int, _ at: AnimeAt, _ title: String, _ rewatches: Bool) async -> Told {
+    private func write(_ profile: String, _ t: Tracker, _ id: Int, _ at: AnimeAt, _ title: String, rewatches: Bool, late: Bool) async -> Told {
         let key = Self.key(profile, t, at.ids)
         do {
             let s = try await read(profile, t, id)
             guard let what = ListPlan.progress(s.entry, total: s.total, episode: at.episode, countRewatches: rewatches, finishedAt: finished.finishedAt(key)) else { return .done }
             switch what {
             case .progress(let e, let done):
-                let ok = try await save(profile, t, id, title, e, form: [("num_watched_episodes", String(e)), ("status", done ? "completed" : "watching")], status: done ? "COMPLETED" : "CURRENT")
+                // Given up or put aside since then: that stands, with the episode.
+                let shelved = late ? s.entry?.shelved : nil
+                let ok = try await save(profile, t, id, title, e, form: [("num_watched_episodes", String(e)), ("status", shelved ?? (done ? "completed" : "watching"))], status: shelved ?? (done ? "COMPLETED" : "CURRENT"))
                 // The end of the film goes on reporting: that isn't watching it again.
                 if ok, done { finished.remember(key, episode: e) }
                 return ok ? .done : .failed

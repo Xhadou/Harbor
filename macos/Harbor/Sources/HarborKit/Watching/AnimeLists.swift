@@ -40,10 +40,12 @@ public struct ListEntry: Hashable, Sendable {
     public var rewatching: Bool
     public var planning: Bool
     public var repeatCount: Int
+    /// Dropped or on hold, in the service's own word.
+    public var shelved: String?
 
-    public init(progress: Int, completed: Bool = false, rewatching: Bool = false, planning: Bool = false, repeatCount: Int = 0) {
+    public init(progress: Int, completed: Bool = false, rewatching: Bool = false, planning: Bool = false, repeatCount: Int = 0, shelved: String? = nil) {
         self.progress = progress; self.completed = completed; self.rewatching = rewatching
-        self.planning = planning; self.repeatCount = repeatCount
+        self.planning = planning; self.repeatCount = repeatCount; self.shelved = shelved
     }
 }
 
@@ -135,7 +137,7 @@ public enum ListPlan {
             return ListEntry(
                 progress: s.int("num_episodes_watched")?.wrappedToInt32 ?? 0, completed: status == "completed",
                 rewatching: s["is_rewatching"]?.looseBool == true, planning: status == "plan_to_watch",
-                repeatCount: s.int("num_times_rewatched")?.wrappedToInt32 ?? 0
+                repeatCount: s.int("num_times_rewatched")?.wrappedToInt32 ?? 0, shelved: ["dropped", "on_hold"].contains(status) ? status : nil
             )
         }
         return (total, entry)
@@ -157,7 +159,7 @@ public enum ListPlan {
         let entry = e.map { e in
             ListEntry(
                 progress: e.int("progress")?.wrappedToInt32 ?? 0, completed: status == "COMPLETED", rewatching: status == "REPEATING",
-                planning: status == "PLANNING", repeatCount: e.int("repeat")?.wrappedToInt32 ?? 0
+                planning: status == "PLANNING", repeatCount: e.int("repeat")?.wrappedToInt32 ?? 0, shelved: ["DROPPED", "PAUSED"].contains(status) ? status : nil
             )
         }
         var sequel: MediaNode?

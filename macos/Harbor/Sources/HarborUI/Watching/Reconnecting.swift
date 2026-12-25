@@ -25,7 +25,14 @@ extension AppModel {
         await progressSaved()
         guard active?.syncId == p.syncId else { return }
         if let key {
-            guard let read = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key, playback == nil else { return }
+            var read: [LibItem], told: Int
+            // What was changed here while the answer was on its way isn't in it.
+            repeat {
+                told = tellings
+                await progressSaved()
+                guard let now = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key, playback == nil else { return }
+                read = now
+            } while told != tellings
             takeLibrary(read, p)
         } else {
             let read = await vault.titles(p.syncId).map(\.item)
@@ -50,10 +57,16 @@ extension AppModel {
         let still = keepsStill?(next.continueWatching.isEmpty != home.continueWatching.isEmpty) ?? .free
         owesHome = still != .free
         if still == .all { return }
-        if still == .inPlace { next.continueWatching = ContinueItem.inPlace(home.continueWatching, next.continueWatching); next.saved = home.saved }
+        if still == .inPlace { next.continueWatching = ContinueItem.inPlace(home.continueWatching, next.continueWatching, left: leftNow); next.saved = home.saved }
         guard next != home else { return }
         withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home = next }
         next.keep(p.syncId)
+    }
+
+    /// A film finished on the TV starts over, though its card still stands here.
+    private func leftNow(_ i: ContinueItem) -> Int {
+        guard let at = watching.left(names(i.title.id), i.title.isMovie ? nil : seasonEpisode(i.title.id, i.videoId)), !positionFinished(timeOffset: at.ms, duration: at.duration, point: point(i.title.id)) else { return 0 }
+        return at.ms
     }
 
     func savedTitles() -> [TitleRef] {

@@ -283,14 +283,15 @@ extension AppModel {
     }
 
     /// What a change does right away.
-    func settingsChanged(_ keys: Set<String>) {
-        if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l); refreshHome() }
+    /// `byItself`: on another device.
+    func settingsChanged(_ keys: Set<String>, byItself: Bool = false) {
+        if keys.contains("uiLanguage"), let l = setting("uiLanguage")?.string { speak(l); refreshHome(byItself: byItself) }
         if keys.contains("trayAlwaysOnTop") { applyWindowLevel() }
         // After the write, so what is read again has it.
-        if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome() } }
-        if !keys.isDisjoint(with: Self.homeSettings) { refreshHome() }
+        if !keys.isDisjoint(with: BrowseSession.fields) { Task { await flushSettings(); refreshHome(byItself: byItself) } }
+        if !keys.isDisjoint(with: Self.homeSettings) { refreshHome(byItself: byItself) }
         if !keys.isDisjoint(with: SimklShelves.fields) { Task { await trackersOnHome(); await extras.trackerRows.refresh() } }
-        homeFollows(keys)
+        homeFollows(keys, byItself: byItself)
         extras.settingsChanged(keys)
     }
 

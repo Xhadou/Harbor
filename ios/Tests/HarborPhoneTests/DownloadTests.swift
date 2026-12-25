@@ -327,7 +327,7 @@ final class PhoneFetcherTests {
     }
 
     @Test func stoppedWhileItMovesItStaysStopped() async throws {
-        let film = try await SlowFilm(), folder = place(), file = folder.appending(path: "film.mkv"), f = fetcher(folder)
+        let film = try await SlowFilm(.init(holds: 3 << 20)), folder = place(), file = folder.appending(path: "film.mkv"), f = fetcher(folder)
         let end = try await until(1 << 20, f.start(.init(id: "1", url: film.address, destination: file))) { f.allow(mobile: true); f.stop("1") }
         guard case .cancelled = end else { Issue.record("went on: \(String(describing: end))"); return }
         try await Task.sleep(for: .milliseconds(300))

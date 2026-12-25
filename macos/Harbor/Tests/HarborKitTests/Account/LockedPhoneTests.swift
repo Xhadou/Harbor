@@ -288,6 +288,24 @@ struct LockedPhoneTests {
         #expect(!waits && told(http) == (comes ? [episode == 0 ? "status=watching" : "num_watched_episodes=3&status=watching"] : []))
     }
 
+    /// Dropped on the site while the episode waited: it stays dropped. Watched just now, it is being watched again.
+    @Test(arguments: [true, false]) func aWaitingEpisodeDoesNotTakeUpWhatWasDropped(_ waited: Bool) async {
+        let items = PhoneItems()
+        let http = StubHTTP { r in
+            if r.url.hasSuffix("/token") { return HTTPResponse(200, #"{"access_token":"new","refresh_token":"r2","expires_in":3600}"#) }
+            guard r.headers["Authorization"] == "Bearer new" else { return HTTPResponse(401, "{}") }
+            return HTTPResponse(200, r.method == "PATCH" ? #"{"num_episodes_watched":3}"# : #"{"num_episodes":12,"my_list_status":{"status":"dropped","num_episodes_watched":2}}"#)
+        }
+        let tr = Trackers(store: store, secrets: items.store(), version: "test", primary: { "me" }, http: http, malApp: "ours", sleep: { _ in })
+        await tr.save("me", .mal, waited ? session(expiresIn: -1000) : session(expiresIn: 60_000_000, access: "new"))
+        items.locked = waited
+        await keeper(tr).watched("me", .mal, third, title: "S", countRewatches: true)
+        items.locked = false
+        #expect(waits == waited)
+        #expect(await keeper(tr).sendWaiting("me"))
+        #expect(!waits && told(http) == ["num_watched_episodes=3&status=\(waited ? "dropped" : "watching")"])
+    }
+
     /// Watched with the phone in hand, and only then the token turns out to be spent.
     @Test func anEpisodeWhoseTokenIsRefusedWaits() async {
         let http = StubHTTP { _ in HTTPResponse(401, "{}") }
@@ -322,7 +340,12 @@ struct LockedPhoneTests {
 
     @Test func whoWatchedLastIsNotTakenBackByWhatWaited() {
         var doc: JSON.Object = ["tt1": ["p": "mum", "t": 50]]
-        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 40) && WatchedBy.read(doc) == ["tt1": "mum"])
-        #expect(WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 60) && WatchedBy.read(doc) == ["tt1": "dad"])
+        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 40, waited: true) && WatchedBy.read(doc) == ["tt1": "mum"])
+        // She watches on.
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "mum", at: 70))
+        #expect(!WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 60, waited: true) && WatchedBy.read(doc) == ["tt1": "mum"])
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "dad", at: 80, waited: true) && WatchedBy.read(doc) == ["tt1": "dad"])
+        // Playing now, though the clock of the device it was last played on is ahead.
+        #expect(WatchedBy.note(&doc, title: "tt1", profile: "mum", at: 75) && WatchedBy.read(doc) == ["tt1": "mum"] && doc["tt1"]?["t"] == 81)
     }
 }

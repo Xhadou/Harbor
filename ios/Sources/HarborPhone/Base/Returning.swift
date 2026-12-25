@@ -79,10 +79,11 @@ final class Returning {
 }
 
 extension Returning.Deeds {
-    @MainActor static func of(_ app: AppModel) -> Self {
+    /// `limit`: a child's time is up, and the limit's page stands there in place of all others.
+    @MainActor static func of(_ app: AppModel, limit: @escaping () -> Bool = { Running.shared.curfew?.count.over == true }) -> Self {
         Self(may: { [weak app] in app.map { $0.playback == nil && $0.watching.online } ?? false },
-             // A child's way out is asked for once, not over itself.
-             opened: { [weak app] in if let app, !app.center.asksParent { app.askWhoAgain() } },
+             // A child's way out is asked for once, not over itself, and not behind the limit's page.
+             opened: { [weak app] in if let app, !app.center.asksParent, !limit() { app.askWhoAgain() } },
              read: { [weak app] in await app?.openedAgain() },
              turn: { [weak app] in await app?.homeTurn(beside: true) })
     }
@@ -100,7 +101,8 @@ struct Returns: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: Self.homeShows(app, sparing: PhoneState.shared.saving || Reach.shared.sparing), initial: true) { _, on in Running.shared.returning?.home(shows: on) }
-            .onChange(of: app.playback == nil) { _, over in if over { Running.shared.returning?.resumes() } }
+            .onChange(of: app.playback == nil) { _, over in if over { Running.shared.returning?.resumes(); app.settleHome() } }
+            .onChange(of: TrailerStage.shared.spot != nil) { _, on in app.heroPlays = on }
             .onChange(of: app.watchedFilms) { _, all in app.browse?.watchedElsewhere(all) }
     }
 }
@@ -123,13 +125,20 @@ extension AppModel {
         // Home may be on its way since the start: it read the library before all this.
         while homeFills, still() { try? await Task.sleep(for: .milliseconds(100)) }
         guard still() else { return }
-        if center.keys != keys { browseAgain() }
+        let loads = homeLoads
+        if center.keys != keys { browseAgain(byItself: true) }
         else if key != activeKey || browse.map({ $0.profile != now }) ?? false || connectedLists != lists || home.isEmpty || home.rows.isEmpty && !now.kid {
             // Nothing to have rows from is what the page says already.
             loadsQuietly = home.rows.isEmpty && addons.isEmpty && browse?.hasKey == false
-            refreshHome()
-        } else { await readLibraryAgain(beside: true) }
-        if still(), let b = browse, b.libraryState == .ready { await b.loadLibrary() }
+            refreshHome(byItself: true)
+        } else {
+            await readLibraryAgain(beside: true)
+            // The Library page looks its titles up at leisure: the opening is through without that.
+            if still(), let b = browse, b.libraryState == .ready { let read = activeKey == nil || libraryUnread ? nil : library; aside { await b.loadLibrary(read) } }
+            return
+        }
+        // Read once Home has it.
+        while homeLoads == loads || homeFills, still() { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
     private var connectedLists: Set<Tracker> { Set(center.connections.filter(\.value.connected).keys) }
@@ -143,6 +152,6 @@ extension AppModel {
         guard !changed.isEmpty else { return }
         settings = read
         noteWho()
-        settingsChanged(changed)
+        settingsChanged(changed, byItself: true)
     }
 }

@@ -92,6 +92,7 @@ extension AppModel {
         guard let key = activeKey, let p = active else { return nil }
         let who = holder(p), waiting = watching.waiting, stremio = stremio, before = saving
         waiting.keep(who, edit)
+        tellings += 1
         library = edit.over(library)
         let task = Task { () -> Bool in
             await before?.value
