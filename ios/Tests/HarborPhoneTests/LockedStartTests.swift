@@ -96,9 +96,9 @@ struct LockedStartTests {
         store.set(encodeRoster([Profile(syncId: "p1", name: "Sam", color: "#888888", isPrimary: true, kid: false), Profile(syncId: "p2", name: "Lea", color: "#888888", isPrimary: false, kid: false)]), for: "roster")
     }
 
-    private func running(_ items: LockedItems, _ made: Made, _ phone: PhoneFetcher, service: String = "http://127.0.0.1:1") -> Running {
+    private func running(_ items: LockedItems, _ made: Made, _ phone: PhoneFetcher, service: String = "http://127.0.0.1:1", settings: @escaping () -> Set<String>? = { [] }) -> Running {
         let secrets = KeychainStore(service: "test.\(UUID().uuidString)", items: items, locks: true), store = store, folder = folder
-        return Running(reads: { secrets.learn() }, save: { secrets.save() }, inFront: { false }, notices: notices) {
+        return Running(reads: { secrets.learn() && NewInstall(store: store, secrets: secrets, onDisk: settings).settle() }, save: { secrets.save() }, inFront: { false }, notices: notices) {
             made.count += 1
             // Nobody answers there, unless a test does.
             let app = AppModel(environment: ["HARBOR_SERVICE_URL": service, "HARBOR_DEV_OUTSIDE": "http://127.0.0.1:1"], store: store, secrets: secrets)
@@ -184,6 +184,51 @@ struct LockedStartTests {
         #expect(state.withLock { $0.renewals } == 1)
         #expect(items.there["harborToken"] == "t1" && items.there["harborRefresh"] == "r1" && !app.harbor.ended)
         try await until { app.watching.unsent == 0 }
+    }
+
+    private var idle: PhoneFetcher { PhoneFetcher(folder, way: { .wifi }) { _ in .ephemeral } }
+
+    /// Deleted and installed again: the keychain is all there is of the last one.
+    @Test func aNewInstallBeginsAtTheSignIn() {
+        let items = LockedItems(["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": "k"], locked: true), r = running(items, Made(), idle)
+        #expect(r.app == nil && items.there.count == 3)
+        items.locked = false
+        r.look()
+        #expect(r.app?.phase == .signIn && r.app?.harbor.signedIn == false && items.there.isEmpty)
+    }
+
+    /// Restarted and not unlocked yet: neither can be read, then the keychain before the settings.
+    @Test func settingsThatComeLaterAreWaitedFor() {
+        let items = LockedItems(["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": "k"], locked: true), made = Made()
+        let r = running(items, made, idle) { ["harborUserId", "harborUser"] }
+        items.locked = false
+        r.look()
+        #expect(r.app == nil && made.count == 0 && items.there.count == 3)
+        signIn()
+        r.look()
+        #expect(r.app?.phase == .who && r.app?.harbor.signedIn == true && items.there.count == 3)
+    }
+
+    /// A notice pressed with Harbor closed is told before there is an app, on a locked phone long before.
+    @Test func aPressedNoticeWaitsForItsProfile() async throws {
+        signIn()
+        let secrets = ["harborToken": "t", "harborRefresh": "r", "vaultKey.acct-1": Data(repeating: 7, count: 32).base64EncodedString()]
+        let p = try #require(NoticeDoor.pressed(["link": SharedTitle(type: "series", id: "tt5").address, "profile": "p2"]))
+        #expect(p.of == "p2" && NoticeDoor.pressed(["profile": "p2"]) == nil)
+        for who in ["p2", "p1"] {
+            let items = LockedItems(secrets, locked: true), r = running(items, Made(), idle)
+            r.open(p.link, of: p.of)
+            #expect(r.app == nil)
+            items.locked = false
+            r.look()
+            let app = try #require(r.app)
+            #expect(app.phase == .who && app.linked != nil && app.pages.isEmpty)
+            app.enter(try #require(app.profiles.first { $0.syncId == who }))
+            try await until { app.linked == nil }
+            try await Task.sleep(for: .milliseconds(60))
+            // Whoever else comes in finds only Harbor open.
+            #expect(app.pages.map { if case .title(let t) = $0.page { t.id } else { "" } } == (who == "p2" ? ["tt5"] : []))
+        }
     }
 
     @Test func whoeverIsTrulySignedOutSignsIn() async throws {
