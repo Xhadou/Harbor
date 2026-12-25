@@ -3,7 +3,11 @@ import HarborKit
 
 /// What is said of a download, in one line.
 @MainActor enum DownloadWords {
-    static func size(_ n: Int64) -> String { n.formatted(.byteCount(style: .file, spellsOutZero: false).locale(Locale(identifier: Words.current.language))) }
+    static func size(_ n: Int64) -> String {
+        // The system's own says "0 bytes", whatever unit it is told.
+        n == 0 ? Measurement(value: 0, unit: UnitInformationStorage.kilobytes).formatted(.measurement(width: .abbreviated, usage: .asProvided).locale(Locale(identifier: Words.current.language)))
+            : n.formatted(.byteCount(style: .file, spellsOutZero: false).locale(Locale(identifier: Words.current.language)))
+    }
 
     static var mirrored: Bool { Words.languages.first { $0.code == Words.current.language }?.isRightToLeft == true }
 

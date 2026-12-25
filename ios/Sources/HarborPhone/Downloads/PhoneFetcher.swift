@@ -152,6 +152,17 @@ final class PhoneFetcher: FetchesFiles {
         }
     }
 
+    /// All of them, also those the system went on with and nobody here has asked for since the app started.
+    func stopAll() async {
+        await found?.value
+        await turning?.value
+        for (id, r) in running where r.stage == .on {
+            running[id]?.stage = .stops
+            if let task = r.task { await rest(task, r.file) }
+            over(id)
+        }
+    }
+
     private func over(_ id: String) {
         guard let r = running.removeValue(forKey: id) else { return }
         r.line?.yield(.cancelled(there(Self.note(r.file)) ? r.received : 0))
@@ -299,7 +310,7 @@ final class PhoneFetcher: FetchesFiles {
 
     // MARK: Files
 
-    static let ext = "part"
+    nonisolated static let ext = "part"
     nonisolated static func note(_ file: URL) -> URL { file.appendingPathExtension("part") }
     private func there(_ file: URL) -> Bool { FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) }
     nonisolated static func size(_ file: URL) -> Int64 { (try? FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false))[.size] as? NSNumber)?.int64Value ?? 0 }

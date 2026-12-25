@@ -24,6 +24,8 @@ struct WhoPage: View {
     @State private var picked: String?
     @State private var pad: Pad?
     @State private var adds = false
+    /// One just made, till its face stands in the row.
+    @State private var made: Profile?
     @State private var rowAt = ScrollPosition(idType: String.self)
     @State private var spots = Spots()
 
@@ -32,8 +34,11 @@ struct WhoPage: View {
         let face: Profile
         var next: Profile?
     }
-    /// Where each face is on the screen.
-    private final class Spots { var at: [String: CGRect] = [:] }
+    /// Where each face is on the screen, and the row that scrolls.
+    private final class Spots {
+        var at: [String: CGRect] = [:], row = CGRect.zero
+        func showsWhole(_ id: String) -> Bool { at[id].map { $0.minX >= row.minX && $0.maxX <= row.maxX } ?? false }
+    }
 
     init(front: Profile?, pin: Profile?) {
         _front = State(initialValue: front?.syncId)
@@ -73,8 +78,19 @@ struct WhoPage: View {
         .animation(Motion.quick, value: app.profiles.isEmpty)
         .onChange(of: app.phase) { _, now in turned(now) }
         .onChange(of: app.profiles.map(\.syncId)) { if !app.profiles.contains(where: { $0.syncId == front }) { front = WhoOrder.front(app)?.syncId } }
-        .task(id: app.profiles.map(\.syncId)) { for p in app.profiles { await FaceWash.make(p, scale) } }
-        .sheet(isPresented: $adds) { NewProfileSheet { p in rowAt.scrollTo(id: p.syncId); picked = p.syncId; app.choose(p, parentAllowed: true) }.environment(app) }
+        .task(id: app.profiles.map(\.syncId)) { for p in app.profiles where !Task.isCancelled { await FaceWash.make(p, scale) } }
+        .onDisappear { FaceWash.keep(only: app.active) }
+        .sheet(isPresented: $adds) { NewProfileSheet { p in picked = p.syncId; made = p }.environment(app) }
+        .task(id: made?.syncId) {
+            guard let p = made else { return }
+            // Home opens out of where it stands, and the row can only go there once it has it.
+            for turn in 0..<24 where !type.isAccessibilitySize && !spots.showsWhole(p.syncId) {
+                if spots.at[p.syncId] != nil { if turn % 2 == 0 { rowAt.scrollTo(id: p.syncId, anchor: .center) } else { rowAt.scrollTo(edge: .trailing) } }
+                guard (try? await Task.sleep(for: .milliseconds(40))) != nil else { return }
+            }
+            made = nil
+            if app.phase == .who { app.choose(p, parentAllowed: true) }
+        }
     }
 
     @ViewBuilder private func asked(_ p: Pad) -> some View {
@@ -151,6 +167,7 @@ struct WhoPage: View {
             .scrollTargetLayout().padding(.horizontal, Theme.inset)
         }
         .scrollPosition($rowAt).defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize, axes: .horizontal).scrollIndicators(.hidden).scrollClipDisabled()
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spots] in spots.row = $0 }
     }
 
     private func face(_ p: Profile, _ size: CGFloat, @ViewBuilder _ cell: (AnyView) -> some View) -> some View {
@@ -283,12 +300,13 @@ struct FliesIn: ViewModifier {
     }
 }
 
-/// What comes up under it, seen from `within` of the way on: words where the face flies by only once it has.
+/// What comes up under it, seen from `within` of the way on: words where the face flies by only once it has. They go
+/// before it is back where they stand, but not at once.
 /// The next press of a hurried finger isn't a digit yet.
 struct RisesIn: ViewModifier {
     var within: CGFloat = 0.6
     @Environment(\.passing) private var passing
-    func body(content: Content) -> some View { content.opacity(1 - min(1, abs(passing) / within)).offset(y: 90 * abs(passing)).allowsHitTesting(abs(passing) < 0.4) }
+    func body(content: Content) -> some View { content.opacity(1 - min(1, abs(passing) / (passing > 0 ? max(within, 0.35) : within))).offset(y: 90 * abs(passing)).allowsHitTesting(abs(passing) < 0.4) }
 }
 
 /// Signed in, but the account's profiles haven't been read yet: never a page without a way on.
