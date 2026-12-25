@@ -21,6 +21,11 @@ final class TrailerStage {
     private(set) var zoom: CGFloat = 1
     /// What the sound sign was last pressed to; until then the setting says. Forgotten with that setting, and with the profile.
     private(set) var loud: Bool?
+    /// The place one is being looked for, or waits a moment, for: its picture is given that time.
+    private(set) var awaited: Spot?
+    @ObservationIgnored private var turns = 0
+    /// How much of it has gone by, 0 to 1.
+    private(set) var done = 0.0
     /// Seen to the end: not played again by itself.
     private(set) var ended: Set<String> = []
     /// One that was asked for is open: it alone plays.
@@ -40,8 +45,23 @@ final class TrailerStage {
 
     /// Nil where there may be some but nobody could be asked.
     private func ask(_ t: TitleRef, _ app: AppModel) async -> [String]? {
-        if finder?.app.app !== app { finder = (Weak(app), TrailerFinder(app: app)) }
-        return await finder?.finder.ask(t)
+        if finder?.app.app !== app { finder = (Weak(app), TrailerFinder(app: app)); asking = [:] }
+        guard let finder = finder?.finder else { return nil }
+        let key = Asking(asked: Asked(who: app.active?.syncId, viewer: Viewer(app.active), title: t.id), key: app.key("tmdbKey"))
+        // Goes on when whoever asked has gone: a slow answer would never be had by one that turns away after some seconds.
+        let task = asking[key] ?? Task { await finder.ask(t) }
+        asking[key] = task
+        let got = await task.value
+        if asking[key] == task { asking[key] = nil }
+        return got
+    }
+    private struct Asking: Hashable { let asked: Asked, key: String? }
+    @ObservationIgnored private var asking: [Asking: Task<[String]?, Never>] = [:]
+
+    /// Looked for ahead of time: it begins as soon as its picture has come to rest.
+    func ready(_ t: TitleRef, _ app: AppModel) async {
+        let ids = await ids(t, app)
+        if !Task.isCancelled, !ids.isEmpty { _ = await book.address(ids) }
     }
 
     /// What the menus found out. A child whose age was changed is somebody else.
@@ -72,6 +92,9 @@ final class TrailerStage {
     /// Seen to its end, here or in the player.
     func saw(_ title: String) { ended.insert(title); places[title] = nil }
 
+    /// Its picture was turned away: when it comes round again, so does the trailer.
+    func again(_ title: String) { ended.remove(title) }
+
     /// The sign at the picture's edge.
     func sound(_ on: Bool) {
         loud = on
@@ -84,7 +107,12 @@ final class TrailerStage {
 
     /// Runs until the trailer is over, or the task is ended: then the picture is back and the player gone.
     func play(in s: Spot, after rest: Duration, loud usual: Bool, _ ids: () async -> [String]) async {
-        guard !ended.contains(s.title), (try? await Task.sleep(for: rest)) != nil else { return }
+        guard !ended.contains(s.title) else { return }
+        turns += 1
+        let mine = turns
+        awaited = s
+        defer { if turns == mine { awaited = nil } }
+        guard (try? await Task.sleep(for: rest)) != nil else { return }
         let ids = await ids()
         guard !Task.isCancelled, !ids.isEmpty, var a = await book.address(ids), !Task.isCancelled, !yields else { return }
         if spot != nil { close() }
@@ -117,7 +145,7 @@ final class TrailerStage {
         p.allowsExternalPlayback = false
         // A page left lying goes dark as any other.
         p.preventsDisplaySleepDuringVideoPlayback = false
-        zoom = 1; seen = false; player = p
+        zoom = 1; seen = false; done = 0; player = p
 
         let tick = Duration.milliseconds(80)
         func wait(_ most: Double, _ done: () -> Bool) async -> End? {
@@ -146,10 +174,14 @@ final class TrailerStage {
         item.remove(gauge)
         zoom = BlackBars.zoom(bar)
         seen = true
+        awaited = nil
         var stuck = 0
         while !Task.isCancelled, player === p {
             let now = p.currentTime().seconds
-            if now.isFinite { places[s.title] = now }
+            if now.isFinite {
+                places[s.title] = now
+                if length.isFinite, length > 0 { withAnimation(.linear(duration: 0.25)) { done = min(1, max(0, now / length)) } }
+            }
             if item.status == .failed { return .broken }
             if length.isFinite, now >= length - 0.4 { return .over }
             // Its network went: the picture is better than a trailer that stands still.
@@ -283,6 +315,8 @@ private struct PlaysTrailer: ViewModifier {
     let after: Duration
     /// The picture is on screen, in front and left alone, as far as its page knows.
     let rests: Bool
+    /// The one that may follow.
+    let next: TitleRef?
     let ids: (() async -> [String])?
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var still
@@ -290,12 +324,19 @@ private struct PlaysTrailer: ViewModifier {
     @Environment(\.scenePhase) private var scene
 
     private struct Ask: Equatable { var spot: TrailerStage.Spot?; var on: Bool }
+    private struct Early: Equatable { var titles: [String]; var on: Bool }
 
     func body(content: Content) -> some View {
         let phone = PhoneState.shared, choice = TrailerChoice.shared, mode = choice.mode(app)
         let leave = TrailerLeave(mode: mode, net: DownloadNet.shared.way, mobile: choice.mobile(app), rests: rests && scene == .active && !app.liesUnder,
                                  still: still, spoken: spoken, saving: phone.saving, calling: phone.calling, film: app.playback != nil)
-        content
+        var early = leave
+        early.rests = scene == .active
+        return content
+            .task(id: Early(titles: [title, next].compactMap { $0?.id }, on: early.given && spot != nil && ids == nil)) {
+                guard early.given, spot != nil, ids == nil else { return }
+                for t in [title, next] { if let t, !Task.isCancelled { await TrailerStage.shared.ready(t, app) } }
+            }
             .task(id: Ask(spot: spot, on: leave.given)) {
                 guard leave.given, let title, let spot else { return }
                 await TrailerStage.shared.play(in: spot, after: after, loud: mode == .sound) {
@@ -307,8 +348,8 @@ private struct PlaysTrailer: ViewModifier {
 }
 
 extension View {
-    func playsTrailer(_ t: TitleRef?, in spot: TrailerStage.Spot?, after: Duration, rests: Bool, ids: (() async -> [String])? = nil) -> some View {
-        modifier(PlaysTrailer(title: t, spot: spot, after: after, rests: rests, ids: ids))
+    func playsTrailer(_ t: TitleRef?, in spot: TrailerStage.Spot?, after: Duration, rests: Bool, next: TitleRef? = nil, ids: (() async -> [String])? = nil) -> some View {
+        modifier(PlaysTrailer(title: t, spot: spot, after: after, rests: rests, next: next, ids: ids))
     }
 }
 

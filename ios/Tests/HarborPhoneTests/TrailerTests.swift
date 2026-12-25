@@ -146,6 +146,38 @@ struct TrailerStageTests {
         #expect(stage.spot == nil && stage.player == nil)
     }
 
+    /// The big picture stands still for as long as one may still come, and no longer.
+    @Test func oneOnItsWayIsWaitedFor() async {
+        let shelf = Reels(["a": nil], held: true), stage = TrailerStage(book: TrailerBook(shelf, limit: .seconds(60)))
+        let play = Task { await stage.play(in: spot, after: .zero, loud: false) { ["a"] } }
+        for _ in 0..<6000 where await shelf.asked.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        #expect(stage.awaited == spot)
+        await shelf.answers()
+        await play.value
+        #expect(stage.awaited == nil && !stage.seen)
+        stage.saw("tt1")
+        await stage.play(in: spot, after: .zero, loud: false) { ["a"] }
+        #expect(stage.awaited == nil)
+        // It comes round again.
+        stage.again("tt1")
+        #expect(stage.ended.isEmpty)
+    }
+
+    /// Addons are asked one after another, and one of them can take most of a minute.
+    @Test func aSlowAddonIsNotWaitedForOnceThereAreSome() async {
+        let t = TitleRef(id: "tt1", type: "movie", name: "One"), never: @MainActor () async throws -> Meta = { try await Task.sleep(for: .seconds(600)); return Meta(id: "tt1", type: "movie", name: "One") }
+        let got = await TrailerFinder.gather(t, nil, addonFirst: false, patience: .milliseconds(20), videos: { _ in ["a", "b"] }, told: never)
+        #expect(got.ids == ["a", "b"] && got.keeps)
+        // One that fails takes nothing from the others.
+        let failed = await TrailerFinder.gather(t, nil, addonFirst: false, patience: .seconds(60), videos: { _ in ["a"] }) { throw URLError(.timedOut) }
+        #expect(failed.ids == ["a"] && failed.keeps)
+        let none = await TrailerFinder.gather(t, nil, addonFirst: false, patience: .seconds(60), videos: { _ in [] }) { throw URLError(.timedOut) }
+        #expect(none.ids.isEmpty && !none.keeps && none.failed)
+        // Known to TMDB only by the number the addon has for it.
+        let found = await TrailerFinder.gather(TitleRef(id: "kitsu:1", type: "series", name: "One"), nil, addonFirst: false, patience: .seconds(60), videos: { $0.id == "tt9" ? ["c"] : [] }) { Meta(id: "tt9", type: "series", name: "One") }
+        #expect(found.ids == ["c"])
+    }
+
     @Test func oneSeenToItsEndInThePlayerIsNotPlayedAgainBehindItsPage() async {
         let stage = TrailerStage(book: TrailerBook(Reels(["a": "https://t.example/a"])))
         stage.saw("tt1")

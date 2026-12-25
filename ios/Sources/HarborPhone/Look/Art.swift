@@ -158,26 +158,27 @@ enum SoftBand {
     nonisolated static func make(_ image: CGImage, size: CGSize = CGSize(width: 180, height: 126)) -> CGImage? {
         let from = CIImage(cgImage: image), by = max(size.width / from.extent.width, size.height / from.extent.height), room = CGRect(origin: .zero, size: size)
         let small = from.transformed(by: CGAffineTransform(scaleX: by, y: by)).transformed(by: CGAffineTransform(translationX: (size.width - from.extent.width * by) / 2, y: (size.height - from.extent.height * by) / 2))
-        let blurred = small.cropped(to: room).clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 7])
-        // The whole band is dimmed by one measure, so its colours stay. How far goes by its brightest spot: white words are read on that too.
-        let most = Double(brightest(blurred.cropped(to: CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.25)))), dim = min(0.74, 0.44 / max(most, 0.01))
+        let blurred = small.cropped(to: room).clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 3])
+        // Dimmed by one measure, so its colours stay, and only as far as white words need: a picture that is dark there is left nearly as it is.
+        let foot = blurred.cropped(to: CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.22))
+        let level = max(light(foot, "CIAreaAverage") * 1.2, light(foot, "CIAreaMaximum") * 0.8), dim = min(0.86, 0.4 / min(1, max(level, 0.01)))
         func grey(_ g: Double) -> CIColor { CIColor(red: g, green: g, blue: g) }
         func rise(_ from: Double, _ low: CIColor, _ to: Double, _ high: CIColor) -> CIImage? {
             CIFilter(name: "CISmoothLinearGradient", parameters: ["inputPoint0": CIVector(x: 0, y: size.height * from), "inputColor0": low, "inputPoint1": CIVector(x: 0, y: size.height * to), "inputColor1": high])?.outputImage
         }
-        // Clear above the line of words, whole behind it.
-        guard let shade = rise(0, grey(dim * 0.82), 0.3, grey(dim)), let ramp = rise(0.17, .white, 0.34, .clear) else { return nil }
-        let soft = blurred.applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 1.12]).applyingFilter("CIMultiplyCompositing", parameters: [kCIInputBackgroundImageKey: shade])
+        // Clear above the line of words, whole only behind it.
+        guard let shade = rise(0, grey(dim * 0.94), 0.2, grey(dim)), let ramp = rise(0.1, .white, 0.34, .clear) else { return nil }
+        let soft = blurred.applyingFilter("CIMultiplyCompositing", parameters: [kCIInputBackgroundImageKey: shade])
         let out = soft.applyingFilter("CIBlendWithAlphaMask", parameters: [kCIInputBackgroundImageKey: CIImage.empty(), kCIInputMaskImageKey: ramp]).cropped(to: room)
         return context.createCGImage(out, from: room)
     }
 
-    /// How light the lightest spot of a picture is, 0 to 1.
-    nonisolated private static func brightest(_ image: CIImage) -> Float {
-        let spot = image.applyingFilter("CIAreaMaximum", parameters: [kCIInputExtentKey: CIVector(cgRect: image.extent)])
+    /// How light a picture is, 0 to 1: its lightest spot, or all of it.
+    nonisolated private static func light(_ image: CIImage, _ measure: String) -> Double {
+        let spot = image.applyingFilter(measure, parameters: [kCIInputExtentKey: CIVector(cgRect: image.extent)])
         var px = [UInt8](repeating: 0, count: 4)
         context.render(spot, toBitmap: &px, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
-        return (0.3 * Float(px[0]) + 0.59 * Float(px[1]) + 0.11 * Float(px[2])) / 255
+        return (0.3 * Double(px[0]) + 0.59 * Double(px[1]) + 0.11 * Double(px[2])) / 255
     }
 }
 
