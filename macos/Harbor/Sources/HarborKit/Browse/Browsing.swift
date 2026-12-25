@@ -51,12 +51,12 @@ public struct Taste: Hashable, Sendable {
 ///     let page = browsing.movies()
 ///     for await shown in await page.updates() { … }   // and `await page.load()` in a task beside it
 public struct Browsing: Sendable {
-    public let tmdb: TmdbBrowse
+    public private(set) var tmdb: TmdbBrowse
     public let cinemeta: CinemetaBrowse
     let animeCatalogs: AnimeCatalogs
     let aniList: AniListBrowse
-    public let gate: KidsGate
-    public let options: BrowseOptions
+    public private(set) var gate: KidsGate
+    public private(set) var options: BrowseOptions
     public let clock: BrowseClock
     public let viewer: Viewer
     let http: HTTPClient
@@ -74,6 +74,16 @@ public struct Browsing: Sendable {
         viewer = Viewer(profile)
         gate = KidsGate(tmdb: tmdb, viewer: viewer)
         self.http = http; self.clock = clock; self.sleep = sleep
+    }
+
+    /// The same profile as if its settings hid anime: a PIN can hold that.
+    public var withoutAnime: Browsing {
+        if options.hideAnime { return self }
+        var b = self
+        b.tmdb = tmdb.withoutAnime
+        b.options = b.tmdb.options
+        b.gate = KidsGate(tmdb: b.tmdb, viewer: viewer)
+        return b
     }
 
     /// Titles from outside TMDB's lists that anime is to be kept out of.

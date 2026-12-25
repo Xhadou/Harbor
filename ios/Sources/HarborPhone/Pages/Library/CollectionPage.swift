@@ -14,16 +14,19 @@ struct CollectionPage: View {
         else { Nothing(symbol: "rectangle.stack", title: tr("This collection is no longer here."), action: tr("Back")) { Way.shared.back() }.background(Theme.canvas).transition(.opacity) }
     }
 
-    private func page(_ c: TitleCollection, _ b: BrowseSession) -> some View {
-        ScrollView {
+    private func page(_ whole: TitleCollection, _ b: BrowseSession) -> some View {
+        // Like search: what a PIN holds is neither listed nor played here.
+        let c = whole.open(app.heldPlaces), places = Dictionary(whole.titles.enumerated().map { ($1.id, $0 + 1) }) { a, _ in a }
+        return ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 head(c, b).padding(.bottom, 4)
                 if let d = c.description?.nilIfBlank { StoryPart(words: d) }
-                if c.items.isEmpty { Nothing(symbol: "plus.rectangle.on.rectangle", title: tr("This collection is empty."), action: tr("Add titles")) { app.edit(c) }.frame(maxWidth: .infinity) }
-                ForEach(Array(c.titles.enumerated()), id: \.element.id) { i, t in
-                    TitleRow(title: t, row: "collection", line: TitleLine.joined([LineWords.of(t), b.isWatched(t) ? tr("Watched") : nil]), number: c.numbered ? i + 1 : nil) {
+                if whole.items.isEmpty { Nothing(symbol: "plus.rectangle.on.rectangle", title: tr("This collection is empty."), action: tr("Add titles")) { app.edit(whole) }.frame(maxWidth: .infinity) }
+                else if c.items.isEmpty { Nothing(symbol: "lock", title: tr("Locked by this profile's PIN")).frame(maxWidth: .infinity) }
+                ForEach(c.titles) { t in
+                    TitleRow(title: t, row: "collection", line: TitleLine.joined([LineWords.of(t), b.isWatched(t) ? tr("Watched") : nil]), number: c.numbered ? places[t.id] : nil) {
                         Divider()
-                        Button(tr("Take out of this collection"), systemImage: "minus.circle", role: .destructive) { app.takeOut(t.id, of: c) }
+                        Button(tr("Take out of this collection"), systemImage: "minus.circle", role: .destructive) { app.takeOut(t.id, of: whole) }
                     }
                     .padding(.horizontal, Theme.inset)
                 }
@@ -33,8 +36,8 @@ struct CollectionPage: View {
         .artPage(c.name, until: tall - 210)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(tr("Edit"), systemImage: "pencil") { app.edit(c) }
-                Menu(tr("More"), systemImage: "ellipsis") { CollectionMenu(collection: c) { Way.shared.back() } }
+                Button(tr("Edit"), systemImage: "pencil") { app.edit(whole) }
+                Menu(tr("More"), systemImage: "ellipsis") { CollectionMenu(collection: whole) { Way.shared.back() } }
             }
         }
         .seeksArt(of: c.coverImage == nil && c.bgImage == nil ? c.titles.first : nil)

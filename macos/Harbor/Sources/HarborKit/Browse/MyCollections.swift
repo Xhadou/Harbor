@@ -118,8 +118,13 @@ public final class MyCollections: Sendable {
     /// the collections the profiles share.
     public init(_ store: Store, profile: String? = nil, now: @escaping @Sendable () -> Int = nowMs, newId: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() }, pictures: CollectionPictures? = nil) {
         self.store = store; self.now = now; self.newId = newId; self.pictures = pictures
-        key = profile.map { "harbor.collections.\($0)" } ?? Self.sharedKey
+        key = profile.map(Self.key) ?? Self.sharedKey
     }
+
+    private static func key(_ profile: String) -> String { "harbor.collections.\(profile)" }
+
+    /// The profile is gone. The pictures in its collections go with `CollectionPictures.tidy`.
+    public static func forget(_ store: Store, profile: String) { store.remove(key(profile)) }
 
     public static func tag(_ raw: String) -> String {
         String(decoding: raw.split(whereSeparator: \.isWhitespace).joined(separator: " ").filter { $0 != "<" && $0 != ">" }.utf16.prefix(longestTag), as: UTF16.self)
