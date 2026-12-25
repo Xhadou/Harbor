@@ -84,7 +84,7 @@ final class ListsDesk {
 
     /// The lists the profile keeps up to date by watching.
     private var kept: [Tracker] {
-        [(Tracker.aniList, "anilistAutoSync"), (.mal, "malAutoSync")].filter { app.center.connections[$0.0]?.connected == true && app.flag($0.1) }.map(\.0)
+        [(Tracker.aniList, "anilistAutoSync"), (.mal, "malAutoSync")].filter { app.center.connections[$0.0]?.listens == true && app.flag($0.1) }.map(\.0)
     }
 
     private func again(_ t: Tracker) -> Bool { app.flag(t == .mal ? "malCountRewatches" : "anilistCountRewatches") }
@@ -124,7 +124,7 @@ final class ListsDesk {
         }
     }
 
-    /// What the lists weren't told while the phone was locked. True when nothing is left.
+    /// What the lists weren't told while the phone was locked, or their token refused. True when nothing is left.
     func sendWaiting(_ profile: String) async -> Bool { await keeper.sendWaiting(profile) }
     func anyWaiting(_ profile: String) async -> Bool { await keeper.anyWaiting(profile) }
 

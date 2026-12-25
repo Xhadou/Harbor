@@ -48,26 +48,16 @@ public actor AnimeListKeeper {
     private func keep(_ w: Waiting) { if !waiting.contains(w) { waiting.append(w) } }
     private func settle(_ w: Waiting) { if waiting.contains(w) { waiting.removeAll { $0 == w } } }
 
-    /// Nil where the list isn't connected.
+    /// Nil where the list isn't connected. One whose token was refused is told later.
     private func made(_ profile: String, _ t: Tracker, _ at: AnimeAt, _ title: String) async -> Waiting? {
-        guard let s = await trackers.session(profile, t) else { return nil }
-        return Waiting(profile: profile, tracker: t.rawValue, owner: await trackers.serving(profile, t), name: s.username, at: at, title: title)
+        guard let (owner, name) = await trackers.account(profile, t) else { return nil }
+        return Waiting(profile: profile, tracker: t.rawValue, owner: owner, name: name, at: at, title: title)
     }
 
-    private enum Standing {
-        /// The account it was meant for is still the one that is connected.
-        case stands
-        /// Its connection was refused: the account brings the next.
-        case lost
-        /// It is another one, or somebody signed out.
-        case gone
-    }
+    private func standing(_ w: Waiting, _ t: Tracker) async -> Trackers.Standing { await trackers.standing(w.profile, t, owner: w.owner, name: w.name) }
 
-    private func standing(_ w: Waiting, _ t: Tracker) async -> Standing {
-        guard await trackers.serving(w.profile, t) == w.owner else { return .gone }
-        guard let s = await trackers.session(w.profile, t) else { return await trackers.isLost(w.profile, t) ? .lost : .gone }
-        return w.name == nil || s.username == nil || s.username == w.name ? .stands : .gone
-    }
+    /// Its token was refused: it waits for the next, unless somebody signed out meanwhile.
+    private func refused(_ w: Waiting, _ t: Tracker) async { if await standing(w, t) != .gone { keep(w) } }
 
     public func anyWaiting(_ profile: String) -> Bool { waiting.contains { $0.profile == profile } }
 
@@ -80,9 +70,12 @@ public actor AnimeListKeeper {
             switch await standing(w, t) {
             case .gone: settle(w); continue
             case .lost: continue
+            case .unsure: through = false; continue
             case .stands: break
             }
             guard await !trackers.shut else { through = false; continue }
+            // Told already by another who was at it.
+            guard waiting.contains(w) else { continue }
             let told = w.at.episode > 0 ? await tell(w, t, countRewatches: false, tries: [0], late: true) : await begin(w, t)
             switch told {
             case .done: settle(w)
@@ -135,7 +128,7 @@ public actor AnimeListKeeper {
         guard let mine = await made(profile, t, AnimeAt(ids: ids, episode: 0), title) else { return }
         switch await begin(mine, t) {
         case .done: break
-        case .refused: keep(mine)
+        case .refused: await refused(mine, t)
         case .failed: if await trackers.shut { keep(mine) }
         }
     }
@@ -171,7 +164,7 @@ public actor AnimeListKeeper {
         guard at.episode >= 1, let mine = await made(profile, t, at, title) else { return }
         switch await tell(mine, t, countRewatches: countRewatches, tries: [0, 3_000, 15_000, 60_000]) {
         case .done: settle(mine)
-        case .refused: keep(mine)
+        case .refused: await refused(mine, t)
         case .failed: break
         }
     }
@@ -187,6 +180,7 @@ public actor AnimeListKeeper {
             switch await standing(w, t) {
             case .gone: return .done
             case .lost: return .refused
+            case .unsure: continue
             case .stands: break
             }
             let told = await write(w.profile, t, id, w.at, w.title, rewatches: countRewatches && !late, late: late)
