@@ -194,42 +194,38 @@ both("one sharing document refused and the other taken leaves both devices alike
 });
 
 /** 1.0.54 on this device: it knows `value` as `name`'s document, whatever its settings are. */
-async function known(mac: Device, name: string, value: unknown) {
-  const key = mac.on().key(name);
-  if (JSON.stringify(held(mac, name)) !== JSON.stringify(value)) writeAlone(mac, name, value);
+async function known(mac: Device, name: string, value: unknown, section = "settings") {
+  const key = mac.on().key(name, section);
+  if (JSON.stringify(held(mac, name, section)) !== JSON.stringify(value))
+    writeAlone(mac, name, value, section);
   setRev(key, service.docs.get(key)!.rev);
   markSent(key, JSON.stringify(value));
-  localStorage.removeItem("harbor.sync.shared-settings.v1");
   localStorage.removeItem(`harbor.sync.settings.agreed.${mac.id(name)}`);
+  localStorage.removeItem(`harbor.tvsettings.repaired.v1.${mac.id(name)}`);
 }
 
-both(
-  "what 1.0.54 never sent, as Kid's document had it already, is sent at the first start",
-  async () => {
-    const { mac, pc } = await household(profile("Mum", primary), profile("Kid"));
-    await known(mac, "Mum", { ...held(mac, "Mum"), region: "FR" });
-    await mac.sync();
-    assert.equal(held(mac, "Mum").region, DEFAULT.region);
-    await pc.sync();
-    assert.equal(pc.live.region, DEFAULT.region);
-  },
-);
-
 for (const first of ["the Mac", "the PC"])
-  both(
-    `what was put back unsent survives a PC that starts the new version too, ${first} first`,
-    async () => {
-      const { mac, pc } = await household(profile("Mum", primary), profile("Kid"));
-      await known(mac, "Mum", { ...held(mac, "Mum"), region: "FR" });
-      await known(pc, "Mum", held(mac, "Mum"));
-      await known(mac, "Mum", held(mac, "Mum"));
-      pc.on().live = { ...pc.live, region: "FR" };
-      pc.render();
-      const order = first === "the Mac" ? [mac, pc] : [pc, mac];
-      for (const d of [...order, ...order]) await d.sync();
-      assert.deepEqual([mac.live.region, pc.live.region], [DEFAULT.region, DEFAULT.region]);
-    },
-  );
+  both(`the document written last counts for both devices, ${first} updated first`, async () => {
+    const { mac, pc } = await household(profile("Mum", primary), profile("Kid"));
+    // 1.0.54 with Mum on at the PC: Kid's choice on the Mac was seen there, but never shown.
+    const chosen = { ...held(mac, "Kid"), region: "FR" };
+    writeAlone(mac, "Kid", nav(["chosen"]), "nav");
+    writeAlone(mac, "Kid", chosen);
+    for (const d of [mac, pc]) {
+      await known(d, "Mum", held(mac, "Mum"));
+      await known(d, "Kid", chosen);
+      await known(d, "Kid", nav(["chosen"]), "nav");
+    }
+    mac.on().live = { ...mac.live, region: "FR", navCustomization: nav(["chosen"]) };
+    mac.render();
+    const order = first === "the Mac" ? [mac, pc] : [pc, mac];
+    for (const d of [...order, ...order]) await d.sync();
+    for (const d of [mac, pc])
+      assert.deepEqual([d.live.region, d.live.navCustomization.hidden], ["FR", ["chosen"]]);
+    for (const name of ["Mum", "Kid"])
+      assert.deepEqual(held(mac, name, "nav").hidden, ["chosen"], name);
+    assert.equal(held(mac, "Mum").region, "FR");
+  });
 
 both("two devices making them alike at the same moment settle on one", async () => {
   const { mac, pc } = await household(profile("Mum", primary), profile("Kid"));
@@ -318,3 +314,153 @@ both("a change on the TV is taken where only a cut-short document was ever known
   await pc.sync();
   assert.equal(pc.live.region, "FR");
 });
+
+for (const on of ["Mum", "Dad"])
+  for (const patch of [{ sfxVolume: 9 }, { navCustomization: nav(["pc"]) }])
+    both(
+      `${on} changes the ${Object.keys(patch)} before hearing that Mum has her own`,
+      async () => {
+        const { mac, pc } = await household(
+          profile("Mum", primary),
+          profile("Dad"),
+          profile("Kid"),
+        );
+        pc.use(on);
+        mac.share(false).set({ region: "JP", navCustomization: nav(["mum"]) });
+        await mac.sync();
+        pc.set(patch);
+        await pc.push();
+        for (const d of [mac, pc, mac, pc]) await d.sync();
+        const { navCustomization: shared = DEFAULT.navCustomization } = patch;
+        for (const d of [mac, pc]) {
+          assert.equal(d.settings("Mum").region, "JP");
+          assert.deepEqual(d.live.navCustomization, nav(["mum"]));
+          for (const name of ["Dad", "Kid"]) {
+            assert.equal(d.settings(name).region, DEFAULT.region, name);
+            assert.deepEqual(d.live.navCustomization, shared, name);
+            assert.equal(d.live.sfxVolume, patch.sfxVolume ?? DEFAULT.sfxVolume, name);
+          }
+        }
+      },
+    );
+
+both("a refused change waits for the next push when the pull after it fails", async () => {
+  const { mac, pc } = await household(profile("Mum", primary), profile("Dad"));
+  mac.share(false).set({ region: "JP" });
+  await mac.sync();
+  pc.set({ sfxVolume: 9 });
+  service.pulls = 0;
+  service.offline = true;
+  assert.deepEqual(await pc.pushOnce(), { ok: false, reason: "network" });
+  assert.equal(service.pulls, 1);
+  assert.equal(pc.waiting(), 1);
+  assert.equal(pc.live.region, DEFAULT.region);
+  service.offline = false;
+  await pc.push();
+  assert.equal(pc.settings("Dad").region, DEFAULT.region);
+  assert.equal(pc.live.sfxVolume, 9);
+});
+
+both("a document that can't be taken in is not sent against again and again", async () => {
+  const { mac, pc } = await household(profile("Mum", primary), profile("Dad"));
+  writeAlone(mac, "Mum", ["not", "a", "sidebar"], "nav");
+  pc.set({ navCustomization: nav(["pc"]) });
+  service.pulls = 0;
+  await pc.push();
+  assert.equal(service.pulls, 1);
+  assert.equal(pc.waiting(), 0);
+});
+
+both("a page shown again stays shown", async () => {
+  const { mac, pc } = await household(profile("Mum", primary), profile("Dad"));
+  mac.set({ navCustomization: nav(["sports"]) });
+  await mac.sync();
+  await pc.sync();
+  mac.set({ navCustomization: nav([]) });
+  await mac.sync();
+  await mac.sync();
+  await pc.sync();
+  assert.deepEqual(mac.live.navCustomization, nav([]));
+  assert.deepEqual(pc.live.navCustomization, nav([]));
+  assert.equal(mac.waiting(), 0);
+});
+
+for (const on of ["Mum", "Dad"])
+  both(
+    `one's own sidebar doesn't become everyone's on sharing again, ${on} on the PC`,
+    async () => {
+      const { mac, pc } = await household(profile("Mum", primary), profile("Dad"));
+      pc.use(on);
+      mac.use("Dad").share(false);
+      mac.set({
+        navCustomization: nav(["own"]),
+        animeRows: { ...DEFAULT.animeRows, hidden: ["own"] },
+      });
+      await mac.sync();
+      await pc.sync();
+      mac.share(true);
+      await mac.push();
+      for (const d of [pc, mac, pc, mac]) await d.sync();
+      for (const d of [mac, pc])
+        for (const name of ["Mum", "Dad"]) {
+          assert.deepEqual(d.settings(name).navCustomization, DEFAULT.navCustomization, name);
+          assert.deepEqual(d.live.animeRows, DEFAULT.animeRows, name);
+        }
+      assert.equal(mac.waiting(), 0);
+    },
+  );
+
+both("a new device's untouched sidebar never replaces the account's", async () => {
+  const mac = new Device([profile("Mum", primary), profile("Own", own)]);
+  await mac.sync();
+  mac.set({ navCustomization: nav(["mum"]) });
+  mac.use("Own").set({ navCustomization: nav(["own"]) });
+  await mac.sync();
+  const before = JSON.stringify([...service.docs.values()].filter((d) => d.key.endsWith(":nav")));
+  // It is asked to send before its first pull, and while its settings are still being read.
+  const pc = fresh();
+  pc.set({ navCustomization: nav([]) });
+  await pc.push();
+  pc.loading = true;
+  await pc.sync();
+  pc.loading = false;
+  for (let i = 0; i < 2; i += 1) await pc.sync();
+  const after = JSON.stringify([...service.docs.values()].filter((d) => d.key.endsWith(":nav")));
+  assert.equal(after, before);
+  assert.deepEqual(pc.settings("Mum").navCustomization, nav(["mum"]));
+  assert.deepEqual(pc.settings("Own").navCustomization, nav(["own"]));
+});
+
+both("an untouched sidebar of one's own, which 1.0.54 never sent, stays untouched", async () => {
+  const mac = new Device([profile("Mum", primary), profile("Own", own)]);
+  await mac.sync();
+  mac.set({ navCustomization: nav(["mum"]) });
+  await mac.sync();
+  service.docs.delete(mac.key("Own", "nav"));
+  const pc = fresh();
+  await pc.sync();
+  await pc.sync();
+  await mac.sync();
+  for (const d of [mac, pc])
+    assert.deepEqual(d.settings("Own").navCustomization, DEFAULT.navCustomization);
+});
+
+both(
+  "what 1.0.54 kept from the account outlives an older document of another profile",
+  async () => {
+    const { mac, pc } = await household(profile("Mum", primary), profile("Kid"));
+    const whole = held(mac, "Kid");
+    const sent = cut(held(mac, "Mum"));
+    await known(mac, "Mum", sent);
+    await known(mac, "Kid", whole);
+    localStorage.setItem(
+      `harbor.tvsettings.v1.${mac.id("Mum")}`,
+      JSON.stringify({ settings: sent }),
+    );
+    mac.live = { ...mac.live, region: "FR", sfxVolume: 34 };
+    mac.render();
+    for (const d of [mac, pc, mac, pc]) await d.sync();
+    for (const d of [mac, pc]) assert.deepEqual([d.live.region, d.live.sfxVolume], ["FR", 34]);
+    for (const name of ["Mum", "Kid"]) assert.equal(held(mac, name).sfxVolume, 34, name);
+  },
+);

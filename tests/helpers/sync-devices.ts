@@ -21,6 +21,9 @@ import type { Settings } from "../../src/lib/settings/types.ts";
 type Service = {
   docs: Map<string, SyncDoc>;
   newestFirst: boolean;
+  /** A pull can't reach it; a push still does. */
+  offline: boolean;
+  pulls: number;
   state: () => SyncDoc[];
   push: (writes: PushWrite[]) => unknown[];
 };
@@ -29,7 +32,11 @@ let clock = 0;
 const service: Service = {
   docs: new Map(),
   newestFirst: false,
+  offline: false,
+  pulls: 0,
   state: () => {
+    service.pulls += 1;
+    if (service.offline) throw new Error("offline");
     const docs = [...service.docs.values()].sort((a, b) => a.at.localeCompare(b.at));
     return structuredClone(service.newestFirst ? docs.reverse() : docs);
   },
@@ -139,6 +146,8 @@ export class Device {
   activeId: string;
   source: { profileId: string; linked: boolean };
   live: Settings;
+  /** SettingsProvider is not up yet. */
+  loading = false;
   /** What it may send: the real gate is one per app, and here two devices share it. */
   private pulled: string[] = [];
 
@@ -170,14 +179,13 @@ export class Device {
       read: () => this.profiles,
       apply: (plan: RosterApply) => this.adopt(plan.replaceWith),
     });
-    configureLayoutStore(
-      liveLayoutStore({
-        source: () => this.source,
-        switchTo: (id, linked) => this.switchTo(id, linked),
-        read: () => this.live,
-        write: (patch) => void (this.live = { ...this.live, ...patch }),
-      }),
-    );
+    const settings = liveLayoutStore({
+      source: () => this.source,
+      switchTo: (id, linked) => this.switchTo(id, linked),
+      read: () => this.live,
+      write: (patch) => void (this.live = { ...this.live, ...patch }),
+    });
+    configureLayoutStore(this.loading ? null : settings);
     return this;
   }
 
@@ -237,7 +245,7 @@ export class Device {
   edit(id: string, patch: Partial<LocalProfileLike>) {
     this.on();
     this.profiles = this.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p));
-    if (patch.settingsLinked !== undefined) markLinkChanged(id, patch.settingsLinked);
+    if (patch.settingsLinked !== undefined) markLinkChanged(id);
     markSectionDirty("profiles");
     this.render();
     return this;
@@ -274,6 +282,14 @@ export class Device {
     this.render();
   }
 
+  /** One push, and what came of it. */
+  async pushOnce() {
+    this.on();
+    const outcome = await runPush();
+    this.render();
+    return outcome;
+  }
+
   /** The settings `name` has on this device. */
   settings(name: string): Settings {
     this.use(name);
@@ -306,4 +322,5 @@ export function writeAlone(on: Device, name: string, value: unknown, section = "
 export function newAccount(newestFirst: boolean): void {
   service.docs.clear();
   service.newestFirst = newestFirst;
+  service.offline = false;
 }

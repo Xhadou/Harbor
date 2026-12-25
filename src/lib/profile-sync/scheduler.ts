@@ -33,6 +33,8 @@ let pullTimer = 0;
 let lastPushAt = 0;
 let pullFailures = 0;
 let pushFailures = 0;
+/** Pushes in a row that left no less waiting than there was. */
+let pushesStuck = 0;
 /** The earliest the next push may start after one could not reach the server. */
 let retryAt = 0;
 /** A timed pull came due while the window was hidden; it is made up on showing. */
@@ -58,6 +60,18 @@ export function scheduleFlush(delay = DEBOUNCE_MS): void {
   flushTimer = window.setTimeout(() => void flush(), wait);
 }
 
+/**
+ * One push holds only so much, and a refused change is to be sent again. The next follows soon as
+ * long as fewer are waiting each time; otherwise further apart, as when the server can't be reached.
+ */
+function sendTheRest(before: number): void {
+  const left = queueSize();
+  pushesStuck = left < before ? 0 : pushesStuck + 1;
+  if (left === 0) return;
+  const wait = PUSH_RETRY_MS * 2 ** Math.min(pushesStuck - 2, 8);
+  scheduleFlush(pushesStuck < 2 ? DEBOUNCE_MS : Math.min(wait, PUSH_RETRY_MAX_MS));
+}
+
 async function flush(): Promise<void> {
   if (busy) {
     scheduleFlush(1000);
@@ -69,11 +83,13 @@ async function flush(): Promise<void> {
 
 async function push(): Promise<void> {
   busy = true;
+  const waiting = queueSize();
   try {
     const outcome = await runPush();
     if (outcome.ok) {
       lastPushAt = Date.now();
       clearPushBackoff();
+      if (outcome.accepted + outcome.rejected > 0) sendTheRest(waiting);
     } else if (outcome.reason === "network") {
       const retry = Math.min(PUSH_RETRY_MS * 2 ** pushFailures, PUSH_RETRY_MAX_MS);
       retryAt = Date.now() + retry;

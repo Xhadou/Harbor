@@ -56,7 +56,9 @@ export function repairSettings(
   } catch {
     return null;
   }
-  if (!isFields(last) || Object.keys(last).length === 0) return null;
+  // No copy here, so another device cut it: this one's are whole.
+  if (!isFields(last) || Object.keys(last).length === 0)
+    return seen && cutShort(doc, mine) ? {} : null;
   const base = last;
   const sentLast = agreed(base);
   // A change waits to be sent, or the account holds what this device wrongly sent.

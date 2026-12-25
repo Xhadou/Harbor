@@ -1006,7 +1006,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       updateNuvioProfile(slot, nuvioPatch);
       return;
     }
-    if (patch.settingsLinked !== undefined) markLinkChanged(id, patch.settingsLinked);
+    if (patch.settingsLinked !== undefined) markLinkChanged(id);
     // Whoever puts a PIN on the profile that is on has just typed it.
     const before = profilesRef.current.find((p) => p.id === id);
     if (

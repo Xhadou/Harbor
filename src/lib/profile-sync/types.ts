@@ -40,8 +40,9 @@ export type SectionKey = ProfileSectionKey | AccountSectionKey;
 export const ACCOUNT_SCOPE = "account";
 
 /**
- * rev is the ONLY ordering authority. It is server-assigned, monotonic, per section.
- * `at` is a server-stamped display string for "changed 2 minutes ago" and nothing else.
+ * rev orders the versions of one document. It is server-assigned, monotonic, per section.
+ * `at` is when the server stored it, by the server's clock. It says which of several documents was
+ * written last, where profiles sharing their settings each have one (applyOrder in engine.ts).
  * Never sort, compare or merge on a client clock: an Android TV with a dead RTC would
  * then win every merge forever, invisibly, with no way for the user to recover.
  */
@@ -105,8 +106,6 @@ export type SectionAdapter = {
   agreed?: (profileId: string, value: unknown) => void;
   /** The profiles whose section is one and the same as this one's, itself included. */
   sharedWith?: (profileId: string) => string[];
-  /** Whether the account's value misses much of what the section holds (settings-repair.ts). */
-  cutShort?: (profileId: string, value: unknown) => boolean;
   /** The server stored this value as it was sent. */
   accepted?: (profileId: string, value: unknown) => void;
   /**
