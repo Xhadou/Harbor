@@ -28,10 +28,10 @@ struct PlayerBars: View {
                     HStack(alignment: .bottom, spacing: 20) { FilmName(model: model); Spacer(minLength: stands.inRow ? beside + 12 : 0); if !panel { buttons.onGeometryChange(for: CGFloat.self, of: \.size.width) { foot.buttons = $0 }.transition(.opacity) } }.opacity(sliding ? 0 : 1)
                     FilmLine(model: model, sliding: $sliding).onGeometryChange(for: CGFloat.self, of: \.size.height) { foot.row = $0 + 6 + Self.low }
                 }
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { foot.height = $0 + Self.low }
+                .onGeometryChange(for: BarsFoot.self) { [panel] in BarsFoot(height: $0.size.height + Self.low, beside: panel) } action: { foot.height = $0.height; foot.beside = $0.beside }
             }
             .padding(.leading, 60).padding(.trailing, panel ? PlayerPanel.width + 82 : 60).padding(.top, 20).padding(.bottom, Self.low)
-            middle.position(stands.at).opacity(sliding ? 0 : 1)
+            if stands.play > 0 { middle.position(stands.at).opacity(sliding ? 0 : 1).transition(.opacity) }
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: sliding)
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: stands)

@@ -6,6 +6,7 @@
 // Words the bundled lists bring along come from native-lists.mjs.
 //
 // Words the current app doesn't have go in macos/Harbor/Strings/own.json as { key: { de: "…", … } }.
+// "de!" there stands also where the current app has a word.
 // --check writes nothing, and fails when a table is out of date or a translation is missing.
 // --golden also writes what the TypeScript answers, for WordsTests.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -70,7 +71,7 @@ for (const code of codes) {
     for (const k of [key, ...FORMS.map((f) => `${key}#${f}`)]) {
       // A table that repeats the English words has no translation yet.
       const theirs = tables[code][k] === key ? undefined : tables[code][k];
-      const said = theirs ?? own[k]?.[code] ?? tables[code][k];
+      const said = own[k]?.[`${code}!`] ?? theirs ?? own[k]?.[code] ?? tables[code][k];
       if (said === undefined) continue;
       // Some locale files repeat the form's mark at the end of the words.
       const value = said.replace(/#(one|few|many)$/, "");

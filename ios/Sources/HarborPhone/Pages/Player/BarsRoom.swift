@@ -1,9 +1,17 @@
-import CoreGraphics
+import CoreText
 import HarborKit
 import UIKit
 
 /// How far up the foot of the controls reaches, its row over the line, and how wide the buttons in that are.
-struct BarsFoot: Equatable { var height: CGFloat = 118, row: CGFloat = 68, buttons: CGFloat = 150 }
+struct BarsFoot: Equatable {
+    var height: CGFloat = 118, row: CGFloat = 68, buttons: CGFloat = 150
+    /// Measured beside a panel, where the buttons are gone.
+    var beside = false
+
+    /// Its height when a panel has just come and it isn't measured anew: only a name stands where the buttons were. Without
+    /// this the buttons in the middle would go for lack of room and come back.
+    func height(beside panel: Bool) -> CGFloat { panel && !beside ? max(row, height - 26) : height }
+}
 
 /// Where everything stands while the controls are up, so that nothing lies on anything: the buttons in the middle
 /// halfway between the top row and the foot, and out of the way of the subtitles, two lines of them at least. Where all of it doesn't
@@ -88,6 +96,21 @@ extension BarsRoom {
     /// One line of subtitles: mpv reckons with 720 lines to the screen.
     static func line(_ size: Double, _ height: CGFloat) -> CGFloat { min(128, max(12.8, size)) / 720 * height }
 
+    /// What an open panel leaves of the screen for the words, around the middle of the buttons there. A phone too small for
+    /// that has no camera at its side either: there they go nearer to both edges.
+    static func beside(_ size: CGSize) -> ClosedRange<CGFloat> {
+        let to = size.width - PlayerPanel.width - 82
+        return to - side >= 220 ? side...to : 16...max(16, to + 26)
+    }
+
+    /// The words keep the size they had before the panel came. Where there is no room for that, the buttons in the middle go.
+    func keeping(_ size: Double) -> BarsRoom {
+        guard shrink < size else { return self }
+        var r = self
+        r.shrink = size; r.play = 0; r.skip = 0
+        return r
+    }
+
     /// What is said now, and what its lines depend on.
     struct Cue: Equatable {
         let text: String, look: SubtitleLook, wide: CGFloat, height: CGFloat
@@ -97,8 +120,8 @@ extension BarsRoom {
             // One with places of its own stays in them, and can say much more than stands at the foot.
             text = model.styledSubtitle ? "" : s.subtitleText
             look = model.subtitleLook; height = size.height
-            // Words stay inside the picture.
-            wide = shape > 0 && !model.fills ? min(size.width, size.height * shape) : size.width
+            // Words stay inside the picture, and beside a panel (LinesBeside), with mpv's margin at each side.
+            wide = model.panel != nil ? BarsRoom.beside(size).upperBound - BarsRoom.beside(size).lowerBound + 50 / 720 * size.height : shape > 0 && !model.fills ? min(size.width, size.height * shape) : size.width
         }
 
         /// As large as the viewer wants it.
@@ -117,19 +140,45 @@ extension BarsRoom {
     /// Broken where they are too long for the picture, which keeps mpv's 25 of its 720 lines free at each side.
     static func lines(_ text: String, _ look: SubtitleLook, _ size: CGSize) -> Int {
         guard !text.isEmpty, size.width > 0, size.height > 0 else { return 0 }
-        let plain = UIFont(name: look.family, size: 100) ?? UIFont(name: "Helvetica Neue", size: 100) ?? .systemFont(ofSize: 100)
-        let face = look.bold ? plain.fontDescriptor.withSymbolicTraits(.traitBold).map { UIFont(descriptor: $0, size: 100) } ?? plain : plain
+        return WordWidths(text, look, size.height).lines(in: size.width - 50 / 720 * size.height)
+    }
+}
+
+/// How wide each word of a subtitle is, and how its lines break by that.
+struct WordWidths {
+    /// By the lines it has of itself.
+    private let parts: [[CGFloat]], gap: CGFloat
+    var own: Int { parts.count }
+
+    /// `height`: the screen's. `shrink`: how much smaller than the viewer wants them they are.
+    init(_ text: String, _ look: SubtitleLook, _ height: CGFloat, shrink: Double = 1) {
         // A line's height is what the size says, from the top of the letters to their foot.
-        let font = face.withSize(line(look.size, size.height) / (face.ascender - face.descender) * 100), room = size.width - 50 / 720 * size.height
-        return text.split(separator: "\n").reduce(0) { sum, part in
+        let face = SubtitleFace(look), font = CTFontCreateCopyWithAttributes(face.font, BarsRoom.line(look.size, height) * shrink / face.line, nil, nil), apart = look.spacing / 720 * height
+        func wide(_ s: String) -> CGFloat { (s as NSString).size(withAttributes: [.font: font]).width + apart * CGFloat(s.count) }
+        parts = text.split(separator: "\n").map { $0.split(separator: " ").map { wide(String($0)) } }
+        gap = wide(" ")
+    }
+
+    func lines(in room: CGFloat) -> Int {
+        guard room > 0 else { return own }
+        return parts.reduce(0) { sum, part in
             var here = 1, taken: CGFloat = 0
-            for word in part.split(separator: " ") {
-                let w = (String(word) as NSString).size(withAttributes: [.font: font]).width, gap = (" " as NSString).size(withAttributes: [.font: font]).width
+            for w in part {
                 if taken > 0, taken + gap + w > room { here += 1; taken = w } else { taken += (taken > 0 ? gap : 0) + w }
                 // Letters without spaces between words break anywhere.
                 if taken > room { here += Int(taken / room); taken = taken.truncatingRemainder(dividingBy: room) }
             }
             return sum + here
         }
+    }
+
+    /// The least width that takes no more lines than `room`: broken to that they are about as long as each other, as mpv has them.
+    func even(in room: CGFloat) -> CGFloat {
+        let most = lines(in: room)
+        guard most > own, room > 0 else { return room }
+        var fits = room, short = room / 3
+        while fits - short > 1 { let w = (fits + short) / 2; if lines(in: w) > most { short = w } else { fits = w } }
+        // iOS and this may be a hair apart.
+        return min(room, fits * 1.01 + 1)
     }
 }
