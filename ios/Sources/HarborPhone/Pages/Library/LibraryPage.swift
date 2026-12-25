@@ -32,11 +32,11 @@ private struct LibraryHome: View {
                     if l.id != lines.last?.id { Divider().padding(.leading, size.isAccessibilitySize ? Theme.inset : 60) }
                 }
                 if session.libraryState == .failed, !saved.isEmpty { KeptLine { Task { await session.loadLibrary() } }.padding(.horizontal, Theme.inset).padding(.top, 14).transition(.opacity) }
-                recent(saved, shown, view).padding(.top, 26)
+                VStack(spacing: 0) { recent(saved, shown, view) }.padding(.top, 26)
             }
             .padding(.top, 4).padding(.bottom, 40)
         }
-        .background(Theme.canvas).navigationTitle(tr("Library")).navigationBarTitleDisplayMode(.large)
+        .background(Theme.canvas).navigationTitle(tr("Library")).toolbarTitleDisplayMode(.inlineLarge)
         .animation(Motion.open, value: shown.map(\.id)).animation(Motion.quick, value: session.libraryState)
         .refreshable { await session.loadLibrary() }
         .readsLibrary(session).learnsYears(session, saved, on: view.sort == .year, $learnt)
@@ -189,9 +189,10 @@ enum EntryWords {
         ms.map { Date(timeIntervalSince1970: Double($0) / 1000).formatted(Date.FormatStyle(locale: Locale(identifier: Words.current.language)).day().month(.abbreviated)) }
     }
 
-    /// The line under its name, in the history or on the watchlist.
+    /// The line under its name, in the history or on the watchlist. There a show stands for all of it, and what was
+    /// seen is only its last episode.
     static func line(_ e: LibraryEntry, year: Int?, history: Bool) -> String {
         if history { return TitleLine.joined([e.episode.map { tr("S{s} E{e}", ["s": $0.season, "e": $0.episode]) } ?? (e.isMovie ? tr("Movie") : tr("TV show")), seen(e), day(e.date)]) }
-        return TitleLine.joined([e.isMovie ? tr("Movie") : tr("TV show"), year.map(String.init), seen(e)])
+        return TitleLine.joined([e.isMovie ? tr("Movie") : tr("TV show"), year.map(String.init), e.isMovie || !e.watched ? seen(e) : nil])
     }
 }

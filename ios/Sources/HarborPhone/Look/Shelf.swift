@@ -53,18 +53,20 @@ struct Shelf<Items: RandomAccessCollection, Card: View>: View where Items.Elemen
     var note: String?
     var more: (() -> Void)?
     var gap = Theme.gap
+    /// How high its cards are at least: come up in the middle of a scroll, a row now and then stood at no height, its cards never made.
+    var least: CGFloat?
     let items: Items
     @ViewBuilder let card: (Items.Element) -> Card
 
-    init(_ title: String, note: String? = nil, items: Items, gap: CGFloat = Theme.gap, more: (() -> Void)? = nil, @ViewBuilder card: @escaping (Items.Element) -> Card) {
-        self.title = title; self.note = note; self.items = items; self.gap = gap; self.more = more; self.card = card
+    init(_ title: String, note: String? = nil, items: Items, gap: CGFloat = Theme.gap, least: CGFloat? = nil, more: (() -> Void)? = nil, @ViewBuilder card: @escaping (Items.Element) -> Card) {
+        self.title = title; self.note = note; self.items = items; self.gap = gap; self.least = least; self.more = more; self.card = card
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ShelfHead(title: title, note: note, more: more)
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: gap) { ForEach(items) { card($0) } }.scrollTargetLayout()
+                LazyHStack(alignment: .top, spacing: gap) { ForEach(items) { card($0) } }.scrollTargetLayout().frame(minHeight: least, alignment: .top)
             }
             .contentMargins(.horizontal, Theme.inset, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned(limitBehavior: .never))

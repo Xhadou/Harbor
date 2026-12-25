@@ -6,8 +6,8 @@ enum Theme {
     static let surface = Color(white: 0.11)
     static let elevated = Color(white: 0.16)
     static let ink = Color.white
-    static let inkMuted = Color.white.opacity(0.64)
-    static let inkSubtle = Color.white.opacity(0.42)
+    static let inkMuted = ink(0.64, 0.85)
+    static let inkSubtle = ink(0.42, 0.7)
     static let danger = Color(hex: 0xFF6961)
     /// A switch that is on: Harbor has no accent, and the knob is white.
     static let on = Color(white: 0.5)
@@ -19,6 +19,20 @@ enum Theme {
     static let rows: CGFloat = 32
     static let card: CGFloat = 14
     static let poster: CGFloat = 12
+
+    /// White at this strength, and with Increase Contrast at the other.
+    private static func ink(_ usual: CGFloat, _ strong: CGFloat) -> Color { Color(UIColor { UIColor(white: 1, alpha: $0.accessibilityContrast == .high ? strong : usual) }) }
+}
+
+/// A page's large name. iOS begins it at the bar's margin, a little outside of everything that stands under it.
+@MainActor
+public enum PageNames {
+    public static func lineUp() {
+        let bar = UINavigationBar.appearance(), style = NSMutableParagraphStyle()
+        style.firstLineHeadIndent = Theme.inset - 16
+        style.headIndent = style.firstLineHeadIndent
+        bar.largeTitleTextAttributes = [.paragraphStyle: style]
+    }
 }
 
 /// The system's own springs, under the names the shared files know.
