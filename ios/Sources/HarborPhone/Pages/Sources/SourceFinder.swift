@@ -23,6 +23,8 @@ final class SourceFinder {
     private(set) var stage: Stage
     private(set) var rows: [TableSource] = []
     private(set) var best: String?
+    /// Everybody has answered, and what they said is in the rows: only then can there be none.
+    private(set) var over = false
     /// Why the source pressed last can't be opened.
     var trouble: String?
     /// The same in words, of one that was to be saved.
@@ -43,6 +45,7 @@ final class SourceFinder {
     /// Runs until every addon has answered. `plays`: what starts by itself, where something is to.
     func search(_ app: AppModel, plays: (ScoredStream, [ScoredStream]) -> Void = { _, _ in }) async {
         let again = turn > 0, auto = again ? nil : request.auto
+        over = false
         if again { show(.list) }
         // Watched here and not by the list, which isn't there while something is looked for.
         let left = Task { for await up in Observations({ self.desk.gaveUp }) where up { change(app, asked: true); show(.list); break } }
@@ -58,6 +61,7 @@ final class SourceFinder {
         guard !Task.isCancelled else { return }
         if !again, !request.download { app.extras.debrids.prepare(desk.found.playable, for: filled) }
         change(app, asked: false)
+        over = true
         let saved = app.extras.downloads.saved(title: request.title.id, video: request.videoId) != nil
         show(Self.ends(raw: desk.found.raw, saved: saved, findsNothing: app.findsNothing, mayAdd: app.mayAddAddons))
     }

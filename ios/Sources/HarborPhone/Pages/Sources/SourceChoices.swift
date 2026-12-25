@@ -41,13 +41,13 @@ private struct SourceRows: View {
                     Section { ForEach(finder.rows) { s in row(s) } } footer: { if !desk.done { waiting } }
                         .listRowBackground(Color.white.opacity(0.07))
                     SourceFailures(finder: finder)
-                } else if !desk.done, finder.state.all.isEmpty { SourcesWaiting() }
+                } else if !finder.over, finder.state.all.isEmpty { SourcesWaiting() }
             }
         }
         .listStyle(.insetGrouped).scrollContentBackground(.hidden).contentMargins(.top, 6, for: .scrollContent)
         .refreshable { finder.turn += 1 }
         .overlay {
-            if finder.stage == .nobody { AddSource(finder: finder) } else if desk.done, finder.rows.isEmpty, saved == nil { SourcesNone(finder: finder) }
+            if finder.stage == .nobody { AddSource(finder: finder) } else if finder.over, finder.rows.isEmpty, saved == nil { SourcesNone(finder: finder) }
         }
         // Rows that come while somebody reads further down go under the others, and to their place at the top again.
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, down in

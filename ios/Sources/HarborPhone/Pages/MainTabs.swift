@@ -8,7 +8,8 @@ struct MainTabs: View {
     /// The film whose page is up. One in the small window has none, and runs on: only the player ends it.
     @State private var film: PlaybackRequest?
     @Environment(\.scenePhase) private var phase
-    @Environment(\.verticalSizeClass) private var upright
+    /// The page a film came out of has stood again for a moment.
+    @State private var rests = true
 
     var body: some View {
         let places = Set(app.places)
@@ -30,6 +31,10 @@ struct MainTabs: View {
             if let film { PlayerPage(request: film, leaves: !app.playerCovers) { still { self.film = nil } }.environment(app) }
         }
         .onChange(of: phase) { _, now in if now == .active { Task { await app.extras.ahead.returned() } } }
+        .task(id: film == nil) {
+            guard film == nil else { return rests = false }
+            if !rests, (try? await Task.sleep(for: .milliseconds(450))) != nil { rests = true }
+        }
         .onChange(of: app.playerCovers ? app.playback : nil, initial: true) { _, r in if let r { still { film = r } } }
     }
 
@@ -43,8 +48,8 @@ struct MainTabs: View {
     /// The model lays the sources over its pages; that is the only one of them it keeps itself here.
     private var sources: Binding<OpenSources?> {
         Binding {
-            // After a film they wait till the phone stands again: come up lying, they fill the page and nothing closes them.
-            guard film == nil, upright != .compact, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
+            // After a film they wait a moment: coming up as its page goes, they filled the screen, with nothing to close them.
+            guard film == nil, rests, !app.playerCovers, let top = app.pages.last, case .sources(let r) = top.page else { return nil }
             return OpenSources(id: top.id, request: r)
         } set: { if $0 == nil, !app.playerCovers, app.pages.last?.isSources == true { app.back() } }
     }
