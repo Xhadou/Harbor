@@ -75,7 +75,7 @@ private struct Prize: View {
         }
         if lists == nil {
             let award = award
-            lists = Sifted(await awards.history(award).map { [$0] }) { g in try await g.first?.open(award, check).map { [$0] } ?? [] }
+            lists = Sifted(await awards.history(award).filter { !$0.winners.isEmpty }.map { [$0] }) { g in try await g.first?.open(award, check).map { [$0] } ?? [] }
         }
         guard !Task.isCancelled else { return }
         goOn()
@@ -90,12 +90,12 @@ private struct Prize: View {
         if award.isAnime || tab == .list { lists?.more(until: .max) }
     }
 
-    /// None at all, or none that isn't held.
-    private var nothing: some View { held.isEmpty ? Nothing(symbol: "laurel.leading", title: tr("No winners are catalogued for this award yet.")) : Nothing(symbol: "lock", title: tr("Locked by this profile's PIN")) }
+    /// None but held ones, or none on record.
+    private func nothing(held: Bool) -> some View { held ? Nothing(symbol: "lock", title: tr("Locked by this profile's PIN")) : Nothing(symbol: "laurel.leading", title: tr("No winners are catalogued for this award yet.")) }
 
     @ViewBuilder private var gallery: some View {
         let done = sifted?.done ?? false, stuck = sifted?.stuck ?? false
-        if done, films.isEmpty { nothing } else {
+        if done, films.isEmpty { nothing(held: sifted?.holdsAll == true) } else {
             VStack(alignment: .leading, spacing: 12) {
                 ShelfHead(title: tr("Winning films & shows"), more: whole || done && films.count <= few ? nil : { showAll() })
                 TitleWall(id: "films", items: whole ? films : Array(films.prefix(few)), going: whole ? !done : !done && films.count < few, stuck: stuck, goesOn: { if whole || stuck { goOn() } })
@@ -129,7 +129,7 @@ private struct Prize: View {
 
     @ViewBuilder private var list: some View {
         let groups = AwardHistory.filtered(history, decade: decade.flatMap(Int.init), text: "")
-        if groups.isEmpty, lists?.done == true { nothing }
+        if groups.isEmpty, lists?.done == true { nothing(held: lists?.holdsAll == true) }
         ForEach(groups) { g in
             VStack(alignment: .leading, spacing: 0) {
                 ShelfHead(title: Words.current.text(g.category.name)).padding(.bottom, 6)

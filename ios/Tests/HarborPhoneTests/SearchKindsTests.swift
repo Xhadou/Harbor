@@ -48,8 +48,9 @@ struct SearchKindsTests {
         // Of these there are only films.
         #expect(Set(ids([])).subtracting(ids([.movies])) == ["Horror", "Romance", "Thriller", "History", "Music", "black-and-white"])
         #expect(ids([.movies, .shows]) == ["anime"] && ids([.movies, .shows, .anime]).isEmpty)
-        #expect(ids([.anime], key: false).contains("catalogs"))
-        #expect(!ids([.movies], key: false).contains("catalogs") && !ids([.shows], key: false).contains("catalogs"))
+        // Its lists are of all three.
+        #expect(ids([], key: false).contains("catalogs") && ids([.library], key: false).contains("catalogs"))
+        for held in [.movies, .shows, .anime] as [Place] { #expect(!ids([held], key: false).contains("catalogs"), "\(held)") }
         #expect(ids([.movies], key: false).contains("Action") && !ids([.movies], key: false).contains("black-and-white"))
     }
 
@@ -293,6 +294,23 @@ struct KindPicturesTests {
         #expect(p.chosen["a"]?.title == "there")
     }
 
+    /// Two tiles want the same film while TMDB is away for a moment: it is the first time for each of them.
+    @Test func aShortFaultCostsNoTileItsBestTitle() async {
+        let f = folder(), store = MemoryStore(), kinds = ["a", "b"].map(kind)
+        defer { try? FileManager.default.removeItem(at: f) }
+        var down = true
+        let lists = ["a": [t("Best"), t("Second")], "b": [t("Best"), t("Lesser")]]
+        let p = KindPictures(rules: "all", store: store, folder: f, find: { lists[$0.id] ?? [] }, art: { t in
+            if down, t.name == "Best" { throw BrowseFailure.unreachable }
+            return .init(url: "\(t.name).jpg", whole: true)
+        }, image: { _ in Self.picture() })
+        await p.fill(kinds)
+        #expect(p.chosen.isEmpty && store.keys.isEmpty)
+        down = false
+        await p.fill(kinds)
+        #expect(p.chosen.mapValues(\.title) == ["a": "best", "b": "lesser"])
+    }
+
     @Test func settingsClearsThemWithTheOtherPictures() {
         #expect(Set(KeptCache.pictures.places.map(\.lastPathComponent)).isSuperset(of: ["kind-pictures", "kinds"]))
     }
@@ -336,13 +354,45 @@ struct HeldTests {
     @Test func pagesOfAHeldPlaceAreLeft() {
         let way = Way(), film = Step(what: .page(.title(TitleRef(id: "tt1", type: "movie", name: "Film"))))
         let row = Step(what: .page(.list(.row(.movies, key: "black-and-white", title: "In Black and White")))), anime = Step(what: .place(.anime)), drama = Step(what: .page(.list(.filter(.genre(id: 18, name: "Drama"), kind: "movie"))))
-        way.steps = [.search: [drama, row, film], .discover: [anime], .home: [film]]
+        let saga = Step(what: .page(.saga(Saga(id: 7, name: "Dune Collection"))))
+        way.steps = [.search: [drama, row, film], .discover: [anime], .home: [film], .library: [Step(what: .place(.collections)), saga, film]]
         way.leave([.shows])
-        #expect(way.steps[.search] == [drama, row, film] && way.steps[.discover] == [anime])
+        #expect(way.steps[.search] == [drama, row, film] && way.steps[.discover] == [anime] && way.steps[.library]?.count == 3)
         way.leave([.movies, .anime])
         #expect(way.steps[.search] == [drama])
         #expect(way.steps[.discover] == [])
         #expect(way.steps[.home] == [film])
+        #expect(way.steps[.library]?.map(\.what) == [.place(.collections)])
+    }
+
+    @Test func aTileCountsWhatIsOpen() {
+        let both = TitleCollection(id: "c", name: "Mine", items: [item("a"), item("S", "series"), item("b")]), empty = TitleCollection(id: "e", name: "New", items: [])
+        #expect(OwnTile.note(both, []) == titleCount(3) && OwnTile.note(both, [.shows]) == titleCount(2) && OwnTile.note(both, [.movies]) == titleCount(1))
+        #expect(OwnTile.note(both, [.movies, .shows]) == tr("Locked by this profile's PIN"))
+        #expect(OwnTile.note(empty, [.movies, .shows]) == titleCount(0))
+    }
+
+    /// With Anime held a studio's page has the first title that may be shown and has a picture, from whichever row.
+    @Test func theHeadPictureIsOfAnOpenTitle() {
+        func row(_ key: String, _ items: [TitleRef]) -> FeedModel.Row {
+            var r = FeedModel.Row(BrowseRow(key: key, title: key, items: []))
+            r.items = items
+            return r
+        }
+        func t(_ id: String, _ type: String = "movie", _ picture: String? = "p") -> TitleRef { TitleRef(id: id, type: type, name: id, background: picture) }
+        let rows = [row("a", []), row("b", [t("kitsu:1", "series"), t("bare", "movie", nil)]), row("c", [t("show", "series"), t("film")])]
+        #expect(FilterPage.pictured(rows, [.anime])?.id == "show")
+        #expect(FilterPage.pictured(rows, [.anime, .shows])?.id == "film")
+        #expect(FilterPage.pictured(rows, [.anime, .shows, .movies]) == nil && FilterPage.pictured([], [.anime]) == nil)
+    }
+
+    /// A PIN is named only where it is what keeps the winners back.
+    @Test func aPrizeWithoutWinnersIsntCalledLocked() async {
+        let none = Sifted<Int>([]) { $0 }, bare = Sifted<Int>([[]]) { $0 }, held = Sifted([[1], [2]]) { _ in [] }, some = Sifted([[1], [2]]) { $0.filter { $0 == 2 } }
+        #expect(!held.holdsAll)
+        for l in [none, bare, held, some] { await l.more(until: .max).value }
+        #expect(none.done && bare.done && held.done && some.done)
+        #expect(held.holdsAll && !none.holdsAll && !bare.holdsAll && !some.holdsAll)
     }
 
     /// In the editor what is held isn't seen, and nothing done there moves or removes it.
@@ -391,7 +441,8 @@ struct HeldTests {
     }
 
     /// A prize's full list: whole categories go, and with Anime held whoever can't be asked about.
-    @Test(.enabled(if: FileManager.default.fileExists(atPath: DiscoverTests.inApp.deletingLastPathComponent().path))) func aPrizesListHasNothingHeld() async throws {
+    @Test func aPrizesListHasNothingHeld() async throws {
+        try #require(FileManager.default.fileExists(atPath: DiscoverTests.inApp.path), "The app's lists aren't beside the tests")
         let lists = BundledLists(BundledFiles(folder: DiscoverTests.inApp))
         let prizes = await lists.awards()
         let oscars = try #require(prizes.first), anime = try #require(await lists.animeAwards().first)

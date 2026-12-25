@@ -89,7 +89,10 @@ struct CollectionEditor: View {
             .onMove { held.items.move($0, to: $1, behind: locked) }
             .onDelete { held.items.remove($0, behind: locked) }
             if open.count > 1 { Toggle(tr("Number the titles"), isOn: $held.numbered) }
-        } header: { Text(tr("Titles")) } footer: { if full { Text(tr("{n} / {max} titles", ["n": held.items.count, "max": MyCollections.mostItems])) } }
+        } header: { Text(tr("Titles")) } footer: {
+            // Where some aren't shown, no number is said that can't be counted here.
+            if full { Text(open.count < held.items.count ? CollectionWords.why(.full) : tr("{n} / {max} titles", ["n": held.items.count, "max": MyCollections.mostItems])) }
+        }
     }
 
     private func save() {

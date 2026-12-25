@@ -217,11 +217,14 @@ final class Sifted<T: Sendable> {
     private(set) var done = false
     /// The next piece couldn't be; asked for more, it is tried again.
     private(set) var stuck = false
+    /// There was something, and none of it may be shown.
+    var holdsAll: Bool { done && shown.isEmpty && !wasEmpty }
+    private let wasEmpty: Bool
     @ObservationIgnored private var rest: ArraySlice<[T]>
     @ObservationIgnored private let sift: @MainActor ([T]) async throws -> [T]
     @ObservationIgnored private var running: Task<Void, Never>?
 
-    init(_ pieces: [[T]], sift: @escaping @MainActor ([T]) async throws -> [T]) { rest = pieces[...]; self.sift = sift }
+    init(_ pieces: [[T]], sift: @escaping @MainActor ([T]) async throws -> [T]) { rest = pieces[...]; wasEmpty = pieces.allSatisfy(\.isEmpty); self.sift = sift }
 
     /// Goes on until there are so many. Asked again meanwhile, it is the same asking.
     @discardableResult
