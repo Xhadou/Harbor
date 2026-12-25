@@ -10,6 +10,7 @@ import UIKit
 /// iOS asks which ways up are allowed; a film lies down, a trailer may, the rest of the app stands.
 final class Turning: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        NoticeDoor.shared.begin()
         NotificationCenter.default.addObserver(self, selector: #selector(connects), name: UIScene.willConnectNotification, object: nil)
         return true
     }

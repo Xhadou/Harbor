@@ -34,6 +34,8 @@ public struct SigninEntry: Hashable, Sendable {
     public var v: String?
     /// Taken out here because its token was refused, not signed out of by anybody. Said on this device alone.
     var lost = false
+    /// Whose it was, while it is lost.
+    var name: String?
 
     public init(t: Int, v: String?) { self.t = t; self.v = v }
 }

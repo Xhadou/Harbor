@@ -19,7 +19,8 @@ extension AppModel {
         var connections: [Tracker: Connection] = [:]
         for t in Tracker.allCases {
             let session = await trackers.session(p.syncId, t)
-            connections[t] = Connection(own: await trackers.source(p.syncId, t.key) == "own", connected: session != nil, name: session?.username, since: await trackers.since(p.syncId, t))
+            connections[t] = Connection(own: await trackers.source(p.syncId, t.key) == "own", connected: session != nil, name: session?.username, since: await trackers.since(p.syncId, t),
+                                        lost: await trackers.isLost(p.syncId, t))
         }
         var keys: [String: KeyState] = [:]
         for field in keyFields {
@@ -32,11 +33,12 @@ extension AppModel {
         keys[SportsKey.key] = KeyState(own: !borrowed, value: sports.isEmpty ? nil : sports, primaryHas: false)
         let user = await vault.stremioLogin(holder(p))?.user
         let home = await vault.home(p.syncId), anime = await vault.anime(p.syncId)
+        let arrived = await trackers.arrived
         guard active?.syncId == p.syncId else { return }
-        let came = connections.contains { $0.value.connected && center.connections[$0.key]?.connected != true }
+        let came = arrived != watching.arrived || connections.contains { $0.value.connected && center.connections[$0.key]?.connected != true }
         if center.connections != connections { center.connections = connections }
         // What waited for a sign-in that wasn't taken any more.
-        if came { watching.send() }
+        if came { watching.arrived = arrived; watching.sendAgain() }
         if center.keys != keys { center.keys = keys }
         if center.stremioUser != user { center.stremioUser = user }
         if center.homeDoc != home { center.homeDoc = home }
@@ -111,9 +113,9 @@ extension AppModel {
             watching.forget(profile: id)
             extras.trackerRows.forget(profile: id)
             SportsStores(store, profile: id).forget()
-            store.remove("sharedPin.\(id)")
+            pins.forget(id)
+            store.remove(CurfewCount.key(id))
             store.remove(Self.entrySound(id))
-            store.remove("sharedPin.\(PinStore.parent(id))")
             pinGuard.forget(id, parent: true)
             try? FileManager.default.removeItem(at: HomeContent.file(id))
             #if os(iOS)
@@ -132,16 +134,20 @@ extension AppModel {
     func hasAnyPin(_ p: Profile) -> Bool { hasPin(p) || hasParentPin(p) }
 
     func setPin(_ p: Profile, _ pin: String) async {
-        guard p.kid else { return await keepPin(p, pins.set(p.syncId, pin)) }
-        let parent = pins.set(PinStore.parent(p.syncId), pin)
-        await keepKidPins(p, parent: parent, own: hasPin(p) ? pins.keep(p.syncId, hash: parent.hash) : nil)
+        guard p.kid else { pins.set(p.syncId, pin); return await keepPin(p) }
+        let parent = pins.set(PinStore.parent(p.syncId), pin), own = hasPin(p)
+        if own { pins.keep(p.syncId, hash: parent.hash) }
+        await keepKidPins(p, parent: true, own: own)
     }
 
     func clearPin(_ p: Profile) async {
         pinGuard.forget(p.syncId)
         pinGuard.forget(p.syncId, parent: true)
-        guard p.kid else { return await keepPin(p, pins.clear(p.syncId)) }
-        await keepKidPins(p, parent: pins.clear(PinStore.parent(p.syncId)), own: hasPin(p) ? pins.clear(p.syncId) : nil)
+        guard p.kid else { pins.clear(p.syncId); return await keepPin(p) }
+        let own = hasPin(p)
+        pins.clear(PinStore.parent(p.syncId))
+        if own { pins.clear(p.syncId) }
+        await keepKidPins(p, parent: true, own: own)
     }
 
     /// Whether a child's PIN is asked for on the way in too.
@@ -149,21 +155,46 @@ extension AppModel {
         let parent = PinStore.parent(p.syncId)
         guard on != hasPin(p), let hash = (pins.entry(parent) ?? pins.entry(p.syncId))?.hash else { return }
         // A PIN from before the profile became a child's is the parent's from now on.
-        let kept = pins.has(parent) ? nil : pins.keep(parent, hash: hash)
-        await keepKidPins(p, parent: kept, own: pins.keep(p.syncId, hash: on ? hash : nil))
+        let had = pins.has(parent)
+        if !had { pins.keep(parent, hash: hash) }
+        pins.keep(p.syncId, hash: on ? hash : nil)
+        await keepKidPins(p, parent: !had, own: true)
     }
 
-    private func keepKidPins(_ p: Profile, parent: SharedPin?, own: SharedPin?) async {
+    private func keepKidPins(_ p: Profile, parent: Bool, own: Bool) async {
+        if parent { pins.owe(PinStore.parent(p.syncId)) }
+        if own { pins.owe(p.syncId) }
         center.pinsChanged += 1
-        do { _ = try await vault.writeKidPins(p.syncId, parent: parent, own: own) } catch {
-            center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true)
-        }
+        if await !sendPins(p) { await watching.settled() }
     }
 
-    private func keepPin(_ p: Profile, _ pin: SharedPin) async {
+    private func keepPin(_ p: Profile) async {
         if p.syncId == active?.syncId { center.unlocked = p.syncId }
+        pins.owe(p.syncId)
         center.pinsChanged += 1
-        do { _ = try await vault.writePin(p.syncId, pin) } catch { center.say(tr("Couldn't reach Harbor. Check your connection and try again."), bad: true) }
+        if await !sendPins(p) { await watching.settled() }
+    }
+
+    /// Whose PINs have still to reach their vaults. None while the vault is locked or off: they go once there is a key.
+    func pinsWaiting() async -> [Profile] {
+        guard await vault.status() == .ready else { return [] }
+        return profiles.filter { pins.owed($0.syncId) != nil || pins.owed(PinStore.parent($0.syncId)) != nil }
+    }
+
+    /// Sends them. True when nothing is left.
+    func sendPins() async -> Bool {
+        var through = true
+        for p in await pinsWaiting() where await !sendPins(p) { through = false }
+        return through
+    }
+
+    private func sendPins(_ p: Profile) async -> Bool {
+        let id = p.syncId, parent = pins.owed(PinStore.parent(id)), own = pins.owed(id)
+        // A newer one of another device's stays as it is there, and comes here with the next read.
+        guard (try? await vault.writeKidPins(id, parent: parent, own: own)) == true else { return false }
+        if let parent { pins.sent(PinStore.parent(id), parent) }
+        if let own { pins.sent(id, own) }
+        return true
     }
 
     /// Checks a typed PIN against the wait the wrong tries have earned.

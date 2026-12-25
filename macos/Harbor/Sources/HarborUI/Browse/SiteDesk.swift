@@ -78,9 +78,9 @@ final class SiteDesk {
     }
 
     /// A tick set or taken back by hand.
-    func ticked(_ m: Meta, _ episodes: [SeasonEpisode], _ on: Bool) {
-        guard publicMetaState.connected, let p = app.active else { return }
-        let site = publicMeta
+    func ticked(_ m: Meta, _ episodes: [SeasonEpisode], _ on: Bool, _ w: Presser) {
+        guard w.publicMeta else { return }
+        let site = publicMeta, p = w.profile
         Task { await site.mark(p.syncId, m, episodes: episodes, watched: on) }
     }
 }

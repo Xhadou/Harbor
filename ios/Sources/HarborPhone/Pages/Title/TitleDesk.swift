@@ -76,6 +76,9 @@ final class TitleDesk {
         }
     }
 
+    /// Many pages may be open: only the one in sight looks again at once, the others as they are come back to (`open`).
+    func filmOver(_ app: AppModel, seen: Bool) { if seen { again(app) } }
+
     func act(_ app: AppModel) -> MainAct {
         let today = app.browse?.browsing.clock.today ?? ""
         return MainAct(film: title.ref.isMovie, episode: title.opening?.episode, begun: title.begun,

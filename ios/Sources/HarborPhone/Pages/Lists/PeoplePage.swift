@@ -43,7 +43,7 @@ private struct PeopleList: View {
         .navigationTitle(tr("Top People")).navigationBarTitleDisplayMode(.inline)
         .searchable(text: $people.filter.text, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search people")).autocorrectionDisabled()
         .toolbar { ToolbarItem(placement: .topBarTrailing) { choices } }
-        .refreshable { await people.load(again: true) }
+        .refreshes { await people.load(again: true) }
         .task(id: "\(people.source)|\(people.department)|\(ObjectIdentifier(people))") { await people.load() }
         // A search from another time is over; one typed here stays when a person was opened.
         .onAppear { if !opened { opened = true; people.filter.text = "" } }

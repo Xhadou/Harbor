@@ -70,6 +70,9 @@ struct Connection: Equatable {
     var name: String?
     /// When it was signed in to, in ms.
     var since: Int?
+    /// Out only because its token was refused: what is watched waits for the next one.
+    var lost = false
+    var listens: Bool { connected || lost }
 }
 
 /// MyAnimeList and AniList are signed in to on their own pages.

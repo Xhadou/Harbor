@@ -26,6 +26,7 @@ struct TitlePage: View {
     @State private var place = UUID()
     /// Its picture is on screen, and not gone past.
     @State private var seen = true
+    /// The page is the one in sight, not under another or in another tab.
     @State private var here = false
 
     private var spot: TrailerStage.Spot { .init(place: place, title: title.id) }
@@ -59,7 +60,7 @@ struct TitlePage: View {
             if desk == nil { desk = TitleDesk(title) }
             desk?.open(app)
         }
-        .onChange(of: app.playback == nil) { _, closed in if closed { desk?.again(app) } }
+        .onChange(of: app.playback == nil) { _, closed in if closed { desk?.filmOver(app, seen: here) } }
         .onReceive(NotificationCenter.default.publisher(for: System.becameActive)) { _ in Task { await desk?.title.wake(app) } }
         .onChange(of: [app.extras.sites.letterboxdOn, app.extras.sites.publicMetaState.connected]) { Task { await desk?.title.trackSites(app) } }
         .task(id: desk?.title.extras?.makeup) { if let t = desk?.title, let m = t.extras?.makeup { await app.extras.taste.reads(t.ref, as: t.asked, m) } }

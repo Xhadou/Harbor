@@ -10,8 +10,13 @@ import SwiftUI
 @MainActor
 @Observable
 final class Running {
-    static let shared = Running(reads: { UIApplication.shared.isProtectedDataAvailable && secrets.learn() }, save: { secrets.save() }, inFront: { UIApplication.shared.applicationState != .background }) { made() }
+    static let shared = Running(reads: { UIApplication.shared.isProtectedDataAvailable && secrets.learn() && settings.settle() }, save: { secrets.save() }, inFront: { UIApplication.shared.applicationState != .background }) { made() }
     private static var secrets: KeychainStore { KeychainStore(service: AppPaths.bundleId) }
+    private static var settings: NewInstall {
+        let file = URL.libraryDirectory.appending(path: "Preferences/\(Bundle.main.bundleIdentifier ?? AppPaths.bundleId).plist")
+        // Read before the phone was first unlocked, they may still be thought empty.
+        return NewInstall(store: DefaultsStore(), secrets: secrets, onDisk: { UserDefaults.standard.synchronize(); return NewInstall.names(in: file) }) { FaceKeychain().clear() }
+    }
 
     private(set) var app: AppModel? { didSet { curfew = app.map { Curfew($0) }; returning = app.map { Returning($0, front: inFront()) } } }
     private(set) var curfew: Curfew?
@@ -29,7 +34,7 @@ final class Running {
     @ObservationIgnored private var again: Task<Void, Never>?
     @ObservationIgnored private var watches: [any NSObjectProtocol] = []
     /// Came while there was no app to open it.
-    @ObservationIgnored private var link: URL?
+    @ObservationIgnored private var link: (to: URL, of: String?)?
 
     init(reads: @escaping () -> Bool, save: @escaping () -> Void = {}, inFront: @escaping () -> Bool, notices: NotificationCenter = .default, make: @escaping () -> AppModel) {
         self.reads = reads; self.save = save; self.inFront = inFront; self.make = make
@@ -43,7 +48,7 @@ final class Running {
     /// What the phone still has to send goes before anything is read again.
     private func woken(opened: Bool) {
         save(); look(); app?.watching.unlocked()
-        if opened { returning?.opens() }
+        if opened { PicturesAgain.shared.ask(); returning?.opens() }
     }
 
     /// Makes what is wanted, if it can be read now.
@@ -53,7 +58,7 @@ final class Running {
         turns = false; misses = 0; refused = false
         let next = make()
         withAnimation(Motion.screen) { app = next }
-        if let link { self.link = nil; next.open(link: link) }
+        if let link { self.link = nil; next.open(link: link.to, of: link.of) }
     }
 
     /// Whoever looks at it doesn't lock the phone again for it to be asked anew.
@@ -72,7 +77,8 @@ final class Running {
         }
     }
 
-    func open(_ url: URL) { if let app { app.open(link: url) } else { link = url } }
+    /// `profile`: whose it is, where it is one's alone.
+    func open(_ url: URL, of profile: String? = nil) { if let app { app.open(link: url, of: profile) } else { link = (url, profile) } }
 
     private static func made() -> AppModel {
         Handover.settle()

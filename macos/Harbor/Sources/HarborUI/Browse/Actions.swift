@@ -43,6 +43,9 @@ extension AppModel {
     /// nor behind the picker.
     func isStillIn(_ who: String?) -> Bool { who == active?.syncId && phase == .main }
 
+    /// How it went, to whoever asked for it.
+    func say(_ text: String, _ symbol: String, to who: String?) { if isStillIn(who) { say(text, symbol) } }
+
     /// Play's word on a card: whether it carries on from a place.
     func playWord(_ t: TitleRef) -> String { isPartWay(t) ? tr("Resume") : tr("Play") }
 
@@ -54,37 +57,42 @@ extension AppModel {
 
     func save(_ t: TitleRef, _ on: Bool) {
         guard let b = browse else { return }
+        let who = active?.syncId
         Task {
-            switch await b.save(t, on) {
+            let slow = b.early ? saysItLoads() : nil
+            let answer = await b.save(t, on)
+            slow?.cancel()
+            switch answer {
             case .done:
-                if on { extras.taste.note(t, .watchlist) }
-                say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark")
-            case .locked: say(tr(System.cannotWrite), "lock")
-            case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle")
+                if on, active?.syncId == who { extras.taste.note(t, .watchlist) }
+                say(on ? tr("Added to watchlist") : tr("Removed from watchlist"), on ? "bookmark.fill" : "bookmark", to: who)
+            case .locked: say(tr(System.cannotWrite), "lock", to: who)
+            case .failed: say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle", to: who)
             }
         }
     }
 
     /// "Mark as watched" on a film's card.
     func markFilm(_ t: TitleRef, _ on: Bool) {
-        guard let b = browse else { return }
+        guard let b = browse, let w = presser else { return }
         Task {
             let known = await b.resolved(t)
             let m = Meta(id: known.id, type: known.type, name: known.name, poster: known.poster)
-            if await !setWatched(m, video: nil, on: on) { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle") }
+            if await !setWatched(m, video: nil, on: on, by: w) { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle", to: w.profile.syncId) }
         }
     }
 
     /// "Mark released episodes as watched" on a show's card.
     func markShow(_ t: TitleRef, _ on: Bool) {
-        guard let b = browse else { return }
+        guard let b = browse, let w = presser else { return }
+        let who = w.profile.syncId
         Task {
-            guard let m = try? await meta(t) else { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle"); return }
-            if await setShowWatched(m, on: on) {
+            guard let m = try? await meta(t, by: w) else { return say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle", to: who) }
+            if await setShowWatched(m, on: on, by: w) {
                 b.showsSeen[t.id] = on
                 // A film's card says so by itself; a show's has nothing that changes.
-                say(on ? tr("Marked as watched") : tr("Marked as unwatched"), on ? "eye" : "eye.slash")
-            } else { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle") }
+                say(on ? tr("Marked as watched") : tr("Marked as unwatched"), on ? "eye" : "eye.slash", to: who)
+            } else { say(tr("Couldn't save. Check your internet connection and try again."), "exclamationmark.triangle", to: who) }
         }
     }
 

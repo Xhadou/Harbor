@@ -67,9 +67,25 @@ public final class PinStore: Sendable {
         let p = SharedPin(t: stamp(id), hash: hash); keep(id, p); return p
     }
 
-    /// What the profile's vault says, taken when it is newer than what is known here.
+    /// What the profile's vault says, taken when it is newer than what is known here, and than what still waits.
     public func take(_ id: String, _ theirs: SharedPin) {
-        if theirs.newerThan(entry(id)) { keep(id, theirs) }
+        if theirs.newerThan(entry(id)) { keep(id, theirs); store.remove(Self.waits(id)) }
+    }
+
+    private static func waits(_ id: String) -> String { "pinWaits.\(id)" }
+
+    /// A change made here has still to reach the vault, however long that takes.
+    public func owe(_ id: String) { store.set("1", for: Self.waits(id)) }
+
+    /// The change that has still to go; nil when the vault has it.
+    public func owed(_ id: String) -> SharedPin? { store.string(Self.waits(id)) == nil ? nil : entry(id) }
+
+    /// The vault has `pin`, or a newer one. One set here meanwhile goes on waiting.
+    public func sent(_ id: String, _ pin: SharedPin) { if entry(id) == pin { store.remove(Self.waits(id)) } }
+
+    /// The profile is gone.
+    public func forget(_ id: String) {
+        for k in [id, Self.parent(id)] { store.remove("sharedPin.\(k)"); store.remove(Self.waits(k)) }
     }
 }
 

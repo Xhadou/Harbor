@@ -49,6 +49,8 @@ public final class AppModel {
     @ObservationIgnored public var showWindow: () -> Void = {}
     public internal(set) var home = HomeContent()
     public private(set) var homeLoading = false
+    /// Somebody came in, and the account is read before Home is.
+    private(set) var homeAwaited = false
     /// Home is on the page. What follows (languages, names, new episodes) can take long, and changes only its own part.
     @ObservationIgnored private(set) var homeStands = false
     @ObservationIgnored private(set) var homeLoads = 0
@@ -138,6 +140,10 @@ public final class AppModel {
     @ObservationIgnored private(set) lazy var rowsLast = environment["HARBOR_DEV_ROWS_LAST"].flatMap(Int.init).map { $0 * 1000 } ?? 4 * 3_600_000
     /// How often Stremio was told something.
     @ObservationIgnored var tellings = 0
+    /// How often a title was put into a library or taken out, or a history cleared; and how often it had been when
+    /// `library` was asked for.
+    @ObservationIgnored var libraryChanges = 0
+    @ObservationIgnored var libraryAsOf = 0
     /// Home is asked for again without a word of it: there was nothing on it, and that may still be so.
     var loadsQuietly = false
     /// Whose library `library` is.
@@ -271,11 +277,29 @@ public final class AppModel {
             if let shared = await vault.sharedParentPin(p.syncId) { pins.take(PinStore.parent(p.syncId), shared) }
         }
         center.pinsChanged += 1
+        // Set while the vault was locked, or off.
+        if await !pinsWaiting().isEmpty { watching.send() }
         await signins.merge(profiles)
         await readConnections()
         extras.liveDesk.accountRead()
         extras.sports.check()
-        if (try? await sessions.settle(docs)) == true { await turnedAway(.elsewhere) }
+        if (try? await sessions.settle(docs)) == true { return await turnedAway(.elsewhere) }
+        // Only where the account says so: an answer without anybody, or one that can't be read, says nothing.
+        let gone = profiles.isEmpty ? [] : harbor.removed(docs).subtracting(profiles.map(\.syncId))
+        removedElsewhere = active.flatMap { !$0.isPrimary && gone.contains($0.syncId) ? $0.syncId : nil }
+        leaveRemoved()
+    }
+
+    /// The profile that is on, once another device deleted it. The account's primary never is.
+    @ObservationIgnored private var removedElsewhere: String?
+    private var isRemoved: Bool { active != nil && active?.syncId == removedElsewhere }
+
+    /// To who is watching, without the parent's PIN: the child it held is gone. A film is seen to its end first.
+    private func leaveRemoved() {
+        guard isRemoved, phase == .main, playback == nil else { return }
+        adding = nil; picturing = nil; viewing = nil; trailer = nil; choosingSubtitles = nil
+        stepOut()
+        go(.who)
     }
 
     /// The profiles as a change here left them.
@@ -564,11 +588,13 @@ public final class AppModel {
         home = HomeContent.cached(p.syncId) ?? HomeContent()
         Timing.mark(home.isEmpty ? "home shown (nothing cached)" : "home shown from cache")
         settingUp = entry == nil
+        homeAwaited = true
         if entry != nil { forward = true; phase = .main }
         homeTask = Task { [weak self] in
             guard let self else { return }
             await readHomeLook(p)
             await readLogin(p)
+            await browseAhead(p)
             if entry == nil {
                 // One turn for the main window to be built, out of sight, before anything moves.
                 try? await Task.sleep(for: .milliseconds(20))
@@ -579,9 +605,13 @@ public final class AppModel {
             }
             // What the network brings waits for the movement to finish.
             let settled = ContinuousClock.now + .milliseconds(entry.map { Int($0.endAt - $0.commitAt) } ?? 600)
+            aside { [weak self] in
+                try? await Task.sleep(until: settled)
+                if let self, active?.syncId == p.syncId { openLinked() }
+            }
             await readConnections()
             if harbor.signedIn { try? await pullAccount() }
-            guard active?.syncId == p.syncId else { return }
+            guard active?.syncId == p.syncId, !isRemoved else { return }
             if entry == nil { extras.greetings.greet(p) } else {
                 Task {
                     try? await Task.sleep(until: settled)
@@ -614,13 +644,22 @@ public final class AppModel {
         privateWatching = key == nil || watchesApart(p, among: profiles, settings: settings)
     }
 
+    /// The account can take long to answer. Until it has, the library, Discover and Search work from what is kept of this
+    /// profile here, by its own settings and limits.
+    private func browseAhead(_ p: Profile) async {
+        let kept = Self.devSettings(await readSettings(p.syncId), environment)
+        guard active?.syncId == p.syncId, !Task.isCancelled else { return }
+        settings = kept
+        await startBrowsing(p, descriptors: [], early: true)
+    }
+
     /// `byItself`: nobody asked for it. Its rows then come when they move nothing under a hand.
     func loadHome(notBefore settled: ContinuousClock.Instant = .now, byItself: Bool = false) async {
         guard let p = active else { return }
         homeLoads += 1
         rowsTask?.cancel(); rowsTask = nil
         let mine = homeLoads
-        homeLoading = true; homeStands = false
+        homeLoading = true; homeStands = false; homeAwaited = false
         // One that was cancelled for the next may end after that began.
         defer { if mine == homeLoads { homeLoading = false; loadsQuietly = false } }
         let read = Self.devSettings(await readSettings(p.syncId), environment)
@@ -629,7 +668,8 @@ public final class AppModel {
         applyWindowLevel()
         wearIcon()
         noteWho()
-        if browse == nil { await startBrowsing(p, descriptors: []) }
+        // The account may have changed a child's age, or a key.
+        if browse?.early ?? true { await startBrowsing(p, descriptors: [], early: true) }
         if let l = setting("uiLanguage")?.string { speak(l) }
         nameRows()
         extras.party.offerRejoin()
@@ -644,13 +684,13 @@ public final class AppModel {
         let switchedOff = AddonSwitches.off(secrets, p.syncId)
         async let readAddons = withThoseHere(shelf, p).filter { !switchedOff.contains(AddonManager.urlOf($0) ?? "") }
         async let readLibrary: [LibItem]? = key != nil ? try? await stremio.library(key!) : await vault.titles(p.syncId).map(\.item)
-        let told = tellings, descriptors = await readAddons, items = await readLibrary
+        let told = tellings, changes = libraryChanges, descriptors = await readAddons, items = await readLibrary
         let found = descriptors.compactMap(Stremio.addonOf)
         guard active?.syncId == p.syncId, activeKey == key else { return }
         addons = found
-        takeLibrary(items, p)
+        takeLibrary(items, p, asOf: changes)
         // Changed here while it was read.
-        if let key, told != tellings { await progressSaved(); if let now = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key { takeLibrary(now, p) } }
+        if let key, told != tellings { await progressSaved(); let changes = libraryChanges; if let now = try? await stremio.library(key), active?.syncId == p.syncId, activeKey == key { takeLibrary(now, p, asOf: changes) } }
         if let key { repairNamesOnce(key, library) }
         await readMarks(p)
         await watching.read()
@@ -739,24 +779,28 @@ public final class AppModel {
         return out
     }
 
-    /// The profile's `BrowseSession`, made again only where what it is made from has changed.
-    func startBrowsing(_ p: Profile, descriptors: [JSON.Object]) async {
-        let main = profiles.first(where: \.isPrimary)?.syncId
-        let from = await trackers.source(p.syncId, "tmdbKey") == "own" ? p.syncId : main ?? p.syncId
-        let key = await vault.sealedSetting(from, "tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"]
+    /// The profile's `BrowseSession`, made again only where what it is made from has changed. `early`: its addons have still to come.
+    func startBrowsing(_ p: Profile, descriptors: [JSON.Object], early: Bool = false) async {
+        let keys = await browseKeys(p)
+        // They are read one after the other: by now another profile's may be on.
         guard active?.syncId == p.syncId, !Task.isCancelled else { return }
-        if !browseStale, let b = browse, b.tmdbKey == key, b.reads == BrowseSession.reads(settings), b.descriptors == descriptors, b.profile == p { return }
-        browseStale = false
-        let b = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: key, watched: watchedFilms,
-                               model: self, service: HarborEnvironment.serviceURL(environment))
-        // Its keys are read one after the other: by then another profile's may be on.
-        browse = b
-        for (field, path) in [("omdbKey", \BrowseSession.omdbKey), ("mdblistKey", \BrowseSession.mdblistKey), ("tbKey", \BrowseSession.tbKey), ("tvdbKey", \BrowseSession.tvdbKey), ("fanartKey", \BrowseSession.fanartKey)] {
-            let from = await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId
-            b[keyPath: path] = await vault.sealedSetting(from, field)
+        if !browseStale, let b = browse, b.keys.tmdb == keys.tmdb, b.reads == BrowseSession.reads(settings), b.profile == p {
+            // Whoever is on one of its pages stays there.
+            if b.early, b.keys == keys { return early ? () : b.take(descriptors, watched: watchedFilms) }
+            if !b.early, b.descriptors == descriptors { return }
         }
-        let rpdb = await trackers.source(p.syncId, "rpdbKey") == "own" ? p.syncId : main ?? p.syncId
-        b.usePosters(rpdbKey: await vault.sealedSetting(rpdb, "rpdbKey"), settings: settings)
+        browseStale = false
+        let b = BrowseSession(profile: p, profiles: profiles, settings: settings, descriptors: descriptors, tmdbKey: keys.tmdb, watched: watchedFilms,
+                               model: self, service: HarborEnvironment.serviceURL(environment), keys: keys)
+        b.early = early
+        browse = b
+    }
+
+    private func browseKeys(_ p: Profile) async -> BrowseSession.Keys {
+        let main = profiles.first(where: \.isPrimary)?.syncId
+        func key(_ field: String) async -> String? { await vault.sealedSetting(await trackers.source(p.syncId, field) == "own" ? p.syncId : main ?? p.syncId, field) }
+        return await BrowseSession.Keys(tmdb: key("tmdbKey") ?? environment["HARBOR_DEV_TMDB_KEY"], omdb: key("omdbKey"), mdblist: key("mdblistKey"), torbox: key("tbKey"),
+                                        tvdb: key("tvdbKey"), fanart: key("fanartKey"), rpdb: key("rpdbKey"))
     }
 
     /// The keys or the sign-ins changed: every page is asked for anew with them.
@@ -782,8 +826,8 @@ public final class AppModel {
         guard let b = browse else { return }
         openLinked()
         extras.sports.check()
-        let read = activeKey == nil || libraryUnread ? nil : library
-        aside { await b.loadLibrary(read) }
+        let read = activeKey == nil || libraryUnread ? nil : library, asOf = libraryAsOf
+        aside { await b.loadLibrary(read, asOf: asOf) }
         aside { await b.warm() }
         aside { [self] in
             await b.readElsewhere()
@@ -818,8 +862,9 @@ public final class AppModel {
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
         let foundCurated = await curatedRows(), foundPins = await readPins, foundFilms = await readFilms, top = await readTop, anime = extras.later.anime
         guard !Task.isCancelled else { return ([], false) }
+        let pinned = had.isEmpty ? [] : Set(browse.map { PinnedCatalogues(store).rows(.home, $0.browsing).map(\.key) } ?? [])
         let keys = had.isEmpty || !curatesHome ? [] : Set(browse?.browsing.homeRows().map(\.key) ?? [])
-        let curated = Self.filled(foundCurated, had.filter { keys.contains($0.id) }), pins = Self.filled(foundPins, had.filter { $0.addon == tr("Pinned") })
+        let curated = Self.filled(foundCurated, had.filter { keys.contains($0.id) }), pins = Self.filled(foundPins, had.filter { pinned.contains($0.id) })
         let films = extras.sites.letterboxdOn ? Self.filled(foundFilms, had.filter { $0.addon == "Letterboxd" }) : foundFilms
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
@@ -843,7 +888,7 @@ public final class AppModel {
         }
         guard !Task.isCancelled else { return ([], false) }
         trackedAt = groups.count + sources.count + own.count + pins.count
-        let answered = lists.contains { $0 != nil } || !foundCurated.isEmpty || !foundPins.isEmpty || !foundFilms.isEmpty || lists.isEmpty && !curatesHome
+        let answered = lists.contains { $0 != nil } || foundCurated.contains { !$0.items.isEmpty } || !foundPins.isEmpty || !foundFilms.isEmpty || lists.isEmpty && !curatesHome
         let theirs = wanted.enumerated().compactMap { i, pair -> ShelfRow? in
             let (a, c) = pair, id = "\(a.base)|\(c.type)|\(c.id)"
             guard let list = lists[i] else { return had.first { $0.id == id } }
@@ -1105,15 +1150,26 @@ public final class AppModel {
     /// Turns when the place that is open is picked again.
     var placeTurn = 0
 
+    @ObservationIgnored private var fitting: Task<Void, Never>?
+
+    /// Somebody pressed, and what decides on it is still being read.
+    func saysItLoads() -> Task<Void, Never> { Task { if (try? await Task.sleep(for: .seconds(1))) != nil { say(tr("Loading..."), "hourglass") } } }
+
     /// Whatever way a title was come by, a child gets only what suits its age.
     func fits(_ title: TitleRef, _ go: @escaping @MainActor () -> Void) {
         guard active?.kid == true else { return go() }
-        guard let b = browse else { return }
-        if b.offered(title) { return go() }
+        // Of several presses that wait, the last counts.
+        fitting?.cancel()
+        if browse?.offered(title) == true { return go() }
         let who = active?.syncId
-        Task {
+        fitting = Task {
+            // In only just: what says so is being made.
+            while browse == nil, isStillIn(who), !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            guard let b = browse, !Task.isCancelled else { return }
+            let slow = saysItLoads()
             let fits = await b.fits(title)
-            guard isStillIn(who) else { return }
+            slow.cancel()
+            guard isStillIn(who), !Task.isCancelled else { return }
             if fits { go() } else { say(tr("That isn't for this profile."), "hand.raised") }
         }
     }
@@ -1199,14 +1255,19 @@ public final class AppModel {
 
     // MARK: Titles
 
-    public func meta(_ ref: TitleRef) async throws -> Meta {
+    public func meta(_ ref: TitleRef) async throws -> Meta { try await meta(ref, by: nil) }
+
+    /// `by`: as whoever pressed reads it, who may not be on any more.
+    func meta(_ ref: TitleRef, by w: Presser?) async throws -> Meta {
         // A file nobody knows the title of: there is no one to ask.
         if LocalFile.isOwnId(ref.id) || PastedLink.isOwnId(ref.id) { throw CancellationError() }
+        let browse = w.map(\.browse) ?? browse, addons = w?.addons ?? addons, settings = w.map(\.settings) ?? settings, cinemeta = w?.cinemeta ?? flag("cinemetaEnabled")
         let ref = await browse?.resolved(ref) ?? ref
         if let b = browse, b.isKid, !b.offered(ref), await !b.fits(ref) { throw CancellationError() }
         let strict = browse?.sources(addons).strict == true
         do {
-            return mind.keep(try await client.meta(MetaSources.ordered(addons, settings), type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: flag("cinemetaEnabled")), for: ref.id)
+            let m = try await client.meta(MetaSources.ordered(addons, settings), type: ref.type, id: ref.id, name: ref.name, strict: strict, cinemeta: cinemeta)
+            return w.map(isOn) == false ? m : mind.keep(m, for: ref.id)
         } catch where strict && ref.isMovie {
             // No installed addon knows the film: what the card said still plays it.
             return Meta(id: ref.id, type: ref.type, name: ref.name, poster: ref.poster, background: ref.background, logo: ref.logo,
@@ -1291,7 +1352,7 @@ public final class AppModel {
         let open = { withAnimation(Motion.pick(Motion.film, reduce: self.reduceMotion)) { self.place(docked: docked); self.playback = asked } }
         guard playback != nil else { return open() }
         extras.party.movingOn { leavePlayer?() }
-        nextFrame(open)
+        nextFrame { if !self.isRemoved { open() } }
     }
 
     /// Two animated changes that one view reads must not share a turn: the second draws the first as it is
@@ -1322,6 +1383,7 @@ public final class AppModel {
             Task { await signOut(why) }
             return
         }
+        if isRemoved { return nextFrame { self.leaveRemoved() } }
         refreshContinue()
         openLinked()
     }

@@ -75,6 +75,9 @@ final class SearchModel {
         }
     }
 
+    /// The addons have come. What was typed is asked of them too.
+    func use(_ addons: [JSON.Object]) { Task { [search] in await search.use(addons) } }
+
     var isEmpty: Bool { text.trimmingCharacters(in: .whitespaces).isEmpty }
 
     private func typed() {

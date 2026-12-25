@@ -18,7 +18,7 @@ struct CataloguesPage: View {
     init(model: AppModel) { self.model = model; desk = model.extras.catalogues }
 
     private var active: Bool { model.pages.isEmpty && !searching && !model.center.isOpen }
-    private var ready: Bool { model.browse != nil && !(model.homeLoading && model.browse?.descriptors.isEmpty != false) }
+    private var ready: Bool { model.browse != nil && !model.homeAwaited && !(model.homeLoading && model.browse?.descriptors.isEmpty != false) }
 
     var body: some View {
         let list = desk.list, loading = !ready

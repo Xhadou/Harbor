@@ -4,7 +4,32 @@ import SwiftUI
 // Places and marks on their way to where the profile keeps them. Each shows at once and is kept until it has
 // arrived; what another device changed since is left alone (HarborKit/Watching).
 
+/// Whose press it was, as things stood then. What it asks for goes to this profile's accounts, also where an answer it
+/// waits for comes after somebody else came in.
+struct Presser {
+    let profile: Profile
+    /// The Stremio login it uses, and who holds that.
+    let key: String?, holder: String
+    /// Its places are its own record, not the login's; and where its marks go.
+    let apart: Bool, inStremio: Bool, inVault: Bool
+    let places: KeptPlaces
+    /// Nil: not read yet.
+    let library: [LibItem]?
+    let publicMeta: Bool, lists: ListsDesk.Kept?
+    let browse: BrowseSession?, addons: [Addon], settings: JSON.Object?, cinemeta: Bool
+}
+
 extension AppModel {
+    var presser: Presser? {
+        active.map { p in
+            Presser(profile: p, key: activeKey, holder: holder(p), apart: privateWatching, inStremio: marksInStremio, inVault: marksInVault, places: watching.places, library: libraryIsOurs ? library : nil,
+                    publicMeta: extras.sites.publicMetaState.connected, lists: extras.lists.keptUp(), browse: browse, addons: addons, settings: settings, cinemeta: flag("cinemetaEnabled"))
+        }
+    }
+
+    /// Only then does what is shown here change with it.
+    func isOn(_ w: Presser) -> Bool { active?.syncId == w.profile.syncId }
+
     /// Marks go to the Stremio account the profile uses, unless it only borrows it.
     var marksInStremio: Bool { activeKey != nil && (!privateWatching || active.map { holder($0) == $0.syncId } == true) }
     /// And to its vault, but for the household's own login, whose marks are the account's alone (marksAreTheAccounts).
@@ -14,7 +39,8 @@ extension AppModel {
     func keepsPlace(_ r: PlaybackRequest) -> Bool { !r.isChannel && !r.isPlaylistFilm && !r.isCloudFile && !LocalFile.isOwnId(r.title.id) }
 
     /// The library as it was just read for `p`, with what Stremio hasn't been told yet; nil: it couldn't be read.
-    func takeLibrary(_ read: [LibItem]?, _ p: Profile) {
+    /// `asOf`: `libraryChanges` as it was asked for, where there may have been one since.
+    func takeLibrary(_ read: [LibItem]?, _ p: Profile, asOf: Int? = nil) {
         guard active?.syncId == p.syncId else { return }
         let owner = Self.owner(p, activeKey)
         libraryUnread = read == nil && activeKey != nil
@@ -24,7 +50,11 @@ extension AppModel {
         }
         library = activeKey == nil ? read : watching.waiting.over(read, of: holder(p))
         libraryOf = owner
+        libraryAsOf = asOf ?? libraryChanges
     }
+
+    /// A library was changed where it is kept: a list asked for before doesn't have it, and is asked for again.
+    func libraryChanged() { libraryChanges += 1; tellings += 1 }
 
     /// The films seen, and marks another app took off (stremio-watched-pull.ts).
     func readMarks(_ p: Profile) async {
@@ -88,12 +118,12 @@ extension AppModel {
 
     /// The change shows in the library here at once, and waits until Stremio has it.
     @discardableResult
-    func tellStremio(_ edit: StremioEdit, visit: StremioVisit? = nil) -> Task<Bool, Never>? {
-        guard let key = activeKey, let p = active else { return nil }
-        let who = holder(p), waiting = watching.waiting, stremio = stremio, before = saving
+    func tellStremio(_ edit: StremioEdit, visit: StremioVisit? = nil, by w: Presser? = nil) -> Task<Bool, Never>? {
+        guard let w = w ?? presser, let key = w.key else { return nil }
+        let p = w.profile, who = w.holder, waiting = watching.waiting, stremio = stremio, before = saving
         waiting.keep(who, edit)
         tellings += 1
-        library = edit.over(library)
+        if isOn(w), activeKey == key { library = edit.over(library) }
         let task = Task { () -> Bool in
             await before?.value
             var there = false
@@ -129,31 +159,32 @@ extension AppModel {
     // MARK: Marks
 
     /// Ticks or unticks a film, or one episode; a tick also goes to the profile's trackers.
-    public func setWatched(_ meta: Meta, video: Video?, on: Bool) async -> Bool {
-        await setWatched(meta, episodes: video.map { [seasonEpisode(meta.id, $0.id) ?? SeasonEpisode(season: $0.season, episode: $0.episode)] } ?? [], on: on, film: video == nil)
+    func setWatched(_ meta: Meta, video: Video?, on: Bool, by w: Presser? = nil) async -> Bool {
+        await setWatched(meta, episodes: video.map { [seasonEpisode(meta.id, $0.id) ?? SeasonEpisode(season: $0.season, episode: $0.episode)] } ?? [], on: on, film: video == nil, by: w)
     }
 
     /// Every episode of a show that is out, or takes those marks back.
-    func setShowWatched(_ meta: Meta, on: Bool) async -> Bool { await setWatched(meta, episodes: releasedEpisodes(meta.videos, now: nowMs()), on: on) }
+    func setShowWatched(_ meta: Meta, on: Bool, by w: Presser? = nil) async -> Bool { await setWatched(meta, episodes: releasedEpisodes(meta.videos, now: nowMs()), on: on, by: w) }
 
-    func setWatched(_ meta: Meta, episodes: [SeasonEpisode], on: Bool, film: Bool = false) async -> Bool {
-        guard film || !episodes.isEmpty, await keepMarks(meta, episodes, on) else { return false }
-        extras.social.watchedChanged()
-        extras.sites.ticked(meta, episodes, on)
+    /// `by`: whoever pressed, where something was asked of the network before this.
+    func setWatched(_ meta: Meta, episodes: [SeasonEpisode], on: Bool, film: Bool = false, by w: Presser? = nil) async -> Bool {
+        guard film || !episodes.isEmpty, let w = w ?? presser, await keepMarks(meta, episodes, on, w) else { return false }
+        if isOn(w) { extras.social.watchedChanged() }
+        extras.sites.ticked(meta, episodes, on, w)
         if on {
-            tellTrackers(meta, episodes)
-            extras.lists.tell(meta, episodes)
+            tellTrackers(meta, episodes, w.profile)
+            extras.lists.tell(meta, episodes, w)
         }
         return true
     }
 
     /// The marks where the profile keeps them. A film marked watched, and an episode no longer watched, forget their place
     /// (media-context-actions.ts, episode-watched-menu.tsx).
-    private func keepMarks(_ meta: Meta, _ episodes: [SeasonEpisode], _ on: Bool) async -> Bool {
-        guard let p = active, marksInStremio || marksInVault else { return false }
-        let t = nowMs(), film = episodes.isEmpty, ids = [meta.id] + (meta.imdbId.flatMap { $0 == meta.id ? nil : [$0] } ?? [])
+    private func keepMarks(_ meta: Meta, _ episodes: [SeasonEpisode], _ on: Bool, _ w: Presser) async -> Bool {
+        guard w.inStremio || w.inVault else { return false }
+        let p = w.profile, t = nowMs(), film = episodes.isEmpty, ids = [meta.id] + (meta.imdbId.flatMap { $0 == meta.id ? nil : [$0] } ?? [])
         var edits: [VaultEdit] = []
-        if marksInVault {
+        if w.inVault {
             edits.append(.marks(id: meta.id, episodes: episodes, on: on, t: t))
             // The mark may be under the title's other id.
             if !on {
@@ -165,16 +196,16 @@ extension AppModel {
             }
         }
         if film == on {
-            for at in film ? [nil] : episodes.map(Optional.some) where watching.left(ids, at) != nil {
+            for at in film ? [nil] : episodes.map(Optional.some) where w.places.place(idForms(ids), at) != nil {
                 edits.append(.forgotten(ids: ids, at: at, t: t))
-                watching.forget(ids, at, t: t)
+                watching.forget(ids, at, t: t, of: p.syncId)
             }
         }
-        extras.lists.ticked(ids, episodes, on)
+        extras.lists.ticked(ids, episodes, on, w)
         let kept = await vault.keep(p.syncId, edits)
-        if !kept, !marksInStremio { return false }
-        if marksInStremio { tellStremio(StremioEdit(id: meta.id, type: film ? "movie" : "series", name: meta.name, poster: meta.poster, t: t, what: film ? .film(on) : .episodes(episodes, on, videos: meta.videos))) }
-        if film {
+        if !kept, !w.inStremio { return false }
+        if w.inStremio { tellStremio(StremioEdit(id: meta.id, type: film ? "movie" : "series", name: meta.name, poster: meta.poster, t: t, what: film ? .film(on) : .episodes(episodes, on, videos: meta.videos)), by: w) }
+        if film, isOn(w) {
             if on { watchedFilms.insert(meta.id) } else { watchedFilms.subtract(idForms(ids)) }
             browse?.markedWatched(meta.id, on)
             if on, home.continueWatching.contains(where: { ids.contains($0.title.id) }) {
@@ -187,8 +218,7 @@ extension AppModel {
     }
 
     /// Their histories take what was ticked by hand; a tick taken back leaves them alone.
-    private func tellTrackers(_ meta: Meta, _ episodes: [SeasonEpisode]) {
-        guard let p = active else { return }
+    private func tellTrackers(_ meta: Meta, _ episodes: [SeasonEpisode], _ p: Profile) {
         let targets: [ScrobbleTarget]
         if episodes.isEmpty { targets = [ScrobbleTarget.of(type: meta.type, id: meta.id, videoId: meta.id, imdb: meta.imdbId)].compactMap { $0 } } else {
             targets = episodes.compactMap { e in
@@ -211,11 +241,15 @@ extension AppModel {
     func forgetHistory(_ t: TitleRef, ids: [String] = []) async -> Bool {
         guard let p = active, let b = browse else { return false }
         let vault = vault, own = [t.id] + names(t.id) + ids
-        return await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.titles.clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+        let done = await forgetHistory(t, idForms(own), of: p, inStremio: hasStremioLogin ? { (try? await b.ownLibrary(changing: true).clearHistory($0)) == true } : nil) { await vault.keep(p.syncId, $0) }
+        if done { libraryChanged() }
+        return done
     }
 
     /// `inStremio` clears one item there; nil for a profile whose history is its own record.
     func forgetHistory(_ title: TitleRef, _ ids: [String], of p: Profile, inStremio: ((String) async -> Bool)?, keep: ([VaultEdit]) async -> Bool) async -> Bool {
+        // As they are now: somebody else may be on by the time it is through.
+        let library = library, atTrackers = home.continueWatching.filter { ids.contains($0.title.id) && $0.title.isMovie == title.isMovie }.compactMap(forgetting)
         // A save still under way would put the place back.
         await progressSaved()
         if let inStremio {
@@ -226,10 +260,11 @@ extension AppModel {
         let t = nowMs()
         // Episodes' places are on the account whichever way the history is kept.
         guard await keep([.cleared(ids: ids, t: t)]) || inStremio != nil else { return false }
+        atTrackers.forEach { $0() }
+        watching.forget(ids, nil, whole: true, t: t, of: p.syncId)
         guard active?.syncId == p.syncId else { return true }
-        watching.forget(ids, nil, whole: true, t: t)
         if inStremio != nil {
-            library = library.map { i in
+            self.library = self.library.map { i in
                 guard ids.contains(i.id), (i.type == "movie") == title.isMovie, let s = i.state else { return i }
                 var i = i
                 i.state = LibState(duration: s.duration)
@@ -242,7 +277,6 @@ extension AppModel {
         }
         let gone = home.continueWatching.filter { ids.contains($0.title.id) && $0.title.isMovie == title.isMovie }
         if !gone.isEmpty {
-            gone.forEach(forgetAtTrackers)
             withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { home.continueWatching.removeAll { gone.contains($0) } }
             home.keep(p.syncId)
         }
@@ -255,23 +289,26 @@ extension AppModel {
     /// Takes titles off Continue Watching (cw-dismiss.ts, the TV's dropFromContinue): a profile that keeps its places to
     /// itself notes it there, as every one does for what never reaches the cloud; Stremio's item forgets its place and
     /// keeps its history. `dropped`: the show is given up. Nil when it couldn't be kept, false while Stremio is still to be told.
-    func forgetPlace(_ ids: [String], videoId: String? = nil, dropped: Bool = false) async -> Bool? {
-        guard let p = active else { return nil }
-        let t = nowMs(), apart = privateWatching, own = apart ? ids : ids.filter { !$0.hasPrefix("tt") && !$0.hasPrefix("tmdb:") }
+    func forgetPlace(_ ids: [String], videoId: String? = nil, dropped: Bool = false, by w: Presser? = nil) async -> Bool? {
+        guard let w = w ?? presser else { return nil }
+        let p = w.profile, t = nowMs(), apart = w.apart, own = apart ? ids : ids.filter { !$0.hasPrefix("tt") && !$0.hasPrefix("tmdb:") }
         await progressSaved()
         if !own.isEmpty, await !vault.keep(p.syncId, [dropped ? .dropped(ids: own, t: t) : .dismissed(ids: own, videoId: videoId, t: t)]), apart { return nil }
         let theirs = ids.filter { !own.contains($0) }
-        if dropped { watching.forget(ids, nil, whole: true, t: t) } else if let id = theirs.first {
+        if dropped { watching.forget(ids, nil, whole: true, t: t, of: p.syncId) } else if let id = theirs.first {
             // What Stremio showed starts over next time (cw-dismiss.ts); a profile's own places stay.
             let film = videoId == nil || videoId == id, at = film ? nil : videoId.flatMap { seasonEpisode(id, $0) }
             if film || at != nil { _ = await vault.keep(p.syncId, [.forgotten(ids: theirs, at: at, t: t)]) }
-            watching.forget(theirs, at, whole: !film && at == nil, t: t)
+            watching.forget(theirs, at, whole: !film && at == nil, t: t, of: p.syncId)
         }
         await watching.settled()
-        guard !apart, activeKey != nil else { return true }
+        guard !apart, let key = w.key else { return true }
+        var there = isOn(w) && libraryIsOurs ? library : w.library
+        // Pressed on a Home whose library was still on its way.
+        if there == nil { there = try? await stremio.library(key) }
         var told: [Task<Bool, Never>] = []
-        for i in library where ids.contains(i.id) && (i.state?.timeOffset ?? 0) > 0 {
-            if let task = tellStremio(StremioEdit(id: i.id, type: i.type, name: i.name, poster: i.poster, t: t, what: .cleared)) { told.append(task) }
+        for i in there ?? [] where ids.contains(i.id) && (i.state?.timeOffset ?? 0) > 0 {
+            if let task = tellStremio(StremioEdit(id: i.id, type: i.type, name: i.name, poster: i.poster, t: t, what: .cleared), by: w) { told.append(task) }
         }
         var all = true
         for t in told where await !t.value { all = false }

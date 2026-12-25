@@ -144,6 +144,18 @@ struct ReturningTests {
         #expect(told.read == 3)
     }
 
+    /// On a train the network comes and goes while the film itself reconnects.
+    @Test func theNetworksReturnAsksNothingBesideAFilm() async {
+        let r = returning()
+        told.may = false
+        for _ in 0..<3 { r.online(); await hours.pass(.seconds(60)) }
+        #expect(told.read == 0)
+        told.may = true
+        r.resumes()
+        await hours.pass(.seconds(1))
+        #expect(told.read == 1)
+    }
+
     /// iOS made the app for a download, hours before anybody opened it.
     @Test func startedInTheBackgroundItIsOpenedTheFirstTime() async {
         let r = returning(front: false)
@@ -433,7 +445,8 @@ extension Households {
             #expect(rows() == [["tt10"], ["tt8"]] && app.home.hero.map(\.id) == ["tt9"])
             app.heroPlays = false
             try await until { app.home.hero.map(\.id) == ["tt10"] }
-            #expect(HomeContent.cached(me.syncId)?.rows == app.home.rows)
+            // Written beside all else, whenever there is room for it.
+            try await until { HomeContent.cached(me.syncId)?.rows == app.home.rows }
             // Pulled down, or by a press in Settings: at once.
             still = .all
             cloud.withLock { $0.row = ["tt11"] }

@@ -37,6 +37,8 @@ final class WatchingDesk {
     @ObservationIgnored private var anew = false
     /// When the phone was last opened: another device may have renewed a sign-in before that, which ends the token kept here.
     @ObservationIgnored private var opened = 0
+    /// How many of the trackers' tokens had arrived when it was last sent for them.
+    @ObservationIgnored var arrived = 0
     private static let waits = [0, 2, 8, 30] + Array(repeating: 60, count: 10) + Array(repeating: 600, count: 200)
     /// What found the phone locked and is kept nowhere else. Each says whether it is through.
     @ObservationIgnored private var owed: [String: () async -> Bool] = [:]
@@ -123,7 +125,16 @@ final class WatchingDesk {
         if resting, let book { io.async { book.note(nil) } }
     }
 
-    func forget(_ ids: [String], _ at: SeasonEpisode?, whole: Bool = false, t: Int) {
+    /// `profile`: whose places, which may not be the open ones any more.
+    func forget(_ ids: [String], _ at: SeasonEpisode?, whole: Bool = false, t: Int, of profile: String) {
+        guard profile == app.active?.syncId else {
+            let theirs = PlaceBook(files, profile: profile)
+            return io.async {
+                var next = theirs.places
+                next.forget(ids, at, whole: whole, t: t)
+                theirs.keep(next)
+            }
+        }
         var next = places
         next.forget(ids, at, whole: whole, t: t)
         take(next)
@@ -190,6 +201,11 @@ final class WatchingDesk {
     /// The phone was opened: what couldn't go while it was locked goes now, not when its next turn comes.
     func unlocked() {
         opened = nowMs()
+        sendAgain()
+    }
+
+    /// Something changed that may let through what couldn't go: all of it is tried anew, also where a round is under way.
+    func sendAgain() {
         guard sending != nil else { return send() }
         anew = true
         resting?.cancel()
@@ -208,6 +224,7 @@ final class WatchingDesk {
             guard let key = await app.vault.stremioKey(holder) else { continue }
             if await !waiting.send(holder, key, app.stremio) { left = true }
         }
+        if await !app.sendPins() { left = true }
         if await !tellTrackers(app) { left = true }
         if await !app.signins.sendWaiting() { left = true }
         for (what, send) in owed {
@@ -256,7 +273,7 @@ final class WatchingDesk {
 
     /// How many changes the account hasn't got.
     func count() async {
-        var n = waiting.all.count
+        var n = await waiting.all.count + app.pinsWaiting().count
         for p in app.profiles { n += await app.vault.waiting(p.syncId) }
         unsent = n
         tooLarge = await app.vault.leftBehind.values.reduce(0, +)
