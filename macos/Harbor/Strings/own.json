@@ -12560,5 +12560,26 @@
     "es": "Harbor descarga la edición React, reemplaza esta y se abre de nuevo. Sigues con la sesión iniciada, y los ajustes, perfiles y progreso te acompañan con tu cuenta de Harbor. Puedes volver desde allí. Las descargas hechas en esta edición se quedan en el disco, pero no aparecen en la lista de la otra.",
     "tr": "Harbor, React sürümünü indirir, bunun yerine koyar ve yeniden açılır. Oturumun açık kalır; ayarlar, profiller ve ilerleme Harbor hesabınla birlikte gelir. Oradan geri dönebilirsin. Bu sürümde yapılan indirmeler diskte kalır ama ötekinin listesinde görünmez.",
     "vi": "Harbor tải phiên bản React, thay thế phiên bản này rồi mở lại. Bạn vẫn đăng nhập, còn cài đặt, hồ sơ và tiến độ đi theo tài khoản Harbor của bạn. Bạn có thể chuyển lại từ đó. Các mục đã tải trong phiên bản này vẫn nằm trên ổ đĩa nhưng không có trong danh sách của phiên bản kia."
+  },
+  "iPhone app notices": {
+    "ar": "إشعارات تطبيق iPhone",
+    "zh": "iPhone 应用声明",
+    "fr": "Mentions de l'app iPhone",
+    "de": "Hinweise zur iPhone-App",
+    "hi": "iPhone ऐप की सूचनाएँ",
+    "id": "Pemberitahuan aplikasi iPhone",
+    "it": "Note dell'app per iPhone",
+    "ja": "iPhone アプリの著作権表示",
+    "ko": "iPhone 앱 고지 사항",
+    "pl": "Informacje o aplikacji na iPhone'a",
+    "pt": "Avisos do app para iPhone",
+    "ru": "Уведомления приложения для iPhone",
+    "es": "Avisos de la app para iPhone",
+    "tr": "iPhone uygulaması bildirimleri",
+    "vi": "Thông báo của ứng dụng iPhone"
+  },
+  "Source code for this version": {
+    "ar": "الشيفرة المصدرية لهذا الإصدار",
+    "ru": "Исходный код этой версии"
   }
 }

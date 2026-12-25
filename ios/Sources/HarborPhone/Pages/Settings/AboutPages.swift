@@ -58,7 +58,10 @@ struct AboutHarbor: View {
 struct CreditsPage: View {
     var body: some View {
         List {
-            Section { NavigationLink(value: Stop.licence(LicencePage.own)) { Line(LicencePage.own, "MIT") } }
+            Section {
+                NavigationLink(value: Stop.licence(LicencePage.own)) { Line(LicencePage.own, "MIT") }
+                NavigationLink(value: Stop.licence(LicencePage.all)) { Line(tr("iPhone app notices"), tr("Every component in this build, with its version, its notices and where to get the source.")) }
+            }
             ForEach(Credits.shelves(.phone), id: \.title) { g in
                 Section {
                     ForEach(g.all, id: \.name) { c in
@@ -74,6 +77,8 @@ struct CreditsPage: View {
 /// What the app carries of someone's code: under which licence, its words, and where the source is.
 struct LicencePage: View {
     static let own = "Harbor"
+    /// All of it in one text, which scripts/third-party.py writes.
+    static let all = "Notices"
     let name: String
     @State private var words: [String] = []
 
@@ -82,19 +87,20 @@ struct LicencePage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if let u = URL(string: part.page) {
-                    Button { System.open(u) } label: { Label(tr("Source code"), systemImage: "arrow.up.forward").font(.body.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityAddTraits(.isLink)
+                    Button { System.open(u) } label: { Label(name == Self.all ? tr("Source code for this version") : tr("Source code"), systemImage: "arrow.up.forward").font(.body.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityAddTraits(.isLink)
                 }
                 ForEach(Array(words.enumerated()), id: \.offset) { Text(verbatim: $1).font(.footnote).foregroundStyle(Theme.inkMuted).frame(maxWidth: .infinity, alignment: .leading) }
                     .environment(\.layoutDirection, .leftToRight)
             }
             .padding(Theme.inset)
         }
-        .navigationTitle(name).navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(name == Self.all ? tr("iPhone app notices") : name).navigationBarTitleDisplayMode(.inline)
         .task { words = part.texts.flatMap { Self.read($0) } }
     }
 
     static func part(_ name: String) -> (page: String, texts: [String]) {
-        guard name != own else { return (HarborPages.repo, [own]) }
+        if name == own { return (HarborPages.repo, [own]) }
+        if name == all { return (UpdateNotice.page(AppModel.version), [all]) }
         let c = Credits.shelves(.phone).flatMap(\.all).first { $0.name == name && !$0.licence.isEmpty }
         return (c?.page ?? "", c?.licence ?? [])
     }

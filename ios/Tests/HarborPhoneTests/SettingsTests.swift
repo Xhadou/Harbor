@@ -345,7 +345,7 @@ struct SettingsTests {
         let parts = Credits.shelves(.phone).flatMap(\.all).filter { !$0.licence.isEmpty }
         let texts = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appending(path: "App/Harbor/Licences")
         #expect(parts.count > 15)
-        for name in parts.map(\.name) + [LicencePage.own] {
+        for name in parts.map(\.name) + [LicencePage.own, LicencePage.all] {
             let p = LicencePage.part(name)
             #expect(URL(string: p.page)?.scheme == "https", "\(name)")
             for t in p.texts {
